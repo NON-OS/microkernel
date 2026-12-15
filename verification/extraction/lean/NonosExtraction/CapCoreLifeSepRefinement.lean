@@ -7,16 +7,12 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**A separated set of processes through `life::run` (F-7).** With `run_step`,
-`Formal.Cap.sep_step` holds of the extracted `life::run`:
-* `run_sep`: a successful call, by a member or by an outsider, keeps a set
-  of processes separated: after it no outsider holds a capability to an
-  object a member holds, and no reply is owed across the boundary of the set.
+A separated set of processes through `life::run` (F-7): with `run_step`,
+`Formal.Cap.sep_step` holds of the extracted `life::run`.
 
 Separation is the premise of `Formal.Cap.local_respect` and
-`Formal.Cap.outside_run_kept`, which are stated over a specification step
-with its actor named (`Formal.Cap.StepBy`); this module does not name the actor
-of a `life::run` call.
+`Formal.Cap.outside_run_kept`, which name the actor of the step
+(`Formal.Cap.StepBy`); `run_sep` does not need to.
 -/
 
 import NonosExtraction.CapCoreLifeBadgeRefinement
@@ -43,7 +39,9 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (e : capabilities.core.life.run h pid key call = ok (.Ok (), h'))
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **`life::run` keeps a separated set of processes separated.** -/
+/-- A successful call, by a member or by an outsider, keeps a set of
+    processes separated: no outsider holds a capability to an object a
+    member holds, and no reply is owed across the boundary. -/
 theorem run_sep (I : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base (tabs h) h.ipc h.clock))
     (D : Formal.Cap.Pid → Prop)

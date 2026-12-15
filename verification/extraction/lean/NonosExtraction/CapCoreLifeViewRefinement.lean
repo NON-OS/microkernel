@@ -7,15 +7,10 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**A `life::run` outside `D` keeps what `D` sees (F-7).** With `run_by`,
-`Formal.Cap.view_out` holds of the extracted `life::run`:
-* `run_view_out`: with `D` separated, a successful call by a process outside
-  `D` that takes no free pid of `D` leaves the state the same to `D`
-  (`Formal.Cap.View`), whatever state `s0` it was the same as before.
-* `run_paired_left`, `run_paired_right`: such a call is a step outside `D`
-  of the runs `Formal.Cap.noninterference` is stated over (`Paired`), in
-  either run. A call by a member is not: the refinement names its caller
-  but not its label (`Formal.Cap.Does`).
+A `life::run` outside `D` keeps what `D` sees (F-7): with `run_by`,
+`Formal.Cap.view_out` holds of the extracted `life::run`. A call by a
+member of `D` is not covered: the refinement names its caller but not its
+label (`Formal.Cap.Does`).
 -/
 
 import NonosExtraction.CapCoreLifeActorRefinement
@@ -45,7 +40,9 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (K : Formal.Cap.SpaceInv (absI kd base (tabs h) h.ipc h.clock))
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J K in
-/-- **A `life::run` outside a separated `D` keeps what `D` sees.** -/
+/-- With `D` separated, a successful call by a process outside `D` that
+    takes no free pid of `D` leaves the state the same to `D`
+    (`Formal.Cap.View`), whatever state `s0` it was the same as before. -/
 theorem run_view_out (D : Formal.Cap.Pid → Prop) (s0 : Formal.Cap.St)
     (V : Formal.Cap.View D s0 (absI kd base (tabs h) h.ipc h.clock)) (hout : ¬ D pid.val)
     (hsep : Formal.Cap.Sep (absI kd base (tabs h) h.ipc h.clock) D)
@@ -58,7 +55,7 @@ theorem run_view_out (D : Formal.Cap.Pid → Prop) (s0 : Formal.Cap.St)
   exact Formal.Cap.view_out V I J K hb hout hsep M O N
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **A `life::run` outside `D` extends the first of two paired runs.** -/
+/-- A `life::run` outside `D` extends the first of two paired runs. -/
 theorem run_paired_left (D : Formal.Cap.Pid → Prop) (s0 t0 t1 : Formal.Cap.St)
     (r : Formal.Cap.Paired P D s0 t0 (absI kd base (tabs h) h.ipc h.clock) t1)
     (hout : ¬ D pid.val)
@@ -69,7 +66,7 @@ theorem run_paired_left (D : Formal.Cap.Pid → Prop) (s0 t0 t1 : Formal.Cap.St)
   exact Formal.Cap.Paired.left r hb hout N
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **A `life::run` outside `D` extends the second of two paired runs.** -/
+/-- A `life::run` outside `D` extends the second of two paired runs. -/
 theorem run_paired_right (D : Formal.Cap.Pid → Prop) (s0 t0 s1 : Formal.Cap.St)
     (r : Formal.Cap.Paired P D s0 t0 s1 (absI kd base (tabs h) h.ipc h.clock))
     (hout : ¬ D pid.val)

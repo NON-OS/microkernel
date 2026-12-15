@@ -7,16 +7,14 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Notification signal and wait refine `Formal.Cap.Step.signal` and
-`Step.wait`**, on the extracted code of `src/capabilities/core/ipc/notify.rs`.
+Notification signal and wait refine `Step.signal` and `Step.wait`.
 
-The kernel keeps one word per object index (`Notes.word[ix o]`); the
-specification one per object id (`notif o`). `NotesRel` relates them for
-every object a live notification capability names, and `OneGen` says two
-live notification capabilities with one index name one object. Under both,
-each call is a forward simulation: the abstract state after it is the
-specification post-state (`signalPost`, `waitPost`), and `NotesRel` holds
-again. `wait` answers the word the specification takes.
+The kernel keeps one word per object index (`Notes.word[ix o]`) where the
+specification keeps one per object id (`notif o`). `NotesRel` relates the
+two for every object a live notification capability names, and `OneGen`
+rules out two live capabilities that share an index but name different
+objects. Under both, each call lands on the specification post-state and
+`NotesRel` holds again.
 -/
 
 import NonosExtraction.CapCoreTransferInvRefinement
@@ -44,7 +42,7 @@ def OneGen (t : Tables) : Prop :=
     k'.kind = capabilities.core.types.KIND_NOTIFICATION →
     ixV k.object = ixV k'.object → k.object = k'.object
 
-/-- **The notification behind a handle.** -/
+/-- The notification behind a handle. -/
 theorem notification_spec (t : Tables) (ipc : Ipc) (notes : Notes) (c h : Std.U32)
     (right : Std.U16) :
     capabilities.core.ipc.notify.notification t ipc notes c h right ⦃ r => ∀ k, r = .Ok k →
@@ -91,7 +89,7 @@ def sigBase (base : Formal.Cap.St) (o v : Nat) : Formal.Cap.St :=
   { base with ipc := { base.ipc with
       notif := Formal.Cap.setF base.ipc.notif o (base.ipc.notif o ||| v) } }
 
-/-- **Signal refines `Step.signal`.** -/
+/-- Signal refines `Step.signal`. -/
 theorem signal_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (notes : Notes) (clock : Std.U64)
     (c h : Std.U32) (bits : Std.U64) (hsig : P.signalRight = 0) (hkd : KindsNamed kd)
@@ -174,7 +172,7 @@ def waitBase (base : Formal.Cap.St) (c o : Nat) : Formal.Cap.St :=
       got := Formal.Cap.setF base.ipc.got c (some (base.ipc.notif o)),
       notif := Formal.Cap.setF base.ipc.notif o 0 } }
 
-/-- **Wait refines `Step.wait`**, and answers the word the specification takes. -/
+/-- Wait refines `Step.wait`, and answers the word the specification takes. -/
 theorem wait_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (notes : Notes) (clock : Std.U64)
     (c h : Std.U32) (hwait : P.waitRight = 1) (hkd : KindsNamed kd)

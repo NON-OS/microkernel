@@ -7,15 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`cancel_gone` as the specification `cancelGone`.** `cgTh`, what the
-kernel `cancel_gone` leaves of one thread (`cancel_gone_ok`), read through
-`tAbs`, is the thread state `Formal.Cap.cancelGone` gives over the abstract
-tables (`cgTh_abs`), for a thread whose table entry is a table index: a
-blocked thread never sits on `NO_TABLE`, which `leave` and `close` write only
-after they reset the thread to running. And under `Formal.Cap.IpcInv`, which
-puts the slot of every blocked thread in the tables, cancelling against the state
-itself changes nothing (`cancelGone_self`): the start of `close` Delete
-loop satisfies its `Reached`.
+`cancel_gone` as the specification `cancelGone`, for threads whose table
+entry is a table index. That covers every blocked thread, since `leave` and
+`close` write `NO_TABLE` only after resetting the thread to running.
+`cancelGone_self` is what lets the start of the `close` Delete loop satisfy
+its `Reached`.
 -/
 
 import NonosExtraction.CapCoreCancelGoneRefinement
@@ -28,7 +24,7 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- **One thread through `cancel_gone`**: the kernel cancel of thread `q`,
+/-- One thread through `cancel_gone`: the kernel cancel of thread `q`,
     whose table entry `y` reads as itself, is that of the specification. -/
 theorem cgTh_abs (kd : Std.U8 → Formal.Cap.Kind) (b : Formal.Cap.St) (t : Tables) (c : Std.U64)
     (sp : List Std.U32) (q : Nat) (x : TSt) (y : Std.U32) (hy : sp[q]? = some y)
@@ -63,7 +59,7 @@ theorem cgTh_abs (kd : Std.U8 → Formal.Cap.Kind) (b : Formal.Cap.St) (t : Tabl
   | Running => rfl
   | ReplyWait s => rfl
 
-/-- **Cancelling against the state itself changes nothing** under the IPC
+/-- Cancelling against the state itself changes nothing under the IPC
     invariant: the slot of every blocked thread holds a capability. -/
 theorem cancelGone_self {P : Formal.Cap.Plat} {s : Formal.Cap.St} (J : Formal.Cap.IpcInv P s) :
     Formal.Cap.cancelGone s s.ipc = s.ipc := by
@@ -84,7 +80,7 @@ theorem cgTh_unblocked {t : Tables} {sp : List Std.U32} {q : Nat} {x : TSt}
     (h : (tAbs x).slot = none) : cgTh t sp q x = x := by
   cases x <;> simp_all [tAbs, Formal.Cap.TState.slot, cgTh]
 
-/-- **`cancel_gone` over the whole IPC state**: its result, read through
+/-- `cancel_gone` over the whole IPC state: its result, read through
     `ipcAbs`, is `Formal.Cap.cancelGone` of the state it started from, for
     an IPC state whose blocked threads each act on a table index. Threads
     past the vectors of the kernel are running in the base. -/
