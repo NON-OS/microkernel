@@ -18,5 +18,6 @@ pub(crate) mod fixture;
 mod gates;
 mod market;
 mod market_linux;
+mod row;
 
 pub(crate) use fixture::release;

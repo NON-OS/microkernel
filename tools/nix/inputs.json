@@ -9346,6 +9346,7 @@
    "userland/capsule_market/src/install_ready/market.rs",
    "userland/capsule_market/src/install_ready/pin.rs",
    "userland/capsule_market/src/install_ready/ready.rs",
+   "userland/capsule_market/src/install_ready/row.rs",
    "userland/capsule_market/src/install_ready/withdrawn.rs",
    "userland/capsule_market/src/local_keep/plain",
    "userland/capsule_market/src/logos/answer.rs",
