@@ -97,3 +97,25 @@ fn only_the_bound_name_itself_is_read_by_index() {
         self.parts = self.path.split('/')\n        a = self.parts[2]\n";
     assert!(!told(dotted, COUNTED).contains("There self"), "{}", told(dotted, COUNTED));
 }
+
+/// What 41-kv-store wrote in the last attempt of a later run, cut down,
+/// and its report: GET /kv answered 404.
+const KV: &str = "class KVHandler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        \
+    key = self.path.split('/')[-1]\n        if key == '':\n            return\n";
+const LISTED: &str =
+    ">       assert raw(srv, \"GET\", \"/kv\") == (200, {\"keys\": [\"a\", \"b\"]})\n\
+    E       AssertionError: assert (404, {'error': 'not found'}) == (200, {'keys': ['a', 'b']})\n";
+
+#[test]
+fn a_path_of_one_name_and_an_index_off_the_split_are_named() {
+    let note = told(KV, LISTED);
+    let want = "line 3, `key = self.path.split('/')[-1]`: for the /kv the test asked for, the \
+        split gives ['', 'kv'], so index 0 is the empty string before the first '/' and the \
+        names start at index 1. There split('/')[-1] is 'kv'. Read";
+    assert!(note.contains(want), "{note}");
+    let far = told(&KV.replace("[-1]", "[1][0] + x.split('/')[9]"), LISTED);
+    assert!(far.contains("There split('/')[1] is 'kv', split('/')[9] is past its end."), "{far}");
+    assert!(told(&KV.replace("[-1]", "[i]"), LISTED).contains("index 1. Read"));
+    let bare = told(&KV.replace("key = ", "").replace("return\n", "return {}[0]\n"), LISTED);
+    assert!(bare.contains("There split('/')[-1] is 'kv'.") && !bare.contains("[0] is"), "{bare}");
+}
