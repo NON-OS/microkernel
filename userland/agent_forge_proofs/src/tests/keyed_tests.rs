@@ -115,7 +115,7 @@ fn a_path_split_by_slash_is_shown_the_parts_of_the_path_asked_for() {
         ("src/counters/server.py", failed.replace("404", "500")),
         ("src/counters/server.js", failed.to_string()),
         ("src/counters/server.py", failed.replace(">  ", "   ")),
-        ("src/counters/server.py", failed.replace("/counters/hits/incr", "/counters")),
+        ("src/counters/server.py", failed.replace("/counters/hits/incr", "/")),
         ("src/counters/server.py", failed.replace("\"POST\", \"/", "\"POST\", \"/ ")),
     ] {
         assert!(!told(&[file(p, PARTS)], &r).contains("the split gives"), "{p} {r}");
