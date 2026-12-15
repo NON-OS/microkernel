@@ -54,12 +54,16 @@ pub use unreturned::unreturned;
 pub use unset::unset;
 
 /// Each such return in the written Python files, as a sentence for the
-/// next attempt; nothing when there is none.
-pub fn unread(changes: &[Change]) -> String {
+/// next attempt; nothing when there is none. When the test of `report` was
+/// refused its connection, a parameter named port with no default counts
+/// too: the caller gave it 0 (44-line-server, attempt six of a later run,
+/// `def start_server(port: int)`, called with 0 by the test).
+pub fn unread(changes: &[Change], report: &str) -> String {
+    let refused = report.contains("Connection refused");
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
-        for (name, line) in told_zero(&text) {
+        for (name, line) in told_zero(&text, refused) {
             out.push_str(&format!(
                 "\nIn {}, line {line} returns {name}, which is 0 when the caller asks for \
                  any port: the server is bound to the port the system chose, not to 0. \
@@ -75,11 +79,11 @@ pub fn unread(changes: &[Change]) -> String {
 /// (name, line) for each function with a parameter `name=0` that binds a
 /// server to `name`, never sets `name` from the bound address, and returns
 /// `name`; the line is that of the first such return.
-fn told_zero(text: &str) -> Vec<(String, usize)> {
+fn told_zero(text: &str, refused: bool) -> Vec<(String, usize)> {
     let lines: Vec<&str> = text.lines().collect();
     let mut found = Vec::new();
     for (i, line) in lines.iter().enumerate() {
-        let Some(name) = zero(line) else { continue };
+        let Some(name) = zero(line, refused) else { continue };
         let depth = indent(line);
         let (mut bound, mut read, mut ret) = (false, false, None);
         for (k, l) in lines.iter().enumerate().skip(i + 1) {
@@ -106,14 +110,16 @@ fn told_zero(text: &str) -> Vec<(String, usize)> {
     found
 }
 
-/// The parameter of a `def` line whose default is 0, when it has one.
-fn zero(line: &str) -> Option<String> {
+/// The parameter of a `def` line whose default is 0, or, when `refused`,
+/// one named port with no default.
+fn zero(line: &str, refused: bool) -> Option<String> {
     let code = line.trim();
     let code = code.strip_prefix("async ").unwrap_or(code).strip_prefix("def ")?;
     let params = code.split_once('(')?.1.rsplit_once(')')?.0;
     params.split(',').find_map(|p| {
-        let (name, default) = p.split_once('=')?;
+        let (name, default) = p.split_once('=').unwrap_or((p, ""));
         let name = name.split(':').next()?.trim();
-        (default.trim() == "0" && !name.is_empty()).then(|| name.to_string())
+        let zero = default.trim() == "0" || (refused && default.is_empty() && name == "port");
+        (zero && !name.is_empty()).then(|| name.to_string())
     })
 }

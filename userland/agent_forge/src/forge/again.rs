@@ -54,7 +54,7 @@ pub fn red(
         said => raiser(change, report).unwrap_or_else(|| said.to_string()),
     };
     let (hidden, bash, kept) = (shadows(change), bashisms(change), rebound(change));
-    let (shut, zero, deep) = (closed(change), unread(change), nested(change, report));
+    let (shut, zero, deep) = (closed(change), unread(change, report), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
     let (keys, extra, owned) = (keyed(change, report), items(report), owned(change));

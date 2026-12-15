@@ -39,7 +39,7 @@ const LINESRV: &str = "def start_server(port=0):\n    if port == 0:\n        \
 
 #[test]
 fn a_port_returned_as_given_is_named() {
-    let note = unread(&[file("src/linesrv/server.py", LINESRV)]);
+    let note = unread(&[file("src/linesrv/server.py", LINESRV)], "");
     assert!(note.contains("In src/linesrv/server.py, line 9 returns port"), "{note}");
     assert_eq!(note.matches("returns port").count(), 1);
     let told = red(&[file("src/linesrv/server.py", LINESRV)], &Applied::default(), "", "", None);
@@ -50,10 +50,10 @@ fn a_port_returned_as_given_is_named() {
 fn a_socketserver_on_a_typed_port_is_named_too() {
     let typed = "async def serve(host, port: int = 0):\n    \
         srv = socketserver.TCPServer((host, port), H)\n    return port, srv.shutdown\n";
-    assert!(unread(&[file("src/s.py", typed)]).contains("line 3 returns port"));
+    assert!(unread(&[file("src/s.py", typed)], "").contains("line 3 returns port"));
     let other_read = "def start(port=0):\n    s.bind(('', port))\n    \
         addr = s.getsockname()\n    return s.fileno(), port\n";
-    assert!(unread(&[file("src/t.py", other_read)]).contains("line 4 returns port"));
+    assert!(unread(&[file("src/t.py", other_read)], "").contains("line 4 returns port"));
 }
 
 #[test]
@@ -71,8 +71,8 @@ fn a_port_read_back_or_not_returned_or_not_bound_is_fine() {
     let [call, args] = ["return Server().start_server(port)", "return Server(H, port, True)"]
         .map(|r| file("src/b.py", &format!("def start_server(port=0):\n    {r}\n")));
     let quiet = [read, address, other, unbound, ports, fixed, next].map(|t| file("src/a.py", t));
-    assert_eq!(unread(&[quiet.as_slice(), &[call, args]].concat()), "");
-    assert_eq!(unread(&[file("src/a.sh", LINESRV)]), "");
+    assert_eq!(unread(&[quiet.as_slice(), &[call, args]].concat(), ""), "");
+    assert_eq!(unread(&[file("src/a.sh", LINESRV)], ""), "");
 }
 
 /// What 42-todo-api wrote in attempt six of a later run, cut to the call.
