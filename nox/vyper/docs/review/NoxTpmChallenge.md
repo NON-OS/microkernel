@@ -49,7 +49,7 @@ Note (a property to state, no change).
 
 The seed was the hash of the first block of the epoch, and the weights it
 lands on are fixed before that block exists. Whoever builds the block,
-not only a validator, can try hashes off chain and publish one that
+a validator or anyone else, can try hashes off chain and publish one that
 draws the machine it wants: away from its own fakes, or onto a machine
 of another party (T2). The independent review drew chosen machines of 27
 in 2 to 79 hashes. The bound, what the lever is worth to a fake and to a

@@ -90,8 +90,8 @@ starts with `0xef` in the plan and the constructor.
 
 ### S6 (Low) At 2^30 transfers the pool closes with what it holds
 
-No record can name index 2^30, so withdrawals stop too, not only
-deposits. Fix: state it, or let a full pool pay out without an insert.
+No record can name index 2^30, so deposits and
+withdrawals both stop. Fix: state it, or let a full pool pay out without an insert.
 
 ### S7 (Low) No measured proof fits the pool
 

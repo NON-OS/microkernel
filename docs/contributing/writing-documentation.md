@@ -46,7 +46,7 @@ flowchart LR
 - **People by role.** The person using a NØNOS machine is "the user"; the
   person who installs or administers it is "the administrator". Release
   steps name a role: "the release signer", "the deployer". Never "the
-  owner" for a person and never "we", "our" or "us". "Owner" stays only as
+  owner" for a person and never `we`, `our` or `us`. "Owner" stays only as
   a technical term: the TPM owner hierarchy, the owner process of a capability,
   the ACPI owner.
 - **No particular machines.** A page names hardware by model and class
@@ -72,14 +72,14 @@ with the specific fact.
 
 | Avoid | Write instead |
 |---|---|
-| delve, dive into, explore | the verb for what the reader does: read, run, measure |
-| robust, seamless, powerful, cutting-edge, state-of-the-art | the measured property, with its number |
-| leverage, utilize, facilitate | use, let, allow |
-| crucial, pivotal, vital, key (as an adjective) | say why it matters, once |
-| comprehensive, holistic, end-to-end (as praise) | list what is covered |
-| it is important to note, it is worth noting | state the fact |
-| not only ... but also | two plain sentences |
-| in summary, in conclusion, overall | end the page when the content ends |
+| `delve`, `dive into`, `explore` | the verb for what the reader does: read, run, measure |
+| `robust`, `seamless`, `powerful`, `cutting-edge`, `state-of-the-art` | the measured property, with its number |
+| `leverage`, `utilize`, `facilitate` | use, let, allow |
+| `crucial`, `pivotal`, `vital`, `key` (as an adjective) | say why it matters, once |
+| `comprehensive`, `holistic`, `end-to-end` (as praise) | list what is covered |
+| `it is important to note`, `it is worth noting` | state the fact |
+| `not only ... but also` | two plain sentences |
+| `in summary`, `in conclusion`, `overall` | end the page when the content ends |
 | serves as, stands as, plays a role in | is, does |
 | ensures, guarantees (without a proof) | checks, refuses, or the proof that shows it |
 | groups of three adjectives | one precise word |

@@ -14,7 +14,7 @@ waits for the desktop, opens the City from the Terminal and leaves it on
 Watch over the 16-agent recorded log. A Terminal opens on its street, so
 the gate first steps into its console with Ctrl+` and waits for the
 `[WORLD] stepped: the shell in front` line (`console.py`) before it types
-`city`; the showcase opens every app the same way. After `--warm` seconds (120) it
+`city`; the `--showcase` run opens every app the same way. After `--warm` seconds (120) it
 takes two `[CITY-FT]` lines `--window` seconds (300) apart and writes:
 
 - `per_second`: paints over the milliseconds the City spent painting, by
@@ -76,7 +76,7 @@ megacity, the Blueprint schematic), pressing D between them. The shots are
 `shots-<look>-<size>.png` beside `--out`; the key line on each names its
 look.
 
-## Showcase
+## The `--showcase` run
 
     tools/nonos-city-gate --showcase --size 1920x1080 --out gate/showcase
     tools/kvm-host/city-showcase.sh <commit> --apps=files,settings,lock --text-size=largest
