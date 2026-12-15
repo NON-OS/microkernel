@@ -173,8 +173,4 @@ theorem idxOk_put_none {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x
       · exact Or.inl rfl
     exact O.acyc y (descV_of_cleared cl hy)
 
-/-- **Emptying a leaf keeps the index well-formed.** -/
-theorem idxOk_put_leaf {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x = some p)
-    (_hleaf : (lnk t x).first = none) : IdxOk (putV t x none) := idxOk_put_none O hp
-
 end NonosExtraction.CapCoreView

@@ -692,7 +692,7 @@ theorem ipcinv_threadLeave {P : Plat} {s : St} {t : Pid} (J : IpcInv P s) :
 
 /-! ### Every reachable state -/
 
-theorem ipcinv_step {P : Plat} {s s' : St} (_I : Inv P s) (J : IpcInv P s) (st : Step P s s') :
+theorem ipcinv_step {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s') :
     IpcInv P s' := by
   cases st with
   | create c o kind r h _ _ hl =>
@@ -751,7 +751,7 @@ theorem ipcinv_step {P : Plat} {s s' : St} (_I : Inv P s) (J : IpcInv P s) (st :
 theorem ipcinv_reachable {P : Plat} {s : St} (h : Reachable P s) : IpcInv P s := by
   induction h with
   | boot => exact ipcinv_init P
-  | step hr st ih => exact ipcinv_step (inv_reachable hr) ih st
+  | step hr st ih => exact ipcinv_step ih st
 
 /-! ### What the invariant gives -/
 

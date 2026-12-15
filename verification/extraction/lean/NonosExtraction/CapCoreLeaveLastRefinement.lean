@@ -19,7 +19,7 @@ there, and the specification premises at `hm` follow from those at the
 start, through `threadLeavePost`.
 
 The premises beyond `leave_post`, by name:
-* `hinv`, `J`: `Formal.Cap.Inv` and `IpcInv` of the start.
+* `J`: `IpcInv` of the start.
 * `hblk`, `G`, `hL`, `hclk`, `hg`: as for `close_refines`, at the start.
 * `hsp`, `hlive`: the leaving thread acts on the table of the group, which is
   live.
@@ -71,7 +71,6 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
       (tAbs x).slot ≠ none → spaceAbs h.tables.length q y = y.val)
     (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
     (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -102,7 +101,7 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     simp only [lvHeld]; rw [a1, a2]; exact e
   -- The first step: the thread leaves, and the facts close needs after it.
   obtain ⟨step1, F1, F2, F3, F4⟩ := leave_post_facts P (absI kd base h.tables h.ipc h.clock)
-    tid.val group.val hinv J hsp hlive hlead hown hin
+    tid.val group.val J hsp hlive hlead hown hin
   -- Kernel facts where close starts.
   obtain ⟨-, -, -, a4, -, -, a7, -⟩ :=
     abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea

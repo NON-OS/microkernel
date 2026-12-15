@@ -6,7 +6,8 @@ nothing beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 ### F1. A received badge was minted by a holder of the unbadged capability: proved
 
-`formal/Formal/Cap/Badge.lean`: `ipc_badge_auth`, stated as reviewed, over the
+`formal/Formal/Cap/Badge.lean`: `ipc_badge_auth`, for every capability and so for
+every badged endpoint or notification capability, over the
 invariant `BadgeInv` (every derivation link points at a capability with the
 same badge or none), preserved by every step (`badge_step`, `badge_reachable`).
 Axioms: propext, Quot.sound or fewer.

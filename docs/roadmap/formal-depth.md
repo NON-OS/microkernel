@@ -33,7 +33,7 @@ Theorems:
 
 - `Inv P s` is preserved by every `Step`.
 - `as_isolation`: a user frame is mapped into an address space only through a MemoryObject capability whose holder could map it.
-- `ipc_badge_auth`: a received badge was minted by the holder of the unbadged parent. Proved in `Formal/Cap/Badge.lean` for every reachable state: the derivation links of a badged capability reach, through capabilities to the same object with the same badge, one whose parent is unbadged or absent.
+- `ipc_badge_auth`: a received badge was minted by the holder of the unbadged parent. Proved in `Formal/Cap/Badge.lean` for every reachable state: the derivation links of every capability, badged or not, reach, through capabilities to the same object with the same badge, one whose parent is unbadged or absent.
 - `sched_priority_bound`: the band of a thread never exceeds the maximum of its setter.
 
 Size: 1 to 1.5 person-years.

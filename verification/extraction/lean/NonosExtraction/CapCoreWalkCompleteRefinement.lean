@@ -89,7 +89,7 @@ theorem walk_loop_complete (t : Tables) (a : SlotRef) (slots fuel : Std.Usize)
           have hpx' : parV (putV w c none) c = none := by rw [parV_putV_none hcc, if_pos rfl]
           have hpc : p ≠ c := fun e => Ow.acyc c (DescV.child (e ▸ hp))
           have := phi_up (t0 := t) Ow.acyc hleaf hcd hp hpx' hu hc
-          refine ⟨trivial, idxOk_put_leaf Ow hp hfirst, cleared_put hclw hcd, ?_, (fun h => by cases h),
+          refine ⟨trivial, idxOk_put_none Ow hp, cleared_put hclw hcd, ?_, (fun h => by cases h),
             fun _ => ⟨?_, by scalar_tac⟩, by simp; omega⟩
           · intro y hy hty
             rw [cell_putV_none hcc] at hy

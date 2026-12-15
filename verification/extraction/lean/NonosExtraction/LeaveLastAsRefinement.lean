@@ -75,7 +75,6 @@ theorem leave_last_as (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       (tAbs x).slot ≠ none → spaceAbs h.tables.length q y = y.val)
     (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
     (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -93,7 +92,7 @@ theorem leave_last_as (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       Formal.Cap.StepAs P s
         (absI kd (closeBase (leaveBase base tid.val) group.val) h'.tables h'.ipc h'.clock)
         (.exit group.val) := by
-  rcases leave_last_refines P kd base h h' group key tid S hL ht hg hn hpast hblk G h64 hclk hinv J
+  rcases leave_last_refines P kd base h h' group key tid S hL ht hg hn hpast hblk G h64 hclk J
     hsp hlive hlead hown hin hstep with hs | r
   · have hm := threadLeave_mask hs group.val
     rw [dead_mask kd _ _ _ _ group (leave_kills kd base h h' group key tid S ht hn hpast

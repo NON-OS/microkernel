@@ -56,7 +56,7 @@ theorem view_out {P : Plat} {D : Pid → Prop} {s t t' : St} (V : View D s t) (I
     (ha : ¬ D a) (S : Sep t D) (M : MapSep t D) (O : Owned t D)
     (N : ∀ q, D q → Fresh t q → Fresh t' q) : View D s t' := by
   have KP := local_respect I J K hb (apart_of_sep S ha)
-  have J' := ipcinv_step I J st
+  have J' := ipcinv_step J st
   have fr : ∀ u, D (t.ipc.space u) → t.maskOf (t.ipc.space u) = none → Fresh t u ∧ Fresh t' u :=
     fun u hu hl => by
       have e : t.ipc.space u = u := Classical.byContradiction fun n => (K u n).1 hl

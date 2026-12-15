@@ -94,7 +94,6 @@ theorem leave_last_objects (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
     (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
     (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -104,7 +103,7 @@ theorem leave_last_objects (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
     h'.objects = h.objects := by
   obtain ⟨H, hc, G', hclk', J', hacts', -, -, a5, -⟩ := leave_last_close P kd base h h' group key
-    tid S ht hn hpast G hclk hinv J hsp hlive hlead hstep
+    tid S ht hn hpast G hclk J hsp hlive hlead hstep
   rw [close_objects P kd _ H h' group key G' h64 hclk' J' hacts' hc, a5]
 
 theorem created_bases (base : Formal.Cap.St) (S : Nat → Nat → Prop) (t p o v c : Nat) :

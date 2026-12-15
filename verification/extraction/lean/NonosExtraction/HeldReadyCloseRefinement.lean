@@ -51,7 +51,6 @@ theorem leave_last_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
     (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
     (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -62,9 +61,9 @@ theorem leave_last_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
     MakeReady h' (closeBase (leaveBase base tid.val) group.val) S :=
   ready_frame r
-    (leave_last_len P kd base h h' group key tid SH ht hn hpast G h64 hclk hinv J hsp hlive hlead
+    (leave_last_len P kd base h h' group key tid SH ht hn hpast G h64 hclk J hsp hlive hlead
       r.1 hstep)
-    (leave_last_objects P kd base h h' group key tid SH ht hn hpast G h64 hclk hinv J hsp hlive
+    (leave_last_objects P kd base h h' group key tid SH ht hn hpast G h64 hclk J hsp hlive
       hlead hstep)
     (((created_bases (leaveBase base tid.val) S 0 group.val 0 0 0).2.2.1).trans
       (created_bases base S tid.val 0 0 0 0).1)

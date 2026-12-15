@@ -109,7 +109,7 @@ theorem qsIn_get {v : alloc.vec.Vec Queue} {n : Nat} (Q : QsIn v n) {i : Nat} (h
   Q i _ (List.getElem?_eq_getElem hi)
 
 theorem unlink_body (nx : alloc.vec.Vec (Option Std.U32)) (qs : alloc.vec.Vec Queue) (n : Nat)
-    (hl : nx.val.length = n) (L : LinksIn nx n) (Q : QsIn qs n) (ep : Std.U64) (p : Std.U32)
+    (L : LinksIn nx n) (Q : QsIn qs n) (ep : Std.U64) (p : Std.U32)
     (st : Option Std.U32 × Option Std.U32) (hi : UlInv n st) (r)
     (e : capabilities.core.ipc.cancel.unlink_loop.body nx qs ep p st.1 st.2 = ok r) :
     match r with | .done y => UlPost nx qs n y | .cont st' => UlInv n st' := by
@@ -198,7 +198,7 @@ theorem unlink_shape (ipc r : Ipc) (ep : Std.U64) (p : Std.U32) (S : IpcShape ip
     unfold capabilities.core.ipc.cancel.unlink_loop at el
     have post := loop_partial _ (UlInv ipc.th.length) (UlPost ipc.next ipc.queues ipc.th.length)
       (fun st hst r er => by
-        have := unlink_body ipc.next ipc.queues ipc.th.length hl L Q ep p st hst r er
+        have := unlink_body ipc.next ipc.queues ipc.th.length L Q ep p st hst r er
         cases r <;> exact this)
       (q.head, none) (v, v1)
       ⟨fun x hx => by

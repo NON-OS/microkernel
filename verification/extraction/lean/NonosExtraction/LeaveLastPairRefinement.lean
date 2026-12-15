@@ -50,7 +50,6 @@ structure LeftLast (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base
   good : Good P kd h.tables
   w64 : System.Platform.numBits = 64
   clk : h.clock.val + 4096 ≤ U64.max
-  inv : Inv P (absI kd base h.tables h.ipc h.clock)
   ipc : IpcInv P (absI kd base h.tables h.ipc h.clock)
   space : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val
   live : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none
@@ -73,7 +72,7 @@ theorem left_last_does (L : LeftLast P kd base h group key tid h') :
       StepAs P s (absI kd (closeBase (leaveBase base tid.val) group.val) h'.tables h'.ipc h'.clock)
         (.exit group.val) :=
   leave_last_as P kd base h h' group key tid L.shape L.len L.tid_lt L.group_lt L.room L.past L.blk
-    L.good L.w64 L.clk L.inv L.ipc L.space L.live L.lead L.own L.inbox L.call
+    L.good L.w64 L.clk L.ipc L.space L.live L.lead L.own L.inbox L.call
 
 /-- **The last leave of a group outside `D` extends the first of two paired runs.** -/
 theorem leave_last_paired_left {s0 t0 t1 : St}

@@ -75,7 +75,7 @@ theorem leave_last_runs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   have hclk' : m.clock.val + 4096 ≤ U64.max := by
     rw [← hm]; show h1.clock.val + 4096 ≤ _; rw [a2]; exact hclk
   obtain ⟨step1, F1, F2, F3, F4⟩ := leave_post_facts P (absI kd base h.tables h.ipc h.clock)
-    tid.val group.val hinv J hsp hlive hlead hown hin
+    tid.val group.val J hsp hlive hlead hown hin
   have J' : Formal.Cap.IpcInv P (absI kd (leaveBase base tid.val) m.tables m.ipc m.clock) := by
     rw [hme]; exact F1
   have hg' : group.val < m.ipc.th.val.length := by rw [lth]; exact hg
