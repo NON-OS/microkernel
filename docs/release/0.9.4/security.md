@@ -9,7 +9,7 @@ Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| SEC-1 | a threat model for each part: kernel, boot chain, the thought, Memory, the Mesh, the bot, the Agora, the M5 | release | open |
+| SEC-1 | a threat model for each part: kernel, boot chain, the thought, Memory, the Mesh, the bot, the Agora, the M5 | release | in progress: the Agora is written, [agora-threats.md](../../security/agora-threats.md), each attack with its defence, its code and the test that fails without it; the other parts open |
 | SEC-2 | every trust-path change reviewed within hours, the review recorded with the commit | release | built |
 | SEC-3 | fuzzing continuous on every parser and device boundary; the target list checked against the parsers in the tree | release | open |
 | SEC-4 | fuzz crashes triaged within a day; each fixed or a row in holes.md | release | open |
