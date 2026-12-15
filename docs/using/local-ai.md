@@ -19,7 +19,7 @@ Not tested in this release.
 
 These rules are the help of the Terminal itself for `qwen`; `help qwen` prints them.
 
-`Qwen` in the dock or the Launchpad opens the same window on the default tier, and a toast says when the tier is a default rather than your choice.
+A `Qwen` tile opens the same window on the default tier, with a toast when the tier is a default rather than your choice, but only on the dock and the Launchpad, which no image builds ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")).
 
 The default tier, when you name none, is chosen in this order:
 
@@ -89,7 +89,7 @@ qwen vl-2b What colour is this picture? Answer in one word. < red.png
 ```
 
 - FILE is one PNG or JPEG, named by its ending (`.png`, `.jpg`, `.jpeg`), at most 1 MiB with the question, and 4096 pixels on a side at most. Anything else is refused before a model loads, with a sentence saying why.
-- One image a question, and only in the Terminal: opened from the dock or the Store, `vl-2b` is a text chat in its window (not booted in this release).
+- One image a question, and only in the Terminal: opened in a window or from the Store, `vl-2b` is a text chat in its window (not booted in this release).
 - The image is read from your files, handed to the model on its stdin, and kept nowhere: it goes when the chat ends. The model, like every tier, has no network.
 - Only `vl-2b` reads images. A `<` in the question of any other tier is part of the question.
 
@@ -152,7 +152,7 @@ The code behind each section, at the commit in the footer.
 
 - Start a chat
   - The `qwen` rules: `HELP` in [`userland/capsule_terminal/src/command/builtin/qwen/help.rs:20-53`](../../userland/capsule_terminal/src/command/builtin/qwen/help.rs#L20-L53 "HELP").
-  - The dock and Launchpad window: `open` in [`userland/capsule_desktop_shell/src/apps_off/qwen/run.rs:36-65`](../../userland/capsule_desktop_shell/src/apps_off/qwen/run.rs#L36-L65 "open").
+  - The window of a `Qwen` tile: `open` in [`userland/capsule_desktop_shell/src/apps_off/qwen/run.rs:36-65`](../../userland/capsule_desktop_shell/src/apps_off/qwen/run.rs#L36-L65 "open").
   - The default tier order: `resolve` in [`userland/capsule_model_fetch/src/default_tier.rs:68-70`](../../userland/capsule_model_fetch/src/default_tier.rs#L68-L70 "resolve"), the rule itself `resolve_in` in [`userland/capsule_model_fetch/src/default_tier/rule.rs:23-46`](../../userland/capsule_model_fetch/src/default_tier/rule.rs#L23-L46 "resolve_in").
 - How it runs, and why it is offline
   - The three `qwenchat` builds: `userland/linux_userland/Userland.mk`.

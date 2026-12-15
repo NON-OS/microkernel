@@ -65,5 +65,5 @@ Network access is a capability like any other: a program reaches `net.sockets` o
 ## See also
 
 - [libc and the Rust runtimes](../libc.md): `nonos_libc`, `nonos_runtime` and the SDK of `no_std` capsules.
-- [Shipping an app](../shipping-an-app.md): a windowed app, from its crate to a tile on the dock.
+- [Shipping an app](../shipping-an-app.md): a windowed app, from its crate to a row the shell opens by name.
 - [Manifests and capabilities](../manifests-and-capabilities.md): how the capability word is fixed.

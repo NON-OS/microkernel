@@ -3,7 +3,7 @@
 `jsonxf` 1.1.1 from crates.io (https://github.com/gamache/jsonxf) pretty-prints or minimizes JSON.
 This directory holds only the capsule declaration that packages the upstream binary for NONOS; the
 source lives in `userland/upstream-src/jsonxf`. It is for someone at the terminal piping JSON
-through a formatter, who reaches it from the terminal or the desktop launchpad.
+through a formatter, who reaches it from the terminal.
 
 ## Role
 
@@ -42,7 +42,8 @@ Endpoints: service `service:4906:tool.jsonxf`, reply `reply:4907:endpoint.tool.j
 There is no IPC protocol of its own: the capsule runs upstream `main` with an argv. The terminal
 maps the typed name `jsonxf` to service `tool.jsonxf`
 (`userland/capsule_terminal/src/command/builtin/tool.rs`), calls `mk_tool_run`, and attaches the
-child to its tty so it feeds stdin and drains stdout. The desktop launchpad lists the same service
+child to its tty so it feeds stdin and drains stdout. The Launchpad of a `desktop-dock` build lists the same service, and no image
+turns that feature on (`userland/capsule_desktop_shell/Capsule.mk:33-40`); the service is listed
 in `userland/capsule_desktop_shell/src/state/tool_apps.rs`. Files the tool opens go through the std
 layer in `toolchain/nonos-std/sys/fs/nonos`, which asks the vfs capsule over IPC.
 

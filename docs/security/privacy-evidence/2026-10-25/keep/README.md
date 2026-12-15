@@ -9,7 +9,7 @@
 | Install, before the fix | 60: 59 from vfs_pool, 1 from input_router | the vfs lines start after `[ZS] keeping turned on`; the install stopped at -110 on an NVMe fault fixed separately (`pre-install-09-stopped.png`) |
 | Install, fixed | 0 | keeping turned on; installed, every sector read back (`install-09-installed.png`) |
 | Amnesic, fixed | 0 | setup with the defaults, then ten minutes on the desktop; keeping never turned on (`amnesic-30-desktop.png`) |
-| Kept, boot A, fixed | 0 | setup in Install mode; Settings opened from the dock, the timezone raised from 0 to +3, the clock moved from 18:49 to 21:49 (`keepA-22-settings.png`, `keepA-23-timezone-3.png`); no `[VFS] refused persist`; Power Off went through the wipe |
+| Kept, boot A, fixed | 0 | setup in Install mode; Settings opened from the dock of that build (no image now builds it, [`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../../../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")), the timezone raised from 0 to +3, the clock moved from 18:49 to 21:49 (`keepA-22-settings.png`, `keepA-23-timezone-3.png`); no `[VFS] refused persist`; Power Off went through the wipe |
 | Kept, boot A2, fixed | 0 from vfs; 1 later, from the desktop indicators | setup skipped, keeping turned on by the restore, the clock three hours ahead of UTC (`keepA2-10-desktop.png`) |
 
   After boot A the stick held `/nonos/settings/values`, 129 bytes, with the timezone at 3. Before the fix that write was refused every time, so no Settings change made after setup was kept.

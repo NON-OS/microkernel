@@ -6,7 +6,7 @@ A NONOS program from outside the catalogue comes as one signed file whose name e
 
 ### Put the file in /pkgs
 
-The Launchpad offers each `.nonos` file in the folder `/pkgs` as a tile, named after the file without `.nonos`. The desktop looks in `/pkgs` again each time the file store changes. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, directly when Direct is the default network and over Tor otherwise ([The network a command uses](terminal-built-in-commands.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
+`/pkgs` is the folder for package files. A Launchpad tile for each file there, with an `Install package?` panel, is built only with the Cargo feature `desktop-dock`, which no image turns on ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")), so every image installs from the Terminal. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, directly when Direct is the default network and over Tor otherwise ([The network a command uses](terminal-built-in-commands.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
 
 ```sh
 mkdir /pkgs
@@ -14,17 +14,6 @@ pull example.org/apps/hello.nonos /pkgs/hello.nonos
 ```
 
 Not tested in this release.
-
-### Install from the Launchpad
-
-Open the Launchpad and click the package tile. The desktop asks the installer to check the file, and shows `Install package?` with what the kernel verified:
-
-- the name it installs under, which is the last part of its namespace, never the file name;
-- the namespace, for example `com.example.gui_demo`;
-- its tier, `NONOS-enrolled` for a namespace under `systems.nonos`, otherwise `Publisher-signed`;
-- every [capability](../overview/glossary-boot-root-record.md#capability) it would hold. When the list does not fit, the last line reads `! caps hidden - do not approve`.
-
-`Approve` installs it, and the notices say `installing <name>`, then `installed <name>`. `Cancel`, `Esc` or a click outside the panel installs nothing. The file stays in `/pkgs` afterwards; delete it when you no longer need it.
 
 ### Install from the Terminal
 
@@ -68,11 +57,11 @@ The four parts go to `/capsules/<name>.elf`, `<name>.manifest.bin`, `<name>.nono
 
 ### Running it
 
-An installed package gets its own Launchpad tile under its name. Each click on that tile asks `Launch third-party app?`, with the note `Its signature is checked as it loads; it gets only its manifest permissions.` `Approve` has the installer load it, and the kernel runs its checks again before it starts; if it is already running, its window comes forward. The Terminal `install <name>` starts it without the question.
+An installed package opens when its name is typed in a Terminal, and the desktop first asks `Launch third-party app?` ([`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs:37-38`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs#L37-L38 "pending_consent")), with the note `Its signature is checked as it loads; it gets only its manifest permissions.` `Approve` has the installer load it, and the kernel runs its checks again before it starts; if it is already running, its window comes forward. The Terminal `install <name>` starts it without the question.
 
 ### When a package is refused
 
-The Launchpad shows `Package: ` and the reason, and `pkg` prints its own line:
+`pkg` prints the Terminal line. The Launchpad line is the `Package: ` notice of a package tile, on a `desktop-dock` build only:
 
 | Launchpad | Terminal | When |
 |---|---|---|
@@ -120,8 +109,8 @@ The code behind each section, at the commit in the footer.
   - What the installer does: `userland/capsule_installer/README.md`.
   - The images that carry it: `nonos-capsule-installer` in the `microkernel-desktop-base` list in `Cargo.toml`, dropped from the air-gapped profile by `networkFeatures` in [`tools/nix/config.nix:50-58`](../../tools/nix/config.nix#L50-L58 "networkFeatures").
 - Put the file in /pkgs
-  - The tiles: `refresh` in [`userland/capsule_desktop_shell/src/server/packages.rs:28-45`](../../userland/capsule_desktop_shell/src/server/packages.rs#L28-L45 "refresh").
-- Install from the Launchpad
+  - The tiles of a `desktop-dock` build: `refresh` in [`userland/capsule_desktop_shell/src/server/packages.rs:28-45`](../../userland/capsule_desktop_shell/src/server/packages.rs#L28-L45 "refresh").
+- The Launchpad of a `desktop-dock` build
   - The `Install package?` panel: `begin` in [`userland/capsule_desktop_shell/src/server/handlers/pkg_install.rs:21-31`](../../userland/capsule_desktop_shell/src/server/handlers/pkg_install.rs#L21-L31 "begin").
   - The hidden-caps line: `TRUNCATED` in [`userland/capsule_desktop_shell/src/render/pkg_consent.rs:20`](../../userland/capsule_desktop_shell/src/render/pkg_consent.rs#L20 "TRUNCATED").
 - Install from the Terminal
@@ -136,7 +125,7 @@ The code behind each section, at the commit in the footer.
   - The four parts' names: `EXTS` in [`userland/capsule_installer/src/server/handlers/pkg_paths.rs:23`](../../userland/capsule_installer/src/server/handlers/pkg_paths.rs#L23 "EXTS").
   - Written to the disk store when data is kept: `may_persist` in [`userland/capsule_vfs/src/server/handlers/store_install.rs:62`](../../userland/capsule_vfs/src/server/handlers/store_install.rs#L62 "may_persist").
 - Running it
-  - The launch question: `Target::Installed` in [`userland/capsule_desktop_shell/src/server/handlers/launchpad_launch.rs:39-44`](../../userland/capsule_desktop_shell/src/server/handlers/launchpad_launch.rs#L39-L44 "Installed").
+  - The launch question for a name typed in a Terminal: `installed` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs:32-38`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs#L32-L38 "installed").
 - When a package is refused
   - The refusal lines: `package` in [`userland/capsule_desktop_shell/src/state/says/refusals.rs:23-34`](../../userland/capsule_desktop_shell/src/state/says/refusals.rs#L23-L34 "package") and `error` in [`userland/capsule_terminal/src/command/builtin/nox/pkg/emit.rs:38-46`](../../userland/capsule_terminal/src/command/builtin/nox/pkg/emit.rs#L38-L46 "error").
 
@@ -145,7 +134,7 @@ The code behind each section, at the commit in the footer.
 - [Local AI](local-ai.md)
 - [Linux programs](linux-programs.md)
 - [Privacy networks](privacy-network.md)
-- [The desktop](desktop.md#the-launchpad)
+- [The desktop](desktop.md#opening-apps)
 - [Files](files.md)
 - [First boot](../install/first-boot.md)
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md)

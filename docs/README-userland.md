@@ -29,7 +29,7 @@ Part of [NONOS documentation](README.md).
 - [Writing an app](userland/writing-an-app.md): a windowed app on
   `nonos_app_skeleton` and its host tests, step by step on `capsule_hello`.
 - [Shipping an app](userland/shipping-an-app.md): the steps from an app crate to
-  a signed image and a tile on the dock and the Launchpad.
+  a signed image and a row the shell opens by name.
 - [Design system](userland/design-system/README.md): the theme colours, widgets
   and display scale every app draws with, and how the person theme reaches
   every app.

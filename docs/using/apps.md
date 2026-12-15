@@ -4,7 +4,7 @@ How to use Editor, Calculator and Processes: what each does, its keys, what it k
 
 ## The three apps
 
-Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) with a tile on the dock and on the Launchpad. All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
+Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) that opens when its label, `editor`, `calculator` or `processes`, is typed in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
 
 | App | Service | Required capabilities | What it keeps |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) with a til
 
 The required capabilities make up each app [capability word](../overview/glossary-boot-root-record.md#capability-word). All three hold CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate. Editor adds FileSystem, which the [file store](../overview/glossary-dma-pool.md#file-store) requires of every caller. Processes adds ProcessControl, which lets it read every field of every row of the process table and end other processes. None of them holds Network. An image built with `capsule-serial-debug` (standard, qemu and dev, not hardened or air-gapped) also grants each app Debug, its optional capability `0x100`, so it can write log lines to the serial console.
 
-First-boot setup can turn Editor and Calculator off. Processes has no switch. A click on an app that setup turned off shows a notice ending `turned off at setup`. The other dock apps are on [The desktop](desktop.md).
+First-boot setup can turn Editor and Calculator off. Processes has no switch. Asking for an app that setup turned off shows a notice ending `turned off at setup`. The other apps are on [The desktop](desktop.md).
 
 ## Editor
 
@@ -130,7 +130,7 @@ In Programmer mode `a` to `f` are hex digits, as on its keypad, never memory or 
 
 ## Processes
 
-Processes shows every process the kernel runs, with its CPU share, memory, capabilities and state, and it can end one. Open it from the dock, from Help then Processes on the menu bar, or with `Ctrl+Alt+Esc` from any window, even one that takes every key. It reads the process table again once a second.
+Processes shows every process the kernel runs, with its CPU share, memory, capabilities and state, and it can end one. Open it from Help then Processes on the menu bar ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:59`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L59 "HELP_ITEMS")), or with `Ctrl+Alt+Esc` from any window, even one that takes every key. It reads the process table again once a second.
 
 It has six screens: Overview, Processes, CPU, Memory, Authority and Security. Overview and Processes show the table beside an inspector for the selected process. The other four are views of the same reading.
 
@@ -195,7 +195,7 @@ Image Viewer and Clock are in no image that a build profile makes: no profile tu
 
 The desktop still names Image Viewer, so you can meet it:
 
-- The Launchpad has an `Image Viewer` tile, and a click on a picture on the desk (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`) asks for it. The kernel has no window it can open for `app.image_viewer` and answers ENOENT, so the notice reads `Image Viewer is not running; it has one window`. If setup turned the Media apps off, it reads `Image Viewer turned off at setup` instead.
+- `image-viewer` typed in a Terminal, and a click on a picture on the desk (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`) asks for it. The kernel has no window it can open for `app.image_viewer` and answers ENOENT, so the notice reads `Image Viewer is not running; it has one window`. If setup turned the Media apps off, it reads `Image Viewer turned off at setup` instead.
 - Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows the bytes of a picture as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
 
 Clock has no tile anywhere, so nothing leads to it. The date and time on the menu bar are drawn by the desktop shell itself.

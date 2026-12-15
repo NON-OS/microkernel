@@ -4,8 +4,9 @@ The screens of the desktop, drawn on the host through the shipping code before a
 boot. It mounts these whole by `#[path]`:
 - About (`capsule_about/src/about`);
 - the terminal (`capsule_terminal/src`);
-- the desktop shell (`capsule_desktop_shell/src`): its menubar, dock and desk
-  painted by its own `paint_chrome` over a context its own `build_context`
+- the desktop shell (`capsule_desktop_shell/src`): its menubar and desk, and
+  the dock only in the `desktop-dock` lane (`Cargo.toml:93-95`), as no image
+  builds the dock (`../capsule_desktop_shell/Capsule.mk:33-40`), painted by its own `paint_chrome` over a context its own `build_context`
   makes;
 - the wallpaper capsule decode and cover-scale, over the first wallpaper of the catalog;
 - the placement of the window manager (`cascade`, `clamp_to_display`).
@@ -30,7 +31,7 @@ prove layout and rendering only, never the values shown.
 - it holds a key that changes only the input line to repainting that row,
   pixel for pixel what a whole repaint draws (`terminal_damage.rs`);
 - it composes whole screens as the compositor stacks them (wallpaper, desk,
-  window, chrome), checking the menubar and dock are drawn and that no
+  window, chrome), checking the menubar, and in the `desktop-dock` lane the dock, are drawn and that no
   chrome pixel lands on the window;
 - it reads the Display ring of About off the frame.
 

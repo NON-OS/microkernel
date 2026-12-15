@@ -12,7 +12,7 @@ Manager onto shared widgets. Round 2 moves every remaining app onto shared widge
 | 2 | the version 2 widgets, smallest first: Column, Checkbox, Radio, IconButton, Tooltip, Toast, Menu, Dialog, Table | each app step needs some of them ([Widgets, version 2](widgets-v2.md)) |
 | 3 | Clock, About, Snake, Calculator, App Store, Settings, Image viewer, mdview | small; they prove the version 2 widgets |
 | 4 | File manager, the tables of Process Manager, Audio player, Video player | medium; two private widget kits go |
-| 5 | desktop shell: dock, menus, prompts, toasts | its own loop and glass; needs a boot |
+| 5 | desktop shell: dock (off in every image, [`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")), menus, prompts, toasts | its own loop and glass; needs a boot |
 | 6 | Terminal, Text Editor, then Browser in six parts | largest; Browser last |
 | 7 | Login and Input probe, and the shared helpers | the last screens outside the theme |
 | 8 | scale on ([Display scale](../scaling.md)) | needs every app metrics logical first |

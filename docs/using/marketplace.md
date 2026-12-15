@@ -12,7 +12,7 @@ What the Marketplace and the Terminal command `market` can install on NONOS, how
 | `Community` | Apps from other publishers | None yet: `this catalogue lists no community apps yet`. |
 | `All` | Everything above | |
 
-Only listings whose id starts with `linux.` can be installed; selecting anything else says `part of this system: start it from the dock`. The id of a Qwen tier is `linux.qwen-` and the tier word, for example `linux.qwen-small` or `linux.qwen-qwen3-0.6b`.
+Only listings whose id starts with `linux.` can be installed; selecting anything else says `part of this system: start it from the dock` ([`userland/capsule_app_store/src/store/asked_label.rs:33`](../../userland/capsule_app_store/src/store/asked_label.rs#L33 "InImage")), though no image has a dock ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")); type its name in a Terminal instead. The id of a Qwen tier is `linux.qwen-` and the tier word, for example `linux.qwen-small` or `linux.qwen-qwen3-0.6b`.
 
 The head says how many listings the tab and the search match, as `N listed`. A Qwen tier that needs more memory than this machine has is counted there but shown as no card; one line under the list says how many, `N larger tiers need more memory than this machine has` (`userland/capsule_app_store/src/store/tier_fit.rs`).
 
@@ -26,7 +26,7 @@ Seven of the 31 programs have a box that grants `WAYLAND`: swayimg, Telegram Des
 
 ## Use the Marketplace window
 
-Open `Marketplace` from the dock (the app list of setup calls it `App store`). The window asks the market for its catalogue, then for the details of each listing one at a time, the selected one first.
+Open `Marketplace` by typing `marketplace` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")); the app list of setup calls it `App store`. The window asks the market for its catalogue, then for the details of each listing one at a time, the selected one first.
 
 | Key | What it does |
 |---|---|
@@ -128,7 +128,7 @@ The window and `market info` give the reason in words, and offer Retry only when
 
 | Reason | Retry |
 |---|---|
-| `A live boot with no NONOS disk at all has nowhere to hold a model. Install NONOS: Install is in the dock` | No |
+| `A live boot with no NONOS disk at all has nowhere to hold a model. Install NONOS: Install is in the dock`; no image has a dock, see [Opening apps](desktop.md#opening-apps) | No |
 | `The data volume is locked; unlock it, then retry` | Yes |
 | `No network to download the model over: the chosen one is not running` | Yes |
 | `No signed model catalogue on this system lists it` | No |
@@ -149,7 +149,7 @@ Continued in [Marketplace: Install a package file](marketplace-install-a-package
 - [Local AI](local-ai.md)
 - [Linux programs](linux-programs.md)
 - [Privacy networks](privacy-network.md)
-- [The desktop](desktop.md#the-launchpad)
+- [The desktop](desktop.md#opening-apps)
 - [Files](files.md)
 - [First boot](../install/first-boot.md)
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md)

@@ -13,7 +13,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 | Page | Read it to |
 |---|---|
-| [The desktop](desktop.md) | work the menu bar, the dock, the Launchpad and windows, copy and paste between apps, and see which apps ship |
+| [The desktop](desktop.md) | work the menu bar and windows, open apps, copy and paste between apps, and see which apps ship |
 | [Everyday apps](apps.md) | use Editor, Calculator and Processes, and learn what each keeps |
 | [Terminal](terminal.md) | use the shell: tabs, pipes, jobs, every built-in command, and git |
 | [The exposure map](audit.md) | see which capsule can reach the network, storage or devices, and on whose signature |
@@ -40,7 +40,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 ## A first hour
 
-1. Open the [Launchpad](desktop.md#the-launchpad) from the last tile of the dock, and type a few letters of an app name.
+1. In the Terminal that opens at login, type the name of an app, such as `calculator`, to open it ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). See [Opening apps](desktop.md#opening-apps).
 2. Open Settings and look at Privacy. `Keep data across reboots` tells you whether this machine keeps anything at all past this boot.
 3. Join a network on the Wi-Fi panel of Settings, then check the `Default network` row on the Network panel.
 4. Open Terminal and type `help`. Then try `help keys` and `help shell`.
@@ -48,7 +48,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 
 ## If something does not work
 
-- An app that does not open from the dock says why in a notice, for example `did not open: no window in 30 s`.
+- An app that does not open says why in a notice, for example `did not open: no window in 30 s`.
 - A silent machine says why in Settings, Sound. See [Sound and media](audio.md#when-nothing-plays).
 - For boot problems and hardware, see [Troubleshooting](../install/troubleshooting.md) and the [support matrix](../hardware/MATRIX.md).
 

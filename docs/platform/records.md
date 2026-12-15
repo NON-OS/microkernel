@@ -58,7 +58,7 @@ which spawns the Linux personality as `app.linux.term`, and it runs the
 BusyBox 1.36.1 embedded in `capsule_linux`. An nsh session does not reach
 that path: the shell of nsh.front is the shared `nonos_shell`, which has no
 `linux` command, and the Terminal takes a command only from its keyboard and
-from the desktop shell Launchpad tiles. So `--linux N` (20 by default)
+from the tool tiles of the Launchpad, which no image builds ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")). So `--linux N` (20 by default)
 walks first-boot setup by keys to a Terminal once the probe is done, then
 types `linux true` N times, each once the last has ended. The probe gets no
 new right; its skip line stays, and the kernel line stands in for it.

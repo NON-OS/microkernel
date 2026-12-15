@@ -3,7 +3,7 @@
 `pastel` 0.12.0 from crates.io (https://github.com/sharkdp/pastel) generates, analyzes, converts and
 manipulates colors. This directory holds only the capsule declaration that packages the upstream
 binary for NONOS; the source lives in `userland/upstream-src/pastel`. It is for someone at the
-terminal working with color values, who reaches it from the terminal or the desktop launchpad.
+terminal working with color values, who reaches it from the terminal.
 
 ## Role
 
@@ -44,7 +44,8 @@ Endpoints: service `service:4904:tool.pastel`, reply `reply:4905:endpoint.tool.p
 There is no IPC protocol of its own: the capsule runs upstream `main` with an argv. The terminal
 maps the typed name `pastel` to service `tool.pastel`
 (`userland/capsule_terminal/src/command/builtin/tool.rs`), calls `mk_tool_run`, and attaches the
-child to its tty so it feeds stdin and drains stdout. The desktop launchpad lists the same service
+child to its tty so it feeds stdin and drains stdout. The Launchpad of a `desktop-dock` build lists the same service, and no image
+turns that feature on (`userland/capsule_desktop_shell/Capsule.mk:33-40`); the service is listed
 in `userland/capsule_desktop_shell/src/state/tool_apps.rs`. Files the tool opens go through the std
 layer in `toolchain/nonos-std/sys/fs/nonos`, which asks the vfs capsule over IPC.
 

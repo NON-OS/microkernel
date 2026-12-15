@@ -89,8 +89,8 @@ note), card head 48 (74), navigation bar 38, tabs 32, pill 26, menu row
 
 Three durations (`design/motion.rs`): a hover or press answers in 90 ms
 (`QUICK_MS`), a menu, toast or popover arrives in 180 ms (`SETTLE_MS`), a
-window or the Launchpad moves in 260 ms (`MOVE_MS`); anything leaving takes
-two thirds of its arrival (`leave_ms`). Motion only explains a change of
+window, or the Launchpad of a `desktop-dock` build (no image), moves in 260 ms
+(`MOVE_MS`); anything leaving takes two thirds of its arrival (`leave_ms`). Motion only explains a change of
 state. With animations off, everything lands at its end at once
 (`animation::enabled`). In the City nothing moves unless a record moves it.
 

@@ -17,7 +17,7 @@ flowchart LR
     NX["focus without press or grant"]:::refused
     K -- "stamped event" --> IR
     IR -- "pointer moves, chords" --> CO
-    IR -- "Super+Space" --> SH
+    IR -- "Ctrl+Alt+T, Alt+Tab" --> SH
     SH -- "press, passed grant" --> WM
     WM -- "no grant" --> NX
     ST -- "trust key or review ask" --> SH
@@ -35,7 +35,7 @@ flowchart LR
 
 ### Desktop shell and window manager
 
-- Super+Space opens or closes the Launchpad, and arrow keys move the selection through its results. [`capsule_input_router/src/route/chord.rs:97`](../../../userland/capsule_input_router/src/route/chord.rs#L97 "is_launchpad_chord"), [`capsule_desktop_shell/src/state/launchpad_pick.rs:37`](../../../userland/capsule_desktop_shell/src/state/launchpad_pick.rs#L37 "step")
+- Super+Space opens or closes the Launchpad, and arrow keys move the selection through its results, in a build with the `desktop-dock` feature only. No image turns it on ([`capsule_desktop_shell/Capsule.mk:33-40`](../../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")), so there the chord does nothing ([`capsule_desktop_shell/src/server/input/chords.rs:43-49`](../../../userland/capsule_desktop_shell/src/server/input/chords.rs#L43-L49 "is_launchpad_chord")). [`capsule_input_router/src/route/chord.rs:97`](../../../userland/capsule_input_router/src/route/chord.rs#L97 "is_launchpad_chord"), [`capsule_desktop_shell/src/state/launchpad_pick.rs:37`](../../../userland/capsule_desktop_shell/src/state/launchpad_pick.rs#L37 "step")
 - Focus moves without a press only to the holder, the shell or a grant the holder passed for a window it asked to open; a grant is held for one open and one passer. [`capsule_wm/src/focus/focus_grant.rs:106`](../../../userland/capsule_wm/src/focus/focus_grant.rs#L106 "take")
 - The shell owns two new prompts: trusting a developer key for an app built on this machine, and posting a review the store drafted, which is sent only by a click in the shell. [`capsule_desktop_shell/src/state/trust_ask.rs:45`](../../../userland/capsule_desktop_shell/src/state/trust_ask.rs#L45 "check"), [`capsule_desktop_shell/src/state/review_ask.rs:30`](../../../userland/capsule_desktop_shell/src/state/review_ask.rs#L30 "check")
 - Release roots removed in Settings are sealed by the keyring and kept on disk across boots. [`capsule_desktop_shell/src/server/roots/keep.rs:33`](../../../userland/capsule_desktop_shell/src/server/roots/keep.rs#L33 "keep")

@@ -88,7 +88,7 @@ on `OP_WINDOW_OPEN` and `OP_WINDOW_CLOSE`. Event kinds: 0 = opened, 1 = closed,
 
 Kind 3 is sent whenever the focused window after a request, or after the
 sweep of dead processes, is not the one before it, whatever moved it: a
-click, the dock, a chord, a new window, a close. `owner_pid` and
+click, a launch, a chord, a new window, a close. `owner_pid` and
 `window_id` name the window focused now, both 0 when nothing has focus
 (`focus/notice.rs`, `server/focus_notify.rs`). The desktop shell names the
 focused app in its menu bar from it.
@@ -99,7 +99,7 @@ green button, a rect from the foot of the menubar to the bottom edge. The
 window covers the band of the dock while it is full screen and not minimised
 (`window/full_screen.rs`), and kind 2 is sent each time that changes: on a
 maximise or restore with or without the flag, a resize, a minimise, a
-restore from the dock, and a window opened again. A close or the end of the
+restore of a minimised window, and a window opened again. A close or the end of the
 process is the closed event, which ends it too. A client that sends zero
 there maximises as before, and a subscriber that knows only kinds 0 and 1
 drops kind 2, so the envelope keeps version 1.
@@ -131,8 +131,8 @@ Proofs: `tile_*_tests.rs` in `wm_proofs`; mutants 26 of 26 caught.
 New windows open in the work area, from the foot of the menu bar down to a
 band at the foot of the screen that the desktop shell keeps for its dock
 (`state/bottom_band.rs`). The shell sets the band (`OP_BOTTOM_BAND_SET`) only
-when it is built with its dock (`desktop-dock`); with none set the band is nil
-and the work area runs to the bottom edge. The band is held with the pid that
+when it is built with its dock (`desktop-dock`), which no image turns on
+(`userland/capsule_desktop_shell/Capsule.mk:33-40`); with none set the band is nil and the work area runs to the bottom edge. The band is held with the pid that
 set it, so a shell that ended leaves none behind. The cascade
 (`server/handlers/window_open/cascade.rs`) scales it as it scales the bar, and
 apps ask for it (`OP_BOTTOM_BAND`) to size their first window to the same work
