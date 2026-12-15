@@ -7,8 +7,8 @@ kernel security properties as theorems and proves them by machine. A clean
 Nothing is left as `sorry`, and the axiom closure of every flagship theorem is
 printed as evidence, so a reader can see exactly what each proof rests on.
 
-How the layer is put together, what it proves, and what it deliberately
-does not. The style is the classic one of kernel verification: an
+The sections below say how the layer is put together, what it proves, and
+what it deliberately does not. The style is the classic one of kernel verification: an
 abstract specification, a model close to the running machine, and refinement
 between them, with the trusted computing base named rather than hidden.
 

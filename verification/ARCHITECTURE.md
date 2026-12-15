@@ -1,7 +1,7 @@
 # NØNOS verification architecture
 
-How NØNOS is verified, and what the verification does and does not
-establish. It is written for engineers and cryptographers who want to
+The sections below say how NØNOS is verified, and what the verification
+does and does not establish. It is written for engineers and cryptographers who want to
 audit the claims rather than take them on faith. Every property below is checked
 by machine on the code in this repository, and every check is reproducible from
 a clean checkout.
