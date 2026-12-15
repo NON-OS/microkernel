@@ -39,24 +39,24 @@ class Vfs:
         self.handles = Handles(self.paths, self.budget)
         self.ops = {}
 
-    def call(self, sender, owner, may, frame):
+    def call(self, sender, owner, may, frame, root=None):
         """The reply to frame from thread sender of process owner; may says
-        whether that process holds FileSystem. None for a frame the service
-        does not decode."""
+        whether that process holds FileSystem, root is its file root, None
+        for the whole store. None for a frame the service does not decode."""
         try:
             op, flags, rid, payload = wire.request(frame)
         except wire.Malformed:
             return None
         self.ops[op] = self.ops.get(op, 0) + 1
         try:
-            out = self.answer(op, sender, owner, may, payload)
+            out = self.answer(op, sender, owner, may, payload, root)
         except OSError as err:
             out = status(err)
         if isinstance(out, int):
             return wire.reply(op, flags, rid, out)
         return wire.reply(op, flags, rid, 0, out)
 
-    def answer(self, op, sender, owner, may, payload):
+    def answer(self, op, sender, owner, may, payload, root=None):
         if not may:
             return wire.EACCES
         if len(payload) < 4:
@@ -67,13 +67,15 @@ class Vfs:
         if op in BY_HANDLE:
             found = self.handles.get(owner, rest)
             return handle_ops.serve(self.handles, op, *found) if found else wire.EBADF
-        if op not in (wire.OPEN, wire.STAT, wire.LIST) + CHANGES:
+        if op not in (wire.OPEN, wire.STAT, wire.LIST, wire.DIRSTAT) + CHANGES:
             self.miss(f"file-operation-{op}")
             return wire.EINVAL
         named = wire.path(rest)
         path = named and wire.normal(named[0])
         if not path:
             return wire.EINVAL
+        if not (below(root, path) and (op != wire.RENAME or below(root, moved(named[1])))):
+            return wire.ENOENT
         if op == wire.OPEN:
             if len(named[1]) < 4:
                 return wire.EINVAL
@@ -82,4 +84,20 @@ class Vfs:
             return self.paths.stat(path)
         if op == wire.LIST:
             return self.paths.list(path)
+        if op == wire.DIRSTAT:
+            return self.paths.dirstat(path)
         return self.changes.change(op, owner, path, named[1]) or b""
+
+
+def moved(rest):
+    """The normal destination path of a rename, or None."""
+    named = wire.path(rest)
+    return named and wire.normal(named[0])
+
+
+def below(root, path):
+    """Whether a process held at root reaches path: the root or a name below
+    it, as the service holds a rooted process (None reaches the store)."""
+    if root is None:
+        return True
+    return bool(path) and (path == root or path.startswith(root.rstrip("/") + "/"))

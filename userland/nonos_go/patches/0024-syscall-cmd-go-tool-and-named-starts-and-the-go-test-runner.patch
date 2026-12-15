@@ -1,0 +1,1734 @@
+Subject: [PATCH] syscall, cmd/go: tool and named starts, and the go-test
+ runner on nonos
+
+A process held below a file root starts a child only in the tool form of
+MkProcSpawn. StartProcess asks MkFileRoot of its own pid, and only with
+IPC, which a process without it does not ask: an empty answer keeps the
+signed start of the four files. Below a root, a path under a tool
+directory of a GOROOT, pkg/tool/nonos_ARCH/NAME.elf, is started in the
+named form, bit 10, with NAME in the elf field and no image bytes; any
+other is started in the tool form, bit 9, from the bytes of NAME.elf.
+Both carry the root of the child in the manifest field: NONOS_FILE_ROOT
+as the child will see it, else its working directory. The child is asked
+for the bits of CoreExec, IPC, Memory and FileSystem this process holds.
+A fifth child not yet waited for is EAGAIN before the kernel is asked,
+and a refused start is not asked again in another form. Once a process
+asks syscall.NamedStartsOnly, any start of a path that is no tool of a
+GOROOT is EPERM before a file is read, and so is any start of an
+unrooted process: the hold is the named form or nothing. ToolName is no
+trust boundary; what it names is safe only because the named form
+carries no bytes.
+
+cmd/go/internal/nonosrun is the runner of go-test. cmd/go/internal/cfg
+imports it on nonos, so its init decides the run before cfg or
+internal/buildcfg read the environment, and asks NamedStartsOnly once it
+admits one: no CC, version control tool, GOAUTH or GOCACHEPROG that the
+environment or go.env of the tree names is started. It refuses, with the
+Linux errno as exit code and checked in the order of the numbers: EPERM
+for a process with no root or a root that holds /nonos/no-tool, the
+subcommands run, test, generate, get, install and tool, any other but
+build, env, list and version, -toolexec or -exec anywhere, -compiler
+other than gc, -ldflags that ask for the external linker
+(-linkmode=external, -extld, -extldflags), and -asmflags, -gcflags or
+-ldflags that name a response file, @file, which the tool expands into
+flags of its own, and any argument or flag value that starts with @, as
+-installsuffix, which go hands to compile and link as an argument of its
+own, and go env with no key or a key found by asking the C compiler
+(GOGCCFLAGS, PKG_CONFIG, CGO_*FLAGS); E2BIG for more than 2048 names
+below the root, or for names it cannot count whole: syscall.TreeNames
+reads the total the file service gives of the tree in one reply, and a
+reply that says its walk stopped short is E2BIG, never a count; EINVAL
+for a flag before the subcommand, build or list without -mod=readonly or
+-mod=vendor, and -p past 2. It adds -p 2 to build and list, clears the
+environment and sets CC, CXX, FC, AR and PKG_CONFIG to names below
+/nonos/no-tool, never empty, as an empty value is read from go.env,
+GOAUTH=off, CGO_ENABLED=0, GOENV=off, GOWORK=off, GOPROXY=off,
+GOSUMDB=off, GOTOOLCHAIN=local, GOTELEMETRY=off,
+GOFLAGS=-buildvcs=false, HOME below the run and GOROOT, GOCACHE,
+GOTMPDIR, TMPDIR, GOPATH and NONOS_FILE_ROOT below its build root.
+
+The tools on nonos take no response file but the one go writes for a
+long command line: cmd/internal/objabi expands @file only as the sole
+argument, a file named args* in the temporary directory, once, and
+refuses an argument that starts with @ anywhere else or in that file.
+
+The linker on nonos links internally alone: external linking, asked for
+or forced, is refused, and so is any start of a host linker or archiver,
+so no flag, file or package of a build makes it start another program.
+
+diff --git a/src/cmd/go/internal/cfg/runner_nonos.go b/src/cmd/go/internal/cfg/runner_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/cfg/runner_nonos.go
+@@ -0,0 +1,9 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package cfg
++
++// The runner of go-test decides a run and fixes its environment in its
++// init, which runs before the variables of this package read it.
++import _ "cmd/go/internal/nonosrun"
+diff --git a/src/cmd/go/internal/nonosrun/env.go b/src/cmd/go/internal/nonosrun/env.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/env.go
+@@ -0,0 +1,47 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++// BuildDir is the root the compiles of a run share, strictly below the
++// child tree of the run, as the kernel asks of the root of a child.
++const BuildDir = "/child/build"
++
++// Env is the whole environment of a run rooted at root: nothing of the
++// environment the run was started with is kept. The tools find their
++// tree, cache and work files below the build root, which the children
++// the run starts are rooted at (NONOS_FILE_ROOT); HOME is the run alone.
++// The C toolchain and GOAUTH name nothing a run can write (NoTool).
++func Env(root string) []string {
++	build := root + BuildDir
++	return []string{
++		"AR=" + NoTool + "/ar",
++		"CC=" + NoTool + "/cc",
++		"CGO_ENABLED=0",
++		"CXX=" + NoTool + "/c++",
++		"FC=" + NoTool + "/fc",
++		"GOAUTH=off",
++		"GOCACHE=" + build + "/cache",
++		"GOENV=off",
++		"GOFLAGS=-buildvcs=false",
++		"GOPATH=" + build + "/gopath",
++		"GOPROXY=off",
++		"GOROOT=" + build + "/go",
++		"GOSUMDB=off",
++		"GOTELEMETRY=off",
++		"GOTMPDIR=" + build + "/tmp",
++		"GOTOOLCHAIN=local",
++		"GOWORK=off",
++		"HOME=" + root + "/home",
++		"NONOS_FILE_ROOT=" + build,
++		"PKG_CONFIG=" + NoTool + "/pkg-config",
++		"TMPDIR=" + build + "/tmp",
++	}
++}
++
++// Dirs are the directories of Env a run makes before the go tool starts.
++func Dirs(root string) []string {
++	build := root + BuildDir
++	return []string{root + "/home", build + "/cache", build + "/gopath", build + "/tmp"}
++}
+diff --git a/src/cmd/go/internal/nonosrun/envkeys.go b/src/cmd/go/internal/nonosrun/envkeys.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/envkeys.go
+@@ -0,0 +1,37 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import "strings"
++
++// NoTool is the directory the C toolchain names of a run point into
++// (Env): no run is admitted at a root that holds it, so no file a run
++// can write is the program they name. They are set, not left empty, as
++// an empty value is read from go.env of GOROOT, a file of the tree.
++const NoTool = "/nonos/no-tool"
++
++// Costly answers why go env with the keys args would start the C
++// toolchain, or "": with no key go env reports every variable, and
++// GOGCCFLAGS, PKG_CONFIG and the CGO_ flag keys are found by asking the
++// C compiler. Under a run the library starts no program but a tool by
++// name (syscall.NamedStartsOnly); this is a second wall.
++func Costly(args []string) string {
++	keys := 0
++	for _, a := range args {
++		if strings.HasPrefix(a, "-") {
++			continue
++		}
++		keys++
++		k, _, _ := strings.Cut(a, "=")
++		cgoFlags := strings.HasPrefix(k, "CGO_") && strings.HasSuffix(k, "FLAGS")
++		if k == "GOGCCFLAGS" || k == "PKG_CONFIG" || cgoFlags {
++			return "go env " + k + " asks the C toolchain"
++		}
++	}
++	if keys == 0 {
++		return "go env with no key asks the C toolchain"
++	}
++	return ""
++}
+diff --git a/src/cmd/go/internal/nonosrun/envkeys_test.go b/src/cmd/go/internal/nonosrun/envkeys_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/envkeys_test.go
+@@ -0,0 +1,40 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import "testing"
++
++func TestGoEnvThatAsksTheCToolchainIsEPERM(t *testing.T) {
++	for _, args := range [][]string{
++		{"env"}, {"env", "-json"}, {"env", "GOGCCFLAGS"}, {"env", "GOOS", "CGO_CFLAGS"},
++		{"env", "PKG_CONFIG"}, {"env", "-json", "CGO_LDFLAGS"}, {"env", "-u", "CGO_FFLAGS"}, {"env", "-w", "CGO_CFLAGS=-O2"},
++	} {
++		if e := refused(t, args, root, 0); e != EPERM {
++			t.Errorf("%q: %s, want EPERM", args, e.Name())
++		}
++	}
++	for _, args := range [][]string{{"env", "GOOS"}, {"env", "-json", "GOROOT", "CC"}, {"env", "CGO_ENABLED"}} {
++		if _, no := Plan(args, root, 0); no != nil {
++			t.Errorf("%q: %v", args, no.Why)
++		}
++	}
++	// Only go env asks it: another subcommand may name such a word.
++	if _, no := Plan([]string{"list", "-mod=readonly", "CGO_CFLAGS"}, root, 0); no != nil {
++		t.Errorf("list: %v", no.Why)
++	}
++}
++
++func TestARunIsNotRootedAboveTheNamesOfNoTool(t *testing.T) {
++	for _, r := range []string{"/nonos", "/nonos/no-tool", "/nonos/"} {
++		if e := refused(t, []string{"version"}, r, 0); e != EPERM {
++			t.Errorf("root %s: %s, want EPERM", r, e.Name())
++		}
++	}
++	for _, r := range []string{"/nonos/no-tool-x", "/nonos/no-to", "/nonos/no-tool/x"} {
++		if _, no := Plan([]string{"version"}, r, 0); no != nil {
++			t.Errorf("root %s: %v", r, no.Why)
++		}
++	}
++}
+diff --git a/src/cmd/go/internal/nonosrun/flags.go b/src/cmd/go/internal/nonosrun/flags.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/flags.go
+@@ -0,0 +1,62 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import (
++	"strconv"
++	"strings"
++)
++
++// flag reads tok as the go tool reads a flag: one or two dashes, then a
++// name, then =value or nothing; ok is false for anything else.
++func flag(tok string) (name, value string, hasValue, ok bool) {
++	if len(tok) < 2 || tok[0] != '-' || tok == "--" {
++		return "", "", false, false
++	}
++	name = tok[1:]
++	if name[0] == '-' {
++		name = name[1:]
++	}
++	if name == "" || name[0] == '-' || name[0] == '=' {
++		return "", "", false, false
++	}
++	name, value, hasValue = strings.Cut(name, "=")
++	return name, value, hasValue, true
++}
++
++// scan reads the -p and -mod flags of the arguments after the subcommand;
++// jobs is 0 when -p is not given. A value of either that is missing, not
++// one the runner takes, or given twice apart is a reason to refuse.
++func scan(args []string) (jobs int, mod, why string) {
++	for i := 0; i < len(args); i++ {
++		name, value, hasValue, ok := flag(args[i])
++		if !ok || (name != "p" && name != "mod") {
++			continue
++		}
++		if !hasValue {
++			if i+1 == len(args) {
++				return 0, "", "-" + name + " has no value"
++			}
++			i++
++			value = args[i]
++		}
++		if name == "mod" {
++			if mod != "" && mod != value {
++				return 0, "", "-mod given twice"
++			}
++			mod = value
++			continue
++		}
++		n, err := strconv.Atoi(value)
++		if err != nil || n < 1 || n > JobsMax {
++			return 0, "", "-p takes 1 to " + itoa(JobsMax)
++		}
++		if jobs != 0 && jobs != n {
++			return 0, "", "-p given twice"
++		}
++		jobs = n
++	}
++	return jobs, mod, ""
++}
+diff --git a/src/cmd/go/internal/nonosrun/handoff.go b/src/cmd/go/internal/nonosrun/handoff.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/handoff.go
+@@ -0,0 +1,86 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import "strings"
++
++// HandsOff answers why the flags of args hand a step of the build to a
++// program the run did not build, or "": -compiler other than gc;
++// -ldflags that ask for the external linker (-linkmode=external, -extld,
++// -extldflags); and -asmflags, -gcflags or -ldflags that name a response
++// file, @file, which asm, compile and link read as more flags of their
++// own, unseen here; and any argument or flag value that starts with "@",
++// as -installsuffix, which go hands to compile and link as an argument of
++// its own. The kernel bounds what a run starts, and the tools on NONOS
++// take no response file but the one go writes; this is a third wall.
++func HandsOff(args []string) string {
++	for i, tok := range args {
++		name, value, hasValue, ok := flag(tok)
++		if atLead(tok) || (ok && hasValue && atLead(value)) {
++			return "an argument names a response file: " + tok
++		}
++		if !ok || (name != "compiler" && !in(ToolFlags, name)) {
++			continue
++		}
++		if !hasValue && i+1 < len(args) {
++			value = args[i+1]
++		}
++		if name == "compiler" {
++			if value != "gc" {
++				return "-compiler " + value + " is no compiler of a run"
++			}
++			continue
++		}
++		w := words(value)
++		if responseFile(w) {
++			return "-" + name + " names a response file, read as flags unseen"
++		}
++		if name == "ldflags" && external(w) {
++			return "-ldflags asks for the external linker"
++		}
++	}
++	return ""
++}
++
++// ToolFlags are the flags whose value go hands to a tool as its own flags.
++var ToolFlags = []string{"asmflags", "gcflags", "ldflags"}
++
++// words reads the value of a tool flag as the tool reads its flags, with
++// quotes, the "=" of a flag and the "=" after a package pattern read as
++// spaces, so -ldflags=all=-linkmode=external is read too.
++func words(value string) []string {
++	return strings.Fields(strings.NewReplacer("=", " ", "'", " ", `"`, " ").Replace(value))
++}
++
++// atLead reports an argument a tool reads as a response file, quoted or not.
++func atLead(arg string) bool {
++	return strings.HasPrefix(strings.TrimLeft(arg, `'"`), "@")
++}
++
++// responseFile reports a word that starts with "@", which a tool expands,
++// recursively, into the flags its file holds.
++func responseFile(words []string) bool {
++	for _, w := range words {
++		if strings.HasPrefix(w, "@") {
++			return true
++		}
++	}
++	return false
++}
++
++// external reports the words that ask the linker to start another.
++func external(words []string) bool {
++	for i, w := range words {
++		switch strings.TrimLeft(w, "-") {
++		case "extld", "extldflags":
++			return true
++		case "linkmode":
++			if i+1 < len(words) && words[i+1] == "external" {
++				return true
++			}
++		}
++	}
++	return false
++}
+diff --git a/src/cmd/go/internal/nonosrun/handoff_test.go b/src/cmd/go/internal/nonosrun/handoff_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/handoff_test.go
+@@ -0,0 +1,86 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import "testing"
++
++func TestAnotherCompilerOrTheExternalLinkerIsEPERM(t *testing.T) {
++	for _, args := range [][]string{
++		{"build", "-mod=readonly", "-compiler=gccgo", "."},
++		{"build", "-mod=readonly", "-compiler", "gccgo", "."},
++		{"build", "-mod=readonly", "--compiler=gccgo", "."},
++		{"build", "-mod=readonly", "-compiler"},
++		{"build", "-mod=readonly", "-ldflags=-linkmode=external", "."},
++		{"build", "-mod=readonly", "-ldflags", "-s -linkmode external", "."},
++		{"build", "-mod=readonly", "-ldflags=all=-linkmode=external", "."},
++		{"build", "-mod=readonly", "-ldflags=-linkmode='external'", "."},
++		{"build", "-mod=readonly", "-ldflags=-extld=/bin/cc", "."},
++		{"build", "-mod=readonly", "-ldflags", "--extldflags=-static", "."},
++		{"list", "-mod=readonly", "-ldflags=-w -extld cc", "."},
++		{"build", "-mod=readonly", "-ldflags=@x", "."},
++		{"build", "-mod=readonly", "-ldflags=all=@x", "."},
++		{"build", "-mod=readonly", "-ldflags=m/...=@/child/build/src/m/link.rsp", "."},
++		{"build", "-mod=readonly", "-ldflags", "@x", "."},
++		{"build", "-mod=readonly", "-ldflags", "-s '@x'", "."},
++		{"build", "-mod=readonly", "--ldflags=-w=@x", "."},
++		{"build", "-mod=readonly", "-gcflags=@x", "."},
++		{"build", "-mod=readonly", "-gcflags", "all=-N @x", "."},
++		{"build", "-mod=readonly", "-asmflags=@x", "."},
++		{"list", "-mod=readonly", "-asmflags", "@x", "."},
++	} {
++		if e := refused(t, args, root, 0); e != EPERM {
++			t.Errorf("%q: %s, want EPERM", args, e.Name())
++		}
++	}
++}
++
++// The flags of go whose value can reach the argv of a tool, and a
++// package argument: none may start with "@", in any of its forms.
++var verbatim = []string{"installsuffix", "pkgdir", "pgo", "coverpkg", "covermode", "overlay",
++	"o", "modfile", "tags", "buildmode", "trimpath", "C"}
++
++func TestAnArgumentThatStartsWithAtIsEPERM(t *testing.T) {
++	for _, name := range verbatim {
++		for _, args := range [][]string{
++			{"build", "-mod=readonly", "-" + name, "@x", "."},
++			{"build", "-mod=readonly", "-" + name + "=@x", "."},
++			{"build", "-mod=readonly", "--" + name + "=@x", "."},
++			{"build", "-mod=readonly", "-" + name + "='@x'", "."},
++			{"list", "-mod=readonly", "-" + name, `"@x"`, "."},
++		} {
++			if e := refused(t, args, root, NamesMax+1); e != EPERM {
++				t.Errorf("%q: %s, want EPERM", args, e.Name())
++			}
++		}
++	}
++	if e := refused(t, []string{"build", "-mod=readonly", "@x"}, root, 0); e != EPERM {
++		t.Errorf("a package argument @x: %s, want EPERM", e.Name())
++	}
++	if _, no := Plan([]string{"build", "-mod=readonly", "-installsuffix", "nonos", "-o", "a@b", "."}, root, 0); no != nil {
++		t.Errorf("an @ past the first byte refused: %s", no.Why)
++	}
++}
++
++func TestTheGoCompilerAndTheInternalLinkerAreAdmitted(t *testing.T) {
++	for _, args := range [][]string{
++		{"build", "-mod=readonly", "-compiler=gc", "."},
++		{"build", "-mod=readonly", "-compiler", "gc", "."},
++		{"build", "-mod=readonly", "-ldflags=-s -w -linkmode=internal", "."},
++		{"build", "-mod=readonly", "-ldflags", "-X main.mode=external", "."},
++		{"build", "-mod=readonly", "-gcflags=all=-N -l", "-asmflags=-trimpath=x", "."},
++		{"build", "-mod=readonly", "-ldflags=-X main.at=a@b", "."},
++	} {
++		if _, no := Plan(args, root, 0); no != nil {
++			t.Errorf("%q refused: %s %s", args, no.Errno.Name(), no.Why)
++		}
++	}
++}
++
++func TestAHandOffIsEPERMBeforeE2BIGAndEINVAL(t *testing.T) {
++	args := []string{"build", "-p", "9", "-ldflags=-linkmode=external", "."}
++	if e := refused(t, args, root, NamesMax+1); e != EPERM {
++		t.Errorf("a hand off, E2BIG and EINVAL at once: %s, want EPERM", e.Name())
++	}
++}
+diff --git a/src/cmd/go/internal/nonosrun/jobs_test.go b/src/cmd/go/internal/nonosrun/jobs_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/jobs_test.go
+@@ -0,0 +1,80 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import (
++	"slices"
++	"strings"
++	"testing"
++)
++
++func TestABuildRunsAtMostTwoCompilesAtOnce(t *testing.T) {
++	run, no := Plan([]string{"build", "-mod=readonly", "-o", "hello.elf", "."}, root, 0)
++	if no != nil {
++		t.Fatal(no.Why)
++	}
++	want := []string{"build", "-p", "2", "-mod=readonly", "-o", "hello.elf", "."}
++	if !slices.Equal(run.Args, want) {
++		t.Errorf("args %q, want %q", run.Args, want)
++	}
++	for _, p := range [][]string{{"-p", "1"}, {"-p=2"}, {"--p=1"}, {"-p", "2", "-p=2"}} {
++		args := append([]string{"build", "-mod=readonly"}, p...)
++		run, no := Plan(args, root, 0)
++		if no != nil || !slices.Equal(run.Args, args) {
++			t.Errorf("%q: %v %q", p, no, run.Args)
++		}
++	}
++	for _, p := range [][]string{{"-p", "3"}, {"-p=0"}, {"-p", "-1"}, {"-p", "x"}, {"-p"}, {"-p=1", "-p=2"}} {
++		args := append([]string{"build", "-mod=readonly"}, p...)
++		if e := refused(t, args, root, 0); e != EINVAL {
++			t.Errorf("%q: %s, want EINVAL", p, e.Name())
++		}
++	}
++	if JobsMax+1 >= 4 {
++		t.Errorf("JobsMax %d and the program built pass the 4 live children of a tool", JobsMax)
++	}
++	if run, _ := Plan([]string{"version"}, root, 0); !slices.Equal(run.Args, []string{"version"}) {
++		t.Errorf("version is given no -p: %q", run.Args)
++	}
++}
++
++func TestTheEnvironmentIsFixedBelowTheRoot(t *testing.T) {
++	run, no := Plan([]string{"build", "-mod=vendor"}, root, 0)
++	if no != nil {
++		t.Fatal(no.Why)
++	}
++	want := map[string]string{
++		"CGO_ENABLED": "0", "GOENV": "off", "GOWORK": "off", "GOPROXY": "off",
++		"GOFLAGS": "-buildvcs=false", "GOTOOLCHAIN": "local", "GOSUMDB": "off",
++		"GOTELEMETRY": "off", "HOME": root + "/home", "NONOS_FILE_ROOT": root + "/child/build",
++		"GOROOT": root + "/child/build/go", "GOCACHE": root + "/child/build/cache",
++		"GOTMPDIR": root + "/child/build/tmp", "GOPATH": root + "/child/build/gopath",
++		"TMPDIR": root + "/child/build/tmp", "GOAUTH": "off",
++		"AR": NoTool + "/ar", "CC": NoTool + "/cc", "CXX": NoTool + "/c++",
++		"FC": NoTool + "/fc", "PKG_CONFIG": NoTool + "/pkg-config",
++	}
++	seen := map[string]bool{}
++	for _, kv := range run.Env {
++		k, v, _ := strings.Cut(kv, "=")
++		if seen[k] {
++			t.Errorf("%s twice", k)
++		}
++		seen[k] = true
++		if w, ok := want[k]; !ok || w != v {
++			t.Errorf("%s=%s, want %q", k, v, w)
++		}
++	}
++	if len(seen) != len(want) {
++		t.Errorf("%d variables, want %d", len(seen), len(want))
++	}
++	if strings.HasPrefix(NoTool+"/", root+"/") || !strings.HasPrefix(NoTool, "/") {
++		t.Errorf("%s is no name outside the run", NoTool)
++	}
++	for _, d := range Dirs(root) {
++		if !strings.HasPrefix(d, root+"/") {
++			t.Errorf("%s is outside the run", d)
++		}
++	}
++}
+diff --git a/src/cmd/go/internal/nonosrun/names.go b/src/cmd/go/internal/nonosrun/names.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/names.go
+@@ -0,0 +1,17 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++// Names counts the names below root with total, on NONOS the total the
++// file service gives of a tree (syscall.TreeNames), and answers -1, which
++// Plan refuses, when total cannot count them whole: a reply cut short, or
++// one that cannot be read, never counts short.
++func Names(total func(dir string) (int, error), root string) int {
++	n, err := total(root)
++	if err != nil || n < 0 {
++		return -1
++	}
++	return n
++}
+diff --git a/src/cmd/go/internal/nonosrun/names_test.go b/src/cmd/go/internal/nonosrun/names_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/names_test.go
+@@ -0,0 +1,41 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import (
++	"errors"
++	"testing"
++)
++
++// total stands for the total of the store: n names, or a reply cut short.
++func total(n int, err error) func(string) (int, error) {
++	return func(dir string) (int, error) {
++		if dir != root {
++			return 0, errors.New("a total of " + dir)
++		}
++		return n, err
++	}
++}
++
++func TestNamesIsTheWholeTotalOfTheRun(t *testing.T) {
++	if n := Names(total(7, nil), root); n != 7 {
++		t.Errorf("Names = %d, want 7", n)
++	}
++}
++
++func TestATotalCutShortCannotBeCounted(t *testing.T) {
++	cut := errors.New("the walk stopped short")
++	for _, n := range []int{0, 5, NamesMax} {
++		if got := Names(total(n, cut), root); got != -1 {
++			t.Errorf("a total of %d cut short: Names = %d, want -1", n, got)
++		}
++	}
++	if e := refused(t, []string{"build", "-mod=readonly"}, root, Names(total(5, cut), root)); e != E2BIG {
++		t.Errorf("names not counted whole: %s, want E2BIG", e.Name())
++	}
++	if e := refused(t, []string{"run"}, root, -1); e != EPERM {
++		t.Errorf("EPERM and names not counted at once: %s", e.Name())
++	}
++}
+diff --git a/src/cmd/go/internal/nonosrun/nonosrun.go b/src/cmd/go/internal/nonosrun/nonosrun.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/nonosrun.go
+@@ -0,0 +1,79 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++// Package nonosrun is the runner of go-test, the go tool on a NONOS
++// development kernel. It decides, before any other package of the go
++// tool reads its environment, what a run may ask: the subcommands that
++// run no other code, no -toolexec or -exec, no other compiler than gc,
++// no external linker and no response file to a tool, a module read and
++// never written, at most 2 compiles at once, at most NamesMax names
++// below the root of the run, and an environment fixed below that root. A
++// run it refuses ends with a Linux errno as its exit code, the first that
++// applies in the order of their numbers: EPERM, E2BIG, EINVAL.
++package nonosrun
++
++// Errno is the Linux errno a refused run ends with; 0 admits it.
++type Errno int
++
++const (
++	EPERM  Errno = 1
++	E2BIG  Errno = 7
++	EINVAL Errno = 22
++)
++
++// Name answers the name of e, as Linux names it.
++func (e Errno) Name() string {
++	switch e {
++	case EPERM:
++		return "EPERM"
++	case E2BIG:
++		return "E2BIG"
++	case EINVAL:
++		return "EINVAL"
++	}
++	return "errno " + itoa(int(e))
++}
++
++// NamesMax is the most names a run may hold below its root, the names
++// one owner may hold in the file service.
++const NamesMax = 2048
++
++// JobsMax is the most compiles a build runs at once: with the program it
++// builds, the children of a run stay within the 4 live children the
++// kernel allows a tool.
++const JobsMax = 2
++
++// Allowed are the subcommands a run may ask, none of which runs code
++// other than the tool images the kernel carries. NeedsMod are those that
++// read a module and must be told to read it only.
++var (
++	Allowed  = []string{"build", "env", "list", "version"}
++	NeedsMod = []string{"build", "list"}
++	// Refused are named apart so the refusal says why: each runs or
++	// fetches code the run did not build from its own module.
++	Refused = []string{"generate", "get", "install", "run", "test", "tool"}
++	// RefusedFlags hand a build step to another program.
++	RefusedFlags = []string{"exec", "toolexec"}
++	// Mods are the values of -mod that never write go.mod or go.sum.
++	Mods = []string{"readonly", "vendor"}
++)
++
++func itoa(n int) string {
++	if n < 0 {
++		return "-" + itoa(-n)
++	}
++	if n < 10 {
++		return string(rune('0' + n))
++	}
++	return itoa(n/10) + string(rune('0'+n%10))
++}
++
++func in(list []string, s string) bool {
++	for _, v := range list {
++		if v == s {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/src/cmd/go/internal/nonosrun/plan.go b/src/cmd/go/internal/nonosrun/plan.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/plan.go
+@@ -0,0 +1,76 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import "strings"
++
++// A Run is what the go tool is started with once the runner admits it.
++type Run struct {
++	Args []string // the arguments, the subcommand first
++	Env  []string // the whole environment
++}
++
++// A Refusal is why a run is refused, and the errno it ends with.
++type Refusal struct {
++	Errno Errno
++	Why   string
++}
++
++// Plan decides a run: args are the arguments of go-test, root the file
++// root of its process, "" for one the whole store is open to, and names
++// how many names are below that root, -1 when they could not be counted
++// whole (Names). Each refusal is checked in the
++// order of its errno: EPERM for what a run never asks, E2BIG for a run
++// over its bound of names, EINVAL for a request the runner does not read.
++func Plan(args []string, root string, names int) (Run, *Refusal) {
++	if root == "" || root == "/" {
++		return Run{}, &Refusal{EPERM, "not rooted below a run"}
++	}
++	if strings.HasPrefix(NoTool+"/", strings.TrimRight(root, "/")+"/") {
++		return Run{}, &Refusal{EPERM, "the root holds " + NoTool}
++	}
++	sub := ""
++	if len(args) > 0 {
++		sub = args[0]
++	}
++	if in(Refused, sub) {
++		return Run{}, &Refusal{EPERM, "go " + sub + " runs code no run builds"}
++	}
++	if sub != "" && !strings.HasPrefix(sub, "-") && !in(Allowed, sub) {
++		return Run{}, &Refusal{EPERM, "go " + sub + " is no subcommand of a run"}
++	}
++	for _, tok := range args {
++		if name, _, _, ok := flag(tok); ok && in(RefusedFlags, name) {
++			return Run{}, &Refusal{EPERM, "-" + name + " hands a step to another program"}
++		}
++	}
++	if why := HandsOff(args); why != "" {
++		return Run{}, &Refusal{EPERM, why}
++	}
++	if sub == "env" && Costly(args[1:]) != "" {
++		return Run{}, &Refusal{EPERM, Costly(args[1:])}
++	}
++	if names < 0 {
++		return Run{}, &Refusal{E2BIG, "the names below the run cannot be counted whole"}
++	}
++	if names > NamesMax {
++		return Run{}, &Refusal{E2BIG, "over " + itoa(NamesMax) + " names below the run"}
++	}
++	if sub == "" || strings.HasPrefix(sub, "-") || !strings.HasPrefix(root, "/") {
++		return Run{}, &Refusal{EINVAL, "no subcommand first"}
++	}
++	jobs, mod, why := scan(args[1:])
++	if why != "" {
++		return Run{}, &Refusal{EINVAL, why}
++	}
++	if in(NeedsMod, sub) && !in(Mods, mod) {
++		return Run{}, &Refusal{EINVAL, "go " + sub + " needs -mod=readonly or -mod=vendor"}
++	}
++	out := append([]string{sub}, args[1:]...)
++	if in(NeedsMod, sub) && jobs == 0 {
++		out = append([]string{sub, "-p", itoa(JobsMax)}, args[1:]...)
++	}
++	return Run{Args: out, Env: Env(root)}, nil
++}
+diff --git a/src/cmd/go/internal/nonosrun/plan_test.go b/src/cmd/go/internal/nonosrun/plan_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/plan_test.go
+@@ -0,0 +1,119 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import (
++	"slices"
++	"testing"
++)
++
++const root = "/tmp/go/1.1"
++
++func refused(t *testing.T, args []string, root string, names int) Errno {
++	t.Helper()
++	run, no := Plan(args, root, names)
++	if no == nil {
++		t.Fatalf("Plan(%q, %q, %d) admitted %q", args, root, names, run.Args)
++	}
++	if run.Args != nil || run.Env != nil {
++		t.Fatalf("a refused run carries %q", run.Args)
++	}
++	return no.Errno
++}
++
++func TestEverySubcommandThatRunsOtherCodeIsEPERM(t *testing.T) {
++	for _, sub := range []string{"run", "test", "generate", "get", "install", "tool"} {
++		_, no := Plan([]string{sub, "-mod=readonly", "."}, root, 0)
++		if no == nil || no.Errno != EPERM || no.Why != "go "+sub+" runs code no run builds" {
++			t.Errorf("go %s: %v, want EPERM as code no run builds", sub, no)
++		}
++	}
++	for _, sub := range []string{"vet", "mod", "work", "clean", "fix", "fmt", "bug", "doc", "telemetry", "Build"} {
++		if e := refused(t, []string{sub}, root, 0); e != EPERM {
++			t.Errorf("go %s: %s, want EPERM", sub, e.Name())
++		}
++	}
++}
++
++func TestToolexecAndExecAreEPERMAnywhere(t *testing.T) {
++	for _, tok := range []string{"-toolexec", "--toolexec", "-toolexec=x", "--toolexec=", "-exec", "--exec=sh", "-exec=/x"} {
++		for _, args := range [][]string{
++			{"build", "-mod=readonly", tok, "."},
++			{"build", tok},
++			{"list", ".", tok},
++			{"version", tok},
++			{tok, "build"},
++		} {
++			if e := refused(t, args, root, 0); e != EPERM {
++				t.Errorf("%q: %s, want EPERM", args, e.Name())
++			}
++		}
++	}
++	// A value that only reads like the flag is no flag.
++	if _, no := Plan([]string{"build", "-mod=vendor", "-o", "toolexec", "."}, root, 0); no != nil {
++		t.Errorf("an output named toolexec: %s", no.Why)
++	}
++}
++
++func TestAnUnrootedProcessIsEPERM(t *testing.T) {
++	for _, r := range []string{"", "/"} {
++		if e := refused(t, []string{"version"}, r, 0); e != EPERM {
++			t.Errorf("root %q: %s, want EPERM", r, e.Name())
++		}
++	}
++}
++
++func TestAModuleIsReadOnlyOrVendored(t *testing.T) {
++	for _, args := range [][]string{
++		{"build", "."}, {"build", "-mod=mod", "."}, {"build", "-mod", "mod"}, {"build", "-mod="},
++		{"list", "-m", "all"}, {"build", "-mod=readonly", "-mod=vendor"}, {"build", "-mod"},
++	} {
++		if e := refused(t, args, root, 0); e != EINVAL {
++			t.Errorf("%q: %s, want EINVAL", args, e.Name())
++		}
++	}
++	for _, args := range [][]string{
++		{"build", "-mod=readonly", "."}, {"build", "-mod", "vendor", "."}, {"build", "--mod=readonly"},
++		{"list", "-mod=readonly", "-m", "all"}, {"version"}, {"env", "GOROOT"},
++	} {
++		if _, no := Plan(args, root, 0); no != nil {
++			t.Errorf("%q: refused, %s", args, no.Why)
++		}
++	}
++}
++
++func TestTheOrderIsEPERMThenE2BIGThenEINVAL(t *testing.T) {
++	over := NamesMax + 1
++	if e := refused(t, []string{"run", "-p", "9"}, root, over); e != EPERM {
++		t.Errorf("EPERM, E2BIG and EINVAL at once: %s", e.Name())
++	}
++	if e := refused(t, []string{"build", "-p", "9"}, root, over); e != E2BIG {
++		t.Errorf("E2BIG and EINVAL at once: %s", e.Name())
++	}
++	if e := refused(t, nil, root, over); e != E2BIG {
++		t.Errorf("E2BIG and no subcommand at once: %s", e.Name())
++	}
++	if e := refused(t, []string{"-C", "/", "build"}, root, over); e != E2BIG {
++		t.Errorf("E2BIG and a flag first at once: %s", e.Name())
++	}
++	if e := refused(t, []string{"build", "-mod=readonly"}, root, over); e != E2BIG {
++		t.Errorf("over the names: %s", e.Name())
++	}
++	if _, no := Plan([]string{"build", "-mod=readonly"}, root, NamesMax); no != nil {
++		t.Errorf("NamesMax names: refused, %s", no.Why)
++	}
++	if e := refused(t, []string{"-C", "/", "build", "-mod=readonly"}, root, 0); e != EINVAL {
++		t.Errorf("a flag before the subcommand: %s", e.Name())
++	}
++	if e := refused(t, nil, root, 0); e != EINVAL {
++		t.Errorf("no subcommand: %s", e.Name())
++	}
++	if e := refused(t, []string{"version"}, "tmp/go/1.1", 0); e != EINVAL {
++		t.Errorf("a relative root: %s", e.Name())
++	}
++	if got := []Errno{EPERM, E2BIG, EINVAL}; !slices.IsSorted(got) {
++		t.Errorf("the errnos are out of the order of their numbers: %v", got)
++	}
++}
+diff --git a/src/cmd/go/internal/nonosrun/start_nonos.go b/src/cmd/go/internal/nonosrun/start_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/go/internal/nonosrun/start_nonos.go
+@@ -0,0 +1,50 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosrun
++
++import (
++	"os"
++	"strings"
++	"syscall"
++)
++
++// init runs the runner before the go tool reads anything: cmd/go/internal/cfg
++// imports this package on nonos, so the environment is fixed before cfg,
++// and internal/buildcfg, which sorts after this package, read it. Once a
++// run is admitted, the go tool starts no program but a tool by name.
++func init() {
++	root, err := syscall.FileRoot()
++	if err != nil {
++		refuse(&Refusal{EPERM, "the root of the run: " + err.Error()})
++	}
++	names := 0
++	if root != "" && root != "/" {
++		names = Names(syscall.TreeNames, root)
++	}
++	run, no := Plan(os.Args[1:], root, names)
++	if no != nil {
++		refuse(no)
++	}
++	syscall.NamedStartsOnly()
++	os.Clearenv()
++	for _, kv := range run.Env {
++		k, v, _ := strings.Cut(kv, "=")
++		if os.Setenv(k, v) != nil {
++			refuse(&Refusal{EINVAL, "the environment of the run: " + k})
++		}
++	}
++	for _, d := range Dirs(root) {
++		if os.MkdirAll(d, 0o755) != nil {
++			refuse(&Refusal{EINVAL, "the directory " + d})
++		}
++	}
++	os.Args = append(os.Args[:1:1], run.Args...)
++}
++
++// refuse ends the run with the errno of no as its exit code.
++func refuse(no *Refusal) {
++	os.Stderr.WriteString("go-test: refused, " + no.Errno.Name() + ": " + no.Why + "\n")
++	os.Exit(int(no.Errno))
++}
+diff --git a/src/cmd/internal/objabi/flag.go b/src/cmd/internal/objabi/flag.go
+--- a/src/cmd/internal/objabi/flag.go
++++ b/src/cmd/internal/objabi/flag.go
+@@ -15,0 +16 @@ import (
++	"runtime"
+@@ -36 +37,5 @@ func Flagparse(usage func()) {
+-	os.Args = expandArgs(os.Args)
++	args, err := toolArgs(runtime.GOOS, os.Args)
++	if err != nil {
++		log.Fatal(err)
++	}
++	os.Args = args
+diff --git a/src/cmd/internal/objabi/flag_respfile.go b/src/cmd/internal/objabi/flag_respfile.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/internal/objabi/flag_respfile.go
+@@ -0,0 +1,47 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package objabi
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// toolArgs is in with its response files expanded as a tool running on
++// goos takes them.
++func toolArgs(goos string, in []string) ([]string, error) {
++	if goos == "nonos" {
++		return nonosArgs(in, os.TempDir(), os.ReadFile)
++	}
++	return expandArgs(in), nil
++}
++
++// nonosArgs is the expansion of response files for a tool on NONOS. The
++// one response file a tool takes is the one cmd/go writes when a command
++// line is long (passLongArgsInResponseFiles): the only argument, a file
++// named args* in tmp, the temporary directory both share. It is expanded
++// once; an argument that starts with "@" anywhere else, or in that file,
++// is refused, so no flag value of a build reads as a response file.
++func nonosArgs(in []string, tmp string, read func(string) ([]byte, error)) ([]string, error) {
++	if len(in) == 2 && strings.HasPrefix(in[1], "@") {
++		name := in[1][1:]
++		if filepath.Dir(name) != filepath.Clean(tmp) || !strings.HasPrefix(filepath.Base(name), "args") {
++			return nil, errors.New("on nonos a tool takes no response file but the one cmd/go writes: " + in[1])
++		}
++		data, err := read(name)
++		if err != nil {
++			return nil, err
++		}
++		in = append([]string{in[0]}, ParseArgs(data)...)
++	}
++	for _, s := range in[1:] {
++		if strings.HasPrefix(s, "@") {
++			return nil, errors.New("on nonos an argument names no response file: " + s)
++		}
++	}
++	return in, nil
++}
+diff --git a/src/cmd/internal/objabi/flag_respfile_test.go b/src/cmd/internal/objabi/flag_respfile_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/internal/objabi/flag_respfile_test.go
+@@ -0,0 +1,70 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package objabi
++
++import (
++	"errors"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++)
++
++const tmp = "/run/child/build/tmp"
++
++// files stands for the store: every name holds the arguments of a link,
++// but args456, which names another response file, and args789, missing.
++func files(name string) ([]byte, error) {
++	switch name {
++	case tmp + "/args456":
++		return []byte("-o\nx\n-installsuffix\n@/run/child/build/src/m/link.rsp\n"), nil
++	case tmp + "/args789":
++		return nil, errors.New("no file " + name)
++	}
++	return []byte("-o\n/run/child/build/a.out\n\"a b\"\n"), nil
++}
++
++func TestNonosExpandsTheResponseFileOfCmdGoOnce(t *testing.T) {
++	got, err := nonosArgs([]string{"link", "@" + tmp + "/args123"}, tmp, files)
++	want := []string{"link", "-o", "/run/child/build/a.out", "a b"}
++	if err != nil || !slices.Equal(got, want) {
++		t.Errorf("the response file of cmd/go = %q, %v, want %q", got, err, want)
++	}
++	plain := []string{"compile", "-o", "x.a", "-p", "main", "/w/a@b"}
++	if got, err := nonosArgs(plain, tmp, files); err != nil || !slices.Equal(got, plain) {
++		t.Errorf("no response file = %q, %v", got, err)
++	}
++}
++
++func TestFlagparseTakesResponseFilesAsItsHostDoes(t *testing.T) {
++	src, err := os.ReadFile("flag.go")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !strings.Contains(string(src), "args, err := toolArgs(runtime.GOOS, os.Args)") {
++		t.Error("Flagparse expands response files without asking where it runs")
++	}
++	if _, err := toolArgs("nonos", []string{"link", "-installsuffix", "@x"}); err == nil {
++		t.Error("a response file in a flag value expanded on nonos")
++	}
++}
++
++func TestNonosRefusesEveryOtherResponseFile(t *testing.T) {
++	for _, in := range [][]string{
++		{"link", "-installsuffix", "@" + tmp + "/args123", "-o", "x"},
++		{"link", "-o", "x", "@" + tmp + "/args123"},
++		{"compile", "@x"},
++		{"link", "@" + tmp + "/../args123"},
++		{"link", "@/run/child/build/src/m/args123"},
++		{"link", "@args123"},
++		{"link", "@" + tmp + "/link.rsp"},
++		{"link", "@" + tmp + "/args456"},
++		{"link", "@" + tmp + "/args789"},
++	} {
++		if got, err := nonosArgs(in, tmp, files); err == nil {
++			t.Errorf("%q admitted as %q", in, got)
++		}
++	}
++}
+diff --git a/src/cmd/link/internal/ld/config.go b/src/cmd/link/internal/ld/config.go
+--- a/src/cmd/link/internal/ld/config.go
++++ b/src/cmd/link/internal/ld/config.go
+@@ -218,0 +219,3 @@ func determineLinkMode(ctxt *Link) {
++	if no := hostedLinkMode(hostedOn, ctxt.LinkMode, extReason); no != "" {
++		Exitf("%s", no)
++	}
+diff --git a/src/cmd/link/internal/ld/lib.go b/src/cmd/link/internal/ld/lib.go
+--- a/src/cmd/link/internal/ld/lib.go
++++ b/src/cmd/link/internal/ld/lib.go
+@@ -485,0 +486,3 @@ func (ctxt *Link) extld() []string {
++	if no := hostedTool(hostedOn, "linker"); no != "" {
++		Exitf("%s", no)
++	}
+@@ -1380,0 +1384,3 @@ func (ctxt *Link) archive() {
++	if no := hostedTool(hostedOn, "archiver"); no != "" {
++		Exitf("%s", no)
++	}
+diff --git a/src/cmd/link/internal/ld/nonos_hosted.go b/src/cmd/link/internal/ld/nonos_hosted.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/link/internal/ld/nonos_hosted.go
+@@ -0,0 +1,35 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package ld
++
++import "runtime"
++
++// The linker hosted on NONOS links internally alone. It never starts a
++// host linker, archiver or other tool, so no flag, response file or
++// package of a build can make it start a program the run did not build.
++
++// hostedOn is the GOOS the linker runs on.
++var hostedOn = runtime.GOOS
++
++// hostedLinkMode answers why mode is refused where the linker runs on
++// goos, or "": every external link, asked for or forced by why.
++func hostedLinkMode(goos string, mode LinkMode, why string) string {
++	if goos != "nonos" || mode != LinkExternal {
++		return ""
++	}
++	if why == "" {
++		why = "it was asked for"
++	}
++	return "external linking is refused on nonos, where the linker links internally alone: " + why
++}
++
++// hostedTool answers why starting the host tool what is refused where the
++// linker runs on goos, or "".
++func hostedTool(goos, what string) string {
++	if goos != "nonos" {
++		return ""
++	}
++	return "the linker on nonos never starts a host " + what
++}
+diff --git a/src/cmd/link/internal/ld/nonos_hosted_test.go b/src/cmd/link/internal/ld/nonos_hosted_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/cmd/link/internal/ld/nonos_hosted_test.go
+@@ -0,0 +1,90 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package ld
++
++import (
++	"cmd/internal/sys"
++	"io"
++	"os"
++	"runtime"
++	"strings"
++	"testing"
++)
++
++// onNonos runs f as the linker hosted on NONOS, with -h, so a refusal
++// panics instead of ending the test, and answers whether f was refused
++// as the linker on nonos refuses, by the line it printed.
++func onNonos(t *testing.T, f func()) (refused bool) {
++	t.Helper()
++	r, w, err := os.Pipe()
++	if err != nil {
++		t.Fatal(err)
++	}
++	was, halt, stderr := hostedOn, *flagH, os.Stderr
++	hostedOn, *flagH, os.Stderr = "nonos", true, w
++	defer func() {
++		hostedOn, *flagH, os.Stderr = was, halt, stderr
++		nerrors = 0
++		recover()
++		w.Close()
++		line, _ := io.ReadAll(r)
++		refused = strings.Contains(string(line), "on nonos")
++	}()
++	f()
++	return false
++}
++
++func TestTheLinkerOnNonosNeverLinksExternally(t *testing.T) {
++	if no := hostedLinkMode("nonos", LinkExternal, ""); !strings.Contains(no, "refused on nonos") {
++		t.Errorf("an external link asked for on nonos: %q", no)
++	}
++	if no := hostedLinkMode("nonos", LinkExternal, "buildmode=c-archive"); !strings.HasSuffix(no, "buildmode=c-archive") {
++		t.Errorf("an external link forced on nonos: %q", no)
++	}
++	for _, c := range []struct {
++		goos string
++		mode LinkMode
++	}{{"nonos", LinkInternal}, {"nonos", LinkAuto}, {"linux", LinkExternal}} {
++		if no := hostedLinkMode(c.goos, c.mode, "x"); no != "" {
++			t.Errorf("%s %v refused: %q", c.goos, c.mode, no)
++		}
++	}
++	if hostedOn != runtime.GOOS {
++		t.Errorf("the linker reads its host as %q, not %q", hostedOn, runtime.GOOS)
++	}
++	if hostedTool("nonos", "linker") == "" || hostedTool("linux", "linker") != "" {
++		t.Error("a host tool is refused on nonos alone")
++	}
++}
++
++func TestEachHostStartOnNonosIsRefused(t *testing.T) {
++	external := func() *Link {
++		ctxt := linknew(sys.ArchAMD64)
++		ctxt.LinkMode = LinkExternal
++		return ctxt
++	}
++	if !onNonos(t, func() { determineLinkMode(external()) }) {
++		t.Error("-linkmode=external admitted on nonos")
++	}
++	if !onNonos(t, func() { external().extld() }) {
++		t.Error("the external linker named on nonos")
++	}
++	if !onNonos(t, func() { external().hostlink() }) {
++		t.Error("a host link started on nonos")
++	}
++	archive := external()
++	archive.BuildMode = BuildModeCArchive
++	ar := *flagExtar
++	defer func() { *flagExtar = ar }()
++	*flagExtar = "/nonexistent/ar"
++	if !onNonos(t, func() { archive.archive() }) {
++		t.Error("an archiver started on nonos")
++	}
++	internal := linknew(sys.ArchAMD64)
++	internal.LinkMode = LinkInternal
++	if onNonos(t, func() { determineLinkMode(internal) }) {
++		t.Error("an internal link refused on nonos")
++	}
++}
+diff --git a/src/syscall/exec_nonos.go b/src/syscall/exec_nonos.go
+--- a/src/syscall/exec_nonos.go
++++ b/src/syscall/exec_nonos.go
+@@ -163 +163 @@ type spawnRequest struct {
+-	_                                        uint32
++	reserved                                 uint32 // the form and the stdio routes
+@@ -298,26 +298,2 @@ func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle
+-	var files [4][]byte
+-	for i, ext := range [4]string{".elf", ".nonos_id_cert.bin", ".manifest.bin", ".zk_trailer.bin"} {
+-		if files[i], err = readWhole(base + ext); err != nil {
+-			return 0, 0, err
+-		}
+-		if len(files[i]) == 0 {
+-			return 0, 0, ENOEXEC
+-		}
+-	}
+-	req := spawnRequest{
+-		elfPtr:      uint64(uintptr(unsafe.Pointer(&files[0][0]))),
+-		certPtr:     uint64(uintptr(unsafe.Pointer(&files[1][0]))),
+-		manifestPtr: uint64(uintptr(unsafe.Pointer(&files[2][0]))),
+-		trailerPtr:  uint64(uintptr(unsafe.Pointer(&files[3][0]))),
+-		argsPtr:     uint64(uintptr(unsafe.Pointer(&args[0]))),
+-		elfLen:      uint32(len(files[0])),
+-		certLen:     uint32(len(files[1])),
+-		manifestLen: uint32(len(files[2])),
+-		trailerLen:  uint32(len(files[3])),
+-		argsLen:     uint32(len(args)),
+-	}
+-	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
+-	runtime.KeepAlive(files)
+-	runtime.KeepAlive(args)
+-	if e != 0 {
+-		return 0, 0, e
++	if pid, err = spawnProgram(base, dir, attr.Env, args); err != nil {
++		return 0, 0, err
+@@ -325 +300,0 @@ func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle
+-	pid = int(r)
+@@ -355,0 +331,34 @@ func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle
++// spawnSigned starts the signed program at base: its four files, which
++// the kernel verifies as any capsule load.
++func spawnSigned(base string, args []byte) (int, error) {
++	var files [4][]byte
++	var err error
++	for i, ext := range [4]string{".elf", ".nonos_id_cert.bin", ".manifest.bin", ".zk_trailer.bin"} {
++		if files[i], err = readWhole(base + ext); err != nil {
++			return 0, err
++		}
++		if len(files[i]) == 0 {
++			return 0, ENOEXEC
++		}
++	}
++	req := spawnRequest{
++		elfPtr:      uint64(uintptr(unsafe.Pointer(&files[0][0]))),
++		certPtr:     uint64(uintptr(unsafe.Pointer(&files[1][0]))),
++		manifestPtr: uint64(uintptr(unsafe.Pointer(&files[2][0]))),
++		trailerPtr:  uint64(uintptr(unsafe.Pointer(&files[3][0]))),
++		argsPtr:     uint64(uintptr(unsafe.Pointer(&args[0]))),
++		elfLen:      uint32(len(files[0])),
++		certLen:     uint32(len(files[1])),
++		manifestLen: uint32(len(files[2])),
++		trailerLen:  uint32(len(files[3])),
++		argsLen:     uint32(len(args)),
++	}
++	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
++	runtime.KeepAlive(files)
++	runtime.KeepAlive(args)
++	if e != 0 {
++		return 0, e
++	}
++	return int(r), nil
++}
++
+diff --git a/src/syscall/exec_root_nonos.go b/src/syscall/exec_root_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/exec_root_nonos.go
+@@ -0,0 +1,74 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++// The names a rooted start reads: which image a path names, the root the
++// child is asked at and the capabilities it is asked with.
++
++const (
++	nameMax = 32 // the longest image name the kernel reads
++	// localCeiling is CoreExec, IPC, Memory and FileSystem, the most a
++	// child of a tool may hold.
++	localCeiling = 1<<0 | 1<<3 | 1<<4 | 1<<6
++)
++
++// ToolName answers NAME for a base path GOROOT/pkg/tool/nonos_ARCH/NAME,
++// the store path of a tool image without ".elf", and "" for any other.
++// It is no trust boundary: any directory that ends in pkg/tool/nonos_amd64
++// or pkg/tool/nonos_arm64 is taken. What it names is safe only because the
++// named form carries no bytes; a path it names must never fall back to the
++// tool form, from ENOENT or any other refusal.
++func ToolName(base string) string {
++	i := len(base) - 1
++	for i >= 0 && base[i] != '/' {
++		i--
++	}
++	if i <= 0 {
++		return ""
++	}
++	name, dir := base[i+1:], base[:i]
++	if name == "" || len(name) > nameMax || name == "." || name == ".." {
++		return ""
++	}
++	for _, arch := range [...]string{"/pkg/tool/nonos_amd64", "/pkg/tool/nonos_arm64"} {
++		if len(dir) > len(arch) && dir[len(dir)-len(arch):] == arch {
++			return name
++		}
++	}
++	return ""
++}
++
++// childRoot answers the root a child is asked at: NONOS_FILE_ROOT as the
++// child will see it, the last one its environment names, else its working
++// directory dir. The kernel refuses one not strictly below the child tree.
++func childRoot(env []string, dir string) string {
++	const key = "NONOS_FILE_ROOT="
++	at := dir
++	for _, kv := range env {
++		if len(kv) > len(key) && kv[:len(key)] == key {
++			at = kv[len(key):]
++		}
++	}
++	if abs, err := absPath(at); err == nil {
++		return abs
++	}
++	return at
++}
++
++// localCaps answers the bits of the local ceiling this process holds,
++// each asked of the kernel alone.
++func localCaps() uint64 {
++	pid, _, _ := RawSyscall(sysMGPD, 0, 0, 0)
++	var caps uint64
++	for bit := uint64(1); bit != 0 && bit <= localCeiling; bit <<= 1 {
++		if bit&localCeiling == 0 {
++			continue
++		}
++		if r, _, e := RawSyscall(sysMCCK, pid, uintptr(bit), 0); e == 0 && r == 1 {
++			caps |= bit
++		}
++	}
++	return caps
++}
+diff --git a/src/syscall/exec_root_nonos_test.go b/src/syscall/exec_root_nonos_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/exec_root_nonos_test.go
+@@ -0,0 +1,89 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	. "syscall"
++	"testing"
++)
++
++func TestToolNameIsATreeOfToolsAlone(t *testing.T) {
++	for base, want := range map[string]string{
++		"/tmp/go/1.1/child/build/go/pkg/tool/nonos_amd64/compile": "compile",
++		"/go/pkg/tool/nonos_arm64/link":                           "link",
++		"/go/pkg/tool/nonos_amd64/asm":                            "asm",
++		"/go/pkg/tool/nonos_riscv64/compile":                      "",
++		"/go/pkg/tool/linux_amd64/compile":                        "",
++		"/go/pkg/tool/nonos_amd64":                                "",
++		"/go/pkg/tool/nonos_amd64/":                               "",
++		"/go/pkg/tool/nonos_amd64/..":                             "",
++		"/pkg/tool/nonos_amd64/compile":                           "",
++		"pkg/tool/nonos_amd64/compile":                            "",
++		"/go/xpkg/tool/nonos_amd64x/compile":                      "",
++		"/work/hello/hello":                                       "",
++		"compile":                                                 "",
++		"/go/pkg/tool/nonos_amd64/" + string(make([]byte, 33)):    "",
++	} {
++		if got := ToolName(base); got != want {
++			t.Errorf("ToolName(%q) = %q, want %q", base, got, want)
++		}
++	}
++}
++
++func TestTheRootOfAChildIsTheLastFileRootItsEnvironmentNames(t *testing.T) {
++	const dir = "/tmp/go/1.1/child/build/work/hello"
++	env := []string{"A=1", "NONOS_FILE_ROOT=/tmp/go/1.1/child/x", "NONOS_FILE_ROOT=/tmp/go/1.1/child/build"}
++	if got := ChildRoot(env, dir); got != "/tmp/go/1.1/child/build" {
++		t.Errorf("named: %q", got)
++	}
++	if got := ChildRoot([]string{"NONOS_FILE_ROOT="}, dir); got != dir {
++		t.Errorf("an empty name is no root: %q", got)
++	}
++	if got := ChildRoot(nil, dir); got != dir {
++		t.Errorf("no name: %q", got)
++	}
++	if got := ChildRoot([]string{"NONOS_FILE_ROOT=/tmp/go/1.1/child/b/../c/."}, dir); got != "/tmp/go/1.1/child/c" {
++		t.Errorf("not made absolute: %q", got)
++	}
++}
++
++func TestARootedProcessAsksNoFifthChild(t *testing.T) {
++	if root, err := FileRoot(); err != nil || root == "" {
++		t.Skipf("not rooted: %q %v", root, err)
++	}
++	const tool = "/go/pkg/tool/nonos_amd64/compile"
++	undo := HoldChildren(3)
++	// The fourth is asked: a root outside the child tree is the answer.
++	if _, err := SpawnProgram(tool, "/", nil, []byte("x")); err != EINVAL {
++		t.Errorf("a fourth child: %v, want EINVAL from the kernel", err)
++	}
++	undo()
++	defer HoldChildren(4)()
++	if _, err := SpawnProgram(tool, "/", nil, []byte("x")); err != EAGAIN {
++		t.Errorf("a fifth child: %v, want EAGAIN", err)
++	}
++}
++
++func TestANamedOnlyProcessStartsNoProgramOfTheTree(t *testing.T) {
++	defer HoldNamedOnly()()
++	for _, base := range []string{"/work/hello/hello", "/tmp/go/1.1/child/build/cc", "/go/pkg/tool/linux_amd64/compile"} {
++		if _, err := SpawnProgram(base, "/", nil, []byte("x")); err != EPERM {
++			t.Errorf("%s: %v, want EPERM", base, err)
++		}
++	}
++	const tool = "/go/pkg/tool/nonos_amd64/compile"
++	if root, err := FileRoot(); err != nil || root == "" {
++		// Unrooted there is no named form: a tool is refused too.
++		if _, err := SpawnProgram(tool, "/", nil, []byte("x")); err != EPERM {
++			t.Errorf("an unrooted tool: %v, want EPERM", err)
++		}
++		t.Skipf("not rooted: %q %v", root, err)
++	}
++	// A tool is still asked: the fifth child is the answer, not the hold.
++	defer HoldChildren(4)()
++	if _, err := SpawnProgram(tool, "/", nil, []byte("x")); err != EAGAIN {
++		t.Errorf("a tool: %v, want EAGAIN", err)
++	}
++}
+diff --git a/src/syscall/exec_tool_nonos.go b/src/syscall/exec_tool_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/exec_tool_nonos.go
+@@ -0,0 +1,111 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++import (
++	"runtime"
++	"unsafe"
++)
++
++// A process held below a file root starts a child only in the tool form
++// of MkProcSpawn, which the kernel admits to a tool alone and roots the
++// child strictly below the child tree of the run. A path under a tool
++// directory of a GOROOT, pkg/tool/nonos_ARCH/NAME.elf, is started in the
++// named form: the image of that name the kernel carries, no bytes sent,
++// so a child that writes the tree cannot change what the next start of
++// the compiler runs. A refused start is not asked again in another form.
++
++const (
++	sysMFRT = 0x5452464D // MkFileRoot(pid, buf, len)
++
++	toolForm  = 1 << 9  // the image bytes, the root in the manifest field
++	namedForm = 1 << 10 // the image name, the root in the manifest field
++
++	capIPC       = 1 << 3
++	toolChildren = 4 // the live children the kernel allows a tool
++	rootMax      = 4096
++)
++
++// FileRoot answers the file root of this process: "" for one the whole
++// store is open to, and for one without IPC, which asks nothing.
++func FileRoot() (string, error) {
++	pid, _, _ := RawSyscall(sysMGPD, 0, 0, 0)
++	if r, _, e := RawSyscall(sysMCCK, pid, capIPC, 0); e != 0 || r != 1 {
++		return "", nil
++	}
++	buf := make([]byte, rootMax)
++	n, _, e := RawSyscall(sysMFRT, pid, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
++	if e != 0 {
++		return "", e
++	}
++	return string(buf[:n]), nil
++}
++
++// namedOnly is set once by NamedStartsOnly and read under childMu.
++var namedOnly bool
++
++// NamedStartsOnly holds every later start of this process to the named
++// form: a base that is no tool of a GOROOT is refused EPERM before any
++// file is read, so no program the tree or the environment names (CC, a
++// version control tool, GOAUTH) is started from bytes of the tree, and
++// an unrooted process, which has no named form, starts nothing. The
++// go-test runner asks it once it admits a run; it is never undone.
++func NamedStartsOnly() {
++	childMu.Lock()
++	namedOnly = true
++	childMu.Unlock()
++}
++
++// spawnProgram starts the program at base in the form the root of this
++// process asks: the tool or named form below a root, else signed.
++func spawnProgram(base, dir string, env []string, args []byte) (int, error) {
++	childMu.Lock()
++	only := namedOnly
++	childMu.Unlock()
++	if only && ToolName(base) == "" {
++		return 0, EPERM
++	}
++	root, err := FileRoot()
++	if err != nil {
++		return 0, err
++	}
++	if root == "" && only {
++		return 0, EPERM // the hold is the named form or nothing
++	}
++	if root == "" {
++		return spawnSigned(base, args)
++	}
++	childMu.Lock()
++	live := len(children)
++	childMu.Unlock()
++	if live >= toolChildren {
++		return 0, EAGAIN
++	}
++	at := []byte(childRoot(env, dir))
++	req := spawnRequest{manifestLen: uint32(len(at)), argsLen: uint32(len(args))}
++	var image []byte
++	if name := ToolName(base); name != "" {
++		image, req.reserved = []byte(name), namedForm
++	} else if image, err = readWhole(base + ".elf"); err != nil {
++		return 0, err
++	} else {
++		req.reserved = toolForm
++	}
++	if len(at) == 0 || len(at) > rootMax || len(image) == 0 {
++		return 0, EINVAL
++	}
++	req.elfPtr, req.elfLen = uint64(uintptr(unsafe.Pointer(&image[0]))), uint32(len(image))
++	req.manifestPtr = uint64(uintptr(unsafe.Pointer(&at[0])))
++	req.argsPtr = uint64(uintptr(unsafe.Pointer(&args[0])))
++	req.requestedCaps = localCaps()
++	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
++	runtime.KeepAlive(image)
++	runtime.KeepAlive(at)
++	runtime.KeepAlive(args)
++	if e != 0 {
++		return 0, e
++	}
++	return int(r), nil
++}
+diff --git a/src/syscall/export_nonos_test.go b/src/syscall/export_nonos_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/export_nonos_test.go
+@@ -0,0 +1,37 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++var ChildRoot = childRoot
++
++var SpawnProgram = spawnProgram
++
++var ReadTreeNames = treeNames
++
++// HoldNamedOnly sets the hold of NamedStartsOnly, until undone.
++func HoldNamedOnly() (undo func()) {
++	NamedStartsOnly()
++	return func() {
++		childMu.Lock()
++		namedOnly = false
++		childMu.Unlock()
++	}
++}
++
++// HoldChildren counts n more children not yet waited for, until undone.
++func HoldChildren(n int) (undo func()) {
++	childMu.Lock()
++	defer childMu.Unlock()
++	for i := 1; i <= n; i++ {
++		children[-i] = &child{}
++	}
++	return func() {
++		childMu.Lock()
++		defer childMu.Unlock()
++		for i := 1; i <= n; i++ {
++			delete(children, -i)
++		}
++	}
++}
+diff --git a/src/syscall/tree_nonos.go b/src/syscall/tree_nonos.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/tree_nonos.go
+@@ -0,0 +1,36 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++import "internal/byteorder"
++
++// vfsOpDirstat asks the file service how many files and directories are
++// below a directory, in one reply that says whether its walk stopped short.
++const vfsOpDirstat = 22
++
++// TreeNames answers how many names the file service holds below dir, every
++// file and every directory, counted whole: a reply that says its walk
++// stopped short of the tree is E2BIG, never a count.
++func TreeNames(dir string) (int, error) {
++	if len(dir) == 0 || len(dir) > 255 {
++		return 0, ENAMETOOLONG
++	}
++	rx, err := vfsCall(vfsOpDirstat, pathBody(dir, 0), 20)
++	if err != nil {
++		return 0, err
++	}
++	return treeNames(rx)
++}
++
++// treeNames reads a reply of {files, dirs u32; bytes u64; stopped u32}.
++func treeNames(rx []byte) (int, error) {
++	if len(rx) < 20 {
++		return 0, EIO
++	}
++	if byteorder.LEUint32(rx[16:]) != 0 {
++		return 0, E2BIG
++	}
++	return int(byteorder.LEUint32(rx)) + int(byteorder.LEUint32(rx[4:])), nil
++}
+diff --git a/src/syscall/tree_nonos_test.go b/src/syscall/tree_nonos_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/syscall/tree_nonos_test.go
+@@ -0,0 +1,36 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	"strings"
++	. "syscall"
++	"testing"
++)
++
++// reply is a dirstat reply: files, dirs, bytes and whether the walk stopped.
++func reply(files, dirs byte, stopped byte) []byte {
++	return []byte{files, 0, 0, 0, dirs, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, stopped, 0, 0, 0}
++}
++
++func TestTreeNamesCountsEveryFileAndDirectory(t *testing.T) {
++	if n, err := ReadTreeNames(reply(3, 4, 0)); n != 7 || err != nil {
++		t.Errorf("a whole reply of 3 files and 4 directories = %d, %v, want 7", n, err)
++	}
++}
++
++func TestTreeNamesRefusesAWalkThatStoppedShort(t *testing.T) {
++	if n, err := ReadTreeNames(reply(3, 4, 1)); err != E2BIG {
++		t.Errorf("a reply cut short = %d, %v, want E2BIG", n, err)
++	}
++	if _, err := ReadTreeNames(reply(3, 4, 0)[:19]); err != EIO {
++		t.Errorf("a short reply = %v, want EIO", err)
++	}
++	for _, dir := range []string{"", "/" + strings.Repeat("d", 255)} {
++		if _, err := TreeNames(dir); err != ENAMETOOLONG {
++			t.Errorf("TreeNames of a %d byte path = %v, want ENAMETOOLONG", len(dir), err)
++		}
++	}
++}

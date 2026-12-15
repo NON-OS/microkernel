@@ -28,7 +28,7 @@ spawn ENOMEM."""
 import os
 import struct
 
-from . import image, program
+from . import image, program, tool_spawn
 from .host_calls import value
 
 ENOEXEC, EAGAIN, EACCES, EINVAL = 8, 11, 13, 22
@@ -45,6 +45,11 @@ def spawn(m, t, a):
     mem = t.proc.mem
     f = struct.unpack("<QQQQQQIIIIII", mem.read(a[0], 72))
     (elf, _, _, _, _, args), (elf_len, cert_len, manifest_len, trailer_len, args_len, word) = f[:6], f[6:]
+    if word & (tool_spawn.TOOL_FORM | tool_spawn.NAMED_FORM):
+        return tool_spawn.spawn(m, t, (f[:6], f[6:]))
+    if getattr(t.proc, "root", None) is not None:
+        # A rooted process is refused every form but the tool form.
+        return value(-tool_spawn.EPERM)
     if word & ~ROUTES or not 0 < args_len <= ARGS_MAX or elf_len == 0:
         return value(-EINVAL)
     if cert_len == 0:

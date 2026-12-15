@@ -24,7 +24,7 @@ ends the program, as the kernel ends a capsule outside its manifest."""
 
 import time
 
-from . import abi, answers, children, host_calls, ptrace, services
+from . import abi, answers, children, host_calls, ptrace, roots, services
 from .vfs import Vfs
 
 ENOSYS = 38
@@ -33,12 +33,15 @@ ENOSYS = 38
 class Machine:
     def __init__(self, root, work, caps, cpus=2, lift=False, out=None):
         self.work, self.caps, self.cpus, self.lift, self.out = work, caps, cpus, lift, out
+        # The file root of the first program and the images of a tool pack.
+        self.file_root, self.pack = None, {}
         self.table = abi.Table()
         self.notes, self.census, self.unanswered = [], {}, {}
         self.vfs = Vfs(root, self.note, self.miss)
         self.procs, self.threads, self.early = {}, {}, set()
         self.started = time.monotonic()
-        named = {**host_calls.CALLS, **answers.CALLS, **services.CALLS, **children.CALLS}
+        named = {**host_calls.CALLS, **answers.CALLS, **services.CALLS, **children.CALLS,
+                 **roots.CALLS}
         self.handlers = {abi.number(k): v for k, v in named.items()}
 
     def note(self, text):

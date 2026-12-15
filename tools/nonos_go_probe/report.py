@@ -22,7 +22,7 @@ lines a script reads."""
 from . import abi, wire
 
 OPS = {getattr(wire, n): n for n in ("OPEN CLOSE READ WRITE STAT LIST MKDIR UNLINK RENAME RMDIR "
-                                     "TRUNCATE CHMOD SEEK SETTIMES LOCK PREAD PWRITE").split()}
+                                     "TRUNCATE CHMOD SEEK DIRSTAT SETTIMES LOCK PREAD PWRITE").split()}
 
 
 def needed(m):

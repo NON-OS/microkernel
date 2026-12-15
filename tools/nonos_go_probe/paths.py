@@ -14,10 +14,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """What the file service answers about paths, over a directory of this
-host that stands for the store: stat and list. The rules particular to the
-service are kept: a listing is every name that starts with a prefix,
-the whole tree below a directory, capped at 64 KiB with the names past it
-left out, and /capsules is read-only."""
+host that stands for the store: stat, list and the total of a tree. The
+rules particular to the service are kept: a listing is every name that
+starts with a prefix, the whole tree below a directory, capped at 64 KiB
+with the names past it left out, a total stops at 20000 names and says so,
+and /capsules is read-only."""
 
 import os
 import struct
@@ -25,6 +26,7 @@ import struct
 from . import wire
 
 MAX_LIST = 65536
+MAX_NODES = 20000  # the walk of a total, dirstat.rs DIRSTAT_MAX_NODES
 READ_ONLY = ("/capsules", "/etc/nonos-recon", "/pkg")
 
 
@@ -87,3 +89,17 @@ class Paths:
                 yield from self.names(prefix, name)
             else:
                 yield name
+
+    def dirstat(self, prefix):
+        """The files, directories and file bytes below the directory prefix
+        names, and whether the walk stopped at MAX_NODES before the end."""
+        files = dirs = size = 0
+        for at, dnames, fnames in os.walk(self.host(prefix.rstrip("/"))):
+            for name, is_dir in [(d, True) for d in dnames] + [(f, False) for f in fnames]:
+                if files + dirs >= MAX_NODES:
+                    return struct.pack("<IIQI", files, dirs, size, 1)
+                if is_dir:
+                    dirs += 1
+                else:
+                    files, size = files + 1, size + os.lstat(os.path.join(at, name)).st_size
+        return struct.pack("<IIQI", files, dirs, size, 0)

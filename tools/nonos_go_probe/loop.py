@@ -73,6 +73,7 @@ def run(m, path, name, cwd, env, argv):
         # The probe starts its first program whatever its size, and says so.
         m.note(f"{name}: an image of {size} bytes is over the kernel bound of {spawn.ELF_MAX}")
     first, thread = program.launch(path, name, block, m.caps, None)
+    first.root = m.file_root
     m.adopt(first, thread)
     try:
         while first.pid in m.threads:
