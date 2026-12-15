@@ -21,8 +21,8 @@
 //! of the root, and the root strictly below the child tree of the run of
 //! the caller (child_root.rs, as the tool form holds it), EINVAL; the name
 //! in the pack of the tree of the caller alone (named_pack.rs), ENOENT.
-//! Until the named route is granted (G4 of the go run page) every caller
-//! is EPERM. Pure; starts nothing.
+//! The route is granted on a development kernel alone (G4 of the go run
+//! page); on any other every caller is EPERM. Pure; starts nothing.
 
 extern crate alloc;
 
@@ -34,8 +34,8 @@ use super::named_word::{well_formed, Word};
 use super::start_rule::{admits, Form, StartedBy};
 use super::tool_trees::ToolTree;
 
-/// Whether the named route is granted; until then every caller is EPERM.
-pub const GRANTED: bool = false;
+/// Whether the named route is granted: on a development kernel alone.
+pub const GRANTED: bool = cfg!(feature = "nonos-dev-attest");
 
 /// The route a named start is asked on. Its field is private: outside the
 /// test build the one route is `ROUTE`, granted as `GRANTED` says, so no
@@ -106,7 +106,7 @@ pub fn gate<'c>(route: Route, c: &Caller<'c>, w: Word) -> Result<&'c ToolTree, R
     Ok(tree)
 }
 
-/// The answer of this kernel: EPERM to every caller until the route is granted.
+/// The answer of this kernel: EPERM to every caller unless the route is granted.
 pub fn named<'p>(c: &Caller, w: Word, asked: Asked, packs: &'p [Pack]) -> Answer<'p> {
     decide(ROUTE, c, w, asked, packs)
 }

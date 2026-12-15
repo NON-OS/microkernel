@@ -14,15 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The arms of the tool and the named forms (ADR 0006, the route page).
+//! The arm of the tool form (ADR 0006, the route page).
 //! `start_check::check`, in `run` of mod.rs, refuses the tool form first,
 //! EPERM with one `[CAP-DENY] start` line, to every caller but a rooted
 //! tool a caller started, holding LocalSign and ProcessSpawn. Such a caller
 //! reaches `start`: on a development kernel step 1 before the hold, the
 //! hold, one copy of the arguments and of the image, then the child
 //! (from_vfs/load/tool_child.rs); on a release kernel `refused`, EPERM. The
-//! named form is EPERM at its routes word, `named`, before anything is
-//! reserved or copied.
+//! named form has its own arm (named.rs).
 
 use super::super::errnos::{ERRNO_ACCES, ERRNO_AGAIN, ERRNO_INVAL, ERRNO_PERM};
 use super::request::ProcSpawnRequest;
@@ -58,7 +57,8 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     // The one copy of the image: measured and mapped from this buffer.
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
-    let pid = spawn_tool_child(&elf, caller, &first, &place, &args, stdio, super::errno::errno)?;
+    let pid =
+        spawn_tool_child((&elf, None), caller, &first, &place, &args, stdio, super::errno::errno)?;
     Ok(pid as i64)
 }
 
@@ -73,15 +73,6 @@ pub(super) fn start(_: &ProcSpawnRequest, _: Routes) -> Result<i64, i64> {
 pub(super) fn refused() -> i64 {
     let caller = crate::process::current_pid().unwrap_or(0);
     let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, not admitted yet");
-    crate::sys::serial::println(line.as_bytes());
-    ERRNO_PERM
-}
-
-/// Refuse the named start of a tool image (form.rs, `NamedForm`), on any
-/// word: EPERM, with the line naming the caller, before its routes are read.
-pub(super) fn named(_: super::form::NamedForm) -> i64 {
-    let caller = crate::process::current_pid().unwrap_or(0);
-    let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} named form, not admitted yet");
     crate::sys::serial::println(line.as_bytes());
     ERRNO_PERM
 }

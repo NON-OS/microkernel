@@ -34,8 +34,8 @@ pub const EPERM: i64 = -1;
 pub const EAGAIN: i64 = -11;
 pub const EINVAL: i64 = -22;
 
-/// The most root bytes step 1 copies before the hold counts them.
-pub const UNHELD_MAX: u32 = 4096;
+/// The most bytes copied before the hold: a root, and a name on a named start.
+pub const UNHELD_MAX: u32 = 4096 + 32;
 
 /// What step 1 admits: the caps asked, the normalized run of the caller
 /// the root was held below, and the normalized root of the child.

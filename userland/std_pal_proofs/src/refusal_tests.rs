@@ -7,9 +7,11 @@
 use crate::refusal::{reason, UNNAMED};
 
 const TABLE: &str = include_str!("../../../src/syscall/microkernel/errnos.rs");
-/// The call, its three forms, and the copies and the hold before them.
-const CALL: [&str; 6] = [
-    include_str!("../../../src/syscall/microkernel/proc_spawn/mod.rs"),
+/// The call, its four forms, and the copies and the hold before them.
+const CALL: [&str; 8] = [
+    include_str!("../../../src/syscall/microkernel/proc_spawn/call.rs"),
+    include_str!("../../../src/syscall/microkernel/proc_spawn/named.rs"),
+    include_str!("../../../src/syscall/microkernel/proc_spawn/tool.rs"),
     include_str!("../../../src/syscall/microkernel/proc_spawn/errno.rs"),
     include_str!("../../../src/syscall/microkernel/proc_spawn/local.rs"),
     include_str!("../../../src/syscall/microkernel/proc_spawn/copy.rs"),
@@ -46,8 +48,10 @@ fn answered() -> Vec<(String, i64)> {
 #[test]
 fn every_errno_the_call_answers_has_a_line_of_its_own() {
     let answered = answered();
-    let want =
-        ["ACCES", "AGAIN", "BUSY", "FAULT", "INVAL", "NOEXEC", "NOMEM", "NOTSUP", "PERM", "SRCH"];
+    let want = [
+        "ACCES", "AGAIN", "BUSY", "FAULT", "INVAL", "NOENT", "NOEXEC", "NOMEM", "NOTSUP", "PERM",
+        "SRCH",
+    ];
     assert_eq!(answered.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), want);
     let mut lines = Vec::new();
     for (name, rc) in &answered {

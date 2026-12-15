@@ -39,12 +39,16 @@ fn the_child_is_measured_once_asked_again_and_started_after_its_line() {
         "measure(elf)",
         "dev_grants::granted(&measurement)",
         "step_two(&live, first, grants)",
-        "tool_line(",
+        "tool_line(tree, caller, &short(&measurement), caps, image, root)",
         "println(",
         "start_at(parent, admitted, elf, second.root, args, stdio)",
     ];
     in_order(spawn, &steps);
     assert_eq!(spawn.matches("measure(").count(), 1);
+    assert!(
+        CHILD.contains("    (elf, image): (&[u8], Option<&str>),"),
+        "the name beside the bytes"
+    );
     for never in ["sign(", "verify(", "copy_to_user", "read_blob", "local_admit("] {
         assert!(!CHILD.contains(never), "{never}");
     }

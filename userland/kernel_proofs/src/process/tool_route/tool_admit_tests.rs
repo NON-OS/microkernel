@@ -112,7 +112,7 @@ fn the_copy_before_the_hold_is_bounded_before_it_is_made() {
         Err(-14)
     });
     assert!(read.get(), "a root of UNHELD_MAX bytes is read");
-    assert_eq!(UNHELD_MAX, 4096);
+    assert_eq!(UNHELD_MAX, 4096 + 32, "a root, and a name with it");
     assert!(ROOT_MAX <= UNHELD_MAX);
 }
 

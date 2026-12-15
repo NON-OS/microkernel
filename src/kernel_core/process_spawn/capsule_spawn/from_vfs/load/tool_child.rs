@@ -88,12 +88,11 @@ impl Live for KernelLive<'_> {
     }
 }
 
-/// Start the child step 1 admitted, in the place it holds, from `elf`,
-/// the one kernel copy of the image. A refusal of the second step is its
-/// errno; one of the start is the errno `errno` gives it, as for the local
-/// form.
+/// Start the child step 1 admitted, in the place it holds, from `elf`, the
+/// one copy of the image, named `image` on a named start. A refusal of the
+/// second step is its errno; one of the start is the errno `errno` gives it.
 pub(crate) fn spawn_tool_child(
-    elf: &[u8],
+    (elf, image): (&[u8], Option<&str>),
     caller: u32,
     first: &First,
     place: &Hold<'static>,
@@ -107,7 +106,8 @@ pub(crate) fn spawn_tool_child(
     let second =
         step_two(&live, first, grants).inspect_err(|e| deny(*e, caller, first.caps | grants))?;
     let parent = live.parent.ok_or(EPERM)?.placed(place.placed());
-    let line = tool_line(second.tree, caller, &short(&measurement), second.caps, &second.root);
+    let (tree, caps, root) = (second.tree, second.caps, &second.root);
+    let line = tool_line(tree, caller, &short(&measurement), caps, image, root);
     crate::sys::serial::println(line.as_bytes());
     let admitted = Admitted { measurement, authority: second.authority, caps: second.caps };
     start_at(parent, admitted, elf, second.root, args, stdio).map_err(errno)

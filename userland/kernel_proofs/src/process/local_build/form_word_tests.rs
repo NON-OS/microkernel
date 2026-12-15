@@ -27,7 +27,7 @@ use crate::security::local_build::named_word::{well_formed, Word, NAMED_FORM};
 
 use super::form::{routes_word, tool_form, RELEASE_FORM, ROOT_MAX, TOOL_FORM};
 
-const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const TOOL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/tool.rs");
 
 #[test]
@@ -85,7 +85,7 @@ fn the_named_bit_is_not_the_tool_form_with_no_image() {
 #[test]
 fn the_word_is_read_before_the_hold_and_every_start() {
     let run = body(SPAWN_CALL, "fn run(");
-    let masked = at(run, "routes_word(req.reserved).map_err(tool::named)?,");
+    let masked = at(run, "Err(form) => return named::start(&req, form),");
     let lens = at(run, "(req.cert_len, req.manifest_len, req.trailer_len);");
     let asked = at(run, "tool_form(req.reserved, release, cert, manifest, trailer, req.elf_len);");
     let einval = at(run, "let Some(tool) = tool else { return Err(ERRNO_INVAL) };");

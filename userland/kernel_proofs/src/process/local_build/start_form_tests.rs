@@ -26,7 +26,7 @@ mod start_form;
 
 use start_form::start_form;
 
-const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 
 /// The branches of `run`, in its order, read from its source: the test of
 /// each and the call it makes.
