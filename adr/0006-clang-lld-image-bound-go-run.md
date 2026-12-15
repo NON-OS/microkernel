@@ -33,7 +33,8 @@ the unit 7 pages ([side run](0006-clang-lld-image-bound-plan-side-run.md),
 compile, asm and link share one root, a departure from condition 9 of the
 [root](0006-clang-lld-image-bound-root.md) page, which gives each child a
 root of its own. It is justified only because every child in that root is
-a tool image the kernel carries, never bytes a child wrote. `hello.elf`,
+a tool image the kernel carries, never bytes a child wrote; the kernel
+and the Go library of go-test keep it ([starts](0006-clang-lld-image-bound-go-runner-starts.md)). `hello.elf`,
 user code, starts in the disjoint root `<run>/child/run.0`; a test that its
 open of the `GOCACHE` path is ENOENT.
 
@@ -119,7 +120,6 @@ with `CAPSULE_DEV_ONLY := 1`.
   ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
 - G3, built: [`capsule_go_test`](../userland/capsule_go_test/Capsule.mk) (ports 5270, 5271), its
   `lang_tests.rs` entry, the lists of C3, `test_go_test_dev_caps.py`, the pack.
-- G4: the tool form and the runner in the Go port, `probe.sh` starting by
-  name; a new steps file `go-test.steps` beside `cc-test.steps`: the prefix
-  of that file, then `type:go-test build`, `key:ret`, `wait:900`,
-  `shot:run-01`.
+- G4, for review: [go runner](0006-clang-lld-image-bound-go-runner.md), the
+  named arm granted on a development kernel, the tool and named forms in the
+  Go port, the runner, `probe.sh` starting by name, `go-test.steps`.

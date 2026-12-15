@@ -38,6 +38,9 @@ not a claim that it does.
 | [route, place](0006-clang-lld-image-bound-plan-route-place.md) | unit 8: the place and the bytes of a spawn given back by the teardown of a killed thread; a full place table |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
 | [go run](0006-clang-lld-image-bound-go-run.md) | the go tool of the [go](0006-clang-lld-image-bound-go.md) page: the changes its review asked, before units G2 to G4 |
+| [go runner](0006-clang-lld-image-bound-go-runner.md) | unit G4: the named arm of `MkProcSpawn` on a development kernel, the rooted start of the Go library, the runner of go-test |
+| [go runner starts](0006-clang-lld-image-bound-go-runner-starts.md) | unit G4: no start but a tool by name once the runner admits a run, and why the kernel does not refuse it |
+| [go runner tests](0006-clang-lld-image-bound-go-runner-tests.md) | unit G4: its tests, reverts and open items |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |
 | [answers](0006-clang-lld-image-bound-plan-answers.md) | each item of the review of this plan and where it is answered |
 | [conditions](0006-clang-lld-image-bound-plan-conditions.md) | the conditions of the acceptance, by the unit they come before |
@@ -53,7 +56,7 @@ a malformed tool form is EINVAL
 and a well-formed one goes to the arm of unit 8
 ([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")), admitted on a development kernel, EPERM with one line on a release kernel,
 all before the hold
-([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")).
+([`call.rs:78`](../src/syscall/microkernel/proc_spawn/call.rs#L78 "hold")).
 The wrapper of rustc-test refuses the link steering of T3
 ([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")).
 
@@ -64,7 +67,7 @@ Every image a call takes from user memory is copied by
 which refuses one over
 [`ELF_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 16 777 216 bytes, EINVAL: the signed form
-([`mod.rs:108`](../src/syscall/microkernel/proc_spawn/mod.rs#L108 "read_blob")),
+([`call.rs:98`](../src/syscall/microkernel/proc_spawn/call.rs#L98 "read_blob")),
 the local and release forms
 ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob"))
 and `MkCapsuleLoad`
