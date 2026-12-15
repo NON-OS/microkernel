@@ -200,7 +200,7 @@ allocator, loader and driver-admission theorems are precisely the invariants tha
 must hold for the code admitted through that gate to behave as the attestation
 promises.
 
-# Preliminaries and Notation
+# Preliminaries and notation
 
 Write $\mathbb{B} = \{\bot, \top\}$ for the Booleans and $\mathbb{N}$ for the
 naturals. A machine word of width $w$ is an element of $\mathbb{Z}_{2^w}$; the paper uses
@@ -215,7 +215,7 @@ $\lfloor x \rfloor_P = x - (x \bmod P)$.
 The Lean development is *core-only*: it depends on no external mathematical
 library, so any conforming Lean 4 kernel checks it and no theorem can rest on an
 unintended lemma. A Lean theorem $T$ has an **axiom closure** $\mathrm{Ax}(T)$,
-the set of axioms its proof term depends on, directly or through other theorems,, computable by the kernel
+the set of axioms its proof term depends on, directly or through other theorems, computable by the kernel
 itself. Write $\mathcal{S} = \{\mathsf{propext}, \mathsf{Classical.choice},
 \mathsf{Quot.sound}\}$ for the three standard axioms of the logic of Lean. A `sorry`
 anywhere in a proof introduces the distinguished axiom $\mathsf{sorryAx}$ into

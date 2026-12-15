@@ -95,7 +95,7 @@ rejects any manifest reporting a nonzero `sorry` count. This is the difference
 between a verification claim that can quietly rot and one the repository proves
 about itself on every push.
 
-# Evaluation and Engineering
+# Evaluation and engineering
 
 The value of a verification effort lies in the theorems it states, and also in
 the defects it removes and the cost at which it does so.
@@ -148,7 +148,7 @@ The boundaries are stated plainly, because an honest scope is the point.
 - **The extraction trusts Charon and Aeneas** and the Lean kernel; these are
   small, published, and audited, and are the trusted computing base of Layer 2c.
 
-# Related Work
+# Related work
 
 The verified L4 kernel [@klein2009] proves total functional correctness of a minimal C kernel
 and its refinement to the compiled code; it is the strongest whole-kernel result
