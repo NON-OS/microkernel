@@ -24,6 +24,7 @@ mod listed;
 mod mine;
 mod mine_foreign;
 mod share;
+mod share_gate;
 #[path = "../../../capsule_market/src/reviews/share.rs"]
 mod share_page;
 mod status;
