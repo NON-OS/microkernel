@@ -59,7 +59,7 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &twice
         + &open
         + &wrong
-        + &waited::waited(report)
+        + &waited::waited(changes, report)
         + &repeated::repeated(report)
         + &lingered::lingered(changes, report)
         + &died::died(changes, report)
