@@ -38,7 +38,7 @@ use super::unimported::unimported;
 use super::unraised::{boolean, other};
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
-pub use same::{again, SAME};
+pub use same::{again, retold, RETOLD, SAME};
 
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the files that do not
@@ -77,5 +77,9 @@ pub fn red(
         same if traced => same.to_string(),
         same => raiser(change, report).unwrap_or_else(|| same.to_string()),
     };
-    format!("{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{notes}", written(change))
+    let stuck = retold(told, &notes);
+    format!(
+        "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{notes}{stuck}",
+        written(change)
+    )
 }
