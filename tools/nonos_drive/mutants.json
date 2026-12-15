@@ -7,5 +7,16 @@
  {"name": "release-in-order", "file": "userland/capsule_install/e2e/qmp.py", "old": "            for name in reversed(chord):", "new": "            for name in chord:"},
  {"name": "never-released", "file": "userland/capsule_install/e2e/qmp.py", "old": "                self._event(name, False)", "new": "                pass"},
  {"name": "caption-in-place", "file": "tools/nonos_drive/caption.py", "old": "    tmp.write_text(text, encoding=\"utf-8\")\n    os.replace(tmp, path)", "new": "    path.write_text(text, encoding=\"utf-8\")"},
- {"name": "caption-never-renamed", "file": "tools/nonos_drive/caption.py", "old": "    os.replace(tmp, path)", "new": "    pass"}
+ {"name": "caption-never-renamed", "file": "tools/nonos_drive/caption.py", "old": "    os.replace(tmp, path)", "new": "    pass"},
+ {"name": "odd-side-taken", "file": "tools/nonos_drive/screen.py", "old": "    if width % 2 or height % 2:", "new": "    if False:"},
+ {"name": "any-size-taken", "file": "tools/nonos_drive/screen.py", "old": "    if not (SMALLEST[0] <= width", "new": "    if False and not (SMALLEST[0] <= width"},
+ {"name": "size-read-in-part", "file": "tools/nonos_drive/screen.py", "old": "re.fullmatch(", "new": "re.match("},
+ {"name": "caption-unscaled", "file": "tools/nonos_drive/screen.py", "old": "        return round(lines * height / 1080)", "new": "        return lines"},
+ {"name": "guest-size-ignored", "file": "tools/nonos_drive/args.py", "old": "a.record_size or guest_size(a.qemu_arg) or screen.DEFAULT", "new": "a.record_size or screen.DEFAULT"},
+ {"name": "first-guest-size-kept", "file": "tools/nonos_drive/args.py", "old": "            found = arg.split(\"=\", 1)[1]", "new": "            found = found or arg.split(\"=\", 1)[1]"},
+ {"name": "bad-size-let-through", "file": "tools/nonos_drive/args.py", "old": "        screen.parse(a.record_size)\n", "new": "        pass\n"},
+ {"name": "filmed-at-1080", "file": "tools/nonos_drive/record.py", "old": "\"-video_size\", size,", "new": "\"-video_size\", screen.DEFAULT,"},
+ {"name": "xvfb-at-1080", "file": "tools/nonos_drive/record.py", "old": "f\"{size}x24\"", "new": "f\"{screen.DEFAULT}x24\""},
+ {"name": "filled-at-1080", "file": "tools/nonos_drive/record.py", "old": "fill.Filler(display, width, height)", "new": "fill.Filler(display, 1920, 1080)"},
+ {"name": "ffmpeg-not-told-the-size", "file": "tools/nonos_drive/record.py", "old": "open(Path(workdir) / \"ffmpeg.log\", \"w\"), size=size)", "new": "open(Path(workdir) / \"ffmpeg.log\", \"w\"))"}
 ]

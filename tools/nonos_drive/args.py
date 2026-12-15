@@ -21,6 +21,20 @@ blank or starts with # is not a step."""
 import argparse
 from pathlib import Path
 
+from . import screen
+
+
+def guest_size(qemu_args):
+    """The --size the guest is given among the nonos-qemu arguments, as
+    --size=WxH or --size WxH; the last one, as nonos-qemu takes it; or None."""
+    found = None
+    for i, arg in enumerate(qemu_args):
+        if arg.startswith("--size="):
+            found = arg.split("=", 1)[1]
+        elif arg == "--size" and i + 1 < len(qemu_args):
+            found = qemu_args[i + 1]
+    return found
+
 
 def parse(doc):
     ap = argparse.ArgumentParser(description=doc.split("\n", 1)[0],
@@ -31,8 +45,15 @@ def parse(doc):
     ap.add_argument("--qemu-arg", action="append", default=[])
     ap.add_argument("--record", type=Path, metavar="OUT.mp4",
                     help="film the drive, captions and all, to this video (record.py)")
+    ap.add_argument("--record-size", metavar="WxH",
+                    help="the size --record films at: the guest --size, else 1920x1080")
     ap.add_argument("step", nargs="*")
     a = ap.parse_args()
+    a.record_size = a.record_size or guest_size(a.qemu_arg) or screen.DEFAULT
+    try:
+        screen.parse(a.record_size)
+    except ValueError as e:
+        ap.error(str(e))
     steps = list(a.step)
     if a.steps:
         lines = (l.strip() for l in a.steps.read_text().splitlines())

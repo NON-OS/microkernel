@@ -206,7 +206,7 @@ class Order(unittest.TestCase):
             started.append(display)
             return qemu
 
-        def films(root, out, workdir):
+        def films(root, out, workdir, size=None):
             log.append(("started", "Xvfb and ffmpeg"))
             return film(log, text=Path(workdir) / "caption.txt")
 

@@ -68,8 +68,10 @@ every CPU's registers and the code at each one's PC in DIR/stuck.txt.
 --record films the drive instead (nonos_drive/record.py): Xvfb, QEMU full
 screen on it (nonos-qemu --shown) and ffmpeg filming it from power-on, with
 the say: captions drawn over it, to an H.264 MP4 that plays from its start.
-Each caption's time in the video goes to DIR/cues.txt, to trim by. It needs
-Xvfb and ffmpeg on PATH. The run fails if the video is not whole.
+Each caption's time in the video goes to DIR/cues.txt, to trim by. It films
+at the size the guest is given (--qemu-arg=--size=3840x2160), pixel for
+pixel, or at --record-size WxH, or else 1920x1080 (nonos_drive/screen.py).
+It needs Xvfb and ffmpeg on PATH. The run fails if the video is not whole.
 """
 
 import sys
@@ -110,7 +112,7 @@ def main():
     serial = a.out / "serial.log"
     serial.write_text("")
     QMP.unlink(missing_ok=True)
-    with record.filming(ROOT, a.record, a.out) as film:
+    with record.filming(ROOT, a.record, a.out, a.record_size) as film:
         ok = drive(a, steps, serial, film)
     print(f"nonos-drive: {'done' if ok else 'stopped at a step that did not happen'}, {a.out}")
     sys.exit(0 if ok else 1)

@@ -14,11 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Each typing rule of qmp.py, removed (mutants.json), must fail test_keys.py,
-and a caption written other than whole and renamed must fail
-test_caption.py. Each mutant is applied to a copy of the files and the two
-suites must fail; the unmutated copy must pass; a mutant that no longer
-applies exactly once fails too, so none rots into testing nothing."""
+"""Each typing rule of qmp.py, removed (mutants.json), must fail test_keys.py;
+a caption written other than whole and renamed must fail test_caption.py;
+each rule of the record size, broken, must fail test_screen.py. Each mutant
+is applied to a copy of the files and the suites must fail; the unmutated
+copy must pass; a mutant that no longer applies exactly once fails too, so
+none rots into testing nothing."""
 
 import json
 import os
@@ -33,8 +34,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COPY = ("userland/capsule_install/e2e/qmp.py", "tools/nonos_drive/__init__.py",
         "tools/nonos_drive/test_keys.py", "tools/nonos_drive/caption.py",
-        "tools/nonos_drive/test_caption.py")
-SUITES = ("tools.nonos_drive.test_keys", "tools.nonos_drive.test_caption")
+        "tools/nonos_drive/test_caption.py", "tools/nonos_drive/screen.py",
+        "tools/nonos_drive/args.py", "tools/nonos_drive/record.py", "tools/nonos_drive/fill.py",
+        "tools/nonos_drive/test_screen.py")
+SUITES = ("tools.nonos_drive.test_keys", "tools.nonos_drive.test_caption",
+          "tools.nonos_drive.test_screen")
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 
 
