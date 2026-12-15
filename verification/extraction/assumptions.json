@@ -5185,7 +5185,33 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.abandon_objects",
+  "file": "NonosExtraction/AbandonOwnersRefinement.lean",
+  "area": "Abandon",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.abandon_owners",
+  "file": "NonosExtraction/AbandonOwnersRefinement.lean",
+  "area": "Abandon",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.abandon_rest",
   "file": "NonosExtraction/AbandonOwnersRefinement.lean",
   "area": "Abandon",
   "tier": "extracted",
@@ -40181,6 +40207,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.close_objects",
+  "file": "NonosExtraction/KeptCreatedRefinement.lean",
+  "area": "Kept",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.close_space",
   "file": "NonosExtraction/CloseSpaceRefinement.lean",
   "area": "Close",
@@ -40233,6 +40272,17 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.created_bases",
+  "file": "NonosExtraction/KeptCreatedRefinement.lean",
+  "area": "Kept",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.holds_taken",
   "file": "NonosExtraction/PidTakenRefinement.lean",
   "area": "Pid",
@@ -40262,6 +40312,19 @@
   "theorem": "NonosExtraction.SpaceMember.join_member",
   "file": "NonosExtraction/SpaceJoinRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.join_objects",
+  "file": "NonosExtraction/KeptObjectsRefinement.lean",
+  "area": "Kept",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -40311,6 +40374,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.leave_last_close",
+  "file": "NonosExtraction/LenLeaveRefinement.lean",
+  "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.leave_last_confined",
   "file": "NonosExtraction/LeaveLastConfineRefinement.lean",
   "area": "Leave",
@@ -40350,6 +40426,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.leave_last_objects",
+  "file": "NonosExtraction/KeptCreatedRefinement.lean",
+  "area": "Kept",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.leave_len",
   "file": "NonosExtraction/LenLeaveRefinement.lean",
   "area": "Len",
@@ -40366,6 +40455,19 @@
   "theorem": "NonosExtraction.SpaceMember.leave_member",
   "file": "NonosExtraction/SpaceLeaveRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.leave_objects",
+  "file": "NonosExtraction/KeptCreatedRefinement.lean",
+  "area": "Kept",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -40418,6 +40520,19 @@
   "theorem": "NonosExtraction.SpaceMember.open_member",
   "file": "NonosExtraction/SpaceOpenRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.open_objects",
+  "file": "NonosExtraction/KeptObjectsRefinement.lean",
+  "area": "Kept",
   "tier": "extracted",
   "axioms": [
    "propext",
@@ -40530,6 +40645,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.run_objects",
+  "file": "NonosExtraction/KeptObjectsRefinement.lean",
+  "area": "Kept",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.same_or_step_confined",
   "file": "NonosExtraction/EntriesIntegrityRefinement.lean",
   "area": "Entries",
@@ -40571,6 +40699,19 @@
   "theorem": "NonosExtraction.SpaceMember.set_mask_member",
   "file": "NonosExtraction/SpaceRunRefinement.lean",
   "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.set_mask_objects",
+  "file": "NonosExtraction/KeptObjectsRefinement.lean",
+  "area": "Kept",
   "tier": "extracted",
   "axioms": [
    "propext",
