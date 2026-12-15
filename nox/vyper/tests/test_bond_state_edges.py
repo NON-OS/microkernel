@@ -3,8 +3,9 @@
 # Copyright (C) 2026 NONOS Contributors
 """NoxMachineBond state at its edges: each constructor check alone, the
 clients it records, the status an exit sets, the cap doubling at exactly
-one year after genesis and its ceiling, and the four genesis release
-slots and no fifth."""
+one year after genesis and its ceiling, the four genesis release slots
+and no fifth, solvency with every owed part set, and the reward and
+warmup a top up or an exit moves."""
 
 import os
 
@@ -13,6 +14,7 @@ import pytest
 
 from bond_kit import CAP_CEILING, CAP_START, MIN_BOND, ZERO_ADDRESS, Kit
 from conftest import SRC, nox_load
+from test_bond_seat_edges import ready, seated, top_up
 
 YEAR = 31536000
 EXITING = 2
@@ -83,3 +85,48 @@ def test_the_cap_is_the_start_doubled_below_a_ceiling_it_does_not_reach(token):
     with boa.reverts("over cap"):
         k.register(0, 4 * MIN_BOND + 1)
     k.register(0, 4 * MIN_BOND)
+
+
+def owing_all(k):
+    """A bond whose credit, reserved and undistributed parts are all set."""
+    other = ready(k, 1)
+    mid, _ = seated(k, 2 * MIN_BOND)
+    a, b = boa.env.generate_address("a"), boa.env.generate_address("b")
+    with boa.env.prank(k.jury):
+        k.b.forfeit([mid], 7, [a, b])
+        k.b.forfeit([mid], 10**17 + 1, [])
+    assert k.b.totalCredit() and k.b.reserved() and k.b.undistributed()
+    return other
+
+
+def test_solvency_counts_every_owed_part(k):
+    owing_all(k)
+    owed = k.b.totalBonded() + k.b.totalCredit() + k.b.reserved() + k.b.undistributed()
+    assert k.token.balanceOf(k.b.address) == owed and k.b.solvent()
+    k.token.rebase_down(k.b.address, 1)
+    assert not k.b.solvent()
+
+
+def test_a_top_up_pays_the_pending_reward_of_an_active_machine(k):
+    mid = owing_all(k)
+    due = k.b.pendingRewards(mid)
+    owner = k.b.ownerOf(mid)
+    before = k.b.credit(owner)
+    assert due
+    top_up(k, mid, 1)
+    assert k.b.credit(owner) - before == due
+
+
+def test_a_top_up_at_the_warmup_end_warms_the_earlier_bond(k):
+    mid = k.register(0)
+    boa.env.time_travel(seconds=k.b.warmAt(mid) - boa.env.evm.patch.timestamp)
+    top_up(k, mid, 1)
+    assert k.b.warming(mid) == 1
+
+
+def test_an_exit_clears_the_warming_bond(k):
+    mid = k.register(0)
+    assert k.b.warming(mid) == MIN_BOND
+    with boa.env.prank(k.b.ownerOf(mid)):
+        k.b.requestExit(mid)
+    assert k.b.warming(mid) == 0
