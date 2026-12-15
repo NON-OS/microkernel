@@ -18,9 +18,12 @@
 //! data: break`. An empty line a client sends ("\n") strips to '' and is
 //! taken for a closed connection, so the server stops answering and the
 //! client reads '' (benchmark project 44-line-server, attempts two to six
-//! of a later run, whose test sent "" and was told nothing of it). Named
-//! when the report shows an empty answer where a line was expected. The
-//! files of the coder are read as text, never run.
+//! of a later run, whose test sent "" and was told nothing of it). A line
+//! a loop over the stream gave, decoded, is a read too: `for line in f:`
+//! and `data = line.decode('utf-8').strip()` (the same project, attempts
+//! three to six of a later run, told nothing). Named when the report shows
+//! an empty answer where a line was expected. The files of the coder are
+//! read as text, never run.
 
 use crate::tree::Change;
 
@@ -58,9 +61,10 @@ pub fn blank(changes: &[Change], report: &str) -> String {
     out
 }
 
-/// The name a line sets to a read of a socket or file, stripped.
+/// The name a line sets to a read of a socket or file, or a line of one
+/// decoded, stripped.
 fn stripped(code: &str) -> Option<&str> {
     let (name, value) = code.split_once(" = ")?;
-    let read = value.contains(".recv(") || value.contains(".readline(");
+    let read = [".recv(", ".readline(", ".decode("].iter().any(|r| value.contains(r));
     (read && value.contains(".strip()") && !name.contains(' ')).then_some(name)
 }
