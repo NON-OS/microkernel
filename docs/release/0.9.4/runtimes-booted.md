@@ -17,7 +17,7 @@ This is a measurement, not a gate: no row of
 
 | Item | Value |
 |---|---|
-| Commit | `ebed4a889ba9ee49225184d2175038075eddd4ee`, on `main` |
+| Commit | `5b6e650a0c386c59f69d113cdd72cecb16659bb8`, on `main` |
 | Built with | `tools/nonos-dev-image --profile dev`, with `--with-feature` for `nonos-capsule-lua-test`, `-perl-test`, `-php-test`, `-ocaml-test`, `-erlang-test`, `-ruby-test`, `-zig-test`, `-zig-std` and `-go-std` |
 | Image | sha256 `63af4ca1e1730ab4b6415790f98505f92c00ede04f3d4f6e32006750eb7c4bb4` |
 | Machine | QEMU with KVM, 8 cores, 8 GB, 1920x1080 |
@@ -37,7 +37,7 @@ This is a measurement, not a gate: no row of
 
 ## A second image, 2026-12-15
 
-Built the same way from `6f42d6ffdd9b7aacfee6f13df3e78adc5146e085` on `main`,
+Built the same way from `76833b4132aa09e59412ba824cd7e28916284cb5` on `main`,
 image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
 
 | Suite | NONOS | Against the first image |
