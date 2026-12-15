@@ -53,6 +53,9 @@ class Rules(unittest.TestCase):
         self.assertIn("title-case", rules("## How The Pager Works"))
         self.assertNotIn("title-case", rules("## How the pager works"))
         self.assertNotIn("title-case", rules("## Boot on QEMU and KVM"))
+        self.assertNotIn("title-case", rules("### F8 (Note) Reentry"))
+        self.assertNotIn("title-case", rules("# Install NONOS on the MacBook Air M5"))
+        self.assertIn("title-case", rules("### F8 (Note) Reentry Of Calls"))
 
     def test_code_is_not_read(self):
         page = "```\n" + "W" + "e " + "lever" + "age\n```\n`" + "rob" + "ust`\n"
