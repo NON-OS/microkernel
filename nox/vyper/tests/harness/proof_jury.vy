@@ -47,6 +47,7 @@ def name_clients(who: DynArray[address, 4]):
 @external
 @view
 def clients(i: uint256) -> address:
+    assert i < 4, "past the clients"
     if i < len(self.named):
         return self.named[i]
     return empty(address)
