@@ -17,6 +17,7 @@
 //! The reviews of the Marketplace on this machine (abi/review.md).
 
 mod book;
+mod disk;
 mod files;
 mod keep;
 mod key;
@@ -25,6 +26,7 @@ mod pool;
 mod share;
 mod state;
 mod status;
+mod vfs_disk;
 mod writer;
 
 pub use book::PER_LISTING;

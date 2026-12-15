@@ -13,7 +13,7 @@ use nonos_review::{read, sign, Refused, Review};
 
 use super::fixture::{key, signed};
 use super::two_machines_rig::{meet, Machine};
-use crate::book::NotPut;
+use crate::reviews_book::NotPut;
 use crate::reviews_mine::NotMine;
 
 /// Every frame both machines send from `t` on, delivered in a scrambled

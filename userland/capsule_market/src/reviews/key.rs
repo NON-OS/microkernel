@@ -18,12 +18,11 @@
 //! from the random source of the kernel and keeps in its own folder. It
 //! names the machine on every review written here, and nothing else.
 
-use nonos_app_skeleton::clients::vfs;
 use nonos_ed25519::KeyPair;
-use nonos_libc::{mk_getpid, random_fill};
+use nonos_libc::random_fill;
 
-use super::files::{KEY, KEY_ASIDE, KEY_READ_MOST, KEY_SIDE};
-use super::keep::{read_whole, write};
+use super::disk::{keep_key, read_key, KeyFile};
+use super::vfs_disk::Vfs;
 use crate::boot_index::say;
 
 pub enum Key {
@@ -35,33 +34,24 @@ pub enum Key {
 /// The kept key; None when it cannot be read now, or is not a key and
 /// could not be set aside, so it is asked again and never written over.
 pub fn read() -> Option<Key> {
-    let raw = read_whole(KEY, KEY_READ_MOST)?;
-    if raw.is_empty() {
-        return Some(Key::Absent);
-    }
-    if let Ok(seed) = <[u8; 32]>::try_from(&raw[..]) {
-        return Some(Key::Held(KeyPair::from_seed(seed)));
-    }
-    match write(KEY_ASIDE, KEY_SIDE, &raw) {
-        Ok(()) => {
+    Some(match read_key(&mut Vfs::here())? {
+        KeyFile::Absent => Key::Absent,
+        KeyFile::Seed(seed) => Key::Held(KeyPair::from_seed(seed)),
+        KeyFile::SetAside => {
             say(b"[MARKET] the kept review key is not a key; set aside, a new one is made\n");
-            Some(Key::Absent)
+            Key::Absent
         }
-        Err(_) => None,
-    }
+    })
 }
 
-/// A new key, kept on the disk before it is used. A key that did not reach
-/// the disk is taken back from the store too, so no review is ever signed
-/// by a key the next boot does not have.
+/// A new key, kept on the disk before it is used (disk.rs keep_key).
 pub fn make() -> Option<KeyPair> {
     let mut seed = [0u8; 32];
     if random_fill(&mut seed) < 0 || seed == [0; 32] {
         say(b"[MARKET] no random bytes for a review key\n");
         return None;
     }
-    if let Err(why) = write(KEY, KEY_SIDE, &seed) {
-        let _ = vfs::unlink(mk_getpid(), KEY);
+    if let Err(why) = keep_key(&mut Vfs::here(), &seed) {
         say(&[b"[MARKET] the review key was not kept: ", why.as_bytes(), b"\n"].concat());
         return None;
     }
