@@ -28,7 +28,7 @@ the two reads swapped, and the form bit sent only beside routes.
 
 ## Rust std
 
-`std_pal_proofs` mounts `program.rs`, `form.rs`, `calls.rs`,
+`std_pal_proofs` mounts `program.rs`, `form.rs`, `request.rs`, `calls.rs`,
 `local_spawn.rs` and `cwd.rs` at the paths std names them, on the fake
 kernel of `fake_kernel.rs`. `start_tests.rs` reads a program from files
 and sends it: rooted, the tool form with bit 9, the root, the local
@@ -37,8 +37,11 @@ path; not rooted, the local form with the tag of `MkLocalSign` or the copy
 form; without IPC no `MkFileRoot`; a `MkFileRoot` error is its errno with
 no request; each refusal is its errno, in the line of `refusal.rs`, asked
 once; a signed program is the signed form, rooted or not; `prog.elf` is
-read before `prog`, and a `prog.elf` that is a directory is its error.
-`form_tests.rs` holds the pure choice and a pid past 32 bits as EIO;
+read before `prog`, and a `prog.elf` that is a directory is its error;
+an empty image is ENOEXEC and a start blob past 32 bits E2BIG, with no
+request.
+`form_tests.rs` holds the pure choice, a pid past 32 bits as EIO and the
+lengths of the request;
 `calls_tests.rs` the call numbers, capability bits and errnos against the
 kernel; `program_tests.rs` the program a Command names and the root asked.
 Planted, each failed them: the word left out of the request, the form bit
@@ -46,8 +49,9 @@ cleared, the caps dropped, the rooted test dropped, `MkFileRoot` never
 asked, the IPC bit moved, an ERANGE read as 0, the no-pid test dropped,
 the root or the caps of the tool form dropped, the tool flag dropped, the
 fallback to the file at the path dropped, any `.elf` error read as
-missing, the two reads swapped, and the errno of a `MkFileRoot`
-error, of a refusal or of a pid past 32 bits changed.
+missing, the two reads swapped, the empty image or a length past 32 bits
+sent, and the errno of a `MkFileRoot` error, of a refusal, of a pid past
+32 bits or of a length changed.
 
 ## The runners
 

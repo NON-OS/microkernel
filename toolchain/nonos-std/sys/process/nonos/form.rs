@@ -22,14 +22,9 @@
 //! is rooted, and any other answer is the errno of the start, with no
 //! request made. MkFileRoot needs IPC, so a process without it asks nothing
 //! and is not rooted. Not rooted, a holder of LocalSign asks the local
-//! form, any other the copy form. `send` makes the request of a program
+//! form, any other the copy form. request.rs makes the request of a program
 //! read in its form. The host proofs run both on a fake kernel
 //! (userland/std_pal_proofs).
-
-use super::calls::{errno, trap, SpawnRequest, N_MK_PROC_SPAWN};
-use super::program::Program;
-use super::refusal;
-use crate::io;
 
 /// The bit of the reserved word that selects the tool form, beside the
 /// stdio routes (src/syscall/microkernel/proc_spawn/form.rs TOOL_FORM).
@@ -82,36 +77,14 @@ pub(crate) fn word(routes: u32, tool: bool) -> u32 {
 
 /// MkProcSpawn asked once with `word`: the pid, or the negative errno as
 /// the kernel answered it. Nothing is asked again after a refusal, as a
-/// request without the routes would clear `TOOL_FORM` too.
+/// request without the routes would clear `TOOL_FORM` too. The kernel
+/// answers a u32 pid widened (src/syscall/microkernel/proc_spawn/mod.rs
+/// sys_proc_spawn), so a wider answer names no child this process could
+/// attach or reap, and is EIO.
 pub(crate) fn ask(word: u32, spawn: impl FnOnce(u32) -> i64) -> Result<u32, i64> {
     let rc = spawn(word);
     if rc < 0 {
         return Err(rc);
     }
     u32::try_from(rc).map_err(|_| EIO)
-}
-
-/// MkProcSpawn asked once for `p`, with the start blob `args` and the stdio
-/// routes `route`, `TOOL_FORM` beside them for the tool form: the pid, or
-/// the error of the errno the kernel answered, in the words of refusal.rs.
-pub(super) fn send(p: &Program, args: &[u8], route: u32) -> io::Result<u32> {
-    let mut req = SpawnRequest {
-        elf_ptr: p.elf.as_ptr() as u64,
-        cert_ptr: p.cert.as_ptr() as u64,
-        manifest_ptr: p.manifest.as_ptr() as u64,
-        trailer_ptr: p.trailer.as_ptr() as u64,
-        requested_caps: p.requested,
-        args_ptr: args.as_ptr() as u64,
-        elf_len: p.elf.len() as u32,
-        cert_len: p.cert.len() as u32,
-        manifest_len: p.manifest.len() as u32,
-        trailer_len: p.trailer.len() as u32,
-        args_len: args.len() as u32,
-        reserved: 0,
-    };
-    ask(word(route, p.tool), |word| {
-        req.reserved = word;
-        trap(N_MK_PROC_SPAWN, &req as *const SpawnRequest as u64, 0, 0)
-    })
-    .map_err(|rc| errno(rc, refusal::reason(rc)))
 }

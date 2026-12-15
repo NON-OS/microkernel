@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The start of a program by std on the fake kernel: program.rs reads the
-//! files and chooses the form through local_spawn.rs, and form.rs sends the
+//! files and chooses the form through local_spawn.rs, and request.rs sends the
 //! one request. A rooted process sends the tool form (bit 9, the root of
 //! the child, the local ceiling it holds, the image alone); not rooted, the
 //! local or the copy form; without IPC MkFileRoot is never asked; a
@@ -11,7 +11,7 @@
 use super::prog_dir::Dir;
 use crate::fake_kernel::{self, Kernel, Sent, MFRT, MLSG, MSPN};
 use crate::sys::pal::local_spawn;
-use crate::sys::process::{form, program, refusal};
+use crate::sys::process::{program, refusal, request};
 use std::io::{ErrorKind, Result};
 
 const IPC: u64 = 1 << 3;
@@ -23,11 +23,11 @@ const ROOT: &[u8] = b"/run/child/3";
 
 /// prog of `dir` read and sent with routes 0x12 on a kernel holding
 /// `held`, answering MkFileRoot `root` and MkProcSpawn `answer`.
-fn start(dir: &Dir, held: u64, root: i64, answer: i64) -> (Result<u32>, Kernel) {
+pub(super) fn start(dir: &Dir, held: u64, root: i64, answer: i64) -> (Result<u32>, Kernel) {
     let tag = b"tag".to_vec();
     fake_kernel::set(Kernel { pid: 7, held: held | SPAWN, root, tag, answer, ..Kernel::default() });
     let got = program::read(&dir.0.join("prog"), || ROOT.to_vec());
-    (got.and_then(|p| form::send(&p, b"blob", 0x12)), fake_kernel::take())
+    (got.and_then(|p| request::send(&p, b"blob", 0x12)), fake_kernel::take())
 }
 
 fn sent(word: u32, caps: u64, manifest: &[u8], trailer: &[u8]) -> Vec<Sent> {

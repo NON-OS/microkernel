@@ -17,6 +17,10 @@ pub mod program;
 mod program_tests;
 #[path = "../../../../toolchain/nonos-std/sys/process/nonos/refusal.rs"]
 pub mod refusal;
+#[path = "../../../../toolchain/nonos-std/sys/process/nonos/request.rs"]
+pub mod request;
+#[cfg(test)]
+mod request_tests;
 #[path = "../../../../toolchain/nonos-std/sys/process/nonos/search.rs"]
 pub mod search;
 #[cfg(test)]
