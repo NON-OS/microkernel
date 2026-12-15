@@ -20,6 +20,7 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/bond_reward.vy` | NoxMachineBond, bond reward harness | `test_bond_reward.py`, `test_bond.py`, `test_bond_invariant.py` | 31 | 0 | 0 | 29 of 31 |
 | `src/bond_exit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_topup_warmup.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_exit_edges.py` | 29 | 0 | 0 | 29 of 29 |
 | `src/bond_slash.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_tpm_challenge.py`, `test_bond_invariant.py`, `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_bond_signature_edges.py`, `test_bond_slash_edges.py`, `test_bond_seat_edges.py` | 105 | 6 | 0 | 96 of 99 |
+| `src/bond_admit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_topup_warmup.py`, `test_bond_tpm.py`, `test_bond_register_sender.py`, `test_bond_ek_generation.py`, `test_bond_admit_edges.py` | 30 | 3 | 0 | 26 of 27 |
 | `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
 | `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
 | `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
@@ -78,6 +79,7 @@ The equivalent and surviving mutants, each read by hand:
 | `tpm_challenges.vy:66`, `n < MAX_CHALLENGES` to `<=`; `tpm_state.vy:26`, `2**32` to `2**33` or `3**32` | out of reach: each challenge of a machine waits for its jury before the next opens |
 | `tpm_state.vy:67`, the payees `DynArray[address, 5]` to 6 in `_split` | an internal bound every caller already meets |
 | `tpm_state.vy:72`, the share of no payee 0 to 1 | with no payee the share is multiplied by 0 and credited to no one |
+| `bond_admit.vy:148`, the reward debt of a new machine 0 to 1 | `_rebase` sets it three lines later, before anything reads it |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -128,6 +130,7 @@ it:
 | `proof_judging.vy:103`, the winners `DynArray[address, 5]` to 6 in `onVerdict` | `test_a_verdict_of_five_winners_is_taken_and_of_six_refused`, a raw call from the jury address |
 | `proof_seal.vy:83`, `:90`; `proof_state.vy:34` to `:36`, `:88`, `:99` | `test_proof_edges.py`: a wrap checked against the key of its own juror, each wrap in its own log field, each unmet reason by value, a credit of one wei, and a jury whose fifth client slot reverts as in `src/jury_state.vy` |
 | `tpm_challenges.vy:52`, `:114`; `tpm_audit.vy:52`; `tpm_state.vy:19`, `:59` | `test_tpm_edges.py`: the subject kind of the jury, a fee and a share of one wei, a not-genuine verdict on a machine with no bond left, an audit at the first block of its epoch and at the 257th after |
+| `bond_admit.vy:66`, `:134`, `:143`, `:147`, `:148`, `:158` | `test_bond_admit_edges.py`: a reference block exactly 256 back, a zero operator or owner alone, the slot of each machine, the exit time and lock of a new machine, the attestation number of its first posture |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -160,5 +163,4 @@ address, where `NoxJury` reverts; `tests/harness/proof_jury.vy` now
 reverts there too, so a pairing loop past four clients fails as it would
 on the real jury.
 
-Open: the bond state, admit, draw, TPM and BLAKE3 modules and the block
-mix.
+Open: the bond state, draw, TPM and BLAKE3 modules and the block mix.
