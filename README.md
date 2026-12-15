@@ -21,6 +21,8 @@ sealed tests, and an Agora where builders sell their work for NOX.
 
 ![The NØNOS desktop after first-boot setup](docs/media/desktop.jpg)
 
+<p align="center"><a href="docs/media/shots/a01-02-boot-menu-standard_1280x800-b7d972e03056.png"><img src="docs/media/shots/a01-02-boot-menu-standard_1280x800-b7d972e03056.png" width="24%" alt="The boot menu"></a> <a href="docs/media/shots/b04-procs-overview_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b04-procs-overview_1920x1080-b7d972e03056.png" width="24%" alt="Processes"></a> <a href="docs/media/shots/b06-marketplace_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b06-marketplace_1920x1080-b7d972e03056.png" width="24%" alt="Marketplace"></a> <a href="docs/media/shots/b08-browser_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b08-browser_1920x1080-b7d972e03056.png" width="24%" alt="Browser on the mixnet"></a><br>Screenshots of a booted development image: <a href="docs/media/shots/README.md">Section A</a> and <a href="docs/media/shots/apps.md">Section B</a>.</p>
+
 ## At a glance
 
 | | Figure | Source |
