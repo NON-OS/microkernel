@@ -709,6 +709,10 @@
     {
       "crate": "userland/nonos_dev_release_check",
       "target": "listed"
+    },
+    {
+      "crate": "userland/nonos_terminal_start",
+      "target": "frames"
     }
   ],
   "not_in_ci": [

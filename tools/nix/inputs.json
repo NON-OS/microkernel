@@ -2376,6 +2376,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_review/fuzz",
+   "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -5821,6 +5822,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
+   "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -6686,6 +6688,7 @@
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
    "userland/nonos_review/fuzz",
+   "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9227,6 +9230,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_review/fuzz",
+   "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -10729,7 +10733,8 @@
  "userland/nonos_terminal_start": {
   "exclude": [
    "nonos-attest-path/fuzz",
-   "userland/nonos_dev/templates/rust"
+   "userland/nonos_dev/templates/rust",
+   "userland/nonos_terminal_start/fuzz"
   ],
   "include": [
    ".cargo",
