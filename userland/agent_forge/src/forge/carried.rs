@@ -78,10 +78,25 @@ pub fn carried<E: Engine>(
     Ok(done)
 }
 
-/// Whether a sealed test imports the Python module of `path`.
+/// Whether a sealed test imports the Python module of `path`: by
+/// `from m import`, `import m`, `import m as`, or as a name of its
+/// package, `from counters import client` (46-counter-service, attempts
+/// two, four and six of a run, wrote only the server and lost the client).
 fn imported(sealed: &[(String, String)], path: &str) -> bool {
     let m = module(path);
     let (from, plain) = (format!("from {m} import "), format!("import {m}"));
-    (sealed.iter().flat_map(|(_, text)| text.lines()).map(str::trim))
-        .any(|l| l.starts_with(&from) || l == plain || l.starts_with(&format!("{plain} as ")))
+    let named = m.rsplit_once('.').map(|(package, leaf)| (format!("from {package} import "), leaf));
+    let of_package = |l: &str| {
+        named.as_ref().is_some_and(|(head, leaf)| {
+            let names = l.strip_prefix(head.as_str()).unwrap_or_default();
+            let names = names.trim_matches(|c| c == '(' || c == ')');
+            names.split(',').any(|n| n.split(" as ").next().unwrap_or_default().trim() == *leaf)
+        })
+    };
+    (sealed.iter().flat_map(|(_, text)| text.lines()).map(str::trim)).any(|l| {
+        l.starts_with(&from)
+            || l == plain
+            || l.starts_with(&format!("{plain} as "))
+            || of_package(l)
+    })
 }

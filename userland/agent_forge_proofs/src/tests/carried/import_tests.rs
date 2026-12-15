@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A coder asked for its files whole that leaves out a Python file a sealed
-//! test imports, by `from`, by `import` or by `import ... as` in a test,
-//! is given back the copy it was shown; a file no sealed test imports is
-//! not (45-message-board, attempt six of a run, wrote only the server, and
-//! the tests could not import board.client).
+//! test imports, by `from`, by `import`, by `import ... as` in a test or
+//! as a name of its package, is given back the copy it was shown; a file
+//! no sealed test imports is not (45-message-board, attempt six of a run,
+//! wrote only the server, and the tests could not import board.client).
 
 use std::fs;
 
@@ -32,17 +32,20 @@ use crate::scratch::Scratch;
 use crate::script::Script;
 
 const SEALED: &str = "tests/sealed/test_pair.py";
-const TEST: &str = "from pair.one import one\nimport pair.two\nfrom pair.four import four\n\n\
+const TEST: &str = "from os import path\nfrom pair.one import one\nimport pair.two\n\
+                    from pair.four import four\n\
+                    from pair import (five as fv, one as first)\n\n\
                     def test_pair():\n    import pair.three as three\n\n    \
-                    assert one() + pair.two.two() + three.three() + four() == 10\n";
+                    assert first.one() + pair.two.two() + three.three() + four() + fv.five() == 15\n";
 const PLAN: &str =
     "task pair the pair package\nwrites pair src\nproves pair tests/sealed/test_pair.py\n";
-/// Five files, the fourth module wrong.
+/// Six files, the fourth module wrong.
 const FIRST: &str = "FILE: src/pair/one.py\n```\ndef one():\n    return 1\n```\n\
     FILE: src/pair/two.py\n```\ndef two():\n    return 2\n```\n\
     FILE: src/pair/three.py\n```\ndef three():\n    return 3\n```\n\
     FILE: src/pair/four.py\n```\ndef four():\n    return 0\n```\n\
-    FILE: src/pair/extra.py\n```\nX = 1\n```\n";
+    FILE: src/pair/five.py\n```\ndef five():\n    return 5\n```\n\
+    FILE: src/pair/path.py\n```\nX = 1\n```\n";
 /// The fourth module mended, and nothing else.
 const SECOND: &str = "FILE: src/pair/four.py\n```\ndef four():\n    return 4\n```\n";
 
@@ -63,9 +66,9 @@ fn a_file_a_sealed_test_imports_is_carried_into_a_whole_answer() {
     assert!(engine.shown("coder")[1].contains(WHOLE));
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped, "the imported files are carried");
     let tree = s.path().join("run/package/tree/src/pair");
-    for (name, n) in [("one", 1), ("two", 2), ("three", 3)] {
+    for (name, n) in [("one", 1), ("two", 2), ("three", 3), ("five", 5)] {
         let text = fs::read_to_string(tree.join(format!("{name}.py"))).unwrap_or_default();
         assert_eq!(text, format!("def {name}():\n    return {n}\n"), "imported, so carried");
     }
-    assert!(!tree.join("extra.py").exists(), "no sealed test imports it");
+    assert!(!tree.join("path.py").exists(), "the path imported is that of os");
 }
