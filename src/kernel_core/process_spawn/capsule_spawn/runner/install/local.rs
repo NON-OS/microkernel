@@ -60,7 +60,9 @@ pub(crate) fn run(params: &LocalParams<'_>) -> Result<u32, SpawnError> {
         Some(params.parent),
     )
     .map_err(|_| SpawnError::ProcessCreation)?;
-    let outcome = match super::local_finish::finish(params, pid) {
+    let outcome = match super::place::kept(params.parent)
+        .and_then(|()| super::local_finish::finish(params, pid))
+    {
         Ok(()) => Ok(pid),
         Err(e) => {
             let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };

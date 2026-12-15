@@ -47,7 +47,9 @@ pub(crate) fn hold(blobs: &[(Artifact, u32)]) -> Result<Held<'static>, i64> {
 }
 
 /// Give back every reservation the thread `pid` holds: its teardown, once
-/// it is a zombie (process/exit/forget.rs).
+/// it is a zombie (process/exit/forget.rs). The teardown may run with
+/// interrupts masked (the fault path of a group), so the wait answers TLB
+/// shootdowns.
 pub(crate) fn give_back(pid: u32) {
-    LEDGER.lock().forget(pid);
+    crate::smp::lock_responsive(&LEDGER).forget(pid);
 }

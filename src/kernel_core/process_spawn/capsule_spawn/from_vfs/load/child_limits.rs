@@ -24,7 +24,8 @@
 //!
 //! Lock order: `PENDING`, then the read lock of the process table, then the
 //! state of a process (`alive`, `live`). `give_back` takes `PENDING` alone,
-//! from a teardown that holds none of them.
+//! from a teardown that holds none of them; so does the ask of an install
+//! (child_kept.rs), with the child already in the process table.
 
 use super::super::error::LoadError;
 use super::child_bounds::{self, Seen};
@@ -62,9 +63,10 @@ pub(super) fn still(hold: &Hold<'static>) -> bool {
 }
 
 /// Give back every place the thread `pid` holds: its teardown, once it is a
-/// zombie (process/exit/forget.rs).
+/// zombie (process/exit/forget.rs). The teardown may run with interrupts
+/// masked (the fault path of a group), so the wait answers TLB shootdowns.
 pub(crate) fn give_back(pid: u32) {
-    PENDING.lock().forget(pid);
+    crate::smp::lock_responsive(&PENDING).forget(pid);
 }
 
 /// The thread that asks, whose teardown gives its place back; 0 for the

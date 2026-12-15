@@ -88,7 +88,7 @@ and the model fetcher
 ([`model_fetch/spawn.rs:69`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L69 "tool_words")),
 which drops empty words as before and refuses the blob when the first word
 left begins with byte 1 ([`tool_argv.rs:37`](../src/userspace/tool_capsules/tool_argv.rs#L37 "START_MARK")),
-`SpawnError::StartHeader` ([`spawn_error.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L55 "StartHeader")),
+`SpawnError::StartHeader` ([`spawn_error.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L56 "StartHeader")),
 EINVAL
 ([`linux_terminal.rs:46`](../src/userspace/tool_capsules/linux_terminal.rs#L46 "ERRNO_INVAL"),
 [`refusal.rs:39`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L39 "ERRNO_INVAL")).

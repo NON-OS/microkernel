@@ -30,7 +30,7 @@ use crate::process::Pid;
 // downstream spawn code can hand a raw, unchecked pid to
 // `create_process_with_parent` without having passed these checks here.
 #[derive(Clone, Copy)]
-pub(crate) struct AttestedParent(Pid);
+pub(crate) struct AttestedParent(Pid, Option<super::from_vfs::Placed<'static>>);
 
 impl AttestedParent {
     // Fails closed to `None` on any of: a zero/absent raw pid, a caller without `SpawnBroker`, a `raw`
@@ -58,7 +58,7 @@ impl AttestedParent {
         if !crate::syscall::microkernel::ipc::serving_call_of(caller, raw) {
             return None;
         }
-        Some(Self(raw))
+        Some(Self(raw, None))
     }
 
     /// The process of the caller: the caller itself, or, for a thread, the
@@ -69,10 +69,24 @@ impl AttestedParent {
     pub(crate) fn own_process() -> Option<Self> {
         let pid = crate::process::current_process_id()?;
         crate::process::get_process(pid)?;
-        Some(Self(pid))
+        Some(Self(pid, None))
     }
 
     pub(crate) fn pid(self) -> Pid {
         self.0
+    }
+
+    /// This parent, with the place its bound holds for the child
+    /// (from_vfs/load/child_kept.rs): every child form attaches it.
+    pub(crate) fn placed(self, place: super::from_vfs::Placed<'static>) -> Self {
+        Self(self.0, Some(place))
+    }
+
+    /// Whether the child may run, asked by its install once the child is in
+    /// the process table: the place is held still. A parent with no place
+    /// (a store load, attributed by a broker, which no child bound counts)
+    /// has nothing to ask.
+    pub(crate) fn kept(self) -> bool {
+        self.1.is_none_or(super::from_vfs::Placed::kept)
     }
 }

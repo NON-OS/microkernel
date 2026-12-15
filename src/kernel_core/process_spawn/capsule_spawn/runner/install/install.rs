@@ -68,7 +68,7 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
      * under this name collides on the slot (a Settings window that could not
      * get memory once could then never open again).
      */
-    let outcome = match finish(params, pid) {
+    let outcome = match super::place::kept(params.on_behalf_of).and_then(|()| finish(params, pid)) {
         Ok(()) => Ok(pid),
         Err(e) => {
             /*

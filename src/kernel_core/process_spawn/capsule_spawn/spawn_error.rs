@@ -43,9 +43,10 @@ pub enum SpawnError {
     /// A tool start whose signed namespace names no tool tree, or another
     /// tree than the service name it was chosen by.
     ToolNamespace,
-    /// The process was killed while its spawn installed it. What the spawn
-    /// had published is taken back and the capsule never runs; a caller
-    /// that retries on a failed creation must not take this for one.
+    /// The process, or the thread that spawned it, was killed while it was
+    /// installed (runner/install/place.rs). What the spawn had published is
+    /// taken back and the capsule never runs; a caller that retries on a
+    /// failed creation must not take this for one.
     Killed,
     /// The process is in a developer workbench that is revoked, paused or
     /// gone, so nothing new may run in it.

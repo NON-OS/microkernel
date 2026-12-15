@@ -27,29 +27,45 @@ the one before it.
   the parent it counts against, the thread that holds it, and a ticket
   no other place of the table has had. A `Hold` gives back the place of
   its ticket alone
-  ([`give`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs#L77 "give")),
+  ([`give`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs#L76 "give")),
   so a drop after the teardown gives back nothing, and never the place
   of a pid handed out again.
 - The teardown of a thread, once it is a zombie, gives back every place
   and every record of bytes the thread holds
   ([`forget.rs:37`](../src/process/exit/forget.rs#L37 "give_back"),
-  [`give_back`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L66 "give_back"),
-  [`hold.rs:51`](../src/syscall/microkernel/capsule_load/hold.rs#L51 "give_back")).
+  [`give_back`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L68 "give_back"),
+  [`hold.rs:53`](../src/syscall/microkernel/capsule_load/hold.rs#L53 "give_back")).
   It runs on the kill of a thread on any CPU, parked or not.
-- [`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L74 "reserve")
+- [`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L75 "reserve")
   asks whether the thread is alive under the lock of the count and the
   take, so a teardown before it is seen and one after it finds the
-  place; the second step of the tool form refuses a place its teardown
-  gave back
-  ([`still`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L104 "still"),
+  place; the second step of the tool form refuses a place given back
+  before that step
+  ([`still`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L105 "still"),
   EAGAIN).
+- Every install asks the place again once the child is in the process
+  table, where every reserve after counts it as live, and before it can
+  run ([`kept`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/place.rs#L29 "kept"),
+  under the lock of the table:
+  [`Placed::kept`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_kept.rs#L52 "kept")).
+  With several CPUs a killed thread runs on to its next yield, and its
+  teardown gives its place back meanwhile; a place given back was counted
+  by no reserve since, so its child is torn down unrun,
+  `SpawnError::Killed`. Each child form, signed, local, release, copy and
+  tool, installs under the parent with its place
+  ([`placed`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L81 "placed")):
+  for every form, a teardown after the second step included, this ask
+  is what holds the bound.
 - The bytes keep the same records
   ([`reserve`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L91 "reserve")),
   256 calls at once; a full ledger is ENOMEM, as the bound of
   [`hold`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold") is.
 - Lock order, as `child_limits.rs` and `hold.rs` state it: the table,
   then the read lock of the process table, then the state of a process.
-  The teardown takes the table alone and holds none of the others.
+  The teardown takes the table alone and holds none of the others, by
+  `lock_responsive`, since it may run with interrupts masked (the fault
+  path of a group); the ask of an install takes the table alone, with the
+  child already in the process table.
 - A full table prints
   `[SPAWN-LIMIT] parent pid=P place table full (256 spawns in flight) refused`
   ([`line`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_refused.rs#L30 "line")),
@@ -87,22 +103,23 @@ same with 256 calls, ENOMEM.
   back. `pending_tests.rs`: a dead thread holds nothing, the full table
   refuses every parent, the asks under one lock. `place_glue_tests.rs`:
   the two lines, the give-back in the teardown after the zombie state,
-  the ask of the thread in both reserves.
+  the ask of the thread in both reserves. `kept_tests.rs`, parent at 63
+  of 64: a teardown before the install, between the create and the ask,
+  and after the ask, each leaves 64 live; `kept_threads_tests.rs`, 4000
+  rounds of a killed spawn racing another, never 65 running;
+  `kept_glue_tests.rs`: the ask in each install, the place in each form.
 - `kernel_proofs/src/artifact_bounds/held_bytes_tests.rs`: the same over
   the bytes, with the bound of `IN_FLIGHT_MAX`.
 - Reverts caught, each planted alone: the teardown giving back no place,
   or no bytes; a place or the bytes given back by pid without the
   ticket; either give-back left out of the teardown, or run before the
   zombie state; a dead thread admitted to a place or to bytes; the second
-  step admitting a place given back; the full table printed as a bound.
+  step admitting a place given back; the full table printed as a bound;
+  the install without the ask of the place (65 run within 200 rounds),
+  each install without it or after its steps, a place given back answered
+  yes, a form installing without its place, a give-back by the plain lock.
 
 ## Open
 
-- With several CPUs a thread killed while it runs in the kernel on
-  another CPU runs on to its next yield. Its place is given back at the
-  teardown, so a spawn of the signed, local, release or copy form that
-  reaches its install meanwhile starts one child past the bound of its
-  parent, counted live from then on; the tool form refuses it at the
-  second step.
 - The booted job that kills a tool while its copies yield and spawns
   again: run time.

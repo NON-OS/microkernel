@@ -26,7 +26,7 @@ pub use artifacts::CapsuleArtifacts;
 pub use error::LoadError;
 pub(crate) use load::{
     beyond_parent, child_caps, give_back_places, load_capsule_from_vfs, spawn_child,
-    spawn_copy_child, spawn_local_child, spawn_release_child, tool_parent,
+    spawn_copy_child, spawn_local_child, spawn_release_child, tool_parent, Placed,
 };
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use load::{spawn_tool_child, tool_step_one};

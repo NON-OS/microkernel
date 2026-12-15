@@ -18,7 +18,8 @@
 //! children of its parent and the places already held for it, and holds
 //! one more, under one lock, so two threads of one parent can not both
 //! pass the bound on the same count; the place is given back when the
-//! `Hold` is dropped, after the install, or by the teardown of its thread.
+//! `Hold` is dropped, after the install, or by the teardown of its thread,
+//! and the install asks it again (child_kept.rs).
 //! No kernel dependency: kernel_proofs spawn_bounds runs it with threads.
 
 use spin::Mutex;
@@ -47,8 +48,8 @@ pub(crate) enum Refused {
 
 /// One place held for a child of `parent`, given back on drop.
 pub(crate) struct Hold<'a> {
-    table: &'a Mutex<Pending>,
-    ticket: u64,
+    pub(super) table: &'a Mutex<Pending>,
+    pub(super) ticket: u64,
     #[cfg(any(test, feature = "nonos-dev-attest"))]
     parent: u32,
 }

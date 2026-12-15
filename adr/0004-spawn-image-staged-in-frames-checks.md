@@ -95,7 +95,7 @@ ancestor module, so the pairing is held by types:
 | release fold | [`release_for`](../src/security/dev_roots/release.rs#L65 "release_for"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
 | admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L66 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
 | console grants | [`dev_grants::granted`](../src/security/dev_grants/table.rs#L31 "granted"), bare digest | takes `&MeasuredImage`; a count of caps, no verdict |
-| verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:63`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L63 "Admitted")) | private fields; made only by the checks above, from the image they read |
+| verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:64`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L64 "Admitted")) | private fields; made only by the checks above, from the image they read |
 | runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:77`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L77 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |
 
 A handler can no longer build `Admitted { measurement }` apart from the
@@ -104,7 +104,7 @@ bytes it passes on: the only `Admitted` it holds was made from the image
 
 | Caller today | Becomes |
 |---|---|
-| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L53 "measure"), [`copy_child.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L53 "measure") | the image of the call |
+| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L54 "measure"), [`copy_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L54 "measure") | the image of the call |
 | [`attest_gate.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") | `verify_measured` with the image |
 | [`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "measure") | `MeasuredImage::of(elf).digest()` |
 | [`attack_line.rs:40`](../src/userspace/attest_refusal/attack_line.rs#L40 "verify_capsule_attestation") | `verify_measured(.., &MeasuredImage::of(elf), ..)` |

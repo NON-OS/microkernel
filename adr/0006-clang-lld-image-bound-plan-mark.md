@@ -78,7 +78,7 @@ only maps its answer to the return and the log line. With no feature it
 binds every verified spawn: the signed form, `MkCapsuleLoad` through the
 installer, the registry entry, the store manifests of unit 9. A copy
 takes the list recorded for its program
-([`copy_child.rs:81`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L81 "ipc_peers")),
+([`copy_child.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L82 "ipc_peers")),
 which this check already passed. With that list a tool program cannot
 send to the installer, so it cannot ask a `MkCapsuleLoad` in its own
 name; unit 2 refuses that load to a rooted parent as well.

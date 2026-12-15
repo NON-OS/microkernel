@@ -54,8 +54,8 @@ fn the_teardown_gives_both_back_once_the_thread_is_a_zombie() {
     assert!(
         at("*pcb.state.lock() = ProcessState::Zombie(exit_code);") < at("forget::forget(pid);")
     );
-    assert!(LIMITS.contains("PENDING.lock().forget(pid);"));
-    assert!(HOLD.contains("LEDGER.lock().forget(pid);"));
+    assert!(LIMITS.contains("lock_responsive(&PENDING).forget(pid);"));
+    assert!(HOLD.contains("lock_responsive(&LEDGER).forget(pid);"));
 }
 
 #[test]
