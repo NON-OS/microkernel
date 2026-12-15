@@ -50,7 +50,7 @@ def ipc_call(m, t, a):
     if port != VFS_PORT:
         return value(-ESRCH)
     may = bool(t.proc.caps & FILE_SYSTEM)
-    out = m.vfs.call(t.tid, t.proc.pid, may, t.proc.mem.read(req, req_len))
+    out = m.vfs.call(t.tid, t.proc.pid, may, t.proc.mem.read(req, req_len), t.proc.root)
     if out is None:
         return value(-EINVAL)
     t.proc.mem.write(rsp, out[:rsp_cap])

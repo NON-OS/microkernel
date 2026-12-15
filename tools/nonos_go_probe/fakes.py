@@ -33,19 +33,19 @@ class Memory:
         self.at[addr] = bytes(data)
 
 
-def process(pid, caps=0, parent=None, name="prog", args=b""):
+def process(pid, caps=0, parent=None, name="prog", args=b"", root=None):
     return SimpleNamespace(pid=pid, name=name, args=args, caps=caps, parent=parent, mem=Memory(),
                            code=None, output=bytearray(), stdin=bytearray(), stdin_closed=False,
-                           reaped=False)
+                           reaped=False, root=root)
 
 
 def thread(proc):
     return SimpleNamespace(tid=proc.pid, proc=proc, wait_until=None)
 
 
-def machine(*procs, lift=False, work=None, vfs=None):
+def machine(*procs, lift=False, work=None, vfs=None, pack=None):
     m = SimpleNamespace(procs={p.pid: p for p in procs}, notes=[], written=[], lift=lift,
-                        work=work, vfs=vfs, cpus=2, started=time.monotonic())
+                        work=work, vfs=vfs, cpus=2, started=time.monotonic(), pack=pack or {})
     m.note = m.notes.append
     m.missed = []
     m.miss = m.missed.append

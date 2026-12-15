@@ -42,6 +42,8 @@ def main(argv=None):
     ap.add_argument("--cpus", type=int, default=2)
     ap.add_argument("--lift-image-bound", action="store_true",
                     help="start a child whose image is over the kernel bound, and note it")
+    ap.add_argument("--file-root", help="the file root of the program, a run of a tool tree")
+    ap.add_argument("--pack", help="a directory of NAME.elf images a tool starts by name")
     ap.add_argument("--report", help="write the report here; standard error without it")
     ap.add_argument("program", help="store path of the image, with or without .elf")
     ap.add_argument("args", nargs=argparse.REMAINDER)
@@ -53,6 +55,9 @@ def main(argv=None):
     path = os.path.realpath(a.root) + base + ".elf"
     with tempfile.TemporaryDirectory(prefix="nonos-go-probe-") as work:
         m = Machine(a.root, work, a.caps, a.cpus, a.lift_image_bound, sys.stdout.buffer)
+        m.file_root = a.file_root
+        if a.pack:
+            m.pack = {f[:-4]: os.path.join(a.pack, f) for f in os.listdir(a.pack) if f.endswith(".elf")}
         try:
             code = loop.run(m, path, a.program, a.cwd, a.env, a.args)
         except (image.Refused, OSError) as why:

@@ -167,16 +167,16 @@ check.
 under ptrace and is answered from `abi/syscalls.toml`, by the host for
 memory, futexes and threads and by the probe for the clocks, the arguments,
 child processes and the file service, over a directory that stands for the
-store. It runs `go version`, then `compile.elf` and `link.elf` with
-`GOARCH=riscv64`, which each must refuse as an unknown architecture (patch
-0023), then `go build` of `test/hello` (a module of
-two packages, `GOFLAGS=-mod=mod`, `GOPROXY=off`) once under the kernel
-spawn bound and once with it lifted, then the program that build wrote. The
-standard library comes from a cache the build machine fills first. The
-script fails when the output is not `test/go-build.expected`, when a
-call, a file operation or a service the probe has no answer for was asked
-for, or when the bounded build does not end by itself at the spawn of
-`compile.elf`, refused EINVAL.
+store. It runs the tests of the rooted start in `syscall` (patch 0024), then
+the go tool as go-test rooted at a run `/tmp/go/1.1` that holds the sources
+`hello` reads: `go version`, `go env` from a hostile environment the runner
+replaces, a build whose `go.env` names a CC and a GOCACHEPROG, EPERM with no
+program started, nine starts it refuses with their errnos (one a run of the
+whole GOROOT, over 2048 names), `compile.elf` and `link.elf` refusing
+`GOARCH=riscv64` (patch 0023), `go build` of `test/hello` with no `link`
+image packed, ENOENT at its named start, and with the whole pack, each tool
+started by name, then the program it wrote, rooted at `child/run.0`. It fails when the output is not `test/go-build.expected`, or
+when a call, file operation or service the probe has no answer for was asked.
 
 The probe is not the kernel, and a run predicts a booted run and is not
 one. It checks no signature and reads no manifest. It starts its first
@@ -226,7 +226,7 @@ On a container of the same class, host Go 1.24.7, with patches 0001 to
 | What | Command | Result |
 |---|---|---|
 | the Go tools | `userland/nonos_go/build-tools.sh $OUT` | eight images, each passes the check; sizes in the table above |
-| `go version`, `go build`, the program | `userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the seven expected lines, nothing unanswered; under the spawn bound the build ends at `compile.elf` with EINVAL; with the bound lifted it starts 6 tools, takes 4 file locks and writes a `hello.elf` of 2 515 367 bytes. The store reached 4654 names of 8192, 19 of them made by one process in this build, and 2.6 MB in client files |
+| `go version`, `go build`, the program | `userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the seven expected lines, nothing unanswered; the runner refuses `go run`, `-toolexec`, the external linker, a response file, an `@` argument, `go env` with no key, an unrooted start (EPERM), a run over 2048 names (E2BIG) and `-mod=mod` (EINVAL); a program `go.env` names is never started (EPERM); with no `link` image packed the build ends ENOENT at its named start; with the pack it starts compile, asm and link by name, each on a `[TOOL-START]` note with `image=<name>`, and writes `hello.elf` |
 | the same build with an empty cache | `PROBE_COLD=1 userland/nonos_go/test/probe.sh $OUT $OUT/tools $WORK` | the probed tools build the 59 standard library packages too: nothing unanswered, and a `hello.elf` equal byte for byte to the one above. One process made at most 572 names of the 2048 it may, the store reached 4677 names of 8192, 63.8 MB of the 160 MiB in client files. The open handles stay far under the 1024 bound, between 15 and 20 in the runs so far: with `-p 2` that count follows the order of the parallel build and changes from run to run |
 | `syscall` Flock and UtimesNano tests, `os` rename and file time tests with TestRootChtimes | each test binary under `tools/nonos_go_probe` | 6 of 6 and 11 of 11 pass |
 

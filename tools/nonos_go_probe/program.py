@@ -38,6 +38,7 @@ class Process:
         self.code = None
         self.output, self.stdin, self.stdin_closed = bytearray(), bytearray(), False
         self.reaped = False
+        self.root = None  # the file root, None for the whole store
 
 
 def start_block(cwd, env, argv):

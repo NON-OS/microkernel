@@ -31,7 +31,7 @@ class Services(unittest.TestCase):
         self.p = fakes.process(5, caps=IPC | FILE_SYSTEM)
         self.t = fakes.thread(self.p)
         self.asked = []
-        vfs = fakes.SimpleNamespace(call=lambda tid, pid, may, req: self.asked.append((pid, may, req)) or b"reply!")
+        vfs = fakes.SimpleNamespace(call=lambda tid, pid, may, req, root: self.asked.append((pid, may, req)) or b"reply!")
         self.m = fakes.machine(self.p, vfs=vfs)
 
     def test_the_file_service_is_found_and_any_other_is_counted_unanswered(self):

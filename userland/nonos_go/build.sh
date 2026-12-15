@@ -77,6 +77,10 @@ mv "$OUT/go.part" "$OUT/go"
 	unset GOOS GOARCH GOFLAGS GOROOT GOPATH
 	export GOCACHE="$OUT/cache" GOTOOLCHAIN=local CGO_ENABLED=0
 	step "$OUT/log/make.log" bash make.bash
+	# The runner of go-test and the rules of the tools on nonos (patch 0024)
+	# decide the same on any machine: their tests run here, first.
+	step "$OUT/log/nonosrun.log" ../bin/go test -count=1 cmd/go/internal/nonosrun cmd/internal/objabi
+	step "$OUT/log/nonoslink.log" ../bin/go test -count=1 -run Nonos cmd/link/internal/ld
 	# The NONOS standard library must compile for each architecture before
 	# the toolchain counts as built: every package with code outside its
 	# tests.

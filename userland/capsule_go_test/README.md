@@ -8,10 +8,12 @@ rooted below `/tmp/go`, the tree of
 [`tool_trees.rs`](../../src/security/local_build/tool_trees.rs), and it
 asks the file service alone (`CAPSULE_IPC_PEERS := vfs_pool`).
 
-The program is the go tool itself: `go-test ARGS` runs as `go ARGS`. The
-runner of conditions C3 and C6 of the go run page, which fixes the
-environment and refuses the subcommands that run other code, wraps it in
-unit G4 of that page.
+The program is the go tool with its runner, `cmd/go/internal/nonosrun`
+of patch 0024: `go-test ARGS` runs as `go ARGS` once the runner admits
+them. It fixes the environment below the root of the run, and refuses
+the subcommands that run other code, `-toolexec` and `-exec`, a module
+read other than `-mod=readonly` or `-mod=vendor`, and more than 2
+compiles at once, each with a Linux errno as exit code.
 
 | | |
 |---|---|
@@ -23,10 +25,13 @@ unit G4 of that page.
 | Images | development images alone (`nonos-capsule-go-test`, `nonos-dev-attest`) |
 | Architectures | x86_64 alone (`nonos-ci/arch-reach/capsules.txt`) |
 
-The kernel answers the named start EPERM to every caller until the route
-of [`named_rule.rs`](../../src/security/local_build/named_rule.rs) is
-granted, so a build that starts compile does not run on a booted image yet.
+A development kernel grants the named start of
+[`named_rule.rs`](../../src/security/local_build/named_rule.rs) to a rooted
+tool of the tree of go-test; any other kernel answers it EPERM. The run
+`go-test build` of the go run page, which unpacks the sources it builds,
+is not built yet ([go runner](../../adr/0006-clang-lld-image-bound-go-runner.md)).
 The design and its conditions are
-[`adr/0006-clang-lld-image-bound-go.md`](../../adr/0006-clang-lld-image-bound-go.md)
-and its [go run](../../adr/0006-clang-lld-image-bound-go-run.md) page; the
+[`adr/0006-clang-lld-image-bound-go.md`](../../adr/0006-clang-lld-image-bound-go.md),
+its [go run](../../adr/0006-clang-lld-image-bound-go-run.md) and
+[go runner](../../adr/0006-clang-lld-image-bound-go-runner.md) pages; the
 expected lines of a booted run are `userland/nonos_go/test/go-build.expected`.

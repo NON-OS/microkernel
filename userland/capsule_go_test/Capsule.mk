@@ -5,9 +5,9 @@
 # go-test: the go tool of the pinned Go, built for NONOS by
 # userland/nonos_go/build-tools.sh, beside the compile, asm and link images
 # a development kernel carries for it by name (ADR 0006, the go page and
-# its go run page). The program is the go tool itself: `go-test ARGS` runs
-# as `go ARGS`; the runner of conditions C3 and C6 that wraps it comes in
-# unit G4 (README.md). A development tool alone: only a development seal
+# its go run page). The program is the go tool with the runner of patch
+# 0024: `go-test ARGS` runs as `go ARGS` once the runner admits them
+# (README.md). A development tool alone: only a development seal
 # signs it, with the throwaway keys of that image, and no release image
 # carries it. It may hold Debug so its records reach the serial console,
 # where a boot lane reads them.

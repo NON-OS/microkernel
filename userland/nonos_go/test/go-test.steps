@@ -1,0 +1,70 @@
+# go-test, the go tool of the pinned Go built for NONOS, on a development
+# image built with nonos-capsule-go-test (tools/nonos-dev-image), driven
+# with tools/nonos-drive. Setup, the unlock, the Terminal and its console
+# are the steps of userland/nonos_musl/test/libc-test.steps, with the same
+# throwaway passphrase that only this disposable image ever sees. The
+# console then runs `go-test build` once, in the run the kernel roots it
+# at: the runner of cmd/go/internal/nonosrun fixes the environment and the
+# flags, and the go tool starts compile, asm and link by name from the
+# images the kernel carries, each on a [TOOL-START] line with
+# image=<name>. There is no resume. The expected lines are
+# userland/nonos_go/test/go-build.expected; 900 s leave room for a slow
+# machine.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:go-test build
+key:ret
+wait:900
+shot:run-01
+# A run that never printed its last line fails here, not in the comparison.
+until:hello: ok:1800
