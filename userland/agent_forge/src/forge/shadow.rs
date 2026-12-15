@@ -21,6 +21,10 @@
 //! at the line that caused it. bench8 12-bank-account and 34-iniconf both
 //! ended this way. The files of the coder are read as text, never run.
 
+mod twice;
+
+pub use twice::twice;
+
 use crate::tree::Change;
 
 /// Each hidden method in the written Python files, as a sentence for the

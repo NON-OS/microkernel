@@ -32,7 +32,7 @@ use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
 use super::rebound::{caught, rebound, unbound};
-use super::shadow::shadows;
+use super::shadow::{shadows, twice};
 use super::stderr::options;
 use super::unimported::unimported;
 use super::unraised::{boolean, other};
@@ -55,6 +55,7 @@ pub fn red(
     told: Option<&str>,
 ) -> String {
     let (hidden, bash, kept) = (shadows(change), bashisms(change), rebound(change));
+    let doubled = twice(change);
     let (shut, zero, deep) = (closed(change), unread(change, report), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
@@ -68,7 +69,7 @@ pub fn red(
     let traced = [&placed, &paged, &raised].into_iter().chain(read).any(|n| !n.is_empty());
     let (refused, missed) = (applied.outside(), applied.told());
     let notes = format!(
-        "{hidden}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{owned}{kept}{got}{said}{hung}{held}{lacks}{placed}{paged}{bash}"
+        "{hidden}{doubled}{shut}{zero}{deep}{lone}{gone}{joined}{keys}{extra}{anew}{owned}{kept}{got}{said}{hung}{held}{lacks}{placed}{paged}{bash}"
     );
     let again = match again(told, report) {
         "" => String::new(),
