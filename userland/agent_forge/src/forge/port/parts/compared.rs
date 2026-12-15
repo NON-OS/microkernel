@@ -16,7 +16,10 @@
 
 //! What a test of a part of a split path gives for the path a test asked
 //! for, worked out from the parts: a coder told what each index holds
-//! still wrote the test that sent its route to the 404.
+//! still wrote the test that sent its route to the 404. A quoted name the
+//! path holds at another index is named with that index: told that
+//! `path_parts[2] != 'incr'` is True, the 14B coder of a later run kept
+//! comparing index 2 with 'incr' (46-counter-service, attempt six).
 
 /// What each test on `line` of an index of `name` against a quoted string,
 /// or of `len(name)` against a number, gives for `list`, as
@@ -38,7 +41,10 @@ pub(super) fn compared(line: &str, name: &str, list: &[String]) -> Vec<String> {
         let Some(part) = usize::try_from(slot).ok().and_then(|k| list.get(k)) else { continue };
         let same = part.trim_matches('\'') == text;
         let expr = format!("{name}[{index}] {op} {quote}{text}{quote}");
-        out.push(format!("`{expr}` is {}", truth(same == (op == "=="))));
+        let held = list.iter().position(|p| p.trim_matches('\'') == text).filter(|_| !same);
+        let held =
+            held.map_or(String::new(), |j| format!(", as {quote}{text}{quote} is {name}[{j}]"));
+        out.push(format!("`{expr}` is {}{held}", truth(same == (op == "=="))));
     }
     for (at, _) in line.match_indices(&format!("len({name})")) {
         let tail = &line[at + name.len() + 5..];

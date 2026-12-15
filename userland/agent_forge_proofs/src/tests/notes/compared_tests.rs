@@ -40,7 +40,9 @@ fn told(tests: &str) -> String {
 fn each_test_of_a_part_or_the_length_is_named_with_what_it_gives() {
     let cases = [
         ("parts[1] == \"counters\"", "`parts[1] == \"counters\"` is True"),
-        ("parts[-1]=='hits'", "`parts[-1] == 'hits'` is False"),
+        ("parts[-1]=='hits'", "`parts[-1] == 'hits'` is False, as 'hits' is parts[2]"),
+        ("parts[1] == 'zzz'", "`parts[1] == 'zzz'` is False"),
+        ("parts[1] != \"incr\"", "`parts[1] != \"incr\"` is True, as \"incr\" is parts[3]"),
         ("len(parts) == 4", "`len(parts) == 4` is True"),
         ("len(parts) < 4", "`len(parts) < 4` is False"),
         ("len(parts) <= 4", "`len(parts) <= 4` is True"),
