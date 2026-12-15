@@ -123,9 +123,9 @@ the proofs check sixteen rows of each format against scalar for batches
 1, 5, 16, 17 and 40, and on the models below every class prints the same
 tokens. Linux grants the tile state only on request, so the host asks
 (`arch_prctl(ARCH_REQ_XCOMP_PERM, XTILEDATA)`) and declares the class.
-The XCR0 of the NONOS kernel holds x87, SSE and AVX state only
-(`src/arch/cpu/init_cpu_features.rs`), so there the class stays
-unavailable whatever a host declares, as AVX-512 does.
+The XCR0 of the NONOS kernel holds x87, SSE, AVX and, on a CPU with it, AVX-512 state, never
+the tile state (`src/arch/x86_64/boot/validation/sse_avx.rs`), so there the class stays
+unavailable whatever a host declares.
 Tiles pay from 4 activations for Q8_0 and from 16 for the K-quants, which
 unpack first (`kernels::tile_from`, thresholds from the bench host
 runs); below that, and for one row at a time, the class runs AVX2

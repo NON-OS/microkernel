@@ -27,7 +27,7 @@ implementations are plain Rust with no CPU acceleration.
 
 - `nonos_hd` re-exports `sha256`, `sha512`, `hmac_sha512`, `HmacSha512`,
   `Sha512` and `wipe`, and builds PBKDF2 and BIP32 on them.
-- `nonos_ed25519` (`sha512` in `src/signature.rs`).
+- `nonos_ed25519` (`sha512` in `userland/nonos_ed25519/src/signature.rs`).
 - `nonos_secp256k1` (HMAC-SHA-256 for RFC 6979 nonces, on `sha256`).
 - `openpgp` (`Sha256` and `Sha512` for signature digests).
 - `xz` (the SHA-256 block check).
