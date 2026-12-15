@@ -3,16 +3,17 @@
 Everything that runs at CPL=3 is built from this tree: the capsules, the
 libraries they share, the host proof crates that test kernel and capsule code,
 and the Linux userland the personality runs. The kernel loads a capsule only
-after its certificate, signed manifest and STARK trailer verify, and gives it
+after its certificate and signed manifest verify and its v5 path trailer folds
+to the root of the kernel, and gives it
 the capability word the manifest declares.
 
 ## What is here
 
 | Kind | Where | Count |
 |---|---|---|
-| Capsules with a `Capsule.mk` | `capsule_*/`, `tool_install/` | 95 `Capsule.mk` files, all included by `mk/20-build.mk` |
-| The enrolled set | `../tools/nix/capsules.json` | 102 entries: the 95 above and the seven Linux userland programs `linux_userland/Userland.mk` declares |
-| Host proof crates | `*_proofs/` | 90 crates, each with its own `Cargo.lock` |
+| Capsules with a `Capsule.mk` | `capsule_*/`, `tool_install/` | 190 `Capsule.mk` files; 189 lines of `mk/20-build.mk` include one (2026-12-14) |
+| The enrolled set | `../tools/nix/capsules.json` | 204 entries (2026-12-14), the capsules and the Linux userland programs `linux_userland/Userland.mk` declares |
+| Host proof crates | `*_proofs/` | 258 crates (2026-12-14), each with its own `Cargo.lock` |
 | The userland libc | `libc/` | the crate almost every capsule links |
 | The native runtime | `nonos_runtime/`, `nonos_abi/`, `nonos_alloc/`, `nonos_ipc/`, `nonos_service/`, `nonos_cap/`, `nonos_log/`, `nonos_panic/` | a second, smaller stack; no capsule uses it yet |
 | The SDK | `sdk/` | app crates on the native runtime and `nonos_std`; no capsule uses them yet |
