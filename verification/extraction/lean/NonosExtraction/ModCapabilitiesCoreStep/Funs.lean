@@ -590,13 +590,13 @@ def capabilities.core.derive.derive
       tables, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::NO_TABLE]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 41:0-41:35
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 40:0-40:35
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.NO_TABLE : Std.U32 := core.num.U32.MAX
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::space_of]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 138:4-140:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 137:4-139:5
     Visibility: public -/
 def capabilities.core.ipc.types.Ipc.space_of
   (self : capabilities.core.ipc.types.Ipc) (t : Std.U32) : Result Std.U32 := do
@@ -608,13 +608,13 @@ def capabilities.core.ipc.types.Ipc.space_of
   ok (core.option.Option.unwrap_or o1 capabilities.core.ipc.types.NO_TABLE)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::OBJ_INDEX_BITS]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 32:0-32:35
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 31:0-31:35
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.OBJ_INDEX_BITS : Std.U32 := 16#u32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::ix]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 35:0-37:1
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 34:0-36:1
     Visibility: public -/
 def capabilities.core.ipc.types.ix (object : Std.U64) : Result Std.Usize := do
   let i ← 1#u64 <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
@@ -831,8 +831,127 @@ def capabilities.core.ipc.cancel.cancel_gone
       reply_to := v5
     })
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue}::clone]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 90:9-90:14
+    Visibility: public -/
+def capabilities.core.ipc.types.Queue.Insts.CoreCloneClone.clone
+  (self : capabilities.core.ipc.types.Queue) :
+  Result capabilities.core.ipc.types.Queue
+  := do
+  ok self
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 90:9-90:14 -/
+@[reducible]
+def capabilities.core.ipc.types.Queue.Insts.CoreCloneClone : core.clone.Clone
+  capabilities.core.ipc.types.Queue := {
+  clone := capabilities.core.ipc.types.Queue.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered}::clone]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 80:9-80:14
+    Visibility: public -/
+def capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone.clone
+  (self : capabilities.core.ipc.types.Delivered) :
+  Result capabilities.core.ipc.types.Delivered
+  := do
+  ok self
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 80:9-80:14 -/
+@[reducible]
+def capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone :
+  core.clone.Clone capabilities.core.ipc.types.Delivered := {
+  clone := capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}::clone]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 57:9-57:14
+    Visibility: public -/
+def capabilities.core.ipc.types.TState.Insts.CoreCloneClone.clone
+  (self : capabilities.core.ipc.types.TState) :
+  Result capabilities.core.ipc.types.TState
+  := do
+  ok self
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 57:9-57:14 -/
+@[reducible]
+def capabilities.core.ipc.types.TState.Insts.CoreCloneClone : core.clone.Clone
+  capabilities.core.ipc.types.TState := {
+  clone := capabilities.core.ipc.types.TState.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::fresh::own_groups]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/fresh.rs', lines 46:4-49:5
+    Visibility: public -/
+@[rust_loop_body]
+def capabilities.core.ipc.fresh.own_groups_loop.body
+  (n : Std.U32) (space : alloc.vec.Vec Std.U32) (p : Std.U32) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.U32) (alloc.vec.Vec
+    Std.U32))
+  := do
+  if p < n
+  then
+    let space1 ← alloc.vec.Vec.push space p
+    let p1 ← p + 1#u32
+    ok (cont (space1, p1))
+  else ok (done space)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::fresh::own_groups]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/fresh.rs', lines 46:4-49:5
+    Visibility: public -/
+@[rust_loop]
+def capabilities.core.ipc.fresh.own_groups_loop
+  (n : Std.U32) (space : alloc.vec.Vec Std.U32) (p : Std.U32) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (space1, p1) => capabilities.core.ipc.fresh.own_groups_loop.body n
+      space1 p1)
+    (space, p)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::fresh::own_groups]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/fresh.rs', lines 42:0-51:1
+    Visibility: public -/
+def capabilities.core.ipc.fresh.own_groups
+  (pids : Std.Usize) : Result (alloc.vec.Vec Std.U32) := do
+  let n ← lift (UScalar.cast .U32 pids)
+  capabilities.core.ipc.fresh.own_groups_loop n (alloc.vec.Vec.new Std.U32)
+    0#u32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::fresh::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/fresh.rs', lines 28:4-37:5
+    Visibility: public -/
+def capabilities.core.ipc.fresh.Ipc.new
+  (pids : Std.Usize) (endpoints : Std.Usize) :
+  Result capabilities.core.ipc.types.Ipc
+  := do
+  let v ←
+    alloc.vec.from_elem capabilities.core.ipc.types.TState.Insts.CoreCloneClone
+      capabilities.core.ipc.types.TState.Running pids
+  let v1 ← capabilities.core.ipc.fresh.own_groups pids
+  let v2 ←
+    alloc.vec.from_elem (core.option.Option.Insts.CoreCloneClone
+      core.clone.CloneU32) none pids
+  let v3 ←
+    alloc.vec.from_elem capabilities.core.ipc.types.Queue.Insts.CoreCloneClone
+      { head := none, tail := none } endpoints
+  let v4 ←
+    alloc.vec.from_elem (core.option.Option.Insts.CoreCloneClone
+      capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone) none pids
+  ok
+    {
+      th := v,
+      space := v1,
+      next := v2,
+      queues := v3,
+      inbox := v4,
+      reply_to := v2
+    }
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg}::eq]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 46:29-46:38
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 45:29-45:38
     Visibility: public -/
 def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg.eq
   (self : capabilities.core.ipc.types.Msg)
@@ -846,7 +965,7 @@ def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 46:29-46:38 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 45:29-45:38 -/
 @[reducible]
 def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg :
   core.cmp.PartialEq capabilities.core.ipc.types.Msg
@@ -855,7 +974,7 @@ def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg :
 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}::eq]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 58:29-58:38
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 57:29-57:38
     Visibility: public -/
 def capabilities.core.ipc.types.TState.Insts.CoreCmpPartialEqTState.eq
   (self : capabilities.core.ipc.types.TState)
@@ -921,7 +1040,7 @@ def capabilities.core.ipc.types.TState.Insts.CoreCmpPartialEqTState.eq
   else ok false
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::running]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 142:4-144:5 -/
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 141:4-143:5 -/
 def capabilities.core.ipc.types.Ipc.running
   (self : capabilities.core.ipc.types.Ipc) (p : Std.U32) : Result Bool := do
   let i ← lift (UScalar.cast .Usize p)
@@ -1170,6 +1289,14 @@ def capabilities.core.ipc.notify.RIGHT_SIGNAL : Result Std.U16 :=
 @[global_simps, irreducible]
 def capabilities.core.ipc.notify.RIGHT_WAIT : Result Std.U16 := 1#u16 <<< 1#i32
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::{nonos_m_capabilities_core_step::capabilities::core::ipc::notify::Notes}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/notify.rs', lines 41:4-43:5
+    Visibility: public -/
+def capabilities.core.ipc.notify.Notes.new
+  (n : Std.Usize) : Result capabilities.core.ipc.notify.Notes := do
+  let v ← alloc.vec.from_elem core.clone.CloneU64 0#u64 n
+  ok { word := v }
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::notification]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/notify.rs', lines 47:0-66:1 -/
 def capabilities.core.ipc.notify.notification
@@ -1376,7 +1503,7 @@ def capabilities.core.ipc.reply.reply
       ipc, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_SEND]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 26:0-26:35
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 25:0-25:35
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.RIGHT_SEND : Result Std.U16 := 1#u16 <<< 0#i32
@@ -1464,7 +1591,7 @@ def capabilities.core.ipc.rule.send
     ok (r1, ipc, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_RECV]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 27:0-27:35
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 26:0-26:35
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.RIGHT_RECV : Result Std.U16 := 1#u16 <<< 1#i32
@@ -1560,7 +1687,7 @@ def capabilities.core.ipc.rule.receive
     ok (r1, ipc, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_GRANT]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 28:0-28:36
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 27:0-27:36
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.RIGHT_GRANT : Result Std.U16 := 1#u16 <<< 2#i32
@@ -1672,59 +1799,8 @@ def capabilities.core.ipc.transfer.transfer
         residual
     ok (r1, tables, clock)
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}::clone]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 58:9-58:14
-    Visibility: public -/
-def capabilities.core.ipc.types.TState.Insts.CoreCloneClone.clone
-  (self : capabilities.core.ipc.types.TState) :
-  Result capabilities.core.ipc.types.TState
-  := do
-  ok self
-
-/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 58:9-58:14 -/
-@[reducible]
-def capabilities.core.ipc.types.TState.Insts.CoreCloneClone : core.clone.Clone
-  capabilities.core.ipc.types.TState := {
-  clone := capabilities.core.ipc.types.TState.Insts.CoreCloneClone.clone
-}
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered}::clone]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 69:9-69:14
-    Visibility: public -/
-def capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone.clone
-  (self : capabilities.core.ipc.types.Delivered) :
-  Result capabilities.core.ipc.types.Delivered
-  := do
-  ok self
-
-/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 69:9-69:14 -/
-@[reducible]
-def capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone :
-  core.clone.Clone capabilities.core.ipc.types.Delivered := {
-  clone := capabilities.core.ipc.types.Delivered.Insts.CoreCloneClone.clone
-}
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue}::clone]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 79:9-79:14
-    Visibility: public -/
-def capabilities.core.ipc.types.Queue.Insts.CoreCloneClone.clone
-  (self : capabilities.core.ipc.types.Queue) :
-  Result capabilities.core.ipc.types.Queue
-  := do
-  ok self
-
-/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue}]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 79:9-79:14 -/
-@[reducible]
-def capabilities.core.ipc.types.Queue.Insts.CoreCloneClone : core.clone.Clone
-  capabilities.core.ipc.types.Queue := {
-  clone := capabilities.core.ipc.types.Queue.Insts.CoreCloneClone.clone
-}
-
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::reach]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 114:4-123:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 113:4-122:5
     Visibility: public -/
 def capabilities.core.ipc.types.Ipc.reach
   (self : capabilities.core.ipc.types.Ipc) (p : Std.U32) :
@@ -1758,7 +1834,7 @@ def capabilities.core.ipc.types.Ipc.reach
   else ok self
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::reset]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 127:4-134:5
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/ipc/types.rs', lines 126:4-133:5
     Visibility: public -/
 def capabilities.core.ipc.types.Ipc.reset
   (self : capabilities.core.ipc.types.Ipc) (p : Std.U32) :
@@ -1783,6 +1859,84 @@ def capabilities.core.ipc.types.Ipc.reset
   let v2 := index_mut_back2 none
   let v3 := index_mut_back3 none
   ok { self1 with th := v, next := v1, inbox := v2, reply_to := v3 }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::waits::{impl core::default::Default for nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::default]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 43:9-43:16
+    Visibility: public -/
+def capabilities.core.waits.Waits.Insts.CoreDefaultDefault.default
+  : Result capabilities.core.waits.Waits := do
+  let v ←
+    alloc.vec.Vec.Insts.CoreDefaultDefault.default (Option (Std.U32 ×
+      capabilities.core.waits.Op))
+  let v1 ← alloc.vec.Vec.Insts.CoreDefaultDefault.default Bool
+  let v2 ← alloc.vec.Vec.Insts.CoreDefaultDefault.default Std.U32
+  let v3 ←
+    alloc.vec.Vec.Insts.CoreDefaultDefault.default (alloc.vec.Vec Std.U32)
+  let v4 ←
+    alloc.vec.Vec.Insts.CoreDefaultDefault.default (Option (Std.Usize ×
+      Std.U32 × Std.U64))
+  ok { actor := v, taken := v1, landed := v2, note := v3, via := v4 }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 54:4-56:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.new
+  : Result capabilities.core.quota.Quota := do
+  ok
+    {
+      count := (alloc.vec.Vec.new Std.U32),
+      maker := (alloc.vec.Vec.new Std.U32)
+    }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::objects::OBJECTS]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 29:0-29:47
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.objects.OBJECTS : Result Std.Usize :=
+  1#usize <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::objects::{nonos_m_capabilities_core_step::capabilities::core::objects::Objects}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 44:4-52:5
+    Visibility: public -/
+def capabilities.core.objects.Objects.new
+  (preset : Std.Usize) : Result capabilities.core.objects.Objects := do
+  let i ← capabilities.core.objects.OBJECTS
+  let n ← if preset > i
+            then ok i
+            else ok preset
+  let v ← alloc.vec.from_elem core.clone.CloneU64 0#u64 n
+  let v1 ← alloc.vec.from_elem core.clone.CloneU8 0#u8 n
+  let v2 ← alloc.vec.from_elem core.clone.CloneBool true n
+  ok { gen := v, kind := v1, used := v2, free := (alloc.vec.Vec.new Std.U32) }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::life::{nonos_m_capabilities_core_step::capabilities::core::life::Held}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 53:4-66:5
+    Visibility: public -/
+def capabilities.core.life.Held.new
+  (endpoints : Std.Usize) (notifications : Std.Usize) :
+  Result capabilities.core.life.Held
+  := do
+  let preset ←
+    if endpoints > notifications
+    then ok endpoints
+    else ok notifications
+  let o ← capabilities.core.objects.Objects.new preset
+  let q ← capabilities.core.quota.Quota.new
+  let w ← capabilities.core.waits.Waits.Insts.CoreDefaultDefault.default
+  let i ← capabilities.core.ipc.fresh.Ipc.new 0#usize endpoints
+  let n ← capabilities.core.ipc.notify.Notes.new notifications
+  ok
+    {
+      tables := (alloc.vec.Vec.new capabilities.core.types.Table),
+      owners := (alloc.vec.Vec.new Std.Usize),
+      members := (alloc.vec.Vec.new (alloc.vec.Vec Std.U32)),
+      objects := o,
+      quota := q,
+      waits := w,
+      ipc := i,
+      notes := n,
+      clock := 1#u64
+    }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::{nonos_m_capabilities_core_step::capabilities::core::life::Held}::owned]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 69:4-72:5
@@ -3359,13 +3513,6 @@ def capabilities.core.quota.Quota.room
   := do
   let i ← capabilities.core.quota.Quota.of self pid
   ok (i < limit)
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::objects::OBJECTS]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 29:0-29:47
-    Visibility: public -/
-@[global_simps, irreducible]
-def capabilities.core.objects.OBJECTS : Result Std.Usize :=
-  1#usize <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::objects::{nonos_m_capabilities_core_step::capabilities::core::objects::Objects}::take]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/objects.rs', lines 55:4-69:5

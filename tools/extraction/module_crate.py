@@ -155,8 +155,8 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
         return None, 'closure: %s' % info
     # Items the manifest extracts with this file, into the same crate, so
     # proofs can relate them (the step of the capability core with its IPC):
-    # each `path/to/file.rs::item`, the file of the item and what it refers to.
-    extra = [e.split('::', 1) for e in with_files(source)]
+    # each `path/to/file.rs::item` or a whole `path/to/file.rs`, and what it refers to.
+    extra = [(e.split('::', 1) + [''])[:2] for e in with_files(source)]
     for e, _ in extra:
         more, why = cc.closure((ROOT / e).resolve(), max_files)
         if more is None:
@@ -193,7 +193,7 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
     start = 'crate::' + '::'.join(comps)
     starts = ['--start-from', start]
     for e, item in extra:
-        starts += ['--start-from', 'crate::' + '::'.join(list(names(e)[0]) + [item])]
+        starts += ['--start-from', 'crate::' + '::'.join(list(names(e)[0]) + [item][:bool(item)])]
     rc, out = cc.run(['charon', 'cargo', '--preset=aeneas'] + starts
                      + opaque_args() + exclude_args(source) + ['--dest-file', '%s.llbc' % name], cdir)
     if rc != 0:

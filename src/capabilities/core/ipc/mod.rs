@@ -24,6 +24,7 @@
 //! costs the same however many threads the machine runs.
 
 mod cancel;
+mod fresh;
 mod meet;
 mod notify;
 mod reply;
@@ -34,6 +35,9 @@ mod types;
 pub use cancel::{cancel_gone, unlink};
 pub use notify::{signal, wait, Notes, RIGHT_SIGNAL, RIGHT_WAIT};
 pub use reply::reply;
-pub use transfer::transfer;
 pub use rule::{receive, send};
-pub use types::{ix, Delivered, Ipc, IpcError, Msg, Queue, Received, Sent, TState, MSG_WORDS, NO_TABLE, OBJ_INDEX_BITS, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND};
+pub use transfer::transfer;
+pub use types::{
+    ix, Delivered, Ipc, IpcError, Msg, Queue, Received, Sent, TState, MSG_WORDS, NO_TABLE,
+    OBJ_INDEX_BITS, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND,
+};

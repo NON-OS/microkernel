@@ -21,6 +21,6 @@ pub mod types;
 
 pub use notify::{signal, wait, Notes, RIGHT_SIGNAL, RIGHT_WAIT};
 pub use reply::reply;
-pub use transfer::transfer;
 pub use rule::{receive, send};
+pub use transfer::transfer;
 pub use types::{ix, Delivered, Ipc, IpcError, Msg, Queue, Received, Sent, TState, MSG_WORDS, NO_TABLE, OBJ_INDEX_BITS, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND};

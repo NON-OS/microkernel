@@ -505,10 +505,9 @@
    "src/capabilities/core/make_steps.rs::root",
    "src/capabilities/core/mask.rs::narrow",
    "src/capabilities/core/mask.rs::set_mask",
-   "src/capabilities/core/life.rs::run",
-   "src/capabilities/core/life.rs::open",
    "src/capabilities/core/notice.rs::released",
-   "src/capabilities/core/make.rs::make"
+   "src/capabilities/core/make.rs::make",
+   "src/capabilities/core/life.rs"
   ]
  },
  "exclude": {
