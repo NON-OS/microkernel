@@ -77,7 +77,7 @@ theorem outrun_all {P : Plat} {D : Pid → Prop} {s s' : St} (r : OutRun P D s s
   | refl => exact ⟨I, J, K, S, kept_refl D _, fun _ h => h⟩
   | @step s1 s2 a st _ hb ha ih =>
     obtain ⟨I1, J1, K1, S1, k1, o1⟩ := ih
-    exact ⟨inv_step I1 st, ipcinv_step I1 J1 st, spaceinv_step K1 st, sep_step I1 J1 st S1,
+    exact ⟨inv_step I1 st, ipcinv_step J1 st, spaceinv_step K1 st, sep_step I1 J1 st S1,
       kept_trans k1 (local_respect I1 J1 K1 hb (apart_of_sep S1 ha)) o1,
       fun o h => own_step J1 st S1 (o1 o h)⟩
 

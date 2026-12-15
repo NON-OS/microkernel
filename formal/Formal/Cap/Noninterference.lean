@@ -46,7 +46,7 @@ structure Closed (P : Plat) (D : Pid → Prop) (s : St) : Prop where
 theorem closed_step {P : Plat} {D : Pid → Prop} {s s' : St} (C : Closed P D s)
     {st : Step P s s'} {a : Pid} (hb : StepBy st a)
     (h : D a ∨ ∀ q, D q → Fresh s q → Fresh s' q) : Closed P D s' :=
-  ⟨inv_step C.inv st, ipcinv_step C.inv C.ipc st, spaceinv_step C.space st,
+  ⟨inv_step C.inv st, ipcinv_step C.ipc st, spaceinv_step C.space st,
     blank_step C.inv C.blank st, meminv_step C.mem st, sep_step C.inv C.ipc st C.sep,
     mapsep_step C.inv C.ipc C.blank C.sep C.maps st, owned_step C.owned hb h⟩
 

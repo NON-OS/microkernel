@@ -42,7 +42,6 @@ theorem leave_last_close (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
     (G : Good P kd h.tables) (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -72,7 +71,7 @@ theorem leave_last_close (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     · exact Formal.Cap.Step.threadLeave _ _ hst
   have J' : Formal.Cap.IpcInv P (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
       (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock) := by
-    rw [hme]; exact Formal.Cap.ipcinv_step hinv J step1
+    rw [hme]; exact Formal.Cap.ipcinv_step J step1
   have hacts' : Formal.Cap.Acts (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
       (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock) group.val := by
     rw [hme]
@@ -103,7 +102,6 @@ theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
     (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
     (hclk : h.clock.val + 4096 ≤ U64.max)
-    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
@@ -113,7 +111,7 @@ theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
     SameLen h' := by
   obtain ⟨H, hc, G', hclk', J', hacts', a1, a4, -, a3⟩ := leave_last_close P kd base h h' group key
-    tid S ht hn hpast G hclk hinv J hsp hlive hlead hstep
+    tid S ht hn hpast G hclk J hsp hlive hlead hstep
   refine close_len P kd _ H h' group key G' h64 hclk' J' hacts' ?_ hc
   unfold SameLen at *; rw [a1, a4, a3]; exact hl
 

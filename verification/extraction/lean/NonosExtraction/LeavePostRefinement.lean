@@ -23,7 +23,7 @@ open Aeneas Aeneas.Std Result ControlFlow
 namespace NonosExtraction.CapCoreView
 
 theorem leave_post_facts (P : Formal.Cap.Plat) (s : Formal.Cap.St) (tid group : Nat)
-    (hinv : Formal.Cap.Inv P s) (J : Formal.Cap.IpcInv P s)
+    (J : Formal.Cap.IpcInv P s)
     (hsp : s.ipc.space tid = group) (hlive : s.maskOf group ≠ none)
     (hlead : tid ≠ group → s.ipc.th group = .running ∧ s.ipc.space group = group)
     (hown : ∀ u, s.ipc.space u = group → u = group ∨ u = tid)
@@ -38,7 +38,7 @@ theorem leave_post_facts (P : Formal.Cap.Plat) (s : Formal.Cap.St) (tid group : 
     · have htg : tid = group := by rw [← hst, hsp]
       exact Formal.Cap.StepAs.threadLeaveLeader _ _ hst (by rw [htg]; exact hlive)
     · exact Formal.Cap.StepAs.threadLeave _ _ hst
-  refine ⟨step1, Formal.Cap.ipcinv_step hinv J step1.step, ⟨hlive, group, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨step1, Formal.Cap.ipcinv_step J step1.step, ⟨hlive, group, ?_, ?_⟩, ?_, ?_⟩
   · show (if group = tid ∨ _ then Formal.Cap.TState.running else _) = _
     by_cases htg : tid = group
     · rw [if_pos (Or.inl htg.symm)]

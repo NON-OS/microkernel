@@ -243,12 +243,12 @@ theorem badge_root {P : Plat} {s : St} (I : Inv P s) (B : BadgeInv s) :
         · subst hd; exact Desc.child hk hp
       · exact ⟨x, k, Or.inr rfl, hk, rfl, rfl, Or.inr ⟨y, ky, hp, hky, hb⟩⟩
 
-/-- **`ipc_badge_auth`.** In a reachable state, a badged endpoint or
-    notification capability descends, through capabilities to the same object
-    with the same badge, from one whose parent is unbadged or absent. -/
+/-- **`ipc_badge_auth`.** In a reachable state, every capability, so every
+    badged endpoint or notification capability, descends, through capabilities
+    to the same object with the same badge, from one whose parent is unbadged
+    or absent. -/
 theorem ipc_badge_auth {P : Plat} {s : St} (hr : Reachable P s) {x : Slot} {k : Cap}
-    (hk : s.lookup x = some k) (_hb : k.badge ≠ 0)
-    (_hkind : k.kind = .endpoint ∨ k.kind = .notification) :
+    (hk : s.lookup x = some k) :
     ∃ a ka, (Desc s x a ∨ a = x) ∧ s.lookup a = some ka ∧ ka.obj = k.obj ∧ ka.badge = k.badge ∧
       (ka.parent = none ∨ ∃ p kp, ka.parent = some p ∧ s.lookup p = some kp ∧ kp.badge = 0) :=
   badge_root (inv_reachable hr) (badge_reachable hr) k.born x k rfl hk
