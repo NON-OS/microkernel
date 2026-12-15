@@ -47,10 +47,19 @@ fn a_line_stripped_before_the_end_test_is_named() {
         ),
         "{note}"
     );
-    let read = SERVER.replace("conn.recv(1024)", "f.readline()");
-    assert!(told("src/a.py", &read, REPORT).contains("line 3, `data = f.readline()"), "readline");
+    // Bytes read and stripped with no decode, by recv and by readline.
+    for call in ["conn.recv(1024)", "f.readline()"] {
+        let read = SERVER.replace("conn.recv(1024).decode('utf-8')", call);
+        let note = told("src/a.py", &read, REPORT);
+        assert!(note.contains(&format!("line 3, `data = {call}.strip()`")), "{call}: {note}");
+    }
     let bytes = REPORT.replace("assert '' ==", "assert b'' ==");
     assert!(told("src/a.py", SERVER, &bytes).contains("strips the line it reads"), "bytes");
+    // A line a loop over the stream gave, decoded (attempt six of a later run).
+    let looped = SERVER.replace("    while True:\n", "    for line in f:\n");
+    let looped = looped.replace("conn.recv(1024).decode", "line.decode");
+    let note = told("src/a.py", &looped, REPORT);
+    assert!(note.contains("line 3, `data = line.decode('utf-8').strip()` strips"), "{note}");
 }
 
 #[test]
@@ -63,7 +72,8 @@ fn what_is_not_that_fault_says_nothing() {
     quiet("src/linesrv/server.py", SERVER, &REPORT.replace("assert '' ==", "assert 'x' =="));
     quiet("src/linesrv/server.py", &SERVER.replace(".strip()", ""), REPORT);
     quiet("src/linesrv/server.py", &SERVER.replace("if not data:", "if not other:"), REPORT);
-    quiet("src/linesrv/server.py", &SERVER.replace("conn.recv(1024)", "conn.peek(1024)"), REPORT);
+    let unread = SERVER.replace("conn.recv(1024).decode('utf-8')", "name");
+    quiet("src/linesrv/server.py", &unread, REPORT);
     let tuple = SERVER.replace("data = conn", "data, more = conn");
     quiet("src/linesrv/server.py", &tuple.replace("if not data:", "if not data, more:"), REPORT);
 }
