@@ -1,4 +1,4 @@
-# NØNOS Verification Status
+# NØNOS verification status
 
 Last local run: 2026-07-07, from a clean checkout of `main`.
 

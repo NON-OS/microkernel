@@ -10,7 +10,7 @@ The Wi-Fi control family (`nonos_wifi_client`, tag `0x57494649`):
 |---|---|---|
 | status (4) | none | stage byte, then step, detail, two zero words, sweeps, stalls, frames, beacons |
 | scan (3) | none, radio up | sweeps, frames, beacons, then the network list |
-| connect (1) | `[ssid_len][ssid][pass_len][pass][flags]` | status code, sent, received, data, EAPOL, probe, deauthentications, to us, state, AKM, AP status (`server/join_wire.rs`) |
+| connect (1) | `[ssid_len][ssid][pass_len][pass][flags]` | status code, sent, received, data, EAPOL, probe, deauthentications, frames to this station, state, AKM, AP status (`server/join_wire.rs`) |
 | disconnect (2) | none | 0 |
 | link (5) | none | `[associated][6 zero bytes][ssid_len][ssid][akm]` |
 | connect, disconnect, link when the radio cannot join | any | -38 |

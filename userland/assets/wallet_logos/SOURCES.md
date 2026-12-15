@@ -1,4 +1,4 @@
-# Wallet Logo Sources
+# Wallet logo sources
 
 Status date: 2026-06-12.
 
