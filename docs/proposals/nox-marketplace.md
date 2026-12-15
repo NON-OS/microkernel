@@ -27,7 +27,7 @@ The commerce plumbing is largely written. What it lacks is a product only NØNOS
 | Pay-per-use entitlements and their broker | `userland/nonos_nox_license`, `userland/nonos_nox_broker` | Libraries only; no capsule links them |
 | Contracts: Settlement, Escrow, ListingBond, ListingRegistry, ProofAnchor | `userland/nonos_nox_config` | Being redeployed from scratch; every address is `None` today |
 | Price units: install, proof, call, second, byte | `userland/nonos_nox_config` | Defined |
-| NOX Shield shielded payments | `userland/capsule_shield`, `userland/shield_core` | Sepolia only; mainnet pool not deployed |
+| NOX Shield shielded payments | `userland/capsule_shield`, `userland/shield_pool_wallet`, `userland/shield_core` | The depth 26 pool on mainnet, pinned in `userland/nonos_nox_config/src/deploy/mainnet.rs`; the older Shield pool on Sepolia |
 
 Because the suite is being redeployed, the listing kinds below can shape what Settlement, Escrow and
 ProofAnchor accept, before any of it is fixed on chain.
