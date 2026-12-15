@@ -49,8 +49,8 @@ and what 0.9.2 does flow by flow is in
   `scripts/check_devnet_feature.py`, `nox/vyper/docs/operations.md`).
 - **Reads.** One JSON-RPC batch per refresh (`src/wallet/net/read_snapshot.rs`)
   over one TLS 1.3 connection, stepped a slice per tick (`src/wallet/net/step`).
-  The wallet opens no socket of its own: each connection goes over Nym or Tor
-  through route link (`src/wallet/net/link.rs`).
+  The wallet opens no socket of its own: in a release build each connection
+  goes over Nym or Tor through route link (`src/wallet/net/link.rs`).
 - **Signing.** A payment or a staking transaction is prepared, reviewed on a
   fresh nonce, fee and gas estimate, and signed only by the Confirm of the review,
   through the keyring generic `OP_SIGN_TX` under the picked chain id

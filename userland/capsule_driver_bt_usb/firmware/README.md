@@ -17,7 +17,7 @@ unmodified.
   commit. Copyright (c) 2010, Realtek Semiconductor Corporation.
 - Pins: `SHA256SUMS` here, which `userland/nonos_bt_rtl_proofs/src/pin_tests.rs` holds
   the embedded bytes to, and `scripts/baselines/upstream.sha256` for
-  `scripts/check_prebuilt.py`. The capsule compiles in no pin table of its own.
+  `scripts/check_prebuilt.py`. The capsule compiles in no pin table for these files.
 
 ## Embedded, not packaged
 

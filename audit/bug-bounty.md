@@ -207,11 +207,9 @@ If you are unsure whether something is allowed, ask first at the address below.
 `https://github.com/NON-OS/nonos-docs/blob/main/security/reporting.md`. The in-tree page is
 `docs/security/reporting-a-vulnerability.md`. Once the maintainers approve this draft, both should point to it.
 
-**What to include** (from `docs/security/reporting-a-vulnerability.md`):
-
-- the affected component (kernel, bootloader, a capsule, or the build and signing chain);
-- the commit or release it was found on;
-- a description and, ideally, a reproduction.
+**What to include**: the list in `docs/security/reporting-a-vulnerability.md`
+(release or commit, build profile, machine, steps from a fresh boot, expected
+and actual result, serial console lines, and a proof of concept if there is one).
 
 Also useful:
 

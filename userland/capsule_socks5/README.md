@@ -64,7 +64,7 @@ Debug backs the `mk_debug` trace lines in `src/server/trace.rs`. Crypto was held
 ## State and privacy
 
 All state is in capsule memory (`src/server/state.rs`); nothing is persisted. The exit is
-chosen in `src/nym/exit/chosen.rs`: a configured exit wins, otherwise one from `net.nym` directory
+chosen in `src/nym/exit/chosen.rs`: the exit already chosen is kept, otherwise one from `net.nym` directory
 (`OP_GET_EXIT`, `src/nym/discover.rs`), otherwise the four compiled-in addresses in
 `src/nym/bootstrap.rs`. An exit with an all-zero key or identity is rejected. An exit that has
 delivered nothing within `SILENCE_MS = 12_000` of its first send is rotated
