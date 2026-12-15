@@ -90,5 +90,6 @@ sha256sum docs/media/shots/*
 
 ## See also
 
+- [Section B: the base apps](apps.md)
 - [Boot modes](../../install/boot-modes.md): the menu these frames show.
 - [Media of the documentation](../README.md)
