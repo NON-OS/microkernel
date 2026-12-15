@@ -30,7 +30,7 @@ Part of [NONOS documentation](README.md).
   and boot from the stick.
 - [Boot modes](install/boot-modes.md): the eight entries of the boot menu and
   what each one changes.
-- [First boot](install/first-boot.md): the thirteen steps of setup, what each
+- [First boot](install/first-boot.md): the fourteen steps of setup, what each
   answer changes and where it is kept.
 - [Install to disk](install/install-to-disk.md): how the installer picks a disk,
   what it writes, and what it refuses.

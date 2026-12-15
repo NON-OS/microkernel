@@ -109,7 +109,7 @@ The RPC node sees which addresses are asked about. Through Nym or Tor it does no
 - No swap: it is hidden in this build because no liquidity pool is wired.
 - No other chains, no other tokens, no custom RPC host.
 - No BIP39 passphrase.
-- No passphrase on the keyring: `Lock the screen` hides balances, the address and every action, and `Open the wallet` brings them back without asking for one.
+- The wallet asks for no passphrase of its own: `Lock the screen` hides balances, the address and every action, and `Open the wallet` brings them back without asking for one.
 - No hardware wallet and no secure element.
 - No shield on mainnet.
 - No recovery of an account whose words and key are both lost.

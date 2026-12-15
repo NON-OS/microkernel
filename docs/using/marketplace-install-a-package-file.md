@@ -46,7 +46,7 @@ The installer reads at most 16 MiB of the file and hands its four parts to the k
 
 The installer then takes the BLAKE3 digest of the whole file. When you approve, or add `--yes`, it reads the file again, checks it again, and installs it only if the digest is the one you were shown, so a file swapped after the prompt is refused. A name that already has any of its four parts in the store, or that a running service answers to, is refused.
 
-Which roots are enrolled decides which packages pass the trailer check. The `Installed software` step of Setup enrolls the root of this machine when you answer `Also software installed here`; see step 11 of [First boot](../install/first-boot.md). A developer root enrolled by hand lasts until reboot.
+Which roots are enrolled decides which packages pass the trailer check. The `Installed software` step of Setup enrolls the root of this machine when you answer `Also software installed here`; see step 13 of [First boot](../install/first-boot.md). A developer root enrolled by hand lasts until reboot.
 
 ### Where it lands, and whether it stays
 
