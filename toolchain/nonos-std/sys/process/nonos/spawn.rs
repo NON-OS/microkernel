@@ -24,10 +24,10 @@ use crate::sys::pal::local_spawn;
 
 use super::calls::holds_spawn;
 use super::command::Command;
-use super::form;
 use super::limits::STDERR_SHIFT;
 use super::process::Process;
 use super::program;
+use super::request;
 use super::spawn_attach::attach;
 use super::stdio::Stdio;
 
@@ -54,8 +54,8 @@ impl Command {
         let root = || program::file_root(var(local_spawn::FILE_ROOT_VAR), self.get_current_dir());
         let program = program::read(&base, root)?;
         let route = routes.out | (routes.err << STDERR_SHIFT) | routes.input;
-        // Asked once, the refusal as the kernel answered it (nonos/form.rs).
-        let pid = form::send(&program, &args, route)?;
+        // Asked once, the refusal as the kernel answered it (nonos/request.rs).
+        let pid = request::send(&program, &args, route)?;
         attach(pid, routes)
     }
 }
