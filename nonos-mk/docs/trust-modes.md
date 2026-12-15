@@ -1,4 +1,4 @@
-# The Two Trust Modes
+# The two trust modes
 
 Every rule in the capsule machinery runs in one of two postures, and
 the difference is a single question: does this environment hold

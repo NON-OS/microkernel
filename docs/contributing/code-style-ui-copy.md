@@ -15,8 +15,8 @@ starting with `[`, is a log and not copy.
 
 ## What it refuses
 
-- **Hype words:** seamless, unlock, empower, elevate, dive in, supercharge,
-  effortless, magic, revolutionary, next-level, in any inflection. Say what
+- **Hype words:** `seamless`, `unlock`, `empower`, `elevate`, `dive in`, `supercharge`,
+  `effortless`, `magic`, `revolutionary`, `next-level`, in any inflection. Say what
   happens instead: `open it with its passphrase`, not `unlock it`.
 - **Emoji and pictographs**, the sparkle U+2728 among them.
 - **An exclamation mark** ending a word. `n!`, a single lower-case token, is

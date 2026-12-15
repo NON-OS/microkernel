@@ -39,7 +39,7 @@ trace, wired together, proven once.
 ## DEEP composition across padding
 
 Fusing regions of different sizes pads the composition; the DEEP accumulator
-must be carried through every padding row, not only the last one. With a
+must be carried through every padding row, the last one included. With a
 single padding row the two behaviours coincide, which is exactly the kind of
 coincidence that hides a completeness bug until a wider assembly hits it: the
 accumulator logic in `deep_check_ext.rs` carries through all padding rows,
