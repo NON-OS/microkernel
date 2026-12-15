@@ -15,9 +15,9 @@ use nonos_market_proto::{parse_reviews_answer, parse_share_answer, reviews_answe
 
 use super::fixture::{listed, PACKAGE};
 use super::share_page::page;
-use crate::book::{Book, NotPut};
+use crate::reviews_book::{Book, NotPut};
 use crate::reviews_mine::{Mine, NotMine, Writer};
-use crate::writer::{receipt_key, written};
+use crate::reviews_writer::{receipt_key, written};
 
 /// The room of one answer of the market (REPLY_MAX in capsule_city).
 const ROOM: usize = 64 * 1024;
@@ -57,7 +57,7 @@ impl Machine {
 
     /// The reviews written here as the City reads them, a page at a time.
     pub fn shared(&self) -> Vec<Vec<u8>> {
-        let records = crate::pool::Pool::records(&self.mine);
+        let records = crate::reviews_pool::Pool::records(&self.mine);
         let mut out = Vec::new();
         while out.len() < records.len() {
             let shown = page(&records, out.len(), ROOM);

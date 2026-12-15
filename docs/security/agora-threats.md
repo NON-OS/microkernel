@@ -84,11 +84,11 @@ release, signed by the review key of the machine that wrote it.
 
 | Fault | What happens | Where | Proof |
 |---|---|---|---|
-| A crash while a review file is written | Written to a side file, then renamed: the old file or the new, never half | `userland/capsule_market/src/reviews/keep.rs` | shown on a booted image (B5) |
+| A crash while a review file is written | Written to a side file, then renamed: the old file or the new, never half | `userland/capsule_market/src/reviews/disk.rs` | `userland/market_proofs/src/review_book_tests/disk.rs` |
 | A review file that does not read | Set aside to `.bad`; nothing is saved if it cannot be set aside; a record bent on the disk is left out and said | same | `userland/market_proofs/src/review_book_tests/file.rs` |
 | The disk refuses a review written here | Nothing is kept; the answer is `EIO` and the toast says the disk did not keep it | `userland/capsule_market/src/server/handlers/write_review.rs` | `userland/market_proofs/src/review_book_tests/mine.rs` |
-| A new review key does not reach the disk | It is taken back and nothing is signed with it | `userland/capsule_market/src/reviews/key.rs` | shown on a booted image (B5) |
-| A kept key file is not 32 bytes | Set aside to `review.key.bad` before a new key is made | same | same |
+| A new review key does not reach the disk | It is taken back and nothing is signed with it | `userland/capsule_market/src/reviews/disk.rs` | `userland/market_proofs/src/review_book_tests/disk.rs` |
+| A kept key file is not 32 bytes | Set aside to `review.key.bad` before a new key is made; if it cannot be, nothing is written over it | same | same |
 
 ## What is not stopped
 

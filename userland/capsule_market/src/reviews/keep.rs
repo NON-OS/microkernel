@@ -28,13 +28,13 @@
 
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs;
-use nonos_libc::mk_getpid;
 use nonos_market_proto::{parse_reviews, reviews_body};
 
 use super::book::NotPut;
+use super::disk::{read_whole, write};
 use super::files::File;
 use super::pool::Pool;
+use super::vfs_disk::Vfs;
 use crate::boot_index::say;
 
 /// Write the pool whole to its file; false when it is not on the disk.
@@ -46,7 +46,7 @@ pub fn save<P: Pool>(pool: &P, f: &File) -> bool {
         say(&[b"[MARKET] ", f.what, b" did not fit their file; kept this boot only\n"].concat());
         return false;
     };
-    match write(f.path, f.side, &body) {
+    match write(&mut Vfs::here(), f.path, f.side, &body) {
         Ok(()) => true,
         Err(why) => {
             let said = [b"[MARKET] ", f.what, b" were not written to disk: ", why.as_bytes()];
@@ -56,38 +56,14 @@ pub fn save<P: Pool>(pool: &P, f: &File) -> bool {
     }
 }
 
-/// `data` in place of `path`, or `path` as it was.
-pub fn write(path: &[u8], side: &[u8], data: &[u8]) -> Result<(), &'static str> {
-    let pid = mk_getpid();
-    let _ = vfs::mkdir(pid, super::files::DIR);
-    let _ = vfs::unlink(pid, side);
-    vfs::write_file(pid, side, data)?;
-    vfs::rename(pid, side, path)?;
-    vfs::persist(pid, path)
-}
-
-/// The bytes of `path`, empty when it is not there; None to ask again.
-pub fn read_whole(path: &[u8], max: usize) -> Option<Vec<u8>> {
-    let pid = mk_getpid();
-    match vfs::lookup(pid, path) {
-        Err(_) => None,
-        Ok(None) => Some(Vec::new()),
-        Ok(Some(_)) => {
-            // One byte past the cap, so a longer file is refused, never cut.
-            let cap = u32::try_from(max).map_or(u32::MAX, |c| c.saturating_add(1));
-            vfs::read_file(pid, path, cap).ok()
-        }
-    }
-}
-
 /// False until the file is read or known absent, so the caller asks again.
 /// The caller has seen vfs load its store.
 pub fn restore<P: Pool>(pool: &mut P, f: &File) -> bool {
-    let Some(raw) = read_whole(f.path, f.max) else { return false };
+    let Some(raw) = read_whole(&mut Vfs::here(), f.path, f.max) else { return false };
     let (records, aside) = match parse_reviews(&raw) {
         Some(r) if raw.len() <= f.max => (r, false),
         _ if raw.is_empty() => (Vec::new(), false),
-        _ => match write(f.aside, f.side, &raw) {
+        _ => match write(&mut Vfs::here(), f.aside, f.side, &raw) {
             Ok(()) => {
                 say(&[b"[MARKET] the file of ", f.what, b" is not whole; it was set aside\n"]
                     .concat());

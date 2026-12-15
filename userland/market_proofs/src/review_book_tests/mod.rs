@@ -17,6 +17,8 @@
 //! The reviews the market keeps (capsule_market src/reviews).
 
 mod book;
+mod disk;
+mod disk_fake;
 mod file;
 mod fixture;
 mod limits;

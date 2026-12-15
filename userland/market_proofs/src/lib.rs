@@ -52,20 +52,12 @@ pub mod linux_why;
 pub mod bootstrap_trust;
 #[path = "../../capsule_market/src/ingest/mod.rs"]
 pub mod ingest;
+pub mod market_reviews;
 #[path = "../../capsule_market/src/store/mod.rs"]
 pub mod market_store;
-// The pure parts of the market reviews (reviews/), book and pool named as there.
-#[path = "../../capsule_market/src/reviews/book.rs"]
-pub mod reviews_book;
-#[path = "../../capsule_market/src/reviews/mine.rs"]
-pub mod reviews_mine;
-#[path = "../../capsule_market/src/reviews/pool.rs"]
-pub mod reviews_pool;
-#[path = "../../capsule_market/src/reviews/status.rs"]
-pub mod reviews_status;
-#[path = "../../capsule_market/src/reviews/writer.rs"]
-pub mod reviews_writer;
-use {reviews_book as book, reviews_pool as pool, reviews_writer as writer};
+pub use market_reviews::{book as reviews_book, disk as reviews_disk, files as reviews_files};
+pub use market_reviews::{mine as reviews_mine, pool as reviews_pool};
+pub use market_reviews::{status as reviews_status, writer as reviews_writer};
 #[cfg(test)]
 mod review_book_tests;
 // What the market keeps of local listings on disk, its pure part (local_keep/).
