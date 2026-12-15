@@ -40,7 +40,11 @@ fn fill(st: &mut Store, signers: &[Signer], rng: &mut Rng, ops: usize) {
         let s = &signers[rng.next(signers.len() as u64) as usize];
         let app = format!("app{}", rng.next(20));
         let seq = 1 + rng.next(5);
-        let bytes = if rng.next(4) == 0 { s.tombstone(&app, seq, NOW + DAY) } else { s.listing(&app, seq, NOW + DAY) };
+        let bytes = if rng.next(4) == 0 {
+            s.tombstone(&app, seq, NOW + DAY)
+        } else {
+            s.listing(&app, seq, NOW + DAY)
+        };
         let _ = st.apply(bytes, NOW);
     }
 }
@@ -49,7 +53,7 @@ fn fill(st: &mut Store, signers: &[Signer], rng: &mut Rng, ops: usize) {
 fn two_stores_that_reconcile_end_with_the_same_set() {
     let signers = [Signer::new(1), Signer::new(2), Signer::new(3)];
     for seed in 1..=4u64 {
-        let mut rng = Rng(seed * 0x9E37_79B9_7F4A_7C15);
+        let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         let (mut a, mut b) = (Store::new(), Store::new());
         fill(&mut a, &signers, &mut rng, 30);
         fill(&mut b, &signers, &mut rng, 30);
