@@ -27,6 +27,7 @@ mod cut_tests;
 mod handed_tests;
 mod joined_tests;
 mod late_tests;
+mod lingered_tests;
 mod other_tests;
 mod parts_tests;
 mod passed_tests;
