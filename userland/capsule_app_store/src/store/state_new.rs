@@ -52,3 +52,9 @@ impl State {
         }
     }
 }
+
+impl Default for State {
+    fn default() -> State {
+        State::new()
+    }
+}
