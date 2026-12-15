@@ -54,7 +54,7 @@ capability ceiling nothing it signs may exceed.
 One capsule binary, bound to one certificate, signed by the publisher.
 The 0.9.4 release ships schema 3. The signer now writes schema 4, which
 adds the IPC peer list after the endpoints; verifiers read both
-(`tests/wire_formats.rs`, `src/wire/capsule_manifest/body_peer_tests.rs`).
+(`tests/wire_formats.rs`, `nonos-sign/src/wire/capsule_manifest/body_peer_tests.rs`).
 
 | Field | Size | Notes |
 |-------|------|-------|

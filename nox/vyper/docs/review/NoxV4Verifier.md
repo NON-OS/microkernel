@@ -1,6 +1,6 @@
 # Internal review: NoxV4Verifier and NoxV4Openings
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -8,9 +8,9 @@ independent audit. The contracts have received no third-party audit.
 | Item | Value |
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
-| Files | `src/NoxV4Verifier.vy`, `src/NoxV4Openings.vy`, `v4_header.vy`, `v4_decode.vy`, `v4_transcript.vy`, `v4_program.vy`, `v4_compose.vy`, `v4_deep.vy`, `v4_trees.vy`, `v4_merkle.vy`, `v4_fri.vy` (1,182 lines) |
+| Files | `nox/vyper/src/NoxV4Verifier.vy`, `nox/vyper/src/NoxV4Openings.vy`, `v4_header.vy`, `v4_decode.vy`, `v4_transcript.vy`, `v4_program.vy`, `v4_compose.vy`, `v4_deep.vy`, `v4_trees.vy`, `v4_merkle.vy`, `v4_fri.vy` (1,182 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `docs/specification-verifier.md` |
+| Specification | `nox/vyper/docs/specification-verifier.md` |
 | Tests | `tests/test_v4_verifier.py` and `tests/test_v4_header.py`, `test_v4_decode.py`, `test_v4_transcript.py`, `test_v4_compose.py`, `test_v4_deep.py`, `test_v4_trees.py`, `test_v4_fri.py`, each against a Python model of the same step (`tests/v4_*.py`) |
 | Audit-scope question | 3 |
 

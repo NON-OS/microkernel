@@ -1,7 +1,7 @@
 # Deep fuzz grid results
 
 The seven stateful suites of `nox/vyper/tests`, run at the nightly deep
-depth as a grid of small chunks (`tools/fuzz_grid.py`). A suite of the
+depth as a grid of small chunks (`nox/vyper/tools/fuzz_grid.py`). A suite of the
 nightly profile runs 1,250 sequences on each of the four seeds 101, 202,
 303 and 404. The grid runs each base as thirteen chunks with `NOX_DEEP=100`
 and `--hypothesis-seed=B*100+c` for c in 0 to 12, one pytest process a
@@ -10,7 +10,7 @@ Solidity reference was built and required (`NOX_REQUIRE_REFERENCE=1`), so
 the differential suite compares every sequence against it.
 
 Raw logs are not kept in the repository. Each log is named by its sha256 in
-`docs/fuzz-logs.sha256` (the full grid) and `docs/fuzz-logs-market.sha256`
+`nox/vyper/docs/fuzz-logs.sha256` (the full grid) and `nox/vyper/docs/fuzz-logs-market.sha256`
 (the market rerun). Every log starts with its own replay line.
 
 ## Full grid, 7 suites
@@ -106,4 +106,4 @@ hash matches only where the log text does.
 
 A pass here is host evidence of the contracts under random sequences. It
 is not a release row pass on a booted image, and it does not replace the
-symbolic checks of `tools/run_halmos.sh` or the Lean proofs.
+symbolic checks of `nox/vyper/tools/run_halmos.sh` or the Lean proofs.

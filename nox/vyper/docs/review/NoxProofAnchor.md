@@ -1,6 +1,6 @@
 # Internal review: NoxProofAnchor
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -8,7 +8,7 @@ independent audit. The contracts have received no third-party audit.
 | Item | Value |
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
-| Files | `src/NoxProofAnchor.vy` (61 lines) |
+| Files | `nox/vyper/src/NoxProofAnchor.vy` (61 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Tests | `tests/test_proof_anchor.py`, halmos `check_first_anchor_kept` (`symbolic/test/ProofAnchor.t.sol`) |
 

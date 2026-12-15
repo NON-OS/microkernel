@@ -2,7 +2,7 @@
 
 Beyond single-membership trailers, the crate carries the machinery to verify
 FRI proofs *inside* a STARK and to aggregate many statements into one. The
-deep map of the monolith lives in the crate itself at `src/air/README.md`;
+deep map of the monolith lives in the crate itself at `stark-attest/crates/stark-core/src/air/README.md`;
 this page is the orientation layer above it and the notes that page does not
 cover.
 
@@ -22,7 +22,7 @@ The prerequisite is algebraic commitments, which is why the
 
 ## The four pieces
 
-As `src/air/README.md` lays out with the trace diagrams:
+As `stark-attest/crates/stark-core/src/air/README.md` lays out with the trace diagrams:
 
 - **`Fused`** stacks heterogeneous AIR regions into one trace with a per-row
   selector, verified as one STARK.

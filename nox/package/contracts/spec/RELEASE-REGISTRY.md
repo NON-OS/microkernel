@@ -2,7 +2,7 @@
 
 Release digests anchored on chain, and bonded machines attesting that
 they rebuilt a release to a digest. An attester whose digest a jury finds
-does not reproduce is slashed. Source: `src/NoxReleaseRegistry.sol` and
+does not reproduce is slashed. Source: `nox/package/contracts/src/NoxReleaseRegistry.sol` and
 `src/registry/`. It is a client of NoxMachineBond and NoxJury, fixed in
 both at construction. Its invariants (R1 to R17) are in
 [INVARIANTS.md](INVARIANTS.md).
@@ -47,10 +47,10 @@ what it holds.
 
 ## Interface
 
-`src/interfaces/INoxReleaseRegistry.sol`; ABI
+`nox/package/contracts/src/interfaces/INoxReleaseRegistry.sol`; ABI
 `nox/package/abi/NoxReleaseRegistry.json`, storage layout
 `nox/package/layout/NoxReleaseRegistry.json`, both written by
-`tools/export.py`.
+`nox/package/contracts/tools/export.py`.
 
 The jurors rebuild off chain; a verdict rests on three of five
 bond-weighted, randomly drawn machines ([THREAT-MODEL.md](THREAT-MODEL.md),

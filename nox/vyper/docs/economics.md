@@ -12,13 +12,13 @@ forwarder its `approve` (`grep -nE
 "\.(transfer|transferFrom|balanceOf|approve)\(" src/*.vy`). Payments into the set
 are transfers between an account and a contract, which $NOX does not
 tax. In the bond, settlement, jury, registry, proof bounty and chunk
-escrow, `src/nox_flow.vy`
+escrow, `nox/vyper/src/nox_flow.vy`
 measures the balance before and after every transfer and reverts when the
 change differs from the amount, so a taxed transfer, such as a payout to
 the listed Uniswap V2 pair, reverts rather than arrive short. The shielded
 pool does not use `nox_flow.vy` (see `threat-model.md`).
 
-`tools/deploy_plan.py` refuses a token without 18 decimals or with a
+`nox/vyper/tools/deploy_plan.py` refuses a token without 18 decimals or with a
 supply of 2^61 * 10^9 base units or more. At 18 decimals that bound is
 about 2.306 billion tokens (`python3 -c "print(2**61 * 10**9 / 10**18)"`).
 $NOX has no mint function, so its supply cannot rise past the bound once
@@ -29,7 +29,7 @@ the check passes.
 Every payment the settlement or the chunk escrow settles carries a fee of
 10%, rounded down.
 The payee is credited the rest. The fee is split as follows
-(`src/fee_split.vy`, `formal/Formal/Nox/Fee.lean`):
+(`nox/vyper/src/fee_split.vy`, `formal/Formal/Nox/Fee.lean`):
 
 | Part | Share of the fee | Computed as | To |
 |---|---|---|---|

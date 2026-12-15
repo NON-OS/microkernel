@@ -1,6 +1,6 @@
 # Internal review: NoxWorkSettlement
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: `settle_disputes.vy`, and the jury gate in `settle_listings.vy`, `settle_orders.vy` and `settle_bounties.vy` |
-| Files | `src/NoxWorkSettlement.vy`, `settle_ledger.vy`, `settle_pools.vy`, `settle_listings.vy`, `settle_orders.vy`, `settle_channels.vy`, `settle_channel_views.vy`, `settle_disputes.vy`, `settle_bounties.vy`, `settle_bounty_close.vy`, `fee_split.vy`, `channel_vouchers.vy`, `eip712_sig.vy`, `nox_flow.vy` (1,615 lines without `nox_flow.vy`) |
+| Files | `nox/vyper/src/NoxWorkSettlement.vy`, `settle_ledger.vy`, `settle_pools.vy`, `settle_listings.vy`, `settle_orders.vy`, `settle_channels.vy`, `settle_channel_views.vy`, `settle_disputes.vy`, `settle_bounties.vy`, `settle_bounty_close.vy`, `fee_split.vy`, `channel_vouchers.vy`, `eip712_sig.vy`, `nox_flow.vy` (1,615 lines without `nox_flow.vy`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `formal/Formal/Nox/Ledger.lean`, `Orders.lean`, `OrdersInv.lean`, `OrdersRun.lean`, `Bounty.lean`, `BountyInv.lean`, `BountyRun.lean`; `docs/specification-settlement.md` |
+| Specification | `formal/Formal/Nox/Ledger.lean`, `Orders.lean`, `OrdersInv.lean`, `OrdersRun.lean`, `Bounty.lean`, `BountyInv.lean`, `BountyRun.lean`; `nox/vyper/docs/specification-settlement.md` |
 | Audit-scope questions | 1, 2, 6 (in part), 7 |
 
 ## Method

@@ -3,7 +3,7 @@
 Who can change what in the reference contracts, as the code allows it.
 These contracts are a test reference and are never deployed (see The
 timelock, below).
-The roles are in `src/common/Guarded.sol`; each guarded contract checks
+The roles are in `nox/package/contracts/src/common/Guarded.sol`; each guarded contract checks
 `msg.sender` against two immutable addresses, `timelock` and `guardian`.
 
 ## What no one can change

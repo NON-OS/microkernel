@@ -145,7 +145,7 @@ A protection is weakened without a full bypass, or a gate can be crashed.
 - A wrong refusal code, or a log line that says "measured" or "verified" when nothing was checked,
  with no bypass.
 - A mismatch between published ABI files (`abi/*.toml`) and the kernel that could mislead a
- toolchain, with no exploit shown. `docs/FINDINGS.md` F1 is already known.
+ toolchain, with no exploit shown. Finding F1 is already known; the findings list is not in this repository.
 - Hardening gaps with a plausible but unshown path to impact.
 
 ### Informational
@@ -166,8 +166,8 @@ No reward. Credit at the maintainers' choice: best-practice notes, style, code t
 
 - **Currency and payment:** set by the maintainers. If paid in NOX, say so here and link the rewards page.
 - **Duplicates:** the first complete report wins.
-- **Known issues:** a report of an issue already listed in,
-, or `docs/FINDINGS.md` on the day it arrives is a
+- **Known issues:** a report of an issue already listed as a known finding
+ on the day it arrives is a
  duplicate, unless it shows impact the listing does not.
 - **Chains:** one reward per root cause, at the severity of the full chain.
 - **Quality:** a working proof of concept on scratch keys moves a report up within its tier. A
@@ -204,10 +204,10 @@ If you are unsure whether something is allowed, ask first at the address below.
 > it has been fixed.
 
 `SECURITY.md` points to the full policy at
-`https://github.com/NON-OS/nonos-docs/blob/main/security/reporting.md`. The in-tree copy is
-`docs/legacy/security/reporting.md`. Once the maintainers approve this draft, both should point to it.
+`https://github.com/NON-OS/nonos-docs/blob/main/security/reporting.md`. The in-tree page is
+`docs/security/reporting-a-vulnerability.md`. Once the maintainers approve this draft, both should point to it.
 
-**What to include** (from `docs/legacy/security/reporting.md`):
+**What to include** (from `docs/security/reporting-a-vulnerability.md`):
 
 - the affected component (kernel, bootloader, a capsule, or the build and signing chain);
 - the commit or release it was found on;

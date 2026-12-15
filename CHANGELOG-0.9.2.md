@@ -215,8 +215,8 @@ outside the network the person chose.
 - `scripts/cap_audit.py` reads every capsule code, its linked crates and the kernel
  capability table, and reports each granted bit with no call behind it and each call its mask
  does not cover. It runs on 96 capsules and has its own self-test.
-- `docs/release/0.9.2/capabilities.md` documents all 36 bits with the kernel line that checks
- each, and the mask of every capsule with a verdict per bit.
+- A capability page documented all 36 bits with the kernel line that checks each, and the
+ mask of every capsule with a verdict per bit. That page is not in this repository.
 
 - **Applied.** Every mask is held to what its code calls, with the grant of the kernel changed in the
  same commit. login gained the display bits it waited on forever. Bits nothing uses were

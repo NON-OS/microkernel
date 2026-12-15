@@ -4,7 +4,7 @@ The product of this crate, as consumers experience it, is the trailer: a
 self-contained byte string an artifact carries, proving under a 32-byte root
 that this exact artifact, with this exact context, is a member of the
 enrolled set. This page is the wire format, the statement, and the verifier
-parse, from `src/air/attest_trailer.rs`, `attest_build.rs`, `attest_verify.rs`
+parse, from `stark-attest/crates/stark-core/src/air/attest_trailer.rs`, `attest_build.rs`, `attest_verify.rs`
 and `multi_membership.rs`.
 
 ## The statement

@@ -196,9 +196,9 @@ shown.
 ## 8. Where this comes from
 
 - The fixed numbers: `userland/nonos_review/src/consts.rs`.
-- The writer: `userland/nonos_review/src/record.rs` and `src/sign.rs`.
+- The writer: `userland/nonos_review/src/record.rs` and `userland/nonos_review/src/sign.rs`.
 - The reader: `userland/nonos_review/src/read.rs`, the field rules
-  `src/words.rs`, the words of each refusal `src/refused.rs`.
+  `userland/nonos_review/src/words.rs`, the words of each refusal `userland/nonos_review/src/refused.rs`.
 - The id and the tag: `userland/nonos_review/src/tag.rs`.
 - The pools, their files, the key, the writer and the pages shared:
   `userland/capsule_market/src/reviews/`.

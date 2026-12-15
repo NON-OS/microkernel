@@ -29,7 +29,7 @@ again with no bump.
   `src/arch` and no longer counted.
 - Deleted `src/nonos_time/` (orphaned, never compiled): removed 4 uses
   (`high_precision.rs` x3, `mod.rs` x1).
-- Deleted `src/kernel_core/init/entry/diagnostics_silenced.rs` (a
+- Deleted `diagnostics_silenced.rs` of `kernel_core::init::entry` (a
   comment-only bring-up helper whose body was entirely inside a block
   comment) and its `mod` line: removed 1 use.
 - Reworded a doc comment in `src/syscall/contract/mod.rs` that literally

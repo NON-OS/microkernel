@@ -20,7 +20,7 @@ token, bond, jury, `team`, `genesis`, `cap_start`, `cap_ceiling`,
 Every payment that settles pays the payee the amount less a fee of
 `amount // 10`. Of the fee, `fee * 3 // 10` is credited to `team`, `fee //
 5` goes to the epoch creator pool and the rest to its work pool
-(`src/fee_split.vy`). Held funds may never exceed `cap()`, which is
+(`nox/vyper/src/fee_split.vy`). Held funds may never exceed `cap()`, which is
 `min(cap_ceiling, cap_start * 2^years)` with `years` the whole years since
 deployment. An epoch is 7 days from deployment.
 

@@ -2,7 +2,7 @@
 
 The open theorem statements of `formal/proof-targets.md` as projects the agent loop works on, each in the shape of
 `../proofs`: the statement sealed in `tests/sealed/test_proof.sh`, the agent
-writing only `src/Proof.lean`, Lean the only judge (`--reviewer sealed`), no
+writing only `Proof.lean` in `src/`, Lean the only judge (`--reviewer sealed`), no
 `sorry`, no `admit` and no axiom beyond Lean three.
 
 These have no reference proof, so `forge bench-check` does not apply to them.

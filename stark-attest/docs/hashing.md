@@ -5,9 +5,9 @@ confusing them is the fastest way to misread the system.
 
 ## Keccak-256: the transcript and the tree
 
-`src/hash/keccak.rs` implements Keccak-256, used in two places outside the
-circuit: the Fiat-Shamir transcript (`src/transcript.rs`) and the Merkle
-commitment over codewords (`src/merkle/hash.rs`, domain-separated leaf and
+`stark-attest/crates/stark-core/src/hash/keccak.rs` implements Keccak-256, used in two places outside the
+circuit: the Fiat-Shamir transcript (`stark-attest/crates/stark-core/src/transcript.rs`) and the Merkle
+commitment over codewords (`stark-attest/crates/stark-core/src/merkle/hash.rs`, domain-separated leaf and
 node hashing).
 
 The choice is deliberate and stated in the source: Keccak is the EVM-native
@@ -18,7 +18,7 @@ algebraic hash on this path, so the cheap-everywhere one wins.
 
 ## Width-8 Poseidon: the in-circuit hash
 
-`src/air/poseidon.rs` is the hash the attestation AIR proves knowledge about,
+`stark-attest/crates/stark-core/src/air/poseidon.rs` is the hash the attestation AIR proves knowledge about,
 and it has real parameters, not demonstration ones:
 
 - width 8 over Goldilocks, rate 4 and capacity 4: a 256-bit capacity, so the
@@ -40,7 +40,7 @@ a few rows per round in the trace where Keccak would cost thousands.
 
 `src/fri_poseidon/` and `src/fri_poseidon_ext/` run the same FRI protocol but
 commit with Poseidon instead of Keccak, and draw challenges algebraically
-(`src/air/draw_ood_poseidon.rs`). The point is stated in the module header:
+(`stark-attest/crates/stark-core/src/air/draw_ood_poseidon.rs`). The point is stated in the module header:
 when the commitments and the transcript are algebraic, a FRI verification can
 itself be expressed as an AIR, which is the prerequisite for a recursive
 STARK. Same protocol, different hash, different consumer.

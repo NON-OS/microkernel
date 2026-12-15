@@ -1,6 +1,6 @@
 # Handoff module: CONTRIBUTING
 
-Hey, this is Ek. Quick, practical rules for working on the handoff code in this repo. Keep changes small, testable, and obvious. 
+Quick, practical rules for working on the handoff code in this repository. Keep changes small, testable and obvious.
 The handoff layer is the last thing that runs in firmware before the kernel: mistakes here are painful to debug on hardware, so follow the rules.
 
 What this module does
@@ -11,9 +11,9 @@ What this module does
 - Leave the memory-map buffer allocated for the kernel to read.
 
 Location & organisation
-- Path: `src/handoff/handoff.rs` and `src/handoff/mod.rs`.
+- Path: `nonos-bootloader/src/handoff/types/handoff.rs` and `nonos-bootloader/src/handoff/mod.rs`.
 
-Coding rules (my expectations)
+Coding rules
 - Use `#![no_std]`.
 - Keep BootHandoffV1 exactly matching the ABI of the kernel. Do not change layout without a coordinated kernel change.
 - Minimize `unsafe`. When you must use `unsafe`, add a one-line justification above the block describing the invariant you rely on.
@@ -74,7 +74,7 @@ If you change the ABI
 Quick example commit message (copy/paste)
 handoff: populate BootHandoffV1 and preserve memmap buffer for kernel consumption
 
-What I expect reviewers to check
+What reviewers check
 - ABI parity (struct sizes/offsets)
 - memmap pointer points at valid memory after ExitBootServices
 - safe handling/freeing on errors (do not free on success)

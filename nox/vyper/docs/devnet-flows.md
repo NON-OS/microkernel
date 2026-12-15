@@ -1,6 +1,6 @@
 # Devnet flows
 
-`tools/devnet_flows.py` runs every flow of the set, end to end, on one
+`nox/vyper/tools/devnet_flows.py` runs every flow of the set, end to end, on one
 local anvil node, and checks the books after each. It is the repeatable
 proof that the thirteen contracts work together as deployed: nothing is
 mocked on the chain side. The token is the live $NOX of the forked
@@ -22,7 +22,7 @@ and takes two to three minutes.
 
 ## What is deployed
 
-The plan of `devnet.config()`, sent as `tools/devnet.py` sends it, with
+The plan of `devnet.config()`, sent as `nox/vyper/tools/devnet.py` sends it, with
 two changes: every jury fee is 50 NOX and 3 wei, so that five equal
 shares leave a remainder and the burn path runs; and a second genesis
 image is added, the PCR state of the TPM of the run. `self_check` runs
@@ -68,7 +68,7 @@ orders.
 
 ## The juror check
 
-`tools/devnet_tpm.py` is the juror side of
+`nox/vyper/tools/devnet_tpm.py` is the juror side of
 `specification-tpm-challenge.md` on the host: the endorsement certificate
 chains to the pinned root and certifies the key shown; the BLAKE3 of the
 public area of that key is the key hash the machine id was derived from;

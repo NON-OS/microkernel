@@ -6,7 +6,7 @@ NoxProofBounty are in [RELEASE-REGISTRY.md](RELEASE-REGISTRY.md) and
 [PROOF-BOUNTY.md](PROOF-BOUNTY.md); registration quotes and releases are in
 [TPM-QUOTE.md](TPM-QUOTE.md). The wire formats (ids, Statements, Vouchers)
 are in `abi/NOX_WORK_V1.md` and `abi/NOX_WORK_V1_2.md` at the repository
-root; `src/lib/Ids.sol` derives every id.
+root; `nox/package/contracts/src/lib/Ids.sol` derives every id.
 
 ## Parameters
 

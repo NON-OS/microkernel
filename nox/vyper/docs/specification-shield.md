@@ -38,7 +38,7 @@ of 10^9 base units, each checked below 2^61. The pool multiplies by 10^9
 when it moves tokens or ETH, so it never rounds and never holds a
 remainder. A deposit or payout is therefore always a whole number of
 units; an amount that is not a multiple of 10^9 base units cannot be
-expressed in a record. `tools/deploy_plan.py` refuses a token whose supply
+expressed in a record. `nox/vyper/tools/deploy_plan.py` refuses a token whose supply
 is 2^61 * 10^9 base units or more, so one note can hold the whole supply,
 and six values below 2^61 sum below the Goldilocks modulus
 (`formal/Formal/Nox/Token.lean`, `note_holds_supply`;
