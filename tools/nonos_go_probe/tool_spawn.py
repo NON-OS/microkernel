@@ -14,18 +14,18 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The tool and the named forms of MkProcSpawn, as a development kernel
-answers them (src/syscall/microkernel/proc_spawn/call.rs, tool.rs and
-named.rs, src/security/local_build): a rooted caller starts a child rooted
-strictly below the child tree of its run, from the image bytes it sends
-(bit 9) or from the image of a name in the pack of tools the kernel carries
-(bit 10). Each form in its kernel order. The tool form: a malformed word
-EINVAL, then a caller with no root EPERM, then step 1. The named form: a
-caller with no root EPERM, then a malformed word EINVAL, a root outside the
-child tree EINVAL, a name outside the pack ENOENT, then step 1. Step 1: a
-fifth live child EAGAIN, capabilities past the local ceiling or the caller
-EPERM, a root outside the child tree EINVAL; then no arguments, or an image
-past its bound, EINVAL. The probe stands a rooted caller for a tool its
-parent started."""
+answers them (src/syscall/microkernel/proc_spawn,
+src/security/local_build): a rooted caller starts a child rooted strictly
+below the child tree of its run, from the image bytes it sends (bit 9) or
+from the image of a name in the pack of tools the kernel carries (bit 10).
+Each form in its kernel order. The tool form: a malformed word EINVAL, a
+caller with no root EPERM, a caller of a tree with a pack (a probe given
+--pack) EPERM, then step 1. The named form: a caller with no root EPERM,
+then a malformed word EINVAL, a root outside the child tree EINVAL, a name
+outside the pack ENOENT, then step 1. Step 1: a fifth live child EAGAIN,
+capabilities past the local ceiling or the caller EPERM, a root outside the
+child tree EINVAL; then no arguments, or an image past its bound, EINVAL.
+The probe stands a rooted caller for a tool its parent started."""
 
 import os
 
@@ -87,9 +87,9 @@ def spawn(m, t, f):
     form, most = (NAMED_FORM, NAME_MAX) if named else (TOOL_FORM, ELF_MAX)
     formed = well_formed(word, form, cert_len, man_len, tr_len, elf_len, most if named else 1 << 32)
     gate = [(proc.root is None, EPERM), (not formed, EINVAL)]
-    for refused, errno in gate if named else gate[::-1]:
+    for refused, errno in gate if named else gate[::-1] + [(bool(m.pack), EPERM)]:
         if refused:
-            return value(-errno)
+            return m.note(f"spawn refused: errno {errno}") or value(-errno)
     asked = proc.mem.read(man, man_len)
     path = None
     if named:

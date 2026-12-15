@@ -35,6 +35,7 @@ mod mask_line_tests;
 mod mask_tests;
 mod named_arm_tests;
 pub(super) mod named_fixture;
+mod named_only_tests;
 mod named_pack_tests;
 mod named_rule_tests;
 mod named_site_tests;

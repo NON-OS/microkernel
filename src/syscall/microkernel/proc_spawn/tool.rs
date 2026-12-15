@@ -18,7 +18,8 @@
 //! `start_check::check`, in `run` of mod.rs, refuses the tool form first,
 //! EPERM with one `[CAP-DENY] start` line, to every caller but a rooted
 //! tool a caller started, holding LocalSign and ProcessSpawn. Such a caller
-//! reaches `start`: on a development kernel step 1 before the hold, the
+//! reaches `start`: on a development kernel EPERM for a tool of a tree
+//! with a pack (named_only.rs, C2), then step 1 before the hold, the
 //! hold, one copy of the arguments and of the image, then the child
 //! (from_vfs/load/tool_child.rs); on a release kernel `refused`, EPERM. The
 //! named form has its own arm (named.rs).
@@ -37,13 +38,20 @@ const _: () = assert!(super::form::ROOT_MAX <= admit::UNHELD_MAX);
 const _: () = assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);
 
 /// Start the child of a well-formed tool form, on a development kernel:
-/// step 1 on the root, then the hold, then the copies, then the second
-/// step and the start, each answering its errno.
+/// EPERM to a tool of a pack tree, step 1 on the root, then the hold, then the copies,
+/// then the second step and the start, each answering its errno.
 #[cfg(feature = "nonos-dev-attest")]
 pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     use super::super::capsule_load::{hold, read_blob, Artifact};
     use crate::kernel_core::process_spawn::capsule_spawn::{spawn_tool_child, tool_step_one};
+    use crate::security::local_build::named_only::refuses_tool_form;
     let caller = crate::process::current_process_id().ok_or(ERRNO_PERM)?;
+    // A tool of a tree with a pack starts by name alone (C2).
+    if refuses_tool_form(crate::process::tool_tree(caller)) {
+        let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, a pack tree");
+        crate::sys::serial::println(line.as_bytes());
+        return Err(ERRNO_PERM);
+    }
     let (ptr, len) = (req.manifest_ptr, req.manifest_len);
     let read_root = || read_blob(Artifact::Manifest, ptr, len);
     // The place held for the child is kept until the start returns.
