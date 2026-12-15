@@ -65,6 +65,11 @@ class Rules(unittest.TestCase):
         self.assertNotIn("stock", rules("The test " + "harn" + "ess runs."))
         self.assertIn("stock", rules("It " + "harn" + "ess" + " the cores."))
 
+    def test_technical_lock_words(self):
+        self.assertNotIn("stock", rules("The keyring " + "unl" + "ocks the key."))
+        self.assertNotIn("stock", rules("Lock and " + "unl" + "ock a bond."))
+        self.assertIn("stock", rules("It " + "unl" + "ocks the " + "pot" + "ential of AI."))
+
     def test_clean_page(self):
         page = "# The pager\n\nThe pager maps 4 KiB pages (`src/mm/pager.rs:12`).\n"
         self.assertEqual(rules(page), [])

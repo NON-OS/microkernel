@@ -26,7 +26,6 @@
     "l[e]verage",
     "l[e]verages",
     "l[e]veraging",
-    "h[a]rness",
     "f[o]ster",
     "f[o]sters",
     "u[n]derscore",
@@ -43,10 +42,16 @@
     "s[t]reamlines",
     "e[m]power",
     "e[m]powers",
-    "u[n]lock",
-    "u[n]locks",
     "e[m]bark",
-    "e[m]barks"
+    "e[m]barks",
+    "h[a]rness the",
+    "h[a]rnesses the",
+    "u[n]lock the p[o]wer",
+    "u[n]lock the p[o]tential",
+    "u[n]locks the p[o]wer",
+    "u[n]locks the p[o]tential",
+    "u[n]lock new",
+    "u[n]locks new"
   ],
   "hedge": [
     "i[t] i[s] i[m]portant t[o] n[o]te",
@@ -108,15 +113,7 @@
     "with"
   ],
   "allow": [
-    "test harness",
-    "fuzz harness",
-    "proof harness",
-    "kani harness",
-    "harnesses",
-    "unlock the",
-    "unlocks the",
-    "mutex unlock",
-    "screen unlock",
-    "landscape orientation"
+    "landscape orientation",
+    "--showcase"
   ]
 }
