@@ -6,8 +6,8 @@ proofs verified on chain), E-11 (no relayer, and what a submitter reveals),
 SC-7 (soundness of on-chain verification) and SC-9 (the soundness target),
 in `docs/release/0.9.4/`.
 
-The pool is `nox/vyper/src/NoxShieldPool.vy` and its modules. It is built
-and tested. The transfer proof and its verifier are written in
+The pool of this page is `nox/vyper/src/NoxShieldPool.vy` and its modules,
+a design that is not deployed. It is built and tested. The transfer proof and its verifier are written in
 NON-OS/STARKs and are not yet built; until they are, the tests use a
 stand-in verifier, and every figure that depends on the verifier says so.
 
@@ -57,8 +57,15 @@ transfer moves, so a sender cannot change, redirect or take anything.
 
 ## Where things stand
 
-The production pool on Sepolia verifies a 37-limb STARK of about 95 KB per
+The wallet of 0.9.4 pays through another pool: the depth 26 pool of
+NON-OS/shielded-pool, on mainnet and pinned by the keccak-256 of its whole
+runtime (`userland/nonos_nox_config/src/deploy/mainnet.rs`). It takes no
+fee, pays relay and tip only to the account that sends the settle, and the
+wallet reads its logs over Tor (`userland/shield_pool_wallet/README.md`,
+`userland/capsule_shield/README.md`).
+
+The older Shield pool on Sepolia verifies a 37-limb STARK of about 95 KB per
 spend, reaches the chain through landers (Tor onion services that submit
 for a fee) and passes withdrawals through an `AmountPolicy` whose guardian
 can pause them for up to 14 days (`userland/shield_core/src/net/pools.rs`,
-`policy_paused.rs`). Both are operators; this design has neither.
+`policy_paused.rs`). Both are operators; the design of this page has neither.
