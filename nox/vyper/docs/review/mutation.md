@@ -38,6 +38,8 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/jury_verdict.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 31 | 4 | 0 | 24 of 27 |
 | `src/jury_draw.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 46 | 4 | 0 | 39 of 42 |
 | `src/jury_state.vy` | NoxJury, jury count harness | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 102 | 16 | 1 | 76 of 85 |
+| `src/proof_claims.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py` | 35 | 2 | 0 | 30 of 33 |
+| `src/proof_judging.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 48 | 11 | 0 | 34 of 37 |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -63,6 +65,7 @@ The equivalent and surviving mutants, each read by hand:
 | `jury_verdict.vy:90`, the losers `DynArray[bytes32, 5]` to 6 | it holds what `_split` returns, at most five |
 | `jury_draw.vy:59` and `:61`, the values of `MOVED` and `SHORT` | the one caller compares the result with `SHORT` by name; neither value is stored or logged |
 | `jury_draw.vy:75`, `queueHead < queueTail` to `<=` | an empty queue holds a zero id at its tail, never a panel id |
+| `proof_claims.vy:135`, `:165`, `:166`; `proof_judging.vy:76`, `:91`, `:136`, a claim loop `range(8)` to `range(9)` or the claim index 8 to 9 | a bounty holds at most eight claims, so each loop breaks at the claim count first, and an index past the last claim fails `at < 8` either way |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -110,6 +113,7 @@ it:
 | `settle_disputes.vy:57`, `:94`, `:114`, `:118`, `:133`, `:148`, `:153`, `:165`, `:182`, `:186`, `:197` | `test_dispute_edges.py`: a contest at its last second, a score challenge without a claim or listing, one winner and none, a failed score jury, a deposit and a bond of one wei, no fee |
 | `jury_votes.vy:41`, `:64`; `jury_seats.vy:54`, `:81`; `jury_appeal.vy:44`, `:99` to `:103` | `test_jury_edges.py`: the commit, reveal and appeal windows at their last second, a vote with bits past the outcome, a panel with one loser, an appeal credit withdrawn once |
 | `jury_verdict.vy:108`, `:134`, `:140`; `jury_draw.vy:29`, `:83`, `:91`; `jury_state.vy:21`, `:22`, `:31`, `:41`, `:118`, `:119`, `:198`, `:222`, `:223`, `:233`, `:235` to `:238` | `test_jury_panel_edges.py` and `test_jury_count.py`: a failed panel outcome, an upheld appeal with one winner, none or a remainder, ten exclusions and five clients, a draw at the last block its hash lasts, a short draw, vote bits past the eighth, the appeal round and state, a client the bond does not name, the draw block across an epoch, the draw count on chosen count words |
+| `proof_judging.vy:103`, the winners `DynArray[address, 5]` to 6 in `onVerdict` | `test_a_verdict_of_five_winners_is_taken_and_of_six_refused`, a raw call from the jury address |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -137,4 +141,4 @@ The jury draw count of review J2 was reached only with words of an old
 tag, so its base, loss and genesis arithmetic ran in no test.
 `tests/harness/jury_count_harness.vy` and a count stub now set each word.
 
-Open: the proof bounty and TPM challenge modules.
+Open: the proof seal and state modules and the TPM challenge modules.
