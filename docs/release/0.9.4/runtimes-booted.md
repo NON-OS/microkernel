@@ -42,6 +42,11 @@ This is a measurement, not a gate: no row of
   no more records, not even the `TIMEOUT` record its runner writes for a
   case past 180 s
   ([`capsule_ruby_test`](../../../userland/capsule_ruby_test/README.md)).
+  The first fault, likely in a thread of `ruby-test`, is a user write to a present
+  page without the user bit, which is how a `PROT_NONE` page is mapped
+  ([`src/syscall/microkernel/memory/mmap.rs:50`](../../../src/syscall/microkernel/memory/mmap.rs#L50 "PROT_NONE")),
+  one stack slot below the stack pointer: most likely a thread stack that
+  ran into the guard the C library puts below it. Not confirmed.
 - Erlang: the emulator does not exit after a `BATCH` line; Ctrl+C, then
   `erlang-test resume`, goes on.
 - The screen locks after 5 idle minutes by default and takes the keys typed
