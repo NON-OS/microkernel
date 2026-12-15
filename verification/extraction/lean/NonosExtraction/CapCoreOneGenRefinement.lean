@@ -11,7 +11,7 @@ The notification premises of `signal_refines` and `wait_refines` are kept by
 every call that writes the tables. Each such call leaves only capabilities
 made from one before it with the same object and kind (`CellsFrom`), so
 `OneGen` (one live notification object per index) and `NotesRel` (the
-the words of the specification are those of the kernel) carry over: `oneGen_from`,
+words of the specification are those of the kernel) carry over: `oneGen_from`,
 `notesRel_from`, for the core step (`step_oneGen`) and IPC transfer
 (`transfer_oneGen`). Fresh tables hold no capability, so both hold of them.
 -/

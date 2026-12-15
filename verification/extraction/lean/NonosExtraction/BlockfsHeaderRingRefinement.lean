@@ -12,7 +12,7 @@ Where blockfs writes the header of a generation, on the extracted code of
 
 Headers go round a ring of 256 sectors, one generation each. The theorems:
 `header_lba` is the generation modulo 256, always inside the ring, and the
-the header of next generation goes in a different sector from those of this one, so a
+header of next generation goes in a different sector from those of this one, so a
 torn write of a new header never touches the last committed header. It never
 fails.
 -/

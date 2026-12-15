@@ -12,7 +12,7 @@ Where firmware may place the registers of an IOMMU unit, on the extracted code o
 
 The DMAR and IVRS tables name the physical base of each remapping unit
 register window. A base laid over RAM or over another unit would let the
-the register of kernel writes land in memory it hands out, or program one unit
+register of kernel writes land in memory it hands out, or program one unit
 through another. The theorem: when `check_base` accepts a base, it is nonzero
 and page aligned, the window ends within the physical address width of the CPU, it
 meets no nonempty RAM range, and it meets no window already kept.
