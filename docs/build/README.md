@@ -7,6 +7,7 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 | page | what it answers |
 |---|---|
 | [build-output.md](build-output.md) | what `make` leaves in `result/`, and why none of it is an image |
+| [api-docs.md](api-docs.md) | the API reference of the kernel and 192 crates, built with rustdoc: one command, 434 s |
 | [check-times.md](check-times.md) | how long the kernel and flake checks take, first run and again |
 | [toolchain.md](toolchain.md) | the pinned Rust nightly, the target files, Nix and the host |
 | [nix-flake.md](nix-flake.md) | the flake inputs, packages, apps, dev shell and checks |
