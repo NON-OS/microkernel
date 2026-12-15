@@ -79,7 +79,7 @@ theorem live_spec (t : Tables) (pid : Std.U32) :
     rw [List.getElem?_eq_none (by simpa using hl)]
 
 /-- Slot `h` of table `pid` exists: a live table, handle not 0, before the
-    the end of the table. -/
+    end of the table. -/
 def okB (t : Tables) (pid h : Std.U32) : Bool :=
   match t.val[pid.val]? with
   | some T => T.live && h.val != 0 && decide (h.val < T.slots.length)

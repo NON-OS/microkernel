@@ -11,7 +11,7 @@ Which EDID panel sizes the console believes, on the extracted code of
 `src/kernel_core/init/framebuffer/hidpi.rs`.
 
 The size fields of EDID are sometimes an aspect ratio rather than a size, and the
-the scale of console is computed from them. The theorems: no size is believed when
+scale of console is computed from them. The theorems: no size is believed when
 EDID gave none; and a size is believed exactly when it is at least 100 mm wide
 and 50 mm tall and is none of the four aspect ratios projectors and TVs put
 there (160x90, 160x100, 1600x900, 1600x1000), in which case it is EDID.

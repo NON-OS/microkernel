@@ -72,7 +72,7 @@ def derivePost (s : St) (src dst : Slot) (k : Cap) (r : Rights) (b : Badge) : St
 
 /-- The IPC state after a step that may empty slots: a thread blocked through
     a slot the step emptied runs again (`cancelGone`). Another thread of the
-    the process of the caller may be blocked through the very slot. -/
+    process of the caller may be blocked through the very slot. -/
 def cancelled (s s' : St) : St := { s' with ipc := cancelGone s' s.ipc }
 
 @[simp] theorem lookup_cancelled (s s' : St) (x : Slot) : (cancelled s s').lookup x = s'.lookup x := rfl
@@ -184,7 +184,7 @@ def setPrioPost (s : St) (t : ObjRef) (l : Nat) : St :=
 /-! ### IPC -/
 
 /-- A send meets a receiver blocked on the endpoint: the message and the
-    the badge of the sender are delivered; a call leaves the caller waiting for the
+    badge of the sender are delivered; a call leaves the caller waiting for the
     receiver reply and gives the receiver its one-shot reply right. -/
 def deliverPost (s : St) (c r : Pid) (b : Badge) (m : List Nat) (call : Bool) : St :=
   { s with ipc := { s.ipc with
@@ -410,7 +410,7 @@ inductive Step (P : Plat) : St → St → Prop
       Step P s (threadLeavePost s t)
   /-- The leader thread of a process ends while other threads still act on its
       table: the table stays live, keyed by the pid of the leader, and the
-      the thread state of the leader is reset as for any thread that ends. The kernel
+      thread state of the leader is reset as for any thread that ends. The kernel
       reads its table entry as no table, the specification as its own pid,
       which is where `threadLeavePost` leaves it. -/
   | threadLeaveLeader (s : St) (t : Pid) :

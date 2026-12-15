@@ -12,7 +12,7 @@ creates as well as those it finds.
 
 - `fresh_unique`: after a step, an object that did not exist before it is held
   in exactly one slot, the one the step put its root capability in. So the
-  the label of the creator is well defined for every new object.
+  label of the creator is well defined for every new object.
 - `label_confinement`: with a policy over labels that is closed under transfer
   over a shared endpoint and lets every label hold its own, and a labelling
   that gives each new object the label of its holder, every edge of the authority
