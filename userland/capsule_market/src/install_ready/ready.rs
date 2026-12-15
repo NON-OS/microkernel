@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The whole verdict of one release: the six gates and schema 3 three. The
-//! listing and the readiness ops both answer with it, so they cannot differ.
+//! listing answers with it; the readiness row (row.rs) reads the same gates
+//! and market_proofs readiness_tests/row.rs holds the two to one verdict.
 
 use nonos_marketplace_abi::{CapsuleRelease, MarketplaceEntry};
 
