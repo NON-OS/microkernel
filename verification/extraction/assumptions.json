@@ -5237,6 +5237,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.abandon_tables",
+  "file": "NonosExtraction/AbandonOwnersRefinement.lean",
+  "area": "Abandon",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.cancelGone_self",
   "file": "NonosExtraction/CapCoreCancelAbsRefinement.lean",
   "area": "Cap",
@@ -40118,6 +40131,32 @@
  {
   "theorem": "NonosExtraction.SpaceMember.boot_reachable",
   "file": "NonosExtraction/BootOpenRefinement.lean",
+  "area": "Boot",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.boot_ready",
+  "file": "NonosExtraction/BootReadyRefinement.lean",
+  "area": "Boot",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.boot_runs",
+  "file": "NonosExtraction/BootRunsRefinement.lean",
   "area": "Boot",
   "tier": "extracted",
   "axioms": [

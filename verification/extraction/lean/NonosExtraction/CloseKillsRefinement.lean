@@ -9,13 +9,14 @@ any later version. See <https://www.gnu.org/licenses/>.
 
 **A leave that closes runs a close that does change the state (F-6).**
 `leave_owned`: a leave that returns `true` passed the owner check of the
-group. `abandon_owners`: `abandon` keeps the owners and the tables, so the
-owner check passes again where the close starts (`owned_mid`).
+group. `abandon` keeps the owners and the tables, so the owner check passes
+again where the close starts (`owned_mid`).
 `close_kills`: a close that passes its owner check leaves the table of the
 process dead, so it changes the state.
 -/
 
 import NonosExtraction.CapCoreLeaveLastRefinement
+import NonosExtraction.AbandonOwnersRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -31,22 +32,6 @@ theorem leave_owned (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
   · cases hstep
   · exact eo
 
-theorem abandon_owners (h h1 : Held) (tid : Std.U32)
-    (e : capabilities.core.outcome.abandon h tid = ok h1) :
-    h1.owners = h.owners ∧ h1.tables = h.tables := by
-  unfold capabilities.core.outcome.abandon at e
-  simp only [lift, bind_tc_ok] at e
-  split at e
-  · cases e; exact ⟨rfl, rfl⟩
-  · obtain ⟨_, -, e⟩ := bind_ok_inv e
-    obtain ⟨_, -, e⟩ := bind_ok_inv e
-    obtain ⟨⟨_, _⟩, -, e⟩ := bind_ok_inv e
-    obtain ⟨_, -, e⟩ := bind_ok_inv e
-    obtain ⟨⟨_, _⟩, -, e⟩ := bind_ok_inv e
-    obtain ⟨⟨_, _⟩, -, e⟩ := bind_ok_inv e
-    obtain ⟨_, -, e⟩ := bind_ok_inv e
-    injection e with e; subst e; exact ⟨rfl, rfl⟩
-
 theorem owned_mid (h h1 : Held) (group tid : Std.U32) (key : Std.Usize)
     (v2 : alloc.vec.Vec Std.U32) (w : capabilities.core.waits.Waits) (i2 : Ipc)
     (sp : alloc.vec.Vec Std.U32)
@@ -54,7 +39,8 @@ theorem owned_mid (h h1 : Held) (group tid : Std.U32) (key : Std.Usize)
       (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) tid = ok h1) :
     capabilities.core.life.Held.owned (lvHeld h1 w i2 sp) group key =
       capabilities.core.life.Held.owned h group key := by
-  obtain ⟨o1, t1⟩ := abandon_owners _ _ _ ea
+  have o1 := abandon_owners _ _ _ ea
+  have t1 := abandon_tables _ _ _ ea
   have ho : (lvHeld h1 w i2 sp).owners = h.owners := o1
   have ht : (lvHeld h1 w i2 sp).tables = h.tables := t1
   unfold capabilities.core.life.Held.owned
