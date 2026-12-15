@@ -44,7 +44,7 @@ Out of scope here: the kernel and the capability check (see
 
 | Attack | Stopped by | Where | Proof |
 |---|---|---|---|
-| An app tells the market to trust a key | `OP_TRUST_LOCAL` is taken only from the pid of `desktop_shell`; others get `E_PERM` | `userland/capsule_market/src/server/handlers/trust_local.rs` | `userland/market_proofs/src/local_publish_tests/trust.rs` |
+| An app tells the market to trust a key | `OP_TRUST_LOCAL` is taken only from the pid of `desktop_shell`; others get `E_PERM` | `userland/capsule_market/src/server/handlers/trust_local.rs` | `userland/market_proofs/src/local_publish_tests/trust.rs`; on a booted image, `market-escape` of the self-test asks it and the four other shell and City operations as an app ([self-test.md](self-test.md)) |
 | An app other than the Marketplace raises the trust prompt | `OP_ASK_TRUST_KEY` only from an `app.store` pid | `userland/capsule_desktop_shell/src/server/handlers/trust_key/` | `userland/shell_trusted_proofs/src/trust_ask_tests.rs` |
 | A key press, or a click as the prompt opens, approves it | Only a click, and only 600 ms after it rose | `userland/capsule_desktop_shell/src/state/ctx/consent_guard.rs` | `userland/shell_trusted_proofs/src/trust_prompt_tests.rs` |
 | A key id cut so two keys look alike | Trust is held while the panel cuts the id; the id is spelt as the card spells it | `userland/capsule_desktop_shell/src/render/trust_prompt.rs` | same |
