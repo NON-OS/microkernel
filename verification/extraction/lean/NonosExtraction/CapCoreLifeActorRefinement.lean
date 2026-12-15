@@ -7,20 +7,10 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**The caller of `life::run` is the actor of its step (F-7, proof target
-F2).** `run_refines` names the process a successful table call is taken by:
-the `pid` argument of the call (`Formal.Cap.StepOf`). The theorems of the
-specification that name the actor then hold of the extracted `life::run`:
-* `run_by`: the step is taken by `pid`.
-* `run_table_by`: a table the call changed is the table of `pid`, or of a
-  process that holds an object `pid` holds.
-* `run_thread_by`: a thread whose state the call changed acts for `pid`, for
-  a process sharing an object with `pid`, or waits for a reply of a thread
-  of `pid`.
-* `run_local_respect`: a call by a process apart from a set `D` keeps
-  everything of `D`.
-* `run_outside_kept`: with `D` separated, a call by any process outside `D`
-  keeps everything of `D`; `run_sep` keeps `D` separated for the next call.
+The caller of `life::run` is the actor of its step (F-7, proof target F2).
+`run_refines` names the `pid` argument as the process that takes a
+successful table call (`Formal.Cap.StepOf`), so the specification theorems
+that name an actor hold of the extracted `life::run`.
 -/
 
 import NonosExtraction.CapCoreLifeSepRefinement
@@ -50,14 +40,15 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (K : Formal.Cap.SpaceInv (absI kd base (tabs h) h.ipc h.clock))
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **A successful `life::run` is a specification step taken by `pid`.** -/
+/-- A successful `life::run` is a specification step taken by `pid`. -/
 theorem run_by : Formal.Cap.StepOf P (absI kd base (tabs h) h.ipc h.clock)
     (absI kd base (tabs h') h'.ipc h'.clock) pid.val := by
   have := ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).of
   cases call <;> exact this
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J in
-/-- **A table `life::run` changed is one `pid` reaches.** -/
+/-- A table that `life::run` changed is the table of `pid`, or of a
+    process that holds an object `pid` holds. -/
 theorem run_table_by {q : Formal.Cap.Pid}
     (hc : Formal.Cap.TableChanged (absI kd base (tabs h) h.ipc h.clock)
       (absI kd base (tabs h') h'.ipc h'.clock) q) :
@@ -66,7 +57,8 @@ theorem run_table_by {q : Formal.Cap.Pid}
   exact (Formal.Cap.table_by I J hb hc).2
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J K in
-/-- **A thread state `life::run` changed has its cause at `pid`.** -/
+/-- A thread whose state `life::run` changed acts for `pid`, for a process
+    sharing an object with `pid`, or waits for a reply of a thread of `pid`. -/
 theorem run_thread_by {t : Formal.Cap.Pid}
     (hc : (absI kd base (tabs h) h.ipc h.clock).ipc.th t ≠
       (absI kd base (tabs h') h'.ipc h'.clock).ipc.th t) :
@@ -79,7 +71,7 @@ theorem run_thread_by {t : Formal.Cap.Pid}
   exact Formal.Cap.thread_by I J K hb hc
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J K in
-/-- **Local respect: `life::run` by a process apart from `D` keeps `D`.** -/
+/-- Local respect: `life::run` by a process apart from `D` keeps `D`. -/
 theorem run_local_respect (D : Formal.Cap.Pid → Prop)
     (A : Formal.Cap.Apart (absI kd base (tabs h) h.ipc h.clock) D pid.val) :
     Formal.Cap.Kept D (absI kd base (tabs h) h.ipc h.clock)
@@ -88,7 +80,7 @@ theorem run_local_respect (D : Formal.Cap.Pid → Prop)
   exact Formal.Cap.local_respect I J K hb A
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J K in
-/-- **With `D` separated, `life::run` by a process outside `D` keeps `D`.** -/
+/-- With `D` separated, `life::run` by a process outside `D` keeps `D`. -/
 theorem run_outside_kept (D : Formal.Cap.Pid → Prop)
     (hsep : Formal.Cap.Sep (absI kd base (tabs h) h.ipc h.clock) D) (hout : ¬ D pid.val) :
     Formal.Cap.Kept D (absI kd base (tabs h) h.ipc h.clock)

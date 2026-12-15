@@ -7,18 +7,8 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Thread locality through `life::run` (F-7, frame half).** With `run_step`,
-the specification theorems of `Formal.Cap.ThreadLocality` hold of the
-extracted `life::run`:
-* `run_thread_locality`: a successful call changes what thread `t` is doing
-  only for a cause of `Formal.Cap.ThreadCause`: a process acting in it is the
-  process of `t` or holds a capability to an object that process also holds,
-  or `t` waits on a reply from a thread whose process acts or which ends, or
-  `t` itself ends.
-* `run_isolated_threads`: a call made outside a set of processes, which no
-  acting outsider shares an object with and none of whose threads ends in
-  it, leaves what a thread of the set is doing, when that thread waits on a
-  reply only from a thread of the set.
+Thread locality through `life::run` (F-7, frame half): with `run_step`, the
+theorems of `Formal.Cap.ThreadLocality` hold of the extracted `life::run`.
 -/
 
 import NonosExtraction.CapCoreLifeBadgeRefinement
@@ -45,8 +35,10 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (e : capabilities.core.life.run h pid key call = ok (.Ok (), h'))
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **`life::run` changes what a thread is doing only for a cause of
-    `Formal.Cap.ThreadCause`.** -/
+/-- `life::run` changes what thread `t` is doing only for a cause of
+    `Formal.Cap.ThreadCause`: a process acting in it is the process of `t`
+    or shares an object with it, `t` waits on a reply from a thread whose
+    process acts or which ends, or `t` itself ends. -/
 theorem run_thread_locality (I : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base (tabs h) h.ipc h.clock)) {t : Formal.Cap.Pid}
     (hc : (absI kd base (tabs h) h.ipc h.clock).ipc.th t ≠
@@ -57,7 +49,10 @@ theorem run_thread_locality (I : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h
     (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e) hc
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **`life::run` leaves the threads of an isolated set of processes.** -/
+/-- A call made outside a set of processes, which no acting outsider shares
+    an object with and none of whose threads ends in it, leaves what a
+    thread of the set is doing when that thread waits on a reply only from
+    a thread of the set. -/
 theorem run_isolated_threads (I : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base (tabs h) h.ipc h.clock))
     (D : Formal.Cap.Pid → Prop)

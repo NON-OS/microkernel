@@ -7,18 +7,12 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC transfer refines `Formal.Cap.Step.transfer`**, on the extracted code
-of `src/capabilities/core/ipc/transfer.rs`. A transfer that answers `Ok`
-moves the specification by its `transfer` step; one that answers `Err`
-changes neither the tables nor the clock.
+An IPC transfer that answers `Ok` refines `Formal.Cap.Step.transfer`; one
+that answers `Err` changes neither the tables nor the clock.
 
-Two facts about the IPC state are premises. `IpcRel` says the specification
-threads are the extracted ones: a running thread runs, a thread blocked in a
-receive is blocked on the same endpoint through the same handle, each acts on
-the same table when the index of that table is below the number of tables, and a
-the head of queue is a thread. `QueuesNamed` says the
-receiver at the head of the queue of an endpoint is blocked on that endpoint and
-not on an older object that had the same queue index.
+`IpcRel` and `QueuesNamed` are premises because the transfer reads the
+receiver off the queue of the endpoint. `QueuesNamed` rules out a head that
+is blocked on an older object which had the same queue index.
 -/
 
 import NonosExtraction.CapCoreIpcViewRefinement

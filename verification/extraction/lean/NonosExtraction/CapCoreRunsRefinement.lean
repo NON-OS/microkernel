@@ -7,19 +7,15 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**The runs of the capability core (F-6).** `Runs P kd base h b' h'`: from
-the kernel state `h` with the ghost base `base`, a sequence of core entries
-reaches `h'` with the base `b'`. Each entry is taken by a caller that acts
-(`Formal.Cap.Acts`) or names a thread the vectors hold: `life::run` with
-any answer, `mask::set_mask` (the mask within the ceiling, the clock with
-room), `member::join` of a thread no table holds with an idle space slot
-(`joinBase`), `member::leave` that does not close, of a member or of a
-leader whose table stays live (`leaveBase`), and `life::close` by a process
-that acts, owns no other space and holds no message (`closeBase`), and the
-leave of the last member of a group whose pid acts on it, which closes the
-group (`closeBase` over `leaveBase`). A join, a leave that does not close
-or a close that changes nothing leaves the run where it was. `runs_reachable`
-(CapCoreLifeRunsRefinement.lean) is the theorem over it.
+`Runs P kd base h b' h'`: a sequence of capability core entries takes the
+kernel state `h` with ghost base `base` to `h'` with base `b'`. Each entry
+is taken by a caller that acts (`Formal.Cap.Acts`) or names a thread the
+vectors hold. `life::run` needs nothing more and counts with any answer;
+`set_mask`, `join`, `leave`, `close` and the leave of the last member carry
+the premises their refinements need. A join,
+a leave that does not close or a close that changes nothing leaves the run
+where it was. `runs_reachable` (`CapCoreLifeRunsRefinement.lean`) is the
+theorem over it.
 -/
 
 import NonosExtraction.CapCoreMaskReadyRefinement
