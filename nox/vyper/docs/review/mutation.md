@@ -42,6 +42,9 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/proof_judging.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 48 | 11 | 0 | 34 of 37 |
 | `src/proof_seal.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 47 | 16 | 6 | 25 of 25 |
 | `src/proof_state.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 32 | 0 | 0 | 26 of 32 |
+| `src/tpm_challenges.vy` | NoxTpmChallenge | `test_tpm_challenge.py`, `test_tpm_audit.py`, `test_tpm_audit_world.py`, `test_tpm_key_moves.py`, `test_tpm_split_panel.py`, `test_tpm_edges.py` | 25 | 1 | 0 | 23 of 24 |
+| `src/tpm_audit.vy` | NoxTpmChallenge | `test_tpm_challenge.py`, `test_tpm_audit.py`, `test_tpm_audit_world.py`, `test_tpm_key_moves.py`, `test_tpm_split_panel.py`, `test_tpm_edges.py` | 11 | 0 | 0 | 11 of 11 |
+| `src/tpm_state.vy` | NoxTpmChallenge | `test_tpm_challenge.py`, `test_tpm_audit.py`, `test_tpm_audit_world.py`, `test_tpm_key_moves.py`, `test_tpm_split_panel.py`, `test_tpm_edges.py` | 17 | 0 | 0 | 13 of 17 |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -72,6 +75,9 @@ The equivalent and surviving mutants, each read by hand:
 | `proof_state.vy:113`, the unlock loop `range(8)` to `range(9)` | it breaks at the claim count first |
 | `proof_state.vy:121`, the payees `DynArray[address, 8]` to 9 in `_share` | an internal bound every caller already meets |
 | `proof_state.vy:127`, the share of no payee 0 to 1 | with no payee the share is multiplied by 0 and credited to no one |
+| `tpm_challenges.vy:66`, `n < MAX_CHALLENGES` to `<=`; `tpm_state.vy:26`, `2**32` to `2**33` or `3**32` | out of reach: each challenge of a machine waits for its jury before the next opens |
+| `tpm_state.vy:67`, the payees `DynArray[address, 5]` to 6 in `_split` | an internal bound every caller already meets |
+| `tpm_state.vy:72`, the share of no payee 0 to 1 | with no payee the share is multiplied by 0 and credited to no one |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -121,6 +127,7 @@ it:
 | `jury_verdict.vy:108`, `:134`, `:140`; `jury_draw.vy:29`, `:83`, `:91`; `jury_state.vy:21`, `:22`, `:31`, `:41`, `:118`, `:119`, `:198`, `:222`, `:223`, `:233`, `:235` to `:238` | `test_jury_panel_edges.py` and `test_jury_count.py`: a failed panel outcome, an upheld appeal with one winner, none or a remainder, ten exclusions and five clients, a draw at the last block its hash lasts, a short draw, vote bits past the eighth, the appeal round and state, a client the bond does not name, the draw block across an epoch, the draw count on chosen count words |
 | `proof_judging.vy:103`, the winners `DynArray[address, 5]` to 6 in `onVerdict` | `test_a_verdict_of_five_winners_is_taken_and_of_six_refused`, a raw call from the jury address |
 | `proof_seal.vy:83`, `:90`; `proof_state.vy:34` to `:36`, `:88`, `:99` | `test_proof_edges.py`: a wrap checked against the key of its own juror, each wrap in its own log field, each unmet reason by value, a credit of one wei, and a jury whose fifth client slot reverts as in `src/jury_state.vy` |
+| `tpm_challenges.vy:52`, `:114`; `tpm_audit.vy:52`; `tpm_state.vy:19`, `:59` | `test_tpm_edges.py`: the subject kind of the jury, a fee and a share of one wei, a not-genuine verdict on a machine with no bond left, an audit at the first block of its epoch and at the 257th after |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -153,4 +160,5 @@ address, where `NoxJury` reverts; `tests/harness/proof_jury.vy` now
 reverts there too, so a pairing loop past four clients fails as it would
 on the real jury.
 
-Open: the TPM challenge modules.
+Open: the bond state, admit, draw, TPM and BLAKE3 modules and the block
+mix.
