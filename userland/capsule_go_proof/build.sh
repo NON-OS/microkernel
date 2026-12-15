@@ -12,7 +12,8 @@
 # (GOARCH=arm64). GOCACHE is read as set. The program reaches OUT only once
 # tools/nonos-native-check holds it: a static PIE for the machine with only
 # relative relocations, every trap into the kernel in one of the entries of
-# the port that userland/nonos_go/test/traps-<arch>.txt names.
+# the port that userland/nonos_go/test/traps-<arch>.txt names, and carries
+# the pin table of those traps (adr/0008).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -29,5 +30,7 @@ rm -f "$OUT"
 (cd "$HERE/src" && GOOS=nonos GOARCH=$GOARCH CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS='' \
 	"$GO" build -trimpath -buildvcs=false -o "$OUT.unchecked" .)
 bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$OUT.unchecked" \
-	--traps "$ROOT/userland/nonos_go/test/traps-$ARCH.txt" || { rm -f "$OUT.unchecked"; exit 1; }
+	--traps "$ROOT/userland/nonos_go/test/traps-$ARCH.txt" --pins "$OUT.pins" || { rm -f "$OUT.unchecked"; exit 1; }
+bash "$ROOT/tools/nonos-native-check" pins "$ARCH" "$OUT.unchecked" "$OUT.pins" || { rm -f "$OUT.unchecked" "$OUT.pins"; exit 1; }
+rm -f "$OUT.pins"
 mv "$OUT.unchecked" "$OUT"

@@ -52,13 +52,16 @@ NONOS_MUSL="$MUSL" NONOS_DART_SDK="$SDK" bash "$HERE/aot.sh" "$HERE/hello.dart" 
 	-o "$OUT/hello/main.o" "$HERE/main.cc"
 "$LIBCXX/nonos-c++" -o "$OUT/hello/dart-hello" "$OUT/hello/main.o" "$OUT/hello/hello.o" "$DART_ENGINE" ||
 	fail "dart-hello did not link"
-bash "$ROOT/tools/nonos-native-check" program x86_64 "$OUT/hello/dart-hello" "$MUSL" >> "$OUT/native" ||
+bash "$ROOT/tools/nonos-native-check" program x86_64 "$OUT/hello/dart-hello" "$MUSL" --pins "$OUT/hello/dart-hello.pins" >> "$OUT/native" ||
 	fail "dart-hello is refused: it is not a program of the NONOS C library alone"
 PYTHONPATH="$ROOT/tools" python3 -m nonos_dart agree "$OUT/gen_snapshot.version" "$DART_ENGINE" "$OUT/hello/hello.S" ||
 	fail "gen_snapshot of the SDK and the runtime built here are not of one release"
 mkdir -p "$OUT/bin"
 llvm-strip -o "$OUT/bin/dart-hello" "$OUT/hello/dart-hello"
 llvm-strip -o "$OUT/bin/dartaotruntime" "$GN_OUT/dartaotruntime"
+# Each pin table (adr/0008), the last write of each program.
+bash "$ROOT/tools/nonos-native-check" pins x86_64 "$OUT/bin/dart-hello" "$OUT/hello/dart-hello.pins" >> "$OUT/native"
+bash "$ROOT/tools/nonos-native-check" pins x86_64 "$OUT/bin/dartaotruntime" "$OUT/dartaotruntime.pins" >> "$OUT/native"
 [ "$(wc -c < "$OUT/bin/dart-hello")" -le $((16 << 20)) ] || fail "dart-hello is over the 16 MiB the kernel loads"
 echo "nonos_dart: Dart $VERSION, dart-hello $(wc -c < "$OUT/bin/dart-hello") bytes," \
 	"dartaotruntime $(wc -c < "$OUT/bin/dartaotruntime") bytes"

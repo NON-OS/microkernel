@@ -11,7 +11,7 @@
 # it was linked (build/python, with its symbols) is a static PIE for that
 # machine with no loader and only relative relocations, whose every trap
 # into the kernel is in a function of the NONOS C library; bin/cpython is
-# that program stripped and nothing else; the libraries its modules link
+# that program stripped with its pin table added (adr/0008) and nothing else; the libraries its modules link
 # (deps/lib) hold no trap of their own; and a C file that traps by itself
 # is refused. Running the interpreter needs a booted image.
 set -euo pipefail
@@ -32,9 +32,10 @@ fail() { echo "nonos_cpython test: $*" >&2; exit 1; }
 
 EXE="$OUT/build/python.exe"
 [ -f "$EXE" ] || EXE="$OUT/build/python"
-bash "$CHECK" program "$ARCH" "$EXE" "$MUSL" > "$WORK/python.log" || fail "the interpreter is not native"
+bash "$CHECK" program "$ARCH" "$EXE" "$MUSL" --pins "$WORK/pins" > "$WORK/python.log" || fail "the interpreter is not native"
 llvm-strip -o "$WORK/cpython" "$EXE"
-cmp -s "$WORK/cpython" "$OUT/bin/cpython" || fail "$OUT/bin/cpython is not $EXE stripped"
+bash "$CHECK" pins "$ARCH" "$WORK/cpython" "$WORK/pins" > /dev/null || fail "the pin table of the interpreter is refused"
+cmp -s "$WORK/cpython" "$OUT/bin/cpython" || fail "$OUT/bin/cpython is not $EXE stripped and pinned"
 
 LIBS=()
 for lib in libz libsqlite3 libffi liblzma libbz2 libzstd libssl libcrypto; do

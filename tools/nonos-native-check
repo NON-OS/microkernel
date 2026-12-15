@@ -6,42 +6,42 @@
 # What makes a program native, checked on the build machine without running
 # it, for x86_64 or aarch64:
 #
-#   tools/nonos-native-check program ARCH FILE NONOS_MUSL [--dev]
-#   tools/nonos-native-check program ARCH FILE --traps LIST
+#   tools/nonos-native-check program ARCH FILE NONOS_MUSL [--dev] [--pins OUT]
+#   tools/nonos-native-check program ARCH FILE --traps LIST [--pins OUT]
 #   tools/nonos-native-check objects ARCH FILE...
+#   tools/nonos-native-check pins ARCH FILE [PINS]
 #   tools/nonos-native-check refuses ARCH NONOS_MUSL
-#
 # program: FILE, not yet stripped, is a static position-independent
 # executable for ARCH with no loader, whose only dynamic relocations are
 # relative ones (the kind the loader of the kernel applies), and whose every
 # trap into the kernel (svc on aarch64; syscall, sysenter or int on x86_64,
-# where the kernel keeps a user-callable gate at vector 0x80 and only the
-# breakpoint, int $0x3, is passed over) is in a
+# but the breakpoint int $0x3; the kernel keeps a user gate at 0x80) is in a
 # function that is, instruction for instruction, the function of that name
 # in the NONOS C library or its start files under NONOS_MUSL (the out
-# directory of userland/nonos_musl/build.sh, or any directory holding
-# sysroot/lib and a driver). A function that only bears a name of the
-# library is refused (nonos_native_check/traps.awk). The check first proves
-# on nonos_native_check/traps.c that it sees every such trap. With --traps,
-# LIST names the functions that may trap, one a line, for a runtime that
-# carries its own system-call layer; there the names are what is held.
-# With --dev, for cc-test alone (FILE a bin/cc-test), FILE may trap in the
-# two functions of the development probe of the C library more, each held
-# instruction for instruction to NONOS_MUSL/dev/nonos_dev_probe.o (dev.sh).
-# It prints the count of trapping functions.
+# directory of userland/nonos_musl/build.sh, or one with sysroot/lib and a
+# driver); a name alone is refused (traps.awk). The check first proves on
+# nonos_native_check/traps.c that it sees every such trap. With --traps,
+# LIST names the functions that may trap, one a line, for a runtime with its
+# own system-call layer. With --dev, for cc-test alone (FILE a bin/cc-test),
+# FILE may trap in the two functions of the development probe more, each
+# held to NONOS_MUSL/dev/nonos_dev_probe.o (dev.sh). It prints the count of
+# trapping functions. With --pins, OUT gets the pin table of adr/0008, the
+# address of each held trap instruction (table.sh).
+# pins: adds the note of PINS to FILE after its last strip and reads every
+# pin back from the bytes of the file; without PINS, reads alone (pins.sh).
 # objects: no object or archive member among FILE... traps at all, for the
 # libraries a runtime adds on top of the C library.
 # refuses: nonos_native_check/traps.c, built by the driver of NONOS_MUSL, is
 # refused as an object and as a program, each of its functions by name, and
 # so is every shape of probe_cases.c --dev must refuse (refuses.sh).
-# Only disassembled instructions are read, never bytes made at run time.
+# Only disassembled instructions and file bytes are read, never bytes made at run time.
 # The checks parse LLVM output (binutils on x86_64 reads only x86): NONOS_OBJDUMP
 # and NONOS_READELF name the tools, never OBJDUMP, which builds set to binutils.
 set -euo pipefail
 fail() { echo "nonos-native-check: $*" >&2; exit 1; }
-usage() { sed -n '9,12p' "$0" | sed 's/^# *//' >&2; exit 2; }
+usage() { sed -n '9,13p' "$0" | sed 's/^# *//' >&2; exit 2; }
 [ $# -ge 3 ] || usage
-mode="$1" arch="$2"
+mode="$1" arch="$2" pins="" pinned="" by=""
 shift 2
 case "$arch" in
 	x86_64) rel=R_X86_64_ trap='syscall|sysenter|int' machine=X86-64 ;;
@@ -61,7 +61,7 @@ trapping() {
 	plain_names "$@"
 	"$OBJDUMP" -d --no-show-raw-insn "$@" > "$work/dis" || fail "cannot disassemble $*"
 	if [ -f "$work/library" ]; then set -- side=library "$work/library"; else set --; fi
-	awk -v trap="$trap" -f "$PARTS/traps.awk" "$@" side=program "$work/dis" | sort -u
+	awk -v trap="$trap" -v at="$work/at" -f "$PARTS/traps.awk" "$@" side=program "$work/dis" | sort -u
 }
 
 case "$mode" in
@@ -76,7 +76,7 @@ objects)
 	echo "nonos-native-check: $# files for $arch, no trap"
 	;;
 program)
-	[ $# -ge 2 ] || usage
+	[ $# -lt 4 ] || [ "${@: -2:1}" != --pins ] || { pins="${@: -1}"; set -- "${@:1:$#-2}"; }; [ $# -ge 2 ] || usage
 	file="$1"; [ -f "$file" ] || fail "no $file"
 	elf "$file" || fail "$file is not one ELF program: an archive, or no ELF file at all"
 	"$READELF" -h "$file" > "$work/header"
@@ -95,7 +95,7 @@ program)
 		[ $# -eq 3 ] && [ -f "$3" ] || usage
 		trapping "$file" | cut -d' ' -f2 > "$work/trapping"
 		sort -u "$3" | comm -23 "$work/trapping" - > "$work/outside"
-		where="all among the functions $3 names" allowed="the functions $3 names"
+		where="all among the functions $3 names" allowed="the functions $3 names" by=list
 	else
 		lib="$2/sysroot/lib" dev="${3:-}"
 		case "$#:$dev" in 2:|3:--dev) ;; *) usage ;; esac
@@ -113,9 +113,11 @@ program)
 	fi
 	[ -s "$work/trapping" ] || fail "$file holds no trap at all: stripped, or the system-call layer is not linked"
 	[ ! -s "$work/outside" ] || fail "$file traps into the kernel itself, outside $allowed, in:" $(cat "$work/outside")
+	[ -z "$pins" ] || { source "$PARTS/table.sh"; pin_table "$file" "$pins"; }
 	echo "nonos-native-check: $file: static PIE for $arch, $relative relative relocations and no other," \
-		"$(wc -l < "$work/trapping") functions trap, $where"
+		"$(wc -l < "$work/trapping") functions trap, $where$pinned"
 	;;
+pins) source "$PARTS/pins.sh" ;;
 refuses) source "$PARTS/refuses.sh" ;;
 *) usage ;;
 esac

@@ -35,10 +35,12 @@ DEV = {
     "tools/nonos_llvm/test_dev_probe_build.py",
     "tools/nonos_llvm/test_dev_probe_refuses.py",
 }
-# The rule and its tests, which spell calls in order to refuse them.
+# The rule and its tests, which spell calls in order to refuse them, and
+# the test of the pin table, which runs the check on a program of the probe.
 OWN = ("tools/nonos_llvm/dev_probe_rules.py", "tools/nonos_llvm/dev_probe_calls.py",
        "tools/nonos_llvm/test_dev_probe.py", "tools/nonos_llvm/test_dev_probe_build.py",
-       "tools/nonos_llvm/test_dev_probe_refuses.py", "tools/nonos_llvm/test_dev_probe_calls.py")
+       "tools/nonos_llvm/test_dev_probe_refuses.py", "tools/nonos_llvm/test_dev_probe_calls.py",
+       "tools/nonos_llvm/test_native_pins.py")
 C_LIKE = (".c", ".h", ".cc", ".cpp", ".rs", ".go", ".java", ".js", ".ts")
 # The directory the probe is built in: by the names of the library output
 # anywhere, and by those of its own build in userland/nonos_musl.

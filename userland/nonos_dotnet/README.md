@@ -52,9 +52,9 @@ those checks. Then:
    and a GC heap limit of 64 MiB within a region range of 256 MiB, so the GC
    reserves 256 MiB, not the tens of GiB it reserves by default;
 3. `nonos-cc` links `hello.o` with eight parts of the pack into
-   `dotnet-hello`, a static PIE; `tools/nonos-native-check` holds the parts
-   as objects (no trap) and the program (every trapping function is the one
-   of that name in the NONOS C library). Stripped it is about 1.4 MiB.
+   `dotnet-hello`, a static PIE; `tools/nonos-native-check` holds the parts as objects (no trap)
+   and the program (every trapping function is the one of that name in the NONOS C library).
+   Stripped it is about 1.4 MiB; `nonos-native-check pins` then adds the pin table of its traps (adr/0008).
 
 ## The probe
 

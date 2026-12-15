@@ -35,11 +35,13 @@ export GOOS=nonos GOARCH GOCACHE="$OUT/cache" GOTOOLCHAIN=local CGO_ENABLED=0
 
 build() { (cd "$1" && "$GO" build -o "$WORK/$2" .) || fail "$1 does not build for nonos/$GOARCH"; }
 build "$HERE/native" go_native
-bash "$CHECK" program "$ARCH" "$WORK/go_native" --traps "$HERE/traps-$ARCH.txt" > "$WORK/go_native.log" ||
+bash "$CHECK" program "$ARCH" "$WORK/go_native" --traps "$HERE/traps-$ARCH.txt" --pins "$WORK/go_native.pins" > "$WORK/go_native.log" ||
 	fail "go_native is not native"
+bash "$CHECK" pins "$ARCH" "$WORK/go_native" "$WORK/go_native.pins" > /dev/null || fail "the pin table of go_native is refused"
 # The proof program by the script that builds the capsule, then held again.
 bash "$ROOT/userland/capsule_go_proof/build.sh" "$GO" "$WORK/go_proof" "$ARCH" > /dev/null || fail "go_proof is not native"
 bash "$CHECK" program "$ARCH" "$WORK/go_proof" --traps "$HERE/traps-$ARCH.txt" > "$WORK/go_proof.log"
+bash "$CHECK" pins "$ARCH" "$WORK/go_proof" > /dev/null || fail "go_proof carries no pin table the check reads back"
 # The list of the machine holds no entry the port does not have: go_proof
 # holds each one, so no program can bring a function of its own under one of
 # the names (the linker refuses a second definition). settls, the x86_64

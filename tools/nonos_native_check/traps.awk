@@ -95,9 +95,16 @@ $2 ~ /^R_/ { if (count) text[count] = "*"; next }
 	for (i = 2; i <= NF; i++) {
 		if ($i ~ /^[#<]/) operands = 1
 		# int $0x3 is the breakpoint in two bytes, an exception as int3 is.
-		if (!operands && $i ~ "^(" trap ")$" && !($i == "int" && $(i + 1) == "$0x3")) traps[count] = trapped = 1
+		if (!operands && $i ~ "^(" trap ")$" && !($i == "int" && $(i + 1) == "$0x3")) {
+			traps[count] = trapped = 1
+			word = $i (i < NF ? " " $(i + 1) : "")
+		}
 		line = line " " $i
 	}
+	# With -v at=FILE, each trap of the program, its address, the address
+	# of its label in decimal, the label and its words, for the pin table
+	# of adr/0008 (table.sh).
+	if (traps[count] && side == "program" && at != "") printf "%s %.0f %s %s\n", substr($1, 1, length($1) - 1), base, name, word > at
 	# A branch target prints as an address and <symbol+offset>: the address
 	# moves with the link, the symbol and offset do not.
 	gsub(/0x[0-9a-f]+ </, "<", line)

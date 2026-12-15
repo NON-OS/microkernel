@@ -51,7 +51,9 @@ Every object and archive of the emulator and its libraries is held to
 `tools/nonos-native-check objects`: none traps into the kernel by itself.
 `beam` and `erlang-test` are held to `nonos-native-check program`: a
 static PIE with relative relocations alone, every function that traps the
-function of that name in the NONOS C library. On each machine 238
+function of that name in the NONOS C library. `beam` carries the pin table
+of those traps, added after the strip by `nonos-native-check pins`
+(adr/0008). On each machine 238
 objects and archives hold no trap. On x86_64 beam has 6021 relative
 relocations and erlang-test 6031, each with 70 functions that trap; on
 aarch64, 6323 and 6334, with 67. erlang-test is 13316224 bytes on x86_64
