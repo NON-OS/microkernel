@@ -19,7 +19,7 @@
 
 use super::state::ElfHeader;
 use crate::elf::types::{
-    constants::{class, data, elf_type, ident, ELF_MAGIC},
+    constants::{class, data, ident, ELF_MAGIC},
     ProgramHeader, SectionHeader,
 };
 
@@ -35,12 +35,6 @@ impl ElfHeader {
     }
     pub fn version_is_current(&self) -> bool {
         self.ident[ident::EI_VERSION] == 1 && self.e_version == 1
-    }
-    pub fn is_executable(&self) -> bool {
-        self.e_type == elf_type::ET_EXEC || self.e_type == elf_type::ET_DYN
-    }
-    pub fn is_pie(&self) -> bool {
-        self.e_type == elf_type::ET_DYN
     }
     pub fn has_native_header_size(&self) -> bool {
         usize::from(self.e_ehsize) == Self::SIZE

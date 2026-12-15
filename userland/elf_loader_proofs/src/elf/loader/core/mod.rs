@@ -61,3 +61,7 @@ mod window_tests;
 #[cfg(test)]
 #[path = "../../../image_pages_tests.rs"]
 mod image_pages_tests;
+
+#[cfg(test)]
+#[path = "../../../type_tests.rs"]
+mod type_tests;

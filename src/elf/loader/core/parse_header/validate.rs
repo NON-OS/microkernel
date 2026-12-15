@@ -46,7 +46,10 @@ pub(crate) fn validate_elf(header: &ElfHeader) -> Result<(), ElfError> {
     if header.e_machine != elf_machine::EM_NATIVE {
         return Err(ElfError::InvalidMachine);
     }
-    if header.e_type != elf_type::ET_EXEC && header.e_type != elf_type::ET_DYN {
+    // Every image is placed at a random base and moved by it, so an ET_EXEC
+    // would run away from the addresses it was linked at. Capsule targets
+    // link static-pie, and the native check refuses anything else.
+    if header.e_type != elf_type::ET_DYN {
         return Err(ElfError::InvalidType);
     }
     Ok(())

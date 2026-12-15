@@ -20,3 +20,5 @@ mod load_entry_into;
 mod state;
 
 pub use state::ElfLoader;
+#[cfg(feature = "nonos-capsule-attack")]
+pub(crate) use state::DEFAULT_PIE_BASE;
