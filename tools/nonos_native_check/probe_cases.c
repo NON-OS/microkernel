@@ -17,6 +17,8 @@
  *   CTOR    the local sign a constructor: no relocation in either function,
  *           one in .rela.init_array, that runs it at every start.
  *   EXTRA   a section of its own beside the two, with no symbol in it.
+ *   WX      a second .text.nonos_dev_probe_tool_form and .comment, names
+ *           of the list, each made written and run.
  *   MAIN    a program that calls both.
  */
 #define PROBE 1
@@ -27,6 +29,7 @@
 #define NOTRAP 6
 #define CTOR 7
 #define EXTRA 8
+#define WX 9
 #ifndef ARG
 #define ARG 0x45504f4eL
 #endif
@@ -91,5 +94,9 @@ __attribute__((used)) static const char probe_mark[] = "dev";
 #endif
 #if CASE == EXTRA
 __asm__(".section .probe_extra,\"a\"\n.byte 1\n.previous");
+#endif
+#if CASE == WX
+__asm__(".section .text.nonos_dev_probe_tool_form,\"awx\",@progbits,unique,9\n.previous");
+__asm__(".section .comment,\"awx\",@progbits\n.byte 1\n.previous");
 #endif
 #endif
