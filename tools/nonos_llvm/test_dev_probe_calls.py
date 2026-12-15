@@ -5,8 +5,10 @@
 leaves: the call is the cc-test line exactly, not any line that names
 cc-test, and in the build of the toolchain, not in any other file; a line
 of C that starts with # is code, not a comment; a new file the tree does
-not track yet is read; --dev spelled by the shell at run time, and CHECK
-set by any other form, are refused, each under a planted revert too."""
+not track yet is read; --dev spelled by the shell (quotes, backslashes) or
+made at run time, after the mode word in any spelling, by the check named
+in any variable, over continued lines, and CHECK set by any other form, are
+refused, each under a planted revert too."""
 
 import tempfile
 import unittest
@@ -17,14 +19,25 @@ from nonos_llvm import dev_probe_rules as rules
 
 CC_TEST = 'program x86_64 "$B/bin/cc-test" "$MUSL" --dev'
 CALL = 'bash "$CHECK" program x86_64 "$B/bin/clang" '
-# A spelling of --dev, and the revert of dev_probe_calls.py that takes it;
-# on a continued line, the word after NONOS_MUSL is read by WORD alone.
-SPELLED = (('\\\n\t"$MUSL" ${D:---dev}', ("(?<!\\w)--dev", "(?<![\\w-])--dev")),
-           ('"$MUSL" "--de"v', ('re.sub("[\\"\']", "", line)', "line")),
-           ('"$MUSL" -""-dev', ('re.sub("[\\"\']", "", line)', "line")),
-           ('"$MUSL" "$DEV"', ("return fourth_problems(files)", "return []")),
-           ('"$MUSL" $DEV > x', ("return fourth_problems(files)", "return []")),
-           ('"$MUSL" "$DEV', ('["(unreadable)"] * 4', "[]")))
+CC = 'x86_64 "$B/bin/cc-test" "$MUSL" '
+MODE = ('PROGRAM.search(BARE.sub("", line))', "PROGRAM.search(line)")
+QUOTES = ('BARE = re.compile(r"[\\"\'\\\\]")', 'BARE = re.compile(r"[\\"\']")')
+# A spelling of --dev counted as a second call, and the revert of
+# dev_probe_calls.py that misses it.
+COUNTED = (('\\\n\t"$MUSL" ${D:---dev}', ("(?<!\\w)--dev", "(?<![\\w-])--dev")),
+           ('"$MUSL" "--de"v', ('WORD.findall(BARE.sub("", line))', "WORD.findall(line)")),
+           ('"$MUSL" -""-dev', ('WORD.findall(BARE.sub("", line))', "WORD.findall(line)")),
+           ('"$MUSL" --de\\v', QUOTES), ('"$MUSL" -\\-dev', QUOTES), ('"$MUSL" --d\\ev', QUOTES))
+# A call in program mode with a word made at run time, and the revert that
+# takes it: the mode word quoted or split, the check by any variable, the
+# command continued over lines.
+RUN_TIME = ((CALL + '"$MUSL" "$DEV"', ("return fourth_problems(files)", "return []")),
+            (CALL + '"$MUSL" $DEV > x', ("return fourth_problems(files)", "return []")),
+            (CALL + '"$MUSL" "$DEV', ('["(unreadable)"] * 4', "[]")),
+            ('bash "$CHECK" "program" ' + CC + '"${X}"', MODE),
+            ("bash \"$CHECK\" prog'ram' " + CC + '"$X"', MODE),
+            ('bash "$C" program ' + CC + '"$X"', ('words[i - 1].startswith("$")', 'words[i - 1] == "$CHECK"')),
+            ('bash "$CHECK" \\\n  program ' + CC + '"$X"', ('line.endswith("\\\\")', "False")))
 SETS = ("declare CHECK=\"$ROOT/tools/evil\"", "typeset -x CHECK=true", "read -r CHECK < x", "printf -v CHECK x")
 
 
@@ -70,11 +83,19 @@ class DevCalls(unittest.TestCase):
             self.assertEqual(len(calls.dev_calls(files)), 2, line)
             self.assertTrue(calls.call_problems(files), line)
 
-    def test_dev_made_by_the_shell_is_refused_and_each_revert_caught(self):
-        for word, (old, new) in SPELLED:
+    def test_dev_spelled_by_the_shell_is_counted_and_each_revert_caught(self):
+        for word, (old, new) in COUNTED:
             files = {**self.files, "userland/nonos_go/x.sh": CALL + word + "\n"}
+            self.assertEqual(len(calls.dev_calls(files)), 2, word)
             self.assertTrue(calls.call_problems(files), word)
-            self.assertEqual(planted(old, new)["call_problems"](files), [], word)
+            self.assertEqual(len(planted(old, new)["dev_calls"](files)), 1, word)
+
+    def test_dev_made_at_run_time_is_refused_and_each_revert_caught(self):
+        for line, (old, new) in RUN_TIME:
+            files = {**self.files, "userland/nonos_go/x.sh": line + "\n"}
+            self.assertEqual(len(calls.dev_calls(files)), 1, line)
+            self.assertTrue(calls.call_problems(files), line)
+            self.assertEqual(planted(old, new)["call_problems"](files), [], line)
         go = 'bash "$CHECK" program "$ARCH" "$W/go" --traps "$HERE/t.txt" > "$W/log"\n'
         self.assertEqual(calls.call_problems({**self.files, "userland/nonos_go/x.sh": go}), [])
 
