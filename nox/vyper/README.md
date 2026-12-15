@@ -85,8 +85,8 @@ cd nox/package/contracts && python3 -I tools/fetch_deps.py && forge build --no-l
 ```
 
 The Lean specification builds from `formal/` with `lake build`, then
-`scripts/check_axioms.sh`. CI runs the steps above in
-`.github/workflows/nox-vyper.yml`.
+`formal/scripts/check_axioms.sh`. CI runs the checks above in
+`.github/workflows/nox-vyper.yml`, and the Lean build in `.github/workflows/lean.yml`.
 
 ## Documents
 

@@ -2,11 +2,11 @@
 
 This page covers deployment, the local devnet and the release check. The
 repository sends no transaction to a public network: the deploy tools
-print unsigned transactions, and the deployer sends them. `tools/devnet.py`
+print unsigned transactions, and the deployer sends them. `nox/vyper/tools/devnet.py`
 sends only to a local anvil node at 127.0.0.1.
 
 The Vyper set in `nox/vyper/src` is the only deployable set, and
-`tools/deploy_plan.py` (with `tools/shield_plan.py` for the shielded
+`nox/vyper/tools/deploy_plan.py` (with `nox/vyper/tools/shield_plan.py` for the shielded
 pool) is the only deploy path. The Solidity contracts in
 `nox/package/contracts` are a test reference for the differential fuzz in
 `tests/`, are never deployed, and have no deploy script; their timelock
@@ -16,7 +16,7 @@ reference.
 
 ## Deploying the set
 
-`tools/deploy_plan.py` plans the thirteen contracts of the set on an
+`nox/vyper/tools/deploy_plan.py` plans the thirteen contracts of the set on an
 existing token. It is run as `deploy_plan.py CONFIG.json > PLAN.json`, or
 from Python as `deploy_plan.plan(config)`. Planning reads the token, so it
 runs on a fork of the target chain (`boa.fork(RPC)`), as
@@ -70,7 +70,7 @@ For mainnet $NOX, unless `token_final_required` is false, `final_ok`
 reads the chain and refuses with what it observed when:
 
 - the code at the EIP-1967 implementation slot of the proxy does not have the
-  length and masked keccak256 pinned in `tools/final_token_pin.json`, or
+  length and masked keccak256 pinned in `nox/vyper/tools/final_token_pin.json`, or
   either of its two `__self` immutables is not the address of the implementation;
 - the EIP-1967 admin slot is not zero;
 - `upgradeToAndCall` sent from the Safe succeeds;
@@ -97,7 +97,7 @@ anchor `RELEASE_PROOF` equal to the OS kind 1. The OS
 `forwarder_initcode_hash` for the chain
 (`userland/nonos_nox_config/src/escrow.rs`) is pinned to the escrow
 `FORWARDER_INITCODE_HASH()`, generated into
-`userland/nonos_nox_config/src/escrow_pins.rs` by `tools/escrow_pins.py`
+`userland/nonos_nox_config/src/escrow_pins.rs` by `nox/vyper/tools/escrow_pins.py`
 from the compiled set deployed with the deployment inputs of the chain.
 Today only the devnet has an entry; a chain without one refuses every
 escrow order. A nonce spent elsewhere first, or
@@ -118,7 +118,7 @@ verifier and the token (`tests/test_shield_plan.py`).
 
 ## The local devnet
 
-`tools/devnet.py` brings up the devnet the OS development builds use
+`nox/vyper/tools/devnet.py` brings up the devnet the OS development builds use
 (chain 31337, `userland/nonos_nox_config/src/deploy/devnet.rs`) and
 re-records the userland fixtures read on it. From the repository root,
 on a fresh anvil fork of mainnet:
@@ -146,7 +146,7 @@ into `userland/settle_proto/tests/purchased.rs`, then run the tests of
 market_proofs, nonos_nox_receipt, nonos_nox_meter, settle_proto and
 nonos_nox_config (with `--features devnet`).
 
-`tools/escrow_pins.py` deploys the same set from the same inputs
+`nox/vyper/tools/escrow_pins.py` deploys the same set from the same inputs
 (`devnet.config()`, the first anvil account at nonce 0) in a local
 titanoboa EVM, with the test token at the $NOX address, and writes the
 escrow `FORWARDER_INITCODE_HASH()` into
@@ -156,11 +156,11 @@ that comparison, then funds through `fundFrom` the devnet order of
 `userland/nonos_nox_meter/tests/fixtures/escrow_order_devnet.txt` at the
 deposit address the OS derived for it.
 
-`tools/devnet_flows.py` runs every flow of the set on the same kind of
+`nox/vyper/tools/devnet_flows.py` runs every flow of the set on the same kind of
 node, with a swtpm as the TPM of one machine, and checks the books after
 each flow (`devnet-flows.md`). It writes no fixture and leaves
 `devnet.rs` alone; the node it ran on is not the devnet of the OS builds
-afterwards, so start a fresh one for `tools/devnet.py`.
+afterwards, so start a fresh one for `nox/vyper/tools/devnet.py`.
 
 ## Local dev chain in a development image
 
@@ -174,13 +174,13 @@ either, and `tools/nix/release_names.nix` fails a release capsule that
 holds the network name, the RPC name or the address. From the repository
 root:
 
-1. Start anvil on the host as `tools/devnet.py` requires (above), on port
+1. Start anvil on the host as `nox/vyper/tools/devnet.py` requires (above), on port
    8545, the port the boot lane reaches unless told otherwise.
 2. Run `python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545`.
 3. Optionally, deploy the shielded pool test kit on the same node, from
    `nox/vyper`:
    `NOX_SHIELD_NODE=http://127.0.0.1:8545 python3 -m pytest -q tests/test_shield_fork.py`.
-   The kit takes only a node at 127.0.0.1, as `tools/devnet.py` does. The
+   The kit takes only a node at 127.0.0.1, as `nox/vyper/tools/devnet.py` does. The
    wallet keeps its shield on Sepolia: the devnet deployment names no
    shield pool, so Local dev chain has none.
 4. Seal a development image (`nix run .#seal -- --profile dev`) and boot
@@ -202,7 +202,7 @@ port: the network list, the status line and Settings say Local dev chain.
 
 ## Release check
 
-`tools/run_tests.sh` runs every test file in its own process. The suites
+`nox/vyper/tools/run_tests.sh` runs every test file in its own process. The suites
 that need a node skip without one; a release requires each to have run,
 with the result recorded in `release-check.md`.
 
@@ -214,7 +214,7 @@ with the result recorded in `release-check.md`.
 differential tests (`forge build --no-lint`), checks the bytecode of the symbolic
 suite (`tools/gen_bytecode.py --check`) and the OS forwarder initcode
 hashes (`tools/escrow_pins.py --check`), runs
-`tools/run_halmos.sh`, both checkers and `tools/run_tests.sh` with
+`nox/vyper/tools/run_halmos.sh`, both checkers and `nox/vyper/tools/run_tests.sh` with
 `NOX_REQUIRE_REFERENCE=1`, and fails on any skip other than the node-gated
 suites. `.github/workflows/nox-vyper-deep.yml` runs the stateful suites
 nightly as four seeded slices each, with `NOX_DEEP=1250`.

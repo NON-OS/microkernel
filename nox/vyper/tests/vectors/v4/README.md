@@ -41,4 +41,4 @@ tested against this file.
 `attest-program.bin` (3780 bytes) is `spec/attest/program.bin` from that commit, unchanged.
 Its keccak256 is `a74b431badf6a9abaa818977b89d2571d2695239aba636464cfcebf0e94b08c1`, the
 `program_hash` the `ATTEST` statement pins in `nox_verify/src/statements.rs`.
-`src/v4_program.vy` holds any image it is given to that value.
+`nox/vyper/src/v4_program.vy` holds any image it is given to that value.

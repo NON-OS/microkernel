@@ -10,13 +10,13 @@ The Solidity contracts in `nox/package/contracts`, with their timelock
 and guardian roles, are outside this model: they are a test reference for
 the differential fuzz in `tests/` and are never deployed. No deploy path
 in the repository names them (`nonos-ci/check-deploy-set.sh`); the only
-deploy path is `tools/deploy_plan.py` and `tools/shield_plan.py`.
+deploy path is `nox/vyper/tools/deploy_plan.py` and `nox/vyper/tools/shield_plan.py`.
 
 ## Trust assumptions
 
 | Assumption | Why the set needs it | What bounds it |
 |---|---|---|
-| $NOX runs its final implementation | the bond, settlement, jury, registry, proof bounty and chunk escrow hold $NOX | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
+| $NOX runs its final implementation | the bond, settlement, jury, registry, proof bounty and chunk escrow hold $NOX | `nox/vyper/tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `nox/vyper/tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
 | A transfer between an account and the set moves the exact amount | the ledgers count what they receive | $NOX taxes only transfers with its listed pair; `nox_flow.vy` reverts on any other balance change |
 | The genesis releases are what their published PCR values and capsule sets say | the first machines need a release to bond on | at most four, named at deployment, counted for 180 days only; after that only releases the registry reports reproduced count |
 | A machine runs in a genuine TPM | the per-machine draw cap counts one machine per TPM | no list admits machines: anyone may have a jury check any machine through `NoxTpmChallenge`, and once a day anyone may audit a machine the chain draws by weight, at no fee; each juror checking the endorsement chain against the pinned vendor roots and running TPM2_MakeCredential with the machine; one found not genuine, or silent through the two-day answer window, loses its bond, half to the challenger, and its endorsement key may register again under a fresh id, so a fake that took the key of a real TPM first does not shut that TPM out |
@@ -50,7 +50,7 @@ deploy path is `tools/deploy_plan.py` and `tools/shield_plan.py`.
 | deployer | choose every parameter once, in the configuration `deploy_plan.py` reads | change any of them afterwards |
 | $NOX Safe | lower the buy and sell tax on the listed pair | upgrade, pause, blacklist or mint |
 
-`tools/check_no_privilege.py` refuses any source that compares
+`nox/vyper/tools/check_no_privilege.py` refuses any source that compares
 `msg.sender` with a contract-wide value, names a governance function or
 variable, reads `tx.origin`, or reaches `selfdestruct`, a code-deploying
 builtin, or a `raw_call` other than a static call or a gas-bounded payout
@@ -84,8 +84,8 @@ compiled ABI.
 | suspending a release by challenging it | a claim that counted before its challenge keeps counting until a refutation lands, and a failed jury burns the fee, so every challenge costs it (`tests/test_registry_challenge.py`) |
 | making a release unchallengeable by failing its first jury | each challenge opens a jury of its own subject, so a claim whose jury failed can be challenged again (`tests/test_registry_rechallenge.py`) |
 | making a score unchallengeable by failing its first jury | each score challenge opens a jury of its own subject, so a listing whose score jury failed can be challenged again, one jury at a time (`tests/test_score_rechallenge.py`) |
-| reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
-| a $NOX burn that reverts and freezes verdicts, juror pay, slashing or unlock (review T1, R1) | every burn calls `burn` on the final $NOX, which cannot pause, block an address, run a hook on a transfer or a burn, upgrade or grant a role: its implementation is pinned by code hash (`tools/final_token_pin.json`, checked by `tools/deploy_plan.py` final_ok), `_authorizeUpgrade`, `grantRole` and `revokeRole` revert, the EIP-1967 admin slot is zero, and the code holds no pause, unpause or blacklist selector (read on a fork of mainnet at block 26,578,595: proxy `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, implementation `0x961df76e76c4455fb7580a5e0330f03e4c07d409`, runtime keccak `0x0cb18d0d931a64a2ca90f2a3807178fe419d3fb1d5809a47b5f222a6c09717d6`; source `NOXTokenFinal.sol` in NON-OS/SmartContracts); a burn can only fail for lack of balance, which the ledger rules out |
+| reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`nox/vyper/tools/check_reentrancy.py`) |
+| a $NOX burn that reverts and freezes verdicts, juror pay, slashing or unlock (review T1, R1) | every burn calls `burn` on the final $NOX, which cannot pause, block an address, run a hook on a transfer or a burn, upgrade or grant a role: its implementation is pinned by code hash (`nox/vyper/tools/final_token_pin.json`, checked by `nox/vyper/tools/deploy_plan.py` final_ok), `_authorizeUpgrade`, `grantRole` and `revokeRole` revert, the EIP-1967 admin slot is zero, and the code holds no pause, unpause or blacklist selector (read on a fork of mainnet at block 26,578,595: proxy `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, implementation `0x961df76e76c4455fb7580a5e0330f03e4c07d409`, runtime keccak `0x0cb18d0d931a64a2ca90f2a3807178fe419d3fb1d5809a47b5f222a6c09717d6`; source `NOXTokenFinal.sol` in NON-OS/SmartContracts); a burn can only fail for lack of balance, which the ledger rules out |
 | a token callback in the middle of the proof bounty verdict | the unsealed failed-jury fee is burned by an external call before the bounty closes; this holds because the token is the fixed $NOX with no callback and `onVerdict` is `@nonreentrant` |
 | rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |
 | a payout recipient that reverts or burns gas in the shielded pool | payouts pass 2,300 gas for ETH (the recipient has that and the stipend of a call with value) and 60,000 for the token, and a failed payout becomes a credit; `claim` then pays it with 100,000 gas |

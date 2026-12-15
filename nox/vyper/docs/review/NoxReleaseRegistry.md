@@ -1,6 +1,6 @@
 # Internal review: NoxReleaseRegistry
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: `registry_challenges.vy`, `reproduced` in `registry_anchors.vy`, the claim state in `registry_state.vy` |
-| Files | `src/NoxReleaseRegistry.vy`, `registry_state.vy`, `registry_anchors.vy`, `registry_challenges.vy` (484 lines), and how `NoxMachineBond` reads `reproduced` |
+| Files | `nox/vyper/src/NoxReleaseRegistry.vy`, `registry_state.vy`, `registry_anchors.vy`, `registry_challenges.vy` (484 lines), and how `NoxMachineBond` reads `reproduced` |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `docs/specification-releases.md` |
+| Specification | `nox/vyper/docs/specification-releases.md` |
 | Tests | `tests/test_registry.py`, `tests/test_registry_challenge.py`, `tests/test_registry_rechallenge.py`, `tests/test_market_invariant.py` |
 | Audit-scope questions | 1, 2, 5 |
 

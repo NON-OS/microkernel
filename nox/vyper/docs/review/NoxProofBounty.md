@@ -1,6 +1,6 @@
 # Internal review: NoxProofBounty
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: `proof_judging.vy` and the jury gate in `proof_claims.vy` |
-| Files | `src/NoxProofBounty.vy`, `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy` (742 lines) |
+| Files | `nox/vyper/src/NoxProofBounty.vy`, `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy` (742 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `docs/specification-proof-bounty.md` |
+| Specification | `nox/vyper/docs/specification-proof-bounty.md` |
 | Tests | `tests/test_bounty.py`, `tests/test_bounty_invariant.py`, `tests/test_differential_bounty.py`, `tests/test_fork_market.py` |
 | Audit-scope questions | 1, 2, 7 |
 
@@ -80,7 +80,7 @@ slashed machine returns).
 
 ### P6 (Note) No cap
 
-The bounty holds whatever is posted; `docs/threat-model.md` states it.
+The bounty holds whatever is posted; `nox/vyper/docs/threat-model.md` states it.
 Rewards are paid only by the rules above.
 
 ### P7 (Note) Pairing and reentry

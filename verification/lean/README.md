@@ -35,7 +35,7 @@ models only, level 3 in `REFINEMENT.md`, which lists which is which.
 | `Paging.meet_is_glb` / `subset_antisymm` | Verus `page_permissions.rs` (`permission_subset_is_monotonic`) |
 | `PagingGlobal.user_never_global` / `user_entry_never_survives_switch` | Verus `page_global.rs` (bit ops); `userland/kernel_proofs` `user_not_global` over both encoders; extracted `PolicyRefinement.extracted_user_page_never_global` |
 | `Authorization.denied_below` / `subsumes_trans` | `userland/kernel_proofs` cap-table (contrapositive of `allow_monotone`) |
-| `Spawn.only_attested_capsules_run` | `src/security/capsule_attest` `#[must_use]` gate + `src/kernel_core/.../attest_gate.rs` (admit only on Ok) |
+| `Spawn.only_attested_capsules_run` | `src/security/capsule_attest` `#[must_use]` gate + `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs` (admit only on Ok) |
 | `BootImage.accepted_region_stays_in_bounds` / `an_escaping_region_is_rejected` | `nonos-bootloader/boot_proofs` footer parser (Kani total + ~125k crafted footers) |
 | `Loader.accepted_table_inside_file` / `truncated_header_rejected` | `userland/kernel_proofs` `elf_tests.rs` (`program_header_table_never_overflows_or_escapes_the_file`) |
 | `Syscall.decode_is_total` / `known_ids_round_trip` | `userland/kernel_proofs` (`syscall_decode_is_total`, `syscall_id_decode_and_registry_agree_for_all_ids`, Kani all u64) |

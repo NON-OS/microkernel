@@ -27,7 +27,7 @@ what is inherited, and what is not proven.
    semantics.
 7. **[recursion.md](recursion.md)** - verifying FRI inside a STARK: the
    fused monolith, wiring, aggregation; builds on the deep map in
-   `src/air/README.md`.
+   `stark-attest/crates/stark-core/src/air/README.md`.
 8. **[security.md](security.md)** - every claim with its honest status:
    INHERITED, TESTED, DESIGNED, or NOT PROVEN.
 

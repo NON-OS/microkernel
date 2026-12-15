@@ -1,6 +1,6 @@
 # Release check
 
-`tools/run_tests.sh` runs every test file; the suites below need a
+`nox/vyper/tools/run_tests.sh` runs every test file; the suites below need a
 node or an RPC endpoint and skip without one. A release is not cut until
 each has run, with the result recorded in the table at the end.
 
@@ -19,12 +19,12 @@ signed quote passes and each altered quote is refused. On prague, which
 has none, it checks that the same signed quote is refused.
 
 The fork suite deploys the thirteen contracts on the live $NOX as
-`tools/deploy_plan.py` plans them, passes the self-check, and buys a paid
+`nox/vyper/tools/deploy_plan.py` plans them, passes the self-check, and buys a paid
 listing with $NOX from a holder, twice: with and without the
 final-implementation checks of the plan. Every fork test reads block
 26,578,595 unless `NOX_FORK_BLOCK` names another (`tests/fork.py`), a block
 after the final implementation (upgrade block in
-`tools/final_token_pin.json`, `deployed.upgrade_block`). On a block before
+`nox/vyper/tools/final_token_pin.json`, `deployed.upgrade_block`). On a block before
 it the checked run skips unless `NOX_FINAL_BIN` names the creation code of
 the final implementation. A transport fault (refused or dropped
 connection, timeout, JSON-RPC error) is printed as an RPC fault and the
@@ -47,7 +47,7 @@ port (chain 31337, osaka, the fork block above), runs the ten flows of
 `devnet-flows.md` on it with a swtpm as the TPM, and stops it.
 
 The deploy rehearsal test starts an anvil fork the same way and runs
-`tools/deploy_rehearsal.py` on it: the runbook of
+`nox/vyper/tools/deploy_rehearsal.py` on it: the runbook of
 `docs/nox/mainnet-deploy.md`, its thirteen `cast` lines sent to the local
 node with the deployer impersonated, and the checks on each side.
 

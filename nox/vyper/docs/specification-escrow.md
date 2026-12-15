@@ -42,7 +42,7 @@ A chunk is proven bad when its 1024-byte cipher chunk leaf
 uint64 i, plainHash))` is under `chunkRoot` by `leafProof` (pairs hashed
 sorted), `i * 1024 < contentLen`, and `c` XOR the keystream words
 `keccak256(abi_encode(key, uint64 i, uint32 j))` does not hash to
-`plainHash` (`src/escrow_chunk.vy`).
+`plainHash` (`nox/vyper/src/escrow_chunk.vy`).
 
 The deposit address of an order is `CREATE2(escrow, orderId,
 FORWARDER_INITCODE_HASH)`, where the hash is of Vyper

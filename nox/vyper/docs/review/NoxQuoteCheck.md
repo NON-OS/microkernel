@@ -1,6 +1,6 @@
 # Internal review: NoxQuoteCheck
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: only how `bond_admit.vy` calls `check` (Q5, Q7); the parser, the fold and BLAKE3 were not read again |
-| Files | `src/NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` (368 lines) |
+| Files | `nox/vyper/src/NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` (368 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `docs/specification-verifier.md` (`check`); the kernel binding in `src/security/attest_doc` |
+| Specification | `nox/vyper/docs/specification-verifier.md` (`check`); the kernel binding in `src/security/attest_doc` |
 | Audit-scope questions | 4, 5 |
 
 ## Method
@@ -60,7 +60,7 @@ Tests: `test_the_bond_folds_exactly_what_the_kernel_folds`,
 The check calls the EIP-7951 precompile. On a chain without it the call
 returns no output and every quote is refused, never accepted
 (`test_a_chain_without_the_precompile_refuses`; `test_anvil_quote.py`
-on osaka and prague, `docs/release-check.md`). A deployment chain must
+on osaka and prague, `nox/vyper/docs/release-check.md`). A deployment chain must
 have the Osaka rules; mainnet and Sepolia do since Fusaka.
 
 ### Q4 (Note) High-s signatures pass

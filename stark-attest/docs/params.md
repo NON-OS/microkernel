@@ -1,6 +1,6 @@
 # The parameter authority
 
-`src/attest_params.rs` is the shortest file in the crate and the one a reviewer
+`stark-attest/crates/stark-core/src/attest_params.rs` is the shortest file in the crate and the one a reviewer
 should read first, because every attestation prover and verifier in every
 consumer reads its four constants, and the whole security story hangs on them
 agreeing everywhere.

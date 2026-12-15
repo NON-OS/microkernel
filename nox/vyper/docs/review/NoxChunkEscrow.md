@@ -1,6 +1,6 @@
 # Internal review: NoxChunkEscrow
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -8,9 +8,9 @@ independent audit. The contracts have received no third-party audit.
 | Item | Value |
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
-| Files | `src/NoxChunkEscrow.vy`, `src/NoxDepositForwarder.vy`, `src/escrow_chunk.vy` (617 lines), and the parts of `nox_flow.vy`, `settle_ledger.vy`, `settle_pools.vy` and `fee_split.vy` the escrow initializes |
+| Files | `nox/vyper/src/NoxChunkEscrow.vy`, `nox/vyper/src/NoxDepositForwarder.vy`, `nox/vyper/src/escrow_chunk.vy` (617 lines), and the parts of `nox_flow.vy`, `settle_ledger.vy`, `settle_pools.vy` and `fee_split.vy` the escrow initializes |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `formal/Formal/Nox/Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`, `Forwarder.lean`; `docs/specification-escrow.md` |
+| Specification | `formal/Formal/Nox/Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`, `Forwarder.lean`; `nox/vyper/docs/specification-escrow.md` |
 | Audit-scope questions | 1, 2, 7, 10, 11 |
 
 ## Method
@@ -58,7 +58,7 @@ of a pair, so no race decides the outcome. Tests:
 
 `deliver` logs the key and `keyOf` returns it. Anyone holding the cipher
 package decrypts it once the order is delivered. This is stated in
-`docs/threat-model.md`; the OS makes each order under a fresh key. A
+`nox/vyper/docs/threat-model.md`; the OS makes each order under a fresh key. A
 seller who reuses a key across orders opens all of them at the first
 delivery.
 

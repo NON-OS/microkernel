@@ -95,7 +95,7 @@ What it does so far, on the booting core:
   pages, its arguments and the Apple tree (Loader Data) and the
   framebuffer (Reserved), each rounded out to pages; everything else in
   DRAM Reserved.
-- `src/stage.rs`: the steps in order. With no kernel carried it stops after
+- `src/stage/run.rs`: the steps in order. With no kernel carried it stops after
   writing the tree of the kernel with the MMU off again, status 0x50. Carrying
   one, it first copies the image into the arena, which is sized to hold
   it, and from then on reads only that copy: the copy is what is checked,

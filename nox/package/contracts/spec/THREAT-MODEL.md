@@ -3,7 +3,7 @@
 Written from the side of the attacker. Each attack names who makes it, what it
 tries, what in the code stops it, the tests that show it, and what is left.
 Each test is under `test/`; `forge test --match-test <name>` runs it, and
-`tools/named_tests.py` fails if a test named here does not exist.
+`nox/package/contracts/tools/named_tests.py` fails if a test named here does not exist.
 
 ## Assets
 

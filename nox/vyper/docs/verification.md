@@ -80,20 +80,20 @@ The invariant suites use Hypothesis stateful machines on titanoboa:
 (`tests/conftest.py`, `runs`); `SHIELD_EXAMPLES=N` sets the last. A failure
 replays with the same `NOX_DEEP` and `--hypothesis-seed`. The nightly
 depth of the seven deep suites also runs as a grid of small chunks
-(`tools/fuzz_grid.py`); its results and log hashes are in
-`docs/fuzz-results.md`. echidna and medusa are not used.
+(`nox/vyper/tools/fuzz_grid.py`); its results and log hashes are in
+`nox/vyper/docs/fuzz-results.md`. echidna and medusa are not used.
 
 ## Halmos checks
 
 halmos runs on the bytecode in `symbolic/src/VyperBytecode.sol`, which
-`tools/gen_bytecode.py` writes from the pinned compiler (`--check`
+`nox/vyper/tools/gen_bytecode.py` writes from the pinned compiler (`--check`
 compares). The checks are in `symbolic/test/Ledger.t.sol` (fee split,
 cap, privilege, on `tests/harness/ledger_harness.vy`) and
 `symbolic/test/BondReward.t.sol` (slash shares, on
 `tests/harness/bond_reward_harness.vy`, bonds below 2^64) and
 `symbolic/test/BountyShare.t.sol` (the equal shares of the proof bounty, on
 `tests/harness/proof_share_harness.vy`) and `symbolic/test/ProofAnchor.t.sol`
-(on `src/NoxProofAnchor.vy` itself).
+(on `nox/vyper/src/NoxProofAnchor.vy` itself).
 
 ```sh
 tools/run_halmos.sh
@@ -104,7 +104,7 @@ on the default solver of halmos; the three share checks run with
 `--storage-layout generic --loop 4` and fail if a loop is left
 unexplored, and `check_first_anchor_kept` with `--storage-layout
 generic`. The three split bounds and `check_slash_two_covered` run under
-`tools/halmos_solver.sh` (below).
+`nox/vyper/tools/halmos_solver.sh` (below).
 
 | Check | Property | Lean |
 |---|---|---|
@@ -138,7 +138,7 @@ The split bounds and the slash coverage checks multiply and divide 256-bit
 words. On the default solver of halmos each times out; bitwuzla, run by
 hand, passed the team and creators bounds and gave no result on the
 others. Read as integers the same claims are linear, or nearly so.
-`tools/halmos_solver.sh` is the solver command of these checks. halmos
+`nox/vyper/tools/halmos_solver.sh` is the solver command of these checks. halmos
 first asks about a path with multiplication and division left as unknown
 functions; that question goes to yices, as by default. When the answer
 needs them halmos asks again with both defined, and that question goes to
@@ -147,7 +147,7 @@ binaries are the ones halmos 0.3.3 pins (z3 4.12.6, yices 2.6.4). The four
 checks pass in under a second each.
 
 A solver that answered unsat to everything would pass them too, so
-`tools/run_halmos.sh` also runs two controls, false claims on the same
+`nox/vyper/tools/run_halmos.sh` also runs two controls, false claims on the same
 bytecode under the same solver command:
 
 | Control | False claim | Required |

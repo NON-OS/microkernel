@@ -4,7 +4,7 @@ Each invariant names the tests that hold it. Every test is under `test/`;
 `forge test --match-test <name>` runs one. Invariant tests (`invariant_*`)
 run the stateful fuzzer of the forge through the handlers in `test/invariant/`,
 which call the external functions at random and move time.
-`tools/named_tests.py` fails if a test named on this page does not exist.
+`nox/package/contracts/tools/named_tests.py` fails if a test named on this page does not exist.
 
 ## Core contracts
 
@@ -13,8 +13,8 @@ which call the external functions at random and move time.
 | I1 Bond solvency | `NOX.balanceOf(bond)` = sum of bonds + sum of credit + undistributed reward dust | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits` |
 | I2 Settlement solvency | `NOX.balanceOf(settlement)` = `held` + `pooled` + `totalCredit`, with `held` the open channels, escrowed prices, open bounties and dispute deposits | `invariant_settlementBalanceSheet` |
 | I3 No mint | no contract raises the NOX supply or holds more NOX than was transferred in | `invariant_noMint` |
-| I4 Pull only | NOX leaves a contract only through `withdrawCredit` (all five) or `claimPool`, each paying at most the recorded balance of the caller and zeroing it first | `tools/pull_only.py`, `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` |
-| I5 Fee cap | `fee <= amount * 1000 / 10000`; the treasury, creator and work parts sum exactly to the fee | `check_feePartsSumExactlyToTheFee`, `check_theFeeIsAtMostATenthUnderTheCap`, `tools/fee_cap_proof.py`, `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` |
+| I4 Pull only | NOX leaves a contract only through `withdrawCredit` (all five) or `claimPool`, each paying at most the recorded balance of the caller and zeroing it first | `nox/package/contracts/tools/pull_only.py`, `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` |
+| I5 Fee cap | `fee <= amount * 1000 / 10000`; the treasury, creator and work parts sum exactly to the fee | `check_feePartsSumExactlyToTheFee`, `check_theFeeIsAtMostATenthUnderTheCap`, `nox/package/contracts/tools/fee_cap_proof.py`, `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` |
 | I6 Fee change | `feeBps` and the parameters of the bond change only by a call from the timelock | `testFuzz_onlyTheTimelockChangesTheFee`, `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock`, `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` |
 | I7 Pool exhaustion | per epoch and pool, the sum claimed is at most the pot, and no account claims twice | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder`, `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` |
 | I8 Lock bound | for every machine, `locked <= bond` | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits`, `test_locksNeedFreeBondAnActiveMachineAndALocker` |

@@ -1,6 +1,6 @@
 # Internal review: NoxJury
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: `NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `draw` in `jury_verdict.vy`, and the bond draw (`bond_draw.vy`, `seat`, `drawable`, `prune`) |
-| Files | `src/NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `jury_seats.vy`, `jury_votes.vy`, `jury_verdict.vy`, `jury_appeal.vy` (752 lines), and the bond views and calls it uses (`seatLock`, `drawWeight`, `sample`, `drawable`, `seat`, `prune`, `drawCounts`, `forfeit`, `ownerOf`, `operatorOf`) |
+| Files | `nox/vyper/src/NoxJury.vy`, `jury_state.vy`, `jury_draw.vy`, `jury_seats.vy`, `jury_votes.vy`, `jury_verdict.vy`, `jury_appeal.vy` (752 lines), and the bond views and calls it uses (`seatLock`, `drawWeight`, `sample`, `drawable`, `seat`, `prune`, `drawCounts`, `forfeit`, `ownerOf`, `operatorOf`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `formal/Formal/Nox/Jury.lean`, `DrawEpoch.lean`, `DrawCap.lean`, `DrawCount.lean`; `docs/specification-jury.md` |
+| Specification | `formal/Formal/Nox/Jury.lean`, `DrawEpoch.lean`, `DrawCap.lean`, `DrawCount.lean`; `nox/vyper/docs/specification-jury.md` |
 | Audit-scope questions | 1, 2, 6 |
 
 ## Method

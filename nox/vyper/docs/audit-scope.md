@@ -6,7 +6,7 @@ what is excluded. None of the contracts has been audited.
 ## In scope
 
 Every file in `nox/vyper/src`, compiled with the Vyper release pinned in
-`nox/vyper/compiler.lock` (0.4.3, by wheel hash). `tools/audit_scope.py`
+`nox/vyper/compiler.lock` (0.4.3, by wheel hash). `nox/vyper/tools/audit_scope.py`
 writes the table below from the tree: each file is in exactly one area,
 and its lines are counted with `wc -l`. A module used by several
 contracts is counted in the area of the one it was written for
@@ -32,12 +32,12 @@ uses `settle_ledger.vy`, `settle_pools.vy` and `fee_split.vy`).
 | interfaces | `INoxBountyBond.vyi`, `INoxBountyJury.vyi`, `INoxJuryBond.vyi`, `INoxJuryOpen.vyi`, `INoxMachineBond.vyi`, `INoxRegistryBond.vyi`, `INoxTpmBond.vyi`, `INoxV4Openings.vyi`, `IVerdictSink.vyi` | 806 |
 | all | 76 files | 9,953 |
 
-The sha256 of `docs/audit-freeze.sha256` is `5ae4e8b7a87ca0085b4de40b1ca3e6be69c15ee9bf72843022fc31c0dd60f0dd`.
+The sha256 of `nox/vyper/docs/audit-freeze.sha256` is `5ae4e8b7a87ca0085b4de40b1ca3e6be69c15ee9bf72843022fc31c0dd60f0dd`.
 <!-- audit_scope.py: end -->
 
 ## The freeze
 
-`docs/audit-freeze.sha256` holds the sha256 of every file of the set. An
+`nox/vyper/docs/audit-freeze.sha256` holds the sha256 of every file of the set. An
 auditor checks a tree against it from `nox/vyper`:
 
 ```sh
@@ -50,10 +50,10 @@ sources, so a change to the audited set shows in the diff of this page.
 
 Also in scope:
 
-- `tools/deploy_plan.py`: the thirteen creation transactions, the token
+- `nox/vyper/tools/deploy_plan.py`: the thirteen creation transactions, the token
   checks (decimals, supply bound, final implementation against
-  `tools/final_token_pin.json`) and the read-only self-check.
-- `tools/shield_plan.py`: the creation transaction of the shielded pool and
+  `nox/vyper/tools/final_token_pin.json`) and the read-only self-check.
+- `nox/vyper/tools/shield_plan.py`: the creation transaction of the shielded pool and
   its self-check.
 
 ## Questions for the auditors

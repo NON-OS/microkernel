@@ -2,7 +2,7 @@
 
 A reward for work a jury re-checks: either a proof of a sealed Lean
 statement (`lake build` and `check_axioms`), or a solution to tests sealed
-to the drawn jurors. Source: `src/NoxProofBounty.sol` and `src/proof/`.
+to the drawn jurors. Source: `nox/package/contracts/src/NoxProofBounty.sol` and `src/proof/`.
 It is a client of NoxMachineBond and NoxJury, fixed in both at
 construction. Its invariants (P1 to P25) are in
 [INVARIANTS.md](INVARIANTS.md).
@@ -76,6 +76,6 @@ paused. There is no cap on what it holds.
 
 ## Interface
 
-`src/interfaces/INoxProofBounty.sol`; ABI `nox/package/abi/NoxProofBounty.json`,
+`nox/package/contracts/src/interfaces/INoxProofBounty.sol`; ABI `nox/package/abi/NoxProofBounty.json`,
 storage layout `nox/package/layout/NoxProofBounty.json`, both written by
-`tools/export.py`.
+`nox/package/contracts/tools/export.py`.

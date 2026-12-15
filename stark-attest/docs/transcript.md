@@ -1,6 +1,6 @@
 # The transcript
 
-`src/transcript.rs` is the Fiat-Shamir heartbeat: it turns an interactive
+`stark-attest/crates/stark-core/src/transcript.rs` is the Fiat-Shamir heartbeat: it turns an interactive
 protocol into a non-interactive one by deriving every verifier challenge from
 a running hash of everything the prover has committed so far. Get this wrong
 and soundness dies quietly, so the design is minimal and inspectable.

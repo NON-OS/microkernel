@@ -1,6 +1,6 @@
 # Internal review: NoxListingRegistry
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -8,7 +8,7 @@ independent audit. The contracts have received no third-party audit.
 | Item | Value |
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
-| Files | `src/NoxListingRegistry.vy` (178 lines) |
+| Files | `nox/vyper/src/NoxListingRegistry.vy` (178 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Tests | `tests/test_listing_registry.py` (23), `tests/test_listing_invariant.py` |
 
@@ -32,7 +32,7 @@ so any active machine may publish first under any publisher key, and
 binds the `(listingId, releaseId)` pair to itself; the publisher is then
 refused for that pair ("other bond"), and a withdrawal by the squatter
 is final. Release ids follow from predictable version strings, so pairs
-can be taken before the publisher publishes. `docs/threat-model.md`
+can be taken before the publisher publishes. `nox/vyper/docs/threat-model.md`
 states this and the rule readers apply: a row counts only when its hash
 matches a document the publisher signed and, for a Work sale, its
 machine is the one the work listing commits to. For other settle modes a

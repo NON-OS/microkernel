@@ -2,7 +2,7 @@
 
 The agent loop with a theorem as the sealed test. Each project is one theorem
 about extracted code: its statement is sealed in `tests/sealed/test_proof.sh`,
-the agent may write only `src/Proof.lean`, and Lean is the only judge. The
+the agent may write only `Proof.lean` in `src/`, and Lean is the only judge. The
 proof must check against the extraction library and prove exactly the sealed
 statement, with no `sorry`, no `admit` and no axiom beyond `propext`,
 `Classical.choice` and `Quot.sound`. No model reviews it (`--reviewer sealed`).

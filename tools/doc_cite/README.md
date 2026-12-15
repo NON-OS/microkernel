@@ -7,8 +7,8 @@ now.
 | Form | Example | Checked |
 |---|---|---|
 | symbol link | [`src/syscall/abi/tag.rs:23`](../../src/syscall/abi/tag.rs#L23 "tag4") | the file exists, the lines exist, and the lines hold the name in the title |
-| line cite | `src/x.rs:42` or `src/x.rs:42-50` | the file and the lines exist |
-| file reference | text or `src/x.rs` | the file exists |
+| line cite | `src/syscall/abi/tag.rs:23` or `src/syscall/abi/tag.rs:20-25` | the file and the lines exist |
+| file reference | text or `src/syscall/abi/tag.rs` | the file exists |
 
 A link whose text is one identifier in backticks and has no title names
 that identifier. A path in backticks counts only when its first part is a

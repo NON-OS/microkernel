@@ -1,6 +1,6 @@
 # Internal review: NoxMachineBond
 
-Internal code review. See `docs/audit-scope.md` for the scope of an
+Internal code review. See `nox/vyper/docs/audit-scope.md` for the scope of an
 independent audit. The contracts have received no third-party audit.
 
 ## Scope
@@ -9,9 +9,9 @@ independent audit. The contracts have received no third-party audit.
 |---|---|
 | Pass | the first pass, on the sources before this tree was published |
 | Re-read | a second pass, before this tree was published: `bond_admit.vy`, `bond_draw.vy`, `bond_state.vy` (draw weight, seats, the epoch record), `bond_exit.vy` (`requestExit`, `withdrawBond`), `bond_slash.vy` (`slashFor`), and the seat and prune functions of `NoxMachineBond.vy` |
-| Files | `src/NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` (the quote path `bond_tpm.vy`, `bond_blake3.vy` and `NoxQuoteCheck.vy` has its own review) |
+| Files | `nox/vyper/src/NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` (the quote path `bond_tpm.vy`, `bond_blake3.vy` and `NoxQuoteCheck.vy` has its own review) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `formal/Formal/Nox/Bond.lean`, `BondLedger.lean`, `Reward.lean`, `DrawEpoch.lean`, `DrawCap.lean`; `docs/specification-bond.md` |
+| Specification | `formal/Formal/Nox/Bond.lean`, `BondLedger.lean`, `Reward.lean`, `DrawEpoch.lean`, `DrawCap.lean`; `nox/vyper/docs/specification-bond.md` |
 | Audit-scope questions | 1, 2, 5, 6, 7 |
 
 ## Method

@@ -18,7 +18,7 @@ the final constant. A prover who committed to something far from low-degree
 gets caught at each query with probability bounded by the proximity gap;
 queries compound independently.
 
-`src/fri/domain.rs` builds the evaluation domains from the field `2^32`
+`stark-attest/crates/stark-core/src/fri/domain.rs` builds the evaluation domains from the field `2^32`
 two-adic subgroup; `fold.rs` is the fold; `prove.rs`/`verify.rs` the
 protocol; `types.rs` the proof shape.
 

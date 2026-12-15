@@ -14,14 +14,14 @@ compiled with Vyper 0.4.3, pinned by wheel hash in `compiler.lock`.
   the proxy rule: each deposit address of `NoxChunkEscrow` is an EIP-1167
   clone that delegates to `NoxDepositForwarder`, whose code the escrow
   checks byte for byte at construction and whose address is an immutable;
-  no call changes what a clone runs (`tools/check_no_privilege.py` admits
+  no call changes what a clone runs (`nox/vyper/tools/check_no_privilege.py` admits
   `create_minimal_proxy_to` only of a paired immutable, with a salt and no
   value).
 - Payouts are pulled. A contract credits an address, and only that address
   withdraws its credit, to any recipient it names.
 - Every external function that reaches an external call other than a
   static call is `@nonreentrant`.
-- Token movements go through `src/nox_flow.vy`. The forwarder `allow`
+- Token movements go through `nox/vyper/src/nox_flow.vy`. The forwarder `allow`
   approves the escrow and moves nothing; the escrow then pulls through
   `nox_flow.vy`. `pull` and `send` refuse a
   zero amount (`"zero amount"`), a call returning false (`"transfer
@@ -35,9 +35,9 @@ The constants in the tables of those pages are those of the source files; `grep
 
 ## The set
 
-`tools/deploy_plan.py` deploys thirteen contracts in this order, each
+`nox/vyper/tools/deploy_plan.py` deploys thirteen contracts in this order, each
 constructor checking its pairing with the others. `NoxShieldPool` is
-deployed on its own by `tools/shield_plan.py`.
+deployed on its own by `nox/vyper/tools/shield_plan.py`.
 
 | # | Contract | Holds | Constructor checks |
 |---|---|---|---|

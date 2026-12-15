@@ -104,7 +104,7 @@ The riscv64 kernel needed an arm in each multi-arch dispatch it reached:
 
 The two backend selectors were six `cfg(target_arch)` lines each, in
 `memory/mmio/ordering/backend.rs` and `memory/dma/coherency/backend.rs`. They
-moved into `src/arch/common/mmio_order.rs` and `src/arch/common/dma_sync.rs`, with each
+moved into `src/arch/common/mmio_order.rs` and a `dma_sync.rs` beside it (since removed: nothing used it), with each
 the body of the architecture under `src/arch/<arch>/`. The two files outside `src/arch`
 now re-export with no cfg. The count is 215: the subsystem selectors moved
 under `src/arch`, as the paragraph above says they must to leave the count.
@@ -148,8 +148,8 @@ gates, none an arch-leak:
 - the aarch64 loader seed: `kernel_core/init/entry/mod.rs` and
   `init_core_services.rs` (2), with one gone from `init_vm_and_protection.rs`;
 - x86_64 gates: the entry speculation work in
-  `security/hardening/speculation/boundary.rs` (two more) and its re-export in
-  `speculation/mod.rs` (1, with two gone from `security/mod.rs`), and the CPU
+  `src/security/hardening/speculation/boundary.rs` (two more) and its re-export in
+  `speculation/mod.rs` (1, with two gone from `src/security/mod.rs`), and the CPU
   index from IA32_TSC_AUX in `smp/cpu_id.rs` and `smp/init/bsp.rs` (2);
 - one gone from `drivers/pci/config/mod.rs`.
 

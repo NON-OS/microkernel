@@ -117,7 +117,7 @@ not boot, the City does not open, a line does not come or a check fails.
     python3 -m unittest discover -s tools/nonos_city_gate -t tools -p 'test_*.py'
 
 They read the lines in the form the capsule writes them
-(`src/city/frametime.rs`, `src/city/recorder_lines.rs`,
-`src/city/agora_lines.rs`) and check the
+(`userland/capsule_city/src/city/frametime.rs`, `userland/capsule_city/src/city/recorder_lines.rs`,
+`userland/capsule_city/src/city/agora_lines.rs`) and check the
 arithmetic and the refusals. The static checks and the flake checks
 run them.

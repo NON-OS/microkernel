@@ -10,7 +10,7 @@ of these files is committed:
 | `root.der` | the self-signed P-256 root, CN `NONOS-std-tls-proof-throwaway-root` |
 | `leaf.der` | the one leaf it signs, for `tls-proof.std.nonos.test`, serverAuth, not a CA |
 | `leaf-key.throwaway.der` | the private key of the leaf, PKCS#8 DER |
-| `userland/capsule_spawn_proof/src/tls_root.der` | the capsule copy of `root.der`, compiled in by its `std-tls-chain` feature |
+| `tls_root.der` in `userland/capsule_spawn_proof/src/` | the capsule copy of `root.der`, compiled in by its `std-tls-chain` feature |
 
 `generate.py` writes all four; `serve.py` is the host end: TLS 1.3, the leaf
 and root, a 64 KiB answer. The key of the root is never written: nothing needs to
