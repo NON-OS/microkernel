@@ -12,7 +12,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `.keys/` | Committed public keys; seeds and private keys are ignored [`.keys/.gitignore:2`](../../.keys/.gitignore#L2 "seed") | 2 | 6 | none |
 | `abi/` | The published ABI: syscalls, capability bits, manifests, schemas, wire and NOX formats [`abi/syscalls.toml:1`](../../abi/syscalls.toml#L1 "desc") | 32 | 5,823 | none |
 | `adr/` | Architecture decision records, each with its status and date [`adr/0001-toolkit-design-system.md:3`](../../adr/0001-toolkit-design-system.md#L3 "Status") | 68 | 7,287 | none |
-| `assets/` | The banner image the top README shows [`README.md:3`](../../README.md#L3 "banner") | 1 | 3,248 | none |
+| `assets/` | The badges the top README shows [`README.md:9`](../../README.md#L9 "badges"), and the banner image | 6 | 3,253 | none |
 | `audit/` | The draft security bug bounty policy [`audit/bug-bounty.md:1`](../../audit/bug-bounty.md#L1 "bounty") | 1 | 248 | none |
 | `benchmarks/` | The public benchmark evidence root [`benchmarks/README.md:3`](../../benchmarks/README.md#L3 "This") | 284 | 7,318 | [README](../../benchmarks/README.md) |
 | `docs/` | The documentation tree [`docs/README.md:3`](../../docs/README.md#L3 "private") | 1,258 | 499,979 | [README](../../docs/README.md) |

@@ -51,6 +51,9 @@ mode, 1280x800, whatever the display size; the kernel and desktop frames are
 Every PNG is byte for byte the frame the runner took. The two desktop frames
 are re-encoded from PNG to JPEG at quality 90 to keep the tree small, so their
 hashes differ from the runner record.
+The front page image, [`hero.jpg`](../hero.jpg) (`6bbc2620ba652398`), is a02 with a03 laid over it
+on a dark background with a teal glow; both frames are scaled and given rounded
+corners, a thin outline and a shadow, with nothing drawn over what they show.
 
 ## What a reader should know
 

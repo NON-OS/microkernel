@@ -1,27 +1,26 @@
 <div align="center">
 
-![NØNOS · Privacy. Proofs. Software.](assets/banner.png)
+<h1>NØNOS</h1>
 
-**The private operating system for AI, on hardware the person owns.**
+**The private operating system for AI.**
 
-A capability microkernel in Rust. Post-quantum signatures, Nym and Tor by default, nothing kept
-unless the person installs. Models on the CPU through Tide, agents that build software against
-sealed tests, and an Agora where builders sell their work for NOX.
+On hardware the person owns. A capability microkernel in Rust, post-quantum signatures, Nym by default and Tor the alternative, nothing kept unless the person installs.
 
-[Documentation](docs/README.md) · [Install](docs/README-user.md) ·
-[What is new in 0.9.4](docs/release/0.9.4-what-is-new/README.md) ·
-[Security model](docs/README-security-reviewer.md) · [Report a flaw](SECURITY.md)
+<a href="docs/release/0.9.4-gates.md"><img src="assets/badges/release.svg" alt="release: 0.9.4 pre-release"></a> <a href="LICENSE"><img src="assets/badges/license.svg" alt="license: AGPL-3.0"></a> <a href="src"><img src="assets/badges/kernel.svg" alt="kernel: Rust"></a> <a href="docs/release/0.9.4/formal.md"><img src="assets/badges/proofs.svg" alt="Lean 4: 0 sorry"></a> <a href="src/security/nonos_id_cert/policy.rs#L28-L29"><img src="assets/badges/signatures.svg" alt="signatures: ML-DSA-65 + Ed25519"></a>
+
+<img src="docs/media/hero.jpg" width="100%" alt="The NØNOS desktop, and Files, Editor, Terminal and Processes, from a booted development image">
+
+[Documentation](docs/README.md) · [Install](docs/README-user.md) · [What is new in 0.9.4](docs/release/0.9.4-what-is-new/README.md) ·
+[Security model](docs/README-security-reviewer.md) · [Screenshots](docs/media/shots/README.md)
 
 </div>
+
+<table><tr><td width="33%"><b>Private by default</b><br>Nothing is kept unless the person installs. Nym by default, Tor the alternative, and no silent fallback to a direct route.</td><td width="33%"><b>Least authority</b><br>A capability microkernel: a call without its capability gets EPERM, or SIGSYS outside the manifest, and the spawn gate checks each capsule before it runs.</td><td width="33%"><b>AI on the machine</b><br>Models run on the CPU through Tide. Agents build software against tests sealed before any code exists.</td></tr></table>
 
 > [!IMPORTANT]
 > **0.9.4 is not yet released.** It ships when all 323 [release gates](docs/release/0.9.4-gates.md) pass
 > on one booted image; 2 have passed. No Agora contract is deployed, and nothing here has had an
 > external audit.
-
-![The NØNOS desktop after first-boot setup](docs/media/desktop.jpg)
-
-<p align="center"><a href="docs/media/shots/a01-02-boot-menu-standard_1280x800-b7d972e03056.png"><img src="docs/media/shots/a01-02-boot-menu-standard_1280x800-b7d972e03056.png" width="24%" alt="The boot menu"></a> <a href="docs/media/shots/b04-procs-overview_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b04-procs-overview_1920x1080-b7d972e03056.png" width="24%" alt="Processes"></a> <a href="docs/media/shots/b06-marketplace_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b06-marketplace_1920x1080-b7d972e03056.png" width="24%" alt="Marketplace"></a> <a href="docs/media/shots/b08-browser_1920x1080-b7d972e03056.png"><img src="docs/media/shots/b08-browser_1920x1080-b7d972e03056.png" width="24%" alt="Browser on the mixnet"></a><br>Screenshots of a booted development image: <a href="docs/media/shots/README.md">Section A</a> and <a href="docs/media/shots/apps.md">Section B</a>.</p>
 
 ## At a glance
 
@@ -33,7 +32,7 @@ sealed tests, and an Agora where builders sell their work for NOX.
 | Linux calls served, of 373; the rest refused by name, none unserved | **256** | [Linux personality](docs/release/0.9.4-what-is-new/linux-personality.md) |
 | Languages ported to the NØNOS C library or Rust std | **20** | [Runtimes](docs/release/0.9.4-what-is-new/runtimes-and-compilers.md) |
 | Enrolment of 170 capsules into slot-bound trees, 4 cores | **0.11 s**, was 101 s | [Formal and proofs](docs/release/0.9.4-what-is-new/formal-and-proofs.md) |
-| Lean 4 theorems in `formal/` and `verification/lean`, no `sorry` | **2,560** | [Formal](docs/release/0.9.4/formal.md) |
+| Lean 4 theorems in `verification/lean`, in the proof corpus root, no `sorry` | **1,586** | [Formal, F-2](docs/release/0.9.4/formal.md) |
 | Tide decode against llama.cpp, four x86 classes, KVM guest | **1.12x to 1.55x** | [Measured](docs/userland/tide/measured.md) |
 
 ## The system
