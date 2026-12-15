@@ -86,7 +86,7 @@ def liveN (t : Tables) (p : Nat) : Bool :=
 def maskN (t : Tables) (p : Nat) : Formal.Caps :=
   match t.val[p]? with | some T => T.mask.val | none => 0
 
-/-- **The core tables and clock as the specification state.** -/
+/-- The core tables and clock as the specification state. -/
 def abs (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) :
     Formal.Cap.St :=
   { base with
@@ -206,7 +206,7 @@ theorem descV_of_desc (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (
     rw [absSlot_inj hz'] at hyb
     exact ⟨y, rfl, descV_trans (DescV.child hyb) hza⟩
 
-/-- **Derivation agrees on both sides.** -/
+/-- Derivation agrees on both sides. -/
 theorem desc_abs_iff (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) (t : Tables)
     (c : Std.U64) (y a : SlotRef) :
     Formal.Cap.Desc (abs kd base t c) (absSlot y) (absSlot a) ↔ DescV t y a := by

@@ -7,9 +7,8 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The capability core refines the specification in every reachable state**,
-on the extracted code of `src/capabilities/core`. `Good` collects what the
-refinement needs of a state: the core invariant, at most 4,096 slots per
+The capability core refines the specification in every reachable state.
+`Good` collects what the refinement needs of a state: the core invariant, at most 4,096 slots per
 table (`Table::new`), at most 2^32 tables (pids are `u32`), and every
 capability class the one the platform names. Fresh tables are `Good`
 (`fresh_good`), every call keeps `Good` (`step_good`), and from a `Good`
@@ -44,7 +43,7 @@ theorem classes_from {P : Formal.Cap.Plat} {kd : Std.U8 → Formal.Cap.Kind} {t 
   obtain ⟨y', k', hk', e1, e2, e3⟩ := hf y k hk
   rw [e1, e2, e3]; exact hc y' k' hk'
 
-/-- **Every call keeps a state `Good`.** -/
+/-- Every call keeps a state `Good`. -/
 theorem step_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Tables)
     (clock : Std.U64) (c : Std.U32) (call : capabilities.core.types.Call) (G : Good P kd t)
     (h64 : System.Platform.numBits = 64) :
@@ -53,7 +52,7 @@ theorem step_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : T
   rintro r ⟨I, hs, hf⟩
   exact ⟨I, rows_bound_shape hs G.rows, by rw [hs.1]; exact G.tables, classes_from G.classes hf⟩
 
-/-- **From a `Good` state every call refines the specification.** -/
+/-- From a `Good` state every call refines the specification. -/
 theorem step_refines_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c : Std.U32)
     (call : capabilities.core.types.Call) (G : Good P kd t) (h64 : System.Platform.numBits = 64)
@@ -100,7 +99,7 @@ theorem fresh_lnk {t : Tables} (F : Fresh t) (y : SlotRef) :
       | some l => exact F.links T (List.mem_of_getElem? e) l (List.mem_of_getElem? el)
     · rfl
 
-/-- **Fresh tables are `Good`.** -/
+/-- Fresh tables are `Good`. -/
 theorem fresh_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) {t : Tables}
     (F : Fresh t) : Good P kd t := by
   have hp : ∀ y, parV t y = none := fun y => by unfold parV; rw [fresh_cell F]; rfl

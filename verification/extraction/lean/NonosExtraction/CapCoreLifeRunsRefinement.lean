@@ -7,17 +7,10 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Runs of the core entries stay inside the reachable states (F-6).**
-`runs_reachable`: from a `Ready` kernel state whose abstraction is
-`Formal.Cap.Reachable`, every state a run of core entries (`Runs`,
-CapCoreRunsRefinement.lean) reaches is `Ready` and its abstraction is
-reachable. A successful call is one step (`run_refines`), a refused one
-changes nothing, a mask change is a chain of steps (`set_mask_refines`), a
-join or a leave one step, a close a chain of steps (`close_refines`), and
-`run_ready`, `set_mask_ready`, `join_ready`, `leave_ready` and
-`close_ready` carry `Ready` on; a leave that closes the group is
-`leave_last_runs`. `runs_inv`: the invariants of the
-specification hold of each state.
+Runs of the core entries stay inside the reachable states (F-6). Each kind
+of entry is one step or a chain of steps (`run_refines`,
+`set_mask_refines`, `close_refines`, `leave_last_runs`), and the matching
+`*_ready` lemma carries `Ready` to the next entry.
 -/
 
 import NonosExtraction.CapCoreRunsRefinement
@@ -38,8 +31,8 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.
     (r : Runs P kd base h b' h')
 
 include h64 hslots hkd R hr r in
-/-- **Every state a run of core entries reaches is `Ready`, and its
-    abstraction is a reachable state of the specification.** -/
+/-- From a `Ready` state with a reachable abstraction, every state a run of
+    core entries reaches is `Ready`, and its abstraction is reachable. -/
 theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
     Formal.Cap.Reachable P (absI kd b' (tabs h') h'.ipc h'.clock) := by
   induction r with
@@ -98,7 +91,7 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
       hin e
 
 include h64 hslots hkd R hr r in
-/-- **The invariants of the specification hold along every such run.** -/
+/-- The invariants of the specification hold along every such run. -/
 theorem runs_inv : Formal.Cap.Inv P (absI kd b' (tabs h') h'.ipc h'.clock) ∧
     Formal.Cap.IpcInv P (absI kd b' (tabs h') h'.ipc h'.clock) ∧
     Formal.Cap.SpaceInv (absI kd b' (tabs h') h'.ipc h'.clock) := by

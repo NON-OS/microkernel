@@ -7,17 +7,9 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Badges and labelled confinement through `life::run` (M3).** With
-`run_refines`, two more of the step theorems of the specification hold of the
-extracted `life::run`:
-* `run_badge`: a successful call keeps `Formal.Cap.BadgeInv`, so a badged
-  capability traces back to a mint from an unbadged one, the badge the
-  receiver of a message relies on.
-* `run_label_confined`: under a policy over labels closed under transfer,
-  a call keeps every holding within the policy, new objects labelled by
-  their one holder.
-* `run_obj_integrity`: a call changes no notification word, thread level,
-  memory object or mapping of an existing object, since it is a table call.
+Badges, labelled confinement and object integrity through `life::run`
+(M3): with `run_refines`, three more step theorems of the specification
+hold of the extracted `life::run`.
 -/
 
 import NonosExtraction.CapCoreLifeRunRefinement
@@ -52,14 +44,16 @@ theorem run_step :
   ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).step
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **Badges stay traceable through `life::run`.** -/
+/-- A successful call keeps `Formal.Cap.BadgeInv`, so a badged capability
+    still traces back to a mint from an unbadged one. -/
 theorem run_badge (hinv : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h.clock))
     (B : Formal.Cap.BadgeInv (absI kd base (tabs h) h.ipc h.clock)) :
     Formal.Cap.BadgeInv (absI kd base (tabs h') h'.ipc h'.clock) :=
   Formal.Cap.badge_step hinv B (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e)
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **`life::run` keeps holdings within a labelled policy.** -/
+/-- Under a policy over labels closed under transfer, a call keeps every
+    holding within the policy, new objects labelled by their one holder. -/
 theorem run_label_confined {L : Type} (plab : Formal.Cap.Pid → L) (lab : Formal.Cap.ObjRef → L)
     (pas : L → L → Prop) (hcl : ∀ a b e o, pas a e → pas b e → pas a o → pas b o)
     (hrefl : ∀ l, pas l l) (J : Formal.Cap.IpcInv P (absI kd base (tabs h) h.ipc h.clock))
@@ -72,7 +66,8 @@ theorem run_label_confined {L : Type} (plab : Formal.Cap.Pid → L) (lab : Forma
     (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e) hin hnew hh
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
-/-- **Objects change only on authority over them.** -/
+/-- An existing object that a call changed is held by a process that acts
+    (`Formal.Cap.Acts`) in the state the call starts from. -/
 theorem run_obj_integrity {o : Formal.Cap.ObjRef}
     (hold : (absI kd base (tabs h) h.ipc h.clock).created o ≠ none)
     (hc : Formal.Cap.ObjChanged (absI kd base (tabs h) h.ipc h.clock)
