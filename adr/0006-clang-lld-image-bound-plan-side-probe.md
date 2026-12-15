@@ -47,7 +47,8 @@ check.
   wildcard
   ([`traps.awk:76`](../tools/nonos_native_check/traps.awk#L76 "R_")) and one
   in `.init_array` runs a probe at every start, no section is there past
-  the code, symbol and note ones, and the trap scan of the object reports
+  the code, symbol and note ones, the code ones `AX` and the rest neither
+  written nor run, and the trap scan of the object reports
   exactly the two names. So FILE may
   trap in those two functions more, each held instruction for instruction
   to the object. A repository test finds exactly one `--dev` call, on the
