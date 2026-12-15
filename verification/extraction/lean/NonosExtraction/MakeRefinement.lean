@@ -10,12 +10,13 @@ later version. See <https://www.gnu.org/licenses/>.
 **`core::make` refines `Step.create`** (F-6, F-7), over the extraction of
 `src/capabilities/core/make.rs` with the allocator, the sweep and the
 capability core. `make_refines`: when `make` returns, from `ObjInv` and
-ids `base` records as created only at pairs handed out, an `Ok id` is
+`Created base S` (`MakeCreatedRefinement.lean`), an `Ok id` is
 one specification step labelled `.create` of a fresh id, and a refusal
 leaves the tables and the clock as they were. Either way the
 allocator invariant holds after it, for the pairs handed out before and
-at most the one it handed out, and of the IPC state only the queues
-change, so the IPC abstraction is the one before.
+at most the one it handed out, `Created` holds of the base after it,
+and of the IPC state only the queues change, so the IPC abstraction is
+the one before.
 -/
 
 import NonosExtraction.MakePostRefinement
@@ -40,7 +41,7 @@ theorem make_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       (absI kd base (tabs h) h.ipc h.clock).maskOf pid.val = some m →
       base.made pid.val < P.limitOf m)
     (I : ObjInv h.objects S)
-    (hcr : ∀ o, base.created o ≠ none → ∃ g i, o = idOf g i ∧ i < 65536 ∧ S g i)
+    (hcr : Created base S)
     (hp : pid.val + 1 ≤ Usize.max)
     (e : capabilities.core.make.make h pid key kind dst = ok (res, h')) :
     MakePost P kd base h pid kind dst S res h' := by
@@ -49,7 +50,7 @@ theorem make_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   have hstay : ∀ e', res = .Err e' → h' = h →
       MakePost P kd base h pid kind dst S res h' := by
     rintro e' rfl rfl
-    exact ⟨⟨rfl, rfl⟩, rfl, rfl, S, fun _ _ x => x, I⟩
+    exact ⟨⟨rfl, rfl⟩, rfl, rfl, S, fun _ _ x => x, I, hcr⟩
   unfold capabilities.core.make.make at e
   obtain ⟨b, -, e⟩ := bind_ok_inv e
   cases b with
@@ -73,9 +74,9 @@ theorem make_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     have hP := spec_of (pick_fresh h.objects h.quota pid kind limit S I hp) hpk
     cases r1 with
     | Ok id =>
-      obtain ⟨g, i, hid, hi, -, hn, I1, -⟩ := hP
+      obtain ⟨g, i, hid, hi, hg, hn, I1, -⟩ := hP
       exact hplace { h with objects := o1, quota := q } _ id g i rfl rfl rfl rfl
-        (fun _ _ x => Or.inl x) I1 hid hi hn e
+        (fun _ _ x => Or.inl x) I1 hid hi hg hn (Or.inr ⟨rfl, rfl⟩) e
     | Err _ =>
       obtain ⟨I1, -⟩ := hP
       simp only at I1
@@ -98,14 +99,14 @@ theorem make_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       have hP2 := spec_of (pick_fresh o2 q1 pid kind limit S I2 hp) hpk2
       cases r2 with
       | Ok id =>
-        obtain ⟨g, i, hid, hi, -, hn, I3, -⟩ := hP2
+        obtain ⟨g, i, hid, hi, hg, hn, I3, -⟩ := hP2
         exact hplace { h with objects := o3, quota := q2, ipc := i1, notes := n } _ id g i rfl rfl
-          hi1 rfl (fun _ _ x => Or.inl x) I3 hid hi hn e
+          hi1 rfl (fun _ _ x => Or.inl x) I3 hid hi hg hn (Or.inr ⟨rfl, rfl⟩) e
       | Err _ =>
         obtain ⟨I3, -⟩ := hP2
         simp only [ok.injEq, Prod.mk.injEq] at e
         obtain ⟨rfl, rfl⟩ := e
-        exact ⟨⟨rfl, rfl⟩, hi1, rfl, S, fun _ _ x => x, I3⟩
+        exact ⟨⟨rfl, rfl⟩, hi1, rfl, S, fun _ _ x => x, I3, hcr⟩
 
 #print axioms make_refines
 
