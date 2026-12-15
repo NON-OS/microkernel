@@ -31,11 +31,13 @@
 
 mod items;
 mod keyed;
+mod slept;
 
 use crate::tree::Change;
 
 pub use items::items;
 pub use keyed::keyed;
+pub use slept::slept;
 
 const MARK: &str = "ModuleNotFoundError: No module named '";
 const NAME: &str = "ImportError: cannot import name '";

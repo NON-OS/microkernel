@@ -21,7 +21,7 @@
 
 mod spaced;
 
-use super::absent::{absent, items, keyed};
+use super::absent::{absent, items, keyed, slept};
 use super::applied::Applied;
 use super::closed::closed;
 use super::handler::fresh;
@@ -59,8 +59,8 @@ pub fn red(
     let (said, joined) = (printed(change, report), elsewhere(change, report));
     let (keys, extra, owned) = (keyed(change, report), items(report), owned(change));
     let (hung, held) = (unended(change, report), unreturned(change, report));
-    let (lacks, placed) =
-        (unset(change, report), options(change, report) + &answered(change, report));
+    let lacks = unset(change, report);
+    let placed = options(change, report) + &answered(change, report) + &slept(change, report);
     let (paged, got) = (served(change, report), caught(change) + &boolean(change, report));
     let (refused, missed) = (applied.outside(), applied.told());
     format!(
