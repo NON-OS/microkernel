@@ -48,10 +48,18 @@ pub fn coded(changes: &[Change], report: &str) -> String {
             if handler(&lines, k) != Some(wanted.as_str()) {
                 continue;
             }
+            // A line that sends the status alone is right for some request: the
+            // cause is what brought this one there (41-kv-store, a store made
+            // again for each request, was told to send 200 in place of 404).
+            let advice = match when.is_empty() {
+                true => ", so the cause is what brought the request to it: the branch above \
+                         it or the data that branch reads"
+                    .to_string(),
+                false => format!("{when}. Send {want} where the test wants it"),
+            };
             out.push_str(&format!(
                 "\nThe test wanted {want} for {method} {route} and was answered {got}. In {}, \
-                 line {}, in {wanted}, `{code}` sends {got}{when}. Send {want} where the test \
-                 wants it.\n",
+                 line {}, in {wanted}, `{code}` sends {got}{advice}.\n",
                 c.path,
                 k + 1
             ));
