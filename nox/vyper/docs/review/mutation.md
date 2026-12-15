@@ -9,7 +9,7 @@ The changes: each comparison flipped (`<` and `<=`, `>` and `>=`, `==`
 and `!=`), `+` and `-` swapped, `//` turned into `*`, each integer literal
 raised by one, `and` and `or` swapped, a `not` dropped.
 
-Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
+Run on 2026-12-14 and 2026-12-15 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 
 | Source | Compiled | Tests | Mutants | Invalid | Equivalent | Caught |
 |---|---|---|---:|---:|---:|---:|
@@ -23,6 +23,9 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/bond_admit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_topup_warmup.py`, `test_bond_tpm.py`, `test_bond_register_sender.py`, `test_bond_ek_generation.py`, `test_bond_admit_edges.py` | 30 | 3 | 0 | 26 of 27 |
 | `src/bond_tpm.vy` | NoxQuoteCheck | `test_bond_tpm.py`, `test_bond.py`, `test_bond_blake3.py`, `test_tpm_key_moves.py`, `test_tpm_split_panel.py`, `test_tpm_audit_world.py`, `test_deploy_privilege.py` | 88 | 3 | 0 | 85 of 85 |
 | `src/block_mix.vy` | NoxJury, NoxTpmChallenge | `test_block_mix.py`, `test_block_mix_edges.py`, `test_tpm_audit.py` | 71 | 0 | 0 | 64 of 71 |
+| `src/bond_state.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_topup_warmup.py`, `test_bond_reward.py`, `test_bond_draw.py`, `test_bond_tpm.py`, `test_tpm_challenge.py`, `test_bond_register_sender.py`, `test_bond_ek_generation.py`, `test_bond_seat_record.py`, the `test_bond_*_edges.py` files, the jury count and panel files | 198 | 32 | 4 | 155 of 162 |
+| `src/bond_draw.vy` | NoxMachineBond | `test_bond_draw.py`, `test_bond_draw_edges.py`, `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_topup_warmup.py`, `test_bond_seat_edges.py`, `test_bond_slash_edges.py`, `test_bond_exit_edges.py`, `test_jury.py`, `test_jury_calls.py`, the jury count and panel files | 102 | 22 | 12 | 62 of 68 |
+| `src/bond_blake3.vy` | NoxQuoteCheck | `test_bond_blake3.py`, `test_bond_tpm.py` | 391 | 160 | 16 | 209 of 215 |
 | `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
 | `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
 | `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
@@ -85,6 +88,19 @@ The equivalent and surviving mutants, each read by hand:
 | `block_mix.vy:41`, `b < 128` to `<=` or 128 to 129 | byte 128 read as itself or as an empty string moves the parse to the same next byte, and no field that must hold 128 or 160 is read through `_item` |
 | `block_mix.vy:52`, the length loop `range(2)` to `range(3)` | the length has at most two bytes, so the loop breaks first |
 | `block_mix.vy:64`, `:65`, `:70`, `:71`, a start and size 0 to 1 | each is assigned from `_item` before it is read |
+| `bond_state.vy:119` and `:133`, `MAX_CLIENTS - 1` to `+ 1` | the clients argument holds at most three entries by its type, and the loop breaks at its length first |
+| `bond_state.vy:308` and `:330`, `<=` to `<` and `and` to `or` against `AMOUNT_MAX` | out of reach: the token supply is under 2^61 times 10^9 base units (`docs/economics.md`), far below 2^96 |
+| `bond_state.vy:318`, `held >= m.bond` to `>` | at equality both branches give 0 |
+| `bond_draw.vy:143` and `:144`, the loss counts 0 to 1 | `_downs` assigns both before they are read |
+| `bond_draw.vy:165`, `:178`, `:194`, a tree loop `DEPTH + 1` to `+ 2` | each loop leaves the tree, or runs out of step, by its last pass, and a pass with a step of 0 changes nothing returned |
+| `bond_draw.vy:196`, `nxt <= CAPACITY` to `<` | the search reaches the root node only on its first step, where it holds the whole total, which a target is always below |
+| `bond_draw.vy:209` to `:216`, the prefix sum | `_prefix` is read only by the test harness; the bond bytecode is unchanged |
+| `bond_blake3.vy:22`, `PERM` | the permutation is written out in `_compress`; the constant is not read |
+| `bond_blake3.vy:48`, `t` 0 to 1 | assigned before it is read |
+| `bond_blake3.vy:147`, `r < 6` to `<=` or 7 | a permutation after the last round is never read |
+| `bond_blake3.vy:157`, `Bytes[1088]` to 1089 in `_le32` | an internal bound every caller already meets |
+| `bond_blake3.vy:171`, the block loop bound 16 to 17 | 1024 bytes are at most 16 blocks |
+| `bond_blake3.vy:180`, `n > 64 * b` to `>=` | at equality both branches give a block length of 0 |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -137,6 +153,10 @@ it:
 | `tpm_challenges.vy:52`, `:114`; `tpm_audit.vy:52`; `tpm_state.vy:19`, `:59` | `test_tpm_edges.py`: the subject kind of the jury, a fee and a share of one wei, a not-genuine verdict on a machine with no bond left, an audit at the first block of its epoch and at the 257th after |
 | `bond_admit.vy:66`, `:134`, `:143`, `:147`, `:148`, `:158` | `test_bond_admit_edges.py`: a reference block exactly 256 back, a zero operator or owner alone, the slot of each machine, the exit time and lock of a new machine, the attestation number of its first posture |
 | `block_mix.vy:19`, `:43` to `:50`, `:67`, `:76` | `test_block_mix_edges.py`: a string of 60 bytes, an empty, short and long list before the mix, a header under 256 bytes, the mix as the last field, a mix cut short, three length bytes, a header of 1024 and 1025 bytes |
+| `bond_state.vy:44`, `:50`, `:53`, `:123`, `:124`, `:136`, `:137`, `:233`, `:235` | `test_bond_state_edges.py`: the exit status, the cap doubled at exactly one year and capped below its ceiling, no fifth genesis slot, each bad constructor argument alone, three clients recorded and a zero one refused |
+| `bond_state.vy:244` to `:291` | `test_bond_state_edges.py`: solvency short by one wei of any owed part, the reward a top up pays, a top up at the second the warmup ends, the warming bond an exit clears |
+| `bond_state.vy:317`, `:320`, `:328`, `:344` | `test_bond_seat_record.py`: no seat reserved in a new epoch, a second touch in an epoch, bond owed to a seat and seat debt counted as held |
+| `bond_draw.vy:28`, `:141`, `:175`, `:198`, `:200` | `test_bond_draw_edges.py`: a write seen from the first block of the next epoch, every target over a tree with an empty slot and the last slot, a removal outside the tree, a genesis machine that exits |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -169,4 +189,11 @@ address, where `NoxJury` reverts; `tests/harness/proof_jury.vy` now
 reverts there too, so a pairing loop past four clients fails as it would
 on the real jury.
 
-Open: the bond state, draw and BLAKE3 modules.
+The class counts of `bond_draw.vy` and the draw weight of
+`bond_state.vy` fall to the jury count and panel files once they join
+the run. The fuzzed draw model picked random targets and so never one
+on a slot boundary, where `:198` and `:200` differ.
+
+Not run: the external functions written in the contract files
+themselves, the shielded pool modules (`shield_*.vy`) and the STARK
+verifier (`v4_*.vy`), which releases no funds until SC-7 closes.
