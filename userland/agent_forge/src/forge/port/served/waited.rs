@@ -23,12 +23,18 @@
 //! timed out at an assertion on an answer, the request its last send gave
 //! and the answer the assertion wants are named.
 
+mod guarded;
+
+use crate::tree::Change;
+
 /// What the report holds when a read waited past its timeout.
 const TIMED_OUT: &str = "TimeoutError";
 
 /// The request the test sent last before the assertion it timed out at, and
-/// the answer that assertion wants, as a note; nothing otherwise.
-pub fn waited(report: &str) -> String {
+/// the answer that assertion wants, as a note, with each line of the code
+/// that sends that answer only inside an `if` with no else; nothing
+/// otherwise.
+pub fn waited(changes: &[Change], report: &str) -> String {
     if !report.contains(TIMED_OUT) {
         return String::new();
     }
@@ -47,8 +53,9 @@ pub fn waited(report: &str) -> String {
     format!(
         "\nThe test sent {sent} and waited for the answer {}, and no line came before its \
          timeout: the server sent nothing for that request. Find the branch that handles it \
-         and make every path through it send an answer, the one the test wants included.\n",
-        want
+         and make every path through it send an answer, the one the test wants included.\n{}",
+        want,
+        guarded::guarded(changes, want)
     )
 }
 

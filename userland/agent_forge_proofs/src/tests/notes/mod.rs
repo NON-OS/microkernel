@@ -26,6 +26,7 @@ mod coded_tests;
 mod compared_tests;
 mod cut_tests;
 mod died_tests;
+mod guarded_tests;
 mod handed_tests;
 mod joined_tests;
 mod late_tests;
