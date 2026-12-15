@@ -14,24 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the kernel meets the named start. `MkProcSpawn` answers the named
-//! bit EPERM, on any word beside it, before it reads the routes or any
-//! other field (proc_spawn/form.rs, tool.rs), so the start rule stays first
-//! (C1 of the go run page of ADR 0006). No kernel path asks the rule yet,
-//! and none can ask it on a granted route: `ROUTE` is the one a kernel build
-//! can name.
+//! Where the kernel meets the named start. `MkProcSpawn` sends the named
+//! bit, on any word beside it, to its own arm before it reads the routes or
+//! any other field (proc_spawn/form.rs, mod.rs, named.rs). On a release
+//! kernel that arm is EPERM before it reads anything; on a development
+//! kernel it asks the rule in its order (C1 of the go run page of ADR
+//! 0006), reads the name and the root only past the gate, and starts the
+//! child from the bytes of the pack. No other kernel path asks the rule,
+//! and none can ask it on a route the build did not grant.
 
 use super::{at, body, lines_with};
 use crate::security::local_build::named_word::NAMED_FORM;
 
 use super::form::{routes_word, NamedForm, RELEASE_FORM, TOOL_FORM};
 
-const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
-const TOOL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/tool.rs");
-const TOOL_BOUND: [&str; 2] = [
-    "use crate::security::local_build::{named_word, tool_admit as admit, tool_again};",
-    "const _: () = assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);",
-];
+const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
+const NAMED: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/named.rs");
+const ROOT: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
 const RULE: &str = include_str!("../../../../../src/security/local_build/named_rule.rs");
 
 #[test]
@@ -46,34 +45,46 @@ fn the_named_bit_ends_the_routes_word_on_any_word() {
 }
 
 #[test]
-fn mk_proc_spawn_answers_the_named_bit_eperm_before_any_other_refusal() {
+fn mk_proc_spawn_sends_the_named_bit_to_its_arm_before_any_other_refusal() {
     let run = body(SPAWN_CALL, "fn run(");
-    let named = at(run, "routes_word(req.reserved).map_err(tool::named)?,");
+    let named = at(run, "Err(form) => return named::start(&req, form),");
     assert_eq!(run.matches("routes_word(").count(), 1);
     assert!(at(run, "read_user_value(req_ptr)") < named);
     for later in ["return Err(ERRNO_INVAL)", "tool_form(", "check(form", "hold(&[", "read_blob("] {
         assert!(named < at(run, later), "{later} comes before the named bit");
     }
-    let arm = body(TOOL, "pub(super) fn named(");
-    assert!(arm.contains("[CAP-DENY] proc spawn: pid={caller} named form, not admitted yet"));
-    assert!(arm.trim_end().ends_with("ERRNO_PERM"));
 }
 
 #[test]
-fn no_kernel_path_reads_the_rule_yet() {
+fn a_release_kernel_answers_the_named_form_eperm_unread() {
+    let release = "#[cfg(not(feature = \"nonos-dev-attest\"))]\npub(super) fn start(";
+    let arm = body(NAMED, release);
+    assert!(arm.contains("Err(refusal(Refusal::Perm, "), "{arm}");
+    for never in ["read_blob", "hold(", "gate(", "spawn_tool_child"] {
+        assert!(!arm.contains(never), "{never}");
+    }
+    let line = body(NAMED, "fn refusal(");
+    assert!(line.contains("[CAP-DENY] proc spawn: pid={pid} named form refused"));
+    assert!(RULE.contains("pub const GRANTED: bool = cfg!(feature = \"nonos-dev-attest\");"));
+}
+
+#[test]
+fn only_the_named_arm_reads_the_rule() {
     let mut sites = lines_with("named_rule");
     sites.extend(lines_with("named_pack"));
     sites.extend(lines_with("named_word"));
     sites.extend(lines_with("NAMED_FORM"));
     let bit = "    if reserved & crate::security::local_build::named_word::NAMED_FORM != 0 {";
+    let bound = "const _: () = assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);";
+    let uses = "use crate::security::local_build::{named_word, tool_admit as admit, tool_again};";
     for (file, line) in &sites {
         let own = file.starts_with("security/local_build/named_");
         let root = ["named_pack", "named_rule", "named_word"].map(|m| format!("pub mod {m};"));
         let form = file == "syscall/microkernel/proc_spawn/form.rs" && line == bit;
-        // The arm of the tool form asserts the root bound of the named word.
         let tool =
-            file == "syscall/microkernel/proc_spawn/tool.rs" && TOOL_BOUND.contains(&&**line);
-        assert!(own || root.contains(line) || form || tool, "{file}: {line}");
+            file == "syscall/microkernel/proc_spawn/tool.rs" && [bound, uses].contains(&&**line);
+        let arm = file == "syscall/microkernel/proc_spawn/named.rs";
+        assert!(own || root.contains(line) || form || tool || arm, "{file}: {line}");
     }
 }
 
@@ -92,4 +103,12 @@ fn only_a_test_build_holds_a_granted_route() {
     for (file, _) in lines_with("GRANTED_ROUTE") {
         assert_eq!(file, "security/local_build/named_rule.rs");
     }
+}
+
+#[test]
+fn the_root_of_proc_spawn_holds_its_modules_alone() {
+    for l in ROOT.lines().filter(|l| !l.is_empty() && !l.starts_with("//")) {
+        assert!(l.starts_with("mod ") || l.starts_with("pub use "), "{l}");
+    }
+    assert!(ROOT.contains("pub use call::sys_proc_spawn;"));
 }

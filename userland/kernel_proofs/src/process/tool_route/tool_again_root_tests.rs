@@ -78,7 +78,7 @@ fn the_tree_is_the_recorded_tree_of_the_namespace_and_must_hold_the_run() {
     let f = Fake { run: Some(Some(run.clone())), tree: Some(rustc), ..good() };
     let second = step_two(&f, &one, 0).expect("the rustc-test tree holds its run");
     assert_eq!(second.tree, rustc);
-    let line = tool_line(second.tree, 9, "00", second.caps, &second.root);
+    let line = tool_line(second.tree, 9, "00", second.caps, None, &second.root);
     assert!(line.starts_with("[TOOL-START] tool=rustc-test pid=9 "), "{line}");
     let cc = Fake { run: Some(Some(run)), ..good() };
     assert_eq!(step_two(&cc, &one, 0).err(), Some(EPERM), "a cc-test record, a rustc run");

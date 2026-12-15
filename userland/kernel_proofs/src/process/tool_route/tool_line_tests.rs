@@ -28,7 +28,7 @@ const SHORT: &str = "0123456789abcdef";
 
 fn line(root: &str) -> String {
     let tree = tree_of_name("tool.cc-test").expect("cc-test");
-    tool_line(tree, 7, SHORT, 0x3, root)
+    tool_line(tree, 7, SHORT, 0x3, None, root)
 }
 
 #[test]
@@ -37,7 +37,7 @@ fn the_line_of_a_root_is_exact() {
     let want = format!("[TOOL-START] tool=cc-test pid=7 measurement={SHORT} caps=0x3 root={root}");
     assert_eq!(line(&root), want);
     for t in TOOL_TREES {
-        let got = tool_line(t, 1, SHORT, 0, "/r");
+        let got = tool_line(t, 1, SHORT, 0, None, "/r");
         let name = t.namespace.rsplit('.').next().expect("a name");
         assert!(got.starts_with(&format!("[TOOL-START] tool={name} pid=1 ")), "{got}");
     }
@@ -64,4 +64,14 @@ fn a_root_that_reads_like_fields_is_refused() {
         assert_eq!(tail, root);
         assert_eq!(fields, line("/r").strip_suffix(" root=/r").expect("the plain line"));
     }
+}
+
+#[test]
+fn a_named_start_prints_its_image_before_the_root() {
+    let tree = tree_of_name("tool.go-test").expect("go-test");
+    let root = format!("{RUN}/child/build");
+    let got = tool_line(tree, 7, SHORT, 0x59, Some("compile"), &root);
+    let want = "[TOOL-START] tool=go-test pid=7 measurement=0123456789abcdef caps=0x59";
+    assert_eq!(got, format!("{want} image=compile root={root}"));
+    assert_eq!(tool_line(tree, 7, SHORT, 0x59, None, &root), format!("{want} root={root}"));
 }

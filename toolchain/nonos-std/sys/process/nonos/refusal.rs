@@ -37,6 +37,7 @@ macro_rules! refused {
 pub(crate) fn reason(rc: i64) -> &'static str {
     match rc {
         -1 => refused!("a reserved name, or capabilities past this process or the local ceiling"),
+        -2 => refused!("the pack of its tool tree holds no image of that name"),
         -3 => refused!("it was killed while it was installed"),
         -8 => refused!("it is not an image the loader maps"),
         -11 => refused!("this process has as many children, or sits as deep, as it may"),

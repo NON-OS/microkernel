@@ -92,12 +92,21 @@ pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<
     Ok(Second { caps, authority, tree, root })
 }
 
-/// The line printed before the start of a tool child. The root is the
-/// last field, and child_root.rs admits in it printable ASCII alone, no
-/// space and no `=`: it forges no field and no line.
-pub fn tool_line(tree: &ToolTree, pid: u32, short: &str, caps: u64, root: &str) -> String {
-    let tool = tree.service.strip_prefix("tool.").unwrap_or(tree.service);
+/// The line printed before the start of a tool child. A named start
+/// prints `image=<name>`, the name of an image the kernel carries, before the
+/// root. The root is the last field, and child_root.rs admits in it
+/// printable ASCII alone, no space and no `=`: it forges no field and no line.
+pub fn tool_line(
+    t: &ToolTree,
+    pid: u32,
+    short: &str,
+    caps: u64,
+    image: Option<&str>,
+    root: &str,
+) -> String {
+    let tool = t.service.strip_prefix("tool.").unwrap_or(t.service);
+    let image = image.map(|i| alloc::format!(" image={i}")).unwrap_or_default();
     alloc::format!(
-        "[TOOL-START] tool={tool} pid={pid} measurement={short} caps={caps:#x} root={root}"
+        "[TOOL-START] tool={tool} pid={pid} measurement={short} caps={caps:#x}{image} root={root}"
     )
 }

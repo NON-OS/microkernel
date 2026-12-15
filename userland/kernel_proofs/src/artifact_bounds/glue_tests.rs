@@ -20,7 +20,7 @@
 
 const COPY: &str = include_str!("../../../../src/syscall/microkernel/capsule_load/copy.rs");
 const LOAD: &str = include_str!("../../../../src/syscall/microkernel/capsule_load/handle.rs");
-const SPAWN: &str = include_str!("../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN: &str = include_str!("../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const LOCAL: &str = include_str!("../../../../src/syscall/microkernel/proc_spawn/local.rs");
 const VERIFY: &str = include_str!("../../../../src/syscall/microkernel/capsule_verify/handle.rs");
 

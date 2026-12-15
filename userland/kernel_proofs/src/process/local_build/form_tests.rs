@@ -25,7 +25,7 @@ const LOADER: &str = include_str!(
 const PROOF: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs"
 );
-const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const LOCAL_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/local.rs");
 const RESERVED: &str = include_str!("../../../../../src/services/registry/reserved.rs");
 

@@ -25,7 +25,7 @@ use super::root_cases::{
 };
 use crate::security::local_build::child_root::child_root;
 use crate::security::local_build::named_rule::{decide, Asked, Caller, Named, Refusal};
-use crate::security::local_build::named_rule::{GRANTED_ROUTE, ROUTE};
+use crate::security::local_build::named_rule::{GRANTED, GRANTED_ROUTE, ROUTE};
 use crate::security::local_build::named_word::Word;
 use crate::security::local_build::rules::{CORE_EXEC, LOCAL_CEILING, LOCAL_SIGN, PROCESS_SPAWN};
 use crate::security::local_build::tool_admit::{step_one, EINVAL};
@@ -95,7 +95,7 @@ fn eperm_comes_before_a_bad_root() {
     for (root, _) in good_roots() {
         let a = Asked { root: &root, name: b"lld" };
         let got = decide(ROUTE, &cc, word_for(&root, b"lld"), a, &packs);
-        assert_eq!(got, Err(Refusal::Perm));
+        assert_eq!(got.err(), (!GRANTED).then_some(Refusal::Perm));
     }
     let rootless = Caller { root: None, ..cc };
     assert_eq!(ask(&rootless, &good_roots()[0].0, b"lld"), Err(Refusal::Inval));

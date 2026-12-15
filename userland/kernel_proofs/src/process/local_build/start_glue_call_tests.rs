@@ -23,7 +23,7 @@
 
 use super::{at, body};
 
-const SPAWN: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const LOAD: &str = include_str!("../../../../../src/syscall/microkernel/capsule_load/handle.rs");
 const PARENT: &str = include_str!("../../../../../src/syscall/microkernel/capsule_load/parent.rs");
 const RUN: &str = include_str!("../../../../../src/syscall/microkernel/tool_run.rs");

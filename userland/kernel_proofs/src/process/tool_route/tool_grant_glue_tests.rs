@@ -22,7 +22,7 @@
 
 use super::super::local_build::{at, body};
 
-const SPAWN: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/mod.rs");
+const SPAWN: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const TOOL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/tool.rs");
 const LOAD: &str =
     include_str!("../../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/mod.rs");
@@ -55,7 +55,7 @@ fn a_development_kernel_runs_step_one_before_the_hold_and_copies_the_image_once(
         "hold(&[",
         "read_blob(Artifact::Args",
         "read_blob(Artifact::Elf",
-        "spawn_tool_child(&elf, caller, &first, &place, &args, stdio, super::errno::errno)",
+        "spawn_tool_child((&elf, None), caller, &first, &place, &args, stdio, super::errno::errno)",
     ];
     in_order(start, &steps);
     assert_eq!(start.matches("Artifact::Elf").count(), 2, "one hold, one copy");

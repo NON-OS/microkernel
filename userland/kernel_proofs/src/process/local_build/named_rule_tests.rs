@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The named start of a tool image (src/security/local_build/named_rule.rs)
-//! run on the host: EPERM to every caller while the route is not granted;
+//! run on the host: EPERM to every caller where the route is not granted;
 //! with it granted, the start rule first (EPERM), then the form word
 //! (EINVAL), then the name (ENOENT), a case with a later error too
 //! answering the earlier one. The root is held in tool_route.
@@ -26,8 +26,9 @@ use crate::security::local_build::named_rule::{decide, gate, named, Caller, Refu
 use crate::security::local_build::named_rule::{GRANTED, GRANTED_ROUTE, ROUTE};
 use crate::security::local_build::named_word::{Word, NAMED_FORM, NAME_MAX};
 
+#[cfg(not(feature = "nonos-dev-attest"))]
 #[test]
-fn every_caller_is_eperm_until_the_route_is_granted() {
+fn every_caller_is_eperm_on_a_kernel_the_route_is_not_granted_on() {
     assert!(!GRANTED && PACKS.is_empty());
     let packs = packs();
     let mut callers = refused();
@@ -112,7 +113,7 @@ fn a_name_of_another_length_than_the_word_is_einval() {
 #[test]
 fn the_gate_answers_before_the_name_is_read() {
     let go = admitted("go-test");
-    assert_eq!(gate(ROUTE, &go, GOOD).err(), Some(Refusal::Perm));
+    assert_eq!(gate(ROUTE, &go, GOOD).err(), (!GRANTED).then_some(Refusal::Perm));
     assert_eq!(gate(GRANTED_ROUTE, &refused()[0], BAD).err(), Some(Refusal::Perm));
     assert_eq!(gate(GRANTED_ROUTE, &go, BAD).err(), Some(Refusal::Inval));
     assert!(gate(GRANTED_ROUTE, &go, GOOD).is_ok_and(|t| std::ptr::eq(t, go.tree.expect("a tree"))));
