@@ -31,7 +31,7 @@ machine, from booted screenshots.
 | O-A17 | calculator, clock and document viewers | desktop | open |
 | O-A18 | process manager: the City and the kernel process list agree every frame (existing I1) | desktop | open |
 | O-A19 | proof panel: each running program proof and receipt | desktop | open |
-| O-A20 | the Agora window: search, reviews, receipts, the six install gates in words | desktop | open |
+| O-A20 | the Agora window: search, reviews, receipts, the eleven install gates in words | desktop | built: one sentence per gate (`userland/capsule_app_store/src/store/ui/gates.rs`) for the gates of `userland/market_proto/src/readiness.rs`; not yet recorded on a booted image at 1080p and 4K |
 
 ## Linux applications
 
