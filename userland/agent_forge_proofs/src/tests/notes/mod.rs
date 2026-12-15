@@ -42,6 +42,7 @@ mod slept_tests;
 mod status_tests;
 mod traced_tests;
 mod typed_tests;
+mod unbound_tests;
 mod unimported_tests;
 mod unread_port_tests;
 mod unsent_tests;
