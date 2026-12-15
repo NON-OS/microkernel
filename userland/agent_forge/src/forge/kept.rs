@@ -26,7 +26,7 @@ use std::fs;
 use std::path::Path;
 
 use super::steps::Work;
-use super::talk::question;
+use super::talk::{question, MODEL};
 use crate::engine::{Engine, Message};
 use crate::purse::asked as asked_to_pay;
 
@@ -52,6 +52,7 @@ pub fn kept<E: Engine>(
     })?;
     let text = fs::read_to_string(found.path()).ok()?;
     let rest = text.strip_prefix(&question(asked))?;
+    let rest = rest.rsplit_once(MODEL).map_or(rest, |(rest, _)| rest);
     let (answer, receipt) = match rest.rsplit_once("\n=== engine receipt\n") {
         Some((answer, hex)) => (answer, Some(unhex(hex.trim())?)),
         None => (rest.strip_suffix('\n')?, None),

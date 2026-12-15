@@ -52,7 +52,7 @@ pub fn write_spec<E: Engine>(
             seed: cfg.seed + u64::from(try_no),
         };
         let answer = engines.ask(&ask).map_err(|e| e.to_string())?;
-        keep(&work, try_no, &format!("spec-{try_no}"), &messages, &answer.text, answer.receipt)
+        keep(&work, try_no, &format!("spec-{try_no}"), &ask, &answer.text, answer.receipt)
             .map_err(|e| e.to_string())?;
         let files = edits(&answer.text);
         match judge(&files, lang, &work, &cfg.tools) {

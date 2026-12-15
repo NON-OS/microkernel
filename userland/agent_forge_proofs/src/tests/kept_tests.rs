@@ -74,8 +74,9 @@ fn the_answer_of_the_stopped_attempt_is_not_asked_for_again() {
         })
         .collect();
     assert_eq!(used.first(), Some(&(2, 0)), "the kept answer costs no tokens: {used:?}");
-    let kept = fs::read_to_string(talk(&s, "-coder-add-2.txt"));
-    assert!(kept.unwrap_or_default().contains("=== answer\nFILE: src/add.sh"), "it is kept again");
+    let kept = fs::read_to_string(talk(&s, "-coder-add-2.txt")).unwrap_or_default();
+    assert!(kept.contains("=== answer\nFILE: src/add.sh"), "it is kept again");
+    assert_eq!(kept.matches("=== model\n").count(), 1, "the model is not read as answer: {kept}");
 }
 
 #[test]

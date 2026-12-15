@@ -15,33 +15,41 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every exchange with a model, kept in the run `talk/` folder as plain
-//! text: what was asked and what was answered, in the order they happened.
+//! text: what was asked and what was answered, in the order they happened,
+//! with the receipt of the engine and the model that answered, last, so
+//! the larger coder a stuck task is moved to can be told from the coder.
 
 use std::fs;
 use std::path::Path;
 
-use crate::engine::Message;
+use crate::engine::{Ask, Message};
 
-/// Writes exchange number `seq` of `who`, with the receipt of the engine for the
-/// answer when it gave one, and returns the next number.
+/// Writes exchange number `seq` of `who`, asked `ask`, with the receipt of
+/// the engine for the answer when it gave one and the model `ask` names,
+/// and returns the next number.
 pub fn keep(
     dir: &Path,
     seq: u32,
     who: &str,
-    asked: &[Message],
+    ask: &Ask,
     answer: &str,
     receipt: Option<[u8; 32]>,
 ) -> std::io::Result<u32> {
     let talk = dir.join("talk");
     fs::create_dir_all(&talk)?;
-    let mut text = format!("{}{answer}\n", question(asked));
+    let mut text = format!("{}{answer}\n", question(ask.messages));
     if let Some(r) = receipt {
         let hex: String = r.iter().map(|b| format!("{b:02x}")).collect();
         text.push_str(&format!("=== engine receipt\n{hex}\n"));
     }
+    text.push_str(&format!("{MODEL}{}\n", ask.model));
     fs::write(talk.join(format!("{seq:04}-{who}.txt")), text)?;
     Ok(seq + 1)
 }
+
+/// The line that opens the name of the model that answered, the last part
+/// of a kept exchange.
+pub const MODEL: &str = "=== model\n";
 
 /// The number after the last exchange `dir` keeps, or 0.
 /// A question as its file opens: each message, then the line that opens

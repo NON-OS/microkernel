@@ -93,7 +93,7 @@ impl<E: Engine> Work<'_, '_, E> {
             Err(e) => (format!("(the engine failed: {e})"), 0, (None, 0)),
         };
         let who = format!("{}-{id}-{n}", String::from_utf8_lossy(role.word()));
-        self.talks = keep(&self.dir, self.talks, &who, messages, &text, receipt)?;
+        self.talks = keep(&self.dir, self.talks, &who, &ask, &text, receipt)?;
         said(self, (i, n, role), session, &text)?;
         self.spent(i, n, tokens, since)?;
         Ok(match self.over(i)? {
