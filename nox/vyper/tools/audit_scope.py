@@ -86,7 +86,7 @@ def scope_text(src=SRC):
     head, rest = text.split(BEGIN + "\n")
     _, tail = rest.split(END)
     digest = hashlib.sha256(freeze(src).encode()).hexdigest()
-    body = table(src) + f"\nThe sha256 of `docs/audit-freeze.sha256` is `{digest}`.\n"
+    body = table(src) + f"\nThe sha256 of `nox/vyper/docs/audit-freeze.sha256` is `{digest}`.\n"
     return head + BEGIN + "\n" + body + END + tail
 
 
