@@ -242,6 +242,10 @@ import Formal
 #print axioms Formal.Review.frame_of
 #print axioms Formal.Review.frame_inj
 #print axioms Formal.Review.frame_len
+#print axioms Formal.Agora.window_all
+#print axioms Formal.Agora.window_peer
+#print axioms Formal.Agora.fresh_all
+#print axioms Formal.Agora.fresh_peer
 #print axioms Formal.Receipt.step_inj
 #print axioms Formal.Receipt.chain_binds
 #print axioms Formal.Receipt.a_receipt_frames

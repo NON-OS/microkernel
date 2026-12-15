@@ -23,6 +23,7 @@ extern crate alloc;
 
 pub mod address;
 mod agora;
+mod bound;
 pub mod carry;
 mod decode;
 mod encode;
