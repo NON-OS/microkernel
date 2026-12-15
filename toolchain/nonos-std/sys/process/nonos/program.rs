@@ -18,6 +18,7 @@
 
 use super::calls::errno;
 use super::form::{self, Form};
+use super::request;
 use super::search::search;
 use crate::ffi::OsStr;
 use crate::io;
@@ -74,7 +75,8 @@ pub(super) fn file_root(named: Option<&OsStr>, cwd: Option<&Path>) -> Vec<u8> {
 }
 
 /// The program at `base` in its form. A signed program carries its
-/// certificate, manifest and trailer beside it. One with no certificate
+/// certificate, manifest and trailer beside it, none of them empty, as the
+/// C library reads them; an image is measured before MkLocalSign is asked. One with no certificate
 /// takes the form of nonos/form.rs: the tool form, `file_root` as the root
 /// and the local ceiling held as caps; the local form, `file_root` in place
 /// of a manifest and the tag of MkLocalSign; or the copy form, which the
@@ -88,14 +90,11 @@ pub(super) fn read(base: &Path, file_root: impl FnOnce() -> Vec<u8>) -> io::Resu
     match read(".nonos_id_cert.bin") {
         Ok(cert) => {
             let (elf, manifest) = (read(".elf")?, read(".manifest.bin")?);
-            return Ok(Program {
-                elf,
-                cert,
-                manifest,
-                trailer: read(".zk_trailer.bin")?,
-                requested: 0,
-                tool: false,
-            });
+            let trailer = read(".zk_trailer.bin")?;
+            if [&elf, &cert, &manifest, &trailer].iter().any(|f| f.is_empty()) {
+                return Err(errno(request::ENOEXEC, "a file of the signed program is empty"));
+            }
+            return Ok(Program { elf, cert, manifest, trailer, requested: 0, tool: false });
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => {}
         Err(e) => return Err(e),
@@ -111,6 +110,7 @@ pub(super) fn read(base: &Path, file_root: impl FnOnce() -> Vec<u8>) -> io::Resu
         Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(base)?,
         Err(e) => return Err(e),
     };
+    request::lengths([elf.len(), 0, 0, 0, 0]).map_err(|rc| errno(rc, request::unsent(rc)))?;
     let (none, caps) = (Vec::new, local_spawn::caps);
     let (manifest, trailer, requested) = match form {
         Form::Tool => (file_root(), none(), caps()),
