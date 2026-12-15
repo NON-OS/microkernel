@@ -21,6 +21,7 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/bond_exit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_topup_warmup.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_exit_edges.py` | 29 | 0 | 0 | 29 of 29 |
 | `src/bond_slash.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_tpm_challenge.py`, `test_bond_invariant.py`, `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_bond_signature_edges.py`, `test_bond_slash_edges.py`, `test_bond_seat_edges.py` | 105 | 6 | 0 | 96 of 99 |
 | `src/bond_admit.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_invariant.py`, `test_bond_topup_warmup.py`, `test_bond_tpm.py`, `test_bond_register_sender.py`, `test_bond_ek_generation.py`, `test_bond_admit_edges.py` | 30 | 3 | 0 | 26 of 27 |
+| `src/bond_tpm.vy` | NoxQuoteCheck | `test_bond_tpm.py`, `test_bond.py`, `test_bond_blake3.py`, `test_tpm_key_moves.py`, `test_tpm_split_panel.py`, `test_tpm_audit_world.py`, `test_deploy_privilege.py` | 88 | 3 | 0 | 85 of 85 |
 | `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
 | `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
 | `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
@@ -163,4 +164,4 @@ address, where `NoxJury` reverts; `tests/harness/proof_jury.vy` now
 reverts there too, so a pairing loop past four clients fails as it would
 on the real jury.
 
-Open: the bond state, draw, TPM and BLAKE3 modules and the block mix.
+Open: the bond state, draw and BLAKE3 modules and the block mix.
