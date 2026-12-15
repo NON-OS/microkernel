@@ -7,16 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`core::mask::set_mask` refines the class mask change, IPC included.**
-`set_mask_refines`: a call of the extracted `set_mask` (through
-`held::set_class_mask`) either leaves `Held` as it was (the process does
-not own the table) or is a chain of `Step.delete`s followed by
-`Step.maskSet` from `absI` of the state before, ending in `absI` of the
-state after: the waiters of every slot the chain emptied are woken once by
-`cancel_gone` (`cancel_gone_abs`), as each spec Delete wakes them. Premises
-by name: the mask within the ceiling, clock room for a tick per slot, and
-the IPC premises of `cancel_gone_abs`. `liveB_of_acts`: a process that acts
-has a live table.
+`set_mask_refines`: the extracted `set_mask` either leaves `Held` as it was,
+when the process does not own the table, or is a chain of `Step.delete`s
+and then `Step.maskSet`. The kernel wakes the waiters of every emptied slot
+once, in `cancel_gone`, where each specification Delete wakes its own;
+`cancel_gone_abs` shows the two agree.
 -/
 
 import NonosExtraction.CapCoreMaskRefinement

@@ -7,15 +7,12 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The extracted IPC state of `src/capabilities/core/ipc` as the specification
-(`ipcAbs`): the state of each thread, the table it acts on, its last delivery and
-the reply right it holds, read from the extracted vectors; a thread past
-their end keeps what `base` gives it, and a `NO_TABLE` entry with no table
-at that index reads as the pid of the thread (`spaceAbs`). `absI` is the whole core, tables, IPC
-and clock, as one `Formal.Cap.St`. Under `IpcShape`, the per-thread vectors
-of one length and every queue head, tail and link and owed reply naming a thread, the
-the threads of the specification are the extracted ones (`ipcRel_abs`), so the
-transfer refinement `IpcRel` premise is discharged (`transfer_refines_abs`).
+The extracted IPC state as the specification (`ipcAbs`), and `absI`, the
+whole core as one `Formal.Cap.St`. A thread past the end of the vectors
+keeps what `base` gives it, and a `NO_TABLE` entry with no table at that
+index reads as the pid of the thread (`spaceAbs`). Under `IpcShape` the
+threads of the specification are the extracted ones (`ipcRel_abs`), which
+discharges the `IpcRel` premise of the transfer refinement.
 -/
 
 import NonosExtraction.CapCoreTransferRefinement
@@ -59,7 +56,7 @@ def spaceAbs (n p : Nat) (x : Std.U32) : Nat :=
 theorem spaceAbs_of_lt {n p : Nat} {x : Std.U32} (h : x.val < n) : spaceAbs n p x = x.val := by
   unfold spaceAbs; rw [if_neg (by omega)]
 
-/-- **The extracted IPC state as the specification**, with `n` tables. -/
+/-- The extracted IPC state as the specification, with `n` tables. -/
 def ipcAbs (b : Formal.Cap.Ipc) (ipc : Ipc) (n : Nat) : Formal.Cap.Ipc :=
   { b with
     th := fun p => match ipc.th.val[p]? with | some x => tAbs x | none => b.th p
@@ -103,7 +100,7 @@ theorem IpcShape.tails {ipc : Ipc} (S : IpcShape ipc) (o : Std.U64) (x : Std.U32
   | none => rw [e] at h; cases h
   | some q => rw [e] at h; exact S.qtails _ q e x h
 
-/-- **Under `IpcShape` the threads of the specification are the extracted ones.** -/
+/-- Under `IpcShape` the threads of the specification are the extracted ones. -/
 theorem ipcRel_abs (b : Formal.Cap.Ipc) (n : Nat) {ipc : Ipc} (S : IpcShape ipc) :
     IpcRel ipc n (ipcAbs b ipc n) where
   len := by rw [S.space]
@@ -173,7 +170,7 @@ theorem transfer_len (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.
   simp only [core.option.Option.ok_or, bind_tc_ok, put_spec, WP.spec_ok]
   exact (shape_putV _ _ _).1
 
-/-- **IPC transfer refines `Step.transfer` over the whole abstract state**,
+/-- IPC transfer refines `Step.transfer` over the whole abstract state,
     with `IpcShape` in place of `IpcRel`. -/
 theorem transfer_refines_abs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.U32)

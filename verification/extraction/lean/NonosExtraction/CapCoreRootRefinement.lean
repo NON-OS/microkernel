@@ -7,16 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Making an object puts its root through `Step.create` (F-6, F-7).** The
-extracted `make_steps::root` of `src/capabilities/core/make_steps.rs`, the
-step of `core::make` that writes the root capability. `rightsV`: the
-rights of the root by kind, every right of an endpoint (Send, Recv,
-Grant) or of a notification (Signal, Wait), none for another kind;
-`rights_spec`: `rights_of` computes it. `root_as`: a root that answers
-`Ok` is one specification step labelled `.create c o kind rights dst`,
-taken by `c`, under the premises of `create_as` with the IPC class; one
-refused changes nothing. `make_refines` (`MakeRefinement.lean`) carries
-it to the whole of `core::make`.
+`make_steps::root`, the step of `core::make` that writes the root
+capability, is one `Step.create` (F-6, F-7). The root gets every right of
+an endpoint (Send, Recv, Grant) or of a notification (Signal, Wait) and none
+for another kind (`rightsV`, computed by `rights_of`). `make_refines`
+(`MakeRefinement.lean`) carries this to the whole of `core::make`.
 -/
 
 import NonosExtraction.CapCoreCreateAsRefinement
@@ -53,7 +48,9 @@ theorem rightsV_kind {kind : Std.U8} {r : Std.U16} (h : rightsV kind = some r) :
     · exact Or.inr h4
     · simp [h3, h4] at h
 
-/-- **`root` is `Step.create`, labelled.** -/
+/-- A `root` that answers `Ok` is one `Step.create` labelled
+    `.create c o kind rights dst` and taken by `c`; a refused one changes
+    nothing. -/
 theorem root_as (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c dst : Std.U32) (o : Std.U64)
     (kind : Std.U8) (hslots : P.slots = 4096) (hrow : ∀ T ∈ t.val, T.slots.length ≤ 4096)
