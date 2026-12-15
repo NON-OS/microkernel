@@ -58,6 +58,13 @@ ROWS = (
     ("deputy: the clipboard from the background", "deputy-escape",
      (r"paste the clipboard from the background, MkIpcCall EACCES",
       r"copy over the clipboard from the background, MkIpcCall EACCES")),
+    # The market takes a trusted key, a written review and the reviews kept
+    # here only from the shell or the City: it answers EPERM itself, past
+    # the kernel, which lets any app call market.index.
+    ("deputy: the shell and City ops of the market", "market-escape",
+     (r"OP_TRUST_LOCAL from an app, the market EPERM", r"OP_UNTRUST_LOCAL from an app, the market EPERM",
+      r"OP_WRITE_REVIEW from an app, the market EPERM", r"OP_PUT_REVIEW from an app, the market EPERM",
+      r"OP_SHARE_REVIEWS from an app, the market EPERM")),
     # A request answers once: a second answer, one to a request still in the
     # inbox, or one to a call that gave up, reaches no one (MkIpcReplyTo).
     ("reply: one answer per request", "reply-twice",

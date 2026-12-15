@@ -38,6 +38,7 @@ mod errno;
 mod gate;
 mod life;
 mod line;
+mod market;
 mod medium;
 mod network;
 mod peer_list;
@@ -82,6 +83,7 @@ pub unsafe extern "C" fn _start() -> ! {
     attempts::register_service();
     medium::raw_disk();
     deputy::deputy_escape();
+    market::market_escape();
     clipboard::clipboard_escape();
     attempts::service_squat();
     copy_flood::copy_flood();
