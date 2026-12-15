@@ -21,8 +21,10 @@
 //! at the line that caused it. bench8 12-bank-account and 34-iniconf both
 //! ended this way. The files of the coder are read as text, never run.
 
+mod once;
 mod twice;
 
+pub use once::once;
 pub use twice::twice;
 
 use crate::tree::Change;
