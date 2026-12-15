@@ -24,7 +24,7 @@ const SERVICE: &[u8] = b"tool.model-fetch";
 
 pub(super) fn call(wait_ms: u64) -> Option<Status> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return None;
     }

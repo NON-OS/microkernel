@@ -25,6 +25,7 @@ use super::ui::frame;
 #[path = "app_tick.rs"]
 mod app_tick;
 
+#[derive(Default)]
 pub struct Store {
     state: State,
 }

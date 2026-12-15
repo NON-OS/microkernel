@@ -33,7 +33,7 @@ pub fn next_id() -> u32 {
 pub fn port() -> u32 {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return 0;
     }
