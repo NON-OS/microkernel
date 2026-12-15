@@ -34,6 +34,7 @@ mod looped_tests;
 mod other_tests;
 mod parts_tests;
 mod passed_tests;
+mod quoted_tests;
 mod repeated_tests;
 mod routed_tests;
 mod shaped_tests;

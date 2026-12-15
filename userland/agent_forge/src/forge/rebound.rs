@@ -27,6 +27,7 @@
 //! as text, never run.
 
 mod caught;
+mod quoted;
 mod unbound;
 
 use super::closed::indent;
@@ -34,6 +35,7 @@ use super::handler::{assigned, handler};
 use crate::tree::Change;
 
 pub use caught::caught;
+pub use quoted::quoted;
 pub use unbound::unbound;
 
 /// Each such assignment in the written Python files, the first of each
