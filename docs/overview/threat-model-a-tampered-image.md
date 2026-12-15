@@ -33,6 +33,7 @@ volume and the records sealed under its key stay closed to it (`BOUND_PCRS` in
 ## Trust boundaries
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     firmware["UEFI firmware, CPU and TPM"] -->|assumed honest| kernel["Kernel"]
     apps["Apps and Linux programs"] -->|syscall gate| kernel

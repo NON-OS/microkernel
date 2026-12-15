@@ -7,6 +7,7 @@ the controller is in [PS/2 keyboard and mouse](ps2.md).
 ## Bring-up
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   P[controller_answers] -->|no| A[EXIT_ABSENT]
   P -->|yes| C[claim, port grant, IRQ1, IRQ12]

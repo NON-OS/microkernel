@@ -41,6 +41,7 @@ The full list, with the arguments of each call and the capability it needs, is o
 ## The entry path on x86_64
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     C[capsule] -->|syscall| A[syscall_entry_asm]
     A --> H[syscall_handler]

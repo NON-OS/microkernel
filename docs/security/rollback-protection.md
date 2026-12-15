@@ -34,6 +34,7 @@ The tests that pin this:
 ## How the loader uses it
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> read_floor
     read_floor --> Held

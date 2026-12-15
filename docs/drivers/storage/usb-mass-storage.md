@@ -11,6 +11,7 @@ How NONOS reads and writes USB sticks and USB disks through `driver.usb_msc0`, a
 The driver is a class [capsule](../../overview/glossary-boot-root-record.md#capsule) with no hardware [capability](../../overview/glossary-boot-root-record.md#capability): it holds CoreExec, IPC and Memory, the word 0x19 ([`userland/capsule_driver_usb_msc/Capsule.mk:18-21`](../../../userland/capsule_driver_usb_msc/Capsule.mk#L18-L21 "CAPSULE_REQUIRED_CAPS"), `CAPSULE_REQUIRED_CAPS`). Every transfer goes through the xHCI driver `driver.xhci0`, which the kernel lets only this driver and `driver.usb_hid0` reach ([`src/services/registry/held_table.rs:30-32`](../../../src/services/registry/held_table.rs#L30-L32 "HELD"), `driver.xhci0`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant K as kernel block layer
     participant M as driver.usb_msc0

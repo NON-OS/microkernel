@@ -5,6 +5,7 @@ NONOS 0.9.2 has two Wi-Fi drivers, one for the Realtek RTL8821CE and one for Int
 ## How to tell
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   Chip["Wi-Fi chip on the PCI bus"] --> Answers{"a Wi-Fi driver answers"}
   Answers -- yes --> Stage{"stage"}

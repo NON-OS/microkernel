@@ -13,6 +13,7 @@ capsules](../../overview/glossary-dma-pool.md#driver-capsule): one owns the I2C 
 other reads the touchpad on it.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   ACPI[ACPI tables] --> BROKER[hardware broker]
   BROKER --> PCI[driver.i2c_pci0]

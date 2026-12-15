@@ -24,6 +24,7 @@ Not tested in this release.
 - `make seal` enrolls, signs and packs those bytes into a bootable image. It needs signing keys, which a build never holds. Without them the seal stops and names each missing key file. `make dev-image` below makes a bootable test image without them. [Seal](../build/seal.md) explains each step.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   build[make] --> seal[make seal]
   seal --> img[nonos.img]

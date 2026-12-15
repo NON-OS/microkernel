@@ -28,6 +28,7 @@ installers' restart both go that way, through the power capsule
 keys](device-secrets-and-keys.md) lists what is kept, where, and for how long.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     FW["UEFI firmware"] --> BL["NONOS bootloader"]
     BL --> K["kernel"]

@@ -5,6 +5,7 @@ Part of [Broker](broker.md).
 ## How a driver uses the broker
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant D as driver
     participant K as broker

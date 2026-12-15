@@ -5,6 +5,7 @@ Part of [Capabilities](capabilities.md).
 ## The check on every NONOS system call
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     N[syscall number] --> T{check_token}
     T --> S{check_session_binding}

@@ -5,6 +5,7 @@ Part of [Processes and capsule spawn](processes-and-spawn.md).
 ## Exit and reaping
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> Ready
     Ready --> Running

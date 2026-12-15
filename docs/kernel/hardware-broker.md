@@ -5,6 +5,7 @@ How a [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) gets a d
 Drivers run in ring 3. The [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) is the ring 0 code under `src/hardware/broker` that hands a driver exactly the parts of a device it claimed, each as a [grant](../overview/glossary-dma-pool.md#grant) the kernel can revoke. The call layouts are on [Broker ABI](../abi/broker.md); a worked driver is on [Writing a driver](../drivers/writing-a-driver.md).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant D as driver capsule
     participant B as hardware broker

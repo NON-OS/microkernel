@@ -18,9 +18,10 @@ that passed before fails after it, and a reviewer approved its diff.
 ## Where it sits
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     user[User] -->|approves the seal root| forge[forge run]
-    forge -->|tasks, events| graph[agent_graph]
+    forge -->|tasks, events| agraph[agent_graph]
     forge -->|questions| engine[Engine trait]
     engine -->|deterministic sessions| tide[Tide, in process]
     engine -->|HTTP on loopback| llama[llama.cpp server]

@@ -12,6 +12,7 @@ an SEV-SNP or TDX guest.
 ## The evidence a guest must produce
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant C as nsh client
     participant F as nsh.front

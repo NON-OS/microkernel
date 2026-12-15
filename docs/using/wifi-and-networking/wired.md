@@ -15,6 +15,7 @@ A driver for ASIX AX88179 and AX88178A USB 3.0 gigabit dongles is written but no
 ## DHCP and DNS
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     settings["Settings Wi-Fi page"] --> wifi["Wi-Fi driver"]
     wifi --> core["net.core"]

@@ -5,6 +5,7 @@ Where the NONOS kernel writes its messages, the tags they start with, and how to
 ## Where messages go
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     K[kernel code] --> S[serial console]
     B[boot_log] --> S

@@ -7,6 +7,7 @@ What CI runs on a NONOS pull request, who is asked to review it, and what review
 Four workflows start on a pull request: `ci.yml`, `verify.yml`, `lean.yml` and `ci-boot-smoke.yml`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     PR[pull request] --> CI[ci.yml]
     PR --> V[verify.yml]

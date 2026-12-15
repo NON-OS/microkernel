@@ -5,6 +5,7 @@ Part of [The NONOS ABI](README.md).
 ## How a call travels
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[capsule] --> B[syscall, svc or ecall]
     B --> C[from_u64]

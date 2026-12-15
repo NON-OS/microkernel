@@ -30,6 +30,7 @@ capability before any handler runs, for example `can_driver` for `MkDeviceClaim`
 return values are in the [Broker ABI](../abi/broker.md).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant D as driver
     participant K as broker

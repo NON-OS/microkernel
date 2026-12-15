@@ -5,6 +5,7 @@ How the NONOS kernel learns which physical memory it may use, hands out 4 KiB fr
 ## The pieces
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     MM[memory map] --> P[phys bitmap]
     P --> D[DMA pools]

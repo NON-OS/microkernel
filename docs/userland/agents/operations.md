@@ -20,6 +20,7 @@ signatures, spending limits, the summary of the benchmark and the NEVL log.
 `50-pubsub`, each a `PROMPT`, a `GRADE` tier from 1 to 5 and sealed tests.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     suite[benchmarks/autonomy] -->|each project| one[forge run, no help]
     one -->|shipped, sealed tests passed| grade[Entry]

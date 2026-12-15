@@ -30,6 +30,7 @@ A caller sends 16-byte `frame_v1` frames and a body to the service
 | `put_source` | 15 | Text a copy draft proposes from |
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> Open: open_session
     Open --> Running: submit

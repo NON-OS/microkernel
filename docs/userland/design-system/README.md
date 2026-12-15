@@ -7,6 +7,7 @@ The shared look of NONOS apps: one set of theme colours, one list of widgets, on
 ## How it fits together
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     S[Settings] -->|Theme, HighContrast| P[policy store]
     P -->|follow, once a second| K[app_skeleton]

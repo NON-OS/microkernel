@@ -36,6 +36,7 @@ nix develop -c python3 tools/api_docs/api_docs.py --check         # exit 1 when 
 ## How it works
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   list[crates.txt] --> tool[api_docs.py]
   tool -->|x86_64-nonos.json, build-std| k64[kernel x86_64]

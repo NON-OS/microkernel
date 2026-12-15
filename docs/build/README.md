@@ -63,6 +63,7 @@ A [development image](../overview/glossary-claim-epoch.md#development-image) is 
 ## Build, seal, boot
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     src[source tree] --> build[nix build]
     build --> result[unsigned artifacts]

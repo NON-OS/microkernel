@@ -9,6 +9,7 @@ Implemented in: `tools/nonos-nsh-lane`, `tools/nonos_nsh_lane/`.
 Unit tests: `tools/nonos_nsh_lane/test_lane.py`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   subgraph runner["runner (CAP_NET_ADMIN)"]
     subgraph ns["network namespace nsh-client<br/>(plan.py up)"]

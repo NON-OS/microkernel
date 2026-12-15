@@ -9,6 +9,7 @@ Keyboards, mice, sticks, network adapters and other devices work behind a hub. T
 ## What happens with a hub
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant W as driver.usb_hub0
     participant X as USB host driver

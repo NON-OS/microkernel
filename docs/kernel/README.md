@@ -24,6 +24,7 @@ NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) mic
 - Only x86_64 is a release target. A build for any other architecture, aarch64 and riscv64 included, stops at `compile_error` unless it turns on the `nonos-arch-preview` feature ([`src/lib.rs:33-40`](../../src/lib.rs#L33-L40 "compile_error")).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[app capsule] -->|MkIpcSend| K[kernel]
     S[service capsule] -->|MkIpcCall| K

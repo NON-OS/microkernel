@@ -7,6 +7,7 @@ Part of [Randomness and cryptography](randomness-and-cryptography.md).
 The kernel runs two ChaCha20 generators. The fast generator serves `CryptoRandom` to [capsules](../overview/glossary-boot-root-record.md#capsule), and the kernel generator, `GLOBAL_RNG`, serves the keys and nonces of the kernel itself. Both take their seeds from `collect_seed_entropy_secure`, which mixes RDSEED and RDRAND with the bytes the `entropy_pool` capsule has sent ([`src/syscall/dispatch/crypto/random.rs:30-36`](../../src/syscall/dispatch/crypto/random.rs#L30-L36 "GLOBAL_RNG")).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     RDRAND["RDRAND"] --> EP["entropy_pool"]
     EP --> HB["held bytes, health-tested"]

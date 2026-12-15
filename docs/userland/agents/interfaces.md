@@ -52,6 +52,7 @@ names the model of each role and its engine (`<name> tide <gguf>` for Tide);
 ## What a run writes
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     run[forge run] -->|NTGE v1 events| ntge[log.ntge]
     run -->|NEVL v1 records| nevl[log.nevl]

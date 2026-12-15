@@ -32,6 +32,7 @@ On the kernel side, Hardened changes nothing: the kernel treats it as Standard f
 ## How the kernel learns the mode
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   entry[menu entry] --> flag[handoff flag]
   flag --> prof[BootProfile]

@@ -5,6 +5,7 @@ Part of [Architecture](architecture.md).
 ## The system in one diagram
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TB
     fw["UEFI firmware"] --> loader["NONOS loader"]
     loader --> kernel["Kernel in ring 0"]

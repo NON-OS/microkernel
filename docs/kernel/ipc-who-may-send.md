@@ -7,6 +7,7 @@ Part of [IPC](ipc.md).
 A send by name passes four gates, in this order.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     S[MkIpcSend] --> T{IPC capability}
     T -->|no| P[EPERM]

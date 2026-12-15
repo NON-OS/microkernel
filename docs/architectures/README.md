@@ -29,6 +29,7 @@ The file counts include the assembly of each backend. In lines, headers included
 ## How a port plugs in
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 classDiagram
     class ArchOps
     class X86_64

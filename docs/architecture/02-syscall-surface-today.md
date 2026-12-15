@@ -36,6 +36,7 @@ The domains of the router split them as 180 `Mk`, 12 crypto, 3 admin and 1 graph
 ## How one call is checked
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   S["syscall.S"] --> E["entry: number known?"]
   E -- no --> F["foreign::redirect"]

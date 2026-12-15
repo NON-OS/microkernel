@@ -14,6 +14,7 @@ In an image built with them, the kernel starts both at boot from its network spa
 Both [manifests](../overview/glossary-linux-personality.md#manifest) set `CAPSULE_REQUIRED_CAPS` to `0x0003c`, the Network, IPC, Memory and Crypto [capabilities](../overview/glossary-boot-root-record.md#capability), with Debug (`0x100`) optional ([`userland/capsule_net_nym/Capsule.mk:13-16`](../../userland/capsule_net_nym/Capsule.mk#L13-L16 "CAPSULE_REQUIRED_CAPS"), [`userland/capsule_net_anon/Capsule.mk:26-29`](../../userland/capsule_net_anon/Capsule.mk#L26-L29 "CAPSULE_REQUIRED_CAPS")). Neither asks for FileSystem and neither calls the [file store](../overview/glossary-dma-pool.md#file-store), so what each learns lives in its own memory and ends with the boot. Their service [endpoints](../overview/glossary-dma-pool.md#endpoint) are `service:4470:net.nym` and `service:4484:net.anon`. Both reach the network only through `net.tcp`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     prog["program"] --> route["nonos_route_link"]
     route --> socks["net.socks5"]

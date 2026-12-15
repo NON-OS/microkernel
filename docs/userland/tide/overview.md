@@ -9,6 +9,7 @@ the CPU class that made its tokens.
 ## Where it sits
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     agent[Agent process] -->|engine ABI frames on port 4620| capsule[capsule_tide: engine.tide]
     capsule -->|frames| service[tide_engine::service]
