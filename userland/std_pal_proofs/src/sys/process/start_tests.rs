@@ -5,7 +5,8 @@
 //! the child, the local ceiling it holds, the image alone); not rooted, the
 //! local or the copy form; without IPC MkFileRoot is never asked; a
 //! MkFileRoot error is its errno, with no request; a refusal is the errno
-//! the kernel answered, in the line of refusal.rs, asked once.
+//! the kernel answered, in the line of refusal.rs, asked once. prog.elf is
+//! read before prog, and prog only when prog.elf is not there.
 
 use super::prog_dir::Dir;
 use crate::fake_kernel::{self, Kernel, Sent, MFRT, MLSG, MSPN};
@@ -103,4 +104,15 @@ fn a_signed_program_is_the_signed_form_rooted_or_not() {
     let (elf, args) = (b"image".to_vec(), b"blob".to_vec());
     assert_eq!(k.sent, vec![Sent { word: 0x12, caps: 0, elf, cert, manifest, trailer, args }]);
     assert!(!k.calls.contains(&MFRT), "MkFileRoot asked for a signed program");
+}
+
+#[test]
+fn prog_elf_comes_first_and_only_its_absence_reads_prog() {
+    let dir = Dir::new("elf-first", false, false);
+    std::fs::write(dir.0.join("prog"), b"not the image").unwrap();
+    assert_eq!(start(&dir, IPC, ERANGE, 600).1.sent, sent(0x212, IPC, ROOT, b""));
+    let dir = Dir::new("elf-unread", true, false);
+    std::fs::create_dir(dir.0.join("prog.elf")).unwrap();
+    let (got, k) = start(&dir, IPC, ERANGE, 600);
+    assert!(got.is_err() && !k.calls.contains(&MSPN), "a prog.elf that is a directory: {got:?}");
 }

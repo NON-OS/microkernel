@@ -6,8 +6,8 @@
  * The signed form of spawn_form.c, for the table of tests.c: refused
  * EINVAL with the stdio routes, it is asked once more without them, as a
  * kernel older than the routes takes it; refused EINVAL with no routes,
- * there is nothing to drop and it is not asked again. The kernel side is
- * tool_form_fake.c.
+ * there is nothing to drop and it is not asked again. The tool form asked
+ * with no routes keeps its bit. The kernel side is tool_form_fake.c.
  */
 #include <errno.h>
 #include <stdio.h>
@@ -25,7 +25,7 @@ static long send(uint32_t *routes, long first, long again)
 	static const char *const ext[] = { ".nonos_id_cert.bin", ".elf", ".manifest.bin", ".zk_trailer.bin" };
 	char path[64];
 	for (int i = 0; i < 4; i++)
-		if (snprintf(path, sizeof path, "%s%s", SIGNED, ext[i]), tool_put(path)) return -1000;
+		if (snprintf(path, sizeof path, "%s%s", SIGNED, ext[i]), tool_put(path, 8)) return -1000;
 	memset(&k, 0, sizeof k);
 	k.on = 1, k.held = CEILING, k.root = -ERANGE, k.answer = first, k.again = again;
 	long pid = __nonos_spawn_send(SIGNED, "/run", routes, "x", 1);
@@ -46,5 +46,20 @@ int spawn_form_signed_resend(void)
 	routes = 0x12;
 	pid = send(&routes, -EACCES, 600);
 	CHECK(pid == -ENOEXEC && k.spawns == 1, "files that did not verify: %ld after %ld requests", pid, k.spawns);
+	return 0;
+}
+
+/* The tool form asked with no routes still carries its bit: a word of 0
+ * would ask the copy form. */
+int spawn_form_tool_no_routes(void)
+{
+	uint32_t routes = 0;
+	if (tool_put("/run/tool/cc.elf", 12)) return 1;
+	memset(&k, 0, sizeof k);
+	k.on = 1, k.held = CEILING, k.root = -ERANGE, k.answer = -EPERM;
+	long pid = __nonos_spawn_send(CC, "/run/child/0", &routes, "x", 1);
+	k.on = 0;
+	CHECK(pid == -EPERM && k.spawns == 1 && k.reserved == TOOL_FORM && k.elf_len == 12,
+	      "no routes: %ld after %ld requests, word %#x", pid, k.spawns, k.reserved);
 	return 0;
 }

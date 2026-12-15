@@ -33,11 +33,12 @@ struct tool_kernel {
 
 extern struct tool_kernel k;
 
-/* The file at path written with eight bytes of an image; 0 or -1. */
-int tool_put(const char *path);
+/* The file at path written with the first len bytes, at most 16, of an
+ * image; 0 or -1. */
+int tool_put(const char *path, long len);
 
 /* A tool under /run/tool started into child/0, relative to /run, with the
- * caps held, the MkFileRoot answer root and the MkProcSpawn answer answer;
+ * caps held (cc.elf is 12 bytes, the file cc beside it and bare 8), the MkFileRoot answer root and the MkProcSpawn answer answer;
  * the errno posix_spawn gives. A k.ipc or k.odd set before it holds for
  * this start alone. */
 int tool_run(const char *path, unsigned long held, long root, long answer);

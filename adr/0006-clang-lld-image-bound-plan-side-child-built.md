@@ -12,16 +12,19 @@ local ceiling held as caps, an EINVAL made once; EPERM, EAGAIN and EACCES
 each as given; not rooted, no bit and no request; a `MkFileRoot` error
 returned, no request; no IPC, no `MkFileRoot`; an error answer of
 `MkCapCheck` for IPC is not IPC held; a `MkFileRoot` length is EIO; a
-certificate with no image is ENOENT, rooted or not. `spawn_form_tests.c`:
-a signed form refused EINVAL with the routes is asked once more without
-them, with no routes it is not asked again, and EACCES is ENOEXEC.
+certificate with no image is ENOENT, rooted or not; `<base>.elf` (12
+bytes) is read before the file at the path (8), and an empty one keeps
+its ENOEXEC. `spawn_form_tests.c`: a signed form refused EINVAL with the
+routes is asked once more without them, with no routes it is not asked
+again, and EACCES is ENOEXEC; the tool form with no routes keeps bit 9.
 
 `reverts_spawn.py`, each caught: the resend after a refusal, the form bit
 dropped, the rooted test dropped, the parent directory as root, the caps
 dropped, EACCES as ENOEXEC, a `MkFileRoot` error read as not rooted, the
 IPC test dropped, an error of `MkCapCheck` read as IPC, a `MkFileRoot`
-length read as rooted, a certificate with no image sent as a tool, and a
-signed form with no routes asked twice.
+length read as rooted, a certificate with no image sent as a tool, a
+signed form with no routes asked twice, any `.elf` error read as missing,
+the two reads swapped, and the form bit sent only beside routes.
 
 ## Rust std
 
@@ -33,7 +36,8 @@ ceiling held and the image alone, `<base>.elf` or else the file at the
 path; not rooted, the local form with the tag of `MkLocalSign` or the copy
 form; without IPC no `MkFileRoot`; a `MkFileRoot` error is its errno with
 no request; each refusal is its errno, in the line of `refusal.rs`, asked
-once; a signed program is the signed form, rooted or not.
+once; a signed program is the signed form, rooted or not; `prog.elf` is
+read before `prog`, and a `prog.elf` that is a directory is its error.
 `form_tests.rs` holds the pure choice and a pid past 32 bits as EIO;
 `calls_tests.rs` the call numbers, capability bits and errnos against the
 kernel; `program_tests.rs` the program a Command names and the root asked.
@@ -41,7 +45,8 @@ Planted, each failed them: the word left out of the request, the form bit
 cleared, the caps dropped, the rooted test dropped, `MkFileRoot` never
 asked, the IPC bit moved, an ERANGE read as 0, the no-pid test dropped,
 the root or the caps of the tool form dropped, the tool flag dropped, the
-fallback to the file at the path dropped, and the errno of a `MkFileRoot`
+fallback to the file at the path dropped, any `.elf` error read as
+missing, the two reads swapped, and the errno of a `MkFileRoot`
 error, of a refusal or of a pid past 32 bits changed.
 
 ## The runners
