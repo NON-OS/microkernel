@@ -16,11 +16,31 @@
 
 //! A dying process gives back its reply endpoint only while it owns it, so
 //! a relaunch under the same name keeps the one it registered (ledger H-19).
-
-#[path = "../../../../src/services/registry/endpoint.rs"]
-mod endpoint;
-#[path = "../../../../src/services/registry/reply_owner.rs"]
-mod take;
+//! refused_tests.rs runs the teardown of a signed install refused at its
+//! place, and refused_order_tests.rs replays it in the order install.rs
+//! makes its steps: no reply name is left, and the slot is free again.
 
 #[cfg(test)]
+#[path = "../../../../src/services/registry/adopt.rs"]
+mod adopt;
+#[path = "../../../../src/services/registry/endpoint.rs"]
+mod endpoint;
+#[cfg(test)]
+#[path = "../../../../src/services/registry/error.rs"]
+mod error;
+#[cfg(test)]
+mod refused_order_tests;
+#[cfg(test)]
+mod refused_tests;
+#[cfg(test)]
+mod table;
+#[path = "../../../../src/services/registry/reply_owner.rs"]
+mod take;
+#[cfg(test)]
 mod tests;
+#[cfg(test)]
+#[path = "../../../../src/services/registry/unregister.rs"]
+mod unregister;
+
+#[cfg(test)]
+pub use table::ENDPOINTS;

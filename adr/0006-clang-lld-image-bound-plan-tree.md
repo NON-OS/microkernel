@@ -36,7 +36,7 @@ The items below are the plan as accepted.
 - vfs makes both trees at seed, beside `/tmp`
   ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")).
 - The names check of the signed form
-  ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "names::check"))
+  ([`child.rs:46`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L46 "names::check"))
   and of a load
   ([`spawn.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L42 "names::check"))
   refuses, EPERM, the service and reply names the kernel `TOOL_TREES`

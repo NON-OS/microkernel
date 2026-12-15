@@ -68,7 +68,7 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
      * under this name collides on the slot (a Settings window that could not
      * get memory once could then never open again).
      */
-    let outcome = match super::place::kept(params.on_behalf_of).and_then(|()| finish(params, pid)) {
+    let outcome = match finish(params, pid) {
         Ok(()) => Ok(pid),
         Err(e) => {
             /*
@@ -93,21 +93,21 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
 /// The exit status a spawn that failed half way is torn down with.
 const SPAWN_FAILED: i32 = -1;
 
-/* The reply endpoint and inbox registered before a pid existed, still
- * unowned: pid 0. */
+/* The reply endpoint and inbox registered unowned, before a pid existed. */
 fn forget_reply(reply_inbox: &str) {
     let _ = crate::services::registry::release_reply_name(reply_inbox, 0);
 }
 
 fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
     /*
-     * The reply inbox was registered unowned above, because its name is needed
-     * before a pid exists. Claim it now. An unowned inbox with no entry
-     * requirement is one any capsule may write into, which is how a forged
-     * reply gets into somebody else request and response flow.
+     * The reply inbox was registered unowned above, as its name is needed
+     * before a pid exists. Claim it now: an unowned inbox any capsule may
+     * write into lets a forged reply into another flow. Ask the place after,
+     * so a refusal leaves the name to the pid, whose teardown releases it.
      */
     adopt_endpoint(params.reply_inbox, pid, Capability::IPC.bit())
         .map_err(|_| SpawnError::EndpointCollision)?;
+    super::place::kept(params.on_behalf_of)?;
     super::own_inboxes::register(pid, params.stdio)?;
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, params.debug_tag)?;
     params.trace.mark(Phase::ImageLoaded);

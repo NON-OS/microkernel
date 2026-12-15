@@ -71,7 +71,7 @@ an ancestor module. Response: types, on the
 [checks](0004-spawn-image-staged-in-frames-checks.md) page.
 
 **F6, minor: the stage ran before the cheap refusals.** Holds
-([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits"),
+([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "child_limits"),
 [`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")),
 and on the local form too, which the review does not name
 ([`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits")).

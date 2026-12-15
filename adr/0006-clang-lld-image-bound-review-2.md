@@ -36,7 +36,7 @@ which both matches reach.
 
 **S3, major: a thread of a tool carried no mark.** Holds
 ([`inherit`](../src/process/core/local_build.rs#L65 "inherit"),
-[`child.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L37 "current_pid")).
+[`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "current_pid")).
 Response: `inherit` copies the tool mark, and the rule keys on the root,
 which `inherit` already copies (routes page). Test: a second thread in the
 step `run.routes`.

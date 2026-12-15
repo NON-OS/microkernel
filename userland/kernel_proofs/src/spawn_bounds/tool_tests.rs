@@ -51,7 +51,7 @@ fn check_reads_the_tool_mark_of_the_pid_it_counts() {
     assert!(
         live.contains("get_children_of(parent)") && live.contains("live_children(seen, parent)")
     );
-    let signed =
-        "super::child_limits::check(crate::process::current_process_id().unwrap_or(caller))?;";
+    let signed = "AttestedParent::own_process().ok_or(LoadError::BeyondParent)?;\n    \
+                  let hold = super::child_limits::check(parent.pid())?;";
     assert!(SIGNED.contains(signed), "the signed form counts the process of the caller");
 }

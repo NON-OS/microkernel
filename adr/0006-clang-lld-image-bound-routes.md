@@ -6,7 +6,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
 
 ## The routes a holder of ProcessSpawn reaches today
 
-- The signed form: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L31 "spawn_child")
+- The signed form: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L33 "spawn_child")
   sets no file root.
 - The copy form ([`copy.rs:28`](../src/syscall/microkernel/proc_spawn/copy.rs#L28 "copy")):
   a copy is installed without the mark or the root of its parent

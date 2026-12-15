@@ -42,7 +42,7 @@ input of the choosing of another program.
    a path inside it alone: a request made for a child of one run reaches
    no other run. Holding `tool.cc-test` on 5262 reaches nothing, and only
    the registered tool takes that name: the names check of the signed form
-   ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "names::check"))
+   ([`child.rs:46`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L46 "names::check"))
    refuses, EPERM, the service and reply names of a tool tree, so an
    unrooted copy of cc-test neither owns the tree nor holds the endpoint
    the next `MkToolRun` registers (T1 of the

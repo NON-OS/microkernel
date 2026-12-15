@@ -54,7 +54,6 @@ fn at(text: &str, s: &str) -> usize {
 #[test]
 fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
     for (text, create, ask) in [
-        (SIGNED, "create_installing(", "super::place::kept(params.on_behalf_of)"),
         (LOCAL, "create_installing(", "super::place::kept(params.parent)"),
         (COPY, "create_installing_copy(", "super::place::kept(params.parent)"),
     ] {
@@ -65,6 +64,13 @@ fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
         assert!(between.contains(".and_then(|()| ") && !between.contains(';'), "{between}");
         assert!(!text[..ask].contains("add_to_run_queue"), "nothing is queued before the ask");
     }
+    // The signed form asks once its reply name is the child, so the
+    // teardown of a refusal gives it back (reply_owner/refused_tests.rs).
+    let adopt = ".map_err(|_| SpawnError::EndpointCollision)?;\n";
+    let ask = at(SIGNED, &format!("{adopt}    super::place::kept(params.on_behalf_of)?;\n"));
+    assert!(at(SIGNED, "create_installing(") < ask && ask < at(SIGNED, "own_inboxes::register("));
+    assert!(at(SIGNED, "let outcome = match finish(params, pid) {") < at(SIGNED, "\nfn finish("));
+    assert!(!SIGNED[..ask].contains("add_to_run_queue"), "nothing is queued before the ask");
     assert!(PLACE.contains("if parent.into().is_none_or(AttestedParent::kept) {"));
     assert!(PLACE.contains("        Err(SpawnError::Killed)\n"));
     assert!(PARENT.contains("        self.1.is_none_or(super::from_vfs::Placed::kept)\n"));
@@ -74,10 +80,10 @@ fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
 
 #[test]
 fn every_child_form_installs_under_the_parent_with_its_place() {
-    let own =
-        "own_process()\n        .ok_or(LoadError::BeyondParent)?\n        .placed(hold.placed());";
-    assert!(at(CHILD, "let hold = super::child_limits::check(") < at(CHILD, own));
-    assert!(at(CHILD, own) < at(CHILD, "spawn_verified_as(&spec, &trust, now_ms, Some(parent),"));
+    let hold = at(CHILD, "    let hold = super::child_limits::check(parent.pid())?;\n");
+    let placed = at(CHILD, "    let parent = parent.placed(hold.placed());\n");
+    assert!(hold < placed);
+    assert!(placed < at(CHILD, "spawn_verified_as(&spec, &trust, now_ms, Some(parent),"));
     for (form, text) in FORMS {
         let hold = at(text, "    let hold = super::child_limits::check(parent.pid())?;\n");
         let placed = at(text, "    let parent = parent.placed(hold.placed());\n");
