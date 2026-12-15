@@ -16,6 +16,8 @@
 
 //! The network tests: the route, the routed reader, gathered flights, fetches and probes.
 
+#[path = "dev_chain_pool_tests.rs"]
+mod dev_chain_pool_tests;
 #[path = "dev_chain_tests.rs"]
 mod dev_chain_tests;
 #[path = "fetch_tests.rs"]

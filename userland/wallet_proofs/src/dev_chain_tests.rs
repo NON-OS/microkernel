@@ -61,7 +61,7 @@ mod with_the_feature {
         assert_eq!(NETWORKS[2].name, "Local dev chain");
         assert_eq!(LOCAL.id, nonos_nox_config::DEVNET);
         assert_eq!(named(31_337), "Local dev chain");
-        assert!(!LOCAL.shield, "the devnet deployment has no shield pool");
+        assert!(!LOCAL.shield, "the NOX Shield of Sepolia is not on the devnet");
         assert_eq!(
             Ok(LOCAL.nox),
             nonos_nox_config::address(31_337, nonos_nox_config::Contract::NoxToken)

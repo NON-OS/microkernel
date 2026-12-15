@@ -89,7 +89,9 @@ pub const SEPOLIA: Chain = Chain {
 /// dialled directly at the address the boot lane forwards to the host node
 /// (nonos_route_link devnet.rs, nonos-qemu --dev-chain), so no address or
 /// port is written here, and the screens name the network alone
-/// (`host_shown`). The devnet deployment has no shield pool.
+/// (`host_shown`). The pool is the mainnet pool, at its address and with
+/// its code, which a fork past its block holds; the shield refuses a fork
+/// without it, as it refuses any other code there.
 #[cfg(feature = "dev-chain")]
 pub const LOCAL: Chain = Chain {
     id: nonos_nox_config::DEVNET,
@@ -99,7 +101,10 @@ pub const LOCAL: Chain = Chain {
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: None,
     shield: false,
-    pool: None,
+    pool: Some(PoolAt {
+        address: nonos_nox_config::MAINNET_SHIELD_POOL.address,
+        from_block: nonos_nox_config::MAINNET_SHIELD_POOL.block,
+    }),
     explorer: "",
     connected: "connected to Local dev chain",
 };
