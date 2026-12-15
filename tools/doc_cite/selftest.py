@@ -68,5 +68,11 @@ def run():
         assert top_dirs(root) == {"src", "docs"}, top_dirs(root)
         built = page_cites(root, "docs/p.md", "Log in `target/qemu/serial.log`.", top_dirs(root))
         assert built == [], built
+        os.makedirs(os.path.join(root, "lib/crate/src"))
+        with open(os.path.join(root, "lib/crate/src/only.rs"), "w") as f:
+            f.write("fn a() {}\n")
+        local = page_cites(root, "lib/crate/README.md", "In `src/only.rs` and `src/v.rs`.", {"src", "lib"})
+        assert [c.path for c in local] == ["lib/crate/src/only.rs", "src/v.rs"], [c.path for c in local]
+        assert [problem(root, c) for c in local] == [None, None]
     print("doc_cite: selftest ok")
     return 0

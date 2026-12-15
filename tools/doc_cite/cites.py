@@ -103,6 +103,12 @@ def page_cites(root, page, text, tops):
             path = m.group(1)
             if path.split("/")[0] not in tops or "/" not in path:
                 continue
+            # A crate README names its own files from its own directory:
+            # `src/lib.rs` in userland/x/README.md is userland/x/src/lib.rs.
+            if not os.path.exists(os.path.join(root, path)):
+                near = os.path.normpath(os.path.join(os.path.dirname(page), path))
+                if os.path.exists(os.path.join(root, near)):
+                    path = near
             if m.group(2):
                 first = int(m.group(2))
                 last = int(m.group(3) or first)
