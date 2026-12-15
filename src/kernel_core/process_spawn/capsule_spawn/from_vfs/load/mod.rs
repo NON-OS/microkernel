@@ -27,6 +27,7 @@ mod bound;
 mod bound_rule;
 mod child;
 mod child_bounds;
+mod child_kept;
 mod child_limits;
 mod child_pending;
 mod child_place;
@@ -48,6 +49,7 @@ mod trust;
 
 pub(crate) use bound::{installed as child_caps, missing as beyond_parent};
 pub(crate) use child::spawn_child;
+pub(crate) use child_kept::Placed;
 pub(crate) use child_limits::give_back as give_back_places;
 pub(crate) use copy_child::spawn_copy_child;
 pub(crate) use local_child::spawn_local_child;

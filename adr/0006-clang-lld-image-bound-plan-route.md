@@ -28,7 +28,7 @@ in this order:
    else EACCES; the caps of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    over the asked caps with the console grants added, as
-   [`local_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L54 "dev_grants")
+   [`local_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L55 "dev_grants")
    adds them; no `sign` and no `verify`;
 5. `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the root last so a space or `=` in it forges no field, `M` as
    [`label`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L66 "label")

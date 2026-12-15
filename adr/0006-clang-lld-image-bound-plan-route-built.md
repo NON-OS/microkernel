@@ -42,11 +42,11 @@ claim that it does.
   hold the run
   ([`tool_again.rs:91`](../src/security/local_build/tool_again.rs#L91 "live.tree()"),
   EPERM). The child starts at that root, by
-  [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L92 "start_at"),
+  [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L93 "start_at"),
   never at a root read a third time or held by `narrow_root`.
 - The place: step 1 counts the live children and the places held for the
   same parent and holds one more under one lock
-  ([`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L74 "reserve")),
+  ([`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L75 "reserve")),
   kept until the start returns; the second step asks the bound again
   counting the other places alone. Every form holds its place so, and two
   threads of one tool never pass on one count. The teardown of a thread

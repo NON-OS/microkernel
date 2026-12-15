@@ -22,25 +22,32 @@
 //! once), over the whole install, and the install creates the marked entry
 //! and records the attestation before it returns.
 
-const CHILD: &str =
-    include_str!("../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs");
+const CHILD: &str = include_str!(
+    "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs"
+);
 const INSTALL: &str =
     include_str!("../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs");
 
 #[test]
 fn the_slot_is_held_over_the_whole_install() {
-    let take = CHILD.find("let _slot = copies::take(&measured)").expect("the slot taken under a name");
+    let take =
+        CHILD.find("let _slot = copies::take(&measured)").expect("the slot taken under a name");
     let install = CHILD.find("spawn_copy_install(&params)").expect("the install");
     assert!(take < install, "the slot is taken before the install");
     assert!(!CHILD.contains("let _ = copies::take"), "a slot bound to _ is given back at once");
-    assert!(!CHILD[take..].contains("drop(_slot)"), "the slot is given back before the install returns");
+    assert!(
+        !CHILD[take..].contains("drop(_slot)"),
+        "the slot is given back before the install returns"
+    );
 }
 
 #[test]
 fn the_install_marks_and_records_the_copy_before_it_returns() {
     let create = INSTALL.find("create_installing_copy(").expect("the marked table entry");
-    let finish = INSTALL.find("match finish(params, pid)").expect("the install's steps");
-    let record = INSTALL.find("record_attested(pid, measurement, caps, authority)").expect("the attestation");
+    let finish = INSTALL.find(".and_then(|()| finish(params, pid))").expect("the install's steps");
+    let record = INSTALL
+        .find("record_attested(pid, measurement, caps, authority)")
+        .expect("the attestation");
     let queued = INSTALL.find("crate::sched::add_to_run_queue(pid);").expect("the run queue");
     assert!(create < finish, "the entry is in the table before the install's steps run");
     assert!(record < queued, "the copy is attested before it can run, and before run returns");

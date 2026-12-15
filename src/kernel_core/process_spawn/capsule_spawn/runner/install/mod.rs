@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The capsule install step: admission, cap install, ELF load, inbox setup,
-//! priority, settling, the spawn log and trace, and the local and copy
-//! install forms, behind `install` and `InstallParams`.
+//! priority, the place of a child asked again, settling, the spawn log and
+//! trace, and the local and copy install forms, behind `install` and
+//! `InstallParams`.
 
 mod admit;
 pub(crate) mod copy;
@@ -27,6 +28,7 @@ pub(crate) mod local;
 mod local_finish;
 mod own_inboxes;
 mod params;
+mod place;
 mod priority;
 mod priority_vm;
 mod settle;

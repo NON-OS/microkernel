@@ -106,7 +106,7 @@ pub(crate) fn spawn_tool_child(
     let grants = crate::security::dev_grants::granted(&measurement);
     let second =
         step_two(&live, first, grants).inspect_err(|e| deny(*e, caller, first.caps | grants))?;
-    let parent = live.parent.ok_or(EPERM)?;
+    let parent = live.parent.ok_or(EPERM)?.placed(place.placed());
     let line = tool_line(second.tree, caller, &short(&measurement), second.caps, &second.root);
     crate::sys::serial::println(line.as_bytes());
     let admitted = Admitted { measurement, authority: second.authority, caps: second.caps };

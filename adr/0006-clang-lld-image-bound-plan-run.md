@@ -114,12 +114,12 @@ build: its peers are its signed `vfs_pool` (unit 1).
   refuses, EINVAL, a root in a tool tree to a caller not rooted in it
   ([`rules_path.rs:77`](../src/security/local_build/rules_path.rs#L77 "tool_trees")),
   the trees passed by the local and release forms
-  ([`local_child.rs:84`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L84 "trees")).
+  ([`local_child.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L85 "trees")).
 - [`TOOL_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN") = 4 beside
   [`MAX_LIVE_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN");
   [`refused`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L68 "refused")
-  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L39 "check")
-  reads `tool` of the same pid it counts ([`child_limits.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L42 "tool(parent)")),
+  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L40 "check")
+  reads `tool` of the same pid it counts ([`child_limits.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L43 "tool(parent)")),
   the attributed parent each caller passes: the process of the caller for the signed form
   ([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits")),
   the attested parent for the copy, local and release forms

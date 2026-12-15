@@ -57,7 +57,6 @@ impl Pending {
     }
 
     /// Whether the place of `ticket` is held still.
-    #[cfg(any(test, feature = "nonos-dev-attest"))]
     pub(crate) fn holds(&self, ticket: u64) -> bool {
         self.at.iter().flatten().any(|p| p.ticket == ticket)
     }

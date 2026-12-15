@@ -24,11 +24,17 @@
  * of its count, so two threads of one parent never pass on one count;
  * teardown_tests.rs the places a killed spawn leaves, given back by the
  * teardown of its thread, and place_glue_tests.rs the line and the hooks.
+ * kept_tests.rs and kept_threads_tests.rs ask the place again at the
+ * install, so a killed thread that runs on never starts a child past the
+ * bound; kept_glue_tests.rs where every spawn form asks it.
  */
 
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs"]
 pub(crate) mod child_bounds;
+#[cfg(test)]
+#[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_kept.rs"]
+pub(crate) mod child_kept;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs"]
 pub(crate) mod child_pending;
@@ -38,6 +44,12 @@ pub(crate) mod child_place;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_refused.rs"]
 pub(crate) mod child_refused;
+#[cfg(test)]
+mod kept_glue_tests;
+#[cfg(test)]
+mod kept_tests;
+#[cfg(test)]
+mod kept_threads_tests;
 #[cfg(test)]
 mod pending_tests;
 #[cfg(test)]

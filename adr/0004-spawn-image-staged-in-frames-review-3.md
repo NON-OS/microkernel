@@ -69,7 +69,7 @@ stated (alloc page).
 
 **N9, minor: rule 4 overclaims.** Holds
 ([`sign.rs:53`](../src/security/local_build/sign.rs#L53 "verify"),
-[`release_child.rs:63`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L63 "Admitted")),
+[`release_child.rs:64`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L64 "Admitted")),
 with a correction: `copies::find` is `pub(crate)`
 ([`mod.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L66 "find")),
 not `pub`; it still takes a bare digest. Response: verdict types (checks page).

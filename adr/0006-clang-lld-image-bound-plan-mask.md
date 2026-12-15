@@ -89,7 +89,7 @@ which each install path reaches through
   copy is masked as its program is.
 - A copy, the program re-running itself: `CopyParams` takes both from
   that `Admitted` record
-  ([`copy_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L79 "tool_namespace")),
+  ([`copy_child.rs:80`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L80 "tool_namespace")),
   and `copy.rs` writes it before the queue
   ([`copy.rs:107`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L107 "mark_tool_namespace")).
 - A local build has no signed namespace

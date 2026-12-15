@@ -36,7 +36,7 @@ pub(crate) fn spawn_child(
 ) -> Result<u32, LoadError> {
     let caller = crate::process::current_pid().ok_or(LoadError::BeyondParent)?;
     // The bounds are the process's: its children are its threads' children.
-    let _hold = super::child_limits::check(crate::process::current_process_id().unwrap_or(caller))?;
+    let hold = super::child_limits::check(crate::process::current_process_id().unwrap_or(caller))?;
     let manifest = decode_manifest(&artifacts.manifest).map_err(|_| LoadError::Manifest)?;
     let slot = super::slot::free(&manifest)?;
     super::names::check(slot.service, slot.reply, manifest.namespace_str())?;
@@ -66,8 +66,11 @@ pub(crate) fn spawn_child(
         debug_tag: b"[PROC-SPAWN] elf error:",
     };
     let (trust, now_ms) = super::trust::trust_and_now()?;
-    let parent = crate::kernel_core::process_spawn::capsule_spawn::AttestedParent::own_process();
-    spawn_verified_as(&spec, &trust, now_ms, parent, Some(exact_argv(args)), stdio)
+    // Installed under its own process with its place, or refused.
+    let parent = crate::kernel_core::process_spawn::capsule_spawn::AttestedParent::own_process()
+        .ok_or(LoadError::BeyondParent)?
+        .placed(hold.placed());
+    spawn_verified_as(&spec, &trust, now_ms, Some(parent), Some(exact_argv(args)), stdio)
         .map_err(LoadError::Spawn)
 }
 

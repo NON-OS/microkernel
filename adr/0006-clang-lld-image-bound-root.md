@@ -102,7 +102,7 @@ A tool holds at most `TOOL_CHILDREN` = 4 live children, against
 ([`child_bounds.rs:23`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN")):
 a fifth start is EAGAIN, counted afresh from the process table as
 `child_limits.rs` counts the 64 today
-([`child_limits.rs:87`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L87 "live_children")).
+([`child_limits.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L89 "live_children")).
 In the first release this count is the whole bound: ADR 0004 stages
 only the `MkCapsuleLoad` calls of the installer, so a tool-form
 `MkProcSpawn` keeps the path of today, its image held to 16 MiB
