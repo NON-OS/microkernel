@@ -103,6 +103,20 @@ SPAWN_REVERTS = {
     "tool-form-caps-answer": ("tool_form_rooted", "tests", [
         (FORM, "1L << b, 0, 0, 0, 0) == 1)", "1L << b, 0, 0, 0, 0))"),
     ]),
+    # The wrong image: a .elf that cannot be read replaced by the file at
+    # the path, not only a missing one.
+    "tool-form-elf-enoent": ("tool_form_elf_unread", "tests", [
+        (FORM, ".elf\", &f[0], &n[0])) == ENOENT) rc", ".elf\", &f[0], &n[0])) != 0) rc"),
+    ]),
+    # The wrong image: the file at the path read before <base>.elf.
+    "tool-form-elf-first": ("tool_form_rooted", "tests", [
+        (FORM, "read_all(base, \".elf\", &f[0], &n[0])) == ENOENT) rc = read_all(base, \"\", &f[0], &n[0]);",
+               "read_all(base, \"\", &f[0], &n[0])) == ENOENT) rc = read_all(base, \".elf\", &f[0], &n[0]);"),
+    ]),
+    # The wrong form: the tool form bit sent only beside routes.
+    "tool-form-bit-no-routes": ("spawn_form_tool_no_routes", "tests", [
+        (FORM, "\t\treq.reserved |= TOOL_FORM;\n", "\t\treq.reserved |= *routes ? TOOL_FORM : 0;\n"),
+    ]),
     # A signed form refused EINVAL with no routes asked again unchanged.
     "spawn-resend-no-routes": ("spawn_form_signed_resend", "tests", [
         (FORM, "== -EINVAL && *routes && !tool) {", "== -EINVAL && !tool) {"),

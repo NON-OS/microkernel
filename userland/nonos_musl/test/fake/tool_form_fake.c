@@ -40,10 +40,11 @@ int fake_kernel_hook(long n, long a, long b, long c, long *r)
 	return *r = k.spawns++ ? k.again : k.answer, 1;
 }
 
-int tool_put(const char *path)
+int tool_put(const char *path, long len)
 {
 	long fd = fs(SYS_openat, AT_FDCWD, (long)path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (fd < 0 || fs(SYS_write, fd, (long)"\177ELF....", 8, 0) != 8) return -1;
+	if (fd < 0 || len < 0 || len > 16 || (len && fs(SYS_write, fd, (long)"\177ELF............", len, 0) != len))
+		return -1;
 	return (int)fs(SYS_close, fd, 0, 0, 0);
 }
 
@@ -54,7 +55,8 @@ int tool_run(const char *path, unsigned long held, long root, long answer)
 	memset(&k, 0, sizeof k);
 	k.on = 1, k.held = held, k.ipc = ipc, k.odd = odd, k.root = root, k.answer = answer;
 	fake_spawn_cap = 1;
-	if (tool_put("/run/tool/cc.elf") || tool_put("/run/tool/bare") || tool_put("/run/child/0/in.c")
+	if (tool_put("/run/tool/cc.elf", 12) || tool_put(CC, 8) || tool_put("/run/tool/bare", 8)
+	    || tool_put("/run/child/0/in.c", 8)
 	    || fs(SYS_chdir, (long)"/run", 0, 0, 0)) return -1;
 	pid_t pid;
 	char *argv[] = { "cc", 0 }, *envp[] = { 0 };

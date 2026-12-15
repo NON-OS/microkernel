@@ -29,7 +29,8 @@ int tool_form_rooted(void)
 	CHECK(k.reserved == (0x12 | TOOL_FORM), "the form word %#x, not the routes and the tool form", k.reserved);
 	CHECK(k.manifest_len == 12 && !memcmp(k.manifest, "/run/child/0", 12),
 	      "the root sent is \"%.*s\"", (int)k.manifest_len, k.manifest);
-	CHECK(k.elf_len == 8 && !k.cert_len && !k.trailer_len, "files %u %u %u", k.elf_len, k.cert_len, k.trailer_len);
+	CHECK(k.elf_len == 12 && !k.cert_len && !k.trailer_len, "files %u %u %u, not cc.elf before the file cc",
+	      k.elf_len, k.cert_len, k.trailer_len);
 	CHECK(k.caps == CEILING, "caps %#llx, not the local ceiling held", (unsigned long long)k.caps);
 	k.odd = 1L << 4;
 	rc = tool_run(CC, CEILING | SPAWN_BIT, -ERANGE, -EPERM);
@@ -88,7 +89,7 @@ int tool_form_odd_answers(void)
  * tool form is for a file with no certificate alone. */
 int tool_form_cert_alone(void)
 {
-	if (tool_put("/run/tool/half.nonos_id_cert.bin") || tool_put("/run/tool/half")) return 1;
+	if (tool_put("/run/tool/half.nonos_id_cert.bin", 8) || tool_put("/run/tool/half", 8)) return 1;
 	int rc = tool_run("/run/tool/half", CEILING | SPAWN_BIT, -ERANGE, -EPERM);
 	CHECK(rc == ENOENT && !k.asks && !k.spawns, "a certificate alone: %d, %ld asks, %ld requests",
 	      rc, k.asks, k.spawns);
@@ -105,5 +106,15 @@ int tool_form_cert_unread(void)
 	fs(SYS_unlinkat, AT_FDCWD, (long)"/run/tool/cc.nonos_id_cert.bin", 0, 0);
 	CHECK(rc == ENOEXEC && !k.asks && !k.spawns, "an empty certificate: %d, %ld asks, %ld requests",
 	      rc, k.asks, k.spawns);
+	return 0;
+}
+
+/* A <base>.elf that is there but cannot be read, here empty, keeps its
+ * ENOEXEC: the file at the path stands in for a missing .elf alone. */
+int tool_form_elf_unread(void)
+{
+	if (tool_put("/run/tool/odd.elf", 0) || tool_put("/run/tool/odd", 8)) return 1;
+	int rc = tool_run("/run/tool/odd", CEILING | SPAWN_BIT, -ERANGE, -EPERM);
+	CHECK(rc == ENOEXEC && !k.spawns, "an empty .elf: %d, %ld requests", rc, k.spawns);
 	return 0;
 }
