@@ -29,9 +29,11 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "nonos_js test: $*" >&2; exit 1; }
 
-bash "$CHECK" program "$ARCH" "$OUT/js.full" "$MUSL" > "$WORK/js.log" || fail "js is not native"
+bash "$CHECK" program "$ARCH" "$OUT/js.full" "$MUSL" --pins "$WORK/pins" > "$WORK/js.log" || fail "js is not native"
 llvm-strip -o "$WORK/js" "$OUT/js.full"
 cmp -s "$WORK/js" "$OUT/bin/js" || fail "$OUT/bin/js is not $OUT/js.full stripped"
+# Its pin table (adr/0008) added to the copy, as a build would add it.
+bash "$CHECK" pins "$ARCH" "$WORK/js" "$WORK/pins" > /dev/null || fail "the pin table of js is refused"
 
 # The runner, from the files build.sh already fetched and checked where
 # they are the same ones; the suite itself is not laid out.

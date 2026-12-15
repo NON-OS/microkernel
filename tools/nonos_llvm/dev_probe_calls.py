@@ -29,10 +29,11 @@ WORD = re.compile(r"(?<!\w)--dev(?![\w-])")
 BARE = re.compile(r"[\"'\\]")
 # A call of the check in program mode: the mode word as the shell reads it
 # (prog'ram' and "program" too) after the check or any word the shell
-# expands, "$C" as well as "$CHECK". The word after NONOS_MUSL is --dev or
-# ends the command, never one that makes a word at run time ("$DEV").
+# expands, "$C" as well as "$CHECK". The word after NONOS_MUSL is --dev,
+# --pins (adr/0008) or ends the command, never one that makes a word at
+# run time ("$DEV").
 PROGRAM = re.compile(r"(?:\$\S*|native-check)\s+program(?![\w.-])")
-PLAIN = re.compile(r"--dev$|\d?>|[|&;]")
+PLAIN = re.compile(r"--dev$|--pins$|\d?>|[|&;]")
 
 
 def logical_lines(path, text):

@@ -234,15 +234,15 @@ mkdir -p "$OUT/bin" "$OUT/lib"
 EXE="$B/python.exe"
 [ -f "$EXE" ] || EXE="$B/python"
 # Native or not built: a static PIE for $ARCH with only relative relocations,
-# every trap into the kernel (syscall, or svc on aarch64) in the C library.
+# every trap into the kernel in the C library, pinned (adr/0008) after the strip.
 rm -f "$OUT/bin/cpython"
-bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$EXE" "$(dirname "$CC_NONOS")"
+bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$EXE" "$(dirname "$CC_NONOS")" --pins "$B/cpython.pins"
 llvm-strip -o "$OUT/bin/cpython" "$EXE"
+bash "$ROOT/tools/nonos-native-check" pins "$ARCH" "$OUT/bin/cpython" "$B/cpython.pins"
 V="$("$HOSTPY" -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 "$HOSTPY" -I "$ROOT/tools/nonos-python-stdlib-zip" "$SRC" "$B" "$ROOT" "$OUT/lib/python$V.zip" "$B"
-# The test suite, as one zip the store can carry (it holds at most 512
-# entries, and Lib/test is some 1700 files), and nonos_regrtest.py, which
-# unpacks it under /tmp on its first run and runs it.
+# The test suite, as one zip the store can carry (at most 512 entries; Lib/test
+# is some 1700 files), and nonos_regrtest.py, which unpacks it and runs it.
 "$HOSTPY" -I "$HERE/tests_zip.py" "$SRC/Lib" "$OUT/lib/python$V-tests.zip"
 cp "$HERE/nonos_regrtest.py" "$OUT/lib/nonos_regrtest.py"
 # The directory of the suite on the path of every interpreter as it starts,

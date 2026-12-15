@@ -79,7 +79,9 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   unpacked, which the Nix build gives the loader of the store with
   `autoPatchelf`, as the SDK binaries are linked against glibc). It holds
   the SDK to the release and commit of the pins, builds the runtime, compiles [`hello.dart`](hello.dart), links
-  `dart-hello` and holds it to `tools/nonos-native-check`, to 16 MiB, and
+  `dart-hello` and holds it to `tools/nonos-native-check`, adds the pin
+  table of each program after the strip (`nonos-native-check pins`,
+  adr/0008), holds `dart-hello` to 16 MiB, and
   to `python3 -m nonos_dart agree`
   ([`tools/nonos_dart/agree.py`](../../tools/nonos_dart/agree.py)): the
   version gen_snapshot prints is the one the runtime holds, the snapshot

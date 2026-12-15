@@ -56,7 +56,7 @@ grep -v '^#' "$HERE/args.gn" > "$GN_OUT/args.gn"
 ninja -C "$GN_OUT" ${JOBS:+-j"$JOBS"} dartaotruntime dart_engine_aot_static > "$OUT/ninja.log" 2>&1 ||
 	{ tail -30 "$OUT/ninja.log" >&2; fail "the runtime did not build ($OUT/ninja.log)"; }
 DART_ENGINE="$GN_OUT/obj/runtime/engine/libdart_engine_aot_static.a"
-bash "$ROOT/tools/nonos-native-check" program x86_64 "$GN_OUT/dartaotruntime" "$MUSL" > "$OUT/native" ||
+bash "$ROOT/tools/nonos-native-check" program x86_64 "$GN_OUT/dartaotruntime" "$MUSL" --pins "$OUT/dartaotruntime.pins" > "$OUT/native" ||
 	fail "dartaotruntime is refused: it is not a program of the NONOS C library alone"
 # The archive is held through the programs that link it (build.sh), not
 # as objects: the assembly of BoringSSL keeps constant tables in .text

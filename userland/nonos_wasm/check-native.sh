@@ -29,9 +29,11 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "nonos_wasm check: $*" >&2; exit 1; }
 
-bash "$CHECK" program "$ARCH" "$OUT/wasm.full" "$MUSL" > "$WORK/wasm.log" || fail "wasm is not native"
+bash "$CHECK" program "$ARCH" "$OUT/wasm.full" "$MUSL" --pins "$WORK/pins" > "$WORK/wasm.log" || fail "wasm is not native"
 llvm-strip -o "$WORK/wasm" "$OUT/wasm.full"
 cmp -s "$WORK/wasm" "$OUT/bin/wasm" || fail "$OUT/bin/wasm is not $OUT/wasm.full stripped"
+# Its pin table (adr/0008) added to the copy, as a build would add it.
+bash "$CHECK" pins "$ARCH" "$WORK/wasm" "$WORK/pins" > /dev/null || fail "the pin table of wasm is refused"
 
 bash "$CHECK" refuses "$ARCH" "$MUSL" > "$WORK/refuses.log" || fail "a trapping file was not refused"
 echo "nonos_wasm check $ARCH: $(sed 's/^[^:]*: [^:]*: //' "$WORK/wasm.log"); trap fixture refused"

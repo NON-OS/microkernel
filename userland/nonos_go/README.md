@@ -62,10 +62,10 @@ every trap (`SYSCALL`, `SYSENTER` or `INT` on amd64, `SVC` on arm64, read
 with `llvm-objdump`) in one of those entries. The entries are held by
 name: every Go program links each of them from the runtime, so a program
 cannot bring a function of its own under one of the names.
-`userland/capsule_go_proof/build.sh` holds the proof program to the same
-check before it writes it, for the make build and the Nix build alike.
-`test/run.sh [out [arch]]` checks the same for `test/native` and for the
-proof program, that every entry the list names is in the program, and that
+`userland/capsule_go_proof/build.sh` holds the proof program to the same check before it writes
+it, for the make build and the Nix build alike, and adds the pin table of its traps (adr/0008).
+`test/run.sh [out [arch]]` checks the same for `test/native` and for the proof program, that the
+proof program carries its pin table, that every entry the list names is in the program, and that
 `test/trap`, which traps in assembly of its own, is refused. Nothing is
 run, so it is the same check for both machines; the build machine runs no
 arm64 program.

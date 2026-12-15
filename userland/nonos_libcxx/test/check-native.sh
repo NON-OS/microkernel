@@ -36,7 +36,9 @@ bash "$CHECK" objects "$ARCH" "$LIB/libc++.a" "$LIB/libc++abi.a" "$LIB/libc++exp
 # nonos-c++ links against the sysroot build.sh made, a copy of the C
 # library with the C++ runtime added: that copy is what the traps are held to.
 "$OUT/nonos-c++" -std=c++23 -O2 "$HERE/native/program.cc" -o "$WORK/program"
-bash "$CHECK" program "$ARCH" "$WORK/program" "$OUT" > "$WORK/program.log" || fail "native/program.cc is not native"
+bash "$CHECK" program "$ARCH" "$WORK/program" "$OUT" --pins "$WORK/pins" > "$WORK/program.log" ||
+	fail "native/program.cc is not native"
+bash "$CHECK" pins "$ARCH" "$WORK/program" "$WORK/pins" > /dev/null || fail "the pin table of native/program.cc is refused"
 
 # A program that traps by itself is refused, as an object and once linked.
 "$OUT/nonos-c++" -std=c++23 -O2 -c "$HERE/native/trap.cc" -o "$WORK/trap.o"

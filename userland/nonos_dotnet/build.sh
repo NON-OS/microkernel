@@ -71,10 +71,11 @@ printf '%s\n' "${PARTS[@]}" > "$H/parts"
 : > "$OUT/native"
 bash "$ROOT/tools/nonos-native-check" objects x86_64 "${PARTS[@]}" >> "$OUT/native" ||
 	fail "a part of dotnet-hello traps by itself"
-bash "$ROOT/tools/nonos-native-check" program x86_64 "$H/dotnet-hello" "$MUSL" >> "$OUT/native" ||
+bash "$ROOT/tools/nonos-native-check" program x86_64 "$H/dotnet-hello" "$MUSL" --pins "$H/dotnet-hello.pins" >> "$OUT/native" ||
 	fail "dotnet-hello is refused: it is not a program of the NONOS C library alone"
 mkdir -p "$OUT/bin"
 llvm-strip -o "$OUT/bin/dotnet-hello" "$H/dotnet-hello"
+bash "$ROOT/tools/nonos-native-check" pins x86_64 "$OUT/bin/dotnet-hello" "$H/dotnet-hello.pins" >> "$OUT/native"
 [ "$(wc -c < "$OUT/bin/dotnet-hello")" -le $((16 << 20)) ] || fail "dotnet-hello is over the 16 MiB the kernel loads"
 cat "$OUT/native"
 echo "nonos_dotnet: .NET $(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["release"]["version"])' \

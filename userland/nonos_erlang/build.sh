@@ -83,6 +83,7 @@ mapfile -t objs < <(find "$B/erts/emulator" "$B/erts/lib_src" "$B/erts/lib" \( -
 [ ${#objs[@]} -gt 0 ] || { echo "nonos_erlang: the build made no object" >&2; exit 1; }
 bash "$CHECK" objects "$ARCH" "${objs[@]}" > "$OUT/native"
 BEAM="$B/bin/$TARGET/beam.smp"
-bash "$CHECK" program "$ARCH" "$BEAM" "$MUSL" >> "$OUT/native"
+bash "$CHECK" program "$ARCH" "$BEAM" "$MUSL" --pins "$B/beam.pins" >> "$OUT/native"
 llvm-strip -o "$OUT/beam" "$BEAM"
+bash "$CHECK" pins "$ARCH" "$OUT/beam" "$B/beam.pins" >> "$OUT/native"
 echo "nonos_erlang: $OUT/beam for $ARCH, $(basename "$PRISTINE"), C library $MUSL/sysroot"
