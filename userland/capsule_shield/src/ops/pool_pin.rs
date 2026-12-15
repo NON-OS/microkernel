@@ -33,9 +33,20 @@ pub(super) const OTHER_CHAIN: &str = "The nodes answered for another chain than 
 pub(super) const NOT_THE_CODE: &str = "The code at the pool address is not the checked \
                                        deployment. Nothing was read or made.";
 
+/// The pin of the pool on a chain. The local test chain of a development
+/// image (P5) is a fork of mainnet, so the pool there is the mainnet pool,
+/// at its address and with its code, once the fork is past its block.
+fn pin_on(chain_id: u64) -> Option<Pin> {
+    #[cfg(feature = "devnet")]
+    if chain_id == nonos_nox_config::DEVNET {
+        return Some(nonos_nox_config::MAINNET_SHIELD_POOL);
+    }
+    deployed(chain_id, Contract::ShieldPool).ok()
+}
+
 /// The pin of `pool`: its runtime whole, at exactly its address.
 pub(super) fn pinned(pool: &Pool) -> Result<Pin, String> {
-    let pin = deployed(pool.chain_id, Contract::ShieldPool).map_err(|_| NOT_PINNED)?;
+    let pin = pin_on(pool.chain_id).ok_or(NOT_PINNED)?;
     let whole = matches!(pin.code, PinnedCode::Runtime(_));
     (whole && pin.address == pool.address).then_some(pin).ok_or_else(|| NOT_PINNED.into())
 }
@@ -56,3 +67,7 @@ pub(super) fn guard(chain: &mut dyn Chain, pool: &Pool) -> Result<(), String> {
 #[cfg(test)]
 #[path = "pool_pin_test.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "pool_devnet_test.rs"]
+mod devnet_tests;

@@ -28,9 +28,20 @@ use nox_shield_core::net::rpc::ask_over_tor;
 use nox_shield_core::net::tor::Tor;
 use shield_pool_wallet::Chain;
 
+/// The local test chain of a development image (P5) is one node, so it is
+/// named twice: each read is asked of it twice and held to itself. A test
+/// chain run by the tester has nothing to hold it to.
+#[cfg(feature = "devnet")]
+const DEVNET_HOSTS: &[&str] =
+    &[nonos_route_link::DEVNET_RPC_HOST, nonos_route_link::DEVNET_RPC_HOST];
+
 /// The read hosts of the chain with this id, or none for a chain the
 /// pool is not read on.
 pub(super) fn hosts(chain_id: u64) -> Option<&'static [&'static str]> {
+    #[cfg(feature = "devnet")]
+    if chain_id == nonos_nox_config::DEVNET {
+        return Some(DEVNET_HOSTS);
+    }
     [Network::Mainnet, Network::Sepolia]
         .iter()
         .map(|n| n.chain())

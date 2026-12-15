@@ -59,7 +59,8 @@ text) and `fingerprint`. The words come in the request, are held in the same
 zeroing wrapper as an open, and nothing is stored (`src/ops/pool_address.rs`).
 
 `OP_POOL_OPEN` (20) opens the depth 26 pool for one sitting: the chain id
-(1 or 11155111), the pool contract, the block it was deployed in and the
+(1 or 11155111; in a `devnet` build also 31337, the local test chain, where
+the pool is the mainnet pool on a fork past its block, `src/ops/pool_pin.rs`), the pool contract, the block it was deployed in and the
 recovery words. The keys stay in the capsule (`shield_pool_wallet`) until
 `OP_LOCK`. `OP_POOL_SYNC` (21) is a job: it reads the `Pay` and `Transfer`
 logs of the pool to the head over Tor, each node of the list tried in turn
@@ -112,8 +113,10 @@ wallet sends the calls, and any account can.
 
 Every byte goes over the anonymity network the machine has chosen, Nym or
 Tor, through `nonos_route_link` with TLS 1.3 from `nonos_tls`. Direct is
-refused, never fallen back to. Landers are reached as their five Tor onion
-services (`<56 letters>.onion`, `shield_core/src/net/pools.rs`), the same list
+refused, never fallen back to. The one exception is a `devnet` build, a
+development image alone: it dials the one RPC name of the local test chain
+directly at the boot lane (`shield_core/src/net/tor/stream_open.rs`).
+Landers are reached as their five Tor onion services (`<56 letters>.onion`, `shield_core/src/net/pools.rs`), the same list
 the phones use, through `net.anon` whatever the default network; when none
 lands a spend, the window offers Settle it myself, with the sentence on what
 that links, after a refusal or 30 minutes.

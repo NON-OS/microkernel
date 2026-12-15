@@ -37,6 +37,8 @@ shield_pool_wallet = { path = "../shield_pool_wallet" }
 # wallet hashes with.
 nonos_eth_rpc = { path = "../nonos_eth_rpc" }
 nonos_nox_config = { path = "../nonos_nox_config" }
+# The one RPC name of the local test chain, in a devnet build alone.
+nonos_route_link = { path = "../nonos_route_link", optional = true }
 stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "cbbec04daee65275134fdd8813657434346b0a62" }
 getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"] }
 
@@ -55,3 +57,6 @@ strip = true
 # Direct, the route that leaves in the clear (nonos_route_choice): development
 # and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
 direct-route = ["nox_shield_core/direct-route"]
+# The local test chain (P5): the pool read and paid on it, through its one
+# RPC name, development images only, through CAPSULE_DEV_CARGO_FEATURES.
+devnet = ["nox_shield_core/devnet", "nonos_nox_config/devnet", "dep:nonos_route_link", "nonos_route_link/devnet"]

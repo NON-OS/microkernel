@@ -17,6 +17,15 @@ impl TorStream {
         port: u16,
         limit: Duration,
     ) -> std::result::Result<Self, NetError> {
+        #[cfg(feature = "devnet")]
+        if host == nonos_route_link::DEVNET_RPC_HOST {
+            // The local test chain of a development image (P5): its one RPC
+            // name, dialled directly at the boot lane, and no other name.
+            let inner = RouteStream::devnet_rpc(host, port).map_err(|_| NetError::Transport)?;
+            let direct = nonos_route_link::Route::Direct.patience_ms();
+            let patience = super::super::patience::patience_for(direct, limit);
+            return Ok(TorStream { inner, patience });
+        }
         let route = anonymous_route()?;
         let inner = RouteStream::connect(route, host, port).map_err(|_| NetError::Transport)?;
         let patience = super::super::patience::patience_for(route.patience_ms(), limit);

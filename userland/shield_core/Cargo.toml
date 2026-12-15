@@ -48,6 +48,9 @@ nonos_route_link = { path = "../nonos_route_link" }
 # Direct, the route that leaves in the clear (nonos_route_choice): development
 # and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
 direct-route = ["nonos_route_link/direct-route"]
+# The local test chain (P5) of development images: its one RPC name dialled
+# directly at the boot lane, under the throwaway devnet root of nonos_tls.
+devnet = ["nonos_route_link/devnet", "nonos_tls/devnet"]
 default = []
 fuzzing = []
 view-key-export = []
