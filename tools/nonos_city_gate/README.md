@@ -78,8 +78,10 @@ look.
 
 ## The `--showcase` run
 
-    tools/nonos-city-gate --showcase --size 1920x1080 --out gate/showcase
-    tools/kvm-host/city-showcase.sh <commit> --apps=files,settings,lock --text-size=largest
+```
+tools/nonos-city-gate --showcase --size 1920x1080 --out gate/showcase
+tools/kvm-host/city-showcase.sh <commit> --apps=files,settings,lock --text-size=largest
+```
 
 Shoots the desktop, then each screen one judged screendump at a time:
 by default the City with its Agora and receipt panels, the Terminal and
