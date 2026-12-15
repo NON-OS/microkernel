@@ -8,14 +8,15 @@ claim that it does.
 ## Built
 
 - The root of a child:
-  [`child_root.rs:41`](../src/security/local_build/child_root.rs#L41 "child_root")
+  [`child_root.rs:42`](../src/security/local_build/child_root.rs#L42 "child_root")
   normalizes the run of the caller and the asked root, then takes the
   root only one whole component or more below `<run>/child`. `<run>`,
   `<run>/child`, `<run>/child/.` and `<run>/child/k/..` are EINVAL. A
   caller with no root, or with the whole store, roots no child; a root
-  that is not UTF-8 or holds a control byte is EINVAL, as the root is
-  printed in the line. The caller takes the normalized root, never the
-  asked bytes.
+  with a byte that is not printable ASCII, a space or `=` is EINVAL
+  ([`child_root.rs:55`](../src/security/local_build/child_root.rs#L55 "is_ascii_graphic")),
+  as the root is printed in the line. The caller takes the normalized
+  root, never the asked bytes.
 - Step 1, before the hold:
   [`step_one`](../src/security/local_build/tool_admit.rs#L53 "step_one")
   answers the live children (EAGAIN), the caps (EPERM), the bound of the
@@ -24,7 +25,7 @@ claim that it does.
 - The arm: on a development kernel
   [`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")
   runs step 1, the hold, one copy of the arguments and of the image, then
-  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L94 "spawn_tool_child").
+  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L95 "spawn_tool_child").
   A release kernel keeps
   [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused"),
   EPERM, and compiles nothing of the admission.
@@ -45,29 +46,22 @@ claim that it does.
   never at a root read a third time or held by `narrow_root`.
 - The place: step 1 counts the live children and the places held for the
   same parent and holds one more under one lock
-  ([`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs#L93 "reserve")),
+  ([`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L74 "reserve")),
   kept until the start returns; the second step asks the bound again
   counting the other places alone. Every form holds its place so, and two
-  threads of one tool never pass on one count.
+  threads of one tool never pass on one count. The teardown of a thread
+  killed meanwhile gives its place and its bytes back
+  ([place](0006-clang-lld-image-bound-plan-route-place.md) page).
 - The line, before the start:
   [`tool_line`](../src/security/local_build/tool_again.rs#L98 "tool_line")
   prints `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the
-  root last, so a space or `=` in it forges no field.
+  root last; with no space and no `=` in it, it forges no field.
 - The named rule holds the root by the same rule, between the form word
   and the name
   ([`named_rule.rs:122`](../src/security/local_build/named_rule.rs#L122 "child_root")),
   so a bad root is EINVAL before a name is looked up (C1 of the
   [go run](0006-clang-lld-image-bound-go-run.md) page). The named route
   itself stays ungranted.
-
-One departure from the route page: step 1 must read the root to test it,
-so that one copy is made before the hold and is not counted by
-`IN_FLIGHT`. It is bounded by
-[`UNHELD_MAX`](../src/security/local_build/tool_admit.rs#L38 "UNHELD_MAX"),
-4096 bytes per call in flight, at run time by `step_one` and at build
-time by the asserts of
-[`tool.rs:37`](../src/syscall/microkernel/proc_spawn/tool.rs#L37 "ROOT_MAX")
-against both `ROOT_MAX`. The hold counts the root from step 2 on.
 
 ## Order of the answers
 
@@ -78,7 +72,7 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
 | 3 | the stdio routes; a release form with a certificate | EINVAL |
 | 4 | the tool form word | EINVAL |
 | 5 | the start rule | EPERM, one `[CAP-DENY] start` line |
-| 6 | step 1: live children or depth | EAGAIN, one `[SPAWN-LIMIT]` line |
+| 6 | step 1: live children or depth; a full place table | EAGAIN, one `[SPAWN-LIMIT]` line naming which |
 | 7 | step 1: caps past the ceiling or the caller | EPERM, one line |
 | 8 | step 1: the bound and the read of the root | EINVAL, EFAULT |
 | 9 | step 1: the root | EINVAL |
@@ -101,7 +95,8 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
 - Reverts caught, each planted alone: the root test as `inside_root` of
   `<run>/child` or of `<run>`; no separator after `child`; no
   normalization; a sibling run taken; a caller with no root read as the
-  whole store; no control byte test, or NUL alone; the asked bytes
+  whole store; no control byte test, or NUL alone; a space, `=` or a
+  byte past ASCII admitted, or the test of before; the asked bytes
   returned; the root before the limits or the caps; the root read first;
   a read error made EINVAL; the bound of the root dropped, off by one, or
   raised; the tree of a run by prefix; in the named rule the root step
@@ -114,7 +109,8 @@ against both `ROOT_MAX`. The hold counts the root from step 2 on.
   before the start rule, step 1 after the hold, a second copy of the
   image, the line after the start, the grants left out, the release body
   admitting, the asserts dropped; the root not held again, the tree off
-  the path, the places not counted or not given back.
+  the path, the places not counted or not given back; and those of the
+  place page.
 
 ## Open
 

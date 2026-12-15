@@ -99,7 +99,7 @@ persisted before this unit (the built page, Open).
   [Go](0006-clang-lld-image-bound-go.md) port included. Siblings below
   `<run>/child/` are kept apart by the runner, not the kernel. Step 1 holds
   the root strictly
-  ([`child_root.rs:41`](../src/security/local_build/child_root.rs#L41 "child_root")),
+  ([`child_root.rs:42`](../src/security/local_build/child_root.rs#L42 "child_root")),
   so no child is rooted at a run or a tree.
 - **Unit 7 rests on unit 8.** The reclaim may land in unit 7 only because
   no child is rooted before unit 8. Unit 8 keeps step 1 strict and adds the

@@ -43,7 +43,7 @@ fn check_reads_the_tool_mark_of_the_pid_it_counts() {
     let check = check.split("pub(super) fn still").next().expect("check alone");
     let tool = check.find("let tool = crate::process::tool(parent);").expect("the tool mark");
     let held =
-        check.find("child_pending::reserve(&PENDING, parent, || live(parent)").expect("held");
+        check.find("child_place::reserve(&PENDING, who, alive, || live(parent)").expect("held");
     let asked = check.find("refused(live, depth, tool)").expect("asked");
     assert!(tool < asked && asked < held, "the bound of the pid counted, under the lock");
     assert!(!check.contains("current_pid") && !check.contains("current_process_id"));

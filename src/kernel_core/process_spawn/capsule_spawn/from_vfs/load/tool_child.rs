@@ -27,7 +27,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::super::error::LoadError;
-use super::child_pending::Hold;
+use super::child_place::Hold;
 use super::local_child::{start_at, Admitted};
 use super::local_proof::{developer, short};
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;

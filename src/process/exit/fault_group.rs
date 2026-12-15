@@ -127,7 +127,7 @@ pub(super) fn release_claims_of(pid: Pid) {
     crate::smp::lock_responsive(&ENDING).retain(|&(_, c)| c != pid);
 }
 
-pub(super) fn alive(pid: Pid) -> bool {
+pub(crate) fn alive(pid: Pid) -> bool {
     PROCESS_TABLE.find_by_pid(pid).is_some_and(|p| live(&p.state))
 }
 

@@ -35,9 +35,10 @@ pub const CHILD: &str = "/child";
 /// The normalized root `asked`, when it lies strictly below
 /// `<run>/child` of `run`, the file root of the caller. None, EINVAL at
 /// every call site, for a caller with no root or with the whole store as
-/// its run; a root that is not UTF-8, holds a control byte, is relative or
-/// climbs above `/`; and a root at the run, at the child tree, or outside
-/// it. The caller uses the returned root and never the asked bytes again.
+/// its run; a root with a byte that is not printable ASCII, a space or
+/// `=`, a relative root or one that climbs above `/`; and a root at the
+/// run, at the child tree, or outside it. The caller uses the returned
+/// root and never the asked bytes again.
 pub fn child_root(run: Option<&str>, asked: &[u8]) -> Option<String> {
     run_and_root(run, asked).map(|(_, root)| root)
 }
@@ -48,12 +49,13 @@ pub fn run_and_root(run: Option<&str>, asked: &[u8]) -> Option<(String, String)>
     // roots no child either: a normalized root less its first `/` never
     // starts with `/child`.
     let run = normalize(run?)?;
-    let asked = core::str::from_utf8(asked).ok()?;
-    // The root is printed last on the `[TOOL-START]` line: no byte of it
-    // may end that line or start another.
-    if asked.bytes().any(|b| b < 0x20 || b == 0x7f) {
+    // The root is printed last on the `[TOOL-START]` line: printable ASCII
+    // alone, and neither a space nor `=`, so no byte of it ends that line,
+    // starts another or reads as a field after the ones the kernel printed.
+    if asked.iter().any(|&b| !b.is_ascii_graphic() || b == b'=') {
         return None;
     }
+    let asked = core::str::from_utf8(asked).ok()?;
     let root = normalize(asked)?;
     let below = root.strip_prefix(run.as_str())?.strip_prefix(CHILD)?;
     // A separator first: `<run>/childx` is outside, and `<run>/child`
