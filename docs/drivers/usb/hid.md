@@ -34,6 +34,7 @@ On a device that keeps its boot interfaces, media keys sent on a separate consum
 ## Where events go
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant K as USB keyboard
     participant X as driver.xhci0

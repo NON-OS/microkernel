@@ -41,6 +41,7 @@ The longest line fits the 160 bytes a strip line holds ([`src/security/workbench
 The code, and only the code. It is drawn by the kernel on the strip, never written to serial, the log tail or a process, and typed on a keyboard driver the kernel spawned ([`src/security/workbench/ask/mod.rs:24-33`](../src/security/workbench/ask/mod.rs#L24-L33 "rule::answer::route")). A shell that asks without a person gets a ticket it cannot redeem: the answer is `EINPROGRESS` until the ask lapses after a minute, then `ENOENT`, and the next ask waits. There is no other trigger: no boot flag, no file, no operation of the keyring or the store, and no timer resets the list.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant U as User
     participant S as Desktop shell

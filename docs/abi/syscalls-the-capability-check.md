@@ -5,6 +5,7 @@ Part of [Syscalls](syscalls.md).
 ## The capability check
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[Capability::resolve] --> B[check_token]
     B --> C[check_session_binding]

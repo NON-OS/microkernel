@@ -26,6 +26,7 @@ The host tool is the binary `capsule-sign`, built in `nonos-sign` around the `no
 ## How a capsule is signed
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant M as make
   participant S as capsule-sign

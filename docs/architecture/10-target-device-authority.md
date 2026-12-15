@@ -26,6 +26,7 @@ The test for the split: **if devmgr is compromised or dead, can any device DMA o
 ## Target
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   K["kernel: Device, IommuDomain, IrqHandler, PortRange, MemoryObject"]
   DM["devmgr: device root"]

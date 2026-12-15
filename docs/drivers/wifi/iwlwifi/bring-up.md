@@ -15,6 +15,7 @@ Only the two SO images are bundled ([`userland/capsule_driver_iwlwifi/src/firmwa
 ## Bring-up
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   Setup["setup: claim, BAR0, line"] --> Check{"transport values"}
   Check -- no --> NoAir["NoAirPath"]

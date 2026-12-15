@@ -42,6 +42,7 @@ the record of the request until the next submit of the session.
 ## How a record is checked
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant A as Machine A
     participant J as Machine B (jury)

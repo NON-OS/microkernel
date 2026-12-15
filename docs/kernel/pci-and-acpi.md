@@ -5,6 +5,7 @@ How the NONOS kernel learns what hardware a machine has on x86_64: which ACPI ta
 ## Order at boot
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[init_acpi_tables] --> B["bus::pci::init"]
     B --> C[assign_unassigned]

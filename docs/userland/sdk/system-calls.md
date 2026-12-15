@@ -3,6 +3,7 @@
 This page is for a developer who wants to know what a native program in any language can ask of NONOS, and what it is told when the answer is no. Three layers reach the kernel: the NONOS C library, the Rust std platform layer and the Go port. Every other runtime on these pages is a program of the C library, so it meets the kernel only through the first.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     c[C, C++, Zig, Python, JS, WASM, Java, Ruby, Perl, PHP, OCaml, Erlang, Lua] -->|Linux-numbered call| sys[__nonos_syscall]
     zig[Zig std raw calls] -->|patched syscallN| sys

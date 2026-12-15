@@ -10,6 +10,7 @@ such as a network driver on an Air-Gapped boot (`check` in
 [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-45`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L45 "check")).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant S as spawn_verified
     participant P as preflight

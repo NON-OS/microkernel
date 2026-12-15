@@ -20,6 +20,7 @@ off by default. Rows BOT1 to BOT20 in
 ## The loop
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     find[Find work] --> claim[Claim]
     claim --> box[Work in a box]

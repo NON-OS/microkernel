@@ -5,6 +5,7 @@ Part of [Contributing to NONOS](README.md).
 ## Make a change
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     A[Edit the code] --> B[Run its proof crate]
     B --> C[Run the static checks]

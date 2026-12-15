@@ -3,6 +3,7 @@
 This page is for a developer who has a native program built by one of the language pages and wants a NONOS image to carry it and start it. Every program reaches the image the same way, whatever its language: as a capsule with a `Capsule.mk`, a capability word, a signature and a place in the kernel tool registry. The example is `zig-test` (`userland/capsule_zig_test`), the pattern every language test capsule follows. A windowed app takes the longer path of [Shipping an app](../shipping-an-app.md).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     prog[built program] -->|CAPSULE_PREBUILT_BIN| mk[Capsule.mk]
     mk -->|include line| build[mk/20-build.mk]

@@ -8,6 +8,7 @@ The word a capsule runs with is decided in three places, and none of them is the
 capsule.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   A[Capsule.mk] --> B[certificate ceiling]
   A --> C[manifest]

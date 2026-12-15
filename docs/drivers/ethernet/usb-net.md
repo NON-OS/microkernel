@@ -31,6 +31,7 @@ USB Ethernet adapters and USB tethering from a phone do not work in NONOS 0.9.2.
 ## How the pieces fit
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   Dev["USB adapter or phone"] --> Xhci["driver.xhci0"]
   Xhci --> Class["class capsule"]

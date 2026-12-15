@@ -23,6 +23,7 @@ as one true recoveryOS (1TR), with the password of an administrator
 from macOS. It writes them as a script, and the person runs it there.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     person[Person, sudo] -->|commands| inst[nonos-install-mac]
     inst -->|diskutil, tmutil| macos[macOS container]

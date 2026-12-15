@@ -3,6 +3,7 @@
 How a wired frame reaches `net.core`: the driver capsules on one side, the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker) on the other, and the link protocol between the stack and every driver. The drivers themselves are listed on the [Ethernet drivers](README.md) page.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   Core["net.core"] --> E1000["driver.e1000_0"]
   Core --> R8169["driver.rtl8169_0"]

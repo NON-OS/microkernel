@@ -19,6 +19,7 @@ machines. This page is the design; the rows are DC-1 to DC-9 in
 | Time | from the Tor and Nym consensus, not clear NTP |
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     m1[Machine] -->|signed image, any mirror, over Nym| m2[Peer or mirror]
     m1 -->|listings, reconciliation, over Nym| m3[Other machines]

@@ -21,6 +21,7 @@ So an SD card in a built-in PCIe or SDHCI slot cannot be read in this release. A
 eMMC is storage soldered to the board. NONOS serves it from the SD host controller [capsule](../../overview/glossary-boot-root-record.md#capsule) `driver.sdhci0`, which took the eMMC code over unchanged from the SATA capsule `driver.ahci0` (`userland/capsule_driver_sdhci/src/emmc/`). The kernel starts it when its inventory sees an Intel eMMC host from `INTEL_EMMC_DEVICE_IDS` (`src/hardware/inventory/emmc.rs`, `src/userspace/init/spawn_plan/drivers_sdhci.rs`). An eMMC on any other SD host is reached only on a machine that also has a listed Intel host.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     Start[driver.sdhci0 starts] --> Hosts[try SDHCI hosts, Intel eMMC first]
     Hosts -->|one comes up| Disk[serves it on the block wire]

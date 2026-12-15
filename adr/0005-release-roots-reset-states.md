@@ -22,6 +22,7 @@ The kernel keeps one state for the boot, beside the flag that allows one restore
 Bit 16 of every state is set when a reset on this boot would not be final, or, in `Reset`, was not: the counter is absent, the owner authorization is not sealed, or no approval covers the PCR 4 of this boot. The kernel fixes it once, when it reads the epoch.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> Unasked: boot
     Unasked --> Restored: RESTORE_ROOTS, list checks

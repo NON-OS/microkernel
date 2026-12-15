@@ -65,6 +65,7 @@ Settings has no keyboard layout row in this release, and setup is the only progr
 ## How keyboards apply the layout
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     ps2["PS/2 keyboard"] --> capsule_driver_ps2_input
     usb["USB keyboard"] --> capsule_driver_usb_hid

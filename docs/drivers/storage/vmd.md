@@ -18,6 +18,7 @@ The PCI layer of the kernel brings the domain of each VMD up itself, with the Li
 6. It gives the domain a PCI segment from 0x1000 up, and routes the config space of the domain through CFGBAR ([`src/drivers/pci/vmd/registry.rs:28-30`](../../../src/drivers/pci/vmd/registry.rs#L28-L30 "SEGMENT_BASE"), `SEGMENT_BASE`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     Scan[scan segment 0] --> Found{Intel VMD id}
     Found -->|no| Root[disks on the root bus]

@@ -1,6 +1,7 @@
 # Bring-up
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
   [*] --> Claim
   Claim --> NotClaimed

@@ -5,6 +5,7 @@ This section takes a machine from nothing to NONOS running from a USB stick, and
 ## The path
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   req[Check requirements] --> img[Get an image]
   img --> usb[Write a USB stick]

@@ -15,6 +15,7 @@ lid is declared, through `is_lid` for PNP0C0D, and nothing acts on it
 backlight.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     A[PWRBTN_STS] --> R[input ring]
     P[capsule_driver_ps2_input] --> R

@@ -1,6 +1,7 @@
 # How a scan and a join travel
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   Settings["app.settings"] --> Client["nonos_wifi_client"]
   Wizard["app.setup_wizard"] --> Client

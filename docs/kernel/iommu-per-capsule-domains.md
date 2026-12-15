@@ -11,6 +11,7 @@ which maps nothing until `MkDmaMap` grants the capsule a buffer
 claim fails with `EPERM`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     C[MkDeviceClaim] --> R{PCI requester id}
     R -->|none, ACPI device| N[claim granted, no DMA grant ever made]

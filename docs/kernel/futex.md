@@ -28,6 +28,7 @@ The wait queue is keyed on the pair of thread group and address, `Key` ([`src/sy
 ## Waiting
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant waiter
     participant kernel

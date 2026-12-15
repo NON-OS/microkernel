@@ -34,6 +34,7 @@ turns a known number into a `SyscallNumber` and calls `dispatch`
 entries call the same `dispatch` ([`src/syscall/contract/mod.rs:30-36`](../../src/syscall/contract/mod.rs#L30-L36 "dispatch")).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A["capsule"] --> B["syscall_handler"]
     B -->|"unknown number"| F["redirect"]

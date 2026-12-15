@@ -19,6 +19,7 @@ How NONOS drives USB: one xHCI capsule owns every USB controller, and class caps
 ## How the pieces fit
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     HC[xHCI controller] --- X[driver.xhci0]
     X --- H[driver.usb_hid0]

@@ -23,6 +23,7 @@ since 8.2.2 writes the 4-way the sums of outer product to the wrong tile
 elements. Under QEMU 11.1.2 the proofs pass 157 of 157 with SME on.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     proofs[tide_engine_proofs] -->|every class against scalar| classes[kernels]
     proofs -->|batch against single rows| matmul[forward]

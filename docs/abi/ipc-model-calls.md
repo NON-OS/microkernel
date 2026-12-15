@@ -9,6 +9,7 @@ Every message goes into an [inbox](../overview/glossary-hardware-broker.md#inbox
 A payload is opaque bytes. The kernel adds no header to it. Each service defines its own request format; `policy_proto`, for one, starts each message with a 12-byte `Header` of op, field, kind, status and payload length (`userland/policy_proto/src/hdr.rs`, `struct Header`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant C as client
     participant K as kernel

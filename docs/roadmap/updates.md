@@ -17,6 +17,7 @@ A machine holds two system slots. The running slot is never written. An
 update goes to the other slot; the next boot tries it once:
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     Running --> Staged: signed image verified, written to the spare slot
     Staged --> Trial: next boot

@@ -32,6 +32,7 @@ same through `driver.i2c_pci0`.
 ## The path of one event
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   PS2[driver.ps2_kbd0] --> RING[kernel input ring]
   USB[driver.usb_hid0] --> RING

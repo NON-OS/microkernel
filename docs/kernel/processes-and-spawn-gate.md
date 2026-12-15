@@ -7,6 +7,7 @@ Part of [Processes and capsule spawn](processes-and-spawn.md).
 Every verified capsule, built in or installed, goes through the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), `spawn_verified_as`, and any refusal comes back as a `SpawnError` (`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs`, `fn spawn_verified_as`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     P[profile_gate] -->|refused| X[SpawnError]
     P --> F[preflight]

@@ -5,6 +5,7 @@ How the theme and high contrast the person picks in Settings reach every app, wi
 ## The path
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant S as Settings
     participant P as policy store
