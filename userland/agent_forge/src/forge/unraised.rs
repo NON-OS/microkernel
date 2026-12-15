@@ -22,8 +22,10 @@
 //! it, which say what the error must hold.
 
 mod boolean;
+mod other;
 
 pub use boolean::boolean;
+pub use other::other;
 
 const NOT_RAISED: &str = "DID NOT RAISE";
 const MOST: usize = 3;
