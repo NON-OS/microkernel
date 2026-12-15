@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Pulling a device out of the running machine, as a person pulls a USB stick
-or a headset: QEMU removes the device by its id (QMP device_del), and the
+"""Pulling a device out of the running machine, a USB stick or a headset:
+QEMU removes the device by its id (QMP device_del), and the
 guest sees it leave its port. The lane gives each device it adds an id."""
 
 

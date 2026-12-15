@@ -14,14 +14,14 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The pointer moved as a hand moves it: glide:X,Y[,W,H][:MS] goes from
+"""The pointer moved along an arc: glide:X,Y[,W,H][:MS] goes from
 where the pointer last was to pixel (X, Y) of a W x H grid (1920x1080
 unless given), whatever size the guest is drawn at, over MS milliseconds
 (by the distance unless given), 120 events a second, on a gentle arc, fast in the middle and
-slow at both ends (the minimum-jerk profile of a reaching arm), then rests
+slow at both ends (a minimum-jerk profile), then rests
 an instant before the next step. abs:X,Y still jumps. The path is worked
 out from its ends alone, so a drive films the same way every time; the
-steps are still sent by the drive, and a recording says so."""
+steps are still sent by the drive."""
 
 import math
 import time

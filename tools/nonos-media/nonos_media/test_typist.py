@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""The human typist: a line types out exactly, Enter last; the speed sits
+"""The typist: a line types out exactly, Enter last; the speed sits
 between 60 and 90 words a minute; the pause before Enter is longer than a
 keystroke; a typo line holds one wrong key and one backspace and still
 types out exactly; the same seed types the same way; and play() sends each
@@ -29,7 +29,7 @@ class TypistTest(unittest.TestCase):
         for seed in range(5):
             self.assertEqual(typist.typed(typist.schedule(LINE, seed)), LINE + "\n")
 
-    def test_the_speed_is_human(self):
+    def test_the_speed_is_a_typing_pace(self):
         for seed in range(20):
             s = typist.schedule(LINE, seed)
             gaps = [g for g, chord, _ in s[:-1]]

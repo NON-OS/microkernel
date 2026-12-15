@@ -1,5 +1,5 @@
 # BREAK IT: a red-team assault on the NØNOS STARKs, filmed in one take on
-# the Kali VM (--machine vm, break-it/README.md), typed at human timing.
+# the Kali VM (--machine vm, break-it/README.md), typed at a typing pace.
 # The VM boots to its desktop with a terminal full screen holding tmux:
 # window 1 in three panes titled PROVE (top left), ATTACK (top right) and
 # FUZZ (bottom), window 2 named LOCAL DEV CHAIN. Every figure on screen is
@@ -10,41 +10,41 @@
 idle:3:240
 shot:panes
 # PROVE, top left: a real transfer proof, its time, size and proven bits.
-human-keys:ctrl+b
-human-keys:q
+keyed:ctrl+b
+keyed:q
 idle:1:5
-human:{prove_cmd}
+typed:{prove_cmd}
 idle:2:180
 shot:proved
 # FUZZ, bottom: the verifier fuzzer starts its exec counter and runs on.
-human-keys:ctrl+b
-human-keys:down
-human:{fuzz_cmd}
+keyed:ctrl+b
+keyed:down
+typed:{fuzz_cmd}
 wait:3
 # ATTACK, top right: every bit of the proof flipped, the counter live.
-human-keys:ctrl+b
-human-keys:up
-human-keys:ctrl+b
-human-keys:right
-human-typo:{attack_cmd}
+keyed:ctrl+b
+keyed:up
+keyed:ctrl+b
+keyed:right
+typed-slip:{attack_cmd}
 wait:{attack_secs}
 shot:attacked
 # The forgery families, a line each as they finish.
-human:{families_cmd}
+typed:{families_cmd}
 wait:{families_secs}
 shot:families
 # LOCAL DEV CHAIN: the valid proof passes with its gas, forgeries revert.
-human-keys:ctrl+b
-human-keys:2
+keyed:ctrl+b
+keyed:2
 idle:1:5
-human:{chain_cmd}
+typed:{chain_cmd}
 wait:{chain_secs}
 shot:chain
 # The tally, from the logs of this run.
-human:{tally_cmd}
+typed:{tally_cmd}
 idle:2:60
 shot:tally
-human-keys:ctrl+b
-human-keys:1
+keyed:ctrl+b
+keyed:1
 wait:{fuzz_secs}
 shot:fuzz

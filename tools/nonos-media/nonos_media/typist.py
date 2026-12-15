@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Typing with human timing, into a VM, as key presses: nothing is pasted.
+"""Typing into a VM at a typing pace, as key presses: nothing is pasted.
 
 A line is turned into a schedule first (schedule()), from a seed, so the
 same scene types the same way on every take and the timing can be tested:
@@ -11,9 +11,9 @@ same scene types the same way on every take and the timing can be tested:
   characters a word), and between keys a lognormal interval around it
   (sigma SIGMA), each key held a short lognormal dwell;
 - a longer interval after a space and before a shifted character;
-- a pause before Enter, as a person reads the line over, and none after
+- a pause before Enter, and none after
   it (the scene waits on the output, `idle:`);
-- at most one typo, only on a line typed with `human-typo:`: a neighbour
+- at most one typo, only on a line typed with `typed-slip:`: a neighbour
   key on the QWERTY layout, a beat, a backspace, the right key.
 
 play() sends the schedule as QMP key events, each key down then up, with
@@ -21,11 +21,11 @@ the intervals slept between. The VM sees keyboard input and nothing else.
 
 Steps a scene may take for it (capture.py):
 
-    human:TEXT         type TEXT at human timing, then Enter
-    human-typo:TEXT    the same, with the one typo
-    human-keys:A+B     one chord, at human timing (a tmux prefix, Ctrl+C)
+    typed:TEXT         type TEXT at a typing pace, then Enter
+    typed-slip:TEXT    the same, with the one typo
+    keyed:A+B          one chord, at the same pace (a tmux prefix, Ctrl+C)
     idle:SECS[:MAX]    wait until the screen holds still for SECS (at most
-                       MAX seconds), as a person reads output when it ends
+                       MAX seconds)
 """
 
 import hashlib
@@ -154,10 +154,10 @@ def settled(q, out, secs, most, poll=0.25):
 def step(s, q, out, seed=0):
     """Take a typing step; None when `s` is not one, else whether it happened."""
     kind, _, arg = s.partition(":")
-    if kind in ("human", "human-typo"):
-        play(q, schedule(arg, seed, typo=kind == "human-typo"))
+    if kind in ("typed", "typed-slip"):
+        play(q, schedule(arg, seed, typo=kind == "typed-slip"))
         return True
-    if kind == "human-keys":
+    if kind == "keyed":
         play(q, [(interval(rng_for(seed, arg), 0.25), tuple(arg.split("+")), DWELL_S)])
         return True
     if kind == "idle":

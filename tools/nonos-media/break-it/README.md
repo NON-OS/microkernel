@@ -2,7 +2,7 @@
 
 A red-team assault on the NØNOS STARKs, filmed in one take on a Kali
 Linux VM under KVM at 3840x2160 and 60 frames a second, lossless, every
-key typed into the VM at human timing, every figure the output of a
+key typed into the VM at a typing pace, every figure the output of a
 command. This page is what the build host runs; `../README.md` covers the
 pipeline it uses.
 
