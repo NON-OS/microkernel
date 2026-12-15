@@ -7,15 +7,15 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**A leave keeps one member list and one owner per table.** After `member::leave`
-(src/capabilities/core/member.rs), as Aeneas extracted it, `SameLen`
-still holds. `leave_len`: a leave that does not close writes one member
-list in place and leaves the tables (`abandon_ok`) and the owners
-(`abandon_owners`). `leave_last_len`: the
-last leave closes the group, from the state `leave_last_refines` builds,
-and `close_len` applies there under the premises of `leave_last_refines`.
-With the other `Len` theorems, every writer of `Held`, `make` included
-(`make_len`), keeps `SameLen`.
+**A leave keeps one member list and one owner per table.** After
+`member::leave` (src/capabilities/core/member.rs), as Aeneas extracted
+it, `SameLen` still holds. `leave_len`: a leave that does not close
+writes one member list in place and leaves the tables (`abandon_ok`)
+and the owners (`abandon_owners`). `leave_last_close`: the last leave
+hands `close` a state with its premises, the tables, owners and objects
+it started with and as many member lists (`leave_last_refines`), so
+`close_len` applies (`leave_last_len`). With the other `Len` theorems,
+every writer of `Held`, `make` included (`make_len`), keeps `SameLen`.
 -/
 import NonosExtraction.LenCloseRefinement
 import NonosExtraction.CapCoreLeaveLastRefinement
@@ -29,20 +29,19 @@ theorem leave_len (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U
     (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
     SameLen h' := by
   rcases leave_shape h h' group key tid S ht false hstep with
-    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, -, hmem, htab, hown, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
+    ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, -, hmem, htab, hown, -, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
   · exact hl
   · unfold SameLen lvHeld at *
     simp only [hmem, htab, hown, alloc.vec.Vec.set, List.length_set]
     exact hl
   · cases hb
 
-theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+theorem leave_last_close (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
-    (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
-    (hclk : h.clock.val + 4096 ≤ U64.max)
+    (G : Good P kd h.tables) (hclk : h.clock.val + 4096 ≤ U64.max)
     (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
@@ -50,8 +49,13 @@ theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hlead : tid.val ≠ group.val →
       (absI kd base h.tables h.ipc h.clock).ipc.th group.val = .running ∧
       (absI kd base h.tables h.ipc h.clock).ipc.space group.val = group.val)
-    (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
-    SameLen h' := by
+    (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
+    ∃ H : Held, capabilities.core.life.close H group key = ok h' ∧ Good P kd H.tables ∧
+      H.clock.val + 4096 ≤ U64.max ∧
+      Formal.Cap.IpcInv P (absI kd (leaveBase base tid.val) H.tables H.ipc H.clock) ∧
+      Formal.Cap.Acts (absI kd (leaveBase base tid.val) H.tables H.ipc H.clock) group.val ∧
+      H.tables = h.tables ∧ H.owners = h.owners ∧ H.objects = h.objects ∧
+      H.members.val.length = h.members.val.length := by
   rcases leave_any kd base h h' group key tid S ht hn hpast (replyPair_of_ipcInv J tid.val) true hstep with
     ⟨hb, -⟩ | ⟨v2, h1, w, i2, ea, -, a1, a2, e, ⟨hb, -⟩ | ⟨-, hclose⟩⟩
   · cases hb
@@ -85,16 +89,36 @@ theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   obtain ⟨-, -, a3, -, -, -, -, -⟩ :=
     abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
   have a4 := abandon_owners _ _ _ ea
-  simp only [memHeld] at a3 a4
-  have hl1 : SameLen (lvHeld h1 w i2 sp) := by
-    unfold SameLen lvHeld at *
-    simp only [a3, a4, a1, alloc.vec.Vec.set, List.length_set]
-    exact hl
-  exact close_len P kd (leaveBase base tid.val) (lvHeld h1 w i2 sp) h' group key
-    (by show Good P kd h1.tables; rw [a1]; exact G) h64
-    (by show h1.clock.val + 4096 ≤ U64.max; rw [a2]; exact hclk) J' hacts' hl1 hclose
+  have a5 := abandon_objects _ _ _ ea
+  simp only [memHeld] at a3 a4 a5
+  refine ⟨lvHeld h1 w i2 sp, hclose, by show Good P kd h1.tables; rw [a1]; exact G,
+    by show h1.clock.val + 4096 ≤ U64.max; rw [a2]; exact hclk, J', hacts', a1, a4, a5, ?_⟩
+  show h1.members.val.length = _
+  simp only [a3, alloc.vec.Vec.set, List.length_set]
+
+theorem leave_last_len (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
+    (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)
+    (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
+    (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
+    (G : Good P kd h.tables) (h64 : System.Platform.numBits = 64)
+    (hclk : h.clock.val + 4096 ≤ U64.max)
+    (hinv : Formal.Cap.Inv P (absI kd base h.tables h.ipc h.clock))
+    (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
+    (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = group.val)
+    (hlive : (absI kd base h.tables h.ipc h.clock).maskOf group.val ≠ none)
+    (hlead : tid.val ≠ group.val →
+      (absI kd base h.tables h.ipc h.clock).ipc.th group.val = .running ∧
+      (absI kd base h.tables h.ipc h.clock).ipc.space group.val = group.val)
+    (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (true, h')) :
+    SameLen h' := by
+  obtain ⟨H, hc, G', hclk', J', hacts', a1, a4, -, a3⟩ := leave_last_close P kd base h h' group key
+    tid S ht hn hpast G hclk hinv J hsp hlive hlead hstep
+  refine close_len P kd _ H h' group key G' h64 hclk' J' hacts' ?_ hc
+  unfold SameLen at *; rw [a1, a4, a3]; exact hl
 
 end NonosExtraction.SpaceMember
 
 #print axioms NonosExtraction.SpaceMember.leave_len
+#print axioms NonosExtraction.SpaceMember.leave_last_close
 #print axioms NonosExtraction.SpaceMember.leave_last_len
