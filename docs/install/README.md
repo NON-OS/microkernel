@@ -18,7 +18,7 @@ flowchart LR
 2. [Get an image](get-an-image.md). Build and [seal](../overview/glossary-rollback-index.md#seal) `nonos.img` from this source tree.
 3. [Write a USB stick](usb-stick.md). Write the image with `make usb` or `dd`, then compare the stick with the image.
 4. [Boot modes](boot-modes.md). Boot the stick and pick an entry in the NONOS boot menu: Standard, Hardened, Safe Mode, Air-Gapped, Recovery, Install, No DMA protection or Shut down. [What each entry changes](boot-modes-entries.md) and [where it comes from](boot-modes-sources.md) are on their own pages.
-5. [First boot](first-boot.md). Answer the thirteen steps of setup. Amnesic keeps nothing; Install opens the installer, which carries your answers to the disk it writes.
+5. [First boot](first-boot.md). Answer the fourteen steps of setup, the lock screen passphrase among them. Amnesic keeps nothing; Install opens the installer, which carries your answers to the disk it writes.
 6. [Install to disk](install-to-disk.md). Choose a disk and type its confirmation word. The installer lays out the whole disk, writes the boot files, the [store](../overview/glossary-linux-personality.md#store) and the partition table, and reads back every sector it wrote. Then boot the installed disk.
 7. [Update](update.md). Move an installed system to a newer release.
 8. [Recovery](recovery.md). Boot with no network and no setup, to read an installed system files or start over.
@@ -30,7 +30,7 @@ flowchart LR
 - Installing replaces everything on one whole disk, the one you name. NONOS does not share a disk with another system, and the installer is not a secure wipe.
 - A disk installed by 0.9.3 or later can be updated in place and keeps its data volume ([Update](update.md)). A disk made before 0.9.3 is installed over, and that erases it.
 - Firmware with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on starts the loader only if it trusts the NONOS db certificate, so expect to turn Secure Boot off and boot Standard ([Requirements](requirements.md#secure-boot-and-the-tpm)).
-- There is no login password. Setup asks for an account name, not a secret.
+- The lock screen passphrase you choose in setup is the login: a boot with one set starts locked.
 - The boot menu, setup and the installer are driven from the keyboard.
 
 ## Try it in a virtual machine first
