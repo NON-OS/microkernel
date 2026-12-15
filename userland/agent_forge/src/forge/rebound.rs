@@ -27,12 +27,14 @@
 //! as text, never run.
 
 mod caught;
+mod unbound;
 
 use super::closed::indent;
 use super::handler::{assigned, handler};
 use crate::tree::Change;
 
 pub use caught::caught;
+pub use unbound::unbound;
 
 /// Each such assignment in the written Python files, the first of each
 /// class, as a sentence for the next attempt; nothing when there is none.
