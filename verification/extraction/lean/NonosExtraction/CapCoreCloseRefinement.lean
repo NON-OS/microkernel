@@ -7,19 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Closing a table**, on the extracted `close` of
-`src/capabilities/core/life.rs`, which the last member `leave` calls.
-`close` deletes every capability the table holds through `step`, one
-Delete per occupied slot, and falls back to reparenting and clearing the
-slot by hand only when a Delete is refused.
-
-`delete_succeeds`: a Delete of an occupied slot answers `Ok` whenever the
-step clock is not spent, over a well-formed index. So while the clock has
-room for one tick per slot, the fallback never runs and every slot goes
-through a `Step.delete` (`delete_refines`). `delete_full` states such a
-Delete exactly (the slot emptied, its children repointed, one tick, rows
-and handles kept), and `step_delete` is the same through `step`, with the
-`Step.delete` and the tables kept `Good`.
+`close` deletes every capability of the table through `step` and falls back
+to reparenting and clearing a slot by hand only when a Delete is refused.
+`delete_succeeds` shows a Delete of an occupied slot is refused only on a
+spent clock, so with one tick of room per slot every slot goes through a
+`Step.delete`.
 -/
 
 import NonosExtraction.CapCoreLeaveRefinement
@@ -63,7 +55,7 @@ theorem delete_succeeds (t : Tables) (clock : Std.U64) (c h : Std.U32) (k : Cap)
   simp only [lift, hn1, bind_tc_ok]
   rfl
 
-/-- **A successful Delete, exactly**: it answers `Ok`, ticks the clock once,
+/-- A successful Delete answers `Ok`, ticks the clock once,
     empties the slot and repoints its children, and keeps every row and
     the validity of every handle. -/
 theorem delete_full (t : Tables) (clock : Std.U64) (c h : Std.U32) (k : Cap)

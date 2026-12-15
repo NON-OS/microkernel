@@ -7,18 +7,11 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`close` Delete loop as a chain of specification steps**, on the
-extracted `close_loop` of `src/capabilities/core/life.rs`.
-
-`close_loop_spec`: walking the slots of table `pid` from slot 1, the loop
-empties every slot, each occupied one through a `Step.delete`
-(`step_delete`), keeps the tables `Good` and the table live, and leaves
-every other part of `Held` as it was. The chain is a `DelChain` of `.delete`; the
-state it ends in agrees with the tables and clock the loop leaves
-(`Reached`), and a running thread still acts on the table there, as the
-next Delete needs. Premise: the clock has room for one tick per slot
-(at most 4096), so no Delete is refused and the hand-written fallback
-never runs (`delete_succeeds`).
+The Delete loop of `close` as a `DelChain` of specification steps. The
+state the chain ends in agrees with the tables and clock the loop leaves
+(`Reached`), and a running thread still acts on the table there, which the
+next Delete needs. The clock premise (one tick per slot, at most 4096) is
+what keeps the hand-written fallback from running.
 -/
 
 import NonosExtraction.CapCoreCloseRefinement
@@ -86,7 +79,7 @@ def tcHeld (h : Held) (t : alloc.vec.Vec capabilities.core.types.Table) (c : Std
 /-- `h1` is `h` but for its tables and clock. -/
 def Rest (h h1 : Held) : Prop := h1 = tcHeld h h1.tables h1.clock
 
-/-- **`close` Delete loop**: from slot 1 it empties every slot of table `pid`
+/-- From slot 1 the loop empties every slot of table `pid`
     through `Step.delete`s, keeps the tables `Good`, every table liveness
     and mask (`SameRows`) and the table live, and changes nothing else in
     `Held`. -/
