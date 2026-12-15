@@ -33,7 +33,7 @@ is not booted: every answer below is a host test or a prediction.
   `tool_start_caps` other than the pair or its module with no gate; and on
   either bit in a release field of the two `Capsule.mk` files or of
   `capsules.json`. The reader of a `Capsule.mk`
-  ([`tool_entries.py:77`](../scripts/tool_entries.py#L77 "mk_fields")) reads
+  ([`scripts/tool_entries.py:83`](../scripts/tool_entries.py#L83 "mk_fields")) reads
   `KEY := n`, `=`, `+=` and `?=` with one number; any other line naming a
   caps key (override, export, define, `::=`, `!=`, a continued line)
   and an include of any file but `nonos-mk/capsule.mk` read as every bit,

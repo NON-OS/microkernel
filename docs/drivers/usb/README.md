@@ -84,7 +84,7 @@ The capsule holds the capabilities IPC, Memory, Driver, DeviceEnum, Mmio, Irq an
 
 EHCI, OHCI and UHCI controllers are listed by the inventory of the kernel and get no driver ([`src/hardware/inventory/missing.rs:31-33`](../../../src/hardware/inventory/missing.rs#L31-L33 "_"), `UsbEhci`; [`src/hardware/inventory/classify_serial_bus.rs:26-33`](../../../src/hardware/inventory/classify_serial_bus.rs#L26-L33 "UsbEhci"), `classify_serial_bus`). On a machine whose ports hang off such a controller, USB devices do not work in NONOS.
 
-The USB network adapter capsules (CDC-ECM, CDC-NCM, RNDIS, ASIX AX88179, Realtek RTL8153) exist as source under `userland/`, but the build includes none of them ([`mk/20-build.mk:772-791`](../../../mk/20-build.mk#L772-L791 "capsule_driver_xhci"), `capsule_driver_xhci`), and the kernel would not let them send to `driver.xhci0` (`src/services/registry/held_table.rs:32`, `driver.xhci0`).
+The USB network adapter capsules (CDC-ECM, CDC-NCM, RNDIS, ASIX AX88179, Realtek RTL8153) exist as source under `userland/`, but the build includes none of them ([`mk/20-build.mk:792-811`](../../../mk/20-build.mk#L792-L811 "capsule_driver_xhci"), `capsule_driver_xhci`), and the kernel would not let them send to `driver.xhci0` (`src/services/registry/held_table.rs:32`, `driver.xhci0`).
 
 ## How it was verified
 

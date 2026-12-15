@@ -255,7 +255,7 @@ asked and maps no file
 ([`userland/nonos_musl/overlay/src/nonos/map.c:71`](../nonos_musl/overlay/src/nonos/map.c#L71 "__nonos_mmap")),
 and its `mprotect` goes to MkMprotect, which refuses execute gained by a
 page that is not executable and write on one that is
-([`userland/nonos_musl/overlay/src/nonos/protect.c:30`](../nonos_musl/overlay/src/nonos/protect.c#L30 "__nonos_mprotect")).
+([`userland/nonos_musl/overlay/src/nonos/protect.c:33`](../nonos_musl/overlay/src/nonos/protect.c#L33 "__nonos_mprotect")).
 No fault reaches a handler. node is therefore built so that V8 generates
 no code at run time and nothing waits for a SIGSEGV:
 
@@ -268,7 +268,7 @@ no code at run time and nothing waits for a SIGSEGV:
 | `v8_enable_webassembly=0` | patch 0001 | no WebAssembly, and no trap handler of V8 (`src/trap-handler` is built with WebAssembly only) or guard regions of WebAssembly memory |
 | `NODE_USE_V8_WASM_TRAP_HANDLER=0` | patch 0002 | node installs no SIGSEGV handler at start (`TrapWebAssemblyOrContinue`); its `--disable-wasm-trap-handler` has nothing left to turn off |
 | `v8_enable_sandbox=0`, `v8_enable_pointer_compression=0` | configure defaults | no pointer cage and no guard regions around one |
-| `--no-freeze-flags-after-init` | set by node at start | V8 never makes its flags read-only with `mprotect`; MkMprotect would serve that change, read-write to read-only ([`protect.c:44`](../nonos_musl/overlay/src/nonos/protect.c#L44 "__nonos_trap")), and the flag stays as it was set |
+| `--no-freeze-flags-after-init` | set by node at start | V8 never makes its flags read-only with `mprotect`; MkMprotect would serve that change, read-write to read-only ([`userland/nonos_musl/overlay/src/nonos/protect.c:47`](../nonos_musl/overlay/src/nonos/protect.c#L47 "__nonos_trap")), and the flag stays as it was set |
 
 `jitless` also makes V8 interpret every regular expression
 (`regexp_interpret_all`) and reserve no code range
@@ -347,7 +347,7 @@ the list does not mark which they are.
   not all from one MkMmap range (ENOMEM). `mprotect` of a writable range
   back to PROT_NONE is served by MkMprotect, which keeps the frames and
   their contents
-  ([`userland/nonos_musl/overlay/src/nonos/protect.c:44`](../nonos_musl/overlay/src/nonos/protect.c#L44 "__nonos_trap")). A thread that
+  ([`userland/nonos_musl/overlay/src/nonos/protect.c:47`](../nonos_musl/overlay/src/nonos/protect.c#L47 "__nonos_trap")). A thread that
   reads the range while it is replaced faults, where on Linux it reads the
   old or the new pages. A PROT_NONE mapping on NONOS is backed by frames,
   so a reservation costs its size. These are host tests of the C library

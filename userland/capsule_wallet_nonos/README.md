@@ -149,7 +149,7 @@ wallet. A click falling through an overlay that another capsule draws above
 the wallet is closed: the input router checks the
 the layer of the compositor under the pointer (`OP_LAYER_AT`) against the window
 the hit of the manager before it delivers the click. T1b also takes the raise of a client or focus only within a second of input the router gave it, so the raise of the wallet after the POST of the store is refused (`E_PERM`) and the
-dock, built only with `desktop-dock`, which no image turns on (`userland/capsule_desktop_shell/Capsule.mk:33-40`), marks the wallet for attention: bringing the wallet forward is the
+dock, built only with `desktop-dock`, which no image turns on ([`userland/capsule_desktop_shell/src/protocol/errno.rs:17-24`](../capsule_desktop_shell/src/protocol/errno.rs#L17-L24 "E_PERM")), marks the wallet for attention: bringing the wallet forward is the
 person act, and the second starts from that.
 
 ## Tests

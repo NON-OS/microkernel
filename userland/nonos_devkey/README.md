@@ -23,20 +23,20 @@ flowchart LR
 
 ## How it works
 
-A request is the keyring header (seq u32, op u16, a zero u16), the caller pid u32, then the body; a reply is seq u32, status i32, then on status 0 the body, all little endian ([`wire.rs:16`](src/wire.rs#L16 "keyring")). The keyring asks the person on the kernel strip before it seals a publish; the caller polls DONE and takes the ask back with WITHDRAW ([`wire.rs:29`](src/wire.rs#L29 "strip")). The index serial is chosen by the keyring, never the caller ([`wire.rs:34`](src/wire.rs#L34 "serial")).
+A request is the keyring header (seq u32, op u16, a zero u16), the caller pid u32, then the body; a reply is seq u32, status i32, then on status 0 the body, all little endian ([`wire.rs:16`](src/wire.rs#L16 "keyring")). The keyring asks the person on the kernel strip before it seals a publish; the caller polls DONE and takes the ask back with WITHDRAW ([`userland/nonos_devkey/src/wire.rs:35`](src/wire.rs#L35 "strip")). The index serial is chosen by the keyring, never the caller ([`userland/nonos_devkey/src/wire.rs:40`](src/wire.rs#L40 "serial")).
 
 | Op | Request body | Reply body |
 |---|---|---|
-| 60 [`OP_DEV_KEY`](src/wire.rs#L36 "OP_DEV_KEY") | app name length u32, name (at most [`APP_MAX`](src/wire.rs#L43 "APP_MAX") 32) | public key of that app, 32 bytes |
-| 61 [`OP_DEV_PUBLISH`](src/wire.rs#L37 "OP_DEV_PUBLISH") | proposal length u32, proposal | EINPROGRESS, ticket u64 |
-| 62 [`OP_DEV_PUBLISH_DONE`](src/wire.rs#L38 "OP_DEV_PUBLISH_DONE") | ticket u64 | EINPROGRESS ticket, or index length u32 and sealed index |
-| 63 [`OP_DEV_PUBLISH_WITHDRAW`](src/wire.rs#L39 "OP_DEV_PUBLISH_WITHDRAW") | ticket u64 | none |
+| 60 [`userland/nonos_devkey/src/wire.rs:42`](src/wire.rs#L42 "OP_DEV_KEY") | app name length u32, name (at most [`userland/nonos_devkey/src/wire.rs:57`](src/wire.rs#L57 "APP_MAX") 32) | public key of that app, 32 bytes |
+| 61 [`userland/nonos_devkey/src/wire.rs:43`](src/wire.rs#L43 "OP_DEV_PUBLISH") | proposal length u32, proposal | EINPROGRESS, ticket u64 |
+| 62 [`userland/nonos_devkey/src/wire.rs:44`](src/wire.rs#L44 "OP_DEV_PUBLISH_DONE") | ticket u64 | EINPROGRESS ticket, or index length u32 and sealed index |
+| 63 [`userland/nonos_devkey/src/wire.rs:45`](src/wire.rs#L45 "OP_DEV_PUBLISH_WITHDRAW") | ticket u64 | none |
 
 ## What it holds
 
 | File | Holds |
 |---|---|
-| [`src/wire.rs`](src/wire.rs#L70 "parse_key") | op numbers and the keyring side parsers `parse_key`, `parse_publish`, `parse_done`, `put_index` |
+| [`userland/nonos_devkey/src/wire.rs:84`](src/wire.rs#L84 "parse_key") | op numbers and the keyring side parsers `parse_key`, `parse_publish`, `parse_done`, `put_index` |
 | [`src/client.rs`](src/client.rs#L52 "key_request") | the Terminal side requests and reply readers `key`, `answer`, `withdrawn`; [`EINVAL`](src/client.rs#L25 "EINVAL") for any mismatched reply |
 | [`tests/framing.rs`](tests/framing.rs#L40 "a_key_request_names_the_app_whose_key_it_asks_for") | each request parses on the keyring side; each reply reads back or is refused whole |
 

@@ -82,7 +82,7 @@ and typed for the person to finish otherwise, and the package run of
 [`linux_command`](../userland/capsule_desktop_shell/src/state/open_arg/linux.rs#L41 "linux_command"),
 always `run:linux <package>`. The store start runs
 `cd <home> && nonos dev run <app>`
-([`store_start.rs:59`](../userland/capsule_terminal/src/term/terminal/store_start.rs#L59 "nonos dev run")),
+([`userland/capsule_terminal/src/term/terminal/store_start.rs:72`](../userland/capsule_terminal/src/term/terminal/store_start.rs#L72 "nonos dev run")),
 a local build by its start tag, not a tool. The tiles are generated from
 `userland/apps.list`. None of these names a tool of
 [`TOOL_TREES`](../src/security/local_build/tool_trees.rs#L32 "TOOL_TREES")

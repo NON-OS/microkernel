@@ -47,7 +47,7 @@ no file is executable by path
 A build of this machine starts only through the local form, with a tag of
 `MkLocalSign` ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local")),
 as the Terminal starts one
-([`start.rs:59`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L59 "proc_spawn")).
+([`userland/capsule_terminal/src/command/builtin/dev/start.rs:65`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L65 "proc_spawn")).
 The test tools hold `SANDBOX_CAPS`
 ([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")):
 neither ProcessSpawn nor LocalSign.

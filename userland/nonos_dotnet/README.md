@@ -82,7 +82,7 @@ Each call, from the call site in the release objects (their line tables
 name the source line of .NET 10.0.16) and the cases of the C library:
 
 - `mprotect` stopped the program before MkMprotect. `InitGSCookie`
-  (`src/coreclr/nativeaot/Runtime/startup.cpp:202`, called from `InitDLL`
+  ([`src/syscall/microkernel/memory/mod.rs:24`](../../src/syscall/microkernel/memory/mod.rs#L24 "mprotect"), called from `InitDLL`
   at line 167) asks `PalVirtualProtect(&__security_cookie, 8,
   PAGE_READWRITE)`, which is `mprotect` of the page of
   `__security_cookie` with `PROT_READ | PROT_WRITE`; it writes the cookie
@@ -107,7 +107,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   suspension of the threads, `GC.Collect` included. Both calls are 0:
   MkMprotect changes the page in place and ends with one TLB round over the
   CPUs that run the address space
-  ([`span_reprotect_in_asid.rs:59`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L59 "flush_tlb_range_smp")).
+  ([`src/memory/paging/manager/api/span_reprotect_in_asid.rs:64`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L64 "flush_tlb_range_smp")).
   Whether that round is the barrier the GC needs on more than one core is
   the guest job of `dotnet-hello`.
 - `get_mempolicy` is `ENOSYS`, as on a Linux kernel built without NUMA

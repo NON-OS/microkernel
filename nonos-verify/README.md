@@ -22,17 +22,17 @@ code NONOS runs.
 | `supply-chain` | advisories, licence policy, submodule pins, SBOM | [`src/supply_chain.rs`](src/supply_chain.rs) |
 | `attest` | every module report fused into one attestation | [`src/attest.rs`](src/attest.rs) |
 
-The dispatch is in [`src/main.rs:34`](src/main.rs#L34 "build"); a path
+The dispatch is in [`nonos-verify/src/main.rs:8`](src/main.rs#L8 "build"); a path
 that names a file goes to the receipt check
-([`src/main.rs:62`](src/main.rs#L62 "receipt")).
+([`nonos-verify/src/main.rs:17`](src/main.rs#L17 "receipt")).
 
 ## Exit codes and reports
 
 Each subcommand writes its report under `ci-reports/`, or the folder
-`NONOS_VERIFY_REPORTS` names ([`src/main.rs:31`](src/main.rs#L31 "NONOS_VERIFY_REPORTS")).
+`NONOS_VERIFY_REPORTS` names ([`nonos-verify/src/main.rs:32`](src/main.rs#L32 "NONOS_VERIFY_REPORTS")).
 It exits 0 when the check passes, 1 when it fails
-([`src/main.rs:77`](src/main.rs#L77 "Fail")), 2 for an unknown subcommand
-and 3 on an I/O error ([`src/main.rs:81`](src/main.rs#L81 "exit(3)")).
+([`nonos-verify/src/main.rs:78`](src/main.rs#L78 "Fail")), 2 for an unknown subcommand
+and 3 on an I/O error ([`nonos-verify/src/main.rs:82`](src/main.rs#L82 "exit(3)")).
 
 ## Limits
 
