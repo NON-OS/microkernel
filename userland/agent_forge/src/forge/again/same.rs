@@ -98,3 +98,21 @@ pub fn retold(told: Option<&str>, notes: &str) -> String {
          says.\n"
     )
 }
+
+/// How what an attempt is told says that an attempt before it was stuck
+/// on the task: a coder once stuck stays with the larger coder, as one
+/// stuck now is (`steps.rs`).
+pub const STILL: &str = "An attempt before this one was stuck on this task as well.";
+
+/// What to add to what a red attempt is told when what the attempt before
+/// was told said it was stuck and this does not say so itself (benchmark
+/// project 41-kv-store: the larger coder, asked once, fixed the handler
+/// and got as far as the DELETE test, and the next attempt, back with the 7B
+/// coder, broke the server again). Nothing otherwise.
+pub fn still(told: Option<&str>, said: &str) -> String {
+    let was = told.is_some_and(|t| [SAME, RETOLD, STILL].iter().any(|m| t.contains(m)));
+    match was && ![SAME, RETOLD].iter().any(|m| said.contains(m)) {
+        true => format!("\n{STILL}\n"),
+        false => String::new(),
+    }
+}

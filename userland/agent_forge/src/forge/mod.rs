@@ -88,7 +88,7 @@ mod unraised;
 mod verify;
 
 pub use absent::absent;
-pub use again::{again, red, RETOLD, SAME};
+pub use again::{again, red, RETOLD, SAME, STILL};
 pub use applied::Applied;
 pub use audit::audit;
 pub use build::{build_folder, project_name, Built};
