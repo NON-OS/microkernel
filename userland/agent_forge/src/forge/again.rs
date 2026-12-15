@@ -32,7 +32,7 @@ use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
 use super::rebound::{caught, quoted, rebound, unbound};
-use super::shadow::{shadows, twice};
+use super::shadow::{once, shadows, twice};
 use super::stderr::options;
 use super::unimported::unimported;
 use super::unraised::{boolean, other};
@@ -55,7 +55,7 @@ pub fn red(
     told: Option<&str>,
 ) -> String {
     let (hidden, bash, kept) = (shadows(change), bashisms(change), rebound(change));
-    let doubled = twice(change);
+    let doubled = twice(change) + &once(change);
     let (shut, zero, deep) = (closed(change), unread(change, report), nested(change, report));
     let (lone, gone, anew) = (unimported(change, report), absent(change, report), fresh(change));
     let (said, joined) = (printed(change, report), elsewhere(change, report));
