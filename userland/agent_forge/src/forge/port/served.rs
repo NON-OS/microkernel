@@ -16,6 +16,7 @@
 //! The checks on a web server a report reaches, one after another, each
 //! saying nothing when its fault is not there.
 
+mod died;
 mod lingered;
 mod repeated;
 mod waited;
@@ -36,7 +37,7 @@ use crate::tree::Change;
 /// handed its server a second time, a status sent with no end to its
 /// headers, a status the test did not want, a request never answered, and a request
 /// sent twice that wants another answer the second time, and a run that
-/// passed every test and did not end.
+/// passed every test and did not end, and a thread of the code that died.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -61,4 +62,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &waited::waited(report)
         + &repeated::repeated(report)
         + &lingered::lingered(changes, report)
+        + &died::died(changes, report)
 }
