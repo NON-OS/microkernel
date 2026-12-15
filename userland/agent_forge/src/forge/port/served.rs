@@ -18,6 +18,7 @@
 
 mod died;
 mod lingered;
+mod pathless;
 mod repeated;
 mod waited;
 
@@ -37,7 +38,8 @@ use crate::tree::Change;
 /// handed its server a second time, a status sent with no end to its
 /// headers, a status the test did not want, a request never answered, and a request
 /// sent twice that wants another answer the second time, and a run that
-/// passed every test and did not end, and a thread of the code that died.
+/// passed every test and did not end, a thread of the code that died, and a
+/// handler that never reads the path it is asked.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -63,4 +65,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &repeated::repeated(report)
         + &lingered::lingered(changes, report)
         + &died::died(changes, report)
+        + &pathless::pathless(changes, report)
 }
