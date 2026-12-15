@@ -23,24 +23,45 @@ OTHER = {
     ("tools/nonos_policy/cli.py", 'p.add_argument("--dev", action="store_true",'),
     ("tools/nonos_policy/floor.py", "(--dev, which only `make dev-floor-approve` passes), and the loader logs it."),
 }
-# A dash may come before it, as in ${D:---dev}; quotes are dropped first,
-# so "--de"v and -""-dev are counted too.
+# A dash may come before it, as in ${D:---dev}; quotes and backslashes are
+# dropped first, so "--de"v, -""-dev, --de\\v and -\\-dev are counted too.
 WORD = re.compile(r"(?<!\w)--dev(?![\w-])")
-# A call of the check in program mode: the word after NONOS_MUSL is --dev
-# or ends the command, never one that makes a word at run time ("$DEV").
-PROGRAM = re.compile(r'(?:nonos-native-check|\$\{?CHECK\}?)"?\s+program\s')
+BARE = re.compile(r"[\"'\\]")
+# A call of the check in program mode: the mode word as the shell reads it
+# (prog'ram' and "program" too) after the check or any word the shell
+# expands, "$C" as well as "$CHECK". The word after NONOS_MUSL is --dev or
+# ends the command, never one that makes a word at run time ("$DEV").
+PROGRAM = re.compile(r"(?:\$\S*|native-check)\s+program(?![\w.-])")
 PLAIN = re.compile(r"--dev$|\d?>|[|&;]")
+
+
+def logical_lines(path, text):
+    """The code lines of `text`, each line a backslash continues joined to
+    the next, as the shell and the C preprocessor read them."""
+    out, held = [], ""
+    for line in code_lines(path, text):
+        if line.endswith("\\"):
+            held += line[:-1] + " "
+        else:
+            out.append(held + line)
+            held = ""
+    return out + [held] if held else out
+
+
+def caller(path):
+    """Whether a call of the check in `path` is one: not in the check, its
+    parts (which run it on their own cases), the design pages or the rule."""
+    return path != "tools/nonos-native-check" and path not in OWN \
+        and not path.startswith(("tools/nonos_native_check/", "adr/"))
 
 
 def dev_calls(files):
     """(path, line), once per --dev word, of every call of the check: each
     --dev in code but those of OTHER. The check, its parts, the design pages
     and the rule with its tests make no call."""
-    return [(path, line) for path, text in sorted(files.items())
-            if path != "tools/nonos-native-check" and path not in OWN
-            and not path.startswith(("tools/nonos_native_check/", "adr/"))
-            for line in code_lines(path, text) if (path, line) not in OTHER
-            for _ in WORD.findall(re.sub("[\"']", "", line))]
+    return [(path, line) for path, text in sorted(files.items()) if caller(path)
+            for line in logical_lines(path, text) if (path, line) not in OTHER
+            for _ in WORD.findall(BARE.sub("", line))]
 
 
 def fourth_problems(files):
@@ -49,14 +70,18 @@ def fourth_problems(files):
     from: "$DEV" and the like make --dev where no rule sees it."""
     out = []
     for path, text in sorted(files.items()):
-        for line in code_lines(path, text) if path not in OWN else ():
-            found = PROGRAM.search(line)
+        for line in logical_lines(path, text) if caller(path) else ():
+            if not PROGRAM.search(BARE.sub("", line)):
+                continue
             try:
-                words = shlex.split(line[found.end():].rstrip("\\")) if found else []
+                words = shlex.split(line, comments=True)
             except ValueError:
-                words = ["(unreadable)"] * 4
-            if len(words) > 3 and words[2] != "--traps" and not PLAIN.match(words[3]):
-                out.append(f"{path}: the check is called with a word made at run time: {line}")
+                words = ["$", "program"] + ["(unreadable)"] * 4
+            for at in (i for i, word in enumerate(words) if word == "program" and i
+                       and (words[i - 1].startswith("$") or "native-check" in words[i - 1])):
+                rest = words[at + 1:]
+                if len(rest) > 3 and rest[2] != "--traps" and not PLAIN.match(rest[3]):
+                    out.append(f"{path}: the check is called with a word made at run time: {line}")
     return out
 
 
