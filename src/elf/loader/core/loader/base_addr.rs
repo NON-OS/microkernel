@@ -11,21 +11,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `load_base`: a static image loads at `DEFAULT_STATIC_BASE`, a PIE at
-//! a randomized base, and the load is refused when no randomness answers.
+//! `load_base`: every image loads at a randomized base, and the load is
+//! refused when no randomness answers.
 
-use super::state::{DEFAULT_PIE_BASE, DEFAULT_STATIC_BASE};
+use super::state::DEFAULT_PIE_BASE;
 use crate::elf::aslr::AslrManager;
 use crate::elf::errors::ElfError;
-use crate::elf::types::ElfHeader;
 use crate::memory::addr::VirtAddr;
 
-/// A position-independent image is placed at random, or not loaded at all
-/// when no randomness answers.
-pub(super) fn load_base(header: &ElfHeader, aslr: &mut AslrManager) -> Result<VirtAddr, ElfError> {
-    if !header.is_pie() {
-        return Ok(VirtAddr::new(DEFAULT_STATIC_BASE));
-    }
+/// The image is placed at random, or not loaded at all when no randomness
+/// answers.
+pub(super) fn load_base(aslr: &mut AslrManager) -> Result<VirtAddr, ElfError> {
     let base =
         aslr.randomize_base(DEFAULT_PIE_BASE).ok_or(ElfError::Other("no entropy for ASLR"))?;
     Ok(VirtAddr::new(base))

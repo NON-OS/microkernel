@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `entry_point`: `e_entry` moved by the load base for a PIE, refusing
-//! the image when the entry lies outside every executable PT_LOAD or the
-//! addition overflows.
+//! `entry_point`: `e_entry` moved by the load base, refusing the image when
+//! the entry lies outside every executable PT_LOAD or the addition
+//! overflows.
 
 use crate::elf::errors::ElfError;
 use crate::elf::types::{phdr_type, ElfHeader};
@@ -24,8 +24,7 @@ use crate::memory::addr::VirtAddr;
 
 use super::parse_header::parse_program_header_at;
 
-/// The address the image starts at: `e_entry`, moved by the load base when
-/// the image is position independent.
+/// The address the image starts at: `e_entry`, moved by the load base.
 ///
 /// `e_entry` must lie inside an executable PT_LOAD, and the move by the base
 /// must not overflow. Either check failing refuses the image. Before this
@@ -53,9 +52,6 @@ pub(in crate::elf::loader::core) fn entry_point(
     }
     if !inside {
         return Err(ElfError::InvalidAddress);
-    }
-    if !header.is_pie() {
-        return Ok(VirtAddr::new(entry));
     }
     base_addr.as_u64().checked_add(entry).map(VirtAddr::new).ok_or(ElfError::AddressOverflow)
 }

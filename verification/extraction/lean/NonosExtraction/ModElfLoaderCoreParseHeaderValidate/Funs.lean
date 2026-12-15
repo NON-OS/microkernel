@@ -38,12 +38,6 @@ def elf.types.constants.data.ELFDATA2LSB : Std.U8 := 1#u8
 def elf.types.constants.elf_magic.ELF_MAGIC : Array Std.U8 4#usize :=
   Array.make 4#usize [ 127#u8, 69#u8, 76#u8, 70#u8 ]
 
-/-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::constants::elf_type::ET_EXEC]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 21:0-21:27
-    Visibility: public -/
-@[global_simps, irreducible]
-def elf.types.constants.elf_type.ET_EXEC : Std.U16 := 2#u16
-
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::constants::elf_type::ET_DYN]
     Source: 'src/elf/../../../../../../src/elf/types/constants/elf_type.rs', lines 22:0-22:26
     Visibility: public -/
@@ -126,7 +120,7 @@ def elf.types.header.validate.ElfHeader.version_is_current
   else ok false
 
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::header::validate::{nonos_m_elf_loader_core_parse_header_validate::elf::types::header::state::ElfHeader}::has_native_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 39:4-41:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -140,7 +134,7 @@ def elf.types.header.validate.ElfHeader.has_native_header_size
 def elf.types.program.state.ProgramHeader.SIZE : Std.Usize := 56#usize
 
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::header::validate::{nonos_m_elf_loader_core_parse_header_validate::elf::types::header::state::ElfHeader}::has_native_program_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 42:4-44:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_program_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -157,7 +151,7 @@ def elf.types.header.validate.ElfHeader.has_native_program_header_size
 def elf.types.section.state.SectionHeader.SIZE : Std.Usize := 64#usize
 
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::header::validate::{nonos_m_elf_loader_core_parse_header_validate::elf::types::header::state::ElfHeader}::has_native_section_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 51:4-53:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_section_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -168,7 +162,7 @@ def elf.types.header.validate.ElfHeader.has_native_section_header_size
     ok (i = elf.types.section.state.SectionHeader.SIZE)
 
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::types::header::validate::{nonos_m_elf_loader_core_parse_header_validate::elf::types::header::state::ElfHeader}::has_valid_section_name_table_index]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 54:4-56:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_valid_section_name_table_index
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -177,7 +171,7 @@ def elf.types.header.validate.ElfHeader.has_valid_section_name_table_index
   else ok (self.e_shstrndx < self.e_shnum)
 
 /-- [nonos_m_elf_loader_core_parse_header_validate::elf::loader::core::parse_header::validate::validate_elf]:
-    Source: 'src/elf/loader/core/parse_header/../../../../../../../../../src/elf/loader/core/parse_header/validate.rs', lines 21:0-53:1 -/
+    Source: 'src/elf/loader/core/parse_header/../../../../../../../../../src/elf/loader/core/parse_header/validate.rs', lines 21:0-56:1 -/
 def elf.loader.core.parse_header.validate.validate_elf
   (header : elf.types.header.state.ElfHeader) :
   Result (core.result.Result Unit elf.errors.types.state.ElfError)
@@ -219,13 +213,10 @@ def elf.loader.core.parse_header.validate.validate_elf
                     ok (core.result.Result.Err
                       elf.errors.types.state.ElfError.InvalidMachine)
                   else
-                    if header.e_type != elf.types.constants.elf_type.ET_EXEC
+                    if header.e_type != elf.types.constants.elf_type.ET_DYN
                     then
-                      if header.e_type != elf.types.constants.elf_type.ET_DYN
-                      then
-                        ok (core.result.Result.Err
-                          elf.errors.types.state.ElfError.InvalidType)
-                      else ok (core.result.Result.Ok ())
+                      ok (core.result.Result.Err
+                        elf.errors.types.state.ElfError.InvalidType)
                     else ok (core.result.Result.Ok ())
                 else
                   ok (core.result.Result.Err

@@ -60,7 +60,7 @@ The whole load is one method; its order is the invariant ([`src/elf/loader/core/
 | `init_elf_loader` | [`loader/global.rs:35`](../../src/elf/loader/global.rs#L35 "init_elf_loader") | Create the global loader, from `init_runtime` ([`init_runtime.rs:45`](../../src/kernel_core/init/entry/init_runtime.rs#L45 "init_elf_loader")). |
 | `ElfLoader` | [`loader/core/loader/state.rs:24`](../../src/elf/loader/core/loader/state.rs#L24 "ElfLoader") | Loader state: its ASLR manager. |
 | `program_header_bounds` | [`loader/core/parse_header/bounds.rs:21`](../../src/elf/loader/core/parse_header/bounds.rs#L21 "program_header_bounds") | The program-header table lies inside the image. |
-| `entry_point` | [`loader/core/entry.rs:35`](../../src/elf/loader/core/entry.rs#L35 "entry_point") | `e_entry` inside an executable PT_LOAD; base added checked. |
+| `entry_point` | [`loader/core/entry.rs:34`](../../src/elf/loader/core/entry.rs#L34 "entry_point") | `e_entry` inside an executable PT_LOAD; base added checked. |
 | `table_offset` | `loader/core/rela_table.rs` | The `DT_RELA` table lies wholly inside the file. |
 | `enforce_relro` | [`loader/core/relro.rs:45`](../../src/elf/loader/core/relro.rs#L45 "enforce_relro") | Drop write on RELRO pages, each inside one writable PT_LOAD. |
 

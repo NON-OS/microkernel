@@ -25640,33 +25640,7 @@
   "bv_decide": []
  },
  {
-  "theorem": "NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_executable_never_fails",
-  "file": "NonosExtraction/ModElfTypesHeaderValidate/Refinement.lean",
-  "area": "Elf",
-  "tier": "extracted",
-  "axioms": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "externals": [],
-  "bv_decide": []
- },
- {
   "theorem": "NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_little_endian_never_fails",
-  "file": "NonosExtraction/ModElfTypesHeaderValidate/Refinement.lean",
-  "area": "Elf",
-  "tier": "extracted",
-  "axioms": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "externals": [],
-  "bv_decide": []
- },
- {
-  "theorem": "NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_pie_never_fails",
   "file": "NonosExtraction/ModElfTypesHeaderValidate/Refinement.lean",
   "area": "Elf",
   "tier": "extracted",

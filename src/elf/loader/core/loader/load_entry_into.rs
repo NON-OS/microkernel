@@ -29,7 +29,7 @@ impl ElfLoader {
         super::super::parse_header::validate_elf(&header)?;
         let (_, _, ph_count) =
             super::super::parse_header::program_header_bounds(elf_data, &header)?;
-        let base_addr = base_addr::load_base(&header, &mut self.aslr_manager)?;
+        let base_addr = base_addr::load_base(&mut self.aslr_manager)?;
         // Checked before anything is mapped, so a refused image costs nothing.
         let entry = super::super::entry::entry_point(elf_data, &header, ph_count, base_addr)?;
         super::super::map_image::map_image(elf_data, &header, ph_count, base_addr, target_asid)?;

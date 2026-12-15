@@ -20,6 +20,8 @@ mod core;
 mod global;
 
 pub use self::core::ElfLoader;
+#[cfg(feature = "nonos-capsule-attack")]
+pub(crate) use self::core::DEFAULT_PIE_BASE;
 pub(crate) use self::core::FRAME_RESERVE;
 #[cfg(feature = "nonos-capsule-attack")]
 pub(crate) use self::core::R_NATIVE_RELATIVE;
