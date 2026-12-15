@@ -40296,6 +40296,17 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.good_nil",
+  "file": "NonosExtraction/StartReadyRefinement.lean",
+  "area": "Start",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.holds_taken",
   "file": "NonosExtraction/PidTakenRefinement.lean",
   "area": "Pid",
@@ -40572,6 +40583,32 @@
   "theorem": "NonosExtraction.SpaceMember.new_ready",
   "file": "NonosExtraction/HeldNewRefinement.lean",
   "area": "Held",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.new_shape",
+  "file": "NonosExtraction/StartReadyRefinement.lean",
+  "area": "Start",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.new_start",
+  "file": "NonosExtraction/StartReadyRefinement.lean",
+  "area": "Start",
   "tier": "extracted",
   "axioms": [
    "propext",
