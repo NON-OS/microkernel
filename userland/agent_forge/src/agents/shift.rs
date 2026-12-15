@@ -19,20 +19,23 @@
 //! lines match there once moved left or right as a block, and its replace
 //! lines are moved the same way. Without that, a hunk whose search lines
 //! match the end of a line keeps the indent of the first line only, and the
-//! file it leaves no longer parses.
+//! file it leaves no longer parses. A model also drops or adds a blank
+//! line between the lines it copies; lines that match once with blank
+//! lines left out of both sides still name that place.
 
 use std::ops::Range;
 
 /// The bytes of `text` the search lines `search` stand for, and the lines
-/// that replace them: where they occur once as whole lines, or else where
-/// they occur once moved as a block. None when neither names one place.
+/// that replace them: where they occur once as whole lines, else where
+/// they occur once moved as a block, else where they occur once with blank
+/// lines left out. None when none of these names one place.
 pub fn place(text: &str, search: &str, replace: &str) -> Option<(Range<usize>, String)> {
     let whole: Vec<usize> = (text.match_indices(search).map(|(i, _)| i))
         .filter(|i| *i == 0 || text.as_bytes()[i - 1] == b'\n')
         .collect();
     match whole[..] {
         [at] => Some((at..at + search.len(), replace.to_string())),
-        [] => moved(text, search, replace),
+        [] => moved(text, search, replace).or_else(|| spaced(text, search, replace)),
         _ => None,
     }
 }
@@ -89,4 +92,28 @@ fn moved(text: &str, search: &str, replace: &str) -> Option<(Range<usize>, Strin
         })
         .collect();
     Some((starts[k]..starts[k + want.len()], new))
+}
+
+/// Where the lines of `search` that are not blank occur once among the
+/// lines of `text` that are not blank: from the first of them to the end of
+/// the last, the blank lines between them included.
+fn spaced(text: &str, search: &str, replace: &str) -> Option<(Range<usize>, String)> {
+    let want: Vec<&str> = search.lines().filter(|l| !blank(l)).collect();
+    let mut kept = Vec::new();
+    let mut at = 0;
+    for line in text.split_inclusive('\n') {
+        if !blank(line) {
+            kept.push((at, at + line.len(), line.trim_end_matches('\n')));
+        }
+        at += line.len();
+    }
+    let fits = |k: &usize| want.iter().zip(&kept[*k..]).all(|(w, (_, _, l))| w == l);
+    let last = (kept.len() + 1).saturating_sub(want.len());
+    let found: Vec<usize> = (0..last).filter(fits).collect();
+    match found[..] {
+        [k] if !want.is_empty() => {
+            Some((kept[k].0..kept[k + want.len() - 1].1, replace.to_string()))
+        }
+        _ => None,
+    }
 }
