@@ -22,7 +22,7 @@
 
 #[path = "dev_catalogue/dev_trust.rs"]
 mod bootstrap_trust;
-#[path = "../../userland/capsule_market/src/ingest/mod.rs"]
+#[path = "dev_catalogue/ingest.rs"]
 mod ingest;
 #[path = "dev_catalogue/scratch.rs"]
 mod scratch;
