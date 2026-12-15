@@ -19,6 +19,8 @@
 //! failed. A coder told that its failure is the one before is stuck too, and
 //! is asked of the larger coder as well.
 
+use std::fs;
+
 use agent_forge::forge::{RETOLD, SAME, STILL};
 use agent_graph::Unit;
 
@@ -96,10 +98,20 @@ fn a_task_once_stuck_stays_with_the_larger_coder() {
         .answer("coder-up", BAD)
         .answer("coder-up", less)
         .answer("coder-up", GOOD);
-    let (outcome, _dir) = run(&mut engine, &cfg);
+    let (outcome, dir) = run(&mut engine, &cfg);
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     assert_eq!(coders(&engine), ["coder", "coder", "coder-up", "coder-up", "coder-up"]);
     let up = engine.shown("coder-up");
     assert!(up[1].contains(STILL) && up[2].contains(STILL), "{}", up[1]);
     assert!(!up[0].contains(STILL), "told it was stuck itself: {}", up[0]);
+    let talk = fs::read_dir(dir.path().join("run/talk")).unwrap_or_else(|e| panic!("{e}"));
+    let mut said: Vec<(String, String)> = (talk.flatten())
+        .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
+        .map(|(name, p)| (name, fs::read_to_string(p).unwrap_or_default()))
+        .map(|(name, text)| (name, text.rsplit("=== model\n").next().unwrap_or("").into()))
+        .collect();
+    said.sort();
+    let models: Vec<&str> = said.iter().map(|(_, m)| m.as_str()).collect();
+    let want = ["planner\n", "coder\n", "coder\n", "coder-up\n", "coder-up\n", "coder-up\n"];
+    assert_eq!(models[..6], want, "{said:?}");
 }
