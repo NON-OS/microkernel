@@ -7,15 +7,12 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-What `abandon` does to the IPC state, on the extracted code of
-`src/capabilities/core/outcome.rs` (`abandon`) and `ipc/cancel.rs`
-(`unlink`). `abandon_ok` states it for a thread inside the per-thread
-vectors: the thread runs and holds no delivery or owed reply, the caller
-its reply slot names runs, and the server it waits on owes it nothing
-when that server slot names it (`clrRt`, `relTh`); the tables, clock,
-members and table assignments are untouched. `unlink_keeps`: unlinking a
-thread from a queue changes only the queue links. The leave refinement
-(`CapCoreLeaveRefinement.lean`) builds on these.
+What `abandon` (`outcome.rs`) and `unlink` (`ipc/cancel.rs`) do to the IPC
+state. `abandon_ok`: the thread runs and holds no delivery or owed reply,
+the caller its reply slot names runs, and the server it waits on owes it
+nothing when that server slot names it; tables, clock, members and table
+assignments are untouched. `unlink_keeps`: unlinking a thread changes only
+the queue links. The leave refinement builds on both.
 -/
 
 import NonosExtraction.CapCoreMemberRefinement

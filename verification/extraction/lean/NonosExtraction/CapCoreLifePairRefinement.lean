@@ -7,15 +7,11 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-The same `life::run` call by a member, in two runs (F-7, proof target
-F6). `run_refines` names the whole label of a successful table call
-(`actOf`: the caller, the handles, the rights and the badge of the call).
-* `Ran`: the premises of `run_refines` for one successful call.
-* `run_does`: the call is a specification step with the label `actOf`.
-* `run_paired_both`: the same call by the same member of `D`, successful in
-  two kernel states, extends two paired runs (`Formal.Cap.Paired.both`).
-  With `run_paired_left` and `run_paired_right` every successful
-  `life::run` call joins the runs `Formal.Cap.noninterference` speaks of.
+The same `life::run` call by a member, in two runs (F-7, proof target F6).
+`run_refines` names the whole label of a successful table call (`actOf`:
+caller, handles, rights and badge). With `run_paired_left` and
+`run_paired_right`, every successful `life::run` call joins the runs
+`Formal.Cap.noninterference` speaks of.
 -/
 
 import NonosExtraction.CapCoreLifeViewRefinement
@@ -55,7 +51,8 @@ theorem run_does {base : Formal.Cap.St} {h h' : capabilities.core.life.Held} {ke
     R.blk R.ran).1 rfl
 
 include h64 hslots hkd in
-/-- The same call by a member of `D` extends two paired runs. -/
+/-- The same call by the same member of `D`, successful in two kernel
+    states, extends two paired runs (`Formal.Cap.Paired.both`). -/
 theorem run_paired_both (D : Formal.Cap.Pid → Prop) (s0 t0 b1 b2 : Formal.Cap.St)
     {h1 h1' h2 h2' : capabilities.core.life.Held} {k1 k2 : Std.Usize}
     (r : Formal.Cap.Paired P D s0 t0 (absI kd b1 (tabs h1) h1.ipc h1.clock)

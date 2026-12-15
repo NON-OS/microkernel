@@ -7,15 +7,13 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-Copy and Mint refine `Formal.Cap.Step.copy` and `.mint` (`copy_refines`,
-`mint_refines`),
-on the extracted code of `src/capabilities/core/derive.rs`: when `derive`
-answers `Ok`, the specification takes the matching step from the abstract
-state before to the abstract state after; on any error nothing changed. The
-hypotheses only fix names: tables of at most 4,096 slots, as the platform
-`slots`; kinds 3 and 4 as endpoint and notification (`KindsNamed`); the
-platform `classOf` agreeing with the class each capability carries
-(`ClassesNamed`); and a running thread acting on the table of the caller.
+Copy and Mint refine `Step.copy` and `Step.mint` (`copy_refines`,
+`mint_refines`): when `derive` answers `Ok` the specification takes the
+matching step, and on any error nothing changed. The hypotheses only fix
+names: tables of at most 4,096 slots, kinds 3 and 4 as endpoint and
+notification (`KindsNamed`), the platform `classOf` agreeing with each
+capability (`ClassesNamed`), and a running thread acting on the table of
+the caller.
 -/
 
 import NonosExtraction.CapCoreDerivePostRefinement
