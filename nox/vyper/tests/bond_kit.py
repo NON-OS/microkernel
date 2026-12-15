@@ -105,7 +105,7 @@ def challenge(chain_id, bond, mid, operator, ref, ref_hash):
 
 
 class Kit:
-    def __init__(self, token, n=6, genesis=False, tpm_challenge=None):
+    def __init__(self, token, n=6, genesis=False, tpm_challenge=None, cap=(CAP_START, CAP_CEILING)):
         p256.install()
         set_history()
         if boa.env.evm.patch.block_number < 300:
@@ -125,7 +125,7 @@ class Kit:
         self.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address,
                           self.settlement, self.jury, self.reg.address, self.check.address, [],
                           [self.release] if genesis else [], MIN_BOND,
-                          CAP_START, CAP_CEILING, tpm_challenge or ZERO_ADDRESS)
+                          *cap, tpm_challenge or ZERO_ADDRESS)
         self.reg.set_live(ANCHOR, self.release, True)
         self.ops = [keys.PrivateKey(keccak(b"op%d" % i)) for i in range(n)]
 
