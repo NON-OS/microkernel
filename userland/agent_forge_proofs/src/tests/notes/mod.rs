@@ -29,6 +29,7 @@ mod joined_tests;
 mod late_tests;
 mod other_tests;
 mod parts_tests;
+mod passed_tests;
 mod routed_tests;
 mod shaped_tests;
 mod shared_tests;

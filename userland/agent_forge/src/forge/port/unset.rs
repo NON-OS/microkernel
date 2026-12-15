@@ -24,14 +24,17 @@
 //! project, attempt six of a later run, kept next_id on a NotesServer
 //! wrapper that made the TCPServer, and was told nothing. Nor does a set
 //! on a name bound to the handler class: 45-message-board, attempt four,
-//! wrote `server = MessageHandler` and `server.messages = []`. The files of
-//! the coder are read as text, never run.
+//! wrote `server = MessageHandler` and `server.messages = []`. Nor does a
+//! keyword of a call bound to a name: 42-todo-api, attempts five and six of
+//! a later run, wrote `server = SimpleNamespace(todos={}, next_id=1)` and,
+//! told that no line set next_id, wrote it again. The files of the coder
+//! are read as text, never run.
 
 mod kept;
 
 use super::unended::written;
 use crate::tree::Change;
-use kept::{aliased, sets, wrapper};
+use kept::{aliased, keyword, sets, wrapper};
 
 const MARK: &str = " object has no attribute '";
 
@@ -63,25 +66,35 @@ pub fn unset(changes: &[Change], report: &str) -> String {
             .collect();
         let wrapper = texts.iter().find_map(|t| wrapper(t, name));
         let alias = texts.iter().find_map(|t| aliased(t, name));
+        let passed = texts.iter().find_map(|t| keyword(t, name));
         let set = texts.iter().any(|t| t.lines().any(|l| sets(l, name)));
         let made = format!("Set server.{name} = ... once where the server is made");
-        let (why, how) = match (wrapper, alias) {
-            (Some(class), _) => (
+        let returned =
+            format!("Set httpd.{name} = ... on what the server call returns, once it is made");
+        let (why, how) = match (wrapper, alias, passed) {
+            (Some(class), _, _) => (
                 format!(
                     "the attempt sets self.{name} on {class}, a class of its own, not on \
                      the server, and self.server in a handler is the server socketserver made"
                 ),
                 made,
             ),
-            (None, Some((var, class))) => (
+            (None, Some((var, class)), _) => (
                 format!(
                     "the attempt sets {var}.{name}, and {var} is {class}, the class of the \
                      handler, not the server socketserver made, which self.server is"
                 ),
-                format!("Set httpd.{name} = ... on what the server call returns, once it is made"),
+                returned,
             ),
-            (None, None) if set => continue,
-            (None, None) => {
+            (None, None, _) if set => continue,
+            (None, None, Some((var, call))) => (
+                format!(
+                    "the attempt passes {name}= to {call} as {var}, and {var} is not the \
+                     server socketserver made, which self.server is"
+                ),
+                returned,
+            ),
+            (None, None, None) => {
                 (format!("no line the attempt wrote sets {name}, so the server has none"), made)
             }
         };
