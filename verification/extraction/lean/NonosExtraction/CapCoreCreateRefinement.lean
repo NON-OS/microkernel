@@ -7,15 +7,15 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-Object creation refines `Formal.Cap.Step.create`, on the extracted code
-of `src/capabilities/core/create.rs`: a create that answers `Ok` writes the
-root capability to the new object into an empty slot the caller mask
-admits, as `createPost` does; one that answers `Err` changes nothing. The
-specification ghost record of created objects lives in the base state, so
-the step is a forward simulation (`createBase`). Premises: the object is not
-yet created, its kind is not a process, the platform names its class, and
-the caller acts, and for an endpoint or notification the caller is below its
-quota (`make.rs` checks `room` before it calls `create`). It keeps the core invariant (`create_inv`).
+A create that answers `Ok` refines `Step.create`: it writes the root
+capability of the new object into an empty slot the caller mask admits.
+One that answers `Err` changes nothing. The record of created objects is
+ghost state of the base, so the step is a forward simulation
+(`createBase`).
+
+For an endpoint or notification, the caller being below its quota is a
+premise: `create` does not check it, because `make.rs` checks `room`
+before the call.
 -/
 
 import NonosExtraction.CapCoreCreateAsRefinement
@@ -61,8 +61,8 @@ theorem inv_put_root {t : Tables} (I : CoreInv t) {d : SlotRef} {X : Cap}
       · exact hz
   · rw [addrB_putV]; rw [okB_putV] at hy; exact I.cover y hy
 
-/-- Creation keeps a state `Good` when the platform names the new
-    the class of the object. -/
+/-- Creation keeps a state `Good` when the platform names the class of the
+    new object. -/
 theorem create_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Tables)
     (clock : Std.U64) (c dst : Std.U32) (o : Std.U64) (kind cls : Std.U8) (rights : Std.U16)
     (G : Good P kd t) (hcls : P.classOf o.val (kd kind) = cls.val) :
