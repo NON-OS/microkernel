@@ -1,0 +1,78 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The pointer moved as a hand moves it: glide:X,Y[,W,H][:MS] goes from
+where the pointer last was to pixel (X, Y) of a W x H grid (1920x1080
+unless given), whatever size the guest is drawn at, over MS milliseconds
+(by the distance unless given), 120 events a second, on a gentle arc, fast in the middle and
+slow at both ends (the minimum-jerk profile of a reaching arm), then rests
+an instant before the next step. abs:X,Y still jumps. The path is worked
+out from its ends alone, so a drive films the same way every time; the
+steps are still sent by the drive, and a recording says so."""
+
+import math
+import time
+
+RATE = 120
+BEND = 0.08
+SHORTEST_MS = 180
+
+
+def ease(t):
+    """Minimum jerk: position at time t of 0..1, no jolt at either end."""
+    return t * t * t * (10 - 15 * t + 6 * t * t)
+
+
+def path(start, end, ms):
+    """The points of a glide from `start` to `end` in `ms` milliseconds,
+    `end` last: a quadratic curve bowed BEND of its length to one side."""
+    (x0, y0), (x1, y1) = start, end
+    dx, dy = x1 - x0, y1 - y0
+    cx, cy = (x0 + x1) / 2 - dy * BEND, (y0 + y1) / 2 + dx * BEND
+    n = max(1, round(ms * RATE / 1000))
+    points = []
+    for i in range(1, n + 1):
+        t = ease(i / n)
+        u = 1 - t
+        points.append((round(u * u * x0 + 2 * u * t * cx + t * t * x1),
+                       round(u * u * y0 + 2 * u * t * cy + t * t * y1)))
+    return points
+
+
+def duration(start, end):
+    """A hand time for the distance (Fitts): longer reaches take longer,
+    each at least SHORTEST_MS."""
+    return max(SHORTEST_MS, round(160 + 110 * math.log2(1 + math.dist(start, end) / 40)))
+
+
+def glide(q, arg, smooth, send):
+    """The abs: or glide: step: the pointer to X,Y[,W,H] of `arg`, at once
+    or by a path, through send(q, x, y, *grid); its place is kept on q. A
+    glide from no known place, or to another grid, jumps."""
+    point, _, ms = arg.partition(":")
+    numbers = tuple(int(v) for v in point.split(","))
+    if len(numbers) not in (2, 4) or (ms and not smooth):
+        raise ValueError(f"nonos-drive: a pointer step is X,Y[,W,H], not {arg!r}")
+    end, grid = numbers[:2], numbers[2:]
+    start, was = getattr(q, "pointer", (None, None))
+    if smooth and start is not None and was == grid:
+        for x, y in path(start, end, int(ms) if ms else duration(start, end)):
+            send(q, x, y, *grid)
+            time.sleep(1 / RATE)
+    else:
+        send(q, *end, *grid)
+    q.pointer = (end, grid)
+    time.sleep(0.1)

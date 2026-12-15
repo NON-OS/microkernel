@@ -23,6 +23,7 @@ from steps import until
 
 from .caption import say
 from .dump import dump
+from .glide import glide
 from .plug import unplug
 from .steer import goto
 
@@ -186,9 +187,8 @@ def run(q, s, out, serial, film=None):
         dx, dy = (int(v) for v in arg.split(","))
         rel(q, dx, dy)
         time.sleep(0.1)
-    elif kind == "abs":
-        absolute(q, *(int(v) for v in arg.split(",")))
-        time.sleep(0.1)
+    elif kind in ("abs", "glide"):
+        glide(q, arg, kind == "glide", absolute)
     elif kind == "click":
         click(q, arg or "left")
     elif kind in ("press", "release"):

@@ -50,6 +50,8 @@ Each step is one of:
     abs:X,Y[,W,H]       move the pointer to pixel X,Y of a W x H screen
                         (1920x1080), on a machine given an absolute device:
                         --qemu-arg=--lane --qemu-arg=usb-tablet
+    glide:X,Y[,W,H][:MS]
+                        the same, by a hand path from where it was (glide.py)
     click[:right]       press and release a mouse button
     press[:right]       hold a mouse button down; with move: or abs: steps
                         and a release, a drag
