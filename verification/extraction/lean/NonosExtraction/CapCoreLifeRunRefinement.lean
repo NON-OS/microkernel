@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**`life::run` refines the specification (E4).** A table call through
+`life::run` refines the specification (E4). A table call through
 `life::run`, the IPC state included: from a `Good` state, a call that
 returns `Ok` is one `Formal.Cap.Step` of `absI` with the label `actOf` (`StepAs`),
 Revoke, Move and Delete with the waiters of every emptied slot woken
@@ -31,7 +31,7 @@ theorem spec_of {α : Type} {m : Result α} {Q : α → Prop} {x : α} (hs : m �
     Q x := by
   rw [e] at hs; simpa using hs
 
-/-- **E4: `life::run` refines the specification.** -/
+/-- E4: `life::run` refines the specification. -/
 theorem run_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
     (call : capabilities.core.types.Call)

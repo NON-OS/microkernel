@@ -46,7 +46,7 @@ theorem cellN_put {t u : Tables} {d : SlotRef} {v : Option Cap}
     have : ¬ (p = d.pid.val ∧ h = d.handle.val) := fun e => hp (e.1 ▸ d.pid.hBounds)
     rw [if_neg this]
 
-/-- **One slot written, in the specification.** -/
+/-- One slot written, in the specification. -/
 theorem abs_put (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St) {t u : Tables}
     (c c' : Std.U64) {d : SlotRef} {v : Option Cap}
     (hc : ∀ y, cell u y = if y = d then v else cell t y) (hr : SameRows t u) :

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The labels of the IPC calls (F-7).** A send is labelled `.send c h r m
+The labels of the IPC calls (F-7). A send is labelled `.send c h r m
 call`, with `r` the receiver the kernel took from the queue, or
 `.sendBlock c h m call` when none waits: `SendAs`. A receive is labelled
 `.recv c h q`, with `q` the sender it took, or `.recvBlock c h`: `RecvAs`.

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**What `abandon` does to the IPC state**, on the extracted code of
+What `abandon` does to the IPC state, on the extracted code of
 `src/capabilities/core/outcome.rs` (`abandon`) and `ipc/cancel.rs`
 (`unlink`). `abandon_ok` states it for a thread inside the per-thread
 vectors: the thread runs and holds no delivery or owed reply, the caller

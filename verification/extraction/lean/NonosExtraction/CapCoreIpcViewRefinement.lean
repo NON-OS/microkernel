@@ -83,7 +83,7 @@ theorem right_send : capabilities.core.ipc.types.RIGHT_SEND = ok 1#u16 := by
 theorem right_grant : capabilities.core.ipc.types.RIGHT_GRANT = ok 4#u16 := by
   unfold capabilities.core.ipc.types.RIGHT_GRANT; rfl
 
-/-- **The endpoint behind a handle**: on `Ok k`, the table of the caller is live,
+/-- The endpoint behind a handle: on `Ok k`, the table of the caller is live,
     the caller runs, `k` is the capability at the handle, an endpoint with a
     queue, holding `right`. -/
 theorem endpoint_spec (t : Tables) (ipc : Ipc) (c h : Std.U32) (right : Std.U16) :
@@ -126,7 +126,7 @@ theorem endpoint_spec (t : Tables) (ipc : Ipc) (c h : Std.U32) (right : Std.U16)
 def headV (ipc : Ipc) (o : Std.U64) : Option Std.U32 :=
   (ipc.queues.val[(ixV o).val]?).bind (·.head)
 
-/-- **The receiver at the head of a queue**, with the slot it named. -/
+/-- The receiver at the head of a queue, with the slot it named. -/
 theorem peek_spec (ipc : Ipc) (o : Std.U64) (hq : (ixV o).val < ipc.queues.length)
     (hin : ∀ x, headV ipc o = some x → x.val < ipc.th.length) :
     capabilities.core.ipc.meet.peek_receiver ipc o ⦃ r => ∀ x l, r = some (x, l) →

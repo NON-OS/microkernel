@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The capability core `step` refines `Formal.Cap.Step`** (`step_refines`),
+The capability core `step` refines `Formal.Cap.Step` (`step_refines`),
 on the extracted code of `src/capabilities/core/step.rs`: for every call,
 when `step` answers `Ok`, the specification takes a step to a state with the
 processes and clock of the abstract state after; on any error nothing
@@ -55,7 +55,7 @@ theorem revoke_refines_all (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
   · unfold capabilities.core.revoke.revoke
     simp [handle_ok_spec, hok]
 
-/-- **Every call of the capability core refines the specification.** -/
+/-- Every call of the capability core refines the specification. -/
 theorem step_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c : Std.U32)
     (call : capabilities.core.types.Call)

@@ -104,7 +104,7 @@ theorem descV_has_child {t : Tables} {x y : SlotRef} (h : DescV t x y) : ∃ c, 
   | child hp => exact ⟨_, hp⟩
   | up _ hp => exact ⟨_, hp⟩
 
-/-- **Emptying a leaf breaks no chain that does not start at it.** -/
+/-- Emptying a leaf breaks no chain that does not start at it. -/
 theorem descV_clear_leaf {t u : Tables} {x : SlotRef}
     (hleaf : ∀ c, parV t c ≠ some x) (hu : ∀ y, y ≠ x → parV u y = parV t y)
     {z y : SlotRef} (hz : z ≠ x) (h : DescV t z y) : DescV u z y := by

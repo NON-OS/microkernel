@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**The class mask change leaves a state fit for the next call (F-6).**
+The class mask change leaves a state fit for the next call (F-6).
 `set_mask_ready`: every `mask::set_mask` that returns leaves a `Ready`
 state, under the premises of `narrow_spec` (the caller acts, the mask stays
 within the ceiling, the clock has room). `narrow` keeps `Good` and the
@@ -32,7 +32,7 @@ theorem steps_reachable {P : Formal.Cap.Plat} {s s' : Formal.Cap.St}
   | refl => exact hr
   | tail _ hs ih => exact Formal.Cap.Reachable.step ih hs
 
-/-- **Every `set_mask` that returns leaves a `Ready` state.** -/
+/-- Every `set_mask` that returns leaves a `Ready` state. -/
 theorem set_mask_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
     (m : Std.U64) (gone : Std.Usize) (h' : capabilities.core.life.Held)

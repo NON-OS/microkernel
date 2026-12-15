@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`close` refines `exit`.** `close_post` (`CapCoreCloseRefinesRefinement.lean`)
+`close` refines `exit`. `close_post` (`CapCoreCloseRefinesRefinement.lean`)
 takes a close by the owner to a `DelChain` of `.delete pid` and a state whose
 `exitPost` is what the kernel leaves; `exit` conditions hold there:
 `pid` acts on its table, which is now empty, and no other thread acts on it.
@@ -23,7 +23,7 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- **`close` refines `exit`**: a close by the owner deletes every
+/-- `close` refines `exit`: a close by the owner deletes every
     capability of table `pid` through `.delete pid` steps (`DelChain`) and
     then takes the process out through the step `.exit pid`, whose post-state is what the kernel
     leaves, read with `closeBase`; a close by anyone else changes nothing. -/

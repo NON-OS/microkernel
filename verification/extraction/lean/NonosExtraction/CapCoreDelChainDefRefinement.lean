@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Chains of steps (F-6, F-7).** `Steps P s s'`: zero or more
+Chains of steps (F-6, F-7). `Steps P s s'`: zero or more
 specification steps. `DelChain P p s s'`: zero or more `Step.delete`s, each the call
 `.delete p h` of process `p`. The Delete loops of `close` and of a mask
 change are such chains; `DelChain.steps` forgets the labels.

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Tables that differ only in a mask.** `SameShape t u`: every row of `u`
+Tables that differ only in a mask. `SameShape t u`: every row of `u`
 has the live flag, slots and links of the row of `t`. Every view the
 capability core invariants read (`cell`, `lnk`, `okB`, `addrB`, `liveB`,
 `parV`, `DescV`, `Sibs`, the row count) is the same on both.

@@ -169,7 +169,7 @@ theorem reparent_loop_spec (u0 : Tables) (fr : SlotRef) (tp : Option SlotRef) (u
           · exact (hzc z hz).2 h1
   · exact ⟨O, hm, hr, hokr, har, hsh, hto, hfuel⟩
 
-/-- **`reparent` over a well-formed index** succeeds, and re-points exactly the
+/-- `reparent` over a well-formed index succeeds, and re-points exactly the
     children of `fr`, when the tables' slots twice over fit in a `usize`. -/
 theorem reparent_spec (u : Tables) (fr : SlotRef) (tp : Option SlotRef) (O : IdxOk u)
     (hto : ∀ z, tp = some z → addrB u z = true ∧ z ≠ fr ∧ ¬ DescV u z fr)

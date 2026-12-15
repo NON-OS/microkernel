@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Each table step with its post-state named.** `step_exact` gives every
+Each table step with its post-state named. `step_exact` gives every
 the specification step of call with the state after written out: `cancelled` of
 the state before and the tables after for the three calls that can empty a
 slot (Move, Delete, Revoke), the tables after for Copy and Mint. It is what
@@ -43,7 +43,7 @@ def actOf (c : Std.U32) : capabilities.core.types.Call → Formal.Cap.Act
   | .Delete h => .delete c.val h.val
   | .Revoke h => .revoke c.val h.val
 
-/-- **Each call step, with the post-state and the label named.** -/
+/-- Each call step, with the post-state and the label named. -/
 theorem step_exact (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c : Std.U32)
     (call : capabilities.core.types.Call)

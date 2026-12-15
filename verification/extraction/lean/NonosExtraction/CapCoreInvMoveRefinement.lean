@@ -128,7 +128,7 @@ theorem inv_move_put {t r1 : Tables} (I : CoreInv t) {s d : SlotRef} {k : Cap}
         · simp
   · rw [addrB_putV, har2]; rw [okB_putV, okB_putV, hok] at hy; exact I.cover y hy
 
-/-- **Move keeps the state invariant**, on every outcome. -/
+/-- Move keeps the state invariant, on every outcome. -/
 theorem move_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (I : CoreInv t)
     (hsz : 2 * total t + 2 ≤ Usize.max) :
     capabilities.core.relink.move_cap t clock c hs hd ⦃ r =>

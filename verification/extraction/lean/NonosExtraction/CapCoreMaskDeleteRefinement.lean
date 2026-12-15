@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**One Delete of `core::mask::narrow` is one specification step.**
+One Delete of `core::mask::narrow` is one specification step.
 On tables whose abstraction is `maskSetPost s pid m`, the kernel Delete of
 a slot is `Step.delete` from `s`, and the abstraction of what it leaves is
 `maskSetPost` of that step post state (`mask_delete`, through

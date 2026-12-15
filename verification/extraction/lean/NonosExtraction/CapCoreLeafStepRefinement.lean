@@ -25,7 +25,7 @@ namespace NonosExtraction.CapCoreView
 theorem cell_of_parV {t : Tables} {c p : SlotRef} (h : parV t c = some p) : cell t c ≠ none := by
   intro hn; unfold parV at h; rw [hn] at h; cases h
 
-/-- **Emptying a slot keeps the index well-formed**, whether or not
+/-- Emptying a slot keeps the index well-formed, whether or not
     capabilities still name it as their parent: their list stays where it was. -/
 theorem idxOk_put_none {t : Tables} (O : IdxOk t) {x p : SlotRef} (hp : parV t x = some p) :
     IdxOk (putV t x none) := by

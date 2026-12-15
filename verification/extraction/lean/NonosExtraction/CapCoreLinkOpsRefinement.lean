@@ -115,7 +115,7 @@ theorem unlink_eq (t : Tables) (x : SlotRef) :
     simp only [put_link_spec, parent_of_eq, opt_eq, bind_tc_ok] <;>
     (try split) <;> (try split) <;> simp_all
 
-/-- **Neither changes a capability.** -/
+/-- Neither changes a capability. -/
 theorem cell_linkV (t : Tables) (x y : SlotRef) : cell (linkV t x) y = cell t y := by
   unfold linkV
   split

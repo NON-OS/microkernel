@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Delete refines `Formal.Cap.Step.delete`** (`delete_refines`), on the
+Delete refines `Formal.Cap.Step.delete` (`delete_refines`), on the
 extracted code of `src/capabilities/core/relink.rs`, over a well-formed index
 whose parent fields name addressable slots (`ParAddr`): when `delete` answers
 `Ok`, the specification steps from the abstract state before to the abstract

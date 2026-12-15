@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**IPC receive refines `Formal.Cap.Step.recv` or `Step.recvBlock`**, labelled (`RecvAs`), on the
+IPC receive refines `Formal.Cap.Step.recv` or `Step.recvBlock`, labelled (`RecvAs`), on the
 extracted code of `receive` in `src/capabilities/core/ipc/rule.rs`. A receive
 that finds a sender at the head of the queue of the endpoint takes its message
 and badge, and on a call holds the reply right (`recv`); one that finds none

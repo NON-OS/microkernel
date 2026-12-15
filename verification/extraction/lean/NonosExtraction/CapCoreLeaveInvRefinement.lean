@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The leave refinements with ReplyPair discharged.** ReplyPair, the premise
+The leave refinements with ReplyPair discharged. ReplyPair, the premise
 of `leave_refines` and `leave_leader_refines`, is the `replyPair` and
 `replyBack` halves of `Formal.Cap.IpcInv` (`replyPair_of_ipcInv`). Every
 specification step keeps that invariant (`Formal.Cap.ipcinv_step`), so it
@@ -24,7 +24,7 @@ open nonos_m_capabilities_core_step
 set_option linter.hashCommand false
 namespace NonosExtraction.CapCoreView
 
-/-- **ReplyPair holds wherever the IPC invariant does**, and so in every
+/-- ReplyPair holds wherever the IPC invariant does, and so in every
     reachable state (`Formal.Cap.ipcinv_reachable`): `replyPair` and
     `replyBack` of `IpcInv` are its two halves. -/
 theorem replyPair_of_ipcInv {P : Formal.Cap.Plat} {s : Formal.Cap.St} (J : Formal.Cap.IpcInv P s)

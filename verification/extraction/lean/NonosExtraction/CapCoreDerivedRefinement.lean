@@ -82,7 +82,7 @@ theorem derived_loop_spec (t : Tables) (x a at1 : SlotRef) (left : Std.Usize) (f
       · simpa using hf
   · exact ⟨hf, ha⟩
 
-/-- **A yes from `derived` is a derivation.** -/
+/-- A yes from `derived` is a derivation. -/
 theorem derived_spec (t : Tables) (x a : SlotRef) (bound : Std.Usize) :
     capabilities.core.revoke.derived t x a bound ⦃ r => r = true → DescV t x a ⦄ := by
   unfold capabilities.core.revoke.derived

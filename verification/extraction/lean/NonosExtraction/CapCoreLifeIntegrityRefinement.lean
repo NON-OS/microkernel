@@ -7,8 +7,8 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**Integrity and authority confinement of `life::run` (M3 on the extracted
-core).** `run_refines` makes every successful table call through the
+Integrity and authority confinement of `life::run` (M3 on the extracted
+core). `run_refines` makes every successful table call through the
 extracted `life::run` one `Formal.Cap.Step` of `absI`, so the
 specification integrity and confinement theorems hold of it:
 * `run_slot_integrity`: a call that changes a capability slot of an
@@ -29,7 +29,7 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- **`life::run` changes a slot only on authority over its object.** -/
+/-- `life::run` changes a slot only on authority over its object. -/
 theorem run_slot_integrity (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
     (call : capabilities.core.types.Call) (h' : capabilities.core.life.Held)
@@ -51,7 +51,7 @@ theorem run_slot_integrity (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).step
     hold hc
 
-/-- **`life::run` keeps holdings inside a transfer-closed policy.** -/
+/-- `life::run` keeps holdings inside a transfer-closed policy. -/
 theorem run_confined (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
     (call : capabilities.core.types.Call) (h' : capabilities.core.life.Held)

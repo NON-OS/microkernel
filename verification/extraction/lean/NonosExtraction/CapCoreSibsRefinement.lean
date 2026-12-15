@@ -61,7 +61,7 @@ theorem sibs_iff (t : Tables) (o pr : Option SlotRef) (l : List SlotRef) :
       rw [this.2]
       cases j <;> simp
 
-/-- **Taking entry `k` out of a list.** If the entry before `k` now points
+/-- Taking entry `k` out of a list. If the entry before `k` now points
     past it and the entry after it points back past it, and no other entry
     links changed, the list read from the same start (or from `k` successor
     when `k` was the head) is the list without entry `k`. -/

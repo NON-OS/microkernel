@@ -86,7 +86,7 @@ noncomputable def putV (t : Tables) (s : SlotRef) (v : Option Cap) : Tables :=
     if v.isSome then linkV t2 s else t2
   else t
 
-/-- **`put` writes exactly one capability.** -/
+/-- `put` writes exactly one capability. -/
 theorem cell_putV (t : Tables) (s : SlotRef) (v : Option Cap) (x : SlotRef) :
     cell (putV t s v) x = if okB t s.pid s.handle = true ∧ x = s then v else cell t x := by
   unfold putV

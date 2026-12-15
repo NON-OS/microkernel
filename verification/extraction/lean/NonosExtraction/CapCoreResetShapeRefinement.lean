@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`Ipc::reset` and a write of the table of a thread keep `IpcShape`.** `reset`
+`Ipc::reset` and a write of the table of a thread keep `IpcShape`. `reset`
 writes `none` or `Running` into the entries of one thread, and `leave` and
 `close` write `NO_TABLE` into the table entry of one thread; neither changes a
 length or names a thread.

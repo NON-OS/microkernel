@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Object creation is the specification step `.create`**, on the extracted
+Object creation is the specification step `.create`, on the extracted
 code of `src/capabilities/core/create.rs` (`create_as`): a create that
 answers `Ok` is a `Formal.Cap.Step.create` labelled with the call, so the
 step names its actor, the creating process; one that answers `Err` changes

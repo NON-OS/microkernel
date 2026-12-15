@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**Growing and resetting the per-thread vectors**, on the extracted
+Growing and resetting the per-thread vectors, on the extracted
 `Ipc::reach` and `Ipc::reset` of `src/capabilities/core/ipc/types.rs`.
 `reach_ok`: reaching thread `p` grows every per-thread vector to `p + 1`
 entries with the defaults a new thread has (running, no table, nothing

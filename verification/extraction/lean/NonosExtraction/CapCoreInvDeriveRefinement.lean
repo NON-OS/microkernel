@@ -63,7 +63,7 @@ theorem cellsFrom_derive {t : Tables} {s d : SlotRef} {k X : Cap} (hk : cell t s
     CellsFrom t (putV t d (some X)) :=
   cellsFrom_putV _ _ _ (fun _ e => by cases e; exact ⟨s, k, hk, hX⟩)
 
-/-- **Copy and Mint keep the state invariant**, on every outcome. -/
+/-- Copy and Mint keep the state invariant, on every outcome. -/
 theorem derive_inv (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
     (badge : Option Std.U64) (I : CoreInv t) :
     capabilities.core.derive.derive t clock c hs hd rights badge ⦃ r =>

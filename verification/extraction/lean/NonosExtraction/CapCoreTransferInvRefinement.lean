@@ -102,7 +102,7 @@ theorem transfer_inv (t : Tables) (ipc : Ipc) (clock : Std.U64) (c ep src : Std.
   apply cellsFrom_derive hk
   exact ⟨rfl, rfl, rfl⟩
 
-/-- **Transfer keeps a state `Good`.** -/
+/-- Transfer keeps a state `Good`. -/
 theorem transfer_good (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (t : Tables)
     (ipc : Ipc) (clock : Std.U64) (c ep src : Std.U32) (G : Good P kd t) (S : IpcShape ipc) :
     capabilities.core.ipc.transfer.transfer t ipc clock c ep src ⦃ r => Good P kd r.2.1 ⦄ := by

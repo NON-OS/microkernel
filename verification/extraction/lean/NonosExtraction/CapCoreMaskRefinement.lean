@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**`core::mask::narrow` refines the class mask change.**
+`core::mask::narrow` refines the class mask change.
 `narrow_spec`: from `Good` tables in which a running thread acts on `pid`,
 `narrow` is a chain of `Step.delete`s, one for each capability the new
 mask `m` shuts out, followed by `Step.maskSet`; the tables and clock it
@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 
 namespace NonosExtraction.CapCoreMask
 
-/-- **`narrow` refines the mask change.** From `Good` tables in which a running
+/-- `narrow` refines the mask change. From `Good` tables in which a running
     thread acts on `pid`, `narrow` deletes, as a chain of `Step.delete`s by `pid`, each
     labelled (`DelChain`), every
     capability the new mask `m` shuts out, and then is `Step.maskSet`: the

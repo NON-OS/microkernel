@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The rights bits of receive, signal and wait.** `right_recv`,
+The rights bits of receive, signal and wait. `right_recv`,
 `right_signal`, `right_wait`: the constants of the extracted code, read.
 -/
 

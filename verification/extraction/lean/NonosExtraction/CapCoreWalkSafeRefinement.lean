@@ -101,7 +101,7 @@ theorem walk_loop_spec (t0 t : Tables) (a : SlotRef) (slots fuel : Std.Usize) (c
         · simp_all
   · exact h
 
-/-- **The walk clears only `a` derivations,** whatever the index holds, and
+/-- The walk clears only `a` derivations, whatever the index holds, and
     it never fails. -/
 theorem walk_safe (t : Tables) (a : SlotRef) :
     capabilities.core.revoke.walk t a ⦃ r => Cleared t r.2 a ⦄ := by

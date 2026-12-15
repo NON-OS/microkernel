@@ -7,8 +7,8 @@ the terms of the GNU Affero General Public License as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See <https://www.gnu.org/licenses/>.
 
-**The same `life::run` call by a member, in two runs (F-7, proof target
-F6).** `run_refines` names the whole label of a successful table call
+The same `life::run` call by a member, in two runs (F-7, proof target
+F6). `run_refines` names the whole label of a successful table call
 (`actOf`: the caller, the handles, the rights and the badge of the call).
 * `Ran`: the premises of `run_refines` for one successful call.
 * `run_does`: the call is a specification step with the label `actOf`.
@@ -46,7 +46,7 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (pid : Std.U32) (call : capabilities.core.types.Call)
 
 include h64 hslots hkd in
-/-- **A successful `life::run` is the specification call `actOf pid call`.** -/
+/-- A successful `life::run` is the specification call `actOf pid call`. -/
 theorem run_does {base : Formal.Cap.St} {h h' : capabilities.core.life.Held} {key : Std.Usize}
     (R : Ran P kd base h pid key call h') :
     Formal.Cap.StepAs P (absI kd base (tabs h) h.ipc h.clock)
@@ -55,7 +55,7 @@ theorem run_does {base : Formal.Cap.St} {h h' : capabilities.core.life.Held} {ke
     R.blk R.ran).1 rfl
 
 include h64 hslots hkd in
-/-- **The same call by a member of `D` extends two paired runs.** -/
+/-- The same call by a member of `D` extends two paired runs. -/
 theorem run_paired_both (D : Formal.Cap.Pid → Prop) (s0 t0 b1 b2 : Formal.Cap.St)
     {h1 h1' h2 h2' : capabilities.core.life.Held} {k1 k2 : Std.Usize}
     (r : Formal.Cap.Paired P D s0 t0 (absI kd b1 (tabs h1) h1.ipc h1.clock)

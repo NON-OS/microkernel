@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-**The mask write of `core::mask::narrow`.** `good_shape`: `Good` holds of
+The mask write of `core::mask::narrow`. `good_shape`: `Good` holds of
 tables that differ from `Good` ones only in masks. `abs_setMask`: writing
 `m` as row `pid` mask is `maskSetPost` on the abstraction.
 -/
