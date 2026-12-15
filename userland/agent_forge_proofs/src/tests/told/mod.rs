@@ -18,5 +18,6 @@
 //! one run to the next, as the times a runner prints and the ports a
 //! server is given.
 
+mod placed_tests;
 mod ported_tests;
 mod timeless_tests;

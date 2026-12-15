@@ -34,7 +34,7 @@ use std::fs;
 use std::path::Path;
 
 use super::applied::Applied;
-use super::apply::{allowed, room};
+use super::apply::allowed;
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
@@ -99,4 +99,16 @@ fn imported(sealed: &[(String, String)], path: &str) -> bool {
             || l.starts_with(&format!("{plain} as "))
             || of_package(l)
     })
+}
+
+/// Makes room for a file at `at`. A task may name a file as what it writes;
+/// the worktree made an empty folder there for the box to bind, and the
+/// file takes its place. A folder with anything in it stays, and the write
+/// fails.
+pub(super) fn room(at: &Path) -> std::io::Result<()> {
+    at.parent().map(fs::create_dir_all).transpose()?;
+    if at.is_dir() {
+        fs::remove_dir(at)?;
+    }
+    Ok(())
 }
