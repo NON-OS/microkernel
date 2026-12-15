@@ -28,7 +28,7 @@ Part of [NONOS documentation](README.md).
   the build profiles to pick from.
 - [Write a USB stick](install/usb-stick.md): write the image, check the write,
   and boot from the stick.
-- [Boot modes](install/boot-modes.md): the seven entries of the boot menu and
+- [Boot modes](install/boot-modes.md): the eight entries of the boot menu and
   what each one changes.
 - [First boot](install/first-boot.md): the thirteen steps of setup, what each
   answer changes and where it is kept.
