@@ -36,6 +36,7 @@ mod once_tests;
 mod other_tests;
 mod parts_tests;
 mod passed_tests;
+mod pathless_tests;
 mod quoted_tests;
 mod repeated_tests;
 mod retold_tests;
