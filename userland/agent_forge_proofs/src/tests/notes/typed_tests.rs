@@ -13,9 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A type of typing a written file indexes in a hint and never imports is
-//! named with its import; one imported, one read through `typing.` and a
-//! name only like it say nothing.
+//! A type of typing a written file indexes in a hint, or a name it calls
+//! bare that lives in a module, and never imports is named with its
+//! import; one imported, one read through its module, one the file defines
+//! and a name only like it say nothing.
 
 use agent_forge::forge::unimported;
 use agent_forge::tree::Change;
@@ -53,5 +54,35 @@ fn an_imported_type_a_typing_read_or_a_like_name_says_nothing() {
     let module = SERVER.replace("-> Tuple[", "-> Tuple.x[");
     for text in [imported.as_str(), &read, &like, &module] {
         assert_eq!(note(text), "", "{text}");
+    }
+}
+
+const STORE: &str = "def start():\n    httpd.store = SimpleNamespace(todos={})\n";
+
+#[test]
+fn a_module_name_called_bare_and_never_imported_is_named_with_its_import() {
+    let said = "src/board/server.py uses SimpleNamespace and never imports it: `httpd.store = \
+                SimpleNamespace(todos={})` raises NameError when it runs. Add `from types \
+                import SimpleNamespace` at the top of src/board/server.py.";
+    assert!(note(STORE).contains(said), "{}", note(STORE));
+    let parse = "def f(p):\n    return parse_qs(urlsplit(p).query)\n";
+    assert!(note(parse).contains("`from urllib.parse import parse_qs`"), "{}", note(parse));
+    assert!(note(parse).contains("`from urllib.parse import urlsplit`"), "{}", note(parse));
+}
+
+#[test]
+fn a_module_name_imported_read_through_its_module_or_defined_says_nothing() {
+    for text in [
+        format!("from types import SimpleNamespace\n{STORE}"),
+        STORE.replace("= SimpleNamespace(", "= types.SimpleNamespace("),
+        format!("class SimpleNamespace:\n    pass\n{STORE}"),
+        format!("def SimpleNamespace(**kw):\n    return kw\n{STORE}"),
+        format!("SimpleNamespace = dict\n{STORE}"),
+        STORE.replace("    httpd", "    SimpleNamespace = dict\n    httpd"),
+        STORE.replace("= SimpleNamespace(", "= MySimpleNamespace("),
+        "s = ThreadingHTTPServer(('', 0), H)\n"
+            .replace("s =", "from http.server import ThreadingHTTPServer\ns ="),
+    ] {
+        assert_eq!(note(&text), "", "{text}");
     }
 }
