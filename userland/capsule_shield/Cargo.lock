@@ -639,6 +639,7 @@ dependencies = [
  "getrandom",
  "nonos_eth_rpc",
  "nonos_nox_config",
+ "nonos_route_link",
  "nonos_shield_core",
  "nonos_userland_libc",
  "nonos_vault",
