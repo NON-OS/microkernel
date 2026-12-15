@@ -20,7 +20,8 @@
 //! every state of a page; the call bounds; the order the kernel takes its
 //! steps in; the read of a range, in chunks; models of the lock of the
 //! address space and its bounded claim; the call itself on a model
-//! address space; and the tick that switches only from user mode.
+//! address space, with the calls a thread start makes; and the tick that
+//! switches only from user mode.
 
 #[path = "../../../../src/memory/paging/manager/api/relro_trim.rs"]
 mod relro_trim;
@@ -44,3 +45,4 @@ mod space_model;
 mod space_model_tests;
 mod span_tests;
 mod switch_user_tests;
+mod thread_stack_tests;
