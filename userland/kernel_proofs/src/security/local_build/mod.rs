@@ -16,7 +16,8 @@
 
 //! The start rule (src/security/local_build/start_rule.rs), the named start
 //! of a tool image after it (named_rule.rs), its form word (named_word.rs)
-//! and its packs (named_pack.rs), the root of a child a tool starts
+//! and its packs (named_pack.rs), the tool form a pack tree is refused
+//! (named_only.rs), the root of a child a tool starts
 //! (child_root.rs) and the two steps of the tool form around the copies
 //! (tool_admit.rs, tool_again.rs), the kind of a
 //! LocalSign holder (holder_kind.rs), the mask of the install words
@@ -31,6 +32,8 @@
 pub mod child_root;
 #[path = "../../../../../src/security/local_build/holder_kind.rs"]
 pub mod holder_kind;
+#[path = "../../../../../src/security/local_build/named_only.rs"]
+pub mod named_only;
 #[path = "../../../../../src/security/local_build/named_pack.rs"]
 pub mod named_pack;
 #[path = "../../../../../src/security/local_build/named_rule.rs"]

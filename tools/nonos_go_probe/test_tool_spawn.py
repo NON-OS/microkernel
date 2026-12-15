@@ -13,8 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The tool and the named forms of a spawn, in the order the kernel
-answers them (tool_spawn.py)."""
+"""The tool and the named forms of a spawn, in their kernel order (tool_spawn.py)."""
 
 import struct
 import tempfile
@@ -24,8 +23,7 @@ from unittest import mock
 from nonos_go_probe import fakes, spawn, tool_spawn
 from nonos_go_probe.test_calls import ask
 
-RUN, CEIL = "/tmp/go/1.1", tool_spawn.LOCAL_CEILING
-BUILD = RUN + "/child/build"
+RUN, CEIL, BUILD = "/tmp/go/1.1", tool_spawn.LOCAL_CEILING, "/tmp/go/1.1/child/build"
 BLOCK = b"\x01nonos-start/1\0cwd=/\0\x01\0compile\0-V"
 NAMED, TOOL = tool_spawn.NAMED_FORM, tool_spawn.TOOL_FORM
 
@@ -66,6 +64,7 @@ class Forms(unittest.TestCase):
         self.assertIn(f"[TOOL-START] image=compile root={BUILD}", self.m.notes)
 
     def test_the_tool_form_starts_the_bytes_sent(self):
+        self.m.pack = {}
         self.assertEqual(self.spawn(elf=b"\x7fELF hello", word=TOOL, root=RUN + "/child/run.0"), 100)
         with open(self.started[0][0], "rb") as f:
             self.assertEqual(f.read(), b"\x7fELF hello")
@@ -103,10 +102,13 @@ class Forms(unittest.TestCase):
         self.assertEqual(self.spawn(cert=1, **tool), -22, "the tool form reads its word first")
         self.assertEqual(self.spawn(cert=1), -1, "the named form asks the start rule first")
         self.p.root = RUN
-        self.assertEqual(self.spawn(root=RUN, caps=1 << 1, **tool), -1, "step 1 caps before the root")
         self.assertEqual(self.spawn(root=RUN, caps=1 << 1), -22, "the rule before step 1")
+        self.m.pack, pack = {}, self.m.pack
+        self.assertEqual(self.spawn(root=RUN, caps=1 << 1, **tool), -1, "step 1 caps before the root")
+        self.m.pack = pack
         for _ in range(tool_spawn.TOOL_CHILDREN):
             self.assertGreater(self.spawn(), 0)
+        self.m.pack = {}
         self.assertEqual(self.spawn(root=RUN, caps=1 << 1, **tool), -11, "a fifth child first")
         self.assertEqual(self.spawn(root=RUN), -22)
 
