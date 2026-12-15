@@ -34,6 +34,7 @@
 //! (46-counter-service, attempt five of the same run: its stop was
 //! `lambda: thread.join()`, told only to return).
 
+mod addressed;
 mod bare;
 mod counted;
 mod joined;
@@ -101,4 +102,5 @@ pub fn unreturned(changes: &[Change], report: &str) -> String {
     out + &joined::joined(changes, report, serving)
         + &bare::bare(changes, report)
         + &counted::counted(changes, report)
+        + &addressed::addressed(changes, report)
 }
