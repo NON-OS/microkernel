@@ -71,7 +71,8 @@ const COUNTED: &str = "tests/sealed/test_counter_service.py::test_incr_default_a
 fn each_index_the_function_reads_is_named_with_what_it_holds() {
     let note = told(COUNTER, COUNTED);
     let want = "There path_parts[2] is 'hits', path_parts[3] is 'incr', \
-        path_parts[-1] is 'incr', path_parts[7] is past its end. Read each index";
+        path_parts[-1] is 'incr', path_parts[7] is past its end. So `path_parts[2] != 'incr'` \
+        is True, `len(path_parts) != 4` is False. Read each index";
     assert!(note.contains(want), "{note}");
     assert!(!note.contains("path_parts[5] is"), "an index of another method: {note}");
 }
