@@ -19,16 +19,16 @@
 //! too low reverts with the fee spent.
 
 /// NOX approve(spender, amount).
-pub const APPROVE_GAS: u64 = 60_000;
+pub const APPROVE_GAS: u64 = 80_000;
 /// NoxSettlement open(payee, listingId, amount, expiry, reclaimTo).
-pub const OPEN_GAS: u64 = 200_000;
+pub const OPEN_GAS: u64 = 300_000;
 /// NoxWorkSettlement buy(listingId, maxPrice): a paid install, its fee split
 /// into the pools and the creator credited.
-pub const BUY_GAS: u64 = 250_000;
+pub const BUY_GAS: u64 = 600_000;
 /// NoxSettlement topUp(channelId, amount) (v1.4.7).
 pub const TOPUP_GAS: u64 = 120_000;
 /// NoxSettlement close(channelId) (v1.4.7).
-pub const CLOSE_GAS: u64 = 120_000;
+pub const CLOSE_GAS: u64 = 150_000;
 /// ShieldedPool claim(assetId, to): one token transfer out of the pool (v1.4.17).
 pub const CLAIM_GAS: u64 = 150_000;
 /// Escrow dispute(T, i, c_i, plainHash, proofs) from refundTo (v1.4.51):

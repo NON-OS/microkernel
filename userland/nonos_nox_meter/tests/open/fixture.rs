@@ -38,7 +38,7 @@ pub fn start() -> OpenStart {
 
 /// Enough ETH for both at a fee cap of 10.
 pub fn gas() -> Gas {
-    Gas { balance: 260_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
+    Gas { balance: 380_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
 }
 
 /// The ChannelOpened this meter's open of start() emits, at openNonce 4.

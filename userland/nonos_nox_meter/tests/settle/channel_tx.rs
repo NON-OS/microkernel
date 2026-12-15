@@ -28,7 +28,7 @@ fn a_topup_is_approve_then_topup_at_the_next_two_nonces() {
     let [a, b] = topup_plan(&state(), &t, (&NOX, &SETTLEMENT), &gas(), NOW).unwrap();
     assert_eq!(
         (a.to, a.nonce, a.gas, a.data),
-        (NOX, 7, 60_000, approve_data(&SETTLEMENT, 500).to_vec())
+        (NOX, 7, 80_000, approve_data(&SETTLEMENT, 500).to_vec())
     );
     assert_eq!(
         (b.to, b.nonce, b.gas, b.data),
@@ -42,7 +42,7 @@ fn a_topup_is_approve_then_topup_at_the_next_two_nonces() {
         Some(MeterError::NoChannel)
     );
     assert_eq!(refused(t, gas(), NOW + 31 * 86_400), Some(MeterError::Expired));
-    let short = Gas { balance: 180_000 * 10 - 1, ..gas() };
+    let short = Gas { balance: 200_000 * 10 - 1, ..gas() };
     assert_eq!(refused(t, short, NOW), Some(MeterError::NoGas));
     let tipped = Gas { max_priority_fee_per_gas: 11, ..gas() };
     assert_eq!(refused(t, tipped, NOW), Some(MeterError::NoGas));
@@ -58,7 +58,7 @@ fn a_close_waits_for_expiry_plus_grace() {
     let tx = close_plan(&state(), &c, &SETTLEMENT, &gas(), (expiry + grace, grace)).unwrap();
     assert_eq!(
         (tx.to, tx.nonce, tx.gas, tx.data),
-        (SETTLEMENT, 7, 120_000, close_data(&[1; 32]).to_vec())
+        (SETTLEMENT, 7, 150_000, close_data(&[1; 32]).to_vec())
     );
     let other = Close { channel_id: [9; 32], ..c };
     let unknown = close_plan(&state(), &other, &SETTLEMENT, &gas(), (expiry + grace, grace));

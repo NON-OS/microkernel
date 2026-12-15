@@ -68,5 +68,5 @@ pub fn sign(nonce: u64, ids: &[u8]) -> DrainSign {
 
 /// Enough ETH for a top-up at a fee cap of 10.
 pub fn gas() -> Gas {
-    Gas { balance: 180_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
+    Gas { balance: 200_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
 }

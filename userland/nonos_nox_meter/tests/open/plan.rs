@@ -25,9 +25,9 @@ fn approve_then_open_at_the_next_two_nonces() {
     let p = open_plan(&start(), &NOX, &SETTLEMENT, &gas()).unwrap();
     assert_eq!(
         (p.approve.to, p.approve.nonce, p.approve.gas, p.approve.value),
-        (NOX, 7, 60_000, 0)
+        (NOX, 7, 80_000, 0)
     );
-    assert_eq!((p.open.to, p.open.nonce, p.open.gas, p.open.value), (SETTLEMENT, 8, 200_000, 0));
+    assert_eq!((p.open.to, p.open.nonce, p.open.gas, p.open.value), (SETTLEMENT, 8, 300_000, 0));
     assert_eq!(
         (p.open.chain_id, p.open.max_fee_per_gas, p.open.max_priority_fee_per_gas),
         (11_155_111, 10, 2)
@@ -46,7 +46,7 @@ fn approve_then_open_at_the_next_two_nonces() {
 fn zero_amounts_short_gas_and_fees_past_the_caps_are_refused() {
     let zero = OpenStart { amount: 0, ..start() };
     assert_eq!(open_plan(&zero, &NOX, &SETTLEMENT, &gas()).err(), Some(MeterError::Mismatch));
-    let short = Gas { balance: 260_000 * 10 - 1, ..gas() };
+    let short = Gas { balance: 380_000 * 10 - 1, ..gas() };
     assert_eq!(open_plan(&start(), &NOX, &SETTLEMENT, &short).err(), Some(MeterError::NoGas));
     let (gwei, rich) = (1_000_000_000u128, u128::MAX);
     for (fee, tip) in [(1_000 * gwei + 1, 1), (11 * gwei, 10 * gwei + 1), (10, 11)] {

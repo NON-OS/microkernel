@@ -34,7 +34,7 @@ fn start() -> BuyStart {
 
 /// Enough ETH for both at a fee cap of 10.
 fn gas() -> Gas {
-    Gas { balance: 310_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
+    Gas { balance: 680_000 * 10, tx_nonce: 7, max_fee_per_gas: 10, max_priority_fee_per_gas: 2 }
 }
 
 fn event() -> Purchased {
@@ -50,8 +50,8 @@ fn event() -> Purchased {
 #[test]
 fn approve_then_buy_at_the_next_two_nonces() {
     let p = buy_plan(&start(), &NOX, &SETTLEMENT, &gas()).unwrap();
-    assert_eq!((p.approve.to, p.approve.nonce, p.approve.gas), (NOX, 7, 60_000));
-    assert_eq!((p.buy.to, p.buy.nonce, p.buy.gas, p.buy.value), (SETTLEMENT, 8, 250_000, 0));
+    assert_eq!((p.approve.to, p.approve.nonce, p.approve.gas), (NOX, 7, 80_000));
+    assert_eq!((p.buy.to, p.buy.nonce, p.buy.gas, p.buy.value), (SETTLEMENT, 8, 600_000, 0));
     assert_eq!(&p.approve.data[16..36], &SETTLEMENT);
     assert_eq!(p.buy.data[..4], keccak(b"buy(bytes32,uint256)")[..4]);
     assert_eq!(&p.buy.data[4..36], &[2; 32]);
@@ -62,7 +62,7 @@ fn approve_then_buy_at_the_next_two_nonces() {
 fn a_zero_price_short_gas_or_fees_past_the_caps_are_refused() {
     let zero = BuyStart { price: 0, ..start() };
     assert_eq!(buy_plan(&zero, &NOX, &SETTLEMENT, &gas()).err(), Some(MeterError::Mismatch));
-    let short = Gas { balance: 310_000 * 10 - 1, ..gas() };
+    let short = Gas { balance: 680_000 * 10 - 1, ..gas() };
     assert_eq!(buy_plan(&start(), &NOX, &SETTLEMENT, &short).err(), Some(MeterError::NoGas));
     let steep = Gas { max_fee_per_gas: 1_001_000_000_000, ..gas() };
     assert_eq!(buy_plan(&start(), &NOX, &SETTLEMENT, &steep).err(), Some(MeterError::NoGas));
