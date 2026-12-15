@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::again::SAME;
+use super::again::{RETOLD, SAME};
 use super::config::Config;
 use crate::agents::SECOND;
 use crate::engine::Message;
@@ -36,11 +36,13 @@ pub fn heat(attempt: u16, repeats: u8) -> u32 {
 /// The model `role` is asked of: the larger coder `coder_up` names, where
 /// there is one, for a coder stuck on its failure, by a change it already
 /// failed with (`repeats`) or by being told the error is the one before
-/// (`SAME` in its `messages`), and for a reviewer asked to judge the
+/// (`SAME` in its `messages`) or by being told a note it was told before
+/// (`RETOLD`), and for a reviewer asked to judge the
 /// rejection of a change its sealed tests passed (`SECOND`); else the
 /// model of the role.
 pub fn asked_of<'a>(cfg: &'a Config, role: Role, repeats: u8, messages: &[Message]) -> &'a str {
-    let stuck = repeats > 0 || messages.iter().any(|m| m.text.contains(SAME));
+    let stuck =
+        repeats > 0 || messages.iter().any(|m| m.text.contains(SAME) || m.text.contains(RETOLD));
     match (&cfg.coder_up, role) {
         (Some(up), Role::Coder) if stuck => up,
         (Some(up), Role::Reviewer) if messages.iter().any(|m| m.text.contains(SECOND)) => up,

@@ -19,7 +19,7 @@
 //! failed. A coder told that its failure is the one before is stuck too, and
 //! is asked of the larger coder as well.
 
-use agent_forge::forge::SAME;
+use agent_forge::forge::{RETOLD, SAME};
 use agent_graph::Unit;
 
 use crate::project::{config, run, script, BAD, GOOD};
@@ -64,4 +64,22 @@ fn a_coder_told_the_same_error_again_asks_the_larger_coder() {
     assert_eq!(coders(&engine), ["coder", "coder", "coder-up"]);
     assert!(engine.shown("coder-up").concat().contains(SAME));
     assert!(!engine.shown("coder")[1].contains(SAME), "a first failure is no repeat");
+}
+
+#[test]
+fn a_coder_told_a_note_again_asks_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 4);
+    // Two scripts that fail in two ways, each with the bash `echo -e`.
+    let minus = "FILE: src/add.sh\n```\necho -e $(($1 - $2))\n```\n";
+    let times = "FILE: src/add.sh\n```\necho -e $(($1 * $2))\n```\n";
+    let mut engine = script(&[minus, times]).answer("coder-up", GOOD);
+    let (outcome, _dir) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder-up"]);
+    let up = engine.shown("coder-up").concat();
+    let want = format!("{RETOLD} `src/add.sh is run by a strict POSIX sh, which does not take all of it` as well, and its change did not act on it.");
+    assert!(up.contains(&want) && !up.contains(SAME), "{up}");
+    assert!(!engine.shown("coder")[1].contains(RETOLD), "a first note is no repeat");
 }
