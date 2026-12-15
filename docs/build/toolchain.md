@@ -68,7 +68,7 @@ NONOS targets are custom target files, built with `-Zbuild-std`:
 
 The kernel target links with `rust-lld`, aborts on panic, disables the red zone and uses the `kernel` code model with static relocation (`linker`, `x86_64-nonos.json:15-32`). The x86_64 user target builds position independent executables and keeps the red zone (`relocation`, [`userland/x86_64-nonos-user.json:30-40`](../../userland/x86_64-nonos-user.json#L30-L40 "relocation")).
 
-The flake builds the kernel for `x86_64-nonos.json` with `-Zbuild-std=core,alloc` and `compiler-builtins-mem` (`cargo`, `tools/nix/image.nix:116-120`), every capsule for the `x86_64-nonos-user` target (`userTarget`, [`tools/nix/capsules.nix:11`](../../tools/nix/capsules.nix#L11 "userTarget")), and the loader for `x86_64-unknown-uefi` (`cargo`, `tools/nix/image.nix:161-162`). The tree has no riscv64 kernel target file; [the architectures pages](../architectures/README.md) say what each architecture runs.
+The flake builds the kernel for `x86_64-nonos.json` with `-Zbuild-std=core,alloc` and `compiler-builtins-mem` (`cargo`, [`tools/nix/image.nix:140-144`](../../tools/nix/image.nix#L140-L144 "kernelBlobsDropTest")), every capsule for the `x86_64-nonos-user` target (`userTarget`, [`tools/nix/capsules.nix:11`](../../tools/nix/capsules.nix#L11 "userTarget")), and the loader for `x86_64-unknown-uefi` (`cargo`, `tools/nix/image.nix:161-162`). The tree has no riscv64 kernel target file; [the architectures pages](../architectures/README.md) say what each architecture runs.
 
 ## Other compilers and tools
 
