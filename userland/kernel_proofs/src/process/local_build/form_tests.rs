@@ -50,7 +50,9 @@ fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
     assert!(at(spawn, "rules::local_admit(true,") < at(spawn, "start(parent, Admitted {"));
     // The start the local and release forms share.
     let start = body(LOADER, "pub(super) fn start(");
-    assert!(start.contains("root: Some(root),"), "a local build is always held to a root");
+    let start_at = body(LOADER, "pub(super) fn start_at(");
+    assert!(start_at.contains("root: Some(root),"), "a local build is always held to a root");
+    assert!(start.contains("start_at(parent, a, elf, root, args, stdio)"));
     assert!(
         start.contains("crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?"),
         "a parent with no live record is refused, never read as the whole store"

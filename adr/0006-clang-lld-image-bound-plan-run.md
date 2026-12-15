@@ -6,14 +6,14 @@ booted: every answer below is a host test or a prediction.
 
 ## Unit 3: the tool mark, the parent of a tool, the root of a run
 
-**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L33 "LocalHold")
-gains [`tool`](../src/process/core/pcb_hold.rs#L41 "tool") and
-[`started_by`](../src/process/core/pcb_hold.rs#L44 "started_by")
+**The tool mark.** [`LocalHold`](../src/process/core/pcb_hold.rs#L34 "LocalHold")
+gains [`tool`](../src/process/core/pcb_hold.rs#L42 "tool") and
+[`started_by`](../src/process/core/pcb_hold.rs#L45 "started_by")
 ([`StartedBy`](../src/security/local_build/start_rule.rs#L61 "StartedBy"),
-Caller or Kernel), read by [`tool(pid)`](../src/process/core/tool_mark.rs#L52 "tool")
-and [`started_by(pid)`](../src/process/core/tool_mark.rs#L57 "started_by")
+Caller or Kernel), read by [`tool(pid)`](../src/process/core/tool_mark.rs#L53 "tool")
+and [`started_by(pid)`](../src/process/core/tool_mark.rs#L58 "started_by")
 in `tool_mark.rs`, false and `None` for a record not live;
-[`inherit_from`](../src/process/core/pcb_hold.rs#L75 "inherit_from") copies
+[`inherit_from`](../src/process/core/pcb_hold.rs#L80 "inherit_from") copies
 both. [`admits`](../src/security/local_build/start_rule.rs#L83 "admits")
 gains its tool column (rule page), its arguments read of the pid asked
 about ([`start_check.rs:34`](../src/security/local_build/start_check.rs#L34 "tool")),
@@ -118,8 +118,8 @@ build: its peers are its signed `vfs_pool` (unit 1).
 - [`TOOL_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN") = 4 beside
   [`MAX_LIVE_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN");
   [`refused`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L68 "refused")
-  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L27 "check")
-  reads `tool` of the same pid it counts ([`child_limits.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L40 "tool(parent)")),
+  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L33 "check")
+  reads `tool` of the same pid it counts ([`child_limits.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L36 "tool(parent)")),
   the attributed parent each caller passes: the process of the caller for the signed form
   ([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits")),
   the attested parent for the copy, local and release forms

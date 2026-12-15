@@ -16,9 +16,9 @@
 
 //! The record of a start (ADR 0006, the run and hold pages): the holder of
 //! its spawn site, through `record_holder` when the start carries a token,
-//! and for a start of a registered tool the root of its run, `tool` and
-//! `started_by`, written after the gate record and before the pid is queued
-//! (install.rs), and never cleared. The one writer of each field; a thread
+//! and for a start of a registered tool the root of its run, `tool`,
+//! `started_by` and `tool_tree`, written after the gate record and before
+//! the pid is queued (install.rs), and never cleared. The one writer of each field; a thread
 //! copies all but the holder (pcb_hold.rs). The tool is not a local build:
 //! its peers are those of its signed manifest, `vfs_pool` alone
 //! (tool_peers.rs).
@@ -50,6 +50,7 @@ pub(super) fn mark(start: &Start, pid: u32) -> Result<(), SpawnError> {
     let n = RUNS.fetch_add(1, Ordering::Relaxed);
     *p.hold.file_root.lock() = Some(run_root(tool.tree.tree, boot, n));
     *p.hold.started_by.lock() = Some(tool.started_by);
+    *p.hold.tool_tree.lock() = Some(tool.tree);
     p.hold.tool.store(true, Ordering::Release);
     Ok(())
 }

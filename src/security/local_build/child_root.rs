@@ -68,9 +68,11 @@ pub fn run_and_root(run: Option<&str>, asked: &[u8]) -> Option<(String, String)>
 /// The tool tree a run root lies strictly below, by whole components;
 /// None for a tree itself or a path in no tree.
 pub fn tool_of(run: &str) -> Option<&'static ToolTree> {
-    let below = |t: &&ToolTree| {
-        let rest = run.strip_prefix(t.tree).and_then(|r| r.strip_prefix('/'));
-        rest.is_some_and(|r| !r.is_empty())
-    };
-    TOOL_TREES.iter().find(below)
+    TOOL_TREES.iter().find(|t| holds(t, run))
+}
+
+/// Whether `run` lies strictly below `tree`, by whole components.
+pub fn holds(tree: &ToolTree, run: &str) -> bool {
+    let rest = run.strip_prefix(tree.tree).and_then(|r| r.strip_prefix('/'));
+    rest.is_some_and(|r| !r.is_empty())
 }

@@ -25,7 +25,7 @@ beside `RELEASE_FORM`. Built, in this order, before the hold
 3. A well-formed tool form goes to the start rule, then to step 1 of the
    route ([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")) on a
    development kernel; a release kernel answers EPERM with one line
-   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused")).
+   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused")).
 
 The manifest field carries the asked root, as on the local form.
 

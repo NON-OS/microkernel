@@ -18,13 +18,45 @@
 //! children at once, and a bounded ancestry, so a program that spawns in a
 //! loop or recursively exhausts its own allowance and not the machine's
 //! process table. A tool has a smaller allowance: its own, read of the pid
-//! counted.
+//! counted. The count and the place held for the child are taken under one
+//! lock (child_pending.rs); the caller keeps the `Hold` past the install.
 
 use super::super::error::LoadError;
 use super::child_bounds::{self, Seen};
+use super::child_pending::{self, Hold, Pending};
 use crate::process::{ProcessState, PROCESS_TABLE};
 
-pub(super) fn check(parent: u32) -> Result<(), LoadError> {
+/// The places held for children admitted and not yet installed.
+static PENDING: spin::Mutex<Pending> = spin::Mutex::new(Pending::new());
+
+/// Hold a place for one more child of `parent`, or refuse it, Limit.
+pub(super) fn check(parent: u32) -> Result<Hold<'static>, LoadError> {
+    let depth = child_bounds::depth(crate::process::get_parent_pid, parent);
+    // The tool mark of the pid counted, the attributed parent, never the caller.
+    let tool = crate::process::tool(parent);
+    let refused = |live| child_bounds::refused(live, depth, tool);
+    child_pending::reserve(&PENDING, parent, || live(parent), refused).map_err(|live| {
+        let line = alloc::format!(
+            "[SPAWN-LIMIT] parent pid={parent} tool={tool} live children={live} depth={depth} \
+             refused"
+        );
+        crate::sys::serial::println(line.as_bytes());
+        LoadError::Limit
+    })
+}
+
+/// Whether the bound still admits the child `hold` was taken for: the
+/// second step of the tool form (tool_child.rs).
+#[cfg(feature = "nonos-dev-attest")]
+pub(super) fn still(hold: &Hold<'static>) -> bool {
+    let parent = hold.parent();
+    let depth = child_bounds::depth(crate::process::get_parent_pid, parent);
+    let tool = crate::process::tool(parent);
+    child_pending::still(hold, || live(parent), |live| child_bounds::refused(live, depth, tool))
+}
+
+/// The live children of `parent` in the process table now.
+fn live(parent: u32) -> usize {
     let seen = PROCESS_TABLE
         .get_children_of(parent)
         .iter()
@@ -34,17 +66,5 @@ pub(super) fn check(parent: u32) -> Result<(), LoadError> {
             ended: matches!(*c.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)),
         })
         .collect::<alloc::vec::Vec<_>>();
-    let live = child_bounds::live_children(seen, parent);
-    let depth = child_bounds::depth(crate::process::get_parent_pid, parent);
-    // The tool mark of the pid counted, the attributed parent, never the caller.
-    let tool = crate::process::tool(parent);
-    if child_bounds::refused(live, depth, tool) {
-        let line = alloc::format!(
-            "[SPAWN-LIMIT] parent pid={parent} tool={tool} live children={live} depth={depth} \
-             refused"
-        );
-        crate::sys::serial::println(line.as_bytes());
-        return Err(LoadError::Limit);
-    }
-    Ok(())
+    child_bounds::live_children(seen, parent)
 }

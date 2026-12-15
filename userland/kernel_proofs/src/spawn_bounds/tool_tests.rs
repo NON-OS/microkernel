@@ -40,10 +40,17 @@ fn a_tool_is_refused_at_four_live_children_and_any_other_parent_at_sixty_four() 
 #[test]
 fn check_reads_the_tool_mark_of_the_pid_it_counts() {
     let check = LIMITS.split("pub(super) fn check(parent: u32)").nth(1).expect("check");
-    let counted = check.find("child_bounds::live_children(seen, parent)").expect("counted");
+    let check = check.split("pub(super) fn still").next().expect("check alone");
     let tool = check.find("let tool = crate::process::tool(parent);").expect("the tool mark");
-    assert!(counted < tool && tool < check.find("refused(live, depth, tool)").expect("asked"));
+    let held =
+        check.find("child_pending::reserve(&PENDING, parent, || live(parent)").expect("held");
+    let asked = check.find("refused(live, depth, tool)").expect("asked");
+    assert!(tool < asked && asked < held, "the bound of the pid counted, under the lock");
     assert!(!check.contains("current_pid") && !check.contains("current_process_id"));
+    let live = LIMITS.split("fn live(parent: u32) -> usize").nth(1).expect("live");
+    assert!(
+        live.contains("get_children_of(parent)") && live.contains("live_children(seen, parent)")
+    );
     let signed =
         "super::child_limits::check(crate::process::current_process_id().unwrap_or(caller))?;";
     assert!(SIGNED.contains(signed), "the signed form counts the process of the caller");

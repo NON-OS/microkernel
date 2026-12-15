@@ -106,7 +106,7 @@ store; it is not ready ([store](0006-clang-lld-image-bound-plan-store.md)).
 | 9 | the store route of a tool program over `ELF_MAX`; **not ready** | yes | 8, ADR 0004 C0 to C4, and an amendment of the ADR 0006 record, reviewed |
 
 Units 1 to 7 each kept the tool form EPERM on every build. From unit 8 a
-release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L72 "refused");
+release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused");
 a development kernel admits it (route built page). Each unit is one commit of at most
 about 400 lines of change, lands with its tests, and names in its body
 each revert its tests catch. A unit that rests on a departure from an

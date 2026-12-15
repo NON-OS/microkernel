@@ -47,7 +47,8 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     let caller = crate::process::current_process_id().ok_or(ERRNO_PERM)?;
     let (ptr, len) = (req.manifest_ptr, req.manifest_len);
     let read_root = || read_blob(Artifact::Manifest, ptr, len);
-    let first = tool_step_one(caller, req.requested_caps, len, read_root)?;
+    // The place held for the child is kept until the start returns.
+    let (first, place) = tool_step_one(caller, req.requested_caps, len, read_root)?;
     // The root is counted from here on, as the call keeps it.
     let _held = hold(&[
         (Artifact::Args, req.args_len),
@@ -57,7 +58,7 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     // The one copy of the image: measured and mapped from this buffer.
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
-    let pid = spawn_tool_child(&elf, caller, &first, &args, stdio, super::errno::errno)?;
+    let pid = spawn_tool_child(&elf, caller, &first, &place, &args, stdio, super::errno::errno)?;
     Ok(pid as i64)
 }
 

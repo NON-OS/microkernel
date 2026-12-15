@@ -42,7 +42,7 @@ pub(crate) fn spawn_local_child(
 ) -> Result<u32, LoadError> {
     let caller = crate::process::current_pid().ok_or(LoadError::BeyondParent)?;
     let parent = AttestedParent::own_process().ok_or(LoadError::BeyondParent)?;
-    super::child_limits::check(parent.pid())?;
+    let _hold = super::child_limits::check(parent.pid())?;
     if elf.is_empty() {
         return Err(LoadError::EmptyImage);
     }
@@ -84,6 +84,19 @@ pub(super) fn start(
     let trees = crate::security::local_build::tool_trees::trees();
     let root =
         rules::narrow_root(parent_root.as_deref(), asked_root, trees).ok_or(LoadError::FileRoot)?;
+    start_at(parent, a, elf, root, args, stdio)
+}
+
+/// Start an admitted program as the child of the caller at `root`, a root
+/// already held: by `start`, or strictly by the tool form (tool_child.rs).
+pub(super) fn start_at(
+    parent: AttestedParent,
+    a: Admitted,
+    elf: &[u8],
+    root: alloc::string::String,
+    args: &[u8],
+    stdio: crate::process::stdio_route::Routes,
+) -> Result<u32, LoadError> {
     let name = label(&a.measurement);
     let params = LocalParams {
         name: &name,

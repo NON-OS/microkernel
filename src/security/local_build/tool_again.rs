@@ -17,17 +17,19 @@
 //! The second step of the tool form of `MkProcSpawn` (ADR 0006, the route
 //! page), after the copies, which yield: the caller is asked about again,
 //! as the kernel reads it now, and the run it holds must be the run the
-//! root was held below in step 1 (tool_admit.rs). Then the authority, the
-//! caps with the console grants, and the line printed before the start.
+//! root was held below in step 1 (tool_admit.rs), and the root is held
+//! strictly below it again. Then the authority, the caps with the console
+//! grants, the tool tree the install recorded from the signed namespace,
+//! and the line printed before the start.
 //! Pure: the kernel reads are behind `Live` (from_vfs/load/tool_child.rs).
 
 extern crate alloc;
 
 use alloc::string::String;
 
-use super::child_root::tool_of;
+use super::child_root::{child_root, holds};
 use super::rules::{local_admit, normalize};
-use super::tool_admit::{First, EAGAIN, EPERM};
+use super::tool_admit::{First, EAGAIN, EINVAL, EPERM};
 use super::tool_trees::ToolTree;
 
 /// EACCES (syscall/microkernel/errnos.rs): no developer authority.
@@ -48,15 +50,19 @@ pub trait Live {
     fn authority(&self) -> Option<Self::Auth>;
     /// The caps of the caller, read again.
     fn held(&self) -> Option<u64>;
+    /// The tool tree of the signed namespace of the caller, as its install
+    /// recorded it (runner/install/tool_finish.rs).
+    fn tree(&self) -> Option<&'static ToolTree>;
 }
 
 /// What the second step admits: the caps with the console grants, the
-/// authority, and the tool tree of the run.
+/// authority, the tool tree of the caller and the root of the child.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Second<A> {
     pub caps: u64,
     pub authority: A,
     pub tree: &'static ToolTree,
+    pub root: String,
 }
 
 /// The second step, in its order; each answer stops the rest and no read
@@ -74,11 +80,16 @@ pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<
     if run.as_deref() != Some(first.run.as_str()) {
         return Err(EPERM);
     }
+    // The root the child is started at is the one held here, strictly
+    // below the run read again, never a root read a third time.
+    let root = child_root(run.as_deref(), first.root.as_bytes());
+    let root = root.filter(|r| *r == first.root).ok_or(EINVAL)?;
     let authority = live.authority().ok_or(EACCES)?;
     let held = live.held().ok_or(EPERM)?;
     let caps = local_admit(true, first.caps | grants, held).map_err(|_| EPERM)?;
-    let tree = tool_of(&first.run).ok_or(EPERM)?;
-    Ok(Second { caps, authority, tree })
+    // The tree of the signed namespace, never one read off the path.
+    let tree = live.tree().filter(|t| holds(t, &first.run)).ok_or(EPERM)?;
+    Ok(Second { caps, authority, tree, root })
 }
 
 /// The line printed before the start of a tool child. The root is the

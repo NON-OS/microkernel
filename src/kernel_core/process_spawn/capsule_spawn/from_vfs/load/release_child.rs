@@ -46,7 +46,7 @@ pub(crate) fn spawn_release_child(
 ) -> Result<u32, LoadError> {
     let caller = crate::process::current_pid().ok_or(LoadError::BeyondParent)?;
     let parent = AttestedParent::own_process().ok_or(LoadError::BeyondParent)?;
-    super::child_limits::check(parent.pid())?;
+    let _hold = super::child_limits::check(parent.pid())?;
     if elf.is_empty() {
         return Err(LoadError::EmptyImage);
     }

@@ -23,10 +23,11 @@ use super::root_cases::{admitted, RUN};
 use crate::security::local_build::rules::{CORE_EXEC, LOCAL_CEILING, LOCAL_SIGN, PROCESS_SPAWN};
 use crate::security::local_build::tool_admit::{step_one, First};
 use crate::security::local_build::tool_again::{step_two, Live, Second};
+use crate::security::local_build::tool_trees::{tree_of_name, ToolTree};
 
 pub(super) const HELD: u64 = LOCAL_CEILING | PROCESS_SPAWN | LOCAL_SIGN;
-pub(super) const ORDER: [&str; 6] =
-    ["same_parent", "start_rule", "under_limit", "run", "authority", "held"];
+pub(super) const ORDER: [&str; 7] =
+    ["same_parent", "start_rule", "under_limit", "run", "authority", "held", "tree"];
 
 #[derive(Clone)]
 pub(super) struct Fake {
@@ -36,6 +37,7 @@ pub(super) struct Fake {
     pub(super) run: Option<Option<String>>,
     pub(super) auth: Option<u8>,
     pub(super) held: Option<u64>,
+    pub(super) tree: Option<&'static ToolTree>,
     pub(super) log: RefCell<Vec<&'static str>>,
 }
 
@@ -65,12 +67,17 @@ impl Live for Fake {
         self.log.borrow_mut().push("held");
         self.held
     }
+    fn tree(&self) -> Option<&'static ToolTree> {
+        self.log.borrow_mut().push("tree");
+        self.tree
+    }
 }
 
 pub(super) fn good() -> Fake {
     let run = Some(Some(RUN.to_string()));
     let log = RefCell::new(Vec::new());
-    Fake { parent: true, rule: true, limit: true, run, auth: Some(7), held: Some(HELD), log }
+    let tree = tree_of_name("tool.cc-test");
+    Fake { parent: true, rule: true, limit: true, run, auth: Some(7), held: Some(HELD), tree, log }
 }
 
 pub(super) fn first() -> First {
