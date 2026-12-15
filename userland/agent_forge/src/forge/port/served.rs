@@ -16,6 +16,8 @@
 //! The checks on a web server a report reaches, one after another, each
 //! saying nothing when its fault is not there.
 
+mod waited;
+
 use super::{
     blank, bodiless, bound, coded, handed, paged, parts, queried, routed, shaped, shared, status,
     stream, unsent,
@@ -30,7 +32,7 @@ use crate::tree::Change;
 /// no body, data kept in the class of a handler, which every server
 /// shares, an empty line read as the end of the stream, a handler
 /// handed its server a second time, a status sent with no end to its
-/// headers, and a status the test did not want.
+/// headers, a status the test did not want, and a request never answered.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -52,4 +54,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &twice
         + &open
         + &wrong
+        + &waited::waited(report)
 }
