@@ -46,6 +46,8 @@ machine, from booted screenshots.
 
 Each with its upstream test suite on a booted NØNOS and the pass count
 against Linux on the same machine.
+A booted measurement of seven of these suites, outside any gate, is in
+[runtime suites booted on NØNOS](runtimes-booted.md).
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
