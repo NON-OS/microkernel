@@ -52,7 +52,9 @@ fn the_line_that_sent_the_status_got_is_named_with_its_condition() {
     let held = told(&SHORT.replace("201 if code else 200", "200 if code else 201"), "s.py", FAILED);
     assert!(held.contains("sends 200 when `code` holds."), "{held}");
     let plain = told(&SHORT.replace("201 if code else 200", "200"), "s.py", FAILED);
-    assert!(plain.contains("`self.send_response(200)` sends 200. Send 201"), "{plain}");
+    let cause = "`self.send_response(200)` sends 200, so the cause is what brought the request \
+                 to it: the branch above it or the data that branch reads.";
+    assert!(plain.contains(cause) && !plain.contains("Send 201"), "{plain}");
     let neither = told(&SHORT.replace("201 if code else 200", "201 if a else 202"), "s.py", FAILED);
     assert!(!neither.contains("The test wanted"), "{neither}");
 }
