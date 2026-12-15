@@ -33,6 +33,7 @@ not a claim that it does.
 | [side probe](0006-clang-lld-image-bound-plan-side-probe.md) | unit 7, for review: the dev probe of the C library, the `--dev` check of cc-test, the two runs of the self-test entry |
 | [route](0006-clang-lld-image-bound-plan-route.md) | unit 8: the start a tool makes |
 | [route, built](0006-clang-lld-image-bound-plan-route-built.md) | unit 8: the root of a child held strictly, the two steps, the line, the tests, reverts and open items |
+| [route, place](0006-clang-lld-image-bound-plan-route-place.md) | unit 8: the place and the bytes of a spawn given back by the teardown of a killed thread; a full place table |
 | [store](0006-clang-lld-image-bound-plan-store.md) | unit 9, not ready: the start route of a tool program over `ELF_MAX` |
 | [go run](0006-clang-lld-image-bound-go-run.md) | the go tool of the [go](0006-clang-lld-image-bound-go.md) page: the changes its review asked, before units G2 to G4 |
 | [amend](0006-clang-lld-image-bound-plan-amend.md) | the departures from the accepted pages, the release image, the tests by unit |

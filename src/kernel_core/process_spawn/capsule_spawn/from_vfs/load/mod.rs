@@ -29,6 +29,8 @@ mod child;
 mod child_bounds;
 mod child_limits;
 mod child_pending;
+mod child_place;
+mod child_refused;
 mod copy_child;
 mod empty;
 mod endpoint;
@@ -46,6 +48,7 @@ mod trust;
 
 pub(crate) use bound::{installed as child_caps, missing as beyond_parent};
 pub(crate) use child::spawn_child;
+pub(crate) use child_limits::give_back as give_back_places;
 pub(crate) use copy_child::spawn_copy_child;
 pub(crate) use local_child::spawn_local_child;
 pub(crate) use release_child::spawn_release_child;

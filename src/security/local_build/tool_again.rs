@@ -93,8 +93,8 @@ pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<
 }
 
 /// The line printed before the start of a tool child. The root is the
-/// last field: a space or `=` in it forges no field before it, and
-/// child_root.rs refuses every control byte, so it forges no line.
+/// last field, and child_root.rs admits in it printable ASCII alone, no
+/// space and no `=`: it forges no field and no line.
 pub fn tool_line(tree: &ToolTree, pid: u32, short: &str, caps: u64, root: &str) -> String {
     let tool = tree.service.strip_prefix("tool.").unwrap_or(tree.service);
     alloc::format!(

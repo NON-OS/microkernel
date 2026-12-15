@@ -118,8 +118,8 @@ build: its peers are its signed `vfs_pool` (unit 1).
 - [`TOOL_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN") = 4 beside
   [`MAX_LIVE_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN");
   [`refused`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L68 "refused")
-  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L33 "check")
-  reads `tool` of the same pid it counts ([`child_limits.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L36 "tool(parent)")),
+  takes whether the parent is a tool. [`check`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L39 "check")
+  reads `tool` of the same pid it counts ([`child_limits.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L42 "tool(parent)")),
   the attributed parent each caller passes: the process of the caller for the signed form
   ([`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "child_limits")),
   the attested parent for the copy, local and release forms

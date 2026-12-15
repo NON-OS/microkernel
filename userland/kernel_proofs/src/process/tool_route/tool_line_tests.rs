@@ -16,8 +16,8 @@
 
 //! The line printed before the start of a tool child
 //! (src/security/local_build/tool_again.rs, `tool_line`): every field the
-//! kernel prints first, the root last, so a root with a space or `=` in it
-//! forges no field, and no admitted root carries a line break.
+//! kernel prints first, the root last, and no admitted root holds a byte
+//! that is not printable ASCII, a space or `=`: it forges no field or line.
 
 use super::root_cases::{admitted, FORGED, RUN};
 use crate::security::local_build::child_root::child_root;
@@ -53,17 +53,15 @@ fn the_root_is_the_last_field() {
 }
 
 #[test]
-fn a_root_that_reads_like_fields_forges_none() {
-    assert_eq!(child_root(Some(RUN), FORGED.as_bytes()).as_deref(), Some(FORGED));
-    let forged = line(FORGED);
-    let (fields, root) = forged.split_once(" root=").expect("a root field");
-    assert_eq!(root, FORGED);
-    let plain = line("/r");
-    assert_eq!(fields, plain.strip_suffix(" root=/r").expect("the plain line"));
-    // The first of each field in the whole line is the one the kernel printed.
-    let first = |key: &str| forged.split(' ').find_map(|f| f.strip_prefix(key));
-    assert_eq!(first("caps="), Some("0x3"));
-    assert_eq!(first("measurement="), Some(SHORT));
-    assert_eq!(first("tool="), Some("cc-test"));
-    assert_eq!(first("pid="), Some("7"));
+fn a_root_that_reads_like_fields_is_refused() {
+    assert_eq!(child_root(Some(RUN), FORGED.as_bytes()), None);
+    for (asked, _) in admitted() {
+        let root = child_root(Some(RUN), &asked).expect("admitted");
+        assert!(root.bytes().all(|b| b.is_ascii_graphic() && b != b'='), "{root}");
+        let text = line(&root);
+        assert_eq!(text.split(' ').count(), 6, "{text}");
+        let (fields, tail) = text.split_once(" root=").expect("a root field");
+        assert_eq!(tail, root);
+        assert_eq!(fields, line("/r").strip_suffix(" root=/r").expect("the plain line"));
+    }
 }

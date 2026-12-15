@@ -21,7 +21,9 @@
  * whose parent ends first, so no count is left behind, and tool_tests.rs
  * the allowance of a tool and the pid it is read of. pending_tests.rs
  * and pending_threads_tests.rs hold the place a spawn takes under the lock
- * of its count, so two threads of one parent never pass on one count.
+ * of its count, so two threads of one parent never pass on one count;
+ * teardown_tests.rs the places a killed spawn leaves, given back by the
+ * teardown of its thread, and place_glue_tests.rs the line and the hooks.
  */
 
 #[cfg(test)]
@@ -31,9 +33,19 @@ pub(crate) mod child_bounds;
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_pending.rs"]
 pub(crate) mod child_pending;
 #[cfg(test)]
+#[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs"]
+pub(crate) mod child_place;
+#[cfg(test)]
+#[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_refused.rs"]
+pub(crate) mod child_refused;
+#[cfg(test)]
 mod pending_tests;
 #[cfg(test)]
 mod pending_threads_tests;
+#[cfg(test)]
+mod place_glue_tests;
+#[cfg(test)]
+mod teardown_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

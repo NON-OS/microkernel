@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Threads of one parent spawn at once (from_vfs/load/child_pending.rs):
+//! Threads of one parent spawn at once (from_vfs/load/child_place.rs):
 //! each counts the live children and the places held under one lock, so a
 //! tool with no live child admits four of sixteen spawns, never more.
 
 use super::child_bounds::refused;
-use super::child_pending::{reserve, Pending};
+use super::child_pending::Pending;
+use super::child_place::{reserve, Asker};
 use spin::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Barrier;
@@ -32,14 +33,16 @@ fn race(live_from_table: bool) -> (usize, usize) {
     let table = Mutex::new(Pending::new());
     let (installed, admitted) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let gate = Barrier::new(THREADS);
+    let (table, installed, admitted, gate) = (&table, &installed, &admitted, &gate);
     std::thread::scope(|s| {
-        let all: Vec<_> = (0..THREADS)
-            .map(|_| {
-                s.spawn(|| {
+        let all: Vec<_> = (0..THREADS as u32)
+            .map(|t| {
+                s.spawn(move || {
                     gate.wait();
                     let live =
                         || if live_from_table { installed.load(Ordering::SeqCst) } else { 0 };
-                    let hold = reserve(&table, 7, live, |n| refused(n, 1, true));
+                    let who = Asker { parent: 7, thread: 70 + t };
+                    let hold = reserve(table, who, || true, live, |n| refused(n, 1, true));
                     if hold.is_ok() {
                         admitted.fetch_add(1, Ordering::SeqCst);
                         installed.fetch_add(1, Ordering::SeqCst);
@@ -54,7 +57,7 @@ fn race(live_from_table: bool) -> (usize, usize) {
         }
     });
     assert_eq!(table.lock().count(7), 0, "every place is given back");
-    (admitted.into_inner(), installed.into_inner())
+    (admitted.load(Ordering::SeqCst), installed.load(Ordering::SeqCst))
 }
 
 #[test]

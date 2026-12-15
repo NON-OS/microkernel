@@ -16,41 +16,38 @@
 
 //! The bytes the calls that copy capsule artifacts hold together. A call
 //! reserves what it will copy before it copies anything and gives it back
-//! when it returns, whether it spawned, verified or failed; one that would
-//! pass IN_FLIGHT_MAX beside the others, or leave the heap under its floor,
-//! is refused ENOMEM and copies nothing.
+//! when it returns, whether it spawned, verified or failed, or at the
+//! teardown of its thread when that thread is killed while a copy yields
+//! (held_bytes.rs). One that would pass IN_FLIGHT_MAX beside the others,
+//! leave the heap under its floor, or find every record held, is refused
+//! ENOMEM and copies nothing.
+//!
+//! Lock order: `LEDGER`, then the read lock of the process table, then the
+//! state of a process (`alive`). `give_back` takes `LEDGER` alone, from a
+//! teardown that holds none of them.
 
-use core::sync::atomic::{AtomicUsize, Ordering};
+use spin::Mutex;
 
 use super::bounds::{call_bytes, hold_admitted, Artifact};
+use super::held_bytes::{reserve, Held, Ledger};
 use crate::memory::heap::constants::USER_MAP_FLOOR;
 use crate::syscall::microkernel::errnos::ERRNO_NOMEM;
 
-static IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
-
-/// The reservation of a call, released when dropped.
-#[must_use = "the reservation is released as soon as it is dropped"]
-pub(crate) struct Held(usize);
+static LEDGER: Mutex<Ledger> = Mutex::new(Ledger::new());
 
 /// Reserve the bytes `blobs` will take, or ENOMEM.
-pub(crate) fn hold(blobs: &[(Artifact, u32)]) -> Result<Held, i64> {
+pub(crate) fn hold(blobs: &[(Artifact, u32)]) -> Result<Held<'static>, i64> {
     let total = call_bytes(blobs);
     let free = crate::memory::heap::get_allocator().free_bytes();
-    let mut now = IN_FLIGHT.load(Ordering::Acquire);
-    loop {
-        if !hold_admitted(now, total, free, USER_MAP_FLOOR) {
-            return Err(ERRNO_NOMEM);
-        }
-        match IN_FLIGHT.compare_exchange_weak(now, now + total, Ordering::AcqRel, Ordering::Acquire)
-        {
-            Ok(_) => return Ok(Held(total)),
-            Err(seen) => now = seen,
-        }
-    }
+    // The thread whose teardown gives the bytes back; 0 for the kernel.
+    let thread = crate::process::current_pid().unwrap_or(0);
+    let alive = || thread == 0 || crate::process::exit::alive(thread);
+    let admitted = |now| hold_admitted(now, total, free, USER_MAP_FLOOR);
+    reserve(&LEDGER, thread, alive, total, admitted).ok_or(ERRNO_NOMEM)
 }
 
-impl Drop for Held {
-    fn drop(&mut self) {
-        IN_FLIGHT.fetch_sub(self.0, Ordering::AcqRel);
-    }
+/// Give back every reservation the thread `pid` holds: its teardown, once
+/// it is a zombie (process/exit/forget.rs).
+pub(crate) fn give_back(pid: u32) {
+    LEDGER.lock().forget(pid);
 }

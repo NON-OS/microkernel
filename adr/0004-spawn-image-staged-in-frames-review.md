@@ -16,7 +16,7 @@ which parks a dead pid
 ([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead"))
 for good ([`park.rs:34`](../src/process/exit/park.rs#L34 "park")). The
 heap copy and the reservation of today leak the same way
-([`hold.rs:52`](../src/syscall/microkernel/capsule_load/hold.rs#L52 "Drop"),
+([`held_bytes.rs:77`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop"),
 [`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now")).
 Response: the books own every resource of a call and finalize gives them
 back ([teardown](0004-spawn-image-staged-in-frames-teardown.md)). The

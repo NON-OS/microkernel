@@ -22,8 +22,15 @@
 
 #[path = "../../../../src/syscall/microkernel/capsule_load/bounds.rs"]
 pub mod bounds;
+// The bytes each call holds, given back on drop or by the teardown of its
+// thread.
 #[cfg(test)]
 mod glue_tests;
+#[cfg(test)]
+#[path = "../../../../src/syscall/microkernel/capsule_load/held_bytes.rs"]
+mod held_bytes;
+#[cfg(test)]
+mod held_bytes_tests;
 #[cfg(test)]
 mod hold_tests;
 #[cfg(test)]

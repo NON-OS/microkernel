@@ -45,6 +45,7 @@ mod surfaces;
 mod teardown;
 
 pub use exit_and_yield::exit_and_yield;
+pub(crate) use fault_group::alive;
 pub use group_exit::{end_group_on_exception, end_group_on_exit, end_group_on_fault};
 #[cfg(feature = "microkernel-setup-wizard")]
 pub(crate) use kept::{keep_status_of, kept_status};

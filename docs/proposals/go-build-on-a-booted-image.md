@@ -96,7 +96,7 @@ port has no local form, so `go run` and `go test` build and then fail to start. 
 - A build with an empty cache compiles 59 standard library packages for the test module and
   starts 115 tools. Under the probe it ends well. On NONOS each start copies an image into the
   kernel, and a spawn that would pass the bytes in flight of item 1 is refused ENOMEM
-  ([`hold.rs:36`](../../src/syscall/microkernel/capsule_load/hold.rs#L36 "hold")). Two spawns at
+  ([`hold.rs:39`](../../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold")). Two spawns at
   their bound are admitted together, so `go build -p 2` is refused only when a spawn of another
   capsule is in flight in the same moment, or when the kernel heap is at its floor; a build with
   `-p 3` or more can be refused by its own third tool. The port does not start the tool again: it

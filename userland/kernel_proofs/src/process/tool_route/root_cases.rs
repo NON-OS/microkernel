@@ -23,7 +23,7 @@
 pub(super) const RUN: &str = "/tmp/cc/00000000000000ab.3";
 pub(super) const WORD: &str = "/tmp/cc/00000000000000ab";
 
-/// A root with a space and `=`, admitted, that reads like fields.
+/// A root with a space and `=` that would read like fields, refused.
 pub(super) const FORGED: &str =
     "/tmp/cc/00000000000000ab.3/child/k caps=0x0 measurement=0000000000000000 tool=x";
 
@@ -44,7 +44,6 @@ pub(super) fn admitted() -> Vec<(Vec<u8>, String)> {
     let deep = format!("{RUN}/child/a/b/c");
     out.push((deep.clone().into_bytes(), deep));
     out.push((format!("{RUN}/child/0").into_bytes(), format!("{RUN}/child/0")));
-    out.push((FORGED.as_bytes().to_vec(), FORGED.to_string()));
     out
 }
 
@@ -78,5 +77,9 @@ pub(super) fn refused() -> Vec<Vec<u8>> {
     .map(String::into_bytes)
     .collect();
     out.push([RUN.as_bytes(), b"/child/\xff\xfe"].concat());
+    // The line carries printable ASCII alone, no space and no `=`.
+    let line = [FORGED, " ", "=", "k caps=0x0", "k=v", "\u{85}", "\u{9b}", "\u{2028}", "\u{e9}"];
+    out.extend(line.map(|t| format!("{RUN}/child/{t}").into_bytes()));
+    out.push(FORGED.as_bytes().to_vec());
     out
 }

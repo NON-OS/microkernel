@@ -19,11 +19,17 @@
 //! loop or recursively exhausts its own allowance and not the machine's
 //! process table. A tool has a smaller allowance: its own, read of the pid
 //! counted. The count and the place held for the child are taken under one
-//! lock (child_pending.rs); the caller keeps the `Hold` past the install.
+//! lock (child_place.rs); the caller keeps the `Hold` past the install, and
+//! the teardown of the thread that holds it gives it back (`give_back`).
+//!
+//! Lock order: `PENDING`, then the read lock of the process table, then the
+//! state of a process (`alive`, `live`). `give_back` takes `PENDING` alone,
+//! from a teardown that holds none of them.
 
 use super::super::error::LoadError;
 use super::child_bounds::{self, Seen};
-use super::child_pending::{self, Hold, Pending};
+use super::child_pending::Pending;
+use super::child_place::{self, Asker, Hold};
 use crate::process::{ProcessState, PROCESS_TABLE};
 
 /// The places held for children admitted and not yet installed.
@@ -35,12 +41,12 @@ pub(super) fn check(parent: u32) -> Result<Hold<'static>, LoadError> {
     // The tool mark of the pid counted, the attributed parent, never the caller.
     let tool = crate::process::tool(parent);
     let refused = |live| child_bounds::refused(live, depth, tool);
-    child_pending::reserve(&PENDING, parent, || live(parent), refused).map_err(|live| {
-        let line = alloc::format!(
-            "[SPAWN-LIMIT] parent pid={parent} tool={tool} live children={live} depth={depth} \
-             refused"
-        );
-        crate::sys::serial::println(line.as_bytes());
+    let who = Asker { parent, thread: thread() };
+    let alive = || who.thread == 0 || crate::process::exit::alive(who.thread);
+    child_place::reserve(&PENDING, who, alive, || live(parent), refused).map_err(|why| {
+        if let Some(line) = super::child_refused::line(parent, tool, depth, &why) {
+            crate::sys::serial::println(line.as_bytes());
+        }
         LoadError::Limit
     })
 }
@@ -52,7 +58,19 @@ pub(super) fn still(hold: &Hold<'static>) -> bool {
     let parent = hold.parent();
     let depth = child_bounds::depth(crate::process::get_parent_pid, parent);
     let tool = crate::process::tool(parent);
-    child_pending::still(hold, || live(parent), |live| child_bounds::refused(live, depth, tool))
+    child_place::still(hold, || live(parent), |live| child_bounds::refused(live, depth, tool))
+}
+
+/// Give back every place the thread `pid` holds: its teardown, once it is a
+/// zombie (process/exit/forget.rs).
+pub(crate) fn give_back(pid: u32) {
+    PENDING.lock().forget(pid);
+}
+
+/// The thread that asks, whose teardown gives its place back; 0 for the
+/// kernel, which is never torn down.
+fn thread() -> u32 {
+    crate::process::current_pid().unwrap_or(0)
 }
 
 /// The live children of `parent` in the process table now.
