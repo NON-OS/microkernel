@@ -31,7 +31,7 @@ HEADING = re.compile(r"^#{1,6}\s+(.*)$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 SPAN = re.compile(r"`[^`]*`")
 # Vendored upstream text, and the two pages that quote the rules they state.
-SKIP = ("third_party/", "userland/upstream-src/", "docs/contributing/writing-documentation.md",
+SKIP = ("third_party/", "userland/upstream-src/", "userland/vendor/", "docs/contributing/writing-documentation.md",
         "tools/doc_style/README.md")
 LINK = re.compile(r"\]\([^)]*\)|<https?://[^>]*>|https?://\S+")
 

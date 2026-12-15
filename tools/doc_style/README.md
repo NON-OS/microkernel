@@ -36,8 +36,9 @@ the rules (the writing guide and this README). A hit prints as
 
 Phrases in `words.json` are regular expressions, matched without regard to
 case at word edges. `allow` lists phrases in which a hit word is a technical
-term (a test harness, a mutex unlock); a hit inside one of them on the same
-line is not reported. `heading_small_words` are the words a sentence case
+term (a landscape orientation); a hit inside one of them on the same
+line is not reported. Words that are plain technical terms here (a test
+harness, a bond unlock) are listed only in their stock phrases. `heading_small_words` are the words a sentence case
 heading keeps in lower case. Every listed phrase is written with one letter in
 a character class (`r[o]bust`), so that the file passes the public text scrub
 it serves.
