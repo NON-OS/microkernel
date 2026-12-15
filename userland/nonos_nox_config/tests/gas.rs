@@ -18,13 +18,13 @@
 
 #[test]
 fn approve_and_open_limits_are_the_plans() {
-    assert_eq!((nonos_nox_config::APPROVE_GAS, nonos_nox_config::OPEN_GAS), (60_000, 200_000));
+    assert_eq!((nonos_nox_config::APPROVE_GAS, nonos_nox_config::OPEN_GAS), (80_000, 300_000));
 }
 
 #[test]
 fn topup_close_and_the_settle_bound_are_pinned() {
     use nonos_nox_config::{CLOSE_GAS, SETTLE_GAS_MAX, TOPUP_GAS};
-    assert_eq!((TOPUP_GAS, CLOSE_GAS, SETTLE_GAS_MAX), (120_000, 120_000, 3_000_000));
+    assert_eq!((TOPUP_GAS, CLOSE_GAS, SETTLE_GAS_MAX), (120_000, 150_000, 3_000_000));
 }
 
 #[test]

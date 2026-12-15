@@ -38,7 +38,7 @@ fn an_open_signs_approve_and_open_unless_already_expired() {
     };
     let (mut f, first) = Flow::begin(Work::Open(o));
     assert_eq!(first, Next::Ask(Ask::Gas));
-    let g = Gas { balance: 260_000 * 10, ..gas() };
+    let g = Gas { balance: 380_000 * 10, ..gas() };
     match f.on_gas(&g, &state(), (&AT, NOW)) {
         Ok(Next::Sign(txs)) => assert_eq!((txs.len(), txs[0].to, txs[1].to), (2, NOX, SETTLEMENT)),
         other => panic!("{other:?}"),
