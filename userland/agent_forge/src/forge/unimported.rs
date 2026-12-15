@@ -82,7 +82,7 @@ fn text(c: &Change) -> Option<Cow<'_, str>> {
 
 /// The module a file under src/ is imported as: src/kvtx/errors.py is
 /// kvtx.errors, and src/kvtx/__init__.py is kvtx.
-fn module(path: &str) -> String {
+pub(super) fn module(path: &str) -> String {
     let p = path.strip_prefix("src/").unwrap_or(path).trim_end_matches(".py");
     p.strip_suffix("/__init__").unwrap_or(p).replace('/', ".")
 }

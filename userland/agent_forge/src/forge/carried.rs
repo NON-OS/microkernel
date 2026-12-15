@@ -23,6 +23,12 @@
 //! Each shown file the worktree does not have is written as the attempt
 //! it was shown from left it: the bytes of that attempt, the same as shown.
 //! An answer with no FILE and no EDIT mends nothing, and is left as empty.
+//! A coder asked for its files whole is not given back the ones it left
+//! out, but for a Python file a sealed test imports: without it every
+//! sealed test fails to import, and the copy shown at least runs
+//! (45-message-board, attempt six of a run, told to answer every file in
+//! full, wrote only src/board/server.py, and the tests could not import
+//! board.client).
 
 use std::fs;
 use std::path::Path;
@@ -32,6 +38,7 @@ use super::apply::{allowed, room};
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
+use super::unimported::module;
 use crate::agents::{edits, mends, patches};
 use crate::engine::Engine;
 
@@ -46,11 +53,14 @@ pub fn carried<E: Engine>(
     mut done: Applied,
 ) -> Result<Applied, ForgeError> {
     let told = fs::read_to_string(w.dir.join("told").join(format!("{i}.txt"))).unwrap_or_default();
-    if !mends(&told) || edits(answer).is_empty() && patches(answer).is_empty() {
+    if edits(answer).is_empty() && patches(answer).is_empty() {
         return Ok(done);
     }
+    let mend = mends(&told);
     let id = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].id).into_owned();
-    let paths: Vec<&str> = told.lines().filter_map(|l| l.strip_prefix("FILE: ")).collect();
+    let paths: Vec<&str> = (told.lines().filter_map(|l| l.strip_prefix("FILE: ")))
+        .filter(|p| mend || imported(&w.sealed, p))
+        .collect();
     for path in paths {
         let at = wt.join(path);
         let was =
@@ -66,4 +76,12 @@ pub fn carried<E: Engine>(
         }
     }
     Ok(done)
+}
+
+/// Whether a sealed test imports the Python module of `path`.
+fn imported(sealed: &[(String, String)], path: &str) -> bool {
+    let m = module(path);
+    let (from, plain) = (format!("from {m} import "), format!("import {m}"));
+    (sealed.iter().flat_map(|(_, text)| text.lines()).map(str::trim))
+        .any(|l| l.starts_with(&from) || l == plain || l.starts_with(&format!("{plain} as ")))
 }
