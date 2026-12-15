@@ -22,6 +22,8 @@
 //! the task left it (apply_last), or not at all; an edit with no hunk of a
 //! file the worktree does not have is that file whole.
 
+mod placed;
+
 use std::fs;
 use std::path::Path;
 
@@ -30,7 +32,8 @@ use agent_graph::event::{Event, What};
 use agent_graph::rules::write_allowed;
 
 use super::applied::Applied;
-use super::apply_last::on_last;
+use super::apply_last::{on_last, seen};
+use super::carried::{carried, room};
 use super::error::ForgeError;
 use super::feed_steps::wrote;
 use super::steps::Work;
@@ -80,22 +83,13 @@ pub fn apply<E: Engine>(
                 wrote(w, (i, n), &p.path, None)?;
                 fs::write(at, new)?;
             }
-            Err(k) => done.miss(p.path, k, &p.hunks[k].0, &w.sealed),
+            Err(k) => {
+                let seen = seen(&w.dir, (&id, i, n), &p.path).or(old);
+                done.miss(p.path, k, &p.hunks[k].0, &w.sealed, seen.as_deref())
+            }
         }
     }
-    super::carried::carried(w, (i, n), wt, answer, done)
-}
-
-/// Makes room for a file at `at`. A task may name a file as what it writes;
-/// the worktree made an empty folder there for the box to bind, and the
-/// file takes its place. A folder with anything in it stays, and the write
-/// fails.
-pub(super) fn room(at: &Path) -> std::io::Result<()> {
-    at.parent().map(fs::create_dir_all).transpose()?;
-    if at.is_dir() {
-        fs::remove_dir(at)?;
-    }
-    Ok(())
+    carried(w, (i, n), wt, answer, done)
 }
 
 /// Whether the task may write `path`; a refusal is recorded and fed.

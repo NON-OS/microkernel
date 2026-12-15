@@ -44,11 +44,11 @@ fn a_hunk_of_the_sealed_tests_lines_is_told_as_one() {
 fn only_a_hunk_every_line_of_which_is_the_tests_names_it() {
     let sealed = vec![(SEALED.to_string(), format!("# adds\n  {TEST}"))];
     let mut a = Applied::default();
-    a.miss("src/add.sh".into(), 0, TEST, &sealed);
-    a.miss("src/add.sh".into(), 1, TEST, &sealed);
-    a.miss("src/d.sh".into(), 0, &format!("\n    {TEST}\n"), &sealed);
-    a.miss("src/b.sh".into(), 0, &format!("{TEST}echo 1\n"), &sealed);
-    a.miss("src/c.sh".into(), 0, "\n  \n", &sealed);
+    a.miss("src/add.sh".into(), 0, TEST, &sealed, None);
+    a.miss("src/add.sh".into(), 1, TEST, &sealed, None);
+    a.miss("src/d.sh".into(), 0, &format!("\n    {TEST}\n"), &sealed, None);
+    a.miss("src/b.sh".into(), 0, &format!("{TEST}echo 1\n"), &sealed, None);
+    a.miss("src/c.sh".into(), 0, "\n  \n", &sealed, None);
     let pair = |p: &str| (p.to_string(), SEALED.to_string());
     assert_eq!(a.of_seal, [pair("src/add.sh"), pair("src/d.sh")], "once each, trimmed");
     assert_eq!(a.missed.len(), 5, "every miss is still a miss");

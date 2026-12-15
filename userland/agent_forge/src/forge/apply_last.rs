@@ -38,13 +38,28 @@ pub fn on_last(
     path: &str,
     hunks: &[(String, String)],
 ) -> Option<String> {
-    let told = fs::read_to_string(dir.join("told").join(format!("{i}.txt"))).unwrap_or_default();
-    let fits = |k: u16| {
-        let was = fs::read_to_string(dir.join("wt").join(format!("{id}-{k}")).join(path)).ok()?;
-        let shown = told.contains(&format!("FILE: {path}\n```\n{was}```"));
-        Some((patched(&was, hunks).ok()?, shown))
-    };
-    let all: Vec<(String, bool)> = (1..n).rev().filter_map(fits).collect();
+    let all: Vec<(String, bool)> = earlier(dir, (id, i, n), path)
+        .into_iter()
+        .filter_map(|(was, shown)| Some((patched(&was, hunks).ok()?, shown)))
+        .collect();
     let pick = all.iter().find(|(_, shown)| *shown).or(all.first());
     pick.map(|(text, _)| text.clone())
+}
+
+/// The file at `path` as the latest attempt before `n` that the coder was
+/// shown it left it: the file its edit searched.
+pub fn seen(dir: &Path, (id, i, n): (&str, u16, u16), path: &str) -> Option<String> {
+    let all = earlier(dir, (id, i, n), path);
+    all.into_iter().find(|(_, shown)| *shown).map(|(was, _)| was)
+}
+
+/// Each file at `path` as an attempt before `n` left it, the latest first,
+/// with whether what attempt `n` of task `i` was told shows it whole.
+fn earlier(dir: &Path, (id, i, n): (&str, u16, u16), path: &str) -> Vec<(String, bool)> {
+    let told = fs::read_to_string(dir.join("told").join(format!("{i}.txt"))).unwrap_or_default();
+    let was = |k: u16| fs::read_to_string(dir.join("wt").join(format!("{id}-{k}")).join(path));
+    let all = (1..n).rev().filter_map(|k| was(k).ok());
+    all.map(|was| (format!("FILE: {path}\n```\n{was}```"), was))
+        .map(|(file, was)| (was, told.contains(&file)))
+        .collect()
 }
