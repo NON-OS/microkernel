@@ -12,13 +12,13 @@ page, host tested; no booted run, no build of LLVM.
   [`dev_probe.sh:22`](../userland/nonos_musl/dev_probe.sh#L22 "in_libc"),
   linked by [`CMakeLists.txt:43`](../userland/nonos_llvm/cc/CMakeLists.txt#L43 "NONOS_DEV_PROBE"),
   called by [`mark.c:23`](../userland/nonos_llvm/cc/mark.c#L23 "cc_test_mark").
-- `--dev`: [`dev.sh:30`](../tools/nonos_native_check/dev.sh#L30 "dev_probe"),
+- `--dev`: [`dev.sh:32`](../tools/nonos_native_check/dev.sh#L32 "dev_probe"),
   on [`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "--dev"), its one
   call held by `dev_probe_calls.py`. The last
   function of the library was read as one of the program
   ([`traps.awk:69`](../tools/nonos_native_check/traps.awk#L69 "owner = side")).
 - The runs: [`tool_runs.rs:70`](../src/userspace/init/tool_runs.rs#L70 "ended("),
-  run by the kernel through [`tool_selftest.rs:52`](../src/userspace/init/tool_selftest.rs#L52 "run_all").
+  run by the kernel, when cc-test is embedded, through [`tool_selftest.rs:55`](../src/userspace/init/tool_selftest.rs#L55 "run_all").
 - Tests: `refuses` (`refuses_dev.sh`), `test_dev_probe.py`,
   `test_dev_probe_calls.py`, `test_dev_probe_build.py`,
   `test_dev_probe_refuses.py`, `test_runner_mark.py`, `tool_mark.rs`,
@@ -27,11 +27,14 @@ page, host tested; no booted run, no build of LLVM.
   calls and reads every argument. Planted and caught: a relocation accepted,
   in any section or outside the code alone (`.init_array`), a section past
   the list, `--dev` on a program not named cc-test, a local symbol skipped, at the build or by `--dev`, the `llvm-nm` test,
-  the trap scan, the machine or the section check dropped; a third word
+  the trap scan, the machine, the section or the section flag check
+  dropped, a written code section taken; a third word
   other than `--dev` taken as it; the probe built without
   `-fno-stack-protector`, `-ffunction-sections` or `-ffreestanding`; a
-  second `--dev` call in each shell form, `${D:---dev}` and quoted pieces
-  among them, a word after NONOS_MUSL the shell makes at run time, CHECK set
+  second `--dev` call in each shell form, `${D:---dev}`, quoted pieces and
+  backslashes among them, a word after NONOS_MUSL the shell makes at run
+  time, after a quoted or split mode word, a check in any variable or a
+  continued line, CHECK set
   in another form, or the one moved off the cc-test line or onto a line that
   only names cc-test, or the exact line moved to another file, a `#` line
   of C read as a comment, a new untracked
