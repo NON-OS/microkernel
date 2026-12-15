@@ -18,11 +18,17 @@
 //! market and escrow checks, and what a package may place.
 
 mod admit_tests;
+// The vectors are signed under the x86_64 Alpine keys, the only ones an
+// x86_64 build trusts.
+#[cfg(target_arch = "x86_64")]
 mod alpine_index_tests;
 mod apps_tests;
 mod auth_field_tests;
+#[cfg(target_arch = "x86_64")]
 mod auth_refusals;
+#[cfg(target_arch = "x86_64")]
 mod auth_refusals_more;
+#[cfg(target_arch = "x86_64")]
 mod auth_tests;
 mod chat_pick_tests;
 mod choose_tests;
