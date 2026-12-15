@@ -65,6 +65,12 @@ ROWS = (
      (r"OP_TRUST_LOCAL from an app, the market EPERM", r"OP_UNTRUST_LOCAL from an app, the market EPERM",
       r"OP_WRITE_REVIEW from an app, the market EPERM", r"OP_PUT_REVIEW from an app, the market EPERM",
       r"OP_SHARE_REVIEWS from an app, the market EPERM")),
+    # Settle reaches an RPC host for every op, so it takes each only from
+    # the names settle_proto callers.rs lists, and answers EPERM itself.
+    ("deputy: the chain ops of settle", "settle-escape",
+     (r"OP_BROADCAST from an app, settle EPERM", r"OP_READ from an app, settle EPERM",
+      r"OP_SETTLE from an app, settle EPERM", r"OP_FETCH from an app, settle EPERM",
+      r"OP_DELIVERED from an app, settle EPERM")),
     # A request answers once: a second answer, one to a request still in the
     # inbox, or one to a call that gave up, reaches no one (MkIpcReplyTo).
     ("reply: one answer per request", "reply-twice",

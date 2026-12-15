@@ -25,6 +25,7 @@
 #![no_std]
 #![no_main]
 
+mod ask;
 mod attempts;
 mod authority;
 mod clipboard;
@@ -52,6 +53,7 @@ mod reply_twice;
 mod reprotect;
 mod served_alias;
 mod served_alias_threads;
+mod settle;
 mod thread_churn;
 
 /// # Safety
@@ -84,6 +86,7 @@ pub unsafe extern "C" fn _start() -> ! {
     medium::raw_disk();
     deputy::deputy_escape();
     market::market_escape();
+    settle::settle_escape();
     clipboard::clipboard_escape();
     attempts::service_squat();
     copy_flood::copy_flood();

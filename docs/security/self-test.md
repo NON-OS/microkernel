@@ -71,7 +71,7 @@ outside the copy, or a signing key outside it (exit 2). No row needs the release
 
 | boot | attacker | attacks | ends when |
 |---|---|---|---|
-| capsule | `userland/capsule_attack`, the last capsule init spawns | `cap-escape`, `foreign-memory`, `service-squat`, `held-escape`, `deputy-escape`, `market-escape`, `reply-twice`, `fault-containment` | its `[ATTACK-FAULT]` line is in the log, plus 30 s |
+| capsule | `userland/capsule_attack`, the last capsule init spawns | `cap-escape`, `foreign-memory`, `service-squat`, `held-escape`, `deputy-escape`, `market-escape`, `settle-escape`, `reply-twice`, `fault-containment` | its `[ATTACK-FAULT]` line is in the log, plus 30 s |
 | attest | the spawn gate of the probe kernel, against four tampered trailers (`src/userspace/attest_refusal`) | `trailer-flip`, `trailer-extra-cap`, `trailer-kernel-kind`, `trailer-stale-epoch` | make lane ends; it stops QEMU at 240 s |
 | linux | `/bin/suite` under the Linux personality (`userland/linux_guests`) | `linux-fs-escape`, `linux-foreign-memory`, `linux-raw-syscall` | all three attacks are in the log, plus 10 s; or at once on a panic, on no attack line 1200 s after the first serial line, or on nothing new 300 s after the last |
 

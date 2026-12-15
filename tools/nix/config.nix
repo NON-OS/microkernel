@@ -161,7 +161,7 @@ let
       privacy = "none promised, as dev; the kernel's warnings also go to the serial line";
       # No first-boot setup: the desktop comes up at once, so the shell the
       # attack capsule deputy-escape asks is serving when it runs.
-      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-attack" ];
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-attack" "nonos-capsule-nox-settle" ];
       loader = "dev-qemu";
       drop = [ ];
     };
