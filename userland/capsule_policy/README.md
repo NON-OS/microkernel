@@ -56,7 +56,7 @@ capsule does not serve), an unknown field or a short body get `E_INVAL`.
 ## Authority
 
 The capsule serves policy over IPC. It holds `FileSystem` to restore kept
-settings through vfs (`src/restore/tick.rs`), since vfs serves only a holder of FileSystem, and
+settings through vfs (`src/restore/tick/mod.rs`), since vfs serves only a holder of FileSystem, and
 `PolicyPush` to push kernel-mirrored fields. It holds no Admin. It has no PCI, MMIO, IRQ, DMA,
 PIO, network, display, or focus-routing authority.
 

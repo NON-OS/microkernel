@@ -33,7 +33,7 @@ wizard reach a Wi-Fi driver (`src/services/registry/held.rs`).
   the AKM that ran.
 - `join_text` turns a join result into a sentence for the panels.
 
-The join and link messages are encoded and parsed in `src/join_wire.rs`. A join
+The join and link messages are encoded and parsed in `src/join_wire/mod.rs`. A join
 body is `[ssid_len][ssid][pass_len][pass][flags]`. Flag bit 0 says the network
 was saved as WPA3, so the driver joins it with SAE or not at all, never WPA2;
 bit 1 says it is hidden, so the driver may name it in a probe request.
@@ -63,7 +63,7 @@ this alone.
 ## Tests
 
 `userland/wifi_panel_proofs` and `userland/capsule_settings_proofs` include
-`src/join_wire.rs`, `src/network.rs` and `src/wire.rs` by `#[path]` and run
+`src/join_wire/mod.rs`, `src/network.rs` and `src/wire.rs` by `#[path]` and run
 them on untrusted bytes.
 
 See [the network stack](../../docs/using/wifi-and-networking.md) and

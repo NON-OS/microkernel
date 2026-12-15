@@ -32,7 +32,7 @@ It serves no IPC requests of its own. `src/game/manifest.rs` declares the window
 key-down input). `src/game/event.rs` maps Left, Right, Up and Down to `GameMove`, `R` or `r` to a
 new board, and Esc to `Close`; moves are ignored once the game is over. `src/game/app.rs` seeds
 `Game::<4>::new_seeded` from `mk_time_millis`. `src/game/paint.rs` draws the score, the 4 by 4 board
-with colors from `src/game/colors.rs`, and "GAME OVER".
+with tile colors derived from the theme (`tile_color`), and "GAME OVER".
 
 ## State and privacy
 

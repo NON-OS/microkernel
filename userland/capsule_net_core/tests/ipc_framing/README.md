@@ -9,10 +9,10 @@ It is a host test crate inside [capsule_net_core](../../README.md), kept
 apart so it builds without the target of the capsule. It mounts these files of
 the capsule:
 
-- `src/device/batch_frames.rs`
-- `src/protocol/errno.rs`
-- `src/server/handlers/tcp/recv_cap.rs`
-- `src/server/parse_req.rs`
+- `userland/capsule_net_core/src/device/batch_frames.rs`
+- `userland/capsule_net_core/src/protocol/errno.rs`
+- `userland/capsule_net_core/src/server/handlers/tcp/recv_cap.rs`
+- `userland/capsule_net_core/src/server/parse_req.rs`
 
 ```
 cargo test --manifest-path userland/capsule_net_core/tests/ipc_framing/Cargo.toml

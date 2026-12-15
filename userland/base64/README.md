@@ -17,9 +17,9 @@ or that its length is valid.
 ## Users
 
 - `capsule_browser` decodes `data:` URIs with `decode_b64`
-  (`src/browser/image/data_uri.rs`).
+  (`userland/capsule_browser/src/browser/image/data_uri.rs`).
 - `capsule_terminal` encodes the credential in an `Authorization: Basic`
-  header with `encode` (`src/command/builtin/nox/pull/auth.rs`).
+  header with `encode` (`userland/capsule_terminal/src/command/builtin/nox/pull/auth.rs`).
 - `image_paint_proofs` depends on it because it compiles the browser image
   sources.
 

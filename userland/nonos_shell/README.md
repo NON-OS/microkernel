@@ -151,7 +151,7 @@ the suggestion, the menu and the search. Output a host passes to
 ### Proofs and fuzzing
 
 `nonos_shell_proofs` drives the editor against a terminal model
-(`src/screen.rs`) that reads exactly the escapes the editor writes and
+(`userland/nonos_shell_proofs/src/screen.rs`) that reads exactly the escapes the editor writes and
 records anything else; every proof expects nothing else. `edit_decode.rs`,
 `edit_line.rs`, `edit_screen.rs` and `edit_complete.rs` hold the proofs;
 `fuzz/` holds `edit_decode`, `edit_keys`, `edit_paste` and `edit_line`, all

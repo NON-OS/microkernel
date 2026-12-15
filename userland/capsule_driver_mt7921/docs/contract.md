@@ -19,7 +19,7 @@ the service endpoint and are answered with `MkIpcReply`.
 control family (status, scan, connect, disconnect, link, radio) that
 `nonos_wifi_client` sends, and the link protocol of net.core, both through the
 shared `SoftStation`. The first byte of the status reply is the bring-up stage
-(`src/stage.rs`), the numbers `nonos_wifi_client::DriverStage` reads.
+(`userland/capsule_driver_mt7921/src/stage.rs`), the numbers `nonos_wifi_client::DriverStage` reads.
 
 ## Authority
 

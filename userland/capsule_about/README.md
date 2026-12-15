@@ -88,7 +88,7 @@ table that does not list the window says so; an unanswered clock reads
 "unavailable" on every Uptime row; a refused `MkAttestDoc` is shown as a
 refusal. The Proofs board marks each half Holds only when everything under it
 holds, Broken when any piece is broken, and Unknown otherwise, and Unknown is
-never drawn as a pass (`src/about/data/proofs/session.rs`). The admission badge
+never drawn as a pass (`src/about/data/proofs/session/verdict.rs`). The admission badge
 shows "Verified" only for an admission under a proof;
 "Signed, no proof", "Not admitted" and "Unknown" never read as a pass.
 

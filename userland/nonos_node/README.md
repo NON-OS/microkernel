@@ -318,7 +318,7 @@ Worker takes: 3278 of the 5157 files there. The rule is in
 `tools/nonos_node/parallel.py`, and `python3 -m nonos_node.parallel`
 writes the list. The upstream runner starts a node per test, and NONOS has
 no fork, so `test/run-parallel.js` runs each test in a Worker of its own,
-one after the other, and judges it as `tools/test.py` judges a process.
+one after the other, and judges it as tools/test.py in the Node tree judges a process.
 `test/node-test.steps` drives a booted image through `node --version`,
 `process.versions.v8`, the jitless check and the subset.
 

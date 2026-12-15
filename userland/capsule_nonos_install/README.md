@@ -12,7 +12,7 @@ enrolled, but no image carries it. The disk installers that ship are `capsule_in
 
 ## Role
 
-`src/asm/entry.S` prints a banner, then for each entry of the `steps` table prints
+`src/arch/x86_64/asm/entry.S` prints a banner, then for each entry of the `steps` table prints
 `[k/7] <name>`, calls the handler, and exits with the 1-based step number on refusal or 0
 when all seven ran. What each step does today:
 
@@ -47,14 +47,14 @@ calls: IO gates no syscall, and no step writes the store yet.
 - Service endpoint `service:4956:app.nonos_install`, reply endpoint
   `reply:4957:endpoint.app.nonos_install.reply`, slug `nonos-install`.
 - Output only: console writes via `SYS_STDOUT`, falling back to `SYS_DEBUG` when the console
-  write is refused (`src/asm/console.S`). It reads no input.
-- Syscall tags are defined in `src/asm/tags.S` and mirror the numbers of the kernel.
+  write is refused (`src/arch/x86_64/asm/console.S`). It reads no input.
+- Syscall tags are defined in `src/arch/x86_64/asm/tags.S` and mirror the numbers of the kernel.
 - File reads use the ramfs wire protocol in `fs_locate.S`, `fs_open.S` and `fs_read.S`.
 
 ## State and privacy
 
 All buffers are static `.bss` arenas, for example a 6 MiB ELF arena and a 512 KiB trailer
-arena in `src/asm/prove.S`. The capsule writes nothing to any disk in its current form.
+arena in `src/arch/x86_64/asm/prove.S`. The capsule writes nothing to any disk in its current form.
 
 ## Build and test
 
@@ -66,7 +66,7 @@ arena in `src/asm/prove.S`. The capsule writes nothing to any disk in its curren
 
 ## Not done yet
 
-- Steps 4 to 7 are stubs (`src/asm/steps.S`), so the final "all steps ran" line does not
+- Steps 4 to 7 are stubs (`src/arch/x86_64/asm/steps.S`), so the final "all steps ran" line does not
   mean anything was written.
 - the design notes records that block drivers answered writes only from the
   kernel-internal client. They now also serve a sender that holds StoreWrite, which this

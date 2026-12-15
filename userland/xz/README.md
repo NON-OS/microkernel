@@ -29,7 +29,7 @@ API and no partial output on error.
 
 ## Users
 
-`capsule_linux` decompresses xz payloads with it (`src/linux/install/unpacked.rs`),
+`capsule_linux` decompresses xz payloads with it (`userland/capsule_linux/src/linux/install/unpacked.rs`),
 and `capsule_linux_proofs` depends on it because it compiles that source.
 
 ## Tests

@@ -5,11 +5,11 @@ Host test crate for the pure parts of `userland/capsule_acpi`, mounted by
 
 ## What is under test
 
-- `src/server/policy.rs`: which services each op of the ACPI service
+- `userland/capsule_acpi/src/server/policy.rs`: which services each op of the ACPI service
   (port 4530) answers. The HELD line of the kernel admits whole services to the
   endpoint; this table narrows each op to the services named for it, and
   answers no one for an op nobody is named for.
-- `src/aei/rate.rs`: how many GPIO-signalled events (GPIO_EVENT, 13) one
+- `userland/capsule_acpi/src/aei/rate.rs`: how many GPIO-signalled events (GPIO_EVENT, 13) one
   controller may run a second.
 - `src/props/wire*.rs`: the PROPERTIES op (12) wire, a device _DSD
   tree as the driver holding it receives it.

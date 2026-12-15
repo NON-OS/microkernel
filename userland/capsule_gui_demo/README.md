@@ -32,8 +32,8 @@ The domain is `com.example` and the namespace `com.example.gui_demo`.
 
 It serves no IPC requests of its own. The window manifest is in `src/gui_demo/manifest.rs` (window
 id `0x4744454D`, key-down and button-down input). `src/gui_demo/event.rs` adds one to the counter on
-every button press (saturating) and returns `Close` on Esc. `src/gui_demo/paint.rs` draws the title,
-a panel with the count rendered by `src/gui_demo/decimal.rs`, and the hint line.
+every button press (saturating) and returns `Close` on Esc. `src/gui_demo/paint.rs` draws Count and
+Reset buttons, a switch, a checkbox and a status line with the click count, all shared widgets; `src/gui_demo/action.rs` names each action.
 
 ## State and privacy
 

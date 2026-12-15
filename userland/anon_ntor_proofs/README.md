@@ -3,7 +3,7 @@
 Host-runnable proofs for most of `net.anon`. The crate includes the source of the capsule by `#[path]` (cells, circuits, crypto, the directory parsers, the
 link step and parts of the manager, path and stream code), so what is checked
 is what ships. The expected values are not produced by this code: the ntor
-values come from `src/test/ntor_ref.py` in the tree of Tor (tor-0.4.9.17); they were
+values come from src/test/ntor_ref.py in the tree of Tor (tor-0.4.9.17); they were
 first taken from the copy of the Anyone fork, which is byte-identical. AES comes from
 FIPS 197 and SHA-1 from FIPS 180.
 

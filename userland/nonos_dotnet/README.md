@@ -100,7 +100,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   as on a Linux kernel built without it
   ([`sys.c:725`](../nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")):
   NONOS has no call that makes a barrier on the other cores that run a
-  process. `CanFlushUsingMembarrier` (`src/coreclr/gc/unix/gcenv.unix.cpp:161`
+  process. `CanFlushUsingMembarrier` (src/coreclr/gc/unix/gcenv.unix.cpp:161
   to 166) reads any failure of `QUERY` as no barrier call and maps a
   helper page instead, which `FlushProcessWriteBuffers` (lines 462 and
   469) turns read-write and then `PROT_NONE` with `mprotect` at each
@@ -112,13 +112,13 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   the guest job of `dotnet-hello`.
 - `get_mempolicy` is `ENOSYS`, as on a Linux kernel built without NUMA
   ([`memlock.c:65`](../nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")).
-  `NUMASupportInitialize` (`src/coreclr/gc/unix/numasupport.cpp:60`) reads
+  `NUMASupportInitialize` (src/coreclr/gc/unix/numasupport.cpp:60) reads
   any failure as a machine without NUMA and goes on.
 - `clone` is not refused. Both threads of the program are made by
   `pthread_create`: the finalizer by `PalStartBackgroundWork`
-  (`src/coreclr/nativeaot/Runtime/unix/PalUnix.cpp:824`) and the signal
+  (src/coreclr/nativeaot/Runtime/unix/PalUnix.cpp:824) and the signal
   thread by `CreateSignalHandlerThread`
-  (`src/native/libs/System.Native/pal_signal.c:538`). The stock musl
+  (src/native/libs/System.Native/pal_signal.c:538). The stock musl
   makes the call with `CLONE_VM`, `CLONE_FS`, `CLONE_FILES`,
   `CLONE_SIGHAND`, `CLONE_THREAD`, `CLONE_SYSVSEM`, `CLONE_SETTLS`,
   `CLONE_PARENT_SETTID`, `CLONE_CHILD_CLEARTID` and `CLONE_DETACHED`; the

@@ -12,7 +12,7 @@ serves whatever stage it reached, so the panels can say where it stopped.
 
 ## Failure model
 
-Each failure is a stage (`src/stage.rs`): 2 power, 3 dead registers, 4
+Each failure is a stage (`userland/capsule_driver_mt7921/src/stage.rs`): 2 power, 3 dead registers, 4
 firmware, 5 no DMA, 7 no randomness, 8 another chip, 10 no package, 11 a
 package that does not match. A firmware failure is retried three times with
 a reset between; after the last the WFDMA is stopped and Bus Master turned

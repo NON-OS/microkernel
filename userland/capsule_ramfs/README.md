@@ -135,7 +135,7 @@ mount stack, block driver, or persistent namespace is implemented here.
 
 - Build: `make -B nonos-mk-ramfs`; sign: `nonos-mk-ramfs-sign`
 - Static gate: `bash nonos-ci/run-static-checks.sh`
-- Host proofs: `userland/fs_proofs` (`src/ramfs/tests_handles.rs` holds the per-caller share and
+- Host proofs: `userland/fs_proofs` (`userland/fs_proofs/src/ramfs/tests_handles.rs` holds the per-caller share and
   the closing of ended callers' handles on the real table; `tests_limits.rs` the size
   bounds; `tests_wire.rs` the request decode).
 - Architecture check: filesystem mutation logic must stay in userland.

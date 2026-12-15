@@ -62,4 +62,4 @@ STARKs spec, not keys of any wallet.
 2. `make dev-image`, then `make dev-boot QEMU_ARGS="--smp 4"`.
 3. The serial log ends `SHIELD-VECTORS DONE 4 of 4 vectors byte for byte`.
 
-See `docs/TESTING-LOCALLY.md`, part 7.
+`dev-image` and `dev-boot` are described in `docs/build/make-targets.md`.

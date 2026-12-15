@@ -16,7 +16,7 @@ against modelled ERI and MAC OCP, link speed decode with 2500, the PCI ids,
 the setup sequence claim-time Command word, Bus Master on only after the
 reset and off before the device goes back, the transmit watchdog and the
 station address it keeps, and the IPC handlers through the server loop.
-See `docs/hardware/rtl8169.md`. The property this crate is
+See `docs/drivers/ethernet/realtek-rtl8169.md`. The property this crate is
 for is the station address: the driver draws one with `CryptoRandom` and never
 falls back to the factory address in the part, checked with the entropy source
 switched off.

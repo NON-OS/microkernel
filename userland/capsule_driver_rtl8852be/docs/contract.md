@@ -18,9 +18,9 @@ slots). No `MkIrqBind`: every ring is polled. Requests arrive with
 `driver.rtl8852be0` on port 4268, reply port 4269. It answers the Wi-Fi
 control family (status, scan, connect, disconnect, link, radio) that
 `nonos_wifi_client` sends, and the link protocol of net.core, both through the
-shared `SoftStation` (`src/serve.rs`). The first byte of the status reply is the
-bring-up stage (`src/stage.rs`), the numbers `nonos_wifi_client::DriverStage`
-reads, and its five diagnostic words are the radio (`src/radio/link.rs`,
+shared `SoftStation` (`userland/capsule_driver_rtl8852be/src/serve.rs`). The first byte of the status reply is the
+bring-up stage (`userland/capsule_driver_rtl8852be/src/stage.rs`), the numbers `nonos_wifi_client::DriverStage`
+reads, and its five diagnostic words are the radio (`userland/capsule_driver_rtl8852be/src/radio/link.rs`,
 `words`).
 
 ## Authority

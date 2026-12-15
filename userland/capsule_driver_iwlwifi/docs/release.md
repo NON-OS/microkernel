@@ -44,8 +44,8 @@ driver.iwlwifi0 -> nonos_wifi_core -> net.core -> net.ip -> apps
 
 ## Release evidence
 
-- `iwlwifi_proofs`: 197 tests run by `cargo test` (`src/link_tests.rs` is not
-  compiled), host only. The gen3 boot runs end to end
+- `iwlwifi_proofs`: 197 tests run by `cargo test` before the two link tests
+  (`userland/iwlwifi_proofs/src/link_tests/mod.rs`) were compiled in, host only. The gen3 boot runs end to end
   against `gen3_model` with the bundled so-a0-gf-a0-86 image, and so do WPA2
   and WPA3 joins with data through the transmit and receive rings.
 - `nonos_wifi_core_proofs`: 70 tests (the shared scan list among them).

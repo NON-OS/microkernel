@@ -40,7 +40,7 @@ avoid.
 ## Users
 
 - `capsule_net_anon` uses `Ctr128Be` for each hop forward and backward
-  keystream (`src/circuit/hop.rs`).
+  keystream (`userland/capsule_net_anon/src/circuit/hop.rs`).
 - `anon_ntor_proofs` re-exports it through its crypto shim.
 - `nonos_wifi_core` uses `Aes128` for CCMP and key unwrap, `Aes256` for
   GCMP-256 and BIP-GMAC-256, and `aes_cmac` for the EAPOL-Key MIC and BIP.

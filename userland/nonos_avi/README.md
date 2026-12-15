@@ -40,7 +40,7 @@ Errors are `AviError`: `Truncated`, `NotRiff`, `NotAvi`, `MissingHeader`,
 
 ## Tests
 
-`tests/parse_real.rs` parses the player `assets/clip.avi`, and
+`tests/parse_real.rs` parses the player `userland/capsule_video_player/assets/clip.avi`, and
 `tests/hostile.rs` feeds the parser malformed files. Run `cargo test` in
 this directory. Video playback is described in
 [Audio and media](../../docs/using/audio.md).

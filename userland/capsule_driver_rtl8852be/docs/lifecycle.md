@@ -14,7 +14,7 @@ where it stopped. The steps and the Linux functions they follow are in
 
 ## Failure model
 
-Each failure is a stage (`src/stage.rs`): 1 not claimed, 2 power, 4
+Each failure is a stage (`userland/capsule_driver_rtl8852be/src/stage.rs`): 1 not claimed, 2 power, 4
 firmware or mailbox, 5 no DMA, 6 efuse, 7 no randomness, 8 a one-antenna
 board, 12 a PCIe, MAC, PHY or calibration step. The firmware download is
 tried five times, as rtw89 tries it. After the claim, any stop powers the

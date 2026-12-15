@@ -18,7 +18,7 @@ corrections cited in NKA-2026-072.
 ## The files
 
 Copied from the pinned commit with the two adaptations documented below.
-`nonos-ci/check-apostrophe-s.py` reads this block and leaves these files
+`nonos-ci/apostrophe_source.py` reads this block and leaves these files
 as upstream wrote them:
 
 ```upstream-files

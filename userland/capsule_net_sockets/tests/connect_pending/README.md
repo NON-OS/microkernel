@@ -9,4 +9,4 @@ It is a host test crate inside [capsule_net_sockets](../../README.md), kept
 apart so it builds without the target of the capsule. It mounts these files of
 the capsule:
 
-- `src/server/handlers/connect/pending/verdict.rs`
+- `userland/capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs`

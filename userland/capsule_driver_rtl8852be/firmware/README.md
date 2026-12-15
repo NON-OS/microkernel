@@ -17,6 +17,6 @@ AGPL: it is a redistributable binary from the linux-firmware project.
 
 Linux v6.12 asks for `rtw8852b_fw-1.bin` first (`RTW8852B_FW_FORMAT_MAX` 1)
 and this driver takes the same file. Its suits use header format 0; the
-driver picks the normal suit for the cut of the chip (`src/fw/mfw.rs`) and refuses
+driver picks the normal suit for the cut of the chip (`userland/capsule_driver_rtl8852be/src/fw/mfw.rs`) and refuses
 any other. The file carries no firmware elements (no TX power or RF tables),
 so the tables of the driver are the ones Linux falls back to, in `../tables/`.

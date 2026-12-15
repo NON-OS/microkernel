@@ -25,7 +25,7 @@ lists it includes, `src/wayland_files.rs` and `src/file_files.rs`, and the `mod.
   `net/anon_answer.rs`); and the part of the socket table such a stream goes through
   (`net/sock/{backend,anon_rx,adopt,shut_anon,free,table,types,...}.rs`, under
   `src/linux/net/sock/`), with net.sockets' and the close calls of net.anon replaced by the
-  recording doubles in `src/linux/net/stream.rs` and `src/linux/net/anon_stream.rs`; and
+  recording doubles in `src/linux/net/routed/mod.rs` and `src/linux/net/anon_stream.rs`; and
   what a waiting datagram is charged against the buffer of its receiver (`net/sock/gram_room.rs`).
 - Installer: `install/tar*.rs`, `install/index.rs`, `install/auth/*`, `install/deb/*`,
   `install/pacman/desc.rs`, `install/pgp/*`, `install/http_reply.rs`, `install/apps*.rs`.

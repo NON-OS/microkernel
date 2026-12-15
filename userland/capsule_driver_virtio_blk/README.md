@@ -27,7 +27,7 @@ The capsule uses brokered hardware authority:
   maps its register window (legacy MMIO, or the modern structures).
 - `MkIrqBind` binds the INTx line, or one MSI-X vector when that fails;
   `MkIrqWait` and `MkIrqAck` wait on it in slices, with a used-ring check
-  after each (`src/io/wait_slice.rs`).
+  after each (`src/io/wait.rs`, `src/io/slice.rs`).
 - `MkDmaMap` and `MkDmaUnmap` allocate queue, request, and data buffers.
 - `MkIpcRecv` and `MkIpcSend` serve `driver.virtio_blk0` on
   `service:4202:driver.virtio_blk0`.
