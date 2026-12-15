@@ -48,7 +48,7 @@ fn a_handler_made_with_server_is_named_with_the_error() {
     let note = told(SERVER, REPORT);
     let want = "In src/todoapi/server.py, line 7, `handler = lambda *args, **kwargs: \
         TodoHandler(*args, server=server, **kwargs)` hands server to TodoHandler a second \
-        time";
+        time (got multiple values for argument 'server')";
     assert!(note.contains(want), "{note}");
     assert!(note.contains("as ThreadingHTTPServer((\"127.0.0.1\", port), TodoHandler)"));
     assert_eq!(note.matches("a second time").count(), 1, "{note}");
@@ -59,4 +59,31 @@ fn without_the_error_nothing_is_named() {
     let report = REPORT.replace("got multiple values for argument 'server'", "boom");
     assert!(!told(SERVER, &report).contains("a second time"));
     assert!(!told_in(SERVER, REPORT, "src/todoapi/server.txt").contains("a second time"));
+}
+
+/// What 48-notes-api wrote in attempt six of a later run, cut down.
+const NOTES: &str = "class NotesHandler(BaseHTTPRequestHandler):\n    \
+    def __init__(self, server, *args, **kwargs):\n        \
+    super().__init__(*args, **kwargs)\n\nclass NotesServer:\n    \
+    def start(self, port):\n        \
+    handler = lambda *args, **kwargs: NotesHandler(self, *args, **kwargs)\n        \
+    plain = NotesHandler(a, b, c)\n        alone = lambda *a: NotesHandler(*a)\n";
+
+/// Its report, cut down to the traceback of the server thread.
+const MANY: &str = "    handler = lambda *args, **kwargs: NotesHandler(self, *args, **kwargs)\n\
+    TypeError: BaseRequestHandler.__init__() takes 4 positional arguments but 5 were given\n";
+
+#[test]
+fn a_handler_made_with_an_argument_before_the_three_is_named() {
+    let note = told_in(NOTES, MANY, "src/notes/server.py");
+    let want = "In src/notes/server.py, line 7, `handler = lambda *args, **kwargs: \
+        NotesHandler(self, *args, **kwargs)` hands self to NotesHandler before the three \
+        (BaseRequestHandler.__init__() takes 4 positional arguments but 5 were given)";
+    assert!(note.contains(want), "{note}");
+    assert_eq!(note.matches("server makes each").count(), 1, "{note}");
+    let starred = told_in(&NOTES.replace("self, *args, **", "self,*a, **"), MANY, "src/n.py");
+    assert!(starred.contains("hands self to NotesHandler"), "{starred}");
+    let keyword = told_in(&NOTES.replace("(self, *args", "(*args, server=self"), MANY, "s.py");
+    assert!(!keyword.contains("a second time"), "{keyword}");
+    assert!(!told_in(NOTES, "TypeError: boom\n", "s.py").contains("before the three"));
 }
