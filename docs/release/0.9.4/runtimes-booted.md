@@ -10,6 +10,8 @@ This is a measurement, not a gate: no row of
 > the last case over four boots, with 2 failures and 3 hung cases that Linux
 > passes; Erlang runs to the end with 57 failures against 37 on Linux. Ruby,
 > Zig and PHP do not finish a run yet. Go is in [O-R4](os-apps.md#runtimes-and-compilers).
+> A [second image](#a-second-image-2026-12-15) on later `main` repeats the Lua and
+> Perl counts and fails seven OCaml `parallel` cases.
 
 ## The image
 
@@ -33,10 +35,22 @@ This is a measurement, not a gate: no row of
 | Zig, `zig-std` | cases 0 to 314: all pass but the two that hung | total 3406, pass 3374, skip 32 ([`capsule_zig_std`](../../../userland/capsule_zig_std/README.md)) | hung at `Thread.test.setName,_getName` (209) and `heap.SafeAllocator fuzz_multi_threaded` (314); the run from case 315 on is not finished |
 | PHP, `php-test` | does not start | total 7120, pass 6840, skip 280 ([`php-test.expected`](../../../userland/nonos_php/test/php-test.expected)) | `could not write the suite under /tmp/php-test: No space left on device`, at 8 GB and at 16 GB of memory |
 
+## A second image, 2026-12-15
+
+Built the same way from `6f42d6ffdd9b7aacfee6f13df3e78adc5146e085` on `main`,
+image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
+
+| Suite | NONOS | Against the first image |
+|---|---|---|
+| Lua, `lua-test` | total 30, pass 27, fail 1, skip 2 | the same |
+| Perl, `perl-test` | total 202, pass 177, fail 0, skip 25 | the same |
+| OCaml, `ocaml-test 207` | seven cases fail at once with exit 2: `parallel/domain_dls.ml`, `domain_dls2.ml`, `domain_id.ml`, `join.ml`, `prodcons_domains.ml`, `tak.ml`, `test_issue_11094.ml`; `weaklifetime.ml` does not hang | worse: on the first image only `domain_id.ml` failed and `join.ml` hung; the cause is not known |
+| Erlang, `erlang-test` | no `SUMMARY`: the run stopped after 10 of its 11 `BATCH` lines were resumed | not comparable |
+
 ## Limits
 
-- One image, one machine, one run of each suite. The OCaml figures add up
-  four boots, so there is no one `SUMMARY` line for it.
+- One machine, and one run of each suite per image. The OCaml figures of the
+  first image add up four boots, so there is no one `SUMMARY` line for it.
 - Ruby: the log has 21 `Segmentation fault` lines in `bootstraptest` cases,
   the first at `test_autoload.rb@25`; past case 149 the interpreter writes
   no more records, not even the `TIMEOUT` record its runner writes for a
