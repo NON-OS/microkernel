@@ -51,11 +51,14 @@ esac
 READELF="${NONOS_READELF:-llvm-readelf}" OBJDUMP="${NONOS_OBJDUMP:-llvm-objdump}" NM="${NONOS_NM:-llvm-nm}"
 PARTS="$(cd "$(dirname "$0")" && pwd)/nonos_native_check"
 source "$PARTS/dev.sh"
+source "$PARTS/names.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # `same NAME` or `own NAME` for each function of the files that traps; with
 # $work/library, same is a function the C library holds (traps.awk).
+# A file whose names may hold a line break is refused first (names.sh).
 trapping() {
+	plain_names "$@"
 	"$OBJDUMP" -d --no-show-raw-insn "$@" > "$work/dis" || fail "cannot disassemble $*"
 	if [ -f "$work/library" ]; then set -- side=library "$work/library"; else set --; fi
 	awk -v trap="$trap" -f "$PARTS/traps.awk" "$@" side=program "$work/dis" | sort -u
@@ -75,6 +78,7 @@ objects)
 program)
 	[ $# -ge 2 ] || usage
 	file="$1"; [ -f "$file" ] || fail "no $file"
+	elf "$file" || fail "$file is not one ELF program: an archive, or no ELF file at all"
 	"$READELF" -h "$file" > "$work/header"
 	grep -q 'Type:.*DYN' "$work/header" || fail "$file is not position independent"
 	grep -q "Machine:.*$machine" "$work/header" || fail "$file is not built for $arch"

@@ -12,11 +12,21 @@ page, host tested; no booted run, no build of LLVM.
   [`dev_probe.sh:22`](../userland/nonos_musl/dev_probe.sh#L22 "in_libc"),
   linked by [`CMakeLists.txt:43`](../userland/nonos_llvm/cc/CMakeLists.txt#L43 "NONOS_DEV_PROBE"),
   called by [`mark.c:23`](../userland/nonos_llvm/cc/mark.c#L23 "cc_test_mark").
-- `--dev`: [`dev.sh:32`](../tools/nonos_native_check/dev.sh#L32 "dev_probe"),
+- `--dev`: [`dev.sh:40`](../tools/nonos_native_check/dev.sh#L40 "dev_probe"),
   on [`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "--dev"), its one
-  call held by `dev_probe_calls.py`. The last
+  call held by `dev_probe_calls.py`; each section and its flags read from
+  a record of its own
+  ([`sections.awk:67`](../tools/nonos_native_check/sections.awk#L67 "Flags")), each flag from
+  its own line, the name whole and matched to a whole word of the list.
+  A label is read whole, a space in it written ?, and code under no
+  label read, as after a label with a new line, is a function ?
+  ([`traps.awk:68`](../tools/nonos_native_check/traps.awk#L68 "name = $0")); a file
+  with a symbol or section name that holds a line break is refused before
+  it is read, as such a name prints lines of its own: each name readelf
+  prints, and the bytes in the file of each string table objdump may read
+  ([`names.sh:27`](../tools/nonos_native_check/names.sh#L27 "plain_names")). The last
   function of the library was read as one of the program
-  ([`traps.awk:69`](../tools/nonos_native_check/traps.awk#L69 "owner = side")).
+  ([`traps.awk:73`](../tools/nonos_native_check/traps.awk#L73 "owner = side")).
 - The runs: [`tool_runs.rs:70`](../src/userspace/init/tool_runs.rs#L70 "ended("),
   run by the kernel, when cc-test is embedded, through [`tool_selftest.rs:55`](../src/userspace/init/tool_selftest.rs#L55 "run_all").
 - Tests: `refuses` (`refuses_dev.sh`), `test_dev_probe.py`,
@@ -28,12 +38,16 @@ page, host tested; no booted run, no build of LLVM.
   in any section or outside the code alone (`.init_array`), a section past
   the list, `--dev` on a program not named cc-test, a local symbol skipped, at the build or by `--dev`, the `llvm-nm` test,
   the trap scan, the machine, the section or the section flag check
-  dropped, a written code section taken; a third word
+  dropped, the flags read by column (a name with a space), a name trimmed
+  or found in the text of the list, each record and flag line of
+  `sections.awk` and each label rule of `traps.awk` (`test_native_awk.py`),
+  a written
+  code section taken; a third word
   other than `--dev` taken as it; the probe built without
   `-fno-stack-protector`, `-ffunction-sections` or `-ffreestanding`; a
   second `--dev` call in each shell form, `${D:---dev}`, quoted pieces and
   backslashes among them, a word after NONOS_MUSL the shell makes at run
-  time, after a quoted or split mode word, a check in any variable or a
+  time, after a quoted or split mode word, a check in a variable or a
   continued line, CHECK set
   in another form, or the one moved off the cc-test line or onto a line that
   only names cc-test, or the exact line moved to another file, a `#` line
@@ -51,3 +65,8 @@ page, host tested; no booted run, no build of LLVM.
   the two runs.
 - cc-test built and held with `--dev` (the build of LLVM was not run), and
   the stripped size of cc-test with the probe in it.
+- The call rule reads text, not the shell: a mode word in a variable,
+  `eval`, or a word built by `printf` passes it. A second call is held by
+  `dev.sh`, which takes `--dev` on a file named `bin/cc-test` alone, and by
+  the kernel, which refuses both probe calls to a tool without the
+  development bits.

@@ -42,7 +42,7 @@ Go does not use the C library. The runtime and the `syscall` package call the ke
 | cgo | the port builds with `CGO_ENABLED=0` | [`userland/nonos_go/test/run.sh:34`](../../../userland/nonos_go/test/run.sh#L34 "CGO_ENABLED=0") |
 | `go build` on a booted NONOS | `compile.elf` is over the 16 MiB a program image may be | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX") |
 | `go run`, `go test` starting what they built | the port has no local form of MkProcSpawn, so a program the machine built itself has no signature to start with | [`userland/nonos_go/README.md:142`](../../../userland/nonos_go/README.md#L142 "go run") |
-| `plugin`, `-buildmode=shared` | NONOS has no dynamic loader, and the native check refuses a program that names one | [`tools/nonos-native-check:77`](../../../tools/nonos-native-check#L77 "names a dynamic loader") |
+| `plugin`, `-buildmode=shared` | NONOS has no dynamic loader, and the native check refuses a program that names one | [`tools/nonos-native-check:86`](../../../tools/nonos-native-check#L86 "names a dynamic loader") |
 
 ## Into an image
 

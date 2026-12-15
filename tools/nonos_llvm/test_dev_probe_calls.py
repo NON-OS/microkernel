@@ -6,8 +6,8 @@ leaves: the call is the cc-test line exactly, not any line that names
 cc-test, and in the build of the toolchain, not in any other file; a line
 of C that starts with # is code, not a comment; a new file the tree does
 not track yet is read; --dev spelled by the shell (quotes, backslashes) or
-made at run time, after the mode word in any spelling, by the check named
-in any variable, over continued lines, and CHECK set by any other form, are
+made at run time, after the mode word quoted or split, by the check named
+in a variable, over continued lines, and CHECK set by any other form, are
 refused, each under a planted revert too."""
 
 import tempfile
@@ -29,7 +29,7 @@ COUNTED = (('\\\n\t"$MUSL" ${D:---dev}', ("(?<!\\w)--dev", "(?<![\\w-])--dev")),
            ('"$MUSL" -""-dev', ('WORD.findall(BARE.sub("", line))', "WORD.findall(line)")),
            ('"$MUSL" --de\\v', QUOTES), ('"$MUSL" -\\-dev', QUOTES), ('"$MUSL" --d\\ev', QUOTES))
 # A call in program mode with a word made at run time, and the revert that
-# takes it: the mode word quoted or split, the check by any variable, the
+# takes it: the mode word quoted or split, the check by a variable, the
 # command continued over lines.
 RUN_TIME = ((CALL + '"$MUSL" "$DEV"', ("return fourth_problems(files)", "return []")),
             (CALL + '"$MUSL" $DEV > x', ("return fourth_problems(files)", "return []")),

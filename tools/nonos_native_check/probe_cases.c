@@ -19,6 +19,11 @@
  *   EXTRA   a section of its own beside the two, with no symbol in it.
  *   WX      a second .text.nonos_dev_probe_tool_form and .comment, names
  *           of the list, each made written and run.
+ *   SPACED  sections written and run under a name with a space, its first
+ *           word one of the list, as data and as space alone.
+ *   TRIMMED a section ".comment " of data: the list holds .comment.
+ *   JOINED  a section ".comment .note.GNU-stack" of data: two words of the
+ *           list, each a whole word, side by side.
  *   MAIN    a program that calls both.
  */
 #define PROBE 1
@@ -30,6 +35,9 @@
 #define CTOR 7
 #define EXTRA 8
 #define WX 9
+#define SPACED 10
+#define TRIMMED 11
+#define JOINED 12
 #ifndef ARG
 #define ARG 0x45504f4eL
 #endif
@@ -98,5 +106,15 @@ __asm__(".section .probe_extra,\"a\"\n.byte 1\n.previous");
 #if CASE == WX
 __asm__(".section .text.nonos_dev_probe_tool_form,\"awx\",@progbits,unique,9\n.previous");
 __asm__(".section .comment,\"awx\",@progbits\n.byte 1\n.previous");
+#endif
+#if CASE == SPACED
+__asm__(".section \".comment x\",\"awx\",@progbits\n.byte 1\n.previous");
+__asm__(".section \".note.GNU-stack y\",\"awx\",@nobits\n.zero 8\n.previous");
+#endif
+#if CASE == TRIMMED
+__asm__(".section \".comment \",\"a\",@progbits\n.byte 1\n.previous");
+#endif
+#if CASE == JOINED
+__asm__(".section \".comment .note.GNU-stack\",\"a\",@progbits\n.byte 1\n.previous");
 #endif
 #endif
