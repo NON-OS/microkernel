@@ -8,17 +8,14 @@
 //! and no crowd of made-up addresses floods its market. A review is
 //! forwarded to nothing but the market of this machine, which checks it.
 
-use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
 use crate::agora::{Agora, Send};
+use crate::bound::Bound;
+pub use crate::bound::{PER_PEER, PER_WINDOW, WINDOW_MS};
 use crate::frame::{Body, Frame, RECORD_MAX};
 
-/// Reviews taken from one peer address in a window.
-pub const PER_PEER: u32 = 32;
-/// Reviews taken from all peers together in a window.
-pub const PER_WINDOW: u32 = 256;
-pub const WINDOW_MS: u64 = 3_600_000;
 /// Frames of reviews one share sends at most.
 pub const SENDS_PER_SHARE: usize = 16;
 /// Reviews remembered as sent to a peer; past it, or a window on, all are
@@ -28,33 +25,16 @@ const MAGIC: &[u8] = b"NRV1";
 
 #[derive(Debug, Default)]
 pub struct Carry {
-    window_from: u64,
-    taken: u32,
-    /// Taken this window by peer. An entry is made only by a take, so it
-    /// holds at most PER_WINDOW.
-    by_peer: BTreeMap<[u8; 32], u32>,
+    bound: Bound,
     sent: BTreeSet<[u8; 32]>,
     sent_from: u64,
 }
 
 impl Carry {
     /// Whether a review from `peer` is taken now: it starts as a review,
-    /// and neither the peer nor all peers are past their share.
+    /// and neither the peer nor all peers are past their share (bound.rs).
     pub fn take(&mut self, peer: [u8; 32], record: &[u8], now: u64) -> bool {
-        if !record.starts_with(MAGIC) {
-            return false;
-        }
-        if now.saturating_sub(self.window_from) >= WINDOW_MS || now < self.window_from {
-            (self.window_from, self.taken) = (now, 0);
-            self.by_peer.clear();
-        }
-        let from_peer = self.by_peer.get(&peer).copied().unwrap_or(0);
-        if self.taken >= PER_WINDOW || from_peer >= PER_PEER {
-            return false;
-        }
-        self.taken += 1;
-        self.by_peer.insert(peer, from_peer + 1);
-        true
+        record.starts_with(MAGIC) && self.bound.take(peer, now)
     }
 }
 

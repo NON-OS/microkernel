@@ -3530,6 +3530,78 @@
   ]
  },
  {
+  "theorem": "Formal.Agora.window_all",
+  "file": "Formal/Agora/Bound.lean",
+  "tier": "model",
+  "code": [
+   "bound.rs",
+   "userland/city_agora/src/bound.rs"
+  ],
+  "differential": "scripts/bound_diff.sh",
+  "hypotheses": [
+   "Bound"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agora.window_peer",
+  "file": "Formal/Agora/Bound.lean",
+  "tier": "model",
+  "code": [
+   "bound.rs",
+   "userland/city_agora/src/bound.rs"
+  ],
+  "differential": "scripts/bound_diff.sh",
+  "hypotheses": [
+   "Bound"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agora.fresh_all",
+  "file": "Formal/Agora/Bound.lean",
+  "tier": "model",
+  "code": [
+   "bound.rs",
+   "userland/city_agora/src/bound.rs"
+  ],
+  "differential": "scripts/bound_diff.sh",
+  "hypotheses": [
+   "Bound"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agora.fresh_peer",
+  "file": "Formal/Agora/Bound.lean",
+  "tier": "model",
+  "code": [
+   "bound.rs",
+   "userland/city_agora/src/bound.rs"
+  ],
+  "differential": "scripts/bound_diff.sh",
+  "hypotheses": [
+   "Bound"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Receipt.step_inj",
   "file": "Formal/Receipt/ChainBind.lean",
   "tier": "model",

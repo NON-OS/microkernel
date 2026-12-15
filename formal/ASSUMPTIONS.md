@@ -12,6 +12,7 @@ the inputs it runs; it is a test, not a proof.
 |---|---:|---|---|---|
 | `Formal/Agent/Box/Under.lean` | 3 | model | `dests.rs`, `folders.rs`, `items.rs`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/box_diff.sh`) |
 | `Formal/Agent/BoxRules.lean` | 7 | model | `dests.rs`, `folders.rs`, `items.rs`, ... | the code computes what the model does; checked by the differential (a test) (`scripts/box_diff.sh`) |
+| `Formal/Agora/Bound.lean` | 4 | model | `bound.rs`, `userland/city_agora/src/bound.rs` | the code computes what the model does; checked by the differential (a test) (`scripts/bound_diff.sh`) |
 | `Formal/Boot/AdmitChecks.lean` | 7 | model | `nonos-sign/src/verify` | the code computes what the model does; assumed, not checked |
 | `Formal/Boot/AdmitRun.lean` | 6 | model | `nonos-sign/src/verify` | the code computes what the model does; assumed, not checked |
 | `Formal/Boot/AdmitState.lean` | 1 | model | `nonos-sign/src/verify` | the code computes what the model does; assumed, not checked |
