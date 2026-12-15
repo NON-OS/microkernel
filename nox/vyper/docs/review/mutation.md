@@ -32,6 +32,9 @@ Run on 2026-12-14 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox/vyper`:
 | `src/registry_anchors.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 29 | 0 | 0 | 29 of 29 |
 | `src/registry_challenges.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 29 | 0 | 0 | 29 of 29 |
 | `src/registry_state.vy` | NoxReleaseRegistry | `test_registry.py`, `test_registry_challenge.py`, `test_registry_rechallenge.py`, `test_proof_anchor.py` | 23 | 1 | 0 | 22 of 22 |
+| `src/jury_votes.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 14 | 2 | 0 | 12 of 12 |
+| `src/jury_seats.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 50 | 18 | 1 | 30 of 31 |
+| `src/jury_appeal.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 10 | 0 | 0 | 10 of 10 |
 | `src/channel_vouchers.vy` | NoxWorkSettlement | `test_channels.py` | 1 | 1 | 0 | none valid |
 
 The equivalent and surviving mutants, each read by hand:
@@ -52,6 +55,7 @@ The equivalent and surviving mutants, each read by hand:
 | `settle_bounties.vy:184`, the deposit of a bounty dispute 0 to 1 | the bounty verdict clears the record without reading the deposit |
 | `settle_disputes.vy:49` and `:117`, the bound of `2**32` score challenges | out of reach: each challenge on a listing waits for its jury before the next opens |
 | `settle_disputes.vy:140`, `DynArray[address, 5]` to 6 in `_pay_jurors` | an internal bound every caller already meets |
+| `jury_seats.vy:29`, `range(8)` to `range(9)` in `_popcount` | the count is over a `uint8`, which has no ninth bit |
 
 Every other mutant the first pass left alive now fails a test added for
 it:
@@ -92,6 +96,7 @@ it:
 | `settle_listings.vy:18`, `:85`, `:127`, `:178` | `test_listing_edges.py` and `test_channels.py`: kind and price model bounds, each statement field alone, a lost score challenge |
 | `settle_bounties.vy:28` to `:180`; `settle_bounty_close.vy:39`, `:86`, `:89` | `test_settle_bounty_edges.py`: each window at its second, a reward of one wei, the next nonce, each state and outcome, nine claims, the panel exclusions, a lapse of none or one claim, a verdict bit past the claims |
 | `settle_disputes.vy:57`, `:94`, `:114`, `:118`, `:133`, `:148`, `:153`, `:165`, `:182`, `:186`, `:197` | `test_dispute_edges.py`: a contest at its last second, a score challenge without a claim or listing, one winner and none, a failed score jury, a deposit and a bond of one wei, no fee |
+| `jury_votes.vy:41`, `:64`; `jury_seats.vy:54`, `:81`; `jury_appeal.vy:44`, `:99` to `:103` | `test_jury_edges.py`: the commit, reveal and appeal windows at their last second, a vote with bits past the outcome, a panel with one loser, an appeal credit withdrawn once |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -112,4 +117,7 @@ reached `src/settle_bounties.vy`. Its first pass caught 19 of 38.
 The release registry needed no new test: its tests caught every mutant
 on the first pass.
 
-Open: the jury modules.
+The jury credit withdrawal had no test: an appeal credit was checked but
+never withdrawn.
+
+Open: `src/jury_verdict.vy`, `src/jury_draw.vy` and `src/jury_state.vy`.
