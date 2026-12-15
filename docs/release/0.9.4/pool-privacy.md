@@ -69,6 +69,8 @@ bundler instead.
 ## Not yet shown
 
 - A deposit, a private send and a withdrawal on the depth 26 pool inside
-  a booted guest, against a local fork of mainnet. The development wallet
-  has no pool on its local chain (`LOCAL` in
-  `userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`).
+  a booted guest, against a local fork of mainnet. A development image
+  can now take them: its wallet names the pool on the local chain (`LOCAL`
+  in `userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`), and
+  `tools/nonos_qemu/pool_fork.py` checks a fork past the pool block and
+  funds the account of the wallet on it.
