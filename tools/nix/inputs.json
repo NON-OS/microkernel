@@ -5661,7 +5661,8 @@
  },
  "userland/capsule_shield": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/shield_pool_chain/fuzz"
   ],
   "include": [
    ".cargo",
@@ -12615,7 +12616,9 @@
   "signed": []
  },
  "userland/shield_pool_chain": {
-  "exclude": [],
+  "exclude": [
+   "userland/shield_pool_chain/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/shield_pool_chain"
@@ -12634,7 +12637,8 @@
  },
  "userland/shield_pool_wallet": {
   "exclude": [
-   "userland/nonos_eth_rpc/fuzz"
+   "userland/nonos_eth_rpc/fuzz",
+   "userland/shield_pool_chain/fuzz"
   ],
   "include": [
    ".cargo",

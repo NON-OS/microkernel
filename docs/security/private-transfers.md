@@ -62,7 +62,11 @@ NON-OS/shielded-pool, on mainnet and pinned by the keccak-256 of its whole
 runtime (`userland/nonos_nox_config/src/deploy/mainnet.rs`). It takes no
 fee, pays relay and tip only to the account that sends the settle, and the
 wallet reads its logs over Tor (`userland/shield_pool_wallet/README.md`,
-`userland/capsule_shield/README.md`).
+`userland/capsule_shield/README.md`). A log a node returns is read or
+refused before the pool core sees it: a payment of 1186 bytes, a record of
+1506 bytes and at most four queue indices, every offset checked
+(`userland/shield_pool_chain/src/`); one hour of fuzz, corpus in
+`userland/shield_pool_chain/fuzz/corpus/logs`.
 
 The older Shield pool on Sepolia verifies a 37-limb STARK of about 95 KB per
 spend, reaches the chain through landers (Tor onion services that submit

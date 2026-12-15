@@ -1,0 +1,5 @@
+target/
+corpus/*
+!corpus/logs/
+artifacts/
+coverage/
