@@ -53,7 +53,7 @@ def path(start, end, ms):
 
 
 def duration(start, end):
-    """A hand time for the distance (Fitts): longer reaches take longer,
+    """The move time for the distance (Fitts law): longer reaches take longer,
     each at least SHORTEST_MS."""
     return max(SHORTEST_MS, round(160 + 110 * math.log2(1 + math.dist(start, end) / 40)))
 
