@@ -4,6 +4,8 @@ Every privacy claim is a packet capture, a disk diff or a proof. Roadmap:
 [privacy.md](../../roadmap/privacy.md),
 [decentralisation.md](../../roadmap/decentralisation.md),
 [nox-agora.md](../../roadmap/nox-agora.md).
+What the wallet shows on chain when it pays through the depth 26 pool:
+[pool-privacy.md](pool-privacy.md).
 
 ## Privacy
 
