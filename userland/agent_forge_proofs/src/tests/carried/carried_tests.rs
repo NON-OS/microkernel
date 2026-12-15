@@ -18,8 +18,9 @@
 //! put back where the attempt started, and a file it did not edit is
 //! written as shown. Benchmark project 32-dijkstra twice edited one file
 //! of three and lost the package file beside it. A coder asked for its
-//! files whole is not given back the ones it left out, and a file the
-//! answer writes itself is kept as written.
+//! files whole is not given back the ones it left out, but for a Python
+//! file a sealed test imports (import_tests.rs), and a file the answer
+//! writes itself is kept as written.
 
 use std::fs;
 
