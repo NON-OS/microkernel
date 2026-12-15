@@ -22,7 +22,7 @@ and the library makes no `MkLocalSign` at all. The trap is inline
 so a function that uses it traps itself, and the check takes such a
 function only when it is, instruction for instruction, the function of
 that name in `libc.a` or the start files
-([`nonos-native-check:101`](../tools/nonos-native-check#L101 "libc.a"),
+([`nonos-native-check:105`](../tools/nonos-native-check#L105 "libc.a"),
 [`traps.awk:55`](../tools/nonos_native_check/traps.awk#L55 "own")).
 
 Taken: a dev object of the C library build, and one named widening of the
@@ -45,7 +45,7 @@ check.
   refuses unless FILE is a `bin/cc-test`, `llvm-readelf -r` shows no
   relocation in any section, since a relocated instruction becomes a
   wildcard
-  ([`traps.awk:76`](../tools/nonos_native_check/traps.awk#L76 "R_")) and one
+  ([`traps.awk:86`](../tools/nonos_native_check/traps.awk#L86 "R_")) and one
   in `.init_array` runs a probe at every start, no section is there past
   the code, symbol and note ones, the code ones `AX` and the rest neither
   written nor run, and the trap scan of the object reports
@@ -58,7 +58,7 @@ check.
   `--dev`, every function of `traps.c` still refused.
 
 Not taken: a raw trap in cc-test, an `own` verdict
-([`nonos-native-check:111`](../tools/nonos-native-check#L111 "traps into the kernel itself"));
+([`nonos-native-check:115`](../tools/nonos-native-check#L115 "traps into the kernel itself"));
 the two functions in `libc.a`, where every program built on the machine
 could link them; `__nonos_syscall`, which answers ENOSYS to every number
 that is not Linux

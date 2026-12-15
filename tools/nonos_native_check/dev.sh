@@ -13,8 +13,9 @@
 # section, as traps.awk reads a relocated instruction as one that may be
 # anything (a guard of the stack protector among them) and a relocation
 # outside the code (.init_array) runs a probe at every start; when it holds
-# no section but those of SECTIONS, a .text one with the flags AX and any
-# other neither W nor X, so that the link of cc-test maps no page both
+# no section but those of SECTIONS, each read from a record of its own
+# (sections.awk), a .text one with the flags AX and any other neither W, X
+# nor a flag of no use, so that the link of cc-test maps no page both
 # written and run; and when the trap scan of the object names exactly the
 # two. Then its disassembly, $work/probe.dis, is added to the library the
 # program is held to.
@@ -27,10 +28,18 @@ PROBE_NAMES="nonos_dev_probe_local_sign nonos_dev_probe_tool_form"
 SECTIONS=" .text .text.nonos_dev_probe_local_sign .text.nonos_dev_probe_tool_form .comment .note.GNU-stack"
 SECTIONS+=" .llvm_addrsig .strtab .symtab "
 
+# listed NAME: NAME is a whole word of SECTIONS.
+listed() {
+	local word
+	for word in $SECTIONS; do [ "$word" = "$1" ] && return 0; done
+	return 1
+}
+
 # dev_probe NONOS_MUSL, before $work/library is made: refuses, or leaves
 # the disassembly of the object in $work/probe.dis.
 dev_probe() {
-	local obj="$1/dev/nonos_dev_probe.o" found
+	local obj="$1/dev/nonos_dev_probe.o" found -
+	set -f # a section named * is named, not expanded, in a refusal
 	case "$file" in */bin/cc-test) ;; *) fail "--dev is for cc-test alone, a FILE named bin/cc-test, not $file" ;; esac
 	[ -f "$obj" ] || fail "no $obj: build userland/nonos_musl first"
 	"$READELF" -h "$obj" > "$work/probe.header" || fail "cannot read $obj"
@@ -47,16 +56,19 @@ dev_probe() {
 	found="$(awk '/^Relocation section/ {print $3}' "$work/probe.relocations")"
 	[ -z "$found" ] && grep -qx "There are no relocations in this file." "$work/probe.relocations" ||
 		fail "$obj holds relocations, each one an instruction or a word the check cannot hold:" $found
-	# Each section and its flags, - for none: the Flg column may be empty.
-	sed -n 's/^ *\[ *[1-9][0-9]*\] //p' "$work/probe.sections" | awk '{print $1, (NF == 10 ? $7 : "-")}' \
-		> "$work/probe.flags"
-	found="$(while read -r name flags; do
-		case "$SECTIONS" in *" $name "*) ;; *) echo "$name" ;; esac; done < "$work/probe.flags")"
+	# Each section, its flags and then its whole name, which may hold a
+	# space; a name is taken when it is a word of SECTIONS, all of it, and
+	# named in quotes when it is not.
+	"$READELF" --elf-output-style=LLVM -S "$obj" > "$work/probe.records" || fail "cannot read the sections of $obj"
+	found="$(sed -n 's/^ *Number of section headers: *\([0-9][0-9]*\)$/\1/p' "$work/probe.header")"
+	awk -v headers="$found" -f "$PARTS/sections.awk" "$work/probe.records" > "$work/probe.flags"
+	found="$(while IFS= read -r line; do
+		listed "${line#* }" || echo "'${line#* }'"; done < "$work/probe.flags")"
 	[ -z "$found" ] || fail "$obj holds sections a probe has no use for:" $found
-	found="$(while read -r name flags; do case "$name" in
+	found="$(while IFS= read -r line; do flags="${line%% *}" name="${line#* }"; case "$name" in
 		.text | .text.*) [ "$flags" = AX ] || echo "$name($flags)" ;;
-		*) case "$flags" in *[WX]*) echo "$name($flags)" ;; esac ;; esac; done < "$work/probe.flags")"
-	[ -z "$found" ] || fail "$obj holds sections of the wrong flags, code AX and the rest neither W nor X:" $found
+		*) case "$flags" in *[WX+]*) echo "$name($flags)" ;; esac ;; esac; done < "$work/probe.flags")"
+	[ -z "$found" ] || fail "$obj holds sections of the wrong flags, code AX and the rest neither W, X nor another:" $found
 	"$OBJDUMP" -d -r --no-show-raw-insn "$obj" > "$work/probe.dis" || fail "cannot disassemble $obj"
 	found="$(trapping "$obj" | tr '\n' ' ')"
 	[ "$found" = "own nonos_dev_probe_local_sign own nonos_dev_probe_tool_form " ] ||

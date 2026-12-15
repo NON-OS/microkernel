@@ -9,8 +9,9 @@
 # any third word but --dev is usage; a copy built with another argument is
 # refused as its own; a probe that reads data, one that traps through a
 # static helper, one with a local symbol, one run by .init_array, one
-# with a section of no use, one with a section written and run, one that
-# does not trap in both,
+# with a section of no use, one with a section written and run, one whose
+# section names hold a space, one named with a space at its end, one named
+# by two words of the list, one that does not trap in both,
 # one built without -ffunction-sections, one with the stack protector and
 # one built for the other machine are refused; traps.c is refused with
 # --dev, every function.
@@ -56,10 +57,19 @@ refused "a local symbol" "program $arch $work/local/bin/cc-test $work/local --de
 shaped ctor CTOR
 refused "a probe run by .init_array" "program $arch $work/ctor/bin/cc-test $work/ctor --dev" "holds relocations.*init_array"
 shaped extra EXTRA
-refused "a section of no use" "program $arch $work/extra/bin/cc-test $work/extra --dev" "no use for: \.probe_extra\$"
+refused "a section of no use" "program $arch $work/extra/bin/cc-test $work/extra --dev" "no use for: '\.probe_extra'\$"
 shaped wx WX
 refused "a section written and run" "program $arch $work/wx/bin/cc-test $work/wx --dev" \
 	"wrong flags.* \.text\.nonos_dev_probe_tool_form\(WAX\) " "wrong flags.* \.comment\(WAX\)\$"
+shaped spaced SPACED
+refused "a section name with a space" "program $arch $work/spaced/bin/cc-test $work/spaced --dev" \
+	"no use for: .*'\.comment x'"
+shaped trimmed TRIMMED
+refused "a section name that ends in a space" "program $arch $work/trimmed/bin/cc-test $work/trimmed --dev" \
+	"no use for: '\.comment '\$"
+shaped joined JOINED
+refused "a section name of two listed words" "program $arch $work/joined/bin/cc-test $work/joined --dev" \
+	"no use for: '\.comment \.note\.GNU-stack'\$"
 shaped notrap NOTRAP
 refused "a probe that does not trap" "program $arch $work/notrap/bin/cc-test $work/notrap --dev" "must trap in exactly"
 shaped sections PROBE -fno-function-sections
@@ -75,4 +85,4 @@ clang --target="$other-unknown-linux-musl" -O2 -fno-stack-protector -ffunction-s
 refused "a probe of the other machine" "program $arch $work/good/bin/cc-test $work/machine --dev" "nonos_dev_probe.o is not built for $arch"
 mkdir -p "$work/traps/bin" && cp "$work/traps.elf" "$work/traps/bin/cc-test"
 refused "traps.c with --dev" "program $arch $work/traps/bin/cc-test $work/good --dev" "${every[@]}"
-dev_cases=13
+dev_cases=16

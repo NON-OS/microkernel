@@ -62,8 +62,12 @@ function finish(    i, v, verdict) {
 
 /^[0-9a-f]+ <.*>:$/ {
 	finish()
-	name = $2
-	sub(/^</, "", name); sub(/>:$/, "", name)
+	# The whole label: a name may hold a space, as " f" does. Each byte of
+	# it outside ! to ~ is written ?, so that every name is one word that
+	# cut reads; code under an empty label is a function ?, below.
+	name = $0
+	sub(/^[0-9a-f]+ </, "", name); sub(/>:$/, "", name)
+	gsub(/[^!-~]/, "?", name)
 	# The side of the function, not of the line that ends it: the last
 	# function of the library ends on the first line of the program.
 	owner = side
@@ -71,7 +75,13 @@ function finish(    i, v, verdict) {
 	next
 }
 /file format|^Disassembly of section/ { finish(); next }
-name == "" || $1 !~ /^[0-9a-f]+:$/ { next }
+$1 !~ /^[0-9a-f]+:$/ { next }
+# An instruction under no label read, as after a label with a new line in
+# it: a function named ?, so that no code goes unread.
+name == "" {
+	name = "?"; owner = side
+	base = hex(substr($1, 1, length($1) - 1)); count = 0; trapped = 0
+}
 # A relocation belongs to the instruction printed before it.
 $2 ~ /^R_/ { if (count) text[count] = "*"; next }
 {
