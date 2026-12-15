@@ -713,6 +713,10 @@
     {
       "crate": "userland/nonos_terminal_start",
       "target": "frames"
+    },
+    {
+      "crate": "userland/shield_pool_chain",
+      "target": "logs"
     }
   ],
   "not_in_ci": [

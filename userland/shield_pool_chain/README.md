@@ -25,3 +25,7 @@ capsule.
 Tests: `cargo test` (`tests/events.rs`) on `tests/fixtures/events.json`,
 the logs the pool test suite pins (`contracts/test/vectors/events.json`),
 with one payment made through a forwarding contract.
+
+Fuzz: `cargo fuzz run logs` in `fuzz/` feeds any topics and data to
+`read`; a log that reads must be the one the pool emits for what was read.
+The corpus is kept in `fuzz/corpus/logs`.

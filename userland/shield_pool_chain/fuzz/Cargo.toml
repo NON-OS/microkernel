@@ -1,0 +1,42 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The fuzz target of the logs of the depth 26 pool (src/log.rs, src/pay.rs,
+# src/transfer.rs, src/calldata.rs): the logs come from an RPC node, so any
+# topics and data are read or refused without a panic, and a log that reads
+# is the one the pool would emit for what was read, re-encoded and read
+# back the same.
+
+[package]
+name = "shield_pool_chain-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+shield_pool_chain = { path = ".." }
+stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "cbbec04daee65275134fdd8813657434346b0a62" }
+
+[[bin]]
+name = "logs"
+path = "fuzz_targets/logs.rs"
+test = false
+doc = false
+bench = false
