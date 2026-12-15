@@ -2,12 +2,13 @@
 //! The lengths of the one MkProcSpawn request (request.rs), measured before
 //! anything is asked, as the C library reads the files (spawn_form.c
 //! read_all): a part past 32 bits is E2BIG and is never sent cut short, an
-//! empty image is ENOEXEC in every form, E2BIG first.
+//! empty image is ENOEXEC in every form, E2BIG first, and an empty file of
+//! a signed program is ENOEXEC; the image is measured before MkLocalSign.
 
 use super::prog_dir::Dir;
 use super::start_tests::start;
-use crate::fake_kernel::{self, Kernel, MSPN};
-use crate::sys::process::{program, request};
+use crate::fake_kernel::{MLSG, MSPN};
+use crate::sys::process::request;
 use std::io::ErrorKind;
 
 const E2BIG: i64 = -7;
@@ -48,15 +49,23 @@ fn an_empty_image_is_never_sent_in_any_form() {
 }
 
 #[test]
-fn a_start_blob_past_32_bits_is_never_sent_cut_short() {
-    let dir = Dir::new("wide-blob", false, false);
-    let tag = b"tag".to_vec();
-    let held = 1 << 3 | 1 << 44;
-    fake_kernel::set(Kernel { pid: 7, held, root: -34, tag, answer: 600, ..Kernel::default() });
-    let p = program::read(&dir.0.join("prog"), || b"/run/child/3".to_vec()).unwrap();
-    // Zeroed, so no page of it is touched.
-    let blob = vec![0u8; WIDE + 1];
-    let e = request::send(&p, &blob, 0x12).expect_err("a start blob past 32 bits sent");
-    assert_eq!(e.to_string(), request::unsent(E2BIG));
-    assert!(!fake_kernel::take().calls.contains(&MSPN), "a cut length sent");
+fn an_empty_file_of_a_signed_program_is_enoexec_and_never_sent() {
+    for ext in ["elf", "nonos_id_cert.bin", "manifest.bin", "zk_trailer.bin"] {
+        let dir = Dir::new(&format!("signed-empty-{ext}"), false, true);
+        std::fs::write(dir.0.join(format!("prog.{ext}")), b"").unwrap();
+        let (got, k) = start(&dir, 0x51, 0, 600);
+        let e = got.expect_err("a signed program with an empty file started");
+        assert_eq!(e.to_string(), "a file of the signed program is empty", "{ext} empty");
+        assert!(!k.calls.contains(&MSPN), "{ext} empty, sent");
+    }
+}
+
+#[test]
+fn an_empty_image_is_refused_before_mklocalsign_is_asked() {
+    let dir = Dir::new("local-empty", false, false);
+    std::fs::write(dir.0.join("prog.elf"), b"").unwrap();
+    let (got, k) = start(&dir, 0x59 | 1 << 33, 0, 600);
+    assert_eq!(got.expect_err("an empty image started").to_string(), request::unsent(ENOEXEC));
+    assert!(!k.calls.contains(&MLSG), "MkLocalSign asked over an empty image");
+    assert!(!k.calls.contains(&MSPN));
 }

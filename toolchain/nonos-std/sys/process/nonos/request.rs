@@ -28,7 +28,7 @@ use super::refusal;
 use crate::io;
 
 const E2BIG: i64 = -7;
-const ENOEXEC: i64 = -8;
+pub(super) const ENOEXEC: i64 = -8;
 
 /// The lengths of the image, certificate, manifest, trailer and start blob
 /// as the request carries them, or the negative errno, E2BIG before
