@@ -46,10 +46,23 @@ fn key(code: &str, name: &str) -> bool {
     code.contains(&format!("'{name}':")) || code.contains(&format!("\"{name}\":"))
 }
 
+/// The file, line and code of the traceback frame nearest above the first
+/// dict error, when that frame is in a written file: the code, not the
+/// test, read the key.
+fn reader<'a>(changes: &'a [Change], report: &'a str) -> Option<(&'a str, &'a str, &'a str)> {
+    let lines: Vec<&str> = report.lines().collect();
+    let end = lines.iter().position(|l| l.contains(MARK))?;
+    let k = (0..end).rev().find(|k| lines[*k].trim_start().starts_with("File \""))?;
+    let (file, rest) = lines[k].trim_start()[6..].split_once("\", line ")?;
+    let path = changes.iter().map(|c| c.path.as_str()).find(|p| file.ends_with(*p))?;
+    Some((path, rest.split(',').next()?, lines.get(k + 1)?.trim()))
+}
+
 /// For each line of a written Python file that builds a dict with keys the
 /// report says a dict lacks as attributes, a sentence for the next attempt.
 pub fn keyed(changes: &[Change], report: &str) -> String {
     let names = read(report);
+    let by = reader(changes, report);
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
@@ -60,8 +73,12 @@ pub fn keyed(changes: &[Change], report: &str) -> String {
             }
             let dotted = keys.iter().map(|n| format!(".{n}")).collect::<Vec<_>>().join(" and ");
             let given = keys.iter().map(|n| format!("{n}=...")).collect::<Vec<_>>().join(", ");
+            let who = match by {
+                Some((path, n, code)) => format!("{path}, line {n}, `{code}` reads"),
+                None => "The test reads".to_string(),
+            };
             out.push_str(&format!(
-                "\nThe test reads {dotted} as attributes, and {}, line {}, gives it a dict with \
+                "\n{who} {dotted} as attributes, and {}, line {}, gives it a dict with \
                  those keys: `{}`. A dict has keys, not attributes: give an object that has \
                  them, such as types.SimpleNamespace({given}).\n",
                 c.path,
