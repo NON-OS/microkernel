@@ -29,7 +29,7 @@ pub const PUBLISHER: u8 = 3;
 
 pub(super) fn send(op: u16, id: u32, body: &[u8]) -> Result<u32, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let tx = request_async(op, id, body).ok_or(EINVAL)?;

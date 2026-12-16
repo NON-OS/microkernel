@@ -49,7 +49,7 @@ pub struct Answer {
 
 fn port() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     (rc >= 0 && port != 0 && pid != 0).then_some(port)
 }
 

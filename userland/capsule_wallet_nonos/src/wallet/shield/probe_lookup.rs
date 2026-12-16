@@ -28,7 +28,7 @@ use super::probe::{Shield, SHIELD_SERVICE};
 pub fn probe() -> Shield {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    let rc = service_lookup_into(&SHIELD_SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SHIELD_SERVICE, Some(&mut port), Some(&mut pid));
     // Anything other than a successful lookup naming a live pid is absence.
     // Failing closed here is the whole point: an unexpected return must never
     // read as availability.

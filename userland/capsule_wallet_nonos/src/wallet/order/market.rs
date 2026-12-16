@@ -33,7 +33,7 @@ const SILENT: &str = "The market did not answer, so nothing can be shown to conf
 
 pub(super) fn ask(op: u16, body: &[u8]) -> Result<Vec<u8>, &'static str> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(SILENT);
     }
     let id = mk_time_millis() as u32;
