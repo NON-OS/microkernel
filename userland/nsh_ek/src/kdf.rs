@@ -30,7 +30,7 @@ pub fn kdfa(key: &[u8], label: &[u8], u: &[u8], v: &[u8], bits: u32) -> Vec<u8> 
     let mut i: u32 = 0;
     while out.len() < want {
         i += 1;
-        let mut m = <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("any key length");
+        let mut m = keyed(key);
         m.update(&i.to_be_bytes());
         m.update(label);
         m.update(&[0]);
@@ -65,7 +65,20 @@ pub fn kdfe(z: &[u8], label: &[u8], u: &[u8], v: &[u8], bits: u32) -> Vec<u8> {
 
 /// HMAC-SHA-256 over the parts in order.
 pub fn hmac(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
-    let mut m = <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("any key length");
+    let mut m = keyed(key);
     parts.iter().for_each(|p| m.update(p));
     m.finalize().into_bytes().into()
+}
+
+/// HMAC keyed as RFC 2104 keys it: a key longer than the 64-byte block is
+/// hashed first, a shorter one zero padded. new_from_slice does the same,
+/// but behind a Result that never fails.
+fn keyed(key: &[u8]) -> Hmac<Sha256> {
+    let mut block = [0u8; 64];
+    if key.len() > block.len() {
+        block[..32].copy_from_slice(&Sha256::digest(key));
+    } else {
+        block[..key.len()].copy_from_slice(key);
+    }
+    <Hmac<Sha256> as KeyInit>::new(&block.into())
 }

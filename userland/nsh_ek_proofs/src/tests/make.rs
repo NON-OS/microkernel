@@ -18,7 +18,7 @@
 //! 11.4.10, and MakeCredential refusing what it cannot make and binding the
 //! name it is made for.
 
-use nsh_ek::kdf::{kdfa, kdfe};
+use nsh_ek::kdf::{hmac, kdfa, kdfe};
 use nsh_ek::{make_credential, EkPublic, MAX_CREDENTIAL};
 
 const EK_PUBLIC: &[u8] = include_bytes!("../../vectors/swtpm-ek-rsa.public");
@@ -45,6 +45,13 @@ fn the_kdfs_give_the_independent_values() {
         kdfe(&k, b"IDENTITY", &[0x11; 32], &[0x22; 32], 256),
         hex("cbce7a80e1b35da754dc24ec97f8c9ef9281bf9944c930765256ae6ea7d59f0e")
     );
+}
+
+#[test]
+fn a_key_past_the_block_is_hashed_first() {
+    let data: &[u8] = b"Test Using Larger Than Block-Size Key - Hash Key First";
+    let want = hex("60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
+    assert_eq!(hmac(&[0xaa; 131], &[data]).to_vec(), want, "RFC 4231 test case 6");
 }
 
 #[test]
