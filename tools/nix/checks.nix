@@ -49,6 +49,11 @@ let
   # build it, as the unprivileged build user, in namespaces of its own; pytest
   # runs the Python suites a spec is judged by.
   needsBox = [ "userland/agent_forge_proofs" ];
+  # The crates whose binary refuses to compile without the release keys. Their
+  # tests need none; clippy lints the binary too, so it gets stand-in public
+  # keys (zero bytes in the envelopes build_trust reads), and nothing it builds
+  # is kept.
+  needsReleaseKeys = [ "tools/nonos-install-mac" ];
   loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
   # certtool is what swtpm_localca signs the EK certificate with.
   tpmTools = [ pins.swtpm pkgs.tpm2-tools pkgs.openssl pkgs.gnutls ];
@@ -112,6 +117,7 @@ let
       cache = builtins.elem dir needsPeriodic;
       ssl = builtins.elem dir needsOpenssl;
       box = builtins.elem dir needsBox;
+      keys = builtins.elem dir needsReleaseKeys;
     in
     rustBuild {
       name = laneName key;
@@ -140,6 +146,11 @@ let
           if grep "real cache test skipped" $TMPDIR/test.log; then
             echo "a real periodic cache test was skipped" >&2; exit 1
           fi
+        ''}
+        ${lib.optionalString keys ''
+          head -c 32 /dev/zero > $TMPDIR/stand-in.ed25519
+          { printf 'NONOSPK1\003\007\240'; head -c 1952 /dev/zero; } > $TMPDIR/stand-in.mldsa
+          export NONOS_TRUST_ANCHOR_PUBKEY=$TMPDIR/stand-in.ed25519 NONOS_MLDSA65_PUBKEY=$TMPDIR/stand-in.mldsa
         ''}
         ${clippy dir features}
         mkdir -p $out && cp $TMPDIR/test.log $out/
