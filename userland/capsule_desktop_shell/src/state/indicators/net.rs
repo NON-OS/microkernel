@@ -29,7 +29,7 @@ const REPLY_TIMEOUT_MS: u64 = 64;
 pub fn online() -> bool {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return false;
     }

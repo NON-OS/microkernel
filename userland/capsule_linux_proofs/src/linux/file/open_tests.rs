@@ -71,7 +71,9 @@ fn o_path_drops_every_other_flag_and_refuses_none() {
 fn random_flags_are_taken_as_linux_takes_them() {
     let mut x = 0x6f70_656e_6174_0001u64;
     for i in 0..20_000 {
-        (x ^= x << 13, x ^= x >> 7, x ^= x << 17);
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
         let flags = x & [u64::MAX, 0o37777703, 0o30200103][i % 3];
         assert_eq!(openat(flags).map(|a| a.1), linux_open(flags), "flags {flags:o}");
     }

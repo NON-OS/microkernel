@@ -20,7 +20,7 @@ use nonos_libc::slice::service::service_lookup_into;
 pub fn compositor_pid() -> Result<u32, &'static str> {
     let name = super::constants::COMPOSITOR_SERVICE;
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(name, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return Err("compositor not announced");
     }

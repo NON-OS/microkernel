@@ -39,7 +39,7 @@ const REPLY_MAX: usize = REPLY_HDR_LEN + 1 + COUNT_LEN + BLOB_MAX;
 
 fn port() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     (rc >= 0 && port != 0).then_some(port)
 }
 
@@ -49,7 +49,7 @@ fn call(request: Option<Secret>, seq: u32, timeout_ms: u64) -> Option<(i32, Vec<
     let port = port()?;
     let tx = request.as_slice();
     let mut rx = vec![0u8; REPLY_MAX];
-    let n = ipc_call(port as u64, &tx, &mut rx[..], timeout_ms);
+    let n = ipc_call(port as u64, tx, &mut rx[..], timeout_ms);
     let n = usize::try_from(n).ok().filter(|&n| n >= REPLY_HDR_LEN)?;
     let (status, body) = reply(&rx[..n.min(rx.len())], seq)?;
     Some((status, body.to_vec()))

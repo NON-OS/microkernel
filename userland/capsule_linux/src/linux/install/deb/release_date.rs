@@ -19,7 +19,8 @@
 //! Debian writes it as RFC 2822 in UTC: `Date: Sat, 08 Nov 2025 10:21:56 UTC`.
 //! A date in any other zone, or one that does not read whole, is no date.
 
-const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS: [&str; 12] =
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const UTC: [&str; 4] = ["UTC", "GMT", "+0000", "Z"];
 
 /// The first Date line of the header of a Release, read whole, or None.
@@ -34,13 +35,12 @@ pub fn release_date(text: &str) -> Option<u64> {
     let (h, m, s) = (hms.next()??, hms.next()??, hms.next()??);
     let zoned = UTC.contains(&f.next()?) && hms.next().is_none() && f.next().is_none();
     let fits = (1970..=9999).contains(&year) && (1..=days_in(year, month)).contains(&day);
-    (zoned && fits && h < 24 && m < 60 && s < 61).then(|| {
-        days_from_epoch(year, month, day) * 86_400 + u64::from(h * 3600 + m * 60 + s)
-    })
+    (zoned && fits && h < 24 && m < 60 && s < 61)
+        .then(|| days_from_epoch(year, month, day) * 86_400 + u64::from(h * 3600 + m * 60 + s))
 }
 
 fn leap(y: u32) -> bool {
-    y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+    y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400))
 }
 
 fn days_in(y: u32, m: u32) -> u32 {

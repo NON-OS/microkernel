@@ -17,16 +17,13 @@
 //! Resolve the endpoint of the installer by service name. None means the service is
 //! not registered, which is the normal state on a system without a store.
 
-use core::ptr;
-
 use nonos_libc::slice::service::service_lookup_into;
 
 use super::constants::SERVICE;
 
 pub(super) fn port() -> Option<u32> {
     let mut port = 0u32;
-    let rc =
-        service_lookup_into(SERVICE.as_ref(), Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE, Some(&mut port), None);
     if rc < 0 || port == 0 {
         return None;
     }

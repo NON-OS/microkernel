@@ -29,7 +29,7 @@ use crate::state::volume::Heard;
 /// answer.
 pub(super) fn call(port: u32, req: &[u8], timeout_ms: u64) -> Result<MasterVolume, Heard> {
     let mut resp = [0u8; VOLUME_REPLY_LEN];
-    let got = ipc_call(port as u64, &req, &mut resp[..], timeout_ms);
+    let got = ipc_call(port as u64, req, &mut resp[..], timeout_ms);
     if got <= 0 {
         super::audio_port::forget();
         return Err(Heard::NoOutput(None));

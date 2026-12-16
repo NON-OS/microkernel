@@ -29,7 +29,7 @@ fn a_record_is_eight_byte_aligned_and_holds_name_terminator_and_type() {
     for name in ["a", "ab", "abcde", "abcdef", "a-much-longer-name"] {
         let want = HEADER_OLD + name.len() + 2;
         let got = record_len_old(name.as_bytes());
-        assert!(got >= want && got % 8 == 0 && got - want < 8, "{name}: {got}");
+        assert!(got >= want && got.is_multiple_of(8) && got - want < 8, "{name}: {got}");
     }
 }
 

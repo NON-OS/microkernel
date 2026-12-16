@@ -18,11 +18,11 @@
 //! store keeps, as Linux reads it: microseconds of a million or more are
 //! EINVAL. Pure, so the host proofs hold it.
 
-/// Milliseconds since the epoch from seconds and microseconds; Err when the
+/// Milliseconds since the epoch from seconds and microseconds; None when the
 /// microseconds are not below a million.
-pub fn timeval_ms(secs: u64, micros: u64) -> Result<u64, ()> {
+pub fn timeval_ms(secs: u64, micros: u64) -> Option<u64> {
     if micros >= 1_000_000 {
-        return Err(());
+        return None;
     }
-    Ok(secs.saturating_mul(1000).saturating_add(micros / 1000))
+    Some(secs.saturating_mul(1000).saturating_add(micros / 1000))
 }

@@ -36,7 +36,7 @@ fn a_second_ask_from_one_asker_is_busy_and_never_reaches_the_kernel() {
     });
     assert_eq!((r, kernel), (Err(-16), 0));
     assert_eq!(asked(&mut t, 8, 3, 2_000), Ok(3), "another asker still has a slot");
-    assert!(SLOTS > 2);
+    const { assert!(SLOTS > 2) };
     assert_eq!(asked(&mut t, 7, 4, 1_001 + STALE_MS), Ok(4), "its own stale ask is dropped");
     assert!(t.find(1).is_none());
 }

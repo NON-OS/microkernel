@@ -22,3 +22,8 @@ nonos_devkey = { path = "../nonos_devkey" }
 nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 
+
+# flow::ask takes each input of a consent ask on its own, and the consent
+# tests read that call as it is written in handle_publish.rs.
+[lints.clippy]
+too_many_arguments = "allow"

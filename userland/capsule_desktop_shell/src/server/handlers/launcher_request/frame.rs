@@ -26,7 +26,7 @@ const OP_FOCUS_SELF: u16 = 1;
 pub(crate) fn lookup_pid(service: &[u8]) -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(service, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return None;
     }

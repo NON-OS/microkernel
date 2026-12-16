@@ -72,7 +72,7 @@ pub fn utimes(guest: &Guest, dirfd: u64, path: u64, times: u64, micros: bool) ->
     let word = |at: usize| u64::from_le_bytes(raw[at..at + 8].try_into().unwrap_or([0; 8]));
     let ms = |at: usize| timeval_ms(word(at), if micros { word(at + 8) } else { 0 });
     match (ms(0), ms(width)) {
-        (Ok(a), Ok(m)) => stamp(guest, dirfd, path, 0, Some(a), Some(m)),
+        (Some(a), Some(m)) => stamp(guest, dirfd, path, 0, Some(a), Some(m)),
         _ => errno::fail(errno::EINVAL),
     }
 }

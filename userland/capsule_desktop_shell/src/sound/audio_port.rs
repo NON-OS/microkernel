@@ -32,7 +32,7 @@ pub(super) fn port() -> Option<u32> {
     }
     let mut found = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut found), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut found), Some(&mut pid));
     if rc < 0 || found == 0 {
         return None;
     }

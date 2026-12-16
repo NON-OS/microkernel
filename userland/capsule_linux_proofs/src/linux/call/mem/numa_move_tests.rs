@@ -59,7 +59,7 @@ fn a_home_linux_refuses_is_refused() {
     assert_eq!(set_mempolicy_home_node(0x10000, 0x1000, 1, 0), EINVAL, "node 1 is not online");
     assert_eq!(set_mempolicy_home_node(0x10001, 0x1000, 0, 0), EINVAL, "off a page");
     assert_eq!(set_mempolicy_home_node(0x10000, 0x1000, 0, 1), EINVAL, "flags");
-    assert_eq!(set_mempolicy_home_node(u64::MAX & !0xFFF, 0x2000, 0, 0), EINVAL, "wraps");
+    assert_eq!(set_mempolicy_home_node(!0xFFF, 0x2000, 0, 0), EINVAL, "wraps");
 }
 
 #[test]

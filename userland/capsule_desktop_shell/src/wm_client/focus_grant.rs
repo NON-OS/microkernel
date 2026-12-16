@@ -20,8 +20,6 @@
 //! press or the request of another process for an open, once each
 //! (state/person_input.rs), right before it wakes or starts the app.
 
-use core::ptr;
-
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::protocol::read_i32;

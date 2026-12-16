@@ -70,5 +70,6 @@ mod take;
 pub use anon_rx::Got;
 pub use backend::{Anon, Backend, Close, End, Via};
 pub use kinds::Link;
+pub use pair::pair_proto;
 pub use table::Socks;
 pub use types::{Addr, Domain, Proto, Sock};

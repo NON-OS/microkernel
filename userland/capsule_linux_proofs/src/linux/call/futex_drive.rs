@@ -108,7 +108,7 @@ pub fn expect(g: &Guest, q: &mut Queue, tid: u32, a: [u64; 6], now: (u64, u64)) 
 /// changed and read, then the wakes on the first and, if its old value
 /// passes, the second. The word Linux leaves is the caller to check.
 fn wake_op(g: &Guest, q: &mut Queue, a: [u64; 6]) -> Expect {
-    if a[0] % 4 != 0 || a[4] % 4 != 0 {
+    if !a[0].is_multiple_of(4) || !a[4].is_multiple_of(4) {
         return reply(-EINVAL);
     }
     if let Err(e) = linux_wake_op(a[5], 0) {

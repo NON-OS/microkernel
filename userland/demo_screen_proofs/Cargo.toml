@@ -99,6 +99,9 @@ agentproof-headless = []
 # What only terminal_line_proofs reads (capsule_terminal Cargo.toml); never
 # on here.
 line-proofs = []
+# The scene command of the terminal and shell (capsule_terminal Cargo.toml);
+# never on here, declared so its cfg is a known one.
+scene-direct = []
 
 [package.metadata.nonos]
 feature-lanes = ["desktop-dock"]

@@ -19,7 +19,6 @@
 
 use alloc::vec;
 use core::mem::size_of;
-use core::ptr;
 
 use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
