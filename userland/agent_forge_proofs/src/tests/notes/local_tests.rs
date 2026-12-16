@@ -66,3 +66,19 @@ fn a_module_a_set_name_or_a_bare_line_is_not_named() {
         told(&SERVER.replace("    server.failures", "server.failures"), &report("server", 4));
     assert!(!note.contains("never sets"), "{note}");
 }
+
+#[test]
+fn only_an_import_that_binds_the_name_counts() {
+    let unbound =
+        ["import http.server\n", "from x import (a, server_x)\n", "y = 1  # import server\n"];
+    for head in unbound {
+        let note = told(&format!("{head}{SERVER}"), &report("server", 5));
+        assert!(note.contains("server, which start_server never sets"), "{head}{note}");
+    }
+    let bound =
+        ["from app import (server)\n", "import app.web as  server\n", "import server.sub\n"];
+    for head in bound {
+        let note = told(&format!("{head}{SERVER}"), &report("server", 5));
+        assert!(!note.contains("never sets"), "{head}{note}");
+    }
+}
