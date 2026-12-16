@@ -3,7 +3,9 @@
 # Copyright (C) 2026 NONOS Contributors
 """NoxProofBounty at its edges: a verdict of at most five winners, each
 reason an unmet bounty logs, a credit of one wei, and a seal whose wraps
-are checked and logged juror by juror."""
+are checked and logged juror by juror. The OS form of the seal call
+keeps each wrap in its own place, and refuses as unknown only calldata
+shorter than its 100 byte head."""
 
 import boa
 import pytest
@@ -91,3 +93,21 @@ def test_the_sealed_log_carries_each_wrap_in_its_own_field(w):
         w.b.seal(bid, jid, wraps)
     (log,) = [x for x in w.b.get_logs() if type(x).__name__ == "Sealed"]
     assert (log.wrap0, log.wrap1, log.wrap2, log.wrap3, log.wrap4) == wraps
+
+
+def test_the_os_seal_call_keeps_each_wrap_in_its_own_place(w):
+    bid, poster, _, jid = to_judging(w, sealed=True)
+    drawn(w, jid)
+    _keyed(w, range(5))
+    wraps = [bytes([0xa0 + i]) * 80 for i in range(5)]
+    boa.env.raw_call(w.b.address, sender=poster, data=bk.seal_calldata(bid, jid, wraps))
+    assert w.b.sealOf(jid) == keccak(encode(["bytes[5]"], [wraps]))
+
+
+def test_os_calldata_under_100_bytes_is_an_unknown_function(w):
+    with pytest.raises(Revert) as short:
+        boa.env.raw_call(w.b.address, data=bk.SEAL_BYTES5 + b"\x00" * 95)
+    assert b"no such function" in bytes(short.value.args[0])
+    with pytest.raises(Revert) as head:
+        boa.env.raw_call(w.b.address, data=bk.SEAL_BYTES5 + b"\x00" * 96)
+    assert b"no such function" not in bytes(head.value.args[0] or b"")
