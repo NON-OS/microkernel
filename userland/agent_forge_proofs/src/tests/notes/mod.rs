@@ -29,6 +29,7 @@ mod counted_tests;
 mod cut_tests;
 mod dict_reader_tests;
 mod died_tests;
+mod encoded_tests;
 mod guarded_tests;
 mod handed_tests;
 mod joined_tests;

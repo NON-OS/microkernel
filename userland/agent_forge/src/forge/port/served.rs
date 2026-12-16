@@ -17,6 +17,7 @@
 //! saying nothing when its fault is not there.
 
 mod died;
+mod encoded;
 mod lingered;
 mod pathless;
 mod repeated;
@@ -39,7 +40,8 @@ use crate::tree::Change;
 /// headers, a status the test did not want, a request never answered, and a request
 /// sent twice that wants another answer the second time, and a run that
 /// passed every test and did not end, a thread of the code that died, and a
-/// handler that never reads the path it is asked.
+/// handler that never reads the path it is asked, and text sent where a
+/// socket takes bytes.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -66,4 +68,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &lingered::lingered(changes, report)
         + &died::died(changes, report)
         + &pathless::pathless(changes, report)
+        + &encoded::encoded(changes, report)
 }
