@@ -23,6 +23,12 @@ pub fn skip(path: &Path) -> bool {
         // code is allowed to unwrap: a failing assertion is the point, and
         // this check is about what ships.
         || p.ends_with("/tests.rs")
+        // Programs a suite or a development boot runs to test the system:
+        // guest test programs, the upstream std tests under libtest, and the
+        // std conformance checks of spawn_proof. None is in a release image.
+        || p.contains("/test/")
+        || p.contains("/capsule_std_tests/")
+        || p.contains("/capsule_spawn_proof/")
         // Vendored crates and unmodified upstream program source are third
         // party. They are not held to the NONOS no-panic production standard;
         // the point of vendoring is to build them as published.

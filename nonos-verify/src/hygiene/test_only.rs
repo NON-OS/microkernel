@@ -1,7 +1,7 @@
 // Which Rust source compiles only for tests: every file a `#[cfg(test)] mod`
-// declaration mounts, with the modules under it, and the body of an inline
-// `#[cfg(test)] mod name { ... }`. Test code may unwrap and panic; a failing
-// assertion is the point, and the hygiene check is about what ships.
+// or `#[cfg(feature = "testing")] mod` (dev-dependencies alone turn it on)
+// mounts, with the modules under it, and the body of an inline `#[cfg(test)]
+// mod`. Test code may unwrap and panic; the hygiene check is about what ships.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -29,7 +29,7 @@ fn decls(text: &str) -> Vec<Decl> {
         let (mut test, mut path) = (false, None);
         while i < lines.len() && lines[i].trim_start().starts_with("#[") {
             let t = lines[i].trim();
-            test |= t == "#[cfg(test)]";
+            test |= t == "#[cfg(test)]" || t == "#[cfg(feature = \"testing\")]";
             if let Some(p) = t.strip_prefix("#[path = \"").and_then(|r| r.strip_suffix("\"]")) {
                 path = Some(p.to_string());
             }
