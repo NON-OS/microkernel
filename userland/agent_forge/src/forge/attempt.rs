@@ -45,7 +45,7 @@ pub fn attempt<E: Engine>(
     w: &mut Work<E>,
     i: u16,
     n: u16,
-    told: Option<&str>,
+    (told, heard): (Option<&str>, Option<&str>),
     failed: &mut Failed,
 ) -> Result<Next, ForgeError> {
     let graph = w.graph;
@@ -94,7 +94,7 @@ pub fn attempt<E: Engine>(
     if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
         let bad = unparsed(w, (i, n), &wt, &writes, &change)?;
-        return rewind(w, (i, n, base), Why::Red, red(&change, &applied, &bad, &report, told));
+        return rewind(w, (i, n, base), Why::Red, red(&change, &applied, &bad, &report, heard));
     }
     // Every sealed test passed; what failed, if anything, is that of the tester.
     let evidence = (!report.is_empty()).then_some(report.as_str());

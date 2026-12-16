@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a red attempt failed with the errors the attempt before was
+//! Whether a red attempt failed with the errors an attempt before was
 //! told of, read from the lines of the report that name its errors.
 
 use super::super::stderr::stderr;
@@ -57,10 +57,10 @@ fn errors(report: &str) -> Vec<String> {
         .collect()
 }
 
-/// How what an attempt is told opens when its failure is the one the
+/// How what an attempt is told opens when its failure is the one an
 /// attempt before failed with (`again`, `raiser`): a coder stuck on it is
 /// asked of the larger coder (`steps.rs`).
-pub const SAME: &str = "This is the same error the attempt before failed with";
+pub const SAME: &str = "This is the same error an attempt before failed with";
 
 /// What to add to the report of a red attempt when its errors are all ones the
 /// attempt was already told of: nothing, when any is new or none is named.
@@ -69,7 +69,7 @@ pub fn again(told: Option<&str>, report: &str) -> &'static str {
     let told = told.map(|t| t.lines().map(spaced).collect::<Vec<_>>().join("\n"));
     match told {
         Some(t) if !found.is_empty() && found.iter().all(|e| t.contains(e.as_str())) => {
-            "\nThis is the same error the attempt before failed with: that change did not \
+            "\nThis is the same error an attempt before failed with: that change did not \
              reach its cause. Read the error again and look for its cause somewhere else.\n"
         }
         _ => "",
