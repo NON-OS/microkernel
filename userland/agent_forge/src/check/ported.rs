@@ -21,8 +21,10 @@
 //! model, another question, so a run asked again does not repeat its
 //! answers (benchmark project 41-kv-store, told `srv = 59301` in one run of
 //! a commit and `srv = 39657` in the next, and answered otherwise). A port
-//! is known where the report shows it after a local address or as a local
-//! whose name says port, and then masked wherever it stands.
+//! is known where the report shows it after a local address, as a local
+//! whose name says port, or under the key port of a dict pytest shows
+//! (42-todo-api, `s = {'port': 40171, ...}` in one run and 41889 in the
+//! next), and then masked wherever it stands.
 
 /// `text` with each port it names and each time a server logged masked.
 pub fn ported(text: &str) -> String {
@@ -34,12 +36,15 @@ pub fn ported(text: &str) -> String {
     out
 }
 
-/// The numbers `text` shows as ports: after `127.0.0.1:`, `localhost:` or
-/// `('127.0.0.1', `, or as a local `name = n` whose name holds `port`.
+/// The numbers `text` shows as ports: after `127.0.0.1:`, `localhost:`,
+/// `('127.0.0.1', ` or the key `'port': ` of a dict, or as a local
+/// `name = n` whose name holds `port`.
 fn ports(text: &str) -> Vec<&str> {
     let mut found = Vec::new();
     for line in text.lines() {
-        for host in ["127.0.0.1:", "localhost:", "127.0.0.1', ", "localhost', "] {
+        let hosts =
+            ["127.0.0.1:", "localhost:", "127.0.0.1', ", "localhost', ", "'port': ", "\"port\": "];
+        for host in hosts {
             found.extend(line.match_indices(host).map(|(i, _)| digits(&line[i + host.len()..])));
         }
         let local = line.split_once(" = ").filter(|(name, _)| name.trim().contains("port"));

@@ -40,6 +40,9 @@ fn the_ports_and_the_logged_times_are_masked() {
     let other = report.replace("39657", "42881").replace("14:55:40", "09:01:02");
     assert_eq!(ported(&other), want, "another run is told the same");
     assert_eq!(ported("GET 127.0.0.1:40002/x 40002\n"), "GET 127.0.0.1:<port>/x <port>\n");
+    let keyed = "s = {'port': 40171, 'stop': f}\nj = {\"port\": 40172}\n40171 40172\n";
+    let want = "s = {'port': <port>, 'stop': f}\nj = {\"port\": <port>}\n<port> <port>\n";
+    assert_eq!(ported(keyed), want);
     let unended = "('localhost', 40001) gave 40001";
     assert_eq!(ported(unended), "('localhost', <port>) gave <port>");
     let outcome = Outcome {
