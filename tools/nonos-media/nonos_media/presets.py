@@ -53,7 +53,9 @@ def master():
 
 
 def master_audio():
-    return ["-c:a", "flac", "-ar", "48000", "-sample_fmt", "s32"]
+    # FLAC blocks of 4608 samples, the size older ffmpeg chose at 48 kHz. Newer
+    # ffmpeg takes the frame the filter graph hands over, past the FLAC limit.
+    return ["-c:a", "flac", "-ar", "48000", "-sample_fmt", "s32", "-frame_size", "4608"]
 
 
 def prores4444():
