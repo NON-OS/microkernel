@@ -109,6 +109,9 @@ long __nonos_clock_res(int clk);
 long __nonos_getrusage(int who, struct rusage *ru);
 long __nonos_times(struct tms *t);
 
+/* chown and its forms (chown.c). */
+long __nonos_chown(long n, long a, long b, long c, long d, long e);
+
 /* Service calls (svc.c): look a service up once, then call it. */
 int __nonos_service_port(const char *name, uint32_t *port);
 /* The addresses this process gives names off Direct (names.c). */

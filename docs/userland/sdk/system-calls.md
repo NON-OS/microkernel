@@ -43,7 +43,7 @@ Each row is a refusal of the C library, the errno it answers, and the code that 
 | `setuid`, `setgid` and the calls like them | EPERM | there are no users to become; `getuid` is 1000 | [`sys.c:710-713`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L710-L713 "SYS_setuid") |
 | `setpgid`, `setsid` | EPERM | no process groups or sessions | [`sys.c:716-717`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L717 "SYS_setsid") |
 | `link`, `symlink` and their `at` forms | EPERM | the store has no links | [`fd.c:2128-2132`](../../../userland/nonos_musl/overlay/src/nonos/fd.c#L2128-L2132 "SYS_symlink") |
-| `chown` and its forms | EPERM | there are no owners to change to | [`fd.c:2133-2137`](../../../userland/nonos_musl/overlay/src/nonos/fd.c#L2133-L2137 "SYS_chown") |
+| `chown` and its forms, to an owner or group other than the one every file has | EPERM | there are no owners to change to; the same owner, or -1, is taken | [`chown.c:41-42`](../../../userland/nonos_musl/overlay/src/nonos/chown.c#L41-L42 "EPERM") |
 | a socket other than AF_INET, or of a type other than stream and datagram | EAFNOSUPPORT, ESOCKTNOSUPPORT | the socket layer is IPv4 TCP and UDP | [`sock.c:334-335`](../../../userland/nonos_musl/overlay/src/nonos/sock.c#L334-L335 "ESOCKTNOSUPPORT") |
 | `bind`, `connect`, `listen` on AF_UNIX | EOPNOTSUPP | no Unix-domain namespace: `socketpair` only | [`unix.c:206`](../../../userland/nonos_musl/overlay/src/nonos/unix.c#L206 "socketpair only") |
 | `mmap` of a file | ENODEV | nothing maps a file | [`map.c:75`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L75 "ENODEV") |

@@ -2134,7 +2134,7 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 	case SYS_chown: case SYS_lchown:
 #endif
 	case SYS_fchown: case SYS_fchownat:
-		return -EPERM;      /* there are no owners to change to */
+		return __nonos_chown(n, a, b, c, d, e);
 #ifdef SYS_chmod
 	case SYS_chmod:
 #endif
