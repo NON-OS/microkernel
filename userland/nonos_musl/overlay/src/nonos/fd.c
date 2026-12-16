@@ -290,13 +290,13 @@ static int normalise(const char *in, char out[NONOS_PATH_MAX + 1])
 		if (!*p) break;
 		const char *e = strchr(p, '/');
 		size_t l = e ? (size_t)(e - p) : strlen(p);
-		if (l == 1 && p[0] == '.') {
-		} else if (l == 2 && p[0] == '.' && p[1] == '.') {
-			if (n > 1) {
-				n--;
-				while (n > 1 && buf[n - 1] != '/') n--;
-			}
-		} else {
+		if (l == 2 && p[0] == '.' && p[1] == '.' && n > 1) {
+			buf[n] = 0;
+			int rc = __nonos_dotdot_dir(buf);
+			if (rc) return rc;
+			while (n > 1 && buf[n - 1] != '/') n--;
+			if (n > 1) n--;
+		} else if (!(l == 1 && p[0] == '.') && !(l == 2 && p[0] == '.' && p[1] == '.')) {
 			if (n > 1) buf[n++] = '/';
 			if (n + l >= sizeof buf) return -ENAMETOOLONG;
 			memcpy(buf + n, p, l);
