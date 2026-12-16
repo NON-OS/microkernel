@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Settle drains at start, every six hours, and on op 10:
+//! Settle drains a few minutes after start, every six hours, and on op 10:
 //! only the meter holds vouchers, and after expiry plus GRACE anyone may
 //! close, so a voucher left on the device is the payee's risk.
 
@@ -24,6 +24,10 @@ use super::round::round;
 use crate::settle::Settle;
 
 pub const DRAIN_EVERY_MS: u64 = 6 * 60 * 60 * 1000;
+
+/// A round blocks the inbox on chain reads; held off at boot, so callers
+/// that start with settle are answered first.
+pub const FIRST_DRAIN_MS: i64 = 5 * 60 * 1000;
 
 /// One round on each chain; a chain with nothing owed, or no Settlement,
 /// answers why and is left for the next round.

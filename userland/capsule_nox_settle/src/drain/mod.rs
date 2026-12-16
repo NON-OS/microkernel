@@ -21,4 +21,4 @@ mod round;
 mod timer;
 
 pub use round::round;
-pub use timer::{drain_all, DRAIN_EVERY_MS};
+pub use timer::{drain_all, DRAIN_EVERY_MS, FIRST_DRAIN_MS};

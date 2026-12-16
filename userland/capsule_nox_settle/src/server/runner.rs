@@ -22,7 +22,7 @@ use nonos_settle_proto::{parse_header, status_reply, EINVAL, FLAG_ASYNC, HDR_LEN
 use super::call::Call;
 use super::dispatch::dispatch;
 use super::gate::flags_admitted;
-use crate::drain::{drain_all, DRAIN_EVERY_MS};
+use crate::drain::{drain_all, DRAIN_EVERY_MS, FIRST_DRAIN_MS};
 use crate::settle::Settle;
 
 /// The reply inbox of this capsule (Capsule.mk reply endpoint).
@@ -33,7 +33,7 @@ const MAX_MSG: usize = HDR_LEN + 8 + MAX_RAW_TX;
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let mut settle = Settle::start();
-    let mut next_drain = mk_uptime_ms();
+    let mut next_drain = mk_uptime_ms().saturating_add(FIRST_DRAIN_MS);
     loop {
         if mk_uptime_ms() >= next_drain {
             drain_all(&mut settle);
@@ -41,7 +41,7 @@ pub fn run() -> ! {
         }
         let wait = next_drain.saturating_sub(mk_uptime_ms()).max(1) as u64;
         let mut sender = 0u32;
-        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], wait, &mut sender, None);
+        let n = ipc_recv_from(0, &mut buf, wait, &mut sender, None);
         if n <= 0 {
             continue;
         }
