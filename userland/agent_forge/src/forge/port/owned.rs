@@ -19,7 +19,9 @@
 //! request; an __init__ of its own that takes the server first and sets
 //! self.server hands the handler the socket of the request in its place
 //! (benchmark project 48-notes-api, attempt two of a later run, which was
-//! told instead that self.server starts again on every request). Data the
+//! told instead that self.server starts again on every request; attempt
+//! five of a third run set it with its type named, and attempt six was
+//! told only the AttributeError the server then raised). Data the
 //! __init__ sets on self after that of its base comes too late, as the base
 //! has answered the request by then (41-kv-store, attempts five and six of
 //! a later run, which were told nothing). The files of the coder are read
@@ -84,8 +86,11 @@ fn late(code: &str) -> Option<&str> {
     assigned(code.strip_prefix("self.")?).filter(|name| *name != "server")
 }
 
-/// Whether a line of code sets self.server, not one of its attributes.
+/// Whether a line of code sets self.server, not one of its attributes,
+/// with a type named or not, as `self.server: NotesServer = server`.
 fn sets(code: &str) -> bool {
     let rest = code.strip_prefix("self.server").map(str::trim_start);
+    let rest =
+        rest.map(|r| r.strip_prefix(':').and_then(|t| t.find('=').map(|i| &t[i..])).unwrap_or(r));
     rest.is_some_and(|r| r.starts_with('=') && !r.starts_with("=="))
 }
