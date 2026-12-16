@@ -21,7 +21,9 @@
 //! call that did not raise passes True or False, each written line that
 //! checks for int with isinstance and never names bool is named, under
 //! one telling of why: five lines checked alike in a later run each
-//! carried it whole.
+//! carried it whole. When some read the same, the note says a SEARCH of
+//! one alone is refused: in a third run the coder fixed one such line with
+//! a hunk that matched three, and its last attempt was not applied.
 
 use crate::tree::Change;
 
@@ -32,7 +34,7 @@ const QUOTED: &str = "The call that did not raise";
 /// the call that did not raise passes a bool; nothing otherwise.
 pub fn boolean(changes: &[Change], report: &str) -> String {
     let Some(passed) = passes(report) else { return String::new() };
-    let mut named = Vec::new();
+    let (mut named, mut codes) = (Vec::new(), Vec::new());
     for c in changes.iter().filter(|c| c.path.ends_with(".py") && !c.path.starts_with("tests/")) {
         let Some(after) = c.after.as_deref() else { continue };
         let text = String::from_utf8_lossy(after);
@@ -42,15 +44,24 @@ pub fn boolean(changes: &[Change], report: &str) -> String {
                 continue;
             }
             named.push(format!("In {}, line {n}, `{code}` lets it through", c.path));
+            codes.push(code.to_string());
         }
     }
     if named.is_empty() {
         return String::new();
     }
+    let alike = codes.iter().enumerate().any(|(i, code)| codes[i + 1..].contains(code));
+    let anchor = if alike {
+        " Some of these lines read the same, so a SEARCH of one of them alone matches \
+         several places and is refused: change every line named, each in a hunk that starts \
+         at the def above it, or write the whole file with FILE:."
+    } else {
+        ""
+    };
     format!(
         "\nThe call that did not raise passes {passed}, and bool is a subclass of int in \
          Python, so isinstance({passed}, int) is True. {}. Reject a bool first: \
-         isinstance(p, bool) or not isinstance(p, (int, float)).\n",
+         isinstance(p, bool) or not isinstance(p, (int, float)).{anchor}\n",
         named.join(".\n")
     )
 }

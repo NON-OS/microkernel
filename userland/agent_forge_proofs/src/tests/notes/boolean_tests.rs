@@ -54,6 +54,13 @@ fn an_int_check_a_bool_passes_is_named() {
     assert_eq!(said.matches("subclass of int").count(), 1, "{said}");
     assert_eq!(said.matches("Reject a bool first").count(), 1, "{said}");
     assert!(said.contains("it through.\nIn src/calcrpc/server.py, line 7, `if not all("), "{said}");
+    assert!(!said.contains("read the same"), "{said}");
+    let alike = format!(
+        "{SERVER}    if len(params) != 2 or not all(isinstance(p, (int, float)) for p in \
+         params):\n"
+    );
+    let said = told(&alike, "src/calcrpc/server.py", QUOTED);
+    assert!(said.contains("(int, float)). Some of these lines read the same"), "{said}");
     let false_call = QUOTED.replace("True, 2", "2, False");
     assert!(told(SERVER, "s.py", &false_call).contains("passes False"));
 }
