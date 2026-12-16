@@ -34,6 +34,12 @@ pub struct Bench {
     pub tx: Vec<u8>,
 }
 
+impl Default for Bench {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Bench {
     pub fn new() -> Self {
         let control = vec![0; CONTROL_BYTES / 16];

@@ -34,7 +34,7 @@ fn a_silent_connection_is_closed_at_hello_ms_and_a_speaking_one_never() {
             assert!(!silent_too_long(true, since, now));
         }
     }
-    assert!(HELLO_MS * 6 <= 30_000, "well inside the handshake bound");
+    const { assert!(HELLO_MS * 6 <= 30_000, "well inside the handshake bound") };
 }
 
 #[test]
@@ -45,7 +45,8 @@ fn a_clock_that_steps_back_closes_nothing() {
 #[test]
 fn the_session_asks_every_round_and_counts_the_first_bytes_heard() {
     let run = &SESSION[SESSION.find("fn run(").expect("run")..];
-    let ask = run.find("if crate::hello::silent_too_long(heard, since, clock::now()) {").expect("asked");
+    let ask =
+        run.find("if crate::hello::silent_too_long(heard, since, clock::now()) {").expect("asked");
     let recv = run.find("match net.recv(child, seq) {").expect("the read");
     assert!(ask < recv, "asked before each read");
     let data = &run[run.find("Recv::Data(d) => {").expect("data")..];

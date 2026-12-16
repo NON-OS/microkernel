@@ -37,6 +37,12 @@ pub struct Memory {
     pub tx: Box<[TxDesc; TX_DESC_COUNT]>,
 }
 
+impl Default for Memory {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Memory {
     pub fn new() -> Self {
         Self {

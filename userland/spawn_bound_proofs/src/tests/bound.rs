@@ -38,6 +38,10 @@ fn the_bits_are_the_kernel_s() {
     assert_eq!(C::Network.bit(), NET);
     assert_eq!(C::CoreExec.bit() | C::IPC.bit() | C::Memory.bit(), APP);
     assert_eq!(C::SpawnWindow.bit(), 1 << 24);
+    for c in C::ALL {
+        assert_eq!(C::from_bit(c.bit()), Some(c), "{c:?}");
+    }
+    assert_eq!(C::from_bit(0), None);
 }
 
 #[test]

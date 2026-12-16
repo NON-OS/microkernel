@@ -60,20 +60,6 @@ impl Mem {
         };
     }
 
-    /// `out.len()` bytes from `at`, in one copy.
-    pub fn read_into(&self, at: usize, out: &mut [u8]) {
-        assert!(at + out.len() <= self.len());
-        // SAFETY: inside the allocation, checked above; `out` is the
-        // the slice of the caller, never this memory.
-        unsafe {
-            core::ptr::copy_nonoverlapping(
-                (self.0 as *const u8).add(at),
-                out.as_mut_ptr(),
-                out.len(),
-            )
-        };
-    }
-
     pub fn u16_at(&self, at: usize) -> u16 {
         u16::from_le_bytes([self.get(at), self.get(at + 1)])
     }
