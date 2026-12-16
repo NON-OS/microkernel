@@ -27,10 +27,13 @@ pub const RETOLD: &str = "The attempt before was given the note that starts";
 /// Nothing when no note was told before.
 pub fn retold(told: Option<&str>, notes: &str) -> String {
     let Some(told) = told else { return String::new() };
-    // An edit above the note moves its line number, and it is still the same note.
-    let told = unlined(told);
-    let Some(line) =
-        notes.lines().map(str::trim).find(|l| !l.is_empty() && told.contains(&unlined(l)))
+    // An edit moves the line a note names and rewrites the code it quotes,
+    // and it is still the same note.
+    let told: Vec<String> = told.lines().map(|l| unquoted(&unlined(l))).collect();
+    let Some(line) = notes
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty() && told.iter().any(|t| t.contains(&unquoted(&unlined(l)))))
     else {
         return String::new();
     };
@@ -65,4 +68,12 @@ fn unlined(text: &str) -> String {
         rest = list;
     }
     out + rest
+}
+
+fn unquoted(text: &str) -> String {
+    text.split('`')
+        .enumerate()
+        .map(|(k, part)| if k % 2 == 1 { "" } else { part })
+        .collect::<Vec<_>>()
+        .join("`")
 }
