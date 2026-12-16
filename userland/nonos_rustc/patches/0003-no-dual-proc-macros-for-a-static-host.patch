@@ -1,0 +1,20 @@
+No proc macros built for a static host target.
+
+Bootstrap builds the proc macros of the compiler for the target as well as
+for the build machine when it asks the target for a proc-macro and gets
+one. It asks without crt-static, which it adds to the flags later, so a
+musl host with crt-static passes the question and then fails on the
+first proc macro of the compiler. A static host cannot load a proc macro
+anyway, so only the build machine copy is built there.
+
+--- a/src/bootstrap/src/core/builder/cargo.rs
++++ b/src/bootstrap/src/core/builder/cargo.rs
+@@ -781,7 +781,7 @@
+                     let not_supported = error
+                         .lines()
+                         .any(|line| line.contains("unsupported crate type `proc-macro`"));
+-                    if !not_supported {
++                    if !not_supported && self.crt_static(target) != Some(true) {
+                         cargo.arg("-Zdual-proc-macros");
+                         rustflags.arg("-Zdual-proc-macros");
+                     }
