@@ -6039,10 +6039,12 @@ unset suites_out
 # A drive whose `until` step times out leaves every CPU registers and the
 # code at the PC of each one behind, read from that CPU; an unplug step pulls a
 # device out or fails the run; a drive filmed (--record) stops ffmpeg, then
-# QEMU, then Xvfb, and the steps of the tutorial are all steps it knows
+# QEMU, then Xvfb, and the steps of the tutorial are all steps it knows; a
+# glide ends on its point, and a film takes the size the guest is drawn at
 # (tools/nonos_drive).
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
-    nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files) 2>&1)"; then
+    nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files \
+    nonos_drive.test_glide nonos_drive.test_screen) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

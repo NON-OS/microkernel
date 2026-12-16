@@ -309,6 +309,8 @@ let
       "-m unittest discover -s tools/nonos_linux_sources -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_office_roundtrip -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/doc_inventory -p 'test_*.py'"
+      "-m unittest discover -s tools/doc_style -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qemu -t tools -p 'test_*.py'"
       # The Go patch series applies in order on the files it creates.
       "-m unittest discover -s tools/nonos_go_patches -t tools -p 'test_*.py'"
