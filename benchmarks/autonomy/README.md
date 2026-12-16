@@ -242,3 +242,9 @@ three pytest warnings filled the end of the report that is kept, and the failed 
 Two changes came from reading this run and are not in this build: pytest warnings told ahead of
 the failures (be531e094, for 47) and an import counted only when it binds the name (64e86b861,
 for 49, whose note on a variable never set was skipped at attempt three).
+
+A second run on build f6cb81c9d, which holds both, finished 1 of 10 (`forge` SHA-256
+45e5ffbf6b22f9af97ceb8ab54c039358382fd4079037c3c5ad889b9a11a25ad; `results.jsonl` SHA-256
+b9014e1f15230c4476133ed267e0f07d5053cc0aaed3046d8a7227f2cece96e7; 250,847 tokens). 41 shipped
+again; 44 passed every check at attempt five but left its threads running, and did not finish.
+One project either way is within what a single run of ten can show.
