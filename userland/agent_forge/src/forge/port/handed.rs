@@ -25,8 +25,11 @@
 //! attempts five to seven of a later run, each told only that the line
 //! raised. A start_server that makes the handler itself, as
 //! `server = MessageHandler()`, gets none of the three: 45-message-board,
-//! attempt three of a later run, told nothing. Named when the report holds the TypeError of that call. The
-//! files of the coder are read as text, never run.
+//! attempt three of a later run, told nothing. A handler whose __init__
+//! passes `server=` on to the __init__ of its base names it twice as well:
+//! 43-url-shortener, attempt five of a later run, and the attempt after it
+//! was told nothing. Named when the report holds the TypeError of that
+//! call. The files of the coder are read as text, never run.
 
 use super::super::handler::handler;
 use crate::tree::Change;
@@ -50,7 +53,22 @@ pub fn handed(changes: &[Change], report: &str) -> String {
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
         let classes: Vec<String> = text.lines().filter_map(handler).collect();
-        for (code, n) in text.lines().map(str::trim).zip(1..) {
+        let mut inside = None;
+        for (line, n) in text.lines().zip(1..) {
+            let code = line.trim();
+            if line.starts_with("class ") {
+                inside = handler(line);
+            }
+            if let Some(class) = inside.as_ref().filter(|_| twice && passes(code)) {
+                out.push_str(&format!(
+                    "\nIn {}, line {n}, `{code}` hands server to the __init__ of the base of \
+                     {class} a second time ({TWICE}): the server makes each {class} as \
+                     {class}(request, client_address, server), so *args holds the server \
+                     already. Pass on what the server gives and nothing more, as \
+                     super().__init__(*args, **kwargs), and read the data from self.server.\n",
+                    c.path
+                ));
+            }
             let Some(class) = classes.iter().find(|k| code.contains(&format!("{k}("))) else {
                 continue;
             };
@@ -85,4 +103,9 @@ fn before<'a>(code: &'a str, class: &str) -> Option<&'a str> {
     let (first, _) = args.split_once('*')?;
     let first = first.trim().trim_end_matches(',').trim();
     (!first.is_empty()).then_some(first)
+}
+
+/// Whether a line passes `server=` on to the __init__ of the base.
+fn passes(code: &str) -> bool {
+    code.starts_with("super().__init__(") && code.contains("server=")
 }
