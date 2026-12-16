@@ -1,20 +1,20 @@
-src/arch/aarch64/psci/error/kind.rs:36
+src/arch/aarch64/psci/error/kind.rs:38
 src/arch/cpu_random/read.rs:19
 src/arch/cpu_random/read.rs:20
-src/arch/paging/descriptor/mod.rs:44
+src/arch/paging/descriptor/mod.rs:47
 src/arch/port_io/mod.rs:36
 src/arch/riscv64/sbi/error/methods.rs:26
 src/arch/x86_64/acpi/error_strings.rs:41
 src/arch/x86_64/acpi/error_strings.rs:45
+src/arch/x86_64/boot/error_convert.rs:29
 src/arch/x86_64/boot/error_convert.rs:30
 src/arch/x86_64/boot/error_convert.rs:31
 src/arch/x86_64/boot/error_convert.rs:32
-src/arch/x86_64/boot/error_convert.rs:33
+src/arch/x86_64/boot/error_convert.rs:34
 src/arch/x86_64/boot/error_convert.rs:35
-src/arch/x86_64/boot/error_convert.rs:36
+src/arch/x86_64/boot/error_convert.rs:50
 src/arch/x86_64/boot/error_convert.rs:51
 src/arch/x86_64/boot/error_convert.rs:52
-src/arch/x86_64/boot/error_convert.rs:53
 src/arch/x86_64/cpu/error.rs:43
 src/arch/x86_64/cpu/error.rs:46
 src/arch/x86_64/cpu/error.rs:51
@@ -23,19 +23,25 @@ src/arch/x86_64/interrupt/apic/error.rs:42
 src/arch/x86_64/interrupt/apic/plan.rs:237
 src/arch/x86_64/paging/tagged_tlb.rs:33
 src/arch/x86_64/paging/tagged_tlb.rs:37
+src/arch/x86_64/smm/error.rs:17
+# The SMM error set names a CPU vendor with no SMM protection; nothing raises it.
 src/arch/x86_64/smm/error.rs:43
 src/arch/x86_64/time/tsc/error.rs:50
 src/arch/x86_64/uefi/constants/status.rs:150
 src/arch/x86_64/uefi/error/display.rs:73
 src/arch/x86_64/uefi/error/impls.rs:50
 src/crypto/asymmetric/alg_id/types.rs:29
+src/crypto/asymmetric/alg_id/verify.rs:19
+# Only ML-DSA-65 verifies; ML-DSA-44 and ML-DSA-87 are named and refused.
 src/crypto/asymmetric/alg_id/verify.rs:45
-src/drivers/pci/error.rs:189
-src/drivers/pci/error.rs:190
-src/drivers/pci/error.rs:208
-src/drivers/pci/error.rs:212
+src/drivers/pci/error_display.rs:72
+src/drivers/pci/error_display.rs:73
+src/drivers/pci/error_display.rs:91
+src/drivers/pci/error_display.rs:95
+src/elf/errors/types/display.rs:17
 src/elf/errors/types/display.rs:26
-src/elf/errors/types/strings.rs:38
+# The ELF loader names the relocation type it refuses to apply.
+src/elf/errors/types/display.rs:67
 src/fs/cryptoblock/error.rs:25
 src/fs/cryptoblock/map_block.rs:26
 src/hardware/ahci_capsule/error.rs:26
@@ -46,6 +52,8 @@ src/hardware/block_device/map_virtio.rs:32
 src/hardware/broker/irq/riscv64/mod.rs:22
 src/hardware/broker/irq/riscv64/wait.rs:17
 src/hardware/broker/mod.rs:58
+src/hardware/inventory/state.rs:17
+# The lowest support state the hardware inventory can give a device; nothing sets it.
 src/hardware/inventory/state.rs:23
 src/hardware/nvme_capsule/client/capacity.rs:29
 src/hardware/nvme_capsule/client/layout.rs:47
@@ -55,12 +63,18 @@ src/hardware/nvme_capsule/client/status_map.rs:30
 src/hardware/nvme_capsule/error.rs:26
 src/hardware/virtio_blk_capsule/client/flush.rs:19
 src/hardware/virtio_blk_capsule/error.rs:30
+src/interrupts/handlers/exceptions/device/handle_fpu_emulation.rs:17
+# #NM with CR0.EM set: no x87 emulation; a user group gets SIGILL, the kernel halts.
 src/interrupts/handlers/exceptions/device/handle_fpu_emulation.rs:23
 src/interrupts/idt/table_irqs.rs:21
 src/interrupts/idt/table_ist.rs:32
 src/interrupts/timer/heartbeat/input_activity_bars.rs:24
 src/memory/mmu/error/display.rs:33
 src/memory/mmu/error/methods.rs:26
+# The contiguous run allocator takes AllocFlags::HIGH alone and refuses other flags.
+src/memory/phys/error/display.rs:43
+# The contiguous run allocator takes AllocFlags::HIGH alone and refuses other flags.
+src/memory/phys/error/methods.rs:39
 src/security/quantum/pqc/pq_ops.rs:45
 src/security/quantum/pqc/pq_ops.rs:62
 src/security/quantum/pqc/pq_ops.rs:75
@@ -71,12 +85,16 @@ src/smp/init/ap_identity.rs:38
 src/smp/init/start.rs:27
 src/smp/percpu/layout.rs:29
 src/smp/percpu/layout.rs:32
-src/smp/percpu/operations.rs:40
+src/smp/percpu/operations/storage.rs:32
 src/syscall/microkernel/pio/mod.rs:19
 src/syscall/microkernel/pio/mod.rs:47
 src/syscall/microkernel/pio/mod.rs:49
 src/syscall/microkernel/store_errno.rs:37
 src/syscall/microkernel/tpm_owner.rs:112
+# A tokenizer other than gpt2 with qwen2 pre-tokenizing is refused with its names.
+userland/agent_tokens/src/vocab.rs:32
+# A tokenizer other than gpt2 with qwen2 pre-tokenizing is refused with its names.
+userland/agent_tokens/src/vocab.rs:59
 userland/capsule_audio_player/src/decode/wav_pcm.rs:52
 userland/capsule_browser/src/browser/fetch/render_response.rs:37
 userland/capsule_browser/src/browser/fetch/unsupported_content.rs:24
@@ -108,38 +126,22 @@ userland/capsule_driver_xhci/src/error/reason.rs:28
 userland/capsule_image_codec/src/server/handlers/decode_sized.rs:47
 userland/capsule_image_codec/src/server/handlers/decode_sized.rs:77
 userland/capsule_image_viewer/src/viewer/decode_op.rs:21
+# sched_setattr with utilization clamps answers EOPNOTSUPP, as Linux built without uclamp does.
+userland/capsule_linux/src/linux/call/sched/attr.rs:31
+# sched_setattr with utilization clamps answers EOPNOTSUPP, as Linux built without uclamp does.
+userland/capsule_linux/src/linux/call/sched/attr_word.rs:38
+# sched_setattr with utilization clamps answers EOPNOTSUPP, as Linux built without uclamp does.
+userland/capsule_linux/src/linux/call/sched/attr_word.rs:84
 userland/capsule_net_anon/src/directory/consensus/protocols.rs:51
 userland/capsule_net_anon/src/directory/consensus/protocols.rs:56
 userland/capsule_recon_probe/src/audit.rs:9
 userland/capsule_recon_probe/src/audit.rs:15
-userland/capsule_recon_probe/src/audit.rs:127
-userland/capsule_recon_probe/src/audit.rs:159
+userland/capsule_recon_probe/src/audit.rs:123
+userland/capsule_recon_probe/src/audit.rs:152
 userland/capsule_recon_probe/src/bersaglio.rs:84
 userland/capsule_recon_probe/src/bersaglio.rs:102
 userland/capsule_recon_probe/src/firma.rs:149
-userland/capsule_recon_probe/src/sonda.rs:70
-userland/capsule_spawn_proof/src/parent.rs:424
-userland/capsule_spawn_proof/src/parent.rs:473
-userland/capsule_spawn_proof/src/parent.rs:530
-userland/capsule_spawn_proof/src/parent.rs:532
-userland/capsule_spawn_proof/src/parent.rs:549
-userland/capsule_spawn_proof/src/parent.rs:550
-userland/capsule_spawn_proof/src/parent.rs:553
-userland/capsule_spawn_proof/src/parent.rs:554
-userland/capsule_spawn_proof/src/parent.rs:557
-userland/capsule_spawn_proof/src/parent.rs:558
-userland/capsule_spawn_proof/src/parent.rs:562
-userland/capsule_spawn_proof/src/parent.rs:566
-userland/capsule_spawn_proof/src/parent.rs:568
-userland/capsule_spawn_proof/src/parent.rs:593
-userland/capsule_spawn_proof/src/parent.rs:594
-userland/capsule_spawn_proof/src/parent.rs:597
-userland/capsule_spawn_proof/src/parent.rs:617
-userland/capsule_spawn_proof/src/parent.rs:618
-userland/capsule_std_tests/src/create_dir_all_bare.rs:35
-userland/capsule_std_tests/src/process_spawning.rs:9
-userland/capsule_std_tests/src/run-time-detect.rs:190
-userland/capsule_std_tests/src/switch-stdout.rs:54
+userland/capsule_recon_probe/src/sonda.rs:71
 userland/capsule_terminal/src/command/builtin/git/merge.rs:93
 userland/capsule_terminal/src/command/builtin/git/merge.rs:95
 userland/capsule_terminal/src/command/builtin/git/origin.rs:71
@@ -170,8 +172,8 @@ userland/nonos_git/src/remote/fetch_branch.rs:95
 userland/nonos_git/src/remote/fetch_error.rs:30
 userland/nonos_hd/src/lib.rs:21
 userland/nonos_qjs/build.rs:4
-userland/nonos_qjs/build.rs:23
-userland/nonos_qjs/build.rs:98
+userland/nonos_qjs/build.rs:26
+userland/nonos_qjs/build.rs:102
 userland/nonos_qjs/src/lib.rs:26
 userland/nonos_wifi_client/src/driver/join_text.rs:31
 userland/nonos_wifi_client/src/driver/stage_kind.rs:66
@@ -323,9 +325,9 @@ userland/vendor/socket2-shim/src/options.rs:82
 userland/vendor/socket2-shim/src/options.rs:99
 userland/vendor/socket2-shim/src/options.rs:102
 userland/vendor/socket2-shim/src/options.rs:105
-userland/vendor/socket2-shim/src/sk.rs:65
-userland/vendor/socket2-shim/src/sk.rs:66
-userland/vendor/socket2-shim/src/sk.rs:128
+userland/vendor/socket2-shim/src/sk.rs:74
+userland/vendor/socket2-shim/src/sk.rs:75
+userland/vendor/socket2-shim/src/sk.rs:137
 userland/vendor/socket2-shim/src/socket.rs:43
 userland/vendor/socket2-shim/src/socket.rs:48
 userland/vendor/socket2-shim/src/socket.rs:205
