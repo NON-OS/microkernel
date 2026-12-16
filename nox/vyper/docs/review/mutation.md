@@ -26,6 +26,17 @@ Run on 2026-12-14 and 2026-12-15 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox
 | `src/bond_state.vy` | NoxMachineBond | `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_topup_warmup.py`, `test_bond_reward.py`, `test_bond_draw.py`, `test_bond_tpm.py`, `test_tpm_challenge.py`, `test_bond_register_sender.py`, `test_bond_ek_generation.py`, `test_bond_seat_record.py`, the `test_bond_*_edges.py` files, the jury count and panel files | 198 | 32 | 4 | 155 of 162 |
 | `src/bond_draw.vy` | NoxMachineBond | `test_bond_draw.py`, `test_bond_draw_edges.py`, `test_bond.py`, `test_bond_calls.py`, `test_bond_seat.py`, `test_bond_topup_warmup.py`, `test_bond_seat_edges.py`, `test_bond_slash_edges.py`, `test_bond_exit_edges.py`, `test_jury.py`, `test_jury_calls.py`, the jury count and panel files | 102 | 22 | 12 | 62 of 68 |
 | `src/bond_blake3.vy` | NoxQuoteCheck | `test_bond_blake3.py`, `test_bond_tpm.py` | 391 | 160 | 16 | 209 of 215 |
+| `src/NoxMachineBond.vy` | NoxMachineBond | the bond files, `test_bond_state_edges.py`, `test_bond_seat_record.py`, `test_bond_draw_edges.py`, `test_tpm_challenge.py`, `test_jury_count.py`, `test_jury_panel_edges.py` | 32 | 2 | 2 | 28 of 28 |
+| `src/NoxWorkSettlement.vy` | NoxWorkSettlement | the settlement files | 5 | 0 | 2 | 2 of 3 |
+| `src/NoxChunkEscrow.vy` | NoxChunkEscrow | `test_escrow.py`, `test_escrow_pins.py`, `test_escrow_invariant.py`, `test_escrow_edges.py` | 73 | 4 | 5 | 63 of 64 |
+| `src/NoxDepositForwarder.vy` | NoxDepositForwarder | `test_escrow.py`, `test_autonomy.py`, `test_deploy_privilege.py` | 2 | 0 | 0 | 2 of 2 |
+| `src/NoxJury.vy` | NoxJury | the jury files, `test_disputes.py` | 3 | 1 | 0 | 2 of 2 |
+| `src/NoxProofBounty.vy` | NoxProofBounty | `test_bounty.py`, `test_proof_edges.py`, `test_differential_bounty.py` | 35 | 8 | 0 | 27 of 27 |
+| `src/NoxProofAnchor.vy` | NoxProofAnchor | `test_proof_anchor.py` | 5 | 0 | 0 | 5 of 5 |
+| `src/NoxQuoteCheck.vy` | NoxQuoteCheck | `test_bond_tpm.py`, `test_bond_blake3.py`, `test_bond.py` | 14 | 1 | 1 | 12 of 12 |
+| `src/NoxReleaseRegistry.vy` | NoxReleaseRegistry | the registry files, `test_proof_anchor.py` | 5 | 0 | 0 | 5 of 5 |
+| `src/NoxListingRegistry.vy` | NoxListingRegistry | `test_listing_registry.py`, `test_listing_edges.py`, `test_listing_invariant.py`, `test_orders.py` | 18 | 2 | 2 | 13 of 14 |
+| `src/NoxTpmChallenge.vy` | NoxTpmChallenge | `test_tpm_challenge.py`, `test_tpm_edges.py`, `test_tpm_audit.py`, `test_tpm_key_moves.py` | 5 | 0 | 0 | 5 of 5 |
 | `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
 | `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
 | `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
@@ -101,6 +112,7 @@ The equivalent and surviving mutants, each read by hand:
 | `bond_blake3.vy:157`, `Bytes[1088]` to 1089 in `_le32` | an internal bound every caller already meets |
 | `bond_blake3.vy:171`, the block loop bound 16 to 17 | 1024 bytes are at most 16 blocks |
 | `bond_blake3.vy:180`, `n > 64 * b` to `>=` | at equality both branches give a block length of 0 |
+| `NoxWorkSettlement.vy:118`, `NoxChunkEscrow.vy:491`, `NoxListingRegistry.vy:169`, the extensions `DynArray[uint256, 1]` to 2 in `eip712Domain` | the array returned is always empty, which encodes the same under either bound |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -157,6 +169,9 @@ it:
 | `bond_state.vy:244` to `:291` | `test_bond_state_edges.py`: solvency short by one wei of any owed part, the reward a top up pays, a top up at the second the warmup ends, the warming bond an exit clears |
 | `bond_state.vy:317`, `:320`, `:328`, `:344` | `test_bond_seat_record.py`: no seat reserved in a new epoch, a second touch in an epoch, bond owed to a seat and seat debt counted as held |
 | `bond_draw.vy:28`, `:141`, `:175`, `:198`, `:200` | `test_bond_draw_edges.py`: a write seen from the first block of the next epoch, every target over a tree with an empty slot and the last slot, a removal outside the tree, a genesis machine that exits |
+| `NoxTpmChallenge.vy:78` to `:82` | `test_a_credit_is_withdrawn_whole_and_only_once` |
+| `NoxChunkEscrow.vy:204`, `:345` | `test_escrow_edges.py`: an order of one wei, a release refused at the last second of the dispute window |
+| `NoxProofBounty.vy:114`, `:119` | `test_proof_edges.py`: the OS seal call with five distinct wraps, calldata of 99 and 100 bytes |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -194,6 +209,9 @@ The class counts of `bond_draw.vy` and the draw weight of
 the run. The fuzzed draw model picked random targets and so never one
 on a slot boundary, where `:198` and `:200` differ.
 
-Not run: the external functions written in the contract files
-themselves, the shielded pool modules (`shield_*.vy`) and the STARK
-verifier (`v4_*.vy`), which releases no funds until SC-7 closes.
+The contract files themselves were run on 2026-12-16. No test
+withdrew credit from the TPM challenge until then.
+
+Not run: the shielded pool (`NoxShieldPool.vy`, `shield_*.vy`) and the
+STARK verifier (`NoxV4*.vy`, `v4_*.vy`), which releases no funds until
+SC-7 closes.
