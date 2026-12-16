@@ -14,15 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The catalogue with a listing selected, one with gates refused, and an
-//! empty catalogue, each drawn at the scale of a 1080p, 1440p and 2160p
-//! panel (5, 6 and 8 quarters, as the shell picks them).
+//! The catalogue with a listing selected, one with gates refused, an empty
+//! catalogue, and a review being written, each drawn at the scale of a
+//! 1080p, 1440p and 2160p panel (5, 6 and 8 quarters, as the shell picks
+//! them).
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_market_proto::bond_code::BondCode;
 use nonos_market_proto::{App, Readiness};
 use nonos_toolkit::design::scale::{scale, set_scale};
+use store_screen_proofs::store::draft::Draft;
 use store_screen_proofs::store::listing::Listing;
+use store_screen_proofs::store::progress::Progress;
 use store_screen_proofs::store::state::State;
 use store_screen_proofs::store::ui::frame;
 use store_screen_proofs::store::ui::metrics::{WIN_H, WIN_W};
@@ -72,6 +75,15 @@ fn catalogue(selected: usize) -> State {
     s
 }
 
+/// The installed calculator with a review being written: four stars, words.
+fn reviewing() -> State {
+    let mut s = catalogue(0);
+    s.listings[0].progress = Progress::Installed;
+    let text = b"Fast, and it keeps nothing once closed.".to_vec();
+    s.draft = Some(Draft { listing: s.listings[0].id.clone(), stars: Some(4), text });
+    s
+}
+
 fn shot(state: &mut State, quarters: u32) -> Shot {
     set_scale(quarters);
     let (w, h) = (scale().px(WIN_W), scale().px(WIN_H));
@@ -88,5 +100,6 @@ fn the_agora_window_matches_its_goldens_at_each_scale() {
         check("store_01_ready", &shot(&mut catalogue(0), q));
         check("store_02_refused", &shot(&mut catalogue(1), q));
         check("store_03_empty", &shot(&mut State::new(), q));
+        check("store_04_review", &shot(&mut reviewing(), q));
     }
 }
