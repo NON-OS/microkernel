@@ -13,6 +13,7 @@ it excuses) and fails on any other drift.
 | Capsule | Sealed | Capsule.mk | Why |
 |---|---|---|---|
 | browser | `0x183d` / `0x100` | `0x187d` / `0x100` | FileSystem, for downloads |
+| nsh-attest | `0x80000079` / `0x100` | `0x8000080000079` / `0x100` | Enrol, for the EK, its certificate, the AK and credential activation |
 
 ## Capsules with no trust set
 

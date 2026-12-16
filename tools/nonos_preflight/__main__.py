@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 # capsule, or an entry that no longer matches, fails.
 PENDING = {
     "browser": ((0x183D, 0x100), (0x187D, 0x100), "FileSystem added"),
+    "nsh-attest": ((0x80000079, 0x100), (0x8000080000079, 0x100), "Enrol added"),
 }
 
 
