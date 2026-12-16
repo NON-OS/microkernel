@@ -57,13 +57,13 @@ pub(crate) const fn k(id: u8, contract: Contract, calls: &'static [(&'static str
 pub const KINDS: [Kind; 32] = join(&FIRST, &WORK);
 
 const fn join(a: &[Kind; 24], b: &[Kind; 8]) -> [Kind; 32] {
-    let mut out = [a[0]; 32];
-    let mut i = 0;
-    while i < 32 {
-        out[i] = if i < 24 { a[i] } else { b[i - 24] };
-        i += 1;
-    }
-    out
+    let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23] =
+        *a;
+    let [b0, b1, b2, b3, b4, b5, b6, b7] = *b;
+    [
+        a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
+        a20, a21, a22, a23, b0, b1, b2, b3, b4, b5, b6, b7,
+    ]
 }
 
 const FIRST: [Kind; 24] = [

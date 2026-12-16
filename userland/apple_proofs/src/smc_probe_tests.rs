@@ -38,7 +38,7 @@ fn the_smc_names_its_shared_buffer() {
     let model = Model::new(16);
     boot(&model);
     model.to_ap.borrow_mut().push_back((0x2_3fe0_4000, u64::from(ENDPOINT)));
-    let p = probe(&model, || false).ok().expect("probed");
+    let p = probe(&model, || false).expect("probed");
     assert_eq!(p.shmem, 0x2_3fe0_4000);
     assert_eq!(p.buffers.count, 1);
     assert_eq!(

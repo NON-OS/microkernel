@@ -26,7 +26,7 @@ use super::defs::MAX_DEVICES;
 /// that record bar 0 is no longer an MMIO window with a size.
 pub fn claimed_base(device_id: u64) -> Option<u64> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     let listed = usize::try_from(n).ok()?;
     let own = buf.iter().take(listed).find(|r| r.device_id == device_id)?;
     let bar = own.bars[0];

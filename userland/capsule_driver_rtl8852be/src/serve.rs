@@ -26,8 +26,7 @@ const NET_CORE: &[u8] = b"net.core";
 /// net.core is followed.
 fn net_core_pid() -> Option<u32> {
     let mut pid = 0u32;
-    let found =
-        service_lookup_into(&NET_CORE, None, Some(&mut pid));
+    let found = service_lookup_into(NET_CORE, None, Some(&mut pid));
     (found >= 0 && pid != 0).then_some(pid)
 }
 

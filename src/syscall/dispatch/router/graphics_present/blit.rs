@@ -125,7 +125,7 @@ pub(super) fn blit(
             // both multiples of four).
             if fb.packing != crate::kernel_core::init::framebuffer::Packing::Bgrx {
                 for px in bounce.0[..chunk].chunks_exact_mut(4) {
-                    fb.packing.from_bgra(px);
+                    fb.packing.repack_bgra(px);
                 }
             }
             let dst_off = dst_row_off + copied;

@@ -44,7 +44,7 @@ pub fn connect(port: u32, dst: [u8; 4], dst_port: u16) -> Result<u32, u16> {
 }
 
 /// A connection off a listener, and its peer when net.core names it.
-pub fn accept(port: u32, handle: u32) -> Result<(u32, Option<([u8; 4], u16)>), u16> {
+pub fn accept(port: u32, handle: u32) -> Result<(u32, Option<crate::protocol::Peer>), u16> {
     let mut out = [0u8; 10];
     let n = call(port, MAGIC, ACCEPT, &handle.to_le_bytes(), &mut out)?;
     crate::protocol::read_accept(&out[..n.min(out.len())]).ok_or(4)

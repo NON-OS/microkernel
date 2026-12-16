@@ -95,5 +95,5 @@ fn decimal(line: &mut Vec<u8>, mut n: u32) {
 }
 
 fn say(line: &[u8]) {
-    let _ = nonos_libc::slice::bytes::debug_line(&line);
+    let _ = nonos_libc::slice::bytes::debug_line(line);
 }

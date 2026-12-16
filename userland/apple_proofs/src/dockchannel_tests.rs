@@ -60,7 +60,7 @@ fn bytes_go_out_in_order_and_never_past_the_room() {
     *m.room.borrow_mut() = 0x1000;
     assert_eq!(c.send(&msg[10..]), 13);
     assert_eq!(*m.out.borrow(), msg);
-    assert_eq!(c.send(&msg), 0x80.min(23), "never more than the FIFO's size");
+    assert_eq!(c.send(&msg), 23, "never more than the FIFO's size");
     assert!(Channel::new(&m, 0).is_none());
 }
 

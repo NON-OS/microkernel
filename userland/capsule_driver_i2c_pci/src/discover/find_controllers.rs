@@ -24,7 +24,7 @@ use super::found::Found;
 /// so the caller probes each rather than committing to the first.
 pub fn find_controllers(out: &mut [Found]) -> usize {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return 0;
     }

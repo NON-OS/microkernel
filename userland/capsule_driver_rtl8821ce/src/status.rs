@@ -30,7 +30,7 @@
 const DEBUG: bool = false;
 
 pub fn line(msg: &[u8]) {
-    let _ = nonos_libc::slice::bytes::debug_line(&msg);
+    let _ = nonos_libc::slice::bytes::debug_line(msg);
 }
 
 /// A verbose debug line, emitted only when `DEBUG` is on.

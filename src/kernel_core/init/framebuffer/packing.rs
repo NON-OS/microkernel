@@ -58,7 +58,7 @@ impl Packing {
     /// A surface pixel, B,G,R,A in memory, rewritten in place as this
     /// packing scans it out: as it is for BGRX, red and blue exchanged for
     /// RGBX (its fourth byte kept, as before), repacked for XRGB2101010.
-    pub(crate) fn from_bgra(self, px: &mut [u8]) {
+    pub(crate) fn repack_bgra(self, px: &mut [u8]) {
         if px.len() != 4 {
             return;
         }

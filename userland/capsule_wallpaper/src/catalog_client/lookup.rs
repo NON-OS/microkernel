@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use nonos_libc::slice::service::service_lookup_into;
 
 use super::proto::SERVICE_NAME;
 
 pub fn lookup_catalog() -> Option<u32> {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SERVICE_NAME, Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE_NAME, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return None;
     }

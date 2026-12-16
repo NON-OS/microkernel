@@ -34,10 +34,7 @@ pub fn send(sender: u32, req: &Request, answer: Result<usize, i32>, tx: &mut [u8
     let Ok(head) = <&mut [u8; HDR_LEN + STATUS_LEN]>::try_from(head) else { return 0 };
     encode_reply(head, req, status, body as u32);
     let Some(frame) = tx.get(..len) else { return 0 };
-    let _ = if sender == 0 {
-        ipc_send(KERNEL_REPLY_ENDPOINT, &frame)
-    } else {
-        ipc_reply(sender, &frame)
-    };
+    let _ =
+        if sender == 0 { ipc_send(KERNEL_REPLY_ENDPOINT, frame) } else { ipc_reply(sender, frame) };
     len
 }

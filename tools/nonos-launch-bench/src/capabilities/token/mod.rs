@@ -23,5 +23,10 @@ pub mod types;
 #[path = "../../../../../src/capabilities/token/material.rs"]
 pub mod material;
 
+/// A token the kernel signs and verifies at all (material.rs).
+pub(crate) fn has_expiry_word(tok: &types::CapabilityToken) -> bool {
+    material::expiry_has_word(tok)
+}
+
 /// The MAC check of the kernel under the key of the bench, for `allowlist::for_token`.
 pub(crate) use crate::gate::verify_token;

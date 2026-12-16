@@ -24,7 +24,10 @@ impl Chan {
     pub const fn new(five: bool, ch: u8) -> Option<Chan> {
         let ok = match five {
             false => ch >= 1 && ch <= 14,
-            true => matches!(ch, 36..=64 | 100..=144) && ch % 4 == 0 || matches!(ch, 149..=177) && ch % 4 == 1,
+            true => {
+                matches!(ch, 36..=64 | 100..=144) && ch.is_multiple_of(4)
+                    || matches!(ch, 149..=177) && ch % 4 == 1
+            }
         };
         if ok {
             Some(Chan { five, ch })

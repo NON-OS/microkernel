@@ -91,5 +91,5 @@ fn covered(scene: &Scene, a: Around, src: &Source) -> Area {
 }
 
 fn say(line: &[u8]) {
-    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+    let _ = nonos_libc::slice::bytes::debug_line(line);
 }

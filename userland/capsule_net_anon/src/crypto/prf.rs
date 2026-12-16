@@ -26,8 +26,7 @@ use super::CryptoError;
 /// HMAC-SHA256 with the pool doing the work. ntor calls this three times per
 /// handshake under three different keys, which is why it takes the key first.
 pub fn hmac_sha256(key: &[u8], data: &[u8], out: &mut [u8; 32]) -> Result<(), CryptoError> {
-    let n =
-        hmac_sha256_into(&key, &data, out);
+    let n = hmac_sha256_into(key, data, out);
     if n == out.len() as i64 {
         Ok(())
     } else {

@@ -24,7 +24,7 @@ impl WdtRegs for &Model {
         }
     }
     fn write32(&self, offset: u64, value: u32) {
-        assert!(offset < WINDOW_LEN && offset >= 0x10, "outside WD1");
+        assert!((0x10..WINDOW_LEN).contains(&offset), "outside WD1");
         self.log.borrow_mut().push(('w', offset, value));
     }
 }

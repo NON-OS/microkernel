@@ -24,7 +24,7 @@ use crate::error::{Result, RtsxError};
 
 pub fn emit(line: &mut Line) {
     let bytes = line.finish();
-    let _ = debug_line(&bytes);
+    let _ = debug_line(bytes);
 }
 
 /// "rtsx: <what>: <error name>", for a step that stopped.

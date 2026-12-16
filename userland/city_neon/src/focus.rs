@@ -64,9 +64,8 @@ pub fn blend_row(
     row: &mut Vec<u32>,
 ) {
     soft.row(y, 2, w, row);
-    for x in 0..w {
-        let i = y * w + x;
-        out[i] = 0xFF00_0000 | mix(out[i] & 0x00FF_FFFF, row[x], k);
+    for (o, &r) in out[y * w..(y + 1) * w].iter_mut().zip(&row[..w]) {
+        *o = 0xFF00_0000 | mix(*o & 0x00FF_FFFF, r, k);
     }
 }
 

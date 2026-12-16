@@ -19,6 +19,9 @@
 //! endian (NKA-2026-143). A reader that takes the handle alone reads the
 //! first four bytes, as before; an answer of four bytes names no peer.
 
+/// The IPv4 address and port of the far end of an accepted connection.
+pub type Peer = ([u8; 4], u16);
+
 /// The bytes of an ACCEPT answer for `handle` and its peer.
 pub fn accept_body(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
     let mut out = [0u8; 10];
@@ -30,7 +33,7 @@ pub fn accept_body(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
 
 /// The handle and, when the answer carries one, the peer of an ACCEPT
 /// answer body; None when it is shorter than a handle.
-pub fn read_accept(body: &[u8]) -> Option<(u32, Option<([u8; 4], u16)>)> {
+pub fn read_accept(body: &[u8]) -> Option<(u32, Option<Peer>)> {
     let handle = u32::from_le_bytes(body.get(..4)?.try_into().ok()?);
     let peer =
         body.get(4..10).map(|p| ([p[0], p[1], p[2], p[3]], u16::from_le_bytes([p[4], p[5]])));

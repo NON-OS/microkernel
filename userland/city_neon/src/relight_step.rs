@@ -39,19 +39,24 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
     // The lists of the frame, their room kept from the frame before (Scratch).
     let Scratch { mut dirty, mut changed, mut tight, mut wide, mut moved } =
         core::mem::take(&mut l.scratch);
-    (dirty.clear(), changed.clear(), tight.clear(), wide.clear(), moved.clear());
+    dirty.clear();
+    changed.clear();
+    tight.clear();
+    wide.clear();
+    moved.clear();
     dirty.resize(w * h, false);
     let mut rows = alloc::vec![false; h];
     for y in (0..h).filter(|&y| !same_row(g, &l.g, y)) {
         rows[y] = true;
-        for i in y * w..(y + 1) * w {
+        for (x, d) in dirty[y * w..(y + 1) * w].iter_mut().enumerate() {
+            let i = y * w + x;
             let same = g.albedo[i] == l.g.albedo[i]
                 && g.emit[i] == l.g.emit[i]
                 && g.depth[i] == l.g.depth[i]
                 && g.kind[i] == l.g.kind[i]
                 && g.lift[i] == l.g.lift[i];
             if !same {
-                dirty[i] = true;
+                *d = true;
                 changed.push(i);
             }
         }

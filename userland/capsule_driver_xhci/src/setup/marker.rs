@@ -15,5 +15,5 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) fn marker(msg: &'static [u8]) {
-    let _ = nonos_libc::slice::bytes::debug_line(msg.as_ref());
+    let _ = nonos_libc::slice::bytes::debug_line(msg);
 }
