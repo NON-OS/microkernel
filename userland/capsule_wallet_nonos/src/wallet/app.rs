@@ -68,3 +68,9 @@ impl Wallet {
         }
     }
 }
+
+impl Default for Wallet {
+    fn default() -> Self {
+        Self::new()
+    }
+}
