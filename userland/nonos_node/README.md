@@ -156,7 +156,7 @@ What the 111 failures of the poll build come from:
 | `fork` is ENOSYS, and `uv_spawn` forks and execs | 47: `spawn_*`, `ipc_*`, `fork_*`, `stdio_over_pipes`, `kill`, `process_ref` and others | NONOS starts signed capsules only (MkProcSpawn behind `posix_spawn`); libuv has no `posix_spawn` path on Linux |
 | a name for an AF_UNIX socket is EOPNOTSUPP | 22: `pipe_*`, `ipc_send_recv_*`, `shutdown_close_pipe`, `udp_send_unix`, `handle_fileno` | NONOS has no Unix-domain namespace between programs |
 | no file watcher in the poll build | 19: `fs_event_*`, `fork_fs_events_*` | the Linux build asks inotify, which has no case |
-| `link`, `symlink`, `chown` and `fchown` are EPERM | 7: `fs_link`, `fs_symlink`, `fs_lutime`, `fs_chown`, `fs_copyfile`, `fs_file_loop`, `fs_fstat_st_dev` | the store has no links and no owners |
+| `link` and `symlink` are EPERM, as `chown` and `fchown` were when this was run | 7: `fs_link`, `fs_symlink`, `fs_lutime`, `fs_chown`, `fs_copyfile`, `fs_file_loop`, `fs_fstat_st_dev` | the store has no links and no owners |
 | the poll build serves no file times, process title or multicast, and tells no file from a socket | 8: `fs_futime`, `fs_utime`, `fs_utime_round`, `platform_output`, `process_title`, `udp_multicast_join`, `poll_bad_fdtype`, `poll_multiple_handles` | the Linux build |
 | no case: `setpriority`, `sched_getparam`; `prctl` is EINVAL; AF_NETLINK is refused | 5: `process_priority`, `thread_priority`, `thread_name`, `thread_name_threadpool`, `ip6_addr_link_local` | listed below |
 | the host, not NONOS: no route gives ECONNREFUSED here; one test dies with no message | 3: `tcp_close_while_connecting`, `tcp_connect_timeout`, `loop_init_oom` | a booted run |
@@ -178,7 +178,7 @@ The Linux build passes 366 of 507, and its 115 failures are:
 | `fork` is ENOSYS | 47, the same as above |
 | a name for an AF_UNIX socket is EOPNOTSUPP | 24: the 22 above, `pipe_getsockname_abstract`, `pipe_getsockname_autobind` |
 | `inotify_init1` has no case | 19: `fs_event_*`, `fork_fs_events_*`, `queue_foreach_delete` |
-| `link`, `symlink`, `chown` and `fchown` are EPERM | 14: the 7 above, each also in its `_iouring` form |
+| `link` and `symlink` are EPERM, as `chown` and `fchown` were when this was run | 14: the 7 above, each also in its `_iouring` form |
 | no case: `setpriority`, `sched_getparam`, `sched_setaffinity`, `recvmmsg`; `prctl` is EINVAL | 6: `process_priority`, `thread_priority`, `thread_affinity`, `udp_mmsg`, `thread_name`, `thread_name_threadpool` |
 | a socket of AF_NETLINK or AF_INET6 is EAFNOSUPPORT | 3: `ip6_addr_link_local`, `platform_output`, `udp_recvmsg_unreachable_error6` |
 | the host, not NONOS | 2: `tcp_close_while_connecting`, `tcp_connect_timeout` |
@@ -323,8 +323,9 @@ one after the other, and judges it as tools/test.py in the Node tree judges a pr
 `process.versions.v8`, the jitless check and the subset.
 
 The rule keeps tests that watch files, make links or change owners. The C
-library has no case for `inotify_init1`, and `link`, `symlink`, `chown` and
-`fchown` are EPERM (see libuv above), so those tests are predicted to fail;
+library has no case for `inotify_init1`, `link` and `symlink` are EPERM, and
+`chown` and `fchown` to another owner are EPERM (see libuv above), so those
+tests are predicted to fail;
 the list does not mark which they are.
 
 ## What is not built

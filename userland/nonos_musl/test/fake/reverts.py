@@ -26,6 +26,7 @@ from reverts_statx import STATX_FIXES
 from reverts_crt import CRT_REVERTS
 from reverts_spawn import SPAWN_REVERTS
 from reverts_cputime import CPU_TIME
+from reverts_chown import CHOWN_REVERTS
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -35,8 +36,7 @@ SIG = "src/nonos/sig.c"
 SIGC = "src/nonos/sig_calls.h"
 SYS = "src/nonos/sys.c"
 ASYNC = "src/nonos/cancel_async.c"
-UNIX = "src/nonos/unix.c"
-POLL = "src/nonos/poll.c"
+UNIX, POLL = "src/nonos/unix.c", "src/nonos/poll.c"
 LOCKS = "src/nonos/locks.c"
 SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
@@ -558,7 +558,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME
+REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 
