@@ -22,18 +22,18 @@ use crate::calls::timeval::timeval_ms;
 
 #[test]
 fn seconds_and_microseconds_become_milliseconds() {
-    assert_eq!(timeval_ms(0, 0), Ok(0));
-    assert_eq!(timeval_ms(1, 999_999), Ok(1_999));
-    assert_eq!(timeval_ms(1_700_000_000, 250_000), Ok(1_700_000_000_250));
+    assert_eq!(timeval_ms(0, 0), Some(0));
+    assert_eq!(timeval_ms(1, 999_999), Some(1_999));
+    assert_eq!(timeval_ms(1_700_000_000, 250_000), Some(1_700_000_000_250));
 }
 
 #[test]
 fn a_million_microseconds_or_more_is_refused() {
-    assert_eq!(timeval_ms(5, 1_000_000), Err(()));
-    assert_eq!(timeval_ms(5, u64::MAX), Err(()));
+    assert_eq!(timeval_ms(5, 1_000_000), None);
+    assert_eq!(timeval_ms(5, u64::MAX), None);
 }
 
 #[test]
 fn a_time_past_the_range_saturates_rather_than_wraps() {
-    assert_eq!(timeval_ms(u64::MAX, 0), Ok(u64::MAX));
+    assert_eq!(timeval_ms(u64::MAX, 0), Some(u64::MAX));
 }

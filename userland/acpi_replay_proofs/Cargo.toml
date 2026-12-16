@@ -28,3 +28,8 @@ nonos_aml = { path = "../nonos_aml" }
 # budget meets the frames of the capsule.
 [profile.dev]
 opt-level = 3
+
+# The DMAR walk it mounts is extracted, and keeps the comparisons the
+# extracted model is proved against.
+[lints.clippy]
+manual_range_contains = "allow"

@@ -36,7 +36,9 @@ pub(super) const TS: u64 = W + 0x10;
 /// A family whose guest holds words W, W+4 and W+8, each 0, and at V one
 /// waiter for each `(val, word, flags)`.
 pub(super) fn family(waiters: &[(u64, u64, u64)]) -> Family {
-    (set_gone(Vec::new()), take_replies(), set_now(1000, 0));
+    set_gone(Vec::new());
+    take_replies();
+    set_now(1000, 0);
     let mut mem = vec![0u8; 0x20];
     for (val, word, flags) in waiters {
         mem.extend([val.to_le_bytes(), word.to_le_bytes(), flags.to_le_bytes()].concat());
@@ -110,9 +112,11 @@ fn the_deadline_is_absolute_on_the_clock_named() {
     let spec = [1u64.to_le_bytes(), 2_000_000u64.to_le_bytes()].concat();
     f.guests[0].mem[0x10..0x20].copy_from_slice(&spec);
     assert_eq!(waitv(&mut f, 1, [V, 1, 0, TS, 1, 0]), None, "1002 ms, monotonic");
-    (set_now(1001, 0), f.settle_futex());
+    set_now(1001, 0);
+    f.settle_futex();
     assert!(take_replies().is_empty());
-    (set_now(1002, 0), f.settle_futex());
+    set_now(1002, 0);
+    f.settle_futex();
     assert_eq!(take_replies(), [(1, fail(ETIMEDOUT))]);
     assert!(f.guests[0].waits.is_empty());
     assert_eq!(waitv(&mut f, 1, [V, 1, 0, TS, 1, 0]), Some(-ETIMEDOUT), "already passed");

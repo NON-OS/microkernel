@@ -59,8 +59,7 @@ pub use made::view::Proc;
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]
 pub mod memfd_seal_rules;
-#[path = "../../../../capsule_linux/src/linux/file/made/proc/mounts/table.rs"]
-pub mod mounts;
+pub use made::proc::mounts;
 /* What openat asks for, and the flags open and openat2 refuse. */
 pub mod open;
 #[cfg(test)]

@@ -21,7 +21,6 @@ mod lifecycle_subscribe;
 mod window_close;
 mod window_open;
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_libc::ipc_call;
@@ -49,7 +48,7 @@ pub fn healthcheck(port: u32, request_id: u32) -> Result<i32, &'static str> {
     tx.extend_from_slice(&0u16.to_le_bytes());
     tx.extend_from_slice(&request_id.to_le_bytes());
     tx.extend_from_slice(&0u32.to_le_bytes());
-    let mut rx = vec![0u8; HDR_LEN + STATUS_LEN];
+    let mut rx = [0u8; HDR_LEN + STATUS_LEN];
     let rc = ipc_call(port as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err("wm call failed");

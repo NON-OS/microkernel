@@ -49,7 +49,7 @@ pub fn linux_decode(uaddr: u64, op: u64, uaddr2: u64, val3: u64) -> Result<Cmd, 
         _ => return Err(ENOSYS),
     };
     let both = matches!(got, Cmd::Requeue { .. });
-    match uaddr % 4 != 0 || both && uaddr2 % 4 != 0 {
+    match !uaddr.is_multiple_of(4) || both && !uaddr2.is_multiple_of(4) {
         true => Err(EINVAL),
         false => Ok(got),
     }

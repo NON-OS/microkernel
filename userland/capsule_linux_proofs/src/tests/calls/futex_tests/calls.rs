@@ -36,7 +36,9 @@ const WAIT_BITSET: u64 = 9;
 const WAKE_BITSET: u64 = 10;
 
 fn family() -> Family {
-    (set_gone(Vec::new()), take_replies(), set_now(1000, 0));
+    set_gone(Vec::new());
+    take_replies();
+    set_now(1000, 0);
     Family { guests: vec![Guest { base: W, mem: vec![0; 0x20], ..Guest::default() }] }
 }
 
@@ -66,9 +68,11 @@ fn a_timeout_ends_the_wait_at_its_deadline_not_before() {
     let spec = [0u64.to_le_bytes(), 1_500_000u64.to_le_bytes()].concat();
     f.guests[0].mem[0x10..0x20].copy_from_slice(&spec);
     assert_eq!(call(&mut f, 1, [W, WAIT, 0, TS, 0, 0]), None, "1.5 ms from 1000 ms");
-    (set_now(1001, 0), f.settle_futex());
+    set_now(1001, 0);
+    f.settle_futex();
     assert!(take_replies().is_empty(), "1001 ms is before the deadline");
-    (set_now(1002, 0), f.settle_futex());
+    set_now(1002, 0);
+    f.settle_futex();
     assert_eq!(take_replies(), [(1, fail(ETIMEDOUT))]);
     assert!(f.guests[0].waits.is_empty() && f.guests[0].futex_until.is_empty());
 }

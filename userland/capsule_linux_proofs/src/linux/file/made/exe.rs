@@ -16,7 +16,4 @@
 
 //! What a process runs, as /proc reads it (made/exe/shape.rs).
 
-#[path = "../../../../../capsule_linux/src/linux/file/made/exe/shape.rs"]
-mod shape;
-
-pub use shape::Exe;
+pub use crate::linux::file::exe::shape::Exe;

@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"policy";
@@ -39,7 +37,7 @@ pub enum Read {
 pub fn clock_24h(port_slot: &mut u32) -> Read {
     if *port_slot == 0 {
         let mut port = 0u32;
-        let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
+        let rc = service_lookup_into(SERVICE, Some(&mut port), None);
         if rc < 0 || port == 0 {
             return Read::Absent;
         }

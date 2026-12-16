@@ -38,7 +38,7 @@ const LATER: [i64; 7] = [14, 2, 36, 9, 20, 18, 40];
 fn absolute(p: &[u8]) -> Vec<u8> {
     let names = p.split(|b| *b == b'/').filter(|n| !n.is_empty() && *n != b"." && *n != b"..");
     let out: Vec<u8> = names.flat_map(|n| [&b"/"[..], n].concat()).collect();
-    out.is_empty().then(|| b"/".to_vec()).unwrap_or(out)
+    Some(out).filter(|o| !o.is_empty()).unwrap_or_else(|| b"/".to_vec())
 }
 
 fn under(p: &[u8], base: &[u8]) -> bool {

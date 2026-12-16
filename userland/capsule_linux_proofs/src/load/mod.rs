@@ -23,8 +23,7 @@
  * quota on the private directories.
  */
 
-#[path = "../../../capsule_linux/src/linux/file/system/declared/mod.rs"]
-pub mod declared;
+pub use crate::linux::file::declared;
 
 #[path = "../../../capsule_linux/src/linux/file/system/load/mod.rs"]
 pub mod load;

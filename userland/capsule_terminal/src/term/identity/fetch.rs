@@ -33,7 +33,7 @@ const RX_LEN: usize = HDR_LEN + 64;
 pub fn string(field: Field, out: &mut [u8]) -> Option<usize> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(&POLICY_SERVICE_NAME, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(POLICY_SERVICE_NAME, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return None;
     }

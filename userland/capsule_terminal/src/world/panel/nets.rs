@@ -32,7 +32,7 @@ const WAIT_MS: u64 = 40;
 /// The reply body to `op` of `(service, magic, op)`, or why there is none.
 pub(crate) fn ask((service, magic, op): Ask) -> Result<[u8; 16], &'static str> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(service, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return Err("not running");
     }

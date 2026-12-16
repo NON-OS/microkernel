@@ -14,12 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::service::mmap_fresh, mk_munmap};
+use nonos_libc::{mk_munmap, slice::service::mmap_fresh};
 
 use crate::compositor_client;
 
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 
 pub struct Overlay {
     pub width: u32,

@@ -19,8 +19,7 @@ use nonos_libc::slice::service::service_lookup_into;
 pub(super) fn lookup_port(name: &[u8]) -> Result<u32, &'static str> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc =
-        service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(name, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return Err("service not announced");
     }

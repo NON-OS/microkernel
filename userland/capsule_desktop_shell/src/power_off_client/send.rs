@@ -18,8 +18,6 @@
 //! only the answer of the router makes (state/power_off.rs), so nothing in the
 //! shell can reach the call without one.
 
-use core::ptr;
-
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::frame::{heard, request, Heard, HDR_LEN, SERVICE};
@@ -39,7 +37,7 @@ pub enum Sent {
 
 pub fn send(_go: Confirmed, request_id: u32) -> Sent {
     let mut port = 0u32;
-    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE, Some(&mut port), None);
     if rc < 0 || port == 0 {
         return Sent::Missing;
     }

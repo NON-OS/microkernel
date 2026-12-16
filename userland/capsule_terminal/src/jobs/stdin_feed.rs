@@ -49,7 +49,7 @@ impl StdinQueue {
             // An empty message is the end of input (stdin_end.rs).
             let taken = match msg.is_empty() {
                 true => super::stdin_end::hand_end(pid),
-                false => proc_input(pid as u64, &msg) > 0,
+                false => proc_input(pid as u64, msg) > 0,
             };
             if !taken {
                 return;

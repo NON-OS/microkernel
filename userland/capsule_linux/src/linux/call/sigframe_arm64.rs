@@ -47,11 +47,11 @@ fn word(b: &[u8], at: usize) -> Option<u64> {
 }
 
 /// The frame record address and bytes, the frame address and bytes, and
-/// the registers that enter the handler. `None` if the stack is too low.
-pub fn build(
-    regs: &[u64; WORDS],
-    e: &Entry,
-) -> Option<(u64, [u8; 16], u64, Vec<u8>, [u64; WORDS])> {
+/// the registers that enter the handler.
+pub type Built = (u64, [u8; 16], u64, Vec<u8>, [u64; WORDS]);
+
+/// `None` if the stack is too low.
+pub fn build(regs: &[u64; WORDS], e: &Entry) -> Option<Built> {
     let top = e.alt_top.unwrap_or(regs[SP]);
     let record = top.checked_sub(RECORD_SIZE)? & !15;
     let frame = record.checked_sub(FRAME_SIZE as u64)? & !15;
