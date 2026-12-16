@@ -13,3 +13,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+# The AML walk it mounts is extracted, and keeps the explicit matches the
+# extracted model is proved against.
+[lints.clippy]
+question_mark = "allow"

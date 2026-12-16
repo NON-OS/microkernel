@@ -65,7 +65,7 @@ fn an_asked_address_is_used_only_when_aligned_inside_and_clear() {
     let mut m = memory();
     assert_eq!(m.give(1, 0x1000, Some(0x8_0000)), Some(0x8_0000), "rounded to one run");
     assert_eq!(m.runs().next().unwrap().len, RUN);
-    for bad in [0x8_1000, 0x8_0000, 0xff_c000, 0x100_0000, u64::MAX & !(RUN - 1), 0] {
+    for bad in [0x8_1000, 0x8_0000, 0xff_c000, 0x100_0000, !(RUN - 1), 0] {
         let got = m.give(2, 0x8000, Some(bad)).unwrap();
         assert_ne!(got, bad, "{bad:#x} taken");
     }

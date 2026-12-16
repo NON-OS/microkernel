@@ -28,6 +28,12 @@ pub struct Ring {
     ring: RxRing,
 }
 
+impl Default for Ring {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Ring {
     pub fn new() -> Self {
         let mut desc = Box::new([RxDesc::default(); RX_DESC_COUNT]);

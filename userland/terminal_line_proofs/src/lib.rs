@@ -62,7 +62,7 @@ pub use network::{
     direct_gate, direct_only, exchange_wait, git_ask, offline_gate, with_credential,
 };
 pub use paint::{ansi, box_arms, fetch_arch, fetch_banner, shade};
-pub use shell::{parse, redirect, statements, suggest, tool_admit};
+pub use shell::{open_name, parse, redirect, statements, suggest, tool_admit};
 
 // The themes of the terminal, System worked out from the OS theme, and the
 // ground a search match takes in each, by the names the proofs use.

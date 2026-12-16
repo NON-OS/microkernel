@@ -54,6 +54,9 @@ fn ct_eq_64(a: &[u8; 64], b: &[u8; 64]) -> bool {
 }
 
 pub(crate) fn verify_token(t: &CapabilityToken) -> bool {
+    if !crate::capabilities::token::has_expiry_word(t) {
+        return false;
+    }
     let mat = token_material(t, caps_to_bits(&t.permissions));
     ct_eq_64(&mac64(&KEY, &mat), &t.signature)
 }

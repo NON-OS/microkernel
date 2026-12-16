@@ -40,7 +40,7 @@ fn the_views_one_lying_host_could_turn_into_a_loss() {
 #[test]
 fn two_hosts_agree_only_byte_for_byte() {
     let word = [7u8; 64].to_vec();
-    assert_eq!(agreed(&word, &[word.clone()]), Ok(()));
+    assert_eq!(agreed(&word, std::slice::from_ref(&word)), Ok(()));
     let mut other = word.clone();
     other[63] ^= 1;
     assert_eq!(agreed(&word, &[other]), Err(EIO), "one bit off");

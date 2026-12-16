@@ -28,6 +28,7 @@ pub mod ascii;
 pub mod ascii_face;
 pub mod ascii_letters;
 pub mod ascii_over;
+pub mod ascii_present;
 pub mod avatar;
 pub mod bloom;
 mod box_blur;

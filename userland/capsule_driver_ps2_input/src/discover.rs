@@ -35,7 +35,7 @@ pub fn find_ps2_aux() -> Option<Found> {
 }
 fn find_platform(vendor: u16, device: u16, require_bar: bool) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return None;
     }

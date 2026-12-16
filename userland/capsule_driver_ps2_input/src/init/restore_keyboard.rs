@@ -34,5 +34,5 @@ pub fn restore_keyboard(grant_id: u64) {
     } else {
         b"[driver_ps2] keyboard port could not be turned back on: controller busy\n"
     };
-    let _ = debug_line_if_held(&line);
+    let _ = debug_line_if_held(line);
 }

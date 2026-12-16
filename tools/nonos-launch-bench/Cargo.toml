@@ -46,3 +46,13 @@ debug = false
 [features]
 nonos-dev-attest = []
 nonos-syscall-token-mac-every-call = []
+
+# The kernel code it mounts keeps its own names, and the capability core
+# the shape the extracted Lean model is proved against: its signatures,
+# explicit matches and constructors.
+[lints.clippy]
+new_without_default = "allow"
+ptr_arg = "allow"
+question_mark = "allow"
+too_many_arguments = "allow"
+upper_case_acronyms = "allow"

@@ -50,7 +50,7 @@ pub fn reinit_mouse(ctx: &mut Context) {
             }
         }
     };
-    let _ = debug_line_if_held(&line);
+    let _ = debug_line_if_held(line);
 }
 
 /// The aux port off and the keyboard port on, as when the mouse fails at

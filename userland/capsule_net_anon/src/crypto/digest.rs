@@ -26,7 +26,7 @@ const ALGO_SHA256: u64 = 1;
 
 pub fn sha256(data: &[u8]) -> Result<[u8; 32], CryptoError> {
     let mut out = [0u8; 32];
-    let n = hash_into(ALGO_SHA256, &data, &mut out[..]);
+    let n = hash_into(ALGO_SHA256, data, &mut out[..]);
     if n == out.len() as i64 {
         Ok(out)
     } else {

@@ -56,7 +56,7 @@ impl Mux {
                 }
             };
             if let Standing::Held { .. } = self.share.auth.judge(slot, value, config.as_deref()) {
-                let _ = debug_line(HELD.as_ref());
+                let _ = debug_line(HELD);
             }
         }
         match auth(self) {

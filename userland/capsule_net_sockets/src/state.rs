@@ -77,7 +77,7 @@ pub fn discover() -> bool {
 fn lookup(name: &[u8]) -> Result<(u32, u32), ()> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
+    if service_lookup_into(name, Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
         return Err(());
     }
     Ok((port, pid))

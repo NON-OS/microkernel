@@ -50,7 +50,8 @@ impl Still {
             Some(mut g) if whole => {
                 g.clear();
                 let mut owner = core::mem::take(&mut self.owner);
-                (owner.clear(), owner.resize(w * h, 0));
+                owner.clear();
+                owner.resize(w * h, 0);
                 (g, owner)
             }
             g => {

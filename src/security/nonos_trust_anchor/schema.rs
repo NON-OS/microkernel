@@ -60,7 +60,7 @@ pub struct NonosTrustAnchorPolicy {
 
 impl NonosTrustAnchorPolicy {
     pub fn cert_serial_revoked(&self, serial: u64) -> bool {
-        self.revoked_cert_serials.iter().any(|&s| s == serial)
+        self.revoked_cert_serials.contains(&serial)
     }
 
     pub fn nonos_id_revoked(&self, id: &[u8; NONOS_ID_LEN]) -> bool {

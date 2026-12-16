@@ -59,3 +59,6 @@ pub mod crypto {
         }
     }
 }
+
+#[cfg(test)]
+mod ed25519_codec_tests;

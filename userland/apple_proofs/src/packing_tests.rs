@@ -41,14 +41,14 @@ fn colours_pack_as_each_panel_scans_them() {
         0x3fcf_f3fc,
         "white: each field's top 8 bits"
     );
-    assert_eq!(Packing::Xrgb2101010.pack(0x1ff_ff_ff), 0x3fcf_f3fc, "nothing above 24 bits counts");
+    assert_eq!(Packing::Xrgb2101010.pack(0x01ff_ffff), 0x3fcf_f3fc, "nothing above 24 bits counts");
 }
 
 #[test]
 fn a_surface_pixel_is_repacked_as_before_or_to_ten_bits() {
     for p in [Packing::Bgrx, Packing::Rgbx, Packing::Xrgb2101010] {
         let mut px = [0x56, 0x34, 0x12, 0x99];
-        p.from_bgra(&mut px);
+        p.repack_bgra(&mut px);
         let want = match p {
             Packing::Bgrx => [0x56, 0x34, 0x12, 0x99],
             Packing::Rgbx => [0x12, 0x34, 0x56, 0x99],
@@ -57,7 +57,7 @@ fn a_surface_pixel_is_repacked_as_before_or_to_ten_bits() {
         assert_eq!(px, want, "{p:?}");
     }
     let mut short = [1u8, 2, 3];
-    Packing::Rgbx.from_bgra(&mut short);
+    Packing::Rgbx.repack_bgra(&mut short);
     assert_eq!(short, [1, 2, 3], "only a whole pixel is repacked");
 }
 
