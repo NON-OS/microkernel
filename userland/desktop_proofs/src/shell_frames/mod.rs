@@ -22,6 +22,10 @@
 #[path = "../../../capsule_desktop_shell/src/render/whole_frame.rs"]
 pub mod whole_frame;
 
+// How far the shell's heap may grow: a back frame each for desk and chrome.
+#[path = "../../../capsule_desktop_shell/src/heap_size.rs"]
+pub mod shell_heap_size;
+
 // What became of the desk's frame and the chrome's once shown, and whether a
 // damage commit is owed after them.
 #[path = "../../../capsule_desktop_shell/src/render/changed_rows.rs"]

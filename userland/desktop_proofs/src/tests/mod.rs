@@ -58,6 +58,7 @@ mod round_stroke_tests;
 mod says_tests;
 mod scene_parse_tests;
 mod shadow_reach_tests;
+mod shell_heap_tests;
 mod shell_scale_tests;
 mod store_word_tests;
 mod system_key_tests;
