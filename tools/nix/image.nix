@@ -114,10 +114,7 @@ let
     lib.concatMapStrings (e: ''
       mkdir -p ${e.dir}/target/${e.target}/release
       cp ${(capsuleSet cfg).${e.slug}}/${e.bin} ${e.dir}/target/${e.target}/release/${e.bin}
-      ${lib.optionalString (e.prebuilt != "") ''
-        mkdir -p $(dirname ${e.prebuilt})
-        cp ${(capsuleSet cfg).${e.slug}}/${e.bin} ${e.prebuilt}
-      ''}
+      ${lib.optionalString (e.prebuilt != "") "mkdir -p $(dirname ${e.prebuilt}) && cp ${(capsuleSet cfg).${e.slug}}/${e.bin} ${e.prebuilt}"}
     '') (embedded cfg);
 
   # A configuration nonos.toml cannot have yet fails when it is built, saying
@@ -167,6 +164,9 @@ let
       buildStd = true;
       nativeBuildInputs = [ llvm.clang-unwrapped llvm.llvm gitShim ];
       script = ''
+        # named_go.rs compiles in the pack of go-test, which no capsule piece
+        # carries: staged for the object of a blobs kernel too.
+        ${lib.optionalString (builtins.elem "nonos-capsule-go-test" cfg.enabled) "mkdir -p target/upstream-go-test && cp -r ${capsules.upstream.go-test}/pack target/upstream-go-test/pack"}
         ${lib.optionalString (!object) ''
           ${lib.optionalString (!kernelReady cfg) ''
             echo "the kernel embeds the trust set of every capsule it ships, and the tree has none for: ${toString (unsealed cfg)}; the seal writes it (tools/nix/README.md, Seal)" >&2
