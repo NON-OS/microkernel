@@ -20,7 +20,7 @@ CAPSULE_REQUIRED_CAPS    := 0x1000187d
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_wallet_nonos
 
-CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.anon net.dns net.sockets net.socks5 nonos.shield nox_settle payment policy power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.* clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.anon net.dns net.sockets net.socks5 nonos.shield nox_probe nox_settle payment policy power tool.tokei vfs_pool wm
 # Direct, the route that leaves in the clear, and the network Local dev chain
 # (P5): the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := dev-chain,direct-route

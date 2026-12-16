@@ -22,5 +22,6 @@ CAPSULE_REQUIRED_CAPS      := 0x19
 # A development test: only a development seal enrolls it, and its files reach
 # the store of only a development image.
 CAPSULE_DEV_ONLY           := 1
+CAPSULE_IPC_PEERS          := vfs_pool
 
 include nonos-mk/capsule.mk
