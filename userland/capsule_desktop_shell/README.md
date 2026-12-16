@@ -199,7 +199,7 @@ crypto cap.
 
 ## Runtime lifecycle
 
-1. `_start` initializes heap.
+1. `_start` initializes the heap, with room for a back frame each for the desk and the chrome at 4K (`src/heap_size.rs`).
 2. `setup::prime::run()`:
    - `peers::resolve()` finds the compositor, input router, wm and
      wallpaper, and the market if it is there.

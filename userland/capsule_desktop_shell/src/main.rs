@@ -24,6 +24,7 @@ mod bench;
 mod bench_line;
 mod compositor_client;
 mod frametime;
+mod heap_size;
 mod input_router_client;
 mod installer_client;
 mod keyring_client;
@@ -40,13 +41,13 @@ mod wait_for_setup;
 mod wallpaper_client;
 mod wm_client;
 
-use nonos_libc::{heap_init, mk_exit};
+use nonos_libc::{heap_init_sized, mk_exit};
 
 /// # Safety
 /// The kernel enters here once, on the capsule's own fresh stack.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
-    if heap_init().is_err() {
+    if heap_init_sized(heap_size::SHELL_HEAP).is_err() {
         mk_exit(1);
     }
     bench::began();
