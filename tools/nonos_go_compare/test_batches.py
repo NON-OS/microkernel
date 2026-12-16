@@ -8,14 +8,15 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNNER = Path("userland/nonos_go/test-std.sh")
 GO_TESTS = RUNNER.parent / "gotests.py"
-NIX = """#!/usr/bin/env python3
-import os
+# The interpreter running the test, by path: a build sandbox has no /usr/bin/env.
+NIX = f"#!{sys.executable}\n" + """import os
 from pathlib import Path
 import re
 import sys
