@@ -36,7 +36,7 @@ src/crypto/random_api/platform.rs 2
 src/crypto/util/constant_time/barriers.rs 1
     GAP: LFENCE serialize barrier. Elsewhere: riscv64 emits no barrier; aarch64 has own branch (ISB)
 
-src/drivers/pci/config/mod.rs 4
+src/drivers/pci/config/mod.rs 3
     extended config via ACPI MCFG (extended*.rs). Elsewhere: nothing: absent; callers (AER, ACS)
     also x86-gated
 
@@ -151,8 +151,9 @@ src/kernel_core/process_spawn/pending_stack_free.rs 4
     a dead process's kernel stack given back to the buddy allocator. Elsewhere: aarch64
     frees its stack window slot (arch::aarch64::mmu::free_thread_stack)
 
-src/lib.rs 1
-    build guard: non-x86 needs preview feature. Elsewhere: compile_error unless nonos-arch-preview
+src/lib.rs 2
+    build guard: non-x86 needs preview feature, and unsafe_op_in_unsafe_fn allowed in the
+    preview arch code. Elsewhere: compile_error unless nonos-arch-preview
 
 src/memory/addr/mod.rs 1
     conversions to x86_64-crate address types. Elsewhere: nothing: not needed off x86
@@ -175,6 +176,10 @@ src/memory/iommu/backend.rs 5
 
 src/memory/iommu/mod.rs 2
     block_faulted/note_fault re-exports. Elsewhere: nothing: absent; callers also x86-gated
+
+src/memory/iommu/no_iommu_stop.rs 1
+    the IOMMU stop screen with no backend summary. Elsewhere: aarch64 adds the DART backend
+    summary
 
 src/memory/layout/constants/regions.rs 1
     the 256 GiB direct map. Elsewhere: aarch64's runs to 64 TiB, as Apple's RAM starts at
@@ -199,10 +204,16 @@ src/memory/paging/manager/api/mapping_in_asid.rs 2
 src/memory/paging/manager/api/page_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
+src/memory/paging/manager/api/relro_in_asid.rs 2
+    IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
+
 src/memory/paging/manager/api/span_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
 src/memory/paging/manager/api/span_protect_in_asid.rs 2
+    IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
+
+src/memory/paging/manager/api/span_reprotect_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
 src/memory/paging/manager/api/with_page_in_asid.rs 2
@@ -261,26 +272,27 @@ src/process/userspace/mod.rs 6
     iretq/sysret entry, its return paths (ret_paths), FS/GS base. Elsewhere: aarch64/riscv64
     user entry in arch context
 
-src/security/hardening/memory_sanitization/erase.rs 2
-    asm scrub routine. Elsewhere: fallback volatile byte loop (slower)
-
 src/security/hardening/memory_sanitization/mod.rs 1
-    asm scrub module. Elsewhere: nothing: absent; erase.rs falls back
+    asm scrub module. Elsewhere: nothing: absent; zero.rs falls back
 
 src/security/hardening/memory_sanitization/primitives.rs 1
     GAP: MFENCE after scrub. Elsewhere: compiler fence only; needs dmb/fence
 
+src/security/hardening/memory_sanitization/zero.rs 3
+    asm scrub routine for secure_zero. Elsewhere: fallback volatile byte loop (slower)
+
 src/security/hardening/mod.rs 2
     Spectre/MDS/IBRS mitigations. Elsewhere: aarch64 in arch security/spectre; riscv64 none
 
-src/security/hardening/speculation/boundary.rs 2
-    entry/exit mitigations (RSB, MDS). Elsewhere: no-op; aarch64 sets mitigations per CPU at boot
+src/security/hardening/speculation/boundary.rs 4
+    entry/exit mitigations (RSB, MDS), the user-entry hook the trampolines call and the ring-3
+    gate entry. Elsewhere: no-op; aarch64 does its entry work in the EL0 vectors
 
 src/security/hardening/speculation/init.rs 2
     mitigation init. Elsewhere: aarch64 own (arch security); riscv64 Ok(()) with none
 
-src/security/mod.rs 2
-    mitigation re-exports. Elsewhere: nothing: absent, callers also x86-gated
+src/security/hardening/speculation/mod.rs 1
+    gate_entry, for the x86 interrupt gates. Elsewhere: nothing: aarch64 has no Rust gate entry
 
 src/smp/cpu_id.rs 1
     CPU index from IA32_TSC_AUX before CPUID. Elsewhere: aarch64 dense roster index; riscv64

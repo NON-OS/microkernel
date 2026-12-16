@@ -10,14 +10,6 @@ userland/capsule_cc_test aarch64-nonos-user,riscv64-nonos-user
     clang and ld.lld are built for the x86_64 NONOS user target alone, whose driver config
     userland/nonos_llvm carries (x86_64-nonos-user.cfg); the AArch64 back end is in that clang,
     but no aarch64 build of the toolchain or of the NONOS C library under it is made here.
-userland/capsule_rustc_test aarch64-nonos-user,riscv64-nonos-user
-    rustc runs as x86_64-unknown-linux-musl on the x86_64 NONOS C library and libc++ alone
-    (userland/nonos_rustc); no aarch64 build of the toolchain, of libc++ or of the C library under
-    it is made here.
-userland/capsule_go_test aarch64-nonos-user,riscv64-nonos-user
-    the kernel carries the compile, asm and link images of nonos/amd64 alone by name
-    (src/security/local_build/named_go.rs); build-tools.sh builds the arm64 images too, but no
-    arm64 pack is named here, and the port has no riscv64.
 userland/capsule_cpython riscv64-nonos-user
     CPython is linked against the NONOS C library, musl with its system-call layer replaced
     (userland/nonos_musl), whose overlay carries x86_64 and aarch64. A riscv64 port is that
@@ -37,6 +29,10 @@ userland/capsule_go_proof riscv64-nonos-user
 userland/capsule_go_std riscv64-nonos-user
     Batches of the Go standard library tests built by the same Go port as go-proof
     (userland/nonos_go), which has no nonos/riscv64, so it waits on the same runtime port.
+userland/capsule_go_test aarch64-nonos-user,riscv64-nonos-user
+    the kernel carries the compile, asm and link images of nonos/amd64 alone by name
+    (src/security/local_build/named_go.rs); build-tools.sh builds the arm64 images too, but no
+    arm64 pack is named here, and the port has no riscv64.
 userland/capsule_go_tests riscv64-nonos-user
     Built by the same Go port as go-proof (userland/nonos_go), which has no nonos/riscv64, so it
     waits on the same runtime port.
@@ -81,10 +77,6 @@ userland/capsule_php_test riscv64-nonos-user
     PHP and its tests are linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64 (userland/nonos_php/build.sh names those
     two). It waits on the same riscv64 port of that overlay as libc-test.
-userland/capsule_swift_embedded_test aarch64-nonos-user,riscv64-nonos-user
-    Embedded Swift of userland/nonos_swift is built for the x86_64 NONOS C library alone:
-    aarch64 is the second unit of its route (docs/proposals/native-runtimes-swift.md), and
-    riscv64 also waits on the riscv64 port of the C library overlay.
 userland/capsule_r_test aarch64-nonos-user,riscv64-nonos-user
     R of userland/nonos_r is built for the x86_64 NONOS C library alone: flang-rt and R for
     aarch64 are the second unit of its route (docs/proposals/native-runtimes-r.md), and
@@ -93,6 +85,14 @@ userland/capsule_ruby_test riscv64-nonos-user
     CRuby and its tests are linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64 (userland/nonos_ruby/build.sh names those
     two). It waits on the same riscv64 port of that overlay as libc-test.
+userland/capsule_rustc_test aarch64-nonos-user,riscv64-nonos-user
+    rustc runs as x86_64-unknown-linux-musl on the x86_64 NONOS C library and libc++ alone
+    (userland/nonos_rustc); no aarch64 build of the toolchain, of libc++ or of the C library under
+    it is made here.
+userland/capsule_swift_embedded_test aarch64-nonos-user,riscv64-nonos-user
+    Embedded Swift of userland/nonos_swift is built for the x86_64 NONOS C library alone:
+    aarch64 is the second unit of its route (docs/proposals/native-runtimes-swift.md), and
+    riscv64 also waits on the riscv64 port of the C library overlay.
 userland/capsule_test262 riscv64-nonos-user
     QuickJS run-test262 is linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64. It waits on the same riscv64 port of that
