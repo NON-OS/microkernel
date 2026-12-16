@@ -23,6 +23,7 @@
  */
 
 mod form_tests;
+mod reply_tests;
 #[path = "../../../../src/services/registry/system_names.rs"]
 mod system_names;
 mod tests;

@@ -51,7 +51,7 @@ fn declared() -> (BTreeSet<String>, BTreeSet<String>) {
     (system, publisher)
 }
 
-fn field<'a>(text: &'a str, key: &'a str) -> impl Iterator<Item = String> + 'a {
+pub(super) fn field<'a>(text: &'a str, key: &'a str) -> impl Iterator<Item = String> + 'a {
     text.lines().filter_map(move |l| {
         let (k, v) = l.split_once(":=")?;
         (k.trim() == key).then(|| v.trim().to_string())
