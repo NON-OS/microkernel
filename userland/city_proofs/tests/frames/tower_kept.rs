@@ -24,7 +24,10 @@ use city_neon::Neon;
 use city_proofs::{replay, TERMINAL16};
 
 fn same(a: &Neon, b: &Neon) -> bool {
-    a.g.albedo == b.g.albedo && a.g.emit == b.g.emit && a.g.depth == b.g.depth && a.g.kind == b.g.kind
+    a.g.albedo == b.g.albedo
+        && a.g.emit == b.g.emit
+        && a.g.depth == b.g.depth
+        && a.g.kind == b.g.kind
         && a.g.lift == b.g.lift
 }
 
@@ -65,4 +68,13 @@ fn the_kept_still_scene_draws_the_frame_straight_drawing_does() {
             assert_eq!(kept.out, straight.out, "lit the same, frame {i} at out {out}");
         }
     }
+}
+
+#[test]
+fn a_still_scene_cannot_be_laid_into_an_empty_buffer() {
+    use city_neon::{gbuf::Gbuf, iso::View, still::Still, tower_kept::Kept};
+    let mut g = Gbuf::new(0, 0);
+    let view = View { ox: 0, oy: 0, out: 0 };
+    let laid = Still::default().lay(&mut g, &view, &[], &mut Kept::default(), |_, _| {});
+    assert!(!laid, "nothing to lay, so the frame draws the scene afresh");
 }
