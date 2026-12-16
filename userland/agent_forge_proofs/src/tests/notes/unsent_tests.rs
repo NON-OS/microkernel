@@ -66,6 +66,57 @@ fn a_status_sent_with_no_end_to_its_headers_is_named() {
 }
 
 #[test]
+fn an_end_of_headers_after_the_if_that_picks_the_status_counts() {
+    // 43-url-shortener, attempt five: the status picked in an if and an
+    // else, the headers ended once after both.
+    let picked = "class H(BaseHTTPRequestHandler):\n    def do_POST(self):\n        try:\n            \
+                  if same:\n                self.send_response(200)\n            else:\n                \
+                  self.send_response(201)\n            self.end_headers()\n        except E:\n            \
+                  self.send_response(400)\n            self.end_headers()\n";
+    assert!(!told(picked, "s.py", CLOSED).contains("has no self.end_headers()"));
+    // A return before the end of the headers leaves them unsent.
+    let gone = picked
+        .replace("self.send_response(200)\n", "self.send_response(200)\n                return\n");
+    assert!(told(&gone, "s.py", CLOSED).contains("line 5: `self.send_response(200)` in do_POST"));
+    let valued = gone.replace("return\n", "return None\n");
+    assert!(told(&valued, "s.py", CLOSED).contains("line 5: `self.send_response(200)` in do_POST"));
+    // An elif, and the end of the headers in an if after the else.
+    let elif = picked.replace("else:", "elif other:");
+    assert!(!told(&elif, "s.py", CLOSED).contains("line 5: `self.send_response(200)`"));
+    let later = picked.replace(
+        "            self.end_headers()\n        except",
+        "            if h:\n                self.end_headers()\n        except",
+    );
+    assert!(!told(&later, "s.py", CLOSED).contains("line 5: `self.send_response(200)`"));
+    // A handler of the try never runs after its body.
+    let handled =
+        picked.replace("            self.end_headers()\n        except", "        except");
+    assert!(told(&handled, "s.py", CLOSED).contains("line 7: `self.send_response(201)` in do_POST"));
+    // The end of the headers in the elif runs only when it is taken.
+    let branch = handled
+        .replace("else:", "elif other:")
+        .replace("(201)\n", "(201)\n                self.end_headers()\n");
+    assert!(told(&branch, "s.py", CLOSED).contains("line 5: `self.send_response(200)`"));
+    // An else later in the same block may run after it.
+    let after = "class H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        \
+                 self.send_response(200)\n        if h:\n            pass\n        else:\n            \
+                 self.end_headers()\n";
+    assert!(!told(after, "s.py", CLOSED).contains("has no self.end_headers()"));
+    // The next method is not run after it.
+    let next = handled.replace(
+        "        except E:",
+        "    def do_GET(self):\n        self.end_headers()\n        except E:",
+    );
+    assert!(told(&next, "s.py", CLOSED).contains("line 7: `self.send_response(201)`"));
+    // A finally runs after it.
+    let last = handled.replace(
+        "        except E:",
+        "        finally:\n            self.end_headers()\n        except E:",
+    );
+    assert!(!told(&last, "s.py", CLOSED).contains("line 7: `self.send_response(201)`"));
+}
+
+#[test]
 fn a_report_with_no_closed_connection_and_a_test_file_say_nothing() {
     let failed = "E       assert 500 == 204\n";
     assert!(!told(TODO, "src/todoapi/server.py", failed).contains("has no self.end_headers()"));
