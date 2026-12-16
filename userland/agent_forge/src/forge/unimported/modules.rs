@@ -60,6 +60,11 @@ const NAMES: [(&str, &str); 9] = [
     ("urlsplit", "urllib.parse"),
 ];
 
+/// Whether `name` is a module, type or name looked for above.
+pub(super) fn known(name: &str) -> bool {
+    MODULES.contains(&name) || TYPES.contains(&name) || NAMES.iter().any(|(n, _)| *n == name)
+}
+
 /// For each written Python file, the first line that calls a module above,
 /// indexes a type above or calls a name above, that no import line of the
 /// file names and the file does not define.

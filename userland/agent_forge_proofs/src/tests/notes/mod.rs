@@ -35,6 +35,7 @@ mod handed_tests;
 mod joined_tests;
 mod late_tests;
 mod lingered_tests;
+mod local_tests;
 mod looped_tests;
 mod once_tests;
 mod other_tests;
