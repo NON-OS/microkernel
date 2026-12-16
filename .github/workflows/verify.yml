@@ -91,6 +91,11 @@ jobs:
         with:
           cache: ${{ vars.NONOS_CACHIX }}
           cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
+      # The forge box (agent_forge_proofs) maps the build user into namespaces
+      # of its own. Ubuntu 24.04 lets an unconfined process create a user
+      # namespace but gives it no capabilities, so its uid_map write fails.
+      - name: allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: nix build
         env:
           SHARD: ${{ matrix.shard }}
