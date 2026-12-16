@@ -26,11 +26,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Each figure: where it sits in EVIDENCE.json, and how README writes it.
+# Each figure: where it sits in EVIDENCE.json, and how README writes it, in
+# prose or as a row of the figures table. "Lean 4 theorems" is no count.
 FIGURES = [
-    (('lean_specification', 'theorems'), r'([\d,]+) theorems'),
-    (('kani', 'harnesses'), r'(\d+) Kani harnesses'),
-    (('runnable', 'proof_crates'), r'(\d+) proof\s+crates'),
+    (('lean_specification', 'theorems'), r'(?<!Lean )\b([\d,]+) theorems|theorems[^|\n]*\| \*\*([\d,]+)\*\*'),
+    (('kani', 'harnesses'), r'(\d+) Kani harnesses|Kani harnesses[^|\n]*\| \*\*([\d,]+)\*\*'),
+    (('runnable', 'proof_crates'), r'(\d+) proof\s+crates|[Pp]roof crates[^|\n]*\| \*\*([\d,]+)\*\*'),
 ]
 
 
@@ -39,7 +40,7 @@ def check(readme: str, evidence: dict) -> list:
     fails = []
     for (group, key), pattern in FIGURES:
         want = systems[group][key]
-        found = [int(m.replace(',', '')) for m in re.findall(pattern, readme)]
+        found = [int((a or b).replace(',', '')) for a, b in re.findall(pattern, readme)]
         if not found:
             fails.append('README states no %s.%s figure' % (group, key))
         for n in found:
