@@ -18,7 +18,9 @@
 //! or transitional; the transport decides later whether it has the modern
 //! capabilities.
 
-use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BAR_KIND_PIO, BUS_KIND_PCI};
+use nonos_libc::{
+    slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BAR_KIND_PIO, BUS_KIND_PCI,
+};
 use nonos_virtio::{BarInfo, Bars};
 
 use crate::constants::pci::{VIRTIO_SCSI_MODERN_ID, VIRTIO_SCSI_TRANSITIONAL_ID, VIRTIO_VENDOR_ID};
@@ -34,7 +36,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return None;
     }

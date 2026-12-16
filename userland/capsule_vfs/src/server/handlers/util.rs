@@ -85,9 +85,6 @@ pub(super) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8
     }
 }
 
-/// MkThreadGroup: a thread process, or the pid of a process.
-const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
-
 // The process `pid` runs in. Owner 0, the kernel speaking for itself, stays
 // 0. A pid the kernel no longer names (its sender ended after sending) keeps
 // its own pid: nothing it opens outlives the next reap.

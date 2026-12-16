@@ -45,6 +45,7 @@ fn a_store_that_does_not_answer_is_nym() {
 
 #[test]
 fn writers_take_only_the_known_bytes_this_build_carries_and_each_round_trips() {
+    let carries_direct = cfg!(feature = "direct-route");
     for b in 0..=255u8 {
         match Choice::from_known(b) {
             Some(c) => {
@@ -52,7 +53,7 @@ fn writers_take_only_the_known_bytes_this_build_carries_and_each_round_trips() {
                 assert_eq!(c.byte(), b);
                 assert_eq!(choice(Some(b)).choice, c);
             }
-            None if b == route::DIRECT => assert!(!cfg!(feature = "direct-route"), "Direct refused"),
+            None if b == route::DIRECT => assert!(!carries_direct, "Direct refused"),
             None => assert!(!route::known(b), "byte {b} refused but known"),
         }
     }

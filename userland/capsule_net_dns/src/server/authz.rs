@@ -24,7 +24,7 @@ const ADMIN_SERVICE: &[u8] = b"net.admin";
 
 fn owner_pid(service: &[u8]) -> Option<u32> {
     let mut pid: u32 = 0;
-    let rc = service_lookup_into(service.as_ref(), None, Some(&mut pid));
+    let rc = service_lookup_into(service, None, Some(&mut pid));
     if rc != 0 || pid == 0 {
         return None;
     }

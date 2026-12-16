@@ -31,7 +31,7 @@ const MAX_DEVICES: usize = 128;
 /// the functions that need it.
 pub fn find_virtio_blk(n: usize) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let listed = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let listed = device_list(0, &mut buf[..MAX_DEVICES]);
     let count = usize::try_from(listed).ok()?.min(MAX_DEVICES);
     buf.iter().take(count).filter_map(Found::of).nth(n)
 }
