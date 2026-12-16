@@ -1,0 +1,81 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The kernel of an image against the size the bootloader takes. The
+loader refuses a kernel file, or a span of PT_LOAD targets, past
+MAX_KERNEL_SIZE (nonos-bootloader/src/loader/core/segment_check.rs:117,
+loader/file/read.rs:41); an image of too many capsules builds for an hour
+and then stops at boot, so the copy is held to it before the seal."""
+
+import re
+import struct
+import sys
+from pathlib import Path
+
+from . import paths
+
+PT_LOAD = 1
+LIMIT_SOURCE = "nonos-bootloader/src/loader/types/constants.rs"
+
+
+def loader_limit(root):
+    """MAX_KERNEL_SIZE of the bootloader in the tree at `root`."""
+    m = re.search(r"MAX_KERNEL_SIZE: usize = ([0-9 *]+);", (Path(root) / LIMIT_SOURCE).read_text())
+    if not m:
+        sys.exit(f"nonos-dev-image: no MAX_KERNEL_SIZE in {LIMIT_SOURCE}")
+    limit = 1
+    for factor in m.group(1).split("*"):
+        limit *= int(factor)
+    return limit
+
+
+def span(elf):
+    """The bytes from the lowest PT_LOAD target to the highest end, as the
+    loader measures them: the target is p_paddr, or p_vaddr when that is 0."""
+    if len(elf) < 64 or elf[:4] != b"\x7fELF" or elf[4] != 2 or elf[5] != 1:
+        sys.exit("nonos-dev-image: the kernel is not a 64-bit little-endian ELF")
+    phoff = struct.unpack_from("<Q", elf, 0x20)[0]
+    phentsize, phnum = struct.unpack_from("<HH", elf, 0x36)
+    if phentsize < 56 or phoff + phnum * phentsize > len(elf):
+        sys.exit(f"nonos-dev-image: kernel program headers out of the file: {phnum} at {phoff}")
+    ends = []
+    for i in range(phnum):
+        kind, _, _, vaddr, paddr, _, memsz = struct.unpack_from("<IIQQQQQ", elf, phoff + i * phentsize)
+        if kind == PT_LOAD:
+            target = paddr or vaddr
+            ends.append((target, target + memsz))
+    if not ends:
+        sys.exit("nonos-dev-image: the kernel has no PT_LOAD")
+    return max(e for _, e in ends) - min(s for s, _ in ends)
+
+
+def refusal(elf, limit):
+    """Why the bootloader would refuse the kernel `elf`, or None."""
+    if len(elf) > limit:
+        return f"the kernel file is {len(elf)} bytes, past the {limit} the bootloader reads"
+    loaded = span(elf)
+    if loaded > limit:
+        return f"the kernel loads {loaded} bytes, past the {limit} the bootloader takes"
+    return None
+
+
+def check(attr):
+    """Build the kernel of `attr` in the copy, which the seal then reuses,
+    and stop when the bootloader would refuse it."""
+    out = paths.sh("nix", "build", f".#{attr}.kernel", "--no-link", "--print-out-paths", capture=True)
+    why = refusal((Path(out) / "nonos-kernel").read_bytes(), loader_limit(paths.TREE))
+    if why:
+        sys.exit(f"nonos-dev-image: {why}; carry fewer features, or split them over two images")

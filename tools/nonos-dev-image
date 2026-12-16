@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nonos_dev_image import cli, devkit, drive, features, network, paths, place, sources, tree, trust  # noqa: E402
+from nonos_dev_image import cli, devkit, drive, features, kernel_fit, network, paths, place, sources, tree, trust  # noqa: E402
 from nonos_dev_image.devkit import NSH_CLIENT, NSH_FEATURES, NSH_RECORDS, devkit_args, nsh  # noqa: E402,F401
 from nonos_dev_image.catalogue import panicking, scene_direct, selftest_panic  # noqa: E402,F401
 from nonos_dev_image.features import (  # noqa: E402,F401
@@ -91,6 +91,7 @@ def main():
         print(f"nonos-dev-image: {copy.relative_to(root)} and its throwaway keys are ready")
         return
     sources.linux_sources()
+    kernel_fit.check(attr)
     paths.sh("nix", "run", ".#seal", "--", "--profile", attr,
              env={"SIGNING_KEY": str(copy / ".keys/signing_key_v1.bin")})
     img = copy / "target/release" / attr / "nonos.img"
