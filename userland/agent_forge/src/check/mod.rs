@@ -27,6 +27,7 @@ mod quiet;
 mod runner;
 mod syntax;
 mod syntax_cut;
+mod warned;
 
 pub use build::{target, Build};
 pub use commands::command;
