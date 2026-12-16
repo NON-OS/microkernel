@@ -118,4 +118,8 @@ fn a_handler_that_uses_the_server_before_its_base_is_told_it_is_not_there() {
     assert!(told.contains("line 3: the __init__ of H sets") && !told.contains("(self.server)"));
     assert_eq!(told.matches("itself").count(), 1, "{told}");
     assert!(!own("src/notes/server.js").contains("itself"), "not Python");
+    let typed = |to: &str| OWN.replace("self.server = server", to);
+    let told = |t: &str| red(&[file("s.py", &typed(t))], &Applied::default(), "", "", None);
+    assert!(told("self.server: S = server").contains("line 3: the __init__ of H sets self.server"));
+    assert!(!told("self.server: S").contains("line 3: the __init__ of H sets self.server"));
 }
