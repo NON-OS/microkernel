@@ -32,9 +32,14 @@ ROOTS = ["src", "userland"]
 MARK = re.compile(r"\bstubs?\b|\bnot (?:yet )?(?:supported|implemented)\b|\bunsupported\b|\bunimplemented\b", re.I)
 
 
+# Test programs a development boot runs, never in a release image.
+TEST_CAPSULES = ("capsule_spawn_proof/", "capsule_std_tests/", "capsule_wasm_spec/")
+
+
 def shipping(path):
     s = str(path)
-    return "/target/" not in s and "_proofs/" not in s and "/tests/" not in s and not s.endswith("tests.rs")
+    return ("/target/" not in s and "_proofs/" not in s and "/tests/" not in s
+            and not s.endswith("tests.rs") and not any(c in s for c in TEST_CAPSULES))
 
 
 def sites(root):
