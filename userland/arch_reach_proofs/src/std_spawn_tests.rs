@@ -30,13 +30,43 @@ fn the_layer_installs_every_pal_file() {
         dir.map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     names.sort();
     assert!(OWNERS.iter().all(|o| names.iter().any(|n| o.ends_with(n.as_str()))));
+    let copied = installed(&apply);
     for name in names {
-        let from = format!("cp \"$HERE/sys/pal/nonos/{name}\"");
-        let to = format!("\"$SYS/pal/nonos/{name}\"");
-        let copied = apply.lines().any(|l| l.trim_start().starts_with(&from) && l.contains(&to));
-        assert!(copied, "apply.sh does not install sys/pal/nonos/{name}");
+        assert!(copied.contains(&name), "apply.sh does not install sys/pal/nonos/{name}");
     }
     for name in ["trap", "thread_regs"] {
         assert!(pal.contains(&format!("pub mod {name};")), "mod.rs: {name}");
     }
+}
+
+/// The files apply.sh copies into sys/pal/nonos: each by a `cp` line of its
+/// own, or by a `for f in` loop whose body copies `$f.rs` there.
+fn installed(apply: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut lines = apply.lines().map(str::trim);
+    while let Some(line) = lines.next() {
+        if let Some(rest) = line.strip_prefix("cp \"$HERE/sys/pal/nonos/") {
+            if let Some((name, to)) = rest.split_once('"') {
+                if to.trim() == format!("\"$SYS/pal/nonos/{name}\"") {
+                    names.push(name.to_string());
+                }
+            }
+        } else if let Some(list) = line.strip_prefix("for f in ") {
+            let mut words = list.to_string();
+            while let Some(head) = words.strip_suffix('\\') {
+                words = format!("{head} {}", lines.next().unwrap_or(""));
+            }
+            let Some(words) = words.strip_suffix("; do") else { continue };
+            if lines.next() == Some("cp \"$HERE/sys/pal/nonos/$f.rs\" \"$SYS/pal/nonos/$f.rs\"") {
+                names.extend(words.split_whitespace().map(|w| format!("{w}.rs")));
+            }
+        }
+    }
+    names
+}
+
+#[test]
+fn the_copy_loop_and_a_single_copy_both_install() {
+    let apply = "for f in mod os \\\n  time; do\n  cp \"$HERE/sys/pal/nonos/$f.rs\" \"$SYS/pal/nonos/$f.rs\"\ndone\ncp \"$HERE/sys/pal/nonos/trap.rs\" \"$SYS/pal/nonos/trap.rs\"\n";
+    assert_eq!(installed(apply), ["mod.rs", "os.rs", "time.rs", "trap.rs"]);
 }
