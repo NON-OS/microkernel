@@ -16,6 +16,7 @@ job of the build runner, and nothing has run on NONOS yet.
 | `carry.sh` | the layout carried on NONOS, each program checked native |
 | `patches/0001-rustc-driver-rlib-for-a-static-host.patch` | rustc_driver as an rlib too |
 | `patches/0002-rustc-llvm-libcxx-for-a-crossed-host.patch` | libc++ for the LLVM of the NONOS host, the C++ library of its own LLVM for the build machine |
+| `patches/0003-no-dual-proc-macros-for-a-static-host.patch` | the compiler proc macros built for the build machine alone, as a static host cannot load one |
 | `drive/` | rustc-test: runner, steps, ELF check, rustc in the process, pack |
 | `wrapper.md` | what rustc-test starts and what its wrapper refuses |
 | `test/host.sh` | the Linux reference of rustc-test |
