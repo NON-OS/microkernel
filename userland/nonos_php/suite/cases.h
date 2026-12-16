@@ -4,11 +4,11 @@
  *
  * The case list of the runner, read from the carried file cases.txt in the
  * work directory (tools/nonos_php/select.py makes it):
- *   run NAME             a test, carried as NAME.case (case.h)
+ *   run NAME             a test, carried as NAME.case (held.h, block.h)
  *   skip NAME REASON     a test of the tree php-test does not run
  * Blank lines and lines that start with # are left out. Any other line, or
  * a run NAME with no carried NAME.case, refuses the whole list. Included
- * by runner.c.
+ * by runner.c after held.h.
  */
 #define CASES_FILE "cases.txt"
 #define MAX_CASES 8192
@@ -26,13 +26,11 @@ static int n_cases, n_skips;
 
 static int one_line(const char *line)
 {
-	char path[128];
 	if (!strncmp(line, "run ", 4)) {
 		struct php_case *c = &cases[n_cases];
 		char rest;
 		if (n_cases == MAX_CASES || sscanf(line, "run %111s %c", c->name, &rest) != 1) return -1;
-		snprintf(path, sizeof path, "%s.case", c->name);
-		if (access(path, R_OK)) return -1;
+		if (!find_case(c->name)) return -1;
 		n_cases++;
 		return 0;
 	}

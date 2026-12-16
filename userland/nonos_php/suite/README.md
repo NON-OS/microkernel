@@ -29,7 +29,9 @@ not the list `select.py` makes of the pinned release.
 ## How it runs
 
 - `runner.c` writes the pack under `/tmp/php-test` with `unpack.h` of
-  `userland/nonos_ruby/suite`, reads `cases.txt` (`cases.h`) and keeps its
+  `userland/nonos_ruby/suite`, but for the `NAME.case` files, which stay
+  in memory (`held.h`): the vfs lets one client create 2048 names, and the
+  cases alone are 6936. It reads `cases.txt` (`cases.h`) and keeps its
   place in `/tmp/php-test.at` (`place.h` of `userland/nonos_perl/suite`),
   so `php-test resume` goes on after a batch or after a case that ended the
   process, which it records as a `CRASH`. Records go to a descriptor of

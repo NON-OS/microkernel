@@ -9,7 +9,11 @@
  * bytes, and a name length of 0 at the end. A pack that runs past its end,
  * or a name that is absolute or holds an empty, "." or ".." part, refuses
  * the whole pack. A file already there with the carried bytes is left
- * alone, so a resume does not write it again. Included by runner.c.
+ * alone, so a resume does not write it again. A runner that defines
+ * UNPACK_HELD(name, bytes, size) keeps the files it answers 1 for in memory,
+ * only their directory made (-1, errno set, stops the unpack), so a pack of
+ * more files than the vfs lets one client name still unpacks
+ * (nonos_php/suite/held.h). Included by runner.c.
  */
 #define PACK_MAGIC "NRTPACK1"
 
@@ -98,7 +102,13 @@ static int unpack_suite(const char *dir, const unsigned char *pack, unsigned lon
 		unsigned long size = le32(pack + at + n);
 		at += n + 4;
 		if (strlen(name) != n || !safe_name(name) || len - at < size) goto broken;
+#ifdef UNPACK_HELD
+		int kept_in = UNPACK_HELD(name, pack + at, size);
+		if (kept_in < 0 || (kept_in && make_parents(name))) return -1;
+		if (!kept_in && write_file(name, pack + at, size)) return -1;
+#else
 		if (write_file(name, pack + at, size)) return -1;
+#endif
 		at += size;
 	}
 broken:
