@@ -37,22 +37,24 @@ pub fn mk_workbench_of(pid: u32, host: &[u8]) -> Result<WorkbenchOf, i64> {
     let mut reply = [0u8; REPLY_LEN];
     // SAFETY: any pointer passed is from the borrowed slices of this function or
     // references, live and as long as the length beside it for the call.
-    let r = unsafe { call_raw(
-        N_MK_WORKBENCH_OF,
-        [
-            u64::from(pid),
-            host.as_ptr() as u64,
-            host.len() as u64,
-            reply.as_mut_ptr() as u64,
-            0,
-            0,
-        ],
-    ) };
+    let r = unsafe {
+        call_raw(
+            N_MK_WORKBENCH_OF,
+            [
+                u64::from(pid),
+                host.as_ptr() as u64,
+                host.len() as u64,
+                reply.as_mut_ptr() as u64,
+                0,
+                0,
+            ],
+        )
+    };
     if r != 0 {
         return Err(r);
     }
-    let id = u64::from_le_bytes(reply[..8].try_into().unwrap());
-    let mut identity = [0u8; 16];
+    let (mut id, mut identity) = ([0u8; 8], [0u8; 16]);
+    id.copy_from_slice(&reply[..8]);
     identity.copy_from_slice(&reply[8..24]);
-    Ok(WorkbenchOf { id, identity, granted: reply[24] != 0 })
+    Ok(WorkbenchOf { id: u64::from_le_bytes(id), identity, granted: reply[24] != 0 })
 }

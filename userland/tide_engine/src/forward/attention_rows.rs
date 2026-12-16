@@ -57,11 +57,8 @@ pub(super) fn attend_rows(
     cx.pool.chunks(&mut out, ROWS * per_row, &|task, o| {
         let first = task * ROWS;
         let mine = &rows[first..first + o.len() / per_row];
-        let mut slots: Vec<usize> = mine.iter().map(|r| r.slot).collect();
-        slots.sort_unstable();
-        slots.dedup();
-        for slot in slots {
-            let d = decoded.iter().find(|d| d.slot == slot).expect("every slot decoded");
+        for d in decoded.iter().filter(|d| mine.iter().any(|r| r.slot == d.slot)) {
+            let slot = d.slot;
             let n = mine.iter().filter(|r| r.slot == slot).map(|r| r.pos + 1).max().unwrap_or(0);
             for g in 0..kv_heads {
                 let ks = &d.keys[g * d.n * hd..][..n * hd];
