@@ -10,6 +10,7 @@
 //! other namespace, and every process of a development kernel, is masked
 //! as unit 4b masked it. Run with and without nonos-dev-attest.
 
+#[cfg(not(feature = "nonos-dev-attest"))]
 use crate::proofs_9::formal_model::grant_rule::grant_decision;
 use crate::security::local_build::holder_kind::HolderKind;
 use crate::security::local_build::sign_mask::{cleared, words, Words};

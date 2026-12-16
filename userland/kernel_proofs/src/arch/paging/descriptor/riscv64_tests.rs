@@ -5,8 +5,19 @@
 use super::flags::*;
 use super::riscv64::*;
 
-const NEUTRAL: [u64; 11] =
-    [PRESENT, WRITABLE, USER, WRITE_THROUGH, NO_CACHE, ACCESSED, DIRTY, HUGE, GLOBAL, DEVICE, NO_EXECUTE];
+const NEUTRAL: [u64; 11] = [
+    PRESENT,
+    WRITABLE,
+    USER,
+    WRITE_THROUGH,
+    NO_CACHE,
+    ACCESSED,
+    DIRTY,
+    HUGE,
+    GLOBAL,
+    DEVICE,
+    NO_EXECUTE,
+];
 const V: u64 = 1;
 const R: u64 = 2;
 const W: u64 = 4;
@@ -25,7 +36,8 @@ fn addresses() -> Vec<u64> {
 #[test]
 fn every_subset_of_the_neutral_flags() {
     for set in 0..1u32 << NEUTRAL.len() {
-        let f: u64 = NEUTRAL.iter().enumerate().filter(|(i, _)| set >> i & 1 == 1).map(|(_, b)| b).sum();
+        let f: u64 =
+            NEUTRAL.iter().enumerate().filter(|(i, _)| set >> i & 1 == 1).map(|(_, b)| b).sum();
         for pa in addresses() {
             let e = leaf(pa, f);
             if f & PRESENT == 0 {
@@ -65,7 +77,7 @@ fn a_table_entry_is_valid_with_no_permission_bits() {
 #[test]
 fn every_low_byte_reads_as_the_spec_says() {
     for low in 0..=0xFFu64 {
-        let e = (0x8020_0u64 << 10) | low;
+        let e = (0x0008_0200_u64 << 10) | low;
         let valid = low & V != 0;
         let is_leaf = valid && low & (R | W | X) != 0;
         assert_eq!(is_present(e), valid);

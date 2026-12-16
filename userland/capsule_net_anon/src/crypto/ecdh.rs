@@ -46,7 +46,7 @@ impl Ephemeral {
     ///
     pub fn shared(&self, peer: &[u8; POINT_BYTES]) -> Result<[u8; POINT_BYTES], CryptoError> {
         let mut out = [0u8; POINT_BYTES];
-        let n = x25519_shared_into(&self.secret, &peer, &mut out);
+        let n = x25519_shared_into(&self.secret, peer, &mut out);
         if n != POINT_BYTES as i64 {
             return Err(CryptoError::Ecdh);
         }
@@ -59,9 +59,12 @@ impl Ephemeral {
 
 /// X25519 of a secret the caller holds (a client authorization key) with
 /// `peer`, refusing the all zero result.
-pub fn x25519(secret: &[u8; SCALAR_BYTES], peer: &[u8; POINT_BYTES]) -> Result<[u8; POINT_BYTES], CryptoError> {
+pub fn x25519(
+    secret: &[u8; SCALAR_BYTES],
+    peer: &[u8; POINT_BYTES],
+) -> Result<[u8; POINT_BYTES], CryptoError> {
     let mut out = [0u8; POINT_BYTES];
-    if x25519_shared_into(&secret, &peer, &mut out) != POINT_BYTES as i64 {
+    if x25519_shared_into(secret, peer, &mut out) != POINT_BYTES as i64 {
         return Err(CryptoError::Ecdh);
     }
     if out.iter().all(|b| *b == 0) {

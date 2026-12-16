@@ -57,7 +57,10 @@ fn an_object_counts_against_its_maker_until_it_is_freed() {
     // Deleting the root capability frees nothing yet: the sweep frees it
     // when A next asks.
     run(&mut h, A, KEY, Call::Delete { slot: 1 }).unwrap();
-    assert!(make(&mut h, A, KEY, KIND_ENDPOINT, 1).is_ok(), "the one no capability names was freed");
+    assert!(
+        make(&mut h, A, KEY, KIND_ENDPOINT, 1).is_ok(),
+        "the one no capability names was freed"
+    );
     assert_eq!(h.quota.of(A), DEFAULT_LIMIT);
 }
 
@@ -78,7 +81,7 @@ const REGISTER_SERVICE: u64 = 1 << 10;
 fn a_service_gets_the_service_limit_from_its_signed_caps() {
     assert_eq!(limit_for(IPC), DEFAULT_LIMIT);
     assert_eq!(limit_for(IPC | REGISTER_SERVICE), SERVICE_LIMIT);
-    assert_eq!(limit_for(u64::MAX & !REGISTER_SERVICE), DEFAULT_LIMIT, "no other bit raises it");
+    assert_eq!(limit_for(!REGISTER_SERVICE), DEFAULT_LIMIT, "no other bit raises it");
 }
 
 #[test]

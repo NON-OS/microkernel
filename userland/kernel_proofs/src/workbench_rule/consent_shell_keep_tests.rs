@@ -50,7 +50,7 @@ fn a_sealed_list_has_one_length_so_the_store_replaces_it_in_place() {
     assert_eq!((none.len(), BODY_LEN + 32), (BODY_LEN, 1021));
     let wire = include_str!("../../../nonos_lock/src/roots_wire.rs");
     assert!(code(wire).contains("pub const ROOTS_MAX: usize = 2048;"));
-    assert!(BODY_LEN + 32 <= 2048, "a sealed list does not fit a hand-over");
+    const { assert!(BODY_LEN + 32 <= 2048, "a sealed list does not fit a hand-over") };
     let rules = code(include_str!("../../../capsule_vfs/src/blk/store_rules.rs"));
     assert!(
         rules.contains("if entry_len != data_len as u64 {\n        return Err(BlkError::Exists);")

@@ -27,11 +27,7 @@ pub(crate) const LOW: u64 = 0x100000;
 
 /// The usable regions clipped to `[LOW, max)`, the empty ones dropped.
 pub(crate) fn clipped(usable: &[(u64, u64)], max: u64) -> Vec<(u64, u64)> {
-    usable
-        .iter()
-        .map(|&(s, e)| (s.max(LOW), e.min(max)))
-        .filter(|&(s, e)| e > s)
-        .collect()
+    usable.iter().map(|&(s, e)| (s.max(LOW), e.min(max))).filter(|&(s, e)| e > s).collect()
 }
 
 /// From the lowest usable frame to the highest; None when none is usable.
@@ -46,7 +42,7 @@ pub(crate) fn whole_span(usable: &[(u64, u64)]) -> Option<(u64, u64)> {
 pub(crate) fn largest(usable: &[(u64, u64)]) -> Option<(u64, u64)> {
     let mut best: Option<(u64, u64)> = None;
     for &(s, e) in usable {
-        if best.map_or(true, |(bs, be)| e - s > be - bs) {
+        if best.is_none_or(|(bs, be)| e - s > be - bs) {
             best = Some((s, e));
         }
     }

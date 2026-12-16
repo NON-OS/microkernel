@@ -63,7 +63,7 @@ pub(super) fn generated(r: &mut Rng, len: usize, per_mille: usize) -> Vec<bool> 
         let most = if r.below(4) == 0 { 200 } else { 8 };
         let run = 1 + r.below(most);
         let u = r.below(1000) < per_mille;
-        used.extend(std::iter::repeat(u).take(run.min(len - used.len())));
+        used.extend(std::iter::repeat_n(u, run.min(len - used.len())));
     }
     used
 }

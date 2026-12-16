@@ -60,10 +60,10 @@ fn the_scan_stops_at_the_first_owned_listing() {
         c == "a"
     };
     let list = [("a", "x"), ("a", "y"), ("b", "x")];
-    assert_eq!(admit_launch(false, &owns, "x", &list), Served);
+    assert_eq!(admit_launch(false, owns, "x", &list), Served);
     assert_eq!(asked.get(), 1);
     asked.set(0);
-    assert_eq!(admit_launch(false, &owns, "z", &list), Refused);
+    assert_eq!(admit_launch(false, owns, "z", &list), Refused);
     assert_eq!(asked.get(), 3);
     assert_eq!(admit_launch(false, |c: &str| c == "b", "y", &list), Refused);
     assert_eq!(admit_launch(false, |_: &str| true, "x", &[]), Refused);

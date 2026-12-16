@@ -64,7 +64,7 @@ fn exits() -> (Vec<Exit>, usize) {
         let text = std::fs::read_to_string(&f).expect("read a kernel source");
         let lines: Vec<&str> = text.lines().collect();
         verws += lines.iter().filter(|l| is_verw(l)).count();
-        for (i, l) in lines.iter().enumerate().filter(|(_, l)| is_exit(l)) {
+        for (i, _l) in lines.iter().enumerate().filter(|(_, l)| is_exit(l)) {
             // Between the VERW and the exit only a label or dropping the
             // error code, neither of which touches memory.
             let back = lines[i.saturating_sub(3)..i].iter().rev();

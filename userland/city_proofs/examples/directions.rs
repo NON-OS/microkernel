@@ -23,13 +23,11 @@
 
 extern crate alloc;
 
-#[path = "../../capsule_city/src/city/grade.rs"]
-mod grade;
-
 use std::io::Write;
 
 use city_neon::iso::TILE;
 use city_neon::Neon;
+use city_proofs::city::grade;
 use city_proofs::{replay, TERMINAL16};
 use city_scene::{Owner, Scene};
 use nonos_city::{render, City, Frame};

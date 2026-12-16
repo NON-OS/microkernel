@@ -63,11 +63,13 @@ fn the_ink_is_the_brightest_pixel_s_hue_and_never_darker_than_the_ground() {
 /// where lit, ground elsewhere; nothing outside the screen is written.
 #[test]
 fn present_ascii_draws_each_cell_s_glyph_k_times_larger_and_clips() {
-    for (pw, ph, k, (w, h), off) in [(8, 16, 2, (16, 32), (0, 0)), (12, 10, 2, (21, 17), (1, 1)), (4, 8, 4, (16, 32), (0, 0))] {
+    for (pw, ph, k, (w, h), off) in
+        [(8, 16, 2, (16, 32), (0, 0)), (12, 10, 2, (21, 17), (1, 1)), (4, 8, 4, (16, 32), (0, 0))]
+    {
         let mut n = Neon::new();
         n.g.w = pw;
         n.g.h = ph;
-        n.out = (0..(pw * ph) as u32).map(|i| i * 0x0003_0507 & 0x00FF_FFFF).collect();
+        n.out = (0..(pw * ph) as u32).map(|i| (i * 0x0003_0507) & 0x00FF_FFFF).collect();
         let mut got = vec![7u32; w * h];
         n.present_ascii(&mut got, w, (w, h), off, k);
         for y in 0..h {
@@ -85,7 +87,9 @@ fn present_ascii_draws_each_cell_s_glyph_k_times_larger_and_clips() {
                     .collect();
                 let t = set(&pixels);
                 let (dx, dy) = (px as usize - cx * k, py as usize - cy * k);
-                let bit = FACE[t.face as usize][dy * 16 / (CELL.1 * k)] >> (7 - dx * 8 / (CELL.0 * k)) & 1;
+                let bit = FACE[t.face as usize][dy * 16 / (CELL.1 * k)]
+                    >> (7 - dx * 8 / (CELL.0 * k))
+                    & 1;
                 let want = 0xFF00_0000 | if bit == 1 { t.ink } else { t.ground };
                 assert_eq!(got[y * w + x], want, "({x}, {y}) of {pw}x{ph} at {k}x");
             }

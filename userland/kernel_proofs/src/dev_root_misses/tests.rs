@@ -29,7 +29,7 @@ fn a_guessing_loop_gets_max_misses_codes_and_no_more() {
         misses = counted(misses, false);
     }
     assert_eq!(armed, MAX_MISSES);
-    assert!(MAX_MISSES <= 3);
+    const { assert!(MAX_MISSES <= 3) };
 }
 
 #[test]

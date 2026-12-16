@@ -20,7 +20,14 @@
 use city_neon::Neon;
 
 /// The plain scale: each screen pixel the picture pixel under it.
-fn reference(n: &Neon, px: &mut [u32], stride: usize, (w, h): (usize, usize), (ox, oy): (usize, usize), k: usize) {
+fn reference(
+    n: &Neon,
+    px: &mut [u32],
+    stride: usize,
+    (w, h): (usize, usize),
+    (ox, oy): (usize, usize),
+    k: usize,
+) {
     for y in oy..(oy + n.g.h * k).min(h) {
         for x in ox..(ox + n.g.w * k).min(w) {
             px[y * stride + x] = n.out[(y - oy) / k * n.g.w + (x - ox) / k];
@@ -40,7 +47,7 @@ fn present_is_the_picture_scaled_pixel_for_pixel() {
         let mut n = Neon::new();
         n.g.w = pw;
         n.g.h = ph;
-        n.out = (0..(pw * ph) as u32).map(|i| 0xFF00_0000 | i * 977).collect();
+        n.out = (0..(pw * ph) as u32).map(|i| 0xFF00_0000 | (i * 977)).collect();
         let (mut got, mut want) = (vec![7u32; w * h], vec![7u32; w * h]);
         n.present(&mut got, w, (w, h), off, k);
         reference(&n, &mut want, w, (w, h), off, k);

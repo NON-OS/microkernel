@@ -43,12 +43,17 @@ fn pages(at: u64, end: u64) -> (u64, u64) {
     (at & !(PAGE - 1), end.saturating_add(PAGE - 1) & !(PAGE - 1))
 }
 
+/// `[start, end)` address ranges.
+type Spans = Vec<(u64, u64)>;
+
 /// `(virtual, physical)` ranges, each `[start, end)` whole pages; a part the
 /// handoff gives no address or no length for is left out.
-pub(crate) fn ranges(s: &Stood) -> (Vec<(u64, u64)>, Vec<(u64, u64)>) {
+pub(crate) fn ranges(s: &Stood) -> (Spans, Spans) {
     let sp = s.sp & !(PAGE - 1);
-    let span = |(at, len): (u64, u64)| (at != 0 && len != 0).then(|| pages(at, at.saturating_add(len)));
-    let mut virt = Vec::from([pages(sp.saturating_sub(STACK_REACH), sp.saturating_add(STACK_REACH))]);
+    let span =
+        |(at, len): (u64, u64)| (at != 0 && len != 0).then(|| pages(at, at.saturating_add(len)));
+    let mut virt =
+        Vec::from([pages(sp.saturating_sub(STACK_REACH), sp.saturating_add(STACK_REACH))]);
     virt.extend(span(s.handoff));
     let phys = [s.mmap, s.cmdline, s.modules].into_iter().filter_map(span).collect();
     (virt, phys)

@@ -17,8 +17,7 @@
 //! A frame allocator state over a bitmap on the heap, a lock that is a plain
 //! borrow, and a seeded generator: what the allocator tests share.
 
-use super::allocator::Hold;
-use super::types::AllocatorState;
+use super::{allocator::Hold, types::AllocatorState};
 
 pub(super) const BASE: u64 = 0x10_0000;
 pub(super) const PAGE: u64 = 4096;
@@ -85,13 +84,14 @@ impl Map {
     }
 }
 
-/// The lock as a borrow of the map, with `meddle` run before every hold, as
-/// another CPU would between two holds, and each `between` recorded.
+pub(super) type Meddle<'m> = Box<dyn FnMut(usize, &mut Map) + 'm>;
+/// The lock as a borrow of the map: `meddle` runs before every hold, as
+/// another CPU would between two holds, and each `between` is recorded.
 pub(super) struct Host<'m> {
     pub m: &'m mut Map,
     pub holds: usize,
     pub betweens: Vec<u32>,
-    pub meddle: Box<dyn FnMut(usize, &mut Map) + 'm>,
+    pub meddle: Meddle<'m>,
 }
 
 impl<'m> Host<'m> {

@@ -31,7 +31,7 @@ const H: usize = 2160;
 
 #[test]
 fn a_halved_trail_is_the_full_one_but_where_it_fades_brighter() {
-    assert!(W * H > HALF_AT, "4K keeps its trail halved");
+    const { assert!(W * H > HALF_AT, "4K keeps its trail halved") };
     let city = neon_city();
     let mut px = vec![0u32; W * H];
     let (mut differ, mut most, mut seen) = (0usize, 0u32, 0usize);

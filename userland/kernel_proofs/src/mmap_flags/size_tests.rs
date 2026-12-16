@@ -29,7 +29,7 @@ fn one_mapping_may_be_2560_mib_and_no_more() {
 
 #[test]
 fn the_largest_mapping_counts_its_pages_without_overflow() {
-    let pages = ((MAX_MMAP_SIZE + PAGE_SIZE - 1) / PAGE_SIZE) as u64;
+    let pages = MAX_MMAP_SIZE.div_ceil(PAGE_SIZE) as u64;
     assert_eq!(pages, 655_360);
     assert!(pages.checked_mul(PAGE_SIZE as u64).is_some_and(|b| b == MAX_MMAP_SIZE as u64));
 }

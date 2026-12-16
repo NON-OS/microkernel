@@ -70,7 +70,7 @@ pub(crate) const fn wants_consent(
     refusing_boot: bool,
     consent: bool,
 ) -> bool {
-    !unit_in_service && !refusing_boot && !(built && consent)
+    !(unit_in_service || refusing_boot || (built && consent))
 }
 
 /// The boot menu postures that refuse it: Hardened and Air-Gapped promise

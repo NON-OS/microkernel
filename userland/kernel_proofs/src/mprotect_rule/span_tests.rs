@@ -37,14 +37,14 @@ fn an_unaligned_address_is_einval_before_anything_else() {
 fn a_length_of_zero_answers_zero_whatever_the_protection() {
     assert_eq!(call_pages(AT, 0, R), Ok(None));
     assert_eq!(call_pages(AT, 0, PROT_WRITE | PROT_EXEC), Ok(None), "as Linux, len first");
-    assert_eq!(call_pages(u64::MAX & !0xFFF, 0, R), Ok(None));
+    assert_eq!(call_pages(!0xFFF, 0, R), Ok(None));
 }
 
 #[test]
 fn a_length_that_wraps_is_enomem_before_the_protection() {
     assert_eq!(call_pages(AT, usize::MAX, R), Err(Refusal::NoMem), "rounds past the end");
     assert_eq!(call_pages(AT, usize::MAX - 100, 0x80), Err(Refusal::NoMem));
-    assert_eq!(call_pages(u64::MAX & !0xFFF, 2 * PG, R), Err(Refusal::NoMem), "end wraps");
+    assert_eq!(call_pages(!0xFFF, 2 * PG, R), Err(Refusal::NoMem), "end wraps");
 }
 
 #[test]

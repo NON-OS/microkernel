@@ -79,7 +79,7 @@ fn no_ask_is_armed_before_the_wait_ends() {
     ask(&mut c, &mut t, 0, 1).unwrap();
     assert!(!redeem(&mut c, &mut t, 10, 2));
     assert_eq!(ask(&mut c, &mut t, 10, 1), Err(Refused::Wait { until_ms: 10 + FIRST_WAIT_MS }));
-    assert_eq!(ask(&mut c, &mut t, 10 + FIRST_WAIT_MS - 1, 1).is_err(), true);
+    assert!(ask(&mut c, &mut t, 10 + FIRST_WAIT_MS - 1, 1).is_err());
     assert!(ask(&mut c, &mut t, 10 + FIRST_WAIT_MS, 1).is_ok());
 }
 

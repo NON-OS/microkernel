@@ -39,8 +39,8 @@ fn a_row_read_at_once_is_every_pixel_read_alone() {
         let mut row = Vec::new();
         for y in 0..h {
             l.row(y, scale, w, &mut row);
-            for x in 0..w {
-                assert_eq!(row[x], l.at(x, y, scale), "{lw}x{lh} at {scale}x: ({x}, {y})");
+            for (x, &px) in row.iter().enumerate().take(w) {
+                assert_eq!(px, l.at(x, y, scale), "{lw}x{lh} at {scale}x: ({x}, {y})");
             }
         }
     }

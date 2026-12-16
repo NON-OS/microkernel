@@ -2,5 +2,5 @@
 //! The capsule node and role types, which the node reader builds.
 
 #[path = "../../../capsule_net_nym/src/topology/types.rs"]
-mod types;
+pub mod types;
 pub use types::{Node, Role};
