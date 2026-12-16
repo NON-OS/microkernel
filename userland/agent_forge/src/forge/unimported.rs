@@ -51,8 +51,7 @@ pub fn unimported(changes: &[Change], report: &str) -> String {
         else {
             continue;
         };
-        let imports = |l: &str| l.contains("import") && l.contains(name);
-        if text(user).is_none_or(|t| t.lines().any(imports)) {
+        if text(user).is_none_or(|t| t.lines().any(|l| binds(l, name))) {
             continue;
         }
         let top = |c: &&Change| {
@@ -77,6 +76,23 @@ pub fn unimported(changes: &[Change], report: &str) -> String {
         }
     }
     out + &modules::modules(changes)
+}
+
+/// Whether an import line binds `name`: the first part of `import a.b`,
+/// the name after `as`, or a name `from m import` lists. `import
+/// http.server` binds http, not server (49-health-retry, attempt three).
+fn binds(line: &str, name: &str) -> bool {
+    let t = line.trim();
+    let list = match (t.strip_prefix("import "), t.split_once(" import ")) {
+        (Some(list), _) => list,
+        (None, Some((head, list))) if head.starts_with("from ") => list,
+        _ => return false,
+    };
+    list.trim_matches(['(', ')']).split(',').any(|part| {
+        let part = part.trim();
+        let bound = part.rsplit_once(" as ").map_or(part.split('.').next(), |(_, a)| Some(a));
+        bound.is_some_and(|b| b.trim() == name)
+    })
 }
 
 /// The text of what the attempt left at a changed path.
