@@ -23,6 +23,8 @@
 
 use alloc::string::String;
 
+use nonos_payment_proto::OrderStatus;
+
 use super::fees_kind::{exact, Fees};
 use super::pending_step::Step;
 use super::read::Named;
@@ -41,4 +43,11 @@ pub fn fund_ask(step: &Step, read: &Result<Named, &'static str>, fees: &Fees) ->
         return None;
     };
     Some(FundAsk { asset: ASSET_NOX, amount: exact(b.amount), to: m.deposit })
+}
+
+/// Whether the order still waits for its funds: not once the chain shows it
+/// funded or any NOX already at its deposit, so a second press cannot pay
+/// the price twice.
+pub fn awaits_funds(status: Option<&OrderStatus>) -> bool {
+    status.is_none_or(|s| s.state == 0 && s.pending == 0)
 }

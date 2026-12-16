@@ -21,7 +21,7 @@
 
 use nonos_app_skeleton::EventOutcome;
 
-use crate::wallet::order::fund_ask::fund_ask;
+use crate::wallet::order::fund_ask::{awaits_funds, fund_ask};
 use crate::wallet::order::intake::Step;
 use crate::wallet::shield::{actions, open};
 use crate::wallet::state::shield_ui::SHIELD_WITHDRAW;
@@ -29,13 +29,21 @@ use crate::wallet::state::{State, VIEW_SHIELD};
 
 const OFF_SHIELD: &str = "The Shield is on another network: switch to Sepolia to fund the order.";
 
-/// Whether the purchase is at its funding step.
+/// Whether the purchase is at its funding step and the order still waits
+/// for its funds.
 pub fn funding(state: &State) -> bool {
-    state.meter.purchase.as_deref().is_some_and(|p| matches!(p.step, Step::Fund(_)))
+    state
+        .meter
+        .purchase
+        .as_deref()
+        .is_some_and(|p| matches!(p.step, Step::Fund(_)) && awaits_funds(p.watch.status.as_ref()))
 }
 
 pub fn fund(state: &mut State) -> EventOutcome {
     let Some(p) = state.meter.purchase.as_deref() else { return EventOutcome::Idle };
+    if !awaits_funds(p.watch.status.as_ref()) {
+        return EventOutcome::Idle;
+    }
     // Only a price the Shield quoted is funded, at exactly that amount.
     let Some(ask) = fund_ask(&p.step, &p.read, &p.fees) else { return EventOutcome::Idle };
     if !open::here() {

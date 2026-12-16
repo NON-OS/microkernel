@@ -16,6 +16,7 @@
 
 //! What each step of a purchase says first, and which footer it offers.
 
+use crate::wallet::order::fund_ask::awaits_funds;
 use crate::wallet::order::intake::{Pending, Step};
 use crate::wallet::order::read::Named;
 use crate::wallet::order::terms::words::QUOTING;
@@ -26,6 +27,12 @@ const ORDERING: &str = "The meter is making the order and checking its deposit a
      the chain.";
 const FUND: &str = "The order is made. Fund it from the Shield: send exactly the price, in NOX, \
      to its deposit address. If the seller does not deliver, it comes back to you.";
+const FUNDED: &str = "The order is funded. The seller delivers next; if they do not, the \
+     price comes back to you.";
+const ARRIVING: &str = "NOX is already at the deposit address of this order, so funding is not \
+     offered again. The order shows funded once the escrow counts it.";
+const DELIVERED: &str = "The seller delivered. Check it before the dispute window ends.";
+const PAST: &str = "This order is past funding. Its state is in the rows below.";
 
 /// The screen lead sentence, and the action offered beside Close, if any.
 pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
@@ -35,9 +42,7 @@ pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
         (Step::Consent, Err(why)) => (why, None),
         (Step::Offering(_), _) => (OFFERING, None),
         (Step::Ordering(..), _) => (ORDERING, None),
-        (Step::Fund(_), _) => {
-            super::escrow_words::lead(p).unwrap_or((FUND, Some("Fund from the Shield")))
-        }
+        (Step::Fund(_), _) => super::escrow_words::lead(p).unwrap_or_else(|| funded(p)),
         (Step::Consent, Ok(Named::Voucher(_))) => super::words_voucher::consent(p.held),
         (Step::Opening(..) | Step::Confirming(..) | Step::Opened(_) | Step::Kept(_), _) => {
             super::words_voucher::lead(p)
@@ -47,6 +52,21 @@ pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
             super::work::lead(&p.step)
         }
         (Step::Failed(why), _) => (why, None),
+    }
+}
+
+/// A made order with nothing else to offer: funding while it waits for its
+/// funds, else the state the chain shows.
+fn funded(p: &Pending) -> (&'static str, Option<&'static str>) {
+    let status = p.watch.status.as_ref();
+    if awaits_funds(status) {
+        return (FUND, Some("Fund from the Shield"));
+    }
+    match status.map(|s| s.state) {
+        Some(0) => (ARRIVING, None),
+        Some(1) => (FUNDED, None),
+        Some(2) => (DELIVERED, None),
+        _ => (PAST, None),
     }
 }
 
