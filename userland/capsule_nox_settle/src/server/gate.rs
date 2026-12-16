@@ -22,7 +22,7 @@ use nonos_settle_proto::{admits, admits_flags, fetch_callers};
 
 fn owner_of(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(name, Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some(pid)
 }
 
