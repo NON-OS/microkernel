@@ -22,7 +22,7 @@
 //! answered send_response(204) alone, logged as 204, and the test failed
 //! with RemoteDisconnected that named no line). When a failed test saw the
 //! connection closed so, each send_response in a do_ method with no
-//! end_headers after it in its block is named. The files of the coder are
+//! end_headers run after it is named. The files of the coder are
 //! read as text, never run.
 
 use super::indent;
@@ -61,13 +61,35 @@ pub fn unsent(changes: &[Change], report: &str) -> String {
     out
 }
 
-/// Whether a line of the block of line `k`, after it, ends the headers.
+/// Whether a line run after line `k` in its method ends the headers. The
+/// rest of its block runs, then each enclosing block from the line its
+/// clause ends at, up to a return; the other clauses of an if, and the
+/// handlers of a try, never run after it.
 fn ended(lines: &[&str], k: usize) -> bool {
     let depth = indent(lines[k]);
-    (lines[k + 1..].iter())
-        .filter(|l| !l.trim().is_empty())
-        .take_while(|l| indent(l) >= depth)
-        .any(|l| l.contains("end_headers()"))
+    let mut clause: Option<usize> = None;
+    for l in lines[k + 1..].iter().filter(|l| !l.trim().is_empty()) {
+        let at = indent(l);
+        let code = l.trim_start();
+        if clause.is_some_and(|c| at > c) {
+            continue;
+        }
+        clause = None;
+        if code.starts_with("def ") {
+            return false;
+        }
+        if at < depth && ["elif ", "else:", "except"].iter().any(|w| code.starts_with(w)) {
+            clause = Some(at);
+            continue;
+        }
+        if code.contains("end_headers()") {
+            return true;
+        }
+        if code == "return" || code.starts_with("return ") {
+            return false;
+        }
+    }
+    false
 }
 
 /// The name of the method line `k` is in, when it is a do_ method of a
