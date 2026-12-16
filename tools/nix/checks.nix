@@ -258,6 +258,9 @@ let
       script = ''
         head -c 32 /dev/zero > $TMPDIR/build-placeholder.seed
         export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
+        ${lib.optionalString (cfg.lab.nic != "") ''
+          export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
+        ''}
         while IFS= read -r f; do
           [ -e "$f" ] || { mkdir -p "$(dirname "$f")"; printf '\0' > "$f"; }
         done < ${standIns}
