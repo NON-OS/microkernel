@@ -17,16 +17,20 @@
 //! A dict the code itself reads as an object is named with the line that
 //! reads it; the test is named only when no written frame is nearest.
 
-use agent_forge::forge::{red, Applied};
+use agent_forge::forge::{red, Applied, RETOLD};
 use agent_forge::tree::Change;
 
 fn told(text: &str, report: &str) -> String {
+    told_after(text, report, None)
+}
+
+fn told_after(text: &str, report: &str, before: Option<&str>) -> String {
     let c = Change {
         path: "src/shorty/server.py".into(),
         before: None,
         after: Some(text.as_bytes().to_vec()),
     };
-    red(&[c], &Applied::default(), "", report, None)
+    red(&[c], &Applied::default(), "", report, before)
 }
 
 const SERVER: &str = "class S:\n    def do_POST(self):\n        \
@@ -54,4 +58,15 @@ fn names_the_test_when_the_nearest_frame_is_not_written_code() {
         let said = told(SERVER, &report);
         assert!(said.contains("The test reads .urls as attributes"), "{said}");
     }
+}
+
+#[test]
+fn a_retold_note_quotes_its_code_whole() {
+    let report = format!("{FRAME}{ERROR}");
+    let said = told_after(SERVER, &report, Some(&told(SERVER, &report)));
+    let want = format!(
+        "{RETOLD} `src/shorty/server.py, line 3, `if code not in \
+                        self.server.shortener.urls:` reads .urls as attributes, and"
+    );
+    assert!(said.contains(&want), "{said}");
 }
