@@ -18,21 +18,17 @@ struct block {
 
 static char *case_text;
 
-/* 0 with the sections of NAME.case in B, read into case_text. */
+/* 0 with the sections of NAME.case in B, copied into case_text from the
+ * pack (held.h), as the parse below needs the text to end in a 0. */
 static int read_case(const char *name, struct block *b)
 {
-	char path[128];
-	snprintf(path, sizeof path, "%s.case", name);
-	FILE *f = fopen(path, "rb");
-	long size = -1;
-	if (!f || fseek(f, 0, SEEK_END) || (size = ftell(f)) < 0 || fseek(f, 0, SEEK_SET)) {
-		if (f) fclose(f);
-		return -1;
-	}
+	const struct held *h = find_case(name);
+	if (!h) return -1;
+	size_t size = h->size;
 	free(case_text);
-	case_text = malloc((size_t)size + 1);
-	size_t got = case_text ? fread(case_text, 1, (size_t)size, f) : 0;
-	if (fclose(f) || !case_text || got != (size_t)size) return -1;
+	case_text = malloc(size + 1);
+	if (!case_text) return -1;
+	memcpy(case_text, h->at, size);
 	case_text[size] = 0;
 	memset(b, 0, sizeof *b * B_N);
 	for (size_t at = 0; at < (size_t)size;) {

@@ -57,6 +57,10 @@ hasnt "SUMMARY"
 for f in g_clean.tmp g_clean.php g_clean.skip.php g_clean.clean.php a_pass.php a_pass.skip.php; do
 	[ ! -e "$WORK/a/php-test/$T/$f" ] || fail "$T/$f is left after its case"
 done
+# The cases stay in memory (held.h): written out, the 6936 of the suite
+# pass the names the vfs lets one client create, and the unpack is ENOSPC.
+[ -z "$(find "$WORK/a/php-test" -name '*.case')" ] || fail "a case was written out"
+[ -f "$WORK/a/php-test/cases.txt" ] || fail "the files beside the cases were not written"
 run "$WORK/a" 1 resume
 has "CRASH $T/y_crash (it ended the process or was stopped)"
 has "PASS $T/z_after"

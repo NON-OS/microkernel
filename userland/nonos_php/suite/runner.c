@@ -4,7 +4,8 @@
  *
  * php-test: the NONOS php with chosen tests of its source tree, their
  * helpers and the case list carried inside as one pack (pack.c, written
- * out by unpack.h of userland/nonos_ruby/suite), one .phpt a case, each
+ * out by unpack.h of userland/nonos_ruby/suite but for the cases, which
+ * stay in memory: held.h), one .phpt a case, each
  * script in a PHP engine of its own (sapi.c, ini.h, case.h). `php-test`
  * starts from the first case, `php-test N` from case N (the counts are
  * then of the cases from N on, the total still of the whole list),
@@ -27,6 +28,7 @@
 
 #include "sapi.h"
 #include "records.h"
+#include "held.h"
 #include "cases.h"
 #include "place.h"
 #include "unpack.h"
