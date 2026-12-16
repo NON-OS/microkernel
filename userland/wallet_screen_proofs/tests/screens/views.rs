@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The first screen, then home, receive and send of one account, and a
-//! purchase at its consent, its funding and its failure,
-//! each drawn at the scale of a 1080p, 1440p and 2160p panel (5, 6 and 8
-//! quarters, as the shell picks them), at the window size the manifest
-//! asks for before a display clamps it.
+//! purchase at its consent, its funding, its failure and its delivery,
+//! whole or with a bad chunk. Each is drawn at the scale of a 1080p, 1440p
+//! and 2160p panel (5, 6 and 8 quarters, as the shell picks them), at the
+//! window size the manifest asks for before a display clamps it.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::{scale, set_scale};
@@ -28,8 +28,9 @@ use wallet_screen_proofs::wallet::state::{
 };
 
 use crate::golden::check;
-use crate::purchase::{consent, failed, funding};
+use crate::purchase::{consent, delivered, failed, funding};
 use crate::shot::Shot;
+use nonos_payment_proto::DeliveredMade;
 use wallet_screen_proofs::wallet::order::intake::Pending;
 
 const SCALES: [u32; 3] = [5, 6, 8];
@@ -43,6 +44,10 @@ fn wallet(view: u8, opened: bool) -> State {
     s.acct.address = [0x5a; 20];
     s.acct.address_ready = opened;
     s
+}
+
+fn bad_chunk() -> DeliveredMade {
+    DeliveredMade::BadChunk { index: 3, calldata: Vec::new() }
 }
 
 fn buying(p: Box<Pending>) -> State {
@@ -71,6 +76,11 @@ fn the_wallet_screens_match_their_goldens_at_each_scale() {
         ("wallet_05_purchase_consent", buying(consent())),
         ("wallet_06_purchase_fund", buying(funding())),
         ("wallet_07_purchase_failed", buying(failed())),
+        (
+            "wallet_08_purchase_delivered",
+            buying(delivered(DeliveredMade::Ok { content_len: 70_000 })),
+        ),
+        ("wallet_09_purchase_bad_chunk", buying(delivered(bad_chunk()))),
     ];
     for q in SCALES {
         for (name, state) in &screens {

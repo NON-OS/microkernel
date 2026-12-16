@@ -17,7 +17,7 @@
 //! A purchase the store named, as the wallet holds it once the market
 //! answered: an escrowed package on mainnet, at each of its steps.
 
-use nonos_payment_proto::{Names, OrderMade};
+use nonos_payment_proto::{DeliveredMade, Names, OrderMade, OrderStatus};
 use wallet_screen_proofs::wallet::order::buy::Buy;
 use wallet_screen_proofs::wallet::order::intake::{Pending, Step};
 use wallet_screen_proofs::wallet::order::read::Named;
@@ -73,6 +73,21 @@ pub fn consent() -> Box<Pending> {
 pub fn funding() -> Box<Pending> {
     let made = OrderMade { order_id: [0xCC; 32], deposit: [0xDD; 20], terms: [[0; 32]; 14] };
     purchase(Step::Fund(Box::new(made)))
+}
+
+/// Funded and delivered: the escrow says delivered and the meter checked
+/// the package, whole or with the chunk that failed.
+pub fn delivered(made: DeliveredMade) -> Box<Pending> {
+    let mut p = funding();
+    p.watch.status = Some(OrderStatus {
+        state: 2,
+        funded: 4_000_000_000_000_000_000,
+        pending: 0,
+        extra: 0,
+        plain: true,
+    });
+    p.delivery.made = Some(made);
+    p
 }
 
 pub fn failed() -> Box<Pending> {
