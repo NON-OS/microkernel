@@ -53,10 +53,10 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   and an answer after a failure whose edits each ask for the lines they
   search, which offers the failed code again
   (`userland/agent_forge/src/forge/guard.rs`;
-  `userland/agent_forge_proofs/src/tests/stuck_tests.rs`); a second repeat ends the task
-  exhausted. After a repeat the coder is asked warmer, and on the 16 GB
-  class the 14B coder is asked; so it is for a coder told that its failure
-  is the one the attempt before failed with, which counts no repeat
+  `userland/agent_forge_proofs/src/tests/stuck_tests.rs`); a second
+  repeat ends the task exhausted. After a repeat the coder is asked
+  warmer, and on the 16 GB class the 14B coder is asked, as it is for a
+  coder whose error or note an attempt before was told (no repeat)
   (`userland/agent_forge/src/forge/heat.rs`;
   `userland/agent_forge_proofs/src/tests/escalate_tests.rs`).
 - **The box** (`jail/`): new user, mount, network and pid namespaces, a

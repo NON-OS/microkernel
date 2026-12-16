@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /// How what an attempt is told says that a note it is given was given to
-/// the attempt before as well: a coder stuck on it is asked of the larger
+/// an attempt before as well: a coder stuck on it is asked of the larger
 /// coder, as one stuck on its error is (`steps.rs`).
-pub const RETOLD: &str = "The attempt before was given the note that starts";
+pub const RETOLD: &str = "An attempt before was given the note that starts";
 
 /// What to add to the notes of a red attempt when one of them was in what
-/// the attempt before was told: its change failed again in another way and
+/// an attempt before was told (`told` holds what each was told): its change failed again in another way and
 /// left that cause as it was (benchmark projects 41-kv-store and
 /// 43-url-shortener, a note on the handler told twice in a row in a run,
 /// each time with another error, so the larger coder was never asked).

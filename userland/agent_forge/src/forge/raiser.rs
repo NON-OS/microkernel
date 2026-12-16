@@ -48,7 +48,7 @@ pub fn raiser(change: &[Change], report: &str) -> Option<String> {
         })
         .collect();
     Some(format!(
-        "\nThis is the same error the attempt before failed with, and the code that was \
+        "\nThis is the same error an attempt before failed with, and the code that was \
              written raises it: {path} line {n}, {name}:\n{quoted}The cause is in that line or in \
              the code that leads to it, for the input of the test: change it there.\n"
     ))

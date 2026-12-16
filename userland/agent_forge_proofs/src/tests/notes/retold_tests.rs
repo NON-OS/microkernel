@@ -20,6 +20,9 @@
 
 use agent_forge::forge::{red, Applied, RETOLD, SAME, STILL};
 use agent_forge::tree::Change;
+use agent_graph::Unit;
+
+use crate::project::{config, run, script, BAD, GOOD};
 
 /// A class with a method written twice, which draws a note on its own.
 const TWICE: &str = "class A:\n    def x(self):\n        pass\n    def x(self):\n        pass\n";
@@ -100,4 +103,19 @@ fn a_note_told_before_on_other_code_is_still_named() {
     assert!(said.contains(RETOLD), "{said}");
     let other = told("m = json.loads('1')\n", Some(&before));
     assert!(!other.contains(RETOLD), "{other}");
+}
+
+#[test]
+fn a_note_told_two_attempts_back_asks_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    cfg.limit.set(Unit::Attempts, 4);
+    let minus = "FILE: src/add.sh\n```\necho -e $(($1 - $2))\n```\n";
+    let times = "FILE: src/add.sh\n```\necho -e $(($1 * $2))\n```\n";
+    let mut engine = script(&[minus, BAD, times]).answer("coder-up", GOOD);
+    assert!(run(&mut engine, &cfg).0.unwrap_or_else(|e| panic!("{e}")).shipped);
+    let asked = engine.asked.iter().map(|(m, _)| m.as_str()).filter(|m| m.starts_with("coder"));
+    assert_eq!(asked.collect::<Vec<_>>(), ["coder", "coder", "coder", "coder-up"]);
+    assert!(engine.shown("coder-up").concat().contains(RETOLD));
+    assert!(!engine.shown("coder")[2].contains(RETOLD), "the note was not told just before");
 }

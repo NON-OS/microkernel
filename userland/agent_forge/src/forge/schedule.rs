@@ -79,6 +79,8 @@ fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
 fn attempts<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
     let limit = w.graph.tasks[usize::from(i)].limit.get(Unit::Attempts);
     let mut told = told_of(&w.dir, i)?;
+    // A note or error told two attempts back and back again is as stuck as one told twice in a row.
+    let mut heard = told.clone();
     let mut failed: Failed = Vec::new();
     let run = &w.rec.project().runs[usize::from(i)];
     let mut ready = run.state == State::Ready;
@@ -90,11 +92,12 @@ fn attempts<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
         if !std::mem::take(&mut ready) {
             w.rec.emit(i, n - 1, Event::Ready)?;
         }
-        match attempt(w, i, n, told.as_deref(), &mut failed)? {
+        match attempt(w, i, n, (told.as_deref(), heard.as_deref()), &mut failed)? {
             Next::Merged | Next::Ended => return Ok(()),
             Next::Retry(t) => {
                 let t = nearest(&w.dir, i, t)?;
                 keep_told(&w.dir, i, &t)?;
+                heard = Some(heard.map_or_else(|| t.clone(), |h| h + "\n" + &t));
                 told = Some(t);
             }
         }
