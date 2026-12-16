@@ -34,7 +34,7 @@ fn guasto(m: impl Into<String>) -> Errore {
 
 pub fn canonico(v: &Value) -> Vec<u8> {
     // serde_json's map is ordered by key bytes, the order Python's sort_keys gives for these keys.
-    serde_json::to_vec(v).expect("a JSON value always serialises")
+    v.to_string().into_bytes()
 }
 
 fn hash(prec: &str, corpo: &Value) -> String {
@@ -100,12 +100,8 @@ fn leggi_ancora(registro: &Path) -> Esito<Option<(u64, String)>> {
 
 /// Ok(lines, last hash) if the log matches its anchor.
 fn confronta(registro: &Path, contenuto: &[u8]) -> Esito<(u64, String)> {
-    let (n, ultimo) = catena(contenuto).map_err(|m| {
-        guasto(format!(
-            "audit log {} is not intact: {m}",
-            registro.display()
-        ))
-    })?;
+    let (n, ultimo) = catena(contenuto)
+        .map_err(|m| guasto(format!("audit log {} is not intact: {m}", registro.display())))?;
     match leggi_ancora(registro)? {
         None if n == 0 => Ok((0, GENESI.to_string())),
         None => Err(guasto(format!(
@@ -131,10 +127,7 @@ fn sincronizza(f: &File) -> Esito<()> {
 
 fn scrivi_ancora(registro: &Path, n: u64, ultimo: &str) -> Esito<()> {
     let ancora = percorso_con(registro, ".ancora");
-    let sale = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
+    let sale = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let tmp = percorso_con(registro, &format!(".ancora.{}.{sale}", std::process::id()));
     let scrivi = || -> std::io::Result<()> {
         let mut f = OpenOptions::new().write(true).create_new(true).open(&tmp)?;
@@ -173,18 +166,10 @@ fn blocca(f: &File, registro: &Path) -> Esito<Blocco> {
 
 /// Seconds since the epoch as Python's datetime.isoformat(timespec="seconds") writes it in UTC.
 fn istante() -> String {
-    let s = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+    let s = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let oggi = Data::da_secondi(s);
     let r = s % 86_400;
-    format!(
-        "{oggi}T{:02}:{:02}:{:02}+00:00",
-        r / 3600,
-        r / 60 % 60,
-        r % 60
-    )
+    format!("{oggi}T{:02}:{:02}:{:02}+00:00", r / 3600, r / 60 % 60, r % 60)
 }
 
 /// Append one record and return its hash.
@@ -193,16 +178,9 @@ pub fn registra(registro: &Path, evento: &str, campi: Map<String, Value>) -> Esi
         std::fs::create_dir_all(dir)
             .map_err(|e| guasto(format!("audit log {}: {e}", registro.display())))?;
     }
-    let mut f = OpenOptions::new()
-        .read(true)
-        .append(true)
-        .create(true)
-        .open(registro)
-        .map_err(|e| {
-            guasto(format!(
-                "cannot open the audit log {}: {e}",
-                registro.display()
-            ))
+    let mut f =
+        OpenOptions::new().read(true).append(true).create(true).open(registro).map_err(|e| {
+            guasto(format!("cannot open the audit log {}: {e}", registro.display()))
         })?;
     let blocco = blocca(&f, registro)?;
     let esito = (|| {
@@ -227,8 +205,7 @@ pub fn registra(registro: &Path, evento: &str, campi: Map<String, Value>) -> Esi
         riga_obj.insert("hash".into(), Value::String(nuovo.clone()));
         let mut riga = canonico(&Value::Object(riga_obj));
         riga.push(b'\n');
-        f.write_all(&riga)
-            .map_err(|e| guasto(format!("audit log not written: {e}")))?;
+        f.write_all(&riga).map_err(|e| guasto(format!("audit log not written: {e}")))?;
         sincronizza(&f)?;
         scrivi_ancora(registro, n + 1, &nuovo)?;
         Ok(nuovo)
@@ -270,10 +247,8 @@ mod test {
         assert_eq!(confronta(&log, &contenuto).unwrap().0, 3);
 
         // Removing the last line no longer matches the anchor: the next append refuses.
-        let righe: Vec<&[u8]> = contenuto
-            .split(|b| *b == b'\n')
-            .filter(|r| !r.is_empty())
-            .collect();
+        let righe: Vec<&[u8]> =
+            contenuto.split(|b| *b == b'\n').filter(|r| !r.is_empty()).collect();
         let mut corto = righe[..2].join(&b'\n');
         corto.push(b'\n');
         std::fs::write(&log, &corto).unwrap();
@@ -287,9 +262,7 @@ mod test {
         let log = d.join("audit.jsonl");
         registra(&log, "a", Map::new()).unwrap();
         registra(&log, "b", Map::new()).unwrap();
-        let t = std::fs::read_to_string(&log)
-            .unwrap()
-            .replacen("\"a\"", "\"x\"", 1);
+        let t = std::fs::read_to_string(&log).unwrap().replacen("\"a\"", "\"x\"", 1);
         std::fs::write(&log, t).unwrap();
         assert!(registra(&log, "c", Map::new()).is_err());
         let _ = std::fs::remove_dir_all(&d);

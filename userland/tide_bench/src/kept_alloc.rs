@@ -74,7 +74,9 @@ unsafe impl GlobalAlloc for Kept {
             // keeps the contract of this trait for `size`.
             return unsafe { System.realloc(p, l, size) };
         }
-        let new = Layout::from_size_align(size, l.align()).expect("the caller's own size and alignment");
+        let Ok(new) = Layout::from_size_align(size, l.align()) else {
+            return core::ptr::null_mut();
+        };
         // SAFETY: `new` has the caller non-zero size and valid alignment.
         let q = unsafe { self.alloc(new) };
         if !q.is_null() {
