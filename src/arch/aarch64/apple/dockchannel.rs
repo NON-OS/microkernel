@@ -76,7 +76,7 @@ impl<R: ChannelRegs> Channel<R> {
     }
 
     /// Put as much of `buf` in the FIFO toward the coprocessor as it has
-    /// room for now; how many bytes went. With no room, the TX interrupt is
+    /// room for; how many bytes went. With no room, the TX interrupt is
     /// armed for when half the FIFO, or all that is left, is free.
     pub fn send(&self, buf: &[u8]) -> usize {
         let n = self.count(DATA_TX_FREE, buf.len());
