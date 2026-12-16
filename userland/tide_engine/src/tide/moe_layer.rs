@@ -79,7 +79,7 @@ pub(super) fn moe_layer(
             if !r.holds(l2, e) {
                 let g = ranges(&of_in(&t.refs.layers[l2].ffn, e).collect::<Vec<_>>());
                 start(io, &g);
-                r.expect(l2, e, g.len());
+                r.note_ahead(l2, e, g.len());
             }
         }
     }

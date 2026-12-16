@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 impl Recent {
     /// Notes that `layer` `expert` is being read ahead in `spans` reads,
     /// started after every read noted before it.
-    pub(super) fn expect(&mut self, layer: usize, expert: usize, spans: usize) {
+    pub(super) fn note_ahead(&mut self, layer: usize, expert: usize, spans: usize) {
         self.pending.push(((layer, expert), spans));
         self.predicted += 1;
     }
