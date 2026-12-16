@@ -17,10 +17,7 @@
 //! A span of the pages of an address space given new permissions in place
 //! (mapping/reprotect_in_asid.rs), with one TLB round after the last page.
 
-#[cfg(not(target_arch = "x86_64"))]
 use crate::arch::run_without_interrupts as without_interrupts;
-#[cfg(target_arch = "x86_64")]
-use crate::arch::x86_64::idt::without_interrupts;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::manager::shootdown::flush_tlb_range_smp;
 use crate::memory::paging::types::PagePermissions;

@@ -21,10 +21,7 @@
 //! the space is taken (address_space/cleanup.rs), on every path that
 //! retires one.
 
-#[cfg(not(target_arch = "x86_64"))]
 use crate::arch::run_without_interrupts as without_interrupts;
-#[cfg(target_arch = "x86_64")]
-use crate::arch::x86_64::idt::without_interrupts;
 use crate::smp::lock_responsive;
 
 use super::globals::PAGING_MANAGER;
