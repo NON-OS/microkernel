@@ -1,15 +1,23 @@
 /* The tests of route_tests.c, for the table of sys_tests.c, with the
- * memory calls sys.c routes to map.c (map_tests.h). */
+ * memory calls sys.c routes to map.c (map_tests.h) and the CPU clocks it
+ * routes to cputime.c (cputime_tests.c, cpu_clock_id_tests.c). */
 #ifndef ROUTE_TESTS_H
 #define ROUTE_TESTS_H
 
 #include "map_tests.h"
 
 int zig_calls_routed(void), eventfd_routed(void);
+int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_clock_ids(void),
+	cpu_clock_id_made(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
 	{ "eventfd_routed", eventfd_routed }, \
+	{ "cpu_time_advances", cpu_time_advances }, \
+	{ "cpu_time_units", cpu_time_units }, \
+	{ "cpu_time_refusals", cpu_time_refusals }, \
+	{ "cpu_clock_ids", cpu_clock_ids }, \
+	{ "cpu_clock_id_made", cpu_clock_id_made }, \
 	MAP_TESTS
 
 #endif

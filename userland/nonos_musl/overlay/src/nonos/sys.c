@@ -78,8 +78,7 @@ static long do_clock_gettime(clockid_t clk, struct timespec *ts)
 		ms = __nonos_now_mono_ms();
 		break;
 	default:
-		/* No per-process or per-thread CPU time is kept. */
-		return -EINVAL;
+		return __nonos_cpu_clock(clk, ts);
 	}
 	ts->tv_sec = ms / 1000;
 	ts->tv_nsec = (ms % 1000) * 1000000;
@@ -91,7 +90,7 @@ static long do_clock_getres(clockid_t clk, struct timespec *ts)
 	struct timespec dummy;
 	long r = do_clock_gettime(clk, &dummy);
 	if (r) return r;
-	if (ts) { ts->tv_sec = 0; ts->tv_nsec = 1000000; }
+	if (ts) { ts->tv_sec = 0; ts->tv_nsec = __nonos_clock_res(clk); }
 	return 0;
 }
 
@@ -719,7 +718,8 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_prlimit64:   return do_prlimit(a, b, (void *)c, (void *)d);
 	case SYS_getrlimit:   return do_prlimit(0, a, 0, (void *)b);
 	case SYS_setrlimit:   return do_prlimit(0, a, (void *)b, 0);
-	case SYS_getrusage:   memset((void *)b, 0, sizeof(struct rusage)); return 0;
+	case SYS_getrusage:   return __nonos_getrusage(a, (void *)b);
+	case SYS_times:       return __nonos_times((void *)a);
 	case SYS_sched_getaffinity: return do_sched_getaffinity(b, (void *)c);
 	case SYS_getcpu:      if (a) *(unsigned *)a = 0; if (b) *(unsigned *)b = 0; return 0;
 	case SYS_membarrier:  return -ENOSYS;   /* QUERY too, as without CONFIG_MEMBARRIER (.NET: gcenv.unix.cpp:161) */

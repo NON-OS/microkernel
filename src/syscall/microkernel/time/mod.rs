@@ -15,8 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The time syscalls: millisecond, monotonic and adjusted clock reads, the
-//! RTC read with `RtcTimeAbi`, the shared clock page and offset clamping.
+//! RTC read with `RtcTimeAbi`, the shared clock page, offset clamping and
+//! the CPU time of the caller.
 
+mod cpu_time;
+mod cpu_time_rule;
 mod offset;
 mod read;
 mod rtc;
@@ -25,5 +28,6 @@ pub use offset::{clamp_ok, compute_offset_ms};
 mod clock_page;
 
 pub use clock_page::sys_clock_page;
+pub use cpu_time::sys_cpu_time;
 pub use read::{sys_time_adjust, sys_time_millis, sys_time_monotonic};
 pub use rtc::{sys_time_rtc, RtcTimeAbi};

@@ -60,7 +60,7 @@ so no source of libuv is patched:
 |---|---|---|
 | `unix/core.c` | `SYS_close`, `SYS_gettid` | `fd.c`, `sys.c` |
 | `unix/linux.c` | `statx`, `copy_file_range`, `getrandom` | `statx.c`, `fd.c`, `sys.c` |
-| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:693`](../nonos_musl/overlay/src/nonos/sys.c#L693 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
+| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:692`](../nonos_musl/overlay/src/nonos/sys.c#L692 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
 | `unix/linux.c` | `io_uring_enter`, `io_uring_register` | never made without a ring; no case, so ENOSYS |
 | `unix/random-sysctl-linux.c` | `_sysctl` | no case, so ENOSYS, as Linux since 5.5; reached only if `getrandom` fails |
 

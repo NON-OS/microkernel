@@ -56,7 +56,7 @@ errno.
 | memory (`lua_Alloc`) | `realloc` and `free` in the C library |
 | `io` | stdio in the C library, files through vfs_pool |
 | `os.time`, `os.date` | `time`, `strftime` in the C library; with no file mapped, the zone is UTC |
-| `os.clock` | `clock` in the C library, which has no processor time: the answer is always `-1e-06` |
+| `os.clock` | `clock` in the C library, which reads the CPU time the kernel keeps for the process |
 | `os.tmpname` | `mkstemp` |
 | `os.getenv` | `getenv`, over the `env=` words of the start header; a tool the Terminal starts gets none, so every name reads nil |
 | `os.execute`, `io.popen` | `system` and `popen`, which spawn `/bin/sh` through `posix_spawn` |
@@ -85,22 +85,15 @@ rt_sigaction, rt_sigprocmask, set_tid_address, stat, unlink, write and
 writev. `__nonos_syscall` has a case for each, and the call probe
 (`test/probe.sh`) leaves none without one.
 
-Three of those cases refuse what the suite asks. The probe refuses the same
+Two of those cases refuse what the suite asks. The probe refuses the same
 way (`test/rules.h`), and the records of the suite stay the same under it:
 
-- `clock`, behind `os.clock`: `clock_gettime` answers EINVAL for the
-  processor time of the process, since none is kept
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "CPU time")).
-  `clock` then returns -1 and `os.clock` returns `-1e-06` each time. The
-  suite only prints times with it. This is the one C library call Lua needs
-  that NONOS does not serve: a Lua program that measures with `os.clock`
-  reads a constant.
 - A mapping of a file: `mmap` answers ENODEV unless the mapping is anonymous
   ([`userland/nonos_musl/overlay/src/nonos/map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")).
   The C library maps `/etc/localtime` for `os.date` and `os.time`; refused,
   it keeps UTC.
 - `mremap` answers ENOSYS
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "mremap")),
+  ([`userland/nonos_musl/overlay/src/nonos/sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "mremap")),
   and `realloc` copies instead.
 
 `execve` has a case that is a bare ENOSYS as well; the one `execve` of each
@@ -108,8 +101,9 @@ run is the start of the program, which the probe lets through.
 
 What the probe cannot show:
 
-- The probe copies two refusals by argument, the two above, and the cases
-  that are a bare ENOSYS. Any other argument a case refuses on NONOS goes
+- The probe copies two refusals by argument, the mapping of a file above
+  and a clock the C library does not keep, and the cases that are a bare
+  ENOSYS. Any other argument a case refuses on NONOS goes
   through to Linux unseen. `brk` is one such difference: the case answers 0
   and `malloc` maps its memory, where Linux moves the break.
   With `NONOS_PROBE_LIBRARY=1` the probe also follows two rules of the C
@@ -190,12 +184,13 @@ resume` after that mark only says the run is complete.
   the environment of the host; the probe leaves no call without a case;
   `test/unanswered.c` shows the probe naming and refusing a call with no
   case, `test/refused.c` shows it giving the errno of the C library for the
-  three refusals above, and `os.clock` prints `-1e-06` under it.
+  three refusals it holds a program to, and `os.clock` reads a time of 0
+  or more under it.
 
 The results stay in `OUT/test`. At this release the Linux reference and the
 probe both give `SUMMARY total 30 pass 27 fail 1 crash 0 timeout 0 skip 2`,
-the failure `literals.lua`, and the probe refuses `clock_gettime` (EINVAL),
-`mmap` (ENODEV) and `mremap` (ENOSYS) on the way. The probe predicts a booted run and is no
+the failure `literals.lua`, and the probe refuses `mmap` (ENODEV) and
+`mremap` (ENOSYS) on the way. The probe predicts a booted run and is no
 evidence of one.
 
 `tools/nonos_lua/test_lua.py` checks the pins, the fetch and the suite
@@ -204,7 +199,6 @@ table. `tools/nonos_libc_compare` reads the records under `--suite lua`.
 ## Not done yet
 
 - No booted run yet: nothing above ran a NONOS program.
-- `os.clock` has no processor time to read on NONOS and answers `-1e-06`.
 - The runner stops a batch when the monotonic clock stops answering; no
   test makes that clock fail.
 - The aarch64 programs are built and checked as files; no aarch64 program

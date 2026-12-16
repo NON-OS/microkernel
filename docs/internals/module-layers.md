@@ -33,7 +33,7 @@ flowchart TB
 | Layer | Modules | Why it sits there |
 |---|---|---|
 | Boot | `boot`, `entry` | `kernel_entry` in `nonos_main.rs` calls `boot::main::init_core_systems`, then `kernel_core::microkernel_init` and `microkernel_main` ([`src/nonos_main.rs:112-120`](../../src/nonos_main.rs#L112-L120 "microkernel_main")). |
-| Core | `kernel_core`, `process`, `sched`, `smp`, `userspace`, `services` | Owns processes, the scheduler, the CPUs and init; `microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:54-79`](../../src/kernel_core/init/entry/microkernel_main.rs#L54-L79 "run_init")). |
+| Core | `kernel_core`, `process`, `sched`, `smp`, `userspace`, `services` | Owns processes, the scheduler, the CPUs and init; `microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:56-83`](../../src/kernel_core/init/entry/microkernel_main.rs#L56-L83 "run_init")). |
 | Mechanisms | `syscall`, `capabilities`, `ipc`, `memory`, `usercopy`, `interrupts`, `thought` | What a system call reaches. `thought` is declared but has no caller in `src/` yet ([`src/thought/mod.rs:16-21`](../../src/thought/mod.rs#L16-L21 "thought")). |
 | Devices | `hardware`, `bus`, `drivers` | The broker and the PCI layer under it ([hardware](hardware.md)). |
 | Trust and data | `security`, `crypto`, `fs`, `elf` | Admission, primitives, the encrypted volume and the ELF loader. |

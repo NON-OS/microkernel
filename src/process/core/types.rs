@@ -57,18 +57,6 @@ pub struct MemoryState {
 }
 
 #[derive(Debug, Clone, Copy, Default)]
-pub struct ProcessTimeInfo {
-    pub utime: u64,
-    pub stime: u64,
-    pub cutime: u64,
-    pub cstime: u64,
-    pub start_time: u64,
-    pub guest_time: u64,
-    pub cguest_time: u64,
-    pub delayacct_blkio_ticks: u64,
-}
-
-#[derive(Debug, Clone, Copy, Default)]
 pub struct ProcessMemoryInfo {
     pub vm_peak: u64,
     pub vm_size: u64,

@@ -33,6 +33,9 @@ use crate::process::scheduler::selection::{
 /// process killed from another CPU once the scheduler finds it here.
 pub(crate) fn park(pid: Pid) -> ! {
     clear_current_if(pid);
+    // Its last slice, charged while its block is surely still in the table:
+    // once this CPU leaves its tables, the process may be reaped.
+    crate::process::accounting::cpu_hand_to(0);
     leave_address_space();
     // Off the dead process's stack where the CPU has one of its own, so a
     // tick while it waits may release that stack (arch::park_stack).

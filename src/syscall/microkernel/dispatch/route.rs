@@ -19,7 +19,7 @@
 //! until one claims the number.
 
 use super::args::Args;
-use super::{capability, data, debug, device, dma, ipc, irq, memory, mmio, pio, process};
+use super::{capability, cpu_time, data, debug, device, dma, ipc, irq, memory, mmio, pio, process};
 
 pub fn dispatch_microkernel_syscall(
     nr: u64,
@@ -42,6 +42,9 @@ fn route(nr: u64, args: Args) -> i64 {
         return result;
     }
     if let Some(result) = memory::handle(nr, args) {
+        return result;
+    }
+    if let Some(result) = cpu_time::handle(nr, args) {
         return result;
     }
     if let Some(result) = process::handle(nr, args) {

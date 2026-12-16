@@ -70,6 +70,7 @@ macro_rules! syscall_numbers_last {
             MkSendConsentAsk = crate::syscall::abi::tag4(b"MSCA"),
             MkSendConsentRedeem = crate::syscall::abi::tag4(b"MSCR"),
             MkSendConsentTake = crate::syscall::abi::tag4(b"MSCT"),
+            MkCpuTime = crate::syscall::abi::tag4(b"MCPU"),
         }
     };
 }

@@ -10,6 +10,10 @@
 #include "../../overlay/src/nonos/nonos.h"
 #undef __nonos_trap
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f);
+/* The clock calls of the fake kernel (fake_clock.c): the MK_CPU_TIME selector
+ * last asked, and what every MK_CPU_TIME answers while it is not 0. */
+long fake_clock(long n, long a);
+extern long fake_cpu_asked, fake_cpu_answer;
 
 /* ThreadSanitizer sees neither glibc's strcpy nor its strcmp (no
  * interceptor, and the library's own are uninstrumented), so a race on a

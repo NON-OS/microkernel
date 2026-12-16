@@ -16,8 +16,7 @@
 
 use super::thread_group::ThreadGroup;
 use super::types::{
-    MemoryState, Pid, Priority, ProcessCredentials, ProcessIoStats, ProcessMemoryInfo,
-    ProcessState, ProcessTimeInfo,
+    MemoryState, Pid, Priority, ProcessCredentials, ProcessIoStats, ProcessMemoryInfo, ProcessState,
 };
 use crate::arch::context::{SavedUser, UserEntry};
 use crate::capabilities::CapabilityToken;
@@ -146,7 +145,7 @@ pub struct ProcessControlBlock {
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
     pub start_time_ms: AtomicU64,
-    pub time_info: Mutex<ProcessTimeInfo>,
+    pub cpu_time: super::cpu_time::CpuTime,
     pub memory_info: Mutex<ProcessMemoryInfo>,
     pub creds: Mutex<ProcessCredentials>,
     pub io_stats: Mutex<ProcessIoStats>,

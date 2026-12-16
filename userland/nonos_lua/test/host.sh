@@ -36,14 +36,14 @@ mkdir "$WORK/probe-refusal"
 "$LUA_HOST_CC" -O2 -o "$WORK/refused" "$HERE/refused.c"
 [ "$("$WORK/refused" | sed 's/.* //' | sort -u)" = answered ] || fail "this host refuses what refused.c asks"
 bash "$HERE/probe.sh" "$WORK/probe-refusal" "$WORK/refused" > "$WORK/refused.out"
-printf '%s\n' "processor time EINVAL" "file mapping ENODEV" "mremap ENOSYS" | diff -u - "$WORK/refused.out" ||
+printf '%s\n' "clock by pid EINVAL" "file mapping ENODEV" "mremap ENOSYS" | diff -u - "$WORK/refused.out" ||
 	fail "the probe did not refuse as the C library does"
 printf '%s\n' "mmap ENODEV 1" "mremap ENOSYS 1" "clock_gettime EINVAL 1" | diff -u - "$WORK/probe-refusal/refused" ||
 	fail "the probe did not name its refusals"
 [ ! -s "$WORK/probe-refusal/unanswered" ] || fail "a refusal was named as a call with no case"
-# os.clock is clock, the processor time: -1 over CLOCKS_PER_SEC under the probe.
-bash "$HERE/probe.sh" "$WORK/probe-refusal" "$LUA" -e 'print(os.clock())' > "$KEPT/os-clock.probe"
-[ "$(cat "$KEPT/os-clock.probe")" = "-1e-06" ] || fail "os.clock under the probe: $(cat "$KEPT/os-clock.probe")"
+# os.clock is clock, the processor time, which the probe lets through.
+bash "$HERE/probe.sh" "$WORK/probe-refusal" "$LUA" -e 'print(os.clock() >= 0)' > "$KEPT/os-clock.probe"
+[ "$(cat "$KEPT/os-clock.probe")" = "true" ] || fail "os.clock under the probe: $(cat "$KEPT/os-clock.probe")"
 
 # How a run of all.lua ended: its final OK, or the error that stopped it.
 ended() { # OUT ERR

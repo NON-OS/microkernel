@@ -10,4 +10,3 @@ chown
 setsid
 mknod
 tkill
-clock_gettime

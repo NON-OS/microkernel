@@ -29,6 +29,7 @@ static IDLE_TICKS: AtomicU64 = AtomicU64::new(0);
 
 #[inline]
 pub fn idle_enter() {
+    super::cpu_clock::cpu_settle();
     crate::smp::percpu::current().accounting_idle.store(true, Ordering::Relaxed);
     // A CPU about to halt waits on its timer; make sure one is coming.
     crate::arch::wake_timer::backstop();
@@ -36,6 +37,7 @@ pub fn idle_enter() {
 
 #[inline]
 pub fn idle_leave() {
+    super::cpu_clock::restart();
     crate::smp::percpu::current().accounting_idle.store(false, Ordering::Relaxed);
 }
 

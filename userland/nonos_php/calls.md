@@ -15,12 +15,12 @@ errno.
 
 | Part of PHP | On NONOS |
 |---|---|
-| memory | the Zend allocator takes 2 MiB chunks of anonymous memory with `mmap`; `mremap` is ENOSYS ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")), so a huge block that grows is copied |
+| memory | the Zend allocator takes 2 MiB chunks of anonymous memory with `mmap`; `mremap` is ENOSYS ([`sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")), so a huge block that grows is copied |
 | files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); the streams of PHP then read the file instead |
 | `exec`, `shell_exec`, `system`, `popen`, `proc_open` | `fork`, `clone` and `execve` are ENOSYS ([`sys.c:728`](../nonos_musl/overlay/src/nonos/sys.c#L728 "SYS_fork")): each returns false (`test/host.sh` runs each under the probe) |
 | `dl()` and shared extensions | not built: no `dlopen` is linked |
 | `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer`, which has no case and answers ENOSYS ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "default")); the CLI default of 0 arms nothing |
-| the stack limit of the engine | PHP reads the stack of the main thread from `/proc/self/maps`; where that fails it takes the stack as 8 MiB, less 32 KiB, below where the request starts (`Zend/zend_call_stack.c` of the release). The NONOS user stack is 2 MiB ([`sys.c:562`](../nonos_musl/overlay/src/nonos/sys.c#L562 "RLIMIT_STACK")): a limit set with `zend.max_allowed_stack_size` holds, the default one may not |
+| the stack limit of the engine | PHP reads the stack of the main thread from `/proc/self/maps`; where that fails it takes the stack as 8 MiB, less 32 KiB, below where the request starts (`Zend/zend_call_stack.c` of the release). The NONOS user stack is 2 MiB ([`sys.c:561`](../nonos_musl/overlay/src/nonos/sys.c#L561 "RLIMIT_STACK")): a limit set with `zend.max_allowed_stack_size` holds, the default one may not |
 | sockets, `fsockopen`, the built-in web server | linked, answered by the socket calls of the C library; no test here uses them |
 
 ## What the C library is asked

@@ -905,7 +905,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_FUTEX_WAIT || n == MK_FUTEX_WAKE) return fake_futex(n, a, b, c);   /* fake_futex.c */
 	if (n == MK_YIELD) { sched_yield(); return 0; }
 	if (n == CRYPTO_RANDOM) { memset((void *)a, 0x5a, b); return 0; }
-	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS) return 0;
+	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS || n == MK_CPU_TIME) return fake_clock(n, a);   /* fake_clock.c */
 	if (n == MK_MMAP || n == MK_MUNMAP || n == MK_MPROTECT) return fake_mem(n, a, b, c);   /* fake_mem.c */
 	if (n == MK_ARGS) {
 		/* src/syscall/microkernel/process/args.rs: the size when the buffer

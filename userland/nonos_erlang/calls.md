@@ -18,9 +18,9 @@ refuses as the NONOS C library does.
 | the schedulers, the dirty schedulers, the async and aux threads | pthreads of the C library (`erts/lib_src/pthread/ethread.c` of the release), which the C library starts with MkThreadSpawn ([`overlay/src/thread/clone.c:17`](../nonos_musl/overlay/src/thread/clone.c#L17 "__clone")) |
 | the count of schedulers | `sysconf(_SC_NPROCESSORS_ONLN)` and `sched_getaffinity`, which the C library answers from the CPU count of MkProcStat ([`sys.c:723`](../nonos_musl/overlay/src/nonos/sys.c#L723 "SYS_sched_getaffinity")) |
 | locks, condition variables, `ethr_event` | the futex of the C library ([`sys.c:678`](../nonos_musl/overlay/src/nonos/sys.c#L678 "SYS_futex")) and the atomic instructions of the machine; `erlang-test` asks no scheduler to spin while it waits (`+sbwt none`, `suite/runner.c`) |
-| monotonic and system time, timers | `clock_gettime` ([`sys.c:649`](../nonos_musl/overlay/src/nonos/sys.c#L649 "SYS_clock_gettime")), at millisecond resolution; the CPU-time clocks are EINVAL, so `config.nonos` answers `clock_gettime_cpu_time=no` |
-| the carriers of the allocators | anonymous `mmap` and `munmap` ([`sys.c:643`](../nonos_musl/overlay/src/nonos/sys.c#L643 "SYS_mmap")); NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs`), so the 1 GiB the literal area reserves by default would take 1 GiB of memory: `erlang-test` reserves 64 MiB (`+MIscs 64`, `suite/runner.c`) |
-| the alternate signal stack | `sigaltstack` ([`sys.c:698`](../nonos_musl/overlay/src/nonos/sys.c#L698 "SYS_sigaltstack")); `config.nonos` answers `linux_usable_sigaltstack=yes` |
+| monotonic and system time, timers | `clock_gettime` ([`sys.c:648`](../nonos_musl/overlay/src/nonos/sys.c#L648 "SYS_clock_gettime")), at millisecond resolution; the CPU-time clocks are answered to the nanosecond from the time the kernel keeps ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_cpu_clock")), but `config.nonos` still answers `clock_gettime_cpu_time=no`, written when they were EINVAL, and the runtime has not been built again without it |
+| the carriers of the allocators | anonymous `mmap` and `munmap` ([`sys.c:642`](../nonos_musl/overlay/src/nonos/sys.c#L642 "SYS_mmap")); NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs`), so the 1 GiB the literal area reserves by default would take 1 GiB of memory: `erlang-test` reserves 64 MiB (`+MIscs 64`, `suite/runner.c`) |
+| the alternate signal stack | `sigaltstack` ([`sys.c:697`](../nonos_musl/overlay/src/nonos/sys.c#L697 "SYS_sigaltstack")); `config.nonos` answers `linux_usable_sigaltstack=yes` |
 
 ## Input, output and the network
 
@@ -41,7 +41,7 @@ refuses as the NONOS C library does.
 | `open_port({spawn, ...})`, `open_port({spawn_executable, ...})` | `{error, enosys}` from the errno the forker kept (`forker.patch`, `spawn_start`) |
 | `os:cmd` | `error:badarg` with the cause `{open_port, enosys}` |
 | `erl_ddll`, `erlang:load_nif` of a file | the static C library has no dynamic loader: `dlopen` fails with "Dynamic loading not supported" and makes no call, so `{error, ...}` (`test/refused.expected`) |
-| `halt`, `init:stop` | `exit_group` ([`sys.c:629`](../nonos_musl/overlay/src/nonos/sys.c#L629 "SYS_exit_group")) |
+| `halt`, `init:stop` | `exit_group` ([`sys.c:628`](../nonos_musl/overlay/src/nonos/sys.c#L628 "SYS_exit_group")) |
 
 `test/run.sh` runs `test/refused.erl` on the Erlang of `host.sh` with
 `fork` and `vfork` answered ENOSYS (`strace -e inject`), as the NONOS C

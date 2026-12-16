@@ -81,6 +81,7 @@ pub(super) const HANDLERS_A: &[(&str, &[&str])] = &[
     ("MkFutexWake", &[include_str!("../../../../../src/syscall/microkernel/futex/wake.rs")]),
     ("MkTimeMillis", &[include_str!("../../../../../src/syscall/microkernel/time/read.rs")]),
     ("MkTimeMonotonic", &[include_str!("../../../../../src/syscall/microkernel/time/read.rs")]),
+    ("MkCpuTime", &[include_str!("../../../../../src/syscall/microkernel/time/cpu_time.rs")]),
     ("MkClockPage", &[include_str!("../../../../../src/syscall/microkernel/time/clock_page.rs")]),
     ("MkTimeRtc", &[include_str!("../../../../../src/syscall/microkernel/time/rtc.rs")]),
     ("MkProcStat", &[include_str!("../../../../../src/syscall/microkernel/procstat.rs")]),

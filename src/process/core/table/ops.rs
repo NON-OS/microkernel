@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `ProcessTable::terminate_process`: removes a PCB from the table with
-//! interrupts masked, marks it terminated, drops it with interrupts back
-//! on, and removes it from the run queue.
+//! interrupts masked, marks it terminated, hands its CPU time to its group,
+//! drops it with interrupts back on, and removes it from the run queue.
 
+use super::super::cpu_time::heir;
 use super::super::types::{Pid, ProcessState};
 use super::types::ProcessTable;
 
@@ -30,7 +31,13 @@ impl ProcessTable {
             let pos = inner.iter().position(|p| p.pid == pid);
             pos.map(|pos| {
                 *inner[pos].state.lock() = ProcessState::Terminated(0);
-                inner.remove(pos)
+                let gone = inner.remove(pos);
+                /* Under this lock, so no reader of the group sees it twice or not at all. */
+                let rest = inner.iter().map(|p| (p.pid, p.thread_group_id(), &p.cpu_time));
+                if let Some(heir) = heir(gone.thread_group_id(), rest) {
+                    heir.inherit(&gone.cpu_time);
+                }
+                gone
             })
         };
         let Some(pcb) = removed else {

@@ -5,8 +5,9 @@
 # x86_64 and aarch64 as NONOS runs them: little endian, IEEE doubles.
 erl_xcomp_bigendian=no
 erl_xcomp_double_middle_endian=no
-# No CPU time of a process or thread is kept: clock_gettime of
-# CLOCK_PROCESS_CPUTIME_ID is EINVAL (userland/nonos_musl/overlay/src/nonos/sys.c).
+# Written when clock_gettime of CLOCK_PROCESS_CPUTIME_ID was EINVAL. The C
+# library now answers it (userland/nonos_musl/overlay/src/nonos/cputime.c);
+# the runtime has not been built again without this line.
 erl_xcomp_clock_gettime_cpu_time=no
 erl_xcomp_gethrvtime_procfs_ioctl=no
 # Hooks and wrappers glibc has and musl does not.

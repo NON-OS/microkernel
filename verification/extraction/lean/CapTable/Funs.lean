@@ -964,6 +964,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::crypto::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/crypto.rs', lines 20:0-40:1 -/
@@ -1225,6 +1226,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::graphics::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/graphics.rs', lines 24:0-33:1 -/
@@ -1471,10 +1473,11 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
     | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
     | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+    | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
   else ok (some false)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-94:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk.rs', lines 23:0-95:1 -/
 def syscall.contract.cap_table.mk.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1801,6 +1804,9 @@ def syscall.contract.cap_table.mk.check
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_network caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
@@ -2227,6 +2233,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_ipc::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-89:1 -/
@@ -2518,6 +2525,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_platform::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_platform.rs', lines 24:0-75:1 -/
@@ -2849,6 +2857,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_proc::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-76:1 -/
@@ -3186,6 +3195,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_surface::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_surface.rs', lines 22:0-66:1 -/
@@ -3468,6 +3478,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_trust::check]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mk_trust.rs', lines 24:0-72:1 -/
@@ -3748,6 +3759,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkSendConsentAsk => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok none
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok none
+  | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::is_allowed::{impl core::ops::function::FnOnce<(), core::option::Option<bool>> for nonos_x_cap_table::syscall::contract::cap_table::is_allowed::closure#8<'_0, '_1>}::call_once]:
     Source: 'src/../../../../../src/syscall/contract/cap_table/mod.rs', lines 52:17-52:49 -/

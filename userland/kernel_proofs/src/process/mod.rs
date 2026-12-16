@@ -50,6 +50,17 @@ mod peer_rows_tests;
 #[cfg(test)]
 mod spawn_kill_tests;
 
+#[path = "../../../../src/process/core/cpu_time.rs"]
+mod cpu_time;
+#[cfg(test)]
+mod cpu_time_call_tests;
+#[path = "../../../../src/syscall/microkernel/time/cpu_time_rule.rs"]
+mod cpu_time_rule;
+#[cfg(test)]
+mod cpu_time_sites_tests;
+#[cfg(test)]
+mod cpu_time_tests;
+
 // A program this machine built: held to the file service on every thread and
 // at every IPC entry point.
 #[cfg(test)]

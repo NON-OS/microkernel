@@ -42,6 +42,7 @@ import NonosExtraction.CapTableRefinementRows19
 import NonosExtraction.CapTableRefinementRows20
 import NonosExtraction.CapTableRefinementRows21
 import NonosExtraction.CapTableRefinementRows22
+import NonosExtraction.CapTableRefinementRows23
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.CapTable
@@ -282,6 +283,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkSendConsentAsk => row_MkSendConsentAsk t h l
   | .MkSendConsentRedeem => row_MkSendConsentRedeem t h l
   | .MkSendConsentTake => row_MkSendConsentTake t h l
+  | .MkCpuTime => row_MkCpuTime t h l
 
 end NonosExtraction.CapTable
 

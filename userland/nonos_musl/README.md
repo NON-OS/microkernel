@@ -97,7 +97,7 @@ the code of - musl asks for Linux-numbered system calls through
 | socketpair of AF_INET | EOPNOTSUPP | as Linux: IP sockets do not come in pairs |
 | SCM_RIGHTS and other ancillary data | EOPNOTSUPP | no descriptor crosses a socketpair |
 | res_query and the raw resolver | fails as with no nameserver | net.dns resolves names, not DNS messages |
-| RLIMIT_CPU | EINVAL | no CPU time is kept |
+| RLIMIT_CPU | EINVAL | CPU time is counted, but no limit on it is enforced |
 | SysV IPC: msgget, semget, shmget and their ctl and op calls | ENOSYS | they exist to share between processes, and NONOS shares no memory between processes; POSIX semaphores and mutexes work within one |
 | sem_open (named semaphores) | ENOSYS | Native file mappings cannot share a named semaphore. Unnamed semaphores work within one process. sem_unlink validates the name and returns ENOENT without removing a file. The two upstream named semaphore tests still fail. |
 | a write that would grow a file past 256 MiB | EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem; a seek past it is kept, as Linux keeps one |

@@ -55,7 +55,7 @@ On refusal, `end_if_undeclared` ends a native capsule with `SIGSYS` when the cal
 |---|---|---|
 | `dispatch` | [`src/syscall/contract/dispatch.rs:35`](../../src/syscall/contract/dispatch.rs#L35 "dispatch") | The one entry from the arch shims; resolve, then invoke. |
 | `struct Capability` / `resolve` | [`src/syscall/contract/capability.rs:36`](../../src/syscall/contract/capability.rs#L36 "Capability") / [`:41`](../../src/syscall/contract/capability.rs#L41 "resolve") | The witness that the check ran; its only constructor is `resolve`. |
-| `enum SyscallNumber` | [`src/syscall/numbers/defs_last.rs:10`](../../src/syscall/numbers/defs_last.rs#L10 "SyscallNumber") | 230 variants, FourCC tags, split over `defs.rs`, `defs_more.rs`, `defs_last.rs`. |
+| `enum SyscallNumber` | [`src/syscall/numbers/defs_last.rs:10`](../../src/syscall/numbers/defs_last.rs#L10 "SyscallNumber") | 231 variants, FourCC tags, split over `defs.rs`, `defs_more.rs`, `defs_last.rs`. |
 | `from_u64` | [`src/syscall/numbers/convert.rs:24`](../../src/syscall/numbers/convert.rs#L24 "from_u64") | A raw id to a number through the ABI table, or none. |
 | `struct SyscallArgs` | [`src/syscall/contract/args.rs:21`](../../src/syscall/contract/args.rs#L21 "SyscallArgs") | The six argument registers. |
 | `struct SyscallResult` | [`src/syscall/types/result.rs:19`](../../src/syscall/types/result.rs#L19 "SyscallResult") | `value` and `capability_consumed`. |
