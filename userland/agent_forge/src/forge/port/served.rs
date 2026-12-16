@@ -20,6 +20,7 @@ mod died;
 mod dropped;
 mod encoded;
 mod lingered;
+mod mixed;
 mod pathless;
 mod prefixed;
 mod repeated;
@@ -44,7 +45,7 @@ use crate::tree::Change;
 /// passed every test and did not end, a thread of the code that died, and a
 /// handler that never reads the path it is asked, text sent where a
 /// socket takes bytes, an input accepted that the test wants refused, and
-/// an answer set and never sent.
+/// an answer set and never sent, and text compared with bytes.
 pub fn served(changes: &[Change], report: &str) -> String {
     let (page, bind) = (paged::paged(changes, report), bound::bound(changes, report));
     let (query, split) = (queried::queried(changes, report), parts::parts(changes, report));
@@ -74,4 +75,5 @@ pub fn served(changes: &[Change], report: &str) -> String {
         + &encoded::encoded(changes, report)
         + &prefixed::prefixed(report)
         + &dropped::dropped(changes, report)
+        + &mixed::mixed(changes)
 }
