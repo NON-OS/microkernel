@@ -93,10 +93,11 @@ assert lib.assertMsg (swift.swiftc.version == "6.2.4") "swiftc is ${swift.swiftc
       nixpkgs = self.inputs.nixpkgs.rev;
     };
   };
-  # The same interpreter with the one package the key tools import
-  # (tools/nonos-seal, tools/nonos-policy-approve):
-  # what the shell, the apps and the checks run Python scripts with.
-  pythonTools = pkgs.python312.withPackages (p: [ p.cryptography ]);
+  # The same interpreter with the packages the tools import: cryptography for
+  # the key tools (tools/nonos-seal, tools/nonos-policy-approve), PyYAML for
+  # the workflow reader (nonos-ci/ci-local.py). What the shell, the apps and
+  # the checks run Python scripts with.
+  pythonTools = pkgs.python312.withPackages (p: [ p.cryptography p.pyyaml ]);
   # The interpreter whose Unicode database the character widths of the shell are
   # written from (tools/nonos-unicode-width/gen.py): Python 3.13 carries
   # Unicode 15.1. A move to another minor version changes the database, so
