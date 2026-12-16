@@ -19,6 +19,7 @@
 use super::build::Build;
 use super::ported::ported;
 use super::quiet::quiet;
+use super::warned::warned;
 
 /// The result of one test file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,7 +64,9 @@ pub fn failures(outcomes: &[Outcome]) -> String {
     outcomes
         .iter()
         .filter(|o| !o.passed)
-        .map(|o| format!("FAILED {}\n{}\n", o.path, tail(&ported(&quiet(&o.output)), 3000)))
+        .map(|o| {
+            format!("FAILED {}\n{}\n", o.path, tail(&warned(&ported(&quiet(&o.output))), 3000))
+        })
         .collect()
 }
 

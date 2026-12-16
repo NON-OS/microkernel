@@ -21,3 +21,4 @@
 mod placed_tests;
 mod ported_tests;
 mod timeless_tests;
+mod warned_tests;
