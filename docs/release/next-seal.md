@@ -14,6 +14,13 @@ it excuses) and fails on any other drift.
 |---|---|---|---|
 | browser | `0x183d` / `0x100` | `0x187d` / `0x100` | FileSystem, for downloads |
 
+## Capsules with no trust set
+
+Two registry tools ship in the release images with no certificate,
+manifest or trailer under `nonos-data/trust/capsules`: `cpython` and
+`libc-test`. `scripts/baselines/unsealed.txt` lists them, and the next seal
+writes their trust sets.
+
 ## The proof corpus root changes
 
 The corpus root is the hash `verification/lean/proof-corpus-root.sh` prints, the one the kernel attestation binds to. It changes twice in this work, so the next seal enrols the new root, and an attestation checked against the old one fails.

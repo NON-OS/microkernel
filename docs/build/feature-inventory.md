@@ -107,11 +107,13 @@ The kernel embeds each capsule certificate, manifest and attestation trailer fro
 - The 0.9.3.5 seal wrote the trust sets of all 34, and they left the baseline.
 - A trust set that exists can still be stale. `nix build` also refuses a kernel when the sealed manifest of a shipped capsule grants other caps than its `Capsule.mk` now says (`scripts/check_sealed_caps.py`, called from `tools/nix/image.nix`). On 2026-10-24, nine sealed manifests were stale this way. Five follow from the narrowing of this change: keyring, login, payment, wallet-nonos and virtio-gpu. Four come from changes on main since the last seal: input-router, linux, boot-splash and i2c-pci. The next seal rewrites all nine. Host-tested: the `--self-test` of the script, run by the flake `static-abi` check.
 
-Since the 0.9.3.5 seal no release capsule waits on a trust set, so the list below is empty. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
+Two registry tools in the release profiles, CPython and the libc-test suite, have no trust set and wait on the next seal. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
 
 The unsealed list, as `scripts/baselines/unsealed.txt` holds it. The flake `static-release-trust` check fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
 
 <!-- unsealed: begin -->
+- `cpython`
+- `libc-test`
 <!-- unsealed: end -->
 
 ## Off, and why
