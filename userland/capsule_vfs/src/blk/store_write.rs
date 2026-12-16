@@ -127,7 +127,7 @@ const EACCES_RC: i64 = -13;
 /// A write the device took only part of is a failed write: the caller
 /// must not go on to commit a table naming sectors that never landed.
 pub(super) fn write_sectors(lba: u64, buf: &[u8]) -> Result<(), BlkError> {
-    match store_write(lba, &buf) {
+    match store_write(lba, buf) {
         rc if rc == buf.len() as i64 => Ok(()),
         ENODEV => Err(BlkError::NoService),
         EACCES_RC => Err(BlkError::Refused),

@@ -41,7 +41,7 @@ impl Log {
         if *topic != keccak256(signature.as_bytes()) {
             return Err(Refused::NotTheLog);
         }
-        if self.data.len() % 32 != 0 {
+        if !self.data.len().is_multiple_of(32) {
             return Err(Refused::Malformed);
         }
         u64_of(index).ok_or(Refused::Malformed)

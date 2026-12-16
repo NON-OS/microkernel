@@ -29,5 +29,5 @@ pub use line::Line;
 
 pub fn emit(line: &mut Line) {
     let bytes = line.finish();
-    let _ = debug_line(&bytes);
+    let _ = debug_line(bytes);
 }

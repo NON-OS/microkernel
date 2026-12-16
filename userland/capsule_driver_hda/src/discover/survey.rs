@@ -36,7 +36,7 @@ pub fn survey() -> Survey {
     let mut n = 0usize;
     // Chipset controllers first, graphics after.
     for graphics in [false, true] {
-        let got = device_list(CLASS_AUDIO, &mut buf[..MAX_DEVICES as usize]);
+        let got = device_list(CLASS_AUDIO, &mut buf[..MAX_DEVICES]);
         for r in &buf[..clamp(got)] {
             if n < MAX_CONTROLLERS
                 && is_candidate(r)
@@ -47,7 +47,7 @@ pub fn survey() -> Survey {
             }
         }
     }
-    let got = device_list(CLASS_ALL, &mut buf[..MAX_DEVICES as usize]);
+    let got = device_list(CLASS_ALL, &mut buf[..MAX_DEVICES]);
     let pci = buf[..clamp(got)].iter().filter(|r| r.bus_kind == BUS_KIND_PCI);
     for r in pci {
         s.amd_acp |= amd_acp(r.vendor, r.pci_class, r.pci_subclass);

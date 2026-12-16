@@ -44,6 +44,12 @@ pub struct Sent {
     pub asked: Asked,
 }
 
+impl Default for Sent {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Sent {
     pub const fn new() -> Self {
         Self { rows: [None; CAP], count: 0, dropped: 0, asked: Asked::Unasked }

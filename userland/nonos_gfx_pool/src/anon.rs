@@ -16,11 +16,10 @@
 use nonos_gfx_serve::Region;
 use nonos_gfx_wire::errno::ENOMEM;
 use nonos_gfx_wire::Errno;
-use nonos_libc::{slice::service::mmap_fresh, mk_munmap};
+use nonos_libc::{mk_munmap, slice::service::mmap_fresh};
 
 const PAGE: usize = 4096;
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 
 /// Zeroed so a fresh primary never shows the pixels of a previous owner.
 pub fn map(len: usize) -> Result<Region, Errno> {

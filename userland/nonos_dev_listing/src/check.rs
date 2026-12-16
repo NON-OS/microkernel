@@ -87,7 +87,7 @@ pub(super) fn checked(doc: &[u8], key: [u8; 32]) -> Result<MarketplaceEntry, Ref
     if e.publisher_pubkey != key {
         return Err(Refusal::NotThisKey);
     }
-    if !e.listing_id.strip_prefix(APP_PREFIX).is_some_and(|n| !n.is_empty()) {
+    if e.listing_id.strip_prefix(APP_PREFIX).is_none_or(|n| n.is_empty()) {
         return Err(Refusal::NotCommunity);
     }
     if !e.releases[0].publisher_signature.is_empty() {
