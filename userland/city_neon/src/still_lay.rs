@@ -60,40 +60,42 @@ impl Still {
             && self.towers.len() == placed.len()
             && self.towers.iter().zip(placed).all(|(a, (s, at))| a.0.id == s.id && a.1 == *at);
         let mut redo = Vec::new();
-        if same {
-            for (k, (s, at)) in placed.iter().enumerate() {
-                let l = look(s);
-                if self.towers[k].0 != l {
-                    redo.push(union(self.towers[k].2, areas[k]));
-                    self.towers[k] = (l, *at, areas[k]);
+        match self.g.as_mut() {
+            Some(still) if same => {
+                for (k, (s, at)) in placed.iter().enumerate() {
+                    let l = look(s);
+                    if self.towers[k].0 != l {
+                        redo.push(union(self.towers[k].2, areas[k]));
+                        self.towers[k] = (l, *at, areas[k]);
+                    }
+                }
+                for (k, (s, at)) in
+                    placed.iter().enumerate().filter(|(k, _)| self.ticks[*k] != ticks[*k])
+                {
+                    if let Some(sp) = kept.sprite(s.id) {
+                        repatch(
+                            sp,
+                            still,
+                            &self.owner,
+                            k as u32 + 1,
+                            view.at(at.0, at.1, 0),
+                            (self.ticks[k], ticks[k]),
+                        );
+                    }
                 }
             }
-            let still = self.g.as_mut().expect("laid before");
-            for (k, (s, at)) in
-                placed.iter().enumerate().filter(|(k, _)| self.ticks[*k] != ticks[*k])
-            {
-                if let Some(sp) = kept.sprite(s.id) {
-                    repatch(
-                        sp,
-                        still,
-                        &self.owner,
-                        k as u32 + 1,
-                        view.at(at.0, at.1, 0),
-                        (self.ticks[k], ticks[k]),
-                    );
-                }
+            _ => {
+                self.view = Some((*view, g.w, g.h));
+                self.towers =
+                    placed.iter().zip(&areas).map(|((s, at), a)| (look(s), *at, *a)).collect();
+                redo.push([0, 0, g.w as i64, g.h as i64]);
             }
-        } else {
-            self.view = Some((*view, g.w, g.h));
-            self.towers =
-                placed.iter().zip(&areas).map(|((s, at), a)| (look(s), *at, *a)).collect();
-            redo.push([0, 0, g.w as i64, g.h as i64]);
         }
         self.ticks = ticks;
         for r in redo {
             self.recompose(r, (g.w, g.h), view, placed, kept, &ground);
         }
-        let still = self.g.as_ref().expect("laid");
+        let Some(still) = self.g.as_ref() else { return false };
         g.albedo.copy_from_slice(&still.albedo);
         g.emit.copy_from_slice(&still.emit);
         g.depth.copy_from_slice(&still.depth);
