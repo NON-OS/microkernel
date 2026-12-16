@@ -85,7 +85,7 @@ fn volume(d: &Dictionary) -> Result<Volume, Unreadable> {
         converting: flag(d, "CryptoMigrationOn"),
         crypto_said: ["Locked", "CryptoMigrationOn"]
             .iter()
-            .all(|k| d.get(*k).and_then(Value::as_boolean).is_some()),
+            .all(|k| d.get(k).and_then(Value::as_boolean).is_some()),
     })
 }
 
