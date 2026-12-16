@@ -24,5 +24,5 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 # the store of only a development image.
 CAPSULE_DEV_ONLY           := 1
 
-CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_IPC_PEERS          := attest vfs_pool
 include nonos-mk/capsule.mk

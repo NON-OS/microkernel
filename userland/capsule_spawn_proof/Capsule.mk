@@ -36,5 +36,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_spawn_proof
 # (NONOS_STORE_SPAWN_PROOF_ENTRIES in mk/41-store-launcher.mk).
 CAPSULE_DEV_ONLY           := 1
 
-CAPSULE_IPC_PEERS        := net.dns net.sockets std_tests tool.install vfs_pool wasm_spec
+CAPSULE_IPC_PEERS        := net.dns net.sockets std_tests tool.cc-test tool.install vfs_pool wasm_spec
 include nonos-mk/capsule.mk
