@@ -5,8 +5,8 @@ Part of [Capabilities](capabilities.md).
 ## One definition
 
 The kernel names every capability once, in the `capability_table` list, with the
-bit it occupies ([`src/capabilities/types/defs.rs:18-99`](../../src/capabilities/types/defs.rs#L18-L99 "capability_table")). There are 51, on bits
-0 to 50, and `count` is derived from the list so it cannot drift from it
+bit it occupies ([`src/capabilities/types/defs.rs:18-99`](../../src/capabilities/types/defs.rs#L18-L99 "capability_table")). There are 52, on bits
+0 to 51, and `count` is derived from the list so it cannot drift from it
 ([`src/capabilities/types/table.rs:42-46`](../../src/capabilities/types/table.rs#L42-L46 "count")).
 
 [abi/caps.toml](../../abi/caps.toml) publishes the same bits for toolchains and
