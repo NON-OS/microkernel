@@ -19,16 +19,16 @@
   },
   "proof_systems": {
     "kani": {
-      "harnesses": 114
+      "harnesses": 120
     },
     "lean_extraction": {
       "bv_decide_calls": 3,
       "bv_decide_theorems": 0,
       "counts": {
-        "extracted": 1038,
-        "proven": 1033,
-        "substantive": 543,
-        "trivial": 490,
+        "extracted": 1040,
+        "proven": 1035,
+        "substantive": 550,
+        "trivial": 485,
         "unproven": 5
       },
       "description": "Functions lowered from real Rust MIR by Charon and translated to Lean by Aeneas. Counted three ways, because they are not equally proven: substantive carries a property about behaviour, trivial carries only the theorem that its generated wrapper is the method it forwards to, and unproven carries nothing.",
@@ -340,6 +340,8 @@
         "nonos_x_boot_types_context::exceptioncontext_is_user_mode",
         "nonos_x_boot_types_context::exceptioncontext_stack_pointer",
         "nonos_x_bootfb_cover_rule::covers",
+        "nonos_x_box_rules::may_write",
+        "nonos_x_box_rules::under",
         "nonos_x_broadcast_halves::combine",
         "nonos_x_broker_firmware_flash::is_flash_function",
         "nonos_x_broker_firmware_flash::overlaps_flash",
@@ -1282,6 +1284,10 @@
           "sha256": "ac90a78635f3e5c93720ab0f92e4ffda9e35f8e9519815778394219b7e7d62da"
         },
         {
+          "path": "verification/extraction/lean/NonosExtraction/BoxRules.lean",
+          "sha256": "2dc057808a7e5711fd32f6f5a3df3ce2367ec81cc6987ca7df222cdfaf4fd1be"
+        },
+        {
           "path": "verification/extraction/lean/NonosExtraction/BroadcastHalves.lean",
           "sha256": "4b985b78ebce03bf2ac4edc8a8e9b8bb1b81434f8b72947e358dc463688c2f58"
         },
@@ -1759,7 +1765,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryPagingConstantsPteFuncs.lean",
-          "sha256": "8a9acd98466f2258c9c55feea07aa15baf937960f377cd0c9ff61e779d74e8e9"
+          "sha256": "f9367def705cdaa7e958d76e677a01ea72010f84bef3a5ff1bac7a44c2a16a5c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryPagingErrorImplsRecover.lean",
@@ -3171,7 +3177,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCapabilitiesCoreStep/Funs.lean",
-          "sha256": "916cf8687854b797b9d82e294e5ec76f50aaec7e6f3b002cb5e3169de96e5c0a"
+          "sha256": "40d8e7de86cf10646a93d5624bcbe29a91c15da5b1776714e4af5531f853084c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCapabilitiesCoreStep/FunsExternal.lean",
@@ -3179,7 +3185,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCapabilitiesCoreStep/Types.lean",
-          "sha256": "0a5a9f4fda9be0b8939c1325c26254b299c94ee5a9615ce4bff838c3bdabbb8d"
+          "sha256": "18c41b61d363d4b4cd2e22ff4b89449351f8c5d81683343ff03d7795f8162f75"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCapabilitiesTokenSigningKey/Funs.lean",
@@ -3783,7 +3789,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreParseHeaderValidate/Funs.lean",
-          "sha256": "35035c5010622732dbcbafccadb46fa6205ef25cc562cb86de8dd44c494d08e2"
+          "sha256": "c9377a66dca8c9b61dc8b587cd556dce0d447bb80424e1b81f7b5112fd5ddd14"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreParseHeaderValidate/FunsExternal.lean",
@@ -3795,7 +3801,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfTypesHeaderValidate/Funs.lean",
-          "sha256": "37023c0f265dee7953da09a690a65e0e8f1f3d5faac2b30b2c4f59ce991ca80d"
+          "sha256": "bea3186bd28e80b35b6eab31b6709f9931ce75afb5001a97f1a0fd3713a0307e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfTypesHeaderValidate/FunsExternal.lean",
@@ -4619,15 +4625,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineIovaHoles/Funs.lean",
-          "sha256": "0156665fa1ee6b65496da18f669457b443f0eb18b99f2961dce8e34ec50b11b8"
+          "sha256": "36aaf7c4fb2e0577cf23fb013ac4a58ce2192c2c78090b72eea9e5a98e42a42d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineIovaHoles/FunsExternal.lean",
-          "sha256": "3237ac47f7e41dffdf7d4d2ef9952fe080d5883389c5c09fbac255d6f899862d"
+          "sha256": "d3ef6447eca9a365d4194f06997686f46d190133b32e9510f15ca2376c26b5c2"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineIovaHoles/Types.lean",
-          "sha256": "22677f70cc3de223b05364e35e3b0c5b82a507b9b861d3aeb3781b97b84289fe"
+          "sha256": "dac0828743a0af62504b729830e43474605992e6ee4a1003a69a43ba45d351a3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineIovaSpace/Funs.lean",
@@ -5039,15 +5045,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerVaWindow/Funs.lean",
-          "sha256": "e16a9fb7656d46a5418c20f5b4f8452cf89724175d8e1463d25660315f8e8123"
+          "sha256": "ebdac81802799be45b87ff72f1e458a6f127eeb973137d569b5d6dd75f7392c4"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerVaWindow/FunsExternal.lean",
-          "sha256": "803e99c39dc745966a0341f7313a3a7aef4f331d79fbeff18710fcc689176243"
+          "sha256": "b98d8a532961cc8c9b4a4d7c3d5a0bc392ec056d2c426f9a149db845aba6be44"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerVaWindow/Types.lean",
-          "sha256": "a7c2baf19d6b6a9ca0e7e60beeefb5028bdd158f4260e3ad1381d1e4b52b0d79"
+          "sha256": "fb9fd29e81f02118916782d99b66ed1ab55747caab81ffdb94ba318d9e290de3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerWindows/Funs.lean",
@@ -5651,7 +5657,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryPhysTypesAllocatorState/Funs.lean",
-          "sha256": "69cd4b8af03c82d2a2d07d246ff54b90c941c9a3dda2f8b477edef7364060c50"
+          "sha256": "e34bcd2e0b1c48ae0e304882ae468c1e767fc971ebc5f72ea95ecd23dbf49edc"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryPhysTypesAllocatorState/FunsExternal.lean",
@@ -5659,7 +5665,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryPhysTypesAllocatorState/Types.lean",
-          "sha256": "d5544c0884a77b6f0cd470b4909cd05c2535ffe6229d6744d5e57f69cee6c7aa"
+          "sha256": "f1302318878f0ef89c469be2d99505e2ef952afe9ed1dedf1e83b13b0de5aea8"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModMemoryPhysUsableRuns/Funs.lean",
@@ -5892,6 +5898,22 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevRootsPendingRule/Types.lean",
           "sha256": "2a0c4ba93baf765d9d2d0b0bb64918b50d516686eef0d40608432e0efe0ecea8"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevRootsSealOrder/Funs.lean",
+          "sha256": "ae09a734b20e2d4adbacd5f1caf93794355d2cb1126b5064df9aba5163519e2c"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevRootsSealOrder/FunsExternal.lean",
+          "sha256": "1c0da500561e34bd11d607cd5617fe87d052293a1766a6eb1f9513c1b678fb28"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevRootsSealOrder/Types.lean",
+          "sha256": "9371258a8bc698ee3b7130168b55901b635bc6bdfc9ad319909ace4e03e3787c"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevRootsSealOrder/TypesExternal.lean",
+          "sha256": "9c32b9e9a0ab3cbbb94a0ee5872aafd6d305eff1a403ce3a9ca9d9eff0742910"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityEntropyCapsuleClientAskRule/Funs.lean",
@@ -6523,19 +6545,19 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "f8d0cfd2c6f1b3d37b527e645e131231f6c12fc3a91c20200b86c8236c146489"
+          "sha256": "004809ea21c2c8b4291b32c88799e1f494fdbe9d931774938ae381a27dcf152b"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "50f2ba7b30c423cd8270cc39d015a58cb063e068379aa53a5df52904475dee01"
+          "sha256": "51385ab73bac58e1e9889198436c6c747dc62d6fbf2459cd0330bf28ed8493d5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Funs.lean",
-          "sha256": "ad4bbc17b9775328d2e1b7223495069312e44257d1c6e6ce89ee6ca3ca2c3242"
+          "sha256": "c9b2549ed27be3a238c7c70b1e31910d0aa509667b7fe6f79b26863cf4fa865b"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Types.lean",
-          "sha256": "0aa46594506b704c65f480e8e560c85c88e30433318a2ebfaa83bb65ab82e8e4"
+          "sha256": "0e12805e87d5a7db92d4474a41e4a2a82202b5968b670e2ebf8fb8da5778b726"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
@@ -6695,11 +6717,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelMemoryVaMapLoop/Funs.lean",
-          "sha256": "dce2ce137d029b778e376960cd4a1bc10896a67656a0e9ae68ff5e2e90cbae2f"
+          "sha256": "d001444bb1cc4b057307f842f6ccd02e8509a81d951d0417233cdff0d96ac812"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelMemoryVaMapLoop/Types.lean",
-          "sha256": "c9b9590afd172cfc6ab90178fde01063bd223f1a1b3fa6ab64d7d54fca29aaaa"
+          "sha256": "c0838798dfda8fbbc2cf47f62f009ea23a90e921f0b748048db2ef8d9117f092"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallMicrokernelNarrow/Funs.lean",
@@ -6740,6 +6762,82 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallTypesResult/Types.lean",
           "sha256": "a6902e5d53cc1bd7652f1c30d6ddf5372bf4b6147bf2a6bf84966526c02622ff"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantCheck/Funs.lean",
+          "sha256": "25d39b710d08855b22cee5b532031b18d872a6321e41b15011dc3bc2f5c152ed"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantCheck/FunsExternal.lean",
+          "sha256": "cdd30a48c3a2ab264bfeec9d6e07d2997463909e22477d4aa1a700f364fb4c37"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantCheck/Types.lean",
+          "sha256": "3474ffb40165f18396be09185f60f2eecbcc8fae2a83354bb1044c802593fc41"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantNarrow/Funs.lean",
+          "sha256": "17c4716a2b6757041548979a0af16fca99663318cec2a7be9722fe906f040f9f"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantNarrow/FunsExternal.lean",
+          "sha256": "5340d0d77e3d8f3f41ccdebecfacc304bb34c1e2ddb939c41f7037c19feff11f"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantNarrow/Types.lean",
+          "sha256": "9e42b2218b63277c974b059e1af8b0b8b59cbfc22b8facec76160595189a99ea"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantRecall/Funs.lean",
+          "sha256": "dfcd2ce51daba26d41e02104ab2b75801e848988719f9b875b853c135a1c498e"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantRecall/FunsExternal.lean",
+          "sha256": "434aad64789fafcc5b3830d11a2e6e123f60e998516fbcccf5c5006740817bfb"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtGrantRecall/Types.lean",
+          "sha256": "8905e8af120dab5d8704b0700d5b10ed59c48347ae0fc0c4ddf22568661f1350"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvFork/Funs.lean",
+          "sha256": "d15c785a044e697631f44c8d520dac55bc9f6e39be49495e40892afcde6dcfdf"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvFork/Types.lean",
+          "sha256": "a5b79a5124d469c73d88d559f9ad22e07ed72ae81ed26e9d12de59cbf9363d3b"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvFree/Funs.lean",
+          "sha256": "5f517c8026fb0da86ebedd57ae352955bd0606f913629e755edae1c54a3c15b1"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvFree/Types.lean",
+          "sha256": "a538bc71828f953f5d3970e4eee024e1a55e50ddd799bb03bbcb64b84f7dcf11"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvTypes/Funs.lean",
+          "sha256": "5c1981281c9fe082138b4177ab517b63719e8b73ac4678674e5b9533902e2d58"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvTypes/FunsExternal.lean",
+          "sha256": "8715009bd037864c3fe2c1bcb51c78171b922a65896bc209849cc0eefb8217f0"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvTypes/Types.lean",
+          "sha256": "cccea1d43fd22f3259b1104ea98b92515983b61264ec428cdd0482d5bb4a536a"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvWrite/Funs.lean",
+          "sha256": "038de9ae5347908fa9d44a02b4f92f3ee4f7b5dcbdce62b8d639a1b20b0cdcbe"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvWrite/FunsExternal.lean",
+          "sha256": "ec5431c4e577416f6f869d0b5e17b460e57a55bd13054e176ae609ba01a1c112"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModThoughtKvWrite/Types.lean",
+          "sha256": "a6ba95d690f7e3d9f576fc7ce965f465a124c04151b2d57b1d77088bcb0d2676"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxTerminalTier/Funs.lean",
@@ -6867,11 +6965,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/Paging.lean",
-          "sha256": "210b0cd51d329e8a44f41f8ddb0642f7267958c7bcec8da604efcf8391104a31"
+          "sha256": "c16f1e61caa0ac1a0e7b2bc06f1c280c98e97178bebf50d0795cbdfc8d01e313"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/PagingTypesPermissionsConvert.lean",
-          "sha256": "0f380962817fad97e28f38edc4b14291dfe841ccb70c4e206d21673bd7adc840"
+          "sha256": "2f254a375683de633c3bf950a328f24ce74ecbfab6862a9295ef6cff02a83ae5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/PagingTypesPermissionsFlags.lean",
@@ -7252,7 +7350,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 258
+      "proof_crates": 260
     },
     "verus": {
       "source_files": 6
