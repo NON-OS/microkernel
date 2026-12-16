@@ -41,7 +41,7 @@ fn the_input_line_says_both_spans() {
 
 #[test]
 fn nanoseconds_and_milliseconds_agree_within_a_millisecond() {
-    let mut r = Rng::new(0x5354_414D_50);
+    let mut r = Rng::new(0x0053_5441_4D50);
     for hz in [1_000_000_000u64, 2_400_000_000, 3_187_654_321] {
         let per_ms = hz / 1000;
         for _ in 0..20_000 {

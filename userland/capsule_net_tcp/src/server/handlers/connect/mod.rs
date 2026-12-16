@@ -17,7 +17,7 @@
 //! net.tcp CONNECT: body parsing, the SynSent entry, the SYN and the wait for Established.
 
 mod body;
-mod open;
+pub(crate) mod open;
 mod reply;
 mod wait;
 

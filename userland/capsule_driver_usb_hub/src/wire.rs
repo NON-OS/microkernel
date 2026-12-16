@@ -56,7 +56,7 @@ pub fn call(port: u32, op: u16, body: &[u8], data: &mut [u8]) -> (i32, usize) {
     out[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     out[HDR_LEN..].copy_from_slice(body);
     let mut resp = [0u8; HDR_LEN + 4 + REPLY_MAX];
-    let n = ipc_call(port as u64, &out, &mut resp[..], 0);
+    let n = ipc_call(port as u64, out, &mut resp[..], 0);
     let ok = n >= (HDR_LEN + 4) as i64 && resp[0..4] == MAGIC.to_le_bytes();
     if !ok {
         return (E_IO, 0);

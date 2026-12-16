@@ -37,5 +37,5 @@ pub fn service_taken(slug: &[u8]) -> bool {
 fn resolves(name: &[u8]) -> bool {
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    service_lookup_into(&name, Some(&mut port), Some(&mut pid)) == 0
+    service_lookup_into(name, Some(&mut port), Some(&mut pid)) == 0
 }

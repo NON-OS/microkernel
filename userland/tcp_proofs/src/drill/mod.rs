@@ -21,10 +21,10 @@ pub mod calls;
 pub mod calls_io;
 pub mod compare;
 pub mod drive;
-#[path = "../../../capsule_net_tcp/src/server/handlers/connect/open.rs"]
-pub mod open;
 pub mod pkt;
 pub mod report;
 pub mod run;
 pub mod script;
 pub mod script_line;
+
+pub(crate) use crate::server::handlers::connect::open;

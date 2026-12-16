@@ -45,10 +45,8 @@ fn one_frame_a_tick_while_typing_and_none_after() {
     assert!(gaps.iter().all(|g| (TICK_MS..=TICK_MS + JITTER_MS).contains(g)), "{gaps:?}");
     assert!(gaps.iter().any(|&g| g != gaps[0]), "the ticks are jittered");
     let last = got.last().unwrap().0;
-    assert!(
-        last < 400 + LINGER_MS + TICK_MS + JITTER_MS
-            && last >= 400 + LINGER_MS - TICK_MS - JITTER_MS
-    );
+    assert!((400 + LINGER_MS - TICK_MS - JITTER_MS..400 + LINGER_MS + TICK_MS + JITTER_MS)
+        .contains(&last));
     let sent: Vec<u8> = got
         .iter()
         .filter_map(|f| if let Pace::Input(k) = &f.1 { Some(k.clone()) } else { None })

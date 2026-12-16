@@ -35,7 +35,7 @@ fn a_loser_reads_only_the_finished_value() {
     // The value of each round differs, so memory a past round left in the
     // the place of the cell never passes for those of this round.
     for round in 1..=RACES as u64 {
-        let cell: Box<OnceLock<[u64; WORDS]>> = Box::new(OnceLock::new());
+        let cell: Box<OnceLock<[u64; WORDS]>> = Box::default();
         let gate = Barrier::new(THREADS);
         thread::scope(|s| {
             for _ in 0..THREADS {
