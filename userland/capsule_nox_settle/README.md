@@ -125,4 +125,4 @@ id, into the service inbox of the meter (v1.4.15).
   the gas of the meter, estimates settle() (encoded here only for the estimate),
   has the meter build and sign its own (DRAIN SIGN), and broadcasts it. The
   reply names the transaction and what it carries; ENOENT when nothing is
-  owed. Settle also drains at start and every six hours.
+  owed. Settle also drains five minutes after start and every six hours.

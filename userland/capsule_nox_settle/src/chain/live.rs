@@ -61,14 +61,6 @@ impl Live {
         }
     }
 
-    pub fn check_all(&mut self, rpc: &mut Rpc) {
-        for chain in [MAINNET, SEPOLIA] {
-            for c in CONTRACTS {
-                let _ = self.usable(rpc, chain, c);
-            }
-        }
-    }
-
     /// The address of `c` on `chain_id`, when it is deployed and passed.
     pub fn usable(&mut self, rpc: &mut Rpc, chain_id: u64, c: Contract) -> Result<[u8; 20], i32> {
         let mark = self.mark(chain_id, c)?;

@@ -47,8 +47,6 @@ impl Settle {
     pub fn start() -> Settle {
         let (rpc, live, cursors) = (Rpc::new(), Live::new(), Cursors::default());
         let delivered = alloc::vec::Vec::new();
-        let mut s = Settle { rpc, live, held: None, escrow: None, cursors, delivered };
-        s.live.check_all(&mut s.rpc);
-        s
+        Settle { rpc, live, held: None, escrow: None, cursors, delivered }
     }
 }
