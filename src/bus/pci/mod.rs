@@ -22,7 +22,6 @@ mod aer;
 mod assign;
 mod config;
 mod device;
-mod enable;
 mod find;
 mod init;
 mod listed;
