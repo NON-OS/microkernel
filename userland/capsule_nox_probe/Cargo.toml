@@ -11,9 +11,14 @@ description = "NONOS nox_probe: a development image check that nox_settle reads 
 name = "nox_probe"
 path = "src/main.rs"
 
+[features]
+# The probe reads the NOX set on the local test chain (P5). Only the
+# development capsule set turns it on.
+devnet = ["nonos_nox_config/devnet"]
+
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
-nonos_nox_config = { path = "../nonos_nox_config", features = ["devnet"] }
+nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_settle_proto = { path = "../settle_proto" }
 
 [profile.release]

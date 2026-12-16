@@ -138,5 +138,10 @@
   "slug": "city",
   "dev_cargo_features": "city-frametime,city-recorder,city-agora",
   "dev_optional_caps": ""
+ },
+ {
+  "slug": "nox-probe",
+  "dev_cargo_features": "devnet",
+  "dev_optional_caps": ""
  }
 ]
