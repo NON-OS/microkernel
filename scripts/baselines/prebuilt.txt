@@ -15,6 +15,12 @@ upstream nonos-bootloader/firmware/*
 # The RTL8821C Bluetooth patch the bt_usb capsule embeds (its firmware/README.md).
 upstream userland/capsule_driver_bt_usb/firmware/*
 upstream userland/capsule_linux/keys/alpine/*
+# Vendor roots the attestation checks pin: the SEV-SNP ARK, ASK and ASVK of
+# each AMD generation, as kdsintf.amd.com serves them, the Intel SGX Root CA
+# of TDX (certificates.trustedservices.intel.com), and the TPM EK roots
+# (nsh_ek_proofs/vectors/SOURCES.md).
+upstream userland/nsh_cvm/roots/*
+upstream userland/nsh_ek/roots/*
 upstream nonos-data/cacert.pem
 upstream userland/upstream-src/ring-0.17.14/*
 fixture */tests/*
