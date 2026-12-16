@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod arming;
+mod awaits_funds;
 mod buy_gate;
 mod clock_unit;
 mod consent_fee;
