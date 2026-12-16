@@ -30,7 +30,7 @@ use crate::queue::Fault;
 fn the_probe_address_is_outside_every_grant_the_broker_can_place() {
     let len = ENTROPY_BUF_LEN as u64;
     assert_eq!(ESCAPE_IOVA % 4096, 0);
-    assert!(ESCAPE_IOVA != 0, "page zero would read as a null address");
+    const { assert!(ESCAPE_IOVA != 0, "page zero would read as a null address") };
     assert!(ESCAPE_IOVA + len <= iova_space::IOVA_BASE);
     let (first, next) = iova_space::place(0, len).expect("a first grant is placed");
     assert!(first >= ESCAPE_IOVA + len, "a grant at {first:#x} covers the probe");
