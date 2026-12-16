@@ -21,7 +21,9 @@
 //! of a later run, whose test sent "" and was told nothing of it). A line
 //! a loop over the stream gave, decoded, is a read too: `for line in f:`
 //! and `data = line.decode('utf-8').strip()` (the same project, attempts
-//! three to six of a later run, told nothing). Named when the report shows
+//! three to six of a later run, told nothing). Stripping it again in the
+//! test, `if not data.strip():`, changes nothing (the same project, attempt
+//! three of a third run, told nothing). Named when the report shows
 //! an empty answer where a line was expected. The files of the coder are
 //! read as text, never run.
 
@@ -42,10 +44,12 @@ pub fn blank(changes: &[Change], report: &str) -> String {
         let lines: Vec<&str> = text.lines().map(str::trim).collect();
         for (k, code) in lines.iter().enumerate() {
             let Some(name) = stripped(code) else { continue };
-            let test = format!("if not {name}:");
-            let Some(m) = lines[k + 1..].iter().position(|l| l.starts_with(&test)) else {
-                continue;
+            let test = format!("if not {name}");
+            let empty = |l: &&str| {
+                l.strip_prefix(&test)
+                    .is_some_and(|r| r.starts_with(':') || r.starts_with(".strip():"))
             };
+            let Some(m) = lines[k + 1..].iter().position(empty) else { continue };
             out.push_str(&format!(
                 "\nIn {}, line {}, `{code}` strips the line it reads before line {} tests \
                  it for the end of the stream, so an empty line the client sends (\"\\n\") \

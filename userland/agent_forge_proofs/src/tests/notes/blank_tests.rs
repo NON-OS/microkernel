@@ -60,6 +60,9 @@ fn a_line_stripped_before_the_end_test_is_named() {
     let looped = looped.replace("conn.recv(1024).decode", "line.decode");
     let note = told("src/a.py", &looped, REPORT);
     assert!(note.contains("line 3, `data = line.decode('utf-8').strip()` strips"), "{note}");
+    // Stripped again in the test (attempt three of a third run).
+    let again = told("src/a.py", &SERVER.replace("if not data:", "if not data.strip():"), REPORT);
+    assert!(again.contains("before line 4 tests it"), "{again}");
 }
 
 #[test]
@@ -72,6 +75,7 @@ fn what_is_not_that_fault_says_nothing() {
     quiet("src/linesrv/server.py", SERVER, &REPORT.replace("assert '' ==", "assert 'x' =="));
     quiet("src/linesrv/server.py", &SERVER.replace(".strip()", ""), REPORT);
     quiet("src/linesrv/server.py", &SERVER.replace("if not data:", "if not other:"), REPORT);
+    quiet("src/linesrv/server.py", &SERVER.replace("if not data:", "if not data_ok:"), REPORT);
     let unread = SERVER.replace("conn.recv(1024).decode('utf-8')", "name");
     quiet("src/linesrv/server.py", &unread, REPORT);
     let tuple = SERVER.replace("data = conn", "data, more = conn");
