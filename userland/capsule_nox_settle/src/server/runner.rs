@@ -26,7 +26,7 @@ use crate::drain::{drain_all, DRAIN_EVERY_MS, FIRST_DRAIN_MS};
 use crate::settle::Settle;
 
 /// The reply inbox of this capsule (Capsule.mk reply endpoint).
-const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_001C;
+const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_0024;
 /// The largest request: a BROADCAST of MAX_RAW_TX with its chain id.
 const MAX_MSG: usize = HDR_LEN + 8 + MAX_RAW_TX;
 
