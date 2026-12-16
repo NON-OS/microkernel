@@ -3,7 +3,8 @@
 # Copyright (C) 2026 NONOS Contributors
 """NoxTpmChallenge at its edges: the subject kind its jury is opened
 with, a fee and a share of one wei, a not-genuine verdict on a machine
-with no bond left, and the audit window at both of its ends."""
+with no bond left, the audit window at both of its ends, and a credit
+withdrawn whole, once, and never to the zero address."""
 
 import os
 
@@ -70,3 +71,21 @@ def test_an_audit_at_either_end_past_its_window_is_refused(token, offset):
     to_window(offset)
     with pytest.raises(Exception, match="not the audit window"):
         mix_audit(tc)
+
+
+def test_a_credit_is_withdrawn_whole_and_only_once(token):
+    _, jury, tc = world(token, 10**18)
+    jid = ask(token, tc, boa.env.generate_address("challenger"), 10**18)
+    a, b = boa.env.generate_address("a"), boa.env.generate_address("b")
+    jury.deliver(jid, 1, False, [a, b])
+    share, total = tc.credit(a), tc.totalCredit()
+    assert share != 0 and total == share + tc.credit(b)
+    dst = boa.env.generate_address("dst")
+    with boa.env.prank(a):
+        with boa.reverts("zero address"):
+            tc.withdrawCredit("0x" + "00" * 20)
+        tc.withdrawCredit(dst)
+        assert token.balanceOf(dst) == share
+        assert tc.credit(a) == 0 and tc.totalCredit() == total - share
+        with boa.reverts("nothing to withdraw"):
+            tc.withdrawCredit(dst)
