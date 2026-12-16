@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The first screen, then home, receive and send of one account,
+//! The first screen, then home, receive and send of one account, and a
+//! purchase at its consent, its funding and its failure,
 //! each drawn at the scale of a 1080p, 1440p and 2160p panel (5, 6 and 8
 //! quarters, as the shell picks them), at the window size the manifest
 //! asks for before a display clamps it.
@@ -22,10 +23,14 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::{scale, set_scale};
 use wallet_screen_proofs::wallet::paint::paint;
-use wallet_screen_proofs::wallet::state::{new_state, State, VIEW_HOME, VIEW_RECEIVE, VIEW_SEND};
+use wallet_screen_proofs::wallet::state::{
+    new_state, State, VIEW_HOME, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_SEND,
+};
 
 use crate::golden::check;
+use crate::purchase::{consent, failed, funding};
 use crate::shot::Shot;
+use wallet_screen_proofs::wallet::order::intake::Pending;
 
 const SCALES: [u32; 3] = [5, 6, 8];
 const WIDTH: u32 = 1280;
@@ -37,6 +42,12 @@ fn wallet(view: u8, opened: bool) -> State {
     s.view = view;
     s.acct.address = [0x5a; 20];
     s.acct.address_ready = opened;
+    s
+}
+
+fn buying(p: Box<Pending>) -> State {
+    let mut s = wallet(VIEW_PURCHASE, true);
+    s.meter.purchase = Some(p);
     s
 }
 
@@ -57,6 +68,9 @@ fn the_wallet_screens_match_their_goldens_at_each_scale() {
         ("wallet_02_home", wallet(VIEW_HOME, true)),
         ("wallet_03_receive", wallet(VIEW_RECEIVE, true)),
         ("wallet_04_send", wallet(VIEW_SEND, true)),
+        ("wallet_05_purchase_consent", buying(consent())),
+        ("wallet_06_purchase_fund", buying(funding())),
+        ("wallet_07_purchase_failed", buying(failed())),
     ];
     for q in SCALES {
         for (name, state) in &screens {
