@@ -423,8 +423,10 @@ let
         "scripts/check_release_trust.py --baseline scripts/baselines/unsealed.txt --doc docs/build/feature-inventory.md ${toString slugs}"
       ]);
     # make nonos-mk-static: the grep gates over the whole tree
+    # check-fetch drives the musl fetch script, which takes its tarball with
+    # curl, over file:// URLs alone.
     static-tree = static "tree" ''
-      export HOME=$TMPDIR CARGO_NET_OFFLINE=true
+      export HOME=$TMPDIR CARGO_NET_OFFLINE=true PATH=${lib.getBin pkgs.curl}/bin:$PATH
       bash nonos-ci/run-static-checks.sh
     '';
     # verify.yml, evidence-manifest
