@@ -104,3 +104,22 @@ fn a_handler_made_with_none_of_the_three_is_named() {
     assert_eq!(note.matches("server makes each").count(), 1, "{note}");
     assert!(!told_in(MADE, "E   TypeError: boom\n", "s.py").contains("server makes each"));
 }
+
+/// What 43-url-shortener wrote in attempt five of a later run, cut down.
+const PASSED: &str = "class ShortenerHandler(SimpleHTTPRequestHandler):\n    \
+    def __init__(self, *args, server=None, **kwargs):\n        \
+    super().__init__(*args, server=server, **kwargs)\n\nclass Store:\n    \
+    def __init__(self, server=None):\n        super().__init__(server=server)\n";
+
+#[test]
+fn a_handler_passing_server_on_to_its_base_is_named() {
+    let note = told(PASSED, REPORT);
+    let want = "In src/todoapi/server.py, line 3, `super().__init__(*args, server=server, \
+        **kwargs)` hands server to the __init__ of the base of ShortenerHandler a second time";
+    assert!(note.contains(want), "{note}");
+    assert_eq!(note.matches("of the base of").count(), 1, "{note}");
+    let report = REPORT.replace("got multiple values for argument 'server'", "boom");
+    assert!(!told(PASSED, &report).contains("of the base of"));
+    let plain = PASSED.replace("*args, server=server, **", "*args, **");
+    assert!(!told(&plain, REPORT).contains("of the base of"));
+}
