@@ -211,7 +211,7 @@ let
     };
     nox = {
       about = "the dev image with the NOX probe, which asks nox_settle to read each contract of the NOX set on the local chain at boot";
-      for = "booted-image evidence of the NOX rows: the pins of the set read through the --dev-chain lane";
+      for = "booted-image evidence of the NOX rows: the pins of the set read on the local test chain of the boot lane";
       privacy = "none promised, as dev; the probe reaches only nox_settle, nox_settle only the local chain of the lane, and the results go to the serial line";
       # No first-boot setup, as city: the probe starts at boot.
       kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-nox-probe" ];

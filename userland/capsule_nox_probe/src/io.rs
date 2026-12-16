@@ -18,9 +18,10 @@
 
 use alloc::format;
 
-use nonos_libc::{ipc_recv_from, slice::bytes::debug_line};
+use nonos_libc::slice::bytes::debug_line;
 
 /// The service port of the probe, which it receives on only to wait.
+#[cfg(feature = "devnet")]
 pub(crate) const OWN_PORT: u64 = 5208;
 
 pub(crate) fn say(text: &str) {
@@ -28,8 +29,9 @@ pub(crate) fn say(text: &str) {
     let _ = debug_line(line.as_bytes());
 }
 
+#[cfg(feature = "devnet")]
 pub(crate) fn pause(ms: u64) {
     let mut buf = [0u8; 16];
     let mut from = 0u32;
-    let _ = ipc_recv_from(OWN_PORT, &mut buf[..], ms, &mut from, None);
+    let _ = nonos_libc::ipc_recv_from(OWN_PORT, &mut buf[..], ms, &mut from, None);
 }

@@ -18,6 +18,8 @@ CAPSULE_REQUIRED_CAPS    := 0x19
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nox_probe
 CAPSULE_DEV_ONLY         := 1
+# The development capsule set alone knows the local test chain (P5).
+CAPSULE_DEV_CARGO_FEATURES := devnet
 
 CAPSULE_IPC_PEERS        := app.* installer market.index nox_settle payment power tool.tokei
 include nonos-mk/capsule.mk

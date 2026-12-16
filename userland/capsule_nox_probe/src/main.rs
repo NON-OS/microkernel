@@ -28,9 +28,12 @@
 
 extern crate alloc;
 
+#[cfg(feature = "devnet")]
 mod call;
 mod io;
+#[cfg(feature = "devnet")]
 mod plan;
+#[cfg(feature = "devnet")]
 mod run;
 
 use nonos_libc::{heap_init, mk_exit};
@@ -42,5 +45,18 @@ pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
-    mk_exit(run::run());
+    mk_exit(start());
+}
+
+#[cfg(feature = "devnet")]
+fn start() -> i32 {
+    run::run()
+}
+
+// The release build of a development capsule: with no local chain known,
+// there is nothing to read.
+#[cfg(not(feature = "devnet"))]
+fn start() -> i32 {
+    io::say("done: built without the local test chain");
+    2
 }
