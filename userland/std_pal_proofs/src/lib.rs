@@ -14,12 +14,7 @@ pub mod name_map;
 pub mod thread_regs;
 
 #[cfg(test)]
-#[path = "../../../toolchain/nonos-std/sys/process/nonos/search.rs"]
-mod search;
-
-#[cfg(test)]
-#[path = "../../../toolchain/nonos-std/sys/process/nonos/refusal.rs"]
-mod refusal;
+use sys::process::{refusal, search};
 #[cfg(test)]
 mod refusal_arms_tests;
 

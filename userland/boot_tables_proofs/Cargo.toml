@@ -14,3 +14,7 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+# The kernel boot cell it mounts has a const constructor and no Default.
+[lints.clippy]
+new_without_default = "allow"

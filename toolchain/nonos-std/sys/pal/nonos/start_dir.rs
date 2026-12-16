@@ -41,8 +41,7 @@ pub fn start_dir(
     if header.iter().any(|w| w.starts_with(b"cwd=")) || !holds_ipc() {
         return None;
     }
-    let mut root = Vec::new();
-    root.resize(ROOT_MAX, 0u8);
+    let mut root = vec![0; ROOT_MAX];
     let n = usize::try_from(file_root(&mut root)).ok()?;
     if n > root.len() {
         return None;

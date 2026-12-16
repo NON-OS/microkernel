@@ -23,3 +23,7 @@ nonos_market_proto = { path = "../market_proto" }
 # The review prompt checks the words it shows by the rules of the review.
 nonos_review = { path = "../nonos_review" }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+
+[features]
+# The mounted desktop_shell protocol gates OP_SCENE on it; off here.
+scene-direct = []

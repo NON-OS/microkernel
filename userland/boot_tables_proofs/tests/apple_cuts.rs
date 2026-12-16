@@ -10,7 +10,7 @@ use boot_tables_proofs::{BootInfo, MemoryRegion, MemoryType, Window};
 const GIB: u64 = 1 << 30;
 const TIB: u64 = 1024 * GIB;
 const BLOCK: u64 = 2 << 20;
-const CUTS: [u64; 3] = [0x1_0005_93c_000, 0x1_000e_c23_000, 0x1_000f_2ec_000];
+const CUTS: [u64; 3] = [0x0100_0593_c000, 0x0100_0ec2_3000, 0x0100_0f2e_c000];
 
 #[test]
 fn every_block_a_bound_falls_inside_is_pages() {

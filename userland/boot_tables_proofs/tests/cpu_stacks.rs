@@ -4,7 +4,7 @@
 //! nothing runs code from, and the upper half is never mapped, so a stack
 //! that runs off its bottom faults on the next slot's empty half.
 
-use boot_tables_proofs::arch::aarch64::boot::stack::{bank_base, bank_top, MAX_CPUS};
+use boot_tables_proofs::arch::aarch64::boot::stack::{bank_base, bank_top, KernelStack, MAX_CPUS};
 use boot_tables_proofs::arch::aarch64::mmu::probe_window::{
     cpu_stack_top, in_window, window_built, window_tables, CPU_L3_TABLES, STACK_SLOT, STACK_WINDOW,
 };
@@ -51,4 +51,11 @@ fn each_cpu_stack_is_its_bank_slot_with_a_gap_below() {
         assert!(probe::walk(top + STACK_SIZE - 1).is_none());
     }
     assert!(cpu_stack_top(MAX_CPUS).is_none());
+}
+
+#[test]
+fn a_stack_spans_its_size_from_a_page_aligned_base() {
+    let stack = Box::new(KernelStack::new());
+    assert_eq!(stack.base() % 4096, 0);
+    assert_eq!(stack.top() - stack.base(), STACK_SIZE);
 }

@@ -49,7 +49,7 @@ fn touchpad_of(r: &DeviceRecord) -> Option<AcpiTouchpad> {
 /// the caller treats each entry as a candidate and lets the bus probe decide.
 pub fn find_touchpad_addrs(out: &mut [AcpiTouchpad]) -> usize {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return 0;
     }

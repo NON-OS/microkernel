@@ -15,3 +15,7 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
+
+[features]
+# The mounted desktop_shell protocol gates OP_SCENE on it; off here.
+scene-direct = []

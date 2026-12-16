@@ -18,8 +18,7 @@
 
 #[path = "../../capsule_wallet_nonos/src/wallet/net/last_read.rs"]
 pub mod last_read;
-#[path = "../../capsule_wallet_nonos/src/wallet/etna/layout.rs"]
-pub mod layout;
+pub use crate::etna::layout;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/probe/reading.rs"]
 pub mod reading;
 #[path = "../../capsule_wallet_nonos/src/wallet/tls13/records_whole.rs"]

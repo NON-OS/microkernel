@@ -45,7 +45,7 @@ impl Hv {
     /// A channel message to the host, waiting a while for room.
     pub fn post(&self, connection: u32, payload: &[u8]) -> Result<(), &'static str> {
         let rc = wait::until(POST_MS, || {
-            let rc = hv_post(self.device_id, connection, MESSAGE_TYPE_CHANNEL, &payload);
+            let rc = hv_post(self.device_id, connection, MESSAGE_TYPE_CHANNEL, payload);
             (rc != E_AGAIN).then_some(rc)
         });
         match rc {

@@ -17,5 +17,5 @@
 use nonos_libc::ipc_reply;
 
 pub fn send(pid: u32, buf: &[u8]) {
-    let _ = ipc_reply(pid, buf.as_ref());
+    let _ = ipc_reply(pid, buf);
 }

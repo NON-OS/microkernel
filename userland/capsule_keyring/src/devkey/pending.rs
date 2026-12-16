@@ -42,6 +42,12 @@ pub struct Pending {
     slots: [Option<Entry>; SLOTS],
 }
 
+impl Default for Pending {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Pending {
     pub const fn new() -> Self {
         Self { slots: [None, None, None, None] }
