@@ -26,8 +26,8 @@ from tools.zk_root_cache.__main__ import main  # noqa: E402
 
 # capsules ROOT SPECS: root = joined binaries, trailer i = "ok:"+binary i;
 # verify passes when both still say so. Each proof appends to PROVED.
-FAKE = textwrap.dedent('''\
-    #!/usr/bin/env python3
+# The interpreter running the test, by path: a build sandbox has no /usr/bin/env.
+FAKE = f"#!{sys.executable}\n" + textwrap.dedent('''\
     import os, sys
     op, root, specs = sys.argv[1], sys.argv[2], sys.argv[3:]
     bins = [open(s.split(":")[1], "rb").read() for s in specs]
