@@ -91,3 +91,13 @@ fn a_note_told_before_at_other_lines_is_still_named() {
         assert!(!told(TWICE, Some(&before)).contains(RETOLD), "{before}");
     }
 }
+
+#[test]
+fn a_note_told_before_on_other_code_is_still_named() {
+    let before = told("x = 1\nm = re.match('a', 'b')\n", None);
+    assert!(before.contains("uses re and never imports it"), "{before}");
+    let said = told("m = re.search('c', 'd')\n", Some(&before));
+    assert!(said.contains(RETOLD), "{said}");
+    let other = told("m = json.loads('1')\n", Some(&before));
+    assert!(!other.contains(RETOLD), "{other}");
+}
