@@ -23,6 +23,7 @@
 //! defines the name at its top level, both are named with the import
 //! that joins them. The files of the coder are read as text, never run.
 
+mod local;
 mod modules;
 
 use std::borrow::Cow;
@@ -44,7 +45,7 @@ pub fn unimported(changes: &[Change], report: &str) -> String {
         let Some((_, rest)) = line.split_once(MARK) else { continue };
         let Some((name, _)) = rest.split_once("' is not defined") else { continue };
         let raised = lines[k..].iter().find_map(|l| l.trim().strip_suffix(": NameError"));
-        let Some((at, _)) = raised.and_then(|r| r.rsplit_once(':')) else { continue };
+        let Some((at, row)) = raised.and_then(|r| r.rsplit_once(':')) else { continue };
         let Some(user) =
             changes.iter().find(|c| at == c.path || at.ends_with(&format!("/{}", c.path)))
         else {
@@ -59,7 +60,10 @@ pub fn unimported(changes: &[Change], report: &str) -> String {
                 && c.path.ends_with(".py")
                 && text(c).is_some_and(|t| t.lines().any(|l| indent(l) == 0 && defines(l, name)))
         };
-        let Some(home) = changes.iter().find(top) else { continue };
+        let Some(home) = changes.iter().find(top) else {
+            out.push_str(&local::local(user, name, row));
+            continue;
+        };
         let note = format!(
             "\n{name} is defined in {}, and {} uses it without importing it: add `from {} \
              import {name}` at the top of {}.\n",
