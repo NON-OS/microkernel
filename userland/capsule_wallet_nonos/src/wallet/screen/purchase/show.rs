@@ -45,11 +45,14 @@ pub fn show(state: &State, fb: &mut PaintBuffer) {
     let act = action.is_some() && (!guarded || p.armed) && !greyed(state, Press::Footer(1));
     let close = closable(p);
     let status = crate::wallet::screen::status::parts(state);
-    let mut footer = alloc::vec![
-        ("Close", Weight::Secondary, close),
-        (action.unwrap_or(""), Weight::Primary, act)
-    ];
-    footer.extend(another(p).map(|a| (a, Weight::Secondary, true)));
+    let second = another(p);
+    let mut footer = alloc::vec![("Close", Weight::Secondary, close)];
+    /* With nothing to press, no empty button; the place of Open another
+     * stays footer 2 whenever it shows. */
+    if action.is_some() || second.is_some() {
+        footer.push((action.unwrap_or(""), Weight::Primary, act));
+    }
+    footer.extend(second.map(|a| (a, Weight::Secondary, true)));
     let spec = FrameSpec {
         number: "13",
         title: "Purchase",
