@@ -90,8 +90,9 @@ others, and not at all for the rest; `lean/REFINEMENT.md` names which.
 ## CI
 
 `.github/workflows/verify.yml` runs `nix flake check`, which holds every proof
-crate tests, and separate jobs for Kani (`kani` on `fs_proofs`,
-`proof-crates-kani` on fifteen more crates, `nonos-attest-path` and the
-loader `boot_proofs`), Verus, the Lean specification and the extraction.
+crate tests (on Linux evaluated in one job and built in eight shards), and
+separate jobs for Kani (`kani` on `fs_proofs`, `proof-crates-kani` on
+fifteen more crates, `nonos-attest-path` and the loader `boot_proofs`),
+Verus, the Lean specification and the extraction.
 `.github/workflows/lean.yml` builds the Lean specification again and fails on
 any `sorryAx` in its axiom profile.
