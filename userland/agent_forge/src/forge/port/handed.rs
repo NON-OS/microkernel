@@ -23,7 +23,9 @@
 //! argument before the three, as `NotesHandler(self, *args, **kwargs)`,
 //! fails the same way, with one positional argument too many: 48-notes-api,
 //! attempts five to seven of a later run, each told only that the line
-//! raised. Named when the report holds the TypeError of that call. The
+//! raised. A start_server that makes the handler itself, as
+//! `server = MessageHandler()`, gets none of the three: 45-message-board,
+//! attempt three of a later run, told nothing. Named when the report holds the TypeError of that call. The
 //! files of the coder are read as text, never run.
 
 use super::super::handler::handler;
@@ -35,12 +37,15 @@ const TWICE: &str = "got multiple values for argument 'server'";
 /// The error Python gives a call with an argument more than the three.
 const MANY: &str = "BaseRequestHandler.__init__() takes 4 positional arguments";
 
+/// The error Python gives a call with none of the three.
+const NONE: &str = "BaseRequestHandler.__init__() missing 3 required positional arguments";
+
 /// Each written Python line that makes a handler class with more than the
 /// server gives it, as a note, when the report holds the error of that
 /// call; nothing otherwise.
 pub fn handed(changes: &[Change], report: &str) -> String {
     let many = report.lines().find_map(|l| Some(&l[l.find(MANY)?..]));
-    let twice = report.contains(TWICE);
+    let (twice, none) = (report.contains(TWICE), report.contains(NONE));
     let mut out = String::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
@@ -55,12 +60,15 @@ pub fn handed(changes: &[Change], report: &str) -> String {
                     Some(arg) => format!("hands {arg} to {class} before the three ({error}): the"),
                     None => continue,
                 },
+                (false, None) if none && code.contains(&format!("{class}()")) => {
+                    format!("makes a {class} itself, with none of the three ({NONE}): the")
+                }
                 (false, None) => continue,
             };
             out.push_str(&format!(
                 "\nIn {}, line {n}, `{code}` {given} server makes each {class} itself, as \
                  {class}(request, client_address, server), so the handler has the server \
-                 already as self.server, and Python refuses the call on every request. Give \
+                 already as self.server, and Python refuses the call. Give \
                  the server the class alone, as ThreadingHTTPServer((\"127.0.0.1\", port), \
                  {class}), and keep the data on that server: set it there once after the \
                  server is made, as httpd.store = {{}}, and read self.server.store in {class}.\n",

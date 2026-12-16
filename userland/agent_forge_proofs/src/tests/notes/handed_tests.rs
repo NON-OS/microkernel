@@ -87,3 +87,20 @@ fn a_handler_made_with_an_argument_before_the_three_is_named() {
     assert!(!keyword.contains("a second time"), "{keyword}");
     assert!(!told_in(NOTES, "TypeError: boom\n", "s.py").contains("before the three"));
 }
+
+/// What 45-message-board wrote in attempt three of a later run, cut down.
+const MADE: &str = "class MessageHandler(BaseHTTPRequestHandler):\n    pass\n\n\
+    def start_server(port=0):\n    server = MessageHandler()\n    \
+    plain = MessageHandler(a, b, c)\n";
+
+#[test]
+fn a_handler_made_with_none_of_the_three_is_named() {
+    let none = "E   TypeError: BaseRequestHandler.__init__() missing 3 required positional \
+        arguments: 'request', 'client_address', and 'server'\n";
+    let note = told_in(MADE, none, "src/board/server.py");
+    let want = "In src/board/server.py, line 5, `server = MessageHandler()` makes a \
+        MessageHandler itself, with none of the three";
+    assert!(note.contains(want), "{note}");
+    assert_eq!(note.matches("server makes each").count(), 1, "{note}");
+    assert!(!told_in(MADE, "E   TypeError: boom\n", "s.py").contains("server makes each"));
+}
