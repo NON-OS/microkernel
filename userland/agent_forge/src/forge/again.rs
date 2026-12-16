@@ -19,6 +19,7 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
+mod retold;
 mod same;
 mod spaced;
 
@@ -38,7 +39,8 @@ use super::unimported::unimported;
 use super::unraised::{boolean, other};
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
-pub use same::{again, retold, still, RETOLD, SAME, STILL};
+pub use retold::{retold, RETOLD};
+pub use same::{again, still, SAME, STILL};
 
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the files that do not

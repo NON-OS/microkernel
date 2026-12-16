@@ -18,6 +18,7 @@
 //! told of, read from the lines of the report that name its errors.
 
 use super::super::stderr::stderr;
+use super::retold::RETOLD;
 use super::spaced::spaced;
 
 /// The lines of a test report that name its errors: pytest `E` lines, the
@@ -73,30 +74,6 @@ pub fn again(told: Option<&str>, report: &str) -> &'static str {
         }
         _ => "",
     }
-}
-
-/// How what an attempt is told says that a note it is given was given to
-/// the attempt before as well: a coder stuck on it is asked of the larger
-/// coder, as one stuck on its error is (`steps.rs`).
-pub const RETOLD: &str = "The attempt before was given the note that starts";
-
-/// What to add to the notes of a red attempt when one of them was in what
-/// the attempt before was told: its change failed again in another way and
-/// left that cause as it was (benchmark projects 41-kv-store and
-/// 43-url-shortener, a note on the handler told twice in a row in a run,
-/// each time with another error, so the larger coder was never asked).
-/// Nothing when no note was told before.
-pub fn retold(told: Option<&str>, notes: &str) -> String {
-    let Some(told) = told else { return String::new() };
-    let Some(line) = notes.lines().map(str::trim).find(|l| !l.is_empty() && told.contains(l))
-    else {
-        return String::new();
-    };
-    let start = line.split_once(':').map_or(line, |(s, _)| s);
-    format!(
-        "\n{RETOLD} `{start}` as well, and its change did not act on it. Do what that note \
-         says.\n"
-    )
 }
 
 /// How what an attempt is told says that an attempt before it was stuck

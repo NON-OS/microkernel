@@ -79,3 +79,15 @@ fn an_attempt_after_a_stuck_one_is_told_so_once() {
     assert!(retold.contains(RETOLD) && !retold.contains(STILL), "{retold}");
     assert!(!told(fine, Some("nothing stuck")).contains(STILL));
 }
+
+#[test]
+fn a_note_told_before_at_other_lines_is_still_named() {
+    for moved in ["lines 3 and 4", "lines 2 and 5", "lines 12 and 14"] {
+        let before = NOTE.replace("lines 2 and 4", moved);
+        assert!(told(TWICE, Some(&before)).contains(RETOLD), "{before}");
+    }
+    for (from, other) in [("src/a.py", "src/a2.py"), ("src/a.py", "src/a.pyx"), ("2 and", " and")] {
+        let before = NOTE.replace(from, other);
+        assert!(!told(TWICE, Some(&before)).contains(RETOLD), "{before}");
+    }
+}
