@@ -27,13 +27,13 @@ from reverts_crt import CRT_REVERTS
 from reverts_spawn import SPAWN_REVERTS
 from reverts_cputime import CPU_TIME
 from reverts_chown import CHOWN_REVERTS
+from reverts_dotdot import DOTDOT_REVERTS
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
 PIPE = "src/nonos/pipe.c"
 TIMER = "src/nonos/timer.c"
-SIG = "src/nonos/sig.c"
-SIGC = "src/nonos/sig_calls.h"
+SIG, SIGC = "src/nonos/sig.c", "src/nonos/sig_calls.h"
 SYS = "src/nonos/sys.c"
 ASYNC = "src/nonos/cancel_async.c"
 UNIX, POLL = "src/nonos/unix.c", "src/nonos/poll.c"
@@ -557,7 +557,7 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
