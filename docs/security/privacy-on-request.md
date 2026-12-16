@@ -50,6 +50,7 @@ circuit and never learns or dials their address.
 | `162.159.200.1` | `net_ntp` | Clock sync on UDP 123, in the `microkernel-net-ntp` build only | Do not build it |
 | `1.1.1.1` | `net_dns` | the default resolver of the older stack; the desktop uses the DHCP lease | Not built with `net_core` |
 | `10.0.2.2` | Linux installer; records probe | Alpine packages from the relay of the host, in a development image only on port 8080 (`dev-mirror`, [the development mirror](../build/dev-mirror.md)); the throughput sink of `tools/nonos-records` on port 5201, in the `records` profile only | No release image has it |
+| `10.0.2.100` | Route link | The RPC of the local test chain on the QEMU user network, which `nonos-qemu --dev-chain` forwards to the node on the host, in a `devnet` build only | No release image has it |
 
 | Build setting | Who | What it names | When it is dialled |
 |---|---|---|---|

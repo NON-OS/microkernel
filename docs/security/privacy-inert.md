@@ -12,6 +12,8 @@ These are such values that never become a connection, each with what it is.
 | `example.org` | Browser | The hint shown in the empty search-engine field of its settings page |
 | `4.0.1.0` | Records probe | The SOCKET request body `[4, 0, 1, 0]`: family 4 and kind stream, two little-endian 16-bit fields |
 | `12.8.4.0` | Terminal | The bit shifts that print an IPv6 group as four hex digits |
+| `0.1.2.7` | TPM attestation | The PCRs `[0, 1, 2, 7]` the enrolment certificate fixes |
+| `20.22.90.91` | Settlement views | The read views `[20, 22, 90, 91]` a second RPC host is asked as well |
 | `www.ibm.com` | Browser | A document type name the page parser matches for quirks mode |
 | `www.w3.org` | Browser | The SVG namespace written into a serialised tag |
 | `10.0.0.1` | Recon probe | A unit test address outside the scope, which the scope check refuses |
