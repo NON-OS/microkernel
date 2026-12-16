@@ -11,7 +11,10 @@ This is a measurement, not a gate: no row of
 > passes; Erlang runs to the end with 57 failures against 37 on Linux. Ruby,
 > Zig and PHP do not finish a run yet. Go is in [O-R4](os-apps.md#runtimes-and-compilers).
 > A [second image](#a-second-image-2026-12-15) on later `main` repeats the Lua and
-> Perl counts and fails seven OCaml `parallel` cases.
+> Perl counts and fails seven OCaml `parallel` cases. On a
+> [third image](#a-third-image-2026-12-16) those seven pass, OCaml from case
+> 243 has one failure Linux does not, and `libc-test` passes 317 of 345
+> against 322 on Linux.
 
 ## The image
 
@@ -47,6 +50,23 @@ image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
 | Perl, `perl-test` | total 202, pass 177, fail 0, skip 25 | the same |
 | OCaml, `ocaml-test 207` | seven cases fail at once with exit 2: `parallel/domain_dls.ml`, `domain_dls2.ml`, `domain_id.ml`, `join.ml`, `prodcons_domains.ml`, `tak.ml`, `test_issue_11094.ml`; `weaklifetime.ml` does not hang | worse: on the first image only `domain_id.ml` failed and `join.ml` hung; the cause is not known |
 | Erlang, `erlang-test` | no `SUMMARY`: the run stopped after 10 of its 11 `BATCH` lines were resumed | not comparable |
+
+## A third image, 2026-12-16
+
+Built from `710b71113e79a7ec819405906d309dc474ee0bb5` on `main`
+(tree `29c33849693f90d82d680869a9ada8f9ca574ce1`) with the features of the
+first image and `nonos-tool-capsules`, image sha256
+`657ff4ecbd41d72b1cbfee05e46753a416858c85ef1bef389394e2227fe4947e`.
+QEMU with KVM, 8 cores, 8 GB; one boot for each row.
+
+| Suite | NONOS | Reference | Serial log sha256 |
+|---|---|---|---|
+| C library, `libc-test` | total 345, pass 317, fail 19, crash 3, timeout 1, skip 5 | stock musl on Linux: pass 322, fail 18, skip 5 (log `630a3580318d7b7aa1825f825fe95bfb1d054810c6b1324586c8ef3cce34a3c8`); both pass 316; Linux alone passes `popen`, `pthread_cancel-points`, `sem_open`, `spawn`, `vfork` and `sem_close-unmap`, NONOS alone `strptime` | `62ef9fcb46cb3f4e8ffdfc2604b3651d1ae34589f08effef9e4c6850bef15322` |
+| OCaml, `ocaml-test` | every case to 242 passes or skips, `testpreempt.ml` among them; `parallel/join.ml` (243) then gives no verdict for 90 minutes | Linux passes `join.ml` | `2db411b580ae95903ce608285626bfba98ecd117c3c657885b984446f226443c` |
+| OCaml, `ocaml-test 243`, at 1920x1080 | cases 243 to 411: pass 41, fail 1, skip 126; `join.ml` passes, as do the seven `parallel` cases of the second image; the fail is `weak-ephe-final/weaktest_par_load.ml`, which fails on every image | Linux passes `weaktest_par_load.ml` | `300a875a226c86eb481b3fb93ea5c926db4f77f56b20d349327773c315728173` |
+
+`join.ml` hangs only after the 242 cases before it in the same run; the
+cause is not known.
 
 ## Limits
 
