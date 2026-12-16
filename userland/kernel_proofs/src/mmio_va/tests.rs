@@ -44,11 +44,14 @@ fn a_long_sequence_keeps_the_ranges_apart_and_in_the_window() {
     for _ in 0..200_000 {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
         let pick = (seed >> 33) as usize;
-        if pick % 3 != 0 || live.is_empty() {
+        if !pick.is_multiple_of(3) || live.is_empty() {
             let size = ((pick >> 4) % 6 + 1) as u64 * PAGE;
             if let Some(at) = w.take(size) {
                 assert!(at >= BASE && at + size <= BASE + 64 * PAGE, "{at:#x}+{size:#x}");
-                assert!(live.iter().all(|&(b, s)| at + size <= b || b + s <= at), "overlap at {at:#x}");
+                assert!(
+                    live.iter().all(|&(b, s)| at + size <= b || b + s <= at),
+                    "overlap at {at:#x}"
+                );
                 live.push((at, size));
             } else {
                 let held: u64 = live.iter().map(|&(_, s)| s).sum();
@@ -72,6 +75,7 @@ fn the_manager_takes_from_the_window_and_gives_back_what_it_unmapped() {
     assert!(init.contains("self.ranges.take(aligned_size)"));
     let unmap = &map[map.find("pub fn unmap_region(").expect("unmap_region")..];
     let last = unmap.find("self.unmap_page(page_va)?;").expect("the pages");
-    let back = unmap.find("self.ranges.give(va.as_u64(), region.size as u64);").expect("given back");
+    let back =
+        unmap.find("self.ranges.give(va.as_u64(), region.size as u64);").expect("given back");
     assert!(last < back, "a range goes back only once its pages are unmapped");
 }

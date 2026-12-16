@@ -45,7 +45,7 @@ fn reader_offsets_are_the_writers() {
 fn signature_slots_follow_the_signed_span_and_fit() {
     assert_eq!(ED25519_AT, SIGNED_BYTES);
     assert_eq!(MLDSA65_AT, ED25519_AT + ED25519_BYTES);
-    assert!(MLDSA65_AT + MLDSA65_BYTES <= HEADER_BYTES);
+    const { assert!(MLDSA65_AT + MLDSA65_BYTES <= HEADER_BYTES) };
     assert_eq!(ED25519_BYTES, 64);
     assert_eq!(MLDSA65_BYTES, 3309);
 }

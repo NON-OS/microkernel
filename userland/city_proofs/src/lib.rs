@@ -16,6 +16,16 @@
 //! What the proofs and the benchmark share: replaying a log into a city,
 //! drawing it into a fresh frame, and the hash of a frame.
 
+extern crate alloc;
+
+/// The City looks and the grade over them, as the City lays them out.
+#[path = "../../capsule_city/src/city"]
+pub mod city {
+    pub mod grade;
+    pub mod looks;
+    mod looks_neon;
+}
+
 use nonos_city::{render, City, Frame};
 use nonos_eventlog::{LogError, LogReader};
 

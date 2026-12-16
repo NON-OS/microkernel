@@ -33,7 +33,7 @@ use crate::city::looks::{Look, Looks, NEON_OUT};
 fn the_neon_look_graded_small_is_the_frame_graded_whole() {
     let city = neon_city();
     for (w, h) in [(1916u32, 994u32), (3836, 1994)] {
-        for theme in 0..CITY_THEMES.len() {
+        for (theme, tokens) in CITY_THEMES.iter().enumerate() {
             for moving in [true, false].into_iter().filter(|&m| !m || ((w * h) as usize) <= HALF_AT)
             {
                 let (mut looks, mut plain, mut whole) =
@@ -45,11 +45,11 @@ fn the_neon_look_graded_small_is_the_frame_graded_whole() {
                     let at = (city.t_ms, frame * 16);
                     looks.tone = (theme, moving);
                     looks.draw(Look::Neon, &city, at, (&mut got, w as usize), (w, h)).unwrap();
-                    looks.grade.apply(&CITY_THEMES[theme], (&mut got, w as usize), (w, h), moving);
+                    looks.grade.apply(tokens, (&mut got, w as usize), (w, h), moving);
                     plain.render_with(&city, at, (TILE * 4, TILE * 4), NEON_OUT, sw, sh);
                     let off = ((w as usize - sw * k) / 2, (h as usize - sh * k) / 2);
                     plain.present(&mut want, w as usize, (w as usize, h as usize), off, k);
-                    whole.apply(&CITY_THEMES[theme], (&mut want, w as usize), (w, h), moving);
+                    whole.apply(tokens, (&mut want, w as usize), (w, h), moving);
                     assert!(got == want, "{w}x{h} theme {theme} moving={moving} frame {frame}");
                 }
             }

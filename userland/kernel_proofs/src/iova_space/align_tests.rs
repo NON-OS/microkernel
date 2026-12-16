@@ -26,7 +26,10 @@ const UNIT: u64 = 1 << 14;
 fn an_aligned_run_is_carved_and_the_rest_kept_in_order() {
     let mut holes = vec![(0x1000, 0x3000), (0x5000, 0x10000), (0x20000, 0x30000)];
     assert_eq!(take_aligned_hole(&mut holes, UNIT, UNIT), Some(0x8000));
-    assert_eq!(holes, vec![(0x1000, 0x3000), (0x5000, 0x8000), (0xC000, 0x10000), (0x20000, 0x30000)]);
+    assert_eq!(
+        holes,
+        vec![(0x1000, 0x3000), (0x5000, 0x8000), (0xC000, 0x10000), (0x20000, 0x30000)]
+    );
     assert_eq!(take_aligned_hole(&mut holes, 2 * UNIT, UNIT), Some(0x20000));
     assert_eq!(holes.last(), Some(&(0x28000, 0x30000)));
     assert_eq!(take_aligned_hole(&mut holes, 4 * UNIT, UNIT), None);
@@ -58,13 +61,18 @@ fn carving_never_overlaps_and_keeps_every_byte() {
         match take_aligned_hole(&mut holes, length, UNIT) {
             Some(got) => {
                 assert_eq!(got % UNIT, 0);
-                assert!(before.iter().any(|&(s, e)| s <= got && got + length <= e), "outside every hole");
+                assert!(
+                    before.iter().any(|&(s, e)| s <= got && got + length <= e),
+                    "outside every hole"
+                );
                 let left: u64 = holes.iter().map(|(s, e)| e - s).sum();
                 assert_eq!(left + length, total, "bytes lost or made");
                 assert!(holes.windows(2).all(|w| w[0].1 <= w[1].0), "out of order or overlapping");
                 assert!(holes.iter().all(|&(s, e)| s < e && (e <= got || s >= got + length)));
             }
-            None => assert!(before.iter().all(|&(s, e)| align_up(s, UNIT).map_or(true, |a| a + length > e))),
+            None => assert!(before
+                .iter()
+                .all(|&(s, e)| align_up(s, UNIT).is_none_or(|a| a + length > e))),
         }
     }
 }

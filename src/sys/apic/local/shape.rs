@@ -22,5 +22,5 @@
 /// offset would name an MSR outside the range of the APIC, and in xAPIC mode a
 /// dword that is no register or past the page.
 pub(crate) const fn shaped(reg: u32) -> bool {
-    reg <= 0x3F0 && reg % 16 == 0
+    reg <= 0x3F0 && reg.is_multiple_of(16)
 }

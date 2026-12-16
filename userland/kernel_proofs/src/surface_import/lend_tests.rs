@@ -100,7 +100,7 @@ fn the_drive_writes_only_inside_its_lend_and_reads_nothing_of_it() {
             assert!(!d.device_read(iova + p * PAGE + at), "page {p} readable through a lend");
         }
     }
-    for outside in [iova - 8, iova - PAGE, iova + 4 * PAGE, iova + 4 * PAGE + 8, 0, u64::MAX & !7] {
+    for outside in [iova - 8, iova - PAGE, iova + 4 * PAGE, iova + 4 * PAGE + 8, 0, !7] {
         assert!(!d.device_write(outside), "a write at {outside:#x} outside the lend got through");
     }
     assert!(d.unmap(iova, 4 * PAGE), "the lend given back");

@@ -34,7 +34,7 @@ fn old_free(used: &[bool], held: bool, addr: u64, n: usize) -> FreeReport {
     if addr < BASE {
         return refuse(PhysAllocError::AddressBelowRange);
     }
-    if (addr - BASE) % PAGE != 0 {
+    if !(addr - BASE).is_multiple_of(PAGE) {
         return refuse(PhysAllocError::AddressNotAligned);
     }
     let i = ((addr - BASE) / PAGE) as usize;

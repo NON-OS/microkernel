@@ -33,6 +33,26 @@ nonos-dev-attest = []
 # The pack of go-test (src/security/local_build/named_pack.rs) is under it and
 # nonos-dev-attest; off here, as the images it carries are not built for a host.
 nonos-capsule-go-test = []
+# The packs of the other dev tool capsules, under the same gate.
+nonos-capsule-cc-test = []
+nonos-capsule-elixir-test = []
+nonos-capsule-erlang-test = []
+nonos-capsule-go-std = []
+nonos-capsule-haskell-test = []
+nonos-capsule-java-test = []
+nonos-capsule-libcxx-test = []
+nonos-capsule-lua-test = []
+nonos-capsule-ocaml-test = []
+nonos-capsule-perl-test = []
+nonos-capsule-php-test = []
+nonos-capsule-r-test = []
+nonos-capsule-ruby-test = []
+nonos-capsule-rustc-test = []
+nonos-capsule-swift-embedded-test = []
+nonos-capsule-test262 = []
+nonos-capsule-wasm = []
+nonos-capsule-zig-std = []
+nonos-capsule-zig-test = []
 nonos-dev-unconfined-dma = []
 nonos-iommu-intremap = []
 # Named so the scope table of the broker, mounted here, reads as the kernel does:
@@ -47,5 +67,27 @@ nonos-syscall-token-mac-every-call = []
 [package.metadata.nonos]
 feature-lanes = ["nonos-dev-attest"]
 
+# Each harness module mounts the part of a kernel module it tests, so what
+# the rest of the kernel reads is dead here, and a kernel file two harnesses
+# test is mounted twice. The extracted kernel code keeps the shape its Lean
+# model is proved against, and dev_roots/latest.rs answers with its sealed
+# list by value, off the heap.
 [lints.rust]
+dead_code = "allow"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[lints.clippy]
+absurd_extreme_comparisons = "allow"
+duplicate_mod = "allow"
+large_enum_variant = "allow"
+manual_is_multiple_of = "allow"
+manual_range_contains = "allow"
+manual_swap = "allow"
+module_inception = "allow"
+new_without_default = "allow"
+ptr_arg = "allow"
+question_mark = "allow"
+too_many_arguments = "allow"
+unnecessary_get_then_check = "allow"
+unnecessary_map_or = "allow"
+wrong_self_convention = "allow"

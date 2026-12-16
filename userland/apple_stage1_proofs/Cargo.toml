@@ -27,3 +27,8 @@ fixture = []
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("dev-attest"))'] }
+
+# Signed in the stage1 crate it mounts is sealed by a private field, so only
+# its own module makes one; #[non_exhaustive] would not stop that crate.
+[lints.clippy]
+manual_non_exhaustive = "allow"

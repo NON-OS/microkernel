@@ -33,7 +33,7 @@ pub(crate) const fn fit(base: u64, len: u64, addr: u64, size: u64) -> Fit {
     };
     if addr < base || end > top {
         Fit::Outside
-    } else if size == 0 || addr % size != 0 {
+    } else if size == 0 || !addr.is_multiple_of(size) {
         Fit::Misaligned
     } else {
         Fit::Inside

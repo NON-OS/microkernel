@@ -71,7 +71,9 @@ impl<B: Copy + PartialEq> Drives<B> {
         if nonos == Some(disk) {
             return Offer::NonosDisk;
         }
-        let Some(slot) = self.by.get_mut(usize::from(role).wrapping_sub(1)) else { return Offer::Duplicate };
+        let Some(slot) = self.by.get_mut(usize::from(role).wrapping_sub(1)) else {
+            return Offer::Duplicate;
+        };
         match slot {
             None => {
                 *slot = Some((disk, sectors));
@@ -108,7 +110,7 @@ pub enum Shape {
 /// Whether `len` bytes from sector `lba` may be read from a drive of
 /// `sectors` sectors.
 pub(crate) fn bound(lba: u64, len: u64, sectors: u64) -> Result<(), Shape> {
-    if len == 0 || len % SECTOR != 0 || len > MAX_READ {
+    if len == 0 || !len.is_multiple_of(SECTOR) || len > MAX_READ {
         return Err(Shape::Length);
     }
     match lba.checked_add(len / SECTOR) {

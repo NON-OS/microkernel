@@ -19,7 +19,7 @@
 //! gives it once the host has offered it, so the driver waits a while for
 //! it.
 
-use nonos_libc::{slice::broker::device_list, mk_idle_ms, Deadline, DeviceRecord, BUS_KIND_VIRT};
+use nonos_libc::{mk_idle_ms, slice::broker::device_list, Deadline, DeviceRecord, BUS_KIND_VIRT};
 
 use crate::constants::channel::{NETWORK_DEVICE, VMBUS_VENDOR};
 use crate::constants::timing::CHANNEL_MS;
@@ -52,7 +52,7 @@ pub fn find() -> Option<Found> {
 
 fn look() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return None;
     }
@@ -62,6 +62,7 @@ fn look() -> Option<Found> {
 /// The record as this driver takes it: a virtual-bus record of Microsoft
 /// with the network interface. Relid 0 is never that of a channel.
 pub fn found(r: &DeviceRecord) -> Option<Found> {
-    let ours = r.bus_kind == BUS_KIND_VIRT && r.vendor == VMBUS_VENDOR && r.device == NETWORK_DEVICE;
+    let ours =
+        r.bus_kind == BUS_KIND_VIRT && r.vendor == VMBUS_VENDOR && r.device == NETWORK_DEVICE;
     (ours && r.irq_source != 0).then_some(Found { device_id: r.device_id, relid: r.irq_source })
 }

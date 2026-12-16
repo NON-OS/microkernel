@@ -22,15 +22,26 @@ use super::fallback::LOW;
 
 /// bring_up over steps that record what they were asked: `takes` says
 /// which spans the allocator accepts, `found` whether the boot frames were.
-fn run(raw: &[(u64, u64)], max: u64, takes: &dyn Fn((u64, u64)) -> bool, found: bool)
-    -> (Result<(u64, u64), Refusal>, Vec<(u64, u64)>, bool) {
+type Run = (Result<(u64, u64), Refusal>, Vec<(u64, u64)>, bool);
+
+fn run(raw: &[(u64, u64)], max: u64, takes: &dyn Fn((u64, u64)) -> bool, found: bool) -> Run {
     let asked = RefCell::new(Vec::new());
     let mut reserved = false;
-    let r = bring_up(raw, max, Steps {
-        manage: &mut |r| { asked.borrow_mut().push(r); takes(r) },
-        reserve_boot: &mut || { reserved = true; found },
-        say: &mut |_| {},
-    });
+    let r = bring_up(
+        raw,
+        max,
+        Steps {
+            manage: &mut |r| {
+                asked.borrow_mut().push(r);
+                takes(r)
+            },
+            reserve_boot: &mut || {
+                reserved = true;
+                found
+            },
+            say: &mut |_| {},
+        },
+    );
     (r, asked.into_inner(), reserved)
 }
 

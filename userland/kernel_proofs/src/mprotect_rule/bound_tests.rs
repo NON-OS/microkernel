@@ -29,7 +29,7 @@ const VIEW_BYTES_PER_PAGE: u64 = 2 * 8;
 
 #[test]
 fn a_view_is_bounded_well_under_a_whole_mapping() {
-    assert!(CHUNK_PAGES * VIEW_BYTES_PER_PAGE <= 128 * 1024, "{CHUNK_PAGES} pages");
+    const { assert!(CHUNK_PAGES * VIEW_BYTES_PER_PAGE <= 128 * 1024) };
     let whole = (MAX_MMAP_SIZE / PAGE_SIZE) as u64;
     assert!(CHUNK_PAGES * 64 <= whole, "a MAX_MMAP_SIZE range takes many chunks");
 }

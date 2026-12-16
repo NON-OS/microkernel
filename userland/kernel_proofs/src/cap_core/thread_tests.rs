@@ -33,7 +33,15 @@ const PROC_B: usize = 0xB000;
 fn held() -> Held {
     let mut h = Held::new(0, 0);
     open(&mut h, LEADER, PROC_A, u64::MAX, 8);
-    h.tables[LEADER as usize].slots[1] = Some(Cap { object: 1, kind: KIND_ENDPOINT, class: 2, rights: 0xF, badge: 0, parent: None, born: 0 });
+    h.tables[LEADER as usize].slots[1] = Some(Cap {
+        object: 1,
+        kind: KIND_ENDPOINT,
+        class: 2,
+        rights: 0xF,
+        badge: 0,
+        parent: None,
+        born: 0,
+    });
     h
 }
 
@@ -43,7 +51,7 @@ fn a_thread_acts_on_its_processes_one_table() {
     // The system call resolves a thread to (the leader pid of its group, its process key).
     assert_eq!(run(&mut h, LEADER, PROC_A, Call::Copy { src: 1, dst: 2, rights: 1 }), Ok(()));
     assert!(h.tables[LEADER as usize].slots[2].is_some());
-    assert!(h.tables.get(THREAD as usize).map_or(true, |t| !t.live), "no table of the thread's own");
+    assert!(h.tables.get(THREAD as usize).is_none_or(|t| !t.live), "no table of the thread's own");
 }
 
 #[test]
@@ -58,10 +66,25 @@ fn a_thread_ending_leaves_its_processes_table_open() {
 fn a_thread_outliving_its_leader_reaches_no_table_after_the_pid_is_reused() {
     let mut h = held();
     close(&mut h, LEADER, PROC_A);
-    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }), Err(Refused::Cap(CapError::NoCaller)));
+    assert_eq!(
+        run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }),
+        Err(Refused::Cap(CapError::NoCaller))
+    );
     open(&mut h, LEADER, PROC_B, u64::MAX, 8);
-    h.tables[LEADER as usize].slots[3] = Some(Cap { object: 2, kind: KIND_ENDPOINT, class: 2, rights: 0xF, badge: 0, parent: None, born: 0 });
-    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 3 }), Err(Refused::Cap(CapError::NoCaller)), "the old thread");
+    h.tables[LEADER as usize].slots[3] = Some(Cap {
+        object: 2,
+        kind: KIND_ENDPOINT,
+        class: 2,
+        rights: 0xF,
+        badge: 0,
+        parent: None,
+        born: 0,
+    });
+    assert_eq!(
+        run(&mut h, LEADER, PROC_A, Call::Delete { slot: 3 }),
+        Err(Refused::Cap(CapError::NoCaller)),
+        "the old thread"
+    );
     assert!(h.tables[LEADER as usize].slots[3].is_some(), "the new process keeps its capability");
     close(&mut h, LEADER, PROC_A);
     assert!(h.owned(LEADER, PROC_B), "a stale close does not close the new table");

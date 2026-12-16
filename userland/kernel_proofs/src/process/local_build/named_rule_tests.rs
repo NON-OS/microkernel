@@ -21,8 +21,11 @@
 //! answering the earlier one. The root is held in tool_route.
 
 use super::named_fixture::{admitted, ask, packs, refused, word, BAD, GOOD};
+#[cfg(not(feature = "nonos-dev-attest"))]
 use crate::security::local_build::named_pack::PACKS;
-use crate::security::local_build::named_rule::{decide, gate, named, Caller, Refusal};
+#[cfg(not(feature = "nonos-dev-attest"))]
+use crate::security::local_build::named_rule::named;
+use crate::security::local_build::named_rule::{decide, gate, Caller, Refusal};
 use crate::security::local_build::named_rule::{GRANTED, GRANTED_ROUTE, ROUTE};
 use crate::security::local_build::named_word::{Word, NAMED_FORM, NAME_MAX};
 

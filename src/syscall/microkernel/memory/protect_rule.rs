@@ -52,7 +52,7 @@ pub(super) struct PageNow {
 /// when rounded up or past the end of the address space, then the
 /// protection, then the bound of MkMmap, then user space.
 pub(super) fn call_pages(addr: u64, len: usize, prot: u32) -> Result<Option<(u64, u64)>, Refusal> {
-    if addr % PAGE_SIZE as u64 != 0 {
+    if !addr.is_multiple_of(PAGE_SIZE as u64) {
         return Err(Refusal::Inval);
     }
     if len == 0 {

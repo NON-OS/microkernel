@@ -59,7 +59,7 @@ fn write_the_4k_trace() {
 /// and the ids of the blocks, ids given in the order blocks were made.
 fn encode(events: &[(u8, usize, usize, usize)]) -> Vec<u8> {
     let (mut ids, mut next, mut out) = (HashMap::new(), 0u32, Vec::new());
-    let mut put = |out: &mut Vec<u8>, k: u8, size: usize, a: u32, b: u32| {
+    let put = |out: &mut Vec<u8>, k: u8, size: usize, a: u32, b: u32| {
         out.push(k);
         out.extend_from_slice(&(size as u32).to_le_bytes());
         out.extend_from_slice(&a.to_le_bytes());

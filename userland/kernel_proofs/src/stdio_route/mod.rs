@@ -20,7 +20,7 @@
 
 #[path = "../../../../src/process/stdio_route/mod.rs"]
 #[allow(dead_code)]
-pub(crate) mod route;
+pub mod route;
 
 #[cfg(test)]
 mod tests;
