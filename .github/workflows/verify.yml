@@ -41,14 +41,8 @@ jobs:
   # `nix flake check`, as a contributor runs it, on Linux and on macOS. The
   # live TPM suites run against swtpm and fail if a live test was skipped.
   flake-check:
-    name: nix flake check (${{ matrix.name }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: linux-x86_64, runner: ubuntu-latest }
-          - { name: macos-aarch64, runner: macos-latest }
-    runs-on: ${{ matrix.runner }}
+    name: nix flake check (macos-aarch64)
+    runs-on: macos-latest
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
@@ -62,6 +56,50 @@ jobs:
           cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
       - name: nix flake check
         run: nix flake check -L --keep-going
+
+  # On Linux one job ran past 240 minutes and was cancelled, so main had no
+  # verdict at all. Evaluation runs once; the checks build in shards, round
+  # robin over the sorted names so the kernel profiles spread out.
+  flake-eval:
+    name: nix flake check --no-build (linux-x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+          cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
+      - name: nix flake check --no-build
+        run: nix flake check -L --no-build
+
+  flake-build:
+    name: nix flake checks (linux-x86_64, shard ${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+          cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
+      - name: nix build
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 8
+        run: |
+          nix eval --json .#checks.x86_64-linux --apply builtins.attrNames > "$RUNNER_TEMP/checks.json"
+          mapfile -t names < <(jq -r --argjson i "$SHARD" --argjson n "$SHARDS" '.[range($i; length; $n)]' "$RUNNER_TEMP/checks.json")
+          printf '%s\n' "${names[@]}"
+          nix build -L --keep-going --no-link "${names[@]/#/.#checks.x86_64-linux.}"
 
   kani:
     runs-on: ubuntu-latest
