@@ -23,7 +23,7 @@ mod asked_label;
 mod built_here;
 mod channel_held;
 mod developer_key;
-mod draft;
+pub mod draft;
 mod enrol_call;
 mod event;
 mod event_actions;
