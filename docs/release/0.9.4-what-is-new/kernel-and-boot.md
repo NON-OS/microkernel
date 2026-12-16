@@ -76,7 +76,7 @@ flowchart LR
 
 ## Changed
 
-- **ABI size.** `abi/syscalls.toml` grows from 196 to 230 calls (34 added, none removed) and `abi/caps.toml` from 44 to 52 bits. [`src/syscall/microkernel/numbers/hardware.rs:25`](../../../src/syscall/microkernel/numbers/hardware.rs#L25 "SYS_OBJ_COPY")
+- **ABI size.** `abi/syscalls.toml` grows from 196 to 231 calls (35 added, none removed) and `abi/caps.toml` from 44 to 52 bits. [`src/syscall/microkernel/numbers/hardware.rs:25`](../../../src/syscall/microkernel/numbers/hardware.rs#L25 "SYS_OBJ_COPY")
 - **MkCapCheck** answers only about the own thread group, a process heard from, or for a holder of AttestRead or ProcessControl (NKA-2026-005). [`src/syscall/microkernel/capability/check_gate.rs:30`](../../../src/syscall/microkernel/capability/check_gate.rs#L30 "may_check")
 - **MkMmap** covers up to 2,560 MiB in one call, up from 1 GiB. [`src/syscall/microkernel/memory/consts.rs:23`](../../../src/syscall/microkernel/memory/consts.rs#L23 "MAX_MMAP_SIZE")
 

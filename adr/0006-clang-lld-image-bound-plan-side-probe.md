@@ -18,7 +18,7 @@ the library shows no NONOS call to a program
 `posix_spawn` makes no request without ProcessSpawn
 ([`spawn.c:296`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "MK_CAP_CHECK")),
 and the library makes no `MkLocalSign` at all. The trap is inline
-([`userland/nonos_musl/overlay/src/nonos/nonos.h:57`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L57 "static inline")),
+([`userland/nonos_musl/overlay/src/nonos/nonos.h:58`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L58 "static inline")),
 so a function that uses it traps itself, and the check takes such a
 function only when it is, instruction for instruction, the function of
 that name in `libc.a` or the start files

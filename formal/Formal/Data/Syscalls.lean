@@ -249,7 +249,8 @@ def abiSyscalls : List (Nat × String × String) := [
   (1448105037, "MTPV", "MkTpmVendor"),
   (1094931277, "MSCA", "MkSendConsentAsk"),
   (1380143949, "MSCR", "MkSendConsentRedeem"),
-  (1413698381, "MSCT", "MkSendConsentTake")
+  (1413698381, "MSCT", "MkSendConsentTake"),
+  (1431323469, "MCPU", "MkCpuTime")
 ]
 
 /-- `cap_table::is_allowed` as data: (number, requirement) for every number
@@ -485,7 +486,8 @@ def capTable : List (Nat × Req) := [
   (1448105037, (.and (.has 31) .valid)), -- MkTpmVendor (mk)
   (1094931277, (.and (.has 31) .valid)), -- MkSendConsentAsk (mk)
   (1380143949, (.and (.has 31) .valid)), -- MkSendConsentRedeem (mk)
-  (1413698381, (.and (.has 2) .valid)) -- MkSendConsentTake (mk)
+  (1413698381, (.and (.has 2) .valid)), -- MkSendConsentTake (mk)
+  (1431323469, .valid) -- MkCpuTime (mk)
 ]
 
 -- Each ABI syscall number by name, for the handlers the model gives an effect.
@@ -719,9 +721,10 @@ def sysMkTpmVendor : Nat := 1448105037 -- MTPV
 def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
+def sysMkCpuTime : Nat := 1431323469 -- MCPU
 
-/-- Syscalls in the ABI: 230; claimed by the table: 230. -/
-def abiCount : Nat := 230
-def claimedCount : Nat := 230
+/-- Syscalls in the ABI: 231; claimed by the table: 231. -/
+def abiCount : Nat := 231
+def claimedCount : Nat := 231
 
 end Formal.Data

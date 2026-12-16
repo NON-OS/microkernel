@@ -33,8 +33,8 @@ setsid: Errno::EPERM
 setuid: Errno::EAGAIN
 kill 0: ok
 clock_getres: ok
-process cpu clock: Errno::EINVAL
-thread cpu clock: Errno::EINVAL
+process cpu clock: ok
+thread cpu clock: ok
 select: ok
 wait_readable: ok
 nonblock: ok

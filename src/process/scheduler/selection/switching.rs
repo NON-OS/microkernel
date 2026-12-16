@@ -29,6 +29,7 @@ use crate::smp::MAX_CPUS;
 /// back.
 pub(crate) fn switch_to_process(pid: u32) {
     let undo = super::on_cpu_switch::enter(pid);
+    let charged = crate::process::accounting::cpu_hand_to(pid);
     /*
      * Killed by another CPU after the claim picked it: the reaper may have
      * looked for a CPU holding it before `enter` named this one, and freed
@@ -38,6 +39,7 @@ pub(crate) fn switch_to_process(pid: u32) {
     fence(Ordering::SeqCst);
     if super::dead::is_dead(pid) {
         super::on_cpu_switch::undo(undo);
+        crate::process::accounting::cpu_hand_back(charged);
         return;
     }
     let asid_before = super::thread_asid::publish(pid);
@@ -45,6 +47,7 @@ pub(crate) fn switch_to_process(pid: u32) {
     crate::arch::context::switch_to_user_pcb(pid);
     super::thread_asid::restore(asid_before);
     super::on_cpu_switch::undo(undo);
+    crate::process::accounting::cpu_hand_back(charged);
 }
 
 static ANNOUNCED: [AtomicBool; MAX_CPUS] = [const { AtomicBool::new(false) }; MAX_CPUS];

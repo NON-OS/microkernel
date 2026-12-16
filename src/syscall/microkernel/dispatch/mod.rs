@@ -20,6 +20,7 @@
 
 mod args;
 mod capability;
+mod cpu_time;
 mod data;
 mod debug;
 mod device;

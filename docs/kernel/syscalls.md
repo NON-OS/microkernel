@@ -4,7 +4,7 @@ How a system call travels from a [capsule](../overview/glossary-boot-root-record
 
 ## Numbers are tags
 
-A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:20-25`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` ([`abi/syscalls.toml:153`](../../abi/syscalls.toml#L153 "MPVW")), and a memory dump of the number reads `MISD`.
+A system call number is four ASCII letters packed into a `u64` by `tag4`, first letter in the lowest byte (`src/syscall/abi/tag.rs:20-25`). These are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag). `MkIpcSend` is `MISD`, which is `0x4453494D` ([`abi/syscalls.toml:154`](../../abi/syscalls.toml#L154 "MPVW")), and a memory dump of the number reads `MISD`.
 
 `SyscallNumber::from_u64` calls `lookup_id`, which searches the registry ([`src/syscall/abi/mod.rs:35-41`](../../src/syscall/abi/mod.rs#L35-L41 "lookup_id")). A number that is not there gets `ENOSYS`, -38, unless the caller is a Linux guest, described below.
 
@@ -16,17 +16,17 @@ The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the
 
 ## How many there are
 
-The kernel registers and dispatches 230 system calls, and publishes all 230. The count is the same three ways at this commit:
+The kernel registers and dispatches 231 system calls, and publishes all 231. The count is the same three ways at this commit:
 
-- `abi/syscalls.toml` has 230 `[desc.TAG]` blocks, one per call.
-- The kernel enum `SyscallNumber` has 230 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
-- `REGISTRY` in the kernel joins four tables: 214 microkernel, 12 crypto, 3 admin and 1 graphics entry, 230 in all (`src/syscall/abi/registry/mod.rs`).
+- `abi/syscalls.toml` has 231 `[desc.TAG]` blocks, one per call.
+- The kernel enum `SyscallNumber` has 231 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
+- `REGISTRY` in the kernel joins four tables: 215 microkernel, 12 crypto, 3 admin and 1 graphics entry, 231 in all (`src/syscall/abi/registry/mod.rs`).
 
 `scripts/check_syscall_abi.py` checks that every published call reaches a handler, and that no call is dispatched without being published:
 
 ```
 $ python3 scripts/check_syscall_abi.py
-syscall-abi: 230 published syscalls reach a handler
+syscall-abi: 231 published syscalls reach a handler
 ```
 
 | Family | Calls | Tags | Routed to |

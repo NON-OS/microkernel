@@ -22,9 +22,11 @@ shift
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CASES="$HERE/../../nonos_musl/overlay/src/nonos"
 if [ ! -x "$WORK/probe" ]; then
-	# The two refusals by argument that rules.h copies are still in map.c and sys.c.
-	for line in 'if (!(flags & MAP_ANONYMOUS)) return -ENODEV;' '/* No per-process or per-thread CPU time is kept. */'; do
-		grep -qF "$line" "$CASES/map.c" "$CASES/sys.c" || { echo "probe: map.c and sys.c no longer have: $line (test/rules.h copies it)" >&2; exit 2; }
+	# The refusal of a file mapping and the clocks kept, which rules.h copies, are still in map.c and cputime.c.
+	for line in 'if (!(flags & MAP_ANONYMOUS)) return -ENODEV;' \
+		'case CLOCK_PROCESS_CPUTIME_ID: which = CPU_TIME_PROCESS; break;' \
+		'case CLOCK_THREAD_CPUTIME_ID:  which = CPU_TIME_THREAD; break;'; do
+		grep -qF "$line" "$CASES/map.c" "$CASES/cputime.c" || { echo "probe: map.c and cputime.c no longer have: $line (test/rules.h copies it)" >&2; exit 2; }
 	done
 	# And the two of rules_library.h, when NONOS_PROBE_LIBRARY=1 builds them in.
 	LIBRARY=()

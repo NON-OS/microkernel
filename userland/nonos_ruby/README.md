@@ -170,7 +170,9 @@ On an x86-64 Linux build machine (clang 18.1.3, musl 1.2.6 as
   `/etc/localtime` for the time zone (`__map_file`), after which local
   time is UTC; and `clock_gettime` for the CPU time of the process, which
   the collector asks for its own timing before it falls back to
-  `getrusage`.
+  `getrusage`. The C library now answers the CPU-time clocks, and the
+  probe and its records follow it (`test/probe_shim.c`); this run was
+  before that.
 - The programs: for x86_64 `ruby` is about 9.1 MB stripped and `miniruby`
   about 5.3 MB, and 65 functions in each trap; for aarch64 about 9.2 MB
   and 5.3 MB, and 62 functions. Every trap lies in a section of the C
@@ -220,7 +222,6 @@ another file is named), and what follows for a Ruby program.
 | the guard range of a thread stack | each live thread holds entries of that table. The exit of a detached thread (`overlay/src/thread/x86_64/__unmapself.s`) now takes them out before it unmaps the stack (`__nonos_map_forget`); the probe still models the earlier library, which left them in, and the counts in this row were measured over it | CRuby starts every thread detached. Once the table is full, the `mprotect` of the stack by `pthread_create` is still served by MkMprotect ([`userland/nonos_musl/overlay/src/nonos/protect.c:47`](../nonos_musl/overlay/src/nonos/protect.c#L47 "__nonos_trap")). The library the probe models answered it ENOSYS, which musl ignores, and the new thread ran on a stack it could not write: over the probe a program that keeps about 220 threads alive at once faults, and one that three times starts 100 threads and joins them faults in the third round; 400 threads started and joined one after another, and 300 rounds of two, run to the end (bootstrap test_thread.rb:38, :52 and :412, test_ractor.rb:1452 and :2514) |
 | `tkill` of another thread (`pthread_kill`) | ENOSYS | CRuby interrupts a thread blocked in a call with a signal. A thread blocked in a read or write is not interrupted by `Thread#kill`, `Timeout` or a trapped signal until the call returns (`test/calls.rb`; bootstrap test_io.rb:90) |
 | `mremap` | ENOSYS | realloc in musl copies. `pthread_getattr_np` no longer probes with it: the main thread gets the stack the kernel maps, and `patches/main-stack-limit.patch` is a leftover of the earlier probe |
-| `clock_gettime` of `CLOCK_PROCESS_CPUTIME_ID` and `CLOCK_THREAD_CPUTIME_ID` | EINVAL | `Process.clock_gettime` raises for them; collector times come from `getrusage`, which answers zeros |
 | `fork`, `vfork`, `execve` | ENOSYS | see the table above; over the probe backquotes fail at `execve`, on NONOS they are `posix_spawn` of `/bin/sh` (bootstrap test_literal.rb:70 and :71, test_thread.rb:406, test_ractor.rb:725) |
 
 ## The test capsule

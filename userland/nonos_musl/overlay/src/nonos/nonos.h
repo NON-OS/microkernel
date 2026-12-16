@@ -31,6 +31,7 @@
 #define MK_FUTEX_WAKE    NONOS_TAG('M','F','T','K')
 #define MK_TIME_MILLIS   NONOS_TAG('M','T','M','S')
 #define MK_TIME_MONO     NONOS_TAG('M','M','O','N')
+#define MK_CPU_TIME      NONOS_TAG('M','C','P','U')
 #define MK_STDOUT_WRITE  NONOS_TAG('M','S','O','W')
 #define MK_STDIN_READ    NONOS_TAG('M','S','R','D')
 #define MK_TTY_QUERY     NONOS_TAG('M','T','T','Q')
@@ -98,6 +99,15 @@ extern volatile int *__nonos_clear_tid;
 long __nonos_now_mono_ms(void);
 long __nonos_now_wall_ms(void);
 void __nonos_sleep_ms(unsigned long ms);
+
+/* The CPU clocks, getrusage and times (cputime.c). */
+struct timespec;
+struct rusage;
+struct tms;
+long __nonos_cpu_clock(int clk, struct timespec *ts);
+long __nonos_clock_res(int clk);
+long __nonos_getrusage(int who, struct rusage *ru);
+long __nonos_times(struct tms *t);
 
 /* Service calls (svc.c): look a service up once, then call it. */
 int __nonos_service_port(const char *name, uint32_t *port);

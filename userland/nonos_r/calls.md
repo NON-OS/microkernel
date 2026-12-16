@@ -66,6 +66,6 @@ Linux reference can stand for them.
 | Part of R | On NONOS |
 |---|---|
 | the session temporary directory, `tempfile` | under `/tmp`, a directory of the vfs service, gone with the boot |
-| `Sys.time`, `proc.time` | `clock_gettime` of the C library; CPU time is not kept, and `proc.time` reads the zeros `getrusage` gives |
+| `Sys.time`, `proc.time` | `clock_gettime` of the C library; `proc.time` reads the CPU time the kernel keeps through `getrusage`, all of it as user time ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_getrusage")) |
 | memory | `malloc` of the C library over anonymous `mmap`; a mapping both writable and executable is refused, and R makes none |
 | signals | the handlers R installs are kept by `sigaction`; only a signal a thread raises at itself is delivered (`sys.c`, the header) |

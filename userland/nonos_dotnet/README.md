@@ -128,7 +128,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
 - With the `mprotect` of the program image let through, the probe run
   printed every line of `hello.expected` and exited 0, with `mremap`
   refused as well.
-  `mremap` is refused ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")),
+  `mremap` is refused ([`sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")),
   so `pthread_getattr_np` of musl gives the main thread a stack of one
   page, the bound the runtime takes for it; the hello program never
   reaches that bound.

@@ -57,6 +57,8 @@ pub const SYS_TIME_MONOTONIC: u64 = tag4(b"MMON");
 pub const SYS_CLOCK_PAGE: u64 = tag4(b"MCPG");
 pub const SYS_TIME_RTC: u64 = tag4(b"MTRT");
 pub const SYS_TIME_ADJUST: u64 = tag4(b"MTAD");
+/// The CPU time of the caller, its thread or its whole process.
+pub const SYS_CPU_TIME: u64 = tag4(b"MCPU");
 pub const SYS_BATTERY_STATUS: u64 = tag4(b"MBAT");
 pub const SYS_PROC_STAT: u64 = tag4(b"MPST");
 pub const SYS_PROC_OUTPUT: u64 = tag4(b"MOUT");

@@ -6,8 +6,9 @@
  * ENOSYS. Where the C library answers a call by itself, with no NONOS
  * service, the answer here is the same, and a refusal is named `refused N`:
  * no fork or exec, the memory calls (probe_memory.h), the signals
- * (signal_to), no clock of CPU time, and the fixed answers of the files,
- * sockets, users and processes (probe_fixed.h). What the NONOS services
+ * (signal_to), no clock but the wall, monotonic and CPU-time ones, and
+ * the fixed answers of the files, sockets, users and processes
+ * (probe_fixed.h). What the NONOS services
  * and descriptors answer (the store, the network, a pipe, fcntl, ioctl, a
  * socket option, a lock) is not modelled: those calls reach this host. The
  * names go to the file NONOS_PROBE_LOG names, when the environment has it,
@@ -85,7 +86,8 @@ long __nonos_syscall(long n, long a, long b, long c, long d, long e, long f)
 		return say("refused ", n, -ENOSYS);
 	case SYS_clock_gettime: case SYS_clock_getres:
 		if (a != CLOCK_REALTIME && a != CLOCK_REALTIME_COARSE && a != CLOCK_MONOTONIC && a != CLOCK_BOOTTIME
-		    && a != CLOCK_MONOTONIC_COARSE && a != CLOCK_MONOTONIC_RAW) return say("refused ", n, -EINVAL);
+		    && a != CLOCK_MONOTONIC_COARSE && a != CLOCK_MONOTONIC_RAW
+		    && a != CLOCK_PROCESS_CPUTIME_ID && a != CLOCK_THREAD_CPUTIME_ID) return say("refused ", n, -EINVAL);
 		break;
 	case SYS_prctl: return -EINVAL;
 	case SYS_brk: case SYS_madvise: return 0;

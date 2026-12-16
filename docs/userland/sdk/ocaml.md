@@ -34,7 +34,7 @@ The runtime is C over the C library, so every call goes through `__nonos_syscall
 | natdynlink, `Dynlink` of native code, shared stub libraries | no shared object and no dynamic loader; a bytecode program that needs C stubs is linked with them (`-custom` or `-output-complete-exe`) | [`userland/nonos_ocaml/configure.args:2-4`](../../../userland/nonos_ocaml/configure.args#L2-L4 "--disable-shared") |
 | zstd compression of compiled files | zstd is not built for NONOS | [`userland/nonos_ocaml/configure.args:12-13`](../../../userland/nonos_ocaml/configure.args#L12-L13 "--without-zstd") |
 | `Unix.fork`, `Unix.execv` and the other `exec` calls, `ocamldebug`, `ocamltest` | ENOSYS: a process starts from signed files, never as a copy; the two tools start processes and are not built. `Unix.create_process` goes to `posix_spawn` instead, which needs ProcessSpawn | [`userland/nonos_musl/overlay/src/nonos/sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
-| a `Sys.signal` handler for a signal from another process, or for a fault | no signal reaches a native process from outside it; the C library delivers only a signal a thread raises at itself | [`userland/nonos_musl/overlay/src/nonos/sys.c:484-493`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L484-L493 "do_kill") |
+| a `Sys.signal` handler for a signal from another process, or for a fault | no signal reaches a native process from outside it; the C library delivers only a signal a thread raises at itself | [`userland/nonos_musl/overlay/src/nonos/sys.c:483-492`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L483-L492 "do_kill") |
 
 ## Into an image
 

@@ -15,15 +15,14 @@ errno.
 
 | Part of Perl | On NONOS |
 |---|---|
-| memory | `malloc`, `realloc` and `free` of the C library (`usemymalloc` is off); `mremap` is ENOSYS ([`sys.c:647`](../nonos_musl/overlay/src/nonos/sys.c#L647 "SYS_mremap")), so `realloc` copies |
+| memory | `malloc`, `realloc` and `free` of the C library (`usemymalloc` is off); `mremap` is ENOSYS ([`sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")), so `realloc` copies |
 | XS extensions | linked in (`ext.list`); `XSLoader::load` of any other module dies with `dynamic loading not available in this perl` |
 | `fork`, `system`, `qx`, `exec`, `open` with `-\|` | `fork` and `execve` are ENOSYS ([`sys.c:728`](../nonos_musl/overlay/src/nonos/sys.c#L728 "SYS_fork")): `fork` returns undef, `system` -1, `qx` undef, `open` and `exec` false, each with `$!` ENOSYS (`test/host.sh` runs each under the probe) |
-| `getppid` | 0 ([`sys.c:632`](../nonos_musl/overlay/src/nonos/sys.c#L632 "SYS_getppid")) |
+| `getppid` | 0 ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_getppid")) |
 | `alarm` | `alarm` of the C library is `setitimer`, which has no case and answers ENOSYS ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "default")): no alarm is delivered |
-| `times` | `times` has no case either; perl does not read the error, and the four numbers are not measured |
+| `times` | answered from the CPU time the kernel keeps, all of it as user time; the times of children are 0 ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_times")) |
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")); perl ignores it |
 | `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`userland/nonos_musl/overlay/src/nonos/fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlink")); perl takes `argv[0]` |
-| CPU-time clocks (`Time::HiRes`) | `clock_gettime` answers EINVAL for any clock but the wall and monotonic ones ([`sys.c:81`](../nonos_musl/overlay/src/nonos/sys.c#L81 "No per-process")) |
 | files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); `PerlIO::mmap` is not built |
 
 ## What the C library is asked

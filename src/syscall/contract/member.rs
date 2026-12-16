@@ -75,6 +75,7 @@ pub(crate) const fn member_may_call(n: N) -> bool {
             | N::MkFutexWake
             | N::MkTimeMillis
             | N::MkTimeMonotonic
+            | N::MkCpuTime
             | N::MkClockPage
             | N::MkTimeRtc
             | N::MkProcStat

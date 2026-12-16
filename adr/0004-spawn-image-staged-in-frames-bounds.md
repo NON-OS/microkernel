@@ -58,7 +58,7 @@ of 16 MiB, and such a call is refused ENOMEM.
 Every thread is its own pid, and a budget keyed by pid let a capsule take
 it once per thread it started (NKA-2026-052,
 [`demand_book.rs:27`](../src/memory/paging/manager/faults/demand_book.rs#L27 "thread group")).
-A budget keyed by `tgid` ([`pcb.rs:39`](../src/process/core/pcb.rs#L39 "tgid"))
+A budget keyed by `tgid` ([`pcb.rs:38`](../src/process/core/pcb.rs#L38 "tgid"))
 is no better: a tgid is a pid, and a pid is handed out again once the
 process table and the capability table let it go
 ([`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")), while a
@@ -66,7 +66,7 @@ member of the old group may still be mid-copy.
 
 So each process gets, when it is made, a `StageAccount` held by `Arc`, as
 the process control block holds its mmap allocator
-([`pcb.rs:113`](../src/process/core/pcb.rs#L113 "mmap_va")); every thread
+([`pcb.rs:112`](../src/process/core/pcb.rs#L112 "mmap_va")); every thread
 takes the `Arc` of its process, and a child a tool starts takes the
 `Arc` of the tool ([ADR 0006](0006-clang-lld-image-bound-root.md)). The
 account carries a token from a 64-bit

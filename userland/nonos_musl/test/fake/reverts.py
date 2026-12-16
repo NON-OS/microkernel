@@ -25,6 +25,7 @@ from reverts_stack import STACK
 from reverts_statx import STATX_FIXES
 from reverts_crt import CRT_REVERTS
 from reverts_spawn import SPAWN_REVERTS
+from reverts_cputime import CPU_TIME
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -41,8 +42,7 @@ SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
 EPOLL = "src/nonos/epoll.c"
 EPCALLS, EPWAIT = "src/nonos/epoll_calls.c", "src/nonos/epoll_wait.c"
-HINTS = "src/nonos/hints.c"
-SYSINFO = "src/nonos/sysinfo.c"
+HINTS, SYSINFO = "src/nonos/hints.c", "src/nonos/sysinfo.c"
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 REVERTS = {
@@ -558,7 +558,7 @@ TSAN = {
     ]),
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED
-REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS
+REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 
 

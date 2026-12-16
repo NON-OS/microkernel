@@ -30,6 +30,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkFutexWake
         | SyscallNumber::MkTimeMillis
         | SyscallNumber::MkTimeMonotonic
+        | SyscallNumber::MkCpuTime
         | SyscallNumber::MkClockPage
         | SyscallNumber::MkTimeRtc
         | SyscallNumber::MkBatteryStatus

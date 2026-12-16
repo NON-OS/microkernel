@@ -22,14 +22,18 @@
 //! live beside them, with the interrupt count and the idle ticks that were
 //! previously charged to whatever process last held the processor. All of
 //! it is read by `MkProcStat`, which is how a monitor shows real rates.
+//! CPU time is apart: measured at each switch and charged to the block of
+//! the thread itself (`cpu_clock`), so no two pids share it.
 
 mod counters;
+mod cpu_clock;
 mod idle;
 mod kind;
 mod split;
 mod totals;
 
 pub use counters::{bump, clear, snapshot, Snapshot};
+pub(crate) use cpu_clock::{cpu_hand_back, cpu_hand_to, cpu_settle};
 pub use idle::{idle_enter, idle_leave, idle_ticks, is_idle, tick_idle};
 pub use kind::Kind;
 pub use split::{set_tick_origin, tick_charge};

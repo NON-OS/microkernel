@@ -54,6 +54,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkYield
             | MkTimeMillis
             | MkTimeMonotonic
+            | MkCpuTime
             | MkClockPage
             | MkTimeRtc
             | MkTimeAdjust

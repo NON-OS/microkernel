@@ -68,6 +68,10 @@ pub fn microkernel_main() -> ! {
         crate::boot::stop("Init kernel stack allocation failed", "")
     };
     CURRENT_PID.store(init_pid, Ordering::SeqCst);
+    // Started by hand, not by a switch, so its CPU time and the CPU it is on
+    // are recorded here.
+    crate::process::accounting::cpu_hand_to(init_pid);
+    crate::process::scheduler::selection::adopt_current(init_pid);
     boot_log::ok("UKERNEL", "Entering userspace");
     crate::sys::bench::mark(b"init_enter_userspace");
     // Init runs on the stack it was given, not on the own stack of the boot CPU,

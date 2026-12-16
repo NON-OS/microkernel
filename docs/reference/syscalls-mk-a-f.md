@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-84 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
+85 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `abi/syscalls.toml` and `src/syscall/abi/registry/`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -46,6 +46,7 @@ Part of the [generated reference](README.md).
 | `MCLD` | `0x444C434D` | `MkCapsuleLoad` | all of `CoreExec`, `IPC`, `Memory` | `req_ptr: u64` in | `i64` |
 | `MCOF` | `0x464F434D` | `MkCapsOf` | `SpawnBroker` | `pid: u64` in, `bit: u64` in, `sent_ms: u64` in | `i64` |
 | `MCPG` | `0x4750434D` | `MkClockPage` | `valid_token` | none | `i64` |
+| `MCPU` | `0x5550434D` | `MkCpuTime` | `valid_token` | `which: u64` in | `i64` |
 | `MCRV` | `0x5652434D` | `MkCapRevoke` | `valid_token` | `target_pid: u32` in, `cap_mask: u64` in | `i64` |
 | `MCVF` | `0x4656434D` | `MkCapsuleVerify` | all of `CoreExec`, `IPC`, `Memory` | `req_ptr: u64` in, `out_ptr: u64` out | `i64` |
 | `MDBG` | `0x4742444D` | `MkDebug` | `Debug` | `tag: u8*` in, `tag_len: usize` in | `i64` |

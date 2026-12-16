@@ -40,6 +40,7 @@ fn the_member_list_is_exactly_these_calls() {
         "MkCapCheck",
         "MkCapsOf",
         "MkClockPage",
+        "MkCpuTime",
         "MkExit",
         "MkExitGroup",
         "MkForeignContext",
@@ -107,24 +108,4 @@ fn of_the_crypto_calls_a_member_takes_only_randomness() {
         .collect();
     assert_eq!(crypto, ["CryptoRandom"]);
     assert!(!member_may_call(N::CryptoMachineKey));
-}
-
-#[test]
-fn a_member_signs_nothing_installs_nothing_and_draws_nothing() {
-    for n in [
-        N::MkLocalSign,
-        N::MkLocalConsent,
-        N::MkAppInstall,
-        N::MkEnroll,
-        N::MkDevRootLocal,
-        N::MkDeviceSecret,
-        N::MkUserObjRead,
-        N::MkServiceRegister,
-        N::MkSurfaceShare,
-        N::MkPeerPin,
-        N::MkLinuxRunNet,
-        N::MkCapGrant,
-    ] {
-        assert!(!member_may_call(n), "{n:?}");
-    }
 }

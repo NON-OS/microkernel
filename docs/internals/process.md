@@ -34,7 +34,7 @@ flowchart LR
 
 | Item | Where | What it does |
 |---|---|---|
-| `struct ProcessControlBlock` | [`src/process/core/pcb.rs:29`](../../src/process/core/pcb.rs#L29 "ProcessControlBlock") | One process: ids, state, memory, token, allowlist, workbench. |
+| `struct ProcessControlBlock` | [`src/process/core/pcb.rs:28`](../../src/process/core/pcb.rs#L28 "ProcessControlBlock") | One process: ids, state, memory, token, allowlist, workbench. |
 | `PROCESS_TABLE` | [`src/process/core/table/types.rs:36`](../../src/process/core/table/types.rs#L36 "PROCESS_TABLE") | Every PCB, behind an `RwLock`. |
 | `create_process` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Allocate a pid and add a PCB. |
 | `jump_to_usermode` / `return_to_usermode` | [`src/process/userspace/asm.rs:25`](../../src/process/userspace/asm.rs#L25 "jump_to_usermode") / [`:72`](../../src/process/userspace/asm.rs#L72 "return_to_usermode") | Enter user mode first, and return after a trap. |

@@ -136,6 +136,7 @@ MLRN = 0x4E524C4D
 MFAF = 0x4641464D
 MCPG = 0x4750434D
 MMON = 0x4E4F4D4D
+MCPU = 0x5550434D
 MOUT = 0x54554F4D
 MERR = 0x5252454D
 MPCP = 0x5043504D
@@ -884,6 +885,14 @@ ret  = {type="i64"}
 nr   = 0x4E4F4D4D
 caps = ["valid_token"]
 args = []
+ret  = {type="i64"}
+
+# The CPU time of the caller in nanoseconds: which 0 is the calling thread,
+# 1 its whole process; any other value EINVAL.
+[desc.MCPU]
+nr   = 0x5550434D
+caps = ["valid_token"]
+args = [{name="which",type="u64",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MCPG]

@@ -61,6 +61,7 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkYield,
     syscall.numbers.defs.SyscallNumber.MkTimeMillis,
     syscall.numbers.defs.SyscallNumber.MkTimeMonotonic,
+    syscall.numbers.defs.SyscallNumber.MkCpuTime,
     syscall.numbers.defs.SyscallNumber.MkClockPage,
     syscall.numbers.defs.SyscallNumber.MkTimeRtc,
     syscall.numbers.defs.SyscallNumber.MkTimeAdjust,

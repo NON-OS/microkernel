@@ -22,6 +22,7 @@ mod access;
 mod ambient;
 mod build_pcb;
 mod claim;
+mod cpu_charge;
 mod create;
 mod create_copy;
 mod current_pid;

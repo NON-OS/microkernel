@@ -8,8 +8,10 @@
  * with a case that does some work, and `refused`, the calls whose whole
  * case is `return -ENOSYS`. Two refusals by argument are copied here from
  * sys.c and map.c, and probe.sh stops when the lines they copy are not there:
- *   do_clock_gettime: EINVAL for any clock but the wall and the monotonic
- *     ones (no processor time is kept);
+ *   do_clock_gettime: EINVAL for any clock but the wall, the monotonic
+ *     and the two CPU-time ones (__nonos_cpu_clock in cputime.c); this
+ *     probe also refuses the clock of the own pid or tid, which cputime.c
+ *     answers;
  *   __nonos_mmap: ENODEV for a mapping that is not anonymous (no file maps).
  * Every other argument of a call with a case goes through to Linux, but
  * for the two rules of rules_library.h when the probe is built with them.
@@ -54,6 +56,8 @@ static int verdict(pid_t pid, long n, const __u64 *args, const char **name)
 		case CLOCK_MONOTONIC_COARSE:
 		case CLOCK_MONOTONIC_RAW:
 		case CLOCK_BOOTTIME:
+		case CLOCK_PROCESS_CPUTIME_ID:
+		case CLOCK_THREAD_CPUTIME_ID:
 			return 0;
 		default:
 			*name = "EINVAL";
