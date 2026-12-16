@@ -1,6 +1,6 @@
-"""The main stack fixes of reverts.py: pthread_getattr_np answers the main
-thread from the place the kernel maps its stack at, as the exact text each
-changed."""
+"""The stack fixes of reverts.py: pthread_getattr_np answers the main
+thread from the place the kernel maps its stack at, and a detached thread
+touches no stack after it unmaps its own, as the exact text each changed."""
 
 GETATTR = "src/thread/pthread_getattr_np.c"
 HEADER = "src/nonos/main_stack.h"
@@ -16,6 +16,18 @@ PROBE = ("\t\tchar *p = (void *)libc.auxv;\n"
          "\t\t\tl += PAGE_SIZE;\n"
          "\t\ta->_a_stacksize = l;\n")
 
+UNMAPSELF = "src/thread/x86_64/__unmapself.s"
+# The wake count found after the unmap, by a call that pushed onto the stack.
+UNMAP_LATE = ("\tcall __nonos_map_forget\n\tadd $8,%rsp\n\tpop %rsi\n\tpop %rdi\n"
+              "\tmov $0x504d554d,%eax            /* MUMP (base, size) */\n"
+              "\tsyscall\n\txor %edi,%edi\n\tjmp __nonos_exit_thread\n")
+UNMAP_FIXED = ("\tcall __nonos_map_forget\n\tmov __nonos_clear_tid(%rip),%rdi\n\ttest %rdi,%rdi\n"
+               "\tjz 1f\n\tcall __nonos_wake_slot\n"
+               "\tmov %rax,%r13                   /* kept by the calls below */\n"
+               "1:\tadd $8,%rsp\n\tpop %rsi\n\tpop %rdi\n"
+               "\tmov $0x504d554d,%eax            /* MUMP (base, size) */\n"
+               "\tsyscall\n\txor %r12d,%r12d\n\tjmp __nonos_exit_counted\n")
+
 # name: (test, binary, [(file, fixed text, text before the fix)])
 STACK = {
     "main-stack-probe": ("main_stack_bounds", "tests", [(GETATTR, FIXED, PROBE)]),
@@ -23,4 +35,5 @@ STACK = {
     "main-stack-top": ("main_stack_bounds", "tests", [(HEADER, "((1UL << 47) - (1UL << 16))", "(1UL << 47)")]),
     # The layout given to every thread, not only to the main thread.
     "main-stack-every-thread": ("thread_stack_kept", "tests", [(GETATTR, "\tif (t->stack) {\n", "\tif (0) {\n")]),
+    "exit-stack-unmapped": ("exit_stack_unmapped", "exit_tests", [(UNMAPSELF, UNMAP_FIXED, UNMAP_LATE)]),
 }

@@ -72,13 +72,19 @@ __nonos_exit_thread:
 	test %rdi,%rdi
 	jz 3f
 	/* The library's futex wakes go through a count per word (sys.c,
-	 * wake_slot): find this word's count while the stack is still ours,
-	 * then clear the word, count the wake and wake the count, using
-	 * nothing but registers. */
+	 * wake_slot): find this word's count while the stack is still ours. */
 	and $-16,%rsp
 	call __nonos_wake_slot
 	mov %rax,%r13
+/* The rest, code in %r12d and the count in %r13: clear the word, count the
+ * wake and wake the count with nothing but registers, so __unmapself.s,
+ * whose stack is gone by then, ends here too. */
+.global __nonos_exit_counted
+.hidden __nonos_exit_counted
+__nonos_exit_counted:
 	mov __nonos_clear_tid(%rip),%rdi
+	test %rdi,%rdi
+	jz 3f
 	movl $0,(%rdi)
 	lock incl (%r13)
 	mov %r13,%rdi
