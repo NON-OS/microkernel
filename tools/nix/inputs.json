@@ -319,7 +319,9 @@
    "nonos-proof-verify",
    "userland/nonos_proof_abi"
   ],
-  "md": [],
+  "md": [
+   "nonos-proof-verify/tests/fixture"
+  ],
   "signed": []
  },
  "nonos-proof-verify/wasm": {
@@ -339,7 +341,9 @@
    "nonos-proof-verify",
    "userland/nonos_proof_abi"
   ],
-  "md": [],
+  "md": [
+   "nonos-proof-verify/tests/fixture"
+  ],
   "signed": []
  },
  "nonos-shield-prove": {
@@ -401,7 +405,9 @@
    "tools/nonos-apple-boot-object/src/stage_measure.rs",
    "userland/nonos_proof_abi"
   ],
-  "md": [],
+  "md": [
+   "nonos-proof-verify/tests/fixture"
+  ],
   "signed": []
  },
  "nonos-verify": {
@@ -495,6 +501,7 @@
    "userland/docs_core"
   ],
   "md": [
+   "docs",
    "tools/docs_pack/README.md",
    "userland/docs_core/README.md"
   ],
@@ -681,7 +688,9 @@
    "userland/nsh_ek_proofs/vectors",
    "userland/nsh_wire"
   ],
-  "md": [],
+  "md": [
+   "userland/nsh_ek_proofs/vectors"
+  ],
   "signed": []
  },
  "tools/nsh-roles": {
@@ -713,7 +722,9 @@
    "userland/nsh_roles",
    "userland/nsh_wire"
   ],
-  "md": [],
+  "md": [
+   "userland/nsh_ek_proofs/vectors"
+  ],
   "signed": []
  },
  "userland/ac97_proofs": {
@@ -7321,6 +7332,7 @@
    "userland/docs_core"
   ],
   "md": [
+   "docs",
    "userland/docs_core/README.md"
   ],
   "signed": []
@@ -10910,7 +10922,9 @@
    "userland/nsh_ek_proofs/vectors",
    "userland/nsh_wire"
   ],
-  "md": [],
+  "md": [
+   "userland/nsh_ek_proofs/vectors"
+  ],
   "signed": []
  },
  "userland/nsh_client_proofs": {
@@ -11044,7 +11058,9 @@
    "userland/nsh_server/src/why.rs",
    "userland/nsh_wire"
   ],
-  "md": [],
+  "md": [
+   "userland/nsh_ek_proofs/vectors"
+  ],
   "signed": []
  },
  "userland/nsh_roles_proofs": {
@@ -11653,7 +11669,9 @@
    "userland/nsh_wire",
    "userland/prove_proofs"
   ],
-  "md": [],
+  "md": [
+   "nonos-proof-verify/tests/fixture"
+  ],
   "signed": []
  },
  "userland/ps2_input_proofs": {
@@ -13803,6 +13821,7 @@
    "userland/tpm_enroll_proofs"
   ],
   "md": [
+   "userland/nsh_ek_proofs/vectors",
    "userland/tpm_enroll_proofs/README.md"
   ],
   "signed": []

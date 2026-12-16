@@ -97,6 +97,7 @@ GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/src", "linker*.ld")
 # for what a marker hands it.
 TRUST = "nonos-data/trust"
 
+SOURCE = (".rs", ".c", ".h", ".S", ".s", ".cc", ".cpp", ".py", ".sh")
 DEP_TABLES = ("dependencies", "dev-dependencies", "build-dependencies")
 LITERAL = re.compile(r'"((?:[^"\\\n]|\\.){1,300})"')
 PATHLIKE = re.compile(r"^[\w./+@-]+$")
@@ -209,6 +210,9 @@ class Inputs:
         # are not committed on a fresh clone, so they are kept by name and
         # src.nix takes each one when it is there.
         self.signed = set()
+        # Directories a path literal names. One that holds no source is data
+        # the build walks, markdown included (docs_core parses every page).
+        self.named_dirs = set()
         self.capsule = root in capsule_dirs()
 
     def covered(self, p):
@@ -317,6 +321,8 @@ class Inputs:
                     continue
                 if p in FILES or (p in DIRS and not bare):
                     self.add(p)
+                    if p in DIRS:
+                        self.named_dirs.add(p)
                 elif p.startswith("nonos-data/") and not bare:
                     # Not on a fresh clone, as what the seal writes and
                     # stages there before it builds is not: taken when there.
@@ -402,11 +408,17 @@ class Inputs:
             for q in self.include))
         exc = sorted(x for x in self.exclude if any(under(x, i) for i in inc))
         md = sorted(p for p in FILES if p.endswith(".md") and p in self.include)
+        md += [d for d in self.named_dirs if data_dir(d)]
         # Named inside a nested crate the build does not use: kept past the
         # exclusion (src.nix adds these after it).
         named = sorted(p for p in inc if any(under(p, x) for x in exc))
         return {"include": inc, "exclude": exc, "md": sorted(set(md) | set(named)),
                 "signed": sorted(self.signed)}
+
+
+def data_dir(d):
+    inside = [f for f in FILES if under(f, d)]
+    return any(f.endswith(".md") for f in inside) and not any(f.endswith(SOURCE) for f in inside)
 
 
 def capsule_dirs():
