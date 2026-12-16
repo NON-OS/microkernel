@@ -50,6 +50,8 @@ build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
 		"$here/fake.c" "$here/fake_clock.c" "$here/fake_futex.c" "$here/fake_mem.c" "$here/fake_protect.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" "$here/fake_root.c" "$here/crt_root_tests.c" -lpthread -o "$2/crt_tests"
 	"$CC" "${CF[@]}" "$1/dev/probe.c" "$here/probe_tests.c" -o "$2/probe_tests"
+	"$CC" "${CF[@]}" "$1/src/thread/x86_64/__unmapself.s" "$1/src/thread/x86_64/__nonos_clone_raw.s" \
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/exit_stack_tests.c" -Wl,-z,noexecstack -o "$2/exit_tests"
 }
 
 fails=0

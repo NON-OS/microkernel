@@ -60,8 +60,13 @@ image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
   The first fault, likely in a thread of `ruby-test`, is a user write to a present
   page without the user bit, which is how a `PROT_NONE` page is mapped
   ([`src/syscall/microkernel/memory/mmap.rs:50`](../../../src/syscall/microkernel/memory/mmap.rs#L50 "PROT_NONE")),
-  one stack slot below the stack pointer: most likely a thread stack that
-  ran into the guard the C library puts below it. Not confirmed.
+  one stack slot below the stack pointer. The cause is in the C library: a
+  detached thread, as every Ruby thread is, unmapped its own stack and then
+  made a call that pushed onto it, where the next thread stack may already
+  be mapped
+  ([`__unmapself.s`](../../../userland/nonos_musl/overlay/src/thread/x86_64/__unmapself.s "__unmapself")).
+  The exit now finds the wake count before the unmap and uses only
+  registers after it. Not yet confirmed by a booted run.
 - Erlang: the emulator does not exit after a `BATCH` line; Ctrl+C, then
   `erlang-test resume`, goes on.
 - The screen locks after 5 idle minutes by default and takes the keys typed
