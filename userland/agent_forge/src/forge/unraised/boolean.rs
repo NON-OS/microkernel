@@ -19,7 +19,9 @@
 //! project 47-calc-rpc: `c.call("mul", True, 2)` did not raise, four of
 //! its five tests passed, and the note quoted only the call). When the
 //! call that did not raise passes True or False, each written line that
-//! checks for int with isinstance and never names bool is named.
+//! checks for int with isinstance and never names bool is named, under
+//! one telling of why: five lines checked alike in a later run each
+//! carried it whole.
 
 use crate::tree::Change;
 
@@ -29,8 +31,8 @@ const QUOTED: &str = "The call that did not raise";
 /// Each written Python line that checks for int and not for bool, when
 /// the call that did not raise passes a bool; nothing otherwise.
 pub fn boolean(changes: &[Change], report: &str) -> String {
-    let mut out = String::new();
-    let Some(passed) = passes(report) else { return out };
+    let Some(passed) = passes(report) else { return String::new() };
+    let mut named = Vec::new();
     for c in changes.iter().filter(|c| c.path.ends_with(".py") && !c.path.starts_with("tests/")) {
         let Some(after) = c.after.as_deref() else { continue };
         let text = String::from_utf8_lossy(after);
@@ -39,16 +41,18 @@ pub fn boolean(changes: &[Change], report: &str) -> String {
             if code.starts_with('#') || !checks || code.contains("bool") {
                 continue;
             }
-            out.push_str(&format!(
-                "\nThe call that did not raise passes {passed}, and bool is a subclass of int \
-                 in Python, so isinstance({passed}, int) is True. In {}, line {n}, `{code}` \
-                 lets it through. Reject a bool first: isinstance(p, bool) or not \
-                 isinstance(p, (int, float)).\n",
-                c.path
-            ));
+            named.push(format!("In {}, line {n}, `{code}` lets it through", c.path));
         }
     }
-    out
+    if named.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\nThe call that did not raise passes {passed}, and bool is a subclass of int in \
+         Python, so isinstance({passed}, int) is True. {}. Reject a bool first: \
+         isinstance(p, bool) or not isinstance(p, (int, float)).\n",
+        named.join(".\n")
+    )
 }
 
 /// True or False, when the quoted call that did not raise passes it as an
