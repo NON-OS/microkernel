@@ -38,6 +38,7 @@ mod late_tests;
 mod lingered_tests;
 mod local_tests;
 mod looped_tests;
+mod mixed_tests;
 mod once_tests;
 mod other_tests;
 mod parts_tests;
