@@ -42,7 +42,7 @@ pub mod screen;
 mod send;
 mod settle;
 mod shield;
-mod state;
+pub mod state;
 mod swap;
 mod theme;
 mod tls13;
