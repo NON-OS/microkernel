@@ -37,7 +37,13 @@ pub fn retold(told: Option<&str>, notes: &str) -> String {
     else {
         return String::new();
     };
-    let start = line.split_once(':').map_or(line, |(s, _)| s);
+    // A colon inside quoted code would cut the quote in two.
+    let mut quoted = false;
+    let end = line.find(|c| {
+        quoted ^= c == '`';
+        c == ':' && !quoted
+    });
+    let start = end.map_or(line, |k| &line[..k]);
     format!(
         "\n{RETOLD} `{start}` as well, and its change did not act on it. Do what that note \
          says.\n"
