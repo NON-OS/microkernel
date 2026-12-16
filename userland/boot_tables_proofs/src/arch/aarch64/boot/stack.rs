@@ -8,7 +8,7 @@ mod state;
 mod types;
 
 pub use state::{bank_base, MAX_CPUS};
-pub use types::KERNEL_STACK_SIZE;
+pub use types::{KernelStack, KERNEL_STACK_SIZE};
 
 /// The top of CPU `cpu`'s slot of the bank, where its stack starts before
 /// the window exists.

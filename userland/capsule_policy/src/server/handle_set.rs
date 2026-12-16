@@ -32,7 +32,7 @@ const SETTERS: [&[u8]; 4] =
 fn lookup_pid(name: &[u8]) -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(name, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         None
     } else {

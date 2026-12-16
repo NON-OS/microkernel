@@ -35,7 +35,7 @@ pub struct Found {
 /// reached only through I/O ports 0x1ce/0x1cf is not served: no Pio.
 pub fn find_bga() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(CLASS_DISPLAY, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(CLASS_DISPLAY, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return None;
     }

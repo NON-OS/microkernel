@@ -52,7 +52,7 @@ pub fn after(driver: &Driver, result: &Result<(), TransferError>) {
         other => other,
     };
     if let Some(line) = BusState::news(was, now) {
-        let _ = debug_line(line.as_ref());
+        let _ = debug_line(line);
     }
     driver.bus.set(now);
 }
