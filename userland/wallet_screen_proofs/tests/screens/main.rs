@@ -22,6 +22,7 @@ mod deflate;
 mod golden;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod purchase;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod views;

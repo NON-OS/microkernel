@@ -32,7 +32,7 @@ mod meter;
 mod net;
 mod nox;
 mod num;
-mod order;
+pub mod order;
 pub mod paint;
 mod pool;
 mod publish;
