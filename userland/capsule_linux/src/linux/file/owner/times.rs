@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `utimensat` reads two timespecs (UTIME_NOW, UTIME_OMIT, EINVAL for nsec past 10^9, null
-//! for now) and `utimes` reads timevals or seconds, from a directory for futimesat, both
+//! for the current time) and `utimes` reads timevals or seconds, from a directory for futimesat, both
 //! passing them to `stamp`.
 
 /* utimensat and utimes: the times the family sets on its own files. */
