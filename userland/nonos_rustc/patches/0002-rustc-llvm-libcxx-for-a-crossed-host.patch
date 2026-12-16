@@ -1,0 +1,21 @@
+rustc_llvm: llvm.use-libcxx for a crossed host alone.
+
+llvm.use-libcxx reaches the build script of every rustc_llvm the bootstrap
+builds, the stage 1 compiler of the build machine too, whose LLVM the C++
+compiler of that machine built against its own C++ library (libstdc++ in
+the Nix build): that link then asks -lc++, which the build machine does not
+have. A native build trusts llvm-config, which names libc++ in --cxxflags
+when its LLVM was built with it; a crossed host, whose llvm-config is that
+of the build machine, takes the setting.
+
+--- a/compiler/rustc_llvm/build.rs
++++ b/compiler/rustc_llvm/build.rs
+@@ -397,7 +397,7 @@
+     } else if target.contains("netbsd") && llvm_static_stdcpp.is_some() {
+         // NetBSD uses a separate library when relocation is required
+         "stdc++_p"
+-    } else if llvm_use_libcxx.is_some() {
++    } else if llvm_use_libcxx.is_some() && is_crossed {
+         "c++"
+     } else {
+         "stdc++"

@@ -18,6 +18,7 @@ and the check of its keys against the bootstrap.example.toml of a tree."""
 
 import tomllib
 import unittest
+from pathlib import Path
 
 from nonos_rustc import bootstrap, pins
 
@@ -73,6 +74,16 @@ class Bootstrap(unittest.TestCase):
         self.assertIn("panic-unwind", rust["std-features"])
         self.assertEqual(rust["rustflags"], ["--cfg", "rustix_use_libc"])
         self.assertIs(rust["lld"], True)
+
+    def test_libcxx_is_asked_of_the_crossed_host_alone(self):
+        # use-libcxx reaches the stage 1 rustc_llvm of the build machine too,
+        # whose LLVM is on its own C++ library: without the patch that link
+        # asks -lc++, which the build machine does not have.
+        self.assertIs(self.doc["llvm"]["use-libcxx"], True)
+        self.assertNotEqual(self.doc["build"]["build"], pins.HOST)
+        patches = Path(__file__).resolve().parents[2] / "userland/nonos_rustc/patches"
+        added = [line for p in sorted(patches.glob("*.patch")) for line in p.read_text().splitlines()]
+        self.assertIn("+    } else if llvm_use_libcxx.is_some() && is_crossed {", added)
 
     def test_offline_from_the_vendored_crates_of_the_source(self):
         self.assertIs(self.doc["build"]["vendor"], True)
