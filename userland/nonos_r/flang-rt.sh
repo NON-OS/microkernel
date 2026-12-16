@@ -31,7 +31,8 @@ if [ ! -f "$LIB" ]; then
 	rm -rf "$B"
 	# A cross build: no program it makes is run, and the try-compiles link
 	# nothing. The Fortran compiler is named for the project to configure;
-	# the runtime itself is C++ alone.
+	# the runtime itself is C++ alone. FindBacktrace would find execinfo.h
+	# of the build machine; the NONOS C library has none.
 	"${NONOS_CMAKE:-cmake}" -G Ninja -S "$NONOS_FLANG_RT_SRC/runtimes" -B "$B" \
 		-DLLVM_ENABLE_RUNTIMES=flang-rt \
 		-DCMAKE_BUILD_TYPE=Release \
@@ -44,6 +45,7 @@ if [ ! -f "$LIB" ]; then
 		-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-unknown-linux-musl \
 		-DLLVM_INCLUDE_TESTS=OFF -DFLANG_RT_INCLUDE_TESTS=OFF \
 		-DFLANG_RT_ENABLE_STATIC=ON -DFLANG_RT_ENABLE_SHARED=OFF \
+		-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 		> "$OUT/configure.log" 2>&1 || { tail -n 30 "$OUT/configure.log" >&2; fail "cmake failed"; }
 	nice -n 10 ninja -C "$B" -j"$JOBS" flang_rt.runtime.static > "$OUT/build.log" 2>&1 ||
 		{ tail -n 30 "$OUT/build.log" >&2; fail "the build failed"; }
