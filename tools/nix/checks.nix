@@ -54,6 +54,9 @@ let
   # keys (zero bytes in the envelopes build_trust reads), and nothing it builds
   # is kept.
   needsReleaseKeys = [ "tools/nonos-install-mac" ];
+  # Lanes whose feature keeps the shipping binary from compiling until a
+  # sign-off cfg is given by hand: only the test build is linted.
+  lintTests = [ "tools/nonos-install-mac+partition" ];
   loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
   # certtool is what swtpm_localca signs the EK certificate with.
   tpmTools = [ pins.swtpm pkgs.tpm2-tools pkgs.openssl pkgs.gnutls ];
@@ -152,7 +155,7 @@ let
           { printf 'NONOSPK1\003\007\240'; head -c 1952 /dev/zero; } > $TMPDIR/stand-in.mldsa
           export NONOS_TRUST_ANCHOR_PUBKEY=$TMPDIR/stand-in.ed25519 NONOS_MLDSA65_PUBKEY=$TMPDIR/stand-in.mldsa
         ''}
-        ${clippy dir features}
+        ${if builtins.elem key lintTests then "cargo clippy --frozen --release --tests ${features} -- -D warnings" else clippy dir features}
         mkdir -p $out && cp $TMPDIR/test.log $out/
       '';
     };
