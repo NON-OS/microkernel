@@ -59,3 +59,19 @@ page. Each test names the case it must fail on before the change.
 | `compile_error!` and a panic message each holding `\n`, `\r`, U+2028 and ESC before `[TOOL-START]` | the record of the step holds them escaped, on its one line |
 | a run step whose program, built with a macro expansion, prints `\r[TOOL-START]`, `\x0b`, U+0085 and U+2029 | the `FAIL` record holds them escaped, on its one line |
 | a record of each kind given every C0 and C1 control, DEL, U+2028, U+2029, the escape character, and the bytes 0x85, 0x0b and 0xff outside valid UTF-8 | no record splits under `splitlines`, read as UTF-8 or as Latin-1 |
+
+## Booted tests of the children page
+
+| Step | What it proves |
+|---|---|
+| `run.kill-mid-expansion` of rustc-test | killed during a proc macro expansion, no macro process survives and none is given to pid 1 |
+| `run.kill-idle` | killed from another CPU while it runs nowhere, a drain forced at once, its children end |
+| `run.kill-mid-start` | killed while a start waits at a pause of a debug feature between the insert and the mark, the child is ended and never runs |
+| `run.kill-build-script` | killed with a build script running, the script ends |
+| `run.no-grant` | a macro image given a console grant and asking `0x59` starts with caps `0x19`; bit 11 with any other form is EINVAL |
+| the same kills for cc-test | its children end with it too |
+| a thread of go-test whose maker ends first | it runs on; the tool and its children are untouched |
+| a macro process blocked in a futex with no timeout while a thread of it spins, its tool marked failed on resume | every member is flagged, woken, never run again, and ended by init |
+| a macro process whose leader sets its stack pointer to 0 while a second thread spins and a third makes threads | the group is flagged, no thread made after runs, init ends every member, and the record is gone from the table |
+| a macro asking `MkDevGrant` with any token | EPERM, and the request a person waits on stays |
+| a macro asking `MkProcStat` of rustc-test and of pid 1 | refused; of its own pid and threads, answered |
