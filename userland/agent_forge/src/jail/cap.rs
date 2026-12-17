@@ -45,7 +45,11 @@ pub struct Group(PathBuf);
 pub(super) fn take() -> io::Result<Option<Group>> {
     let status = fs::read_to_string("/proc/self/status")?;
     let real = status.lines().find_map(|l| l.strip_prefix("Uid:")?.split_whitespace().next());
-    if real != Some("0") {
+    // Root of a user namespace an ordinary user made is still that user to
+    // the kernel, and RLIMIT_NPROC caps it.
+    let uid_map = fs::read_to_string("/proc/self/uid_map")?;
+    let host = uid_map.lines().any(|l| l.split_whitespace().take(2).eq(["0", "0"]));
+    if real != Some("0") || !host {
         return Ok(None);
     }
     make(Path::new("/sys/fs/cgroup"), &fs::read_to_string("/proc/self/cgroup")?).map(Some)
