@@ -149,8 +149,8 @@ pub fn render_status(s: &Status) -> String {
         line("");
     }
     if let Some(r) = &s.rebase {
-        let pick = |(id, subject): &(crate::oid::ObjectId, String)| {
-            format!("   pick {} {subject}", abbrev(id))
+        let pick = |(id, rest): &(crate::oid::ObjectId, String)| {
+            format!("   pick {}{}{rest}", abbrev(id), if rest.is_empty() { "" } else { " " })
         };
         if r.interactive && !r.done.is_empty() {
             let n = r.done.len();

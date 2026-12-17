@@ -60,7 +60,7 @@ use super::write_index::write_index;
 mod state;
 
 use state::write_rebase_state;
-pub use state::{clear_rebase_state, read_rebase_state, rebase_in_progress, State};
+pub use state::{clear_rebase_state, read_picks, read_rebase_state, rebase_in_progress, State};
 
 /// How a rebase, or one step of one, ended.
 #[derive(Debug, PartialEq, Eq)]

@@ -31,7 +31,6 @@ use alloc::vec::Vec;
 
 use crate::index::IndexEntry;
 use crate::object::{frame, ObjectKind};
-use crate::odb::read_object;
 use crate::oid::ObjectId;
 use crate::refs::{read_head, resolve_head, Head};
 use crate::storage::Storage;
@@ -41,7 +40,7 @@ use super::error::RepoError;
 use super::fast_forward::flatten;
 use super::merge::{read_merge_head, tree_of};
 use super::read_index::read_index;
-use super::rebase::read_rebase_state;
+use super::rebase::{read_picks, read_rebase_state};
 
 mod render;
 mod tracking;
@@ -95,7 +94,8 @@ pub struct RebaseStatus {
     pub interactive: bool,
     pub branch: String,
     pub onto: ObjectId,
-    /// Each picked (or stopped at) commit and its subject, oldest first.
+    /// Each picked (or stopped at) commit and the rest of its line in the
+    /// todo file, oldest first.
     pub done: Vec<(ObjectId, String)>,
     pub todo: Vec<(ObjectId, String)>,
 }
@@ -132,8 +132,8 @@ pub fn status<S: Storage>(storage: &S, git_dir: &str, prefix: &str) -> Result<St
             interactive: storage.exists(&format!("{git_dir}/rebase-merge/interactive")),
             branch: state.branch,
             onto: state.onto,
-            done: subjects(storage, git_dir, &state.done)?,
-            todo: subjects(storage, git_dir, &state.todo)?,
+            done: read_picks(storage, git_dir, "done")?,
+            todo: read_picks(storage, git_dir, "git-rebase-todo")?,
         }),
         None => None,
     };
@@ -151,23 +151,6 @@ pub fn status<S: Storage>(storage: &S, git_dir: &str, prefix: &str) -> Result<St
         unmerged: unmerged(&index),
         unstaged: unstaged(storage, prefix, &index)?,
     })
-}
-
-fn subjects<S: Storage>(
-    storage: &S,
-    git_dir: &str,
-    ids: &[ObjectId],
-) -> Result<Vec<(ObjectId, String)>, RepoError> {
-    let mut out = Vec::with_capacity(ids.len());
-    for id in ids {
-        let (kind, body) = read_object(storage, git_dir, id)?;
-        if kind != ObjectKind::Commit {
-            return Err(RepoError::WrongKind);
-        }
-        let message = crate::commit::parse(&body)?.message;
-        out.push((*id, String::from(message.lines().next().unwrap_or(""))));
-    }
-    Ok(out)
 }
 
 /// Stage-0 entries against `HEAD`'s tree. A path with conflict stages is
