@@ -23,5 +23,8 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nox_settle
 
 # The development capsule set alone knows the local test chain (P5).
 CAPSULE_DEV_CARGO_FEATURES := devnet,direct-route
+# Debug on development images alone: a reply the kernel refused is
+# said on the serial log there, and nowhere on a release image.
+CAPSULE_DEV_OPTIONAL_CAPS := 0x100
 CAPSULE_IPC_PEERS        := app.* crypto_pool installer market.index net.anon net.dns net.sockets net.socks5 nox_probe payment policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk
