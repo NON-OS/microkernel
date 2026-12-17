@@ -25,7 +25,7 @@ with are inputs, none trusted.
    before the routes or any other field are read
    ([`call.rs:53`](../src/syscall/microkernel/proc_spawn/call.rs#L53 "named::start")).
    On a release kernel the arm is EPERM with one `[CAP-DENY]` line and
-   reads nothing ([`named.rs:106`](../src/syscall/microkernel/proc_spawn/named.rs#L106 "start")).
+   reads nothing ([`named.rs:107`](../src/syscall/microkernel/proc_spawn/named.rs#L107 "start")).
    The route is granted on a development kernel alone
    ([`named_rule.rs:38`](../src/security/local_build/named_rule.rs#L38 "GRANTED")).
    There the arm asks the gate of the rule, EPERM then EINVAL, before it
@@ -47,7 +47,7 @@ with are inputs, none trusted.
 2. **The line.** A named start prints `image=<name>` before the root,
    which stays the last field
    ([`tool_again.rs:108`](../src/security/local_build/tool_again.rs#L108 "image"),
-   [`tool_child.rs:95`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L95 "image")).
+   [`tool_child.rs:97`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L97 "image")).
 3. **The rooted start of the Go library** (patch 0024). `StartProcess` asks
    `MkFileRoot` of its own pid, with IPC alone
    ([`0024:1532`](../userland/nonos_go/patches/0024-syscall-cmd-go-tool-and-named-starts-and-the-go-test-runner.patch "FileRoot")).

@@ -46,7 +46,7 @@ fn the_child_is_measured_once_asked_again_and_started_after_its_line() {
     in_order(spawn, &steps);
     assert_eq!(spawn.matches("measure(").count(), 1);
     assert!(
-        CHILD.contains("    (elf, image): (&[u8], Option<&str>),"),
+        CHILD.contains("    (elf, image, no_grant): (&[u8], Option<&str>, bool),"),
         "the name beside the bytes"
     );
     for never in ["sign(", "verify(", "copy_to_user", "read_blob", "local_admit("] {

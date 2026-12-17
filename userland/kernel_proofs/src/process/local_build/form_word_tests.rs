@@ -25,7 +25,8 @@ use super::named_fixture::GOOD;
 use super::{at, body};
 use crate::security::local_build::named_word::{well_formed, Word, NAMED_FORM};
 
-use super::form::{routes_word, tool_form, RELEASE_FORM, ROOT_MAX, TOOL_FORM};
+use super::form::{routes_word, tool_form, NO_GRANT, RELEASE_FORM, ROOT_MAX, TOOL_FORM};
+use crate::stdio_route::route::Routes;
 
 const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const TOOL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/tool.rs");
@@ -35,6 +36,17 @@ fn the_tool_bit_is_past_the_routes_and_the_release_bit() {
     assert_eq!((TOOL_FORM, RELEASE_FORM), (1 << 9, 1 << 8));
     assert_eq!(TOOL_FORM & (RELEASE_FORM | 0x3f), 0);
     assert_eq!(routes_word(TOOL_FORM | RELEASE_FORM | 0x11), Ok(0x11));
+}
+
+#[test]
+fn the_word_that_takes_no_grant_is_routed_out_on_the_tool_form_alone() {
+    assert_eq!((NO_GRANT, NO_GRANT & (TOOL_FORM | RELEASE_FORM | NAMED_FORM | 0x3f)), (1 << 11, 0));
+    assert_eq!(routes_word(TOOL_FORM | NO_GRANT | 0x11), Ok(0x11));
+    for form in [0, RELEASE_FORM] {
+        let word = routes_word(form | NO_GRANT | 0x11).expect("not the named form");
+        assert!(Routes::from_request(word).is_none(), "the word on form {form:#x} is EINVAL");
+    }
+    assert!(routes_word(NAMED_FORM | NO_GRANT).is_err(), "the named rule answers first");
 }
 
 #[test]

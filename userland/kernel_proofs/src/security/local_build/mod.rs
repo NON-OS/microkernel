@@ -40,6 +40,8 @@ pub mod named_pack;
 pub mod named_rule;
 #[path = "../../../../../src/security/local_build/named_word.rs"]
 pub mod named_word;
+#[path = "../../../../../src/security/local_build/no_grant.rs"]
+pub mod no_grant;
 #[path = "../../../../../src/process/core/pcb_hold.rs"]
 pub mod pcb_hold;
 #[path = "../../../../../src/security/local_build/sign_mask.rs"]

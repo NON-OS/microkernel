@@ -55,7 +55,7 @@ fn a_development_kernel_runs_step_one_before_the_hold_and_copies_the_image_once(
         "hold(&[",
         "read_blob(Artifact::Args",
         "read_blob(Artifact::Elf",
-        "spawn_tool_child((&elf, None), caller, &first, &place, &args, stdio, super::errno::errno)",
+        "spawn_tool_child(image, caller, &first, &place, &args, stdio, super::errno::errno)",
     ];
     in_order(start, &steps);
     assert_eq!(start.matches("Artifact::Elf").count(), 2, "one hold, one copy");

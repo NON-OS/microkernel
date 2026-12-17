@@ -21,6 +21,7 @@
 
 mod child_root_tests;
 mod named_root_tests;
+mod no_grant_tests;
 mod root_cases;
 mod tool_admit_tests;
 mod tool_again_fake;

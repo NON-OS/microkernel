@@ -16,7 +16,7 @@ beside `RELEASE_FORM`. Built, in this order, before the hold
 ([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")):
 
 1. `TOOL_FORM` is masked out of the word the routes are read from
-   ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
+   ([`form.rs:73`](../src/syscall/microkernel/proc_spawn/form.rs#L73 "routes_word")).
 2. `TOOL_FORM` with `RELEASE_FORM`, `cert_len != 0`, `trailer_len != 0`,
    `manifest_len == 0` (which would reach the copy branch), `manifest_len`
    past `ROOT_MAX`, the 4096 bytes the local form also reads, or
@@ -25,7 +25,7 @@ beside `RELEASE_FORM`. Built, in this order, before the hold
 3. A well-formed tool form goes to the start rule, then to step 1 of the
    route ([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")) on a
    development kernel; a release kernel answers EPERM with one line
-   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused")).
+   ([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused")).
 
 The manifest field carries the asked root, as on the local form.
 

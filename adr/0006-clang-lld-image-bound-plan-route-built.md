@@ -27,7 +27,7 @@ claim that it does.
   runs step 1, the hold, one copy of the arguments and of the image, then
   [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L95 "spawn_tool_child").
   A release kernel keeps
-  [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused"),
+  [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused"),
   EPERM, and compiles nothing of the admission.
 - The second step, after the copies, which yield:
   [`step_two`](../src/security/local_build/tool_again.rs#L70 "step_two")
