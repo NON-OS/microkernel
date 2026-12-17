@@ -13,7 +13,7 @@ objects compiled); clang, ld.lld and cc-test have not been linked yet.
 | [start](0006-clang-lld-image-bound-start.md) | the form word, the kernel start made for a tool, its registry entry, its serial line, consent, the holders of LocalSign, and the tests |
 | [root](0006-clang-lld-image-bound-root.md) | the private root of a tool, the roots of its children and their number |
 | [routes](0006-clang-lld-image-bound-routes.md) | the predicates, every other start route refused to a rooted caller, the tool mark, the mask, what each booted step records |
-| [rustc](0006-clang-lld-image-bound-rustc.md) | rustc and cargo: cargo, the rustc probes and the link in the process of rustc-test, which starts every build script itself; the go tool, proposed, is on the [go](0006-clang-lld-image-bound-go.md) page |
+| [rustc](0006-clang-lld-image-bound-rustc.md) | rustc and cargo: cargo, the rustc probes and the link in the process of rustc-test, which starts every build script itself; the go tool, proposed, is on the [go](0006-clang-lld-image-bound-go.md) page, and proc macros, proposed, on the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page |
 | [cargo](0006-clang-lld-image-bound-cargo.md) | the options weighed for cargo, and every process cargo and rustc start, each routed or refused |
 | [review](0006-clang-lld-image-bound-review.md) | each finding of the security review, the response and the test that proves it |
 | [second review](0006-clang-lld-image-bound-review-2.md) | each finding of the review of the revision and the response |
@@ -47,7 +47,7 @@ no file is executable by path
 A build of this machine starts only through the local form, with a tag of
 `MkLocalSign` ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local")),
 as the Terminal starts one
-([`userland/capsule_terminal/src/command/builtin/dev/start.rs:65`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L65 "proc_spawn")).
+([`userland/capsule_terminal/src/command/builtin/dev/start.rs:79`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L79 "proc_spawn")).
 The test tools hold `SANDBOX_CAPS`
 ([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")):
 neither ProcessSpawn nor LocalSign.
