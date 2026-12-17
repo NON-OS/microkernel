@@ -16,18 +16,26 @@
 
 //! Where Vyper 0.4 keeps a value, so a proof can be asked for the right
 //! slot. A HashMap at slot `s` keeps the value of `key` at keccak-256 of
-//! `s ‖ key`, slot first; a struct takes one slot per member, in order,
-//! from there. Checked on an EVM: tests/slots.rs.
+//! `s ‖ key`, slot first; a HashMap inside it keeps its values the same
+//! way from that slot; a struct takes one slot per member, in order, from
+//! there. Checked on an EVM: tests/slots.rs.
 
 use crate::keccak::keccak;
 
 /// The slot of `key` in the Vyper HashMap declared at `slot`.
 pub fn vyper_slot(slot: u64, key: &[u8; 32]) -> [u8; 32] {
-    let mut pre = [0u8; 64];
-    let (head, tail) = pre.split_at_mut(32);
-    if let Some(low) = head.get_mut(24..) {
+    let mut word = [0u8; 32];
+    if let Some(low) = word.get_mut(24..) {
         low.copy_from_slice(&slot.to_be_bytes());
     }
+    nested_slot(&word, key)
+}
+
+/// The slot of `key` in a HashMap that is itself the value at slot `base`.
+pub fn nested_slot(base: &[u8; 32], key: &[u8; 32]) -> [u8; 32] {
+    let mut pre = [0u8; 64];
+    let (head, tail) = pre.split_at_mut(32);
+    head.copy_from_slice(base);
     tail.copy_from_slice(key);
     keccak(&pre)
 }
