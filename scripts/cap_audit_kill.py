@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import cap_audit  # noqa: E402
+import cap_audit_kill_gates  # noqa: E402
 
 SYSCALL = re.compile(r"^(\w+) \(([A-Z0-9]{4})\)$")
 NEVER_KILLED = {"MDBG"}
@@ -66,10 +67,6 @@ REVIEWED = {
     "userland/app_skeleton/src/setup/": (
         HEADLESS, "these capsules use app_skeleton's vfs client and log_line only; "
                   "none opens a window"),
-    "toolchain/nonos-std/sys/process/nonos.rs": (
-        "*", "std::process's backend, linked into every std capsule; it asks MkCapCheck "
-             "for ProcessSpawn and returns PermissionDenied before MkProcSpawn when the "
-             "capsule lacks it, so a capsule without the bit never makes the call"),
     "userland/app_skeleton/src/swap/": (
         HEADLESS, "the swapchain's surface and fence calls are Swap's, and only "
                   "app_skeleton's setup/ builds or holds a Swap; these capsules open "
@@ -95,22 +92,6 @@ def swap_only_from_setup(root):
     return True
 
 
-STD_PROCESS = "toolchain/nonos-std/sys/process/nonos.rs"
-
-
-def spawn_after_cap_check(root):
-    """Whether the std process backend makes MkProcSpawn only inside `spawn`,
-    after `holds_spawn()` has refused a caller without ProcessSpawn."""
-    path = root / STD_PROCESS
-    if not path.is_file():
-        return False
-    code = path.read_text()
-    calls = [m.start() for m in re.finditer(r"trap\(N_MK_PROC_SPAWN", code)]
-    gate = code.find("if !holds_spawn() {")
-    spawn = code.find("pub fn spawn(")
-    return bool(calls) and spawn < gate and all(gate < c for c in calls)
-
-
 SKELETON_PATH = re.compile(r"\bnonos_app_skeleton\b(::[\w:]+)?")
 
 
@@ -130,8 +111,9 @@ def follow_theme_only(root):
 GUARDS = {
     "userland/app_skeleton/src/runner/": follow_theme_only,
     "userland/app_skeleton/src/swap/": swap_only_from_setup,
-    STD_PROCESS: spawn_after_cap_check,
 }
+REVIEWED.update(cap_audit_kill_gates.REVIEWED)
+GUARDS.update(cap_audit_kill_gates.GUARDS)
 
 
 def held(root):
@@ -201,6 +183,7 @@ def self_test():
         probe.write_text("use nonos_app_skeleton::runner::{follow_theme, run};\n")
         if follow_theme_only(root):
             raise SystemExit("cap-audit-kill self-test: a second runner path was let through")
+    cap_audit_kill_gates.self_test()
     print("cap-audit-kill self-test: ok")
 
 
