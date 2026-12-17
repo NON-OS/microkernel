@@ -20,12 +20,20 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_dev::layout;
+use nonos_dev::{layout, NO_LOCAL_SIGN};
 
-use nonos_libc::{mk_local_sign, mk_local_sign_len};
+use nonos_libc::{mk_cap_check, mk_getpid, mk_local_sign, mk_local_sign_len};
+
+/// LocalSign, as abi/caps.toml numbers it.
+const LOCAL_SIGN: u64 = 1 << 33;
 
 /// The tag of this machine over `elf` holding `caps`, or the errno refusing it.
 pub(super) fn tag(elf: &[u8], caps: u64) -> Result<Vec<u8>, i64> {
+    // A release seal leaves LocalSign out of the manifest, and a call outside
+    // it ends the capsule: asked first.
+    if !mk_cap_check(mk_getpid(), LOCAL_SIGN) {
+        return Err(NO_LOCAL_SIGN);
+    }
     let len = mk_local_sign_len(elf, caps);
     if len < 0 {
         return Err(len);

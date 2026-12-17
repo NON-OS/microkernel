@@ -29,6 +29,7 @@ use nonos_libc::slice::spawn_release::{release_spawn, Release};
 
 use super::super::fs::{abspath, pid};
 use super::imported::checked;
+use super::start::holds_spawn;
 use crate::term::state::State;
 
 const EACCES: i64 = -13;
@@ -44,6 +45,9 @@ pub fn start(state: &mut State, name: &str, rest: &[&[u8]], route: u32) -> Resul
         ));
     };
     let program = Release { elf: &i.program, root: &dir, trailer: &i.checked.trailer };
+    if !holds_spawn() {
+        return Err(run_refused(name, -1));
+    }
     match release_spawn(&program, i.checked.caps, &blob, route) {
         p if p > 0 => Ok(p as u32),
         EACCES => Err(alloc::format!(
