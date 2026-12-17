@@ -10618,6 +10618,15 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_eth_proof": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_eth_proof"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_eth_rpc": {
   "exclude": [
    "userland/nonos_eth_rpc/fuzz"

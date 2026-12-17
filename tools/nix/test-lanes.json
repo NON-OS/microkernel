@@ -65,6 +65,7 @@
  "userland/nonos_disk": "",
  "userland/nonos_disk_map": "",
  "userland/nonos_ed25519": "",
+ "userland/nonos_eth_proof": "",
  "userland/nonos_eth_rpc": "",
  "userland/nonos_eventlog": "",
  "userland/nonos_gguf": "",
