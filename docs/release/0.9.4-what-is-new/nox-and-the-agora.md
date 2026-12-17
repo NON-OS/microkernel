@@ -20,7 +20,7 @@ flowchart LR
     market -->|listings, reviews, rebuilt or withdrawn| store
     market -->|view and PURCHASED reads| settle
     settle -->|runtime code and slot reads| pins
-    settle -->|eth_call to two hosts| set
+    settle -->|eth_call to two hosts, storage proofs| set
     work -->|jury step under a jury duty| set
     market -->|receipt and ELF digest| gate
     gate -->|a failed step| refused
@@ -52,6 +52,7 @@ flowchart LR
 - `nonos_nox_work` names the next juror step of a panel, signs it only under a jury duty the owner grants once, and picks the vote on a sealed-tests bounty from the opened vault and each revealed solution. [`userland/nonos_nox_work/src/jury_step.rs:58`](../../../userland/nonos_nox_work/src/jury_step.rs#L58 "step"), [`userland/nonos_nox_work/src/jury_duty.rs:55`](../../../userland/nonos_nox_work/src/jury_duty.rs#L55 "duty_allows"), [`userland/nonos_nox_work/src/jury_judge.rs:81`](../../../userland/nonos_nox_work/src/jury_judge.rs#L81 "judge")
 - Each configured contract is pinned to its code: a read answers only when the runtime at the address is the pinned one, and $NOX is held to its final implementation by proxy slot and code hash. [`userland/nonos_nox_config/src/pin_check.rs:31`](../../../userland/nonos_nox_config/src/pin_check.rs#L31 "pin_matches"), [`userland/nonos_nox_config/src/final_token.rs:71`](../../../userland/nonos_nox_config/src/final_token.rs#L71 "nox_final_code_matches")
 - `capsule_nox_settle` answers PURCHASED, the proof of a paid install, only when a second host proves the same event, so one lying host cannot pass off an unpaid install. [`userland/capsule_nox_settle/src/handlers/purchased.rs:32`](../../../userland/capsule_nox_settle/src/handlers/purchased.rs#L32 "purchased")
+- `capsule_nox_settle` reads orderOf and credit of the escrow from storage proofs, not eth_call: every proof node must hash up to the state root of an anchor block, and the code at the escrow must hash to its pin. On mainnet the anchor is the execution block of a beacon head two thirds of the sync committee signed, followed from a checkpoint built into settle, so no RPC host is trusted for it; on the devnet it is the head two hosts confirm. This is tested on host with mainnet data; no booted image has read mainnet this way. [`userland/capsule_nox_settle/src/handlers/proven.rs:45`](../../../userland/capsule_nox_settle/src/handlers/proven.rs#L45 "proven_view"), [`userland/capsule_nox_settle/src/chain/anchor.rs:55`](../../../userland/capsule_nox_settle/src/chain/anchor.rs#L55 "MAINNET"), [`userland/nonos_beacon_light/src/store.rs:68`](../../../userland/nonos_beacon_light/src/store.rs#L68 "apply"), [`userland/nonos_beacon_light/src/bls.rs:33`](../../../userland/nonos_beacon_light/src/bls.rs#L33 "verify")
 - The meter buys a paid install through the payment service, which gains BUY and OWNED. [`userland/payment_proto/src/ops.rs:58`](../../../userland/payment_proto/src/ops.rs#L58 "OP_BUY")
 - `capsule_nox_probe`, on development images only, reads one view of each contract of the local chain through settle and prints one line per contract. [`userland/capsule_nox_probe/src/main.rs:41`](../../../userland/capsule_nox_probe/src/main.rs#L41 "_start")
 

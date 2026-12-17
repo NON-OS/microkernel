@@ -20,6 +20,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_beacon_light::Store;
+
 use crate::chain::Live;
 use crate::listing::Cursors;
 use crate::net::Rpc;
@@ -39,6 +41,8 @@ pub struct Settle {
     pub cursors: Cursors,
     /// DELIVERED's per-chain reading of the escrow's Delivered logs.
     pub delivered: alloc::vec::Vec<nonos_settle_proto::DeliveredKeys>,
+    /// The mainnet beacon light client, bootstrapped on first use.
+    pub light: Option<Store>,
 }
 
 impl Settle {
@@ -47,6 +51,6 @@ impl Settle {
     pub fn start() -> Settle {
         let (rpc, live, cursors) = (Rpc::new(), Live::new(), Cursors::default());
         let delivered = alloc::vec::Vec::new();
-        Settle { rpc, live, held: None, escrow: None, cursors, delivered }
+        Settle { rpc, live, held: None, escrow: None, cursors, delivered, light: None }
     }
 }

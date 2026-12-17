@@ -14,28 +14,57 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The block settle proves storage against. Its number is the head two hosts
-//! confirm; the header one host sends for it must hash to the hash that host
-//! named, and a second host must name the same hash. The state root comes
-//! from the hashed header bytes. Until a light client checks the hash itself,
-//! the block rests on two hosts agreeing on one hash, and every word read at
-//! it rests on that hash alone.
+//! The block settle proves storage against. On mainnet it is the execution
+//! block of a beacon head the sync committee signed (light.rs), from a
+//! checkpoint built in; no RPC host is trusted for it. On the local test
+//! chain of a devnet build, which has no beacon chain, it is the head two
+//! hosts confirm, whose header must hash to the hash both name. Any other
+//! chain has no anchor, so nothing is proven there.
 
 use alloc::vec::Vec;
 
-use nonos_eth_rpc::{object_for_id, parse_block, request_block, request_proof};
-use nonos_nox_config::{Pin, PinnedCode};
-use nonos_settle_proto::{EIO, EPROTO};
+use nonos_eth_rpc::request_proof;
+#[cfg(feature = "devnet")]
+use nonos_eth_rpc::{object_for_id, parse_block, request_block};
+use nonos_nox_config::{Pin, PinnedCode, MAINNET};
+#[cfg(feature = "devnet")]
+use nonos_settle_proto::EIO;
+use nonos_settle_proto::{ENOENT, EPROTO};
 
-use super::proof_check::{header_root, proven_words, result_object};
-use crate::net::Rpc;
+#[cfg(feature = "devnet")]
+use super::header_check::header_root;
+use super::light::light_head;
+use super::proof_check::{proven_words, result_object};
+use crate::net::{beacon_get, Rpc, BEACON_HOSTS};
+use crate::settle::Settle;
+
+/// The finalized beacon block root at slot 15891840, as two beacon nodes of
+/// different operators served it on 2026-12-17.
+const MAINNET_CHECKPOINT: [u8; 32] = [
+    0xe9, 0xb2, 0xc1, 0xd9, 0xcb, 0xbb, 0xc0, 0x13, 0x12, 0x32, 0x81, 0x8a, 0x03, 0x4a, 0xe5, 0x7b,
+    0x14, 0x31, 0xb0, 0xb9, 0x3b, 0xb9, 0xdb, 0x38, 0x60, 0xd9, 0x54, 0x8a, 0x8d, 0x5c, 0x72, 0x9d,
+];
 
 pub struct Anchor {
     pub number: u64,
     pub state_root: [u8; 32],
 }
 
-pub fn anchor(rpc: &mut Rpc, chain_id: u64) -> Result<Anchor, i32> {
+pub fn anchor(s: &mut Settle, chain_id: u64) -> Result<Anchor, i32> {
+    match chain_id {
+        MAINNET => {
+            let hosts = BEACON_HOSTS.len();
+            let head = light_head(&mut s.light, &MAINNET_CHECKPOINT, hosts, &mut beacon_get)?;
+            Ok(Anchor { number: head.number, state_root: head.state_root })
+        }
+        #[cfg(feature = "devnet")]
+        nonos_nox_config::DEVNET => two_hosts(&mut s.rpc, chain_id),
+        _ => Err(ENOENT),
+    }
+}
+
+#[cfg(feature = "devnet")]
+fn two_hosts(rpc: &mut Rpc, chain_id: u64) -> Result<Anchor, i32> {
     let number = super::head::head(rpc, chain_id)?;
     let ask = request_block(number, 2);
     let first = rpc.call(chain_id, &ask)?;
@@ -48,7 +77,7 @@ pub fn anchor(rpc: &mut Rpc, chain_id: u64) -> Result<Anchor, i32> {
     }
 }
 
-/// The words of `pin`'s contract at `slots`, proven at `anchor`. A contract
+/// The words at `slots` of the contract `pin` names, proven at `anchor`. A contract
 /// pinned by its whole runtime must hold exactly that code by the same
 /// proof, so a host cannot swap the contract either.
 pub fn proven(

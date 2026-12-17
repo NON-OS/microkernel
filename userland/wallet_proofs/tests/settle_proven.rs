@@ -14,34 +14,32 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Settle believes a block only when its header hashes to the hash named,
-//! and a storage word only when its proof walks from the state root of
-//! that header. Shown on mainnet block 26,651,102 as a public node answered: the
-//! implementation slot of the NOX proxy reads as the pinned implementation, and
-//! a header or proof changed anywhere is refused, never read as zero.
+//! Settle believes a block only when its header hashes to the hash named, and
+//! a storage word only when its proof walks from the state root of that
+//! header. Shown on mainnet block 26,651,102 as a public node answered: the
+//! implementation slot of the NOX proxy reads as the pinned implementation,
+//! and a header or proof changed anywhere is refused, never read as zero.
 
 extern crate alloc;
 
+#[path = "../../capsule_nox_settle/src/chain/header_check.rs"]
+mod header_check;
 #[path = "../../capsule_nox_settle/src/chain/proof_check.rs"]
 mod proof_check;
 
+use header_check::header_root;
 use nonos_settle_proto::EPROTO;
-use proof_check::{header_root, order_view, proven_words, result_object};
+use proof_check::{order_view, proven_words, result_object};
 
 const BLOCK: &str = include_str!("settle_proven/block_26651102.json");
 const PROOF: &str = include_str!("settle_proven/proof_nox_26651102.json");
 const NUMBER: u64 = 26_651_102;
-const NOX: [u8; 20] = hex20("0a26c80be4e060e688d7c23addb92cbb5d2c9eca");
+const NOX: &str = "0a26c80be4e060e688d7c23addb92cbb5d2c9eca";
 const IMPLEMENTATION_SLOT: &str =
     "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 
-const fn hex20(s: &str) -> [u8; 20] {
-    let (b, mut out, mut i) = (s.as_bytes(), [0u8; 20], 0);
-    while i < 20 {
-        out[i] = nib(b[2 * i]) << 4 | nib(b[2 * i + 1]);
-        i += 1;
-    }
-    out
+fn nox() -> [u8; 20] {
+    word(NOX)[12..].try_into().unwrap()
 }
 
 const fn nib(c: u8) -> u8 {
@@ -88,7 +86,7 @@ fn a_header_of_another_number_or_changed_is_refused() {
 #[test]
 fn the_implementation_slot_is_proven_from_the_header() {
     let (_, root) = header_root(block(), NUMBER).unwrap();
-    let (code, words) = proven_words(PROOF.as_bytes(), &root, &NOX, &slots()).unwrap();
+    let (code, words) = proven_words(PROOF.as_bytes(), &root, &nox(), &slots()).unwrap();
     assert_eq!(words, vec![word("961df76e76c4455fb7580a5e0330f03e4c07d409"), [0; 32]]);
     assert_eq!(code, word("864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"));
 }
@@ -97,9 +95,12 @@ fn the_implementation_slot_is_proven_from_the_header() {
 fn a_proof_against_another_root_or_for_another_slot_is_refused() {
     let (_, mut root) = header_root(block(), NUMBER).unwrap();
     let [implementation, unset] = slots();
-    assert_eq!(proven_words(PROOF.as_bytes(), &root, &NOX, &[unset, implementation]), Err(EPROTO));
+    assert_eq!(
+        proven_words(PROOF.as_bytes(), &root, &nox(), &[unset, implementation]),
+        Err(EPROTO)
+    );
     root[0] ^= 1;
-    assert_eq!(proven_words(PROOF.as_bytes(), &root, &NOX, &slots()), Err(EPROTO));
+    assert_eq!(proven_words(PROOF.as_bytes(), &root, &nox(), &slots()), Err(EPROTO));
 }
 
 #[test]
@@ -108,7 +109,7 @@ fn a_changed_node_is_refused_never_read_as_zero() {
     let at = PROOF.find("\"proof\":[\"0x").unwrap() + 20;
     let flipped = if &PROOF[at..at + 1] == "a" { "b" } else { "a" };
     let changed = format!("{}{}{}", &PROOF[..at], flipped, &PROOF[at + 1..]);
-    assert_eq!(proven_words(changed.as_bytes(), &root, &NOX, &slots()), Err(EPROTO));
+    assert_eq!(proven_words(changed.as_bytes(), &root, &nox(), &slots()), Err(EPROTO));
 }
 
 #[test]

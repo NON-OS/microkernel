@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod anchor;
+mod beacon_paths;
 mod call;
 mod call_one;
 mod channel;
@@ -22,6 +23,9 @@ mod check;
 mod final_pin;
 mod flags;
 mod head;
+#[cfg(feature = "devnet")]
+mod header_check;
+mod light;
 mod live;
 mod live_fresh;
 mod proof_check;
