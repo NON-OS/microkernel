@@ -35,6 +35,7 @@ nonos_marketplace_abi = { path = "../marketplace_abi" }
 nonos_settle_proto = { path = "../settle_proto" }
 # The request of SIGN_FROM_FRESH, for the dispute sent from refundTo (v1.4.51).
 shield_wire = { path = "../shield_wire" }
+nonos_beacon_light = { path = "../nonos_beacon_light" }
 nonos_eth_proof = { path = "../nonos_eth_proof" }
 nonos_eth_rpc = { path = "../nonos_eth_rpc" }
 # orderId and the deposit address, as the meter derives them: the wallet

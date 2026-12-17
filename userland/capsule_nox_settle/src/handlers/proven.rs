@@ -68,6 +68,6 @@ pub fn proven_view(
 fn escrow_words(s: &mut Settle, chain_id: u64, slots: &[[u8; 32]]) -> Result<Vec<[u8; 32]>, i32> {
     s.live.usable(&mut s.rpc, chain_id, Contract::Escrow)?;
     let pin = deployed(chain_id, Contract::Escrow).map_err(|_| ENOENT)?;
-    let at = anchor(&mut s.rpc, chain_id)?;
+    let at = anchor(s, chain_id)?;
     proven(&mut s.rpc, chain_id, &at, &pin, slots)
 }

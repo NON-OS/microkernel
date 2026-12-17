@@ -14,42 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What settle believes of a block and of storage, checked rather than
-//! taken: a header is believed only when it hashes to the hash the answer
-//! names, and its state root is read from those hashed bytes; a storage
-//! word only when its proof walks from that root. No network here, so the
-//! host proofs mount this file as it is.
+//! What settle believes of storage, checked rather than taken: a word only
+//! when its proof walks from a state root settle already holds. No network
+//! here, so the host proofs mount this file as it is.
 
 use alloc::vec::Vec;
 
-use nonos_eth_proof::{account, list_items, single, storage, Account, Item};
-use nonos_eth_rpc::{header_rlp, objects, parse_block, parse_proof};
+use nonos_eth_proof::{account, storage, Account};
+use nonos_eth_rpc::{objects, parse_proof};
 use nonos_settle_proto::{ENOENT, EPROTO};
-
-/// A header field index: the state root is field 3.
-const STATE_ROOT: usize = 3;
 
 /// The object a JSON-RPC answer holds under "result".
 pub fn result_object(resp: &[u8]) -> Option<&[u8]> {
     let pat = b"\"result\":";
     let at = resp.windows(pat.len()).position(|w| w == pat)?.checked_add(pat.len())?;
     objects(resp.get(at..)?).into_iter().next()
-}
-
-/// The hash and state root of the header in `obj`, a block answer that must
-/// be block `number`.
-pub fn header_root(obj: &[u8], number: u64) -> Result<([u8; 32], [u8; 32]), i32> {
-    let rlp = header_rlp(obj).ok_or(EPROTO)?;
-    let hash = nonos_eth_proof::keccak(&rlp);
-    match parse_block(obj) {
-        Some((n, named)) if n == number && named == hash => {}
-        _ => return Err(EPROTO),
-    }
-    let list = single(&rlp).map_err(|_| EPROTO)?;
-    let mut fields = [Item::EMPTY; 32];
-    list_items(list.body, &mut fields).map_err(|_| EPROTO)?;
-    let root = fields.get(STATE_ROOT).filter(|f| !f.list).ok_or(EPROTO)?;
-    Ok((hash, root.body.try_into().map_err(|_| EPROTO)?))
 }
 
 /// The code hash of `at` and its words at `slots`, from an eth_getProof

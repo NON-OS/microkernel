@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod beacon;
 mod hosts;
 mod https;
 mod io;
@@ -21,6 +22,7 @@ mod post;
 mod rpc;
 mod rpc_second;
 
+pub use beacon::{beacon_get, BEACON_HOSTS};
 pub use https::get;
 pub use post::post_to;
 pub use rpc::Rpc;
