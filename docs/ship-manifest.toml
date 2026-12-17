@@ -138,6 +138,12 @@ ship = true
 reason = "Release notes, known issues and upgrade notes for the version on the image."
 
 [[section]]
+dir = "code-map"
+title = "Code map"
+ship = true
+reason = "Where each part of the tree lives and how big it is, for a reader about to change it."
+
+[[section]]
 dir = "internals"
 title = "Internals"
 ship = false
