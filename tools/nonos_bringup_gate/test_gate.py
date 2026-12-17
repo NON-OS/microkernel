@@ -18,15 +18,10 @@ them (src/hardware/boot_census/rule.rs; the same strings hwreport_proofs
 reads back). Run with python3 -m unittest
 discover -s tools/nonos_bringup_gate -t tools."""
 
-import os
 import unittest
 
 from nonos_bringup_gate.gate import LAPTOP, boot_faults, run_faults, trace_faults
 from nonos_bringup_gate.census import read
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-# A recorded q35 boot of 0.9.3, from before the census existed.
-RECORDED = os.path.join(HERE, "..", "..", "docs", "release-evidence", "0.9.3", "wallet-no-tpm-kvm", "serial.log")
 
 GREEN = """\
 [CENSUS] taken 4120 ms after init's spawns
@@ -71,11 +66,9 @@ def boot(i, text):
 
 
 class Census(unittest.TestCase):
-    def test_a_recorded_boot_from_before_the_census_fails(self):
-        with open(RECORDED, encoding="utf-8", errors="replace") as fh:
-            text = fh.read()
-        faults = boot_faults(read("recorded", text))
-        self.assertEqual(faults, ["recorded: no [CENSUS] summary line"])
+    def test_a_boot_from_before_the_census_fails(self):
+        faults = boot_faults(read("before", BEFORE))
+        self.assertEqual(faults, ["before: no [CENSUS] summary line"])
 
     def test_a_green_laptop_boot_passes(self):
         self.assertEqual(boot_faults(read("b", GREEN), LAPTOP), [])
