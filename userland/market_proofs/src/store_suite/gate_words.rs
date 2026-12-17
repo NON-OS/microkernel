@@ -21,12 +21,13 @@
 use nonos_market_proto::{BondCode, GATES};
 use nonos_toolkit::widgets::text::{truncate, width};
 
+use crate::store::gate_by::By;
 use crate::store::gate_words::{bond_said, said, FAILED, PASSED};
 use crate::store::ui::metrics::metrics;
 use crate::store::verdict::BOND_GATE;
 
 fn words(gate: usize, pass: bool, bond: BondCode) -> &'static str {
-    core::str::from_utf8(said(gate, pass, bond, false)).unwrap()
+    core::str::from_utf8(said(gate, pass, bond, By::Operator)).unwrap()
 }
 
 #[test]

@@ -73,10 +73,10 @@ Each release must then pass eleven gates. The first six hold for every release, 
 
 | Gate | Passes when | Passing, the window says | Failing, the window says |
 |---|---|---|---|
-| `index signature` | The signature of the operator over the catalogue verifies. | The marketplace operator signed the catalogue | The catalogue signature did not verify |
+| `index signature` | The signature of the operator over the catalogue verifies, or, for a community listing, the chain lists the release (below). | The marketplace operator signed the catalogue | The catalogue signature did not verify |
 | `package present` | The release names a package URL, a package hash and a manifest hash. | It names a package and its hashes | It names no package to fetch |
 | `publisher signature` | The release publisher signature verifies. | The publisher signed this release | The publisher signature did not verify |
-| `operator validation` | The operator marked the release validated. | The operator validated this release | The operator has not validated this release |
+| `operator validation` | The operator marked the release validated, or, for a community listing, bonded machines reproduced it (below). | The operator validated this release | The operator has not validated this release |
 | `architecture` | The release runs on `x86_64-nonos` or `x86_64-linux`, and needs kernel ABI 1 at most. | It runs on this kind of machine | It is built for another kind of machine |
 | `attestation` | The release carries a proof trailer hash, or it is a `linux.` listing for `x86_64-linux`, whose proof this machine makes after it has checked the bytes. | It carries a proof the system accepts | It carries no proof the system accepts |
 | `commerce` | The listing is free, or the publisher signed the release and publisher and payee both confirm its price and payee. | It is free, or publisher and payee signed it | Publisher and payee have not both signed it |
@@ -88,6 +88,8 @@ Each release must then pass eleven gates. The first six hold for every release, 
 A bond that fails says why: it is for another payee or publisher key, not active, too small, too small for its escrow price, not bought yet, or its listing on chain differs from the one shown. When the pane is too short for every row, the failing gates come first and a last line counts the rest.
 
 A listing published on this machine, of a developer key the person trusted, names `this machine` as its validator, so its two operator gates read in its own words: `index signature` says `Published and signed on this machine` and `operator validation` says `You trusted this developer key on this machine`. Its proof gate passes only when the release names the start tag of its build as proof anchor 1, and then says `Proved by this machine at build, not portable`: the kernel checks that tag at every start, and the listing never installs on another machine. Every other row, and every failing row, reads as above.
+
+A community listing nobody vouched for on this machine passes those two gates from the chain alone, with no operator and no trust prompt. `index signature` passes when settle proves, from a storage proof against a verified head, that the NoxListingRegistry row of the release holds its release hash, was published and is not withdrawn: only a bonded machine can write that row, and the listing id it is filed under is derived from the publisher key. `operator validation` passes when, on top of that, NoxReleaseRegistry says bonded machines reproduced the package from the source the release anchors. The two rows then say `Its registry row on chain is proven to hold it` and `Bonded machines reproduced it from its source`, and, failing, `No proven registry row on chain holds it yet` and `Bonded machines have not reproduced it yet`. The registry is deployed on no public chain in this release, so a community listing passes these gates only on the local test chain.
 
 The card of such a listing has a `Developer key` row: the BLAKE3-256 id of the key that signed it, 64 lowercase hex digits in groups of four, the same id the trust prompt names, so the two can be compared digit for digit.
 

@@ -22,6 +22,7 @@ use alloc::vec::Vec;
 use nonos_market_proto::installed_line;
 
 use super::headline_failed::with_detail;
+use crate::store::gate_by::By;
 use crate::store::listing::Listing;
 use crate::store::market::Readiness;
 use crate::store::next_step::refused_uninstall;
@@ -43,8 +44,9 @@ pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<
         Verdict::Checking | Verdict::Blocked => Tone::Danger,
     };
     /* A blocked listing says which gate stopped it. */
+    let by = By::of(&listing.id, listing.known.vouched);
     let said = match v {
-        Verdict::Checking | Verdict::Blocked => reason(r, checking).unwrap_or(v.sentence()),
+        Verdict::Checking | Verdict::Blocked => reason(r, checking, by).unwrap_or(v.sentence()),
         _ => v.sentence(),
     };
     /*
