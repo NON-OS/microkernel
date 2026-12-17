@@ -4,7 +4,7 @@
 on the local chain of the `--dev-chain` lane (chain 31337,
 `tools/nonos_qemu/dev_chain.py`). At boot it waits for `nox_settle` to answer
 HEALTHCHECK, then asks one READ of each contract of the view table of
-`userland/settle_proto/src/views.rs`, then the three views `nox_settle`
+`userland/settle_proto/src/views.rs`, then the four views `nox_settle`
 proves from storage (`userland/capsule_nox_settle/src/handlers/proven.rs`),
 prints each result on the serial line and exits. It serves nothing on its
 port.
@@ -20,10 +20,10 @@ state root of the anchor block to a record nobody wrote, shown absent.
 
 Each line starts with `[NOX-PROBE]`:
 
-- `start: chain 31337, 13 contracts`.
+- `start: chain 31337, 14 contracts`.
 - `pin held: <contract> (view <id>, <n> words)` for each READ answered.
 - `refused: <contract> (view <id>): status <s>` for each READ refused.
-- `done: <k> of 13 read with their pins held`, then it exits 0.
+- `done: <k> of 14 read with their pins held`, then it exits 0.
 
 It says `done: nox_settle did not answer` and exits 2 when `nox_settle` does
 not answer HEALTHCHECK within ten minutes.
@@ -45,6 +45,7 @@ not answer HEALTHCHECK within ten minutes.
 | escrow, proven | `orderOf(0)` |
 | escrow, proven | `credit(0)` |
 | listing registry, proven | `releaseOf(0, 0)` |
+| release registry, proven | `reproduced(0, 0)` |
 
 The jury, the proof bounty, the deposit forwarder, the quote check and the
 verifier have no view in the table: no OS component reads them, so the probe

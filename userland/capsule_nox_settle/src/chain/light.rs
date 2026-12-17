@@ -41,6 +41,7 @@ pub struct Head {
     pub slot: u64,
     pub number: u64,
     pub state_root: [u8; 32],
+    pub timestamp: u64,
 }
 
 /// The newest head any of `hosts` beacon hosts shows signed, the store
@@ -82,6 +83,7 @@ fn head_from(
                 slot: h.beacon.slot,
                 number: h.execution.block_number,
                 state_root: h.execution.state_root,
+                timestamp: h.execution.timestamp,
             },
             Err(LightError::Period) => {
                 catch_up(store, host, fetch)?;

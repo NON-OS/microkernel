@@ -46,9 +46,10 @@ A route that is down answers ENETDOWN. One RPC host is asked per chain, the
 list of the wallet; a failure moves to the next, and a host swapped in must
 first answer eth_chainId with the chain id. CHANNEL_STATE reads `settled` from
 a second host as well and answers EIO when the two disagree, and so does READ
-for the views `settle_proto` `TWO_HOSTS` names: reproduced and claimOf of the
-release registry. orderOf and credit of the escrow, and releaseOf of the
-listing registry, are read from storage, not eth_call, at an anchor block. On
+for claimOf of the release registry. orderOf and credit of the escrow,
+releaseOf of the listing registry and reproduced of the release registry are
+read from storage, not eth_call, at an anchor block; reproduced is recomputed
+from the proven claim and the time of that block (`src/chain/reproduced.rs`). On
 mainnet the anchor is the execution block of a beacon head the sync committee
 signed (nonos_beacon_light): from a checkpoint root built into settle (the
 finalized block at slot 15891840), each beacon host in `net/beacon.rs` is

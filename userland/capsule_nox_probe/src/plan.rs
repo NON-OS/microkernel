@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the probe reads: one view of each contract of the view table of
-//! settle_proto, on the local chain, then the three views settle proves
+//! settle_proto, on the local chain, then the four views settle proves
 //! from storage rather than eth_call. A view without arguments where the
 //! contract has one; otherwise zero words, a record nobody wrote, which a
 //! storage proof must show absent.
@@ -34,7 +34,7 @@ const fn p(name: &'static str, view: u16, args: usize, one_at: Option<usize>) ->
 }
 
 /// Every contract settle_proto names, once, then the proven views.
-pub(crate) const PROBES: [Probe; 13] = [
+pub(crate) const PROBES: [Probe; 14] = [
     p("token", 5, 0, None),
     p("settlement", 16, 0, None),
     p("escrow", 23, 0, None),
@@ -48,6 +48,7 @@ pub(crate) const PROBES: [Probe; 13] = [
     p("escrow order, proven", 20, 1, None),
     p("escrow credit, proven", 22, 1, None),
     p("listing row, proven", 40, 2, None),
+    p("reproduced, proven", 90, 2, None),
 ];
 
 impl Probe {

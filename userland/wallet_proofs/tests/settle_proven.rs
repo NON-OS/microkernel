@@ -27,7 +27,7 @@ mod header_check;
 #[path = "../../capsule_nox_settle/src/chain/proof_check.rs"]
 mod proof_check;
 
-use header_check::header_root;
+use header_check::{header_root, Header};
 use nonos_settle_proto::EPROTO;
 use proof_check::{order_view, proven_words, result_object};
 
@@ -71,7 +71,7 @@ fn slots() -> [[u8; 32]; 2] {
 
 #[test]
 fn the_header_hashes_to_its_block_and_gives_the_state_root() {
-    let (hash, root) = header_root(block(), NUMBER).unwrap();
+    let Header { hash, state_root: root, .. } = header_root(block(), NUMBER).unwrap();
     assert_eq!(hash, word("70bdcbdf7328adecd81110f0016c31b159475b37d16ef089f1664ad0645f24f1"));
     assert_eq!(root, word("321fdfcfa4d7117d0158f4554b4514142cef0d772f8652ea517a9e8d4fe8e5df"));
 }
@@ -85,7 +85,7 @@ fn a_header_of_another_number_or_changed_is_refused() {
 
 #[test]
 fn the_implementation_slot_is_proven_from_the_header() {
-    let (_, root) = header_root(block(), NUMBER).unwrap();
+    let root = header_root(block(), NUMBER).unwrap().state_root;
     let (code, words) = proven_words(PROOF.as_bytes(), &root, &nox(), &slots()).unwrap();
     assert_eq!(words, vec![word("961df76e76c4455fb7580a5e0330f03e4c07d409"), [0; 32]]);
     assert_eq!(code, word("864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"));
@@ -93,7 +93,7 @@ fn the_implementation_slot_is_proven_from_the_header() {
 
 #[test]
 fn a_proof_against_another_root_or_for_another_slot_is_refused() {
-    let (_, mut root) = header_root(block(), NUMBER).unwrap();
+    let mut root = header_root(block(), NUMBER).unwrap().state_root;
     let [implementation, unset] = slots();
     assert_eq!(
         proven_words(PROOF.as_bytes(), &root, &nox(), &[unset, implementation]),
@@ -105,7 +105,7 @@ fn a_proof_against_another_root_or_for_another_slot_is_refused() {
 
 #[test]
 fn a_changed_node_is_refused_never_read_as_zero() {
-    let (_, root) = header_root(block(), NUMBER).unwrap();
+    let root = header_root(block(), NUMBER).unwrap().state_root;
     let at = PROOF.find("\"proof\":[\"0x").unwrap() + 20;
     let flipped = if &PROOF[at..at + 1] == "a" { "b" } else { "a" };
     let changed = format!("{}{}{}", &PROOF[..at], flipped, &PROOF[at + 1..]);
@@ -114,7 +114,7 @@ fn a_changed_node_is_refused_never_read_as_zero() {
 
 #[test]
 fn the_proof_of_one_address_is_refused_for_another() {
-    let (_, root) = header_root(block(), NUMBER).unwrap();
+    let root = header_root(block(), NUMBER).unwrap().state_root;
     assert_eq!(proven_words(PROOF.as_bytes(), &root, &[0; 20], &slots()), Err(EPROTO));
 }
 
