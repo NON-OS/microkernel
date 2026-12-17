@@ -21,10 +21,13 @@
 use nonos_libc::slice::service::service_lookup_into;
 
 const ADMIN_SERVICE: &[u8] = b"net.admin";
+/// City, the one client that reads the agora mail sealed to the address of
+/// this node.
+const INBOX_SERVICE: &[u8] = b"app.city";
 
 fn owner_pid(service: &[u8]) -> Option<u32> {
     let mut pid: u32 = 0;
-    let rc = service_lookup_into(&service, None, Some(&mut pid));
+    let rc = service_lookup_into(service, None, Some(&mut pid));
     if rc != 0 || pid == 0 {
         return None;
     }
@@ -37,4 +40,10 @@ fn owner_pid(service: &[u8]) -> Option<u32> {
 /// under that name enables these ops with no handler change.
 pub fn admin(sender_pid: u32) -> bool {
     owner_pid(ADMIN_SERVICE) == Some(sender_pid)
+}
+
+/// The inbox (NKA-2026-154 part B): only the process the kernel registered
+/// the City service to at spawn may take it.
+pub fn inbox_reader(sender_pid: u32) -> bool {
+    owner_pid(INBOX_SERVICE) == Some(sender_pid)
 }

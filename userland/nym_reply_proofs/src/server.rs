@@ -19,6 +19,8 @@
 //! the two handlers that bind a session to a destination or to the inbox.
 //! The other handlers and the receive loop stay out.
 
+#[path = "../../capsule_net_nym/src/server/authz.rs"]
+pub mod authz;
 #[path = "../../capsule_net_nym/src/server/link_health/mod.rs"]
 pub mod link_health;
 #[cfg(test)]
