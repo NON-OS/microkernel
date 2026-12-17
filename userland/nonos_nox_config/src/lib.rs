@@ -63,7 +63,9 @@ pub use gas::{
 };
 pub use gas::{BUY_GAS, DISPUTE_GAS, JURY_GAS_MAX, REFUND_GAS, SETTLE_GAS_MAX, TOPUP_GAS};
 pub use hex::{hex20, hex32};
-pub use layout::{OrderMember, ESCROW_CREDIT_SLOT, ESCROW_ORDERS_SLOT};
+pub use layout::{
+    OrderMember, ESCROW_CREDIT_SLOT, ESCROW_ORDERS_SLOT, REGISTRY_RELEASES_SLOT, RELEASE_MEMBERS,
+};
 pub use lookup::{address, deployed, pinned_at};
 pub use offer::{ESCROW_POW_EFFORT, MAX_OFFERS, OFFER_TTL};
 pub use pin_check::pin_matches;
