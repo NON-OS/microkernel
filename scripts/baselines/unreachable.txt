@@ -154,6 +154,11 @@ src/drivers/pci/config/bridge.rs:71 memory_window
 src/drivers/pci/config/config_space.rs:124 set_bar
 src/drivers/pci/config/config_space.rs:156 is_multifunction
 src/drivers/pci/config/config_space.rs:31 from_bdf
+# The PciError kind tests are extracted and proven never to fail in Lean
+# (ModDriversPciError); no PCI path calls them.
+src/drivers/pci/error.rs:69 is_fatal
+src/drivers/pci/error.rs:79 is_security_related
+src/drivers/pci/error.rs:92 is_recoverable
 src/drivers/pci/manager/global.rs:102 count_devices
 src/drivers/pci/manager/global.rs:106 get_pci_stats
 src/drivers/pci/manager/global.rs:34 init_pci
@@ -193,8 +198,6 @@ src/interrupts/safety/context.rs:90 in_interrupt_context
 src/interrupts/stats/query.rs:41 get_stats_tuple
 src/interrupts/timer/hooks.rs:27 set_tick_hook
 src/interrupts/timer/hooks.rs:33 clear_tick_hook
-src/log/dbg_ring/emit.rs:42 dbg_emit_u64
-src/log/dbg_ring/mod.rs:40 dbg_emit_u64
 src/log/helpers.rs:24 debug_simple
 src/log/helpers.rs:29 info_simple
 src/log/helpers.rs:34 warn_simple
@@ -243,6 +246,9 @@ src/memory/paging/tlb/invalidate.rs:41 invalidate_range
 src/memory/paging/tlb/write_protect.rs:48 with_write_protection_disabled
 src/memory/paging/types/mapping.rs:92 is_shared
 src/memory/phys/allocator/random.rs:28 mix64
+# The claim that keeps a reserve is proven in kernel_proofs and has no caller
+# (docs/kernel/frame-allocator.md).
+src/memory/phys/allocator/stretched.rs:62 phys_alloc_contiguous_keeping
 src/memory/phys/error/methods.rs:42 is_fatal
 src/memory/proof/manager/api_info.rs:25 get_capsule_info
 src/memory/proof/manager/api_info.rs:40 get_proof_stats
@@ -318,7 +324,6 @@ src/smp/ipi/operations/call.rs:70 call_on_others
 src/sys/apic/api.rs:37 setup_keyboard_irq
 src/sys/apic/api.rs:49 setup_mouse_irq
 src/sys/apic/vectors.rs:22 irq_to_vector
-src/sys/boot_log/init.rs:51 disable_display
 src/sys/clock/format/date.rs:20 format_date_short
 src/sys/clock/format/date.rs:67 format_date_only
 src/sys/clock/format/time.rs:19 format_time
