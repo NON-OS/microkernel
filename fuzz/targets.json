@@ -335,6 +335,10 @@
       "target": "rpc_reply"
     },
     {
+      "crate": "userland/nonos_eth_proof",
+      "target": "eth_proof"
+    },
+    {
       "crate": "userland/capsule_browser_proofs",
       "target": "css"
     },

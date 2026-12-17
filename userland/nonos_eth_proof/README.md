@@ -58,3 +58,7 @@ cargo build --release -Zbuild-std=core --target ../x86_64-nonos-user.json
 Each check was confirmed to matter by removing it and seeing these tests
 fail: the hash check, the every-node-used rule, the node cap and the path
 match.
+
+Fuzz: `cargo fuzz run eth_proof` in `fuzz/` feeds any root, key and nodes
+to the checker; see [`fuzz/README.md`](fuzz/README.md). The corpus is kept
+in `fuzz/corpus/eth_proof`.

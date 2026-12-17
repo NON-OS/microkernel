@@ -1,0 +1,5 @@
+target/
+corpus/*
+!corpus/eth_proof/
+artifacts/
+coverage/

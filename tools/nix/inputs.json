@@ -5108,6 +5108,7 @@
  "userland/capsule_nox_settle": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_eth_proof/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_chunks/fuzz",
    "userland/nonos_nox_meter/fuzz",
@@ -10647,7 +10648,9 @@
   "signed": []
  },
  "userland/nonos_eth_proof": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_proof/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_eth_proof"
@@ -14987,6 +14990,7 @@
   "exclude": [
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_eth_proof/fuzz",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_nox_chunks/fuzz",
    "userland/settle_proto/fuzz",
