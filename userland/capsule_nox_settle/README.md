@@ -46,8 +46,14 @@ Direct. A route that is down answers ENETDOWN. One RPC host is asked per
 chain, the list of the wallet; a failure moves to the next, and a host swapped
 in must first answer eth_chainId with the chain id. CHANNEL_STATE reads
 `settled` from a second host as well and answers EIO when the two disagree,
-and so does READ for the views `settle_proto` `TWO_HOSTS` names: orderOf and
-credit of the escrow, reproduced and claimOf of the release registry.
+and so does READ for the views `settle_proto` `TWO_HOSTS` names: credit of
+the escrow, reproduced and claimOf of the release registry.
+orderOf is read from storage, not eth_call. Settle takes the head number, asks
+two hosts for that block, and needs the same hash from both; the header it
+hashes gives the state root. One eth_getProof at that block must then prove
+the escrow account, a code hash equal to the pin, and the four Order words
+against that root. Any broken node, extra node or other slot is EPROTO. A host
+can still refuse to answer, but it cannot change the answer.
 OPENED and PURCHASED take the event a receipt proves only once a second
 host proves the same event: another event or none there is EIO.
 A release is fetched over https with the chain of the host checked, at most 1 MiB,
