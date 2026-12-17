@@ -84,19 +84,19 @@ MARKERS = {
     "models/catalogue.bin": ["nonos-data/models/catalogue.bin"],
 }
 
-# A glob a source names as a string literal: every tracked file or directory
-# it matches, at the depth of the glob, is that the input of the crate (the system-name
-# proof reads the Capsule.mk of every capsule, L61; the app census reads every
-# the source directory of the capsule; the link-symbol proof reads every linker script).
+# A glob a source names as a string literal: every tracked path it matches,
+# at the depth of the glob, is an input of the crate.
 GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/src", "linker*.ld")
 
 # The trust set the seal rewrites as it signs and enrolls. A capsule that read
-# any of it would be rebuilt between its signing and the build of the kernel, and
-# the kernel would embed bytes its signed manifest does not name, which the
-# spawn gate refuses (vfs_pool, which names the trust files of hello for a
-# development seed it does not build here). So the build of no capsule sees it but
-# for what a marker hands it.
+# it would be rebuilt between its signing and the kernel build, which would
+# embed bytes its signed manifest does not name and the spawn gate refuses
+# (vfs_pool names the trust files of hello for a seed it does not build here).
+# So no capsule build sees it but for what a marker hands it.
 TRUST = "nonos-data/trust"
+
+# Crates whose tests walk the path dependencies of another crate at run time.
+WALKS = {"userland/city_proofs": ["userland/capsule_city"]}
 
 SOURCE = (".rs", ".c", ".h", ".S", ".s", ".cc", ".cpp", ".py", ".sh")
 DEP_TABLES = ("dependencies", "dev-dependencies", "build-dependencies")
@@ -202,7 +202,7 @@ def closure(root):
 class Inputs:
     def __init__(self, root):
         self.root = root
-        self.crates = closure(root)
+        self.crates = closure(root).union(*(closure(w) for w in WALKS.get(root, [])))
         self.include = set()
         self.exclude = set()
         self.scanned = set()
