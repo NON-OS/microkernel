@@ -24,7 +24,8 @@ use agent_forge::tree::Change;
 /// What 45-message-board wrote in attempt six of a run, cut down.
 const SERVER: &str =
     "class MessageHandler(BaseHTTPRequestHandler):\n    def do_POST(self):\n        \
-    self.send_response(201)\n";
+    if ok:\n            self.send_response(201)\n        else:\n            \
+    self.send_response(400)\n";
 
 /// Its report, cut down.
 const REPORT: &str = "    def test_validation(srv):\n        port, base = srv\n        \

@@ -27,6 +27,7 @@
 //! read as text, never run.
 
 mod looped;
+mod spelled;
 
 use super::unsent::handler;
 use crate::tree::Change;
@@ -44,6 +45,9 @@ pub fn coded(changes: &[Change], report: &str) -> String {
     for c in changes.iter().filter(|c| c.path.ends_with(".py") && !c.path.starts_with("tests/")) {
         let Some(text) = c.after.as_deref().map(String::from_utf8_lossy) else { continue };
         let lines: Vec<&str> = text.lines().collect();
+        let answered = lines.iter().enumerate().any(|(j, l)| {
+            spelled::may_send(l, want) && handler(&lines, j) == Some(wanted.as_str())
+        });
         for (k, line) in lines.iter().enumerate() {
             let code = line.trim();
             let Some(sent) = code.strip_prefix("self.send_response(") else { continue };
@@ -54,11 +58,18 @@ pub fn coded(changes: &[Change], report: &str) -> String {
             // A line that sends the status alone is right for some request: the
             // cause is what brought this one there (41-kv-store, a store made
             // again for each request, was told to send 200 in place of 404).
-            let advice = match when.is_empty() {
-                true => ", so the cause is what brought the request to it: the branch above \
-                         it or the data that branch reads"
+            // With no line of the method sending the status wanted, no branch
+            // tells this request apart (43-url-shortener sent 201 to every POST
+            // and never 200 to a link asked for again).
+            let advice = match (when.is_empty(), answered) {
+                (true, true) => ", so the cause is what brought the request to it: the branch \
+                                 above it or the data that branch reads"
                     .to_string(),
-                false => format!("{when}. Send {want} where the test wants it"),
+                (true, false) => format!(
+                    ", and no line of {wanted} sends {want}, so no branch answers this request \
+                     as the test wants: add the branch that tells it apart, and send {want} there"
+                ),
+                (false, _) => format!("{when}. Send {want} where the test wants it"),
             };
             out.push_str(&format!(
                 "\nThe test wanted {want} for {method} {route} and was answered {got}. In {}, \

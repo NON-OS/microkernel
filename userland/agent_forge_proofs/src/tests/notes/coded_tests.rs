@@ -51,10 +51,30 @@ fn the_line_that_sent_the_status_got_is_named_with_its_condition() {
     assert_eq!(said.matches("The test wanted").count(), 1, "{said}");
     let held = told(&SHORT.replace("201 if code else 200", "200 if code else 201"), "s.py", FAILED);
     assert!(held.contains("sends 200 when `code` holds."), "{held}");
-    let plain = told(&SHORT.replace("201 if code else 200", "200"), "s.py", FAILED);
+    let plain = SHORT.replace("201 if code else 200", "200");
+    let other = told(&plain.replace("409", "201"), "s.py", FAILED);
     let cause = "`self.send_response(200)` sends 200, so the cause is what brought the request \
                  to it: the branch above it or the data that branch reads.";
-    assert!(plain.contains(cause) && !plain.contains("Send 201"), "{plain}");
+    assert!(other.contains(cause) && !other.contains("Send 201"), "{other}");
+    let none = told(&plain, "s.py", FAILED);
+    let add = "`self.send_response(200)` sends 200, and no line of do_POST sends 201, so no \
+               branch answers this request as the test wants: add the branch that tells it \
+               apart, and send 201 there.";
+    assert!(none.contains(add), "{none}");
+    // Only a method that cannot send the status wanted is told to add a branch.
+    let post = "self.send_response(409)";
+    let get = "GET(self):\n        self.send_response(200";
+    for (from, to, added) in [
+        (get, "GET(self):\n        self.send_response(201", true),
+        (post, "self.send_response(2010)", true),
+        (post, "n = 1201", true),
+        (post, "self._send(201)", false),
+        (post, "self.send_error(gone)", false),
+        (post, "self.send_response(code)", false),
+    ] {
+        let said = told(&plain.replace(from, to), "s.py", FAILED);
+        assert_eq!(said.contains(add), added, "{to}: {said}");
+    }
     let neither = told(&SHORT.replace("201 if code else 200", "201 if a else 202"), "s.py", FAILED);
     assert!(!neither.contains("The test wanted"), "{neither}");
 }
