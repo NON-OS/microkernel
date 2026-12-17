@@ -22,6 +22,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::text;
 
+use crate::store::gate_by::By;
 use crate::store::gate_words::said;
 use crate::store::market::{Readiness, GATES};
 use crate::store::verdict::Verdict;
@@ -37,12 +38,13 @@ const INSTALLED_DROP: u32 = 24;
 /// `bottom`. The verdict itself is the sentence above and the card
 /// button, so it is not repeated here. Each gate is one line in the text
 /// column `left` and `room` describe, in the colour of its verdict. A
-/// release vouched for on this machine says so on the gates its trust met.
+/// release vouched for on this machine, or trusted from the chain, says so
+/// on the gates its trust met.
 pub fn paint(
     fb: &mut PaintBuffer,
     (left, room): (u32, u32),
     span: (i32, i32),
-    (r, vouched): (&Readiness, bool),
+    (r, by): (&Readiness, By),
 ) -> i32 {
     let ((mut top, bottom), m, look) = (span, metrics(), roles());
     if Verdict::of(r) == Verdict::Installed {
@@ -56,7 +58,7 @@ pub fn paint(
     for i in rows {
         let pass = r.gates[i];
         let ink = if pass { look.ok } else { look.danger };
-        let line = text::truncate(as_str(said(i, pass, r.bond, vouched)), room, m.small_px);
+        let line = text::truncate(as_str(said(i, pass, r.bond, by)), room, m.small_px);
         let y = text::centre_top(top.max(0) as u32, row_h, m.small_px);
         text::left(fb, left, y, &line, ink, m.small_px);
         top += row_h as i32;

@@ -16,12 +16,13 @@
 
 //! Each install gate as a sentence, both when it passes and when it fails,
 //! short enough for one gate row of the detail pane. The bond row says what
-//! the market read of the bond, or that it has not read one yet. A release
-//! vouched for on this machine passes the catalogue and validation gates on
-//! the trust of the person, and its rows say so rather than name the operator.
+//! the market read of the bond, or that it has not read one yet. The
+//! catalogue and validation rows name who passed them: the operator, the
+//! person who vouched for the release on this machine, or the chain.
 
 use nonos_market_proto::BondCode;
 
+use super::gate_by::{own, By};
 use super::verdict::BOND_GATE;
 
 /// What each gate before the bond says when it passes, in `GATES` order.
@@ -60,12 +61,8 @@ pub const VOUCHED: [(usize, &[u8]); 3] = [
     (5, b"Proved by this machine at build, not portable"),
 ];
 
-/// The sentence on a gate row. The bond row reads its code, so a bond not
-/// read yet says so rather than reading as a failure. `vouched` is whether
-/// the release shown names this machine as its validator.
-pub fn said(gate: usize, pass: bool, bond: BondCode, vouched: bool) -> &'static [u8] {
-    let local = VOUCHED.iter().find(|(g, _)| pass && vouched && *g == gate);
-    if let Some((_, words)) = local {
+pub fn said(gate: usize, pass: bool, bond: BondCode, by: By) -> &'static [u8] {
+    if let Some(words) = own(by, pass, gate) {
         return words;
     }
     let words = if pass { PASSED } else { FAILED };
@@ -75,7 +72,6 @@ pub fn said(gate: usize, pass: bool, bond: BondCode, vouched: bool) -> &'static 
     }
 }
 
-/// The bond row, by the code the market wrote.
 pub fn bond_said(bond: BondCode) -> &'static [u8] {
     match bond {
         BondCode::NotNeeded => b"It sells nothing that needs a seller bond",

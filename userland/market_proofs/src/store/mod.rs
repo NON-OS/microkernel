@@ -60,6 +60,9 @@ pub mod reasons;
 /* Each install gate in words, as its row in the detail pane says it. */
 #[path = "../../../capsule_app_store/src/store/gate_words.rs"]
 pub mod gate_words;
+/* Who passed the catalogue gates: the operator, this machine or the chain. */
+#[path = "../../../capsule_app_store/src/store/gate_by.rs"]
+pub mod gate_by;
 /* Whether the release shown names this machine as its validator. */
 #[path = "../../../capsule_app_store/src/store/vouched.rs"]
 pub mod vouched;

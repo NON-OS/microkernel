@@ -21,6 +21,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::{roles, Opaque};
 use nonos_toolkit::widgets::text;
 
+use crate::store::gate_by::By;
 use crate::store::state::State;
 use crate::store::tone::Tone;
 
@@ -61,8 +62,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, span: (i
              * Where the gates end, not a guess at their height: a guess once
              * put the measurement on top of the last gate.
              */
-            top = gates::paint(fb, (left, room), (top, bottom), (&r, listing.known.vouched))
-                + drop(AFTER_GATES);
+            let by = By::of(&listing.id, listing.known.vouched);
+            top = gates::paint(fb, (left, room), (top, bottom), (&r, by)) + drop(AFTER_GATES);
         }
         /*
          * Asked and not answered, or the market went quiet before this one

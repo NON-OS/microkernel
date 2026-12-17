@@ -22,6 +22,7 @@
 
 use nonos_market_proto::BondCode;
 
+use super::gate_by::{own, By};
 use super::market::Readiness;
 use super::verdict::BOND_GATE;
 
@@ -46,7 +47,7 @@ const WHY: [&[u8]; 11] = [
 
 /// The sentence of the first failed gate; None when it is ready. `checking`: the
 /// store is still asking again while the market reads the bond.
-pub fn reason(r: &Readiness, checking: bool) -> Option<&'static [u8]> {
+pub fn reason(r: &Readiness, checking: bool, by: By) -> Option<&'static [u8]> {
     if r.install_ready {
         return None;
     }
@@ -54,6 +55,6 @@ pub fn reason(r: &Readiness, checking: bool) -> Option<&'static [u8]> {
     Some(match first {
         BOND_GATE if checking && r.bond == BondCode::Unread => CHECKING,
         BOND_GATE => r.bond.sentence().unwrap_or(BOND_FAILED),
-        i => WHY.get(i).copied()?,
+        i => own(by, false, i).or_else(|| WHY.get(i).copied())?,
     })
 }
