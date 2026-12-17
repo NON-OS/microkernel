@@ -21,7 +21,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf);
     let n = usize::try_from(n).ok()?.min(MAX_DEVICES);
     buf[..n].iter().find_map(|r| {
         let bar = r.bars.first().filter(|b| r.bar_count > 0 && b.kind == BAR_KIND_MMIO)?;
