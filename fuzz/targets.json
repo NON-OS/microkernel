@@ -339,6 +339,10 @@
       "target": "eth_proof"
     },
     {
+      "crate": "userland/nonos_beacon_light",
+      "target": "beacon_json"
+    },
+    {
       "crate": "userland/capsule_browser_proofs",
       "target": "css"
     },
