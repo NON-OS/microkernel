@@ -8,6 +8,11 @@ syscalls. capsule_nox_settle links it.
   eth_sendRawTransaction, eth_getTransactionReceipt, eth_blockNumber, and
   eth_getLogs by one address and one topic0 over a block range
   (`request_logs`). The node never learns which id the reader filters for. Batches by `request_batch`, answers found by `object_for_id`.
+- `request_proof`: eth_getProof of an address and its slots at one block.
+  `parse_proof` reads the answer to its proof nodes and slot keys only,
+  never the values the node writes beside them; nonos_eth_proof checks the
+  nodes against a root. At most 65 nodes of 1024 bytes each
+  ([`tests/proof.rs`](tests/proof.rs)).
 - Answers: `http_answer` reads the HTTP framing strictly (a 200 and a whole
   body, chunks joined); the `parse_*` readers take results; `parse_logs`
   reads a page of logs, drops reorged ones, and refuses the page if any log

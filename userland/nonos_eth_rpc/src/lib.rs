@@ -32,6 +32,7 @@ mod http_answer;
 mod http_body;
 mod http_parts;
 mod http_post;
+mod json_array;
 mod json_scan;
 mod object_id;
 mod parse_call_word;
@@ -52,6 +53,7 @@ mod request_eth_call;
 mod request_fee;
 mod request_logs;
 mod request_nonce;
+mod request_proof;
 mod request_receipt;
 mod request_state;
 mod rlp;
@@ -75,6 +77,9 @@ pub use request_eth_call::{request_eth_call, request_eth_call_at};
 pub use request_fee::{request_fee, request_fee_history};
 pub use request_logs::{block_pages, request_logs, LOG_PAGE_BLOCKS};
 pub use request_nonce::{request_nonce, request_nonce_latest};
+pub use request_proof::{
+    parse_proof, request_proof, Proofs, PROOF_NODES_MAX, PROOF_NODE_BYTES_MAX,
+};
 pub use request_receipt::{request_block_number, request_receipt};
 pub use request_state::{request_code, request_storage};
 pub use rlp::{rlp_list, rlp_string};
