@@ -31,7 +31,7 @@ fn a_4k_frame_is_the_one_the_refusals_named() {
 
 #[test]
 fn both_back_frames_fit_at_4k_beside_the_old_heap() {
-    assert!(SHELL_HEAP >= DEFAULT_HEAP + 2 * FRAME_4K, "{SHELL_HEAP}");
+    const { assert!(SHELL_HEAP >= DEFAULT_HEAP + 2 * FRAME_4K) };
 }
 
 #[test]

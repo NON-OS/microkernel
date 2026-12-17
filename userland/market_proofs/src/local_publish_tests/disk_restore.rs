@@ -36,8 +36,10 @@ fn blobs() -> Vec<(&'static str, Vec<u8>)> {
     ]
 }
 
+type Seen = (String, u64, bool, Vec<bool>, Vec<String>);
+
 /// What a store holds, as far as a client or the readiness gate can tell.
-fn seen(store: &Store) -> Vec<(String, u64, bool, Vec<bool>, Vec<String>)> {
+fn seen(store: &Store) -> Vec<Seen> {
     let row = |a: &crate::market_store::Accepted| {
         let entry = &a.index.entries[0];
         let checks = entry.releases.iter().map(|r| r.validation.validator_id.clone()).collect();
