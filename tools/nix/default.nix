@@ -90,9 +90,6 @@ in
     # bySlugDev whole, for the make lanes; a seal builds devCapsules (image.nix).
     capsules-dev = pkgs.linkFarm "nonos-capsules-dev" (lib.mapAttrsToList (n: v: { name = n; path = v; }) capsules.bySlugDev);
     linux-userland = userland.all;
-    # The llama.cpp side of R4: a Linux KVM guest running the pinned llama.cpp
-    # (tools/nonos_tide_ladder/guest.py boots it).
-    llama-guest = import ./llama-guest.nix { inherit pkgs lib; inherit (userland) llama; };
     busybox = userland.busybox;
     # The STARK verifier for a web page, nox_verify_wasm from NON-OS/STARKs at
     # the commit flake.lock pins: the gates' own verifier, so the verify page,
@@ -139,7 +136,6 @@ in
     rust-nonos-std = capsules.rustStd;
     nonos-rt = capsules.rt;
     nonos-sysroot = capsules.sysroot;
-    nonos-rust-native = import ./rust-native.nix { inherit pkgs; inherit (capsules) sysroot; };
     go-nonos = capsules.goNonos;
     go-std-tests = capsules.goStdTests;
   }
@@ -155,6 +151,13 @@ in
     uboot-qemu-arm64 =
       if pkgs.stdenv.hostPlatform.isAarch64 then pkgs.ubootQemuAarch64
       else pkgs.pkgsCross.aarch64-multiplatform.ubootQemuAarch64;
+  }
+  # A Linux guest kernel and a musl toolchain: neither evaluates on macOS.
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    # The llama.cpp side of R4: a Linux KVM guest running the pinned llama.cpp
+    # (tools/nonos_tide_ladder/guest.py boots it).
+    llama-guest = import ./llama-guest.nix { inherit pkgs lib; inherit (userland) llama; };
+    nonos-rust-native = import ./rust-native.nix { inherit pkgs; inherit (capsules) sysroot; };
   };
 
   inherit checks apps;
