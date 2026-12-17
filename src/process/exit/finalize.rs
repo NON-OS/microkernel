@@ -55,6 +55,10 @@ pub(super) fn finalize_teardown(pid: Pid) {
     crate::process::clear_interrupt_context(pid);
     crate::process::clear_fpu_state(pid);
     crate::process::core::init::reparent_orphans(pid);
+    // Here and not at the zombie state: a CPU may still be charging the
+    // id then, and the next owner of its slot would read that charge.
+    crate::process::scheduler::preemption::proc_ticks::clear(pid);
+    crate::process::accounting::clear(pid);
     let _ = PROCESS_TABLE.terminate_process(pid);
 }
 
@@ -72,7 +76,7 @@ pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessC
     /*
      * The reply endpoint and its inbox go first, and only while this pid
      * still owns the endpoint (services/registry/reply_owner.rs): the name is
-     those of * the capsule, and a relaunch that took it between this call and the
+     * those of the capsule, and a relaunch that took it between this call and the
      * second one, when the tables are freed, would otherwise lose its reply
      * inbox and every answer with it. First, because the per-pid sweep below
      * would drop the endpoint and leave no record of whose the inbox was.

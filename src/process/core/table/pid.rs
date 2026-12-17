@@ -40,6 +40,8 @@ pub fn allocate_tid() -> Option<Pid> {
         Some((pid, next)) => {
             NEXT_PID.store(next, Ordering::SeqCst);
             crate::process::exit::purge_for_new_pid(pid);
+            crate::process::accounting::claim(pid, pid_taken);
+            crate::process::scheduler::preemption::proc_ticks::claim(pid, pid_taken);
             Some(pid)
         }
         None => {
