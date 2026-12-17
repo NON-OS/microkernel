@@ -27,6 +27,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Support/Allocator.h"
 #include "llvm/Support/CommandLine.h"
+#include "llvm/Support/CrashRecoveryContext.h"
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/Support/VirtualFileSystem.h"
 #include "llvm/TargetParser/Host.h"
@@ -69,8 +70,10 @@ int link(const clang::driver::Command &job, char *why, size_t len) {
     return std::snprintf(why, len, "ld.lld cannot run again in this process"), CC_FAIL;
   llvm::SmallVector<const char *, 64> args{"ld.lld"};
   args.append(job.getArguments().begin(), job.getArguments().end());
+  llvm::CrashRecoveryContext::Enable();
   lld::Result r = lld::lldMain(args, llvm::outs(), llvm::errs(),
                                {{lld::Gnu, &lld::elf::link}});
+  llvm::CrashRecoveryContext::Disable();
   lld_can_run = r.canRunAgain;
   if (r.retCode)
     return std::snprintf(why, len, "ld.lld ended with %d", r.retCode), CC_FAIL;
