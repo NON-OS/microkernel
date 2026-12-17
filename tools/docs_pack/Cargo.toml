@@ -8,6 +8,7 @@ description = "Build the Docs app pack from docs/ and docs/ship-manifest.toml"
 
 [package.metadata.nonos]
 test-lane = true
+test-args = "--lib --bins --test nav --test repo"
 
 [lib]
 name = "docs_pack"

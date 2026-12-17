@@ -20,6 +20,7 @@ nonos-shield-prove a B builds on the host; its one test is #[ignore]d (0 passed,
 nonos-sign/tests/artifacts.rs c release the artifacts test reads the capsule ELFs and trust set a seal writes, so it belongs to the seal's verify phase; its test-args leave it out (see nonos-sign/Cargo.toml)
 nonos-verify c release the host run lacked the crate proptest; checks.nix's nonos-verify check runs its clippy and hygiene, never its tests
 stark-attest/crates/stark-core c A the host run could not fetch cc v1.4.4; a member of the stark-attest workspace, with no Cargo.lock of its own
+tools/docs_pack/tests/links.rs c release its links reach source files across the whole checkout, which the proofs lane does not hold; static-tree in checks.nix runs it there
 tools/nonos-pack c C the host run could not fetch blake3 v1.8.6; marked with --workspace it would also run its member core
 tools/nonos-pack/core a C passes on the host (19 passed, 2s); a member of tools/nonos-pack, which runs it with --workspace
 userland/capsule_audio d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
