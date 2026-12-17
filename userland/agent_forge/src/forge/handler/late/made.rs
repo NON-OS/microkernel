@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where a value bound late in a handler is made, and what of the
-//! `__init__` that binds it is to go. Told to delete the late line,
-//! 43-url-shortener wrote the same answer again, byte for byte (attempt
-//! four of a run); told to delete the `__init__` of its handler whole, it
-//! wrote none (attempt four of an earlier run). So an `__init__` that holds
-//! nothing but the call of the base and the late line is named to go whole.
+//! `__init__` that binds it is to go. An `__init__` that holds nothing but
+//! the call of the base and the late line is named to go whole, as the
+//! other notes on a handler `__init__` name it. 43-url-shortener, told
+//! either to delete the late line or the `__init__` whole, wrote the same
+//! answer again in attempt four of two runs, and made the value with the
+//! server only once the larger coder took over in attempt five.
 
 use super::super::super::closed::indent;
 
