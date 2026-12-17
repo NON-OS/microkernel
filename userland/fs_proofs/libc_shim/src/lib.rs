@@ -37,7 +37,7 @@ mod thread;
 pub use clock::mk_uptime_ms;
 pub use crypto::{crypto_decrypt, crypto_encrypt, crypto_random};
 pub use debug::{mk_debug, take_debug_lines};
-pub use drive::{mk_drive_read, mk_time_millis};
+pub use drive::{mk_cap_check, mk_drive_read, mk_getpid, mk_time_millis};
 pub use keeping::{mk_keeping, set_keeping};
 pub use store::{mk_store_read, mk_store_write};
 pub use thread::mk_syscall_raw;

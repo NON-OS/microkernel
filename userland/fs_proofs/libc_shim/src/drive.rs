@@ -17,17 +17,18 @@
 //! The drive read of the kernel for the host (MkDriveRead,
 //! src/syscall/microkernel/drive_read.rs): one package drive image per
 //! test thread, served for role 1 alone, whole sectors and at most 32 KiB a
-//! read, inside the image; EPERM without the drive right (a release
-//! the vfs of the image, CAPSULE_DEV_OPTIONAL_CAPS), ENODEV with no image or another
-//! role, EINVAL off a sector, too long or past the end. And a wall clock a
-//! test sets.
+//! read, inside the image; ENODEV with no image or another role, EINVAL off
+//! a sector, too long or past the end. Without the drive right (the vfs of
+//! a release image, CAPSULE_DEV_OPTIONAL_CAPS) the kernel ends the vfs at
+//! its first read, so a read here panics; MkCapCheck says whether it is
+//! held. And a wall clock a test sets.
 
 use std::cell::{Cell, RefCell};
 
-const EPERM: i64 = -1;
 const ENODEV: i64 = -19;
 const EINVAL: i64 = -22;
 const MAX: usize = 32 * 1024;
+const DRIVE_PACKAGES: u64 = 1 << 48;
 
 thread_local! {
     static DRIVE: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
@@ -40,8 +41,7 @@ pub fn set_drive(image: Option<Vec<u8>>) {
     DRIVE.with(|d| *d.borrow_mut() = image);
 }
 
-/// Whether this thread holds the drive right; without it every read is
-/// EPERM, checked first, as the kernel checks it (drive_read.rs).
+/// Whether this thread holds the drive right.
 pub fn set_drive_right(held: bool) {
     RIGHT.with(|r| r.set(held));
 }
@@ -51,10 +51,17 @@ pub fn flip_drive_byte(at: usize, mask: u8) {
     DRIVE.with(|d| d.borrow_mut().as_mut().map(|img| img[at] ^= mask));
 }
 
+pub fn mk_getpid() -> u32 {
+    1
+}
+
+/// MkCapCheck: DrivePackages as the drive right is set, no other bit.
+pub fn mk_cap_check(_pid: u32, mask: u64) -> bool {
+    mask == DRIVE_PACKAGES && RIGHT.with(Cell::get)
+}
+
 pub fn mk_drive_read(role: u64, lba: u64, buf: &mut [u8]) -> i64 {
-    if !RIGHT.with(Cell::get) {
-        return EPERM;
-    }
+    assert!(RIGHT.with(Cell::get), "MkDriveRead without DrivePackages: the kernel ends the vfs");
     if buf.is_empty() || buf.len() % 512 != 0 || buf.len() > MAX {
         return EINVAL;
     }

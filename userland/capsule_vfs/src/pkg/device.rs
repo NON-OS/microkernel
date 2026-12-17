@@ -25,6 +25,9 @@ use nonos_pkg_drive::Error;
 /// The packages role, as the drive header and the kernel number it.
 pub const ROLE_PACKAGES: u64 = 1;
 
+/// DrivePackages, as abi/caps.toml numbers it.
+pub const DRIVE_PACKAGES: u64 = 1 << 48;
+
 pub struct DriveSectors;
 
 impl Sectors for DriveSectors {

@@ -27,6 +27,7 @@ use alloc::vec::Vec;
 
 use nonos_dev::{layout, run_refused, start_blob, ARGV_MAX};
 use nonos_libc::slice::spawn::{proc_spawn, Signed};
+use nonos_libc::{mk_cap_check, mk_getpid};
 
 use super::super::fs::{abspath, pid};
 use super::app::{file, manifest, PROGRAM_MAX};
@@ -36,6 +37,16 @@ use crate::term::state::State;
 /// The child stdout a pipe this Terminal reads, stderr with it, stdin a
 /// pipe it feeds (the kernel process::stdio_route).
 const ROUTE: u32 = 1;
+
+/// ProcessSpawn, as abi/caps.toml numbers it.
+const PROCESS_SPAWN: u64 = 1 << 44;
+
+/// Whether this Terminal holds ProcessSpawn. A release seal leaves it out of
+/// the manifest, and a call outside the manifest ends the capsule, so it is
+/// asked first (MkCapCheck is ungated).
+pub(super) fn holds_spawn() -> bool {
+    mk_cap_check(mk_getpid(), PROCESS_SPAWN)
+}
 
 /// The local build pid, or the line saying why it was not started.
 pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
@@ -62,6 +73,9 @@ pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
     // The local form: no certificate, the file root where the manifest goes,
     // the start tag where the trailer goes.
     let program = Signed { elf: &elf, cert: &[], manifest: &root, trailer: &tag };
+    if !holds_spawn() {
+        return Err(run_refused(name, -1));
+    }
     match proc_spawn(&program, caps, &blob, ROUTE) {
         pid if pid > 0 => Ok(pid as u32),
         rc => Err(run_refused(name, rc)),

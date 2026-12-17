@@ -24,7 +24,7 @@ use nonos_pkg_drive::mount::Mount;
 use nonos_pkg_drive::reader::{Drive, Sectors};
 use nonos_pkg_drive::Header;
 
-use super::device::DriveSectors;
+use super::device::{DriveSectors, DRIVE_PACKAGES};
 use super::{State, CACHE_BYTES};
 
 const RETRY_MS: u64 = 1000;
@@ -46,6 +46,11 @@ impl State {
 }
 
 fn attach() -> Option<Mount<DriveSectors>> {
+    // Only a development seal puts DrivePackages in the vfs manifest, and a
+    // call outside the manifest ends the capsule: asked first, no /pkg without.
+    if !nonos_libc::mk_cap_check(nonos_libc::mk_getpid(), DRIVE_PACKAGES) {
+        return None;
+    }
     let mut block = vec![0u8; HEADER_BYTES];
     DriveSectors.read(0, &mut block).ok()?;
     let header = Header::parse(&block).ok()?;
