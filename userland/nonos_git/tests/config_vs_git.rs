@@ -68,7 +68,7 @@ const HEADERS: [&str; 9] = [
 ];
 const KEYS: [&str; 6] = ["name", "Name", "email", "EMAIL", "bare", "x-y"];
 const VALUES: [&str; 25] = [
-    "Ada Lovelace",
+    "Ada\tLovelace",
     "  Ada  ",
     "\"  quoted spaces  \"",
     "a # comment",

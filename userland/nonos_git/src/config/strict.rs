@@ -159,8 +159,8 @@ fn header(s: &str) -> Option<((String, Option<String>), &str)> {
 }
 
 /// A raw value after its `=`: unquoted, unescaped, comment cut, and
-/// unquoted whitespace at either end dropped and any inside turned to
-/// spaces, as git's `parse_value`.
+/// unquoted whitespace at either end dropped and any inside kept as it is,
+/// as `parse_value` of git 2.48 on.
 fn value(raw: &str) -> Option<String> {
     let mut out = String::new();
     let mut quoted = false;
@@ -170,9 +170,8 @@ fn value(raw: &str) -> Option<String> {
     let mut chars = raw.chars();
     while let Some(c) = chars.next() {
         if !quoted && blank(c) {
-            // Each unquoted blank inside a value is kept as one space.
             if started {
-                pending.push(' ');
+                pending.push(c);
             }
             continue;
         }
@@ -215,7 +214,8 @@ pub fn get(text: &str, section: &str, key: &str) -> Result<Option<Entry>, Config
 /// `value` as git writes it: quoted when it has whitespace at either end, a
 /// comment character or a carriage return, with `\`, `"`, newline, tab and backspace escaped.
 pub fn quote(value: &str) -> String {
-    // A carriage return anywhere is quoted too: unquoted, it reads as a space.
+    // A carriage return anywhere is quoted too: git before 2.48 reads an
+    // unquoted one as a space.
     let needs =
         value.starts_with(blank) || value.ends_with(blank) || value.contains(['#', ';', '\r']);
     let mut out = String::new();
