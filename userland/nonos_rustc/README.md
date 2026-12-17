@@ -66,7 +66,8 @@ and 68 trapping functions, each the one of that name in the NONOS C library.
 | `librustc_driver.so` | cannot be: a static host has no shared objects, and the crate built only as a dylib is dropped under `crt-static` musl, so the patch adds `rlib` |
 | proc-macro crates | cannot be: the target has no dynamic linking, and rustc drops the crate type (`dropping unsupported crate type proc-macro`, `test/std_proof.sh` step 3) |
 | codegen backends as plugins, `-Zcodegen-backend=path` | cannot be: NONOS has no dlopen |
-| cargo, rust-lld | static PIEs on the NONOS C library and libc++, checked by `tools/nonos-native-check` |
+| cargo | linked into rustc-test as a library ([`cargo.md`](cargo.md)), not carried |
+| rust-lld | a static PIE on the NONOS C library and libc++, checked by `tools/nonos-native-check` |
 | zlib, zstd, libxml2 in LLVM | left out (`tools/nonos_rustc/bootstrap.py`): the NONOS sysroot has none |
 | LLVM tools, utils, examples, tests, docs, libLTO, libRemarks, LLVMgold, libLLVM | not built (`tools/nonos_rustc/lean.py`): 111 cmake keys off in `llvm.build-config`, each tool of the source but llvm-config among them; LLVM gives only its static libraries, llvm-config and llvm-tblgen |
 | libgit2, libcurl, libssh2, OpenSSL in cargo | built in from their vendored C sources with nonos-cc (`cargo-native-static`); never used, as cargo runs `--offline --locked` |
@@ -91,7 +92,7 @@ network capability.
 ## Starting what was built
 
 What rustc-test starts, what cargo in it sees and what a command meets
-before rustc runs, and the mode of the carried programs:
+before rustc runs, and the mode of the carried program:
 [`cargo.md`](cargo.md).
 
 ## Proved here

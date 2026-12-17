@@ -111,7 +111,7 @@ RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/r
 bash "$CHECK" program x86_64 "$OUT/rustc-test.full" "$MUSL" > "$OUT/rustc-test.native" || fail "rustc-test is not native"
 llvm-strip -o "$OUT/bin/rustc-test" "$OUT/rustc-test.full"
 rc=0
-py nonos_rustc size "$ROOT" rustc-test="$OUT/bin/rustc-test" cargo="$OUT/rust/bin/cargo" \
+py nonos_rustc size "$ROOT" rustc-test="$OUT/bin/rustc-test" \
 	rust-lld="$OUT/rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld" > "$OUT/sizes.txt" || rc=$?
 [ "$rc" = 0 ] || [ "$rc" = 3 ] || fail "sizes not measured"
 cat "$OUT/sizes.txt" "$OUT/rust.native" "$OUT/rustc-test.native"
