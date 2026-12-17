@@ -2350,9 +2350,9 @@
     "nonos-tool-capsules",
     "nonos-dev-attest",
     "nonos-capsule-attack",
+    "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-capsule-nox-settle",
     "nonos-dev-twin"
    ],
    "name": "selftest-dev",
@@ -2450,9 +2450,9 @@
     "nonos-tool-capsules",
     "nonos-dev-attest",
     "nonos-capsule-attack",
+    "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-capsule-nox-settle",
     "nonos-dev-twin"
    ],
    "name": "selftest",
