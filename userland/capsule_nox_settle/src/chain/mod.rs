@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod anchor;
 mod call;
 mod call_one;
 mod channel;
@@ -23,13 +24,16 @@ mod flags;
 mod head;
 mod live;
 mod live_fresh;
+mod proof_check;
 mod read_pins;
 mod times;
 mod words;
 
+pub use anchor::{anchor, proven};
 pub use call::{eth_calls, eth_calls_at};
 pub use call_one::eth_call;
 pub use channel::channel_of;
 pub use head::head;
 pub use live::Live;
+pub use proof_check::order_view;
 pub use words::{word_bool, word_u128};

@@ -322,6 +322,7 @@ dependencies = [
 name = "nonos_capsule_nox_settle"
 version = "0.1.0"
 dependencies = [
+ "nonos_eth_proof",
  "nonos_eth_rpc",
  "nonos_marketplace_abi",
  "nonos_nox_config",
@@ -337,6 +338,13 @@ dependencies = [
 [[package]]
 name = "nonos_equix"
 version = "0.1.0"
+
+[[package]]
+name = "nonos_eth_proof"
+version = "0.1.0"
+dependencies = [
+ "sha3",
+]
 
 [[package]]
 name = "nonos_eth_rpc"

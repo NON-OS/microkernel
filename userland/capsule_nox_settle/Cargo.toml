@@ -31,6 +31,7 @@ devnet = ["nonos_nox_config/devnet", "nonos_route_link/devnet", "nonos_tls/devne
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_eth_proof = { path = "../nonos_eth_proof" }
 nonos_eth_rpc = { path = "../nonos_eth_rpc" }
 nonos_nox_config = { path = "../nonos_nox_config" }
 # A release document decoded, and its v3 signing form hashed (FETCH).

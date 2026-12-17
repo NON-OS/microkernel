@@ -26,6 +26,7 @@ mod head;
 mod intent;
 mod listing;
 mod opened;
+mod order_proven;
 mod purchased;
 mod read;
 mod settle_now;
