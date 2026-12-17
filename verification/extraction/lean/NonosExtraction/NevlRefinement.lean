@@ -12,6 +12,7 @@ userland/nonos_eventlog (abi/event_log.md §1): the same files the City reads
 every log with, mounted by path into verification/extraction/nevl.
 -/
 
+import NonosExtraction.Nevl
 import NonosExtraction.NevlCursor
 
 open Aeneas Aeneas.Std Result

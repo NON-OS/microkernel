@@ -35390,6 +35390,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.Nevl.receipt_decode_reads_what_receipt_encode_wrote",
+  "file": "NonosExtraction/NevlCodecRefinement.lean",
+  "area": "Nevl",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Nevl.record_head_decode_reads_what_record_head_to_bytes_wrote",
+  "file": "NonosExtraction/NevlCodecRefinement.lean",
+  "area": "Nevl",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Nevl.record_head_to_bytes_writes_its_fields",
+  "file": "NonosExtraction/NevlCodecRefinement.lean",
+  "area": "Nevl",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.Nevl.take_enough",
   "file": "NonosExtraction/NevlCursor.lean",
   "area": "Nevl",

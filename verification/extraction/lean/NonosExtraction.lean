@@ -52,3 +52,4 @@ import NonosExtraction.NevlCursor
 import NonosExtraction.NevlRefinement
 import NonosExtraction.NevlRoundTrip
 import NonosExtraction.NevlReceipt
+import NonosExtraction.NevlCodecRefinement

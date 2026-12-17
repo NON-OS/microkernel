@@ -72,10 +72,10 @@
 # and the align crate's boot_align_up and boot_align_down went with its
 # helpers. With the modules regenerated for this source, measured on
 # the tree that holds both: 1039 to 1019 proven, 479 to 473 substantive.
-FLOOR = 1019
+FLOOR = 1040
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 473
+SUBSTANTIVE_FLOOR = 555
