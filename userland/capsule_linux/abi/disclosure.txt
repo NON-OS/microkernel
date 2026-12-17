@@ -238,3 +238,25 @@ setfsgid | 0, the id already held | a fixed identity, the same on every install
 getpriority | the nice value set for a process of the family | its own state; no process outside the family is named
 setpriority | success or refusal of a nice value for a process of the family | its own state; no process outside the family is named
 personality | PER_LINUX, the only persona served | the same on every install
+getdents | as getdents64 | as open
+sched_rr_get_interval | a 100 ms slice for its own threads, ESRCH for any other | a constant
+setrlimit | as prlimit64 | constants
+readahead | nothing; no byte is fetched | none
+restart_syscall | EINTR | a constant
+sched_setattr | success or refusal of a nice value for a process of the family; real-time policies refused | as setpriority
+sched_getattr | a normal policy and the nice value of a process of the family | as getpriority
+ioprio_set | success or refusal of an I/O priority for a process of the family | its own state; no process outside the family is named
+ioprio_get | the best I/O priority among the named processes of the family | as ioprio_set
+migrate_pages | 0 pages left for its own pages onto node 0, EPERM otherwise | its own state, and the one node getcpu names
+futimesat | as utimes | as utimensat
+sync_file_range | as fdatasync, over the whole file | its own data
+execveat | as execve | as execve
+pkey_mprotect | as mprotect for key -1, EINVAL for any other | no key is ever handed out, on any install
+pkey_alloc | ENOSPC, or EINVAL for bad flags | a constant
+pkey_free | EINVAL | a constant
+process_madvise | as madvise, for the process of the family its pidfd names | as pidfd_open
+set_mempolicy_home_node | 0 for node 0 and a whole range, EINVAL otherwise | a constant: one node, the one getcpu names
+fchmodat2 | as fchmodat | as rename
+futex_wake | as futex | its own state
+futex_wait | as futex | its own state
+futex_requeue | as futex | its own state
