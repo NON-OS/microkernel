@@ -16,8 +16,8 @@
 
 //! Every answer reader in nonos_eth_rpc on bytes a node chose: the HTTP
 //! framing, the batch object for an id, quantities, words, hashes, the
-//! receipt and the logs. No reader panics, and what each hands back lies
-//! inside what it was given or is a fixed-size value.
+//! receipt, the logs and the proof nodes. No reader panics, and what each
+//! hands back lies inside what it was given or is a fixed-size value.
 
 #![no_main]
 
@@ -57,4 +57,9 @@ fuzz_target!(|data: &[u8]| {
         assert!(logs.len() <= resp.len(), "more logs than bytes");
     }
     let _ = parse_receipt_logs(resp);
+    if let Some(p) = parse_proof(resp, usize::from(pick % 4)) {
+        assert!(p.account.len() <= PROOF_NODES_MAX && p.storage.len() <= usize::from(pick % 4));
+        let mut all = p.storage.iter().flat_map(|(_, n)| n).chain(&p.account);
+        assert!(all.all(|n| n.len() <= PROOF_NODE_BYTES_MAX && n.len() <= resp.len()));
+    }
 });
