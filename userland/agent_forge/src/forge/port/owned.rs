@@ -21,11 +21,13 @@
 //! (benchmark project 48-notes-api, attempt two of a later run, which was
 //! told instead that self.server starts again on every request; attempt
 //! five of a third run set it with its type named, and attempt six was
-//! told only the AttributeError the server then raised). Data the
-//! __init__ sets on self after that of its base comes too late, as the base
-//! has answered the request by then (41-kv-store, attempts five and six of
-//! a later run, which were told nothing). The files of the coder are read
-//! as text, never run.
+//! told only the AttributeError the server then raised). The note says to
+//! delete that __init__: told to rewrite it, 43-url-shortener rewrote it
+//! wrong in three attempts running, with its data already on the server.
+//! Data the __init__ sets on self after that of its base comes too late,
+//! as the base has answered the request by then (41-kv-store, attempts
+//! five and six of a later run, which were told nothing). The files of the
+//! coder are read as text, never run.
 
 use super::super::closed::indent;
 use super::super::handler::{assigned, handler};
@@ -70,8 +72,8 @@ pub fn owned(changes: &[Change]) -> String {
                     "\nIn {}, line {}: the __init__ of {name} sets self.server itself. The \
                      server makes each handler as {name}(request, client_address, server), and \
                      the __init__ of its base sets self.server from the third and answers the \
-                     request. Take (self, *args, **kwargs), pass them on to the __init__ of the \
-                     base, and set no self.server: keep data on the server where it is made.\n",
+                     request. Delete the __init__ of {name} whole, as the base does all it \
+                     needs, and keep data on the server where it is made.\n",
                     c.path,
                     k + 1
                 ));

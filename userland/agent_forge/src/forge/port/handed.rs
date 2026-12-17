@@ -64,8 +64,8 @@ pub fn handed(changes: &[Change], report: &str) -> String {
                     "\nIn {}, line {n}, `{code}` hands server to the __init__ of the base of \
                      {class} a second time ({TWICE}): the server makes each {class} as \
                      {class}(request, client_address, server), so *args holds the server \
-                     already. Pass on what the server gives and nothing more, as \
-                     super().__init__(*args, **kwargs), and read the data from self.server.\n",
+                     already. Delete the __init__ of {class} whole, as the base does all it \
+                     needs, and read the data from self.server.\n",
                     c.path
                 ));
             }

@@ -116,7 +116,7 @@ fn a_handler_passing_server_on_to_its_base_is_named() {
     let note = told(PASSED, REPORT);
     let want = "In src/todoapi/server.py, line 3, `super().__init__(*args, server=server, \
         **kwargs)` hands server to the __init__ of the base of ShortenerHandler a second time";
-    assert!(note.contains(want), "{note}");
+    assert!(note.contains(want) && note.contains("Delete the __init__ of ShortenerHandler"));
     assert_eq!(note.matches("of the base of").count(), 1, "{note}");
     let report = REPORT.replace("got multiple values for argument 'server'", "boom");
     assert!(!told(PASSED, &report).contains("of the base of"));
