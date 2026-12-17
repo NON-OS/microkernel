@@ -33,7 +33,8 @@ BASELINE = Path("scripts/baselines/unenforced.txt")
 DECOYS = {
     "src/security/decoy.rs": "pub fn verify_decoy() -> bool { true }\n"
     "pub const DECOY_LIMIT: u32 = 4;\n"
-    'fn f() { log("not enforced, would refuse"); }\n',
+    'fn f() { log("not enforced, would refuse"); }\n'
+    "#[cfg(test)]\npub const TEST_ONLY: u32 = 1;\n",
     "src/user.rs": "use crate::security::decoy::verify_decoy;\n",
 }
 WANT = ["src/security/decoy.rs:1 verify_decoy", "src/security/decoy.rs:2 DECOY_LIMIT",

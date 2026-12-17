@@ -45,9 +45,10 @@ def unread_policy(root):
     defs, seen = [], set()
     for rel, lines in sources(root):
         policy = str(rel).startswith(POLICY_TREES)
-        for n, line in enumerate(lines, 1):
+        for n, (prev, line) in enumerate(zip([""] + lines, lines), 1):
             m = POLICY.match(line)
-            if m and policy:
+            # A #[cfg(test)] item is in the host test build alone, no control.
+            if m and policy and prev.strip() != "#[cfg(test)]":
                 defs.append((m.group(1), f"{rel}:{n}"))
             if m or IMPORT.match(line) or COMMENT.match(line) or DEFINITION.match(line):
                 # A definition names itself; its initialiser may still read others.
