@@ -25,7 +25,7 @@ CAPSULE_REQUIRED_CAPS = 0x3C
 
 Network, IPC, Memory and Crypto (nonos_tls draws its randomness through
 Crypto). There is no FileSystem and no key. Service `service:5200:nox_settle`;
-replies go to its own kernel reply endpoint, 0x1_0000_001C (port 5201).
+replies go to its own kernel reply endpoint, 0x1_0000_0024 (port 5201).
 Every argument reaches an RPC host or a URL, so each op answers only its
 callers (settle_proto `callers`, v1.4.7), by which registry names the
 kernel-stamped sender owns: HEALTHCHECK anyone; BROADCAST payment and the
