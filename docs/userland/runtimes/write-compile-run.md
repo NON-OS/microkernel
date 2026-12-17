@@ -100,7 +100,7 @@ The output is on the Terminal and, since the capsule holds Debug, in `serial.log
 
 ## Limits
 
-- C is not compiled on the machine: `nonos dev build` makes a Rust program alone (A4.2 open), and clang on NONOS is row O-R10, open, with no booted run of `cc-test` ([os-apps.md](../../release/0.9.4/os-apps.md#L61 "O-R10")).
+- C is not compiled on the machine: `nonos dev build` makes a Rust program alone (A4.2 open), and clang on NONOS is row O-R10, open, with no booted run of `cc-test` ([os-apps.md](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R10")).
 - No steps file runs a Python script from a file the Editor saved; that step is untested on a booted image. CPython row O-R5 is open.
 - The Editor keeps files in RAM only, so a source written there is gone at power off.
 

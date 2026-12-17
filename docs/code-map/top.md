@@ -15,7 +15,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `assets/` | The badges the top README shows [`README.md:9`](../../README.md#L9 "badges"), and the banner image | 6 | 3,253 | none |
 | `audit/` | The draft security bug bounty policy [`audit/bug-bounty.md:1`](../../audit/bug-bounty.md#L1 "bounty") | 1 | 248 | none |
 | `benchmarks/` | The public benchmark evidence root [`benchmarks/README.md:3`](../../benchmarks/README.md#L3 "This") | 284 | 7,318 | [README](../../benchmarks/README.md) |
-| `docs/` | The documentation tree [`docs/README.md:3`](../../docs/README.md#L3 "private") | 1,258 | 499,979 | [README](../../docs/README.md) |
+| `docs/` | The documentation tree [`docs/README.md:3`](../../docs/README.md#nønos-documentation "private") | 1,258 | 499,979 | [README](../../docs/README.md) |
 | `formal/` | One Lean 4 state machine of the security-critical core, with five properties proven over every reachable state [`formal/README.md:3`](../../formal/README.md#L3 "eKisNonos") | 225 | 132,411 | [README](../../formal/README.md) |
 | `fuzz/` | The list of fuzz targets CI runs; the targets live beside their crates [`fuzz/README.md:3`](../../fuzz/README.md#L3 "fuzz") | 2 | 962 | [README](../../fuzz/README.md) |
 | `mk/` | The make fragments the top Makefile includes: build, image, run, CI [`Makefile:87`](../../Makefile#L87 "include") | 22 | 3,861 | none |

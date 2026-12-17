@@ -38,7 +38,7 @@ a pre-release ([`release.yml:137`](../../.github/workflows/release.yml#L137 "pre
 | 0.9.2 | release notes in nine parts | [0.9.2.md](0.9.2.md), the index; [what is new](0.9.2-what-is-new.md), [networking and privacy](0.9.2-networking-and-privacy.md), [isolation and the kernel](0.9.2-isolation-and-the.md), [supported hardware](0.9.2-supported-hardware.md), [using NONOS](0.9.2-using-nonos.md), [hardware](0.9.2-hardware.md), [security limits](0.9.2-security-limits.md), [building and developing](0.9.2-building-and-developing.md), [upgrade notes](0.9.2-upgrade-notes.md); [changelog](../../CHANGELOG-0.9.2.md) |
 | 0.9.3 | release notes in five parts, with an evidence directory | [0.9.3.md](0.9.3.md), the index; [what is new](0.9.3-what-is-new.md), [supported hardware](0.9.3-supported-hardware.md), [known issues](0.9.3-known-issues.md), [security limits](0.9.3-security-limits.md), [upgrade notes](0.9.3-upgrade-notes.md); [changelog](../../CHANGELOG-0.9.3.md); [evidence](../release-evidence/0.9.3/README.md) |
 | 0.9.3.5 | the source as it landed on main, development state, BETA | [0.9.3.5.md](0.9.3.5.md) |
-| 0.9.4 | pre-release, not yet gated | [release notes](../../.github/RELEASE_NOTES.md); [what is new](0.9.4-what-is-new/README.md), one page per area; [changelog](../../CHANGELOG-0.9.4.md); [evidence](../release-evidence/0.9.4/README.md) |
+| 0.9.4 | pre-release, not yet gated | [release notes](../../.github/RELEASE_NOTES.md); [what is new](0.9.4-what-is-new/README.md), one page per area; [changelog](../../CHANGELOG-0.9.4.md); [evidence](../release-evidence/0.9.4/city-design-shots/README.md) |
 
 ## The 0.9.4 gates
 
@@ -68,7 +68,7 @@ The gate for one commit is `tools/kvm-host/gate.sh <commit>`: static checks, `ma
 | Directory | What it holds |
 |---|---|
 | [release-evidence/0.9.3/](../release-evidence/0.9.3/README.md) | one record per run behind the 0.9.3 notes: boots, gate boots, drivers, Linux windows, the Terminal, kernel update |
-| [release-evidence/0.9.4/](../release-evidence/0.9.4/README.md) | the City design shots of a development image at 1080p and 4K |
+| [release-evidence/0.9.4/](../release-evidence/0.9.4/city-design-shots/README.md) | the City design shots of a development image at 1080p and 4K |
 
 ## Limits
 

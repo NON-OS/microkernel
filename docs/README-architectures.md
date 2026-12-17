@@ -22,7 +22,7 @@ Shared code reaches the CPU through the `ArchOps` trait ([`src/arch/abi.rs:36`](
 
 ## x86_64: the release target
 
-The only architecture that builds without `nonos-arch-preview`, the only one the blocking CI boot check boots, and the one every [build profile](overview/glossary-boot-root-record.md#profile) targets ([x86_64](architectures/x86_64.md)). The UEFI loader `nonos-bootloader` is built for `x86_64-unknown-uefi` and verifies the kernel before it runs it ([`mk/20-build.mk:69`](../mk/20-build.mk#L69 "nonos_boot")). One hardware report covers real hardware, an Intel Gemini Lake laptop of 6 October 2026 ([`x86_64.md:11`](architectures/x86_64.md#L11 "Gemini")).
+The only architecture that builds without `nonos-arch-preview`, the only one the blocking CI boot check boots, and the one every [build profile](overview/glossary-boot-root-record.md#profile) targets ([x86_64](architectures/x86_64.md)). The UEFI loader `nonos-bootloader` is built for `x86_64-unknown-uefi` and verifies the kernel before it runs it ([`mk/20-build.mk:69`](../mk/20-build.mk#L69 "nonos_boot")). One hardware report covers real hardware, an Intel Gemini Lake laptop of 6 October 2026 ([`x86_64.md:11`](architectures/x86_64.md#on-real-hardware "Gemini")).
 
 ## aarch64: the preview
 
@@ -30,7 +30,7 @@ The only architecture that builds without `nonos-arch-preview`, the only one the
 - **CI.** `ci-boot-aarch64.yml` boots fourteen cells under QEMU, from trap proofs to `esp-capsules`, and the `apple-stage1` job ([`ci-boot-aarch64.yml:92`](../.github/workflows/ci-boot-aarch64.yml#L92 "matrix")). [What CI checks](architectures/aarch64.md#what-ci-checks) describes each cell.
 - **The backend.** `src/arch/aarch64` holds 739 tracked files and 41910 lines, headers included (`git ls-files`, counted 2026-12-14): GICv2 and v3, the SMMUv3, PSCI, the MMU, pointer authentication, BTI and MTE, and the Apple drivers ([module table](architectures/aarch64.md#what-exists)).
 - **SME and NEON in Tide.** The kernel offers SME to tasks and saves it per task with TPIDR2_EL0 ([`sme_switch.rs:47`](../src/arch/aarch64/fpu/sme_switch.rs#L47 "offered")); the `proof-sme` and `esp-capsules` cells hold it under QEMU, and SME2 is not emulated ([SME](apple/sme.md)). Tide builds NEON, SDOT and SME kernel classes and takes the last one the CPU runs ([`class.rs:58`](../userland/tide_engine/src/kernels/class.rs#L58 "BUILT")).
-- **arm64 Linux guests.** The Linux personality maps an arm64 call to its x86_64 counterpart and serves it with the same code; one with no counterpart is `ENOSYS` ([`lookup.rs:23`](../userland/capsule_linux/src/linux/abi/arm64/lookup.rs#L23 "to_x86_64")). Row O-L3, aarch64 Linux binaries on the M5, is open ([`os-apps.md:42`](release/0.9.4/os-apps.md#L42 "O-L3")).
+- **arm64 Linux guests.** The Linux personality maps an arm64 call to its x86_64 counterpart and serves it with the same code; one with no counterpart is `ENOSYS` ([`lookup.rs:23`](../userland/capsule_linux/src/linux/abi/arm64/lookup.rs#L23 "to_x86_64")). Row O-L3, aarch64 Linux binaries on the M5, is open ([`os-apps.md:42`](release/0.9.4/os-apps.md#linux-applications "O-L3")).
 - **The Apple path.** iBoot enters `nonos-apple-stage1`, which measures itself, checks the carried kernel and writes its device tree; the kernel drives the AIC3, DART, ASC and RTKit, and the SMC. It is held under QEMU and host tests, and no run from the M5 is filed ([Apple silicon](apple/README.md)).
 - **Measured.** Syscall and yield times of the `esp-capsules` boot under QEMU TCG, which bound nothing on hardware ([aarch64: measured](architectures/aarch64-measured.md)).
 
@@ -68,7 +68,7 @@ Counts are from `git ls-files` on 2026-12-14. [architectures/README.md](architec
 ## Limits
 
 - No aarch64 release image, and no aarch64 boot on real hardware is recorded ([status](architectures/aarch64.md#status)).
-- An ACPI-only aarch64 boot is refused: the kernel takes its platform from a device tree ([`platform-state.md:125`](architectures/platform-state.md#L125 "ACPI-only")).
+- An ACPI-only aarch64 boot is refused: the kernel takes its platform from a device tree ([`platform-state.md:125`](architectures/platform-state.md#not-on-aarch64 "ACPI-only")).
 - riscv64 has no loader, so no boot of it reaches userspace.
 
 ## Check it yourself

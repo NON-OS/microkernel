@@ -110,7 +110,7 @@ rather than from signing, and are gone:
 
 The draws of the seal itself are gone too. The pad seed and proof
 blinding of the enrollment are derived under the enroll key
-([Deterministic signing and enrollment](../security/signing-determinism.md#the-enrollments-draws-derived)),
+([Deterministic signing and enrollment](../security/signing-determinism.md#the-draws-of-the-enrollment-derived)),
 every ML-DSA-65 signature, release and manifest alike, takes the FIPS 204
 deterministic mode, and every P-256 approval takes the RFC 6979 nonce
 ([P-256 approvals](../security/signing-determinism.md#p-256-approvals-rfc-6979)).

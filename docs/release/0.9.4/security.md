@@ -2,7 +2,6 @@
 
 Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
 [release-process.md](../../roadmap/release-process.md); findings in
-[audit-response.md](../../security/audit-response.md) and
 [holes.md](../../security/holes.md).
 
 ## Security

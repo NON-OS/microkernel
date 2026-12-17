@@ -42,7 +42,7 @@ The 122 `capsule_*` app and service directories and the 67 `capsule_driver_*` dr
 
 ## Drivers
 
-67 directories, 5,448 files, 276,427 lines (2026-12-14). The [drivers](../drivers/README.md) section says which page covers each device and how the broker confines a driver [`docs/drivers/README.md:3`](../../docs/drivers/README.md#L3 "driver").
+67 directories, 5,448 files, 276,427 lines (2026-12-14). The [drivers](../drivers/README.md) section says which page covers each device and how the broker confines a driver [`docs/drivers/README.md:3`](../../docs/drivers/README.md#drivers "driver").
 
 | Member | Member | Member | Member |
 |---|---|---|---|
@@ -66,7 +66,7 @@ The 122 `capsule_*` app and service directories and the 67 `capsule_driver_*` dr
 
 ## Limits
 
-- A directory here is in the tree; whether it is in a release image is the enrolled set, listed in [capsules a to d](capsules-a-d.md) and its siblings, not this page.
+- A directory here is in the tree; whether it is in a release image is the enrolled set, listed in [capsules a to d](../reference/capsules-a-d.md) and its siblings, not this page.
 
 ## Check it yourself
 

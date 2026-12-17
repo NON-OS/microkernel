@@ -47,20 +47,20 @@ Row figures are copied from [os-apps.md](../../release/0.9.4/os-apps.md#runtimes
 
 | Language | Port | Test capsule | Dev | 0.9.4 row: status, booted figure |
 |---|---|---|---|---|
-| C | `userland/nonos_musl` | `libc-test` | no | [O-R2](../../release/0.9.4/os-apps.md#L53 "O-R2") open; booted: total 343, pass 305, fail 27, crash 4, timeout 2, skip 5 |
-| C++ | `userland/nonos_libcxx` | `libcxx-test` | yes | [O-R3](../../release/0.9.4/os-apps.md#L54 "O-R3") open; 1521 tests linked, not yet run booted |
-| clang and ld.lld | `userland/nonos_llvm` | `cc-test` | yes | [O-R10](../../release/0.9.4/os-apps.md#L61 "O-R10") open; no booted figure |
-| Rust std | `toolchain/nonos-std` | `std-tests` | yes | [O-R1](../../release/0.9.4/os-apps.md#L52 "O-R1") built; A1: 498 of 504 booted, 511 of 512 on Linux |
-| rustc and cargo | `userland/nonos_rustc` | `rustc-test` | yes | [O-R9](../../release/0.9.4/os-apps.md#L60 "O-R9") open; no booted figure |
-| Go | `userland/nonos_go` | `go-proof`, `go-tests`, `go-std` | yes | [O-R4](../../release/0.9.4/os-apps.md#L55 "O-R4") open; batches 1-3 of 22: 4,795 tests pass, 13 fail, 216 skip |
-| Zig | `userland/nonos_zig` | `zig-test`, `zig-std` | yes | [O-R8](../../release/0.9.4/os-apps.md#L59 "O-R8") open; no booted figure |
+| C | `userland/nonos_musl` | `libc-test` | no | [O-R2](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R2") open; booted: total 343, pass 305, fail 27, crash 4, timeout 2, skip 5 |
+| C++ | `userland/nonos_libcxx` | `libcxx-test` | yes | [O-R3](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R3") open; 1521 tests linked, not yet run booted |
+| clang and ld.lld | `userland/nonos_llvm` | `cc-test` | yes | [O-R10](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R10") open; no booted figure |
+| Rust std | `toolchain/nonos-std` | `std-tests` | yes | [O-R1](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R1") built; A1: 498 of 504 booted, 511 of 512 on Linux |
+| rustc and cargo | `userland/nonos_rustc` | `rustc-test` | yes | [O-R9](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R9") open; no booted figure |
+| Go | `userland/nonos_go` | `go-proof`, `go-tests`, `go-std` | yes | [O-R4](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R4") open; batches 1-3 of 22: 4,795 tests pass, 13 fail, 216 skip |
+| Zig | `userland/nonos_zig` | `zig-test`, `zig-std` | yes | [O-R8](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R8") open; no booted figure |
 | Swift (Embedded) | `userland/nonos_swift` | `swift-embedded-test` | yes | no row |
 | Haskell | `userland/nonos_haskell` | `haskell-test` | yes | no row |
 | OCaml | `userland/nonos_ocaml` | `ocaml-test` | yes | no row |
 | Dart | `userland/nonos_dart` | none | n/a | no row |
-| Python | `userland/nonos_cpython` | `cpython`, regrtest steps | no | [O-R5](../../release/0.9.4/os-apps.md#L56 "O-R5") open; no booted figure |
-| JavaScript | `userland/nonos_js`, `capsule_js` declared | `test262` | yes | [O-R6](../../release/0.9.4/os-apps.md#L57 "O-R6") open; no booted figure |
-| WebAssembly | `userland/nonos_wasm` | `wasm`, `wasm-spec` | yes | [O-R7](../../release/0.9.4/os-apps.md#L58 "O-R7") open; no booted figure |
+| Python | `userland/nonos_cpython` | `cpython`, regrtest steps | no | [O-R5](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R5") open; no booted figure |
+| JavaScript | `userland/nonos_js`, `capsule_js` declared | `test262` | yes | [O-R6](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R6") open; no booted figure |
+| WebAssembly | `userland/nonos_wasm` | `wasm`, `wasm-spec` | yes | [O-R7](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R7") open; no booted figure |
 | Node.js | `userland/nonos_node` | none; no `node` built | n/a | O-R6 open; no booted figure |
 | Java | `userland/nonos_java` | `java-test` | yes | O-R8 open; no booted figure |
 | Kotlin | `userland/nonos_kotlin` | `java-test kotlin` | yes | no row |
@@ -98,9 +98,9 @@ The per-language SDK pages, with hello world, the refusals of each runtime and i
 
 ## Limits
 
-- No runtime row is passed. O-R1 is built with A1 failing; O-R2 to O-R11 are open ([os-apps.md](../../release/0.9.4/os-apps.md#L52 "O-R1")).
+- No runtime row is passed. O-R1 is built with A1 failing; O-R2 to O-R11 are open ([os-apps.md](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R1")).
 - Nothing runs code written at run time, loads a shared object or forks: the limits every language shares are on [the SDK index](../sdk/README.md#what-no-language-is-served).
-- Every runtime on aarch64 is row O-R14, open ([os-apps.md](../../release/0.9.4/os-apps.md#L65 "O-R14")).
+- Every runtime on aarch64 is row O-R14, open ([os-apps.md](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R14")).
 
 ## Check it yourself
 
