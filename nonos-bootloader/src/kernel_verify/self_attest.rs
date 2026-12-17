@@ -17,7 +17,7 @@
 use nonos_attest_path::{parse_v4, Kind};
 use nox_verify::statements::ATTEST;
 
-pub(crate) use super::self_attest_check::{BOOT_EPOCH, DEPTH};
+pub(crate) use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 
 include!(concat!(env!("OUT_DIR"), "/kernel_attest_root.rs"));
 
