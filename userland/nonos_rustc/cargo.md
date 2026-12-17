@@ -2,7 +2,7 @@
 
 For someone changing or checking rustc-test (`userland/nonos_rustc`): what
 it starts, what cargo in it sees, what a command cargo hands it meets
-before rustc runs, and how the programs it carries get their mode. The
+before rustc runs, and how the program it carries gets its mode. The
 confinement is condition T3 of the rustc page of ADR 0006
 ([fourth review page](../../adr/0006-clang-lld-image-bound-review-4.md)).
 
@@ -93,12 +93,12 @@ what the compile reads under the run directory: `include_bytes!`,
 `#[path]`, `.incbin` in `global_asm!` and a static library a `#[link]`
 attribute names still read files there (the fourth review page).
 
-## Modes of the carried programs
+## The mode of the carried program
 
-The pack holds no mode. The runner gives the two programs it carries,
-`rust/bin/cargo` and `rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld`,
-mode 0755 when it writes them (`drive/mode.rs`), and fails if that call
-fails. Both are named by path, and cargo takes a path as given: it checks
-neither the mode nor `access` with `X_OK`, which the NONOS C library
-answers EACCES for any file that is not a directory
+The pack holds no mode. The runner gives the one program it carries,
+`rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld`, mode 0755 when
+it writes it (`drive/mode.rs`), and fails if that call fails. It is named
+by path, and rustc takes a path as given: it checks neither the mode nor
+`access` with `X_OK`, which the NONOS C library answers EACCES for any
+file that is not a directory
 ([`fd.c:1746`](../nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).

@@ -55,6 +55,12 @@ class Cargo(unittest.TestCase):
         self.assertLess(main.index("streams::standard_open().is_err()"), main.index("std::env::args()"))
         self.assertLess(main.index('std::env::var_os("CARGO_PKG_NAME").is_some()'), main.index("runner::main(&args)"))
 
+    def test_cargo_runs_as_a_library_and_is_not_carried(self):
+        carry = (RUSTC / "carry.sh").read_text()
+        self.assertNotIn("bin/cargo", carry)
+        self.assertNotIn("cargo-nightly", carry)
+        self.assertNotIn('cargo="', (RUSTC / "build.sh").read_text())
+
     def test_patch_0005_routes_both_probes_to_the_hook(self):
         patch = PATCH.read_text()
         self.assertIn("-            let output = cmd.output()?;\n+            let output = probe_output(cmd)?;", patch)

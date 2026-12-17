@@ -39,11 +39,11 @@ def put(root, *names):
 class Pack(unittest.TestCase):
     def test_names(self):
         with tempfile.TemporaryDirectory() as tc, tempfile.TemporaryDirectory() as crate:
-            put(tc, "bin/cargo", "lib/rustlib/x86_64-nonos-user/target.json")
+            put(tc, "lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld", "lib/rustlib/x86_64-nonos-user/target.json")
             put(crate, "Cargo.lock", ".cargo/config.toml", "vendor/a-1.0/src/lib.rs", "target/release/rg")
             names = [n for n, _ in pack.files(tc, crate, TEST)]
         self.assertEqual(names, sorted(names))
-        for n in ("rust/bin/cargo", "rust/lib/rustlib/x86_64-nonos-user/target.json", "work/rg/Cargo.lock",
+        for n in ("rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld", "rust/lib/rustlib/x86_64-nonos-user/target.json", "work/rg/Cargo.lock",
                   "work/rg/.cargo/config.toml", "work/rg/vendor/a-1.0/src/lib.rs", "work/hello.rs",
                   "work/hello.expected", "work/fixture/sub/b.txt", "work/search.expected"):
             self.assertIn(n, names)
