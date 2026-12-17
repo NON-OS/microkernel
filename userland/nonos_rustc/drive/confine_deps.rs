@@ -38,6 +38,19 @@ pub fn deps_dirs(args: &[String]) -> Vec<PathBuf> {
     dirs
 }
 
+/// Whether the value of `--extern`, `[OPTS:]NAME[=PATH]`, names a file
+/// directly in one of `deps`, or no file at all, a crate of the sysroot
+/// such as `proc_macro`.
+pub fn extern_in(value: &str, deps: &[PathBuf]) -> bool {
+    match value.split_once('=') {
+        None => true,
+        Some((_, path)) => {
+            let parent = std::path::Path::new(path).parent();
+            !path.contains("/../") && parent.is_some_and(|p| deps.iter().any(|d| d.as_path() == p))
+        }
+    }
+}
+
 /// The name of the spec file at `path`.
 fn stem(path: &str) -> &str {
     path.rsplit('/').next().map_or(path, |s| s)

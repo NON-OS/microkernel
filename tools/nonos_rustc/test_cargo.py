@@ -33,6 +33,8 @@ class Cargo(unittest.TestCase):
         self.assertIn("std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).unwrap_or(ICE)", compile_rs)
         self.assertEqual(compile_rs.count("rustc_driver::run_compiler("), 1)
         self.assertIn("const ICE: i32 = 101;", compile_rs)
+        self.assertIn('argv.insert(1.min(argv.len()), format!("--sysroot={}", root.display()));', compile_rs)
+        self.assertNotIn('starts_with("--sysroot=")', compile_rs)
 
     def test_rustc_test_answers_version_alone(self):
         main = (DRIVE / "main.rs").read_text()

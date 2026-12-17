@@ -36,14 +36,14 @@ class Confine(unittest.TestCase):
                            cwd=ROOT, check=True, capture_output=True)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)
         self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-        self.assertIn("test result: ok. 17 passed; 0 failed", ran.stdout)
+        self.assertIn("test result: ok. 21 passed; 0 failed", ran.stdout)
 
     def test_a_command_is_held_before_rustc_runs(self):
         w = (DRIVE / "cargo_rustc.rs").read_text()
         order = ["cmd.get_program() != rustc.program.as_os_str()", "confine::env::env_set(&vars)",
-                 "args.extend(cfg.host_flags.iter().cloned())", "args.extend(set);",
-                 "confine::check(&args, own.as_deref(), &cfg.host_flags, &deps)",
-                 "argv.push(confine::NO_FEATURES.to_string());\n    Ok(argv)",
+                 "line.extend(cfg.host_flags.iter().cloned())", "line.append(&mut args);",
+                 "confine::check(&line, own.as_deref(), &cfg.host_flags, &deps)",
+                 'let mut argv = vec!["rustc".to_string(), confine::NO_FEATURES.to_string()];',
                  "let argv = line(rustc, cmd)?;", "compile::rustc(&rustc.cfg, &argv)"]
         at = [w.index(o) for o in order]
         self.assertEqual(at, sorted(at))

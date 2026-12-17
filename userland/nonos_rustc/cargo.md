@@ -51,7 +51,7 @@ In this order ([`cargo_rustc.rs:48`](drive/cargo_rustc.rs#L48 "line")):
 
 1. A program other than that `RUSTC` is refused, EPERM; a probe is held to
    `-vV` or a `--print` of the crate `___` read from `-`
-   ([`confine.rs:40`](drive/confine.rs#L40 "probe")).
+   ([`confine.rs:46`](drive/confine.rs#L46 "probe")).
 2. A variable cargo sets that names a sysroot, a target spec or an output
    of rust-lld is refused, EPERM: `RUSTC_TEST_SYSROOT`, `RUST_TARGET_PATH`
    and every `LLD_*`. The loader variables (`LD_*`), `RUSTC_ICE` and those
@@ -62,25 +62,31 @@ In this order ([`cargo_rustc.rs:48`](drive/cargo_rustc.rs#L48 "line")):
 3. A command with no `--target`, a build script, takes the linker of the
    sysroot as its host flags.
 4. The command, the host flags and the `--env-set` of step 2 included,
-   is refused, EPERM, when it carries a link argument rustc-test did not
-   set, a `-L` other than `dependency=` naming a deps directory of this
+   is refused, EPERM, when it carries `-o`, `--sysroot`, an `--emit` or
+   `--print` naming a path, a link argument rustc-test did not set, a `-L` other than `dependency=` naming a deps directory of this
    build, a `-l` named by a path or `+verbatim` or of a kind other than
    `static`, `dylib` or `framework` (`link-arg` hands its value to the
    linker once `-Zunstable-options` is on), an `@` argument file, a flag
    of no argument grouped before others (getopts reads `-gl x` as
    `-l x`), a linker, linker flavor or self-contained link other than the
-   host flags, or a feature list or crate attribute
-   ([`confine.rs:54`](drive/confine.rs#L54 "check"),
-   [`confine_flags.rs:24`](drive/confine_flags.rs#L24 "steer")).
-5. `-Zallow-features=` goes on the command, so a crate that names
+   host flags, a feature list or crate attribute, a `-C` or `-Z` key
+   other than those cargo passes on its own (so no `llvm-args`,
+   `incremental` or profile file), or an `--extern` file outside the deps
+   directories of this build. The arguments of rustc-test go before those
+   of cargo, so none can be taken as the value of a flag of cargo. A
+   profile with `lto`, `rpath`, `split-debuginfo` or `incremental` on, and
+   a proc-macro crate (`-C prefer-dynamic`), are refused with the flag
+   ([`confine.rs:60`](drive/confine.rs#L60 "check"),
+   [`confine_flags.rs:107`](drive/confine_flags.rs#L107 "steer")).
+5. `-Zallow-features=` goes on the command after the check, so a crate that names
    `#![feature(link_arg_attribute)]` to put link arguments in its source
    fails with E0725
-   ([`confine_flags.rs:17`](drive/confine_flags.rs#L17 "NO_FEATURES")).
+   ([`confine_flags.rs:100`](drive/confine_flags.rs#L100 "NO_FEATURES")).
 
 rustc then runs in the directory cargo set, with stdin an empty file and
 stdout and stderr on files that go back to cargo line by line, as from a
 child ([`streams.rs:81`](drive/streams.rs#L81 "captured")), one call at
-a time ([`cargo_rustc.rs:76`](drive/cargo_rustc.rs#L76 "ONE_CALL")). A
+a time ([`cargo_rustc.rs:77`](drive/cargo_rustc.rs#L77 "ONE_CALL")). A
 panic of the compiler is its exit code 101
 ([`compile.rs:41`](drive/compile.rs#L41 "driver")); an exit or abort
 inside rustc ends rustc-test with it, and no later step runs. rustc-test

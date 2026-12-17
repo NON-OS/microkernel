@@ -4,8 +4,10 @@
 
 //! What a command cargo hands rustc-test may carry before rustc
 //! runs (ADR 0006, rustc page, T3 of its fourth review). A build script
-//! reaches the link only through the directives cargo reads from its
-//! output, so the command is refused when it carries: a `-C link-arg` or
+//! reaches a command through the directives cargo reads from its output,
+//! and a crate through the rustflags of its profiles, so the command is
+//! refused when it carries: `-o`, `--sysroot`, or an `--emit` or
+//! `--print` naming a path (confine_output.rs); a `-C link-arg` or
 //! `-C link-args` other than the runtime object of the sysroot, or a
 //! `-Z pre-link-arg*`; a `-L` other than `dependency=` naming exactly a
 //! deps directory of this build; a `-l` whose name holds `/` or `..`,
@@ -13,8 +15,10 @@
 //! `dylib` or `framework`; an `@` argument file, which rustc would read
 //! for more of the same; a flag of no argument grouped before others, as
 //! getopts reads `-gl x` as `-l x`; a linker, a linker flavor or a
-//! self-contained link other than the host flags rustc-test adds, or a
-//! feature list or crate attribute of its own (confine_flags.rs). The deps directories
+//! self-contained link other than the host flags rustc-test adds, a
+//! feature list or crate attribute of its own, or a `-C` or `-Z` key cargo
+//! does not pass on its own (confine_flags.rs); an `--extern` file outside the
+//! deps directories (confine_deps.rs). The deps directories
 //! come from `--out-dir` and `--target`, which cargo alone sets
 //! (confine_deps.rs). The variables of a command are confine_env.rs. A
 //! probe, the one command cargo runs outside its Executor, is `-vV` or a
@@ -28,6 +32,8 @@ mod deps;
 pub mod env;
 #[path = "confine_flags.rs"]
 mod flags;
+#[path = "confine_output.rs"]
+mod output;
 
 pub use deps::deps_dirs;
 pub use flags::NO_FEATURES;
@@ -64,20 +70,13 @@ pub fn check(args: &[String], own: Option<&Path>, host: &[String], deps: &[PathB
         if grouped && matches!(a.as_bytes(), [b'-', b'g' | b'O' | b'h' | b'v' | b'V', ..]) {
             return refused("short flags grouped");
         }
-        let codegen = match a.as_str() {
-            "-C" | "--codegen" | "-Z" => Some(next(i)),
-            _ => ["-C", "--codegen=", "-Z"].iter().find_map(|p| a.strip_prefix(p)),
-        };
-        if let Some(c) = codegen {
-            let key = c.split_once('=').map_or(c, |(k, _)| k).replace('_', "-");
-            let own_arg = own.map(|o| format!("link-arg={}", o.display()));
-            let is_own = own.is_some_and(Path::is_absolute) && own_arg.as_deref() == Some(c);
-            if matches!(key.as_str(), "link-arg" | "link-args" | "pre-link-arg" | "pre-link-args")
-                && !is_own
-            {
-                return refused("a link argument rustc-test did not set");
-            }
-            flags::steer(&key, c, host).or_else(refused)?;
+        output::output(a, next(i)).or_else(refused)?;
+        if let Some((c, unstable)) = flags::codegen_arg(a, next(i)) {
+            flags::held(c, unstable, own, host).or_else(refused)?;
+        }
+        let krate = if a == "--extern" { Some(next(i)) } else { a.strip_prefix("--extern=") };
+        if krate.is_some_and(|k| !deps::extern_in(k, deps)) {
+            return refused("an extern crate outside the deps directories of this build");
         }
         let search = if a == "-L" { Some(next(i)) } else { a.strip_prefix("-L") };
         if let Some(s) = search {
@@ -111,6 +110,9 @@ pub fn check(args: &[String], own: Option<&Path>, host: &[String], deps: &[PathB
 #[cfg(test)]
 #[path = "confine_cargo_tests.rs"]
 mod cargo_tests;
+#[cfg(test)]
+#[path = "confine_output_tests.rs"]
+mod output_tests;
 #[cfg(test)]
 #[path = "confine_steer_tests.rs"]
 mod steer_tests;

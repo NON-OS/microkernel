@@ -52,7 +52,7 @@ below are on the [cargo](0006-clang-lld-image-bound-cargo.md) page.
 - rustc-test links cargo as a library and builds ripgrep through
   `compile_with_exec`. Its `Executor` runs each compile command in the
   process of rustc-test with `rustc_driver`, as compile steps run
-  ([`cargo_rustc.rs:80`](../userland/nonos_rustc/drive/cargo_rustc.rs#L80 "run")),
+  ([`cargo_rustc.rs:81`](../userland/nonos_rustc/drive/cargo_rustc.rs#L81 "run")),
   one at a time (jobs 1). The environment cargo sets on each command is
   passed as `--env-set` rather than set on the process, so no rustc reads
   that of another; `-Zunstable-options --env-set` was checked with the
