@@ -32,7 +32,7 @@ use super::port::{answered, owned, served, unended, unread, unreturned, unset};
 use super::posix::bashisms;
 use super::printed::printed;
 use super::raiser::raiser;
-use super::rebound::{caught, quoted, rebound, unbound};
+use super::rebound::{caught, quoted, rebound, recaught, unbound};
 use super::shadow::{once, shadows, twice};
 use super::stderr::options;
 use super::unimported::unimported;
@@ -67,7 +67,7 @@ pub fn red(
     let lacks = lacks + &quoted(change, report);
     let placed = options(change, report) + &answered(change, report) + &slept(change, report);
     let (paged, raised) = (served(change, report), boolean(change, report));
-    let got = caught(change) + &raised;
+    let got = caught(change) + &recaught(change) + &raised;
     let read = [&zero, &deep, &lone, &gone, &joined, &keys, &extra, &said, &hung, &held, &lacks];
     let traced = [&placed, &paged, &raised].into_iter().chain(read).any(|n| !n.is_empty());
     let (refused, missed) = (applied.outside(), applied.told());
