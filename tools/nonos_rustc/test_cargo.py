@@ -26,7 +26,7 @@ class Cargo(unittest.TestCase):
                            cwd=ROOT, check=True, capture_output=True)
             ran = subprocess.run([str(exe), "--test-threads=1"], capture_output=True, text=True)
         self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-        self.assertIn("test result: ok. 6 passed; 0 failed", ran.stdout)
+        self.assertIn("test result: ok. 7 passed; 0 failed", ran.stdout)
 
     def test_a_panic_of_the_compiler_is_an_exit_code(self):
         compile_rs = (DRIVE / "compile.rs").read_text()
