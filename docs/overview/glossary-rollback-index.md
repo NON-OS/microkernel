@@ -8,7 +8,7 @@ The anti-rollback number signed into the kernel image together with its BLAKE3
 hash, set by `rollback_index` in `nonos.toml`, 1 by default; the flake refuses a
 value below 1. Raising it for a release retires every older kernel on each
 machine with a TPM where the new one boots. Explained in [Rollback
-protection](../security/rollback-protection.md#the-kernels-rollback-index).
+protection](../security/rollback-protection.md#the-kernel-rollback-index).
 Code: `nonos-bootloader/tools/sign-kernel/src/message.rs`,
 `tools/nix/config.nix`, `nonos.toml`.
 

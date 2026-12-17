@@ -51,7 +51,7 @@ An include line in `mk/20-build.mk` makes the build see the capsule ([`mk/20-bui
 
 A capsule that does not build for every user target takes a row in `nonos-ci/arch-reach/capsules.txt` with the target and the reason; zig-test has one for riscv64, where the NONOS C library has no system-call overlay ([`nonos-ci/arch-reach/capsules.txt:104-107`](../../../nonos-ci/arch-reach/capsules.txt#L104-L107 "userland/capsule_zig_test")). A capsule without a row must build for each target.
 
-`python3 tools/doc_ref/doc_ref.py` then regenerates the reference pages that list the capsule: its row in the capsule reference ([`docs/reference/capsules-s-z.md:39`](../../reference/capsules-s-z.md#L39 "capsule_zig_test")) and its Terminal command ([`docs/reference/shell.md:166`](../../reference/shell.md#L166 "zig-test")). `doc_ref.py --check` fails while either page differs from its source.
+`python3 tools/doc_ref/doc_ref.py` then regenerates the reference pages that list the capsule: its row in the capsule reference ([`docs/reference/capsules-s-z.md:39`](../../reference/capsules-s-z.md#capsules-s-to-z "capsule_zig_test")) and its Terminal command ([`docs/reference/shell.md:166`](../../reference/shell.md#tools "zig-test")). `doc_ref.py --check` fails while either page differs from its source.
 
 ## 4. Signing for a development image
 

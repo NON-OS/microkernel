@@ -66,7 +66,7 @@ Each transport posts a `RouteReport` to the attest service every `EVERY_MS`, fiv
 ## What neither transport does
 
 - Neither keeps anything across a reboot: no guard, no gateway, no identity, no directory. Each boot starts from the compiled lists.
-- `net.anon` pads nothing: it sends no padding cells and negotiates no link padding. `net.nym` sends cover on its own once it has a gateway link, a drop cover on each tick of its sending clock with no real packet queued and a loop cover on each tick of its loop clock (see [Cover traffic on the sender clocks](anonymity-transports-nym.md#cover-traffic-on-the-senders-clocks)).
+- `net.anon` pads nothing: it sends no padding cells and negotiates no link padding. `net.nym` sends cover on its own once it has a gateway link, a drop cover on each tick of its sending clock with no real packet queued and a loop cover on each tick of its loop clock (see [Cover traffic on the sender clocks](anonymity-transports-nym.md#cover-traffic-on-the-sender-clocks)).
 - No vanguards, no declared relay families, no conflux, no congestion control and no ntor v3 in `net.anon`; `PROTOCOL.md` lists the last three as not implemented (`userland/capsule_net_anon/PROTOCOL.md:188-189`).
 - Relays, gateways and mix nodes are reached by IPv4 address only. There are no bridges and no pluggable transports.
 - Neither directory fetch is anonymous, and both reach fixed addresses compiled into the image.

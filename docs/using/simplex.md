@@ -32,7 +32,7 @@ It installs into the tree of the Debian family, with its nine pinned libraries (
 
 ## What you install
 
-- **The binary.** `simplex-chat-ubuntu-22_04-x86_64` from the SimpleX v7.0.3 release. It is pinned by sha256 `5afb1d25…2e77` and by BLAKE3. That sha256 is the one the SimpleX `_sha256sums` gives it, and that file is signed by the SimpleX release key `BBDF 7BDA D154 8B16 836A F5B9 D53B DFD1 53C3 66BA` ([the catalogue](../userland/marketplace-catalogue.md#upstreams-own-release-binary)). *host-tested*
+- **The binary.** `simplex-chat-ubuntu-22_04-x86_64` from the SimpleX v7.0.3 release. It is pinned by sha256 `5afb1d25…2e77` and by BLAKE3. That sha256 is the one the SimpleX `_sha256sums` gives it, and that file is signed by the SimpleX release key `BBDF 7BDA D154 8B16 836A F5B9 D53B DFD1 53C3 66BA` ([the catalogue](../userland/marketplace-catalogue.md#the-release-binary-of-upstream)). *host-tested*
 - **Its libraries.** It is built for glibc, so it runs in the tree of the Debian family. It brings nine pinned Kali packages, each held to its SHA-256: libc6, libgcc-s1, gcc-16-base, libc-gconv-modules-extra, libgmp10, libssl3t64, libzstd1, zlib1g and openssl-provider-legacy. *host-tested* (the closure and the libraries the binary names); *design* (the install on a device)
 - **Its box.** The terminal listing gets a terminal (TTY), its own home (FILES_HOME) and outbound streams over the anonymity network only (NET_ANON). The core, for the app, would trade the terminal for a listener on its own loopback (NET_LISTEN_LO). Neither gets a window or any of your other files. *host-tested* (the policy of the listing); *design* (the run)
 

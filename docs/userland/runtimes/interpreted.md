@@ -69,7 +69,7 @@ Each test capsule is development only and resumes with `NAME resume` after a bat
 
 ## Limits
 
-- No interpreter here has a booted figure. O-R5, O-R6, O-R7 and O-R8 are open; the rest have no row ([os-apps.md](../../release/0.9.4/os-apps.md#L56 "O-R5")).
+- No interpreter here has a booted figure. O-R5, O-R6, O-R7 and O-R8 are open; the rest have no row ([os-apps.md](../../release/0.9.4/os-apps.md#runtimes-and-compilers "O-R5")).
 - No runtime may write code at run time, so every JIT is off: V8 jitless, the Zero VM, BEAM without its JIT ([`build-node.sh:8`](../../../userland/nonos_node/build-node.sh#L8 "jitless")).
 - Starting a child is `posix_spawn` of a signed program with ProcessSpawn; no runtime has `fork` ([the system call layer](../sdk/system-calls.md)).
 

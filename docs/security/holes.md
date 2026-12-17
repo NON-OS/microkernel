@@ -3,9 +3,7 @@
 One row per finding in what the standard image runs: where it is, who can
 attack it, how severe it is, and its status in this tree. A row is closed
 only by a fix and a test that fails on the code before it, or stays open.
-Findings of the external audit are answered in
-[audit-response.md](audit-response.md). The inventory of what runs is
-[inventory-standard.md](inventory-standard.md).
+The inventory of what runs is [inventory-standard.md](inventory-standard.md).
 
 | status | meaning |
 |---|---|

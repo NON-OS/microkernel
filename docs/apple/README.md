@@ -1,6 +1,6 @@
 # Apple silicon
 
-NØNOS on Apple silicon Macs, with the MacBook Air M5 as the reference machine. The port leaves macOS as it was: the first stage, `nonos-apple-stage1`, is installed for one volume group of its own, so the macOS volume group and its Full Security policy are never named ([`nonos-apple-stage1/README.md:14`](../../nonos-apple-stage1/README.md#L14 "bputil"), [macos-intact.md](macos-intact.md)). iBoot enters that stage, which measures itself, carries the evidence that the measurement is enrolled, and enters a kernel only after both signatures, the self-attestation proof and the rollback floor hold ([`stage/admit.rs:42`](../../nonos-apple-stage1/src/stage/admit.rs#L42 "signed")). No run from the M5 itself is filed in the tree yet ([`hardware-and-drivers.md:81`](../release/0.9.4-what-is-new/hardware-and-drivers.md#L81 "filed")): everything below is held under QEMU or by host tests. The program of work, row by row, is [the roadmap](../roadmap/apple.md).
+NØNOS on Apple silicon Macs, with the MacBook Air M5 as the reference machine. The port leaves macOS as it was: the first stage, `nonos-apple-stage1`, is installed for one volume group of its own, so the macOS volume group and its Full Security policy are never named ([`nonos-apple-stage1/README.md:14`](../../nonos-apple-stage1/README.md#L14 "bputil"), [macos-intact.md](macos-intact.md)). iBoot enters that stage, which measures itself, carries the evidence that the measurement is enrolled, and enters a kernel only after both signatures, the self-attestation proof and the rollback floor hold ([`stage/admit.rs:42`](../../nonos-apple-stage1/src/stage/admit.rs#L42 "signed")). No run from the M5 itself is filed in the tree yet ([`hardware-and-drivers.md:81`](../release/0.9.4-what-is-new/hardware-and-drivers.md#status-and-limits "filed")): everything below is held under QEMU or by host tests. The program of work, row by row, is [the roadmap](../roadmap/apple.md).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -49,7 +49,7 @@ Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI regi
 
 ## Device runs
 
-The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) ([`m5.md:9`](../release/0.9.4/m5.md#L9 "A-1")):
+The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) ([`m5.md:9`](../release/0.9.4/m5.md#094-rows-nønos-native-on-the-apple-m5 "A-1")):
 
 | Rows | Status |
 |---|---|
@@ -58,7 +58,7 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 | A-9 USB-C; A-9a USB-C DMA confined by DARTs with several windows; A-10 Wi-Fi; A-11 SME2 kernels for the engine; A-12 the City at 60 frames per second; A-13 Tide against MLX and llama.cpp | open |
 | A-15 the release image signed by the release signer; A-16 macOS left intact, shown by bputil | open |
 
-[m5-runs.md](m5-runs.md) lists the runs only the M5 can make, in order, with the output that passes and what is filed: 1 and 3 the `bputil -d` policy before and after (A-16), 2 the stage on the panel (A1), 4 the SMC probe (A-PWR), 5 and 6 decode and `tide-sme-check` (A-11), 7 proving ([`m5-runs.md:19`](m5-runs.md#L19 "panel")). None of the seven has a filed result. What the tree holds from the M5 was read under macOS: the ADT, IOService, sysctl and firmware-name dumps in `docs/hardware/apple-m5-j813-*` ([`m5-map.md:7`](m5-map.md#L7 "ioreg")).
+[m5-runs.md](m5-runs.md) lists the runs only the M5 can make, in order, with the output that passes and what is filed: 1 and 3 the `bputil -d` policy before and after (A-16), 2 the stage on the panel (A1), 4 the SMC probe (A-PWR), 5 and 6 decode and `tide-sme-check` (A-11), 7 proving ([`m5-runs.md:19`](m5-runs.md#2-the-first-stage-on-the-panel-a1 "panel")). None of the seven has a filed result. What the tree holds from the M5 was read under macOS: the ADT, IOService, sysctl and firmware-name dumps in `docs/hardware/apple-m5-j813-*` ([`m5-map.md:7`](m5-map.md#macbook-air-m5-device-map "ioreg")).
 
 ## Pages
 
@@ -88,7 +88,7 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 
 ## Limits
 
-- No NØNOS boot of the M5 is filed. Every row above but A-4, A-5 and A-14 is open, and those three are built, not gated ([`m5.md:12`](../release/0.9.4/m5.md#L12 "A-4")).
+- No NØNOS boot of the M5 is filed. Every row above but A-4, A-5 and A-14 is open, and those three are built, not gated ([`m5.md:12`](../release/0.9.4/m5.md#094-rows-nønos-native-on-the-apple-m5 "A-4")).
 - QEMU models no caches, so the cleaning around the MMU and before the kernel entry is not proven by these checks ([`nonos-apple-stage1/README.md:160`](../../nonos-apple-stage1/README.md#L160 "caches")).
 - No floor rises with each boot: the stage refuses a kernel below its compiled floor only ([`nonos-apple-stage1/README.md:118`](../../nonos-apple-stage1/README.md#L118 "APPLE_ROLLBACK_FLOOR")).
 - Storage (ANS), USB-C, Wi-Fi, Bluetooth and the display coprocessor have no driver ([support.md](support.md)).
