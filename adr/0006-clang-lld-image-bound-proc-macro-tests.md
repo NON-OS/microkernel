@@ -1,7 +1,7 @@
 # ADR 0006, extended: the tests of a proc macro in a process of its own
 
 Part of the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page,
-status proposed. The tests of that page and of the
+status accepted. The tests of that page and of the
 [bounds](0006-clang-lld-image-bound-proc-macro-bounds.md) page; the kernel
 is tested on the [children](0006-clang-lld-image-bound-tool-children.md)
 page. Each test names the case it must fail on before the change.
@@ -75,3 +75,5 @@ page. Each test names the case it must fail on before the change.
 | a macro process whose leader sets its stack pointer to 0 while a second thread spins and a third makes threads | the group is flagged, no thread made after runs, init ends every member, and the record is gone from the table |
 | a macro asking `MkDevGrant` with any token | EPERM, and the request a person waits on stays |
 | a macro asking `MkProcStat` of rustc-test and of pid 1 | refused; of its own pid and threads, answered |
+| a Normal spinner on every CPU while rustc-test, a macro live, resumes with a stack pointer of 0 | init is raised and ends rustc-test and the macro within a round |
+| a thread flagged inside a long syscall | it parks on the return and runs no user instruction |

@@ -1,6 +1,6 @@
 # ADR 0006, extended: what the compiler refuses and bounds for a macro process
 
-Part of the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page, proposed,
+Part of the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page, accepted,
 tested on the [tests](0006-clang-lld-image-bound-proc-macro-tests.md) page. Paths under `rustc-nightly-src/` are in the pinned source tarball;
 the patches are to `library/proc_macro`, `rustc_expand`, the printer of
 `rustc_ast_pretty` and `Span::local_file` of `rustc_span`.
