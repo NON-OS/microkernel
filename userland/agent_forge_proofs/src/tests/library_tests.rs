@@ -33,7 +33,6 @@ fn the_body_of_a_library_frame_is_not_told_and_the_code_is() {
     let told = quiet(&o.output);
     for kept in [
         "E           json.decoder.JSONDecodeError: Expecting property name",
-        "json/decoder.py:361: JSONDecodeError",
         ">           obj, end = self.scan_once(s, idx)",
         "test_js.py:4: in load",
         "    return json.loads(text)",
@@ -42,6 +41,8 @@ fn the_body_of_a_library_frame_is_not_told_and_the_code_is() {
     ] {
         assert!(told.contains(kept), "{kept} is kept: {told}");
     }
+    let raised = |l: &str| l.contains("json/decoder.py:") && l.ends_with(": JSONDecodeError");
+    assert!(told.lines().any(raised), "the line the library raised from is kept: {told}");
     for left in ["Decode a JSON document", "cls        = None", "def raw_decode"] {
         assert!(!told.contains(left), "{left} is left out: {told}");
     }

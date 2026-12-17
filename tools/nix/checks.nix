@@ -50,8 +50,10 @@ let
   # and node run the suites a spec is judged by.
   needsBox = [ "userland/agent_forge_proofs" ];
   # rustBuild puts the plain pins.python first on PATH, and the box runs the
-  # python3 it finds there.
+  # python3 it finds there. The sh of the build is bash; the box gets dash,
+  # as Debian has it, so a bash-only .sh fails there as it does for a user.
   boxPython = pins.python.withPackages (p: [ p.pytest ]);
+  boxSh = pkgs.runCommand "box-sh" { } "mkdir -p $out/bin; ln -s ${pkgs.dash}/bin/dash $out/bin/sh";
   # The crates whose binary refuses to compile without the release keys. Their
   # tests need none; clippy lints the binary too, so it gets stand-in public
   # keys (zero bytes in the envelopes build_trust reads), and nothing it builds
@@ -140,7 +142,7 @@ let
       # timestamp wrapped the clock that way, with its proof green.
       script = ''
         export RUST_TEST_THREADS=1
-        ${lib.optionalString box "export PATH=${boxPython}/bin:$PATH"}
+        ${lib.optionalString box "export PATH=${boxPython}/bin:${boxSh}/bin:$PATH"}
         ${lib.optionalString cache "export NONOS_PERIODIC_CACHE=${periodic}/periodic.top"}
         cd ${dir}
         cargo test --frozen --release --config profile.release.overflow-checks=true ${testArgs key} 2>&1 | tee $TMPDIR/test.log
