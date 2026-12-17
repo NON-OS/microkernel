@@ -33,10 +33,12 @@ mod keccak;
 mod nibbles;
 mod node;
 mod rlp;
+mod slots;
 mod trie;
 
 pub use account::{account, storage, Account};
 pub use error::ProofError;
 pub use keccak::{keccak, EMPTY_ROOT};
 pub use rlp::{list_items, next, single, Item};
+pub use slots::{address_key, slot_after, vyper_slot};
 pub use trie::{verify, MAX_NODES};
