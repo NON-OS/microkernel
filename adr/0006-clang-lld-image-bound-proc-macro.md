@@ -1,12 +1,9 @@
 # ADR 0006, extended: a proc macro in a process of its own
 
-**Status:** proposed, 2026-12-17, revised after six security reviews
-([1](0006-clang-lld-image-bound-proc-macro-review.md),
-[2](0006-clang-lld-image-bound-proc-macro-review-2.md),
-[3](0006-clang-lld-image-bound-proc-macro-review-3.md),
-[4](0006-clang-lld-image-bound-proc-macro-review-4.md),
-[5](0006-clang-lld-image-bound-proc-macro-review-5.md),
-[6](0006-clang-lld-image-bound-proc-macro-review-6.md)); it waits for a seventh.
+**Status:** proposed, 2026-12-17, revised after seven security reviews
+([1](0006-clang-lld-image-bound-proc-macro-review.md), [2](0006-clang-lld-image-bound-proc-macro-review-2.md), [3](0006-clang-lld-image-bound-proc-macro-review-3.md),
+[4](0006-clang-lld-image-bound-proc-macro-review-4.md), [5](0006-clang-lld-image-bound-proc-macro-review-5.md), [6](0006-clang-lld-image-bound-proc-macro-review-6.md),
+[7](0006-clang-lld-image-bound-proc-macro-review-7.md)); it waits for an eighth.
 A trust path change (spawn, the end of the children of a tool): nothing
 here is built before it is accepted. Part of
 [ADR 0006](0006-clang-lld-image-bound.md), extending the
@@ -77,7 +74,8 @@ program of its own, which speaks the bridge as bytes to rustc-test.
    the [start](0006-clang-lld-image-bound-start.md) page under
    `Authority::Developer`, no tag, and the word that takes no console
    grant (children page), so its caps are CoreExec, IPC and Memory
-   (`0x19`) by the kernel. Its root is a fresh empty `<run>/child/pm.<k>`.
+   (`0x19`), bit 11 taking FileSystem out in the kernel. Its root is a
+   fresh empty `<run>/child/pm.<k>`.
    Its routes: stdin its own, for the answers; stdout to null; stderr a
    pipe to rustc-test for the frames. `serve` points fd 2 of the C library
    at null before the first frame and writes frames with `MkStderrWrite`
@@ -96,18 +94,20 @@ program of its own, which speaks the bridge as bytes to rustc-test.
    there. Each ends with its compile, and the kernel ends it with
    rustc-test ([children](0006-clang-lld-image-bound-tool-children.md)).
 
-**Not chosen:** dlopen, which maps code a process did not start with;
-macros linked into rustc-test, a fixed list; and WebAssembly, the same
-limits plus a second target and an interpreter.
+**Not chosen:** dlopen, which maps code a process did not start with; macros
+linked into rustc-test, a fixed list; WebAssembly, an interpreter more.
 
 ## What a proc macro can reach, and what it loses
 
 CoreExec, IPC and Memory: no file, no network, no start, no mint. By IPC
 it reaches the file service alone, the one peer of a local build
 ([`peers.rs:36`](../src/services/registry/peers.rs#L36 "LOCAL_PEERS")),
-whose gate refuses it. Its crash or abort ends its own process; its
-memory is bounded as that of a build script, by the kernel alone. Macros
-that read files at expansion fail with the file service refusing them: pest_derive grammars, askama
+whose gate refuses it. The kernel refuses a local build `MkDevGrant`,
+which asks only a valid token today
+([`mk_trust.rs:69`](../src/syscall/contract/cap_table/mk_trust.rs#L69 "MkDevGrant")),
+and answers its `MkProcStat` for its own group alone. Its crash or abort
+ends its own process; its memory is bounded by the kernel alone. Macros
+that read files fail with the file service refusing them: pest_derive grammars, askama
 templates, rust-embed, include_dir, the offline data of sqlx, and
 proc-macro-crate reading `Cargo.toml` (borsh, num_enum and others). A macro
 that keeps state between expansions loses it when the least recently used
