@@ -181,8 +181,8 @@ pub(crate) fn marks(
         if histogram { super::histogram::mark(&ia, &ib).ok()? } else { mark(&ia, &ib) };
     let (old_text, new_text) =
         if heuristic { (Some(old_lines), Some(new_lines)) } else { (None, None) };
-    compact(&ia, &mut ra, &ib, &mut rb, old_text);
-    compact(&ib, &mut rb, &ia, &mut ra, new_text);
+    compact(&ia, &mut ra, &ib, &mut rb, old_text, histogram);
+    compact(&ib, &mut rb, &ia, &mut ra, new_text, histogram);
     Some((ra, rb))
 }
 
