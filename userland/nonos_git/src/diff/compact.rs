@@ -24,100 +24,19 @@
 //! the indentation and blank lines around its two edges, and the lowest
 //! score wins. This is that pass, step for step, with xdiff's weights.
 
-/// One side's lines and change marks, with a false mark before the first
-/// line and after the last, as xdiff keeps them.
-struct Side<'a> {
-    recs: &'a [u32],
-    chg: &'a mut [bool],
-}
-
-impl Side<'_> {
-    fn nrec(&self) -> usize {
-        self.recs.len()
-    }
-    /// The mark of line `i`, where -1 and `nrec` read as unchanged.
-    fn changed(&self, i: isize) -> bool {
-        i >= 0 && (i as usize) < self.nrec() && self.chg[i as usize]
-    }
-}
-
-/// A run of changed lines `[start, end)`; empty where the side has none.
-#[derive(Clone, Copy)]
-struct Group {
-    start: usize,
-    end: usize,
-}
-
-fn group_init(s: &Side<'_>) -> Group {
-    let mut end = 0;
-    while s.changed(end as isize) {
-        end += 1;
-    }
-    Group { start: 0, end }
-}
-
-fn group_next(s: &Side<'_>, g: &mut Group) -> bool {
-    if g.end == s.nrec() {
-        return false;
-    }
-    g.start = g.end + 1;
-    g.end = g.start;
-    while s.changed(g.end as isize) {
-        g.end += 1;
-    }
-    true
-}
-
-fn group_previous(s: &Side<'_>, g: &mut Group) -> bool {
-    if g.start == 0 {
-        return false;
-    }
-    g.end = g.start - 1;
-    g.start = g.end;
-    while s.changed(g.start as isize - 1) {
-        g.start -= 1;
-    }
-    true
-}
-
-fn slide_down(s: &mut Side<'_>, g: &mut Group) -> bool {
-    if g.end < s.nrec() && s.recs[g.start] == s.recs[g.end] {
-        s.chg[g.start] = false;
-        s.chg[g.end] = true;
-        g.start += 1;
-        g.end += 1;
-        while s.changed(g.end as isize) {
-            g.end += 1;
-        }
-        true
-    } else {
-        false
-    }
-}
-
-fn slide_up(s: &mut Side<'_>, g: &mut Group) -> bool {
-    if g.start > 0 && s.recs[g.start - 1] == s.recs[g.end - 1] {
-        g.start -= 1;
-        g.end -= 1;
-        s.chg[g.start] = true;
-        s.chg[g.end] = false;
-        while s.changed(g.start as isize - 1) {
-            g.start -= 1;
-        }
-        true
-    } else {
-        false
-    }
-}
+use super::group::{group_init, group_next, group_previous, slide_down, slide_up, Side};
+use super::myers::mark;
 
 /// Compact the changes of `recs`/`chg` against the other side's. `lines` is
 /// this side's text, which the indent heuristic reads; None turns it off.
+/// `histogram` re-diffs a run that sliding merged, as git does since 2.54.
 pub fn compact(
     recs: &[u32],
     chg: &mut [bool],
     orecs: &[u32],
     ochg: &mut [bool],
     lines: Option<&[&[u8]]>,
+    histogram: bool,
 ) {
     let mut xdf = Side { recs, chg };
     let xdfo = Side { recs: orecs, chg: ochg };
@@ -125,6 +44,7 @@ pub fn compact(
     let mut go = group_init(&xdfo);
     loop {
         if g.end != g.start {
+            let first = g;
             let mut end_matching_other: Option<usize>;
             let mut earliest_end;
             loop {
@@ -193,6 +113,12 @@ pub fn compact(
                         debug_assert!(moved, "group sync broken sliding to blank line");
                     }
                 }
+            }
+            // A merged run can now pair lines with the run of the other side.
+            if histogram && go.end != go.start && (g.start, g.end) != (first.start, first.end) {
+                let (r, o) = mark(&xdf.recs[g.start..g.end], &xdfo.recs[go.start..go.end]);
+                xdf.chg[g.start..g.end].copy_from_slice(&r);
+                xdfo.chg[go.start..go.end].copy_from_slice(&o);
             }
         }
         if !group_next(&xdf, &mut g) {

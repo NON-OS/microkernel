@@ -17,6 +17,7 @@
 
 mod compact;
 mod file;
+mod group;
 mod histogram;
 mod hunks;
 mod lines;
