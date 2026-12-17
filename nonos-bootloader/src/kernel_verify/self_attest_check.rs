@@ -16,8 +16,6 @@
 
 use nonos_boot_measure::gate::kernel_membership;
 
-pub(crate) use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
-
 #[must_use = "the boot chain must halt if the kernel does not self-attest"]
 pub fn attests_under(root: &[u8; 32], kernel_bytes: &[u8], trailer: &[u8]) -> bool {
     kernel_membership(root, blake3::hash(kernel_bytes).as_bytes(), trailer).is_ok()
