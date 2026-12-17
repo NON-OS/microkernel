@@ -10,12 +10,12 @@ the rustc page of ADR 0006
 
 Nine of the packages ripgrep takes have build scripts (anyhow, the three
 crossbeam crates, serde, serde_core, serde_json, zmij, ripgrep), which
-cargo starts; rustc starts rust-lld to link; the run steps start hello and
-rg. rustc-test runs rustc in its own process (`drive/compile.rs`) and is
-the `RUSTC_WRAPPER` of cargo, but cargo, the linker and what they build
-are children. A test tool holds neither ProcessSpawn nor LocalSign, so
-these steps record the refusal until the review of
-`adr/0006-clang-lld-image-bound-rustc.md`.
+cargo starts; the run steps start hello and rg. rustc-test runs rustc in
+its own process (`drive/compile.rs`), and each link of it with ld.lld
+linked in (`drive/link.rs`), and is the `RUSTC_WRAPPER` of cargo, but
+cargo and what it builds are children. A test tool holds neither
+ProcessSpawn nor LocalSign, so these steps record the refusal until the
+review of `adr/0006-clang-lld-image-bound-rustc.md`.
 
 ## What the wrapper refuses
 
