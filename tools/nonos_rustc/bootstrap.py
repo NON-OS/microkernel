@@ -51,7 +51,10 @@ def text(musl, cxx, ar, ranlib, jobs, stage0, tools):
     host = [
         f"[target.{pins.HOST}]", f"cc = {q(cc)}", f"cxx = {q(cxxc)}", f"ar = {q(ar)}",
         f"ranlib = {q(ranlib)}", f"linker = {q(link)}", f"musl-root = {q(musl + '/sysroot')}",
-        "crt-static = true", 'llvm-libunwind = "system"', "sanitizers = false", "profiler = false", "",
+        "crt-static = true", 'llvm-libunwind = "system"', "sanitizers = false", "profiler = false",
+        # nonos-c++ links the start files of the NONOS C library, so rustc must
+        # not add its own musl ones; this list replaces rust.rustflags here.
+        'rustflags = ["--cfg", "rustix_use_libc", "-Clink-self-contained=no"]', "",
         f"[target.{pins.TARGET}]", f"cc = {q(cc)}", f"ar = {q(ar)}", f"ranlib = {q(ranlib)}",
         "sanitizers = false", "profiler = false",
     ]
