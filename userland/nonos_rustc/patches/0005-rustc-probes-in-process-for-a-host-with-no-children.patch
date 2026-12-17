@@ -1,0 +1,63 @@
+The probes cargo makes of rustc answered in the process that holds cargo.
+
+cargo runs rustc -vV and the --print probes as children, outside the
+Executor that runs its compile commands. On NONOS a local build starts no
+process, so rustc-test, which holds cargo and rustc as libraries, sets
+this hook and answers each probe with rustc in its own process. Unset,
+cargo starts rustc as before.
+
+--- a/src/tools/cargo/src/cargo/core/compiler/build_context/target_info.rs
++++ b/src/tools/cargo/src/cargo/core/compiler/build_context/target_info.rs
+@@ -563,7 +563,7 @@
+ 
+         process.arg("--crate-type").arg(crate_type.as_str());
+ 
+-        let output = process.exec_with_output().with_context(|| {
++        let output = crate::util::rustc::probe_exec_with_output(&process).with_context(|| {
+             format!(
+                 "failed to run `rustc` to learn about crate-type {} information",
+                 crate_type
+--- a/src/tools/cargo/src/cargo/util/rustc.rs
++++ b/src/tools/cargo/src/cargo/util/rustc.rs
+@@ -160,6 +160,32 @@
+     }
+ }
+ 
++/// Answers a probe of rustc in place of a child, on a host where a process
++/// that holds cargo starts no rustc. When set, `Cache::cached_output` and
++/// the crate type probe of `TargetInfo` ask it, and it answers the exit
++/// status, stdout and stderr of the command.
++pub static PROBE: std::sync::OnceLock<fn(&ProcessBuilder) -> CargoResult<std::process::Output>> =
++    std::sync::OnceLock::new();
++
++/// The output of `cmd`, from `PROBE` when one is set.
++pub fn probe_output(cmd: &ProcessBuilder) -> CargoResult<std::process::Output> {
++    match PROBE.get() {
++        Some(probe) => probe(cmd),
++        None => cmd.output(),
++    }
++}
++
++/// The output of `cmd` as `ProcessBuilder::exec_with_output` gives it,
++/// from `PROBE` when one is set.
++pub fn probe_exec_with_output(cmd: &ProcessBuilder) -> CargoResult<std::process::Output> {
++    let output = probe_output(cmd)?;
++    if output.status.success() {
++        return Ok(output);
++    }
++    let msg = format!("process didn't exit successfully: {}", cmd);
++    Err(ProcessError::new(&msg, Some(output.status), Some(&output)).into())
++}
++
+ /// It is a well known fact that `rustc` is not the fastest compiler in the
+ /// world.  What is less known is that even `rustc --version --verbose` takes
+ /// about a hundred milliseconds! Because we need compiler version info even
+@@ -261,7 +287,7 @@
+         if let std::collections::hash_map::Entry::Vacant(e) = self.data.outputs.entry(key) {
+             debug!("rustc info cache miss");
+             debug!("running {}", cmd);
+-            let output = cmd.output()?;
++            let output = probe_output(cmd)?;
+             let stdout = String::from_utf8(output.stdout)
+                 .map_err(|e| anyhow::anyhow!("{}: {:?}", e, e.as_bytes()))
+                 .with_context(|| format!("`{}` didn't return utf8 output", cmd))?;

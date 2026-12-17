@@ -1,0 +1,104 @@
+# cargo in the process of rustc-test
+
+For someone changing or checking rustc-test (`userland/nonos_rustc`): what
+it starts, what cargo in it sees, what a command cargo hands it meets
+before rustc runs, and how the programs it carries get their mode. The
+confinement is condition T3 of the rustc page of ADR 0006
+([fourth review page](../../adr/0006-clang-lld-image-bound-review-4.md)).
+
+## Starting what was built
+
+Nine of the packages ripgrep takes have build scripts (anyhow, the three
+crossbeam crates, serde, serde_core, serde_json, zmij, ripgrep), which
+cargo starts; the run steps start hello and rg. Nothing else starts:
+cargo runs in rustc-test as a library (`drive/cargo_lib.rs`), each of its
+compile commands through its `Executor` and each probe of rustc through
+the hook of patch 0005 (`drive/cargo_exec.rs`), rustc with
+`rustc_driver` (`drive/compile.rs`) and each link with ld.lld linked in
+(`drive/link.rs`). A test tool holds neither ProcessSpawn nor LocalSign,
+so the build scripts and run steps record the refusal until the review of
+`adr/0006-clang-lld-image-bound-rustc.md`.
+
+## What cargo sees
+
+cargo is given three variables of its own
+([`cargo_lib.rs:93`](drive/cargo_lib.rs#L93 "set_env")): `RUSTC`, which
+is rustc-test itself, the program each command must name; `CARGO_HOME`
+under `out/`; and the rustflags. It names rustc-test as `CARGO` too, its
+own program. A build script still inherits the variables of the process,
+and rustc and rust-lld run in it and read them, so the build is refused
+before cargo starts when the process holds a variable step 2 refuses,
+`__CARGO_TEST_ROOT`, which moves the search stop, or `RUSTC_ICE`,
+`RUSTC_OVERRIDE_VERSION_STRING` or `RUSTC_LOG`, which the rustc here reads
+([`cargo_lib.rs:51`](drive/cargo_lib.rs#L51 "check")), and when it hands
+down a jobserver, which would run more than one job, or the crate asks
+for build-std, whose probe is a child
+([`cargo_lib.rs:96`](drive/cargo_lib.rs#L96 "jobserver")).
+
+A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
+On Linux rustc-test answers `--version` alone, as rustc would, and gives
+anything else started under cargo a refusal
+([`main.rs:60`](drive/main.rs#L60 "CARGO_PKG_NAME")), so the probe anyhow
+compiles fails on both and the version serde, serde_core and zmij read
+sets none of their cfgs. cargo reads no configuration above the crate,
+runs offline and locked with one job, and writes what it prints to
+`out/cargo.log`, whose last lines a failed `rg.build` records
+([`cargo_lib.rs:47`](drive/cargo_lib.rs#L47 "build")).
+
+## What a command meets before rustc runs
+
+In this order ([`cargo_rustc.rs:48`](drive/cargo_rustc.rs#L48 "line")):
+
+1. A program other than that `RUSTC` is refused, EPERM; a probe is held to
+   `-vV` or a `--print` of the crate `___` read from `-`
+   ([`confine.rs:40`](drive/confine.rs#L40 "probe")).
+2. A variable cargo sets that names a sysroot, a target spec or an output
+   of rust-lld is refused, EPERM: `RUSTC_TEST_SYSROOT`, `RUST_TARGET_PATH`
+   and every `LLD_*`. The loader variables (`LD_*`), `RUSTC_ICE` and those
+   of the runner (`RUSTC_TEST_*`) are dropped. The rest go to rustc as
+   `--env-set`, read only by `env!` and `option_env!`; none is set on the
+   process
+   ([`confine_env.rs:46`](drive/confine_env.rs#L46 "env_set")).
+3. A command with no `--target`, a build script, takes the linker of the
+   sysroot as its host flags.
+4. The command, the host flags and the `--env-set` of step 2 included,
+   is refused, EPERM, when it carries a link argument rustc-test did not
+   set, a `-L` other than `dependency=` naming a deps directory of this
+   build, a `-l` named by a path or `+verbatim` or of a kind other than
+   `static`, `dylib` or `framework` (`link-arg` hands its value to the
+   linker once `-Zunstable-options` is on), an `@` argument file, a flag
+   of no argument grouped before others (getopts reads `-gl x` as
+   `-l x`), a linker, linker flavor or self-contained link other than the
+   host flags, or a feature list or crate attribute
+   ([`confine.rs:54`](drive/confine.rs#L54 "check"),
+   [`confine_flags.rs:24`](drive/confine_flags.rs#L24 "steer")).
+5. `-Zallow-features=` goes on the command, so a crate that names
+   `#![feature(link_arg_attribute)]` to put link arguments in its source
+   fails with E0725
+   ([`confine_flags.rs:17`](drive/confine_flags.rs#L17 "NO_FEATURES")).
+
+rustc then runs in the directory cargo set, with stdin an empty file and
+stdout and stderr on files that go back to cargo line by line, as from a
+child ([`streams.rs:81`](drive/streams.rs#L81 "captured")), one call at
+a time ([`cargo_rustc.rs:76`](drive/cargo_rustc.rs#L76 "ONE_CALL")). A
+panic of the compiler is its exit code 101
+([`compile.rs:41`](drive/compile.rs#L41 "driver")); an exit or abort
+inside rustc ends rustc-test with it, and no later step runs. rustc-test
+refuses to start with fd 0, 1 or 2 closed, as the next file it opened
+would take that number
+([`streams.rs:63`](drive/streams.rs#L63 "standard_open")).
+
+The confinement holds what the link writes and where it is steered, not
+what the compile reads under the run directory: `include_bytes!`,
+`#[path]`, `.incbin` in `global_asm!` and a static library a `#[link]`
+attribute names still read files there (the fourth review page).
+
+## Modes of the carried programs
+
+The pack holds no mode. The runner gives the two programs it carries,
+`rust/bin/cargo` and `rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld`,
+mode 0755 when it writes them (`drive/mode.rs`), and fails if that call
+fails. Both are named by path, and cargo takes a path as given: it checks
+neither the mode nor `access` with `X_OK`, which the NONOS C library
+answers EACCES for any file that is not a directory
+([`fd.c:1746`](../nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).

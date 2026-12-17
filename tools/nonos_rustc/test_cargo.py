@@ -1,0 +1,73 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""cargo in the process of rustc-test (userland/nonos_rustc/cargo.md): the
+streams of one call of rustc on files and put back (drive/streams.rs), a
+panic of the compiler turned into an exit code before it reaches them, the
+one question of a build script rustc-test answers, patch 0005, and the
+check of test/host.sh that nothing starts rustc or cargo."""
+
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RUSTC = ROOT / "userland/nonos_rustc"
+DRIVE = RUSTC / "drive"
+PATCH = RUSTC / "patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch"
+
+
+class Cargo(unittest.TestCase):
+    def test_the_streams_of_a_call_go_to_files_and_come_back(self):
+        with tempfile.TemporaryDirectory() as out:
+            exe = Path(out) / "streams-test"
+            subprocess.run(["rustc", "--edition", "2024", "--test", str(DRIVE / "streams.rs"), "-o", str(exe)],
+                           cwd=ROOT, check=True, capture_output=True)
+            ran = subprocess.run([str(exe), "--test-threads=1"], capture_output=True, text=True)
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertIn("test result: ok. 6 passed; 0 failed", ran.stdout)
+
+    def test_a_panic_of_the_compiler_is_an_exit_code(self):
+        compile_rs = (DRIVE / "compile.rs").read_text()
+        self.assertIn("std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).unwrap_or(ICE)", compile_rs)
+        self.assertEqual(compile_rs.count("rustc_driver::run_compiler("), 1)
+        self.assertIn("const ICE: i32 = 101;", compile_rs)
+
+    def test_rustc_test_answers_version_alone(self):
+        main = (DRIVE / "main.rs").read_text()
+        self.assertIn('[_, flag] if flag == "--version" => match compile::version() {', main)
+        self.assertIn('driver(&["rustc".to_string(), "--version".to_string()])', (DRIVE / "compile.rs").read_text())
+
+    def test_cargo_does_not_start_where_the_process_could_steer_it(self):
+        lib = (DRIVE / "cargo_lib.rs").read_text()
+        held = ["confine::env::check(&names)?;", "names.iter().find(|n| STEERING.contains(&n.as_str()))",
+                "let program = std::env::current_exe()"]
+        self.assertEqual([lib.index(h) for h in held], sorted(lib.index(h) for h in held))
+        gctx = ["gctx.configure(", "gctx.jobserver_from_env().is_some()",
+                "gctx.cli_unstable().build_std.is_some()", "Workspace::new("]
+        self.assertEqual([lib.index(g) for g in gctx], sorted(lib.index(g) for g in gctx))
+        rustc = (DRIVE / "cargo_rustc.rs").read_text()
+        self.assertLess(rustc.index("let _one = ONE_CALL.lock()"), rustc.index("std::env::set_current_dir(dir)?"))
+        for name in ["__CARGO_TEST_ROOT", "RUSTC_ICE", "RUSTC_OVERRIDE_VERSION_STRING", "RUSTC_LOG"]:
+            self.assertIn(f'"{name}"', lib[lib.index("const STEERING"):lib.index("pub const LOG")])
+        main = (DRIVE / "main.rs").read_text()
+        self.assertLess(main.index("streams::standard_open().is_err()"), main.index("std::env::args()"))
+        self.assertLess(main.index('std::env::var_os("CARGO_PKG_NAME").is_some()'), main.index("runner::main(&args)"))
+
+    def test_patch_0005_routes_both_probes_to_the_hook(self):
+        patch = PATCH.read_text()
+        self.assertIn("-            let output = cmd.output()?;\n+            let output = probe_output(cmd)?;", patch)
+        self.assertIn("+        let output = crate::util::rustc::probe_exec_with_output(&process)", patch)
+        self.assertIn("+        Some(probe) => probe(cmd),\n+        None => cmd.output(),", patch)
+
+    def test_the_reference_fails_when_rustc_or_cargo_starts(self):
+        host = (RUSTC / "test/host.sh").read_text()
+        self.assertIn('for p in rustc cargo; do', host)
+        self.assertIn('PATH="$MARK:$PATH"', host)
+        self.assertIn('[ ! -e "$MARK/started" ] || {', host)
+        self.assertNotIn("RUSTC_TEST_CARGO", host)
+
+
+if __name__ == "__main__":
+    unittest.main()

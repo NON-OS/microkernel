@@ -16,7 +16,7 @@ pub(super) fn argv(line: &str) -> Vec<String> {
 }
 
 /// A command of the target unit `a` of the build, with `more` after it.
-fn unit(more: &str) -> Vec<String> {
+pub(super) fn unit(more: &str) -> Vec<String> {
     let base = format!(
         "rustc --crate-name a --edition=2021 src/lib.rs --crate-type lib \
          --out-dir {TD}/x86_64-nonos-user/release/deps --target x86_64-nonos-user \
@@ -83,8 +83,8 @@ fn a_link_search_outside_the_deps_directories_is_refused() {
         format!(" -L dependency={TD}/release/deps/../../x86_64-nonos-user/release/deps"),
         format!(" -L native={TD}/release/deps"),
         format!(" -L {TD}/release/deps"),
-        format!(" -Lnative=/w/rust/lib"),
-        format!(" -Ldependency=/w/rust/lib/rustlib/x86_64-nonos-user/lib"),
+        " -Lnative=/w/rust/lib".to_string(),
+        " -Ldependency=/w/rust/lib/rustlib/x86_64-nonos-user/lib".to_string(),
         " -L all=/tmp".to_string(),
         " -L".to_string(),
     ] {
