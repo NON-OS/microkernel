@@ -48,6 +48,8 @@ const MAINNET_CHECKPOINT: [u8; 32] = [
 pub struct Anchor {
     pub number: u64,
     pub state_root: [u8; 32],
+    /// The block time, which a view of the chain such as `reproduced` reads.
+    pub timestamp: u64,
 }
 
 pub fn anchor(s: &mut Settle, chain_id: u64) -> Result<Anchor, i32> {
@@ -55,7 +57,11 @@ pub fn anchor(s: &mut Settle, chain_id: u64) -> Result<Anchor, i32> {
         MAINNET => {
             let hosts = BEACON_HOSTS.len();
             let head = light_head(&mut s.light, &MAINNET_CHECKPOINT, hosts, &mut beacon_get)?;
-            Ok(Anchor { number: head.number, state_root: head.state_root })
+            Ok(Anchor {
+                number: head.number,
+                state_root: head.state_root,
+                timestamp: head.timestamp,
+            })
         }
         #[cfg(feature = "devnet")]
         nonos_nox_config::DEVNET => two_hosts(&mut s.rpc, chain_id),
@@ -68,10 +74,12 @@ fn two_hosts(rpc: &mut Rpc, chain_id: u64) -> Result<Anchor, i32> {
     let number = super::head::head(rpc, chain_id)?;
     let ask = request_block(number, 2);
     let first = rpc.call(chain_id, &ask)?;
-    let (hash, state_root) = header_root(result_object(&first).ok_or(EPROTO)?, number)?;
+    let header = header_root(result_object(&first).ok_or(EPROTO)?, number)?;
     let second = rpc.call_second(chain_id, &ask)?;
     match object_for_id(&second, 2).and_then(parse_block) {
-        Some((n, h)) if n == number && h == hash => Ok(Anchor { number, state_root }),
+        Some((n, h)) if n == number && h == header.hash => {
+            Ok(Anchor { number, state_root: header.state_root, timestamp: header.timestamp })
+        }
         Some(_) => Err(EIO),
         None => Err(EPROTO),
     }

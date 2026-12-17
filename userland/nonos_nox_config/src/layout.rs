@@ -64,3 +64,23 @@ impl OrderMember {
         }
     }
 }
+
+/// NoxReleaseRegistry `claims: HashMap[bytes32, Claim]`, keyed by
+/// keccak256(anchorId ‖ digest), and `windowEnd: HashMap[bytes32, uint64]`.
+pub const CLAIMS_SLOT: u64 = 3;
+pub const WINDOW_END_SLOT: u64 = 5;
+
+/// The Claim members `reproduced` reads, as slots after the claim base. The
+/// DynArray of attesters keeps its length in its first slot and then one
+/// slot per item it can hold, so `counted` sits past all nine.
+pub const CLAIM_STATE: u8 = 2;
+pub const CLAIM_ATTESTERS: u8 = 7;
+pub const CLAIM_COUNTED: u8 = 17;
+
+/// registry_state: the attesters a claim needs, and the claim states that
+/// can count.
+pub const QUORUM: u64 = 3;
+pub const MAX_ATTESTERS: u64 = 9;
+pub const CLAIM_OPEN: u8 = 1;
+pub const CLAIM_CHALLENGED: u8 = 2;
+pub const CLAIM_UPHELD: u8 = 4;

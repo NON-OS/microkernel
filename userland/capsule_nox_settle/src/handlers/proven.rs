@@ -19,7 +19,9 @@
 //! eth_call. A listing row is then what the chain holds, not what a host
 //! says it holds. The four Order words orderOf projects are proven at the
 //! anchor block and put in its five-word answer (state, funded, extra,
-//! fundedAt, deliveredAt), extra being zero as the escrow returns it. A
+//! fundedAt, deliveredAt), extra being zero as the escrow returns it.
+//! reproduced (view 90) of the release registry is recomputed from the
+//! proven claim and the time of the anchor block (chain/reproduced.rs). A
 //! proof that fails is an error; settle never falls back to the word of a
 //! host.
 
@@ -32,13 +34,14 @@ use nonos_nox_config::{
 };
 use nonos_settle_proto::{ENOENT, EPROTO};
 
-use crate::chain::{anchor, order_view, proven};
+use crate::chain::{anchor, claim_id, claim_slots, order_view, proven, reproduced};
 use crate::settle::Settle;
 
 /// orderOf(bytes32), credit(address) and releaseOf(bytes32,bytes32).
 pub const ORDER_OF: u16 = 20;
 pub const CREDIT: u16 = 22;
 pub const RELEASE_OF: u16 = 40;
+pub const REPRODUCED: u16 = 90;
 
 /// The members orderOf projects, in the order order_view takes them.
 const READ: [OrderMember; 4] =
@@ -66,13 +69,17 @@ pub fn proven_view(
             let members = (0u8..).take(RELEASE_MEMBERS.len());
             (Contract::ListingRegistry, members.map(|n| slot_after(&base, n)).collect())
         }
+        (REPRODUCED, [anchor, digest]) => {
+            (Contract::ReleaseRegistry, claim_slots(&claim_id(anchor, digest)))
+        }
         _ => return None,
     };
-    Some(contract_words(s, chain_id, contract, &slots).and_then(|words| match view {
+    Some(contract_words(s, chain_id, contract, &slots).and_then(|(words, time)| match view {
         ORDER_OF => {
             let read: &[[u8; 32]; 4] = words.as_slice().try_into().map_err(|_| EPROTO)?;
             Ok(order_view(read).to_vec())
         }
+        REPRODUCED => Ok(alloc::vec![reproduced(&words, time)?]),
         _ => Ok(words),
     }))
 }
@@ -82,9 +89,9 @@ fn contract_words(
     chain_id: u64,
     contract: Contract,
     slots: &[[u8; 32]],
-) -> Result<Vec<[u8; 32]>, i32> {
+) -> Result<(Vec<[u8; 32]>, u64), i32> {
     s.live.usable(&mut s.rpc, chain_id, contract)?;
     let pin = deployed(chain_id, contract).map_err(|_| ENOENT)?;
     let at = anchor(s, chain_id)?;
-    proven(&mut s.rpc, chain_id, &at, &pin, slots)
+    Ok((proven(&mut s.rpc, chain_id, &at, &pin, slots)?, at.timestamp))
 }

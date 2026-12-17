@@ -77,7 +77,8 @@ fn head_of(hosts: &mut [Host], light: &mut Light) -> Result<light::Head, i32> {
 #[test]
 fn checkpoint_walks_to_the_signed_head_and_its_state_root() {
     let head = head_of(&mut [host(FINALITY)], &mut None).unwrap();
-    assert_eq!((head.number, head.state_root), (26_651_427, hex32(HEAD_ROOT)));
+    let want = (26_651_427, hex32(HEAD_ROOT), 1_797_526_955);
+    assert_eq!((head.number, head.state_root, head.timestamp), want);
 }
 
 #[test]

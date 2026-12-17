@@ -30,6 +30,7 @@ mod live;
 mod live_fresh;
 mod proof_check;
 mod read_pins;
+mod reproduced;
 mod times;
 mod words;
 
@@ -40,4 +41,5 @@ pub use channel::channel_of;
 pub use head::head;
 pub use live::Live;
 pub use proof_check::order_view;
+pub use reproduced::{claim_id, claim_slots, reproduced};
 pub use words::{word_bool, word_u128};
