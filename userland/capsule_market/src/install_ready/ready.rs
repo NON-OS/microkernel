@@ -22,6 +22,7 @@ use nonos_marketplace_abi::{CapsuleRelease, MarketplaceEntry};
 
 use super::checks::evaluate;
 use super::market::{escrow, market_gates};
+use super::trust::Trust;
 use crate::chain_hosts::Host;
 
 pub fn ready(
@@ -32,7 +33,7 @@ pub fn ready(
     built_here: bool,
 ) -> bool {
     let escrow = escrow(entry);
-    evaluate(signed_index, &entry.listing_id, rel, publisher_signed, escrow, built_here)
-        .install_ready
+    let trust = Trust::signed(signed_index, rel);
+    evaluate(trust, &entry.listing_id, rel, publisher_signed, escrow, built_here).install_ready
         && market_gates(&Host, entry, rel, publisher_signed).all()
 }

@@ -21,6 +21,7 @@ mod market;
 mod pin;
 mod ready;
 mod row;
+mod trust;
 mod withdrawn;
 
 pub use bond::bond_gate;
@@ -28,4 +29,5 @@ pub use checks::evaluate;
 pub use market::{escrow, market_gates};
 pub use ready::ready;
 pub use row::row;
+pub use trust::trust;
 pub use withdrawn::withdrawn;

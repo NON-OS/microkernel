@@ -41,6 +41,8 @@ pub enum Read {
     Order(WorkKey),
     /// `reproduced(anchor, digest)` on the release registry (rebuilt.rs).
     Rebuilt(super::rebuilt::RebuiltKey),
+    /// `releaseOf(listing, release)`, proven by settle (listed.rs).
+    Listed(super::listed::ListedKey),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -58,6 +60,7 @@ pub struct WorkCache {
     pub(super) queue: Vec<Read>,
     pub(super) owned_queue: Vec<WorkKey>,
     pub(super) rebuilt: Vec<super::rebuilt::RebuiltRow>,
+    pub(super) listed: Vec<(super::listed::ListedKey, super::listed::ListedRow)>,
     /// The read in flight and when it was sent, in ms.
     pub(super) step: Option<(Read, u64)>,
 }

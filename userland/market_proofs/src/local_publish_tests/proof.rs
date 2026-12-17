@@ -23,6 +23,7 @@ use nonos_marketplace_abi::CapsuleRelease;
 use crate::abi_v3::fixtures::plain_ext;
 use crate::ingest::load_local;
 use crate::install_ready::checks::evaluate;
+use crate::install_ready::trust::Trust;
 use crate::market_store::Store;
 
 use super::signer::{local_blob, local_index, Signer, DEV};
@@ -40,7 +41,8 @@ fn release(anchors: Vec<[u8; 32]>) -> CapsuleRelease {
 }
 
 fn proved(r: &CapsuleRelease, built_here: bool) -> bool {
-    evaluate(true, "community.hello", r, true, false, built_here).attestation_present
+    evaluate(Trust::signed(true, r), "community.hello", r, true, false, built_here)
+        .attestation_present
 }
 
 #[test]

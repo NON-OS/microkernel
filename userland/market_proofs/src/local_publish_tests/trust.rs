@@ -23,6 +23,7 @@ use nonos_marketplace_abi::ValidationStatus;
 
 use crate::ingest::{load_local, Verified};
 use crate::install_ready::checks::evaluate;
+use crate::install_ready::trust::Trust;
 use crate::market_store::{Accepted, NotKept, Store};
 
 use super::signer::{local_blob, local_index, Signer, DEV};
@@ -35,7 +36,7 @@ pub(super) fn local(id: &str, key: [u8; 32]) -> Verified {
 pub(super) fn gates(a: &Accepted) -> (bool, bool) {
     let entry = &a.index.entries[0];
     let r = evaluate(
-        a.signature_verified,
+        Trust::signed(a.signature_verified, &entry.releases[0]),
         &entry.listing_id,
         &entry.releases[0],
         true,

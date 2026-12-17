@@ -34,6 +34,9 @@ pub mod pin;
 #[path = "../../../capsule_market/src/install_ready/row.rs"]
 pub mod row;
 
+#[path = "../../../capsule_market/src/install_ready/trust.rs"]
+pub mod trust;
+
 #[path = "../../../capsule_market/src/install_ready/withdrawn.rs"]
 pub mod withdrawn;
 

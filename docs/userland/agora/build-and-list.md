@@ -78,12 +78,12 @@ The receipt gate admits a receipt only when every step passes and its ELF is the
 
 ## What a buyer machine checks before install
 
-The market answers `OP_INSTALL_READY` with a verdict and eleven gates ([`userland/market_proto/src/readiness.rs:24`](../../../userland/market_proto/src/readiness.rs#L24 "GATES")). The first six hold for every release ([`userland/capsule_market/src/install_ready/checks.rs:28`](../../../userland/capsule_market/src/install_ready/checks.rs#L28 "evaluate")):
+The market answers `OP_INSTALL_READY` with a verdict and eleven gates ([`userland/market_proto/src/readiness.rs:24`](../../../userland/market_proto/src/readiness.rs#L24 "GATES")). The first six hold for every release ([`userland/capsule_market/src/install_ready/checks.rs:29`](../../../userland/capsule_market/src/install_ready/checks.rs#L29 "evaluate")):
 
-1. Index signature: the operator signature over the catalogue verifies.
+1. Index signature: the operator signature over the catalogue verifies, or the registry row of a community release is proven to hold it ([`userland/capsule_market/src/install_ready/trust.rs:56`](../../../userland/capsule_market/src/install_ready/trust.rs#L56 "on_chain")).
 2. Package present: the release names a package URL, a package hash and a manifest hash.
 3. Publisher signature: the publisher signature over the release verifies.
-4. Operator validation: the operator marked the release validated.
+4. Operator validation: the operator marked the release validated, or bonded machines reproduced a community release that the chain lists.
 5. Architecture: the release runs on this kind of machine and needs kernel ABI 1 at most.
 6. Attestation: the release carries a proof trailer hash, or is a `linux.` package whose proof this machine makes after checking its bytes, or was tagged at build on this machine.
 

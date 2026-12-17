@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod cache;
 mod gate;
+mod listed;
 mod meter;
 mod owned;
 mod rebuilt;
@@ -23,4 +24,5 @@ mod refresh;
 
 pub use cache::WorkCache;
 pub use gate::work_gate;
+pub use listed::OnChain;
 pub use meter::ask_owned;
