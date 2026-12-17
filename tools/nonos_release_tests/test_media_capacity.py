@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from nonos_seal import media
-from test_media_fat import LocalStep, esp_tree
+from nonos_release_tests.test_media_fat import LocalStep, esp_tree
 
 
 class MediaCapacity(unittest.TestCase):
