@@ -46,6 +46,7 @@ mod passed_tests;
 mod pathless_tests;
 mod prefixed_tests;
 mod quoted_tests;
+mod recaught_tests;
 mod repeated_tests;
 mod retold_tests;
 mod routed_tests;

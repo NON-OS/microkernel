@@ -28,6 +28,7 @@
 
 mod caught;
 mod quoted;
+mod recaught;
 mod unbound;
 
 use super::closed::indent;
@@ -36,6 +37,7 @@ use crate::tree::Change;
 
 pub use caught::caught;
 pub use quoted::quoted;
+pub use recaught::recaught;
 pub use unbound::unbound;
 
 /// Each such assignment in the written Python files, the first of each
