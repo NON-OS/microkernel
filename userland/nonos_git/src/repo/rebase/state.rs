@@ -19,9 +19,11 @@
 //! can abort it: `head-name`, `onto`, `orig-head`, `git-rebase-todo`,
 //! `done`, `msgnum`, `end`, and `stopped-sha` with `REBASE_HEAD` while
 //! stopped. Every id is written in full; a todo line is
-//! `pick <id> <subject>` and only `pick` is read back.
+//! `pick <id> # <subject>`, as git writes it, and only `pick` is read back.
 
 extern crate alloc;
+
+mod todo;
 
 use alloc::format;
 use alloc::string::String;
@@ -35,6 +37,8 @@ use crate::refs::is_valid_ref_name;
 use crate::storage::{Storage, StorageError};
 
 use super::super::error::RepoError;
+use todo::ids;
+pub use todo::read_picks;
 
 const DIR: &str = "rebase-merge";
 const FILES: [&str; 8] =
@@ -67,21 +71,6 @@ fn id_file<S: Storage>(storage: &S, path: &str) -> Result<ObjectId, RepoError> {
     core::str::from_utf8(line).ok().and_then(ObjectId::from_hex).ok_or(RepoError::RebaseState)
 }
 
-fn picks(body: &[u8]) -> Result<Vec<ObjectId>, RepoError> {
-    let mut out = Vec::new();
-    // Blank lines and comments are allowed in git's todo and skipped.
-    for line in body.split(|b| *b == b'\n').filter(|l| !l.is_empty() && l[0] != b'#') {
-        let rest = line.strip_prefix(b"pick ").ok_or(RepoError::RebaseState)?;
-        let hex = rest.get(..40).ok_or(RepoError::RebaseState)?;
-        if rest.len() > 40 && rest[40] != b' ' {
-            return Err(RepoError::RebaseState);
-        }
-        let id = core::str::from_utf8(hex).ok().and_then(ObjectId::from_hex);
-        out.push(id.ok_or(RepoError::RebaseState)?);
-    }
-    Ok(out)
-}
-
 /// The state, or None when no rebase is in progress. Any file that does not
 /// read as written here is `RebaseState`, and nothing is guessed.
 pub fn read_rebase_state<S: Storage>(
@@ -99,9 +88,6 @@ pub fn read_rebase_state<S: Storage>(
         .and_then(|b| core::str::from_utf8(b).ok())
         .filter(|b| is_valid_ref_name(b))
         .ok_or(RepoError::RebaseState)?;
-    let todo =
-        storage.read(&format!("{dir}/git-rebase-todo")).map_err(|_| RepoError::RebaseState)?;
-    let done = storage.read(&format!("{dir}/done")).map_err(|_| RepoError::RebaseState)?;
     let stopped = match storage.exists(&format!("{dir}/stopped-sha")) {
         true => Some(id_file(storage, &format!("{dir}/stopped-sha"))?),
         false => None,
@@ -110,8 +96,8 @@ pub fn read_rebase_state<S: Storage>(
         branch: String::from(branch),
         onto: id_file(storage, &format!("{dir}/onto"))?,
         orig: id_file(storage, &format!("{dir}/orig-head"))?,
-        todo: picks(&todo)?,
-        done: picks(&done)?,
+        todo: ids(read_picks(storage, git_dir, "git-rebase-todo")?),
+        done: ids(read_picks(storage, git_dir, "done")?),
         stopped,
     }))
 }
@@ -128,7 +114,7 @@ fn subject<S: Storage>(storage: &S, git_dir: &str, id: &ObjectId) -> Result<Stri
 fn list<S: Storage>(storage: &S, git_dir: &str, ids: &[ObjectId]) -> Result<String, RepoError> {
     let mut out = String::new();
     for id in ids {
-        out.push_str(&format!("pick {} {}\n", id.to_hex(), subject(storage, git_dir, id)?));
+        out.push_str(&format!("pick {} # {}\n", id.to_hex(), subject(storage, git_dir, id)?));
     }
     Ok(out)
 }
