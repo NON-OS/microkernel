@@ -65,3 +65,7 @@ committee rotations from the checkpoint to a head whose execution block is
 26651427 ([`tests/walk.rs`](tests/walk.rs)). Each change a node could make
 to a signed update is refused ([`tests/forged.rs`](tests/forged.rs)), and
 each malformed answer is refused ([`tests/parse.rs`](tests/parse.rs)).
+
+Fuzz: `cargo fuzz run beacon_json` in `fuzz/` feeds any bytes to the three
+readers; see [`fuzz/README.md`](fuzz/README.md). The corpus is kept in
+`fuzz/corpus/beacon_json`.
