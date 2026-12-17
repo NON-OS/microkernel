@@ -22,6 +22,7 @@ use nonos_settle_proto::{parse_header, status_reply, EINVAL, FLAG_ASYNC, HDR_LEN
 use super::call::Call;
 use super::dispatch::dispatch;
 use super::gate::flags_admitted;
+use super::unsent::said_unsent;
 use crate::drain::{drain_all, DRAIN_EVERY_MS, FIRST_DRAIN_MS};
 use crate::settle::Settle;
 
@@ -45,11 +46,12 @@ pub fn run() -> ! {
         if n <= 0 {
             continue;
         }
-        let mut to_pid = false;
+        let (mut to_pid, mut op) = (false, 0u16);
         let got = usize::try_from(n).ok().and_then(|n| buf.get(..n)).unwrap_or(&[]);
         let resp = match parse_header(got) {
             Some((h, body)) => {
                 let call = Call { op: h.op, flags: h.flags, id: h.request_id, body };
+                op = h.op;
                 // ASYNC: the meter is not blocked in a call, so its answer goes to its inbox.
                 to_pid = h.flags & FLAG_ASYNC != 0 && flags_admitted(h.flags, h.op, sender);
                 dispatch(&mut settle, sender, &call)
@@ -60,9 +62,12 @@ pub fn run() -> ! {
              */
             None => status_reply(0, 0, 0, EINVAL),
         };
-        let _ = match to_pid {
+        let rc = match to_pid {
             true => ipc_send_to_pid(sender, resp.as_ref()),
             false => ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ref()),
         };
+        if rc < 0 {
+            said_unsent(op, rc);
+        }
     }
 }
