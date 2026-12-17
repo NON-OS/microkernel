@@ -20,6 +20,7 @@
 
 use super::io::u32_at;
 use crate::protocol::{E_BUSY, E_NO_SESSION, E_OK, E_PERM, OP_LISTEN_INBOX};
+use crate::server::authz::inbox_reader;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::state::{INBOX, TABLE};
@@ -29,7 +30,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(id) => id,
         Err(e) => return respond(pid, OP_LISTEN_INBOX, e, req.request_id, 0, tx),
     };
-    if !inbox_allowed(pid) {
+    if !inbox_reader(pid) {
         return respond(pid, OP_LISTEN_INBOX, E_PERM, req.request_id, 0, tx);
     }
     // The table is held while the inbox is taken, so the session cannot
@@ -42,14 +43,4 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     };
     drop(table);
     respond(pid, OP_LISTEN_INBOX, errno, req.request_id, 0, tx);
-}
-
-/// Whether the process `pid` may take the inbox.
-///
-/// NKA-2026-154 part B: the one place that decides it. Every caller is let
-/// through for now; the change that follows replaces this body with a check
-/// of a grant the kernel signed for `pid`, and nothing else here moves.
-pub fn inbox_allowed(pid: u32) -> bool {
-    let _ = pid;
-    true
 }
