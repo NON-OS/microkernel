@@ -2,8 +2,8 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The linker and feature keys of confine_flags.rs, and what the wrapper
-//! takes from argv and its environment (confine_env.rs).
+//! The linker and feature keys of confine_flags.rs, and the names of the
+//! variables of a command (confine_env.rs).
 
 use super::tests::{argv, run, LLD, TD};
 use super::*;
@@ -47,19 +47,9 @@ fn a_feature_list_or_crate_attribute_is_refused_and_none_allowed_after_the_check
     ] {
         assert!(run(&argv(&format!("rustc -vV {more}"))).is_err(), "{more}");
     }
-    // The wrapper puts it on after the check, which would refuse it.
+    // The Executor puts it on after the check, which would refuse it.
     assert_eq!(NO_FEATURES, "-Zallow-features=");
     assert!(run(&argv(&format!("rustc -vV {NO_FEATURES}"))).is_err());
-}
-
-#[test]
-fn the_sysroot_comes_from_argv_alone() {
-    assert_eq!(env::sysroot("/w/rust/bin/rustc"), Some(PathBuf::from("/w/rust")));
-    for prog in ["rustc", "w/rust/bin/rustc", "/bin/rustc", "/w/rust/bin/rustc2", "/w/rust"] {
-        assert_eq!(env::sysroot(prog), None, "{prog}");
-    }
-    assert!(env::is_wrapper("rustc") && env::is_wrapper("/w/rust/bin/rustc"));
-    assert!(!env::is_wrapper("resume") && !env::is_wrapper("3") && !env::is_wrapper("bin/rustc"));
 }
 
 #[test]

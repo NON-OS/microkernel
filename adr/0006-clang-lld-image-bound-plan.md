@@ -57,8 +57,8 @@ and a well-formed one goes to the arm of unit 8
 ([`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")), admitted on a development kernel, EPERM with one line on a release kernel,
 all before the hold
 ([`call.rs:78`](../src/syscall/microkernel/proc_spawn/call.rs#L78 "hold")).
-The wrapper of rustc-test refuses the link steering of T3
-([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")).
+rustc-test refuses the link steering of T3 before rustc runs
+([`cargo_rustc.rs:48`](../userland/nonos_rustc/drive/cargo_rustc.rs#L48 "line")).
 
 ## Why a store route
 

@@ -14,9 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The confinement of the commands cargo gives rustc-test (drive/confine.rs,
-ADR 0006, rustc page, T3): its own tests run here, and the wrapper
-(drive/wrapper.rs) refuses before rustc runs, takes its sysroot from argv
-alone and leaves no feature gate open."""
+ADR 0006, rustc page, T3): its own tests run here, and cargo in the process
+(drive/cargo_rustc.rs, drive/cargo_exec.rs) refuses before rustc runs,
+takes the sysroot from the toolchain alone and leaves no feature gate
+open."""
 
 import subprocess
 import tempfile
@@ -35,37 +36,37 @@ class Confine(unittest.TestCase):
                            cwd=ROOT, check=True, capture_output=True)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)
         self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-        self.assertIn("test result: ok. 11 passed; 0 failed", ran.stdout)
+        self.assertIn("test result: ok. 17 passed; 0 failed", ran.stdout)
 
-    def test_the_wrapper_refuses_before_rustc_runs(self):
-        w = (DRIVE / "wrapper.rs").read_text()
-        order = ["confine::env::check(&names)", "return refused(&why);", "std::env::remove_var(name)",
-                 "Config::for_wrapper(args.first()", "argv.extend(cfg.host_flags",
-                 "let line = &argv[", "confine::check(line, own.as_deref(), &cfg.host_flags, &deps)",
-                 "return refused(&why);\n    }\n    argv.push(confine::NO_FEATURES.to_string());",
-                 "match compile::rustc(&cfg, &argv)"]
+    def test_a_command_is_held_before_rustc_runs(self):
+        w = (DRIVE / "cargo_rustc.rs").read_text()
+        order = ["cmd.get_program() != rustc.program.as_os_str()", "confine::env::env_set(&vars)",
+                 "args.extend(cfg.host_flags.iter().cloned())", "args.extend(set);",
+                 "confine::check(&args, own.as_deref(), &cfg.host_flags, &deps)",
+                 "argv.push(confine::NO_FEATURES.to_string());\n    Ok(argv)",
+                 "let argv = line(rustc, cmd)?;", "compile::rustc(&rustc.cfg, &argv)"]
         at = [w.index(o) for o in order]
         self.assertEqual(at, sorted(at))
-        self.assertEqual((w.count("compile::rustc("), w.count("NO_FEATURES")), (1, 2))
-        main = (DRIVE / "main.rs").read_text()
-        self.assertIn("Some(prog) if confine::env::is_wrapper(prog) => wrapper::run(&args[1..]),", main)
-        self.assertNotIn("fn as_wrapper", (DRIVE / "compile.rs").read_text())
+        self.assertEqual((w.count("compile::rustc("), w.count("NO_FEATURES")), (1, 1))
+        exe = (DRIVE / "cargo_exec.rs").read_text()
+        self.assertLess(exe.index("if !confine::probe(&args)"), exe.index("let (code, written) = run(rustc, cmd)?;"))
+        self.assertEqual(exe.count("run(rustc, cmd)?"), 2)
+        self.assertNotIn("std::process::Command", exe + w)
 
-    def test_no_sysroot_or_flag_of_the_wrapper_comes_from_a_variable(self):
-        config = (DRIVE / "config.rs").read_text()
-        self.assertNotIn("RUSTC_TEST_HOST_FLAGS", config)
-        wrapper_cfg = config[config.index("pub fn for_wrapper("):config.index("pub fn with_toolchain(")]
-        self.assertIn("crate::confine::env::sysroot(prog)", wrapper_cfg)
-        self.assertNotIn("var(", wrapper_cfg)
-        self.assertNotIn("std::env", wrapper_cfg)
-        for name in ["config.rs", "steps.rs", "wrapper.rs", "compile.rs", "main.rs"]:
+    def test_cargo_sees_no_variable_of_the_process_and_no_wrapper(self):
+        lib = (DRIVE / "cargo_lib.rs").read_text()
+        self.assertIn("gctx.set_env(env);", lib)
+        self.assertIn("gctx.set_search_stop_path(krate);", lib)
+        self.assertIn("JobsConfig::Integer(1)", lib)
+        self.assertIn("let program = std::env::current_exe()", lib)
+        self.assertNotIn("RUSTC_WRAPPER", lib)
+        self.assertIn(".set(cargo_exec::probe)", lib)
+        for name in ["config.rs", "steps.rs", "cargo_lib.rs", "cargo_rustc.rs", "compile.rs", "main.rs"]:
             self.assertNotIn("RUSTC_TEST_SYSROOT", (DRIVE / name).read_text(), name)
+        self.assertFalse((DRIVE / "wrapper.rs").exists())
         env = (DRIVE / "confine_env.rs").read_text()
         self.assertIn('matches!(name, "RUSTC_TEST_SYSROOT" | "RUST_TARGET_PATH") || name.starts_with("LLD_")', env)
         self.assertNotIn("std::env", env)
-        steps = (DRIVE / "steps.rs").read_text()
-        self.assertIn('std::path::absolute(root.join("bin/rustc"))', steps)
-        self.assertIn('.env("RUSTC", rustc)', steps)
 
 
 if __name__ == "__main__":

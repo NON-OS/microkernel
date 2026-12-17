@@ -17,7 +17,7 @@ Built in both libraries: C in
 Rust in [`form.rs:52`](../toolchain/nonos-std/sys/process/nonos/form.rs#L52 "unsigned").
 Built in the runners: C in
 [`child.c:47`](../userland/nonos_llvm/cc/child.c#L47 "cc_test_child"),
-Rust in [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child").
+Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
 
 - **How the library knows.** A rooted process is refused every form but the
   tool form ([`start_rule.rs:97`](../src/security/local_build/start_rule.rs#L97 "rooted")).
@@ -65,7 +65,7 @@ Rust in [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child").
   rustc-test gives each test program `current_dir` at `<run>/child/<k>`,
   made the same way with the fixture copied in
   ([`steps.rs:53`](../userland/nonos_rustc/drive/steps.rs#L53 "run"),
-  [`run.rs:71`](../userland/nonos_rustc/drive/run.rs#L71 "in_child")).
+  [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child")).
   cargo, in the process of rustc-test
   ([cargo](0006-clang-lld-image-bound-cargo.md)), starts a build script
   with `NONOS_FILE_ROOT` at its unit directory, `<run>/child/<unit>`. The

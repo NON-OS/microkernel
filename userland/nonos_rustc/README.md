@@ -18,8 +18,9 @@ job of the build runner, and nothing has run on NONOS yet.
 | `patches/0002-rustc-llvm-libcxx-for-a-crossed-host.patch` | libc++ for the LLVM of the NONOS host, the C++ library of its own LLVM for the build machine |
 | `patches/0003-no-dual-proc-macros-for-a-static-host.patch` | the compiler proc macros built for the build machine alone, as a static host cannot load one |
 | `patches/0004-link-in-process-for-a-host-with-no-children.patch` | a hook that hands rustc each linker command in place of a child |
-| `drive/` | rustc-test: runner, steps, ELF check, rustc and its links in the process, pack |
-| `wrapper.md` | what rustc-test starts and what its wrapper refuses |
+| `patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch` | a hook that hands cargo each probe of rustc in place of a child |
+| `drive/` | rustc-test: runner, steps, ELF check, cargo, rustc and its links in the process, pack |
+| `cargo.md` | what rustc-test starts and what a command cargo hands it meets |
 | `test/host.sh` | the Linux reference of rustc-test |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
 | `test/link_proof.sh` | the link in the process, `drive/link.rs` with ld.lld of LLVM 21 linked in, run on the build machine |
@@ -89,14 +90,15 @@ network capability.
 
 ## Starting what was built
 
-What rustc-test starts, what its wrapper refuses before rustc runs, and
-the mode of the carried programs: [`wrapper.md`](wrapper.md).
+What rustc-test starts, what cargo in it sees and what a command meets
+before rustc runs, and the mode of the carried programs:
+[`cargo.md`](cargo.md).
 
 ## Proved here
 
 - the source tarball, the ripgrep crate and the vendored tarball each at
   its pinned sha256; rustc-dev is the rustup component of the same
-  nightly, not pinned here (`test/host.sh`, `RUSTC_DEV_LIB`); the patch
+  nightly, not pinned here (`test/host.sh`, `RUSTC_DEV_LIB`); each patch
   applies with no fuzz
 - `test/link_proof.sh`, with lld 21.1.8 of the build machine: a link
   answers 0, an undefined symbol answers 1 with the error of lld, a cut
@@ -106,12 +108,12 @@ the mode of the carried programs: [`wrapper.md`](wrapper.md).
   panic_unwind, proc_macro and test for `x86_64-nonos-user` on the pinned
   source with std of NONOS applied; the host std linked as above;
   proc-macro refused
-- `test/host.sh`, the Linux reference, on the runner before the wrapper
-  confinement of [`wrapper.md`](wrapper.md): SUMMARY total 9 pass 9, in
-  about 45 s, hello 2063 relocations and rg 21994, relative or IRELATIVE;
-  not run again since, as the rustc-dev of the pinned nightly is not here
+- `test/host.sh`, the Linux reference, with cargo, its probes and each
+  compile in rustc-test, held as [`cargo.md`](cargo.md) says: SUMMARY
+  total 9 pass 9 in 46 s once cargo is built, hello 2063 relocations and
+  rg 21968, relative or IRELATIVE, and no mark of a rustc or cargo started
 - `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in
-  `tools`: 68 tests
+  `tools`: 73 tests
 - a cmake configure only (Ninja) of the pinned LLVM with the defines of
   the bootstrap and that build-config: for the NONOS host with nonos-cc
   and nonos-c++, 2201 steps to install against 2647 before, no shared or

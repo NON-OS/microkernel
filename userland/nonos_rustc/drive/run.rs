@@ -2,7 +2,7 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! A program a step starts: cargo, or one this run built. On NONOS std
+//! A program a step starts, one this run built. On NONOS std
 //! starts it with MkProcSpawn, which needs ProcessSpawn of this program; a
 //! program built here has no certificate, so std in a rooted tool asks the
 //! tool form, rooted at the working directory of the child; a refusal is
@@ -19,19 +19,10 @@ fn started(cmd: &mut Command) -> Result<std::process::Output, String> {
 }
 
 /// The last lines of `bytes`, one line, for a reason.
-fn tail(bytes: &[u8]) -> String {
+pub fn tail(bytes: &[u8]) -> String {
     let text = String::from_utf8_lossy(bytes);
     let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
     lines[lines.len().saturating_sub(3)..].join(" | ")
-}
-
-/// Ok when the program exits 0.
-pub fn status(cmd: &mut Command) -> Result<String, String> {
-    let out = started(cmd)?;
-    if out.status.success() {
-        return Ok(String::new());
-    }
-    Err(format!("{}: {}", out.status, tail(&out.stderr)))
 }
 
 /// Ok when the program exits 0 and writes `expected` to its stdout, byte

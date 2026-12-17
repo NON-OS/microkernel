@@ -82,7 +82,8 @@ bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native"
 
 # rustc-test: the pack of the carried toolchain, the crate and the test
 # files, then the program, by the stage 1 compiler of the build machine for
-# the host triple against the stage 2 rlibs, linked as rustc is.
+# the host triple against the stage 2 rlibs and the cargo of the bootstrap,
+# linked as rustc is.
 py nonos_rustc.pack "$OUT/rustc-test.pack" --toolchain "$OUT/rust" --crate "$CRATE" --test "$HERE/test"
 DEV="$OUT/dev"
 py nonos_rustc merge "$DEV" "$B"/dist/rust-std-*-x86_64-unknown-linux-musl.tar.* "$B"/dist/rustc-dev-*-x86_64-unknown-linux-musl.tar.* > /dev/null
@@ -95,6 +96,15 @@ llvm-ar rcs "$OUT/librustc_test_lld.a" "$OUT/lld.o"
 LINK=(--cfg link_in_process -L "native=$OUT" -l static=rustc_test_lld -L "native=$H/lld/lib" -l static=lldELF
 	-l static=lldCommon -L "native=$H/llvm/lib")
 for a in "$H"/llvm/lib/libLLVM*.a; do a="${a##*/lib}"; LINK+=(-l "static=${a%.a}"); done
+# cargo of the bootstrap as a library, so cargo runs in rustc-test (drive/cargo_lib.rs).
+TOOLS=("$B"/x86_64-unknown-linux-gnu/stage*-tools/x86_64-unknown-linux-musl/release/deps)
+[ "${#TOOLS[@]}" = 1 ] && [ -d "${TOOLS[0]}" ] || fail "not one tools directory of cargo in $B"
+for c in cargo cargo_util; do
+	r=("${TOOLS[0]}/lib$c"-*.rlib)
+	[ "${#r[@]}" = 1 ] && [ -f "${r[0]}" ] || fail "not one lib$c in ${TOOLS[0]}"
+	LINK+=(--extern "$c=${r[0]}")
+done
+LINK+=(-L "dependency=${TOOLS[0]}")
 RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2024 -O \
 	--sysroot "$DEV" --target x86_64-unknown-linux-musl -Ctarget-feature=+crt-static -Clinker="$LIBCXX/nonos-c++" \
 	-Clink-self-contained=no "${LINK[@]}" "$HERE/drive/main.rs" -o "$OUT/rustc-test.full"

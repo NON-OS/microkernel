@@ -7,12 +7,12 @@
 //! directive, so each is held to what rustc-test sets: the linker, its
 //! flavor and a self-contained link only as the host flags of a build
 //! script (config.rs), and no feature list or crate attribute at all,
-//! since the wrapper puts `NO_FEATURES` on every command after the check
-//! (wrapper.rs). With it a
-//! crate that names `#![feature(link_arg_attribute)]` in its source, and
-//! so link arguments no command carries, fails with E0725.
+//! since rustc-test puts `NO_FEATURES` on every command after the check
+//! (cargo_exec.rs). With it a crate that names
+//! `#![feature(link_arg_attribute)]` in its source, and so link arguments
+//! no command carries, fails with E0725.
 
-/// The argument the wrapper puts on every command after the check: no
+/// The argument rustc-test puts on every command after the check: no
 /// feature of rustc is allowed.
 pub const NO_FEATURES: &str = "-Zallow-features=";
 

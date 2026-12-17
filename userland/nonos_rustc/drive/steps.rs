@@ -5,7 +5,7 @@
 //! The steps of rustc-test, run in the work directory: hello world compiled
 //! by rustc in this process, linked, checked as the loader takes it and run;
 //! then ripgrep, from its sources and the vendored crates its Cargo.lock
-//! pins, built by cargo offline with this program as its rustc, checked and
+//! pins, built by cargo in this process offline (cargo_lib.rs), checked and
 //! run on the fixture. A program built here runs as step k in
 //! <run>/child/<k>, beside the work directory <run>/tool, with the files the
 //! step names copied in (run::in_child); its image is read from the tool.
@@ -16,7 +16,7 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::config::Config;
-use crate::{compile, elf, run, vendor};
+use crate::{cargo_lib, compile, elf, run, vendor};
 
 /// A step, given the work directory and the child directory of its index.
 type Step = fn(&Config, &Path, &Path) -> Result<String, String>;
@@ -80,23 +80,10 @@ fn rg(cfg: &Config) -> String {
 }
 
 fn rg_build(cfg: &Config, work: &Path) -> Result<String, String> {
-    let me = std::env::current_exe().map_err(|e| format!("this program is not found: {e}"))?;
-    // The wrapper takes its sysroot from RUSTC alone, which cargo hands it
-    // as argv[1] and a build script cannot set (confine_env.rs).
-    let rustc = match &cfg.sysroot {
-        Some(root) => std::path::absolute(root.join("bin/rustc")).map_err(|e| e.to_string())?,
-        None => "rustc".into(),
-    };
-    let mut cmd = Command::new(&cfg.cargo);
-    cmd.args(["build", "--offline", "--locked", "--release", "--target", &cfg.target])
-        .current_dir("work/rg")
-        .env("RUSTC", rustc)
-        .env("RUSTC_WRAPPER", me)
-        .env("CARGO_TARGET_DIR", work.join("out/rg"))
-        .env("CARGO_ENCODED_RUSTFLAGS", cfg.encoded_rustflags())
-        .env("CARGO_BUILD_JOBS", "2")
-        .env("CARGO_TERM_COLOR", "never");
-    run::status(&mut cmd)?;
+    if let Err(why) = cargo_lib::build(cfg, work, Path::new("work/rg"), &work.join("out/rg")) {
+        let log = std::fs::read(work.join(cargo_lib::LOG)).unwrap_or_default();
+        return Err(format!("{why} | {}", run::tail(&log)));
+    }
     if Path::new(&rg(cfg)).is_file() {
         Ok(String::new())
     } else {

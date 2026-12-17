@@ -16,8 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DRIVE = ROOT / "userland/nonos_rustc/drive"
 PROGRAM = '#!/bin/sh\nd=$(pwd); echo "${d#"${d%/*/*}/"}"; ls -A; find work -type f 2>/dev/null | sort\n'
-CARGO = ('#!/bin/sh\nmkdir -p "$CARGO_TARGET_DIR/host/release" && cp ../rg.program "$CARGO_TARGET_DIR/host/release/rg"'
-         ' && chmod 755 "$CARGO_TARGET_DIR/host/release/rg"\n')
 CRATE = r"""#[path = "DRIVE/runner.rs"]
 mod runner;
 #[path = "DRIVE/counts.rs"]
@@ -36,13 +34,19 @@ fn put(at: &Path, text: &str) -> Result<String, String> {
     Ok(String::new())
 }
 mod config {
-    pub struct Config { pub target: String, pub sysroot: Option<std::path::PathBuf>, pub cargo: std::path::PathBuf }
+    pub struct Config { pub target: String }
     impl Config {
-        pub fn with_toolchain(work: Option<&std::path::Path>) -> Result<Config, String> {
-            let cargo = work.ok_or("no work")?.join("cargo");
-            Ok(Config { target: "host".into(), sysroot: None, cargo })
+        pub fn with_toolchain(_: Option<&std::path::Path>) -> Result<Config, String> {
+            Ok(Config { target: "host".into() })
         }
-        pub fn encoded_rustflags(&self) -> String { String::new() }
+    }
+}
+mod cargo_lib {
+    use std::path::Path;
+    pub const LOG: &str = "out/cargo.log";
+    pub fn build(_: &crate::config::Config, _: &Path, krate: &Path, to: &Path) -> Result<(), String> {
+        let program = std::fs::read_to_string(krate.with_extension("program")).map_err(|e| e.to_string())?;
+        crate::put(&to.join("host/release/rg"), &program).map(drop)
     }
 }
 mod compile {
@@ -62,7 +66,7 @@ mod vendor {
 }
 mod pack {
     pub fn unpack(work: &std::path::Path) -> Result<usize, String> {
-        let mut files = vec![("cargo", crate::CARGO), ("work/rg.program", crate::PROGRAM), ("work/rg/Cargo.toml", ""),
+        let mut files = vec![("work/rg.program", crate::PROGRAM), ("work/rg/Cargo.toml", ""),
             ("work/hello.expected", "child/3\nout\n"),
             ("work/search.expected", "child/7\nout\nwork\nwork/fixture/a.txt\nwork/fixture/sub/b.txt\n"),
             ("work/count.expected", "child/8\nout\nwork\nwork/fixture/a.txt\nwork/fixture/sub/b.txt\n")];
@@ -74,7 +78,6 @@ mod pack {
     }
 }
 const PROGRAM: &str = "PROGRAM_TEXT";
-const CARGO: &str = "CARGO_TEXT";
 fn main() -> std::process::ExitCode { runner::main(&std::env::args().collect::<Vec<_>>()) }
 """
 
@@ -86,7 +89,7 @@ def rust_str(text):
 def build(out):
     """The crate built in `out`; the path of the program."""
     text = CRATE.replace("DRIVE", str(DRIVE)).replace("PROGRAM_TEXT", rust_str(PROGRAM))
-    (out / "main.rs").write_text(text.replace("CARGO_TEXT", rust_str(CARGO)))
+    (out / "main.rs").write_text(text)
     exe = out / "rustc-test"
     subprocess.run(["rustc", "--edition", "2024", "-D", "warnings", str(out / "main.rs"), "-o", str(exe)],
                    check=True, capture_output=True)

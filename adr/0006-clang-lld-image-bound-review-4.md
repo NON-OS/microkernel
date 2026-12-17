@@ -101,13 +101,13 @@ its first release.
 
 ## T3 as built: writes and link steering, not reads
 
-A second review of condition 3 found more routes; each is closed in the
-wrapper before rustc runs
-([`wrapper.rs:23`](../userland/nonos_rustc/drive/wrapper.rs#L23 "run")).
+A second review of condition 3 found more routes; each is closed before
+rustc runs, now in the process of rustc-test
+([`cargo_rustc.rs:48`](../userland/nonos_rustc/drive/cargo_rustc.rs#L48 "line")).
 The sysroot comes from the `RUSTC` cargo hands the wrapper as argv[1],
 never from `RUSTC_TEST_SYSROOT`, which a build script sets with
 `cargo::rustc-env` and which is refused, EPERM
-([`confine_env.rs:34`](../userland/nonos_rustc/drive/confine_env.rs#L34 "refused")).
+([`confine_env.rs:16`](../userland/nonos_rustc/drive/confine_env.rs#L16 "refused")).
 So are `RUST_TARGET_PATH`, a planted target spec, and every `LLD_*`,
 `LLD_REPRODUCE` a tar of every link input; `RUSTC_ICE`, `LD_*` and
 `RUSTC_TEST_*` are removed. A linker, linker flavor or self-contained

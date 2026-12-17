@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! What the steps build for and with. On NONOS every value comes from the
-//! carried toolchain under the work directory (rust/): its sysroot, its
-//! cargo, and the start object a program of x86_64-nonos-user links. The
-//! Linux reference (test/host.sh) names each in the environment instead.
+//! carried toolchain under the work directory (rust/): its sysroot and the
+//! start object a program of x86_64-nonos-user links. The Linux reference
+//! (test/host.sh) names each in the environment instead.
 
 use std::path::{Path, PathBuf};
 
@@ -17,10 +17,10 @@ const TARGET: &str = "x86_64-nonos-user";
 /// NONOS C library the sysroot holds: NONOS has no cc to link them.
 const HOST: &str = "x86_64-unknown-linux-musl";
 
+#[derive(Clone)]
 pub struct Config {
     pub target: String,
     pub sysroot: Option<PathBuf>,
-    pub cargo: PathBuf,
     pub rustflags: Vec<String>,
     pub host_flags: Vec<String>,
 }
@@ -34,28 +34,11 @@ fn var(name: &str) -> Result<Option<String>, String> {
 }
 
 impl Config {
-    /// The values of the wrapper cargo starts, from `prog`, its argv[1],
-    /// alone: the RUSTC the runner set names the sysroot (steps.rs). No
-    /// variable is read, as a build script sets any variable of the compile
-    /// of its own package with cargo::rustc-env.
-    pub fn for_wrapper(prog: &str) -> Config {
-        let sysroot = crate::confine::env::sysroot(prog);
-        let host_flags = sysroot.as_deref().map_or_else(Vec::new, host_flags);
-        let (target, cargo) = (TARGET.to_string(), PathBuf::from("cargo"));
-        Config { target, sysroot, cargo, rustflags: Vec::new(), host_flags }
-    }
-
     /// The values of the environment, else those of the toolchain carried
     /// under `work`/rust, which alone gives the sysroot.
     pub fn with_toolchain(work: Option<&Path>) -> Result<Config, String> {
-        let carried = work.map(|w| w.join("rust")).filter(|r| r.is_dir());
+        let sysroot = work.map(|w| w.join("rust")).filter(|r| r.is_dir());
         let target = var("RUSTC_TEST_TARGET")?.unwrap_or_else(|| TARGET.to_string());
-        let sysroot = carried.clone();
-        let cargo = match (var("RUSTC_TEST_CARGO")?, &carried) {
-            (Some(c), _) => PathBuf::from(c),
-            (None, Some(r)) => r.join("bin/cargo"),
-            (None, None) => PathBuf::from("cargo"),
-        };
         let rustflags = match (var("RUSTC_TEST_RUSTFLAGS")?, &sysroot) {
             (Some(f), _) => f.split_whitespace().map(str::to_string).collect(),
             (None, Some(root)) if target == TARGET => {
@@ -65,7 +48,7 @@ impl Config {
             (None, _) => Vec::new(),
         };
         let host_flags = sysroot.as_deref().map_or_else(Vec::new, host_flags);
-        Ok(Config { target, sysroot, cargo, rustflags, host_flags })
+        Ok(Config { target, sysroot, rustflags, host_flags })
     }
 
     /// The rustflags as cargo takes them in CARGO_ENCODED_RUSTFLAGS.
