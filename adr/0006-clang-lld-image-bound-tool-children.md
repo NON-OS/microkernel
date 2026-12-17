@@ -1,6 +1,6 @@
 # ADR 0006, extended: the children of a tool end with it, and a start takes no grant
 
-Part of the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page, proposed.
+Part of the [proc macro](0006-clang-lld-image-bound-proc-macro.md) page, accepted.
 Two kernel changes on the trust path, for cc-test, go-test and rustc-test.
 
 ## Why
@@ -70,32 +70,31 @@ which a tool does not hold.
   ([`entered.rs:43`](../src/process/core/entered.rs#L43 "mark_failed")),
   on a context the resume of x86_64 refuses, such as a stack pointer of 0
   ([`validate_resume.rs:30`](../src/arch/x86_64/context/switch/validate_resume.rs#L30 "rsp == 0")),
-  or a failed entry of riscv64 or aarch64, stores a terminated state that
-  no teardown follows
-  ([`teardown.rs:30`](../src/process/exit/teardown.rs#L30 "Terminated")):
-  the other threads run on and the record stays. It sets the ending flag
-  of its group instead, its state left live; pid 1 and kernel threads,
-  which init could not end, keep the behaviour of today. `reparent_orphans`, in the
-  timer trap, sets it on the group of each child of a marked leader
-  outside the dead group, and so does the rule for a listed child already
-  terminated. The flag is set on the leader first, then on each member in
-  the table, and each is woken by `wake_process`; a thread made after is
-  refused, as `spawn_thread_parked` reads the flag of the leader after
-  the insert, beside `parent_ended`
+  or a failed entry of riscv64 or aarch64, stores a terminated state no
+  teardown follows ([`teardown.rs:30`](../src/process/exit/teardown.rs#L30 "Terminated")),
+  so its other threads run on. It sets the ending flag of its group
+  instead, its state left live; pid 1 and kernel threads keep the
+  behaviour of today. `reparent_orphans`, in the timer trap, and the rule
+  for a listed child already terminated, flag the group of each child of
+  a marked leader. The flag goes on the leader first, then on each member,
+  each woken by `wake_process`; `spawn_thread_parked` reads the flag of
+  the leader after the insert, beside `parent_ended`
   ([`thread_spawn.rs:92`](../src/process/core/table/thread_spawn.rs#L92 "parent_ended")).
-  A record flagged for a dead parent, by the rule or `reparent_orphans`,
-  takes parent 0, so no process that takes the pid of the tool again is
-  its parent; one flagged by its own `mark_failed` keeps its live parent
+  A record flagged for a dead parent takes parent 0, so no process that
+  takes the pid of the tool again is its parent
   ([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")).
-  `is_dead` answers true for a flagged record ahead of its one CPU return
+  `is_dead` answers true for a flagged record on every CPU count
   ([`dead.rs:28`](../src/process/scheduler/selection/dead.rs#L28 "is_dead")),
-  so no path that resumes a process runs it again. The loop of init, a
-  process context
+  so no resume runs it, and the return to user of a syscall or trap parks
+  a flagged thread. Init, in its loop
   ([`loop_impl.rs:63`](../src/userspace/init/supervisor/loop_impl.rs#L63 "service_instance_spawns")),
-  scans the table for flagged records and tears each down while that
-  record is the one in the table, the leader last, which runs the rule
-  for a tool. No queue: the trap and the switch only set flags and an
-  atomic count, which raises the priority of init while it is not 0.
+  scans the table and tears down each flagged record still in it, the
+  leader last, which runs the rule for a tool. No queue: a flagging site
+  sets flags and an atomic count and calls `priority::raise`, made visible
+  to the process module,
+  ([`priority.rs:47`](../src/userspace/init/instance_spawn/priority.rs#L47 "raise")),
+  so a Normal spinner on each CPU does not starve init, which lowers
+  itself only when the count and its other work are 0.
 
 ## A start that takes no grant
 
@@ -103,9 +102,9 @@ The tool form takes a word, bit 11 of the request beside the tool form bit
 9 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 that leaves the console grants out of the second step, so the caps of the
 child are those asked, held to `LOCAL_CEILING` without FileSystem. It only narrows.
-`routes_word` strips it
+The tool form strips it before `routes_word`
 ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")),
-and any other form that sets it is EINVAL. rustc-test asks it for every
+which keeps it for every other form, so there it is EINVAL. rustc-test asks it for every
 macro process: asked `0x59`, it gets `0x19`.
 
 ## Proof
@@ -114,7 +113,7 @@ macro process: asked `0x59`, it gets `0x19`.
 |---|---|
 | a new `tool_children_tests.rs` in `userland/kernel_proofs/src/process/local_build`, the race as a model | for each order of insert, mark, the install check and queue under the state lock, zombie store, list, queue, a drain on another CPU, a pid used again, a thread of the tool whose maker ends first, a thread made while its group is flagged, and a failed resume, each child of the tool outside its group ends or is refused, no thread and no other process is ended, none is given to pid 1, and none is entered after its teardown returns; a flagged child runs no user instruction |
 | the same file, the grant word | with the word, the caps are those asked within the ceiling less FileSystem for every grant; without it, as today |
-| glue, `start_glue_tests.rs` | `teardown` reads the mark before the zombie store and lists between it and the queue; `mark_failed` flags its group and stores no dead state; `reparent_orphans` and the rule flag the group of a child of a marked leader and of a listed child already terminated, and end none; a thread made after the flag is refused; a record flagged for a dead parent has parent 0, one flagged by `mark_failed` keeps its own; pid 1 and kernel threads are never flagged; `is_dead` is true for a flagged record on one CPU and many, for the IPC round trip and the block wait as for the scheduler; init ends a flagged record only by its record, and nothing but init takes a lock for it; the install checks the state of the parent under its lock after the insert; `MkForeignSpawn` of a tool is EPERM; `routes_word` strips bit 11 |
+| glue, `start_glue_tests.rs` | `teardown` reads the mark before the zombie store and lists between it and the queue; `mark_failed` flags its group and stores no dead state; `reparent_orphans` and the rule flag the group of a child of a marked leader and of a listed child already terminated, and end none; a thread made after the flag is refused; a record flagged for a dead parent has parent 0, one flagged by `mark_failed` keeps its own; pid 1 and kernel threads are never flagged; `is_dead` is true for a flagged record on one CPU and many, for the IPC round trip and the block wait as for the scheduler; init alone tears a flagged record down, and only by its record; the install checks the state of the parent under its lock after the insert; `MkForeignSpawn` of a tool is EPERM; the tool form strips bit 11 and every other form with it is EINVAL; a flagged thread returns to no user instruction from a syscall or a trap; the flagging raises init |
 
 The booted steps are on the [tests](0006-clang-lld-image-bound-proc-macro-tests.md) page.
 

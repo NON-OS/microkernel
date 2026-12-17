@@ -1,9 +1,9 @@
 # ADR 0006, extended: a proc macro in a process of its own
 
-**Status:** proposed, 2026-12-17, revised after seven security reviews
+**Status:** accepted, 2026-12-17, after eight security reviews
 ([1](0006-clang-lld-image-bound-proc-macro-review.md), [2](0006-clang-lld-image-bound-proc-macro-review-2.md), [3](0006-clang-lld-image-bound-proc-macro-review-3.md),
 [4](0006-clang-lld-image-bound-proc-macro-review-4.md), [5](0006-clang-lld-image-bound-proc-macro-review-5.md), [6](0006-clang-lld-image-bound-proc-macro-review-6.md),
-[7](0006-clang-lld-image-bound-proc-macro-review-7.md)); it waits for an eighth.
+[7](0006-clang-lld-image-bound-proc-macro-review-7.md), [8](0006-clang-lld-image-bound-proc-macro-review-8.md)); it lands one part at a time, each with its tests.
 A trust path change (spawn, the end of the children of a tool): nothing
 here is built before it is accepted. Part of
 [ADR 0006](0006-clang-lld-image-bound.md), extending the
