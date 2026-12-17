@@ -18,9 +18,10 @@
 //! capsule load without its broker field: a spawned child is always the
 //! caller, so there is no pid to attribute it to. `reserved` carries
 //! the child stdout route in bits 0-1 and its stdin route in bits 4-5
-//! (process::stdio_route), `RELEASE_FORM` in bit 8 and `TOOL_FORM` in bit
-//! 9 (both form.rs); the rest must be zero, so a later field can be given
-//! a meaning without a new call.
+//! (process::stdio_route), `RELEASE_FORM` in bit 8, `TOOL_FORM` in bit 9
+//! and, on the tool form alone, `NO_GRANT` in bit 11 (all form.rs); the
+//! named form takes bit 10 (its own word). The rest must be zero, so a
+//! later field can be given a meaning without a new call.
 //!
 //! `cert_len == 0` selects the local form: a program this machine built
 //! (security::local_build). It has no certificate and no manifest; the

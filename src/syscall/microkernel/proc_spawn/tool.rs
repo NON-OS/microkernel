@@ -54,8 +54,10 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     }
     let (ptr, len) = (req.manifest_ptr, req.manifest_len);
     let read_root = || read_blob(Artifact::Manifest, ptr, len);
+    let no_grant = req.reserved & super::form::NO_GRANT != 0;
+    let asked = crate::security::local_build::no_grant::asked(no_grant, req.requested_caps);
     // The place held for the child is kept until the start returns.
-    let (first, place) = tool_step_one(caller, req.requested_caps, len, read_root)?;
+    let (first, place) = tool_step_one(caller, asked, len, read_root)?;
     // The root is counted from here on, as the call keeps it.
     let _held = hold(&[
         (Artifact::Args, req.args_len),
@@ -65,8 +67,8 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     // The one copy of the image: measured and mapped from this buffer.
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
-    let pid =
-        spawn_tool_child((&elf, None), caller, &first, &place, &args, stdio, super::errno::errno)?;
+    let image = (&elf[..], None, no_grant);
+    let pid = spawn_tool_child(image, caller, &first, &place, &args, stdio, super::errno::errno)?;
     Ok(pid as i64)
 }
 

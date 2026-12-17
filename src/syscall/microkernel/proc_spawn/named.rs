@@ -96,7 +96,8 @@ pub(super) fn start(req: &ProcSpawnRequest, _: NamedForm) -> Result<i64, i64> {
     }
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     let errno = super::errno::errno;
-    let bytes = (image.bytes, Some(image.name));
+    // A named form never takes the word of bit 11 (named_word.rs).
+    let bytes = (image.bytes, Some(image.name), false);
     let child = spawn_tool_child(bytes, pid, &first, &place, &args, stdio, errno)?;
     Ok(child as i64)
 }

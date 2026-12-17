@@ -50,7 +50,7 @@ not a claim that it does.
 T5 and T3 are built. `TOOL_FORM`, bit 9 of the reserved word
 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 is masked out of the word the routes are read from
-([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")),
+([`form.rs:73`](../src/syscall/microkernel/proc_spawn/form.rs#L73 "routes_word")),
 a malformed tool form is EINVAL
 ([`form.rs:40`](../src/syscall/microkernel/proc_spawn/form.rs#L40 "tool_form")),
 and a well-formed one goes to the arm of unit 8
@@ -112,7 +112,7 @@ store; it is not ready ([store](0006-clang-lld-image-bound-plan-store.md)).
 | 9 | the store route of a tool program over `ELF_MAX`; **not ready** | yes | 8, ADR 0004 C0 to C4, and an amendment of the ADR 0006 record, reviewed |
 
 Units 1 to 7 each kept the tool form EPERM on every build. From unit 8 a
-release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L73 "refused");
+release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused");
 a development kernel admits it (route built page). Each unit is one commit of at most
 about 400 lines of change, lands with its tests, and names in its body
 each revert its tests catch. A unit that rests on a departure from an

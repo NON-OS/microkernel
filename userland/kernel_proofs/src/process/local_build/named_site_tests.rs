@@ -26,7 +26,7 @@
 use super::{at, body, lines_with};
 use crate::security::local_build::named_word::NAMED_FORM;
 
-use super::form::{routes_word, NamedForm, RELEASE_FORM, TOOL_FORM};
+use super::form::{routes_word, NamedForm, NO_GRANT, RELEASE_FORM, TOOL_FORM};
 
 const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/call.rs");
 const NAMED: &str = include_str!("../../../../../src/syscall/microkernel/proc_spawn/named.rs");
@@ -37,8 +37,12 @@ const RULE: &str = include_str!("../../../../../src/security/local_build/named_r
 fn the_named_bit_ends_the_routes_word_on_any_word() {
     let highs = (11..32).map(|b| 1u32 << b);
     for r in (0..1u32 << 12).chain(highs).chain([u32::MAX]) {
-        let want =
-            if r & NAMED_FORM != 0 { Err(NamedForm) } else { Ok(r & !(RELEASE_FORM | TOOL_FORM)) };
+        let word = if r & TOOL_FORM != 0 { NO_GRANT } else { 0 };
+        let want = if r & NAMED_FORM != 0 {
+            Err(NamedForm)
+        } else {
+            Ok(r & !(RELEASE_FORM | TOOL_FORM | word))
+        };
         assert_eq!(routes_word(r), want, "{r:#x}");
         assert_eq!(routes_word(r | NAMED_FORM), Err(NamedForm), "{r:#x}");
     }

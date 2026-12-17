@@ -60,15 +60,22 @@ pub(super) fn tool_form(
 /// The bit of `reserved` that selects the release form (its fields: request.rs).
 pub(super) const RELEASE_FORM: u32 = 1 << 8;
 
+/// The word of the tool form alone that takes no console grant and no
+/// FileSystem for the child (ADR 0006, the children page). On any other
+/// form it stays in the routes word, which refuses it.
+pub(super) const NO_GRANT: u32 = 1 << 11;
+
 /// The word the stdio routes are read from (process::stdio_route): the
-/// request word without the release and the tool form bits, every other
-/// bit kept, so one no form claims is EINVAL. The named bit of ADR 0006
+/// request word without the release and the tool form bits, and without
+/// `NO_GRANT` on the tool form, every other bit kept, so one no form claims
+/// is EINVAL. The named bit of ADR 0006
 /// (C1, go run page) is `NamedForm`: its start rule answers first.
 pub(super) fn routes_word(reserved: u32) -> Result<u32, NamedForm> {
     if reserved & crate::security::local_build::named_word::NAMED_FORM != 0 {
         return Err(NamedForm);
     }
-    Ok(reserved & !(RELEASE_FORM | TOOL_FORM))
+    let no_grant = if reserved & TOOL_FORM != 0 { NO_GRANT } else { 0 };
+    Ok(reserved & !(RELEASE_FORM | TOOL_FORM | no_grant))
 }
 
 /// A request that sets the named bit, with any word beside it: answered

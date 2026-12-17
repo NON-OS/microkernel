@@ -33,6 +33,7 @@ use super::local_proof::{developer, short};
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
 use crate::process::stdio_route::Routes;
 use crate::security::dev_roots::Authority;
+use crate::security::local_build::no_grant::taken;
 use crate::security::local_build::start_check::check;
 use crate::security::local_build::start_rule::Form;
 use crate::security::local_build::tool_admit::{step_one, First, EAGAIN, EPERM};
@@ -89,10 +90,11 @@ impl Live for KernelLive<'_> {
 }
 
 /// Start the child step 1 admitted, in the place it holds, from `elf`, the
-/// one copy of the image, named `image` on a named start. A refusal of the
+/// one copy of the image, named `image` on a named start, taking no console
+/// grant with `no_grant`. A refusal of the
 /// second step is its errno; one of the start is the errno `errno` gives it.
 pub(crate) fn spawn_tool_child(
-    (elf, image): (&[u8], Option<&str>),
+    (elf, image, no_grant): (&[u8], Option<&str>, bool),
     caller: u32,
     first: &First,
     place: &Hold<'static>,
@@ -102,7 +104,7 @@ pub(crate) fn spawn_tool_child(
 ) -> Result<u32, i64> {
     let live = KernelLive { caller, parent: AttestedParent::own_process(), place };
     let measurement = crate::security::capsule_attest::measure::measure(elf);
-    let grants = crate::security::dev_grants::granted(&measurement);
+    let grants = taken(no_grant, crate::security::dev_grants::granted(&measurement));
     let second =
         step_two(&live, first, grants).inspect_err(|e| deny(*e, caller, first.caps | grants))?;
     let parent = live.parent.ok_or(EPERM)?.placed(place.placed());

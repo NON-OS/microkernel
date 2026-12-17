@@ -117,7 +117,7 @@ with `CAPSULE_DEV_ONLY := 1`.
   until G4 grants it ([`GRANTED`](../src/security/local_build/named_rule.rs#L38 "pub const GRANTED")).
   No call site reads it, only a kernel built with go-test carries a pack, and `MkProcSpawn` answers
   the named bit EPERM before its routes
-  ([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")).
+  ([`form.rs:73`](../src/syscall/microkernel/proc_spawn/form.rs#L73 "routes_word")).
 - G3, built: [`capsule_go_test`](../userland/capsule_go_test/Capsule.mk) (ports 5270, 5271), its
   `lang_tests.rs` entry, the lists of C3, `test_go_test_dev_caps.py`, the pack.
 - G4, for review: [go runner](0006-clang-lld-image-bound-go-runner.md), the

@@ -37,6 +37,7 @@ pub mod named_only;
 pub mod named_pack;
 pub mod named_rule;
 pub mod named_word;
+pub mod no_grant;
 #[cfg(feature = "nonos-dev-attest")]
 pub mod publish_rule;
 pub mod rules;

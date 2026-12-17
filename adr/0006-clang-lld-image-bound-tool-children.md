@@ -102,8 +102,8 @@ The tool form takes a word, bit 11 of the request beside the tool form bit
 9 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 that leaves the console grants out of the second step, so the caps of the
 child are those asked, held to `LOCAL_CEILING` without FileSystem. It only narrows.
-The tool form strips it before `routes_word`
-([`form.rs:67`](../src/syscall/microkernel/proc_spawn/form.rs#L67 "routes_word")),
+`routes_word` strips it on the tool form alone
+([`form.rs:73`](../src/syscall/microkernel/proc_spawn/form.rs#L73 "routes_word")),
 which keeps it for every other form, so there it is EINVAL. rustc-test asks it for every
 macro process: asked `0x59`, it gets `0x19`.
 
