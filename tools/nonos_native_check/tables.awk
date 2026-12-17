@@ -20,6 +20,8 @@
 FNR == NR {
 	if ($0 ~ /^ *Section header string table index:/) {
 		if ($NF ~ /^[0-9]+$/ && NF == 6) want[$NF + 0] = 1
+		# Past 0xff00 sections the index is SHN_XINDEX, printed 65535 (N).
+		else if (NF == 7 && $6 == "65535" && $7 ~ /^\([0-9]+\)$/) want[substr($7, 2, length($7) - 2) + 0] = 1
 		else print "?"
 		seen = 1
 	}
