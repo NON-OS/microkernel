@@ -57,18 +57,19 @@ fn line(rustc: &Rustc, cmd: &ProcessBuilder) -> CargoResult<Vec<String>> {
     for (name, value) in cmd.get_envs() {
         vars.push((name.clone(), value.as_deref().map(utf8).transpose()?));
     }
-    let set = confine::env::env_set(&vars).or_else(|why| refused(&why))?;
+    let mut line = confine::env::env_set(&vars).or_else(|why| refused(&why))?;
     let cfg = &rustc.cfg;
     if !args.iter().any(|a| a == "--target" || a.starts_with("--target=")) && args.len() > 1 {
-        args.extend(cfg.host_flags.iter().cloned());
+        line.extend(cfg.host_flags.iter().cloned());
     }
-    args.extend(set);
+    // The arguments of rustc-test go first, so no last argument of cargo
+    // that takes a value can take one of them.
+    line.append(&mut args);
     let own = cfg.sysroot.as_deref().map(runtime_object);
-    let deps = confine::deps_dirs(&args);
-    confine::check(&args, own.as_deref(), &cfg.host_flags, &deps).or_else(|why| refused(&why))?;
-    let mut argv = vec!["rustc".to_string()];
-    argv.extend(args);
-    argv.push(confine::NO_FEATURES.to_string());
+    let deps = confine::deps_dirs(&line);
+    confine::check(&line, own.as_deref(), &cfg.host_flags, &deps).or_else(|why| refused(&why))?;
+    let mut argv = vec!["rustc".to_string(), confine::NO_FEATURES.to_string()];
+    argv.extend(line);
     Ok(argv)
 }
 

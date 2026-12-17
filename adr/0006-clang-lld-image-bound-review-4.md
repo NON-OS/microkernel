@@ -114,7 +114,7 @@ So are `RUST_TARGET_PATH`, a planted target spec, and every `LLD_*`,
 link other than the host flags, a feature list and a crate attribute
 are refused, and `-Zallow-features=` goes on every command, so
 `#![feature(link_arg_attribute)]` fails with E0725
-([`confine_flags.rs:24`](../userland/nonos_rustc/drive/confine_flags.rs#L24 "steer")).
+([`confine_flags.rs:107`](../userland/nonos_rustc/drive/confine_flags.rs#L107 "steer")).
 
 T3 confines what the link writes and where it is steered. It does not
 confine what a compile reads under the run directory, which no check of

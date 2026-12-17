@@ -18,14 +18,14 @@ const ICE: i32 = 101;
 impl rustc_driver::Callbacks for Plain {}
 
 /// rustc with `args` (the first is the name of the program, as in argv),
-/// given the sysroot of the configuration unless `args` names one. Returns
-/// the exit code of the compiler.
+/// given the sysroot of the configuration, as a command naming one is
+/// refused (confine.rs). Returns the exit code of the compiler.
 pub fn rustc(cfg: &Config, args: &[String]) -> i32 {
+    // Second, after the program: a last argument of cargo that takes a
+    // value cannot take this one.
     let mut argv: Vec<String> = args.to_vec();
     if let Some(root) = &cfg.sysroot {
-        if !argv.iter().any(|a| a == "--sysroot" || a.starts_with("--sysroot=")) {
-            argv.push(format!("--sysroot={}", root.display()));
-        }
+        argv.insert(1.min(argv.len()), format!("--sysroot={}", root.display()));
     }
     #[cfg(link_in_process)]
     crate::link::install();
