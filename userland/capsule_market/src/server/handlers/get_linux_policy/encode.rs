@@ -29,7 +29,7 @@ use nonos_marketplace_abi::{listing_id, policy_verdict, release_id, PolicyVerdic
 use nonos_marketplace_abi::{CapsuleRelease, MarketplaceEntry, POLICY_LEN};
 
 use crate::chain_hosts::Host;
-use crate::install_ready::ready;
+use crate::install_ready::{ready, Trust};
 
 /// Whether the index and the publisher signature of this release verified: a
 /// policy nobody signed is not the box of the publisher, and one for a release
@@ -42,7 +42,9 @@ pub(super) fn encode(
 ) -> LinuxPolicy {
     match policy_verdict(&Host, entry, rel) {
         PolicyVerdict::NotLinux | PolicyVerdict::Vendor => LinuxPolicy::NoPolicy,
-        PolicyVerdict::Valid if ready(index_signed, entry, rel, publisher_signed, false) => {
+        PolicyVerdict::Valid
+            if ready(Trust::signed(index_signed, rel), entry, rel, publisher_signed, false) =>
+        {
             arg(entry, rel).unwrap_or(LinuxPolicy::Refused)
         }
         _ => LinuxPolicy::Refused,

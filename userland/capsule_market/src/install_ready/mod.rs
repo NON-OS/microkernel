@@ -29,5 +29,5 @@ pub use checks::evaluate;
 pub use market::{escrow, market_gates};
 pub use ready::ready;
 pub use row::row;
-pub use trust::trust;
+pub use trust::{trust, Trust};
 pub use withdrawn::withdrawn;

@@ -18,18 +18,21 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use crate::install_ready;
+use crate::chain_hosts::Host;
+use crate::clock::now_ms;
+use crate::install_ready::{self, trust};
 use crate::protocol::{Request, E_MSGSIZE, E_NODATA};
 use crate::server::error::reply_status;
 use crate::server::lp::{write_count, write_lp};
 use crate::server::payload::{body_slot, reply_with_body};
 use crate::store::{Accepted, Store};
+use crate::work::WorkCache;
 
-pub(crate) fn handle(store: &Store, req: &Request, tx: &mut [u8]) {
+pub(crate) fn handle(store: &Store, work: &mut WorkCache, req: &Request, tx: &mut [u8]) {
     if store.sources().next().is_none() {
         return reply_status(tx, req, E_NODATA);
     }
-    let Some(body) = encode(store) else {
+    let Some(body) = encode(store, work) else {
         return reply_status(tx, req, E_MSGSIZE);
     };
     let body_len = body.len();
@@ -44,26 +47,25 @@ pub(crate) fn handle(store: &Store, req: &Request, tx: &mut [u8]) {
 /// Every listing of every source, the operator catalogue first, with
 /// whether any of its releases is ready; None when a count or a field is too
 /// long for the u32 the wire gives it.
-fn encode(store: &Store) -> Option<Vec<u8>> {
+fn encode(store: &Store, work: &mut WorkCache) -> Option<Vec<u8>> {
     let mut body: Vec<u8> = Vec::new();
     write_count(&mut body, store.sources().map(|a| a.index.entries.len()).sum())?;
     for accepted in store.sources() {
-        encode_source(&mut body, accepted)?;
+        encode_source(&mut body, accepted, work)?;
     }
     Some(body)
 }
 
-fn encode_source(body: &mut Vec<u8>, accepted: &Accepted) -> Option<()> {
+/// A release no operator signed is ready only from the chain, read on the
+/// chain it is sold on (install_ready/trust.rs); asking here queues the reads.
+fn encode_source(body: &mut Vec<u8>, accepted: &Accepted, work: &mut WorkCache) -> Option<()> {
+    let now = now_ms() / 1000;
     for (entry_index, entry) in accepted.index.entries.iter().enumerate() {
         let any_ready = entry.releases.iter().enumerate().any(|(release_index, rel)| {
             let publisher_ok = accepted.publisher_signature_verified(entry_index, release_index);
-            install_ready::ready(
-                accepted.signature_verified,
-                entry,
-                rel,
-                publisher_ok,
-                accepted.built_here,
-            )
+            let signed = accepted.signature_verified;
+            let trust = trust(&Host, work, signed, entry, rel, None, now);
+            install_ready::ready(trust, entry, rel, publisher_ok, accepted.built_here)
         });
         write_lp(body, entry.listing_id.as_bytes())?;
         body.extend_from_slice(&entry.capsule_id);

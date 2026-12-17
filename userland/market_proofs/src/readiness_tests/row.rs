@@ -98,7 +98,7 @@ fn the_verdict_agrees_with_the_one_the_listing_shows() {
         let base =
             evaluate(Trust::signed(signed, rel), &e.listing_id, rel, publisher, escrow(&e), false);
         let more = market_gates(&Host, &e, rel, publisher);
-        let shown = ready(signed, &e, rel, publisher, false);
+        let shown = ready(Trust::signed(signed, rel), &e, rel, publisher, false);
         readies += usize::from(shown);
         assert_eq!(row(&base, &more, BondCode::NotNeeded, false)[0] == 1, shown);
         assert_eq!(row(&base, &more, BondCode::Active, true)[0], 0, "withdrawn");

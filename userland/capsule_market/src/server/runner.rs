@@ -65,7 +65,10 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V, mut restored: bool) -> 
         match req.op {
             OP_HEALTHCHECK => handlers::health::handle(&req, &mut tx),
             OP_LOAD_INDEX => handlers::load_index::handle(store, verifier, body, &req, &mut tx),
-            OP_LIST_APPS => handlers::list_apps::handle(store, &req, &mut tx),
+            OP_LIST_APPS => {
+                handlers::list_apps::handle(store, &mut bonds.work, &req, &mut tx);
+                bonds.pump(now_ms());
+            }
             OP_GET_APP => handlers::get_app::handle(store, body, &req, &mut tx),
             OP_GET_RELEASE => handlers::get_release::handle(store, body, &req, &mut tx),
             OP_INSTALL_READY => {
