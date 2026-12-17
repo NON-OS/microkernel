@@ -28,7 +28,6 @@ type Binds = Ports<u32, 16>;
 
 const A: u32 = 60;
 const B: u32 = 61;
-const C: u32 = 62;
 
 #[test]
 fn a_connection_answers_only_the_client_that_opened_it() {
