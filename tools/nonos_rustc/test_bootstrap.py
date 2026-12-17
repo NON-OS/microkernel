@@ -75,6 +75,12 @@ class Bootstrap(unittest.TestCase):
         self.assertEqual(rust["rustflags"], ["--cfg", "rustix_use_libc"])
         self.assertIs(rust["lld"], True)
 
+    def test_the_host_links_the_start_files_of_the_nonos_c_library_alone(self):
+        # rustc added its musl rcrt1.o and crti.o beside the crt1.o and crti.o
+        # nonos-c++ links, and the link of rustc-main failed on _start twice.
+        host = self.doc["target"][pins.HOST]
+        self.assertEqual(host["rustflags"], ["--cfg", "rustix_use_libc", "-Clink-self-contained=no"])
+
     def test_libcxx_is_asked_of_the_crossed_host_alone(self):
         # use-libcxx reaches the stage 1 rustc_llvm of the build machine too,
         # whose LLVM is on its own C++ library: without the patch that link
