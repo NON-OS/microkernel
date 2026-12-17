@@ -30,9 +30,12 @@
 //! again, told only to make it once).
 //! The files of the coder are read as text, never run.
 
+mod made;
+
 use super::super::closed::indent;
 use super::handler;
 use crate::tree::Change;
+use made::{once, whole};
 
 /// The first line after the `__init__` of the base in the `__init__` of
 /// each handler class of the written Python files, as a note.
@@ -49,16 +52,17 @@ pub fn late(changes: &[Change]) -> String {
                  which handles the whole request before it returns, so this line runs after \
                  the answer was sent, once for every request. {}\n",
                 c.path,
-                advice(code, n, &lines)
+                advice(code, n, &lines, &class)
             ));
         }
     }
     out
 }
 
-/// What to do with `code` at line `n` of `lines`: a value it binds is made
-/// once with the server, other work is done where the request is answered.
-fn advice(code: &str, n: usize, lines: &[&str]) -> String {
+/// What to do with `code` at line `n` of `lines`, in the handler `class`: a
+/// value it binds is made once with the server, other work is done where
+/// the request is answered.
+fn advice(code: &str, n: usize, lines: &[&str], class: &str) -> String {
     let bound = code.split_once(" = ").and_then(|(left, value)| {
         let name = left.strip_prefix("self.server.").or(left.strip_prefix("self."))?;
         name.chars().all(|ch| ch.is_alphanumeric() || ch == '_').then_some((name, value))
@@ -69,28 +73,22 @@ fn advice(code: &str, n: usize, lines: &[&str]) -> String {
                 "So {name} is made again for every request, and what one request stores the \
                  next does not see."
             );
+            let all = format!("the __init__ of {class} whole, as the base does all it needs");
+            let late = whole(lines, n).then_some(all);
             match once(lines, name) {
                 Some((m, line)) => format!(
-                    "{made} Line {m} makes it once already, as `{line}`: delete line {n}, the \
-                     line that makes it again."
+                    "{made} Line {m} makes it once already, as `{line}`: delete {}.",
+                    late.unwrap_or(format!("line {n}, the line that makes it again"))
                 ),
                 None => format!(
-                    "{made} Delete line {n}, make it once where the server is made, as \
-                     server.{name} = {value}, and read self.server.{name} in do_GET and do_POST."
+                    "{made} Delete {}, make it once where the server is made, as server.{name} = \
+                     {value}, and read self.server.{name} in do_GET and do_POST.",
+                    late.unwrap_or(format!("line {n}"))
                 ),
             }
         }
         None => "Do that work in do_GET or do_POST, where the request is answered.".into(),
     }
-}
-
-/// The number and code of a line that binds `name` on an object not
-/// `self`, as `httpd.kv_store = KVStore()` where the server is made: the
-/// late line, on `self`, is never one.
-fn once<'a>(lines: &[&'a str], name: &str) -> Option<(usize, &'a str)> {
-    let field = format!(".{name} = ");
-    (lines.iter().enumerate().map(|(k, l)| (k + 1, l.trim())))
-        .find(|(_, l)| l.contains(&field) && !l.starts_with("self.") && !l.starts_with('#'))
 }
 
 /// The line number and code of the first statement after the call of the

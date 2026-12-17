@@ -79,12 +79,15 @@ const STORE: &str = "class KVHandler(http.server.SimpleHTTPRequestHandler):\n   
 #[test]
 fn a_value_bound_after_the_base_is_to_be_made_with_the_server() {
     let said = told(STORE, "src/kvstore/server.py");
-    let want = "Delete line 4, make it once where the server is made, as server.kv_store = \
-                KVStore(), and read self.server.kv_store in do_GET and do_POST.";
+    let want = "Delete the __init__ of KVHandler whole, as the base does all it needs, make it \
+                once where the server is made, as server.kv_store = KVStore(), and read \
+                self.server.kv_store in do_GET and do_POST.";
     assert!(said.contains(want), "{said}");
+    let more = told(&format!("{STORE}\n        # kept\n        self.n = 0\n"), "s.py");
+    assert!(more.contains("Delete line 4, make it once where the server is made"), "{more}");
     assert!(!said.contains("Do that work in do_GET"), "{said}");
-    let own = told(&STORE.replace("self.server.kv_store", "self.cache"), "s.py");
-    assert!(own.contains("as server.cache = KVStore(), and read self.server.cache"), "{own}");
+    let own = told(&STORE.replace("self.server.kv_store", "# own\n        self.cache"), "s.py");
+    assert!(own.contains("all it needs, make it once where the server is made, as server.cache"));
     let changed = told(HANDLER, "s.py");
     assert!(changed.contains("Do that work in do_GET or do_POST, where the request is answered."));
     assert!(!changed.contains("made again"), "{changed}");
@@ -103,14 +106,19 @@ const BOTH: &str = "class KVHandler(http.server.SimpleHTTPRequestHandler):\n    
 #[test]
 fn a_value_made_with_the_server_names_the_late_line_to_delete() {
     let said = told(BOTH, "src/kvstore/server.py");
-    let want = "Line 9 makes it once already, as `httpd.kv_store = KVStore()`: delete line 4, \
-                the line that makes it again.";
+    let want = "Line 9 makes it once already, as `httpd.kv_store = KVStore()`: delete the \
+                __init__ of KVHandler whole, as the base does all it needs.";
     assert!(said.contains(want), "{said}");
+    let more =
+        told(&BOTH.replace("KVStore()\n\ndef", "KVStore()\n        self.n = 0\n\ndef"), "s.py");
+    let line = "Line 10 makes it once already, as `httpd.kv_store = KVStore()`: delete line 4, \
+                the line that makes it again.";
+    assert!(more.contains(line), "{more}");
     assert!(!said.contains("make it once where"), "{said}");
     // The same value bound on `self` in another method is no server.
     let own = BOTH.replace("    httpd.kv_store = KVStore()\n", "    self.kv_store = KVStore()\n");
-    assert!(told(&own, "s.py").contains("Delete line 4, make it once where"));
+    assert!(told(&own, "s.py").contains("as the base does all it needs, make it once where"));
     // Nor is a plain name of the same word.
     let plain = BOTH.replace("    httpd.kv_store = KVStore()\n", "    kv_store = KVStore()\n");
-    assert!(told(&plain, "s.py").contains("Delete line 4, make it once where"));
+    assert!(told(&plain, "s.py").contains("as the base does all it needs, make it once where"));
 }
