@@ -38,6 +38,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from inputs_paths import path_bases
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -350,10 +351,9 @@ class Inputs:
             with open(os.path.join(TOP, f), encoding="utf-8", errors="replace") as h:
                 body = h.read()
             crate = max((c for c in self.crates if under(f, c)), key=len, default=self.root)
-            for m in LITERAL.finditer(body):
-                self.literal(f, crate, m.group(1))
-            for m in RERUN.finditer(body):
-                self.literal(f, crate, m.group(1))
+            found = [(f, m.group(1)) for r in (LITERAL, RERUN) for m in r.finditer(body)]
+            for src, text in found + list(path_bases(f, body)):
+                self.literal(src, crate, text)
             for m in BAKED.finditer(body):
                 rel = os.path.relpath(os.path.join(TRUST, m.group(1)), os.path.dirname(f))
                 self.literal(f, crate, rel + ("/" if m.group(1).endswith("/") else ""))
