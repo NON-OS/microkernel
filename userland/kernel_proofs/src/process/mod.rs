@@ -75,3 +75,12 @@ mod tool_route;
 // grant, revoke or thread join writes and what the syscall gate reads.
 #[cfg(test)]
 pub mod caps;
+
+// The owners of the per-process counter slots: two live ids that share a
+// slot are never charged, shown or cleared each other's counts.
+#[path = "../../../../src/process/accounting/owner.rs"]
+mod counter_owner;
+#[cfg(test)]
+mod counter_owner_tests;
+#[cfg(test)]
+mod counter_owner_wiring_tests;
