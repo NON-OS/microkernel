@@ -17,10 +17,12 @@ job of the build runner, and nothing has run on NONOS yet.
 | `patches/0001-rustc-driver-rlib-for-a-static-host.patch` | rustc_driver as an rlib too |
 | `patches/0002-rustc-llvm-libcxx-for-a-crossed-host.patch` | libc++ for the LLVM of the NONOS host, the C++ library of its own LLVM for the build machine |
 | `patches/0003-no-dual-proc-macros-for-a-static-host.patch` | the compiler proc macros built for the build machine alone, as a static host cannot load one |
-| `drive/` | rustc-test: runner, steps, ELF check, rustc in the process, pack |
+| `patches/0004-link-in-process-for-a-host-with-no-children.patch` | a hook that hands rustc each linker command in place of a child |
+| `drive/` | rustc-test: runner, steps, ELF check, rustc and its links in the process, pack |
 | `wrapper.md` | what rustc-test starts and what its wrapper refuses |
 | `test/host.sh` | the Linux reference of rustc-test |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
+| `test/link_proof.sh` | the link in the process, `drive/link.rs` with ld.lld of LLVM 21 linked in, run on the build machine |
 | `test/` | inputs, expected outputs, `rustc-test.steps` |
 | `tools/nonos_rustc` | pins, bootstrap.toml, target spec, vendoring, proc-macro check, pack |
 
@@ -96,6 +98,10 @@ the mode of the carried programs: [`wrapper.md`](wrapper.md).
   its pinned sha256; rustc-dev is the rustup component of the same
   nightly, not pinned here (`test/host.sh`, `RUSTC_DEV_LIB`); the patch
   applies with no fuzz
+- `test/link_proof.sh`, with lld 21.1.8 of the build machine: a link
+  answers 0, an undefined symbol answers 1 with the error of lld, a cut
+  object is a fatal error of lld answered 1 with its message, and the
+  process goes on and refuses the next link
 - `test/std_proof.sh`: `cargo check -Zbuild-std` of std, panic_abort,
   panic_unwind, proc_macro and test for `x86_64-nonos-user` on the pinned
   source with std of NONOS applied; the host std linked as above;
@@ -105,7 +111,7 @@ the mode of the carried programs: [`wrapper.md`](wrapper.md).
   about 45 s, hello 2063 relocations and rg 21994, relative or IRELATIVE;
   not run again since, as the rustc-dev of the pinned nightly is not here
 - `python3 -m unittest discover -s nonos_rustc -t . -p 'test_*.py'` in
-  `tools`: 44 tests
+  `tools`: 68 tests
 - a cmake configure only (Ninja) of the pinned LLVM with the defines of
   the bootstrap and that build-config: for the NONOS host with nonos-cc
   and nonos-c++, 2201 steps to install against 2647 before, no shared or

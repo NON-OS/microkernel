@@ -1,0 +1,35 @@
+The linker run in the process that holds rustc.
+
+rustc links by starting the linker as a child. On NONOS a local build
+starts no process, so rustc-test, which holds rustc as a library, sets
+this hook and answers each link with ld.lld linked into it, as cc-test
+does for clang. Unset, rustc starts the linker as before.
+
+--- a/compiler/rustc_codegen_ssa/src/back/link.rs
++++ b/compiler/rustc_codegen_ssa/src/back/link.rs
+@@ -1573,6 +1573,13 @@
+     PathBuf::from(name)
+ }
+ 
++/// The linker of a host that starts no process: once set, by the program
++/// that holds rustc as a library, it is handed every linker command in place
++/// of a child, and its output is that of the link.
++pub static LINK_IN_PROCESS: std::sync::OnceLock<
++    fn(&std::process::Command) -> io::Result<Output>,
++> = std::sync::OnceLock::new();
++
+ fn exec_linker(
+     sess: &Session,
+     cmd: &Command,
+@@ -1580,6 +1587,11 @@
+     flavor: LinkerFlavor,
+     tmpdir: &Path,
+ ) -> io::Result<Output> {
++    if let Some(link) = LINK_IN_PROCESS.get() {
++        let output = link(&cmd.command());
++        flush_linked_file(&output, out_filename)?;
++        return output;
++    }
+     // When attempting to spawn the linker we run a risk of blowing out the
+     // size limits for spawning a new process with respect to the arguments
+     // we pass on the command line.

@@ -40,14 +40,19 @@ CHECK="$ROOT/tools/nonos-native-check"
 py() { (cd "$ROOT/tools" && python3 -m "$@"); }
 
 # The source held to its sha256, std of NONOS applied to its library, the
-# patches once per unpacked tree.
+# patches once per unpacked tree, which is unpacked again when they change.
 SRC="$(py nonos_rustc src "$CACHE" "$OUT")"
+PATCHED="$(cat "$HERE"/patches/*.patch | sha256sum | cut -c1-64)"
+if [ -f "$SRC/.nonos-patched" ] && [ "$(cat "$SRC/.nonos-patched")" != "$PATCHED" ]; then
+	rm -rf "$SRC"
+	SRC="$(py nonos_rustc src "$CACHE" "$OUT")"
+fi
 if [ ! -f "$SRC/.nonos-patched" ]; then
 	mkdir -p "$OUT/sysroot/lib/rustlib/src"
 	ln -sfn "$SRC" "$OUT/sysroot/lib/rustlib/src/rust"
 	NONOS_RUST_SYSROOT="$OUT/sysroot" bash "$ROOT/toolchain/nonos-std/apply.sh" > /dev/null
 	for p in "$HERE"/patches/*.patch; do patch -d "$SRC" -p1 -f -F 0 < "$p" > /dev/null; done
-	touch "$SRC/.nonos-patched"
+	echo "$PATCHED" > "$SRC/.nonos-patched"
 fi
 SPECS="$(py nonos_rustc spec "$ROOT" "$OUT/specs")"
 # Stage 0 is the pinned nightly, the commit of the source (NONOS_RUST_STAGE0
@@ -82,9 +87,17 @@ py nonos_rustc.pack "$OUT/rustc-test.pack" --toolchain "$OUT/rust" --crate "$CRA
 DEV="$OUT/dev"
 py nonos_rustc merge "$DEV" "$B"/dist/rust-std-*-x86_64-unknown-linux-musl.tar.* "$B"/dist/rustc-dev-*-x86_64-unknown-linux-musl.tar.* > /dev/null
 mkdir -p "$OUT/bin"
+# ld.lld of the bootstrap as a library, so a link runs in rustc-test (drive/link.rs).
+H="$B/x86_64-unknown-linux-musl"
+"$LIBCXX/nonos-c++" -std=c++17 -O2 -fno-rtti -c "$HERE/drive/lld.cpp" -I"$SRC/src/llvm-project/lld/include" \
+	-I"$H/llvm/include" -o "$OUT/lld.o"
+llvm-ar rcs "$OUT/librustc_test_lld.a" "$OUT/lld.o"
+LINK=(--cfg link_in_process -L "native=$OUT" -l static=rustc_test_lld -L "native=$H/lld/lib" -l static=lldELF
+	-l static=lldCommon -L "native=$H/llvm/lib")
+for a in "$H"/llvm/lib/libLLVM*.a; do a="${a##*/lib}"; LINK+=(-l "static=${a%.a}"); done
 RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2024 -O \
 	--sysroot "$DEV" --target x86_64-unknown-linux-musl -Ctarget-feature=+crt-static -Clinker="$LIBCXX/nonos-c++" \
-	-Clink-self-contained=no "$HERE/drive/main.rs" -o "$OUT/rustc-test.full"
+	-Clink-self-contained=no "${LINK[@]}" "$HERE/drive/main.rs" -o "$OUT/rustc-test.full"
 bash "$CHECK" program x86_64 "$OUT/rustc-test.full" "$MUSL" > "$OUT/rustc-test.native" || fail "rustc-test is not native"
 llvm-strip -o "$OUT/bin/rustc-test" "$OUT/rustc-test.full"
 rc=0

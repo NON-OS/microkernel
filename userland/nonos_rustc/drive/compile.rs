@@ -4,8 +4,9 @@
 
 //! rustc in this process: rustc_driver::run_compiler, as the rustc program
 //! runs it, with the fatal errors of the compiler turned into an exit code.
-//! A compile runs here and starts no child; only a link step starts the
-//! linker the target names (rust-lld), as rustc does on every host.
+//! A compile runs here and starts no child. A link step runs ld.lld here
+//! too when rustc-test is built for NONOS (`--cfg link_in_process`, link.rs);
+//! the Linux reference starts rust-lld, as rustc does there.
 
 use crate::config::Config;
 
@@ -23,6 +24,8 @@ pub fn rustc(cfg: &Config, args: &[String]) -> i32 {
             argv.push(format!("--sysroot={}", root.display()));
         }
     }
+    #[cfg(link_in_process)]
+    crate::link::install();
     rustc_driver::catch_with_exit_code(|| rustc_driver::run_compiler(&argv, &mut Plain))
 }
 

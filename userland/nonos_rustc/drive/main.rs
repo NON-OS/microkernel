@@ -17,6 +17,8 @@
 
 #![feature(rustc_private)]
 
+#[cfg(link_in_process)]
+extern crate rustc_codegen_ssa;
 extern crate rustc_driver;
 
 mod compile;
@@ -24,6 +26,10 @@ mod config;
 mod confine;
 mod counts;
 mod elf;
+#[cfg(link_in_process)]
+mod link;
+#[cfg(link_in_process)]
+mod link_args;
 mod mode;
 mod pack;
 mod run;
