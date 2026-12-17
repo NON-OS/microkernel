@@ -15,21 +15,27 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The chain of the work cache reads, one at a time: READ 80 (listingOf) for a
 //! listing, READ 82 (orderOf) for an order, READ 90 and 91 for a release
-//! (rebuilt_read.rs), as ASYNC steps through settle,
+//! (rebuilt_read.rs), READ 40 for a registry row (listed.rs), as ASYNC
+//! steps through settle,
 //! sharing the one read of the bond cache in flight. Pure.
 
 use alloc::vec::Vec;
 
 use nonos_marketplace_abi::{WorkListing, WorkOrder};
 
-use super::cache::{Read, WorkCache, WorkKey, WORK_MAX};
+use super::cache::{Read, WorkCache, WORK_MAX};
 use crate::bonds::{Ask, STEP_MS};
 
 pub const VIEW_LISTING: u16 = 80;
 pub const VIEW_ORDER: u16 = 82;
 
 /// Keep `row` in place of those of its key, the oldest reading leaving when full.
-fn put<T: Copy>(rows: &mut Vec<(WorkKey, T)>, key: WorkKey, row: T, read_at: impl Fn(&T) -> u64) {
+pub(super) fn put<K: PartialEq, T>(
+    rows: &mut Vec<(K, T)>,
+    key: K,
+    row: T,
+    read_at: impl Fn(&T) -> u64,
+) {
     rows.retain(|r| r.0 != key);
     if rows.len() >= WORK_MAX {
         if let Some((i, _)) = rows.iter().enumerate().min_by_key(|(_, r)| read_at(&r.1)) {
@@ -54,6 +60,10 @@ impl WorkCache {
                 let (view, args) = k.ask();
                 (k.chain, view, args)
             }
+            Read::Listed(k) => {
+                let (view, args) = k.ask();
+                (k.chain, view, args)
+            }
         };
         Some(Ask { chain, view, args })
     }
@@ -74,6 +84,7 @@ impl WorkCache {
                 }
             }
             (Read::Rebuilt(k), Some(w)) => self.put_rebuilt(k, &w, now),
+            (Read::Listed(k), Some(w)) => self.put_listed(k, &w, now),
             (_, None) => {}
         }
         self.next(now_ms)

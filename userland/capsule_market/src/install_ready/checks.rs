@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_marketplace_abi::{CapsuleRelease, InstallReadiness, ValidationStatus};
+use nonos_marketplace_abi::{CapsuleRelease, InstallReadiness};
 
 use super::arch::{HOSTED_ARCH, RUNNING_ARCH};
+use super::trust::Trust;
 
 pub const RUNNING_KERNEL_ABI: u32 = 1;
 
@@ -26,15 +27,15 @@ pub const RUNNING_KERNEL_ABI: u32 = 1;
 const HOSTED_NAMESPACE: &str = "linux.";
 
 pub fn evaluate(
-    signature_verified: bool,
+    trust: Trust,
     listing_id: &str,
     release: &CapsuleRelease,
     publisher_signature_verified: bool,
     escrow: bool,
     built_here: bool,
 ) -> InstallReadiness {
-    let index_signature_valid = signature_verified;
-    let validation_passed = release.validation.status == ValidationStatus::Validated;
+    let index_signature_valid = trust.index;
+    let validation_passed = trust.validated;
     let package_url_present = !release.package_url.is_empty();
     let package_hash_present = super::pin::pinned(release, escrow);
     let manifest_hash_present = release.manifest_hash.iter().any(|&b| b != 0);

@@ -64,8 +64,11 @@ the Terminal cannot disagree on them.
 this machine (`nonos dev publish`), as both its operator and its publisher
 (`src/ingest/load/local.rs`). The market keeps up to sixteen beside the
 operator catalogue and lists them after it (`src/store/state/local.rs`). A
-local index never passes the index signature gate, so it is listed but not
-ready to install. It is refused when it holds more than one entry, names a
+local index passes the index signature and validation gates only on the
+chain (`src/install_ready/trust.rs`): when settle proves, from storage, that
+the NoxListingRegistry row of the release holds its release hash, published
+and not withdrawn, and bonded machines reproduced its package. Until then it
+is listed but not ready to install. It is refused when it holds more than one entry, names a
 publisher other than its signer, or claims the operator validated a release
 (`E_INVAL`); when its signature does not verify (`E_KEYREJECTED`); when its
 listing id is held by the operator catalogue or by another key (`E_EXIST`); and

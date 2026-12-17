@@ -20,7 +20,7 @@ use super::parse_ready::parse_ready;
 use crate::bonds::Bonds;
 use crate::chain_hosts::Host;
 use crate::clock::now_ms;
-use crate::install_ready::{bond_gate, escrow, evaluate, market_gates, row, withdrawn};
+use crate::install_ready::{bond_gate, escrow, evaluate, market_gates, row, trust, withdrawn};
 use crate::protocol::{Request, E_INVAL, E_NODATA};
 use crate::server::error::reply_status;
 use crate::server::payload::{body_slot, reply_with_body};
@@ -44,11 +44,13 @@ pub(crate) fn handle(store: &Store, bonds: &mut Bonds, body: &[u8], req: &Reques
     let Some(entry) = accepted.index.entries.get(entry_index) else {
         return reply_status(tx, req, E_NODATA);
     };
-    let base = evaluate(signed, listing_id, release, publisher_ok, escrow(entry), here);
+    let now = now_ms() / 1000;
+    let trust = trust(&Host, &mut bonds.work, signed, entry, release, chain, now);
+    let base = evaluate(trust, listing_id, release, publisher_ok, escrow(entry), here);
     let more = market_gates(&Host, entry, release, publisher_ok);
-    let code = bond_gate(&mut bonds.cache, &mut bonds.work, entry, chain, now_ms() / 1000);
+    let code = bond_gate(&mut bonds.cache, &mut bonds.work, entry, chain, now);
     // A release a jury withdrew is installed no more, on this path the kernel asks.
-    let taken_down = withdrawn(&mut bonds.work, entry, release, chain, now_ms() / 1000);
+    let taken_down = withdrawn(&mut bonds.work, entry, release, chain, now);
     let answer = row(&base, &more, code, taken_down);
     let Some(slot) = body_slot(tx, READINESS_LEN) else {
         return reply_status(tx, req, E_INVAL);

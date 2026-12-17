@@ -19,6 +19,9 @@
 use super::fixture::release;
 use crate::install_ready::arch::{HOSTED_ARCH, RUNNING_ARCH};
 use crate::install_ready::checks::evaluate;
+use crate::install_ready::trust::Trust;
+
+const SIGNED: Trust = Trust { index: true, validated: true };
 
 /*
  * Only a machine that hosts a second triple has distribution packages. The
@@ -31,7 +34,7 @@ fn a_distribution_package_is_ready_without_shipping_a_proof() {
         return;
     }
     assert!(
-        evaluate(true, "linux.pkg", &release(HOSTED_ARCH, 0), true, false, false).install_ready
+        evaluate(SIGNED, "linux.pkg", &release(HOSTED_ARCH, 0), true, false, false).install_ready
     );
 }
 
@@ -41,20 +44,21 @@ fn a_machine_that_hosts_nothing_readies_no_distribution_package() {
         return;
     }
     assert!(
-        !evaluate(true, "linux.pkg", &release("x86_64-linux", 0), true, false, false).install_ready
+        !evaluate(SIGNED, "linux.pkg", &release("x86_64-linux", 0), true, false, false)
+            .install_ready
     );
 }
 
 #[test]
 fn naming_the_hosted_arch_does_not_exempt_a_capsule_from_its_proof() {
-    let r = evaluate(true, "nonos.app.pkg", &release("x86_64-linux", 0), true, false, false);
+    let r = evaluate(SIGNED, "nonos.app.pkg", &release("x86_64-linux", 0), true, false, false);
     assert!(!r.install_ready && !r.attestation_present);
 }
 
 #[test]
 fn a_capsule_that_ships_a_proof_is_ready() {
     assert!(
-        evaluate(true, "nonos.app.pkg", &release(RUNNING_ARCH, 9), true, false, false)
+        evaluate(SIGNED, "nonos.app.pkg", &release(RUNNING_ARCH, 9), true, false, false)
             .install_ready
     );
 }
@@ -62,6 +66,8 @@ fn a_capsule_that_ships_a_proof_is_ready() {
 #[test]
 fn no_signature_no_readiness() {
     let rel = release("x86_64-linux", 0);
-    assert!(!evaluate(false, "linux.pkg", &rel, true, false, false).install_ready);
-    assert!(!evaluate(true, "linux.pkg", &rel, false, false, false).install_ready);
+    assert!(
+        !evaluate(Trust::signed(false, &rel), "linux.pkg", &rel, true, false, false).install_ready
+    );
+    assert!(!evaluate(SIGNED, "linux.pkg", &rel, false, false, false).install_ready);
 }
