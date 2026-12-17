@@ -1,0 +1,51 @@
+{
+ "storage_layout": {
+  "registry_state": {
+   "anchors": {
+    "n_slots": 1,
+    "slot": 2,
+    "type": "HashMap[bytes32, Anchor]"
+   },
+   "attestations": {
+    "n_slots": 1,
+    "slot": 4,
+    "type": "HashMap[bytes32, HashMap[bytes32, Attestation]]"
+   },
+   "challenges": {
+    "n_slots": 1,
+    "slot": 7,
+    "type": "HashMap[bytes32, uint256]"
+   },
+   "claimOfJury": {
+    "n_slots": 1,
+    "slot": 6,
+    "type": "HashMap[bytes32, bytes32]"
+   },
+   "claims": {
+    "n_slots": 1,
+    "slot": 3,
+    "type": "HashMap[bytes32, Claim]"
+   },
+   "credit": {
+    "n_slots": 1,
+    "slot": 8,
+    "type": "HashMap[address, uint256]"
+   },
+   "held": {
+    "n_slots": 1,
+    "slot": 1,
+    "type": "uint256"
+   },
+   "totalCredit": {
+    "n_slots": 1,
+    "slot": 0,
+    "type": "uint256"
+   },
+   "windowEnd": {
+    "n_slots": 1,
+    "slot": 5,
+    "type": "HashMap[bytes32, uint64]"
+   }
+  }
+ }
+}

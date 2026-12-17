@@ -1,0 +1,63 @@
+{
+ "storage_layout": {
+  "orders": {
+   "n_slots": 1,
+   "slot": 10,
+   "type": "HashMap[bytes32, Order]"
+  },
+  "settle_ledger": {
+   "credit": {
+    "n_slots": 1,
+    "slot": 0,
+    "type": "HashMap[address, uint256]"
+   },
+   "held": {
+    "n_slots": 1,
+    "slot": 2,
+    "type": "uint256"
+   },
+   "pool_pot": {
+    "n_slots": 1,
+    "slot": 4,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "pool_weight": {
+    "n_slots": 1,
+    "slot": 5,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "pooled": {
+    "n_slots": 1,
+    "slot": 3,
+    "type": "uint256"
+   },
+   "total_credit": {
+    "n_slots": 1,
+    "slot": 1,
+    "type": "uint256"
+   },
+   "weight_of": {
+    "n_slots": 1,
+    "slot": 6,
+    "type": "HashMap[uint256, HashMap[uint8, HashMap[address, uint256]]]"
+   }
+  },
+  "settle_pools": {
+   "pool_claimed": {
+    "n_slots": 1,
+    "slot": 7,
+    "type": "HashMap[uint256, HashMap[uint8, HashMap[address, bool]]]"
+   },
+   "pool_paid": {
+    "n_slots": 1,
+    "slot": 8,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "weight_paid": {
+    "n_slots": 1,
+    "slot": 9,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   }
+  }
+ }
+}
