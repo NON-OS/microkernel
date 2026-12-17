@@ -83,9 +83,11 @@ if [ ! -f "$OUT/lib/libcurl.a" ]; then
 	cross=()
 	[ "$KIND" = host ] || cross=(-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=x86_64)
 	# http, https and file alone: no LDAP, SSH, IDN, PSL, HTTP/2 or
-	# compression library past zlib, none of which R asks for.
+	# compression library past zlib, none of which R asks for. A native
+	# build off Debian would install into lib64.
 	step configure.log "${NONOS_CMAKE:-cmake}" -S . -B b -G Ninja "${cross[@]}" \
-		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$OUT" -DCMAKE_PREFIX_PATH="$OUT" \
+		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$OUT" -DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_PREFIX_PATH="$OUT" \
 		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 		-DCMAKE_C_COMPILER="$CC" -DCMAKE_AR="$(command -v "$AR")" -DCMAKE_RANLIB="$(command -v "$RANLIB")" \
 		-DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON \
