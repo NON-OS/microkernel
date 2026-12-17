@@ -12,7 +12,7 @@
  "nonos-proof-verify/wasm": "",
  "nonos-sign": "--lib --bins --test host_trust --test release --test release_vectors --test wire_formats",
  "nonos-stark-enroll": "",
- "tools/docs_pack": "",
+ "tools/docs_pack": "--lib --bins --test nav --test repo",
  "tools/nonos-apple-boot-object": "",
  "tools/nonos-drive-pack": "",
  "tools/nonos-install-mac": "",

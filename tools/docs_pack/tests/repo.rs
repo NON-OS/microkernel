@@ -27,16 +27,6 @@ fn repo() -> &'static Path {
 }
 
 #[test]
-fn every_shipped_link_resolves() {
-    let built = docs_pack::pack_repo(repo()).unwrap();
-    for p in &built.problems {
-        eprintln!("docs/{}: {:?}: {}", p.page, p.why, p.target);
-    }
-    assert!(built.problems.is_empty());
-    assert!(built.pages > 100);
-}
-
-#[test]
 fn nav_places_every_page_in_one_task() {
     let built = docs_pack::pack_repo(repo()).unwrap();
     let ids: Vec<&str> = built.tasks.iter().map(|t| t.id.as_str()).collect();
