@@ -12,7 +12,7 @@
 
 use std::ffi::c_int;
 use std::fs::File;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -29,6 +29,19 @@ pub struct Written {
 
 /// The number of the next call, so no two calls share a directory.
 static CALLS: AtomicUsize = AtomicUsize::new(0);
+
+/// The most bytes of stdout, and of stderr, one call may write.
+pub const KEPT: u64 = 16 << 20;
+/// The file at `path`, refused (EFBIG) past `KEPT` bytes, read no further.
+fn read_back(path: &Path) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    File::open(path)?.take(KEPT + 1).read_to_end(&mut bytes)?;
+    if u64::try_from(bytes.len()).map_or(true, |n| n > KEPT) {
+        let why = format!("{} is over {KEPT} bytes (EFBIG)", path.display());
+        return Err(io::Error::new(io::ErrorKind::FileTooLarge, why));
+    }
+    Ok(bytes)
+}
 
 fn onto(from: &impl AsRawFd, fd: c_int) -> io::Result<()> {
     // SAFETY: dup2 takes two descriptor numbers and reads or writes no
@@ -48,8 +61,7 @@ fn flushed() -> io::Result<()> {
 
 /// fds 0, 1 and 2 put back from `saved`; the first error, after trying all.
 fn put_back(saved: &[OwnedFd; 3]) -> io::Result<()> {
-    let fds: [c_int; 3] = [0, 1, 2];
-    let backs: Vec<io::Result<()>> = saved.iter().zip(fds).map(|(s, fd)| onto(s, fd)).collect();
+    let backs: Vec<_> = saved.iter().zip([0, 1, 2]).map(|(s, fd)| onto(s, fd)).collect();
     backs.into_iter().collect()
 }
 
@@ -75,7 +87,7 @@ pub fn standard_open() -> io::Result<()> {
 /// # Errors
 ///
 /// When the directory or a file is not made, an fd is not moved or not put
-/// back, or a file is not read; an fd not put back is an error over the
+/// back, or a file is not read or is over `KEPT`; an fd not put back is an error over the
 /// result of the call, as nothing this program prints after it would reach
 /// its own stream.
 pub fn captured<T>(calls: &Path, call: impl FnOnce() -> T) -> io::Result<(T, Written)> {
@@ -95,8 +107,7 @@ pub fn captured<T>(calls: &Path, call: impl FnOnce() -> T) -> io::Result<(T, Wri
         io::stderr().as_fd().try_clone_to_owned()?,
     ];
     flushed()?;
-    let fds: [c_int; 3] = [0, 1, 2];
-    if let Err(e) = files.iter().zip(fds).try_for_each(|(f, fd)| onto(f, fd)) {
+    if let Err(e) = files.iter().zip([0, 1, 2]).try_for_each(|(f, fd)| onto(f, fd)) {
         put_back(&saved)?;
         return Err(e);
     }
@@ -104,12 +115,9 @@ pub fn captured<T>(calls: &Path, call: impl FnOnce() -> T) -> io::Result<(T, Wri
     let flush = flushed();
     put_back(&saved)?;
     flush?;
-    let written = Written {
-        stdout: std::fs::read(dir.join("stdout"))?,
-        stderr: std::fs::read(dir.join("stderr"))?,
-    };
+    let (stdout, stderr) = (read_back(&dir.join("stdout")), read_back(&dir.join("stderr")));
     std::fs::remove_dir_all(&dir)?;
-    Ok((made, written))
+    Ok((made, Written { stdout: stdout?, stderr: stderr? }))
 }
 
 #[cfg(test)]

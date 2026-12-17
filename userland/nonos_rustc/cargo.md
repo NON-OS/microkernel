@@ -85,14 +85,16 @@ In this order ([`cargo_rustc.rs:48`](drive/cargo_rustc.rs#L48 "line")):
 
 rustc then runs in the directory cargo set, with stdin an empty file and
 stdout and stderr on files that go back to cargo line by line, as from a
-child ([`streams.rs:81`](drive/streams.rs#L81 "captured")), one call at
-a time ([`cargo_rustc.rs:77`](drive/cargo_rustc.rs#L77 "ONE_CALL")). A
+child ([`streams.rs:93`](drive/streams.rs#L93 "captured")), each read
+back to at most 16 MiB, a call past that failing
+([`streams.rs:34`](drive/streams.rs#L34 "KEPT")), one call at a time
+([`cargo_rustc.rs:77`](drive/cargo_rustc.rs#L77 "ONE_CALL")). A
 panic of the compiler is its exit code 101
 ([`compile.rs:41`](drive/compile.rs#L41 "driver")); an exit or abort
 inside rustc ends rustc-test with it, and no later step runs. rustc-test
 refuses to start with fd 0, 1 or 2 closed, as the next file it opened
 would take that number
-([`streams.rs:63`](drive/streams.rs#L63 "standard_open")).
+([`streams.rs:75`](drive/streams.rs#L75 "standard_open")).
 
 The confinement holds what the link writes and where it is steered, not
 what the compile reads under the run directory: `include_bytes!`,

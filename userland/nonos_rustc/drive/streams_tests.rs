@@ -105,3 +105,19 @@ fn a_stream_closed_at_start_is_found() {
     onto(&keep, 1).expect("fd 1 put back");
     assert!(found.is_err());
 }
+
+#[test]
+fn stdout_of_the_cap_is_kept_and_one_byte_more_fails_the_call() {
+    assert_eq!(KEPT, 16 * 1024 * 1024);
+    let dir = calls("cap");
+    let full = vec![b'x'; usize::try_from(KEPT).expect("the cap fits")];
+    let at = captured(&dir, || io::stdout().lock().write_all(&full).expect("stdout"));
+    assert_eq!(at.expect("the call ran").1.stdout.len(), full.len());
+    let over = captured(&dir, || {
+        io::stdout().lock().write_all(&full).expect("stdout");
+        io::stdout().lock().write_all(b"x").expect("stdout");
+    });
+    assert_eq!(over.err().map(|e| e.kind()), Some(io::ErrorKind::FileTooLarge));
+    assert_eq!(std::fs::read_dir(&dir).expect("the calls").count(), 0);
+    std::fs::remove_dir_all(dir).expect("the calls removed");
+}
