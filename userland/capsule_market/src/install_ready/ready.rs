@@ -26,14 +26,13 @@ use super::trust::Trust;
 use crate::chain_hosts::Host;
 
 pub fn ready(
-    signed_index: bool,
+    trust: Trust,
     entry: &MarketplaceEntry,
     rel: &CapsuleRelease,
     publisher_signed: bool,
     built_here: bool,
 ) -> bool {
     let escrow = escrow(entry);
-    let trust = Trust::signed(signed_index, rel);
     evaluate(trust, &entry.listing_id, rel, publisher_signed, escrow, built_here).install_ready
         && market_gates(&Host, entry, rel, publisher_signed).all()
 }
