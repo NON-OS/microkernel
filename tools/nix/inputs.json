@@ -5968,12 +5968,17 @@
   "signed": []
  },
  "userland/capsule_text_editor/layout_tests": {
-  "exclude": [],
+  "exclude": [
+   "userland/toolkit/image_tests"
+  ],
   "include": [
    ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/assets/icons",
    "userland/capsule_text_editor/layout_tests",
    "userland/capsule_text_editor/src/doc",
-   "userland/toolkit/assets"
+   "userland/libc",
+   "userland/toolkit"
   ],
   "md": [],
   "signed": []

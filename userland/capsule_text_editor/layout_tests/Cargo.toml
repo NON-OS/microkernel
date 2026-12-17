@@ -9,6 +9,8 @@ license = "AGPL-3.0"
 
 [dependencies]
 ab_glyph = "0.2"
+# The TrueType measure of the document; the lib only, as on the host.
+nonos_toolkit = { path = "../../toolkit", default-features = false }
 
 [package.metadata.nonos]
 test-lane = true
