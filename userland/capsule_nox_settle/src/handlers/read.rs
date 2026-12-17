@@ -17,7 +17,7 @@
 //! READ: one view of the table, on a config contract that passed its
 //! checks; the raw ABI return as words. A view settle_proto `two_hosts`
 //! names is read again from a second host, and EIO when the two differ;
-//! orderOf and credit are proven from storage instead (proven.rs).
+//! orderOf, credit and releaseOf are proven from storage instead (proven.rs).
 
 use alloc::vec::Vec;
 
@@ -38,10 +38,8 @@ pub fn read(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     if pool.is_some_and(|source| source.pin(r.chain_id).is_none()) {
         return Err(ENOENT);
     }
-    if let [key] = r.args.as_slice() {
-        if let Some(words) = proven_view(s, r.view, r.chain_id, key) {
-            return read_reply(&words?).ok_or(EFBIG);
-        }
+    if let Some(words) = proven_view(s, r.view, r.chain_id, &r.args) {
+        return read_reply(&words?).ok_or(EFBIG);
     }
     let at = s.live.usable(&mut s.rpc, r.chain_id, v.contract)?;
     let ret = eth_call(&mut s.rpc, r.chain_id, &at, data.clone())?;

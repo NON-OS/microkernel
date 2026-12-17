@@ -47,25 +47,26 @@ list of the wallet; a failure moves to the next, and a host swapped in must
 first answer eth_chainId with the chain id. CHANNEL_STATE reads `settled` from
 a second host as well and answers EIO when the two disagree, and so does READ
 for the views `settle_proto` `TWO_HOSTS` names: reproduced and claimOf of the
-release registry. orderOf and credit of the escrow are read from storage, not
-eth_call, at an anchor block. On mainnet the anchor is the execution block of
-a beacon head the sync committee signed (nonos_beacon_light): from a
-checkpoint root built into settle (the finalized block at slot 15891840), each
-beacon host in `net/beacon.rs` is asked for its finality update, the store
-catches up through signed updates, and the newest head that verifies wins. A
-beacon read names no account or order, only the checkpoint and a period, over
-the same route. No RPC host is trusted for the anchor, and one honest beacon
-host keeps it fresh. On the local test chain of a devnet build, which has no
-beacon chain, the anchor is the head two hosts confirm, whose header must hash
-to the hash both name. Other chains have no anchor and answer ENOENT. One
-eth_getProof at the anchor must then prove the escrow account, a code hash
-equal to the pin, and the four Order words, or the one credit word, against
-its state root. Any broken node, extra node or other slot is EPROTO. A host
-can still refuse to answer, but it cannot change the answer. OPENED and
-PURCHASED take the event a receipt proves only once a second host proves the
-same event: another event or none there is EIO. A release is fetched over
-https with the chain of the host checked, at most 1 MiB, and a redirect is
-refused, never followed.
+release registry. orderOf and credit of the escrow, and releaseOf of the
+listing registry, are read from storage, not eth_call, at an anchor block. On
+mainnet the anchor is the execution block of a beacon head the sync committee
+signed (nonos_beacon_light): from a checkpoint root built into settle (the
+finalized block at slot 15891840), each beacon host in `net/beacon.rs` is
+asked for its finality update, the store catches up through signed updates,
+and the newest head that verifies wins. A beacon read names no account or
+order, only the checkpoint and a period, over the same route. No RPC host is
+trusted for the anchor, and one honest beacon host keeps it fresh. On the
+local test chain of a devnet build, which has no beacon chain, the anchor is
+the head two hosts confirm, whose header must hash to the hash both name.
+Other chains have no anchor and answer ENOENT. One eth_getProof at the anchor
+must then prove the escrow account, a code hash equal to the pin, and the
+words the view answers (four Order words, one credit word, or the four words
+of a listing row) against its state root. Any broken node, extra node or other
+slot is EPROTO. A host can still refuse to answer, but it cannot change the
+answer. OPENED and PURCHASED take the event a receipt proves only once a
+second host proves the same event: another event or none there is EIO. A
+release is fetched over https with the chain of the host checked, at most 1
+MiB, and a redirect is refused, never followed.
 
 Limits on log reads: by address and topic0 only, from each
 chain scanned-to mark (kept in memory, so the first read after a start
