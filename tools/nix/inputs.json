@@ -269,6 +269,7 @@
    ".keys/marketplace_operator_ed25519.pub",
    "nonos-mk",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "tools/devnet/market/index.json",
    "userland/capsule_market/src/bootstrap_trust",
    "userland/capsule_market/src/ingest/error.rs",
@@ -919,6 +920,7 @@
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -2409,6 +2411,7 @@
    "nonos-mldsa65",
    "nonos-proof-bundle",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -4435,6 +4438,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/nonos-pack/core",
@@ -4472,6 +4476,7 @@
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -4735,6 +4740,7 @@
    ".keys/marketplace_operator_ed25519.pub",
    "nonos-data/market/logos",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton",
@@ -5095,6 +5101,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "userland/capsule_nox_probe",
    "userland/libc",
@@ -5117,6 +5124,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -5231,6 +5239,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_city/Capsule.mk",
@@ -5696,6 +5705,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -5866,6 +5876,7 @@
    "nonos-bench",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -6148,6 +6159,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -6800,6 +6812,7 @@
    "nonos-data/wallpapers/nonos-canyon-neon.jpg",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/arch/x86_64/interrupt/apic/preemption/install.rs",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -7258,6 +7271,7 @@
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -9561,6 +9575,7 @@
    "nonos-data/market/logos",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -9777,6 +9792,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/marketplace_abi",
    "userland/nonos_nox_config"
   ],
@@ -10425,6 +10441,7 @@
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -10479,6 +10496,7 @@
    "nonos-attest-path",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -10788,6 +10806,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/nonos_nox_broker",
    "userland/nonos_nox_config",
    "userland/nonos_nox_license",
@@ -10806,6 +10825,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/marketplace_abi",
    "userland/nonos_equix",
    "userland/nonos_eth_rpc",
@@ -10822,6 +10842,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/nonos_nox_config"
   ],
   "md": [],
@@ -10847,6 +10868,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/capsule_city/Capsule.mk",
    "userland/marketplace_abi",
    "userland/nonos_equix",
@@ -10869,6 +10891,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/nonos_nox_config",
    "userland/nonos_nox_receipt"
   ],
@@ -10882,6 +10905,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/marketplace_abi",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
@@ -11678,6 +11702,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/capsule_city/Capsule.mk",
    "userland/capsule_payment/src/handlers/orders.rs",
    "userland/capsule_payment/src/keccak.rs",
@@ -12679,6 +12704,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "userland/nonos_eth_rpc",
    "userland/nonos_nox_config",
    "userland/settle_proto"
@@ -12914,6 +12940,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -12942,6 +12969,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -13354,6 +13382,7 @@
    "nonos-mldsa65",
    "nonos-proof-bundle",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -15001,6 +15030,7 @@
    ".cargo",
    "abi/caps.toml",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "nox/vyper/tests/fixtures",
    "src/crypto/util/argon2",
    "src/crypto/util/constant_time/barriers.rs",
@@ -15083,6 +15113,7 @@
   "include": [
    ".cargo",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -15264,6 +15295,7 @@
    "build_cross_tools.rs",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
+   "nox/vyper/src/NoxListingRegistry.vy",
    "third_party/pqclean",
    "userland/nonos_ed25519",
    "userland/nonos_hash",

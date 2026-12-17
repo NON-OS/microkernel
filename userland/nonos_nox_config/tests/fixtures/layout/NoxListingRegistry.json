@@ -1,0 +1,9 @@
+{
+ "storage_layout": {
+  "releases": {
+   "n_slots": 1,
+   "slot": 0,
+   "type": "HashMap[bytes32, HashMap[bytes32, Release]]"
+  }
+ }
+}

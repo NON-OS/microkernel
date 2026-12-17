@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the escrow keeps what settle proves, as Vyper 0.4.3 lays it out
+//! Where the escrow and the listing registry keep what settle proves, as Vyper 0.4.3 lays it out
 //! (`vyper -f layout`, kept in tests/fixtures/layout and held to these by
 //! tests/layout.rs). A proof of the wrong slot proves nothing, so these
 //! change only with the compiled contract.
@@ -23,6 +23,14 @@
 pub const ESCROW_ORDERS_SLOT: u64 = 10;
 /// NoxChunkEscrow `settle_ledger.credit: HashMap[address, uint256]`.
 pub const ESCROW_CREDIT_SLOT: u64 = 0;
+/// NoxListingRegistry `releases: HashMap[bytes32, HashMap[bytes32, Release]]`,
+/// by listing id, then release id.
+pub const REGISTRY_RELEASES_SLOT: u64 = 0;
+
+/// The members of a registry Release, one slot each from its base, in the
+/// order the struct declares them, which is also the order releaseOf
+/// answers them in.
+pub const RELEASE_MEMBERS: [&str; 4] = ["releaseHash", "bondId", "publishedAt", "withdrawn"];
 
 /// The members of an escrow Order, one slot each from its base, in the
 /// order the struct declares them.
