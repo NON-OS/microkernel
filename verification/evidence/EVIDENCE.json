@@ -26,10 +26,10 @@
       "bv_decide_theorems": 0,
       "counts": {
         "extracted": 1040,
-        "proven": 1035,
-        "substantive": 550,
+        "proven": 1040,
+        "substantive": 555,
         "trivial": 485,
-        "unproven": 5
+        "unproven": 0
       },
       "description": "Functions lowered from real Rust MIR by Charon and translated to Lean by Aeneas. Counted three ways, because they are not equally proven: substantive carries a property about behaviour, trivial carries only the theorem that its generated wrapper is the method it forwards to, and unproven carries nothing.",
       "extracted_functions": [
