@@ -39,8 +39,12 @@ impl<H: Host> Machine<'_, H> {
             Op::NAME_STRING if aml.name_of(t, node).is_some_and(|p| p.is_null()) => Ok(Place::Null),
             Op::NAME_STRING => Ok(Place::Named(self.lookup(aml, t, node)?)),
             Op::DEBUG => Ok(Place::Debug),
-            op if op.local().is_some() => Ok(Place::Local(self.slot(op).expect("a local"))),
-            op if op.arg().is_some() => Ok(Place::Arg(self.slot(op).expect("an argument"))),
+            op if op.local().is_some() => {
+                self.slot(op).map(Place::Local).ok_or_else(|| self.fault(FaultKind::Type, n.at))
+            }
+            op if op.arg().is_some() => {
+                self.slot(op).map(Place::Arg).ok_or_else(|| self.fault(FaultKind::Type, n.at))
+            }
             // RefOf, DerefOf and Index name a place through the reference
             // they evaluate to.
             _ => match self.term(aml, t, node)? {

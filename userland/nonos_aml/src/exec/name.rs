@@ -29,7 +29,7 @@ impl<H: Host> Machine<'_, H> {
         let path = aml.name_of(t, node).ok_or_else(|| self.fault(FaultKind::Type, at))?;
         let bytes = &aml.tables[t as usize].bytes;
         aml.ns
-            .resolve(self.frame().scope, bytes, path)
+            .resolve(self.scope(), bytes, path)
             .ok_or_else(|| self.fault(FaultKind::Undefined, at))
     }
 

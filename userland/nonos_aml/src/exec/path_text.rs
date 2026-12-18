@@ -48,7 +48,7 @@ impl<H: Host> Machine<'_, H> {
         }
         let bad = || self.fault(FaultKind::Undefined, at);
         let path = name_string(&mut Cursor::new(&enc, 0, enc.len() as u32)).map_err(|_| bad())?;
-        aml.ns.resolve(self.frame().scope, &enc, path).ok_or_else(bad)
+        aml.ns.resolve(self.scope(), &enc, path).ok_or_else(bad)
     }
 
     /// A NameString's text as ASL spells it, for a package element that

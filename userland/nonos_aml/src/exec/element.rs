@@ -22,7 +22,7 @@ use crate::object::{Object, Ref};
 
 impl<H: Host> Machine<'_, H> {
     pub(crate) fn element_name(&mut self, aml: &mut Aml, t: u16, e: u32) -> Object {
-        let scope = self.frame().scope;
+        let scope = self.scope();
         let found =
             aml.name_of(t, e).and_then(|p| aml.ns.resolve(scope, &aml.tables[t as usize].bytes, p));
         match found.and_then(|id| Some((id, aml.ns.get(id)?.gen))) {

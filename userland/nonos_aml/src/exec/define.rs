@@ -27,7 +27,7 @@ impl<H: Host> Machine<'_, H> {
     /// way takes its value now, while the locals it may be built from hold
     /// what they hold at this point; regions and buffer fields likewise.
     pub(crate) fn define_here(&mut self, aml: &mut Aml, t: u16, node: u32) -> Result<(), Fault> {
-        let scope = self.frame().scope;
+        let scope = self.scope();
         let before = (aml.notes.list.len(), aml.notes.dropped);
         aml.define(t, node, scope, self);
         if (aml.notes.list.len(), aml.notes.dropped) != before {
