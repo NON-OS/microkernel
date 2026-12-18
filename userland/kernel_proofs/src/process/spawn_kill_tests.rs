@@ -107,13 +107,13 @@ fn every_late_publish_comes_before_the_state_is_read() {
 }
 
 #[test]
-fn a_killed_spawn_is_reported_as_killed() {
+fn a_spawn_whose_child_exits_before_settle_succeeds_and_a_broken_step_is_killed() {
     let settle = body(SETTLE, "pub(super) fn settle(");
     assert!(
-        settle.contains("outcome.and(Err(SpawnError::Killed))"),
-        "a spawn that completed under a kill says it was killed"
+        settle.trim_end().ends_with("installing::installed(pid);\n    outcome"),
+        "a child that ran and exited before the read is not a failed spawn"
     );
-    assert!(!settle.contains("SpawnError::ProcessCreation"), "never as a failed creation");
+    assert!(!settle.contains("SpawnError::"), "settle names no failure of its own");
     let run = body(INSTALL, "pub(crate) fn run(");
     let failed = &run[at(run, "Err(e) => {\n            /*")..];
     let read = at(failed, "super::settle::ended(pid) { SpawnError::Killed } else { e }");

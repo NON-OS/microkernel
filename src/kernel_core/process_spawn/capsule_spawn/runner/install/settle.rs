@@ -34,16 +34,16 @@
 use super::super::super::spec::SpawnError;
 use crate::process::core::{installing, ProcessState, PROCESS_TABLE};
 
-/// `outcome` is what the install came to; a process killed while it was
-/// installed comes back as `SpawnError::Killed`, its late names taken back.
+/// `outcome` is what the install came to, the late names of an ended
+/// process taken back. A step a kill broke failed, and `run` names it
+/// `SpawnError::Killed`; a process that ended after every step is the child
+/// of its caller all the same. Queued, it can run, exit and be a zombie
+/// before this read, so the spawn succeeded and the wait of the parent
+/// reads how it ended.
 pub(super) fn settle(pid: u32, outcome: Result<u32, SpawnError>) -> Result<u32, SpawnError> {
-    let outcome = if ended(pid) {
+    if ended(pid) {
         take_back(pid);
-        // A kill is the one way a spawn that succeeded ends here.
-        outcome.and(Err(SpawnError::Killed))
-    } else {
-        outcome
-    };
+    }
     installing::installed(pid);
     outcome
 }
