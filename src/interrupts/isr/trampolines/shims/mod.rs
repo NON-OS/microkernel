@@ -16,13 +16,16 @@
 
 //! The C shims the assembly trampolines call, one per vector, grouped by
 //! what the vector pushes. A shim reads the frame the trampoline points it
-//! at and forwards to the handler, nothing else. The names are the contract
+//! at, forwards to the handler and, off an IST stack, parks a flagged
+//! thread on its way back to user. The names are the contract
 //! with `exceptions.S`; a rename on either side is a link error, never a
 //! silent rebind.
 
 mod errors;
 mod faults;
-mod read_frame;
 mod irqs;
+mod read_frame;
+mod user_return;
 
 use read_frame::frame;
+use user_return::leave;

@@ -50,6 +50,12 @@ const SMTC_SHUT: u64 = 0;
 pub(crate) unsafe extern "C" fn aarch64_exc_sync_lower(frame: *mut ExceptionFrame) {
     // SAFETY: the frame of the vector entry, live and unaliased (this fn contract).
     let frame = unsafe { &mut *frame };
+    serve_lower(frame);
+    // A thread whose group is being ended returns to no user instruction.
+    crate::process::exit::park_if_ending();
+}
+
+fn serve_lower(frame: &mut ExceptionFrame) {
     let ec = ((frame.esr >> 26) & 0x3F) as u8;
     if ec == EC_SVC64 {
         svc::dispatch(frame);

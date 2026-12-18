@@ -16,23 +16,26 @@
 
 //! Vectors that push an error code, handed through in rsi.
 
-use super::frame;
+use super::{frame, leave};
 use crate::interrupts::handlers;
 use x86_64::structures::idt::InterruptStackFrame;
 
 #[no_mangle]
 extern "C" fn nonos_trap_ts(f: *const InterruptStackFrame, error_code: u64) {
     handlers::invalid_tss(frame(f), error_code);
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_np(f: *const InterruptStackFrame, error_code: u64) {
     handlers::segment_not_present(frame(f), error_code);
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_ss(f: *const InterruptStackFrame, error_code: u64) {
     handlers::stack_segment_fault(frame(f), error_code);
+    leave(f);
 }
 
 #[no_mangle]
@@ -45,6 +48,7 @@ extern "C" fn nonos_trap_gpf(f: *const InterruptStackFrame, error_code: u64) {
 #[no_mangle]
 extern "C" fn nonos_trap_ac(f: *const InterruptStackFrame, _error_code: u64) {
     handlers::alignment_check(frame(f));
+    leave(f);
 }
 
 #[no_mangle]

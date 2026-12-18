@@ -56,6 +56,8 @@ pub(crate) unsafe extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame
         // SAFETY: as above; the guest hook has returned.
         unsafe { crate::process::redirect::on_user_tick(frame, ()) };
     }
+    // A thread whose group is being ended returns to no user instruction.
+    crate::process::exit::park_if_ending();
 }
 
 /// Serve one interrupt; true when it was the preemption tick.
