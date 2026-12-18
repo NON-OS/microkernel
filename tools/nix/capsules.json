@@ -4918,7 +4918,7 @@
   "service_endpoint": "service:4470:net.nym",
   "reply_endpoint": "reply:4471:endpoint.net.nym.reply",
   "instance_endpoints": "",
-  "ipc_peers": "app.browser app.terminal attest crypto_pool net.anon net.dhcp.client net.dns net.sockets net.tcp power tool.tokei vfs_pool",
+  "ipc_peers": "app.browser app.city app.terminal attest crypto_pool net.anon net.dhcp.client net.dns net.sockets net.tcp power tool.tokei vfs_pool",
   "required_caps": "0x0003c",
   "optional_caps": "0x100",
   "caps_ceiling": "0x13C",
