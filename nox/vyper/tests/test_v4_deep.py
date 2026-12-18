@@ -4,7 +4,9 @@
 """The DEEP consistency check (src/v4_deep.vy) on the three attestation
 proofs, with the value of the composition at z v4 computes
 (tests/vectors/v4/comp_z.json), against a Python mirror of v4 check
-(tests/v4_deep.py) that sums term by term with inverses, as v4 does."""
+(tests/v4_deep.py) that sums term by term with inverses, as v4 does. A
+FRI value off only in the second coordinate of the checked equation is
+refused."""
 
 import json
 import os
@@ -16,7 +18,8 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 from conftest import load
 from gas_fresh import cold
 from test_v4_header import VEC, vector
-from v4_deep import check
+from v4_deep import G, check, sub
+from v4_fri import N, OMEGA, mul
 from v4_transcript import replay
 from v4_wire import P, decode
 
@@ -85,3 +88,21 @@ def test_a_changed_opening_is_refused_as_the_mirror_refuses(h, kind, section, q,
         return
     bad[at:at + 8] = v.to_bytes(8, "little")
     run(h, bytes(bad), words, COMP_Z[kind])
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_value_off_only_in_the_second_coordinate_is_refused(h, kind):
+    """The check compares want * d0 * d1 with the cleared sum, both in Fp2.
+    Adding (-7 D1, D0) to want, with D = d0 d1, leaves the first coordinate
+    of that product as it was and moves the second by the norm of D."""
+    proof, words = vector(kind)
+    L = decode(proof, 33, 8, True)
+    r = replay(proof, words)
+    z, p = tuple(r["z"]), r["positions"][0]
+    x = (7 * pow(OMEGA, p, P) % P, 0)
+    d = mul(sub(x, z), sub(x, mul(z, (G, 0))))
+    at = L["fri_queries"][0] + 16 * (p // (N >> 3))
+    rd = lambda o: int.from_bytes(proof[o:o + 8], "little")
+    shifted = ((rd(at) - 7 * d[1]) % P, (rd(at + 8) + d[0]) % P)
+    bad = proof[:at] + b"".join(v.to_bytes(8, "little") for v in shifted) + proof[at + 16:]
+    assert not run(h, bad, words, COMP_Z[kind])
