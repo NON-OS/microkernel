@@ -37,6 +37,8 @@ PORT_AFTER = re.compile(r"\s*,\s*\d{2,5}\s*\)")
 # such a file are not an address.
 ADDRESSY = re.compile(r"u8; ?4|ipv4|\bip\b|addr|gateway|mix(?!\s*\()|authorit|relay|server|host"
                       r"|peer|resolver|dns|ntp")
+# A fork version or a signing domain is four bytes too, and names itself so.
+NOT_PLACE = re.compile(r"fork|version|domain", re.I)
 SETTING = re.compile(r'option_env!\(\s*"([A-Z0-9_]*'
                      r'(?:MIRROR|HOST|URL|RPC|PEER|ENDPOINT)[A-Z0-9_]*)"')
 TEST_FILE = re.compile(r"(^tests?\.rs$|_tests?\.rs$|_fuzz\.rs$|^test_.*\.py$|fixture|_test_)")
@@ -61,7 +63,8 @@ def in_file(name, text):
         for m in QUAD.finditer(line):
             quad = m.groups()
             port = PORT_AFTER.match(line[m.end():])
-            if all(int(b) < 256 for b in quad) and (port or addressy):
+            named = addressy and not NOT_PLACE.search(line)
+            if all(int(b) < 256 for b in quad) and (port or named):
                 yield ".".join(quad), n
 
 
