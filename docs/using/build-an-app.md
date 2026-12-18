@@ -105,7 +105,10 @@ nonos dev run hello --verbose
 The program starts on the screen of the Terminal with exactly what `needs` says,
 in its own folder, which is the only place it can keep files. Anything after
 the name is its arguments. A program changed since it was built, or built on
-another machine, is refused: build it again.
+another machine, is refused: build it again. A machine whose Setup answered
+`Only NONOS software` at `Installed software` runs nothing built here, and
+refuses the same way; answer `Also software installed here` (step 13 of
+[First boot](../install/first-boot.md)). The boot log says which of the two it was.
 
 ## Grant it more
 

@@ -33,7 +33,12 @@ const RESERVED: &str = include_str!("../../../../../src/services/registry/reserv
 fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
     let proved = body(PROOF, "pub(super) fn proved(");
     let developer = body(PROOF, "pub(super) fn developer(");
-    assert!(proved.contains("let (root, authority) = developer()?;"));
+    assert!(proved.contains("let (root, authority) = developer().map_err(|_| denied(NO_ROOT))?;"));
+    let denied = body(PROOF, "fn denied(");
+    assert!(
+        denied.trim_end().ends_with("LoadError::NotLocalBuild"),
+        "a logged refusal is still one"
+    );
     assert!(developer.contains("crate::security::local_build::root()"));
     assert!(
         developer.contains("Some(a @ Authority::Developer(_)) => Ok((root, a)),")
