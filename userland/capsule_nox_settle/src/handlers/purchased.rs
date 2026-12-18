@@ -17,26 +17,28 @@
 //! PURCHASED: chain_hash(chain_id, txHash) -> the Purchased event that
 //! transaction emitted from the config Settlement, the proof of a paid
 //! install app.store or the installer checks before installing. EAGAIN while
-//! it is not mined (or its receipt is not that of this transaction); ENOENT if it
-//! reverted or emitted none. A second host must prove the same event, or the
-//! answer is EIO: one lying host cannot pass off an unpaid install.
+//! it is not mined, or its order is not yet stored at the verified head;
+//! ENOENT if it reverted or emitted none. The order the event names is
+//! proven from Settlement storage at that head, and EIO when it differs: no
+//! host can pass off an unpaid install, and only one host sees the hash.
 
 use alloc::vec::Vec;
 
 use nonos_eth_rpc::request_receipt;
 use nonos_nox_config::Contract;
-use nonos_settle_proto::{confirmed, parse_chain_hash, receipt_logs, Purchased, EINVAL, ENOENT};
+use nonos_settle_proto::{parse_chain_hash, receipt_logs, Purchased, EINVAL, ENOENT};
 
+use super::proven::contract_words;
+use crate::chain::{order_slots, paid_order};
 use crate::settle::Settle;
 
 pub fn purchased(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let ch = parse_chain_hash(body).ok_or(EINVAL)?;
     let settlement = s.live.usable(&mut s.rpc, ch.chain_id, Contract::Settlement)?;
-    let ask = request_receipt(&ch.id, 1);
-    let proof = |resp: &[u8]| {
-        Purchased::in_receipt(&receipt_logs(resp, &ch.id)?, &settlement).ok_or(ENOENT)
-    };
-    let first = s.rpc.call(ch.chain_id, &ask).and_then(|r| proof(&r));
-    let paid = confirmed(first, || s.rpc.call_second(ch.chain_id, &ask).and_then(|r| proof(&r)))?;
+    let resp = s.rpc.call(ch.chain_id, &request_receipt(&ch.id, 1))?;
+    let paid = Purchased::in_receipt(&receipt_logs(&resp, &ch.id)?, &settlement).ok_or(ENOENT)?;
+    let slots = order_slots(&paid.order_id);
+    let (words, _) = contract_words(s, ch.chain_id, Contract::Settlement, &slots)?;
+    paid_order(&words, &paid)?;
     Ok(paid.encode().to_vec())
 }

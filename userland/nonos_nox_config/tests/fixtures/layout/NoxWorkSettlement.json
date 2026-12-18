@@ -1,0 +1,118 @@
+{
+ "storage_layout": {
+  "settle_bounties": {
+   "bounties": {
+    "n_slots": 1,
+    "slot": 18,
+    "type": "HashMap[bytes32, Bounty]"
+   },
+   "postNonce": {
+    "n_slots": 1,
+    "slot": 19,
+    "type": "HashMap[address, uint256]"
+   }
+  },
+  "settle_channels": {
+   "channels": {
+    "n_slots": 1,
+    "slot": 13,
+    "type": "HashMap[bytes32, Channel]"
+   },
+   "openNonce": {
+    "n_slots": 1,
+    "slot": 14,
+    "type": "HashMap[address, uint64]"
+   }
+  },
+  "settle_disputes": {
+   "disputes": {
+    "n_slots": 1,
+    "slot": 15,
+    "type": "HashMap[bytes32, Dispute]"
+   },
+   "scoreChallenges": {
+    "n_slots": 1,
+    "slot": 16,
+    "type": "HashMap[bytes32, uint256]"
+   },
+   "scoreOpen": {
+    "n_slots": 1,
+    "slot": 17,
+    "type": "HashMap[bytes32, bool]"
+   }
+  },
+  "settle_ledger": {
+   "credit": {
+    "n_slots": 1,
+    "slot": 0,
+    "type": "HashMap[address, uint256]"
+   },
+   "held": {
+    "n_slots": 1,
+    "slot": 2,
+    "type": "uint256"
+   },
+   "pool_pot": {
+    "n_slots": 1,
+    "slot": 4,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "pool_weight": {
+    "n_slots": 1,
+    "slot": 5,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "pooled": {
+    "n_slots": 1,
+    "slot": 3,
+    "type": "uint256"
+   },
+   "total_credit": {
+    "n_slots": 1,
+    "slot": 1,
+    "type": "uint256"
+   },
+   "weight_of": {
+    "n_slots": 1,
+    "slot": 6,
+    "type": "HashMap[uint256, HashMap[uint8, HashMap[address, uint256]]]"
+   }
+  },
+  "settle_listings": {
+   "listings": {
+    "n_slots": 1,
+    "slot": 10,
+    "type": "HashMap[bytes32, Entry]"
+   }
+  },
+  "settle_orders": {
+   "order_nonce": {
+    "n_slots": 1,
+    "slot": 12,
+    "type": "HashMap[address, uint256]"
+   },
+   "orders": {
+    "n_slots": 1,
+    "slot": 11,
+    "type": "HashMap[bytes32, Order]"
+   }
+  },
+  "settle_pools": {
+   "pool_claimed": {
+    "n_slots": 1,
+    "slot": 7,
+    "type": "HashMap[uint256, HashMap[uint8, HashMap[address, bool]]]"
+   },
+   "pool_paid": {
+    "n_slots": 1,
+    "slot": 8,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   },
+   "weight_paid": {
+    "n_slots": 1,
+    "slot": 9,
+    "type": "HashMap[uint256, HashMap[uint8, uint256]]"
+   }
+  }
+ }
+}

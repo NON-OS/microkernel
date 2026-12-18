@@ -90,7 +90,7 @@ The market answers `OP_INSTALL_READY` with a verdict and eleven gates ([`userlan
 Five more cover commerce, the release attest of the payee, guest policy, price and the bond of the seller; [the Marketplace window](../../using/marketplace.md) gives every row in its words. Beyond the gates:
 
 - A release whose claim a jury refuted on the release registry is withdrawn, and INSTALL_READY answers not ready ([`userland/capsule_market/src/install_ready/withdrawn.rs:27`](../../../userland/capsule_market/src/install_ready/withdrawn.rs#L27 "withdrawn")).
-- A paid install rests on PURCHASED, which settle answers only when a second RPC host proves the same `Purchased` event ([`userland/capsule_nox_settle/src/handlers/purchased.rs:32`](../../../userland/capsule_nox_settle/src/handlers/purchased.rs#L32 "purchased")).
+- A paid install rests on PURCHASED, which settle answers only when the order the `Purchased` event names is proven from Settlement storage at the anchor ([`userland/capsule_nox_settle/src/handlers/purchased.rs:35`](../../../userland/capsule_nox_settle/src/handlers/purchased.rs#L35 "purchased")). One host serves the receipt, so the most a lying host can name is another real order of the same buyer, listing and price.
 - The kernel asks the market again at install time; the window only queues the request ([the Marketplace window](../../using/marketplace.md)).
 
 ## Listing on chain

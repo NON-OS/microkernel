@@ -64,8 +64,10 @@ must then prove the escrow account, a code hash equal to the pin, and the
 words the view answers (four Order words, one credit word, or the four words
 of a listing row) against its state root. Any broken node, extra node or other
 slot is EPROTO. A host can still refuse to answer, but it cannot change the
-answer. OPENED and PURCHASED take the event a receipt proves only once a
-second host proves the same event: another event or none there is EIO. A
+answer. OPENED takes the event a receipt proves only once a second host
+proves the same event: another event or none there is EIO. PURCHASED proves
+the order its event names from Settlement storage at the anchor, so an
+order unlike the event is EIO. A
 release is fetched over https with the chain of the host checked, at most 1
 MiB, and a redirect is refused, never followed.
 
@@ -125,7 +127,9 @@ id, into the service inbox of the meter (v1.4.15).
 - PURCHASED (13): the Purchased event a transaction emitted on the config
   Settlement (NoxWorkSettlement), the proof of a paid install. Like OPENED
   it is EAGAIN while the transaction is unmined and ENOENT if it reverted or
-  emitted none.
+  emitted none. The listing, buyer, price and hold of the order the event
+  names must match its stored Order at the anchor; EAGAIN while the anchor
+  does not hold it yet. One host serves the receipt; the order is proven.
 - HEAD (14): eth_blockNumber, then eth_getBlockByNumber for the block
   HEAD_DEPTH below it, its number and hash. A block of another number is
   EPROTO. The bond contract reads the same hash by blockhash(), so a host
