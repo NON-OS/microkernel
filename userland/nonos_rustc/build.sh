@@ -80,7 +80,10 @@ fi
 # there, and LLD for the host linked that shared libLLVM and its zlib.
 B="$OUT/build"
 (cd "$SRC" && env -u CMAKE_PREFIX_PATH RUST_TARGET_PATH="$SPECS" nice -n 10 python3 x.py dist --config "$OUT/bootstrap.toml" \
-	--build-dir "$B" rustc rust-std cargo rustc-dev) > "$OUT/x.log" 2>&1 || { tail -40 "$OUT/x.log"; fail "x.py dist"; }
+	--build-dir "$B" rustc rust-std cargo rustc-dev) > "$OUT/x.log" 2>&1 || {
+	# x.log stays in the sandbox: the steps reached, every error, the tail.
+	grep -nE '^(Building|Assembling|Dist|Uplifting|Copying) |error(\[|:)' "$OUT/x.log" | tail -80 || true
+	tail -40 "$OUT/x.log"; fail "x.py dist"; }
 bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native"
 
 # rustc-test: the pack of the carried toolchain, the crate and the test
