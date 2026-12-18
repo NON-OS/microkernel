@@ -26,10 +26,9 @@ fn word(ret: &[u8], i: usize) -> Option<&[u8]> {
 }
 
 fn small(w: &[u8]) -> Option<usize> {
-    w[..24]
-        .iter()
-        .all(|b| *b == 0)
-        .then(|| u64::from_be_bytes(w[24..].try_into().unwrap()) as usize)
+    let (high, low) = w.split_at_checked(24)?;
+    let low: [u8; 8] = low.try_into().ok()?;
+    high.iter().all(|b| *b == 0).then(|| u64::from_be_bytes(low) as usize)
 }
 
 /* The string at the head word `i` points to, and the offset it ends at. */
