@@ -45,7 +45,7 @@ the bits taken. Each bit taken writes one line,
 [`deny_lines`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L74 "deny_lines"), which each caller
 calls after its last fallible step, just before the queue
 ([`install.rs:137`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L137 "deny_lines"),
-[`copy.rs:113`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L113 "deny_lines"),
+[`copy.rs:116`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L116 "deny_lines"),
 [`local_finish.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L55 "deny_lines")),
 so a spawn refused at any step writes none. It runs with no feature.
 
@@ -58,7 +58,7 @@ built by each caller: `install.rs` from `params.start` (the holder as
 `Option<&LocalSignHolder>`, `ToolStart`) and `params.gate`, through
 [`InstallParams::mask`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L63 "mask"),
 since `install.rs` is 142 lines and may not grow; `copy.rs`
-([`copy.rs:90`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L90 "MaskIn"))
+([`copy.rs:93`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L93 "MaskIn"))
 from its params, `tool_namespace` and `tree` each by name, with no
 holder and no tool; `local_finish.rs`
 ([`local_finish.rs:34`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L34 "MaskIn"))
@@ -91,7 +91,7 @@ which each install path reaches through
   that `Admitted` record
   ([`copy_child.rs:80`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L80 "tool_namespace")),
   and `copy.rs` writes it before the queue
-  ([`copy.rs:107`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L107 "mark_tool_namespace")).
+  ([`copy.rs:110`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L110 "mark_tool_namespace")).
 - A local build has no signed namespace
   ([`local_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L45 "no namespace")):
   `local_finish.rs` writes false before the queue

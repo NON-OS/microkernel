@@ -40,14 +40,14 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
     }
     crate::services::registry::claim_reply_name(params.reply_inbox, params.reply_port)
         .map_err(|_| super::trace::collided(params.name))?;
-    let pid = match create_installing(
+    let (pid, parent) = match create_installing(
         params.name,
         ProcessState::Ready,
         super::priority::for_capsule(params.name),
         0,
         params.on_behalf_of,
     ) {
-        Ok(pid) => pid,
+        Ok(entered) => entered,
         Err(_) => {
             forget_reply(params.reply_inbox);
             return Err(SpawnError::ProcessCreation);
@@ -68,7 +68,7 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
      * under this name collides on the slot (a Settings window that could not
      * get memory once could then never open again).
      */
-    let outcome = match finish(params, pid) {
+    let outcome = match finish(params, pid, parent) {
         Ok(()) => Ok(pid),
         Err(e) => {
             /*
@@ -98,7 +98,7 @@ fn forget_reply(reply_inbox: &str) {
     let _ = crate::services::registry::release_reply_name(reply_inbox, 0);
 }
 
-fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
+fn finish(params: &InstallParams<'_>, pid: u32, parent: u32) -> Result<(), SpawnError> {
     /*
      * The reply inbox was registered unowned above, as its name is needed
      * before a pid exists. Claim it now: an unowned inbox any capsule may
@@ -107,7 +107,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
      */
     adopt_endpoint(params.reply_inbox, pid, Capability::IPC.bit())
         .map_err(|_| SpawnError::EndpointCollision)?;
-    super::place::kept(params.on_behalf_of)?;
+    super::place::kept(params.on_behalf_of).and(super::parent_live::live(pid, parent))?;
     super::own_inboxes::register(pid, params.stdio)?;
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, params.debug_tag)?;
     params.trace.mark(Phase::ImageLoaded);

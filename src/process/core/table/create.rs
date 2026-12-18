@@ -56,19 +56,20 @@ pub(crate) fn create_process_with_parent(
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
 ) -> Result<Pid, &'static str> {
-    create_flagged(name, state, prio, mem_kb, parent_override, 0)
+    create_flagged(name, state, prio, mem_kb, parent_override, 0).map(|(pid, _)| pid)
 }
 
 /// Same as `create_process_with_parent`, for a capsule spawn: the process
 /// enters the table already marked as installing, so a kill that reaches it
 /// before the spawn lets it go cannot free its pid (`core/installing.rs`).
+/// Gives the pid and the parent it entered under; a finalize may set 1 after.
 pub(crate) fn create_installing(
     name: &str,
     state: ProcessState,
     prio: Priority,
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
-) -> Result<Pid, &'static str> {
+) -> Result<(Pid, Pid), &'static str> {
     let mark = super::super::installing::INSTALLING;
     create_flagged(name, state, prio, mem_kb, parent_override, mark)
 }
@@ -81,7 +82,7 @@ pub(super) fn create_flagged(
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
     flags: u64,
-) -> Result<Pid, &'static str> {
+) -> Result<(Pid, Pid), &'static str> {
     if name.is_empty() {
         return Err("empty name");
     }
@@ -120,5 +121,5 @@ pub(super) fn create_flagged(
     let key = crate::capabilities::held::key_of(&pcb);
     PROCESS_TABLE.add(pcb);
     crate::capabilities::held::open_process(pid, key, caps);
-    Ok(pid)
+    Ok((pid, parent_pid))
 }

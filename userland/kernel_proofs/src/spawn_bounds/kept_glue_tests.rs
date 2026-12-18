@@ -67,9 +67,14 @@ fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
     // The signed form asks once its reply name is the child, so the
     // teardown of a refusal gives it back (reply_owner/refused_tests.rs).
     let adopt = ".map_err(|_| SpawnError::EndpointCollision)?;\n";
-    let ask = at(SIGNED, &format!("{adopt}    super::place::kept(params.on_behalf_of)?;\n"));
+    let kept =
+        "super::place::kept(params.on_behalf_of).and(super::parent_live::live(pid, parent))?;";
+    let ask = at(SIGNED, &format!("{adopt}    {kept}\n"));
     assert!(at(SIGNED, "create_installing(") < ask && ask < at(SIGNED, "own_inboxes::register("));
-    assert!(at(SIGNED, "let outcome = match finish(params, pid) {") < at(SIGNED, "\nfn finish("));
+    assert!(
+        at(SIGNED, "let outcome = match finish(params, pid, parent) {")
+            < at(SIGNED, "\nfn finish(")
+    );
     assert!(!SIGNED[..ask].contains("add_to_run_queue"), "nothing is queued before the ask");
     assert!(PLACE.contains("if parent.into().is_none_or(AttestedParent::kept) {"));
     assert!(PLACE.contains("        Err(SpawnError::Killed)\n"));
