@@ -45,10 +45,11 @@ fn a_conflicted_index_reads_with_stages_and_cannot_be_a_tree() {
     git(dir, &[&c[..], &["commit", "--quiet", "-am", "o"]].concat());
     let merged = std::process::Command::new("git")
         .current_dir(dir)
-        .args(["merge", "--quiet", "side"])
+        .args([&c[..], &["merge", "--quiet", "side"]].concat())
         .output()
         .unwrap();
-    assert!(!merged.status.success(), "the merge conflicts");
+    // 1 is a conflict; a merge refused outright, as without an identity, leaves no stages.
+    assert_eq!(merged.status.code(), Some(1), "{}", String::from_utf8_lossy(&merged.stderr));
 
     let mut storage = DirStorage::new(dir.to_path_buf());
     let entries = read_index(&storage, ".git").expect("read");
