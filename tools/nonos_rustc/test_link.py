@@ -88,6 +88,8 @@ class LinkInProcess(unittest.TestCase):
         build = (RUSTC / "build.sh").read_text()
         x = next(line for line in build.splitlines() if "python3 x.py dist" in line)
         self.assertLess(x.index("env -u CMAKE_PREFIX_PATH "), x.index("python3 x.py dist"))
+        failed = build[build.index('> "$OUT/x.log" 2>&1 || {'):build.index('fail "x.py dist"')]
+        self.assertIn("^(Building|Assembling|Dist|Uplifting|Copying) |error", failed)
 
 
 if __name__ == "__main__":
