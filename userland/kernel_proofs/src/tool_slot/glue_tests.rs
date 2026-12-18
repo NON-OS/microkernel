@@ -58,3 +58,13 @@ fn a_write_marks_the_stdin_fed_and_an_empty_read_asks_the_bound() {
     let asks = at(READ, "tool_capsules::stdin_ended(caller)");
     assert!(asks > empty && asks < at(READ, "        return 0;\n    };"));
 }
+
+#[test]
+fn a_close_from_a_null_pointer_reaches_the_child_without_a_user_copy() {
+    assert!(FEED.contains("if (buf_ptr == 0 && buf_len != 0) ||"));
+    let close = at(FEED, "0 => alloc::vec::Vec::new(),");
+    assert!(close > at(FEED, "let mut data = match buf_len {"));
+    assert!(close > at(FEED, "get_parent_pid(target) != Some(caller)"));
+    assert!(close < at(FEED, "crate::usercopy::read_user_bytes(buf_ptr, buf_len)"));
+    assert!(at(FEED, "try_enqueue_strict(&name, msg)") > close);
+}
