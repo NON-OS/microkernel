@@ -21,6 +21,7 @@
 //! the paging manager is wired up.
 
 use super::table::{CURRENT_PID, PROCESS_TABLE};
+use super::ProcessControlBlock;
 use core::sync::atomic::Ordering;
 
 pub(crate) fn init_system_processes() {
@@ -32,8 +33,15 @@ pub(crate) fn init_system_processes() {
     let _ = PROCESS_TABLE.get_all_processes();
 }
 
-pub fn reparent_orphans(dead_pid: u32) {
-    for child in PROCESS_TABLE.get_children_of(dead_pid) {
+/// Gives the children of `dead` to pid 1. A child of a marked leader outside
+/// its group, which the list at the teardown of the tool missed, is given to
+/// no one: its group is flagged, and init ends it (ADR 0006, tool children).
+pub fn reparent_orphans(dead: &ProcessControlBlock) {
+    let tool = dead.hold.tool.load(Ordering::Acquire) && dead.thread_group_id() == dead.pid;
+    for child in PROCESS_TABLE.get_children_of(dead.pid) {
+        if tool && child.thread_group_id() != dead.pid && super::ending::flag_orphan(&child) {
+            continue;
+        }
         child.ppid.store(1, Ordering::Release);
         crate::process::job::continue_stopped_orphan(&child);
     }

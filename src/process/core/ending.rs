@@ -14,14 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ending flag of a thread group (ADR 0006, the tool children page). A
-//! thread whose context the resume refuses, or whose entry fails, was left
-//! Terminated with no teardown, and the other threads of its group ran on
-//! with its caps. Its group is flagged instead, its state left live: a
-//! flagged record is never resumed, and init tears it down
-//! (`exit::end_flagged`). Init and its threads keep the old behaviour, as
-//! does an entry that failed with the tables of the process loaded
-//! (`entered.rs`, `mark_failed_on_tables`).
+//! The ending flag of a thread group (ADR 0006, tool children): set for a
+//! thread whose resume or entry fails, and for an orphan of a tool, so no
+//! thread of the group runs on with its caps. A flagged record is never
+//! resumed; init tears it down (`exit::end_flagged`). Exempt: init and an
+//! entry failed on loaded tables (`entered.rs`, `mark_failed_on_tables`).
 
 use core::sync::atomic::{fence, AtomicU32, Ordering};
 
@@ -34,8 +31,7 @@ const COUNTED: u64 = 1 << 57;
 
 /// Records flagged since init last scanned the table.
 static UNSCANNED: AtomicU32 = AtomicU32::new(0);
-/// Records flagged and not yet finalized, and one more while a group is
-/// being flagged: every syscall reads it before it looks up its own record.
+/// Records flagged, not yet finalized, plus one while a group is flagged.
 static LIVE: AtomicU32 = AtomicU32::new(0);
 
 /// Whether the group of `pcb` is being ended.
@@ -43,13 +39,17 @@ pub(crate) fn is_ending(pcb: &ProcessControlBlock) -> bool {
     pcb.flags.load(Ordering::Acquire) & ENDING != 0
 }
 
+/// Init, a thread of init, or a record with no group: never flagged.
+fn exempt(pcb: &ProcessControlBlock) -> bool {
+    pcb.pid <= 1 || pcb.thread_group_id() <= 1
+}
+
 /// Flags the group of `pcb`, its leader first, then each member, and has
-/// init scan the table. False, nothing flagged, for init, a thread of init
-/// or a record with no group. Allocates nothing and takes no state lock: it
-/// runs on the switch path, which an interrupt may have entered.
+/// init scan the table; false, nothing flagged, for an exempt record. No
+/// allocation, no state lock: it runs on the switch path.
 pub(crate) fn flag_group(pcb: &ProcessControlBlock) -> bool {
     let group = pcb.thread_group_id();
-    if pcb.pid <= 1 || group <= 1 {
+    if exempt(pcb) {
         return false;
     }
     // Raised before any flag, so a syscall that reads 0 sees no flag set.
@@ -77,7 +77,8 @@ pub(crate) fn flag_group(pcb: &ProcessControlBlock) -> bool {
             flag(p);
         }
     });
-    flag(pcb);
+    // `pcb` itself is flagged only by a walk, so only while it is in the
+    // table: a record gone from it has no finalize left to forget it.
     LIVE.fetch_add(flagged, Ordering::SeqCst);
     LIVE.fetch_sub(1, Ordering::SeqCst);
     if flagged > 0 {
@@ -85,6 +86,17 @@ pub(crate) fn flag_group(pcb: &ProcessControlBlock) -> bool {
         crate::userspace::init::raise_for_ending();
     }
     true
+}
+
+/// Gives `child`, whose parent, a marked leader, ended, parent 0, then
+/// flags its group: no process that takes the pid of that leader again is
+/// its parent, and init, raised by the flag, keeps no output for none.
+pub(crate) fn flag_orphan(child: &ProcessControlBlock) -> bool {
+    if exempt(child) {
+        return false;
+    }
+    child.ppid.store(0, Ordering::Release);
+    flag_group(child)
 }
 
 /// Whether a record was flagged since init last scanned.

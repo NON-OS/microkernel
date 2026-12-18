@@ -7,7 +7,7 @@ Two kernel changes on the trust path, for cc-test, go-test and rustc-test.
 
 The children of a process that ends are given to pid 1 and go on
 ([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans"),
-[`init.rs:35-40`](../src/process/core/init.rs#L35-L40 "reparent_orphans")).
+[`init.rs:39-48`](../src/process/core/init.rs#L39-L48 "reparent_orphans")).
 The end of a tool ends its runs
 ([`runs.rs:53`](../src/userspace/tool_capsules/runs.rs#L53 "end_tool_runs_of")),
 not its children. A build script, a run step or a macro process left by a

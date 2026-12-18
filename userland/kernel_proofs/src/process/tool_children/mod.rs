@@ -26,3 +26,4 @@ mod install_glue_tests;
 mod install_tests;
 mod model;
 mod model_tests;
+mod orphan_tests;

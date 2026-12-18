@@ -54,7 +54,7 @@ pub(super) fn finalize_teardown(pid: Pid) {
     crate::syscall::microkernel::ipc::forget_dead_server(pid);
     crate::process::clear_interrupt_context(pid);
     crate::process::clear_fpu_state(pid);
-    crate::process::core::init::reparent_orphans(pid);
+    crate::process::core::init::reparent_orphans(&pcb);
     // Here and not at the zombie state: a CPU may still be charging the
     // id then, and the next owner of its slot would read that charge.
     crate::process::scheduler::preemption::proc_ticks::clear(pid);

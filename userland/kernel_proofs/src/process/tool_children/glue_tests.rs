@@ -50,5 +50,5 @@ fn only_a_marked_leader_lists_and_only_children_outside_its_group() {
     );
     assert!(l.contains("children.retain(|c| c.thread_group_id() != pcb.pid);"));
     let e = body(CHILDREN, "pub(super) fn end(");
-    assert!(e.contains("if child.parent_pid() == tool {"));
+    assert!(e.contains("if child.parent_pid() != tool {\n            continue;"));
 }
