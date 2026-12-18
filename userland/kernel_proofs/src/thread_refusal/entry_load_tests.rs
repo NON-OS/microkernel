@@ -50,7 +50,14 @@ pub(super) fn body(f: &str) -> String {
 fn the_guarded_store_is_the_only_one_and_nothing_loads_before_the_ask() {
     assert_eq!(body("fn mark_running("), "self.live_to(ProcessState::Running)");
     assert_eq!(body("fn mark_ready("), "let _ = self.live_to(ProcessState::Ready);");
-    assert_eq!(body("fn mark_failed("), "let _ = self.live_to(ProcessState::Terminated(-1));");
+    assert_eq!(
+        body("fn mark_failed("),
+        "if !super::ending::flag_group(self) { self.mark_failed_on_tables(); }"
+    );
+    assert_eq!(
+        body("fn mark_failed_on_tables("),
+        "let _ = self.live_to(ProcessState::Terminated(-1));"
+    );
     assert_eq!(ENTERED.matches("state.lock()").count(), 1, "one store, in live_to");
     for (what, text, _) in SW {
         let asked = text.find("if !pcb.mark_running() {").expect(what);

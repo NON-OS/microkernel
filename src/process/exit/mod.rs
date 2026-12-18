@@ -21,6 +21,7 @@
 mod devices;
 mod end_note;
 pub mod end_rule;
+mod ended_flagged;
 mod exit_and_yield;
 mod fault_group;
 pub mod fault_select;
@@ -45,6 +46,7 @@ mod surfaces;
 mod teardown;
 mod tool_children;
 
+pub(crate) use ended_flagged::end_flagged;
 pub use exit_and_yield::exit_and_yield;
 pub(crate) use fault_group::alive;
 pub use group_exit::{end_group_on_exception, end_group_on_exit, end_group_on_fault};

@@ -17,6 +17,8 @@
 //! The children of a tool end with it: the race as a model, and the kernel
 //! text that keeps its order.
 
+mod ending_race_tests;
+mod ending_tests;
 mod glue_tests;
 mod install_glue_tests;
 mod install_tests;
