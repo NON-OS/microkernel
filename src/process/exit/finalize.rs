@@ -60,6 +60,9 @@ pub(super) fn finalize_teardown(pid: Pid) {
     crate::process::scheduler::preemption::proc_ticks::clear(pid);
     crate::process::accounting::clear(pid);
     let _ = PROCESS_TABLE.terminate_process(pid);
+    // After the removal: a walk that flags a record holds the table lock the
+    // removal takes, so none flags it once it is gone.
+    crate::process::core::ending::forget(&pcb);
 }
 
 /*

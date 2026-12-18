@@ -40,7 +40,7 @@ flowchart TB
 | Support | `sys`, `time`, `log` | Clock, serial, log; called from every layer. |
 | Platform | `arch` | Everything CPU-specific. Any target but x86_64 needs the `nonos-arch-preview` feature ([`src/lib.rs:30-34`](../../src/lib.rs#L30-L34 "nonos-arch-preview")). |
 
-`arch` sits under the mechanisms and also calls up into them: the x86_64 syscall shim calls `syscall::contract::dispatch`, and an unknown number goes to `process::foreign::redirect` ([`src/arch/x86_64/syscall/manager/entry.rs:57-71`](../../src/arch/x86_64/syscall/manager/entry.rs#L57-L71 "contract_dispatch")). The layers are a reading aid, not a rule the build enforces: `userspace` calls `kernel_core` more than any other pair of modules does (see [Module dependencies](module-dependencies.md)).
+`arch` sits under the mechanisms and also calls up into them: the x86_64 syscall shim calls `syscall::contract::dispatch`, and an unknown number goes to `process::foreign::redirect` ([`src/arch/x86_64/syscall/manager/entry.rs:59-73`](../../src/arch/x86_64/syscall/manager/entry.rs#L59-L73 "contract_dispatch")). The layers are a reading aid, not a rule the build enforces: `userspace` calls `kernel_core` more than any other pair of modules does (see [Module dependencies](module-dependencies.md)).
 
 ## Limits
 

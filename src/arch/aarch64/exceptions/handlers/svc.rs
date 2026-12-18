@@ -23,6 +23,7 @@ use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::types::errnos;
 
 pub(super) fn dispatch(frame: &mut ExceptionFrame) {
+    crate::process::exit::park_if_ending();
     let result_word = match SyscallNumber::from_u64(frame.x8) {
         // A guest naming a native number is refused before the cap table,
         // as on x86_64 (process::foreign::seal::native).
@@ -45,4 +46,5 @@ pub(super) fn dispatch(frame: &mut ExceptionFrame) {
         }
     };
     frame.x0 = result_word;
+    crate::process::exit::park_if_ending();
 }

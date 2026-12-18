@@ -57,8 +57,8 @@ flowchart LR
 | kernel_core to security | 70 | [`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:39`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") |
 | userspace to kernel_core | 486 | [`src/userspace/capsule_lab_probe/spawn.rs:29`](../../src/userspace/capsule_lab_probe/spawn.rs#L29 "capsule_spawn") |
 | userspace to services | 75 | [`src/userspace/init/capsule_boot/run.rs:35`](../../src/userspace/init/capsule_boot/run.rs#L35 "register") |
-| arch to syscall | 9 | [`src/arch/x86_64/syscall/manager/entry.rs:71`](../../src/arch/x86_64/syscall/manager/entry.rs#L71 "contract_dispatch") |
-| arch to process | 92 | [`src/arch/x86_64/syscall/manager/entry.rs:57`](../../src/arch/x86_64/syscall/manager/entry.rs#L57 "redirect"), [`src/arch/trap/contract/policy.rs:32`](../../src/arch/trap/contract/policy.rs#L32 "terminate_process_on_fault") |
+| arch to syscall | 9 | [`src/arch/x86_64/syscall/manager/entry.rs:73`](../../src/arch/x86_64/syscall/manager/entry.rs#L73 "contract_dispatch") |
+| arch to process | 92 | [`src/arch/x86_64/syscall/manager/entry.rs:59`](../../src/arch/x86_64/syscall/manager/entry.rs#L59 "redirect"), [`src/arch/trap/contract/policy.rs:32`](../../src/arch/trap/contract/policy.rs#L32 "terminate_process_on_fault") |
 | syscall to capabilities | 76 | [`src/syscall/contract/capability.rs:23`](../../src/syscall/contract/capability.rs#L23 "CapabilityToken") |
 | syscall to usercopy | 175 | [`src/syscall/microkernel/local_image.rs:32`](../../src/syscall/microkernel/local_image.rs#L32 "copy_from_user") |
 | syscall to hardware | 163 | [`src/syscall/microkernel/device.rs:39`](../../src/syscall/microkernel/device.rs#L39 "claim_device") |

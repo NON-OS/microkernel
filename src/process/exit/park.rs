@@ -42,6 +42,19 @@ pub(crate) fn park(pid: Pid) -> ! {
     crate::arch::park_stack::run_parked(park_loop)
 }
 
+/// Parks the calling thread if its group is being ended. Each syscall calls
+/// it on entry, so a flagged thread acts with no cap of its group, and on
+/// its way back to user, which a flagged thread never reaches: init tears
+/// it down (`core/ending.rs`).
+pub(crate) fn park_if_ending() {
+    if !crate::process::core::ending::current_is_ending() {
+        return;
+    }
+    if let Some(pid) = crate::process::current_pid() {
+        park(pid);
+    }
+}
+
 extern "C" fn park_loop(_: *const ()) -> ! {
     loop {
         /*
