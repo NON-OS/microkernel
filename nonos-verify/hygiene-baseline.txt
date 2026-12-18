@@ -94,20 +94,8 @@ userland/nonos_aml/src/load/nodes.rs expect 1
     a node id of this arena; an invariant-backed expect in shipping code; made total at the next
     seal
 
-userland/nonos_linux_pack/src/lookup.rs unwrap 1
-    last byte of a buffer just built non-empty; an invariant-backed unwrap in shipping code; made
-    total at the next seal
-
 userland/nonos_modes/src/dmt_parse.rs panic 1
     const fn over the include_bytes! DMT table into a static: a bad table fails the build
-
-userland/nonos_nox_chunks/src/tree.rs unreachable 1
-    chunks(2) yields only one- or two-element slices; an invariant-backed unreachable in shipping
-    code; made total at the next seal
-
-userland/nonos_nox_config/src/domain/answer.rs unwrap 1
-    try_into of a 32-byte ABI word's tail to [u8; 8]; an invariant-backed unwrap in shipping code;
-    made total at the next seal
 
 userland/nonos_scsi/src/hba.rs temporary-comment 1
     "out of room for now: try again" documents a retry status, not a temporary marker

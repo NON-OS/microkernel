@@ -31,14 +31,8 @@ pub(crate) fn pair(k: &impl Keccak, a: &[u8; 32], b: &[u8; 32]) -> [u8; 32] {
 }
 
 pub(crate) fn up(k: &impl Keccak, level: &[[u8; 32]]) -> Vec<[u8; 32]> {
-    level
-        .chunks(2)
-        .map(|p| match p {
-            [a, b] => pair(k, a, b),
-            [a] => *a,
-            _ => unreachable!(),
-        })
-        .collect()
+    let (pairs, odd) = level.as_chunks::<2>();
+    pairs.iter().map(|[a, b]| pair(k, a, b)).chain(odd.first().copied()).collect()
 }
 
 pub fn root(k: &impl Keccak, leaves: &[[u8; 32]]) -> Option<[u8; 32]> {

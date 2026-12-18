@@ -42,7 +42,8 @@ impl<'a> Index<'a> {
         let mut lo = [dir, b"/"].concat();
         let start = self.first_at_least(&lo);
         // '0' follows '/': the first name past every `dir/...`.
-        *lo.last_mut().unwrap() = b'0';
+        lo.pop();
+        lo.push(b'0');
         start..self.first_at_least(&lo)
     }
 
