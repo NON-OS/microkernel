@@ -36,6 +36,12 @@ const QUERY: u64 = 2;
 const TRAILER_LEN: usize = 72;
 
 pub fn sys_dev_grant(op: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64) -> i64 {
+    // A program this machine built, a build script or a proc macro among
+    // them, neither asks nor answers: a wrong answer clears the request a
+    // person waits on and starts the throttle (ADR 0006, the proc macro page).
+    if crate::process::current_is_local_build() {
+        return ERRNO_PERM;
+    }
     match op {
         REQUEST => ask(a1, a2, a3, a4, a5),
         CONFIRM => match u32::try_from(a1) {

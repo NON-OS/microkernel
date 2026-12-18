@@ -51,3 +51,37 @@ pub(super) fn header_for(count: u32, now_ms: u64) -> ProcStatHeader {
         apps_off: crate::userspace::init::apps_off(),
     }
 }
+
+/// `h` as a program this machine built is shown it: the size and the time
+/// of the machine, which std and the C library read, and none of the
+/// counters that rise with the work of other processes, the timing channel
+/// procstat_redact.rs names (ADR 0006, the proc macro page). Every field is
+/// named, so a field added to the header is a choice made here.
+pub(super) fn for_local_build(h: &ProcStatHeader) -> ProcStatHeader {
+    ProcStatHeader {
+        total_ticks: h.total_ticks,
+        count: h.count,
+        version: h.version,
+        mem_total_kb: h.mem_total_kb,
+        load_avg_fixed: [0; 3],
+        idle_ticks: 0,
+        mem_free_kb: 0,
+        heap_used_kb: 0,
+        heap_total_kb: 0,
+        uptime_ms: h.uptime_ms,
+        context_switches: 0,
+        syscalls: 0,
+        ipc_messages: 0,
+        interrupts: 0,
+        faults: 0,
+        cpus_online: h.cpus_online,
+        boot_flags: 0,
+        user_ticks: 0,
+        kernel_ticks: 0,
+        largest_free_kb: 0,
+        heap_peak_kb: 0,
+        heap_allocs: 0,
+        apps_present: 0,
+        apps_off: 0,
+    }
+}
