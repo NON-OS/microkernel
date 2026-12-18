@@ -31,8 +31,9 @@ use crate::process::{current_process_id, get_parent_pid};
 pub use read::sys_stdin_read;
 
 /// `MkProcInput(pid, buf, len)`: queue `len` bytes on the stdin of a child. A
-/// zero-length write closes it: the child reads what was queued before, then
-/// end of input, until the parent writes again.
+/// zero-length write, from any pointer, null included, closes it: the child
+/// reads what was queued before, then end of input, until the parent writes
+/// again.
 pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if (buf_ptr == 0 && buf_len != 0) || pid == 0 || pid > u32::MAX as u64 {
         return ERRNO_INVAL;
@@ -53,12 +54,17 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_len != 0 && crate::usercopy::validate_user_read(buf_ptr, buf_len).is_err() {
         return ERRNO_FAULT;
     }
+    // The close copies nothing: C closes with a null pointer, which every
+    // user copy refuses, so the close was lost and the child read forever.
     // Fallible: the length is that of the caller, and an infallible allocation the
     // heap refuses ends in the OOM path, which powers the machine off.
-    let mut data = match crate::usercopy::read_user_bytes(buf_ptr, buf_len) {
-        Ok(v) => v,
-        Err(crate::usercopy::UsercopyError::SizeTooLarge) => return ERRNO_NOMEM,
-        Err(_) => return ERRNO_FAULT,
+    let mut data = match buf_len {
+        0 => alloc::vec::Vec::new(),
+        _ => match crate::usercopy::read_user_bytes(buf_ptr, buf_len) {
+            Ok(v) => v,
+            Err(crate::usercopy::UsercopyError::SizeTooLarge) => return ERRNO_NOMEM,
+            Err(_) => return ERRNO_FAULT,
+        },
     };
     let name = alloc::format!("stdin.{}", target);
     let from = alloc::format!("proc.{}", caller);
