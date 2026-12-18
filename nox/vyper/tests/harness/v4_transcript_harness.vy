@@ -37,3 +37,25 @@ def replay_attest(proof: Bytes[131072], words: DynArray[uint256, 64]) -> v4_tran
     assert len(proof) >= 40, "length"
     L: v4_decode.Layout = self._layout(len(proof), slice(proof, 0, 40), words)
     return v4_transcript._replay(L, words)
+
+
+@external
+@view
+def replay_with_count(proof: Bytes[131072], words: DynArray[uint256, 64], field: String[10],
+                      count: uint256) -> v4_transcript.Challenges:
+    # One count of the decoded layout set to `count`, so the shape check
+    # meets it alone: a proof that encodes another count fails decoding first.
+    assert len(proof) >= 40, "length"
+    L: v4_decode.Layout = self._layout(len(proof), slice(proof, 0, 40), words)
+    if field == "n_ood":
+        L.n_ood = count
+    elif field == "n_periodic":
+        L.n_periodic = count
+    elif field == "n_layers":
+        L.n_layers = count
+    elif field == "n_final":
+        L.n_final = count
+    else:
+        assert field == "n_q", "field"
+        L.n_q = count
+    return v4_transcript._replay(L, words)

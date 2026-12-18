@@ -6,7 +6,8 @@ proofs, against a Python mirror (tests/v4_transcript.py) that reproduces,
 state for state, the transcript v4 itself logged for each proof
 (tests/vectors/v4/transcript.json): the same challenges, the same DEEP
 coefficients, and the positions the verifier of v4 draws. A nonce one
-bit short of its grind is refused."""
+bit short of its grind is refused, and so is each count of the
+statement wrong alone."""
 
 import json
 import os
@@ -106,6 +107,17 @@ def test_a_nonce_one_bit_short_of_the_last_grind_is_refused(h):
     assert replay(bad, words) is None
     with boa.reverts("grind"):
         h.replay_attest(bad, words)
+
+
+@pytest.mark.parametrize("field, count", [("n_ood", 66), ("n_periodic", 22), ("n_layers", 3),
+                                          ("n_final", 256), ("n_q", 26)])
+def test_each_statement_count_alone_is_held_to_its_value(h, field, count):
+    proof, words = vector("kernel")
+    want = h.replay_attest(proof, words)
+    assert h.replay_with_count(proof, words, field, count) == want
+    for wrong in (count - 1, count + 1):
+        with boa.reverts("shape"):
+            h.replay_with_count(proof, words, field, wrong)
 
 
 def test_a_changed_public_word_is_refused_as_v4_refuses(h):
