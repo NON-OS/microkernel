@@ -37,7 +37,8 @@ fn the_kernel_flags_before_it_counts_and_init_swaps_before_it_scans() {
     let leader = at(flag, "if p.pid == group {");
     let fenced = at(flag, "fence(Ordering::SeqCst);");
     assert!(leader < fenced && fenced < at(flag, "p.pid != group && p.thread_group_id() == group"));
-    assert!(flag.contains("if pcb.pid <= 1 || group <= 1 {"), "init is never flagged");
+    assert!(flag.contains("if exempt(pcb) {"), "init is never flagged");
+    assert!(body(ENDING, "fn exempt(").contains("pcb.pid <= 1 || pcb.thread_group_id() <= 1"));
     assert!(at(flag, "UNSCANNED.fetch_add(") < at(flag, "raise_for_ending()"), "init raised");
     for kept_out in ["Vec", "collect", "get_all_processes", "state.lock()", "wake_process("] {
         assert!(!flag.contains(kept_out), "the switch path: {kept_out}");
@@ -45,7 +46,8 @@ fn the_kernel_flags_before_it_counts_and_init_swaps_before_it_scans() {
     let end = body(ENDED, "pub(crate) fn end_flagged(");
     assert!(at(end, "begin_scan()") < at(end, "get_all_processes()"));
     assert!(end.contains("members.iter().chain(leaders.iter())"), "the leader last");
-    assert!(end.contains("end_record(pcb, ENTRY_FAILED, true, true)"), "by the record read");
+    let keep = at(end, "let keep = pcb.parent_pid() != 0;");
+    assert!(keep < at(end, "end_record(pcb, ENTRY_FAILED, true, keep)"), "an orphan is not kept");
 }
 
 #[test]

@@ -36,7 +36,9 @@ pub(crate) fn end_flagged() -> bool {
     let (leaders, members): (alloc::vec::Vec<_>, alloc::vec::Vec<_>) =
         flagged.into_iter().partition(|p| p.pid == p.thread_group_id());
     for pcb in members.iter().chain(leaders.iter()) {
-        super::teardown::end_record(pcb, ENTRY_FAILED, true, true);
+        // Kept for a parent to drain, and none for an orphan of a tool.
+        let keep = pcb.parent_pid() != 0;
+        super::teardown::end_record(pcb, ENTRY_FAILED, true, keep);
         // A record left Terminated with its tables loaded has no finalize to
         // take it out of the count (`entered.rs`, `mark_failed_on_tables`).
         // Read after the teardown, which returns at once for such a record.

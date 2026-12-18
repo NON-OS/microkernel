@@ -20,7 +20,7 @@
 
 use alloc::{sync::Arc, vec::Vec};
 
-use crate::process::core::{Pid, PROCESS_TABLE};
+use crate::process::core::{Pid, ProcessState, PROCESS_TABLE};
 use crate::process::nonos_core::ProcessControlBlock;
 use crate::process::signal::SIGKILL;
 
@@ -48,8 +48,16 @@ pub(super) fn list(pcb: &ProcessControlBlock, tool: bool) -> Vec<Arc<ProcessCont
 /// keyed by pid. None is retained: no parent is left to drain it.
 pub(super) fn end(tool: Pid, children: Vec<Arc<ProcessControlBlock>>) {
     for child in children {
-        if child.parent_pid() == tool {
-            super::teardown::end_record(&child, ENDED_WITH_TOOL, true, false);
+        if child.parent_pid() != tool {
+            continue;
+        }
+        // Dead already, its teardown found nothing to end: its group, if
+        // any thread of it runs on, is flagged instead.
+        let dead =
+            matches!(*child.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_));
+        super::teardown::end_record(&child, ENDED_WITH_TOOL, true, false);
+        if dead {
+            crate::process::core::ending::flag_orphan(&child);
         }
     }
 }
