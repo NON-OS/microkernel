@@ -67,7 +67,7 @@ which a tool does not hold.
   ([`child_limits.rs:25`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L25 "PENDING")),
   then the run queue.
 - **A record that fails, and the backstop.** `mark_failed`
-  ([`entered.rs:43`](../src/process/core/entered.rs#L43 "mark_failed")),
+  ([`entered.rs:44`](../src/process/core/entered.rs#L44 "mark_failed")),
   on a context the resume of x86_64 refuses, such as a stack pointer of 0
   ([`validate_resume.rs:30`](../src/arch/x86_64/context/switch/validate_resume.rs#L30 "rsp == 0")),
   or a failed entry of riscv64 or aarch64, stores a terminated state no
@@ -84,10 +84,10 @@ which a tool does not hold.
   takes the pid of the tool again is its parent
   ([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")).
   `is_dead` answers true for a flagged record on every CPU count
-  ([`dead.rs:28`](../src/process/scheduler/selection/dead.rs#L28 "is_dead")),
+  ([`dead.rs:30`](../src/process/scheduler/selection/dead.rs#L30 "is_dead")),
   so no resume runs it, and the return to user of a syscall or trap parks
   a flagged thread. Init, in its loop
-  ([`loop_impl.rs:63`](../src/userspace/init/supervisor/loop_impl.rs#L63 "service_instance_spawns")),
+  ([`loop_impl.rs:64`](../src/userspace/init/supervisor/loop_impl.rs#L64 "service_instance_spawns")),
   scans the table and tears down each flagged record still in it, the
   leader last, which runs the rule for a tool. No queue: a flagging site
   sets flags and an atomic count and calls `priority::raise`, made visible

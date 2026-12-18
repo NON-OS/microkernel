@@ -38,9 +38,19 @@ impl ProcessControlBlock {
         let _ = self.live_to(ProcessState::Ready);
     }
 
-    /// Terminated(-1) for an entry that cannot go on, unless killed: the
-    /// kill's own code stands for the parent's wait (L77d).
+    /// For an entry that cannot go on: the group is flagged and init ends
+    /// it (`ending.rs`). Init and its threads are left Terminated(-1),
+    /// unless killed: the kill's own code stands for the parent's wait (L77d).
     pub(crate) fn mark_failed(&self) {
+        if !super::ending::flag_group(self) {
+            self.mark_failed_on_tables();
+        }
+    }
+
+    /// Terminated(-1), never flagged, for an entry that failed once this CPU
+    /// had loaded the tables of the process (the EL0 and U-mode entries of
+    /// aarch64 and riscv64): a teardown would free them under it.
+    pub(crate) fn mark_failed_on_tables(&self) {
         let _ = self.live_to(ProcessState::Terminated(-1));
     }
 

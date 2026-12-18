@@ -49,7 +49,8 @@ pub(crate) fn init_loop() -> ! {
         // the single CPU, so a dock click never opened its second window. Raise
         // to Normal while there is queued window work and drop back to Low when
         // idle, so the drain runs promptly without making an idle init costly.
-        let want = crate::userspace::init::instance_spawns_pending()
+        let want = crate::process::core::ending::unscanned()
+            || crate::userspace::init::instance_spawns_pending()
             || crate::userspace::init::installs_pending()
             || crate::userspace::init::prove_job_pending();
         if want != boosted {
@@ -64,6 +65,10 @@ pub(crate) fn init_loop() -> ! {
         crate::arch::acpi_from_init();
         crate::userspace::init::service_installs();
         crate::userspace::init::service_prove_job();
+        // A flag raised init behind `boosted`; the next idle pass lowers it.
+        if crate::process::exit::end_flagged() {
+            boosted = true;
+        }
         super::park::park();
     }
 }

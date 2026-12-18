@@ -19,6 +19,7 @@ mod argv;
 pub mod argv_bound;
 pub(crate) mod copy_mark;
 pub mod cpu_time;
+pub(crate) mod ending;
 mod entered;
 pub mod guard_fault;
 pub mod inbox_name;

@@ -24,7 +24,10 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 
 use super::address_space::swap_address_space;
 
-pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+pub(super) fn try_first_entry(
+    pcb: Arc<ProcessControlBlock>,
+    pid: u32,
+) -> Option<Arc<ProcessControlBlock>> {
     let taken = pcb.pending_user_entry.lock().take();
     let mut entry = match taken {
         Some(e) => e,
@@ -68,9 +71,10 @@ pub(super) fn try_first_entry(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option
 }
 
 /// The block of `pid`, found again, marked failed: an entry that did not
-/// happen after the reference of its caller was dropped.
+/// happen after the reference of its caller was dropped, with the tables of
+/// the process loaded on this CPU, so its group is not torn down under it.
 pub(super) fn mark_failed(pid: u32) {
     if let Some(pcb) = crate::process::core::PROCESS_TABLE.find_by_pid(pid) {
-        pcb.mark_failed();
+        pcb.mark_failed_on_tables();
     }
 }

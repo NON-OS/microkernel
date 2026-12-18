@@ -30,6 +30,7 @@ mod request;
 mod service;
 
 pub(super) use priority::adopt as adopt_drain_pid;
+pub(crate) use priority::raise_for_ending;
 pub(super) use priority::{raise as raise_drain, set as set_drain_priority};
 pub(crate) use queue::has_pending;
 pub use queue::PendingApp;

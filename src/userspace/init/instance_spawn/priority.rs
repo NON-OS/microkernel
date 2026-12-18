@@ -52,10 +52,22 @@ pub(in crate::userspace::init) fn raise() {
     }
 }
 
+/// Lift init for a group flagged to end (`process/core/ending.rs`), from the
+/// switch path: the wake only tries the locks, as an interrupt must.
+pub(crate) fn raise_for_ending() {
+    set(Priority::Normal);
+    let pid = INIT_PID.load(Ordering::Relaxed);
+    if pid != 0 {
+        let _ = crate::process::scheduler::dispatch::try_wake::try_wake_process(pid);
+    }
+}
+
 /// Hand the CPU back to the capsules. Called with the queue lock held,
-/// once the queue is observed empty.
+/// once the queue is observed empty, and never while a flagged group waits.
 pub(super) fn restore() {
-    set(Priority::Low);
+    if !crate::process::core::ending::unscanned() {
+        set(Priority::Low);
+    }
 }
 
 /*

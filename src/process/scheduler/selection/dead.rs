@@ -23,16 +23,20 @@
 
 use crate::process::nonos_core::{ProcessState, PROCESS_TABLE};
 
-/// True when `pid` is torn down or gone from the table. Always false on the
-/// single-CPU image, where the question cannot arise.
+/// True when `pid` is torn down or gone from the table, or its group is
+/// being ended (`core/ending.rs`). A flagged record is never resumed on any
+/// CPU count; the rest is always false on the single-CPU image, where the
+/// question cannot arise.
 pub(crate) fn is_dead(pid: u32) -> bool {
-    if !super::on_cpu::TRACKED || pid == 0 {
+    if pid == 0 {
         return false;
     }
-    match PROCESS_TABLE.find_by_pid(pid) {
-        Some(pcb) => {
-            matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
-        }
-        None => true,
+    let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) else {
+        return super::on_cpu::TRACKED;
+    };
+    if crate::process::core::ending::is_ending(&pcb) {
+        return true;
     }
+    super::on_cpu::TRACKED
+        && matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
 }

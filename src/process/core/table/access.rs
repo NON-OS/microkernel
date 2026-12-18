@@ -58,6 +58,11 @@ impl ProcessTable {
     pub fn is_taken_pid(&self, pid: Pid) -> bool {
         self.inner.read().iter().any(|p| p.pid == pid || p.thread_group_id() == pid)
     }
+    /// Calls `f` on each record under the read lock, allocating nothing:
+    /// for a caller on the switch path, which must not take the heap lock.
+    pub fn each(&self, mut f: impl FnMut(&ProcessControlBlock)) {
+        self.inner.read().iter().for_each(|p| f(p));
+    }
     pub fn get_children_of(&self, parent_pid: Pid) -> Vec<Arc<ProcessControlBlock>> {
         self.inner.read().iter().filter(|p| p.parent_pid() == parent_pid).cloned().collect()
     }

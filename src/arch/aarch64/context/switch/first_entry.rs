@@ -83,9 +83,10 @@ pub(super) fn try_first_entry(
 }
 
 /// The block of `pid`, found again, marked failed: an entry that did not
-/// happen after the reference of its caller was dropped.
+/// happen after the reference of its caller was dropped, with the tables of
+/// the process loaded on this CPU, so its group is not torn down under it.
 pub(super) fn mark_failed(pid: u32) {
     if let Some(pcb) = crate::process::core::PROCESS_TABLE.find_by_pid(pid) {
-        pcb.mark_failed();
+        pcb.mark_failed_on_tables();
     }
 }
