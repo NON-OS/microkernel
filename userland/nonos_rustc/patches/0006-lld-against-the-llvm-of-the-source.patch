@@ -1,0 +1,23 @@
+LLD built against the LLVM of the source, named by LLVM_DIR.
+
+The bootstrap hands LLD the LLVM it built as LLVM_CMAKE_DIR, a hint to
+find_package(LLVM), which CMake reads after its prefix path and after a
+prefix it derives from each bin directory on PATH. A build machine whose
+PATH holds an llvm-config of its own (a Nix build does) gave LLD for the
+crossed host that shared libLLVM and its zlib, which a static link
+refuses. LLVM_DIR is taken before any search.
+
+--- a/src/bootstrap/src/core/build_steps/llvm.rs
++++ b/src/bootstrap/src/core/build_steps/llvm.rs
+@@ -1287,8 +1287,11 @@
+             (true, true) => "RelWithDebInfo",
+         };
+ 
++        // LLVM_DIR is taken before any search: the LLVM of the build machine,
++        // found on its PATH or prefix path, is never the one LLD links.
+         cfg.out_dir(&out_dir)
+             .profile(profile)
++            .define("LLVM_DIR", &llvm_cmake_dir)
+             .define("LLVM_CMAKE_DIR", llvm_cmake_dir)
+             .define("LLVM_INCLUDE_TESTS", "OFF");
+ 

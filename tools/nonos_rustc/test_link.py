@@ -81,13 +81,12 @@ class LinkInProcess(unittest.TestCase):
         self.assertIn("-l static=lldELF", build)
         self.assertNotIn("link_in_process", (RUSTC / "test/host.sh").read_text())
 
-
     def test_lld_finds_the_llvm_of_the_source_not_one_of_the_build_machine(self):
-        # The bootstrap hands LLD the source LLVM as a find_package hint, read
-        # after CMAKE_PREFIX_PATH, where a Nix build lists the LLVM it runs.
+        # A hint alone lost to the llvm-config on the PATH of a Nix build.
+        patch = (RUSTC / "patches/0006-lld-against-the-llvm-of-the-source.patch").read_text()
+        added = patch.index('+            .define("LLVM_DIR", &llvm_cmake_dir)')
+        self.assertLess(added, patch.index('             .define("LLVM_CMAKE_DIR", llvm_cmake_dir)'))
         build = (RUSTC / "build.sh").read_text()
-        x = next(line for line in build.splitlines() if "python3 x.py dist" in line)
-        self.assertLess(x.index("env -u CMAKE_PREFIX_PATH "), x.index("python3 x.py dist"))
         failed = build[build.index('> "$OUT/x.log" 2>&1 || {'):build.index('fail "x.py dist"')]
         self.assertIn("^(Building|Assembling|Dist|Uplifting|Copying) |error", failed)
 
