@@ -4,7 +4,9 @@
 """The format-7 decoder (src/v4_decode.vy) against a Python mirror of
 nox_verify the reader of v4 (tests/v4_wire.py) on the three attestation proofs:
 the same section offsets and counts, and the same refusals under
-truncation, extension, inflated counts and fuzzed bytes."""
+truncation, extension, inflated counts and fuzzed bytes. A word of p is
+refused wherever it stands in a field array, and a proof cut inside a
+count word is refused as an encoding."""
 
 import boa
 import pytest
@@ -77,6 +79,26 @@ def test_inflated_counts_and_words_are_refused(h):
     with boa.reverts("encoding"):
         h.decode_attest(bytes(bad), words)
 
+
+
+def test_a_word_of_p_is_refused_at_any_place_in_a_field_array(h):
+    proof, words = vector("capsule")
+    at, n = oracle(proof)["final"]
+    for k in (1, 2 * n - 1):  # the second word and the last
+        bad = bytearray(proof)
+        bad[at + 4 + 8 * k:at + 12 + 8 * k] = P.to_bytes(8, "little")
+        assert oracle(bytes(bad)) is None
+        with boa.reverts("encoding"):
+            h.decode_attest(bytes(bad), words)
+
+
+def test_a_proof_cut_inside_a_count_word_is_refused(h):
+    proof, words = vector("kernel")
+    at = oracle(proof)["final"][0]
+    for cut in range(at, at + 4):
+        assert oracle(proof[:cut]) is None
+        with boa.reverts("encoding"):
+            h.decode_attest(proof[:cut], words)
 
 def test_gas_of_decoding(h):
     proof, words = vector("kernel")
