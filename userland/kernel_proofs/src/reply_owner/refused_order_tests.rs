@@ -59,7 +59,7 @@ fn path() -> (Vec<Step>, bool) {
     let outcome = run.find("let outcome = match ").expect("the outcome");
     let head_end = outcome + run[outcome..].find(" {\n").expect("the head");
     let head = &run[outcome..head_end];
-    let call = head.find("finish(params, pid)").expect("finish called");
+    let call = head.find("finish(params, pid, parent)").expect("finish called");
     let mut steps: Vec<Step> = marks(&run[..outcome]).into_iter().map(|(_, s)| s).collect();
     let (before, after) = head.split_at(call);
     steps.extend(marks(before).into_iter().map(|(_, s)| s));

@@ -60,7 +60,7 @@ pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
     if params.elf.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
-    let pid = create_installing_copy(
+    let (pid, parent) = create_installing_copy(
         params.name,
         ProcessState::Ready,
         super::priority::for_capsule(params.name),
@@ -68,7 +68,10 @@ pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
         Some(params.parent),
     )
     .map_err(|_| SpawnError::ProcessCreation)?;
-    let outcome = match super::place::kept(params.parent).and_then(|()| finish(params, pid)) {
+    let outcome = match super::place::kept(params.parent)
+        .and_then(|()| super::parent_live::live(pid, parent))
+        .and_then(|()| finish(params, pid))
+    {
         Ok(()) => Ok(pid),
         Err(e) => {
             let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };

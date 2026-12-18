@@ -69,9 +69,9 @@ and before the manifest is decoded
 Under this order a call refused anyway costs the records, never the image.
 
 The parent can still die between step 11 and the link of the child.
-Today [`create_flagged`](../src/process/core/table/create.rs#L77 "create_flagged")
+Today [`create_flagged`](../src/process/core/table/create.rs#L78 "create_flagged")
 takes the pid of the override with no check that it is live
-([`create.rs:90`](../src/process/core/table/create.rs#L90 "parent_override")),
+([`create.rs:91`](../src/process/core/table/create.rs#L91 "parent_override")),
 and finalize reparents only the children that exist at that moment
 ([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans")).
 So `create_flagged` reads the state and the workbench of the parent and

@@ -18,5 +18,7 @@
 //! text that keeps its order.
 
 mod glue_tests;
+mod install_glue_tests;
+mod install_tests;
 mod model;
 mod model_tests;

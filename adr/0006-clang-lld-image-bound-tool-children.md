@@ -50,7 +50,7 @@ which a tool does not hold.
   ([`start_rule.rs:83`](../src/security/local_build/start_rule.rs#L83 "admits")):
   the ending is one level deep.
 - **A child still being installed.** It enters the table flagged installing
-  ([`create.rs:65`](../src/process/core/table/create.rs#L65 "create_installing")),
+  ([`create.rs:66`](../src/process/core/table/create.rs#L66 "create_installing")),
   before its mark is set, so the list ends it by its parent alone. Its
   finalize waits for the install to let it go
   ([`finalize.rs:25`](../src/process/exit/finalize.rs#L25 "is_installing")),

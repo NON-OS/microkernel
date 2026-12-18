@@ -51,7 +51,7 @@ the revision moves it ahead of up to 4 096 yielding stage units. The
 bound reads `caps::bits`, which answers for any record still in the table
 ([`calls.rs:29`](../src/process/caps/calls.rs#L29 "bits")).
 `create_flagged` takes the override with no check that it is live
-([`create.rs:90`](../src/process/core/table/create.rs#L90 "parent_override")),
+([`create.rs:91`](../src/process/core/table/create.rs#L91 "parent_override")),
 labels the child from the workbench of the parent
 ([`create.rs:101`](../src/process/core/table/create.rs#L101 "workbench_of")),
 and finalize reparents only the children present then

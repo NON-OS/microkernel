@@ -52,7 +52,7 @@ pub(crate) fn run(params: &LocalParams<'_>) -> Result<u32, SpawnError> {
     if params.elf.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
-    let pid = create_installing(
+    let (pid, parent) = create_installing(
         params.name,
         ProcessState::Ready,
         super::priority::for_capsule(params.name),
@@ -61,6 +61,7 @@ pub(crate) fn run(params: &LocalParams<'_>) -> Result<u32, SpawnError> {
     )
     .map_err(|_| SpawnError::ProcessCreation)?;
     let outcome = match super::place::kept(params.parent)
+        .and_then(|()| super::parent_live::live(pid, parent))
         .and_then(|()| super::local_finish::finish(params, pid))
     {
         Ok(()) => Ok(pid),

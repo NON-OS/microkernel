@@ -28,7 +28,7 @@ pub(crate) fn create_installing_copy(
     prio: Priority,
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
-) -> Result<Pid, &'static str> {
+) -> Result<(Pid, Pid), &'static str> {
     let mark = super::super::installing::INSTALLING | super::super::copy_mark::COPY;
     create_flagged(name, state, prio, mem_kb, parent_override, mark)
 }
