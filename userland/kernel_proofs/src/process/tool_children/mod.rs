@@ -27,3 +27,4 @@ mod install_tests;
 mod model;
 mod model_tests;
 mod orphan_tests;
+mod trap_tests;

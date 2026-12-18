@@ -34,4 +34,8 @@ pub(super) unsafe extern "C" fn riscv64_trap_dispatch(frame: *mut TrapFrame) {
         TrapCause::Exception(ExceptionCode::UserEcall) => syscall::dispatch_ecall(frame),
         TrapCause::Exception(code) => exception::dispatch(code, frame),
     }
+    // A thread whose group is being ended returns to no user instruction.
+    if frame.is_from_user() {
+        crate::process::exit::park_if_ending();
+    }
 }

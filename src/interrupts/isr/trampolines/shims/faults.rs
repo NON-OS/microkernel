@@ -16,13 +16,14 @@
 
 //! Vectors that push no error code.
 
-use super::frame;
+use super::{frame, leave};
 use crate::interrupts::handlers;
 use x86_64::structures::idt::InterruptStackFrame;
 
 #[no_mangle]
 extern "C" fn nonos_trap_de(f: *const InterruptStackFrame) {
     handlers::divide_error(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
@@ -33,39 +34,47 @@ extern "C" fn nonos_trap_db(f: *const InterruptStackFrame) {
 #[no_mangle]
 extern "C" fn nonos_trap_bp(f: *const InterruptStackFrame) {
     handlers::breakpoint(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_of(f: *const InterruptStackFrame) {
     handlers::overflow(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_br(f: *const InterruptStackFrame) {
     handlers::bound_range_exceeded(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_ud(f: *const InterruptStackFrame) {
     handlers::invalid_opcode(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_nm(f: *const InterruptStackFrame) {
     handlers::device_not_available(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_mf(f: *const InterruptStackFrame) {
     handlers::x87_floating_point(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_xf(f: *const InterruptStackFrame) {
     handlers::simd_floating_point(frame(f));
+    leave(f);
 }
 
 #[no_mangle]
 extern "C" fn nonos_trap_ve(f: *const InterruptStackFrame) {
     handlers::virtualization(frame(f));
+    leave(f);
 }

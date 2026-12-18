@@ -110,8 +110,8 @@ pub(crate) fn begin_scan() -> bool {
     UNSCANNED.swap(0, Ordering::AcqRel) != 0
 }
 
-/// Whether the record of the calling thread is flagged. A syscall asks it
-/// on its way back to user, which a flagged thread never reaches.
+/// Whether the record of the calling thread is flagged: asked at syscall
+/// entry and on each return to user (`exit/park.rs`).
 pub(crate) fn current_is_ending() -> bool {
     LIVE.load(Ordering::SeqCst) != 0
         && crate::process::current_process().is_some_and(|p| is_ending(&p))
