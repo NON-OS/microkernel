@@ -31,11 +31,11 @@ the starts that take a thread as parent need ForeignExec
 which a tool does not hold.
 
 - **The mark is read from the record**, `hold.tool`, before the zombie store
-  ([`teardown.rs:58`](../src/process/exit/teardown.rs#L58 "Zombie")),
+  ([`teardown.rs:66`](../src/process/exit/teardown.rs#L66 "Zombie")),
   as the predicate `tool` answers false for a zombie
   ([`tool_mark.rs:53`](../src/process/core/tool_mark.rs#L53 "tool")).
 - **When the list is taken.** After the zombie store, before the finalize is queued
-  ([`teardown.rs:93`](../src/process/exit/teardown.rs#L93 "enqueue")), under
+  ([`teardown.rs:103`](../src/process/exit/teardown.rs#L103 "enqueue")), under
   the table read lock, in the context that ends the tool. The finalize, run
   by the timer trap of any CPU ([`pending.rs:39`](../src/process/exit/pending.rs#L39 "drain")), gives
   the children to pid 1, so a list taken after the queue could find none.
@@ -44,7 +44,7 @@ which a tool does not hold.
   while that record is the one in the table and its parent still the tool,
   so a pid used again is never ended. A child the teardown of a dead tool
   ends, and one started with bit 11, is not retained
-  ([`teardown.rs:86`](../src/process/exit/teardown.rs#L86 "retain")) among the 64 kept
+  ([`teardown.rs:94`](../src/process/exit/teardown.rs#L94 "retain")) among the 64 kept
   ([`postmortem.rs:31`](../src/process/exit/postmortem.rs#L31 "retain")). A
   local build starts nothing, holding no ProcessSpawn
   ([`start_rule.rs:83`](../src/security/local_build/start_rule.rs#L83 "admits")):
@@ -57,7 +57,7 @@ which a tool does not hold.
   so its pid is not used again while the install publishes under it. The
   install queues it only while its state, read under its state lock, is
   not a zombie; one queued first is taken off by its teardown
-  ([`teardown.rs:88`](../src/process/exit/teardown.rs#L88 "remove_from_run_queue")).
+  ([`teardown.rs:96`](../src/process/exit/teardown.rs#L96 "remove_from_run_queue")).
   A child put in the table after the list is refused by its install, which
   checks, after the insert and under the state lock of its parent, that
   the parent is neither a zombie nor terminated, and lets that lock go
@@ -71,7 +71,7 @@ which a tool does not hold.
   on a context the resume of x86_64 refuses, such as a stack pointer of 0
   ([`validate_resume.rs:30`](../src/arch/x86_64/context/switch/validate_resume.rs#L30 "rsp == 0")),
   or a failed entry of riscv64 or aarch64, stores a terminated state no
-  teardown follows ([`teardown.rs:30`](../src/process/exit/teardown.rs#L30 "Terminated")),
+  teardown follows ([`teardown.rs:36`](../src/process/exit/teardown.rs#L36 "Terminated")),
   so its other threads run on. It sets the ending flag of its group
   instead, its state left live; pid 1 and kernel threads keep the
   behaviour of today. `reparent_orphans`, in the timer trap, and the rule

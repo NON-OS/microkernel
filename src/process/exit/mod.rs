@@ -43,6 +43,7 @@ mod reclaim;
 mod stop_elsewhere;
 mod surfaces;
 mod teardown;
+mod tool_children;
 
 pub use exit_and_yield::exit_and_yield;
 pub(crate) use fault_group::alive;

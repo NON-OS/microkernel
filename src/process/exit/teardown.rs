@@ -16,17 +16,23 @@
 
 //! `teardown`: ends a process once, reporting guest signal deaths to the
 //! supervisor, retaining postmortem state, leaving the run queue and other
-//! CPUs, ending group members and Linux runs, and queuing finalize.
+//! CPUs, ending group members, the children of a tool and Linux runs, and
+//! queuing finalize.
 
 use core::sync::atomic::Ordering;
 
 use crate::process::core::{clear_current_if, Pid, ProcessState, CURRENT_PID, PROCESS_TABLE};
+use crate::process::nonos_core::ProcessControlBlock;
 
 pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
-    let pcb = match PROCESS_TABLE.find_by_pid(pid) {
-        Some(p) => p,
-        None => return,
-    };
+    if let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) {
+        end_record(&pcb, exit_code, by_signal, true);
+    }
+}
+
+/// Ends the process of `pcb`; `keep` retains its output for its parent.
+pub(super) fn end_record(pcb: &ProcessControlBlock, exit_code: i32, by_signal: bool, keep: bool) {
+    let pid = pcb.pid;
     if matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)) {
         return;
     }
@@ -50,15 +56,17 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_exit(pid, own);
 
     // Surfaces are held by the thread group, on its tables.
-    super::surfaces::give_up_if_last(pid, &pcb);
+    super::surfaces::give_up_if_last(pid, pcb);
     let current = CURRENT_PID.load(Ordering::Acquire) == pid;
 
     super::end_note::note(pid, exit_code, by_signal);
     pcb.exit_code.store(exit_code, Ordering::Release);
+    // Read from the record: the `tool` predicate answers false for a zombie.
+    let tool = pcb.hold.tool.load(Ordering::Acquire);
     *pcb.state.lock() = ProcessState::Zombie(exit_code);
     super::fault_group::release_claims_of(pid);
     super::devices::stop_then_release(pid, current);
-    super::finalize::release_names(pid, &pcb);
+    super::finalize::release_names(pid, pcb);
     crate::syscall::microkernel::ipc::release_pending_replies_for_pid(pid);
     crate::syscall::microkernel::capability::forget_heard(pid);
     /*
@@ -80,7 +88,7 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
      * goes below.
      */
     let native_leader = group == pid && crate::process::foreign::supervisor_of(pid).is_none();
-    if group != 0 && group != pid {
+    if !keep || (group != 0 && group != pid) {
         super::postmortem::forget_thread(pid);
     } else {
         super::postmortem::retain(pid, pcb.parent_pid());
@@ -90,6 +98,8 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     super::stop_elsewhere::stop_elsewhere(pid);
     super::forget::forget(pid);
     crate::process::foreign::clear(pid);
+    let children = super::tool_children::list(pcb, tool);
+    super::tool_children::end(pid, children);
     super::pending::enqueue(pid);
     if native_leader {
         super::group::end_members(pid, exit_code);

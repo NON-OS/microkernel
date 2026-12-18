@@ -71,6 +71,10 @@ mod local_build;
 #[cfg(test)]
 mod tool_route;
 
+// The children of a tool end with it, none given to pid 1.
+#[cfg(test)]
+mod tool_children;
+
 // The authority cells, epoch, mint and reissue of `process::caps`: what a
 // grant, revoke or thread join writes and what the syscall gate reads.
 #[cfg(test)]

@@ -32,7 +32,7 @@ fn at(src: &str, what: &str) -> usize {
 
 #[test]
 fn the_names_go_before_the_calls_are_cleared() {
-    let names = at(TEARDOWN, "super::finalize::release_names(pid, &pcb);");
+    let names = at(TEARDOWN, "super::finalize::release_names(pid, pcb);");
     let clear = at(TEARDOWN, "ipc::release_pending_replies_for_pid(pid);");
     assert!(names < clear);
     assert_eq!(TEARDOWN.matches("release_pending_replies_for_pid(").count(), 1);

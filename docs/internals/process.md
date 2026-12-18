@@ -1,6 +1,6 @@
 # Process, sched and smp
 
-`src/process/` owns every process: the control block and table, address spaces, signals, the Linux guests in `foreign/`, exit and teardown, and the scheduler in `process/scheduler/`. `src/sched/` is a frozen forwarding shim onto that scheduler, and `src/smp/` starts the other CPUs and keeps them answering each other. The guarantees: a process is torn down exactly once, and its devices and frames go back only after it is a zombie and no CPU still runs it ([`src/process/exit/teardown.rs:33-36`](../../src/process/exit/teardown.rs#L33-L36 "teardown_claimed")).
+`src/process/` owns every process: the control block and table, address spaces, signals, the Linux guests in `foreign/`, exit and teardown, and the scheduler in `process/scheduler/`. `src/sched/` is a frozen forwarding shim onto that scheduler, and `src/smp/` starts the other CPUs and keeps them answering each other. The guarantees: a process is torn down exactly once, and its devices and frames go back only after it is a zombie and no CPU still runs it ([`src/process/exit/teardown.rs:39-42`](../../src/process/exit/teardown.rs#L39-L42 "teardown_claimed")).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -38,7 +38,7 @@ flowchart LR
 | `PROCESS_TABLE` | [`src/process/core/table/types.rs:36`](../../src/process/core/table/types.rs#L36 "PROCESS_TABLE") | Every PCB, behind an `RwLock`. |
 | `create_process` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Allocate a pid and add a PCB. |
 | `jump_to_usermode` / `return_to_usermode` | [`src/process/userspace/asm.rs:25`](../../src/process/userspace/asm.rs#L25 "jump_to_usermode") / [`:72`](../../src/process/userspace/asm.rs#L72 "return_to_usermode") | Enter user mode first, and return after a trap. |
-| `teardown` | [`src/process/exit/teardown.rs:25`](../../src/process/exit/teardown.rs#L25 "teardown") | End a process once. |
+| `teardown` | [`src/process/exit/teardown.rs:27`](../../src/process/exit/teardown.rs#L27 "teardown") | End a process once. |
 | `exit_and_yield` | [`src/process/exit/exit_and_yield.rs:26`](../../src/process/exit/exit_and_yield.rs#L26 "exit_and_yield") | Tear the caller down and park; never returns. |
 | `end_group_on_fault` | [`src/process/exit/group_exit.rs:24`](../../src/process/exit/group_exit.rs#L24 "end_group_on_fault") | A user fault ends the whole thread group with `128 + signo`. |
 | `struct ForeignFrame` / `is_foreign` | [`src/process/foreign/frame.rs:37`](../../src/process/foreign/frame.rs#L37 "ForeignFrame") / [`registry.rs:44`](../../src/process/foreign/registry.rs#L44 "is_foreign") | A parked Linux-guest frame; whether a pid is a guest. |
