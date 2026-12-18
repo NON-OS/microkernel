@@ -4,8 +4,10 @@
 """NoxV4Verifier with NoxV4Openings, end to end on the three attestation
 proofs v4 pins: each verifies under its words and the pinned image; the
 proof with any sampled byte changed, cut short or extended, another proof
-words, a changed word and a changed image are each refused. The verifier
-releases no funds, which its constant says."""
+words, a changed word and a changed image are each refused. A proof under
+40 bytes or an image of another length is refused as a length; a proof
+of exactly 40 bytes passes that check and is refused as an encoding. The
+verifier releases no funds, which its constant says."""
 
 import os
 import random
@@ -106,3 +108,14 @@ def test_other_words_or_another_image_are_refused(v):
     img[1000] ^= 1
     with boa.reverts("program"):
         v.verify(proof, words, bytes(img))
+
+
+def test_the_length_check_holds_the_proof_and_the_image(v):
+    proof, words = vector("kernel")
+    with boa.reverts("length"):
+        v.verify(proof[:39], words, IMAGE)
+    with boa.reverts("encoding"):
+        v.verify(proof[:40], words, IMAGE)
+    for img in (IMAGE[:-1], IMAGE + b"\x00"):
+        with boa.reverts("length"):
+            v.verify(proof, words, img)
