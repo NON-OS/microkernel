@@ -57,7 +57,9 @@ pub(super) fn on<H: Hc>(
 ) -> usize {
     let at = (slot as usize).wrapping_sub(1);
     let Some(Bind::On(k)) = f.bound.get(at).copied() else { return status(tx, req, E_INVAL) };
-    let hc = f.hcs[k].as_mut().expect("a controller in place");
+    let Some(hc) = f.hcs.get_mut(k).and_then(Option::as_mut) else {
+        return status(tx, req, E_INVAL);
+    };
     let n = if body.first() == Some(&slot) {
         hc.serve(req, body, tx)
     } else {

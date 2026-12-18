@@ -42,7 +42,9 @@ pub fn address<H: Hc>(f: &mut Front<H>, req: &Request, body: &[u8], tx: &mut [u8
         return bytes(tx, req, &[slot, port, p.speed, 0, m0, m1, 0, 0]);
     }
     let Some((k, local)) = f.local(port) else { return status(tx, req, E_INVAL) };
-    let hc = f.hcs[k].as_mut().expect("a controller in place");
+    let Some(hc) = f.hcs.get_mut(k).and_then(Option::as_mut) else {
+        return status(tx, req, E_INVAL);
+    };
     let mut own = [0u8; 16];
     let own = &mut own[..body.len()];
     own.copy_from_slice(body);

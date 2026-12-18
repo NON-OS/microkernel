@@ -108,7 +108,9 @@ impl Shared for Buffer {
     }
 
     fn load32(&self, at: usize) -> u32 {
-        u32::from_le_bytes(self.0[at..at + 4].try_into().unwrap())
+        let mut b = [0u8; 4];
+        self.read(at, &mut b);
+        u32::from_le_bytes(b)
     }
 
     fn store32(&mut self, at: usize, v: u32) {

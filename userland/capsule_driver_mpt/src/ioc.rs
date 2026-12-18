@@ -102,8 +102,8 @@ pub fn init<R: Regs>(r: &R, f: Facts) -> Result<(), &'static str> {
     m[INIT_MSG_VERSION..INIT_MSG_VERSION + 2].copy_from_slice(&MPI_VERSION.to_le_bytes());
     m[INIT_HEADER_VERSION..INIT_HEADER_VERSION + 2]
         .copy_from_slice(&MPI_HEADER_VERSION.to_le_bytes());
-    let req: [u32; INIT_DWORDS] =
-        core::array::from_fn(|i| u32::from_le_bytes(m[4 * i..4 * i + 4].try_into().unwrap()));
+    let mut req = [0u32; INIT_DWORDS];
+    req.iter_mut().zip(m.as_chunks().0).for_each(|(d, w)| *d = u32::from_le_bytes(*w));
     let mut reply = [0u8; HANDSHAKE_REPLY_MAX];
     handshake(r, &req, &mut reply)?;
     if reply[MSG_FUNCTION] != FUNCTION_IOC_INIT || status_of(&reply) != IOCSTATUS_SUCCESS {

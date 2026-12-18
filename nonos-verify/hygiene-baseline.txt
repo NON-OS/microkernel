@@ -35,27 +35,11 @@ userland/capsule_driver_intel_display/src/dmc_parse.rs panic 1
 userland/capsule_driver_intel_display/src/ids_parse.rs panic 2
     const fn over the include_bytes! id tables into a static: a bad table fails the build
 
-userland/capsule_driver_mpt/src/ioc.rs unwrap 1
-    try_into of a 4-byte slice to [u8; 4], which cannot fail; an invariant-backed unwrap in shipping
-    code; made total at the next seal
-
 userland/capsule_driver_mt7921/src/fw/pins.rs panic 1
     const fn unhex over the pinned firmware hashes: a bad pin fails the build
 
-userland/capsule_driver_netvsc/src/link.rs unwrap 1
-    remove(i) at an index position() just found; an invariant-backed unwrap in shipping code; made
-    total at the next seal
-
 userland/capsule_driver_ufs/src/ufs/slot/descriptor.rs placeholder-comment 1
     names the descriptor's OCS field the controller overwrites; not a stub
-
-userland/capsule_driver_uhci/src/server/many/address.rs expect 1
-    the controller slot the caller just chose; an invariant-backed expect in shipping code; made
-    total at the next seal
-
-userland/capsule_driver_uhci/src/server/many/slots.rs expect 1
-    the controller slot the caller just chose; an invariant-backed expect in shipping code; made
-    total at the next seal
 
 userland/capsule_driver_usb_msc/src/scan/choose.rs temporary-comment 2
     "given up on for now" describes ports retried later, not a temporary marker
@@ -127,10 +111,6 @@ userland/nonos_nox_config/src/domain/answer.rs unwrap 1
 
 userland/nonos_scsi/src/hba.rs temporary-comment 1
     "out of room for now: try again" documents a retry status, not a temporary marker
-
-userland/nonos_vmbus/src/mem.rs unwrap 1
-    try_into of a 4-byte slice to [u8; 4], which cannot fail; an invariant-backed unwrap in shipping
-    code; made total at the next seal
 
 userland/nonos_vmbus/src/model.rs panic 1
     the host model, cfg(any(test, feature = "model")); only proof crates enable model
