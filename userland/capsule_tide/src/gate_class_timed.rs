@@ -17,8 +17,9 @@
 //! sessions: each member alone (`[TIDE-SPEED]`), then each member with each
 //! of the drafts of the class (`[TIDE-DRAFT]`), then each coder editing a file
 //! with and without copy drafts (`[TIDE-COPY]`), then each member asked one
-//! request twice (`[TIDE-MEMO]`), then the line that ends the ladder
-//! boot of the class, written whatever came before it.
+//! request twice (`[TIDE-MEMO]`), then the heap peak of the class and
+//! the timed forks of a session cache (`[TIDE-FORK]`), then the line that
+//! ends the ladder boot of the class, written whatever came before it.
 
 use crate::gate_copy::copy;
 use crate::gate_draft::draft;
@@ -94,5 +95,6 @@ pub fn run(
         )
         .as_bytes(),
     );
+    crate::gate_fork::fork(class);
     note(format!("[TIDE-GATE] class {class}: timed runs done\n").as_bytes());
 }
