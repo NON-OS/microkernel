@@ -125,13 +125,11 @@ fn a_killed_spawn_is_reported_as_killed() {
 
 #[test]
 fn teardown_writes_the_zombie_before_it_drops_anything() {
-    let t = body(TEARDOWN, "pub fn teardown(");
+    let t = body(TEARDOWN, "pub(super) fn end_record(");
     let zombie = at(t, "*pcb.state.lock() = ProcessState::Zombie(exit_code)");
-    for drop in [
-        "release_names(pid, &pcb)",
-        "defer_kernel_stack_release(pid)",
-        "remove_from_run_queue(pid)",
-    ] {
+    for drop in
+        ["release_names(pid, pcb)", "defer_kernel_stack_release(pid)", "remove_from_run_queue(pid)"]
+    {
         assert!(zombie < at(t, drop), "settle's read relies on the zombie preceding {drop}");
     }
 }

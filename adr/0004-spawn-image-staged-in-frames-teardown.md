@@ -54,9 +54,9 @@ calls left on the path of today keep `Held` as it is.
    once no CPU is on its tables
    ([`pending.rs:51`](../src/process/exit/pending.rs#L51 "cpu_on_tables")).
    Every teardown queues its pid
-   ([`teardown.rs:93`](../src/process/exit/teardown.rs#L93 "enqueue")),
+   ([`teardown.rs:103`](../src/process/exit/teardown.rs#L103 "enqueue")),
    group members included
-   ([`teardown.rs:95`](../src/process/exit/teardown.rs#L95 "end_members")).
+   ([`teardown.rs:105`](../src/process/exit/teardown.rs#L105 "end_members")).
    So the dead thread never touches the run again. `orphan` drops the
    records of the `Live` entry of the pid, gives back an unused promise
    and makes it `Dying`, in one hold of the lock of the books.
@@ -102,7 +102,7 @@ threads pays for their zeroing before it stages again.
 A tgid is a pid, freed at the end of finalize
 ([`finalize.rs:58`](../src/process/exit/finalize.rs#L58 "terminate_process")),
 and the capability table of a group closes at teardown
-([`teardown.rs:61`](../src/process/exit/teardown.rs#L61 "release_names"),
+([`teardown.rs:69`](../src/process/exit/teardown.rs#L69 "release_names"),
 [`finalize.rs:94`](../src/process/exit/finalize.rs#L94 "leave_process")),
 so pid L can be handed out while a member of the group of L is still
 mid-copy. No count keys on it: the share of a new process given pid L is

@@ -32,7 +32,7 @@ fn body<'a>(src: &'a str, head: &str) -> &'a str {
 fn teardown_keeps_the_status_as_it_records_it() {
     let record = body(REAP_LOG, "pub(super) fn record(");
     assert!(record.contains("super::kept::note(pid, code);"));
-    let t = body(TEARDOWN, "pub fn teardown(");
+    let t = body(TEARDOWN, "pub(super) fn end_record(");
     let zombie = t.find("ProcessState::Zombie(exit_code)").expect("zombie");
     let kept = t.find("super::reap_log::record(").expect("record");
     let gone = t.find("super::forget::forget(pid)").expect("forget");
