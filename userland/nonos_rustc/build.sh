@@ -75,8 +75,11 @@ fi
 
 # The bootstrap: stage 2 rustc, cargo and rust-lld for the host, std for
 # both targets, and the rlibs of the compiler rustc-test links (rustc-dev).
+# LLD finds its LLVM by find_package, the LLVM of the source only a hint,
+# which CMake reads after CMAKE_PREFIX_PATH: a Nix build lists its own LLVM
+# there, and LLD for the host linked that shared libLLVM and its zlib.
 B="$OUT/build"
-(cd "$SRC" && RUST_TARGET_PATH="$SPECS" nice -n 10 python3 x.py dist --config "$OUT/bootstrap.toml" \
+(cd "$SRC" && env -u CMAKE_PREFIX_PATH RUST_TARGET_PATH="$SPECS" nice -n 10 python3 x.py dist --config "$OUT/bootstrap.toml" \
 	--build-dir "$B" rustc rust-std cargo rustc-dev) > "$OUT/x.log" 2>&1 || { tail -40 "$OUT/x.log"; fail "x.py dist"; }
 bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native"
 
