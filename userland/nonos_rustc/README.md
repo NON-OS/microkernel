@@ -19,12 +19,12 @@ job of the build runner, and nothing has run on NONOS yet.
 | `patches/0003-no-dual-proc-macros-for-a-static-host.patch` | the compiler proc macros built for the build machine alone, as a static host cannot load one |
 | `patches/0004-link-in-process-for-a-host-with-no-children.patch` | a hook that hands rustc each linker command in place of a child |
 | `patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch` | a hook that hands cargo each probe of rustc in place of a child |
+| `patches/0006-lld-against-the-llvm-of-the-source.patch` | LLD linked against the LLVM of the source, not one on the PATH of the build machine |
 | `drive/` | rustc-test: runner, steps, ELF check, cargo, rustc and its links in the process, pack |
 | `cargo.md` | what rustc-test starts and what a command cargo hands it meets |
-| `test/host.sh` | the Linux reference of rustc-test |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |
 | `test/link_proof.sh` | the link in the process, `drive/link.rs` with ld.lld of LLVM 21 linked in, run on the build machine |
-| `test/` | inputs, expected outputs, `rustc-test.steps` |
+| `test/` | inputs, expected outputs, `rustc-test.steps`, `host.sh` the Linux reference of rustc-test |
 | `tools/nonos_rustc` | pins, bootstrap.toml, target spec, vendoring, proc-macro check, pack |
 
 ## The route
