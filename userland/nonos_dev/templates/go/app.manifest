@@ -2,4 +2,4 @@
 # one capability at a time. userland/nonos_dev/src/words.rs lists every phrase.
 name: app-name
 language: go
-needs: run, keep its own files
+needs: run, talk to system services, keep its own files

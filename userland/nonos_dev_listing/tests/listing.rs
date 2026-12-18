@@ -41,7 +41,7 @@ fn the_proposal_reads_back_as_the_market_reads_it() {
     assert_eq!(e.capsule_id, r.package_hash);
     assert_eq!(r.package_url, "local:app-name/out/app-name", "the app folder alone");
     assert_eq!(r.supported_arches, [ARCH]);
-    assert_eq!(r.required_capabilities, ["run", "keep its own files"]);
+    assert_eq!(r.required_capabilities, ["run", "talk to system services", "keep its own files"]);
     assert_eq!(r.zk_trailer_hash, *blake3::hash(TRAILER).as_bytes(), "the trailer it carries");
     let anchors = &r.ext.as_ref().unwrap().proof_anchors;
     assert_eq!(anchors[0], [7; 32], "anchor 0 is the recipe digest");

@@ -44,8 +44,7 @@ today.
 ```
 name: hello
 language: rust
-needs: run, keep its own files
-may ask for: talk to system services
+needs: run, talk to system services, keep its own files
 ```
 
 `needs` is what the app holds from its first instruction, and must include
@@ -56,7 +55,7 @@ of capabilities:
 | Phrase | What it allows |
 |---|---|
 | `run` | execute and use memory |
-| `talk to system services` | send to the system services |
+| `talk to system services` | send to the system services; a program built here reaches the file service alone |
 | `keep its own files` | read and write files in its own folder |
 | `open files you choose` | open a file you pick for it |
 | `use the network` | open connections |
@@ -69,7 +68,9 @@ of capabilities:
 A build tagged by this machine alone binds at most `run`,
 `talk to system services` and `keep its own files`, counting both lines. A
 manifest naming any other phrase is refused at build time, with the phrases
-named; those need a developer root.
+named; those need a developer root. A program prints and keeps its files
+through services, so a program that does either needs `talk to system
+services` too: without it, the kernel ends it at its first print or file.
 
 ## Build it
 
@@ -113,11 +114,12 @@ refuses the same way; answer `Also software installed here` (step 13 of
 ## Grant it more
 
 ```
-nonos dev grant hello talk to system services
+nonos dev grant hello keep its own files
 nonos dev confirm 123456
 ```
 
-`grant` asks for one phrase from `may ask for`. The console, not the
+For an app whose `may ask for` lists `keep its own files`, `grant` asks for
+that phrase; it asks for one phrase from `may ask for` at a time. The console, not the
 Terminal, shows a six-digit code; typing it with `confirm` grants the
 phrase, so a program cannot grant itself anything by typing.
 
