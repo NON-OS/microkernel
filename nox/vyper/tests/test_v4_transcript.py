@@ -5,19 +5,21 @@
 proofs, against a Python mirror (tests/v4_transcript.py) that reproduces,
 state for state, the transcript v4 itself logged for each proof
 (tests/vectors/v4/transcript.json): the same challenges, the same DEEP
-coefficients, and the positions the verifier of v4 draws."""
+coefficients, and the positions the verifier of v4 draws. A nonce one
+bit short of its grind is refused."""
 
 import json
 import os
 
 import boa
 import pytest
+from eth_utils import keccak
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from conftest import load
 from gas_fresh import cold
 from test_v4_header import VEC, vector
-from v4_transcript import CHUNKS, replay
+from v4_transcript import CHUNK_BITS, CHUNKS, replay
 from v4_wire import decode
 
 KINDS = ["kernel", "capsule", "bootloader"]
@@ -85,6 +87,25 @@ def test_every_nonce_is_held_to_its_bits(h, kind):
         assert replay(bad, words) is None
         with boa.reverts("grind"):
             h.replay_attest(bad, words)
+
+
+# Found by search for the kernel vector: its lane before the last chunk
+# grind has 24 leading zero bits, one short of CHUNK_BITS. A later grind
+# cannot catch a looser check here, so only this nonce tells them apart.
+ONE_BIT_SHORT = bytes.fromhex("b967e00000000000")
+
+
+def test_a_nonce_one_bit_short_of_the_last_grind_is_refused(h):
+    proof, words = vector("kernel")
+    at = decode(proof, 33, 8, True)["pow"] + 8 * (CHUNKS - 1)
+    log = replay(proof, words)["log"]
+    last = max(i for i, (tag, _) in enumerate(log) if tag == 5)
+    lane = int.from_bytes(keccak(b"\x05" + log[last - 1][1] + ONE_BIT_SHORT)[:8], "little")
+    assert lane.bit_length() == 64 - (CHUNK_BITS - 1)
+    bad = proof[:at] + ONE_BIT_SHORT + proof[at + 8:]
+    assert replay(bad, words) is None
+    with boa.reverts("grind"):
+        h.replay_attest(bad, words)
 
 
 def test_a_changed_public_word_is_refused_as_v4_refuses(h):
