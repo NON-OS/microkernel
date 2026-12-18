@@ -20,6 +20,7 @@ it exports CC=gcc, and holds only the tools the shell lists of the flake. Two
 lanes never booted on a KVM host for that. These tests read the build
 scripts and the definition of the shell, so each fails on the tree that broke."""
 
+import os
 import re
 import subprocess
 import tarfile
@@ -119,8 +120,7 @@ class CpythonSource(unittest.TestCase):
             (here / "patches").mkdir(parents=True)
             # What the stopped run left: the directory, and no configure.
             (out / "src/Python-0/Lib").mkdir(parents=True)
-            env = {"OUT": str(out), "PY": "0", "PY_TAR": str(tar), "HERE": str(here),
-                   "PATH": "/usr/bin:/bin"}
+            env = dict(os.environ, OUT=str(out), PY="0", PY_TAR=str(tar), HERE=str(here))
             body = "set -e\nshopt -s nullglob\n" + self.unpack_block()
             for _ in range(2):  # and a second run leaves it as it is
                 subprocess.run(["bash", "-c", body], env=env, check=True)
