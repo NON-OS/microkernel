@@ -37,6 +37,17 @@ Run on 2026-12-14 and 2026-12-15 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox
 | `src/NoxReleaseRegistry.vy` | NoxReleaseRegistry | the registry files, `test_proof_anchor.py` | 5 | 0 | 0 | 5 of 5 |
 | `src/NoxListingRegistry.vy` | NoxListingRegistry | `test_listing_registry.py`, `test_listing_edges.py`, `test_listing_invariant.py`, `test_orders.py` | 18 | 2 | 2 | 13 of 14 |
 | `src/NoxTpmChallenge.vy` | NoxTpmChallenge | `test_tpm_challenge.py`, `test_tpm_edges.py`, `test_tpm_audit.py`, `test_tpm_key_moves.py` | 5 | 0 | 0 | 5 of 5 |
+| `src/v4_header.vy` | v4 header harness, NoxV4Verifier | `test_v4_header.py` | 28 | 3 | 0 | 21 of 25 |
+| `src/v4_transcript.vy` | v4 transcript harness, NoxV4Openings | `test_v4_transcript.py`, then compose, DEEP and verifier | 109 | 21 | 2 | 79 of 86 |
+| `src/v4_decode.vy` | v4 decode harness, NoxV4Openings, NoxV4Verifier | `test_v4_decode.py`, then compose, DEEP and verifier | 163 | 20 | 0 | 100 of 143 |
+| `src/v4_fri.vy` | v4 FRI harness, NoxV4Openings | `test_v4_fri.py`, then compose, DEEP and verifier | 156 | 49 | 0 | 107 of 107 |
+| `src/v4_trees.vy` | v4 trees harness, NoxV4Openings | `test_v4_trees.py`, then compose, DEEP and verifier | 47 | 3 | 0 | 44 of 44 |
+| `src/v4_merkle.vy` | v4 trees harness, NoxV4Openings | `test_v4_trees.py`, `test_v4_fri.py`, `test_v4_verifier.py` | 78 | 5 | 5 | 68 of 68 |
+| `src/v4_program.vy` | v4 compose harness, NoxV4Verifier | `test_v4_compose.py`, `test_v4_verifier.py` | 114 | 6 | 0 | 102 of 108 |
+| `src/v4_compose.vy` | v4 compose harness, NoxV4Verifier | `test_v4_compose.py`, `test_v4_verifier.py` | 80 | 29 | 0 | 50 of 51 |
+| `src/v4_deep.vy` | v4 DEEP harness, NoxV4Verifier | `test_v4_deep.py`, `test_v4_verifier.py` | 173 | 59 | 0 | 109 of 114 |
+| `src/NoxV4Openings.vy` | NoxV4Openings | `test_v4_verifier.py` | 8 | 2 | 0 | 6 of 6 |
+| `src/NoxV4Verifier.vy` | NoxV4Verifier | `test_v4_verifier.py` | 28 | 5 | 1 | 21 of 22 |
 | `src/nox_flow.vy` | NoxWorkSettlement, NoxMachineBond, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_bond.py`, `test_orders.py`, `test_pool_edges.py` | 13 | 0 | 0 | 13 of 13 |
 | `src/settle_pools.vy` | NoxWorkSettlement, NoxChunkEscrow | `test_ledger.py`, `test_escrow.py`, `test_bounty.py`, `test_ledger_invariant.py`, `test_market_invariant.py`, `test_orders.py`, `test_pool_edges.py` | 28 | 0 | 0 | 28 of 28 |
 | `src/settle_channels.vy` | NoxWorkSettlement | `test_channels.py`, `test_domain_views.py`, `test_market_invariant.py`, `test_channel_edges.py` | 46 | 2 | 0 | 43 of 44 |
@@ -113,6 +124,14 @@ The equivalent and surviving mutants, each read by hand:
 | `bond_blake3.vy:171`, the block loop bound 16 to 17 | 1024 bytes are at most 16 blocks |
 | `bond_blake3.vy:180`, `n > 64 * b` to `>=` | at equality both branches give a block length of 0 |
 | `NoxWorkSettlement.vy:118`, `NoxChunkEscrow.vy:491`, `NoxListingRegistry.vy:169`, the extensions `DynArray[uint256, 1]` to 2 in `eip712Domain` | the array returned is always empty, which encodes the same under either bound |
+| `v4_header.vy:16`, `:18`, `:42` `and` to `or`; `NoxV4Verifier.vy:54` | the verifier itself refuses a proof under 40 bytes, and its calldata types cap the proof, the words and the image |
+| `v4_header.vy:30`, the shift of the high byte | the field reads as 7 or 1 only with its high byte 0, whatever the shift |
+| `v4_transcript.vy:19`, `:72`, `:131`, `w < P` to `<=`, P to P + 1; `:68`, `:127`, the draw rounds | they differ only when a keccak lane equals p, or a round of draws falls short, chance below 2^-64 |
+| `v4_transcript.vy:93`, `v4_program.vy:70`, a `DynArray` bound of 64 to 65 | an internal bound every caller already meets |
+| `v4_program.vy:73`, `:80`, `:81`, `:110`, `:112`, a byte count 8 to 9 | `_be` reads 8 bytes for any count but 1 and 2 |
+| `v4_compose.vy:46`, the batch inverse seed 1 to 2 | the seed multiplies every prefix and divides out of the one inverse |
+| `v4_deep.vy:99`, the zero denominator check | a query point meets z or z g only for a challenge in the base field, chance below 2^-64 |
+| `v4_decode.vy:24`, `:67`; `:80` to `:144`, 43 mutants in all | the byte swap differs only above 2^16, past every bound; each early bound either tightens past any proof v4 encodes or lets the call on to `_fields`, the final `i == end` or the width check of `v4_trees.vy`, which refuse it |
 | `jury_state.vy:59`, the exclusions `DynArray[bytes32, 14]` to 15 | an appeal excludes at most nine machines and five jurors |
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
@@ -172,6 +191,12 @@ it:
 | `NoxTpmChallenge.vy:78` to `:82` | `test_a_credit_is_withdrawn_whole_and_only_once` |
 | `NoxChunkEscrow.vy:204`, `:345` | `test_escrow_edges.py`: an order of one wei, a release refused at the last second of the dispute window |
 | `NoxProofBounty.vy:114`, `:119` | `test_proof_edges.py`: the OS seal call with five distinct wraps, calldata of 99 and 100 bytes |
+| `v4_header.vy:42` | `test_the_header_takes_a_proof_of_40_bytes_and_of_131072` |
+| `v4_transcript.vy:87` | `test_a_nonce_one_bit_short_of_the_last_grind_is_refused`, a nonce found by search |
+| `v4_transcript.vy:111`, `:112` | `test_each_statement_count_alone_is_held_to_its_value`, through the transcript harness |
+| `v4_decode.vy:82`, `:90` | `test_a_word_of_p_is_refused_at_any_place_in_a_field_array`, `test_a_proof_cut_inside_a_count_word_is_refused` |
+| `v4_deep.vy:103` | `test_a_value_off_only_in_the_second_coordinate_is_refused` |
+| `NoxV4Verifier.vy:70` | `test_the_length_check_holds_the_proof_and_the_image` |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
@@ -212,6 +237,9 @@ on a slot boundary, where `:198` and `:200` differ.
 The contract files themselves were run on 2026-12-16. No test
 withdrew credit from the TPM challenge until then.
 
-Not run: the shielded pool (`NoxShieldPool.vy`, `shield_*.vy`) and the
-STARK verifier (`NoxV4*.vy`, `v4_*.vy`), which releases no funds until
-SC-7 closes.
+The STARK verifier was run on 2026-12-18: each module against its own
+tests, then each survivor against the compose, DEEP and end to end
+verifier tests, which reach the decoded layout and the replayed
+transcript as a proof does.
+
+Not run: the shielded pool (`NoxShieldPool.vy`, `shield_*.vy`).
