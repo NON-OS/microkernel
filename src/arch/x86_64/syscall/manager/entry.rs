@@ -34,7 +34,9 @@ pub(super) extern "C" fn syscall_handler(
     // A capsule reaching this point last controlled the branch predictors and
     // the return stack.
     kernel_entry();
+    crate::process::exit::park_if_ending();
     let value = handle(number, [arg1, arg2, arg3, arg4, arg5, arg6], frame);
+    crate::process::exit::park_if_ending();
     // The CPU buffers still hold what this call read for the kernel: cleared
     // here (VERW, where the CPU reports MD_CLEAR), the last step before the
     // entry routine restores the caller registers and leaves by sysret.

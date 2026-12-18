@@ -35,7 +35,7 @@ A new `trap-pin.json` in `verification/host_mutants`, in the form of the others 
 | a note in an image that is not position independent is taken | that note is refused |
 | the table moved by the rule of the entry | the segment at a link address other than 0 |
 | the subtract of rcx checked, not wrapping | an rcx of 0 and of 1 |
-| the check removed from `handle`, `svc::dispatch` or `dispatch_ecall`, or put after the decode or the guest redirect ([`entry.rs:57`](../src/arch/x86_64/syscall/manager/entry.rs#L57 "redirect")) | the source-order test; booted cases 2 and 8 |
+| the check removed from `handle`, `svc::dispatch` or `dispatch_ecall`, or put after the decode or the guest redirect ([`entry.rs:59`](../src/arch/x86_64/syscall/manager/entry.rs#L59 "redirect")) | the source-order test; booted cases 2 and 8 |
 | `empty_guest` sets no `Guest` | the source-order test |
 | the thread copy after `PROCESS_TABLE.add` ([`thread_spawn.rs:91`](../src/process/core/table/thread_spawn.rs#L91 "PROCESS_TABLE")) | the source-order test; booted case 5 |
 | a release kernel takes a program with no table | the verdict test of neither on release; the release start of the booted run |

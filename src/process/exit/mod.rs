@@ -52,7 +52,7 @@ pub(crate) use fault_group::alive;
 pub use group_exit::{end_group_on_exception, end_group_on_exit, end_group_on_fault};
 #[cfg(feature = "microkernel-setup-wizard")]
 pub(crate) use kept::{keep_status_of, kept_status};
-pub(crate) use park::park as park_dead;
+pub(crate) use park::{park as park_dead, park_if_ending};
 pub(crate) use pending::drain as drain_pending_teardowns;
 pub(crate) use purge::purge_for_new_pid;
 pub(crate) use reap_log::{peek_exit_status, reap_exit_status, reap_exit_status_for};

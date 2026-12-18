@@ -34,7 +34,7 @@ flowchart LR
 
 ## The x86_64 syscall entry
 
-`syscall_handler` is the `#[no_mangle]` C entry the assembly calls. It runs the speculation barrier on entry and the CPU buffer clear on exit around the dispatch ([`src/arch/x86_64/syscall/manager/entry.rs:24`](../../src/arch/x86_64/syscall/manager/entry.rs#L24 "syscall_handler")). An unknown number goes to the foreign-process supervisor, else `ENOSYS`; a foreign guest that names a native number is refused with `EPERM` before the capability table ([`src/arch/x86_64/syscall/manager/entry.rs:57`](../../src/arch/x86_64/syscall/manager/entry.rs#L57 "redirect"), [`src/arch/x86_64/syscall/manager/entry.rs:68`](../../src/arch/x86_64/syscall/manager/entry.rs#L68 "native")).
+`syscall_handler` is the `#[no_mangle]` C entry the assembly calls. It runs the speculation barrier on entry and the CPU buffer clear on exit around the dispatch ([`src/arch/x86_64/syscall/manager/entry.rs:24`](../../src/arch/x86_64/syscall/manager/entry.rs#L24 "syscall_handler")). An unknown number goes to the foreign-process supervisor, else `ENOSYS`; a foreign guest that names a native number is refused with `EPERM` before the capability table ([`src/arch/x86_64/syscall/manager/entry.rs:59`](../../src/arch/x86_64/syscall/manager/entry.rs#L59 "redirect"), [`src/arch/x86_64/syscall/manager/entry.rs:69`](../../src/arch/x86_64/syscall/manager/entry.rs#L69 "native")).
 
 The MSRs are per CPU. `init` programs LSTAR, STAR and SFMASK and sets `EFER.SCE` once on the boot CPU; `init_ap` refuses until the boot CPU has done so, since an AP without them takes the first user `syscall` as an invalid opcode ([`src/arch/x86_64/syscall/manager/init.rs:44-49`](../../src/arch/x86_64/syscall/manager/init.rs#L44-L49 "init_ap")):
 

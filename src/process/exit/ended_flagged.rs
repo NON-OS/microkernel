@@ -18,8 +18,8 @@
 //! record it read, the members first and the leader last, so the leader of
 //! a tool runs the rule for its children once.
 
-use crate::process::core::ending::{begin_scan, is_ending};
-use crate::process::core::PROCESS_TABLE;
+use crate::process::core::ending::{begin_scan, forget, is_ending};
+use crate::process::core::{ProcessState, PROCESS_TABLE};
 
 /// The status of a group whose thread could not be entered, as the
 /// Terminated(-1) it replaces gave the wait of the parent.
@@ -37,6 +37,12 @@ pub(crate) fn end_flagged() -> bool {
         flagged.into_iter().partition(|p| p.pid == p.thread_group_id());
     for pcb in members.iter().chain(leaders.iter()) {
         super::teardown::end_record(pcb, ENTRY_FAILED, true, true);
+        // A record left Terminated with its tables loaded has no finalize to
+        // take it out of the count (`entered.rs`, `mark_failed_on_tables`).
+        // Read after the teardown, which returns at once for such a record.
+        if matches!(*pcb.state.lock(), ProcessState::Terminated(_)) {
+            forget(pcb);
+        }
     }
     true
 }

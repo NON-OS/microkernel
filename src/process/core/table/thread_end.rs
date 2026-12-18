@@ -19,7 +19,11 @@
 //! and counted it, or it sees the process dead here and ends at once, so it
 //! never runs on tables whose devices the kill already gave back.
 
+use core::sync::atomic::{fence, Ordering};
+
+use super::super::ending::is_ending;
 use super::super::types::{Pid, ProcessState};
+use super::types::PROCESS_TABLE;
 use crate::process::nonos_core::ProcessControlBlock;
 use crate::syscall::microkernel::errnos::ERRNO_NOMEM;
 
@@ -29,6 +33,17 @@ pub(super) fn unstarted(tid: Pid, why: &'static str) -> &'static str {
     why
 }
 
+/// Whether the process of `parent`, the creator, ended or is being ended.
+/// Read after the insert: a group flagged after this read finds the new
+/// thread in the table (`core/ending.rs`, the fence of `flag_group`). The
+/// leader is flagged first; with the leader reaped, the creator is flagged
+/// in the same walk that would find the thread, which holds the table lock
+/// the insert takes (`ProcessTable::each`).
 pub(super) fn parent_ended(parent: &ProcessControlBlock) -> bool {
+    fence(Ordering::SeqCst);
+    let leader = PROCESS_TABLE.find_by_pid(parent.thread_group_id());
+    if is_ending(parent) || leader.is_some_and(|l| is_ending(&l)) {
+        return true;
+    }
     matches!(*parent.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
 }
