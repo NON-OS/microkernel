@@ -18,7 +18,7 @@
 
 use super::{ExecLimits, Fault, FaultKind, Frame, Host};
 use crate::load::Aml;
-use crate::namespace::Id;
+use crate::namespace::{Id, ROOT};
 use alloc::vec::Vec;
 
 /// One evaluation: a method run on the capsule's behalf, or the load-time
@@ -57,9 +57,9 @@ impl<'h, H: Host> Machine<'h, H> {
         self.steps
     }
 
-    pub(crate) fn frame(&self) -> &Frame {
-        // Every evaluation pushes a frame before it reads a term.
-        self.frames.last().expect("a frame is pushed before any term runs")
+    pub(crate) fn scope(&self) -> Id {
+        // Outside every frame, names resolve from the root.
+        self.frames.last().map_or(ROOT, |f| f.scope)
     }
 
     pub(crate) fn fault(&self, kind: FaultKind, at: u32) -> Fault {

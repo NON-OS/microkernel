@@ -58,7 +58,9 @@ impl<H: Host> Machine<'_, H> {
         self.calls += 1;
         let flow = self.terms(aml, table, body);
         self.calls -= 1;
-        let frame = self.frames.pop().expect("the frame pushed above");
+        let Some(frame) = self.frames.pop() else {
+            return Err(self.fault(FaultKind::Control, at));
+        };
         let made = aml.ns.journal_unwind(frame.journal.unwrap_or(0));
         for gone in made {
             aml.rt.forget(gone);

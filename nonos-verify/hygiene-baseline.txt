@@ -74,21 +74,9 @@ userland/compositor/src/display/resize_rule.rs temporary-comment 1
 userland/docs_core/src/inline.rs placeholder-comment 1
     the `<...>` placeholders the pages write, not a marker
 
-userland/nonos_aml/src/exec/call.rs expect 1
-    pops the frame pushed just above; an invariant-backed expect in shipping code; made total at the
-    next seal
-
-userland/nonos_aml/src/exec/machine.rs expect 1
-    a frame is pushed before any term runs; an invariant-backed expect in shipping code; made total
-    at the next seal
-
-userland/nonos_aml/src/exec/place.rs expect 2
-    slot() of an op just matched as a local/arg; an invariant-backed expect in shipping code; made
-    total at the next seal
-
 userland/nonos_aml/src/load/nodes.rs expect 1
-    a node id of this arena; an invariant-backed expect in shipping code; made total at the next
-    seal
+    a node id from the kid lists of this arena, which kids() and kid() index the same way;
+    only a total arena, with every reader of node() taking an Option, removes it
 
 userland/nonos_modes/src/dmt_parse.rs panic 1
     const fn over the include_bytes! DMT table into a static: a bad table fails the build

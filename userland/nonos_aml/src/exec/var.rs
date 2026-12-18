@@ -22,7 +22,7 @@ use crate::op::Op;
 
 impl<H: Host> Machine<'_, H> {
     pub(crate) fn slot(&self, op: Op) -> Option<Slot> {
-        let f = self.frame();
+        let f = self.frames.last()?;
         match (op.local(), op.arg()) {
             (Some(i), _) => Some(f.locals[i as usize].clone()),
             (_, Some(i)) => Some(f.args[i as usize].clone()),
