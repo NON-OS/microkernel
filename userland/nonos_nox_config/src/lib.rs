@@ -38,6 +38,7 @@ mod layout;
 mod lookup;
 mod offer;
 mod pin_check;
+mod settle_orders;
 mod shield_events;
 mod tags;
 mod typed;
@@ -71,6 +72,9 @@ pub use layout::{
 pub use lookup::{address, deployed, pinned_at};
 pub use offer::{ESCROW_POW_EFFORT, MAX_OFFERS, OFFER_TTL};
 pub use pin_check::pin_matches;
+pub use settle_orders::{SETTLE_ORDERS_SLOT, SETTLE_ORDER_STATE_MAX};
+pub use settle_orders::{SETTLE_ORDER_BUYER, SETTLE_ORDER_HELD_UNTIL, SETTLE_ORDER_LISTING};
+pub use settle_orders::{SETTLE_ORDER_PRICE, SETTLE_ORDER_STATE};
 pub use shield_events::{INTENT_UNSHIELDED, NOTE_COMMITTED, PAYOUT_CLAIMED, PAYOUT_CREDITED};
 pub use shield_events::{POLICY_PAUSED, POLICY_UNPAUSED, SHIELD_EVENTS};
 pub use tags::{ANCHOR_TAG, PROOF_BOUNTY_TAG, PROOF_COMMIT_TAG};

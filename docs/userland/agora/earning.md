@@ -12,7 +12,7 @@ flowchart LR
     team[team credit]:::trusted
     creators[creator pool of the epoch]:::trusted
     work[work pool of the epoch]:::trusted
-    hosts[settle PURCHASED, two hosts]:::ring3
+    hosts[settle PURCHASED, order proven at the anchor]:::ring3
     install[install through the kernel]:::ring0
     refused[unpaid: EIO or ENOENT]:::refused
     buyer -->|BUY START| meter
@@ -22,8 +22,8 @@ flowchart LR
     settle -->|20 percent of the fee, weighted to the payout| creators
     settle -->|the rest of the fee| work
     settle -->|Purchased event| hosts
-    hosts -->|same event on both| install
-    hosts -->|hosts differ or no event| refused
+    hosts -->|stored order matches the event| install
+    hosts -->|order differs or no event| refused
     classDef ring0 fill:#e8eef8,stroke:#4a6fa5,color:#1f2328
     classDef ring3 fill:#eef5ea,stroke:#4f7f3a,color:#1f2328
     classDef trusted fill:#f1ecf8,stroke:#6a4fa5,color:#1f2328

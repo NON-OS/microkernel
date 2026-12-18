@@ -84,7 +84,7 @@ pub fn proven_view(
     }))
 }
 
-fn contract_words(
+pub(crate) fn contract_words(
     s: &mut Settle,
     chain_id: u64,
     contract: Contract,
