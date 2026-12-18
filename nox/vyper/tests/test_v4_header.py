@@ -3,7 +3,8 @@
 # Copyright (C) 2026 NONOS Contributors
 """The v4 header checks (src/v4_header.vy) against the three attestation
 proofs nox_verify v4 pins: provenance, acceptance, each refusal in
-nox_verify order, and fuzzed headers."""
+nox_verify order, a proof at either end of the length the header takes,
+and fuzzed headers."""
 
 import json
 import os
@@ -76,6 +77,12 @@ def test_each_refusal(h):
     with pytest.raises(Exception):
         h.check_attest(proof + b"\x00" * (131072 - len(proof) + 1), words)
 
+
+
+def test_the_header_takes_a_proof_of_40_bytes_and_of_131072(h):
+    proof, words = vector("kernel")
+    assert h.check_attest(proof[:40], words) == PARAMS
+    assert h.check_attest(proof + b"\x00" * (131072 - len(proof)), words) == PARAMS
 
 def test_gas_of_a_header_check(h):
     proof, words = vector("kernel")
