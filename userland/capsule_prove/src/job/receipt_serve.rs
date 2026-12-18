@@ -19,11 +19,13 @@
 
 use alloc::vec;
 
-use nonos_libc::{slice::bytes::debug_line, mk_exit, ipc_recv_from, ipc_reply, mk_seal_drop, mk_yield};
+use nonos_libc::{
+    ipc_recv_from, ipc_reply, mk_exit, mk_seal_drop, mk_yield, slice::bytes::debug_line,
+};
 use nonos_proof_abi::wire::{reply, Header, FRAME_MAX, PROVE_MAGIC};
 
 use super::receipt::{make, Receipt};
-use super::receipt_step::{step, Made, Step};
+use super::receipt_step::{step, Made, Step, EINVAL};
 
 const QUIET_MS: u64 = 5 * 60 * 1000;
 const BROKEN: &[u8] = b"[PROVE-JOB] receipt: the record was gone at its ack: one consume broken\n";
@@ -49,15 +51,15 @@ pub fn serve(pid: u32, held: bool) -> ! {
             let _ = ipc_reply(sender, &tx);
         };
         let m = made.as_ref().map(|r| Made { seal_no: r.seal_no, asked: &r.asked });
-        match step(sender == pid, h.op, body, held, m) {
-            Step::Refuse(e) => say(e, &[]),
-            Step::Again => say(0, &made.as_ref().expect("again follows a made receipt").napr),
-            Step::Make => match make(body, pid) {
+        match (step(sender == pid, h.op, body, held, m), &made) {
+            (Step::Refuse(e), _) => say(e, &[]),
+            (Step::Again, Some(r)) => say(0, &r.napr),
+            (Step::Make, _) => match make(body, pid) {
                 Ok(r) => made = Some(r).inspect(|r| say(0, &r.napr)),
                 Err(e) => say(e, &[]),
             },
-            Step::Drop => {
-                let r = made.as_ref().expect("a drop follows a made receipt");
+            (Step::Again | Step::Drop, None) => say(EINVAL, &[]),
+            (Step::Drop, Some(r)) => {
                 let rc = mk_seal_drop(&r.slot, r.seal_no);
                 if rc < 0 {
                     let _ = debug_line(&BROKEN);
