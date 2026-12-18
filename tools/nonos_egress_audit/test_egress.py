@@ -75,6 +75,12 @@ class Egress(Case):
         self.assertEqual([lit for lit, *_ in scan.in_file("bootstrap_mix/table.rs", mixnet)],
                          ["203.0.113.170"])
 
+    def test_a_fork_version_is_not_an_address(self):
+        forks = ("const DOMAIN_SYNC_COMMITTEE: [u8; 4] = [7, 0, 0, 0];\n"
+                 "const FORKS: [(u64, [u8; 4]); 1] = [(364_032, [5, 0, 0, 0])];\n"
+                 "const FORK_PEER: SocketAddr = SocketAddr::from(([192, 0, 2, 1], 9000));\n")
+        self.assertEqual([lit for lit, *_ in scan.in_file("domain.rs", forks)], ["192.0.2.1"])
+
     def test_this_repository_agrees_with_its_list(self):
         self.assertEqual(run(REPO), [])
 
