@@ -29,11 +29,11 @@ use nonos_devkey::wire::{
 
 use super::audit::line;
 use super::callers::terminal_of;
-use super::derive::{key_id, keypair};
+use super::derive::{key_id, keypair, no_tpm};
 use super::handle_publish::{ask, done, withdraw, Who};
 use super::quote::{quote, taken};
 use super::table;
-use crate::protocol::{encode_response, Request, EACCES, EINVAL};
+use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENODEV};
 
 const ENOENT: i32 = -2;
 
@@ -96,8 +96,10 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
         Ok(app) => app,
         Err(e) => return encode_response(req.seq, e, &[]),
     };
-    let Ok(mut root) = crate::vault::root::machine_root() else {
-        return encode_response(req.seq, EINVAL, &[]);
+    let mut root = match crate::vault::root::machine_root() {
+        Ok(root) => root,
+        Err(e) if no_tpm(e) => return encode_response(req.seq, ENODEV, &[]),
+        Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
     let key = keypair(&root, &app);
     crate::wipe::wipe(&mut root);

@@ -91,7 +91,7 @@ No guest was booted for this record: it changes no code. The run below is what t
 | 8c | a release image | `nonos dev publish` | refused at the local start; operation 16 called from a test build of the keyring answers `EPERM` or `EINVAL`, never a document |
 | 9 | A | publish two apps; compare the two documents on the host | the two `ak_public` differ and neither is the machine key of A |
 | 10 | A | reboot, publish release 2 of the first app | `ak_public` equals that of release 1 |
-| 11 | A, no TPM | start without `--tpm`, publish | the Terminal says the app is listed for this machine only; link 7 is empty |
+| 11 | A, no TPM | start without `--tpm`, publish | the Terminal says there is no TPM and that nothing is listed |
 
 The line for the report of the unit that lands the code, with COMMIT the commit of unit 6: `GUEST JOB: COMMIT, two guests from one development image each with --tpm, steps 1 to 11 with 8a to 8c of adr/0003-publish-time-quote-plan.md, every Expected cell observed on the serial log or the screen`.
 

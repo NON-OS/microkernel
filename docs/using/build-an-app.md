@@ -185,10 +185,12 @@ the quoted receipt to `out/hello.receipt`, then lists
 (`userland/capsule_terminal/src/command/builtin/dev/publish_quote.rs`). A
 receipt check shows step 7 as "quoted at publish, key not certified": no
 certificate names the key, so it is the word of the publisher, held to the
-receipt. With no TPM the Terminal says:
+receipt. The developer key is derived from the machine key, which a TPM
+holds, so a machine with no TPM has no developer key and lists nothing. The
+Terminal says:
 
 ```
-nonos dev publish: no TPM here; hello is listed for this machine only
+nonos dev publish: no TPM here; the developer key is bound to a TPM, so nothing is listed
 ```
 
 The Marketplace window does not install the

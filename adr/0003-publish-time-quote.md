@@ -86,7 +86,7 @@ The tree has a route to a hardware root that names no machine: the anonymous dev
 1. **The NRC version.** `abi/receipt_chain.toml` line 4 says a change to the body of a link is a new version. Link 7 stays `u8[len]` and a reader that knows only the machine document refuses the new one at `document`, so this record proposes to stay at version 1 and widen the stated format. A version 2 is the stricter reading.
 2. **The TPM clock.** The quote carries the powered-on time of the TPM in milliseconds, which no key obfuscates. Two apps published from one machine in one powered-on stretch can be linked by it, and for a machine that stays on the link holds across all its apps ([privacy](0003-publish-time-quote-privacy.md), limit 3). This is the one place the design misses its own privacy bar. The last row of the alternatives closes it at the cost of the quote; the review decides.
 3. **PCR 8 and PCR 9 on machine B.** They are shown, not compared. Holding them to a list of releases needs a signed list on machine B, which the store does not have.
-4. **A machine without a TPM.** Proposed: it lists for itself only, as today, and says so.
+4. **A machine without a TPM.** Settled by the tree: its developer key is derived from the machine key, which a TPM holds ([`userland/capsule_keyring/src/devkey/handle.rs:99`](../userland/capsule_keyring/src/devkey/handle.rs#L99 "machine_root")), so it has no key and lists nothing, and says so.
 5. **The exit status of the run.** Proposed: admission and a start are enough; a status is not part of the statement, since an app that serves does not exit.
 6. **`tests/frozen.rs` of `nonos_receipt`** pins a hash of `receipt_chain.toml`; the pin now covers the `[recipe]` table, which landed after it and moves no byte of a link; the format line of link 7 changes that file again.
 
@@ -97,7 +97,7 @@ The six open questions, answered when the record was accepted:
 1. **The NRC version stays 1.** Link 7 holds a machine document of version 6 or a publish document of version 1, told apart by the first eight bytes. No byte of links 1 to 6 changes, and a reader that knows only the machine document refuses a publish document at `document`, as it refuses an empty link today.
 2. **The quote stays, and the strip says what the clock shows.** The quote is what signs PCR 8 and 9 in a TPM structure and what a later certificate of the publish key would rest on; the alternative without it gives machine B no PCR values at all. The line on the strip that approves a publish with a quote also says that apps published from this machine while it stays powered on can be linked by the TPM clock, so the person decides with the limit in front of them ([privacy](0003-publish-time-quote-privacy.md), limit 3).
 3. **PCR 8 and PCR 9 are shown, not compared,** until machine B holds a signed list of releases to compare them with.
-4. **A machine without a TPM lists for itself only,** as today, and the Terminal says so.
+4. **A machine without a TPM lists nothing,** having no developer key, and the Terminal says so.
 5. **The exit status is not part of the statement.** Admission and a start are what is quoted.
 6. **`tests/frozen.rs`** pins the table with its `[recipe]` table; the format line of link 7 moves it again, in unit 4.
 

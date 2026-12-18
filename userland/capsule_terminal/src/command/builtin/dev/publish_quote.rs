@@ -31,12 +31,11 @@ use nonos_dev::layout;
 use nonos_devkey::quote_wire::Quote;
 
 use super::super::fs::{abspath, pid};
+use super::devkey::ENODEV;
 use super::publish_job::listed;
 use super::publish_read::Read;
 use crate::command::output::Output;
 use crate::term::state::State;
-
-const ENODEV: i32 = -19;
 
 /// Where the quoted receipt and the sealed index are written once the
 /// person approved.
