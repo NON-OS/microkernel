@@ -32,11 +32,21 @@ pub(super) fn proved(
     trailer: &[u8],
     requested_caps: u64,
 ) -> Result<([u8; 32], Authority), LoadError> {
-    let (root, authority) = developer()?;
+    let (root, authority) = developer().map_err(|_| denied(NO_ROOT))?;
     let digest = crate::security::capsule_attest::measure::measure(elf);
     let measurement = crate::security::local_build::verify(trailer, &digest, requested_caps, &root)
-        .ok_or(LoadError::NotLocalBuild)?;
+        .ok_or_else(|| denied(NO_TAG))?;
     Ok((measurement, authority))
+}
+
+// The Terminal sees one EACCES for both; the log tells the person which.
+const NO_ROOT: &str = "no local root enrolled (Setup kept to NONOS software)";
+const NO_TAG: &str = "the start tag does not verify for this program and caps";
+
+fn denied(why: &str) -> LoadError {
+    let line = alloc::format!("[CAP-DENY] local spawn: {why}");
+    crate::sys::serial::println(line.as_bytes());
+    LoadError::NotLocalBuild
 }
 
 /// The local-build root enrolled now and its authority, when it names a

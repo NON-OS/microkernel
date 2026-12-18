@@ -36,6 +36,15 @@ fn a_start_not_admitted_asks_for_a_build_and_names_no_loader() {
     assert!(!line.contains("cannot load"), "{line}");
 }
 
+/// A fresh machine left on Only NONOS software has no local root enrolled,
+/// and its kernel refuses every start built here with the same EACCES a
+/// stale tag gets; a rebuild alone never fixes that one.
+#[test]
+fn a_start_not_admitted_names_the_setup_answer_that_allows_it() {
+    let line = run_refused("hello", -13);
+    assert!(line.contains("Also software installed here"), "{line}");
+}
+
 #[test]
 fn every_refusal_is_one_line_naming_the_command() {
     for rc in [-1, -8, -11, -13, -22] {

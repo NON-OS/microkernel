@@ -92,6 +92,6 @@ fn the_root_rule_is_asked_only_by_the_two_forms() {
     assert!(TOOL.contains("assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);"));
     assert!(TOOL.contains("admit::EPERM == ERRNO_PERM && admit::EAGAIN == ERRNO_AGAIN"));
     assert!(TOOL.contains("admit::EINVAL == ERRNO_INVAL && tool_again::EACCES == ERRNO_ACCES"));
-    assert!(body(PROOF, "pub(super) fn proved(").contains("developer()?"));
+    assert!(body(PROOF, "pub(super) fn proved(").contains("developer().map_err("));
     assert!(body(PROOF, "pub(super) fn label(").contains("short(measurement)"));
 }
