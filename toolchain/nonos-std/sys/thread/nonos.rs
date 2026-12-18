@@ -42,7 +42,7 @@ fn map_stack(size: usize) -> Option<*mut u8> {
     // SAFETY: MMAP with no address maps fresh pages and touches no memory
     // of those of the caller.
     let r = unsafe { crate::sys::pal::trap::trap(N_MK_MMAP, 0, size as u64, STACK_FLAGS, 0, 0, 0) };
-    (r > 0).then_some(r as *mut u8)
+    (r > 0).then_some(crate::ptr::with_exposed_provenance_mut(r as usize))
 }
 
 /// Give back a stack `map_stack` made, its guards with it.
@@ -132,17 +132,17 @@ impl Thread {
             return Err(io::const_error!(io::ErrorKind::OutOfMemory, "thread stack allocation"));
         };
         let data = Box::into_raw(init);
-        let top = base as u64 + size as u64;
-        let entry_sp = top - 16;
+        let top = base.wrapping_add(size);
+        let entry_sp = top.wrapping_sub(16).cast::<u64>();
         let start = thread_start as extern "C" fn(*mut ThreadInit) -> !;
         // SAFETY: top-16..top lies inside the fresh allocation; the spawned
         // thread reads each word once, the function at +0, its argument at +8.
         unsafe {
-            (entry_sp as *mut u64).write(start as usize as u64);
-            ((top - 8) as *mut u64).write((data as usize) as u64);
+            entry_sp.write(start as usize as u64);
+            top.wrapping_sub(8).cast::<u64>().write((data as usize) as u64);
         }
         let entry = crate::sys::pal::thread_regs::thread_entry as *const () as usize as u64;
-        let tid = thread_spawn(entry, entry_sp);
+        let tid = thread_spawn(entry, entry_sp.addr() as u64);
         if tid <= 0 {
             // The kernel refused the spawn, so the box was never consumed
             // and this thread still owns both allocations.

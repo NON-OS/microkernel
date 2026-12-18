@@ -22,7 +22,12 @@ unsafe fn mmap(len: usize) -> *mut u8 {
     unsafe {
         r = crate::sys::pal::trap::trap(N_MK_MMAP, 0u64, len as u64, 3u64, 0u64, 0, 0);
     }
-    if r <= 0 { ptr::null_mut() } else { r as *mut u8 }
+    // Pages the kernel mapped carry no provenance of Rust: they take an exposed one.
+    if r <= 0 {
+        ptr::null_mut()
+    } else {
+        ptr::with_exposed_provenance_mut(r as usize)
+    }
 }
 
 struct Nonos;

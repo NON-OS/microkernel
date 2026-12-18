@@ -29,7 +29,10 @@ static FINDER: Finder = Finder;
 unsafe impl unwind::EhFrameFinder for Finder {
     fn find(&self, _pc: usize) -> Option<unwind::FrameInfo> {
         let hdr = EH_FRAME_HDR.load(Ordering::Relaxed);
-        (hdr != 0).then(|| unwind::FrameInfo { text_base: None, kind: unwind::FrameInfoKind::EhFrameHdr(hdr) })
+        (hdr != 0).then(|| unwind::FrameInfo {
+            text_base: None,
+            kind: unwind::FrameInfoKind::EhFrameHdr(hdr),
+        })
     }
 }
 
@@ -47,28 +50,28 @@ fn locate() -> Option<usize> {
     // with the image; it is read only once the magic and class say it is 64-bit
     // ELF, and every program header read lies inside the count and size it gives.
     unsafe {
-        let base = (&raw const __ehdr_start) as usize;
-        let at = |off: usize| base as *const u8 as usize + off;
-        let ident = core::slice::from_raw_parts(base as *const u8, 5);
+        let base: *const u8 = &raw const __ehdr_start;
+        let at = |off: usize| base.wrapping_add(off);
+        let ident = core::slice::from_raw_parts(base, 5);
         if ident != b"\x7fELF\x02" {
             return None;
         }
-        let phoff = (at(32) as *const u64).read_unaligned() as usize;
-        let phentsize = (at(54) as *const u16).read_unaligned() as usize;
-        let phnum = (at(56) as *const u16).read_unaligned() as usize;
+        let phoff = at(32).cast::<u64>().read_unaligned() as usize;
+        let phentsize = at(54).cast::<u16>().read_unaligned() as usize;
+        let phnum = at(56).cast::<u16>().read_unaligned() as usize;
         if phentsize != PHDR_SIZE || phnum == 0 || phnum > MAX_PHDRS {
             return None;
         }
         let phdr = |i: usize| {
             let p = at(phoff + i * PHDR_SIZE);
-            let kind = (p as *const u32).read_unaligned();
-            let offset = ((p + 8) as *const u64).read_unaligned() as usize;
-            let vaddr = ((p + 16) as *const u64).read_unaligned() as usize;
+            let kind = p.cast::<u32>().read_unaligned();
+            let offset = p.wrapping_add(8).cast::<u64>().read_unaligned() as usize;
+            let vaddr = p.wrapping_add(16).cast::<u64>().read_unaligned() as usize;
             (kind, offset, vaddr)
         };
         // The load bias: where the segment at file offset 0 went, less its link address.
         let first = (0..phnum).map(phdr).find(|&(k, off, _)| k == PT_LOAD && off == 0)?;
-        let bias = base.checked_sub(first.2)?;
+        let bias = base.addr().checked_sub(first.2)?;
         let (_, _, eh) = (0..phnum).map(phdr).find(|&(k, _, _)| k == PT_GNU_EH_FRAME)?;
         bias.checked_add(eh)
     }
