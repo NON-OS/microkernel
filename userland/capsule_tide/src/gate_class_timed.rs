@@ -82,5 +82,17 @@ pub fn run(
             note(format!("[TIDE-MEMO] {label}: failed at {step}: errno {e}\n").as_bytes());
         }
     }
+    // The most the heap held at once since it was made, models and every
+    // session of the class included: the gate of a class names its heap
+    // peak (B-S1, B-S2), which the resident bytes of the engine do not show.
+    let heap = nonos_libc::heap_stats();
+    note(
+        format!(
+            "[TIDE-GATE] class {class}: heap peak {} MiB of a heap of {} MiB\n",
+            heap.peak >> 20,
+            heap.size >> 20
+        )
+        .as_bytes(),
+    );
     note(format!("[TIDE-GATE] class {class}: timed runs done\n").as_bytes());
 }
