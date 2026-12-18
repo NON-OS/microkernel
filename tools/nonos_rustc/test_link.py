@@ -86,9 +86,23 @@ class LinkInProcess(unittest.TestCase):
         patch = (RUSTC / "patches/0006-lld-against-the-llvm-of-the-source.patch").read_text()
         added = patch.index('+            .define("LLVM_DIR", &llvm_cmake_dir)')
         self.assertLess(added, patch.index('             .define("LLVM_CMAKE_DIR", llvm_cmake_dir)'))
+
+    def test_a_failed_build_shows_the_step_the_error_and_where(self):
         build = (RUSTC / "build.sh").read_text()
         failed = build[build.index('> "$OUT/x.log" 2>&1 || {'):build.index('fail "x.py dist"')]
-        self.assertIn("^(Building|Assembling|Dist|Uplifting|Copying) |error", failed)
+        pattern = failed[failed.index("grep -nE '") + 10:]
+        pattern = pattern[:pattern.index("'")]
+        log = ("Building stage1 library artifacts\n"
+               "error: strict provenance disallows casting integer `i64` to pointer `*mut u8`\n"
+               "  --> std/src/sys/alloc/nonos.rs:25:42\n"
+               "   |\n"
+               "warning: unused variable\n")
+        shown = subprocess.run(["grep", "-nE", pattern], input=log, capture_output=True,
+                               text=True, check=True).stdout
+        self.assertIn("1:Building stage1", shown)
+        self.assertIn("2:error: strict provenance", shown)
+        self.assertIn("3:  --> std/src/sys/alloc/nonos.rs:25:42", shown)
+        self.assertNotIn("warning", shown)
 
 
 if __name__ == "__main__":
