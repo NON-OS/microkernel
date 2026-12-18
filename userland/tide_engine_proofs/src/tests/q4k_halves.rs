@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Q4_K and Q6_K rows' block multipliers are f16: the row kernel of every class gives
 //! the bits of the scalar class for every f16 bit pattern in either place,
-//! infinities, NaNs and subnormals among them.
+//! infinities, NaNs and subnormals among them. Long rows give the scalar
+//! bits too: a row of sixteen or seventeen blocks folds its terms in block
+//! order, and since a few rows can agree by chance when the order changes,
+//! many are checked.
 
 use crate::quants::k_blocks;
 use crate::rng::Rng;
@@ -55,6 +58,22 @@ fn every_f16_q6_k_multiplier_gives_the_scalar_bits() {
             w[208..210].copy_from_slice(&h.to_le_bytes());
             let (got, want) = (act.dot(k, &w), act.dot(&SCALAR, &w));
             assert_eq!(got.to_bits(), want.to_bits(), "{class:?} f16 {h:#06x}");
+        }
+    }
+}
+
+#[test]
+fn long_q4_k_rows_fold_in_block_order_on_every_class() {
+    let mut r = Rng(5);
+    for i in 0..64 {
+        let n = 256 * (16 + i % 2);
+        let row = k_blocks(&mut r, n, 144, &[0, 2]);
+        let act = Act::quantize(GgmlType::Q4K, &r.floats(n, 2.0));
+        let want = act.dot(&SCALAR, &row).to_bits();
+        for class in CpuClass::ALL {
+            if let Some(k) = crate::cpu::table(*class) {
+                assert_eq!(act.dot(k, &row).to_bits(), want, "{class:?}");
+            }
         }
     }
 }

@@ -44,8 +44,18 @@ pub(super) fn sum8(s: [__m256i; 8]) -> __m256i {
     _mm256_add_epi32(first, second)
 }
 
+/// One block sum and minimum sum, each summed across its lanes.
 #[target_feature(enable = "avx2")]
+#[inline]
 pub(super) fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
+    let (isum, imin) = q4_k_lanes(w, a, bsums);
+    (hsum256(isum), hsum256(imin))
+}
+
+/// One block sum and minimum sum as eight lanes of i32 each, not yet summed.
+#[target_feature(enable = "avx2")]
+#[inline]
+pub(super) fn q4_k_lanes(w: &[u8], a: &[i8], bsums: &[i16]) -> (__m256i, __m256i) {
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
     // The eight scales as i16 in both 128-bit halves: one vpshufb spreads
     // the scale of group s to every lane (`x86::shuffle` keeps it one).
@@ -74,6 +84,5 @@ pub(super) fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     // reads, and the load has no alignment rule.
     let sums = unsafe { _mm256_loadu_si256(bsums[..16].as_ptr().cast()) };
     let mins = _mm256_cvtepu8_epi16(_mm_unpacklo_epi8(mins, mins));
-    let imin = hsum256(_mm256_madd_epi16(sums, mins));
-    (hsum256(_mm256_add_epi32(acc[0], acc[1])), imin)
+    (_mm256_add_epi32(acc[0], acc[1]), _mm256_madd_epi16(sums, mins))
 }

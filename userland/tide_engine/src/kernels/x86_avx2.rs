@@ -16,10 +16,12 @@
 //! AVX2 (x86-64-v3): the row kernels over `x86_avx2_blocks`' block sums,
 //! and the table of the class.
 
-use super::fold::{fold_q4_k, fold_q6_k, q8_0_term};
+mod k;
+
+use super::fold::{fold_q6_k, q8_0_term};
 use super::x86::{hsum256, lanes, load_ps};
 use super::x86_avx2_blocks::q6::q6_k_isum;
-use super::x86_avx2_blocks::{q4_k_isums, q8_0_lanes, sum8};
+use super::x86_avx2_blocks::{q8_0_lanes, sum8};
 use super::Kernels;
 use crate::quant::q8_0;
 use core::arch::x86_64::*;
@@ -56,14 +58,6 @@ fn q8_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
 }
 
 #[target_feature(enable = "avx2,f16c")]
-fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q4_k!(row, d, qs, bsums, super::x86_f16::q4_k_multipliers, |w, a, s| {
-        super::x86::ahead(w);
-        q4_k_isums(w, a, s)
-    })
-}
-
-#[target_feature(enable = "avx2,f16c")]
 fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     fold_q6_k!(row, d, qs, bsums, super::x86_f16::q6_k_multiplier, |w, a, s| {
         super::x86::ahead(w);
@@ -81,7 +75,7 @@ pub(super) fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
 pub(super) fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     // SAFETY: q4_k_simd needs AVX2 and F16C; only tables `kernels` hands
     // out after CPUID shows both name this function.
-    unsafe { q4_k_simd(row, d, qs, bsums) }
+    unsafe { k::q4_k_row8(row, d, qs, bsums) }
 }
 
 pub(super) fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
