@@ -21,6 +21,11 @@ pub fn sys_pid_alive(pid: u32) -> i64 {
     if pid == 0 {
         return 0;
     }
+    // A program this machine built learns of its own thread group alone
+    // (ADR 0006, the proc macro page); a caller with no record, of none.
+    if crate::process::current_is_local_build() && !in_own_group(pid) {
+        return 0;
+    }
     /*
      * A zombie waits in the table until its tables are freed, and read as
      * alive all that while: a launcher that asked found an app that had
@@ -34,4 +39,12 @@ pub fn sys_pid_alive(pid: u32) -> i64 {
         },
         None => 0,
     }
+}
+
+/// Whether `pid` is of the thread group of the calling thread.
+fn in_own_group(pid: u32) -> bool {
+    use core::sync::atomic::Ordering;
+    let tgid = |p| crate::process::with_process(p, |r| r.tgid.load(Ordering::Relaxed));
+    let own = crate::process::current_pid().and_then(tgid);
+    own.is_some() && tgid(pid) == own
 }

@@ -16,7 +16,9 @@ caller whose token passed the resolver
 (`src/syscall/contract/cap_table/mk_surface.rs:51`). `MkProcStat` shows a caller
 without `AttestRead` or `ProcessControl` only the identity and state of other
 processes, as `sees_all` decides
-([`src/syscall/microkernel/procstat_redact.rs:30-35`](../../src/syscall/microkernel/procstat_redact.rs#L30-L35 "sees_all")).
+([`src/syscall/microkernel/procstat_redact.rs:30-35`](../../src/syscall/microkernel/procstat_redact.rs#L30-L35 "sees_all")),
+and a program this machine built only the processes of its own thread group
+([`src/syscall/microkernel/procstat.rs:43`](../../src/syscall/microkernel/procstat.rs#L43 "shown")).
 
 Two refusals are written into the predicates themselves. `can_attest_doc`
 refuses a caller that holds `Network`, because a TPM quote names the machine for
