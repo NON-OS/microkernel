@@ -298,8 +298,8 @@ impl<H: Host, M: Shared> Link<H, M> {
         self.send_rndis(CONTROL_CHANNEL, &[req], ms)?;
         loop {
             self.service()?;
-            if let Some(i) = self.replies.iter().position(|r| r.0 == rid) {
-                let (_, status, info) = self.replies.remove(i).unwrap();
+            let at = self.replies.iter().position(|r| r.0 == rid);
+            if let Some((_, status, info)) = at.and_then(|i| self.replies.remove(i)) {
                 return Ok((status, info));
             }
             if self.host.now_ms() >= until {
