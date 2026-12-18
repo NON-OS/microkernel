@@ -39,6 +39,10 @@ const TIMEOUT_MS: u64 = 5_000;
 const REPLY_MAX: usize = nonos_dev_listing::PROPOSAL_MAX + 1024;
 const SEQ: u32 = 1;
 
+/// The keyring status, and the quote status of op 16, on a machine with no
+/// TPM.
+pub(super) const ENODEV: i32 = -19;
+
 fn call(request: &[u8], room: usize) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));

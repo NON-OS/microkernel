@@ -17,5 +17,6 @@
 pub const ENOENT: i32 = -2;
 pub const EACCES: i32 = -13;
 pub const EBUSY: i32 = -16;
+pub const ENODEV: i32 = -19;
 pub const EINVAL: i32 = -22;
 pub const ENOSPC: i32 = -28;

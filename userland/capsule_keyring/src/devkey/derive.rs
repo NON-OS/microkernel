@@ -49,6 +49,13 @@ pub fn keypair(root: &[u8; 32], app: &[u8]) -> KeyPair {
     key
 }
 
+/// Whether the machine root failed for want of a TPM (the kernel answers
+/// ENODEV): the Terminal then says why it cannot publish, not that the
+/// image has no developer key.
+pub fn no_tpm(e: i64) -> bool {
+    e == -19
+}
+
 /// The id a person reads: BLAKE3-256 of the public key.
 pub fn key_id(public: &[u8; 32]) -> [u8; 32] {
     *blake3::hash(public).as_bytes()

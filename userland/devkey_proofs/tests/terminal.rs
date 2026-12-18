@@ -26,6 +26,7 @@ const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/d
 const QUOTE: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_quote.rs");
 const JOB: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_job.rs");
 const IMPORT: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/import.rs");
+const DEVKEY: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/devkey.rs");
 
 fn at(src: &str, needle: &str) -> usize {
     src.find(needle).unwrap_or_else(|| panic!("no {needle} in {DIR}"))
@@ -56,7 +57,8 @@ fn the_quoted_receipt_is_written_before_the_listing_and_a_failure_lists_nothing(
 
 #[test]
 fn no_tpm_lists_for_this_machine_only_and_every_other_refusal_signs_nothing() {
-    assert!(QUOTE.contains("const ENODEV: i32 = -19;"));
+    assert!(DEVKEY.contains("pub(super) const ENODEV: i32 = -19;"));
+    assert!(QUOTE.contains("use super::devkey::ENODEV;"));
     let no_tpm = &QUOTE[at(QUOTE, "Err(ENODEV) => {")..];
     assert!(no_tpm[..at(no_tpm, "Ok(None)")].contains("is listed for this machine only"));
     assert!(QUOTE.contains("Err(_) => Err(format!(\"nonos dev publish: no quote of {name} was made; nothing signed\")),"));

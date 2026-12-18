@@ -71,6 +71,12 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
     };
     let key = match super::devkey::public_key(&r.manifest.name) {
         Ok(k) => k,
+        Err(super::devkey::ENODEV) => {
+            return say(
+                state,
+                "nonos dev publish: no TPM here; the developer key is bound to a TPM, so nothing is listed",
+            )
+        }
         Err(_) => {
             return say(
                 state,
