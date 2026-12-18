@@ -94,6 +94,11 @@ class Pins(unittest.TestCase):
         for m in found:
             self.assertIn(f'"tools/{m}"', paths, m)
 
+    def test_the_build_has_the_perl_the_openssl_of_cargo_configures_with(self):
+        text = (ROOT / "tools/nix/capsules.nix").read_text()
+        tools = re.search(r"rustcTest = .*?nativeBuildInputs = \[(.*?)\];", text, re.S).group(1)
+        self.assertIn("pkgs.perl", tools.split())
+
 
 if __name__ == "__main__":
     unittest.main()

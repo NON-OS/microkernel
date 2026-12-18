@@ -823,7 +823,7 @@ let
   # bootstrap takes the pinned nightly as its stage 0 (the commit of the
   # source), builds LLVM of the source and rustc, cargo and rust-lld for the
   # musl triple on the NONOS C library, and holds each program to
-  # nonos-native-check.
+  # nonos-native-check. perl runs the configure of the OpenSSL cargo vendors.
   rustcTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-rustc-test";
     src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_rustc"
@@ -832,7 +832,7 @@ let
       "tools/nonos_native_check" "tools/nix/locks/ripgrep-15.2.0.Cargo.lock"
       "src/syscall/microkernel/capsule_load/bounds.rs" ];
     nativeBuildInputs = [ pins.rust pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils
-      pins.cmake pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python ];
+      pins.cmake pkgs.ninja pkgs.gnumake pkgs.gnupatch pkgs.perl pins.python ];
     dontConfigure = true;
     dontFixup = true;
     buildPhase = ''
