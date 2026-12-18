@@ -16,8 +16,10 @@
 
 """An image of too many capsules built for an hour and then stopped at
 boot: the loader refused a kernel whose PT_LOAD targets spanned past
-512 MiB. nonos-dev-image now measures the kernel as the loader does and
-stops before the seal."""
+512 MiB. nonos-dev-image now measures the kernel as the loader does. It
+measures the kernel the throwaway seal built: before the seal the copy has
+no trust set for a capsule the last release seal did not carry, and the
+kernel does not build."""
 
 import struct
 import sys
@@ -91,9 +93,21 @@ class KernelFit(unittest.TestCase):
         build.assert_called_once_with("nix", "build", ".#qemu-dev.kernel", "--no-link",
                                       "--print-out-paths", capture=True)
 
-    def test_the_tool_checks_before_the_seal(self):
+    def test_the_seal_runs_before_the_kernel_is_measured(self):
+        sh, limit, read = self.built(elf((0, 0x100000, 400 * MIB)))
+        with sh as run, limit, read:
+            kernel_fit.sealed("selftest-dev", "/copy/.keys/signing_key_v1.bin")
+        self.assertEqual(run.call_args_list, [
+            mock.call("nix", "run", ".#seal", "--", "--profile", "selftest-dev",
+                      env={"SIGNING_KEY": "/copy/.keys/signing_key_v1.bin"}),
+            mock.call("nix", "build", ".#selftest-dev.kernel", "--no-link", "--print-out-paths",
+                      capture=True),
+        ])
+
+    def test_the_tool_seals_through_the_fit_check(self):
         text = (ROOT / "tools/nonos-dev-image").read_text()
-        self.assertLess(text.index("kernel_fit.check(attr)"), text.index('".#seal"'))
+        self.assertIn("kernel_fit.sealed(attr,", text)
+        self.assertNotIn('".#seal"', text)
 
 
 if __name__ == "__main__":

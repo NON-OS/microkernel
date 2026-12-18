@@ -34,12 +34,15 @@ last image sealed there; sealing a profile with another set enrolls that set
 anew, and removes the trust records of the `dev_only` capsules it does not
 carry ([ADR 0007](../../adr/0007-dev-set-scoped.md)).
 
-Before the seal it builds the kernel and stops when the bootloader would
-refuse it: a kernel file, or a span of PT_LOAD targets, past the
+Once the throwaway seal has run it reads back the kernel the seal built,
+and stops before handing the image over when the bootloader would refuse
+it: a kernel file, or a span of PT_LOAD targets, past the
 `MAX_KERNEL_SIZE` of the loader, 512 MiB
 (`nonos-bootloader/src/loader/types/constants.rs:128`, `kernel_fit.py`).
 Every capsule a feature adds is in the kernel, so an image with many test
-capsules can pass it; carry fewer, or split them over two images.
+capsules can pass it; carry fewer, or split them over two images. The
+check waits for the seal because the kernel embeds the trust set of every
+capsule it ships, and the copy has none until the seal writes it.
 
 A development image is never a release: its gates take a capsule on its
 Merkle path without the STARK proof, its loader carries the development

@@ -18,7 +18,9 @@
 loader refuses a kernel file, or a span of PT_LOAD targets, past
 MAX_KERNEL_SIZE (nonos-bootloader/src/loader/core/segment_check.rs:117,
 loader/file/read.rs:41); an image of too many capsules builds for an hour
-and then stops at boot, so the copy is held to it before the seal."""
+and then stops at boot, so the copy is held to it before it is handed
+over. The kernel embeds the trust set of every capsule it ships, which the
+throwaway seal writes, so it can be built only once the seal has run."""
 
 import re
 import struct
@@ -72,9 +74,16 @@ def refusal(elf, limit):
     return None
 
 
+def sealed(attr, signing_key):
+    """Seal the copy for `attr` with its throwaway key, then hold the
+    kernel the seal built to the loader."""
+    paths.sh("nix", "run", ".#seal", "--", "--profile", attr, env={"SIGNING_KEY": signing_key})
+    check(attr)
+
+
 def check(attr):
-    """Build the kernel of `attr` in the copy, which the seal then reuses,
-    and stop when the bootloader would refuse it."""
+    """Read the kernel of `attr` back from the store, built by the seal of
+    the copy, and stop when the bootloader would refuse it."""
     out = paths.sh("nix", "build", f".#{attr}.kernel", "--no-link", "--print-out-paths", capture=True)
     why = refusal((Path(out) / "nonos-kernel").read_bytes(), loader_limit(paths.TREE))
     if why:
