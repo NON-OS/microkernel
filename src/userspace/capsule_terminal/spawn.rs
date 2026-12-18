@@ -53,13 +53,14 @@ fn terminal_caps() -> u64 {
         | dev_build_caps()
 }
 
-/// LocalSign and ProcessSpawn, for a development kernel alone: `nonos dev
-/// build` tags what it built and `nonos dev run` starts it. Only a
+/// LocalSign, ProcessSpawn and Keyring, for a development kernel alone:
+/// `nonos dev build` tags what it built, `nonos dev run` starts it and
+/// `nonos dev publish` asks the keyring for the developer key. Only a
 /// development seal puts them in the terminal manifest
-/// (CAPSULE_DEV_OPTIONAL_CAPS); a release terminal asks for neither.
+/// (CAPSULE_DEV_OPTIONAL_CAPS); a release terminal asks for none.
 const fn dev_build_caps() -> u64 {
     if cfg!(feature = "nonos-dev-attest") {
-        Capability::LocalSign.bit() | Capability::ProcessSpawn.bit()
+        Capability::LocalSign.bit() | Capability::ProcessSpawn.bit() | Capability::Keyring.bit()
     } else {
         0
     }
