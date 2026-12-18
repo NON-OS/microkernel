@@ -59,10 +59,6 @@ userland/capsule_driver_xhci/src/controller/transfer/poll_interrupt_in/arm.rs ex
 userland/capsule_linux/src/linux/selftest_panic.rs panic 1
     behind feature selftest-panic, only the selftest dev image turns it on
 
-userland/capsule_prove/src/job/receipt_serve.rs expect 2
-    Again/Drop only follow a made receipt (step()); an invariant-backed expect in shipping code;
-    made total at the next seal
-
 userland/capsule_simplex_ui/src/link/mod.rs allow-dead-code 4
     recorded-session modules the host proofs replay; the window never uses them
 
