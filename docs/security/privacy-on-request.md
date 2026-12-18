@@ -18,6 +18,7 @@ choice](../using/privacy-network.md), except where a row says otherwise.
 | `rpc.sepolia.ethpandaops.io` | Wallet | The same on Sepolia | The same |
 | `1.rpc.thirdweb.com`, `eth.rpc.blxrbdn.com`, `eth-mainnet.public.blastapi.io` | Shield | You use the NOX Shield on mainnet; Nym or Tor only | Do not use the Shield |
 | `rpc.flashbots.net`, `sepolia.rpc.thirdweb.com` | Shield | The same | The same |
+| `ethereum-beacon-api.publicnode.com`, `lodestar-mainnet.chainsafe.io` | Settlement worker | It proves a mainnet read from a sync committee head; Nym or Tor, never Direct | No desktop build has it |
 | `huggingface.co` | Model fetch | You download a Qwen model; Tor unless you ask for Direct | Do not download |
 | `dl-cdn.alpinelinux.org` | Linux installer | You install a Linux package; Tor, or direct to a private address | Do not install |
 | Where the program policy or box lets it reach | Linux program | You run a Linux program whose signed market policy grants NET_ANON, or, in the Terminal, a box naming `net:` destinations. The personality holds no network: at the first stream of the run, net.anon or net.socks5 grants that one run the anonymity network on what the kernel reports, the policy vouched for and its program proved in that run, or the box as typed. Its traffic goes over Nym or Tor only, and a box only to the destinations it names | Do not run that program, or uninstall it |
@@ -60,4 +61,6 @@ circuit and never learns or dials their address.
 | `NONOS_FAST_MIRROR` | Linux installer | The address an app image chunks are fetched from directly, off the mixnet, with the `install-fast-route` feature); no build turns the feature on until the project signs it off | Never today; with the feature built, only while `/etc/nonos-install-fast-route` says `on` |
 
 `capsule_nox_settle` names the mainnet and Sepolia RPC hosts above and calls
-them on its own, at start and every six hours; it is in no desktop build.
+them on its own, at start and every six hours, and asks the two beacon hosts
+for the head of the chain when a read must be proven; it is in no desktop
+build.
