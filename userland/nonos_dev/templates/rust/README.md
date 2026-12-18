@@ -9,7 +9,7 @@ The app counts its runs in a file of its own and prints how many
 
 | File | Copied as | Role |
 |---|---|---|
-| [`app.manifest`](app.manifest) | `app.manifest` | name, `language: rust`, and `needs: run, keep its own files`; nothing it may ask for |
+| [`app.manifest`](app.manifest) | `app.manifest` | name, `language: rust`, and `needs: run, talk to system services, keep its own files`; nothing it may ask for |
 | [`Cargo.toml`](Cargo.toml) | `Cargo.toml` | a package named `app-name` with no dependencies |
 | [`cargo-config.toml`](cargo-config.toml) | `.cargo/config.toml` | the `x86_64-nonos-user` target, whose std the packages drive toolchain carries; `-Zunstable-options` so rustc reads the target spec from its sysroot |
 | [`src/main.rs`](src/main.rs#L14 "main") | the same path | reads `runs`, adds one, writes it back, prints the count |

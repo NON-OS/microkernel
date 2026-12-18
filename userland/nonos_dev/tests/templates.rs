@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every template `nonos dev new` copies has a manifest `nonos dev` takes,
-//! naming its own language and needing only to run and keep its files.
+//! naming its own language and needing only to run, keep its files and reach
+//! the file service: its output and its files go through services, and a
+//! process that looks one up without IPC is ended. The template once needed
+//! no IPC, and was admitted, then killed at its first read.
 
 use nonos_dev::{bits_of, parse, Language};
 
@@ -28,7 +31,9 @@ const TEMPLATES: [(&str, Language); 4] = [
 
 #[test]
 fn each_template_manifest_reads_and_asks_for_nothing_more() {
-    let least = bits_of("run").unwrap() | bits_of("keep its own files").unwrap();
+    let least = bits_of("run").unwrap()
+        | bits_of("talk to system services").unwrap()
+        | bits_of("keep its own files").unwrap();
     for (text, lang) in TEMPLATES {
         let m = parse(text.as_bytes()).unwrap();
         assert_eq!((m.name.as_str(), m.language), ("app-name", lang));
