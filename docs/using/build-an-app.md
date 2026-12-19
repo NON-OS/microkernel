@@ -170,7 +170,12 @@ the digest of the program, the recipe, no proof sources, a kind 4 admission
 with the digest of the trailer, and no quote, since a build quotes no
 machine. A receipt check (`userland/nonos_receipt_check`) passes its first
 six steps and refuses the quote step by name, so nothing is shown as quoted.
-`nonos dev publish` refuses a build without a receipt.
+`nonos dev publish` refuses a build without a receipt, and a program
+changed since its build: the listing names the digest of `out/hello`, so
+publish first checks that the trailer folds to the developer root for
+exactly that file, as an importing machine does, and asks nothing when it
+does not (`nonos dev publish: hello/out/hello is not the program its
+trailer proves; build it again`).
 
 On a development image with a TPM, `nonos dev publish` first has the
 keyring ask the kernel to quote that receipt (ADR 0003,

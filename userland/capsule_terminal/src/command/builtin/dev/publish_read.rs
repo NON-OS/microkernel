@@ -16,13 +16,14 @@
 //! What `nonos dev publish` reads of a built app: its manifest, as text and
 //! as nonos dev holds it, the program, its start tag and the recipe
 //! digest, the trailer, root and receipt, each refusal said as the command
-//! line.
+//! line. The program must be the one its trailer folds to the root for.
 
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_dev::{layout, Manifest};
+use nonos_dev_release_check::proves;
 
 use crate::term::state::State;
 
@@ -78,5 +79,13 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let root = <[u8; 32]>::try_from(root.as_slice()).map_err(|_| {
         format!("nonos dev publish: {name}/out/{name}.root does not read; build it again")
     })?;
+    /* The listing names the hash of out/NAME, and neither the quote nor the
+     * keyring reads that file: a program changed after its build would be
+     * listed under a proof of another. Checked as an importer checks it. */
+    if proves(&program, manifest.required, &root, &trailer).is_err() {
+        return Err(format!(
+            "nonos dev publish: {name}/out/{name} is not the program its trailer proves; build it again"
+        ));
+    }
     Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })
 }

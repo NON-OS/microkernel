@@ -19,11 +19,13 @@
 //! index goes to the market, and a failed write lists nothing; with no TPM
 //! the line says the listing is for this machine only. The sealed index is
 //! kept beside the quoted receipt, and an import hands that file alone to
-//! the market as a listing of this machine.
+//! the market as a listing of this machine. A program its trailer does not
+//! prove is refused when the build is read, before any key or quote.
 
 const DIR: &str = "../../capsule_terminal/src/command/builtin/dev/";
 const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish.rs");
 const QUOTE: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_quote.rs");
+const READ: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_read.rs");
 const JOB: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_job.rs");
 const IMPORT: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/import.rs");
 const DEVKEY: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/devkey.rs");
@@ -73,4 +75,17 @@ fn the_index_is_kept_only_when_quoted_and_an_import_hands_it_over_unchanged() {
     assert!(read < at(IMPORT, "market(OP_PUBLISH_LOCAL, &index)"));
     assert!(IMPORT.contains("[name] if valid(name) =>"));
     assert!(!IMPORT.contains("write_file"), "an import writes nothing here");
+}
+
+#[test]
+fn a_program_its_trailer_does_not_prove_is_refused_before_anything_is_asked() {
+    let proved = at(READ, "if proves(&program, manifest.required, &root, &trailer).is_err() {");
+    assert!(
+        proved
+            < at(READ, "Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })")
+    );
+    assert!(READ.contains("is not the program its trailer proves; build it again"));
+    let read = at(PUBLISH, "super::publish_read::read(state, name)");
+    assert!(read < at(PUBLISH, "super::devkey::public_key(&r.manifest.name)"));
+    assert!(read < at(PUBLISH, "super::publish_quote::ask(state, &r, name)"));
 }
