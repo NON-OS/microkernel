@@ -1,0 +1,21 @@
+Compiler crates under a metadata of their own.
+
+The bootstrap gives the crates of the compiler and those of cargo the
+same default metadata, so a dependency both take, with the same version
+and features, gets the same crate id in each build. rustc-test links
+rustc_driver and cargo into one program, and rustc refuses the pair as
+colliding crates (once_cell, memchr). Tools that use the compiler and
+codegen backends already carry a suffix of their own.
+
+--- a/src/bootstrap/src/core/builder/cargo.rs
++++ b/src/bootstrap/src/core/builder/cargo.rs
+@@ -870,6 +870,9 @@
+             // problem, somehow -- not really clear why -- but we know that this
+             // fixes things.
+             Mode::ToolRustcPrivate => metadata.push_str("tool-rustc"),
++            // A host that links rustc_driver and cargo into one program finds
++            // the crates both take (once_cell, memchr) twice under one id.
++            Mode::Rustc => metadata.push_str("rustc"),
+             // Same for codegen backends.
+             Mode::Codegen => metadata.push_str("codegen"),
+             _ => {}
