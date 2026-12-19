@@ -830,7 +830,7 @@ let
       "userland/x86_64-nonos-user.json" "toolchain/nonos-std" "toolchain/nonos-rt" "rust-toolchain.toml"
       "tools/nonos_rustc" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl" "tools/nonos-native-check"
       "tools/nonos_native_check" "tools/nix/locks/ripgrep-15.2.0.Cargo.lock"
-      "src/syscall/microkernel/capsule_load/bounds.rs" "src/elf/loader/core/image_pages.rs" "src/security/boot/slots/read.rs" ];
+      "src/syscall/microkernel/capsule_load/bounds.rs" "src/elf/loader/core/image_pages.rs" "src/security/boot/slots/read.rs" "userland/capsule_vfs/src/store/fdtable/types.rs" ];
     nativeBuildInputs = [ pins.rust pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils
       pins.cmake pkgs.ninja pkgs.gnumake pkgs.gnupatch pkgs.perl pins.python ];
     dontConfigure = true;

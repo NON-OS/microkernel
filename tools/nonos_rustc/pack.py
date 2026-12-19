@@ -17,22 +17,29 @@
 nonos_ruby.pack, gzipped with no name and no time in its header
 (drive/pack.rs inflates and writes it out):
 
-    python3 -m nonos_rustc.pack OUT [--toolchain DIR] --crate DIR --test DIR
+    python3 -m nonos_rustc.pack OUT [--toolchain DIR] --crate DIR --test DIR [--for-nonos ROOT]
 
 DIR of --toolchain is the sysroot carry.sh lays out: std of the triple
 rustc runs as and of the NONOS user target, the spec of that target; it
 goes under rust/. The ripgrep crate of --crate (its lock, its
 vendor directory and the .cargo/config.toml that points cargo at it) goes
 under work/rg/, and the inputs and expected outputs of --test under work/.
-The Linux reference (test/host.sh) carries no toolchain. Names are sorted,
-so the same inputs give the same pack."""
+The Linux reference (test/host.sh) carries no toolchain and the whole
+crate; with --for-nonos the crate is cut as prune.py says, for the user
+target of ROOT, and the pack refused when it and the build leave no room
+under the names the store gives one owner. Names are sorted, so the same
+inputs give the same pack."""
 
 import argparse
 import gzip
 import os
 import sys
+import tempfile
+from pathlib import Path
 
 from nonos_ruby.pack import pack, safe
+
+from . import procmacro, prune
 
 TEST = ("hello.rs", "hello.expected", "search.expected", "count.expected", "fixture")
 # What the build of the crate leaves beside it, carried by no pack.
@@ -75,11 +82,26 @@ def main(argv=None):
     ap.add_argument("--toolchain")
     ap.add_argument("--crate", required=True)
     ap.add_argument("--test", required=True)
+    ap.add_argument("--for-nonos", metavar="ROOT")
     a = ap.parse_args(argv)
-    chosen = files(a.toolchain, a.crate, a.test)
-    with open(a.out, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as z:
+    if not a.for_nonos:
+        return write(a.out, files(a.toolchain, a.crate, a.test))
+    meta = procmacro.metadata(a.crate, Path(a.for_nonos) / "userland/x86_64-nonos-user.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        crate = Path(tmp) / "rg"
+        prune.copy(a.crate, crate, prune.built(meta))
+        chosen = files(a.toolchain, crate, a.test)
+        held, most = prune.names(chosen) + prune.BUILD_NAMES, prune.names_max(a.for_nonos)
+        if held > most:
+            raise SystemExit(f"{a.out}: {held} names with the build, over {most}")
+        return write(a.out, chosen)
+
+
+def write(out, chosen):
+    """The pack of `chosen` gzipped to `out`."""
+    with open(out, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as z:
         z.write(pack(chosen))
-    print(f"{a.out}: {len(chosen)} files")
+    print(f"{out}: {len(chosen)} files")
     return 0
 
 

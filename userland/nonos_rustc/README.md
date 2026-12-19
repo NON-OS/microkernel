@@ -83,11 +83,11 @@ finds `serde_derive` and refuses (`tools/nonos_rustc/test_procmacro.py`).
 The crate is held to the sha256 of crates.io, its `Cargo.lock` is the one
 kept at `tools/nix/locks/ripgrep-15.2.0.Cargo.lock`, and `cargo vendor` of
 the pinned nightly writes 53 packages whose tarball is held to
-`VENDOR_SHA256` in `tools/nonos_rustc/pins.py` (the same bytes from four
-fresh unpacks). rustc-test checks each vendored package against the
-checksum of the lock again on NONOS (step `rg.vendor`). Nothing on NONOS
-reaches a network: the build has no fetch step and the capsule holds no
-network capability.
+`VENDOR_SHA256` in `tools/nonos_rustc/pins.py`. The pack carries the 32 the
+build for NONOS takes and the manifests of the rest
+(`tools/nonos_rustc/prune.py`), under the names the store gives one owner.
+rustc-test checks each vendored package against the lock on NONOS (step
+`rg.vendor`). On NONOS no fetch runs and no network capability is held.
 
 ## Starting what was built
 
