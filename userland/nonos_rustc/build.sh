@@ -99,13 +99,13 @@ llvm-ar rcs "$OUT/librustc_test_lld.a" "$OUT/lld.o"
 LINK=(--cfg link_in_process -L "native=$OUT" -l static=rustc_test_lld -L "native=$H/lld/lib" -l static=lldELF
 	-l static=lldCommon -L "native=$H/llvm/lib")
 for a in "$H"/llvm/lib/libLLVM*.a; do a="${a##*/lib}"; LINK+=(-l "static=${a%.a}"); done
-# cargo and rustc_driver of the bootstrap as libraries (drive/cargo_lib.rs), with the rlibs beside
-# them (rustc-dev ships rmeta alone); their proc macros are for the build machine, a level up.
+# cargo and the compiler of the bootstrap as libraries (drive/cargo_lib.rs): rustc-dev holds rmeta alone,
+# so each crate main.rs names is its rlib, the rest found beside; proc macros are a level up.
 TOOLS=("$B"/x86_64-unknown-linux-gnu/stage*-tools/x86_64-unknown-linux-musl/release/deps)
 RLIBS=("$B"/x86_64-unknown-linux-gnu/stage*-rustc/x86_64-unknown-linux-musl/release/deps)
 [ "${#TOOLS[@]}${#RLIBS[@]}" = 11 ] && [ -d "${TOOLS[0]}" ] && [ -d "${RLIBS[0]}" ] ||
 	fail "not one deps directory of cargo and of rustc in $B"
-for c in "${TOOLS[0]}:cargo" "${TOOLS[0]}:cargo_util" "${TOOLS[0]}:flate2" "${RLIBS[0]}:rustc_driver"; do
+for c in "${TOOLS[0]}:cargo" "${TOOLS[0]}:cargo_util" "${TOOLS[0]}:flate2" "${RLIBS[0]}:rustc_driver" "${RLIBS[0]}:rustc_codegen_ssa"; do
 	r=("${c%:*}/lib${c##*:}"-*.rlib)
 	[ "${#r[@]}" = 1 ] && [ -f "${r[0]}" ] || fail "not one lib${c##*:} in ${c%:*}"
 	LINK+=(--extern "${c##*:}=${r[0]}")
