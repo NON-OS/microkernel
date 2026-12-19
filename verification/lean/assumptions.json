@@ -8494,5 +8494,3142 @@
   "axioms": [
    "propext"
   ]
+ },
+ {
+  "theorem": "Nonos.Attestation.sender_is_caller",
+  "file": "Nonos/Attestation.lean",
+  "tier": "model",
+  "code": [
+   "userland/fs_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Attestation.sender_independent_of_claim",
+  "file": "Nonos/Attestation.lean",
+  "tier": "model",
+  "code": [
+   "userland/fs_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Attestation.no_impersonation",
+  "file": "Nonos/Attestation.lean",
+  "tier": "model",
+  "code": [
+   "userland/fs_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Attestation.sender_iff_caller",
+  "file": "Nonos/Attestation.lean",
+  "tier": "model",
+  "code": [
+   "userland/fs_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Attestation.payload_preserved",
+  "file": "Nonos/Attestation.lean",
+  "tier": "model",
+  "code": [
+   "userland/fs_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.CpuBootFloor.release_requires_advertised_and_enabled",
+  "file": "Nonos/CpuBootFloor.lean",
+  "tier": "model",
+  "code": [
+   "userland/kernel_proofs/tests/cpu_floor.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "admits"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.CpuBootFloor.development_admits",
+  "file": "Nonos/CpuBootFloor.lean",
+  "tier": "model",
+  "code": [
+   "userland/kernel_proofs/tests/cpu_floor.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "admits"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.active_at_start",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed",
+   "activeAt"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.active_at_end",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed",
+   "activeAt"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.not_yet_valid",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.expired",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.active_iff",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.widen_preserves_active",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.active_monotone",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.overlap_shares_instant",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.seamless_rotation",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.KeyLifecycle.active_decidable",
+  "file": "Nonos/KeyLifecycle.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "activeAt"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.the_nonce_fits_the_tag",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.padding_gives_a_full_tag",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.padding_is_injective",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.a_fresh_tag_is_accepted",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Window",
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.an_immediate_repeat_is_refused",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Window",
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.refusal_is_membership",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Window",
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.step_keeps_the_depth",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Window"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.the_window_never_exceeds_its_depth",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Window"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.a_fresh_window_never_exceeds_its_depth",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.a_tag_survives_sixty_three_others",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.sixty_four_others_evict_a_tag",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.without_the_used_flag_a_zero_nonce_is_refused_on_sight",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.ReplayWindow.with_the_used_flag_a_zero_nonce_behaves",
+  "file": "Nonos/ReplayWindow.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SeedCustody.plain_reveals",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.sealed_reveals_nothing",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.plain_ne_sealed",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.recover_seal",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SeedCustody.weakened_cost_does_not_open",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.wrong_passphrase_does_not_open",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.sealing_leaves_plain",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SeedCustody.sealed_seed_is_opaque",
+  "file": "Nonos/SeedCustody.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.accepts_at_floor",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.accepts_above_floor",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.below_floor_refused",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.accepts_monotone_index",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.raising_floor_never_admits",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.refusal_upward",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.accepts_downward_floor",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.advance_monotone",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.advance_at_least_new",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.advance_advance",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.advance_idem",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.advance_refuses_stale",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.rotate_advances_epoch",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.rotate_keeps_index",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.rotate_preserves_acceptance",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.revoked_never_trusted",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "revoked",
+   "trusted"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.trusted_accepts",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accepts",
+   "trusted"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.trusted_not_revoked",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "revoked",
+   "trusted"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.adding_revokes",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "revoked"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.SigningKey.absent_not_revoked",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "revoked"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.revocation_monotone",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "revoked"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.stale_and_revoked",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "trusted"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.SigningKey.trusted_downward_floor",
+  "file": "Nonos/SigningKey.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "trusted"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_aux_size_is_two_pushes",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_pushes_are_whole_pointers",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.rounding_to_a_pointer_costs_at_most_seven",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.rounding_an_aligned_pointer_costs_zero_or_eight",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.rounding_an_arbitrary_pointer_costs_up_to_fifteen",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_slack_covers_both_roundings",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_slack_has_exactly_one_byte_spare",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.fourteen_bytes_of_slack_would_not_cover_it",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.a_thirty_two_byte_alignment_needs_more_than_sixteen",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_order_of_the_roundings_is_load_bearing",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.the_word_span_is_two_to_the_sixty_four",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.StackSetup.above_the_bottom_it_is_the_distance",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.one_byte_below_the_bottom_reports_the_whole_address_space",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.a_small_overshoot_still_reports_more_than_any_push",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.a_stack_larger_than_its_top_wraps_the_bottom_above_it",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.StackSetup.an_ordinary_stack_has_its_bottom_below_its_top",
+  "file": "Nonos/StackSetup.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_nil",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_cons",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_append",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_deterministic",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_injective_seed",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "MixInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.last_stage_injective",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "MixInjective"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.tampered_stage_fails",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "MixInjective"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.digest_pins_last",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "MixInjective"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.BootChain.single_stage",
+  "file": "Nonos/Stark/BootChain.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.bind_deterministic",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.bind_injective",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BindInjective"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.different_caps_different_context",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BindInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.different_image_different_context",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BindInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.different_epoch_different_context",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BindInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.CapabilityBinding.cap_escalation_refused",
+  "file": "Nonos/Stark/CapabilityBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BindInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.valid_deterministic",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.honest_verifies",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.bound_to_context",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CtxInjective",
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.two_contexts_equal",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CtxInjective",
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.no_replay",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CtxInjective",
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.only_bound_challenge",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.same_context_same_challenge",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.empty_context_distinct",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CtxInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextBinding.cannot_strip_context",
+  "file": "Nonos/Stark/ContextBinding.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CtxInjective",
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.epoch_of_pack",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.shift_epoch",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.caps_of_pack",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.measurement_of_pack",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.pack_injective",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.capsMod64_pos",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.epochMod64_pos",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ContextLayout.pack_injective_kernel",
+  "file": "Nonos/Stark/ContextLayout.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.seed_deterministic",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.distinct_tags_distinct_seeds",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "TagInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.no_cross_domain",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "TagInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.equal_seed_equal_tag",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "TagInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.capsule_kernel_separated",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "TagInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.DomainSeparation.separation_symmetric",
+  "file": "Nonos/Stark/DomainSeparation.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.empty_enrolls_nothing",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enrolled_of_mem",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.not_enrolled_absent",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enroll_admits",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enroll_monotone",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enroll_append_left",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enroll_append_right",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.unenrolled_refused",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "admits"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.singleton_enrolls_only",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.filtered_out_not_enrolled",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Enrollment.enrolled_decidable",
+  "file": "Nonos/Stark/Enrollment.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "enrolled"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.absorb_nil",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.absorb_cons",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.absorb_append",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.absorb_deterministic",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.absorb_injective_init",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.append_message_injective",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepInjective"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.committed_message_binds",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FiatShamir.empty_transcript",
+  "file": "Nonos/Stark/FiatShamir.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.P_pos",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.reduce_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.reduce_id",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.zero_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.one_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.over_modulus_rejected",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.accept_iff_below",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.add_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.mul_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.reduce_idem",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.modulus_not_canonical",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.canonical_decidable",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.FieldBound.canonical_bounded",
+  "file": "Nonos/Stark/FieldBound.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Canonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.lowBit_le_one",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.reconstruct",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.even_lowBit_zero",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.odd_lowBit_one",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.shift_halves",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.shift_decreases",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.compose_decompose",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.shift_compose",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.bit_extensional",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.IndexBits.decomposition_injective",
+  "file": "Nonos/Stark/IndexBits.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.absorb_nil",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.absorb_cons",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.absorb_append",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.measure_deterministic",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.absorb_injective_init",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.same_length_injective",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.length_prefix_separates",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Measurement.measure_empty",
+  "file": "Nonos/Stark/Measurement.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.root_nil",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.root_cons",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.root_append",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.root_deterministic",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.apply_left",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.apply_right",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.depth_is_length",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.depth_succ",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.apply_injective",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.root_injective",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.tampered_leaf_fails",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Membership.same_root_same_leaf",
+  "file": "Nonos/Stark/Membership.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bump_advances",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bump_monotone",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.current_is_fresh",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bump_invalidates",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.earlier_epoch_stale",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.future_epoch_stale",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.fresh_pins_epoch",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bumpN_zero",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bumpN_succ",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.bumpN_advances",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.PolicyEpoch.no_epoch_replay",
+  "file": "Nonos/Stark/PolicyEpoch.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "fresh"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.threshold_pos",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.no_grind_full_range",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.more_grind_smaller_threshold",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.valid_downward_grind",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.full_grind_only_zero",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.zero_always_valid",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.over_threshold_rejected",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "valid"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.ProofOfWork.one_bit_halves",
+  "file": "Nonos/Stark/ProofOfWork.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.reduce_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.zero_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.out_of_range_rejected",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.accept_iff_below",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.fold_stays_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.paired_sibling_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.combined_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.reduce_id_in_range",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "inRange"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.QueryIndex.reduced_bounded",
+  "file": "Nonos/Stark/QueryIndex.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.compress_deterministic",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.equal_root_equal_left",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.equal_root_equal_right",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.distinct_left_distinct_root",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.distinct_right_distinct_root",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.root_pins_children",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.RootConsistency.no_second_preimage",
+  "file": "Nonos/Stark/RootConsistency.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "CombInjective"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.all_canonical_nil",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllCanonical"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.all_canonical_cons",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllCanonical",
+   "Canonical"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.all_iff",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllCanonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.deserialize_canonical",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllCanonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.deserialize_preserves",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.deserialize_length",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.non_canonical_rejected",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.deserialize_total",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Serialization.accepts_iff_canonical",
+  "file": "Nonos/Stark/Serialization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllCanonical"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.grinding_adds_exactly",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.no_grind_is_query_bits",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.blowup_never_weaker",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.monotone_grind",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.monotone_queries",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.monotone_blowup",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.dropping_query_not_stronger",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.one_more_query",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.dropping_grind_not_stronger",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.capacity_heuristic_stable_queries",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "meetsCapacityHeuristic"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.capacity_heuristic_stable_grind",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "meetsCapacityHeuristic"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.concrete_capacity_heuristic",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "meetsCapacityHeuristic"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.fp2_never_weaker",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Soundness.grind_strictly_adds",
+  "file": "Nonos/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.T2.t2_fails_private_leaf",
+  "file": "Nonos/Stark/T2.lean",
+  "tier": "model",
+  "code": [
+   "air_tests.rs",
+   "userland/stark_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "T2",
+   "inTree"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.T2.t2_holds_public_leaf",
+  "file": "Nonos/Stark/T2.lean",
+  "tier": "model",
+  "code": [
+   "air_tests.rs",
+   "userland/stark_proofs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "T2"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_encode",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_empty",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_no_depth",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_wrong_magic",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_depth_mismatch",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_sound_magic",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_sound_wf",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.encode_injective",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Stark.Trailer.parse_recovers_payload",
+  "file": "Nonos/Stark/Trailer.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "WellFormed"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCallerPid.sender_zero_rejected",
+  "file": "Nonos/WalletCallerPid.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/server/caller.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCallerPid.mismatch_rejected",
+  "file": "Nonos/WalletCallerPid.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/server/caller.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCallerPid.genuine_accepted",
+  "file": "Nonos/WalletCallerPid.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/server/caller.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCallerPid.resolved_is_sender",
+  "file": "Nonos/WalletCallerPid.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/server/caller.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCustodyOwner.non_owner_denied",
+  "file": "Nonos/WalletCustodyOwner.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/store/eth_secret.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCustodyOwner.locked_denied",
+  "file": "Nonos/WalletCustodyOwner.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/store/eth_secret.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCustodyOwner.expired_denied",
+  "file": "Nonos/WalletCustodyOwner.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/store/eth_secret.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCustodyOwner.owner_live_allowed",
+  "file": "Nonos/WalletCustodyOwner.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/store/eth_secret.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletCustodyOwner.access_implies_owner",
+  "file": "Nonos/WalletCustodyOwner.lean",
+  "tier": "model",
+  "code": [
+   "capsule_keyring/store/eth_secret.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletHdRecover.wrong_checksum_rejected",
+  "file": "Nonos/WalletHdRecover.lean",
+  "tier": "model",
+  "code": [
+   "bip39/from_words.rs",
+   "capsule_keyring/server/handlers/wallet_recover.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletHdRecover.valid_phrase_recovers",
+  "file": "Nonos/WalletHdRecover.lean",
+  "tier": "model",
+  "code": [
+   "bip39/from_words.rs",
+   "capsule_keyring/server/handlers/wallet_recover.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletHdRecover.recover_deterministic",
+  "file": "Nonos/WalletHdRecover.lean",
+  "tier": "model",
+  "code": [
+   "bip39/from_words.rs",
+   "capsule_keyring/server/handlers/wallet_recover.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.WalletHdRecover.distinct_entropy_distinct_account",
+  "file": "Nonos/WalletHdRecover.lean",
+  "tier": "model",
+  "code": [
+   "bip39/from_words.rs",
+   "capsule_keyring/server/handlers/wallet_recover.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Nonos.WalletSeedSeal.reboot_preserves",
+  "file": "Nonos/WalletSeedSeal.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletSeedSeal.wrong_key_rejected",
+  "file": "Nonos/WalletSeedSeal.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.WalletSeedSeal.distinct_nonces_recover",
+  "file": "Nonos/WalletSeedSeal.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.wipe_all_zero",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "AllZero"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.no_secret_survives",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.wipe_independent",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.reused_region_leaks_nothing",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.wipe_idempotent",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Nonos.Zeroization.wipe_erases_difference",
+  "file": "Nonos/Zeroization.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
  }
 ]

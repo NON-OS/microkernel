@@ -50,9 +50,13 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Cap/Sched.lean` | 4 | model | `src/process/scheduler` | the code computes what the model does; assumed, not checked |
 | `Formal/Cap/SendToPid.lean` | 5 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/SepStep.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/StepAs.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/StepAsLife.lean` | 7 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/StepCons.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/StepOf.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/TableBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ThreadBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/ThreadLocality.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ViewOut.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Crypto/Ed25519Verify.lean` | 5 | model | `scalar/ops.rs`, `src/crypto/asymmetric/ed25519/signature.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Crypto/Ed25519Verify/Scalar.lean` | 1 | model | `scalar/constants.rs`, `src/crypto/asymmetric/ed25519/scalar/ops.rs` | the code computes what the model does; assumed, not checked |
@@ -72,6 +76,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Nox/Deploy.lean` | 5 | model | `nox/vyper/tests/test_deploy_privilege` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/DrawCap.lean` | 4 | model | `nox/vyper/src/bond_state.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/DrawCount.lean` | 4 | model | `bond_draw.vy`, `nox/vyper/src/jury_state.vy` | the code computes what the model does; assumed, not checked |
+| `Formal/Nox/DrawEpoch.lean` | 6 | model | `nox/vyper/src/bond_draw.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/EscrowRun.lean` | 5 | model | `docs/nox/os-contracts`, `settle_ledger.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Fee.lean` | 8 | model | `nox/vyper/src/fee_split.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Forwarder.lean` | 5 | model | `docs/nox/os-contracts` | the code computes what the model does; assumed, not checked |

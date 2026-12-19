@@ -5809,6 +5809,355 @@
   ]
  },
  {
+  "theorem": "Formal.Cap.StepAs.of",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs",
+   "StepOf"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.step",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.copy",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Lands",
+   "StepAs",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.mint",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Lands",
+   "StepAs",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.move",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Lands",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.delete",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.revoke",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Paired.both_as",
+  "file": "Formal/Cap/StepAs.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Paired",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.threadJoin",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Fresh",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.threadLeave",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.threadLeaveLeader",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.exit",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepAs.maskSet",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepAs",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Paired.left_as",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Fresh",
+   "Paired",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Paired.right_as",
+  "file": "Formal/Cap/StepAsLife.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Fresh",
+   "Paired",
+   "StepAs"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.StepOf.step",
+  "file": "Formal/Cap/StepOf.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "StepOf"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.thread_locality",
+  "file": "Formal/Cap/ThreadLocality.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "ThreadCause"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.isolated_threads",
+  "file": "Formal/Cap/ThreadLocality.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Ends",
+   "Inv",
+   "Shares"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.write_ep",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.write_live",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.read_write",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.read_is_start",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.writes_ep",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.DrawEpoch.read_later",
+  "file": "Formal/Nox/DrawEpoch.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_draw.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
   "theorem": "Formal.Boot.Admit.admit_names_cert",
   "file": "Formal/Boot/AdmitChecks.lean",
   "tier": "model",
