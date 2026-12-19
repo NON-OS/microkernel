@@ -15,7 +15,10 @@ on any wrong message, as `hear` does. The cryptography is a parameter:
 `mine` and `nonce` stand for the commitment and the nonce a side makes in
 a round (commit.rs), and `proved` for the check that an opening opens a
 commitment to a digit. The key exchange is not modelled: a hello and a
-reply carry nothing here.
+reply carry nothing here, and `other` stands for any message `read` in
+wire.rs refuses in every turn (no kind, or a body of the wrong length).
+formal/scripts/pair_diff.sh runs both machines of tide_mesh against the
+model on the same messages.
 
 Proven, for both machines and whatever `proved` is: a pair comes only
 from messages that prove all eight digits of the code, each against a
@@ -43,6 +46,7 @@ inductive Msg (C N : Type) where
   | reply
   | commit (round : Nat) (c : C)
   | opening (round : Nat) (n : N)
+  | other
 
 inductive Waits (C : Type) where
   | first
