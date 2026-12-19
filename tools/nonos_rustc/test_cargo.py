@@ -102,7 +102,9 @@ class Cargo(unittest.TestCase):
         self.assertIn(f"rustc_driver={gnu}/stage1-rustc/x86_64-unknown-linux-musl/release/deps/librustc_driver-3.rlib", link)
         self.assertIn(f"dependency={gnu}/stage1-rustc/release/deps", link)
         self.assertIn(f"dependency={gnu}/stage2-tools/release/deps", link)
-        self.assertNotIn(f"dependency={gnu}/stage1-rustc/x86_64-unknown-linux-musl/release/deps", link)
+        # Run 9: rustc-dev carries the compiler crates as rmeta alone, so
+        # their rlibs are taken from the deps directory of rustc_driver.
+        self.assertIn(f"dependency={gnu}/stage1-rustc/x86_64-unknown-linux-musl/release/deps", link)
 
     def test_patch_0005_routes_both_probes_to_the_hook(self):
         patch = PATCH.read_text()
