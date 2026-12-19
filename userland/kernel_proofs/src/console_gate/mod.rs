@@ -32,6 +32,7 @@ mod events;
 mod fidelity_tests;
 mod gate;
 mod gates;
+mod glue_band_tests;
 mod glue_claim_tests;
 mod glue_gate_tests;
 mod glue_held_tests;

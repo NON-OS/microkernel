@@ -23,6 +23,7 @@ use crate::syscall::microkernel::device::{sys_device_claim, sys_device_list, sys
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 use crate::syscall::microkernel::narrow::u32_arg;
 use crate::syscall::microkernel::numbers::*;
+use crate::syscall::microkernel::workbench_consent::band::sys_consent_band;
 
 pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
     Some(match nr {
@@ -33,6 +34,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DEVICE_CLAIM => sys_device_claim(a.a0),
         SYS_DEVICE_RELEASE => sys_device_release(a.a0),
         SYS_BOOT_FRAMEBUFFER => sys_boot_framebuffer(a.a0, a.a1, a.a2),
+        SYS_CONSENT_BAND => sys_consent_band(a.a0, a.a1, a.a2, a.a3, a.a4),
         _ => return None,
     })
 }

@@ -26,6 +26,8 @@ pub mod registry;
 pub mod rule;
 mod strip;
 
+pub(crate) use strip::band_of;
+
 use crate::capabilities::Capability;
 
 // The rule files spell the bits out so they stand alone; the kernel's table is

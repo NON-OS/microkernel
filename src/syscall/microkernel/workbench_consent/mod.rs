@@ -78,6 +78,7 @@
 //! process that asked for it. Nothing the caller passes at APPLY reaches the
 //! registry: the kernel applies what it showed.
 
+pub mod band;
 mod enrol;
 mod errno;
 mod host;

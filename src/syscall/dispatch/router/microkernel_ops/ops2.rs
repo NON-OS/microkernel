@@ -50,6 +50,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkDeviceClaim
             | MkDeviceRelease
             | MkBootFramebuffer
+            | MkConsentBand
             | MkMmioMap
             | MkMmioUnmap
             | MkIrqBind

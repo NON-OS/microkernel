@@ -22,6 +22,7 @@ pub use super::bootfb::{
     info_for as boot_framebuffer_info, register_boot_framebuffer, BootFbInfoError,
 };
 // pub use super::census::render_and_hold as device_census; // bring-up diagnostic, silenced
+pub(crate) use super::claim::holds_scanout;
 pub use super::claim::{
     claim as claim_device, exit_begin as claims_exit_begin, exit_end as claims_exit_end,
     quiesce_all as quiesce_all_devices, quiesce_held as quiesce_held_device,
@@ -35,18 +36,18 @@ pub use super::device::{
     DEVICE_FLAG_DEPS_UNMET, DEVICE_FLAG_DISABLED, DEVICE_FLAG_DMA_NONCOHERENT,
     DEVICE_FLAG_EXTERNAL, DEVICE_FLAG_IRQ_ACTIVE_LOW, DEVICE_FLAG_IRQ_EDGE, NUMA_UNKNOWN,
 };
+pub use super::dma::import::{
+    drop_for_attach as dma_import_drop_for_attach, drop_for_handle as dma_import_drop_for_handle,
+    drop_for_pid as dma_import_drop_for_pid, import_surface as dma_import_surface,
+    unimport_surface as dma_unimport_surface, ImportError as DmaImportError,
+    ImportResult as DmaImportResult, UnimportError as DmaUnimportError,
+};
 pub use super::dma::{
     covers as dma_covers, free_held_run as dma_free_held_run,
     grant_run_covering as dma_grant_run_covering, map_for_caller as dma_map_for_caller,
     release_all_for_pid as dma_release_all_for_pid, release_for_device as dma_release_for_device,
     unmap_grant as dma_unmap_grant, wipe_live_grants as dma_wipe_live_grants, DmaError, DmaGrant,
     DmaMapError, DmaMapRequest, DmaMapResult,
-};
-pub use super::dma::import::{
-    drop_for_attach as dma_import_drop_for_attach, drop_for_handle as dma_import_drop_for_handle,
-    drop_for_pid as dma_import_drop_for_pid, import_surface as dma_import_surface,
-    unimport_surface as dma_unimport_surface, ImportError as DmaImportError,
-    ImportResult as DmaImportResult, UnimportError as DmaUnimportError,
 };
 pub use super::external_range::ExternalRange;
 pub use super::give_back::give_back;

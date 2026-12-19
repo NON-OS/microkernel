@@ -20,18 +20,37 @@
 use core::sync::atomic::Ordering::SeqCst;
 
 use super::describe::describe;
+use super::driver_band::{carries, changed};
 use super::lifecycle::void;
 use super::state::{Asks, Pending, Verdict, ASKING, ASKS};
 use crate::kernel_core::init::framebuffer;
-use crate::security::workbench::strip;
+use crate::security::workbench::strip::{self, Line};
+
+/// Shown first: drawn now on the console, or, once a GPU driver holds the
+/// screen, made ready for its next hand-out when it can carry the line. A
+/// line the screen cannot show whole is not shown cut: the person would
+/// approve words they never read.
+pub(super) fn first_show(line: &Line, p: &Pending) -> bool {
+    changed();
+    let Some(fb) = framebuffer::drawable() else {
+        return carries(line);
+    };
+    if !line.fits(&fb) {
+        return false;
+    }
+    strip::draw(&fb, line, p.code, p.entry);
+    true
+}
 
 pub(super) fn redraw(p: &Pending) {
+    changed();
     if let Some(fb) = framebuffer::drawable() {
         strip::draw(&fb, &describe(p), p.code, p.entry);
     }
 }
 
 pub(super) fn blank(asks: &mut Asks) {
+    changed();
     if let Some(fb) = framebuffer::drawable() {
         strip::erase(&fb);
     }

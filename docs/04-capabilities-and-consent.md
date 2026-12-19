@@ -106,8 +106,15 @@ gives it.
   types them into. On the `aarch64` and `riscv64` ports, keeping the console
   UART from capsule MMIO is not yet checked.
 - Workbench consent trusts the kernel, the framebuffer it writes last and the
-  keyboard drivers. It is unavailable once a display or GPU driver holds the
-  scanout, and from Bluetooth and Hyper-V synthetic keyboards.
+  keyboard drivers. Once a GPU driver takes the scanout, the kernel paints the
+  strip into rows of its own and hands them to the process holding that claim
+  alone
+  ([`band.rs:42`](../src/syscall/microkernel/workbench_consent/band.rs#L42 "holds_scanout")),
+  which then learns the code as the keyboard drivers learn each digit; an ask
+  stands only once that driver has asked for the rows
+  ([`driver_band.rs:56`](../src/security/workbench/ask/driver_band.rs#L56 "carries")).
+  It is unavailable while a display driver holds the boot framebuffer, and
+  from Bluetooth and Hyper-V synthetic keyboards.
 - Each send or dev-grant ask is one guess at a six-digit code, at most 64
   unconfirmed a boot. A dev grant applies to every later start of that program this boot.
 - Every bit and the call that checks it: [capabilities](kernel/capabilities.md).

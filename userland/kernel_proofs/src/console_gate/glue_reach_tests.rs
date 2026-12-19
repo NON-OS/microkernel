@@ -33,9 +33,8 @@ fn only_the_gated_draws_and_the_pixel_helper_touch_the_address() {
     let through = [bar, tick, blip, "sys/boot_log/draw.rs", BLIT_RS];
     assert_eq!(naming(".base_va."), through);
     let gate = "kernel_core/init/framebuffer/drawing.rs";
-    let shown = "security/workbench/ask/asking.rs";
     let strip = "security/workbench/ask/screen.rs";
-    let asking = [bar, tick, blip, gate, shown, strip, "sys/boot_log/render.rs", BLIT_RS];
+    let asking = [bar, tick, blip, gate, strip, "sys/boot_log/render.rs", BLIT_RS];
     assert_eq!(naming("drawable("), asking);
 }
 

@@ -44,8 +44,13 @@ impl Line {
 
     /// Whether `fb` shows the whole line, every byte of it, on one row.
     pub(crate) fn fits(&self, fb: &KernelFramebuffer) -> bool {
-        let s = scale(fb);
-        !self.cut && (16 + 8 * self.len as u32) * s < fb.width
+        self.fits_width(fb.width, scale(fb))
+    }
+
+    /// Whether a screen `width` wide, at `s` pixels a font pixel, shows the
+    /// whole line on one row.
+    pub(crate) fn fits_width(&self, width: u32, s: u32) -> bool {
+        !self.cut && (16 + 8 * self.len as u32) * s < width
     }
 
     pub(crate) fn text(&mut self, s: &[u8]) -> &mut Self {

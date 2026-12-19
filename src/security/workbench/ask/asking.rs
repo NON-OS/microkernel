@@ -21,12 +21,11 @@ use core::sync::atomic::Ordering::SeqCst;
 use super::describe::describe;
 use super::keys::keyboards;
 use super::lifecycle::expire;
+use super::screen::first_show;
 use super::state::{now_ms, Pending, Verdict, ASKING, ASKS, STANDS_MS};
 use super::take::would_take;
 use super::widening::{AskError, Widening};
-use crate::kernel_core::init::framebuffer;
 use crate::security::workbench::rule::answer::{self, EMPTY};
-use crate::security::workbench::strip;
 
 /// Ask the person for `what` on behalf of `asker`; the ticket to apply or
 /// withdraw it with. `host` is the normalised name for a `Cred`, whose hash
@@ -66,17 +65,9 @@ pub fn ask(asker: u32, what: Widening, host: &[u8]) -> Result<u64, AskError> {
     // so a compositor that stops presenting cannot hide it; an ask the
     // screen cannot carry is refused, not left waiting for an answer nobody
     // can see.
-    let Some(fb) = framebuffer::drawable() else {
-        return Err(AskError::NoTrustedDisplay);
-    };
-    // A line the screen cannot show whole is not shown cut: the person
-    // would approve words they never read.
-    let line = describe(&p);
-    if !line.fits(&fb) {
+    if !first_show(&describe(&p), &p) {
         return Err(AskError::NoTrustedDisplay);
     }
-    strip::draw(&fb, &line, p.code, p.entry);
-    drop(fb);
     asks.next_ticket = ticket + 1;
     asks.keyboards = boards;
     asks.restore = true;

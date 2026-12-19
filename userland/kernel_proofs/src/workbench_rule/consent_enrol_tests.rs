@@ -84,7 +84,7 @@ fn an_enrol_ask_is_recorded_once_and_its_strip_line_is_the_kernels() {
     assert!(a.contains("l.text(WORDS[0]).text(&p.host[..p.host_len]).text(WORDS[1]).dec(release);"));
     assert!(a.contains("l.text(WORDS[3]).hex(root_prefix(&root));"));
     let fits = a.find("if !line.fits(&fb) {").unwrap();
-    assert!(fits < a.find("strip::draw(&fb, &line, p.code, p.entry);").unwrap());
+    assert!(fits < a.find("strip::draw(&fb, line, p.code, p.entry);").unwrap());
 }
 
 #[test]

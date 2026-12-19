@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-85 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
+86 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `abi/syscalls.toml` and `src/syscall/abi/registry/`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -40,6 +40,7 @@ Part of the [generated reference](README.md).
 | `MBGL` | `0x4C47424D` | `MkBootLogo` | `valid_token` | `which: u64` in, `out: u8*` out, `len: usize` in | `i64` |
 | `MBSL` | `0x4C53424D` | `MkBootSlots` | `DeviceSecret` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MBTA` | `0x4154424D` | `MkBootAttest` | `valid_token` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
+| `MCBD` | `0x4442434D` | `MkConsentBand` | `Mmio` | `width: u64` in, `height: u64` in, `flags: u64` in, `out: u8*` out, `out_len: usize` in | `i64` |
 | `MCCK` | `0x4B43434D` | `MkCapCheck` | `valid_token` | `target_pid: u32` in, `caps_mask: u64` in | `i64` |
 | `MCEN` | `0x4E45434D` | `MkBootCensus` | `AttestRead` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MCGT` | `0x5447434D` | `MkCapGrant` | `Admin` | `target_pid: u32` in, `cap_mask: u64` in | `i64` |

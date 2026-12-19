@@ -16,17 +16,17 @@ The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the
 
 ## How many there are
 
-The kernel registers and dispatches 231 system calls, and publishes all 231. The count is the same three ways at this commit:
+The kernel registers and dispatches 232 system calls, and publishes all 232. The count is the same three ways at this commit:
 
-- `abi/syscalls.toml` has 231 `[desc.TAG]` blocks, one per call.
-- The kernel enum `SyscallNumber` has 231 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
-- `REGISTRY` in the kernel joins four tables: 215 microkernel, 12 crypto, 3 admin and 1 graphics entry, 231 in all (`src/syscall/abi/registry/mod.rs`).
+- `abi/syscalls.toml` has 232 `[desc.TAG]` blocks, one per call.
+- The kernel enum `SyscallNumber` has 232 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
+- `REGISTRY` in the kernel joins four tables: 216 microkernel, 12 crypto, 3 admin and 1 graphics entry, 232 in all (`src/syscall/abi/registry/mod.rs`).
 
 `scripts/check_syscall_abi.py` checks that every published call reaches a handler, and that no call is dispatched without being published:
 
 ```
 $ python3 scripts/check_syscall_abi.py
-syscall-abi: 231 published syscalls reach a handler
+syscall-abi: 232 published syscalls reach a handler
 ```
 
 | Family | Calls | Tags | Routed to |

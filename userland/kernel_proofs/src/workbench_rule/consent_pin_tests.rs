@@ -79,16 +79,20 @@ fn mk_workbench_consent_refuses_every_other_caller_before_reading_anything() {
 }
 
 #[test]
-fn the_code_goes_to_the_strip_and_nowhere_else() {
+fn the_code_goes_to_the_strip_or_the_holder_of_the_screen_and_nowhere_else() {
     let a = code(ASK);
     for leak in ["serial", "log::", "println", "copy_to_user", "write_user"] {
         assert!(!a.contains(leak), "ask/ reaches {leak}");
     }
     let h = code(HANDLER);
     assert!(!h.contains(".code"), "the handler reads the code");
-    // The code is drawn by the strip alone, from the pending ask.
-    assert!(a.contains("let line = describe(&p);"));
-    assert!(a.contains("strip::draw(&fb, &line, p.code, p.entry)"));
+    // The code is drawn by the strip alone, from the pending ask: on the
+    // console, or into the rows MkConsentBand hands the holder of the screen.
+    assert!(a.contains("if !first_show(&describe(&p), &p) {"));
+    assert!(a.contains("strip::draw(&fb, line, p.code, p.entry)"));
+    assert!(a.contains(
+        "let Some((line, code, entry)) = asking.map(|p| (describe(p), p.code, p.entry))"
+    ));
 }
 
 #[test]
