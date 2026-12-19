@@ -49,7 +49,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         respond(pid, OP_CONNECT_NB, E_NO_HANDLE, req.request_id, 0, tx);
         return;
     };
-    match connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip)) {
+    match connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip), port) {
         Way::Loopback if sock.kind == Kind::Stream => {
             return loop_connect(pid, OP_CONNECT_NB, req, key, port, tx)
         }

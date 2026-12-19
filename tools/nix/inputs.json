@@ -13202,6 +13202,7 @@
    "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_core/src/protocol/tcp.rs",
    "userland/capsule_net_core/src/server/handlers/tcp/accept.rs",
+   "userland/capsule_net_sockets/Cargo.toml",
    "userland/capsule_net_sockets/src/clients/envelope.rs",
    "userland/capsule_net_sockets/src/clients/tcp.rs",
    "userland/capsule_net_sockets/src/clients/tcp_send.rs",

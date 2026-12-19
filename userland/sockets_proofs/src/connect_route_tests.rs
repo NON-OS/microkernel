@@ -16,16 +16,12 @@
 //! Where a connect by address goes, as net.sockets holds it
 //! (handlers/addr_route.rs): its own transport only on Direct, a stream
 //! through a tunnel off Direct, and a datagram socket refused off Direct.
-//! Every connect handler asks before it reaches net.tcp or net.udp.
+//! The connect handlers ask it first (connect_ask_tests).
 
 use crate::protocol::{E_BAD_ADDR, E_NO_TRANSPORT};
 use crate::server::handlers::addr_route::{addr_route, Way};
 use crate::server::handlers::local_dest::local_only;
 
-const CONNECT: &str =
-    include_str!("../../capsule_net_sockets/src/server/handlers/connect/handle.rs");
-const CONNECT_NB: &str =
-    include_str!("../../capsule_net_sockets/src/server/handlers/connect/handle_nb.rs");
 const CONNECT_HOST: &str =
     include_str!("../../capsule_net_sockets/src/server/handlers/connect/handle_host.rs");
 const CHOSEN: &str = include_str!("../../capsule_net_sockets/src/server/handlers/route_chosen.rs");
@@ -50,18 +46,6 @@ fn off_direct_a_stream_is_tunnelled_and_a_datagram_refused() {
 #[test]
 fn a_mixnet_connect_never_asks_the_route() {
     assert_eq!(addr_route(true, false, None, || panic!("asked")), Way::Direct);
-}
-
-#[test]
-fn every_connect_asks_before_it_reaches_a_transport() {
-    let ask = "connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip))";
-    assert!(at(CONNECT, ask) < at(CONNECT, "update_stream::update_stream("));
-    assert!(at(CONNECT, ask) < at(CONNECT, "update_datagram::update_datagram("));
-    assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_stream_nb::update_stream_nb("));
-    assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_datagram::update_datagram("));
-    let by_name = "connect_way(pid, kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host))";
-    assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "dns::resolve_a("));
-    assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "finish_host::finish("));
 }
 
 #[test]

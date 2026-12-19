@@ -46,8 +46,9 @@ fn only_the_direct_route_is_direct() {
     }
     assert!(ROUTE_CHOSEN.contains("chosen_for(pid).choice.is_direct()"));
     assert!(HANDLE_HOST.contains("use super::super::route_chosen::{connect_way, direct_chosen};"));
-    assert!(HANDLE_HOST
-        .contains("match host_target(kind == Kind::Mixnet, host, || direct_chosen(pid), resolve) {"));
+    assert!(HANDLE_HOST.contains(
+        "match host_target(kind == Kind::Mixnet, host, || direct_chosen(pid), resolve) {"
+    ));
 }
 
 /// host_target is reached off Direct only by a mixnet or datagram socket: a
@@ -73,7 +74,8 @@ fn an_address_is_handed_on_to_the_route_check() {
         let (got, asked) = connect_under(false, mixnet, b"10.0.2.2", Err(7));
         assert_eq!((got, asked), (Ok([10, 0, 2, 2]), 0));
     }
-    let way = "connect_way(pid, kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host))";
+    let way =
+        "connect_way(pid, kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host), port)";
     let held = HANDLE_HOST.find(way).expect("held");
     assert!(held < HANDLE_HOST.find("host_target(").expect("host_target"));
     assert!(held < HANDLE_HOST.find("finish_host::finish(").expect("finish"));

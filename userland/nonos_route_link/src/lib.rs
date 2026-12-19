@@ -64,16 +64,16 @@ pub use chosen::direct_refusal;
 pub use nonos_route_choice::{Choice, Chosen, How};
 // pick.rs and direct_only.rs name the choice by this path, as the host
 // proofs that mount them do.
-use nonos_route_choice::choice as route_choice;
 #[cfg(feature = "devnet")]
-pub use devnet::{DEVNET_RPC_AT, DEVNET_RPC_HOST};
+pub use devnet::{is_devnet_rpc_at, DEVNET_RPC_AT, DEVNET_RPC_HOST, DEVNET_RPC_PORT};
 pub use direct_only::direct_refused;
 pub use frame::CARRY_MAX;
 pub use frame_on::STREAMS_PER_CALLER;
 pub use install::{install_stream, INSTALL_STREAMS};
+use nonos_route_choice::choice as route_choice;
 pub use pick::{
-    for_host, install_route, is_onion, pick, private_only, Route, TOR_DOWN,
-    TOR_INSTALLS_DOWN, NYM_DOWN, ONION_NEEDED, PRIVATE_DOWN, UNREAD,
+    for_host, install_route, is_onion, pick, private_only, Route, NYM_DOWN, ONION_NEEDED,
+    PRIVATE_DOWN, TOR_DOWN, TOR_INSTALLS_DOWN, UNREAD,
 };
 pub use refusal::Proxy;
 pub use slice::Slice;

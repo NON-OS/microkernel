@@ -96,6 +96,12 @@ and net.ntp, where it ships, binds no port until it may ask
   stream.
 - On a development build, Direct names this machine to every contact, and
   the dev-mirror relay of the host is dialled directly on any route.
+  So is the RPC of the local test chain: net.sockets lets a stream to
+  exactly `DEVNET_RPC_AT`, port 443, leave directly whatever network was chosen
+  ([`route_chosen.rs:41`](../userland/capsule_net_sockets/src/server/handlers/route_chosen.rs#L41 "connect_way"),
+  [`devnet.rs:50`](../userland/nonos_route_link/src/devnet.rs#L50 "is_devnet_rpc_at")),
+  the address the boot lane forwards to the node on the host. A release
+  build of net.sockets has no such exception.
 - More: [anonymity transports](security/anonymity-transports.md),
   [privacy guarantees](security/privacy-guarantees.md).
 

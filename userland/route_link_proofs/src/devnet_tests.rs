@@ -17,7 +17,7 @@
 //! The local test chain's RPC name (P5) is matched whole: no other name, not
 //! one that holds it, starts with it or ends with it, is dialled directly.
 
-use crate::devnet::{dial_at, is_devnet_rpc, DEVNET_RPC_AT, DEVNET_RPC_HOST};
+use crate::devnet::{dial_at, is_devnet_rpc, is_devnet_rpc_at, DEVNET_RPC_AT, DEVNET_RPC_HOST};
 
 #[test]
 fn only_the_exact_name_is_the_local_chain() {
@@ -43,4 +43,20 @@ fn the_local_chain_is_a_private_address_under_dot_test() {
     assert!(DEVNET_RPC_HOST.ends_with(".test"), "a reserved name no public host has");
     let octets: Vec<u8> = DEVNET_RPC_AT.split('.').map(|o| o.parse().unwrap()).collect();
     assert_eq!(octets[0], 10, "10/8, private: the development host, never the internet");
+}
+
+#[test]
+fn only_the_forwarded_address_and_port_are_the_local_chain() {
+    assert!(is_devnet_rpc_at([10, 0, 2, 100], 443));
+    for (ip, port) in [
+        ([10, 0, 2, 100], 80),
+        ([10, 0, 2, 100], 8545),
+        ([10, 0, 2, 2], 443),
+        ([10, 0, 2, 10], 443),
+        ([10, 0, 2, 1], 443),
+        ([192, 168, 1, 100], 443),
+        ([100, 2, 0, 10], 443),
+    ] {
+        assert!(!is_devnet_rpc_at(ip, port), "{ip:?}:{port} is not the local chain");
+    }
 }

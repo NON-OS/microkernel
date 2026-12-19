@@ -36,8 +36,15 @@ pub fn direct_chosen(pid: u32) -> bool {
 }
 
 /// Where a connect by `pid` on a socket of this kind goes, said in the log
-/// when refused (`addr_route` holds the rule).
-pub fn connect_way(pid: u32, mixnet: bool, stream: bool, dest: Option<[u8; 4]>) -> Way {
+/// when refused (`addr_route` holds the rule). A devnet build lets a stream
+/// to the RPC of the local test chain leave directly, as the client dials it.
+pub fn connect_way(pid: u32, mixnet: bool, stream: bool, dest: Option<[u8; 4]>, port: u16) -> Way {
+    #[cfg(feature = "devnet")]
+    if stream && !mixnet && dest.is_some_and(|ip| nonos_route_link::is_devnet_rpc_at(ip, port)) {
+        return Way::Direct;
+    }
+    #[cfg(not(feature = "devnet"))]
+    let _ = port;
     let way = addr_route(mixnet, stream, dest, || direct_chosen(pid));
     match way {
         Way::Refused(E_BAD_ADDR) => debug_line(LOCAL_REFUSED.as_ref()),
