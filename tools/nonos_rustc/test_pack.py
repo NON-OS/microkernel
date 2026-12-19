@@ -14,11 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The pack of rustc-test: the toolchain under rust/, the crate under
-work/rg/ without its build output, the test files under work/; the modes
-the runner gives what it unpacks (drive/mode.rs, its own tests run here)."""
+work/rg/ without its build output, the test files under work/."""
 
 import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,11 +37,11 @@ def put(root, *names):
 class Pack(unittest.TestCase):
     def test_names(self):
         with tempfile.TemporaryDirectory() as tc, tempfile.TemporaryDirectory() as crate:
-            put(tc, "lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld", "lib/rustlib/x86_64-nonos-user/target.json")
+            put(tc, "lib/rustlib/x86_64-unknown-linux-musl/lib/libstd.rlib", "lib/rustlib/x86_64-nonos-user/target.json")
             put(crate, "Cargo.lock", ".cargo/config.toml", "vendor/a-1.0/src/lib.rs", "target/release/rg")
             names = [n for n, _ in pack.files(tc, crate, TEST)]
         self.assertEqual(names, sorted(names))
-        for n in ("rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld", "rust/lib/rustlib/x86_64-nonos-user/target.json", "work/rg/Cargo.lock",
+        for n in ("rust/lib/rustlib/x86_64-unknown-linux-musl/lib/libstd.rlib", "rust/lib/rustlib/x86_64-nonos-user/target.json", "work/rg/Cargo.lock",
                   "work/rg/.cargo/config.toml", "work/rg/vendor/a-1.0/src/lib.rs", "work/hello.rs",
                   "work/hello.expected", "work/fixture/sub/b.txt", "work/search.expected"):
             self.assertIn(n, names)
@@ -68,15 +66,6 @@ class Pack(unittest.TestCase):
             os.symlink("/etc/passwd", Path(crate) / "passwd")
             with self.assertRaises(SystemExit):
                 pack.files(None, crate, TEST)
-
-    def test_the_runner_marks_the_carried_programs(self):
-        with tempfile.TemporaryDirectory() as out:
-            exe = Path(out) / "mode-test"
-            subprocess.run(["rustc", "--edition", "2024", "--test", "userland/nonos_rustc/drive/mode.rs",
-                            "-o", str(exe)], cwd=ROOT, check=True, capture_output=True)
-            ran = subprocess.run([str(exe)], capture_output=True, text=True)
-        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-        self.assertIn("test result: ok. 2 passed; 0 failed", ran.stdout)
 
 
 if __name__ == "__main__":

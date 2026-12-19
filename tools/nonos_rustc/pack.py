@@ -18,9 +18,9 @@ nonos_ruby.pack (drive/pack.rs writes it out):
 
     python3 -m nonos_rustc.pack OUT [--toolchain DIR] --crate DIR --test DIR
 
-DIR of --toolchain is the sysroot carry.sh lays out: cargo, rust-lld, std of
-the triple rustc runs as and of the NONOS user target, the spec of that
-target; it goes under rust/. The ripgrep crate of --crate (its lock, its
+DIR of --toolchain is the sysroot carry.sh lays out: std of the triple
+rustc runs as and of the NONOS user target, the spec of that target; it
+goes under rust/. The ripgrep crate of --crate (its lock, its
 vendor directory and the .cargo/config.toml that points cargo at it) goes
 under work/rg/, and the inputs and expected outputs of --test under work/.
 The Linux reference (test/host.sh) carries no toolchain. Names are sorted,

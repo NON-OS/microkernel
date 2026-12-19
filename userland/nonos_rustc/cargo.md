@@ -38,7 +38,7 @@ for build-std, whose probe is a child
 A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
 On Linux rustc-test answers `--version` alone, as rustc would, and gives
 anything else started under cargo a refusal
-([`main.rs:60`](drive/main.rs#L60 "CARGO_PKG_NAME")), so the probe anyhow
+([`main.rs:59`](drive/main.rs#L59 "CARGO_PKG_NAME")), so the probe anyhow
 compiles fails on both and the version serde, serde_core and zmij read
 sets none of their cfgs. cargo reads no configuration above the crate,
 runs offline and locked with one job, and writes what it prints to
@@ -101,12 +101,12 @@ what the compile reads under the run directory: `include_bytes!`,
 `#[path]`, `.incbin` in `global_asm!` and a static library a `#[link]`
 attribute names still read files there (the fourth review page).
 
-## The mode of the carried program
+## The linker the build names
 
-The pack holds no mode. The runner gives the one program it carries,
-`rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld`, mode 0755 when
-it writes it (`drive/mode.rs`), and fails if that call fails. It is named
-by path, and rustc takes a path as given: it checks neither the mode nor
-`access` with `X_OK`, which the NONOS C library answers EACCES for any
-file that is not a directory
+No program is carried. rust-lld stays out of the pack: a link runs in
+rustc-test, which answers a linker command by its name alone
+([`link_args.rs:23`](drive/link_args.rs#L23 "rust-lld")). rustc takes
+the path of `-Clinker` as given, under the carried sysroot: it checks
+neither that the file is there nor `access` with `X_OK`, which the NONOS
+C library answers EACCES for any file that is not a directory
 ([`fd.c:1746`](../nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
