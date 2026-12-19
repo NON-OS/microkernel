@@ -6,13 +6,11 @@
 //! MAGIC, then for each file a 4-byte little-endian name length, the name,
 //! a 4-byte little-endian size and the bytes, and a name length of 0 at the
 //! end. A name is relative, no part empty, "." or "..". Each is written
-//! under the work directory, unless the same bytes are already there, and
-//! a program is given its execute bits (mode.rs).
+//! under the work directory, unless the same bytes are already there. No
+//! program is carried, so the pack holds no mode.
 
 use std::fs;
 use std::path::Path;
-
-use crate::mode;
 
 const MAGIC: &[u8] = b"NRTPACK1";
 
@@ -67,7 +65,6 @@ pub fn unpack(work: &Path) -> Result<usize, String> {
             fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))?;
             written += 1;
         }
-        mode::set(&path, name)?;
     }
     Ok(written)
 }

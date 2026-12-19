@@ -11,20 +11,20 @@
 #                                               self-contained/ the start
 #                                               files and libc.a of the NONOS
 #                                               C library (musl-root)
-#   lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld   stripped
 #   lib/rustlib/x86_64-nonos-user/lib           std of toolchain/nonos-std and
 #                                               nonos_rt.o, the start object
 #   lib/rustlib/x86_64-nonos-user/target.json   the spec, where rustc finds it
 #
-#   userland/nonos_rustc/carry.sh BUILD NONOS_MUSL OUT NATIVE
+#   userland/nonos_rustc/carry.sh BUILD NONOS_MUSL OUT NATIVE LLD
 # BUILD is the build directory of the bootstrap (its dist/ tarballs).
-# rust-lld is held to nonos-native-check, whose lines go to NATIVE. cargo
-# is not carried: it runs in rustc-test as a library (cargo.md).
+# rust-lld is held to nonos-native-check, whose lines go to NATIVE, and
+# written stripped to LLD. Neither it nor cargo is carried: each runs in
+# rustc-test as a library, which answers a link by its name (link.rs).
 set -euo pipefail
-[ $# -eq 4 ] || { echo "usage: carry.sh BUILD NONOS_MUSL OUT NATIVE" >&2; exit 2; }
+[ $# -eq 5 ] || { echo "usage: carry.sh BUILD NONOS_MUSL OUT NATIVE LLD" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-B="$1" MUSL="$2" OUT="$3" NATIVE="$4"
+B="$1" MUSL="$2" OUT="$3" NATIVE="$4" LLD="$5"
 HOST=x86_64-unknown-linux-musl TARGET=x86_64-nonos-user
 py() { (cd "$ROOT/tools" && python3 -m "$@"); }
 ALL="$OUT.all"
@@ -33,8 +33,8 @@ py nonos_rustc merge "$ALL" "$B"/dist/rustc-nightly-$HOST.tar.* \
 	"$B"/dist/rust-std-nightly-$HOST.tar.* "$B"/dist/rust-std-nightly-$TARGET.tar.* > /dev/null
 lld="lib/rustlib/$HOST/bin/rust-lld"
 bash "$ROOT/tools/nonos-native-check" program x86_64 "$ALL/$lld" "$MUSL" > "$NATIVE"
-mkdir -p "$OUT/lib/rustlib/$HOST/bin" "$OUT/lib/rustlib/$TARGET"
-llvm-strip -o "$OUT/$lld" "$ALL/$lld"
+mkdir -p "$OUT/lib/rustlib/$HOST" "$OUT/lib/rustlib/$TARGET" "$(dirname "$LLD")"
+llvm-strip -o "$LLD" "$ALL/$lld"
 cp -R "$ALL/lib/rustlib/$HOST/lib" "$OUT/lib/rustlib/$HOST/lib"
 cp -R "$ALL/lib/rustlib/$TARGET/lib" "$OUT/lib/rustlib/$TARGET/lib"
 cp "$ROOT/userland/$TARGET.json" "$OUT/lib/rustlib/$TARGET/target.json"

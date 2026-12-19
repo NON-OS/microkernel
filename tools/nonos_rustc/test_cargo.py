@@ -63,6 +63,15 @@ class Cargo(unittest.TestCase):
         self.assertNotIn("cargo-nightly", carry)
         self.assertNotIn('cargo="', (RUSTC / "build.sh").read_text())
 
+    def test_rust_lld_is_written_beside_the_carried_toolchain_not_in_it(self):
+        # ld.lld runs in rustc-test: a carried rust-lld is bytes no NONOS
+        # run reads, in an image bound by the loader span.
+        carry = (RUSTC / "carry.sh").read_text()
+        self.assertIn('llvm-strip -o "$LLD" "$ALL/$lld"', carry)
+        self.assertNotIn('"$OUT/$lld"', carry)
+        self.assertNotIn("/bin", carry[carry.index('mkdir -p "$OUT'):carry.index("llvm-strip")])
+        self.assertIn('"$OUT/rust.native" "$OUT/bin/rust-lld"', (RUSTC / "build.sh").read_text())
+
     def test_the_start_object_is_built_offline_against_the_core_of_the_build(self):
         # A build of core resolves the crates of the library workspace, and
         # the sandbox of the build has no network. x.py built core for the

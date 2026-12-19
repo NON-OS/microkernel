@@ -22,8 +22,8 @@
 # about 30 GB of disk; NONOS_RUSTC_PROOF=1 stops after what proves the
 # recipe (the checked source, the patches, bootstrap.toml checked against
 # the source, the vendored crates, the proc-macro check, test/std_proof.sh).
-# Output: $OUT/rust (the carried toolchain), $OUT/bin/rustc-test and
-# $OUT/sizes.txt, each stripped program against the image bound.
+# Output: $OUT/rust (the carried toolchain), $OUT/bin/rustc-test, rust-lld
+# and $OUT/sizes.txt, each stripped program against the image bound.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -81,7 +81,7 @@ B="$OUT/build"
 	# x.log stays in the sandbox: the steps reached, every error, the tail.
 	grep -nE '^(Building|Assembling|Dist|Uplifting|Copying) |error(\[|:)|^ *--> ' "$OUT/x.log" | tail -80 || true
 	tail -40 "$OUT/x.log"; fail "x.py dist"; }
-bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native"
+bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native" "$OUT/bin/rust-lld"
 
 # rustc-test: the pack of the carried toolchain, the crate and the test
 # files, then the program, by the stage 1 compiler of the build machine for
@@ -119,7 +119,7 @@ bash "$CHECK" program x86_64 "$OUT/rustc-test.full" "$MUSL" > "$OUT/rustc-test.n
 llvm-strip -o "$OUT/bin/rustc-test" "$OUT/rustc-test.full"
 rc=0
 py nonos_rustc size "$ROOT" rustc-test="$OUT/bin/rustc-test" \
-	rust-lld="$OUT/rust/lib/rustlib/x86_64-unknown-linux-musl/bin/rust-lld" > "$OUT/sizes.txt" || rc=$?
+	rust-lld="$OUT/bin/rust-lld" > "$OUT/sizes.txt" || rc=$?
 [ "$rc" = 0 ] || [ "$rc" = 3 ] || fail "sizes not measured"
 cat "$OUT/sizes.txt" "$OUT/rust.native" "$OUT/rustc-test.native"
 [ "$rc" = 0 ] || echo "nonos_rustc: over the image bound: no call loads these (adr/0006-clang-lld-image-bound-rustc.md)"

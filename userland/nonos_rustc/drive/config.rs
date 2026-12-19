@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 /// the carried sysroot holds std for.
 const TARGET: &str = "x86_64-nonos-user";
 /// The triple rustc itself runs as, whose programs (the build scripts of
-/// cargo) are linked by the carried rust-lld with the start files of the
-/// NONOS C library the sysroot holds: NONOS has no cc to link them.
+/// cargo) are linked by ld.lld in rustc-test, named as the rust-lld of the
+/// sysroot, with the start files of the NONOS C library the sysroot holds.
 const HOST: &str = "x86_64-unknown-linux-musl";
 
 #[derive(Clone)]
