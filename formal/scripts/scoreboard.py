@@ -437,7 +437,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--elf", required=True)
     ap.add_argument("--deps", required=True)
-    ap.add_argument("--dwarf-obj", help="rustc's post-LTO object of the same commit, built "
+    ap.add_argument("--dwarf-obj", help="the post-LTO object of rustc, same commit, built "
                     "with debug info and -C save-temps (the linker script discards .debug*)")
     ap.add_argument("--dwarf-image", help="the ELF that build linked from that object; its "
                     "symbols decide which concrete functions survived the link")
@@ -642,7 +642,7 @@ def main():
     L.append(f"- Distinct NØNOS functions (file, name) with an out-of-line symbol: "
              f"**{len(out_of_line)}**")
     if dwarf_own is not None:
-        L.append(f"- Counting inlined copies (DWARF of rustc's post-LTO object, same commit, "
+        L.append(f"- Counting inlined copies (DWARF of the post-LTO object of the rustc, same commit, "
                  f"kept only where the containing function survives the link): "
                  f"**{dwarf_own}** NØNOS functions, {dwarf_total} subprograms in all. "
                  f"The tiers below range over the union, **{own_total}** functions.")
@@ -686,7 +686,7 @@ def main():
              f"dead code here, a derived method the compiler erased, or code of another "
              f"architecture; the list is `proved_not_in_image` in scoreboard.json. "
              f"{sum(1 for p in proved_absent if p['no_caller_in_src'])} of them have no "
-             f"caller anywhere in the kernel's `src/`, in any build (a test outside `src/` may "
+             f"caller anywhere in the kernel `src/`, in any build (a test outside `src/` may "
              f"still call one): kernel code with nothing to run it, to remove.")
     other_arch = [d for d in ext_dead if d["file"] and re.match(
         r"src/arch/(aarch64|riscv64)/|src/arch/paging/descriptor/(aarch64|unsupported)", d["file"])]
