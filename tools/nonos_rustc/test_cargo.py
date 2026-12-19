@@ -65,12 +65,15 @@ class Cargo(unittest.TestCase):
 
     def test_the_start_object_is_built_offline_against_the_core_of_the_build(self):
         # A build of core resolves the crates of the library workspace, and
-        # the sandbox of the build has no network.
+        # the sandbox of the build has no network. x.py built core for the
+        # target by name, which a target given as a path refuses (E0461).
         carry = (RUSTC / "carry.sh").read_text()
         self.assertNotIn("-Zbuild-std", carry)
-        built = carry.index('"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2021')
+        built = carry.index('"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" -Zunstable-options')
         self.assertLess(carry.index('"$B"/dist/rust-std-nightly-$TARGET.tar.*'), built)
-        self.assertIn('--sysroot "$ALL"', carry[built:carry.index('rm -rf "$ALL"')])
+        self.assertLess(carry.index('cp "$ROOT/userland/$TARGET.json" "$ALL/lib/rustlib/$TARGET/target.json"'), built)
+        line = carry[built:carry.index('rm -rf "$ALL"')]
+        self.assertIn('--sysroot "$ALL" --target "$TARGET" \\', line)
         self.assertIn('"$ROOT/toolchain/nonos-rt/src/lib.rs" --emit "obj=', carry[built:])
 
     def test_patch_0005_routes_both_probes_to_the_hook(self):
