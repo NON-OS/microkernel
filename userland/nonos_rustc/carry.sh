@@ -38,9 +38,12 @@ llvm-strip -o "$OUT/$lld" "$ALL/$lld"
 cp -R "$ALL/lib/rustlib/$HOST/lib" "$OUT/lib/rustlib/$HOST/lib"
 cp -R "$ALL/lib/rustlib/$TARGET/lib" "$OUT/lib/rustlib/$TARGET/lib"
 cp "$ROOT/userland/$TARGET.json" "$OUT/lib/rustlib/$TARGET/target.json"
-# The start object every program of the NONOS user target links, built as
-# toolchain/nonos-pack.sh builds it.
-cargo rustc -q --manifest-path "$ROOT/toolchain/nonos-rt/Cargo.toml" --release --target "$ROOT/userland/$TARGET.json" \
-	--target-dir "$OUT.rt" -Zbuild-std=core -- --emit "obj=$OUT/lib/rustlib/$TARGET/lib/nonos_rt.o"
-rm -rf "$ALL" "$OUT.rt"
+# The start object every program of the NONOS user target links, the code
+# toolchain/nonos-pack.sh builds, by the compiler of this build against the
+# core it built for the target: a build of core would resolve the crates of
+# the library workspace, and the build has no network.
+"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2021 --crate-type lib --crate-name nonos_rt \
+	-Copt-level=3 -Ccodegen-units=1 --sysroot "$ALL" --target "$ROOT/userland/$TARGET.json" \
+	"$ROOT/toolchain/nonos-rt/src/lib.rs" --emit "obj=$OUT/lib/rustlib/$TARGET/lib/nonos_rt.o"
+rm -rf "$ALL"
 echo "carry.sh: $OUT, $(find "$OUT" -type f | wc -l) files"
