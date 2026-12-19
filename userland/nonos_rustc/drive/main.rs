@@ -40,6 +40,7 @@ mod run;
 mod runner;
 mod steps;
 mod streams;
+mod unpack;
 mod vendor;
 
 use std::process::ExitCode;

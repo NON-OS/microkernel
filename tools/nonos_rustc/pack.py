@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The files rustc-test carries, as one pack in the format of
-nonos_ruby.pack (drive/pack.rs writes it out):
+nonos_ruby.pack, gzipped with no name and no time in its header
+(drive/pack.rs inflates and writes it out):
 
     python3 -m nonos_rustc.pack OUT [--toolchain DIR] --crate DIR --test DIR
 
@@ -27,6 +28,7 @@ The Linux reference (test/host.sh) carries no toolchain. Names are sorted,
 so the same inputs give the same pack."""
 
 import argparse
+import gzip
 import os
 import sys
 
@@ -75,8 +77,8 @@ def main(argv=None):
     ap.add_argument("--test", required=True)
     a = ap.parse_args(argv)
     chosen = files(a.toolchain, a.crate, a.test)
-    with open(a.out, "wb") as f:
-        f.write(pack(chosen))
+    with open(a.out, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as z:
+        z.write(pack(chosen))
     print(f"{a.out}: {len(chosen)} files")
     return 0
 
