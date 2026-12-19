@@ -246,6 +246,9 @@ import Formal
 #print axioms Formal.Agora.window_peer
 #print axioms Formal.Agora.fresh_all
 #print axioms Formal.Agora.fresh_peer
+#print axioms Formal.Mesh.admitted_on_link
+#print axioms Formal.Mesh.admit_keeps_peer
+#print axioms Formal.Mesh.one_peer
 #print axioms Formal.Receipt.step_inj
 #print axioms Formal.Receipt.chain_binds
 #print axioms Formal.Receipt.a_receipt_frames
