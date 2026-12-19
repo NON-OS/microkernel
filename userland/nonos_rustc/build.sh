@@ -87,7 +87,7 @@ bash "$HERE/carry.sh" "$B" "$MUSL" "$OUT/rust" "$OUT/rust.native" "$OUT/bin/rust
 # files, then the program, by the stage 1 compiler of the build machine for
 # the host triple against the stage 2 rlibs and the cargo of the bootstrap,
 # linked as rustc is.
-py nonos_rustc.pack "$OUT/rustc-test.pack" --toolchain "$OUT/rust" --crate "$CRATE" --test "$HERE/test"
+py nonos_rustc.pack "$OUT/rustc-test.pack" --toolchain "$OUT/rust" --crate "$CRATE" --test "$HERE/test" --for-nonos "$ROOT"
 DEV="$OUT/dev"
 py nonos_rustc merge "$DEV" "$B"/dist/rust-std-*-x86_64-unknown-linux-musl.tar.* "$B"/dist/rustc-dev-*-x86_64-unknown-linux-musl.tar.* > /dev/null
 mkdir -p "$OUT/bin"
