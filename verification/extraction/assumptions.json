@@ -41400,6 +41400,50 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpectrePolicy.a_switch_between_processes_takes_the_barrier",
+  "file": "NonosExtraction/SpectrePolicyRefinement.lean",
+  "area": "Spectre",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpectrePolicy.a_switch_within_a_process_takes_none",
+  "file": "NonosExtraction/SpectrePolicyRefinement.lean",
+  "area": "Spectre",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpectrePolicy.barrier_on_switch_is_a_group_change",
+  "file": "NonosExtraction/SpectrePolicyRefinement.lean",
+  "area": "Spectre",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpectrePolicy.rewrite_on_entry_is_ibrs_without_enhanced",
+  "file": "NonosExtraction/SpectrePolicyRefinement.lean",
+  "area": "Spectre",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SratWords.u32_at_inside",
   "file": "NonosExtraction/SratWordsRefinement.lean",
   "area": "Srat",
