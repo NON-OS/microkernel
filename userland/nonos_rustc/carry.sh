@@ -41,9 +41,12 @@ cp "$ROOT/userland/$TARGET.json" "$OUT/lib/rustlib/$TARGET/target.json"
 # The start object every program of the NONOS user target links, the code
 # toolchain/nonos-pack.sh builds, by the compiler of this build against the
 # core it built for the target: a build of core would resolve the crates of
-# the library workspace, and the build has no network.
-"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2021 --crate-type lib --crate-name nonos_rt \
-	-Copt-level=3 -Ccodegen-units=1 --sysroot "$ALL" --target "$ROOT/userland/$TARGET.json" \
+# the library workspace, and the build has no network. The target is named,
+# found in the sysroot, as x.py named it and rustc on NONOS names it: core
+# built for a named target is refused by a target given as a path (E0461).
+cp "$ROOT/userland/$TARGET.json" "$ALL/lib/rustlib/$TARGET/target.json"
+"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" -Zunstable-options --edition 2021 --crate-type lib \
+	--crate-name nonos_rt -Copt-level=3 -Ccodegen-units=1 --sysroot "$ALL" --target "$TARGET" \
 	"$ROOT/toolchain/nonos-rt/src/lib.rs" --emit "obj=$OUT/lib/rustlib/$TARGET/lib/nonos_rt.o"
 rm -rf "$ALL"
 echo "carry.sh: $OUT, $(find "$OUT" -type f | wc -l) files"
