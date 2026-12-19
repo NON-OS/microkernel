@@ -37399,6 +37399,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PointCanon.below_p_loop_spec",
+  "file": "NonosExtraction/PointCanonRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointCanon.below_p_refines",
+  "file": "NonosExtraction/PointCanonRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointCanon.below_p_spec",
+  "file": "NonosExtraction/PointCanonRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PolicyLibRefinement.is_wx_violation_never_fails",
   "file": "NonosExtraction/PolicyLibRefinement.lean",
   "area": "Policy",
