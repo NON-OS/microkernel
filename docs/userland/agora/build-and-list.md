@@ -38,7 +38,7 @@ The Terminal command has six subcommands ([`userland/capsule_terminal/src/comman
 | `nonos dev run NAME [ARGS...]` | starts what the build made | [`userland/capsule_terminal/src/command/builtin/dev/start.rs:41`](../../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L41 "start") |
 | `nonos dev grant NAME PHRASE` | asks for one capability the manifest may ask for; the kernel writes a code to the console, which the Terminal cannot read | [grant](../../../userland/capsule_terminal/src/command/builtin/dev/grant.rs#L33 "grant") |
 | `nonos dev confirm CODE` | the six digits typed back grant it; a wrong code grants nothing and the kernel logs it | [confirm](../../../userland/capsule_terminal/src/command/builtin/dev/confirm.rs#L35 "mk_dev_grant_confirm") |
-| `nonos dev publish NAME [DESCRIPTION]` | proposes the listing to the keyring and waits for the answer | [`userland/capsule_terminal/src/command/builtin/dev/publish.rs:44`](../../../userland/capsule_terminal/src/command/builtin/dev/publish.rs#L44 "prepare") |
+| `nonos dev publish NAME [DESCRIPTION]` | proposes the listing to the keyring and waits for the answer; a program its trailer does not fold for is refused first ([`publish_read.rs:85`](../../../userland/capsule_terminal/src/command/builtin/dev/publish_read.rs#L85 "proves")) | [`userland/capsule_terminal/src/command/builtin/dev/publish.rs:44`](../../../userland/capsule_terminal/src/command/builtin/dev/publish.rs#L44 "prepare") |
 
 ## The developer key
 

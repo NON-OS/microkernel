@@ -44,3 +44,10 @@ pub fn folds(
         false => Err(Refused::NoFold),
     }
 }
+
+/// Whether `trailer` folds to `root` for `program` itself. A publisher
+/// checks its own build with it before it asks anything: the listing names
+/// the hash of the program, and nothing else on that path reads it.
+pub fn proves(program: &[u8], caps: u64, root: &[u8; 32], trailer: &[u8]) -> Result<(), Refused> {
+    folds(blake3::hash(program).as_bytes(), caps, root, trailer)
+}

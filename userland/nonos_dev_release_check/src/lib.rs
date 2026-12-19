@@ -32,7 +32,7 @@ mod release;
 mod say;
 
 pub use check::{check, Checked};
-pub use fold::{APP_SLOT, EPOCH};
+pub use fold::{proves, APP_SLOT, EPOCH};
 pub use listed::{listed, Listed};
 pub use refused::Refused;
 pub use release::{caps_of, Release, ANCHOR_RECEIPT, ANCHOR_ROOT};

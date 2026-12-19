@@ -20,7 +20,7 @@
 
 pub mod support;
 
-use nonos_dev_release_check::Refused;
+use nonos_dev_release_check::{proves, Refused};
 use support::{anchors, app, refused, with_trailer, OTHER, PROGRAM};
 
 #[test]
@@ -64,4 +64,12 @@ fn a_trailer_at_another_slot_is_refused() {
     *t.last_mut().unwrap() = 1;
     with_trailer(&mut a, t);
     refused(&a, Refused::NotAppSlot, 5);
+}
+
+#[test]
+fn a_build_proves_its_own_program_and_no_other() {
+    let a = app(PROGRAM);
+    assert_eq!(proves(PROGRAM, a.required, &a.root, &a.trailer), Ok(()));
+    assert_eq!(proves(OTHER, a.required, &a.root, &a.trailer), Err(Refused::NoFold));
+    assert_eq!(proves(&a.trailer, a.required, &a.root, &a.trailer), Err(Refused::NoFold));
 }
