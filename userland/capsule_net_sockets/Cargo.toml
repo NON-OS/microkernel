@@ -43,3 +43,5 @@ strip = true
 # Direct, the route that leaves in the clear (nonos_route_choice): development
 # and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
 direct-route = ["nonos_route_choice/direct-route", "nonos_route_link/direct-route"]
+# The local test chain (nonos_route_link devnet.rs): development images alone.
+devnet = ["nonos_route_link/devnet"]

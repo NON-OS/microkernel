@@ -26,6 +26,8 @@ pub const DEVNET_RPC_HOST: &str = "rpc.devnet.nonos.test";
 /// --dev-chain (tools/nonos_qemu/dev_chain.py) carries each connection to
 /// port 443 here to the local node on the host, at the port the lane names.
 pub const DEVNET_RPC_AT: &str = "10.0.2.100";
+/// The port that name is dialled at, the one port the boot lane forwards.
+pub const DEVNET_RPC_PORT: u16 = 443;
 
 /// Whether `host` is exactly the RPC name of the local chain.
 pub fn is_devnet_rpc(host: &str) -> bool {
@@ -39,4 +41,13 @@ pub fn dial_at(host: &str) -> &str {
     } else {
         host
     }
+}
+
+/// Whether a stream to `ip` and `port` is one to the RPC of the local chain.
+/// A client dials that name directly whatever network was chosen
+/// (rpc_route.rs), so net.sockets lets exactly this address and port leave
+/// directly too; a devnet build of it alone asks.
+pub fn is_devnet_rpc_at(ip: [u8; 4], port: u16) -> bool {
+    let at = DEVNET_RPC_AT.split('.').map(|o| o.parse::<u8>().ok());
+    port == DEVNET_RPC_PORT && at.eq(ip.iter().map(|b| Some(*b)))
 }

@@ -52,6 +52,8 @@ mod bind_stream_tests;
 #[cfg(test)]
 mod bind_tests;
 #[cfg(test)]
+mod connect_ask_tests;
+#[cfg(test)]
 mod connect_route_tests;
 #[cfg(test)]
 mod envelope_tests;
