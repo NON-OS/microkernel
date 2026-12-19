@@ -41,6 +41,11 @@ pub fn back(heap: u64) -> bool {
     if p.is_null() {
         return false;
     }
+    // A block nothing writes lets the compiler drop the allocation and its
+    // free as a pair, and then no memory is mapped: a volatile store is a
+    // use it must keep.
+    // SAFETY: `p` is a live block of `size` bytes, at least one.
+    unsafe { core::ptr::write_volatile(p, 0) };
     // SAFETY: `p` came from `alloc` with `layout` just now and nothing else
     // holds it.
     unsafe { dealloc(p, layout) };
