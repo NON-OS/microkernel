@@ -87,6 +87,14 @@ class LinkInProcess(unittest.TestCase):
         added = patch.index('+            .define("LLVM_DIR", &llvm_cmake_dir)')
         self.assertLess(added, patch.index('             .define("LLVM_CMAKE_DIR", llvm_cmake_dir)'))
 
+    def test_the_compiler_crates_take_a_metadata_cargo_does_not(self):
+        # Run 8 of the build: once_cell and memchr of rustc_driver and of
+        # cargo under one crate id, refused as colliding in rustc-test.
+        patch = (RUSTC / "patches/0007-compiler-crates-apart-from-cargo-for-one-host.patch").read_text()
+        added = patch.index('+            Mode::Rustc => metadata.push_str("rustc"),')
+        self.assertLess(patch.index('             Mode::ToolRustcPrivate => metadata.push_str("tool-rustc"),'), added)
+        self.assertLess(added, patch.index("             _ => {}"))
+
     def test_a_failed_build_shows_the_step_the_error_and_where(self):
         build = (RUSTC / "build.sh").read_text()
         failed = build[build.index('> "$OUT/x.log" 2>&1 || {'):build.index('fail "x.py dist"')]
