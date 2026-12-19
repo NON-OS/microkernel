@@ -66,6 +66,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Crypto/MlDsaVerify/Z.lean` | 3 | model | `third_party/pqclean/crypto_sign/ml-dsa-65/clean/poly.c` | the code computes what the model does; checked by the differential (a test) (`scripts/mldsa_diff.sh`) |
 | `Formal/Headline.lean` | 10 | model | `src/capabilities/token/types/authority_admin.rs`, `src/capabilities/token/types/authority_broker.rs`, `src/capabilities/types/defs.rs`, ... | the code computes what the model does; assumed, not checked |
 | `Formal/Mesh/Door.lean` | 3 | model | `link.rs`, `userland/tide_mesh/src/link.rs` | the code computes what the model does; checked by the differential (a test) (`scripts/door_diff.sh`) |
+| `Formal/Mesh/Pair.lean` | 7 | model | `commit.rs`, `types.rs`, `userland/tide_mesh/src/shows.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Anon.lean` | 7 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Nox/AttestSlot.lean` | 5 | model | `nonos-attest-path/src/v5/path.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/BondCover.lean` | 5 | model | `nox/vyper/src/NoxMachineBond.vy`, `nox_flow.vy` | the code computes what the model does; assumed, not checked |
