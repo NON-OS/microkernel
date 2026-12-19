@@ -40,7 +40,7 @@ flowchart LR
 
 | Language | In the tree | How it runs | Capsule | Row, status, numbers |
 |---|---|---|---|---|
-| Rust std | `toolchain/nonos-std`, `toolchain/nonos-sysroot` | native, nonos-std | `std-tests`, dev ([`Capsule.mk:10`](../../../userland/capsule_std_tests/Capsule.mk#L10 "CAPSULE_SLUG")) | O-R1 built; A1 failing: 498 of 504 booted, 511 of 512 on Linux |
+| Rust std | `toolchain/nonos-std`, `toolchain/nonos-sysroot` | native, nonos-std | `std-tests`, dev ([`Capsule.mk:10`](../../../userland/capsule_std_tests/Capsule.mk#L10 "CAPSULE_SLUG")) | O-R1 passed; A1 passed: 502 of 504 booted, 0 failed, 511 of 512 on Linux |
 | rustc and cargo | `userland/nonos_rustc` | native, NONOS C library | `rustc-test`, dev ([`Capsule.mk:17`](../../../userland/capsule_rustc_test/Capsule.mk#L17 "CAPSULE_SLUG")) | O-R9 open; not run on NONOS |
 | rustc and cargo for `nonos dev build` | `tools/nonos_rust_musl`, packed to `/pkg` | Linux personality | none | A4.2 open |
 | C | `userland/nonos_musl` (musl 1.2.6), `userland/libc` | native, NONOS C library | `libc-test` ([`Capsule.mk:13`](../../../userland/capsule_libc_test/Capsule.mk#L13 "CAPSULE_SLUG")); `sh`, dev ([`Capsule.mk:12`](../../../userland/capsule_sh/Capsule.mk#L12 "CAPSULE_SLUG")) | O-R2 open; booted: total 343, pass 305, fail 27 (Linux: pass 316, fail 19) |
@@ -84,7 +84,7 @@ Missing: none of the languages the 0.9.4 rows name. No row of the table is passe
 
 ## Status and limits
 
-- **A1** failing (498 of 504 booted). **A1.1** open: an exact copy of an admitted program admitted by its measurement.
+- **A1** passed (502 of 504 booted, 0 failed). **A1.1** open: an exact copy of an admitted program admitted by its measurement.
 - **A2.1** built (part): native runtimes. **A2.2** open: native compilers. **A3** built (part): every runtime on aarch64.
 - **O-R1** built; **O-R2** to **O-R14** open, with the numbers in the table. O-R2 lists its stated divergences: no vfork, no named semaphores, no signal from another thread or process.
 - rustc, cargo, clang and lld are cross builds whose full build is a job of the build runner; nothing of them has run on NONOS. Node.js has libuv and its test runner built, and no node.

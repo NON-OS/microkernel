@@ -27,7 +27,7 @@ Every runtime below but Node.js has the status **built**: its build script, its 
 |---|---|---|---|---|---|
 | [C](c-and-cpp.md) | `userland/nonos_musl`, musl 1.2.6 | built | O-R2: libc-test on a development image, failures listed, row open | `userland/nonos_musl/build.sh [out-dir [arch]]` | `libc-test` |
 | [C++](c-and-cpp.md) | `userland/nonos_libcxx`, LLVM 21.1.8 | built | none (O-R3) | `userland/nonos_libcxx/build.sh [out-dir [arch]]` | `libcxx-test`, development only |
-| [Rust](rust.md) | `toolchain/nonos-std` | built | O-R1: 498 of 504 std tests on a booted image | `toolchain/nonos-pack.sh <crate-dir>` | `std-tests`, development only; std capsules of the image |
+| [Rust](rust.md) | `toolchain/nonos-std` | passed | O-R1: 502 of 504 std tests on a booted image, 0 failed | `toolchain/nonos-pack.sh <crate-dir>` | `std-tests`, development only; std capsules of the image |
 | [Zig](zig.md) | `userland/nonos_zig`, Zig 0.17.1 | built | none (O-R8) | `userland/nonos_zig/build.sh [out-dir [arch]]` | `zig-test`, `zig-std`, development only |
 | [Python](python.md) | `userland/nonos_cpython`, CPython 3.14 | built | none (O-R5) | `userland/nonos_cpython/build.sh [out-dir [arch]]` | `cpython` |
 | [Go](go.md) | `userland/nonos_go`, Go 1.27.4 | built | O-R4: a partial run of `go test std`, row open | `userland/nonos_go/build.sh [out-dir [arch...]]` | `go-std`, `go-tests`, `go-proof`, development only |
