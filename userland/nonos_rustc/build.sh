@@ -105,7 +105,7 @@ TOOLS=("$B"/x86_64-unknown-linux-gnu/stage*-tools/x86_64-unknown-linux-musl/rele
 RLIBS=("$B"/x86_64-unknown-linux-gnu/stage*-rustc/x86_64-unknown-linux-musl/release/deps)
 [ "${#TOOLS[@]}${#RLIBS[@]}" = 11 ] && [ -d "${TOOLS[0]}" ] && [ -d "${RLIBS[0]}" ] ||
 	fail "not one deps directory of cargo and of rustc in $B"
-for c in "${TOOLS[0]}:cargo" "${TOOLS[0]}:cargo_util" "${RLIBS[0]}:rustc_driver"; do
+for c in "${TOOLS[0]}:cargo" "${TOOLS[0]}:cargo_util" "${TOOLS[0]}:flate2" "${RLIBS[0]}:rustc_driver"; do
 	r=("${c%:*}/lib${c##*:}"-*.rlib)
 	[ "${#r[@]}" = 1 ] && [ -f "${r[0]}" ] || fail "not one lib${c##*:} in ${c%:*}"
 	LINK+=(--extern "${c##*:}=${r[0]}")

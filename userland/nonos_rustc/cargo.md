@@ -38,7 +38,7 @@ for build-std, whose probe is a child
 A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
 On Linux rustc-test answers `--version` alone, as rustc would, and gives
 anything else started under cargo a refusal
-([`main.rs:59`](drive/main.rs#L59 "CARGO_PKG_NAME")), so the probe anyhow
+([`main.rs:60`](drive/main.rs#L60 "CARGO_PKG_NAME")), so the probe anyhow
 compiles fails on both and the version serde, serde_core and zmij read
 sets none of their cfgs. cargo reads no configuration above the crate,
 runs offline and locked with one job, and writes what it prints to
