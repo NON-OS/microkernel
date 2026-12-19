@@ -60,6 +60,7 @@ mod gate_timed;
 mod gate_timed_spec;
 #[cfg(feature = "gate")]
 mod gate_train;
+mod heap_back;
 mod heap_steps;
 mod host;
 #[cfg(target_arch = "aarch64")]
