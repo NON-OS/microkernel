@@ -99,15 +99,19 @@ llvm-ar rcs "$OUT/librustc_test_lld.a" "$OUT/lld.o"
 LINK=(--cfg link_in_process -L "native=$OUT" -l static=rustc_test_lld -L "native=$H/lld/lib" -l static=lldELF
 	-l static=lldCommon -L "native=$H/llvm/lib")
 for a in "$H"/llvm/lib/libLLVM*.a; do a="${a##*/lib}"; LINK+=(-l "static=${a%.a}"); done
-# cargo of the bootstrap as a library, so cargo runs in rustc-test (drive/cargo_lib.rs).
+# cargo and rustc_driver of the bootstrap as libraries (drive/cargo_lib.rs). Their proc
+# macros are built for the build machine alone, in the release/deps above each.
 TOOLS=("$B"/x86_64-unknown-linux-gnu/stage*-tools/x86_64-unknown-linux-musl/release/deps)
-[ "${#TOOLS[@]}" = 1 ] && [ -d "${TOOLS[0]}" ] || fail "not one tools directory of cargo in $B"
-for c in cargo cargo_util; do
-	r=("${TOOLS[0]}/lib$c"-*.rlib)
-	[ "${#r[@]}" = 1 ] && [ -f "${r[0]}" ] || fail "not one lib$c in ${TOOLS[0]}"
-	LINK+=(--extern "$c=${r[0]}")
+RLIBS=("$B"/x86_64-unknown-linux-gnu/stage*-rustc/x86_64-unknown-linux-musl/release/deps)
+[ "${#TOOLS[@]}${#RLIBS[@]}" = 11 ] && [ -d "${TOOLS[0]}" ] && [ -d "${RLIBS[0]}" ] ||
+	fail "not one deps directory of cargo and of rustc in $B"
+for c in "${TOOLS[0]}:cargo" "${TOOLS[0]}:cargo_util" "${RLIBS[0]}:rustc_driver"; do
+	r=("${c%:*}/lib${c##*:}"-*.rlib)
+	[ "${#r[@]}" = 1 ] && [ -f "${r[0]}" ] || fail "not one lib${c##*:} in ${c%:*}"
+	LINK+=(--extern "${c##*:}=${r[0]}")
 done
-LINK+=(-L "dependency=${TOOLS[0]}")
+LINK+=(-L "dependency=${TOOLS[0]}" -L "dependency=${TOOLS[0]%/*/release/deps}/release/deps"
+	-L "dependency=${RLIBS[0]%/*/release/deps}/release/deps")
 RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2024 -O \
 	--sysroot "$DEV" --target x86_64-unknown-linux-musl -Ctarget-feature=+crt-static -Clinker="$LIBCXX/nonos-c++" \
 	-Clink-self-contained=no "${LINK[@]}" "$HERE/drive/main.rs" -o "$OUT/rustc-test.full"
