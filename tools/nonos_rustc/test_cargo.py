@@ -63,6 +63,16 @@ class Cargo(unittest.TestCase):
         self.assertNotIn("cargo-nightly", carry)
         self.assertNotIn('cargo="', (RUSTC / "build.sh").read_text())
 
+    def test_the_start_object_is_built_offline_against_the_core_of_the_build(self):
+        # A build of core resolves the crates of the library workspace, and
+        # the sandbox of the build has no network.
+        carry = (RUSTC / "carry.sh").read_text()
+        self.assertNotIn("-Zbuild-std", carry)
+        built = carry.index('"$B/x86_64-unknown-linux-gnu/stage1/bin/rustc" --edition 2021')
+        self.assertLess(carry.index('"$B"/dist/rust-std-nightly-$TARGET.tar.*'), built)
+        self.assertIn('--sysroot "$ALL"', carry[built:carry.index('rm -rf "$ALL"')])
+        self.assertIn('"$ROOT/toolchain/nonos-rt/src/lib.rs" --emit "obj=', carry[built:])
+
     def test_patch_0005_routes_both_probes_to_the_hook(self):
         patch = PATCH.read_text()
         self.assertIn("-            let output = cmd.output()?;\n+            let output = probe_output(cmd)?;", patch)
