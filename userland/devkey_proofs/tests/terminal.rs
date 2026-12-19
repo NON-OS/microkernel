@@ -20,7 +20,8 @@
 //! the line says the listing is for this machine only. The sealed index is
 //! kept beside the quoted receipt, and an import hands that file alone to
 //! the market as a listing of this machine. A program its trailer does not
-//! prove is refused when the build is read, before any key or quote.
+//! prove is refused when the build is read, before any key or quote, and
+//! the receipt quoted is always the one of the build.
 
 const DIR: &str = "../../capsule_terminal/src/command/builtin/dev/";
 const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish.rs");
@@ -88,4 +89,13 @@ fn a_program_its_trailer_does_not_prove_is_refused_before_anything_is_asked() {
     let read = at(PUBLISH, "super::publish_read::read(state, name)");
     assert!(read < at(PUBLISH, "super::devkey::public_key(&r.manifest.name)"));
     assert!(read < at(PUBLISH, "super::publish_quote::ask(state, &r, name)"));
+}
+
+#[test]
+fn the_receipt_quoted_is_the_one_of_the_build_even_after_a_publish() {
+    let built = at(READ, "let receipt = nonos_dev::built_receipt(&receipt).ok_or_else(|| {");
+    assert!(
+        built
+            < at(READ, "Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })")
+    );
 }

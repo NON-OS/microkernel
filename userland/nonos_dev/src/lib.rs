@@ -46,7 +46,7 @@ pub use kept::{judge, NotKept, NO_LOCAL_SIGN};
 pub use lang::Language;
 pub use local::{beyond_local, local_tag, tag_bits, LOCAL_CEILING};
 pub use manifest::{parse, Manifest, MAX_MANIFEST, NAME_MAX};
-pub use receipt::{receipt, Made, KIND_LOCAL};
+pub use receipt::{built_receipt, receipt, Made, KIND_LOCAL};
 pub use recipe::{Recipe, Unwritten, MAX_TEXT, RECIPE_DOMAIN};
 pub use refused::{Refused, Why};
 pub use start::{run_refused, start_blob, ARGV_MAX};

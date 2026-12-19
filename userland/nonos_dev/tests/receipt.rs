@@ -18,7 +18,7 @@
 //! its sources and its trailer, every step a build can fill passes the
 //! checker, and the checker refuses it at the quote, by name.
 
-use nonos_dev::{receipt, Made, KIND_LOCAL, TREE_DOMAIN};
+use nonos_dev::{built_receipt, receipt, Made, KIND_LOCAL, TREE_DOMAIN};
 use nonos_receipt::{Bundle, File, Link, Receipt};
 use nonos_receipt_check::{admit, check, tree_hash, Mode, Refused, Status};
 
@@ -90,4 +90,14 @@ const WRITTEN: &str = "a06cc735f7d79cd8b93557f1eb30e8a4b81bcf17dd10d20c15c5e9703
 fn the_receipt_is_the_bytes_it_was() {
     let bytes = receipt(&made()).expect("a receipt");
     assert_eq!(blake3::hash(&bytes).to_hex().as_str(), WRITTEN);
+}
+
+#[test]
+fn a_published_receipt_gives_back_the_receipt_of_its_build() {
+    let built = receipt(&made()).expect("a receipt");
+    assert_eq!(built_receipt(&built).as_deref(), Some(built.as_slice()));
+    let published = nonos_receipt::quoted(&built, b"a publish document").expect("quoted");
+    assert_ne!(published, built);
+    assert_eq!(built_receipt(&published), Some(built));
+    assert_eq!(built_receipt(b"not a receipt"), None);
 }

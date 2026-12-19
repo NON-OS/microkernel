@@ -16,7 +16,9 @@
 //! What `nonos dev publish` reads of a built app: its manifest, as text and
 //! as nonos dev holds it, the program, its start tag and the recipe
 //! digest, the trailer, root and receipt, each refusal said as the command
-//! line. The program must be the one its trailer folds to the root for.
+//! line. The program must be the one its trailer folds to the root for,
+//! and the receipt is read as its build wrote it, so one build is
+//! published again after its receipt was quoted.
 
 use alloc::format;
 use alloc::string::String;
@@ -75,6 +77,9 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     };
     let recipe = recipe(&hex).ok_or_else(|| {
         format!("nonos dev publish: {name}/out/{name}.recipe does not read; build it again")
+    })?;
+    let receipt = nonos_dev::built_receipt(&receipt).ok_or_else(|| {
+        format!("nonos dev publish: {name}/out/{name}.receipt does not read; build it again")
     })?;
     let root = <[u8; 32]>::try_from(root.as_slice()).map_err(|_| {
         format!("nonos dev publish: {name}/out/{name}.root does not read; build it again")
