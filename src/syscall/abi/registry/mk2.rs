@@ -46,6 +46,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MDCL", SyscallNumber::MkDeviceClaim, "MkDeviceClaim"),
     e(b"MDRL", SyscallNumber::MkDeviceRelease, "MkDeviceRelease"),
     e(b"MBFB", SyscallNumber::MkBootFramebuffer, "MkBootFramebuffer"),
+    e(b"MCBD", SyscallNumber::MkConsentBand, "MkConsentBand"),
     e(b"MMMP", SyscallNumber::MkMmioMap, "MkMmioMap"),
     e(b"MMUM", SyscallNumber::MkMmioUnmap, "MkMmioUnmap"),
     e(b"MIRB", SyscallNumber::MkIrqBind, "MkIrqBind"),

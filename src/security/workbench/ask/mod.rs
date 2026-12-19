@@ -22,7 +22,9 @@
 //! the own wording of the kernel for what it holds, and what is applied is
 //! what it holds, to the workbench as it stood when asked, so the asker
 //! cannot show one change and apply another. The code is never written
-//! anywhere but the strip: not to serial, the log tail, or any process.
+//! anywhere but the strip: not to serial, the log tail, or any process but
+//! the driver holding the screen once a GPU driver has taken it
+//! (driver_band.rs).
 //!
 //! Only the keyboard drivers the kernel spawns type the answer, each known
 //! by the `driver.` endpoint its spawn site declares (baked_names.rs), and
@@ -42,6 +44,7 @@
 mod apply;
 mod asking;
 mod describe;
+mod driver_band;
 mod enrol;
 pub mod enrol_words;
 mod keys;
@@ -55,6 +58,7 @@ mod widening;
 
 pub use apply::{apply, apply_publish, withdraw};
 pub use asking::ask;
+pub(crate) use driver_band::{hand, Band};
 pub use enrol::apply_enrol;
 pub use keys::takes;
 pub use publish::{app_named, MAX_APP};

@@ -23,6 +23,7 @@ pub(super) const ASK: &str = concat!(
     include_str!("../../../../src/security/workbench/ask/apply.rs"),
     include_str!("../../../../src/security/workbench/ask/asking.rs"),
     include_str!("../../../../src/security/workbench/ask/describe.rs"),
+    include_str!("../../../../src/security/workbench/ask/driver_band.rs"),
     include_str!("../../../../src/security/workbench/ask/enrol.rs"),
     include_str!("../../../../src/security/workbench/ask/keys.rs"),
     include_str!("../../../../src/security/workbench/ask/lifecycle.rs"),

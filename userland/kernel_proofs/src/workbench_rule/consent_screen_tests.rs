@@ -66,13 +66,18 @@ fn nothing_reads_the_framebuffer_back_to_a_process() {
         "[(out_w, fb.width), (out_h, fb.height), (out_mm, mm), (out_why, 0)]"
     );
     // A capsule that maps the boot framebuffer holds it first, and while
-    // it is held the kernel draws nothing, so no ask is shown there.
+    // it is held the kernel draws nothing, so no ask is shown there; past a
+    // GPU takeover the ask stands only for the driver holding the screen.
     let hold = include_str!("../../../../src/hardware/broker/bootfb/hold.rs");
     let admitted = code(hold);
     let held = admitted.find("set_held(true)").unwrap();
     let blank = admitted.find("leave_no_code()").unwrap();
     assert!(held < blank);
-    assert!(code(ASK).contains("let Some(fb) = framebuffer::drawable() else {\n        return Err(AskError::NoTrustedDisplay);"));
+    assert!(code(ASK).contains(
+        "if !first_show(&describe(&p), &p) {\n        return Err(AskError::NoTrustedDisplay);"
+    ));
+    assert!(code(ASK)
+        .contains("let Some(fb) = framebuffer::drawable() else {\n        return carries(line);"));
 }
 
 #[test]

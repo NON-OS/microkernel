@@ -63,6 +63,9 @@ pub(super) struct Asks {
     pub(super) keyboards: [u32; KEYBOARDS.len()],
     /// The strip has been shown since the compositor last drew its rows.
     pub(super) restore: bool,
+    /// The band was handed to the driver holding the screen and not yet
+    /// taken back (band.rs).
+    pub(super) handed: bool,
 }
 
 pub(super) static ASKS: Mutex<Asks> = Mutex::new(Asks {
@@ -72,6 +75,7 @@ pub(super) static ASKS: Mutex<Asks> = Mutex::new(Asks {
     not_before_ms: 0,
     keyboards: [0; KEYBOARDS.len()],
     restore: false,
+    handed: false,
 });
 
 /// A code is shown. Kept beside the lock so every key event is not made to

@@ -212,6 +212,7 @@ MDLS = 0x534C444D
 MDCL = 0x4C43444D
 MDRL = 0x4C52444D
 MBFB = 0x4246424D
+MCBD = 0x4442434D
 MNNO = 0x4F4E4E4D
 MNDS = 0x53444E4D
 MDNN = 0x4E4E444D
@@ -554,6 +555,14 @@ ret  = {type="i64"}
 nr   = 0x4246424D
 caps = ["Mmio"]
 args = [{name="device_id",type="u64",dir="in"},{name="out",type="u8*",dir="out"},{name="out_len",type="usize",dir="in"}]
+ret  = {type="i64"}
+
+# The consent band for the process holding the screen after a GPU takeover;
+# EPERM for any other. flags bit 0 hands it even when unchanged.
+[desc.MCBD]
+nr   = 0x4442434D
+caps = ["Mmio"]
+args = [{name="width",type="u64",dir="in"},{name="height",type="u64",dir="in"},{name="flags",type="u64",dir="in"},{name="out",type="u8*",dir="out"},{name="out_len",type="usize",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MMMP]

@@ -53,6 +53,7 @@ mod reset_wait;
 mod restore;
 mod restore_rule;
 mod scanout;
+mod scanout_holder;
 mod scanout_rule;
 mod scope_check;
 mod stage_rule;
@@ -69,6 +70,7 @@ pub(crate) use live::{live, while_live};
 pub(crate) use lookup::{inside, lookup, lookup_held, InUse};
 pub use quiesce_all::quiesce_all;
 pub use release::{quiesce_held, release};
+pub(crate) use scanout_holder::holds_scanout;
 pub use types::{Claim, ClaimError};
 // Stepped at the tick that holds no lock, on every arch (L78, C-44).
 pub(crate) use wipe::step_all as step_wipes;
