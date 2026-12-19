@@ -26,6 +26,7 @@ pub mod recover_kit;
 pub mod rig;
 pub mod wrong;
 
+mod band_tests;
 mod batch_tests;
 mod budget_tests;
 mod cursor_tests;
