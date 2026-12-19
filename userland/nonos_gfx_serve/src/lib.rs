@@ -21,6 +21,7 @@
 
 #![no_std]
 
+pub mod band;
 pub mod copy;
 pub mod display;
 pub mod flush;

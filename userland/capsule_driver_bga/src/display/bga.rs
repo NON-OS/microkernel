@@ -39,6 +39,8 @@ pub struct Bga {
     pub generation: u32,
     /// Orders the copy's stores before the answer: an sfence on x86.
     pub fence: fn(),
+    /// The consent strip, once the kernel handed one (`band_turn`).
+    pub band: Option<super::band::Kept>,
 }
 
 /// `len` bytes of video memory at `vram` zeroed: it outlives every

@@ -59,7 +59,7 @@ impl Display for Gpu {
         self.load(&h.shown, rects, shadow)?;
         // A frame that reached the rows of a shown consent strip has the
         // strip laid over it again before it is flushed.
-        let _ = self.lay_band(rects);
+        let _ = self.lay_band(Some(rects));
         self.flush_rects(&h.shown, rects)
     }
 

@@ -59,6 +59,15 @@ impl Adapter {
 
     pub fn bga(&mut self, panel: Panel, mode: DispiMode) -> Bga {
         let (vram, vram_len) = (self.vram.as_mut_ptr() as u64, self.vram.len());
-        Bga { regs: self.regs(), vram, vram_len, panel, mode, generation: 1, fence: sfence }
+        Bga {
+            regs: self.regs(),
+            vram,
+            vram_len,
+            panel,
+            mode,
+            generation: 1,
+            fence: sfence,
+            band: None,
+        }
     }
 }
