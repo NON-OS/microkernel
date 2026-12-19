@@ -7342,7 +7342,7 @@
       ]
     },
     "lean_specification": {
-      "axiom_profiled_theorems": 648,
+      "axiom_profiled_theorems": 916,
       "mathlib": false,
       "modules": 198,
       "sorry_count": 0,

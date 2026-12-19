@@ -20,6 +20,7 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/Assurance.lean` | 10 | model | `src/capabilities/bits.rs`, `userland/kernel_proofs`, `verification/verus/src/capabilities.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/AttestBinding.lean` | 5 | model | `src/capabilities/bits.rs`, `src/hardware/broker`, `src/memory/paging/types/permissions/convert.rs`, ... | the code computes what the model does; assumed, not checked |
 | `Nonos/AttestPath.lean` | 4 | model | `verify.rs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Attestation.lean` | 5 | model | `userland/fs_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Authorization.lean` | 1 | model | `userland/kernel_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Barrier.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Bitmap.lean` | 1 | model | `bit_ops.rs`, `src/memory/phys/bitmap/index.rs` | the code computes what the model does; assumed, not checked |
@@ -34,6 +35,7 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/CapabilityBits.lean` | 1 | model | `src/capabilities/bits.rs`, `verification/verus/src/capabilities.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/CcmpReplay.lean` | 3 | model | `capsule_driver_iwlwifi/src/server/handlers/wifi_data.rs`, `userland/nonos_wifi_core/src/dot11/data.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Cow.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/CpuBootFloor.lean` | 2 | model | `userland/kernel_proofs/tests/cpu_floor.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Crypto.lean` | 1 | model | `userland/crypto_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/CryptoGf256.lean` | 3 | model | `gf256/tables.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/CryptoKeccakAddr.lean` | 1 | model | `paint_keyring/server/ethaddr.rs` | the code computes what the model does; assumed, not checked |
@@ -73,6 +75,7 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/Ipc.lean` | 1 | model | `verification/verus/src/ipc_lengths.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/IrqBind.lean` | 3 | model | `src/hardware/broker/irq/validate.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Isolation.lean` | 1 | model | `userland/kernel_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/KeyLifecycle.lean` | 10 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/KeyringCustody.lean` | 3 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/LoadProtect.lean` | 2 | model | `core/relro.rs`, `load_segment/plan.rs`, `load_segment/pte_flags.rs`, ... | the code computes what the model does; assumed, not checked |
 | `Nonos/Loader.lean` | 1 | model | `elf_tests.rs`, `userland/kernel_proofs` | the code computes what the model does; assumed, not checked |
@@ -101,6 +104,7 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/Reachability.lean` | 13 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Reaper.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Refcount.lean` | 1 | model | `src/memory/page_info/manager/refcount.rs` | the code computes what the model does; assumed, not checked |
+| `Nonos/ReplayWindow.lean` | 13 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/ReplyAuthorization.lean` | 4 | model | `reply.rs`, `src/syscall/microkernel/ipc/send.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/ReplyCorrelation.lean` | 3 | model | `send.rs`, `src/syscall/microkernel/ipc/call/sys_ipc_call.rs`, `src/syscall/microkernel/ipc/recv.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/ResolverChain.lean` | 2 | model | `src/syscall/contract/resolver/resolve.rs` | the code computes what the model does; assumed, not checked |
@@ -111,36 +115,58 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/Scheduler.lean` | 4 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/SecretLog.lean` | 2 | model | `src/kernel_core/process_spawn/capsule_spawn/runner/secret_log.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Secure.lean` | 7 | model | `src/capabilities/bits.rs`, `src/hardware/broker`, `src/memory/paging/types/permissions/convert.rs`, ... | the code computes what the model does; assumed, not checked |
+| `Nonos/SeedCustody.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Seqlock.lean` | 1 | model | `pure.rs`, `src/sys/sync/seqlock` | the code computes what the model does; assumed, not checked |
 | `Nonos/ServiceRegisterAuth.lean` | 2 | model | `src/services/registry/auth/caller_can_register.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/ServiceRegistry.lean` | 3 | model | `src/services/registry.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/ShareRights.lean` | 3 | model | `rights_attach.rs`, `rule.rs`, `src/kernel_core/surface_registry/share/rights_rule.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Signal.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/SigningKey.lean` | 23 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Spawn.lean` | 3 | model | `userland/kernel_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/SpawnCaps.lean` | 3 | model | `src/security/capsule_manifest/verify/caps_bits.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Spinlock.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/StackSetup.lean` | 16 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/AssociationSet.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Attest.lean` | 1 | model | `air_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/Blinding.lean` | 13 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/BootChain.lean` | 9 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/CapabilityBinding.lean` | 6 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/ChallengeDrawing.lean` | 10 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Commitment.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Constraint.lean` | 2 | model | `air_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/ContextBinding.lean` | 9 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/ContextLayout.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/CopyConstraint.lean` | 1 | model | `air_tests.rs`, `copy_constraint.rs`, `userland/stark_proofs`, ... | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/DomainSeparation.lean` | 6 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/Enrollment.lean` | 11 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Extension.lean` | 1 | model | `fri_tests.rs`, `poly_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/FeeRouter.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/FiatShamir.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Field.lean` | 1 | model | `field_tests.rs`, `src/crypto/stark/field`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/FieldBound.lean` | 13 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Fold.lean` | 3 | model | `fri_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/Fri.lean` | 1 | model | `fri_tests.rs`, `recursive_verifier_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/IndexBits.lean` | 10 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Instance.lean` | 2 | model | `air_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/Lookup.lean` | 1 | model | `air_tests.rs`, `lookup.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/Measurement.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/Membership.lean` | 12 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Merkle.lean` | 1 | model | `merkle_tests.rs`, `src/crypto/stark/merkle`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/NullifierSet.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Permutation.lean` | 1 | model | `air_tests.rs`, `permutation.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/PolicyEpoch.lean` | 11 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Polynomial.lean` | 6 | model | `poly_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Stark/Pool.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/ProofOfWork.lean` | 8 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/QueryIndex.lean` | 9 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/RootConsistency.lean` | 7 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/RootWindow.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/RunningSum.lean` | 3 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/Serialization.lean` | 9 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/Soundness.lean` | 14 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Staking.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/Stark/T2.lean` | 2 | model | `air_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
+| `Nonos/Stark/Trailer.lean` | 9 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Stark/Transcript.lean` | 1 | model | `transcript_tests.rs`, `userland/stark_proofs` | the code computes what the model does; assumed, not checked |
 | `Nonos/StationAddress.lean` | 5 | model | `userland/nonos_mac` | the code computes what the model does; assumed, not checked |
 | `Nonos/StoreRoot.lean` | 12 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
@@ -158,10 +184,13 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/UserWalk.lean` | 4 | model | `access.rs`, `src/usercopy/walk/levels.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/Vfs.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Vma.lean` | 1 | model | `src/process/address_space/types.rs` | the code computes what the model does; assumed, not checked |
+| `Nonos/WalletCallerPid.lean` | 4 | model | `capsule_keyring/server/caller.rs` | the code computes what the model does; assumed, not checked |
+| `Nonos/WalletCustodyOwner.lean` | 5 | model | `capsule_keyring/store/eth_secret.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletEip1559.lean` | 2 | model | `ipc/eip1559_fees.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletFormatApr.lean` | 1 | model | `nox/format_apr.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletFormatNox.lean` | 1 | model | `nox/format_nox.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletGwei.lean` | 2 | model | `paint_send_side.rs` | the code computes what the model does; assumed, not checked |
+| `Nonos/WalletHdRecover.lean` | 4 | model | `bip39/from_words.rs`, `capsule_keyring/server/handlers/wallet_recover.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletHex.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/WalletImportWipe.lean` | 1 | model | `event/import.rs`, `ipc/import.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletNonceReplay.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
@@ -170,8 +199,10 @@ the inputs it runs; it is a test, not a proof.
 | `Nonos/WalletParseWord.lean` | 1 | model | `rpc/parse_call_word.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletQuantity.lean` | 2 | model | `nox/q32_to_u128.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletRlp.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Nonos/WalletSeedSeal.lean` | 3 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/WalletShortAddr.lean` | 1 | model | `wallet/hex.rs` | the code computes what the model does; assumed, not checked |
 | `Nonos/WalletTxEnvelope.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Wpa2Handshake.lean` | 4 | model | `eapol/mic.rs`, `userland/nonos_wifi_core/src/wpa/supplicant` | the code computes what the model does; assumed, not checked |
 | `Nonos/ZeroState.lean` | 9 | model | `src/security/zerostate` | the code computes what the model does; assumed, not checked |
+| `Nonos/Zeroization.lean` | 6 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Nonos/Zeroize.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
