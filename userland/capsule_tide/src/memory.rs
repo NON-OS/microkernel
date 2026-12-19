@@ -13,9 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The heap is backed when it is made, so it is sized once, from what the
-//! machine has free. The largest class of abi/engine.toml [tiers_v1] the
-//! free memory reaches sizes it to the class models, windows and caches.
+//! The heap is sized once, from what the machine has free, and a class
+//! heap is backed as soon as it is made (`heap_back`). The largest class
+//! of abi/engine.toml [tiers_v1] the free memory reaches sizes it to the
+//! class models, windows and caches.
 //! With no class, a quarter of what is free, between 64 MiB and 4 GiB, and
 //! models up to half the heap are held in memory; larger ones ride the
 //! tide, which needs only a layer or two of the model at a time.
@@ -24,7 +25,9 @@ use crate::sizing::{heap_bytes, model_bytes};
 use crate::stats::{note, say};
 use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
-use nonos_libc::{heap_init, heap_init_sized, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{
+    heap_init, heap_init_sized, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader,
+};
 use tide_engine::tiers::{self, Class};
 
 /// The kernel process-stat header: memory and processors.
@@ -62,8 +65,9 @@ pub fn init() -> Option<Sized> {
     match chosen.and_then(|c| Ok((c, heap_bytes(c)?, model_bytes(c)?))) {
         Ok((class, heap, models)) => match usize::try_from(heap).map(heap_init_sized) {
             Ok(Ok(())) => {
+                let held = if crate::heap_back::back(heap) { "backed" } else { "not backed" };
                 say(format_args!(
-                    "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free\n",
+                    "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free, {held}\n",
                     class.name,
                     heap >> 20
                 ));
