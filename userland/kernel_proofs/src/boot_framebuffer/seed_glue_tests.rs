@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! When find runs, read as text. The broker is seeded in one fixed
-//! order: the PCI table first, the devices the firmware's description names
+//! order: the PCI table first, the devices the firmware description names
 //! (C's, on aarch64), its port windows and the legacy records (the i8042,
-//! x86_64 alone) next, then the
-//! framebuffer's registration, which finds who covers it; so every record
-//! and its BARs exist when find reads the table. The
-//! firmware's I2C and GPIO controllers, the SCI, the NUMA facts and the
-//! SDEV posture come after, and none of them is asked.
+//! x86_64 alone) next, then the I2C and GPIO controllers of the firmware,
+//! the SCI, the NUMA facts and the SDEV posture. Registering the
+//! framebuffer, which finds who covers it, comes once it is mapped and its
+//! window kept: before that it found no window and did nothing, so no GPU
+//! claim ever took the scanout.
 
 use super::glue_text::{body, code};
 
@@ -36,7 +36,6 @@ const ORDER: &str = concat!(
     "}",
     "#[cfg(target_arch=\"x86_64\")]",
     "let_=crate::hardware::broker::register_legacy_platform_devices();",
-    "crate::hardware::broker::register_boot_framebuffer();",
     "#[cfg(target_arch=\"x86_64\")]{",
     "crate::hardware::broker::register_acpi_i2c();",
     "crate::hardware::broker::register_acpi_gpio();",
@@ -54,6 +53,18 @@ fn find_runs_once_the_pci_table_and_the_legacy_records_exist() {
     assert!(seed.starts_with(scan), "a step before the scan");
     let at = seed.find(ORDER).expect("the seeding order changed");
     assert!(seed[..at].ends_with("return;}};"), "a step between the scan and the table");
-    assert_eq!(seed.matches("register_boot_framebuffer(").count(), 1, "registered twice");
     assert_eq!(seed.matches("init_from_pci(").count(), 1, "the table seeded twice");
+}
+
+#[test]
+fn the_framebuffer_registers_after_the_broker_is_seeded_and_its_window_kept() {
+    let src = code("kernel_core/init/entry/microkernel_init.rs");
+    let seeded = src.find("crate::kernel_core::init::init_platform_baseline();").expect("seeded");
+    let mapped = src.find("init_arch_framebuffer(handoff);").expect("mapped");
+    let call = "crate::hardware::broker::register_boot_framebuffer();";
+    let registered = src.find(call).expect("the framebuffer is never registered");
+    assert!(seeded < mapped && mapped < registered, "registered before its window is kept");
+    assert_eq!(src.matches("register_boot_framebuffer(").count(), 1, "registered twice");
+    let seed = code(SEED);
+    assert!(!seed.contains("register_boot_framebuffer("), "registered before the window is kept");
 }
