@@ -22,19 +22,24 @@ import re
 from pathlib import Path
 
 BOUNDS = "src/syscall/microkernel/capsule_load/bounds.rs"
-CONST = re.compile(r"pub\(crate\) const ELF_MAX: usize = ([0-9 *]+);")
+CONST = r"pub\(crate\) const ELF_MAX: usize = ([0-9 *]+);"
+
+
+def product(root, rel, const):
+    """The constant the pattern `const` finds in the file `rel` under
+    `root`, a product of integers."""
+    m = re.search(const, (Path(root) / rel).read_text())
+    if not m:
+        raise SystemExit(f"{rel}: no constant of the form {const}")
+    n = 1
+    for part in m.group(1).split("*"):
+        n *= int(part.replace("_", ""))
+    return n
 
 
 def elf_max(root):
-    """ELF_MAX in bytes, as bounds.rs under `root` writes it (a product of
-    integers)."""
-    m = CONST.search((Path(root) / BOUNDS).read_text())
-    if not m:
-        raise SystemExit(f"{BOUNDS}: no ELF_MAX of the expected form")
-    n = 1
-    for part in m.group(1).split("*"):
-        n *= int(part)
-    return n
+    """ELF_MAX in bytes, as bounds.rs under `root` writes it."""
+    return product(root, BOUNDS, CONST)
 
 
 def lines(sizes, limit):

@@ -23,7 +23,7 @@
 # recipe (the checked source, the patches, bootstrap.toml checked against
 # the source, the vendored crates, the proc-macro check, test/std_proof.sh).
 # Output: $OUT/rust (the carried toolchain), $OUT/bin/rustc-test, rust-lld
-# and $OUT/sizes.txt, each stripped program against the image bound.
+# and $OUT/sizes.txt, each stripped program against the bound it meets.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -118,8 +118,8 @@ RUSTC_TEST_PACK="$OUT/rustc-test.pack" "$B/x86_64-unknown-linux-gnu/stage1/bin/r
 bash "$CHECK" program x86_64 "$OUT/rustc-test.full" "$MUSL" > "$OUT/rustc-test.native" || fail "rustc-test is not native"
 llvm-strip -o "$OUT/bin/rustc-test" "$OUT/rustc-test.full"
 rc=0
-py nonos_rustc size "$ROOT" rustc-test="$OUT/bin/rustc-test" \
+py nonos_rustc size "$ROOT" --tool rustc-test="$OUT/bin/rustc-test" \
 	rust-lld="$OUT/bin/rust-lld" > "$OUT/sizes.txt" || rc=$?
 [ "$rc" = 0 ] || [ "$rc" = 3 ] || fail "sizes not measured"
 cat "$OUT/sizes.txt" "$OUT/rust.native" "$OUT/rustc-test.native"
-[ "$rc" = 0 ] || echo "nonos_rustc: over the image bound: no call loads these (adr/0006-clang-lld-image-bound-rustc.md)"
+[ "$rc" = 0 ] || echo "nonos_rustc: over a bound sizes.txt names (adr/0006-clang-lld-image-bound-rustc.md)"
