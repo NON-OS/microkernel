@@ -19,6 +19,7 @@
 //! and rejects encodings that are not on the curve or not canonical: y at
 //! or above p, or x zero with its sign bit set (RFC 8032 5.1.3).
 
+use super::canon::below_p;
 use super::ops::ge_identity;
 use super::types::{GeP3, D};
 use crate::crypto::asymmetric::ed25519::field::{
@@ -79,12 +80,6 @@ pub(crate) fn ge_unpack(s: &[u8; 32]) -> Option<GeP3> {
     }
 
     Some(GeP3 { x, y, z: Fe::one(), t: fe_mul(&x, &y) })
-}
-
-/// Whether the 255-bit y of an encoding is below p = 2^255 - 19, read from
-/// the bytes alone: p is 0xed, thirty 0xff and 0x7f, little-endian.
-fn below_p(s: &[u8; 32]) -> bool {
-    !(s[31] & 0x7f == 0x7f && s[1..31].iter().all(|b| *b == 0xff) && s[0] >= 0xed)
 }
 
 pub(crate) fn ge_basepoint() -> GeP3 {

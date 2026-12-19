@@ -18,6 +18,7 @@
 //! constant-time base multiply, variable-time multiply and the
 //! large-order check.
 
+mod canon;
 pub(super) mod ops;
 mod pack;
 mod scalarmult;
