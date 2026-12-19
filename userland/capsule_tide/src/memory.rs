@@ -65,7 +65,11 @@ pub fn init() -> Option<Sized> {
     match chosen.and_then(|c| Ok((c, heap_bytes(c)?, model_bytes(c)?))) {
         Ok((class, heap, models)) => match usize::try_from(heap).map(heap_init_sized) {
             Ok(Ok(())) => {
-                let held = if crate::heap_back::back(heap) { "backed" } else { "not backed" };
+                let backed = crate::heap_back::back(heap);
+                if !backed {
+                    crate::heap_steps::say_where();
+                }
+                let held = if backed { "backed" } else { "not backed" };
                 say(format_args!(
                     "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free, {held}\n",
                     class.name,
