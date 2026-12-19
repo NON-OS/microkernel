@@ -193,11 +193,11 @@ At a later change ([`formal/SCOREBOARD.md`](../../formal/SCOREBOARD.md)):
 | Tier | Functions | Share |
 |---|---:|---:|
 | Refined to a whole-kernel abstract specification | 0 | 0.0% |
-| Extracted, tied by a theorem to the formal/ model | 41 | 0.5% |
-| Extracted, with a property theorem | 722 | 8.5% |
-| Extracted, no property theorem | 408 | 4.8% |
-| Not extracted; its file is in a test or Kani crate | 1348 | 15.8% |
-| No evidence | 6021 | 70.5% |
+| Extracted, tied by a theorem to the formal/ model | 56 | 0.6% |
+| Extracted, with a property theorem | 761 | 8.3% |
+| Extracted, no property theorem | 423 | 4.6% |
+| Not extracted; its file is in a test or Kani crate | 1521 | 16.6% |
+| No evidence | 6377 | 69.8% |
 
 There is no whole-kernel specification; release rows F-5 to F-13 track
 it ([formal rows](../release/0.9.4/formal.md)).
