@@ -24,8 +24,10 @@
     python3 -m nonos_rustc spec ROOT OUT             the NONOS user spec for RUST_TARGET_PATH
     python3 -m nonos_rustc bootstrap SRC MUSL CXX JOBS STAGE0   bootstrap.toml, checked against SRC
     python3 -m nonos_rustc merge OUT TARBALL...      the components of dist tarballs, merged in OUT
-    python3 -m nonos_rustc size ROOT NAME=FILE...    each stripped FILE against ELF_MAX
-size exits 3 when a program is over the bound, as nonos_llvm size does."""
+    python3 -m nonos_rustc size ROOT [--tool NAME=FILE]... NAME=FILE...
+                                                     as nonos_llvm size: each FILE against ELF_MAX,
+                                                     a tool against the loader span and kernel file
+size exits 3 when a program is over its bound, as nonos_llvm size does."""
 
 import os
 import shutil

@@ -17,16 +17,25 @@
 
     python3 -m nonos_llvm llvm CACHE OUT      the checked tarball unpacked, OUT/src
     python3 -m nonos_llvm sqlite CACHE OUT    the amalgamation files in OUT
-    python3 -m nonos_llvm size ROOT NAME=FILE...
-                                              each stripped FILE against ELF_MAX
-size exits 3 when a program is over the bound, so a build says so and goes
+    python3 -m nonos_llvm size ROOT [--tool NAME=FILE]... [NAME=FILE]...
+                                              each stripped FILE against ELF_MAX,
+                                              a tool against the bounds of span.py
+size exits 3 when a program is over its bound, so a build says so and goes
 on with what does not need it loaded."""
 
 import argparse
 import os
 import sys
 
-from . import size, source
+from . import size, source, span
+
+
+def named(ap, arg):
+    """(NAME, FILE) of a NAME=FILE argument."""
+    name, sep, path = arg.partition("=")
+    if not sep or not name:
+        ap.error(f"{arg}: not NAME=FILE")
+    return name, path
 
 
 def main(argv=None):
@@ -40,7 +49,8 @@ def main(argv=None):
     s.add_argument("out")
     z = sub.add_parser("size")
     z.add_argument("root")
-    z.add_argument("files", nargs="+")
+    z.add_argument("--tool", action="append", default=[])
+    z.add_argument("files", nargs="*")
     a = ap.parse_args(argv)
     if a.cmd == "llvm":
         print(os.path.abspath(source.unpack(source.llvm(a.cache), a.out)))
@@ -49,15 +59,13 @@ def main(argv=None):
         source.amalgamation(source.sqlite_zip(a.cache), a.out)
         print(os.path.abspath(a.out))
         return 0
-    pairs = []
-    for f in a.files:
-        name, sep, path = f.partition("=")
-        if not sep or not name:
-            ap.error(f"{f}: not NAME=FILE")
-        pairs.append((name, os.path.getsize(path)))
-    out, over = size.lines(pairs, size.elf_max(a.root))
-    print("\n".join(out))
-    return 3 if over else 0
+    if not a.tool and not a.files:
+        ap.error("size: no NAME=FILE")
+    tools, pairs = ([named(ap, f) for f in fs] for fs in (a.tool, a.files))
+    out, over = size.lines([(n, os.path.getsize(p)) for n, p in pairs], size.elf_max(a.root))
+    big, tool_over = span.lines(tools, a.root)
+    print("\n".join(big + out))
+    return 3 if over or tool_over else 0
 
 
 if __name__ == "__main__":
