@@ -40,14 +40,27 @@ diff --git a/src/internal/nonosmem/reservation_test.go b/src/internal/nonosmem/r
 new file mode 100644
 --- /dev/null
 +++ b/src/internal/nonosmem/reservation_test.go
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,45 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
 +
-+package nonosmem
++package nonosmem_test
 +
-+import "testing"
++import (
++	"internal/nonosmem"
++	"testing"
++)
++
++// The broker windows of src/hardware/broker/windows.rs, stated here so a
++// wrong bound in the package fails the test. The test is external: the
++// runtime imports nonosmem, and testing imports the runtime.
++const (
++	mmioBase = 0x0080_0000_0000
++	mmioEnd  = 0x0090_0000_0000
++	dmaBase  = 0x00A0_0000_0000
++	dmaEnd   = 0x00B0_0000_0000
++)
 +
 +func TestOutsideDeviceWindows(t *testing.T) {
 +	const pageSize = 4096
@@ -68,7 +81,7 @@ new file mode 100644
 +		{mmioBase + 1, pageSize, false},
 +		{^uint64(0) - pageSize + 1, 2 * pageSize, false},
 +	} {
-+		if got := OutsideDeviceWindows(test.start, test.size); got != test.want {
++		if got := nonosmem.OutsideDeviceWindows(test.start, test.size); got != test.want {
 +			t.Errorf("OutsideDeviceWindows(%#x, %#x) = %t, want %t", test.start, test.size, got, test.want)
 +		}
 +	}
