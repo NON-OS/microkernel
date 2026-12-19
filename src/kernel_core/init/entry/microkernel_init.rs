@@ -72,6 +72,10 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     // memory/framebuffer step failed to map on real GOP framebuffers because
     // the page-table machinery was not ready yet.
     init_arch_framebuffer(handoff);
+    // Only now is the framebuffer window known: registered with the seeded
+    // broker any earlier, it was never published and no GPU claim was seen
+    // to take the scanout, so the kernel kept drawing where nothing showed.
+    crate::hardware::broker::register_boot_framebuffer();
     enforce_cpu_protection(handoff);
 
     init_device_routing();
