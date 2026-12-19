@@ -92,19 +92,19 @@ class Cargo(unittest.TestCase):
             gnu = Path(b) / "x86_64-unknown-linux-gnu"
             for lib in ("stage2-tools/x86_64-unknown-linux-musl/release/deps/libcargo-1.rlib",
                         "stage2-tools/x86_64-unknown-linux-musl/release/deps/libcargo_util-2.rlib", "stage2-tools/x86_64-unknown-linux-musl/release/deps/libflate2-6.rlib",
-                        "stage1-rustc/x86_64-unknown-linux-musl/release/deps/librustc_driver-3.rlib",
+                        "stage1-rustc/x86_64-unknown-linux-musl/release/deps/librustc_driver-3.rlib", "stage1-rustc/x86_64-unknown-linux-musl/release/deps/librustc_codegen_ssa-7.rlib",
                         "stage1-rustc/release/deps/librustc_macros-4.so",
                         "stage0-rustc/x86_64-unknown-linux-gnu/release/deps/librustc_driver-5.rlib"):
                 (gnu / lib).parent.mkdir(parents=True, exist_ok=True)
                 (gnu / lib).touch()
             script = f'fail() {{ echo "fail: $*"; exit 1; }}\nB={b}\nLINK=()\n{block}printf "%s\\n" "${{LINK[@]}}"'
             link = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout.split()
-        self.assertIn(f"rustc_driver={gnu}/stage1-rustc/x86_64-unknown-linux-musl/release/deps/librustc_driver-3.rlib", link)
         self.assertIn(f"dependency={gnu}/stage1-rustc/release/deps", link)
         self.assertIn(f"flate2={gnu}/stage2-tools/x86_64-unknown-linux-musl/release/deps/libflate2-6.rlib", link)
         self.assertIn(f"dependency={gnu}/stage2-tools/release/deps", link)
-        # Run 9: rustc-dev carries the compiler crates as rmeta alone, so
-        # their rlibs are taken from the deps directory of rustc_driver.
+        # Runs 9 and 10: the sysroot of rustc-dev holds rmeta alone, so each crate main.rs names is an rlib.
+        for name in [n[13:-1] for n in (RUSTC / "drive/main.rs").read_text().splitlines() if n.startswith("extern crate ")]:
+            self.assertTrue(any(a.startswith(f"{name}={gnu}/stage") and "-musl/release/deps/lib" in a for a in link), name)
         self.assertIn(f"dependency={gnu}/stage1-rustc/x86_64-unknown-linux-musl/release/deps", link)
 
     def test_patch_0005_routes_both_probes_to_the_hook(self):
