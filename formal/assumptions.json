@@ -3602,6 +3602,51 @@
   ]
  },
  {
+  "theorem": "Formal.Mesh.admitted_on_link",
+  "file": "Formal/Mesh/Door.lean",
+  "tier": "model",
+  "code": [
+   "link.rs",
+   "userland/tide_mesh/src/link.rs"
+  ],
+  "differential": "scripts/door_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.admit_keeps_peer",
+  "file": "Formal/Mesh/Door.lean",
+  "tier": "model",
+  "code": [
+   "link.rs",
+   "userland/tide_mesh/src/link.rs"
+  ],
+  "differential": "scripts/door_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.one_peer",
+  "file": "Formal/Mesh/Door.lean",
+  "tier": "model",
+  "code": [
+   "link.rs",
+   "userland/tide_mesh/src/link.rs"
+  ],
+  "differential": "scripts/door_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Receipt.step_inj",
   "file": "Formal/Receipt/ChainBind.lean",
   "tier": "model",
