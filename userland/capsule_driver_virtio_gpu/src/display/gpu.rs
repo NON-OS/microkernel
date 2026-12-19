@@ -56,6 +56,8 @@ pub struct Gpu {
     pub health: Health,
     /// The cursor plane, on a device with a cursor queue in service.
     pub cursor: Option<Plane>,
+    /// The consent strip the kernel last handed for output 0 (band.rs).
+    pub band: Option<super::band::Kept>,
 }
 
 impl Gpu {

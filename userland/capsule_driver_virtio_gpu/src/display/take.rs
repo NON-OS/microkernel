@@ -53,6 +53,7 @@ pub fn take(
         limbo,
         health,
         cursor,
+        band: None,
     };
     for id in 0..VG_MAX_SCANOUTS as u32 {
         let Some(s) = table.get(id).filter(|s| s.enabled) else { continue };
