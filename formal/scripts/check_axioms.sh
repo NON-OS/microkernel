@@ -51,6 +51,10 @@ vl="$(dirname "$0")/../../verification/lean"
 vl_profile="$(cd "$vl" && lake env lean AxiomProfile.lean)"
 python3 "$(dirname "$0")/assumptions.py" <(printf '%s\n' "$vl_profile") --check \
   --tree "$vl" --src Nonos --axioms "$vl/AxiomProfile.lean"
+# No theorem sits outside both tables (F-12).
+python3 "$(dirname "$0")/assumption_cover.py" --self-test
+python3 "$(dirname "$0")/assumption_cover.py" "$(dirname "$0")/.." Formal
+python3 "$(dirname "$0")/assumption_cover.py" "$vl" Nonos
 # The extraction tier: its table lists exactly the theorems its sources
 # print (cheap, no build; regenerate from a build log with
 # assumptions_extraction.py LOG).
