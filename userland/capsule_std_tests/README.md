@@ -41,15 +41,21 @@ leaves the Linux tools and the films out to make room, builds the image,
 boots it under QEMU until the suite ends and prints its `test result:` line
 from `target/std-tests/serial.log`.
 
-## The result, and why each failure fails
+## The result
 
-The booted result below is from before the ports; the three tests they fix
-(`path::test_push`, `path::test_set_file_name`, `type_name_unsized`) pass on
-Linux with them and are to be booted again.
+Booted on a development image from `main`, QEMU with KVM, 4 CPUs, 4 GB,
+with the suite built `panic=unwind`: 502 passed, 0 failed, 2 ignored, of
+504, the line `test result: ok. 502 passed; 0 failed; 2 ignored`.
 
-On a development image (QEMU, 4 CPUs), with the suite built `panic=unwind`:
-498 passed, 4 failed, 2 ignored, of 504. Every one that does not pass is
-listed here with its cause.
+| Record | Value |
+|---|---|
+| Commit | `59f91981c9`, tree `b107808226` |
+| Command | `nix develop --command bash userland/capsule_std_tests/run.sh` |
+| Image | sha256 `8453019396dc73945ad8b5e0ba975c7dc1a1e7479b3884d0f2ab2d0307809ed9`, hashed from the cache of the dev tree after the run, no image built between |
+| Serial log | sha256 `13af869f1ce0977c2c3c5974f1d0dc23390853a7304e3fa132b5ee098181928e`, `NONOS std tests DONE: exit status: 0` |
+
+The run before, without the ports, gave 498 passed and 4 failed; each of
+the four is below with what changed.
 
 The same crate on Linux, as the comparison: `cargo test --release --target
 x86_64-unknown-linux-gnu --bin std_tests -- --test-threads=1` with
@@ -62,9 +68,9 @@ which a host does not have, so the run takes 133 s.
 
 | Test | Result | Why |
 | --- | --- | --- |
-| `path::test_push` | failed before the port | The test expected `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it got `foo/bar` where the test wanted `foo\bar`. The port lists NONOS beside wasi. |
-| `path::test_set_file_name` | failed before the port | The same expectation: `./foo` against `.\foo`. |
-| `process_spawning::issue_15149` | fails | It reads `PATH` and unwraps it, and spawn_proof starts the suite with none, so it stops there. Past that it copies its own ELF and runs the copy by a bare name: std now looks a bare name up in the `PATH` the child will see (`nonos/search.rs`), and starts a program with no certificate, from a process without LocalSign, in the copy form of MkProcSpawn, which the kernel admits as the program of this process byte for byte (A1.1) and refuses for any other (`nonos/program.rs`). What is left is a `PATH` from the launcher. |
-| `type_name_unsized::type_name_unsized` | failed before the port | It compared `type_name` with `"type_name_unsized::NT"`. Merged into one crate by `tools/merge.py`, the module is `std_tests::type_name_unsized`, so the name has that prefix: an artifact of the layout, not of std. The port writes the expected names from `module_path!()`. |
+| `path::test_push` | passes, failed before the port | The test expected `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it got `foo/bar` where the test wanted `foo\bar`. The port lists NONOS beside wasi. |
+| `path::test_set_file_name` | passes, failed before the port | The same expectation: `./foo` against `.\foo`. |
+| `process_spawning::issue_15149` | passes, failed before | It reads `PATH` and unwraps it, and spawn_proof started the suite with none. Past that it copies its own ELF and runs the copy by a bare name: std now looks a bare name up in the `PATH` the child will see (`nonos/search.rs`), and starts a program with no certificate, from a process without LocalSign, in the copy form of MkProcSpawn, which the kernel admits as the program of this process byte for byte (A1.1) and refuses for any other (`nonos/program.rs`). A1.1 also needs a one-byte change refused, which this test does not try. |
+| `type_name_unsized::type_name_unsized` | passes, failed before the port | It compared `type_name` with `"type_name_unsized::NT"`. Merged into one crate by `tools/merge.py`, the module is `std_tests::type_name_unsized`, so the name has that prefix: an artifact of the layout, not of std. The port writes the expected names from `module_path!()`. |
 | `env_modify::env_home_dir` | ignored | Upstream ignores it on every target that is neither `unix` nor `windows` (`#[cfg_attr(not(any(unix, windows)), ignore)]`). |
 | `env_modify::test_env_get_set_multithreaded` | ignored | Upstream ignores it everywhere but under Miri (`#[cfg_attr(any(not(miri), target_os = "emscripten"), ignore)]`). |

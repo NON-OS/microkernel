@@ -75,8 +75,8 @@ tests are development capsules, never in a release image
 
 ## 11.3 Limits
 
-- Rust: 498 of 504 std tests pass on a booted image against 511 of 512 on
-  Linux (row O-R1). C: libc-test passes 305 of 343 against 316 for musl on
+- Rust: 502 of 504 std tests pass on a booted image, 0 fail, against 511
+  of 512 on Linux (row O-R1, passed). C: libc-test passes 305 of 343 against 316 for musl on
   Linux, with each gap named in row O-R2.
 - C++, Python, JavaScript, WASM, Zig and Java have no booted upstream suite
   run yet; Go has run batches 1 to 3 of 22, the third cut short (row O-R4).

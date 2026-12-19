@@ -72,7 +72,7 @@ Erlang/OTP with no JIT ([`build.sh:2`](../../../userland/nonos_erlang/build.sh#L
 
 ## Status and limits
 
-The rows and their numbers are on [runtimes-and-compilers.md](runtimes-and-compilers.md#status-and-limits). None of the languages on this page has a passed row; the ones marked "no row" there have a capsule and no 0.9.4 gate.
+The rows and their numbers are on [runtimes-and-compilers.md](runtimes-and-compilers.md#status-and-limits). Of the languages on this page only Rust std has a passed row, O-R1; the ones marked "no row" there have a capsule and no 0.9.4 gate.
 
 ## Check it yourself
 
