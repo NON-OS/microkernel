@@ -249,6 +249,13 @@ import Formal
 #print axioms Formal.Mesh.admitted_on_link
 #print axioms Formal.Mesh.admit_keeps_peer
 #print axioms Formal.Mesh.one_peer
+#print axioms Formal.Mesh.shows_pairs_on_every_digit
+#print axioms Formal.Mesh.types_pairs_on_every_digit
+#print axioms Formal.Mesh.types_opens_proved
+#print axioms Formal.Mesh.shows_opens_on_commit
+#print axioms Formal.Mesh.wrong_ends
+#print axioms Formal.Mesh.over_takes_nothing
+#print axioms Formal.Mesh.refused_changes_nothing
 #print axioms Formal.Receipt.step_inj
 #print axioms Formal.Receipt.chain_binds
 #print axioms Formal.Receipt.a_receipt_frames

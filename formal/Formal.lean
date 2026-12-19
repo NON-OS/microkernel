@@ -71,6 +71,7 @@ import Formal.Receipt.ChainBind
 import Formal.Review.Frame
 import Formal.Agora.Bound
 import Formal.Mesh.Door
+import Formal.Mesh.Pair
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota

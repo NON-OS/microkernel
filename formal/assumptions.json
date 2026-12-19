@@ -3647,6 +3647,122 @@
   ]
  },
  {
+  "theorem": "Formal.Mesh.shows_pairs_on_every_digit",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Proved"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.types_pairs_on_every_digit",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Proved"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.types_opens_proved",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Proved"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.shows_opens_on_commit",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.wrong_ends",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.over_takes_nothing",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Mesh.refused_changes_nothing",
+  "file": "Formal/Mesh/Pair.lean",
+  "tier": "model",
+  "code": [
+   "commit.rs",
+   "types.rs",
+   "userland/tide_mesh/src/shows.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Receipt.step_inj",
   "file": "Formal/Receipt/ChainBind.lean",
   "tier": "model",
