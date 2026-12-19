@@ -28,10 +28,14 @@ directory already there ends the start with exit 2; there is no resume.
 | Images | development images alone (`nonos-capsule-rustc-test`, `nonos-dev-attest`) |
 | Architectures | x86_64 alone (`nonos-ci/arch-reach/capsules.txt`) |
 
-The steps that start a program (the link, cargo and the build scripts it
-starts, the programs built) record the refusal they meet on NONOS, as the
-tool holds no ProcessSpawn and a program it linked carries no signature;
-the proposal of `adr/0006-clang-lld-image-bound-rustc.md` covers them.
+The link, cargo and the rustc probes run in rustc-test and start nothing.
+A build script or a program a step built has no certificate, so std, in
+this rooted tool, starts it through the tool form, rooted at a directory
+of its own ([`run.rs:8`](../nonos_rustc/drive/run.rs#L8 "tool form")).
+rustc-test holds ProcessSpawn and LocalSign on a development kernel alone
+([`lang_tests.rs:102`](../../src/userspace/tool_capsules/lang_tests.rs#L102 "tool_start_caps")),
+as `adr/0006-clang-lld-image-bound-rustc.md` decides; a refusal is the
+reason of the step.
 
 The steps file of a booted run is `userland/nonos_rustc/test/rustc-test.steps`,
 its Linux reference `userland/nonos_rustc/test/rustc-test.expected`, and
