@@ -3653,9 +3653,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [
    "Proved"
   ],
@@ -3671,9 +3672,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [
    "Proved"
   ],
@@ -3689,9 +3691,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [
    "Proved"
   ],
@@ -3707,9 +3710,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [],
   "axioms": [
    "propext",
@@ -3723,9 +3727,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [],
   "axioms": [
    "propext"
@@ -3738,9 +3743,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [],
   "axioms": [
    "propext"
@@ -3753,9 +3759,10 @@
   "code": [
    "commit.rs",
    "types.rs",
-   "userland/tide_mesh/src/shows.rs"
+   "userland/tide_mesh/src/shows.rs",
+   "wire.rs"
   ],
-  "differential": "",
+  "differential": "scripts/pair_diff.sh",
   "hypotheses": [],
   "axioms": [
    "propext",

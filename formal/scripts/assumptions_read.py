@@ -27,6 +27,7 @@ DIFF = {
     "Formal/Review": "scripts/review_diff.sh",
     "Formal/Agora/Bound": "scripts/bound_diff.sh",
     "Formal/Mesh/Door": "scripts/door_diff.sh",
+    "Formal/Mesh/Pair": "scripts/pair_diff.sh",
 }
 
 CODE = re.compile(
