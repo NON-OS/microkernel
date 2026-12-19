@@ -187,7 +187,10 @@ then ends its line with ", with a TPM quote: its clock links its apps.",
 since the TPM clock in the quote links the apps published from this
 machine while it stays on. Once the person approves, the Terminal writes
 the quoted receipt to `out/hello.receipt`, then lists
-(`userland/capsule_terminal/src/command/builtin/dev/publish_quote.rs`). A
+(`userland/capsule_terminal/src/command/builtin/dev/publish_quote.rs`).
+Publishing the same build again, with a new description say, needs no new
+build: publish reads that file with link 7 emptied, which gives back the
+receipt of the build byte for byte, and has it quoted afresh. A
 receipt check shows step 7 as "quoted at publish, key not certified": no
 certificate names the key, so it is the word of the publisher, held to the
 receipt. The developer key is derived from the machine key, which a TPM

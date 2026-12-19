@@ -47,3 +47,11 @@ pub fn receipt(made: &Made<'_>) -> Option<Vec<u8>> {
     };
     build_shape(&v).encode().ok()
 }
+
+/// `receipt` as its build wrote it, link 7 emptied, or None when it does
+/// not read. A publish writes the quoted receipt over the one of the
+/// build, and the kernel quotes only an empty link 7, so publishing the
+/// same build again starts from this.
+pub fn built_receipt(receipt: &[u8]) -> Option<Vec<u8>> {
+    nonos_receipt::emptied(receipt).ok()
+}
