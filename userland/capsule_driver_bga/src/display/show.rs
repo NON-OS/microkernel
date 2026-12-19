@@ -16,8 +16,8 @@
 
 //! Showing a primary: the mode set, which reads the mode back and puts the
 //! old one back when the adapter did not take it, and the copy of the
-//! shadow into video memory a FLUSH and a mode set make, fenced before
-//! the answer.
+//! shadow into video memory a FLUSH and a mode set make, cut at the consent
+//! strip while it shows and fenced before the answer.
 
 use super::bga::{fits, Bga};
 use crate::dispi::{current, set_mode};
@@ -47,9 +47,13 @@ impl Bga {
     pub fn copy(&self, rects: &[Rect], shadow: &Shadow) {
         let (dst, len) = (self.vram as *mut u8, self.vram_len);
         let (src_stride, dst_stride) = (shadow.stride as usize, self.mode.stride as usize);
-        // SAFETY: video memory stays mapped, `vram_len` long, while the
-        // driver serves; copy_rects keeps every row inside it.
-        unsafe { copy_rects(shadow.bytes, src_stride, dst, len, dst_stride, rects, false) };
+        let strip = self.strip();
+        for r in rects {
+            let Some(r) = strip.map_or(Some(*r), |s| s.clip(*r)) else { continue };
+            // SAFETY: video memory stays mapped, `vram_len` long, while the
+            // driver serves; copy_rects keeps every row inside it.
+            unsafe { copy_rects(shadow.bytes, src_stride, dst, len, dst_stride, &[r], false) };
+        }
         (self.fence)();
     }
 }

@@ -39,5 +39,5 @@ pub fn fresh(regs: Regs, (vram, mapped): (u64, u64), blob: &[u8], fence: fn()) -
     let vram_len = video_memory(regs).min(mapped) as usize;
     let panel = Panel::read(blob, |w, h| fits(vram_len, w, h));
     let mode = starting(regs, &panel, (video_memory(regs), mapped))?;
-    Ok(Bga { regs, vram, vram_len, panel, mode, generation: 1, fence })
+    Ok(Bga { regs, vram, vram_len, panel, mode, generation: 1, fence, band: None })
 }

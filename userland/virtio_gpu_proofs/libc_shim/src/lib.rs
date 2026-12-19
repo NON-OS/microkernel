@@ -35,8 +35,8 @@ mod release;
 mod reply;
 mod yield_hook;
 
+pub use band::CONSENT_BAND_AGAIN;
 pub use band::{band_asks, band_next, mk_consent_band};
-pub use band::{CONSENT_BAND_AGAIN, CONSENT_BAND_CLEAR, CONSENT_BAND_SHOW};
 pub use debug::{mk_debug, said};
 pub use dma::{mk_dma_map, DmaMapOut, MK_DMA_MAP_HIGH};
 pub use held::{dma_reset, dma_spans, mk_dma_unmap};

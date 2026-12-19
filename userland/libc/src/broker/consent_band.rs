@@ -22,13 +22,9 @@ use crate::syscall::{call_raw, N_MK_CONSENT_BAND};
 
 /// Hand the band even when unchanged, after a frame that may cover it.
 pub const CONSENT_BAND_AGAIN: u64 = 1;
-/// The answer kind, in bits 32 and up: the band was written for rows
-/// `top` (the low 32 bits) to the bottom.
-pub const CONSENT_BAND_SHOW: i64 = 1;
-/// The answer kind: rows `top` down are to show the picture again.
-pub const CONSENT_BAND_CLEAR: i64 = 2;
-
-/// 0 when nothing changed, else the kind and the top row; -EINVAL for a
+/// 0 when nothing changed; else the top row in the low 32 bits and above
+/// them 1 when the band was written for rows `top` down, 2 when those rows
+/// are to show the picture again (`nonos_gfx_serve::band`); -EINVAL for a
 /// screen side of 0 or over 8192, an unknown flag or an `out` shorter than
 /// the band, -EFAULT for an `out` not writable, -ENOMEM.
 #[no_mangle]

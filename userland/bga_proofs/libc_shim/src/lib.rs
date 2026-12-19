@@ -24,6 +24,7 @@
 //! the adapter model of the test answers each register write as it is made (`hook`).
 //! The receive policy is the libc (`bringup`).
 
+mod band;
 pub mod bringup;
 mod claim;
 mod hook;
@@ -40,6 +41,7 @@ mod surface;
 pub mod surface_registry;
 mod watch;
 
+pub use band::{band_asks, band_next, mk_consent_band, CONSENT_BAND_AGAIN};
 pub use bringup::run::recv_ready;
 pub use claim::{given_back, mk_device_claim, mk_device_release, registers_at_give_back};
 pub use hook::{on_w16, wrote16};

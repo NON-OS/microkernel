@@ -39,9 +39,7 @@ mod pio;
 mod types;
 
 pub use boot_framebuffer::{mk_boot_framebuffer, BootFramebufferInfo, FIRMWARE_BOOT_FRAMEBUFFER};
-pub use consent_band::{
-    mk_consent_band, CONSENT_BAND_AGAIN, CONSENT_BAND_CLEAR, CONSENT_BAND_SHOW,
-};
+pub use consent_band::{mk_consent_band, CONSENT_BAND_AGAIN};
 pub use device::{mk_device_claim, mk_device_list, mk_device_release};
 pub use dgon::{dgon_encode, dgon_parse, Dgon, DGON_LEN, DGON_TAG, DGON_VERSION, WHY_GONE};
 pub use dma::{

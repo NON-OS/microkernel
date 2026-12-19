@@ -16,6 +16,7 @@
 
 pub mod bring_up;
 
+mod band_tests;
 mod current_tests;
 mod dispi_sweep;
 mod edid_read_tests;

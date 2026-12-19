@@ -22,31 +22,20 @@
 
 use alloc::vec::Vec;
 
+use nonos_gfx_serve::band::{answer, Heed, Strip};
 use nonos_gfx_serve::Shadow;
 use nonos_gfx_wire::Rect;
-use nonos_libc::{mk_consent_band, CONSENT_BAND_AGAIN, CONSENT_BAND_CLEAR, CONSENT_BAND_SHOW};
+use nonos_libc::{mk_consent_band, CONSENT_BAND_AGAIN};
 
 use super::gpu::Gpu;
 use super::plug::Plug;
 
-/// The tallest band the kernel paints: 76 rows at twice the font size.
-const ROWS_MAX: usize = 152;
 const OUTPUT: u16 = 0;
 
-/// The rows last handed, for a screen `width` by `height`.
+/// The strip last handed and its rows, `Strip::words_for` the width.
 pub struct Kept {
-    pub top: u32,
-    pub width: u32,
-    pub height: u32,
-    /// Shown now; false once the ask ended or before the first rows.
-    pub shown: bool,
+    pub strip: Strip,
     pub px: Vec<u32>,
-}
-
-impl Kept {
-    pub fn rect(&self) -> Rect {
-        Rect { x: 0, y: self.top, width: self.width, height: self.height - self.top }
-    }
 }
 
 impl Gpu {
@@ -54,60 +43,45 @@ impl Gpu {
     pub fn band_turn(&mut self, shadow: &Shadow) {
         let Some(h) = self.head(OUTPUT).filter(|h| h.plug == Plug::In) else { return };
         let (w, ht) = (h.shown.width, h.shown.height);
-        let same = self.band.as_ref().is_some_and(|k| (k.width, k.height) == (w, ht));
+        let same = self.band.as_ref().is_some_and(|k| (k.strip.width, k.strip.height) == (w, ht));
         if !same {
             let mut px = Vec::new();
-            let n = w as usize * ROWS_MAX;
+            let n = Strip::words_for(w);
             if px.try_reserve_exact(n).is_err() {
                 return;
             }
             px.resize(n, 0);
-            self.band = Some(Kept { top: ht, width: w, height: ht, shown: false, px });
+            self.band = Some(Kept { strip: Strip::new(w, ht), px });
         }
         let Some(k) = self.band.as_mut() else { return };
         let flags = if same { 0 } else { CONSENT_BAND_AGAIN };
         let len = (k.px.len() * 4) as u64;
         let r = mk_consent_band(w.into(), ht.into(), flags, k.px.as_mut_ptr().cast(), len);
-        let Ok(top) = u32::try_from(r & 0xffff_ffff) else { return };
-        if r <= 0 || top >= ht {
-            return;
-        }
-        k.top = top;
-        let cleared = match r >> 32 {
-            CONSENT_BAND_SHOW => {
-                k.shown = true;
-                None
+        match k.strip.heed(answer(r, ht)) {
+            Heed::Nothing => {}
+            Heed::Lay => _ = self.lay_band(None),
+            Heed::Restore(rect) => {
+                if let Some(h) = self.head(OUTPUT) {
+                    let _ = self.load(&h.shown, &[rect], shadow);
+                    let _ = self.flush_rects(&h.shown, &[rect]);
+                }
             }
-            CONSENT_BAND_CLEAR if k.shown => {
-                k.shown = false;
-                Some(k.rect())
-            }
-            _ => return,
-        };
-        let Some(rect) = cleared else {
-            let _ = self.lay_band(&[]);
-            return;
-        };
-        if let Some(h) = self.head(OUTPUT) {
-            let _ = self.load(&h.shown, &[rect], shadow);
-            let _ = self.flush_rects(&h.shown, &[rect]);
         }
     }
 
-    /// The kept rows written over output 0 when shown, and sent and flushed
-    /// with `rects`, which a flush just loaded from the shadow.
-    pub fn lay_band(&self, rects: &[Rect]) -> Option<Rect> {
-        let k = self.band.as_ref().filter(|k| k.shown)?;
+    /// The kept rows written over output 0 when shown and, with `rects` a
+    /// flush just loaded from the shadow, when they reach it; then sent and
+    /// flushed.
+    pub fn lay_band(&self, rects: Option<&[Rect]>) -> Option<Rect> {
+        let k = self.band.as_ref().filter(|k| k.strip.shown)?;
         let s = &self.head(OUTPUT)?.shown;
-        let reaches =
-            rects.is_empty() || rects.iter().any(|r| r.y.saturating_add(r.height) > k.top);
-        let rows = (k.height - k.top) as usize;
-        let words = rows.checked_mul(k.width as usize)?;
-        let at = (k.top as usize).checked_mul(k.width as usize)?.checked_mul(4)?;
-        if !reaches || (k.width, k.height) != (s.width, s.height) || words > k.px.len() {
+        let st = &k.strip;
+        let words = st.words();
+        let at = (st.top as usize).checked_mul(st.width as usize)?.checked_mul(4)?;
+        if !rects.is_none_or(|r| st.reached(r)) || (st.width, st.height) != (s.width, s.height) {
             return None;
         }
-        if at.checked_add(words * 4)? > s.bytes() {
+        if words > k.px.len() || at.checked_add(words * 4)? > s.bytes() {
             return None;
         }
         // SAFETY: the surface DMA is mapped, s.bytes() long, while the surface
@@ -117,7 +91,7 @@ impl Gpu {
             let dst = (s.map.user_va as *mut u8).add(at);
             core::ptr::copy_nonoverlapping(k.px.as_ptr().cast::<u8>(), dst, words * 4);
         }
-        let rect = k.rect();
+        let rect = st.rect();
         self.send(s, &[rect]).ok()?;
         self.flush_rects(s, &[rect]).ok()?;
         Some(rect)

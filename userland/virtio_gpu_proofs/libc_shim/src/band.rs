@@ -19,8 +19,6 @@
 use std::cell::RefCell;
 
 pub const CONSENT_BAND_AGAIN: u64 = 1;
-pub const CONSENT_BAND_SHOW: i64 = 1;
-pub const CONSENT_BAND_CLEAR: i64 = 2;
 
 thread_local! {
     static NEXT: RefCell<Option<(i64, Vec<u32>)>> = const { RefCell::new(None) };
