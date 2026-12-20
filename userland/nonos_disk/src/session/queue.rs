@@ -17,8 +17,10 @@
 //! The job queue for a plan, in the order it lands:
 //!
 //! 1. the old tables and the kernel's markers wiped: a write that stops
-//!    before 4 leaves nothing the kernel reads as NONOS, and one that stops
-//!    before 6 leaves no partition table, old or new;
+//!    before 4 leaves nothing the kernel reads as NONOS. One that stops
+//!    after the first job alone leaves the old backup table, which firmware
+//!    restores; one that stops later and before 6 leaves no table, old or
+//!    new;
 //! 2. the ESP's volume, every byte;
 //! 3. the data volume's header ring and the key header, zeroed;
 //! 4. the store, its header sector last;
