@@ -22,7 +22,9 @@ are the same bytes; when not, name each region that differs.
 
 A region is the GPT's primary header or entry array, a partition by its
 name, or "outside every partition" (the store at LBA 256 and the backup
-table among it). Exit 0 when the images match, 1 when they do not."""
+table among it). Inside a differing FAT partition, the ESP, each file is
+named with the field that differs. Exit 0 when the images match, 1 when
+they do not."""
 
 import argparse
 import hashlib
@@ -33,6 +35,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_image_twice import diff  # noqa: E402
 SECTOR, BLOCK = 512, 4096
 
 
@@ -86,10 +90,15 @@ def compare(a, b):
         print(f"image-twice: the same bytes, sha256 {sha(a)}")
         return 0
     print(f"image-twice: DIFFER\n  {a}: {sha(a)}\n  {b}: {sha(b)}")
-    parts = layout(a)
+    parts, hit = layout(a), set()
     for first, end in differing(a, b):
         where = [n for n, s, e in parts if s < end and first < e] or ["outside every partition"]
+        hit.update(where)
         print(f"  bytes {first:#x}..{end:#x} ({end - first} B): {', '.join(where)}")
+    for name, first, end in parts:
+        if name in hit and not name.startswith("GPT "):
+            for line in diff.partition(a, b, first, end):
+                print(f"  {name} {line}")
     return 1
 
 

@@ -297,8 +297,9 @@ let
 
   staticChecks = {
     # verify.yml, hygiene. test_floor_approve makes its P-256 keys with openssl and
-    # nonos_receipt_tests its throwaway signing keys with ssh-keygen, which the shared static inputs lack.
-    static-hygiene = static "hygiene" ("export PATH=${lib.getBin pkgs.openssl}/bin:${lib.getBin pkgs.openssh}/bin:$PATH\n" + scripts [
+    # nonos_receipt_tests its throwaway signing keys with ssh-keygen, and nonos_image_twice
+    # its FAT volumes with mtools, which the shared static inputs lack.
+    static-hygiene = static "hygiene" ("export PATH=${lib.getBin pkgs.openssl}/bin:${lib.getBin pkgs.openssh}/bin:${lib.getBin pkgs.mtools}/bin:$PATH\n" + scripts [
       "scripts/check_stubs.py --self-test" "scripts/check_stubs.py"
       "scripts/check_allows.py --self-test" "scripts/check_allows.py"
       "scripts/check_unreachable.py --self-test" "scripts/check_unreachable.py"
@@ -366,6 +367,7 @@ let
       "-m unittest discover -s tools/nonos_zero_state -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_bringup_gate -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_release_tests -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_image_twice -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_tide_ladder -t tools -p 'test_*.py'"
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
