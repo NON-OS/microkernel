@@ -1,8 +1,8 @@
 # nonos_foreign_fs
 
-Readers for the file systems of drives NONOS did not format. Three things
+Readers for the file systems of drives NONOS did not format. Four things
 can be read now: the partition table of a drive (MBR or GPT), FAT12, FAT16
-and FAT32 volumes, and exFAT volumes. For a volume that means directories
+and FAT32 volumes, exFAT volumes, and ext4 volumes. For a volume that means directories
 with their long names, and file bytes at any offset. It is a pure library over a sector source the caller
 supplies (`Sectors`), with no capability and no device of its own.
 
@@ -44,48 +44,39 @@ supplies (`Sectors`), with no capability and no device of its own.
   follows its chain only as far as its valid length needs
   ([`src/exfat/chain.rs:33-80`](src/exfat/chain.rs#L33-L80 "clusters")).
   Bytes past the valid length read as zero.
+- `Ext4::mount` refuses a volume that needs a feature this reader does
+  not follow (meta_bg, inline_data, encrypt, bigalloc, or any it does not
+  know) rather than misread it
+  ([`src/ext4/super_block.rs:50-113`](src/ext4/super_block.rs#L50-L113 "read")).
+  A file is read along its extent tree. Every node is checked (magic,
+  count, a depth one below its parent, blocks on the volume) and runs must
+  not overlap. A tree may claim no more runs and nodes than twice the
+  blocks of its file
+  ([`src/ext4/extent.rs:50-106`](src/ext4/extent.rs#L50-L106 "runs")).
+  A hole or an unwritten run reads as zero. Directory blocks are read
+  record by record. The htree index and the checksum tail are passed over
+  as empty records, as a reader without the index does
+  ([`src/ext4/dir.rs:39-58`](src/ext4/dir.rs#L39-L58 "names")). Names
+  match exactly, since ext4 keeps case.
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).
 
 ## Tests
 
-The images in `testimages/` were made by `mkfs.vfat` (dosfstools 4) and
-mtools 4 with `make_fat.sh`. There is one image per FAT width, each holding
-the same tree (`tree.py`): long and non-ASCII names, nested directories, a
-directory larger than one cluster, an empty file, and a file whose chain is
-not one run. The script checks that last point with `mshowfat`. Each image
-is stored as its non-zero sectors (`sparse.py`), which keeps a 40 MiB
-volume to about 85 KiB.
-
-- `tests/fat_read.rs`: each image mounts as the width mkfs made, and every
-  file reads back byte for byte, at any offset. Listings hold the names
-  mtools wrote and no deleted one. Lookups ignore case, and a wrong path
-  earns its own error.
-- `tests/part.rs` and `tests/part_damage.rs`: drives partitioned by
-  sfdisk and sgdisk (`make_part.sh`), an MBR with one FAT32 partition and
-  a GPT with a FAT16 and a FAT12 one. Each partition is mounted through its
-  window and its files read back. A broken primary GPT is read from its
-  backup, and one broken twice is refused. 4,000 tables with bytes flipped
-  at random give only extents that lie on the drive.
-- `tests/exfat_read.rs`: the same tree on an exFAT image formatted by
-  mkfs.exfat (exfatprogs 1.2) and filled through exfat-fuse 1.4
-  (`make_exfat.sh`, which needs root, a loop device and `/dev/fuse`), read
-  back as the FAT images are.
-- `tests/exfat_damage.rs` and `tests/exfat_flips.rs`: a changed boot
-  sector, a set with a broken checksum, a lowered valid length, a one-run
-  stream with its table entries cleared, and a looping chain. The same
-  one-run test shows frag.bin is not one run, so the gap is really there.
-  2,000 images with bytes flipped at random are read without a panic.
-- `tests/fat_damage.rs`: a looping chain, impossible boot sectors and a
-  drive shorter than its volume are each refused by name. 2,100 images
-  with bytes flipped at random over the boot sector, tables and
-  directories are all mounted and read without a panic.
+Each reader is tested on images made by the Linux tools, stored as their
+non-zero sectors, then read back byte for byte, damaged where a reader
+could be misled, and flipped at random. What each image holds and which
+test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- Read only. Writing FAT and exFAT, and ext4 and NTFS at all, are later
+- Read only. Writing FAT, exFAT and ext4, and reading NTFS, are later
   units.
+- ext4: the block map of ext2 and ext3 files, inline data and meta_bg are
+  refused. Metadata checksums are not checked, and a journal left to replay
+  is not replayed, so a drive pulled without unmounting reads as its last
+  checkpoint left it.
 - exFAT names are compared in Unicode lower case, not through the up-case
   table of the volume; the two agree on every name in the tests.
 - Extended MBR partitions are not followed; GPT and the four primary
@@ -98,6 +89,7 @@ volume to about 85 KiB.
 ```sh
 cd userland/nonos_foreign_fs
 cargo +nightly-2026-01-16 test
-cd testimages && sh make_fat.sh && sh make_part.sh   # remakes the images
-sudo sh make_exfat.sh                              # root, loop and FUSE
 ```
+
+The images are remade as [`testimages/README.md`](testimages/README.md)
+says.

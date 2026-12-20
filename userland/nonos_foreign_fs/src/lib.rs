@@ -31,6 +31,7 @@ extern crate alloc;
 mod dev;
 mod error;
 pub mod exfat;
+pub mod ext4;
 pub mod fat;
 mod fold;
 mod le;
