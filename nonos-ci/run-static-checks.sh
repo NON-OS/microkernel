@@ -5423,6 +5423,15 @@ else
     fail_with "a tracked Cargo.lock pins a crate below its advisory floor or one deny.toml bans"
 fi
 
+# cargo-deny and cargo-audit each clone RustSec; a shared directory failed
+# whichever ran second (advisory_db_check).
+if advdb_out="$(python3 nonos-ci/advisory_db_check.py --self-test 2>&1 && python3 nonos-ci/advisory_db_check.py 2>&1)"; then
+    note ok "cargo-deny keeps its advisory database apart from cargo-audit (advisory_db_check)"
+else
+    printf '%s\n' "${advdb_out}" >&2
+    fail_with "deny.toml points cargo-deny at the advisory database of cargo-audit"
+fi
+
 # The C library is built by one rule, mk/24-nonos-musl.mk: two capsules each
 # running its build.sh raced in a parallel make over target/nonos_musl.
 # NONOS_IN_FLAKE=1 reads mk/ outside the shell of the flake too, as the catalogue
