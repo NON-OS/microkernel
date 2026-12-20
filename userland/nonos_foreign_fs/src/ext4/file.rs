@@ -37,7 +37,7 @@ pub(super) fn read<S: Sectors>(
     }
     let want = (node.size - offset).min(out.len() as u64) as usize;
     let bb = v.geo.block_bytes as u64;
-    let map = runs(v, &node.root, node.size)?;
+    let map = runs(v, &node.root, node.size, node.seed)?;
     let mut done = 0;
     while done < want {
         let at = offset + done as u64;

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Bytes flipped at random over the sectors of the ext4 images that hold
-//! anything: every answer is an answer, and most damaged volumes still
-//! mount, so the reads behind the mount are reached too.
+//! anything past the superblock: every answer is an answer, and most
+//! damaged volumes still mount, so the reads behind the mount are reached.
 
 #[path = "common/sparse.rs"]
 mod sparse;
@@ -40,17 +40,15 @@ fn bytes_flipped_at_random_never_panic() {
         // Only sectors that hold something: the superblock, descriptors,
         // inode tables, directories and extent nodes are all among them.
         let held: Vec<usize> = (0..img.bytes.len() / 512)
-            .filter(|s| img.bytes[s * 512..][..512].iter().any(|&b| b != 0))
+            .filter(|&s| s > 3 && img.bytes[s * 512..][..512].iter().any(|&b| b != 0))
             .collect();
         let (mut mounted, mut answered) = (0, 0);
         for _ in 0..1000 {
             let mut undo = Vec::new();
             for _ in 0..1 + rnd(8) {
-                let at = if rnd(3) == 0 {
-                    1024 + rnd(1024)
-                } else {
-                    held[rnd(held.len())] * 512 + rnd(512)
-                };
+                // Past the superblock, whose own checksum refuses any change
+                // to it (tests/ext4_csum.rs), so the reads behind it are reached.
+                let at = held[rnd(held.len())] * 512 + rnd(512);
                 undo.push((at, img.bytes[at]));
                 img.bytes[at] = rnd(256) as u8;
             }

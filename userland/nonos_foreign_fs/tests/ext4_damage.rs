@@ -18,34 +18,15 @@
 //! does not follow, an extent node, the depth of the tree, a directory
 //! record. Each is refused by name.
 
+#[path = "common/ext4_raw.rs"]
+mod ext4_raw;
 #[path = "common/sparse.rs"]
 mod sparse;
 
+use ext4_raw::{first_child, inode_at, reseal_superblock, u32_at};
 use nonos_foreign_fs::ext4::Ext4;
 use nonos_foreign_fs::FsError;
 use sparse::Image;
-
-fn u32_at(b: &[u8], at: usize) -> u32 {
-    u32::from_le_bytes(b[at..at + 4].try_into().unwrap())
-}
-
-/// Where the inode of `path` sits in the image, found as the reader does.
-fn inode_at(name: &str, path: &str) -> usize {
-    let mut v = Ext4::mount(Image::load(name)).expect("mount");
-    let (g, ino) = (v.geometry(), v.stat(path).expect("stat").ino as usize);
-    let img = Image::load(name);
-    let (bb, ipg) = (g.block_bytes as usize, g.inodes_per_group as usize);
-    let desc = g.desc_block as usize * bb + (ino - 1) / ipg * g.desc_bytes as usize;
-    let table = u32_at(&img.bytes, desc + 8) as usize;
-    table * bb + (ino - 1) % ipg * g.inode_bytes as usize
-}
-
-/// The block the root of the extent tree of an inode points to first.
-fn first_child(img: &Image, inode: usize, bb: usize) -> usize {
-    assert_eq!(&img.bytes[inode + 40..inode + 42], &[0x0A, 0xF3]);
-    assert_eq!(u32_at(&img.bytes, inode + 46) & 0xFFFF, 1, "a root of depth 1");
-    u32_at(&img.bytes, inode + 56) as usize * bb
-}
 
 #[test]
 fn a_feature_the_reader_does_not_follow_refuses_the_volume() {
@@ -54,6 +35,7 @@ fn a_feature_the_reader_does_not_follow_refuses_the_volume() {
     {
         let mut img = Image::load("ext4_4k");
         img.bytes[1024 + byte] |= bit;
+        reseal_superblock(&mut img);
         assert_eq!(Ext4::mount(img).err(), Some(FsError::Unsupported(what)));
     }
 }

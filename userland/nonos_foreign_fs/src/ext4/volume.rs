@@ -96,7 +96,7 @@ impl<S: Sectors> Ext4<S> {
         }
         let mut bytes = vec![0u8; dir.size as usize];
         file::read(self, dir, 0, &mut bytes)?;
-        names(&bytes, self.geo.block_bytes as usize)
+        names(&bytes, self.geo.block_bytes as usize, dir.seed)
     }
 
     pub(super) fn bytes(&mut self, offset: u64, out: &mut [u8]) -> Result<(), FsError> {

@@ -17,6 +17,9 @@
 //! An inode found through its group descriptor and read: the type, size,
 //! flags and the 60 bytes that hold its extent tree root.
 
+use alloc::vec;
+
+use super::csum;
 use super::volume::Ext4;
 use crate::le::{u16_at, u32_at};
 use crate::{FsError, Sectors};
@@ -32,6 +35,8 @@ pub(super) struct Inode {
     pub size: u64,
     pub flags: u32,
     pub root: [u8; 60],
+    /// The seed of the checksums of the blocks it owns, when kept.
+    pub seed: Option<u32>,
 }
 
 impl Inode {
@@ -56,16 +61,23 @@ pub(super) fn read<S: Sectors>(v: &mut Ext4<S>, ino: u32) -> Result<Inode, FsErr
     let group = ((ino - 1) / g.inodes_per_group) as u64;
     let index = ((ino - 1) % g.inodes_per_group) as u64;
     let block = g.block_bytes as u64;
-    let mut desc = [0u8; 64];
+    let mut desc = vec![0u8; g.desc_bytes as usize];
     let at = g.desc_block * block + group * g.desc_bytes as u64;
-    v.bytes(at, &mut desc[..g.desc_bytes.min(64) as usize])?;
+    v.bytes(at, &mut desc)?;
+    if let Some(seed) = g.csum {
+        csum::desc(seed, group as u32, &desc)?;
+    }
     let hi = if g.desc_bytes >= 64 { u32_at(&desc, 40) as u64 } else { 0 };
     let table = u32_at(&desc, 8) as u64 | hi << 32;
     if table == 0 || table >= g.blocks {
         return Err(FsError::Corrupt("inode table out of range"));
     }
-    let mut raw = [0u8; 128];
+    let mut raw = vec![0u8; g.inode_bytes as usize];
     v.bytes(table * block + index * g.inode_bytes as u64, &mut raw)?;
+    let seed = g.csum.map(|s| csum::inode_seed(s, ino, &raw));
+    if let Some(s) = seed {
+        csum::inode(s, &raw)?;
+    }
     let mut root = [0u8; 60];
     root.copy_from_slice(&raw[40..100]);
     Ok(Inode {
@@ -73,5 +85,6 @@ pub(super) fn read<S: Sectors>(v: &mut Ext4<S>, ino: u32) -> Result<Inode, FsErr
         size: u32_at(&raw, 4) as u64 | (u32_at(&raw, 108) as u64) << 32,
         flags: u32_at(&raw, 32),
         root,
+        seed,
     })
 }

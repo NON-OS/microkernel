@@ -53,7 +53,8 @@ supplies (`Sectors`), with no capability and no device of its own.
   not overlap. A tree may claim no more runs and nodes than twice the
   blocks of its file
   ([`src/ext4/extent.rs:50-106`](src/ext4/extent.rs#L50-L106 "runs")).
-  A hole or an unwritten run reads as zero. Directory blocks are read
+  A hole or an unwritten run reads as zero. With metadata_csum, every
+  structure read must match its CRC32C ([`src/ext4/csum.rs`](src/ext4/csum.rs)). Directory blocks are read
   record by record. The htree index and the checksum tail are passed over
   as empty records, as a reader without the index does
   ([`src/ext4/dir.rs:39-58`](src/ext4/dir.rs#L39-L58 "names")). Names
@@ -92,8 +93,7 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- FAT and exFAT are written; ext4 is read only until its writer lands,
-  and NTFS stays read only, as the release row asks.
+- FAT and exFAT are written; ext4 and NTFS are read only.
 - exFAT: a new set of up to 16 slots is placed inside one sector and
   written whole. A longer one (a name past 210 units) can straddle two,
   and a cut between them leaves that file unreadable until a repair.
@@ -104,15 +104,14 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
   enough to need an attribute list, are refused. Named streams are not
   read.
 - ext4: the block map of ext2 and ext3 files, inline data and meta_bg are
-  refused. Metadata checksums are not checked, and a journal left to replay
-  is not replayed, so a drive pulled without unmounting reads as its last
-  checkpoint left it.
-- exFAT names are compared in Unicode lower case, not through the up-case
-  table of the volume; the two agree on every name in the tests.
+  refused. The checksums of htree index blocks are not checked, and a
+  journal left to replay is not replayed, so a drive pulled without
+  unmounting reads as its last checkpoint left it.
+- exFAT lookups compare names in Unicode lower case, not through the
+  up-case table; the two agree on every name in the tests.
 - Extended MBR partitions are not followed; GPT and the four primary
   entries are.
-- A short name keeps ASCII only; any other byte of an 8.3 name reads as
-  U+FFFD. Names past ASCII arrive in their long name.
+- An 8.3 name keeps ASCII only; past it, names come in their long form.
 
 ## Check it yourself
 
