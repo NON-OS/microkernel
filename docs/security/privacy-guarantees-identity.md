@@ -1,0 +1,45 @@
+# Privacy guarantees: identifiers, keys and capabilities
+
+This page holds promises 4 to 6: identifiers, keys, and capsules held to the capabilities they need.
+
+## 4. Identifiers
+
+| claim | level | proof |
+|---|---|---|
+| Every NIC transmits from a fresh random, locally administered unicast MAC on each bring-up, never the burned-in one (`nonos_mac::apply`, `userland/nonos_mac/src/local.rs`). | host-tested; booted for virtio-net | `userland/nonos_mac/src/tests.rs` and the driver proofs crates; on the boot in §7 the guest sent from `7e:4e:99:54:18:58`, and the `52:54:00:12:34:56` of the NIC itself only in the firmware three frames before NONOS ran |
+| The image sends no hostname: no DHCP option 12, 60, 77, 81 or 97, and no mDNS. Its DHCP carries no option but 50, 53, 54, 55, 57 and 61 and goes only to broadcast or the server the network named. | booted (§7, 2026-10-25), the firmware DHCP judged too | the `dhcp-id` of the capture, `dhcp-opt`, `dhcp-dst` and `discovery` rules; `--self-test` and `mutants.py` |
+| DHCP asks for what Windows 10 and 11 ask for, in their order (`PARAMETER_REQUEST_LIST`, `userland/capsule_net_core/src/iface/dhcp/request_list.rs`), not smoltcp `[1, 3, 6]`, which marked a NONOS machine on any LAN. | host-tested; booted | `userland/net_core_proofs` `dhcp::tests` takes the first DHCPDISCOVER of the net.core off a smoltcp link (mutant: the list not set, caught); the capture in §7 shows the list on the wire |
+| Scripts in the browser see UTC: `localtime_r` is stubbed to zero (`userland/nonos_qjs/vendor/stubs.c`), and no client sends a `Date` header. | design | none |
+| Scripts in the browser get no font list, screen size or `hardwareConcurrency`. | design | the DOM prelude (`userland/nonos_qjs/vendor/dom_prelude_1.inc`) exposes none of them |
+
+**Not yet closed:**
+
+- **TLS fingerprint.** The TLS ClientHello is NONOS: two cipher suites, five extensions in a fixed order and no ALPN (`userland/nonos_tls/src/client_hello.rs`). Its JA3/JA4 marks every NONOS client to an exit or a server.
+- **Browser headers.** The browser claims Firefox 128 (`capsule_browser/src/browser/http/request.rs`), while its Accept header, HTTP/1.1 and TLS do not match Firefox.
+- **One User-Agent for every tool, not yet one TLS fingerprint.** The Linux installer, model fetch, `nox`, Nym directory fetch and the recon probe each named themselves (`nonos`, `nonos-nym`, ...). They now all send `nonos_user_agent::TOOL`, a curl User-Agent, and `nonos-ci/user_agents.py` fails the static checks on a request header that names NONOS. The header alone no longer says which machine or tool asked, but the TLS ClientHello of each tool still does (TLS fingerprint, above), so a server or exit that reads both can still tell.
+- **DHCP residue.** The DISCOVER matches Windows 10 and 11 on option 55, byte for byte, but not on everything. Its options go out in the order of smoltcp, 53, 61, 57, 55, where Windows sends 53, 61, (50), 12, 60, 55. NONOS sends no hostname (12) or vendor class (60): `MSFT 5.0` would copy Windows a step further, but option 12 names the machine and option 60 the software, and the egress judge fails both (`dhcp-id`). Option 57, which Windows does not send, is smoltcp and stays. What a real Windows 11 capture on the same network would settle, and none was taken: the broadcast flag, the `secs` field, the type of the client identifier, and whether option 116 is sent.
+- **The published tree names its build hosts.** PV3 holds that nothing identifying leaves in a published file or commit. Measured on main `6f6beb80e1` with `python3 -m tools.nonos_privacy pv3 --git. --allow-identity "eKisNonos<ekisanon@proton.me>" --allow-path /home/nonos/ --no-local-hostname docs` (`tools/nonos_privacy/identifying.py`): FAIL, 184 findings in 1678 files and 784 commits. 168 are the build path `/home/user/` in evidence logs under `docs/*/evidence`; 13 are MAC addresses, every one locally administered or the QEMU default `52:54:00:12:34:56`, none a burned-in address; three are in commit messages of the private history, which the public history does not carry: a locale, a time zone and a home path. `/home/nonos/` is the home of the NONOS user and is allowed.
+- **The Nym validator name is sent in the clear.** the directory fetch of the Nym client sends `validator.nymtech.net` as its TLS server name, in the clear, to 92.39.63.14:443 (52 times in the §7 capture). The host is pinned by address and never resolved, but the name shows anyone on the path that this machine uses Nym. Encrypted Client Hello would hide it, and `nonos_tls` has none (`client_hello.rs`).
+
+## 5. Keys
+
+| claim | level | proof |
+|---|---|---|
+| A capsule keys are generated, kept and used in the keyring capsule. The keyring answers each caller only for keys it owns, by the pid the kernel stamps; it never trusts a pid from the payload (`resolve_caller`, `userland/capsule_keyring/src/server/caller.rs`). | design | none |
+| Reaching the keyring takes the Keyring capability: the kernel admits a sender to the `keyring` endpoint only with it (`KEY_SERVICES`, `src/services/registry/policy.rs`). | host-tested | `kernel_proofs` `service_policy_tests` (mutant: the keyring branch dropped, caught) |
+| Keys outside the keyring are wiped when done. A TLS connection secrets and record keys live in one heap block a `TrafficKeys` points to, written there in place by the key schedule, so moving the keys copies a pointer, never a secret; the block is zeroed on drop (`userland/nonos_tls/src/traffic_keys.rs`). The two private keys of the flight are boxed the same way, wiped on drop and at every connection settle (browser, wallet, terminal), and the ECDHE secret, every HKDF block, the MAC output and the Finished key are wiped once used. What is not wiped: the internal state of the `hmac` 0.12, `sha2` 0.10 and `blake3` crates (the hashing of net.nym, in the proofs and the capsule), which these versions cannot zero; and the `NonZeroScalar` that P-256 `diffie_hellman` takes, a `Copy` value of the private scalar that can stay in a stack slot (`p256_share.rs`). The ECDHE secret itself is written into the buffer of the caller and never returned by value (`server_keys.rs`). the identity seed of net.nym is wiped on each copy drop, in the request that installs it, and with every request bytes once the request is served (`server/serve_one.rs`). The identity itself is fresh each boot and held for the whole boot by design: net.nym does not clear it, and only the shutdown wipe does. The gateway key lives in one slot and is never copied out: each frame borrows it under the lock (`with_gateway_key`), and the Gateway record copied into the table and every session no longer carries it. It is wiped where it lies when its link is lost (`gateway_lost`), or when a gateway is set on any other connection. The handshake Diffie-Hellman result and extracted key are wiped, as are every HMAC and HKDF buffer and the ephemeral on drop, whatever the outcome. net.anon client key has a wiping Drop. | host-tested: the TLS keys' block and move, the flight keys, the identity drop, the key slot through `Table::set_gateway` and the clear `gateway_lost` makes, and the HKDF against a reference. Source-checked: where the handshake, establish, set_identity and serve_one wipe. | `tls_proofs` `key_wipe` and `wipe_glue`, and the RFC 8448 schedule vectors through the reworked schedule; `nym_reply_proofs` `secret_wipe_tests`, `key_slot_tests`, `hkdf_tests`, `wipe_glue_tests`. Mutants: an empty Drop, each wipe removed, the key kept across links, a lost link keeping its key, a borrow with no key held. Each is caught. |
+| A locked keyring entry is marked locked and stays in RAM until the process ends; the shutdown wipe takes it. | design | `userland/capsule_keyring/src/store/lock.rs` |
+
+**Not yet closed:**
+
+- **capsule_crypto.** `x25519_public` leaves its local copy of the private key unwiped.
+- **The payment meter MAC key.** It is held for the whole boot and never wiped.
+
+## 6. Capabilities: no capsule broader than it needs
+
+| claim | level | proof |
+|---|---|---|
+| Every capability a manifest grants is one the capsule code can be shown to use, except three. CoreExec is granted to attest, prove-fetch and toolkit, and every process holds CoreExec anyway (`AMBIENT_CAPS`, `src/process/core/table/ambient.rs`), so those grants widen nothing. | host-tested | `python3 scripts/cap_audit.py`: `144 capsules, 3 granted bits with no evidence`; `--selftest`. On the boot in §7 the kernel logs the mask of every spawn (`[SPAWN] … caps=`). The keyring came up with `0x10000038`, so it holds the Keyring bit its own endpoint asks of senders. Login and the wallet start on demand and did not start in that boot. |
+| virtio-gpu holds no Pio (it reaches both virtio layouts through a memory BAR), and login holds no display query (it asks the compositor). | host-tested | the same audit |
+
+The manifests these change are re-signed by the next release seal: keyring, login, payment, wallet_nonos and virtio-gpu.

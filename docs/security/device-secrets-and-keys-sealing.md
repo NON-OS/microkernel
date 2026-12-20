@@ -1,0 +1,69 @@
+# Device secrets and keys: the machine key, the keyring and sealed records
+
+This page covers the machine key, the device secret, the keyring and the records sealed under them.
+
+## The machine key
+
+`derive` asks the TPM for a key in this order: start a policy session, fold the current [PCRs](../overview/glossary-linux-personality.md#pcr) into it, read the policy digest, create a primary key whose template carries that digest, run an HMAC over the label of the caller, then flush the key and the session ([`src/security/tpm/machine_key/derive.rs:43-63`](../../src/security/tpm/machine_key/derive.rs#L43-L63 "derive")). The result is 32 bytes. Nothing is written to disk to make it repeatable.
+
+- The policy covers `BOUND_PCRS`, PCR 0, 4, 7 and 9: firmware code, the boot manager the firmware measured, the [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) policy and the kernel hash the bootloader extends ([`src/security/tpm/machine_key/pcrs.rs:24-27`](../../src/security/tpm/machine_key/pcrs.rs#L24-L27 "BOUND_PCRS")). PCR 1 and 3 are left out on purpose, so a changed boot order does not lose the key.
+- The primary key lives under the storage hierarchy, `TPM_RH_OWNER`, whose seed changes when the TPM is cleared ([`src/security/tpm/machine_key/consts.rs:34-39`](../../src/security/tpm/machine_key/consts.rs#L34-L39 "TPM_RH_OWNER")). Clearing the TPM therefore destroys every machine key and everything sealed under one.
+- `OBJECT_ATTRIBUTES` leaves out `userWithAuth`, so only the PCR policy authorises the key, not an empty password ([`src/security/tpm/machine_key/consts.rs:44-47`](../../src/security/tpm/machine_key/consts.rs#L44-L47 "userWithAuth")).
+- A label is 1 to `LABEL_MAX` bytes, 64 ([`src/security/tpm/machine_key/consts.rs:55-56`](../../src/security/tpm/machine_key/consts.rs#L55-L56 "LABEL_MAX")).
+
+A capsule asks for a machine key with the `CryptoMachineKey` call, which `handle_machine_key` serves to any holder of the `Crypto` bit ([`src/syscall/dispatch/crypto/machine_key.rs:36-68`](../../src/syscall/dispatch/crypto/machine_key.rs#L36-L68 "Crypto")). Labels that start with a zero byte belong to the kernel: `derive_for_kernel` adds that byte, and `is_user_label` refuses it from a capsule ([`src/security/tpm/machine_key/kernel_label.rs:45-47`](../../src/security/tpm/machine_key/kernel_label.rs#L45-L47 "is_user_label")). Errors come back as `errno_for` maps them: 19 with no TPM, 13 when the TPM answers with a policy failure, 110 on a timeout, 22 for an empty or oversized label, and 5 for any other TPM error ([`src/syscall/dispatch/crypto/machine_key_errno.rs:31-41`](../../src/syscall/dispatch/crypto/machine_key_errno.rs#L31-L41 "errno_for")). A kernel label is refused with 22 as well.
+
+The kernel does not tie a label to a capsule. Any capsule holding `Crypto` that names a label gets the same key, as the comment of the Wi-Fi client on its `LABEL` says ([`userland/nonos_wifi_client/src/saved/key.rs:18-21`](../../userland/nonos_wifi_client/src/saved/key.rs#L18-L21 "LABEL")). Many capsules hold `Crypto`, so a machine key protects data from someone holding the disk, not from another capsule on the same machine that holds `Crypto`.
+
+| Label | Asked by | Used for |
+|---|---|---|
+| `blockfs.data.v1`, kernel only | the kernel, as `V1_LABEL` ([`src/fs/blockfs_volume/key_pick.rs:33-42`](../../src/fs/blockfs_volume/key_pick.rs#L33-L42 "V1_LABEL")) | the key of a data volume made before key headers, or on a boot with no approval (way 1) |
+| `blockfs.data.v2`, kernel only, under the policy of the device secret rather than that of the machine key | the kernel, as `V2_LABEL` ([`src/fs/blockfs_volume/key_pick.rs:34`](../../src/fs/blockfs_volume/key_pick.rs#L34 "V2_LABEL"), [`src/fs/blockfs_volume/key_pick.rs:34-37`](../../src/fs/blockfs_volume/key_pick.rs#L34-L37 "V2_LABEL")) | the key way 3 wraps the data volume key under |
+| `blockfs.data.handover.v1`, kernel only, under that policy without PCR 4 | the kernel, as `LABEL` ([`src/fs/blockfs_volume/handover/sector.rs:30-32`](../../src/fs/blockfs_volume/handover/sector.rs#L30-L32 "LABEL"), [`src/fs/blockfs_volume/handover/sector.rs:30-33`](../../src/fs/blockfs_volume/handover/sector.rs#L30-L33 "LABEL")) | the key a handover seals the data volume key under, for one boot |
+| `\x01nonos.vault.root.v2`, bound to the namespace of the caller | the keyring and the shield, each as `ROOT_LABEL` (`userland/nonos_vault/src/subkey.rs`) | the vault root of each capsule for the records it seals; no other capsule can derive it |
+| `nonos.vault.root.v1`, unbound | the keyring and the shield, as `LEGACY_ROOT_LABEL`, to open only | records sealed before the root was bound, opened once and sealed again under the bound root (ledger H-21) |
+| `wifi/saved-networks` | the Wi-Fi client, as `LABEL` ([`userland/nonos_wifi_client/src/saved/key.rs:18-21`](../../userland/nonos_wifi_client/src/saved/key.rs#L18-L21 "LABEL")) | the saved network list at `/nonos/wifi/saved` |
+| `install.tpm-probe` | the installer, as `PROBE_LABEL` ([`userland/capsule_install/src/install/source/tpm.rs:25`](../../userland/capsule_install/src/install/source/tpm.rs#L25 "PROBE_LABEL")) | checking that a TPM answers; the key is wiped unread |
+| `settings/security-probe` | Settings, as `LABEL` ([`userland/capsule_settings/src/settings/state/machine_key_probe.rs:29-30`](../../userland/capsule_settings/src/settings/state/machine_key_probe.rs#L29-L30 "LABEL")) | the status row on the Security page; the key is wiped unread |
+
+Settings shows what the TPM answered on its Security page, for example `From the TPM, bound to this boot` or `The TPM refused: the boot state changed` (`said` in [`userland/capsule_settings/src/settings/state/machine_key.rs:62-71`](../../userland/capsule_settings/src/settings/state/machine_key.rs#L62-L71 "said")).
+
+## The device secret
+
+The anonymous device proof uses a second TPM-derived value, the [device secret](../overview/glossary-claim-epoch.md#device-secret). `sys_device_secret` asks the TPM for it on every call and keeps no copy ([`src/syscall/microkernel/device_proof/device_secret.rs:37-69`](../../src/syscall/microkernel/device_proof/device_secret.rs#L37-L69 "sys_device_secret")). `device_secret_caller` hands it only to a capsule that holds `DeviceSecret` and whose authority is the vendor root; a developer root, a third-party [publisher](../overview/glossary-peer-list.md#publisher) or software built on the machine is refused even with the bit ([`src/syscall/microkernel/device_proof/gate.rs:28-36`](../../src/syscall/microkernel/device_proof/gate.rs#L28-L36 "device_secret_caller")). [STARK attestation](stark-attestation.md) describes the proof.
+
+## The keyring
+
+The keyring capsule, `capsule_keyring`, stores key records for the capsules that use it and signs with the wallet keys. Its [manifest](../overview/glossary-linux-personality.md#manifest) asks for `IPC`, `Memory` and `Crypto` (together 0x38) and the `Keyring` bit, `CAPSULE_REQUIRED_CAPS := 0x10000038` (`userland/capsule_keyring/Capsule.mk:17`), so it has no file system, network or device access.
+
+- Records live in a `Store` in the capsule memory and are gone at reboot ([`userland/capsule_keyring/src/store/types/store.rs:20-23`](../../userland/capsule_keyring/src/store/types/store.rs#L20-L23 "Store")).
+- The store holds `MAX_KEYS`, 128 records, and at most `MAX_KEYS_PER_OWNER`, 16, for one capsule ([`userland/capsule_keyring/src/store/types/constants.rs:21`](../../userland/capsule_keyring/src/store/types/constants.rs#L21 "MAX_KEYS_PER_OWNER")).
+- A request names the pid of its caller, and `resolve_caller` accepts it only when it equals the pid the kernel stamped on the message; sender 0 is refused ([`userland/capsule_keyring/src/server/caller.rs:22-30`](../../userland/capsule_keyring/src/server/caller.rs#L22-L30 "resolve_caller")).
+- `retrieve` returns a record only to the pid that stored it, and never returns a wallet signing key ([`userland/capsule_keyring/src/store/retrieve.rs:22-35`](../../userland/capsule_keyring/src/store/retrieve.rs#L22-L35 "retrieve")).
+- `drop_ended` wipes and drops the records of a process that has exited ([`userland/capsule_keyring/src/store/ended.rs:32-42`](../../userland/capsule_keyring/src/store/ended.rs#L32-L42 "drop_ended")).
+- The receive buffer is wiped with `wipe` after each request ([`userland/capsule_keyring/src/store/ended.rs:32`](../../userland/capsule_keyring/src/store/ended.rs#L32 "drop_ended")).
+- The kernel-side keyring client refuses any caller without the `Keyring` bit, through `gate_caller` ([`src/security/keyring_capsule/capability.rs:30-39`](../../src/security/keyring_capsule/capability.rs#L30-L39 "gate_caller")), but no kernel code calls that client in this release. A capsule that sends to the keyring itself needs only `IPC`, so the pid checks of the keyring above are what hold.
+
+## Sealed records
+
+`nonos_vault` seals a small record so it can be stored anywhere and opened only on the machine that sealed it.
+
+- The caller fetches its vault root, the machine key under `ROOT_LABEL`, `\x01nonos.vault.root.v2`. The leading 0x01 makes the kernel bind it to the namespace of the caller (`src/security/tpm/machine_key/bound_label.rs`), so the root of each capsule is its own and a record opens only in the capsule that sealed it; a caller with no proven namespace gets EPERM. `subkey` derives one key per record with HKDF-SHA256, using a fixed salt (`SALT`, the bytes `nonos.vault.root.v1`, unchanged so records sealed before still derive the same key) and the record name as info (`userland/nonos_vault/src/derive.rs`). Recovering the key of one record does not open another.
+- Before this, the root label was the unbound `nonos.vault.root.v1`, which the kernel derives alike for every Crypto holder: any capsule holding Crypto and FileSystem could open the records of the wallet (ledger H-21). The keyring and the shield still open a record sealed under it, as `LEGACY_ROOT_LABEL`, then seal it again under their bound root and have it written over the old blob in place: the wallet `VAULT_PATH` and `WORDS_PATH` on the first restore after the update, the lock verifier within seconds of its load, and the shield file-key wrapping on its first open. A copy of an old blob kept elsewhere, or old sectors the block store has not reused, stays openable under the legacy root until the wallet is moved to new keys.
+- `seal` encrypts with ChaCha20-Poly1305 and refuses an all-zero nonce, which is what a dead entropy source returns ([`userland/nonos_vault/src/seal.rs:34-56`](../../userland/nonos_vault/src/seal.rs#L34-L56 "seal")).
+- The blob starts with `MAGIC`, `NONOSVLT`, and `VERSION` 2 in a 12-byte header that is also the associated data ([`userland/nonos_vault/src/blob.rs:28-44`](../../userland/nonos_vault/src/blob.rs#L28-L44 "VERSION")).
+- `open_with_key` writes nothing usable when the tag fails: it wipes the output ([`userland/nonos_vault/src/open.rs:51-66`](../../userland/nonos_vault/src/open.rs#L51-L66 "open_with_key")).
+
+Three records use it in this release:
+
+| Record | Sealed by | Under |
+|---|---|---|
+| `keyring.wallet.account` | the keyring, for the wallet account key, as `RECORD` ([`userland/capsule_keyring/src/vault/record.rs:28-30`](../../userland/capsule_keyring/src/vault/record.rs#L28-L30 "RECORD")) | the vault root |
+| `keyring.wallet.shield` | the keyring, for the wallet recovery words, as `RECORD` ([`userland/capsule_keyring/src/vault/shield.rs:29-41`](../../userland/capsule_keyring/src/vault/shield.rs#L29-L41 "RECORD")) | the vault root |
+| `shield.store.file-key` | the Shield capsule, for its store file key, as `RECORD` ([`userland/capsule_shield/src/guard_wrap.rs:28-29`](../../userland/capsule_shield/src/guard_wrap.rs#L28-L29 "RECORD")) | a key drawn for this boot |
+
+The wallet keeps the two keyring blobs under `/data`, as `VAULT_PATH` and `WORDS_PATH`, so they are persisted to the capsule store ([`userland/capsule_wallet_nonos/src/wallet/vault/path.rs:29-39`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L29-L39 "WORDS_PATH")). Only the wallet, in any of its three windows, may ask the keyring to seal or open either record: `dispatch` puts `OP_VAULT_SEAL`, `OP_VAULT_OPEN`, `OP_SHIELD_SEAL` and `OP_SHIELD_OPEN` behind the vault gate ([`userland/capsule_keyring/src/server/dispatch.rs:103-108`](../../userland/capsule_keyring/src/server/dispatch.rs#L103-L108 "OP_SHIELD_OPEN")), and `may_use_vault` checks the sender against `VAULT_HOLDERS` ([`userland/capsule_keyring/src/server/vault_gate/rule.rs:30-37`](../../userland/capsule_keyring/src/server/vault_gate/rule.rs#L30-L37 "VAULT_HOLDERS")). That rule is compiled into the `wallet_proofs` host tests as `vault_gate` ([`userland/wallet_proofs/src/mounts_custody.rs:23-24`](../../userland/wallet_proofs/src/mounts_custody.rs#L23-L24 "vault_gate")); at this commit the crate runs 184 tests and all pass.
+
+The Shield capsule never uses the vault root in this release. `open_with` sets `live` to true on every boot ([`userland/capsule_shield/src/ops/open.rs:33-64`](../../userland/capsule_shield/src/ops/open.rs#L33-L64 "open_with")), so its store is kept in memory under `ROOT_LIVE`, `/run/shield` ([`userland/capsule_shield/src/ops/folder.rs:32`](../../userland/capsule_shield/src/ops/folder.rs#L32 "ROOT_LIVE")). `root` then wraps the file key under a key `session` draws once for the boot ([`userland/capsule_shield/src/guard.rs:36-51`](../../userland/capsule_shield/src/guard.rs#L36-L51 "session")). The store is gone at reboot, and the recovery words open the account again.
+
+What a sealed record does not do, by design (`userland/nonos_vault/src/lib.rs`): it does not survive a firmware, bootloader or kernel change, because a moved PCR changes the root; and it does not stop rollback, because an older blob opens as well as a newer one. Keep the wallet recovery phrase written down.
