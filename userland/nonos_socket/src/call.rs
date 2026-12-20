@@ -19,6 +19,7 @@ use nonos_libc::ipc_call;
 
 use super::constants::{HDR_LEN, SOCKETS_MAGIC};
 use super::error::SocketError;
+use super::reply::status;
 
 const CALL_TIMEOUT_MS: u64 = 2000;
 
@@ -36,28 +37,31 @@ pub(crate) fn call_t(
     rx: &mut [u8],
     timeout_ms: u64,
 ) -> Result<usize, SocketError> {
+    let rc = call_raw(port, op, body, rx, timeout_ms)?;
+    match status(rx, rc)? {
+        0 => usize::try_from(rc).map_err(|_| SocketError::Protocol),
+        _ => Err(SocketError::Refused),
+    }
+}
+
+/// The request sent and the length of the reply the kernel gave, its frame
+/// not yet read: `reply` reads it.
+pub(crate) fn call_raw(
+    port: u32,
+    op: u16,
+    body: &[u8],
+    rx: &mut [u8],
+    timeout_ms: u64,
+) -> Result<i64, SocketError> {
     let mut tx = [0u8; 1536];
     let len = HDR_LEN.checked_add(body.len()).ok_or(SocketError::TooLarge)?;
-    if len > tx.len() {
-        return Err(SocketError::TooLarge);
-    }
-    tx[0..4].copy_from_slice(&SOCKETS_MAGIC.to_le_bytes());
-    tx[4..6].copy_from_slice(&1u16.to_le_bytes());
-    tx[6..8].copy_from_slice(&op.to_le_bytes());
-    tx[12..16].copy_from_slice(&1u32.to_le_bytes());
-    tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
-    tx[HDR_LEN..len].copy_from_slice(body);
-
-    let rc =
-        ipc_call(port as u64, &tx[..len], &mut rx[..], timeout_ms);
-    if rc < HDR_LEN as i64 || rx.len() < HDR_LEN {
-        return Err(SocketError::Protocol);
-    }
-    if u32::from_le_bytes([rx[0], rx[1], rx[2], rx[3]]) != SOCKETS_MAGIC {
-        return Err(SocketError::Protocol);
-    }
-    if u16::from_le_bytes([rx[8], rx[9]]) != 0 {
-        return Err(SocketError::Refused);
-    }
-    Ok(rc as usize)
+    let body_len = u32::try_from(body.len()).map_err(|_| SocketError::TooLarge)?;
+    let frame = tx.get_mut(..len).ok_or(SocketError::TooLarge)?;
+    frame[0..4].copy_from_slice(&SOCKETS_MAGIC.to_le_bytes());
+    frame[4..6].copy_from_slice(&1u16.to_le_bytes());
+    frame[6..8].copy_from_slice(&op.to_le_bytes());
+    frame[12..16].copy_from_slice(&1u32.to_le_bytes());
+    frame[16..20].copy_from_slice(&body_len.to_le_bytes());
+    frame[HDR_LEN..].copy_from_slice(body);
+    Ok(ipc_call(u64::from(port), frame, rx, timeout_ms))
 }

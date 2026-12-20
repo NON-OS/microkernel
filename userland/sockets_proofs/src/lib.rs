@@ -47,6 +47,11 @@ pub mod state;
 #[path = "../../capsule_net_sockets/src/tunnel/rules.rs"]
 pub mod tunnel_rules;
 
+/// The client half, nonos_socket, as every capsule that dials through
+/// net.sockets links it: its reading of a reply frame.
+#[cfg(test)]
+pub mod socket_client;
+
 #[cfg(test)]
 mod bind_stream_tests;
 #[cfg(test)]
@@ -83,6 +88,8 @@ mod poll_tests;
 mod refusal_tests;
 #[cfg(test)]
 mod residual_tests;
+#[cfg(test)]
+mod socket_reply_tests;
 #[cfg(test)]
 mod table_tests;
 #[cfg(test)]

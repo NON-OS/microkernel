@@ -24,5 +24,8 @@ pub(crate) const OP_CONNECT_HOST: u16 = 12;
 pub(crate) const SOCKET_FAMILY_IP4: u16 = 4;
 pub(crate) const SOCKET_KIND_STREAM: u16 = 1;
 
+/// The status of a RECV on an open stream with nothing queued yet.
+pub(crate) const E_RX_EMPTY: u16 = 18;
+
 /// Bytes of header before a request or reply body.
 pub(crate) const HDR_LEN: usize = 20;
