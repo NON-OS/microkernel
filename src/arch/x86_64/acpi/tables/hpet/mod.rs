@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The ACPI HPET table module: re-exports the `Hpet` table, its
-//! `PageProtection` field, the register bit modules and period limits, and
-//! exposes the `registers` submodule.
+//! `PageProtection` field and the period limits, and exposes the
+//! `registers` submodule.
 
 mod bits;
 mod protection;
@@ -24,7 +24,6 @@ mod table;
 
 pub mod registers;
 
-pub use bits::{gcap_bits, timer_bits};
 pub use bits::{FEMTOSECONDS_PER_SECOND, MAX_PERIOD_FS, MIN_PERIOD_FS};
 pub use protection::PageProtection;
 pub use table::Hpet;

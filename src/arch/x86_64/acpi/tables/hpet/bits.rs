@@ -14,18 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! HPET register bit layouts: `gcap_bits` and `timer_bits`, plus
-//! femtosecond constants that bound a valid counter period
+//! The femtosecond constants that bound a valid HPET counter period
 //! (`MIN_PERIOD_FS`, `MAX_PERIOD_FS`).
-
-pub mod gcap_bits {
-    pub const NUM_TIM_CAP_SHIFT: u64 = 8;
-    pub const VENDOR_ID_SHIFT: u64 = 16;
-}
-
-pub mod timer_bits {
-    pub const INT_ROUTE_SHIFT: u64 = 9;
-}
 
 pub const FEMTOSECONDS_PER_SECOND: u64 = 1_000_000_000_000_000;
 pub const MIN_PERIOD_FS: u64 = 100_000;

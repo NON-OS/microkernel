@@ -58,10 +58,3 @@ impl SratEntryType {
         }
     }
 }
-
-#[repr(C, packed)]
-#[derive(Debug, Clone, Copy)]
-pub struct SratEntryHeader {
-    pub entry_type: u8,
-    pub length: u8,
-}
