@@ -2,7 +2,7 @@
 
 A host stand-in for `nonos_libc`, built under that crate name, answering the kernel calls the demo apps make from one fixed machine whose display mode and driver a test sets, so every screen is drawn with values as long as those of a real boot ([`Cargo.toml:26`](Cargo.toml#L26 "nonos_libc"), [`src/lib.rs:17`](src/lib.rs#L17 "machine")). Its user is [`demo_screen_proofs`](../README.md) ([`../Cargo.toml:43`](../Cargo.toml#L43 "demo_screen_proofs_libc_shim")).
 
-Libc files that make no call (the procstat header, the worker handoff, the deadline) are mounted as they ship ([`src/lib.rs:38`](src/lib.rs#L38 "handoff")).
+Libc files that make no call (the procstat header, the worker handoff, the deadline) are mounted as they ship ([`src/lib.rs:39`](src/lib.rs#L39 "handoff")).
 
 | File | Stands in for |
 |---|---|
@@ -11,7 +11,7 @@ Libc files that make no call (the procstat header, the worker handoff, the deadl
 | [`src/proc.rs`](src/proc.rs), [`src/proc_types.rs`](src/proc_types.rs) | `MkProcStat` over the fixed machine, rows as the kernel writes them |
 | [`src/attest.rs`](src/attest.rs), [`src/boot_attest.rs`](src/boot_attest.rs) | attestation answers, and a loader verdict of measured, as on a TPM machine |
 | [`src/surface.rs`](src/surface.rs), [`src/user_mem.rs`](src/user_mem.rs) | surface registry, input kinds and memory; the kernel side of pointer checks |
-| [`src/app.rs`](src/app.rs), [`src/dev.rs`](src/dev.rs), [`src/jobs.rs`](src/jobs.rs), [`src/seat.rs`](src/seat.rs), [`src/quiet.rs`](src/quiet.rs) | installs, `nonos dev`, processes, worker seats and every other call, each refused or empty |
+| [`src/app.rs`](src/app.rs), [`src/dev.rs`](src/dev.rs), [`src/jobs.rs`](src/jobs.rs), [`src/seat.rs`](src/seat.rs), [`src/objects.rs`](src/objects.rs), [`src/quiet.rs`](src/quiet.rs) | installs, `nonos dev`, processes, worker seats, notifications and every other call, each refused or empty |
 | [`src/safe_forms.rs`](src/safe_forms.rs) | the safe wrappers under the names libc gives them |
 
 ## Limits

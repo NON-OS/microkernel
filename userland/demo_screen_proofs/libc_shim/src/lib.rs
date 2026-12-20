@@ -27,6 +27,7 @@ mod calls;
 mod dev;
 mod jobs;
 mod machine;
+mod objects;
 mod proc;
 mod proc_types;
 mod quiet;
@@ -61,6 +62,7 @@ pub use dev::{
 pub use handoff::{Handoff, Look};
 pub use jobs::*;
 pub use machine::{mk_boot_census, show, CENSUS, OWN_PID};
+pub use objects::*;
 pub use proc::{
     mk_proc_stat, ProcStatEntry, ProcStatHeader, PROC_FLAG_DEBUG_WITHHELD, PROC_NAME_LEN,
 };

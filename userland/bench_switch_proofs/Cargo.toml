@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs of the switch probe of the Terminal bench: the shipped
+# switch.rs, included via #[path], driven by real host threads through a
+# model of the notification calls, so its rounds, its stop and its handling
+# of a partner that never answers run as written.
+[package]
+name = "bench_switch_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_libc = { package = "bench_switch_proofs_libc_shim", path = "libc_shim" }
+nonos_bench_core = { path = "../../nonos-bench" }
+
+[workspace]

@@ -23,5 +23,6 @@ mod probe_list;
 mod probes;
 mod run;
 mod run_lines;
+mod switch;
 
 pub use run::run;

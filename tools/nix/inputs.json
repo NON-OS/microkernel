@@ -1942,6 +1942,17 @@
   "md": [],
   "signed": []
  },
+ "userland/bench_switch_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-bench",
+   "userland/bench_switch_proofs",
+   "userland/capsule_terminal/src/command/builtin/bench/switch.rs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/bga_proofs": {
   "exclude": [],
   "include": [
