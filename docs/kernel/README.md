@@ -52,6 +52,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [Futex](futex.md): sleeping until a word in user memory changes.
 - [System calls](syscalls.md): the entry path, the dispatch and how many calls there are.
 - [Capabilities](capabilities.md): the bits, the token and the check on every NONOS system call.
+- [Object capabilities](object-capabilities.md): the capability table, endpoints and notifications of the new object model, and what is proved about them.
 - [IPC](ipc.md): inboxes, endpoints, limits and who may send to whom; [record figures](ipc-latency.md) for a call and reply and the syscall gate.
 - [Processes and capsule spawn](processes-and-spawn.md): the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), the ELF loader, exit and reaping.
 
