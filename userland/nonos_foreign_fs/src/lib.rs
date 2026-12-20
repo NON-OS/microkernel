@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The file systems of drives NONOS did not format, read through a sector
-//! source the caller supplies (`Sectors`).
+//! The file systems of drives NONOS did not format, and the partition tables
+//! that hold them, read through a sector source the caller supplies
+//! (`Sectors`).
 //!
 //! Every byte a drive gives is untrusted: a field is checked before it sizes
 //! a read, a chain is bounded by the clusters the volume has, and a value
@@ -30,6 +31,7 @@ extern crate alloc;
 mod dev;
 mod error;
 pub mod fat;
+pub mod part;
 
 pub use dev::{read_at, Sectors, SECTOR};
 pub use error::FsError;

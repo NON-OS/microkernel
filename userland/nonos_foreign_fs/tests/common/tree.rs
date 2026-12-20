@@ -17,17 +17,7 @@
 //! The tree testimages/tree.py writes into every image, made again here so
 //! a test knows each byte a file must hold.
 
-pub fn stream(seed: u64, n: usize) -> Vec<u8> {
-    let mut x = seed;
-    (0..n)
-        .map(|_| {
-            x ^= x << 13;
-            x ^= x >> 7;
-            x ^= x << 17;
-            x as u8
-        })
-        .collect()
-}
+use crate::stream::stream;
 
 /// Every file of the tree, by path, with its bytes.
 pub fn files() -> Vec<(String, Vec<u8>)> {

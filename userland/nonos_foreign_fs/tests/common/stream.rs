@@ -14,8 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the image tests share: an image rebuilt from its sparse file as a
-//! sector source, and the tree the images hold.
+//! The bytes testimages/tree.py fills its binary files with: xorshift64,
+//! made again here so a test knows each byte a file must hold.
 
-pub mod sparse;
-pub mod tree;
+pub fn stream(seed: u64, n: usize) -> Vec<u8> {
+    let mut x = seed;
+    (0..n)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x as u8
+        })
+        .collect()
+}
