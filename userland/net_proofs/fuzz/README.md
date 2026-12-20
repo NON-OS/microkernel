@@ -10,6 +10,9 @@ top, beyond the absence of a panic.
 | `dns` | Any bytes as a DNS response: the reader never panics and never loops on compression pointers (a hang is a libFuzzer timeout), a skipped name ends inside the message, and an answer never carries the address of the other family |
 | `net_listen` | net.core listener table (listeners/table.rs and gate.rs, as they ship) under any sequence of opens, closes, queued connections, takes, restores, drops and ended owners, checked after each step against a plain model of what every slot should hold |
 | `net_packets` | Packets off the wire: the TCP, DHCP, ARP and ICMP parsers never panic, and the payload a parser hands on is a tail of the packet it was given |
+| `net_dhcp_frame` | A frame the DHCP client reads before it has an address (capsule_net_dhcp frame/extract.rs): the BOOTP body handed out lies inside the frame, behind the Ethernet, IPv4 and UDP headers |
+| `net_udp` | A UDP segment net.udp reads (capsule_net_udp udp/parse.rs): its payload lies inside it, the length the header names less the header; a datagram it builds reads back with its ports and payload unchanged |
+| `net_time` | An SNTP reply (capsule_net_ntp sntp.rs) and an HTTP Date value (htp_time date.rs), the two answers the clock is set from: a reply taken carries the nonce of its request, a date taken is IMF-fixdate inside the years four digits name |
 
 Every target here is registered in `fuzz/targets.json` under `ci`.
 
