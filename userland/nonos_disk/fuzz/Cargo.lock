@@ -86,6 +86,7 @@ dependencies = [
  "libfuzzer-sys",
  "nonos_disk",
  "nonos_disk_map",
+ "nonos_policy_proto",
 ]
 
 [[package]]

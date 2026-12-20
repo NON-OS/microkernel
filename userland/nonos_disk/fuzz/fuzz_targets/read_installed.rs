@@ -24,43 +24,15 @@
 
 #![no_main]
 
+#[path = "sparse.rs"]
+mod sparse;
+
 use libfuzzer_sys::fuzz_target;
-use nonos_disk::{install, read_installed, BlockSink, Keep, NonosImage, SinkError, SECTOR_SIZE};
+use nonos_disk::{install, read_installed, BlockSink, Keep, NonosImage, SECTOR_SIZE};
 use nonos_disk::{StoreImage, ENTROPY_BYTES, MIN_DISK_SECTORS};
 use nonos_disk_map::{KEY_LBA, PLAN_LBA};
-use std::collections::BTreeMap;
+use sparse::Sparse;
 use std::sync::OnceLock;
-
-/// A disk of `total` sectors that holds only the sectors written to it.
-#[derive(Clone)]
-struct Sparse {
-    total: u64,
-    sectors: BTreeMap<u64, [u8; SECTOR_SIZE]>,
-}
-
-impl BlockSink for Sparse {
-    fn capacity_sectors(&mut self) -> Result<u64, SinkError> {
-        Ok(self.total)
-    }
-    fn write_at(&mut self, lba: u64, data: &[u8]) -> Result<(), SinkError> {
-        for (i, s) in data.chunks_exact(SECTOR_SIZE).enumerate() {
-            self.sectors.insert(lba + i as u64, s.try_into().unwrap());
-        }
-        Ok(())
-    }
-    fn read_at(&mut self, lba: u64, out: &mut [u8]) -> Result<(), SinkError> {
-        let n = (out.len() / SECTOR_SIZE) as u64;
-        assert!(!out.is_empty() && out.len() % SECTOR_SIZE == 0, "a read of part of a sector");
-        assert!(lba.checked_add(n).is_some_and(|e| e <= self.total), "a read past the disk");
-        for (i, s) in out.chunks_exact_mut(SECTOR_SIZE).enumerate() {
-            s.copy_from_slice(self.sectors.get(&(lba + i as u64)).unwrap_or(&[0; SECTOR_SIZE]));
-        }
-        Ok(())
-    }
-    fn flush(&mut self) -> Result<(), SinkError> {
-        Ok(())
-    }
-}
 
 /// A freshly installed disk, kept to the sectors `read_installed` reads.
 fn seed() -> &'static (Sparse, Vec<u64>) {
@@ -78,7 +50,7 @@ fn seed() -> &'static (Sparse, Vec<u64>) {
             kernel_approval: None,
             floor_approval: None,
         };
-        let mut d = Sparse { total: MIN_DISK_SECTORS, sectors: BTreeMap::new() };
+        let mut d = Sparse::new(MIN_DISK_SECTORS);
         install(&mut d, &image, StoreImage::empty(), [7; ENTROPY_BYTES], &mut |_| {}).unwrap();
         let mut key = [0u8; SECTOR_SIZE];
         key[..8].copy_from_slice(b"NONOSDK1");
@@ -103,11 +75,7 @@ fuzz_target!(|data: &[u8]| {
         d.total = d.total.wrapping_sub(u64::from(u32::from_le_bytes(size)) % d.total);
     }
     for e in edits.chunks_exact(4) {
-        let at = u16::from_le_bytes([e[0], e[1]]) as usize % (lbas.len() * SECTOR_SIZE);
-        let lba = lbas[at / SECTOR_SIZE];
-        let sector = d.sectors.entry(lba).or_insert([0; SECTOR_SIZE]);
-        sector[at % SECTOR_SIZE] = e[2];
-        sector[(at + 1) % SECTOR_SIZE] ^= e[3];
+        d.damage(lbas, e);
     }
     let keep = read_installed(&mut d.clone());
     assert_eq!(read_installed(&mut d.clone()), keep, "the same disk reads the same way");

@@ -8,6 +8,7 @@ Every target here is registered in `fuzz/targets.json` under `ci`.
 | Target | Input |
 |---|---|
 | `read_installed` | An installed disk with its table, plan and key sectors and its size damaged |
+| `kept_answers` | An installed disk with the table and payload of its store and its size damaged |
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 
