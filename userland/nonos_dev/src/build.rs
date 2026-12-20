@@ -44,6 +44,18 @@ pub fn is_source(path: &str) -> bool {
     !path.is_empty() && first != OUT && first != "target"
 }
 
+/// Whether this machine builds an app in `language`; `nonos dev new` says
+/// so when it does not, before any source is written for a build that
+/// cannot run.
+pub fn built_here(language: Language) -> bool {
+    script(language, "a").is_some()
+}
+
+/// The line for an app in `language` that this machine does not build.
+pub fn not_built_here(language: Language) -> String {
+    alloc::format!("a {} app is not built on this machine yet; a rust one is", language.word())
+}
+
 /// The shell the run executes for `language`, building the program `name`;
 /// None for a language whose build makes no NONOS program here yet, or a
 /// name that is not the manifest lower-case letters, digits and `-`.

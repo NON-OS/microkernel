@@ -86,7 +86,7 @@ GHC and OCaml are cross compilers because NONOS has no dynamic loader for GHCi o
 ## Limits
 
 - No compiler runs on a booted NONOS yet: O-R9 (rustc and cargo), O-R10 (clang and lld) and O-R11 (`go build`) are open, and the estimate for a NONOS clang is four times the 16 MiB image bound ([`README.md:73`](../../../userland/nonos_llvm/README.md#L73 "four times")).
-- `nonos dev build` builds only a Rust app on the machine today ([`build.rs:54`](../../../userland/nonos_dev/src/build.rs#L54 "Language::Rust")).
+- `nonos dev build` builds only a Rust app on the machine today ([`build.rs:66`](../../../userland/nonos_dev/src/build.rs#L66 "Language::Rust")).
 - No booted figure exists for C++, Zig, Swift, Haskell, OCaml or Dart.
 
 ## Check it yourself

@@ -40,6 +40,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | `tests/receipt.rs`, `tests/recipe.rs` | the receipt tree hash is the checker one; the recipe digest uses the chain domain | [receipt](tests/receipt.rs#L34 "the_tree_hash_is_the_checker_one"), [recipe](tests/recipe.rs#L33 "the_domain_and_the_longest_text_are_the_chains") |
 | `tests/grant.rs` | only a phrase of `may ask for` is asked; every kernel answer, read from its source, has its own line; a full table is not said as a wrong code | [grant](tests/grant.rs#L73 "every_answer_to_a_request_has_its_own_line") |
 | `tests/recipe_file.rs` | what build writes publish reads back to the same digest; a file changed by hand reads as nothing | [recipe_file](tests/recipe_file.rs#L24 "what_build_writes_publish_reads_back") |
+| `tests/built_here.rs` | `nonos dev new` says a language is not built here exactly when `nonos dev build` would refuse it; Rust alone today | [built_here](tests/built_here.rs#L26 "new_says_a_language_is_not_built_exactly_when_build_would") |
 | `tests/tar.rs`, `tests/tar_system.rs` | ustar headers as a reader reads them; the system `tar`, when present, unpacks the same files | [tar](tests/tar.rs#L28 "headers_as_ustar_reads_them") |
 | `tests/start.rs` | the start blob is byte for byte what nonos-std writes | [start](tests/start.rs#L22 "the_blob_nonos_std_writes") |
 | `tests/templates.rs` | each template manifest reads and asks for nothing more | [templates](tests/templates.rs#L33 "each_template_manifest_reads_and_asks_for_nothing_more") |

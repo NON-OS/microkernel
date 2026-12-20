@@ -54,7 +54,7 @@ int main(void)
 
 ### 2. Compile
 
-`nonos dev build` has a recipe only for Rust, and answers no script for C ([`build.rs:54`](../../../userland/nonos_dev/src/build.rs#L54 "Language::Rust")), so the documented C toolchain runs on the build machine, with the same source in the checkout:
+`nonos dev build` has a recipe only for Rust, and answers no script for C ([`build.rs:66`](../../../userland/nonos_dev/src/build.rs#L66 "Language::Rust")), so the documented C toolchain runs on the build machine, with the same source in the checkout:
 
 ```sh
 userland/nonos_musl/build.sh target/nonos_musl
