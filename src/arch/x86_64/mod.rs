@@ -49,7 +49,6 @@ pub mod smm;
 pub mod syscall;
 pub mod time;
 pub mod uefi;
-pub mod watchdog;
 
 pub use gdt::{
     IST_DEBUG, IST_DOUBLE_FAULT, IST_GP, IST_MACHINE_CHECK, IST_NMI, IST_PAGE_FAULT,
