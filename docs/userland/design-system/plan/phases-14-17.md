@@ -1,6 +1,6 @@
 # Phases 14 to 17: the large apps, scale, and the end
 
-## Phase 14: Terminal, Text Editor, Browser
+## Phase 14: the terminal, the text editor and the browser
 
 Each keeps its own named themes beside System and keeps its content
 painters: the VT grid, the document canvas, the web page.
