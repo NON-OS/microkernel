@@ -56,8 +56,9 @@ the TPM-derived device secret, is held by one capsule, `app.prove`
 
 `userland/capsule_attack` tries escapes of this kind with raw syscalls, a socket
 without Network and an MMIO window without Mmio among them, and prints the
-answer of the kernel to each. No Cargo feature, kernel mirror or make include names
-it yet, so no image carries it (`userland/capsule_attack/Capsule.mk`).
+answer of the kernel to each. The selftest and lab profiles carry it, and the
+configuration refuses it in any image whose loader is not the development
+QEMU one ([`tools/nix/config.nix:164`](../../tools/nix/config.nix#L164 "nonos-capsule-attack"), [`tools/nix/config.nix:182`](../../tools/nix/config.nix#L182 "nonos-capsule-attack"), [`tools/nix/config.nix:334-335`](../../tools/nix/config.nix#L334-L335 "dev-qemu")).
 
 ### A hostile Linux program
 
