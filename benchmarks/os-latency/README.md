@@ -43,7 +43,9 @@ with nothing else runnable returns without switching
 ([`probes.rs:49`](../../userland/capsule_terminal/src/command/builtin/bench/probes.rs#L49 "mk_yield")).
 The probe the owning lane adds to the terminal `bench` builtin:
 
-- Two threads of one capsule, both on one CPU, and two notifications, A and B.
+- Two threads of one capsule and two notifications, A and B. A capsule has
+  no call that pins a thread, so the run that takes this row boots with one
+  vCPU (`--smp 1`), and the published row says so.
 - Thread 1 times one round: `KSIG` on B, then `KWAI` on A. Thread 2 loops
   `KWAI` on B, then `KSIG` on A
   ([`syscalls.toml:519`](../../abi/syscalls.toml#L519 "KSIG"),
