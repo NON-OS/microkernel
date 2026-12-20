@@ -41,7 +41,7 @@ To see the key names a build needs:
 python3 tools/nonos-capsule-key-prefixes
 ```
 
-On this tree it prints 97 names on one line, `hello` the 38th. For a release, the release signer makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
+On 2026-12-20 it prints 186 names on one line, `hello` the 69th. For a release, the release signer makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
 
 A [development image](../overview/glossary-claim-epoch.md#development-image) needs no real key. On every run, `tools/nonos-dev-image` runs the CI bootstrap in its keys-only mode, inside its copy of the tree (`tools/nonos-dev-image:117-126`, `keys`). That makes throwaway keys there, among them a pair for every capsule an include line names and a pair for each other entry of `tools/nix/capsules.json` that has none (`nonos-ci/scratch-trust-bootstrap.sh:86-109`, `NONOS_SCRATCH_KEYS_ONLY`). The seal stops at a catalogue entry without keys ([`tools/nonos_seal/capsules.py:99-100`](../../tools/nonos_seal/capsules.py#L99-L100 "require"), `require`), and signs nothing the catalogue does not list.
 

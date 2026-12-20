@@ -20,11 +20,11 @@ nothing, and a fourth one fails it (`UNENFORCED`, `tools/nonos_cap_audit_checks.
 python3 tools/nonos-cap-audit
 ```
 
-At this commit it passes and exits 0:
+On 2026-12-20 it passes and exits 0:
 
 ```text
-capabilities: 37 declared, 34 consulted, 3 known unenforced
-syscalls: 117 Mk numbers, all gated and named
+capabilities: 52 declared, 49 consulted, 3 known unenforced
+syscalls: 216 Mk numbers, all gated and named
 ```
 
 `IO` gates nothing, and the `capability_table` of the kernel says so
@@ -50,15 +50,15 @@ python3 scripts/check_unenforced.py
 python3 scripts/check_unenforced.py --list
 ```
 
-At this commit the first passes and exits 0:
+On 2026-12-20 the first passes and exits 0:
 
 ```text
-unenforced: 74 sites, 15 closed since the baseline, 0 new
+unenforced: 15 sites, 68 closed since the baseline, 0 new
 ```
 
 An earlier run reported `allows_write`, in the AMD-Vi device table code, as a
 new control called from nothing; `stray_writer` now calls it
-([`src/arch/x86_64/iommu/amd_vi/dte.rs:73-75`](../../src/arch/x86_64/iommu/amd_vi/dte.rs#L73-L75 "stray_writer")). `--list` prints all 74 sites,
+([`src/arch/x86_64/iommu/amd_vi/dte.rs:73-75`](../../src/arch/x86_64/iommu/amd_vi/dte.rs#L73-L75 "stray_writer")). `--list` prints all 15 sites,
 `can_read`, `can_write` and `can_hardware` among them.
 
 `scripts/check_cap_parity.py` compares the kernel bits with the two userland

@@ -10,11 +10,11 @@ target runs itself again inside `nix develop` when `NONOS_IN_FLAKE` is unset
 (`Makefile:144-147`). A tool that needs a built kernel, a QEMU boot or the
 [trust set](../overview/glossary-stark-proof.md#trust-set) says so below.
 
-| Claim | Tool | Who runs it | At this commit |
+| Claim | Tool | Who runs it | On 2026-12-20 |
 |---|---|---|---|
 | Ring 0 stays within its budget | `tools/nonos-tcb` | `nonos-verify build` in the `ci` workflow | exits 2 here: no built kernel |
-| Every [capability](../overview/glossary-boot-root-record.md#capability) is gated by some code | `tools/nonos-cap-audit` | nothing | fails on `IO` |
-| Every control runs | `scripts/check_unenforced.py` | flake check `static-abi` | fails on one new site |
+| Every [capability](../overview/glossary-boot-root-record.md#capability) is gated by some code | `tools/nonos-cap-audit` | nothing | passes |
+| Every control runs | `scripts/check_unenforced.py` | flake check `static-abi` | passes |
 | Kernel and userland agree on every bit | `scripts/check_cap_parity.py` | flake check `static-abi`, `make nonos-mk-check-caps` | passes |
 | Each [capsule](../overview/glossary-boot-root-record.md#capsule) mask matches its code | `scripts/cap_audit.py --strict` | flake check `static-tree`, `make nonos-mk-static` | passes |
 | Every assumption is in the register | `tools/nonos-assumptions` | flake check `static-abi`, `make nonos-mk-check-assumptions` | passes |
@@ -24,13 +24,13 @@ target runs itself again inside `nix develop` when `NONOS_IN_FLAKE` is unset
 | Signed artifacts verify and tampered ones are refused | `nonos-verify trust-chain` and `adversarial`, `make nonos-mk-attest-refusal-run`, `tools/nonos-flip-byte` | the `trust-chain` and `adversarial` CI jobs | not run here; the tamper targets are broken |
 | What the image holds and who holds authority | `tools/nonos_console.py`, `tools/nonos_system_map.py` | nothing | partly run |
 
-The last column is what each tool did when run by hand against this commit,
+The last column is what each tool did when run by hand on 2026-12-20,
 outside the flake. Nothing that needs a build, a boot or the trust set was run.
 The `verify` workflow runs on `pull_request` and on a push to `main` or
 `develop` (`.github/workflows/verify.yml:14-16`). Its `flake-check` job runs
 `nix flake check` on a Linux and a macOS runner
-(`.github/workflows/verify.yml`), so a flake check is a CI check too. When the
-flake checks ran on this commit, `static-abi` stopped at
+(`.github/workflows/verify.yml`), so a flake check is a CI check too. In the last
+recorded flake run, on 6 October 2026, `static-abi` stopped at
 `scripts/check_prebuilt.py`, before any check this page names, and `static-tree`
 reported its `cap_audit --strict` gate as passed while failing on other gates.
 [CI](../build/ci.md) lists those failures.
