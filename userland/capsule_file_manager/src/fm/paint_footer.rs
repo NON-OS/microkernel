@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::{draw, text, Rect, Separator};
+use nonos_toolkit::widgets::{draw, text, Field, Rect, Separator, State as Look};
 
 use super::layout::{font, hair, metrics, px, FOOT_PX};
 use super::sel_summary::count_label;
@@ -24,6 +25,10 @@ use super::state::{Mode, State};
 
 const HINT: &str = "n new    m dir    r rename    d del    c/x/p copy    / find    ? help";
 const GAP: u32 = 10;
+/// The widest a prompt field grows, in logical pixels.
+const FIELD_W: u32 = 360;
+const FOCUSED: Look =
+    Look { focused: true, hovered: false, pressed: false, selected: false, disabled: false };
 
 /// The status line and the hint strip share one band, and both are measured off
 /// the same facade the rest of the chrome draws with, so a long status pushes
@@ -35,7 +40,9 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
     draw::fill(fb, Rect { x: x0, y, w: band, h: m.footer_h }, r.sunken);
     Separator::new().draw(fb, Rect { x: x0, y, w: band, h: hair() });
     let mut left = x0 + m.pad_x;
-    let ty = (y + px(8)) as i32;
+    // Centred in the band, so the label lines up with a prompt field beside it.
+    let line = line_height(foot_px).max(0) as u32;
+    let ty = (y + m.footer_h.saturating_sub(line) / 2) as i32;
     if let Some(count) = count_label(state) {
         let _ = fb.text_ttf(left as i32, ty, count.as_str(), r.accent.argb(), foot_px);
         left += text::width(count.as_str(), foot_px) + gap;
@@ -49,8 +56,14 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
             } else {
                 state.input.as_str()
             };
+            // The words being typed sit in a focused field after the label,
+            // caret at their end, as every text entry of the toolkit does.
             let x = left + text::width(status, foot_px) + gap;
-            let _ = fb.text_ttf(x as i32, ty, typed, r.text.argb(), foot_px);
+            let end = w.saturating_sub(m.pad_x);
+            let field = Field::new(typed).caret(Some(typed.len())).state(FOCUSED);
+            let h = field.size().1.min(m.footer_h.saturating_sub(px(6)));
+            let fy = y + m.footer_h.saturating_sub(h) / 2;
+            field.draw(fb, Rect { x, y: fy, w: end.saturating_sub(x).min(px(FIELD_W)), h });
         }
         _ => {
             let hw = text::width(HINT, foot_px);

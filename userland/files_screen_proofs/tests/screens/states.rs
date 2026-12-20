@@ -19,10 +19,12 @@
 //! since no store runs on the host.
 
 use files_screen_proofs::fm::entries::build_entries;
+use files_screen_proofs::fm::event_dispatch::on_event;
 use files_screen_proofs::fm::listing_state::status_line;
 use files_screen_proofs::fm::screen::Screen;
 use files_screen_proofs::fm::state::{Mode, PromptKind, State, ViewKind};
 use files_screen_proofs::fm::view::rebuild_view;
+use nonos_app_skeleton::{InputEvent, InputKind};
 
 /// 24 October 2026 10:00 UTC, the clock of the libc shim, in milliseconds.
 const NOW_MS: u64 = 1_792_836_000_000;
@@ -87,10 +89,16 @@ pub fn store_silent() -> State {
     s
 }
 
+/// A new folder being named, reached as a user reaches it: m, then the name.
 pub fn new_folder() -> State {
     let mut s = listed("/Documents/", ViewKind::List);
-    s.mode = Mode::Prompt(PromptKind::MkDir);
-    s.input = "Receipts".into();
+    for ch in "mReceipts".chars() {
+        let (flags, x, y, delta_x, delta_y, timestamp_ns) = (0, 0, 0, 0, 0, 0);
+        let (kind, code) = (InputKind::KeyDown, ch as u32);
+        let key = InputEvent { kind, flags, code, x, y, delta_x, delta_y, timestamp_ns };
+        on_event(&mut s, key);
+    }
+    assert!(matches!(s.mode, Mode::Prompt(PromptKind::MkDir)), "m opens the new folder prompt");
     s
 }
 

@@ -40,12 +40,12 @@ pub fn on_browse_key(state: &mut State, code: u32) -> EventOutcome {
         code if code == b'k' as u32 => move_cursor(state, -1),
         code if code == b'h' as u32 => open_parent(state),
         code if code == b'l' as u32 => open_selected(state),
-        code if code == b'n' as u32 => start_prompt(state, PromptKind::NewFile, b"new file: "),
-        code if code == b'm' as u32 => start_prompt(state, PromptKind::MkDir, b"mkdir: "),
-        code if code == b'r' as u32 => start_prompt(state, PromptKind::Rename, b"rename to: "),
-        code if code == b't' as u32 => start_prompt(state, PromptKind::Tag, b"tag: "),
+        code if code == b'n' as u32 => start_prompt(state, PromptKind::NewFile, b"New file name"),
+        code if code == b'm' as u32 => start_prompt(state, PromptKind::MkDir, b"New folder name"),
+        code if code == b'r' as u32 => start_prompt(state, PromptKind::Rename, b"Rename to"),
+        code if code == b't' as u32 => start_prompt(state, PromptKind::Tag, b"Tag"),
         code if code == b'd' as u32 => {
-            start_prompt(state, PromptKind::Delete, b"delete? type y + Enter: ")
+            start_prompt(state, PromptKind::Delete, b"Type y and press Enter to delete")
         }
         _ => EventOutcome::Idle,
     }

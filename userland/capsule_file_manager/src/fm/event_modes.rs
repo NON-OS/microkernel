@@ -22,7 +22,7 @@ pub fn open_mode(state: &mut State, code: u32) -> Option<EventOutcome> {
     match code {
         code if code == b'/' as u32 => {
             state.mode = Mode::Filter;
-            state.status = b"filter: ";
+            state.status = b"Filter";
         }
         code if code == b'?' as u32 => {
             state.mode = Mode::Help;
