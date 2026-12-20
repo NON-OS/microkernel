@@ -8,6 +8,7 @@ The first-boot setup wizard drawn on the host through its own render code. Every
 |---|---|
 | [`src/lib.rs`](src/lib.rs#L21 "frames") | the mounted wizard |
 | [`tests/screens/steps.rs`](tests/screens/steps.rs#L56 "every_step_draws_and_keeps_its_golden") | every step and the masked lock entry drawn at the reference resolutions |
+| [`tests/screens/review.rs`](tests/screens/review.rs#L31 "review_names_what_was_not_saved") | the review screen with refused answers, and for an install |
 | [`tests/screens/golden.rs`](tests/screens/golden.rs#L17 "golden") | the comparison: at most one pixel in two thousand off by more than 8 in a channel |
 | [`tests/screens/png.rs`](tests/screens/png.rs#L17 "PNG"), [`state.rs`](tests/screens/state.rs#L17 "deterministic") | PNG read and write, and a deterministic setup state with no live service calls |
 | [`tests/consent.rs`](tests/consent.rs#L16 "consent") | the review screen and the consent token |
@@ -17,6 +18,7 @@ The first-boot setup wizard drawn on the host through its own render code. Every
 | Property | Test |
 |---|---|
 | Every setup step draws and matches its golden | [`steps.rs:56`](tests/screens/steps.rs#L56 "every_step_draws_and_keeps_its_golden") |
+| The review screen names the answers the settings service refused and the passphrase the keyring refused, and on an install says Enter opens the installer; each state keeps its golden | [`review.rs:31`](tests/screens/review.rs#L31 "review_names_what_was_not_saved"), [`:45`](tests/screens/review.rs#L45 "review_of_an_install_says_the_installer_opens") |
 | Two passphrases of equal length paint identically, so the masked entry leaks nothing but length | [`steps.rs:69`](tests/screens/steps.rs#L69 "equal_length_passphrases_paint_identically") |
 | Install holds the consent token for the installer; amnesic grants for this boot alone and writes nothing | [`consent.rs:28`](tests/consent.rs#L28 "install_holds_the_token_for_the_installer"), [`:34`](tests/consent.rs#L34 "amnesic_grants_for_this_boot_alone") |
 | A withdrawal is kept whatever the mode; no consent given does nothing | [`consent.rs:40`](tests/consent.rs#L40 "a_withdrawal_is_kept_whatever_the_mode"), [`:46`](tests/consent.rs#L46 "no_consent_given_does_nothing") |
@@ -28,7 +30,7 @@ The first-boot setup wizard drawn on the host through its own render code. Every
 cargo test --manifest-path userland/setup_screen_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 8 passed, 0 failed. `SETUP_GOLDEN=update` refreshes the frames ([`main.rs:18`](tests/screens/main.rs#L18 "SETUP_GOLDEN")).
+Run on 2026-12-20: 10 passed, 0 failed. `SETUP_GOLDEN=update` refreshes the frames ([`main.rs:18`](tests/screens/main.rs#L18 "SETUP_GOLDEN")).
 
 ## Limits
 
