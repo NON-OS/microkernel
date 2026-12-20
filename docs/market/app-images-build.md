@@ -1,0 +1,102 @@
+# App images: building one
+
+This page covers what to do when the pin catches a change, the build itself,
+the size of an image, files larger than a pack, and publishing.
+
+## When the pin catches a change
+
+The measurement moves when any input moves:
+
+- Alpine serves other bytes for a package in the closure: a new revision,
+  or a package rebuilt under the same version, whose signed index then
+  names a new checksum;
+- the pack tool cuts a package at other places, because the size a pack
+  takes changed (`tools/nonos_market_catalogue/pack_size.py`, which follows
+  the device pack format);
+- the files the image ships, or the GTK caches, change;
+- a file the NONOS image itself carries in its Linux tree (the "linux"
+  group of `tools/nix/store.json`) is in the closure, or stops being one:
+  the device refuses any package that would replace one of those files
+  (`install/place/check.rs`) and fails the whole install, so the image is
+  built without that entry, said by name as `<package>: <path> left out:
+  the NONOS image carries it` (`tools/nonos_linux_pack/image_carried.py`).
+
+The build is still reproducible: the same signed indexes, the same tools,
+the same command and the same shipped files give the same bytes on any
+host. Re-pinning is building it again and committing the new entry.
+
+## The build
+
+Run it in the dev shell, so `b3sum` is on the PATH; without it the hash
+falls back to `tools/nonos_linux_pack/blake3.py`, which is correct and takes
+hours on an image this size.
+
+```
+cd tools
+python3 -m nonos_linux_pack image --package libreoffice \
+  --with font-noto --with font-liberation \
+  --mask 'WAYLAND FILES_HOME FILES_USER EXEC' \
+  --program /usr/lib/libreoffice/program/soffice.bin \
+  --files ../userland/capsule_market/image-files/libreoffice \
+  --out OUT --cache CACHE
+```
+
+Nothing in the closure of LibreOffice depends on a font, so the two `--with`
+lines are part of the recipe: without them the image has no fonts and
+draws no text. The shipped files are the LibreOffice Work path,
+`$(home)/Documents`, in a registry file under its share/registry
+(`nonos-files-20be4d6acbd6e3c2`).
+
+OUT gets `<measurement>.image`, `<measurement>.chunks` and
+`<measurement>.json`. Copy the JSON over
+`nonos-data/market/images/linux.nonos-image-libreoffice.json` and check the
+diff: the measurement, the URLs, `image_size`, `list_size` and the members
+of the package that changed, and nothing else. The `box`, and its
+`program_blake3` above all, must not move unless the program did. Then run
+`python3 -m unittest nonos_market_catalogue.test_image_index
+nonos_market_catalogue.test_image_listing` in `tools`.
+
+## The size
+
+The device takes an image up to 1 GiB (`nonos_app_image` MAX_IMAGE) and
+fetches it in 4 MiB chunks. An image is kept no larger than the one the
+mirror already serves for it, so a re-pin never asks more of the content
+host.
+
+## Files larger than a pack
+
+A package is placed as packs, one store object each, and a store object
+holds 64 MiB. A package larger than that is cut between its files into
+several members (`<package>.p2`, `<package>.p3`...), and a single file no
+member can hold, such as the LLVM library, is cut into pieces:
+
+- each piece is a tar entry of the path of the file, after a pax record
+  `NONOS.piece=<number> <count> <at> <whole> <digest>`, the digest the first
+  16 bytes of the BLAKE3 of the whole file (`tools/nonos_linux_pack/image_pieces.py`);
+- every piece but the last is whole 4 KiB pages, sized so a member holding
+  it alone is one pack, and two pieces of one file never share a member;
+- the device packs each piece as a file of a version 3 pack, which records
+  where it sits in the whole (`nonos_linux_pack` piece.rs), serves the whole
+  from every pack that holds a piece of it once they make one whole, and
+  vouches for the whole once its last piece is in.
+
+An image with a piece is version 2 (`nonos_app_image` VERSION_PIECES), and
+its entry is `nonos.app-image-entry.v2` with `"image_version": 2`. A device
+that does not place pieces refuses such an image whole, and the device
+places a piece only from such an image: an apk or a version 1 image
+member carrying the record is refused. An image with no piece is version 1,
+byte for byte what it was, so no measurement moves.
+
+The listed package may be cut too: the member carrying its `--program` goes
+first, as the member the device places under the name of the listing, and its
+other parts follow it. A listed package that needs more than one member and
+names no program, or whose program would be cut into pieces, is refused.
+
+A library is mapped executable only whole, up to the 256 MiB a run reads a
+program in (`capsule_linux` program_max.rs), which the LLVM shared library is
+inside; a larger one is installed and read, and is not vouched.
+
+## Publishing a new image
+
+Place `<measurement>.image` and `<measurement>.chunks` on the package mirror
+under `linux/`, then seal: the seal signs the new entry and lists it.

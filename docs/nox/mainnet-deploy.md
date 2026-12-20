@@ -6,6 +6,11 @@ reads the chain or writes files, and none reads a key. What each contract
 is, its parameters and the evidence behind them are in the
 [mainnet dossier](mainnet-dossier.md).
 
+## Parts
+
+- [The addresses NONOS reads, and source verification](mainnet-deploy-addresses.md)
+- [The rehearsal](mainnet-deploy-rehearsal.md)
+
 ## Before the day
 
 1. Every NOX row of [`docs/release/0.9.4/privacy.md`](../release/0.9.4/privacy.md)
@@ -75,61 +80,6 @@ under the OS domain. None of the thirteen has an owner, admin, pause, setter
 or upgrade path (`nox/vyper/tools/check_no_privilege.py`), so there is nothing to
 hand over or renounce. `AFTER.json` gives, per contract, the keccak-256 of
 its deployed code.
-
-## The addresses NONOS reads
-
-`userland/nonos_nox_config/src/deploy/mainnet.rs` is the one registry the
-OS, the wallet, the market and Agora read. Each slot that is `None` today
-becomes `at(ADDRESS, BLOCK, Runtime(HASH))`, as
-`userland/nonos_nox_config/src/deploy/devnet.rs` does for the dev chain:
-the address from `PLAN.json`, the block from its receipt, the hash from
-`AFTER.json`.
-
-| Slot | Contract |
-|---|---|
-| `publisher_bond` | NoxMachineBond |
-| `settlement` | NoxWorkSettlement |
-| `jury` | NoxJury |
-| `release_registry` | NoxReleaseRegistry |
-| `proof_bounty` | NoxProofBounty |
-| `escrow` | NoxChunkEscrow |
-| `listing_registry` | NoxListingRegistry |
-| `proof_anchor` | NoxProofAnchor |
-| `tpm_challenge` | NoxTpmChallenge |
-
-The build refuses a slot whose code is not pinned (`all_read`), and the
-wallet and settlement refuse other code at runtime.
-
-## Source verification
-
-Once deployed, the source of each contract and its compiler settings
-(vyper 0.4.3, `# pragma optimize codesize`, EVM version as in the source)
-go to a public verifier. Anyone can check the result without it: compile
-the tree with the pinned compiler and compare with `DOSSIER.txt`.
-
-## Rehearsed
-
-`nox/vyper/tools/deploy_rehearsal.py` runs this page whole against a
-local anvil fork: the commands above as written, the thirteen lines of
-`send/COMMANDS.sh` with the deployer impersonated on the node
-(`--unlocked` in place of `SIGNER`, so no key and no signed transaction
-exists), and the checks on each side. It refuses any node that is not
-anvil at 127.0.0.1.
-
-```sh
-anvil --port 8547 --chain-id 31337 --fork-url "$RPC_URL"
-python3 -I tools/deploy_rehearsal.py http://127.0.0.1:8547 rehearsal/ [CONFIG.json]
-```
-
-Run on 2026-12-12 on a fork of mainnet at block 26,613,937, with the
-devnet values and a stand-in deployer and team: `plan` passed against the
-live $NOX; `before` found the deployer at nonce 0 and the thirteen
-addresses empty; the thirteen creations landed at their planned
-addresses, one a block, for 34,299,127 gas; `after` passed its 45 checks
-and returned thirteen pins, each the keccak-256 of the code the node
-returns. With the mainnet `CONFIG.json` the same run gives the mainnet
-addresses before anything is sent. `nox/vyper/tests/test_deploy_rehearsal.py`
-repeats it at the devnet fork block (`nox/vyper/docs/release-check.md`).
 
 ## Checklist
 
