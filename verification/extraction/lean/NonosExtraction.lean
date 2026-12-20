@@ -53,5 +53,7 @@ import NonosExtraction.NevlRefinement
 import NonosExtraction.NevlRoundTrip
 import NonosExtraction.NevlReceipt
 import NonosExtraction.NevlCodecRefinement
+import NonosExtraction.FieldAddRefinement
 import NonosExtraction.PointCanonRefinement
+import NonosExtraction.PointUnpackRefinement
 import NonosExtraction.SpectrePolicyRefinement

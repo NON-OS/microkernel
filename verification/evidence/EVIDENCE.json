@@ -3232,12 +3232,28 @@
           "sha256": "9365e0159dc1090976100d94022423f02ae68027d54c5d89d8a8f201cff49ed6"
         },
         {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldAdd/Funs.lean",
+          "sha256": "1e1a9f360a220d243bf0821bc9a129ab065c02ecb7b9a4ad9500b91c19522960"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldAdd/Types.lean",
+          "sha256": "108dd68b819f329cc0b300762b8e2c66ac0beaf6287834e635b37029512cc9f3"
+        },
+        {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldPower/Funs.lean",
-          "sha256": "2c54cba7149427ece881661e658fd1fdb1683db1e7bf8a2ace51a9169922f388"
+          "sha256": "6a01f5d0edb390401a4294719a433ba659b8b3b27d753f9c6e97dd9e45d82071"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldPower/Types.lean",
           "sha256": "390ee76a4322552728d930e00a61b7a7ef79e506ba63287769814dd4597cad59"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldTobytes/Funs.lean",
+          "sha256": "8f232165d48159241a627e67b4860695eeac598a0d23ccb7a70944248728c9c7"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldTobytes/Types.lean",
+          "sha256": "962515fec85ace69a307e62b4c78aa51d3ed8dd46fe051fc54598ed9020306ce"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldTypes/Funs.lean",
@@ -3254,6 +3270,18 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointCanon/Types.lean",
           "sha256": "59037e8424a7f80d70e8772626702c6621ac8c2c49a7b6bf51f811146c24bce4"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/Funs.lean",
+          "sha256": "59995a77bc15ef34adfff0afaabc3070e75e312e49a67db5cf7cd47159b441c7"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/FunsExternal.lean",
+          "sha256": "d195308678928a41dce57689e434b3d949198642b5c8a9f3959beef55c2ab48c"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/Types.lean",
+          "sha256": "282c6d7b4bd9fb4b115e1fb331301f07b94dec73ebf617049d6fa651f3407414"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointTypes/Funs.lean",
@@ -6553,19 +6581,19 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "004809ea21c2c8b4291b32c88799e1f494fdbe9d931774938ae381a27dcf152b"
+          "sha256": "902411876ba70e538ffb21cc2c1c5f0033d5d74ce0b4c6905fc0cda85aad4cb4"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "51385ab73bac58e1e9889198436c6c747dc62d6fbf2459cd0330bf28ed8493d5"
+          "sha256": "a45a18d7339320531c1549b9eed0809dc902153f24fc9d77185c5f1d65e17b3c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Funs.lean",
-          "sha256": "c9b2549ed27be3a238c7c70b1e31910d0aa509667b7fe6f79b26863cf4fa865b"
+          "sha256": "4b0a0f165bd7b53ea52a01a1860f06adde2a3202c1309b098d25468275d404a6"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Types.lean",
-          "sha256": "0e12805e87d5a7db92d4474a41e4a2a82202b5968b670e2ebf8fb8da5778b726"
+          "sha256": "1f5c09f7cc00846fa150a5e9bdd7366d1212235b91109960e5f0cffa4a085fef"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
