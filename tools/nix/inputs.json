@@ -3356,7 +3356,9 @@
   "signed": []
  },
  "userland/capsule_driver_bt_usb": {
-  "exclude": [],
+  "exclude": [
+   "userland/hid_decode/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
@@ -4107,7 +4109,9 @@
   "signed": []
  },
  "userland/capsule_driver_usb_hid": {
-  "exclude": [],
+  "exclude": [
+   "userland/hid_decode/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -8957,6 +8961,7 @@
  },
  "userland/input_proofs": {
   "exclude": [
+   "userland/hid_decode/fuzz",
    "userland/input_proofs/fuzz"
   ],
   "include": [
@@ -15793,7 +15798,9 @@
   "signed": []
  },
  "userland/usb_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/hid_decode/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_usb_hid/src/descriptors/application.rs",
