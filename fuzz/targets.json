@@ -317,6 +317,10 @@
       "target": "report_map"
     },
     {
+      "crate": "userland/nonos_vt",
+      "target": "vt_feed"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },
