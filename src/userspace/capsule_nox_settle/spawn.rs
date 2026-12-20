@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::embed::{
-    NOX_SETTLE_ATTESTATION_BYTES, NOX_SETTLE_ELF, NOX_SETTLE_MANIFEST_BYTES, NOX_SETTLE_NONOS_ID_CERT_BYTES,
+    NOX_SETTLE_ATTESTATION_BYTES, NOX_SETTLE_ELF, NOX_SETTLE_MANIFEST_BYTES,
+    NOX_SETTLE_NONOS_ID_CERT_BYTES,
 };
 use super::state;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
@@ -33,6 +34,18 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 // CAPSULE_REQUIRED_CAPS and the manifest signed from it.
 const REQUIRED_CAPS: u64 = 0x3C;
 
+/// Debug, so the failing step of an RPC read reaches the log, for a
+/// development kernel alone: only a development seal puts it in the manifest
+/// (CAPSULE_DEV_OPTIONAL_CAPS), and the spawn refuses a grant wider than the
+/// manifest.
+const fn dev_debug() -> u64 {
+    if cfg!(feature = "nonos-dev-attest") {
+        crate::capabilities::serial_debug_cap()
+    } else {
+        0
+    }
+}
+
 pub fn spawn_nox_settle_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
@@ -46,7 +59,7 @@ pub fn spawn_nox_settle_capsule() -> Result<(), SpawnError> {
         manifest_bytes: NOX_SETTLE_MANIFEST_BYTES,
         attestation_trailer: NOX_SETTLE_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        requested_caps: REQUIRED_CAPS,
+        requested_caps: REQUIRED_CAPS | dev_debug(),
         debug_tag: b"",
     };
     let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
