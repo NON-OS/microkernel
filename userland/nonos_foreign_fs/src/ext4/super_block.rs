@@ -34,6 +34,8 @@ const RO_BIGALLOC: u32 = 0x200;
 pub struct Geometry {
     pub block_bytes: u32,
     pub blocks: u64,
+    pub first_data: u64,
+    pub blocks_per_group: u32,
     pub groups: u32,
     pub inodes_per_group: u32,
     pub inode_bytes: u32,
@@ -106,6 +108,8 @@ pub(super) fn read<S: Sectors>(dev: &mut S) -> Result<Geometry, FsError> {
     Ok(Geometry {
         block_bytes: block as u32,
         blocks,
+        first_data: first,
+        blocks_per_group: per_group as u32,
         groups: groups as u32,
         inodes_per_group,
         inode_bytes,

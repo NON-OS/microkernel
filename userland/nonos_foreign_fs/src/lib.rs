@@ -16,8 +16,8 @@
 
 //! The file systems of drives NONOS did not format, and the partition tables
 //! that hold them, read through a sector source the caller supplies
-//! (`Sectors`), and FAT and exFAT written through one that also writes
-//! (`SectorsMut`).
+//! (`Sectors`), and FAT, exFAT and ext4 written through one that also
+//! writes (`SectorsMut`).
 //!
 //! Every byte a drive gives is untrusted: a field is checked before it sizes
 //! a read, a chain is bounded by the clusters the volume has, and a value
