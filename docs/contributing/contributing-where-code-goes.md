@@ -26,14 +26,14 @@ its contract; for one without it, `fail_with` marks the static checks failed
 capsule](../overview/glossary-dma-pool.md#driver-capsule) must also carry
 sixteen named sections, an ASCII diagram in a `text` block, its
 `CAPSULE_REQUIRED_CAPS` mask and at least one of the broker calls it makes
-([`nonos-ci/run-static-checks.sh:260-306`](../../nonos-ci/run-static-checks.sh#L260-L306 "CAPSULE_REQUIRED_CAPS")). All 27 driver capsules meet that rule
-at this commit. [Writing a driver](../drivers/writing-a-driver.md) walks through
+([`nonos-ci/run-static-checks.sh:260-306`](../../nonos-ci/run-static-checks.sh#L260-L306 "CAPSULE_REQUIRED_CAPS")). All 67 driver capsules meet that rule
+on 2026-12-20. [Writing a driver](../drivers/writing-a-driver.md) walks through
 one.
 
 Every driver capsule needs a proof crate named after it, apart from the two
 names that `ALIASES` maps to another crate
-([`scripts/check_driver_proofs.py:33-49`](../../scripts/check_driver_proofs.py#L33-L49 "ALIASES")). At this commit
-`check_driver_proofs.py` reports 27 of 27 drivers with a proof crate.
+([`scripts/check_driver_proofs.py:33-49`](../../scripts/check_driver_proofs.py#L33-L49 "ALIASES")). On 2026-12-20
+`check_driver_proofs.py` reports 67 of 67 drivers with a proof crate.
 
 ## Pages in this section
 

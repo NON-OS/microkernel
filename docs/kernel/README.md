@@ -70,36 +70,36 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 
 ## A map of src
 
-`src/` holds 27 folders and two files. `src/lib.rs` declares 26 of the folders as modules, from `arch` to `userspace` ([`src/lib.rs:105`](../../src/lib.rs#L105 "userspace")); `src/nonos_time` is not declared, so it is not compiled. `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder at this commit.
+`src/` holds 26 folders and three files on 2026-12-20. `src/lib.rs` declares every folder as a module, from `arch` to `userspace` ([`src/lib.rs:105`](../../src/lib.rs#L105 "userspace")), and `profile_guards.rs`, the refusals of the lab and development profiles, as a private one ([`src/lib.rs:41`](../../src/lib.rs#L41 "profile_guards")). `src/nonos_main.rs` holds `kernel_entry`. The file and line counts are of the `.rs` files in each folder on 2026-12-20.
 
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|
-| `src/arch` | 2159 | 109282 | Architecture code: x86_64, the aarch64 preview and a riscv64 backend that boots under QEMU as far as its unported VM layer. Syscall entry, ACPI, VT-d and AMD-Vi units, interrupt controllers, paging. |
-| `src/boot` | 68 | 3368 | The handoff from the bootloader, early init order, boot stop and panic screens. |
-| `src/bus` | 19 | 1153 | The first PCI scan, BAR assignment for unassigned endpoints, AER reports. |
-| `src/capabilities` | 26 | 1296 | The capability list, the bit helpers and the capability token. |
-| `src/crypto` | 318 | 23569 | Hashes, ciphers, signatures, post-quantum code and the random source. |
-| `src/drivers` | 110 | 7185 | The full PCI scan and config access, VMD, the virtio-rng probe. |
-| `src/elf` | 82 | 2809 | ELF parsing and loading, relative relocations, ASLR. |
-| `src/entry` | 4 | 178 | The out of memory handler, the VGA fallback and the security status line. |
-| `src/fs` | 178 | 9007 | The encrypted data volume, and the spawn entries of the vfs and ramfs capsules. |
-| `src/hardware` | 464 | 21127 | The hardware broker, and the kernel side of each driver capsule. |
-| `src/interrupts` | 112 | 5325 | The IDT, APIC and PIC handling, interrupt service routines, the timer interrupt. |
-| `src/ipc` | 20 | 1487 | Inboxes, the message envelope and the router. |
-| `src/kernel_core` | 201 | 10421 | The boot sequence, capsule spawn and the graphics surface registry. |
-| `src/log` | 19 | 985 | The kernel log and its backends. |
-| `src/memory` | 506 | 23044 | Physical and virtual memory, paging, the heap, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
-| `src/nonos_time` | 7 | 420 | Not compiled. |
-| `src/process` | 319 | 19800 | The process table, address spaces, the scheduler, exit, signals, Linux guests. |
-| `src/sched` | 2 | 93 | A re-export layer over `src/process/scheduler`. |
-| `src/security` | 419 | 23531 | Capsule attestation, manifest checks, the trust anchor, the boot session, the TPM transport. |
-| `src/services` | 28 | 1438 | The service endpoint registry, [peer lists](../overview/glossary-peer-list.md#peer-list) and capsule liveness. |
-| `src/smp` | 65 | 4176 | Starting the other CPUs, IPIs and per CPU data. |
-| `src/sys` | 155 | 6984 | The serial console, IDT setup, APIC helpers, clock, diagnostics, boot benchmarks. |
-| `src/syscall` | 286 | 14644 | The syscall ABI registry, the capability contract, the dispatch and the handlers. |
-| `src/time` | 4 | 197 | Elapsed time since boot from the CPU counter. |
-| `src/usercopy` | 19 | 896 | Checked copies between user and kernel memory. |
-| `src/userspace` | 364 | 16457 | The kernel side of every capsule the boot spawns: embedded bytes, spawn entry and liveness. |
+| `src/arch` | 2248 | 121088 | Architecture code: x86_64, the aarch64 preview and a riscv64 backend that boots under QEMU as far as its unported VM layer. Syscall entry, ACPI, VT-d and AMD-Vi units, interrupt controllers, paging. |
+| `src/boot` | 69 | 3515 | The handoff from the bootloader, early init order, boot stop and panic screens. |
+| `src/bus` | 26 | 1433 | The first PCI scan, BAR assignment for unassigned endpoints, AER reports. |
+| `src/capabilities` | 61 | 4587 | The capability list, the bit helpers and the capability token. |
+| `src/crypto` | 348 | 23882 | Hashes, ciphers, signatures, post-quantum code and the random source. |
+| `src/drivers` | 116 | 7182 | The full PCI scan and config access, VMD, the virtio-rng probe. |
+| `src/elf` | 79 | 3064 | ELF parsing and loading, relative relocations, ASLR. |
+| `src/entry` | 4 | 180 | The out of memory handler, the VGA fallback and the security status line. |
+| `src/fs` | 183 | 9533 | The encrypted data volume, and the spawn entries of the vfs and ramfs capsules. |
+| `src/hardware` | 1167 | 59756 | The hardware broker, and the kernel side of each driver capsule. |
+| `src/interrupts` | 114 | 5658 | The IDT, APIC and PIC handling, interrupt service routines, the timer interrupt. |
+| `src/ipc` | 31 | 1998 | Inboxes, the message envelope and the router. |
+| `src/kernel_core` | 239 | 13874 | The boot sequence, capsule spawn and the graphics surface registry. |
+| `src/log` | 21 | 1103 | The kernel log and its backends. |
+| `src/memory` | 555 | 27256 | Physical and virtual memory, paging, the heap, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
+| `src/process` | 320 | 19810 | The process table, address spaces, the scheduler, exit, signals, Linux guests. |
+| `src/sched` | 2 | 84 | A re-export layer over `src/process/scheduler`. |
+| `src/security` | 548 | 32029 | Capsule attestation, manifest checks, the trust anchor, the boot session, the TPM transport. |
+| `src/services` | 63 | 3424 | The service endpoint registry, [peer lists](../overview/glossary-peer-list.md#peer-list) and capsule liveness. |
+| `src/smp` | 96 | 5281 | Starting the other CPUs, IPIs and per CPU data. |
+| `src/sys` | 160 | 7962 | The serial console, IDT setup, APIC helpers, clock, diagnostics, boot benchmarks. |
+| `src/syscall` | 515 | 28560 | The syscall ABI registry, the capability contract, the dispatch and the handlers. |
+| `src/thought` | 11 | 508 | A running model as a kernel object: the page rule of its working memory and what it may reach ([roadmap](../roadmap/thought.md)). |
+| `src/time` | 5 | 221 | Elapsed time since boot from the CPU counter. |
+| `src/usercopy` | 19 | 985 | Checked copies between user and kernel memory. |
+| `src/userspace` | 525 | 26084 | The kernel side of every capsule the boot spawns: embedded bytes, spawn entry and liveness. |
 
 The note at the top of `src/userspace` states the rule for that folder: no protocol logic lives in the kernel, only what spawning a capsule needs, with the applications declared in `apps` (`src/userspace/mod.rs:16-29`).
 

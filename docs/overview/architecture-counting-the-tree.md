@@ -4,36 +4,41 @@ Part of [Architecture](architecture.md).
 
 ## Counting the tree
 
-The counts on this page come from these commands, run at this commit from the
+The counts on this page come from these commands, run on 2026-12-20 from the
 repository root:
 
 ```sh
-find src -name '*.rs' | wc -l                                  # 5761
-find src -name '*.rs' -print0 | xargs -0 cat | wc -l           # 300321
-ls -d userland/*/Cargo.toml | wc -l                            # 271
-ls userland/*/Capsule.mk | wc -l                               # 152
-ls -d userland/capsule_driver_*/ | wc -l                       # 27
-ls userland/capsule_driver_*/Capsule.mk | wc -l                # 26
-cat src/syscall/numbers/defs*.rs | grep -c 'tag4(b"'          # 183
-grep -c ' = 1 << ' src/capabilities/types/defs.rs              # 40
-python3 -c "import json; print(len(json.load(open('tools/nix/capsules.json'))))"   # 116
-python3 -c "import json; print(sum(e['slug'].startswith('driver-') for e in json.load(open('tools/nix/capsules.json'))))"   # 18
+find src -name '*.rs' | wc -l                                  # 7528
+find src -name '*.rs' -print0 | xargs -0 cat | wc -l           # 409376
+ls -d userland/*/Cargo.toml | wc -l                            # 599
+ls userland/*/Capsule.mk | wc -l                               # 191
+ls -d userland/capsule_driver_*/ | wc -l                       # 67
+ls userland/capsule_driver_*/Capsule.mk | wc -l                # 67
+cat mk/*.mk | grep -cE '^-?include .*Capsule.mk'               # 186
+cat mk/*.mk | grep -cE '^-?include .*capsule_driver_.*Capsule.mk'   # 64
+cat src/syscall/numbers/defs*.rs | grep -c 'tag4(b"'          # 232
+grep -c '^\[desc\.' abi/syscalls.toml                        # 232
+grep -c ' = 1 << ' src/capabilities/types/defs.rs              # 52
+python3 -c "import json; print(len(json.load(open('tools/nix/capsules.json'))))"   # 205
+python3 -c "import json; print(sum(e['slug'].startswith('driver-') for e in json.load(open('tools/nix/capsules.json'))))"   # 64
 python3 -c "import json; print(sum(e['dir'] == 'userland/linux_userland' for e in json.load(open('tools/nix/capsules.json'))))"   # 19
 ```
 
 | What | Count |
 |---|---|
-| Rust files under `src/` | 5,761 |
-| Lines in those files | 300,321 |
-| Crates directly under `userland/` (directories with a `Cargo.toml`) | 271 |
-| Directories under `userland/` with a `Capsule.mk` | 152 |
-| Driver capsule directories, `userland/capsule_driver_*` | 27 |
-| Those with a `Capsule.mk` | 26 |
-| Entries in the build catalogue `tools/nix/capsules.json` | 116 |
-| Driver capsules in that catalogue | 18 |
+| Rust files under `src/` | 7,528 |
+| Lines in those files | 409,376 |
+| Crates directly under `userland/` (directories with a `Cargo.toml`) | 599 |
+| Directories under `userland/` with a `Capsule.mk` | 191 |
+| `Capsule.mk` files the build includes | 186 |
+| Driver capsule directories, `userland/capsule_driver_*` | 67 |
+| Those with a `Capsule.mk` | 67 |
+| Driver `Capsule.mk` files the build includes | 64 |
+| Entries in the build catalogue `tools/nix/capsules.json` | 205 |
+| Driver capsules in that catalogue | 64 |
 | Linux userland programs in that catalogue | 19 |
-| Syscalls | 183 |
-| Capability bits | 40 |
+| Syscalls, in the kernel table and in `abi/syscalls.toml` | 232 |
+| Capability bits | 52 |
 
 ## See also
 
