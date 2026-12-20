@@ -91,3 +91,10 @@ path = "fuzz_targets/regex.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "media_query"
+path = "fuzz_targets/media_query.rs"
+test = false
+doc = false
+bench = false

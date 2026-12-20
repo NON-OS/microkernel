@@ -11,6 +11,7 @@ registered in `fuzz/targets.json` under `ci`.
 | `css` | A stylesheet and a style attribute, cascaded over markup from the same input |
 | `html` | The document parser, fragments in several contexts and the text-flow reader; every tree is whole |
 | `http_response` | A server bytes through the response parser, the framing checks and the chunked decoder |
+| `media_query` | A media query list from an attribute or an @media prelude at any viewport; min- and max- bounds on width and height only turn on, or off, as the viewport grows |
 | `page_image` | An image a page serves through the decode path of the browser: SVG, ICO, JPEG, WebP, PNG, GIF and BMP |
 | `regex` | Any pattern and flags against any text through the RegExp engine; every match lies inside the text |
 | `url` | Any text as an address: refused, or a URL that writes back as itself, and joins that never panic |

@@ -464,6 +464,10 @@
       "target": "webfont"
     },
     {
+      "crate": "userland/capsule_browser_proofs",
+      "target": "media_query"
+    },
+    {
       "crate": "userland/capsule_linux_proofs",
       "target": "path_walk"
     },
