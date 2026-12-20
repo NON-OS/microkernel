@@ -17,7 +17,7 @@
 //! A test image rebuilt from the non-zero sectors testimages/sparse.py kept,
 //! served as a sector source that counts its reads and can be damaged.
 
-use nonos_foreign_fs::{FsError, Sectors, SECTOR};
+use nonos_foreign_fs::{FsError, Sectors, SectorsMut, SECTOR};
 
 /// The top bit of a sector number: the sector is one byte repeated.
 const FILL: u64 = 1 << 63;
@@ -62,5 +62,20 @@ impl Sectors for Image {
 
     fn count(&self) -> u64 {
         (self.bytes.len() / SECTOR) as u64
+    }
+}
+
+/// Writes land in the bytes at once: the image models no cache, so a flush
+/// has nothing to do.
+impl SectorsMut for Image {
+    fn write(&mut self, lba: u64, data: &[u8]) -> Result<(), FsError> {
+        let at = lba as usize * SECTOR;
+        let dst = self.bytes.get_mut(at..at + data.len()).ok_or(FsError::Device)?;
+        dst.copy_from_slice(data);
+        Ok(())
+    }
+
+    fn flush(&mut self) -> Result<(), FsError> {
+        Ok(())
     }
 }

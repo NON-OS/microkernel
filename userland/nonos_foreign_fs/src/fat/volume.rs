@@ -79,6 +79,12 @@ impl<S: Sectors> Fat<S> {
         cached_bytes(&mut self.dev, &mut self.table, offset, out)
     }
 
+    /// The source and the table cache together, for the writer, which must
+    /// change both so a later read never sees a stale table sector.
+    pub(super) fn parts(&mut self) -> (&mut S, &mut Option<(u64, [u8; SECTOR])>) {
+        (&mut self.dev, &mut self.table)
+    }
+
     /// Where data cluster `n` starts.
     pub(super) fn cluster_offset(&self, n: u32) -> u64 {
         self.geo.data_offset + (n as u64 - 2) * self.geo.cluster_bytes as u64

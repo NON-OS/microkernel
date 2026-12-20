@@ -71,6 +71,14 @@ supplies (`Sectors`), with no capability and no device of its own.
   DOS short names and system files are not listed. A compressed or
   encrypted stream, and a record with an attribute list, are refused by
   name ([`src/ntfs/data.rs:79-106`](src/ntfs/data.rs#L79-L106 "read")).
+- A FAT volume is also written: a file whole, a directory made, an entry
+  removed. Each write lands in the order a cut can stand: the new bytes,
+  the chain that holds them, the entry that names them, then the old
+  chain freed, with a flush between the entry and the free
+  ([`src/fat/write/ops.rs`](src/fat/write/ops.rs)). Every copy of the
+  table is kept equal, a new name gets its long entries and a unique
+  `BASE~N.EXT` alias ([`src/fat/write/names.rs`](src/fat/write/names.rs)),
+  and the FAT32 free-count hints are marked unknown rather than kept.
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).
@@ -84,8 +92,11 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- Read only. Writing FAT, exFAT and ext4 is a later unit; NTFS stays
-  read only, as the release row asks.
+- FAT is written; exFAT and ext4 are read only until their writers land,
+  and NTFS stays read only, as the release row asks.
+- A FAT write takes the whole file, keeps no clock (new entries carry
+  1980-01-01), and makes no 8.3-only names: every new name has long
+  entries beside its alias.
 - NTFS: compressed and encrypted streams, and files large or fragmented
   enough to need an attribute list, are refused. Named streams are not
   read.

@@ -56,6 +56,15 @@ volume to about 85 KiB.
   the volume are each refused by name. 2,000 images with bytes flipped at
   random over the sectors that hold anything are read without a panic, and
   most still mount.
+- `tests/fat_write.rs`: new and replaced files, directories made, grown
+  past one cluster and removed, a full fixed root, and every refusal by
+  name, on all three FAT images. After each the volume checks clean
+  (`tests/common/fat_check.rs`). The same writes passed fsck.fat 4.2 and
+  read back through mtools 4.0.43 on 2026-12-20.
+- `tests/fat_write_cut.rs`: a replace and a new file cut at every write,
+  keeping a prefix of the writes or a random part of those after the last
+  flush. Each cut mounts, checks clean but for clusters no entry names, and
+  holds the file as it was or as written.
 - `tests/fat_damage.rs`: a looping chain, impossible boot sectors and a
   drive shorter than its volume are each refused by name. 2,100 images
   with bytes flipped at random over the boot sector, tables and

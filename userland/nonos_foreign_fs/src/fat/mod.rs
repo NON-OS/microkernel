@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! FAT12, FAT16 and FAT32, read: the boot sector, the allocation table,
-//! directories with their long names, and file bytes. Writing is not here.
+//! FAT12, FAT16 and FAT32: the boot sector, the allocation table,
+//! directories with their long names, and file bytes, read and written.
 
 mod boot;
 mod chain;
@@ -25,6 +25,7 @@ mod name;
 mod path;
 mod table;
 mod volume;
+mod write;
 
 pub use boot::{Geometry, Root, Width};
 pub use dirent::Entry;
