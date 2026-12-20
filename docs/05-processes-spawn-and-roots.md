@@ -102,6 +102,6 @@ The first four bounds hold on every form of `MkProcSpawn`; the last holds on
 ## 5.5 Check it yourself
 
 ```
-git ls-files '*/Capsule.mk' | wc -l     # 190 capsules
+git ls-files '*/Capsule.mk' | wc -l     # 191 capsules on 2026-12-20
 grep -n "MAX_LIVE_CHILDREN\|MAX_DEPTH" src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs
 ```

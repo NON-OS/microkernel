@@ -11,8 +11,8 @@ the capability word the manifest declares.
 
 | Kind | Where | Count |
 |---|---|---|
-| Capsules with a `Capsule.mk` | `capsule_*/`, `tool_install/` | 190 `Capsule.mk` files; 189 lines of `mk/20-build.mk` include one (2026-12-14) |
-| The enrolled set | `../tools/nix/capsules.json` | 204 entries (2026-12-14), the capsules and the Linux userland programs `linux_userland/Userland.mk` declares |
+| Capsules with a `Capsule.mk` | `capsule_*/`, `tool_install/` | 191 `Capsule.mk` files; `mk/20-build.mk` includes 186, and not `capsule_driver_bootfb`, `capsule_driver_gpio`, `capsule_driver_rtsx`, `capsule_js` or `capsule_smp_stress` (2026-12-20) |
+| The enrolled set | `../tools/nix/capsules.json` | 205 entries (2026-12-20), the capsules and the Linux userland programs `linux_userland/Userland.mk` declares |
 | Host proof crates | `*_proofs/` | 260 crates (2026-12-19, `proof_crates` in `verification/evidence/EVIDENCE.json`), each with its own `Cargo.lock` |
 | The userland libc | `libc/` | the crate almost every capsule links |
 | The native runtime | `nonos_runtime/`, `nonos_abi/`, `nonos_alloc/`, `nonos_ipc/`, `nonos_service/`, `nonos_cap/`, `nonos_log/`, `nonos_panic/` | a second, smaller stack; no capsule uses it yet |
