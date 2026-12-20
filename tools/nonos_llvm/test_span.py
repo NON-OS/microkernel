@@ -77,6 +77,16 @@ class Span(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 span.load_pages(f"{d}/cut")
 
+    def test_programs_alone_need_no_span_bound_in_the_source(self):
+        # The source of the cc-test build: bounds.rs, and no file of the span.
+        bounds = "src/syscall/microkernel/capsule_load/bounds.rs"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / bounds).parent.mkdir(parents=True)
+            (Path(d) / bounds).write_bytes((ROOT / bounds).read_bytes())
+            elf(f"{d}/cc-test", (0, PAGE))
+            self.assertEqual(span.lines([], d), ([], False))
+            self.assertEqual(main(["size", d, f"cc-test={d}/cc-test"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

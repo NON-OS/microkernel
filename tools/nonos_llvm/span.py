@@ -71,7 +71,11 @@ def load_pages(path):
 
 def lines(tools, root):
     """One line per (name, path) of a tool, its pages and bytes against
-    both bounds, and whether any was over."""
+    both bounds, and whether any was over. With no tool the bounds are not
+    read: the cc-test build measures programs alone, and its source holds
+    neither image_pages.rs nor read.rs."""
+    if not tools:
+        return [], False
     pmax, fmax = pages_max(root), file_max(root)
     out, over = [], False
     for name, path in tools:
