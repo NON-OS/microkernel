@@ -40,7 +40,8 @@ fn every_built_datagram_parses_back_to_its_parts() {
     for _ in 0..100_000 {
         let (src, dst) = (addr(&mut s), addr(&mut s));
         let (sp, dp) = (xorshift(&mut s) as u16, xorshift(&mut s) as u16);
-        let payload: Vec<u8> = (0..xorshift(&mut s) % 200).map(|_| xorshift(&mut s) as u8).collect();
+        let payload: Vec<u8> =
+            (0..xorshift(&mut s) % 200).map(|_| xorshift(&mut s) as u8).collect();
         let mut out = alloc::vec![0u8; HDR_LEN + payload.len()];
         let req = BuildRequest { src, dst, src_port: sp, dst_port: dp, payload: &payload };
         let n = build(&req, &mut out).ok().expect("fits");
@@ -56,7 +57,8 @@ fn a_damaged_datagram_or_the_wrong_addresses_are_caught() {
     let mut s = 0x0D0D_0002u32;
     for _ in 0..20_000 {
         let (src, dst) = (addr(&mut s), addr(&mut s));
-        let payload: Vec<u8> = (0..1 + xorshift(&mut s) % 64).map(|_| xorshift(&mut s) as u8).collect();
+        let payload: Vec<u8> =
+            (0..1 + xorshift(&mut s) % 64).map(|_| xorshift(&mut s) as u8).collect();
         let mut out = alloc::vec![0u8; HDR_LEN + payload.len()];
         let req = BuildRequest { src, dst, src_port: 53, dst_port: 4444, payload: &payload };
         let n = build(&req, &mut out).ok().expect("fits");
@@ -93,4 +95,18 @@ fn random_bytes_never_panic_and_stay_in_bounds() {
             assert!(b0 == s0 + HDR_LEN && b0 + body.len() <= s0 + seg.len());
         }
     }
+}
+
+/// RFC 768: a checksum that comes to zero is sent as all ones, since zero on
+/// the wire says the sender computed none.
+#[test]
+fn a_checksum_of_zero_is_sent_as_all_ones() {
+    let (src, dst) = ([10, 0, 2, 15], [10, 0, 2, 2]);
+    let mut out = [0u8; HDR_LEN + 2];
+    let zero = (0..=u16::MAX).find(|w| {
+        let req = BuildRequest { src, dst, src_port: 68, dst_port: 67, payload: &w.to_be_bytes() };
+        build(&req, &mut out).ok() == Some(HDR_LEN + 2) && out[6..8] == [0xFF, 0xFF]
+    });
+    assert!(zero.is_some(), "some two-byte payload sums to zero");
+    assert!(parse(&src, &dst, &out).is_ok());
 }
