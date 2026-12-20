@@ -10,7 +10,7 @@ written.
 
 | Gap | What NONOS does | Source |
 |---|---|---|
-| Memory both writable and executable | MkMmap refuses it, and the C library refuses it before asking | [`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused"), [`userland/nonos_musl/overlay/src/nonos/map.c:35`](../../userland/nonos_musl/overlay/src/nonos/map.c#L35 "WX(prot)") |
+| Memory both writable and executable | MkMmap refuses it, and the C library refuses it before asking | [`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused"), [`userland/nonos_musl/overlay/src/nonos/map.c:37`](../../userland/nonos_musl/overlay/src/nonos/map.c#L37 "WX(prot)") |
 | A change of protection of a live mapping | MkMprotect changes the pages of the caller in place and keeps what they hold; execute gained, write on a page that runs, the RELRO span, the clock page, surfaces and device windows are refused `EACCES` before any page changes | [`src/syscall/microkernel/memory/protect_rule.rs:87`](../../src/syscall/microkernel/memory/protect_rule.rs#L87 "page_refusal") |
 | Code written, then made executable | execute gained is refused, and execute on a range the C library mapped `PROT_NONE` maps it again zeroed, so written code never runs | [`src/syscall/microkernel/memory/protect_rule.rs:91`](../../src/syscall/microkernel/memory/protect_rule.rs#L91 "bits.exec"), [`userland/nonos_musl/overlay/src/nonos/protect.c:46`](../../userland/nonos_musl/overlay/src/nonos/protect.c#L46 "__nonos_map_remap") |
 | A large reservation | MkMmap maps every page of a range at once, `PROT_NONE` as well, so a reserved range costs its memory | [`src/syscall/microkernel/memory/mmap.rs:49`](../../src/syscall/microkernel/memory/mmap.rs#L49 "pages") |
@@ -18,7 +18,7 @@ written.
 | `membarrier` | ENOSYS for every command, `QUERY` too, as a kernel built without it | [`userland/nonos_musl/overlay/src/nonos/sys.c:710`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L710 "SYS_membarrier") |
 | NUMA memory policy: `get_mempolicy`, `set_mempolicy`, `mbind`, `migrate_pages`, `move_pages` | ENOSYS, as a kernel built without NUMA | [`userland/nonos_musl/overlay/src/nonos/memlock.c:65`](../../userland/nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy") |
 | `fork`, `vfork`, `exec` in place | ENOSYS; `posix_spawn` of a program the store carries is served | [`userland/nonos_musl/README.md:87`](../../userland/nonos_musl/README.md#L87 "fork, vfork, exec in place"), [`userland/nonos_musl/README.md:78`](../../userland/nonos_musl/README.md#L78 "posix_spawn") |
-| `mmap` of a file | ENODEV | [`userland/nonos_musl/README.md:118`](../../userland/nonos_musl/README.md#L118 "mmap of a file") |
+| `mmap` of a file, shared or executable | ENODEV; a private mapping is a copy of the file taken at the call | [`userland/nonos_musl/README.md:119`](../../userland/nonos_musl/README.md#L119 "mmap of a file") |
 | A shared object | the C library is static: `dlopen` fails and makes no call | [`userland/nonos_erlang/calls.md:43`](../../userland/nonos_erlang/calls.md#L43 "dlopen") |
 | A program over 16 MiB | the kernel loads no larger program image; data travels as a pack in the store | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"), [`mk/42-store-java-test.mk:14`](../../mk/42-store-java-test.mk#L14 "NONOS_STORE_JAVA_TEST_ENTRIES") |
 

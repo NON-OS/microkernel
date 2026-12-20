@@ -12,7 +12,8 @@
  * no thread is handed a range between two calls through this library; one
  * touching it then faults, a MkMmap made straight is not held off. Another
  * live range is ENOMEM, NOREPLACE over one EEXIST, write with execute EINVAL
- * before anything is unmapped, a file ENODEV (userland/nonos_musl/README.md).
+ * before anything is unmapped (userland/nonos_musl/README.md). A file is
+ * map_file.c.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -25,6 +26,7 @@
 #define RWX (PROT_READ | PROT_WRITE | PROT_EXEC)
 #define WX(p) (((p) & PROT_WRITE) && ((p) & PROT_EXEC))
 hidden unsigned long __nonos_limit(int);
+hidden long __nonos_mmap_file(uintptr_t, size_t, int, int, int, long);
 
 static size_t mapped_bytes;
 static void uncount(size_t len) { mapped_bytes = mapped_bytes > len ? mapped_bytes - len : 0; }
@@ -71,9 +73,9 @@ static long fresh(uintptr_t addr, size_t len, int prot, int fixed)
 hidden long __nonos_mmap(uintptr_t addr, size_t len, int prot, int flags, int fd, long off)
 {
 	/* MkMmap gives its own meaning to bits past read, write and exec. */
-	if (!len || (prot & ~RWX) || off) return -EINVAL;
-	if (!(flags & MAP_ANONYMOUS)) return -ENODEV;   /* nothing maps a file */
-	(void)fd;
+	if (!len || (prot & ~RWX)) return -EINVAL;
+	if (!(flags & MAP_ANONYMOUS)) return __nonos_mmap_file(addr, len, prot, flags, fd, off);
+	if (off) return -EINVAL;
 	int fixed = flags & MAP_FIXED_NOREPLACE ? MAP_FIXED_NOREPLACE : flags & MAP_FIXED;
 	if (!fixed) addr = 0;
 	if (addr & 4095) return -EINVAL;

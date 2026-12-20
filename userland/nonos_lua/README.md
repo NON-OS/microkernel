@@ -88,9 +88,9 @@ writev. `__nonos_syscall` has a case for each, and the call probe
 Two of those cases refuse what the suite asks. The probe refuses the same
 way (`test/rules.h`), and the records of the suite stay the same under it:
 
-- A mapping of a file: `mmap` answers ENODEV unless the mapping is anonymous
-  ([`userland/nonos_musl/overlay/src/nonos/map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")).
-  The C library maps `/etc/localtime` for `os.date` and `os.time`; refused,
+- A shared mapping of a file: `mmap` answers ENODEV for one
+  ([`userland/nonos_musl/overlay/src/nonos/map_file.c:53`](../nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV")).
+  The C library maps `/etc/localtime` shared for `os.date` and `os.time`; refused,
   it keeps UTC.
 - `mremap` answers ENOSYS
   ([`userland/nonos_musl/overlay/src/nonos/sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "mremap")),

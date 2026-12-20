@@ -1,7 +1,8 @@
 /*
  * The memory calls of the probe (probe_shim.c), answered as
  * userland/nonos_musl/overlay/src/nonos/map.c answers them: an anonymous
- * mapping reaches this host, a file mapping is ENODEV, and mprotect is
+ * mapping and a private one of a file reach this host, a shared or an
+ * executable file mapping is ENODEV (map_file.c), and mprotect is
  * ENOSYS unless its range lies inside one mapped PROT_NONE.
  */
 
@@ -38,7 +39,8 @@ static long memory(long n, long a, long b, long c, long d, long e, long f)
 {
 	long r = 0;
 	size_t len = ((size_t)b + 4095) & ~(size_t)4095;
-	if (n == SYS_mmap && !(d & MAP_ANONYMOUS)) return say("refused ", n, -ENODEV);
+	if (n == SYS_mmap && !(d & MAP_ANONYMOUS) && ((d & MAP_TYPE) != MAP_PRIVATE || (c & PROT_EXEC)))
+		return say("refused ", n, -ENODEV);
 	while (__atomic_exchange_n(&none_lock, 1, __ATOMIC_ACQUIRE)) ;
 	if (n == SYS_mmap) {
 		r = raw(n, a, b, c, d, e, f);

@@ -16,7 +16,7 @@ errno.
 | Part of PHP | On NONOS |
 |---|---|
 | memory | the Zend allocator takes 2 MiB chunks of anonymous memory with `mmap`; `mremap` is ENOSYS ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")), so a huge block that grows is copied |
-| files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); the streams of PHP then read the file instead |
+| files mapped | `mmap` of a file is ENODEV unless it is private and not executable, which is a copy ([`map_file.c:53`](../nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV")); the streams of PHP then read the file instead |
 | `exec`, `shell_exec`, `system`, `popen`, `proc_open` | `fork`, `clone` and `execve` are ENOSYS ([`sys.c:712`](../nonos_musl/overlay/src/nonos/sys.c#L712 "SYS_fork")): each returns false (`test/host.sh` runs each under the probe) |
 | `dl()` and shared extensions | not built: no `dlopen` is linked |
 | `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer`, which has no case and answers ENOSYS ([`sys.c:718`](../nonos_musl/overlay/src/nonos/sys.c#L718 "default")); the CLI default of 0 arms nothing |
@@ -40,8 +40,9 @@ mmap, mprotect, mremap, munmap, open, prctl, prlimit64, read, readv,
 rt_sigaction, rt_sigprocmask, set_tid_address, stat, umask, unlink, write
 and writev. `__nonos_syscall` has a case for each, and the call probe
 (`userland/nonos_lua/test/probe.sh`) leaves none without one. Under the
-probe two of them are refused: `mmap` of a file (ENODEV) and `mremap`
-(ENOSYS); every record stays that of the plain run. The one `execve` is
+probe, as last run before a private file mapping was served, two of them
+were refused: `mmap` of a file (ENODEV) and `mremap` (ENOSYS); every
+record stayed that of the plain run. The one `execve` is
 the start of the program, which the probe lets through.
 
 Tests outside the list meet three calls with no case under the probe:

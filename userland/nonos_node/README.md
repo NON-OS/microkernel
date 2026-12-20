@@ -115,7 +115,7 @@ it then predicts how the tests go, on the build machine:
   switch cases of its sources): a call it does work for goes to the Linux
   host, a fixed refusal or fixed answer is given as written, and a call with
   no case is ENOSYS. `test/probe_rules.h` also refuses the forms of
-  forwarded calls the NONOS library refuses: a file mapping, memory both
+  forwarded calls the NONOS library refuses: a shared or executable file mapping, memory both
   writable and executable, a socket family other than IPv4 and AF_UNIX, a
   protocol other than TCP and UDP, a name for an AF_UNIX socket. Its
   `mprotect` rule is not the library: the probe keeps no list of PROT_NONE
@@ -251,8 +251,8 @@ and the layout of `uv_loop_t` read `__linux__`.
 MkMmap refuses memory that is both writable and executable
 ([`src/syscall/microkernel/memory/consts.rs:44`](../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused")).
 The C library passes the protection of an anonymous mapping to MkMmap as
-asked and maps no file
-([`userland/nonos_musl/overlay/src/nonos/map.c:71`](../nonos_musl/overlay/src/nonos/map.c#L71 "__nonos_mmap")),
+asked and maps a file only private and not executable
+([`userland/nonos_musl/overlay/src/nonos/map.c:73`](../nonos_musl/overlay/src/nonos/map.c#L73 "__nonos_mmap")),
 and its `mprotect` goes to MkMprotect, which refuses execute gained by a
 page that is not executable and write on one that is
 ([`userland/nonos_musl/overlay/src/nonos/protect.c:33`](../nonos_musl/overlay/src/nonos/protect.c#L33 "__nonos_mprotect")).
@@ -342,7 +342,7 @@ the list does not mark which they are.
   it unmaps the range and maps it again zeroed and PROT_NONE at the same
   address, under the lock every mmap, munmap and mprotect of the process
   takes, so no other thread is handed the range in between
-  ([`userland/nonos_musl/overlay/src/nonos/map.c:45`](../nonos_musl/overlay/src/nonos/map.c#L45 "replace")).
+  ([`userland/nonos_musl/overlay/src/nonos/map.c:47`](../nonos_musl/overlay/src/nonos/map.c#L47 "replace")).
   A decommitted range is PROT_NONE to the library again, so a later commit
   by `mprotect` is served too. Still refused: a fixed mapping over a range
   not all from one MkMmap range (ENOMEM). `mprotect` of a writable range

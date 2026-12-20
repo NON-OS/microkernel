@@ -12,7 +12,7 @@
  *     and the two CPU-time ones (__nonos_cpu_clock in cputime.c); this
  *     probe also refuses the clock of the own pid or tid, which cputime.c
  *     answers;
- *   __nonos_mmap: ENODEV for a mapping that is not anonymous (no file maps).
+ *   __nonos_mmap_file: ENODEV for a file mapping shared or executable.
  * Every other argument of a call with a case goes through to Linux, but
  * for the two rules of rules_library.h when the probe is built with them.
  */
@@ -64,7 +64,8 @@ static int verdict(pid_t pid, long n, const __u64 *args, const char **name)
 			return EINVAL;
 		}
 	}
-	if (n == SYS_mmap && !(args[3] & MAP_ANONYMOUS)) {
+	if (n == SYS_mmap && !(args[3] & MAP_ANONYMOUS) &&
+	    ((args[3] & MAP_TYPE) != MAP_PRIVATE || (args[2] & PROT_EXEC))) {
 		*name = "ENODEV";
 		return ENODEV;
 	}

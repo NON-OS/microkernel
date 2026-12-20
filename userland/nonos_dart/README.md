@@ -35,7 +35,7 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   that links it, as the assembly of BoringSSL keeps constant tables in
   `.text`, which a disassembly of the objects reads as `int $0xcc`.
 - `dartaotruntime` is built and not run: it reads its snapshot from a
-  file it maps (NONOS maps no file) and starts the VM on the main thread
+  file it maps to run (NONOS runs no mapped file) and starts the VM on the main thread
   (below).
 - Two things the release never meets on glibc: BoringSSL includes the
   kernel header `linux/random.h` for two constants, which
