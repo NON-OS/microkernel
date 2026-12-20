@@ -5,6 +5,7 @@ What survives a power off on NONOS, and where a Linux app keeps its home.
 ## What is kept after power off
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     apps["Files, Editor, Music"] --> vfs_pool["file store in memory"]
     terminal["Terminal keep"] --> vfs_pool

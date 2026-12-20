@@ -10,6 +10,7 @@ Where wallet keys live, how signing works, what NONOS keeps, the part the TPM pl
 - Signing runs in the keyring: EIP-1559 transactions for transfers and staking, with secp256k1 in the process of the keyring itself.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant W as Wallet window
     participant K as capsule_keyring

@@ -11,6 +11,7 @@ applies each layer to every row before the next layer is needed, then
 the output matrix, and the engine samples the logits of each row.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant E as Engine::step
     participant R as Runner

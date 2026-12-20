@@ -9,6 +9,7 @@ How to play music and video on NONOS, how the volume works, where the sound come
 ## How sound travels
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     music["Music"] --> server["audio.server"]
     shell["desktop shell tones and volume keys"] --> server

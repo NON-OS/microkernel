@@ -15,6 +15,7 @@ The boot CPU registers itself first. `init_bsp` records its APIC id, marks descr
 Each [application processor](../overview/glossary-amnesic-boot.md#application-processor) (AP) is started by the boot CPU (BSP) in `start_aps`, the last stage of kernel init ([`src/smp/init/ap_start.rs:29-91`](../../src/smp/init/ap_start.rs#L29-L91 "start_aps")).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant BSP
     participant AP

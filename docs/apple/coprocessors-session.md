@@ -9,6 +9,7 @@ its RTKit asks for is given.
 `apple_rtkit_boot`:
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant AP as Application processor
     participant IOP as Coprocessor (RTKit)

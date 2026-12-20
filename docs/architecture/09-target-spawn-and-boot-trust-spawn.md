@@ -7,6 +7,7 @@ How a capsule is spawned today, how the target spawns it, and the digest the ker
 Every capsule, boot-time or store-loaded, goes through one ring-0 path.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant I as init (ring 0)
   participant G as spawn gate (ring 0)
@@ -32,6 +33,7 @@ The binding between what was measured and what runs is implicit: the same kernel
 Four userland roles and two kernel checks.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant P as init or installer
   participant V as verifier

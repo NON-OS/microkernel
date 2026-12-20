@@ -35,6 +35,7 @@ On this tree it answers that 114 bad logs were rejected and 20 good ones accepte
 ## Boot path
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     S[_start] --> E[kernel_entry]
     E --> D[dtb_adapter]

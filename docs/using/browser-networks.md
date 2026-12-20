@@ -7,6 +7,7 @@ Which network a page of the Browser leaves through, how to use a SOCKS5 proxy of
 The Browser uses the same three networks as the rest of NONOS: the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet), [Tor](../overview/glossary-stark-proof.md#tor-network) and Direct. The panel calls them `Nym mixnet`, `Tor` and `Direct, not anonymised`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     bar["address bar"] --> about["about: page, served from memory"]
     bar --> host["each connection host"]

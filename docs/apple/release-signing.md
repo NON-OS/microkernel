@@ -13,6 +13,7 @@ and the release ML-DSA-65 public key. The private release keys stay on the
 Mac where the release signer signs, and only signatures leave it.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant B as Build host (public keys)
     participant O as the Mac of Release signer (release keys)

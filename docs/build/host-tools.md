@@ -21,6 +21,7 @@ Where the text says an example was run, it was run on this tree at this commit. 
 ## How the store and boot tools fit together
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     fetch[nonos-linux-fetch] --> sysroot[sysroot]
     sysroot --> lpack[nonos-linux-pack]

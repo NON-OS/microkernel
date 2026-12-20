@@ -23,6 +23,7 @@ page serves one of them and says which in its first paragraph.
   about 15 nodes; split larger ones.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     reader[Reader] -->|opens| index[Folder README]
     index -->|one line per page| page[Topic page]

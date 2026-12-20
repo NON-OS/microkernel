@@ -20,6 +20,7 @@ volume device, UUID, role and name) unchanged across their changes
 ## Commands
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> Prepared: prepare (volume recorded)
     Prepared --> Installed: macOS installed onto NONOS (recoveryOS)

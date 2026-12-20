@@ -19,6 +19,7 @@ A new driver adds these pieces. Every path is a copy of the virtio-rng one.
 | Proof crate | `userland/virtio_rng_proofs/` | host tests on the shipping source |
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[find_virtio_rng] -->|no device| X[EXIT_ABSENT]
     A --> B[bring_up]

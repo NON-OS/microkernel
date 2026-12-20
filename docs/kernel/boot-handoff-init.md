@@ -5,6 +5,7 @@ This page follows the kernel from its entry point through core systems and micro
 ## Kernel entry
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     L[exit_and_jump] --> S[_start]
     S --> E[kernel_entry]

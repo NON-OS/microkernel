@@ -31,6 +31,7 @@ Press `?` to see this list in the window. Letters work in either case.
 3. Press End Process or `k` again. The second press sends it.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     sel["select a process"] --> p1["End Process or k"]
     p1 --> prot{"protected"}

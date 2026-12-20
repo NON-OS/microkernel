@@ -9,6 +9,7 @@ Four workflows start on a pull request: `ci`, `verify`, `ci-boot-smoke` and `lea
 ### ci
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     build --> attestation
     ledger[trust-ledger] --> attestation

@@ -25,6 +25,7 @@ Every file but `asc_window.rs` only computes, and is tested and fuzzed
 on the host.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     boot[rtkit_boot: handshake] -->|Message to send| mbox[asc_mailbox]
     mbox -->|send0, send1| win[asc_window: device memory]

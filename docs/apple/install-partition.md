@@ -18,6 +18,7 @@ partitions and grows the macOS container back to the size recorded before
 the shrink (`tools/nonos-install-mac/src/flow_unpartition.rs`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant P as Person
     participant I as Installer (macOS)

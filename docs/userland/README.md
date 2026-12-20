@@ -34,6 +34,7 @@ The kernel does not take a capsule word for anything. It computes a [capability 
 ## From source to a running process
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   A[Capsule.mk] --> B[cargo build]
   B --> C[capsule-sign]

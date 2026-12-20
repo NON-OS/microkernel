@@ -5,6 +5,7 @@ This page covers how 0.9.4 admits and spawns a capsule through the trust gate, a
 ## Capsule spawn and the trust gate
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   S["spawn_verified<br/>runner/verified.rs"] --> P["preflight run<br/>runner/preflight.rs"]
   P --> M["verify_with_publisher_measured<br/>capsule_manifest/verify/publisher.rs"]
@@ -50,6 +51,7 @@ back `AttestationRejected`
 ## System calls and IPC
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   U["capsule<br/>ring 3"] --> D["dispatch<br/>syscall/contract/dispatch.rs"]
   D -- "no capability" --> E1["EPERM"]

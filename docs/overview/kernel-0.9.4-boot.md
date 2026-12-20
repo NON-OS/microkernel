@@ -5,6 +5,7 @@ This page follows the boot chain of 0.9.4 from the UEFI entry of the bootloader 
 ## The boot chain
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   A["efi_main<br/>nonos-bootloader/src/main.rs"] --> B["run_verified_boot<br/>entry/pipeline.rs"]
   B --> C["verify_kernel_crypto<br/>kernel_verify/verify.rs"]

@@ -33,6 +33,7 @@ Compare `artifacts`, not the whole file. The `config` section also names each to
 ### What CI compares
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     a[Linux x86_64 build] --> cmp[nonos-verify reproducible]
     b[Linux aarch64 build] --> cmp

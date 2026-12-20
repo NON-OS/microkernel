@@ -11,6 +11,7 @@ Where NONOS keeps secrets, what protects each one, what is lost at power off, an
 - An orderly shutdown or reboot wipes process memory, kernel stacks, the kernel key vault and its heap, but not the data volume key, the token MAC key or a live boot in-memory volume. The desktop Power Off and the installers' restart run it, through the power capsule (see [Wiped at shutdown and reboot](device-secrets-and-keys-storage.md#wiped-at-shutdown-and-reboot)). A panic wipes the kernel heap and powers off, but not process memory (`src/security/zerostate/panic_wipe.rs`). A forced power-off or a power cut wipes nothing.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     T["TPM"] --> MK["machine key"]
     T --> AP["approved keys"]

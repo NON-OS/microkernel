@@ -13,6 +13,7 @@ One capsule serves one controller: the first disk whose namespace gets an I/O qu
 ## Bring-up
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     Claim[claim and map BAR0] --> Reset[reset, CC.EN to 0]
     Reset --> Enable[admin queue, then CC.EN to 1]

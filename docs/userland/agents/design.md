@@ -12,6 +12,7 @@ before the recorder writes it (`forge/recorder.rs`), so the log of a run always
 replays. A move the rules refuse is not an event.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
     [*] --> pending
     pending --> ready: every dependency merged
