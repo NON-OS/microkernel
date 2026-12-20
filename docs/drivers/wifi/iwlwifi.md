@@ -37,7 +37,7 @@ The BZ family runs the same gen3 boot as the AX210 family in the second CSR layo
 
 The four files are those of linux-firmware at commit bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0, firmware API 92, in `nonos-bootloader/firmware/intel/`, pinned by sha256 in `scripts/baselines/upstream.sha256`. Licence: Redistributable, under LICENCE.iwlwifi_firmware (the linux-firmware WHENCE), the text in `nonos-bootloader/firmware/intel/LICENSE`. These images list PHY_CONTEXT_CMD version 5 and LINK_CONFIG_CMD version 2, which the driver encodes (for a legacy link they are the bytes of versions 4 and 1), and answer the regulatory update in its version 8 reply. Any other MAC step, radio step, a dual-radio (fm4) module or another radio is refused by name (step 4; a radio step is detail 0x7000s).
 
-This is host-proven only, never booted on a BE200 or BE201: `iwlwifi_proofs` parses the real files, boots both images against a model that answers only V2 bits, and catches a mutant of each V2 rule (`gen3_bz_tests`). [The real-hardware checklist](../../hardware/real-hardware-checklist.md#intel-be200-and-be201) says what a first boot should show.
+This is host-proven only, never booted on a BE200 or BE201: `iwlwifi_proofs` parses the real files, boots both images against a model that answers only V2 bits, and catches a mutant of each V2 rule (`gen3_bz_tests`). [The real-hardware checklist](../../hardware/real-hardware-checklist-intel-wifi.md#intel-be200-and-be201) says what a first boot should show.
 
 ## Parts
 

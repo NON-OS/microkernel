@@ -35,8 +35,8 @@ The evidence comes in three tiers, defined in the [hardware roadmap](../roadmap/
 | Tier | What it is | Tool | Result recorded in the tree |
 |---|---|---|---|
 | 1 | each row boots the selftest image under QEMU with one thing changed, judged by named failure codes ([`tools/hwmatrix/judge.py:28`](../../tools/hwmatrix/judge.py#L28 "FIRMWARE_REFUSED")) | `python3 -m hwmatrix` ([`tools/hwmatrix/__main__.py:40`](../../tools/hwmatrix/__main__.py#L40 "RESULTS")) | 2 fail, 2 needs-kvm, 21 pass, 1 runner-limit ([emulated matrix](emulated-matrix.md)) |
-| 2 | the ACPI tables of real machines replayed into the decoders on a host | `python3 -m acpi_corpus` ([`tools/acpi_corpus/__main__.py:20`](../../tools/acpi_corpus/__main__.py#L20 "acpi_corpus")) | 662 machines, 11,923 tables, 1 refused ([corpus](corpus.md#result)) |
-| 3 | `hwreport` on a real machine: inventory, selftest and benchmarks in a receipt the TPM quotes over ([`userland/hwreport_seal/src/challenge.rs:23`](../../userland/hwreport_seal/src/challenge.rs#L23 "challenge")) | `hwreport` ([`userland/capsule_hwreport/src/main.rs:68`](../../userland/capsule_hwreport/src/main.rs#L68 "run")) | `--send` not yet run on a machine ([hwreport](hwreport.md#built-so-far)) |
+| 2 | the ACPI tables of real machines replayed into the decoders on a host | `python3 -m acpi_corpus` ([`tools/acpi_corpus/__main__.py:20`](../../tools/acpi_corpus/__main__.py#L20 "acpi_corpus")) | 662 machines, 11,923 tables, 1 refused ([corpus](corpus-results.md#result)) |
+| 3 | `hwreport` on a real machine: inventory, selftest and benchmarks in a receipt the TPM quotes over ([`userland/hwreport_seal/src/challenge.rs:23`](../../userland/hwreport_seal/src/challenge.rs#L23 "challenge")) | `hwreport` ([`userland/capsule_hwreport/src/main.rs:68`](../../userland/capsule_hwreport/src/main.rs#L68 "run")) | `--send` not yet run on a machine ([hwreport](hwreport-tool.md#built-so-far)) |
 
 Every failure these tiers find gets a row in [failures](failures.md), closed only by a fix and the run that shows it.
 

@@ -52,7 +52,7 @@ The kernel writes these lines itself, so they appear in every image:
 - `[VMD] <id> at bus <n> dev <n>: RST/VMD is on; bringing up the drives behind it`, then the segment, buses and functions it assigned, and one line for each function found with its class. An NVMe drive shows class 010802 ([`src/drivers/pci/vmd/report.rs:25-71`](../../../src/drivers/pci/vmd/report.rs#L25-L71 "announce"), `announce`, `child`).
 - A step that fails says `[VMD] <why>; drives behind it stay hidden` ([`src/drivers/pci/vmd/report.rs:39-43`](../../../src/drivers/pci/vmd/report.rs#L39-L43 "hidden"), `hidden`).
 
-After that, the `[BLOCK]` lines name the NVMe disk when it carries NONOS; see [Storage drivers](README.md#how-a-disk-becomes-the-nonos-disk).
+After that, the `[BLOCK]` lines name the NVMe disk when it carries NONOS; see [Storage drivers](README-disks.md#how-a-disk-becomes-the-nonos-disk).
 
 ## When the drive does not show
 

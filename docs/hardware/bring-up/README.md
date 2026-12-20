@@ -1,6 +1,6 @@
 # Bring-up plans
 
-One page per reference machine: what to build, what to set in the firmware, what to do in what order, which log lines prove each part works, and what to send back. Each assumes nothing but the machine, a USB stick of 8 GB or more, and a second computer that builds the image. The parts each machine carries, and what NONOS gives them today, are in [Mainstream hardware](../mainstream.md#what-the-reference-machines-get).
+One page per reference machine: what to build, what to set in the firmware, what to do in what order, which log lines prove each part works, and what to send back. Each assumes nothing but the machine, a USB stick of 8 GB or more, and a second computer that builds the image. The parts each machine carries, and what NONOS gives them today, are in [Mainstream hardware](../mainstream-machines.md#what-the-reference-machines-get).
 
 | Machine | Plan |
 |---|---|

@@ -4,7 +4,7 @@ The RTL8822CE driver [capsule](../../overview/glossary-boot-root-record.md#capsu
 
 ## What works
 
-Nothing has been run on the card. The driver is proven on the host only, against a modelled register file, in `userland/rtl8822ce_proofs`, with one host mutant per rule (`verification/host_mutants/rtl8822ce.json`). [The real-hardware checklist](../../hardware/real-hardware-checklist.md#realtek-rtl8822ce-wi-fi) says how to give it its first run.
+Nothing has been run on the card. The driver is proven on the host only, against a modelled register file, in `userland/rtl8822ce_proofs`, with one host mutant per rule (`verification/host_mutants/rtl8822ce.json`). [The real-hardware checklist](../../hardware/real-hardware-checklist-realtek-wifi.md#realtek-rtl8822ce-wi-fi) says how to give it its first run.
 
 ## Identity
 
