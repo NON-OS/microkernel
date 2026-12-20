@@ -776,6 +776,10 @@
       "target": "nrv1"
     },
     {
+      "crate": "userland/nonos_receipt",
+      "target": "receipt_read"
+    },
+    {
       "crate": "userland/city_agora",
       "target": "ncty"
     },
