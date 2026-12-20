@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `establish`: wait for the TCP connection, upgrade to WebSocket, register for a
-//! shared key when the gateway identity is known, then claim free bandwidth.
+//! `establish`: wait for the TCP connection, open TLS to the name of the gateway,
+//! upgrade to WebSocket inside it, register for a shared key when the gateway
+//! identity is known, then claim free bandwidth.
 
 use super::ws;
 use crate::protocol::E_GATEWAY_PROTO;
@@ -24,15 +25,19 @@ use crate::tcp_client;
 
 /// Take a connected socket up to a registered mixnet session.
 ///
-/// The upgrade request is the first thing written, and `net.tcp` refuses a
-/// write while the socket is still SYN-SENT, so the handshake has to be up
-/// before the request goes out.
+/// The TLS hello is the first thing written, and `net.tcp` refuses a write
+/// while the socket is still SYN-SENT, so the handshake has to be up before
+/// it goes out. A WebSocket gateway with no TLS entry is refused before any
+/// byte is written: there is no WebSocket in the clear to fall back to.
 pub fn establish(tcp_port: u32, gateway: &mut Gateway) -> Result<(), u16> {
     tcp_client::wait_established(tcp_port, gateway.stream)
         .inspect_err(|e| super::trace::fail(b"connect", *e))?;
     if gateway.transport != Transport::WebSocket {
         return Ok(());
     }
+    let tls = gateway.tls.ok_or(E_GATEWAY_PROTO)?;
+    super::wire::open(tcp_port, gateway.stream, tls.host())
+        .inspect_err(|e| super::trace::fail(b"tls", *e))?;
     ws::handshake(tcp_port, *gateway).map_err(|e| {
         super::trace::fail(b"upgrade", e);
         E_GATEWAY_PROTO

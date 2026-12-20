@@ -1,32 +1,31 @@
 {
  "format": "nonos-egress-allow/1",
  "names": [
+  "adelita.noisk8.xyz",
+  "node.darthfruits.ai",
+  "nym-exit-at01.hermes-stakepool.de",
+  "nym-exit-at02.hermes-stakepool.de",
   "validator.nymtech.net"
  ],
  "peers": [
   {
    "ip": "152.53.92.255",
-   "port": 9000,
-   "what": "Nym bootstrap gateway"
-  },
-  {
-   "ip": "159.89.174.132",
-   "port": 9000,
+   "port": 9001,
    "what": "Nym bootstrap gateway"
   },
   {
    "ip": "172.232.103.199",
-   "port": 9000,
+   "port": 9001,
    "what": "Nym bootstrap gateway"
   },
   {
    "ip": "188.172.228.15",
-   "port": 9000,
+   "port": 9001,
    "what": "Nym bootstrap gateway"
   },
   {
    "ip": "213.226.71.95",
-   "port": 9000,
+   "port": 9001,
    "what": "Nym bootstrap gateway"
   },
   {

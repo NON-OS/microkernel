@@ -17,6 +17,8 @@ pub mod node_admit;
 mod node_objects;
 #[path = "../../../../capsule_net_nym/src/directory_sync/api/objects.rs"]
 mod objects;
+#[path = "../../../../capsule_net_nym/src/directory_sync/api/tls_entry.rs"]
+pub mod tls_entry;
 
 pub use node_objects::node_objects;
 pub use objects::objects;

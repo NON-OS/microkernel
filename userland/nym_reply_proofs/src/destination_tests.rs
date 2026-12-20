@@ -47,6 +47,7 @@ pub(crate) fn open(pid: u32) -> u32 {
         stream: 1,
         transport: Transport::RawTcp,
         identity: [0; 32],
+        tls: None,
     };
     {
         let _slot = crate::wipes::key_slot_tests::SLOT.lock().unwrap_or_else(|e| e.into_inner());

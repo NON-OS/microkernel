@@ -26,6 +26,7 @@ extern crate alloc;
 pub mod cover_model;
 pub mod crypto;
 pub mod gateway_binary;
+pub mod gateway_client;
 pub mod message;
 pub mod mixnet;
 pub mod outbound;
@@ -36,6 +37,7 @@ pub mod server;
 pub mod sphinx;
 pub mod state;
 pub mod surb;
+pub mod tcp_client;
 pub mod topology;
 pub mod ws_frame;
 
@@ -85,6 +87,7 @@ mod frame_refusal_tests;
 mod frame_tests;
 #[cfg(test)]
 mod gateway_binary_tests;
+mod gateway_wire_tests;
 #[cfg(test)]
 mod gcm_siv_tests;
 #[cfg(test)]

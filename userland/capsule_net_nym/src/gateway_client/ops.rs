@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Gateway `connect`, `send`, `recv`, `close` and `ping` over raw TCP or WebSocket; a
-//! connect that fails to establish closes its socket.
+//! Gateway `connect`, `send`, `recv`, `close` and `ping` over raw TCP, or WebSocket
+//! inside TLS; a connect that fails to establish closes its socket and
+//! forgets its TLS session.
 
 use super::establish::establish;
 use super::ws;
@@ -32,6 +33,7 @@ pub fn connect(tcp_port: u32, mut gateway: Gateway) -> Result<Gateway, u16> {
             // it here is what keeps a run down the bootstrap list from
             // stranding one connection per gateway it tried.
             let _ = tcp_client::close(tcp_port, stream);
+            super::wire::close(stream);
             Err(e)
         }
     }
@@ -66,7 +68,9 @@ pub fn close(tcp_port: u32, gateway: Gateway) -> Result<(), u16> {
             frame_err = Some(e);
         }
     }
-    tcp_client::close(tcp_port, gateway.stream)?;
+    let closed = tcp_client::close(tcp_port, gateway.stream);
+    super::wire::close(gateway.stream);
+    closed?;
     if let Some(e) = frame_err {
         return Err(e);
     }

@@ -20,6 +20,7 @@
 use super::base58::decode32;
 use super::field::{ipv4_field, nested_u64, string_field, u64_field};
 use super::node_admit::{port, public_unicast};
+use super::tls_entry::tls_entry;
 use crate::topology::{Node, Role};
 
 /// Per-hop delay asked of a mix. Reordering is where the anonymity comes
@@ -29,7 +30,7 @@ const HOP_DELAY_MS: u16 = 50;
 /// Where a node takes packets when it does not say otherwise.
 const DEFAULT_MIX_PORT: u64 = 1789;
 
-/// Where a gateway holds client sessions when it does not say otherwise.
+/// Where a gateway holds clear client sessions when it does not say otherwise.
 const DEFAULT_WS_PORT: u64 = 9000;
 
 /// Read one node out of an API object.
@@ -47,13 +48,12 @@ pub fn parse_node(obj: &[u8], role: Role) -> Option<Node> {
         return None;
     }
     let mix_port = port(u64_field(obj, "mix_port").unwrap_or(DEFAULT_MIX_PORT))?;
-    // A gateway takes packets on one port and client sessions on another, so
-    // the routing address cannot double as somewhere to dial. Mixes hold no
-    // sessions and advertise nothing here.
-    let ws_port = match role {
-        Role::Mix => 0,
-        _ => port(nested_u64(obj, "entry", "ws_port").unwrap_or(DEFAULT_WS_PORT))?,
-    };
+    // The clear session port is never dialled, but a record that states one
+    // out of range is malformed and dropped whole, as every port it names is
+    // held to the same rule. Mixes hold no sessions and advertise nothing here.
+    if role != Role::Mix {
+        port(nested_u64(obj, "entry", "ws_port").unwrap_or(DEFAULT_WS_PORT))?;
+    }
     // The layer sits inside the role object, and a key lookup deliberately
     // does not reach into one, so it is read from that span.
     let layer = match role {
@@ -66,5 +66,7 @@ pub fn parse_node(obj: &[u8], role: Role) -> Option<Node> {
     let identity = decode32(string_field(obj, "ed25519_identity_pubkey")?.as_slice())?;
     let packet_key = decode32(string_field(obj, "x25519_sphinx_pubkey")?.as_slice())?;
     let delay_ms = HOP_DELAY_MS;
-    Some(Node { role, layer, delay_ms, ip, port: mix_port, ws_port, identity, packet_key })
+    // A mix holds no sessions, so it names no TLS entry even if one is sent.
+    let tls = if role == Role::Mix { None } else { tls_entry(obj) };
+    Some(Node { role, layer, delay_ms, ip, port: mix_port, identity, packet_key, tls })
 }

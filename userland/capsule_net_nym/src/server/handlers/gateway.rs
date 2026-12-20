@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `OP_SET_GATEWAY` (admin only): parse IPv4, port, transport and optional identity,
-//! connect, and close the gateway it replaces.
+//! connect, and close the gateway it replaces. A WebSocket gateway is taken
+//! only when the directory names a TLS entry for its identity, and is then
+//! dialled on that port: the request carries no name to check a certificate
+//! against, and there is no WebSocket in the clear to fall back to.
 
 use crate::gateway_client;
 use crate::protocol::{E_GATEWAY_PROTO, E_NO_TCP, E_OK, E_PERM, OP_SET_GATEWAY};
@@ -68,5 +71,13 @@ fn parse_gateway(body: &[u8]) -> Result<Gateway, u16> {
     if body.len() >= 7 + 32 {
         identity.copy_from_slice(&body[7..7 + 32]);
     }
-    Ok(Gateway { ip, port, stream: 0, transport, identity })
+    let tls = match transport {
+        Transport::RawTcp => None,
+        Transport::WebSocket => {
+            let node = crate::topology::node_by_identity(&identity).ok_or(E_GATEWAY_PROTO)?;
+            Some(node.tls.ok_or(E_GATEWAY_PROTO)?)
+        }
+    };
+    let port = tls.map_or(port, |t| t.port);
+    Ok(Gateway { ip, port, stream: 0, transport, identity, tls })
 }

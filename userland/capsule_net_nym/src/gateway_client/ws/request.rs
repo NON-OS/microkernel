@@ -14,15 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `build`: the WebSocket upgrade GET for `ip:port` with the given key and version 13.
+//! `build`: the WebSocket upgrade GET for `host:port` with the given key and version 13,
+//! the name the TLS session under it was checked against.
 
 extern crate alloc;
 
 use alloc::format;
 use alloc::string::String;
 
-pub fn build(ip: [u8; 4], port: u16, key: &str) -> String {
-    let host = format!("{}.{}.{}.{}:{}", ip[0], ip[1], ip[2], ip[3], port);
+pub fn build(host: &str, port: u16, key: &str) -> String {
+    let host = format!("{}:{}", host, port);
     format!(
         "GET / HTTP/1.1\r\nHost: {}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n\r\n",
         host,

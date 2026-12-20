@@ -342,11 +342,16 @@ dependencies = [
  "hkdf",
  "hmac",
  "net_proofs_shim",
+ "nym_reply_proofs_tls",
  "sha2",
  "sphinx-packet",
  "spin",
  "x25519-dalek",
 ]
+
+[[package]]
+name = "nym_reply_proofs_tls"
+version = "0.1.0"
 
 [[package]]
 name = "opaque-debug"

@@ -23,7 +23,7 @@ use super::carry;
 use super::parse;
 use super::send;
 use super::types::FrameKind;
-use crate::tcp_client;
+use crate::gateway_client::wire;
 
 /// Nothing arrived inside the budget of the caller. Not a failure of the link.
 pub const E_TIMEOUT: u16 = 200;
@@ -74,7 +74,7 @@ pub fn recv_binary(tcp_port: u32, stream: u32, out: &mut [u8], wait_ms: i64) -> 
         // A read that fails leaves what was already held where the next call
         // will find it: those bytes came off the socket and cannot be read
         // from it again.
-        let n = match tcp_client::recv(tcp_port, stream, &mut chunk) {
+        let n = match wire::recv(tcp_port, stream, &mut chunk) {
             Ok(n) => n,
             Err(e) => {
                 carry::keep(stream, &buf);

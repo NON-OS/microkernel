@@ -14,9 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The topology answer a session open asks for. The capsule's comes from the
+//! The topology answer a session open asks for, and the TLS entry a gateway
+//! record names. The capsule's comes from the
 //! directory it fetched; here a usable one is always in hand, so the proofs
 //! reach the table's own rules.
+
+#[path = "../../capsule_net_nym/src/topology/tls_entry.rs"]
+mod tls_entry;
+pub use tls_entry::TlsEntry;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum TopologyStatus {

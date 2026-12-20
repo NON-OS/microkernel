@@ -14,12 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Gateway` (IPv4, port, stream, transport, Ed25519 identity) and `Transport` (raw TCP
-//! or WebSocket); `link` names the connection the shared key belongs to.
+//! `Gateway` (IPv4, port, stream, transport, Ed25519 identity, TLS entry) and
+//! `Transport` (raw TCP, or WebSocket over TLS); `link` names the connection
+//! the shared key belongs to.
+
+use crate::topology::TlsEntry;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Transport {
     RawTcp,
+    /// A WebSocket session carried inside TLS to the name of the gateway
+    /// (gateway_client/wire.rs). There is no WebSocket in the clear: a
+    /// gateway with no TLS entry is not dialled this way at all.
     WebSocket,
 }
 
@@ -33,6 +39,9 @@ pub struct Gateway {
     /// supplied and registration is skipped: there would be nothing to
     /// authenticate against.
     pub identity: [u8; 32],
+    /// The name the certificate of the gateway carries, and the port it holds
+    /// TLS sessions on. `port` above is that port when this is set.
+    pub tls: Option<TlsEntry>,
 }
 
 impl Gateway {

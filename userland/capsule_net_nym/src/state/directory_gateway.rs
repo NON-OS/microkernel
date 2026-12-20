@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Entry gateways from the live directory by index, dialled on their `ws_port`, and
-//! the counts of entry and exit gateways it lists.
+//! Entry gateways from the live directory that name a TLS entry, by index and
+//! dialled on its port, and the counts of those and of exit gateways.
 
 use super::gateway::{Gateway, Transport};
-use crate::topology::{self, Role};
+use crate::topology::{self, Node, Role};
 
 /// An entry gateway from the live directory, by position.
 ///
@@ -27,31 +27,34 @@ use crate::topology::{self, Role};
 /// to starve and easier to recognise. The compiled list stays as the way in
 /// when no directory has arrived yet.
 ///
-/// A gateway is dialled on the port it advertises for client sessions, not
-/// the one it takes packets on. Those differ, and using the routing port
-/// reaches a listener that will not speak this protocol.
+/// A gateway is dialled on the port it holds TLS sessions on, not the one it
+/// takes packets on, nor its clear WebSocket port. One that names no TLS
+/// entry is not offered at all, so a directory of only such gateways reads
+/// as empty and the compiled list is used instead.
 pub fn directory_gateway(index: usize) -> Option<Gateway> {
     let nodes = topology::snapshot().ok()?;
-    for (seen, node) in nodes.iter().filter(|n| n.role == Role::EntryGateway).enumerate() {
-        if seen == index {
-            return Some(Gateway {
-                ip: node.ip,
-                port: node.ws_port,
-                stream: 0,
-                transport: Transport::WebSocket,
-                identity: node.identity,
-            });
-        }
-    }
-    None
+    let node = nodes.iter().filter(|n| dialled(n)).nth(index)?;
+    let tls = node.tls?;
+    Some(Gateway {
+        ip: node.ip,
+        port: tls.port,
+        stream: 0,
+        transport: Transport::WebSocket,
+        identity: node.identity,
+        tls: Some(tls),
+    })
 }
 
-/// How many entry gateways the directory offers.
+/// How many entry gateways the directory offers over TLS.
 pub fn directory_gateway_count() -> usize {
     match topology::snapshot() {
-        Ok(nodes) => nodes.iter().filter(|n| n.role == Role::EntryGateway).count(),
+        Ok(nodes) => nodes.iter().filter(|n| dialled(n)).count(),
         Err(_) => 0,
     }
+}
+
+fn dialled(node: &Node) -> bool {
+    node.role == Role::EntryGateway && node.tls.is_some()
 }
 
 /// How many exit gateways the directory offers. A directory with gateways but

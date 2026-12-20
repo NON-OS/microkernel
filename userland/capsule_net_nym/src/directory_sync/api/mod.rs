@@ -30,6 +30,7 @@ mod node_objects;
 mod objects;
 #[cfg(test)]
 mod tests;
+mod tls_entry;
 
 pub use node::parse_node;
 pub use node_objects::node_objects;

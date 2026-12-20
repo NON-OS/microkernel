@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Masked client frames for binary, text, close, ping and pong, with a random mask
-//! and a payload of at most 65535 bytes.
+//! and a payload of at most 65535 bytes, written inside the TLS session.
 
 extern crate alloc;
 
 use alloc::vec::Vec;
 
 use crate::crypto::fill_random;
-use crate::tcp_client;
+use crate::gateway_client::wire;
 
 pub fn send_binary(tcp_port: u32, stream: u32, payload: &[u8]) -> Result<(), u16> {
     send_frame(tcp_port, stream, 0x82, payload)
@@ -60,7 +60,7 @@ fn send_frame(tcp_port: u32, stream: u32, op: u8, payload: &[u8]) -> Result<(), 
     for i in 0..payload.len() {
         frame.push(payload[i] ^ mask[i % 4]);
     }
-    tcp_client::send_all(tcp_port, stream, &frame)
+    wire::send_all(tcp_port, stream, &frame)
 }
 
 fn write_len(frame: &mut Vec<u8>, len: usize) {
