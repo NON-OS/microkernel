@@ -63,7 +63,7 @@ When both sides have joined, the core reports `contactConnected`. After that, me
 
 - **Live, the default.** A home lasts until the machine powers off. Turn it off and the profile, contacts and messages are gone, and so are the keys: nobody can read them later, including you. *booted* for homes in general (age and git, [Privacy apps](privacy-apps.md)); *design* for SimpleX.
 - **Kept.** On a machine installed to disk, with keeping chosen at setup, the home is kept across reboots, sealed under this machine key (kept homes). A write is kept once the core fsync returns, which SQLite does on each commit. *design*: kept homes are not in yet.
-- **The size limit.** A kept home holds 16 MiB and 128 names in 0.9.3. A busy profile, or received files, can pass that. Keep files out of the home, or expect the app to say when the home is full. *design*
+- **The size limit.** On 2026-12-20 a kept home holds 16 MiB and 128 names ([`home.rs:32-34`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L34 "HOME_NAMES")); only the Monero and Telegram homes are allowed 64 MiB ([`home_listings.rs:63-64`](../../userland/capsule_linux/src/linux/app/home_listings.rs#L63-L64 "LARGER")). A busy profile, or received files, can pass that. Keep files out of the home, or expect the app to say when the home is full. *design*
 
 The app should show which one you have, live or kept, before you create a profile.
 
