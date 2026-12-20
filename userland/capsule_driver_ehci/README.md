@@ -1,11 +1,11 @@
 # capsule_driver_ehci
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/ehci_capsule`)
+Status: wired and signed. The kernel mirror (`src/hardware/ehci_capsule`)
 embeds and spawns it under `nonos-capsule-driver-ehci` (the
 `microkernel-driver-ehci` build) when the inventory sees `UsbEhci`, a
 function of class 0Ch, subclass 03h, interface 20h. `driver.ehci0` is held
-to the USB class drivers. It has no owner certificate yet, so no image
-carries it until the project signs it.
+to the USB class drivers. Its trust set is in `nonos-data/trust/capsules`,
+and the Standard image carries it (`microkernel-full-gui`).
 
 ## Role
 

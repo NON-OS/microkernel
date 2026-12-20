@@ -1,11 +1,12 @@
 # capsule_driver_ccid
 
-Status: wired, not yet signed, and held to no one. The kernel mirror
+Status: wired and signed, and held to no one. The kernel mirror
 (`src/hardware/ccid_capsule`) embeds and spawns it under
 `nonos-capsule-driver-ccid` wherever the inventory sees a USB host, after
-the hub walker. It has no owner certificate yet, so no image carries it
-until the project signs it. Its endpoint is held `KERNEL_ONLY`: it finds a
-reader and says so, and serves nobody until the project names the client.
+the hub walker. Its trust set is in `nonos-data/trust/capsules`;
+`microkernel-full-gui` does not name it, so no shipped image carries it. Its
+endpoint is held `KERNEL_ONLY`: it finds a reader and says so, and serves
+nobody until the project names the client.
 
 ## Role
 

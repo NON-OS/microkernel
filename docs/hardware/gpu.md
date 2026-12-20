@@ -9,7 +9,7 @@ would rest on. Nothing on this page has been booted on real hardware.
 image carries no native driver for a real GPU: `nonos-capsule-driver-intel-display`
 is held out of it (`scripts/baselines/display_profiles.txt`), `capsule_driver_bootfb`
 is in no image, and `nonos-capsule-driver-bga`, which it does carry since 27 October
-2026, drives only the Bochs and QEMU virtual display (1234:1111), waiting on the release seal.
+2026, drives only the Bochs and QEMU virtual display (1234:1111).
 So on every real machine the desktop takes one of two paths:
 
 1. **Firmware framebuffer.** The loader picks a linear 32-bit mode from the UEFI GOP,
@@ -73,4 +73,4 @@ The GPU work goes in this order, as the documents allow:
 - NVIDIA on the firmware framebuffer, made solid, with native support costed honestly;
 - a design for GPU compute under the IOMMU, Intel Xe first.
 
-None of it is in 0.9.3, whose features freeze on 28 October 2026.
+Of the first item, the Intel display driver is written and signed, and stays out of the default image until it boots on real Intel hardware ([Features left off](../build/feature-inventory-off.md)).

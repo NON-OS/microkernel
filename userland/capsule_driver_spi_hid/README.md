@@ -1,9 +1,9 @@
 # capsule_driver_spi_hid
 
-Status: wired, not yet signed. The kernel mirror
-(`src/hardware/spi_hid_capsule`) embeds and spawns it under
-`nonos-capsule-driver-spi-hid`, after `driver.spi0`. It has no owner
-certificate yet, so no image carries it until the project signs it. It
+Status: wired and signed. The kernel mirror (`src/hardware/spi_hid_capsule`)
+embeds and spawns it under `nonos-capsule-driver-spi-hid`, after
+`driver.spi0`. Its trust set is in `nonos-data/trust/capsules`;
+`microkernel-full-gui` does not name it, so no shipped image carries it. It
 cannot read the record of the firmware until the held table admits it to
 capsule_acpi; until then it says so and leaves.
 

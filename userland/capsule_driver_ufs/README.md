@@ -1,11 +1,11 @@
 # capsule_driver_ufs
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/ufs_capsule`)
+Status: wired and signed. The kernel mirror (`src/hardware/ufs_capsule`)
 embeds and spawns it under `nonos-capsule-driver-ufs` (the
 `microkernel-driver-ufs` build) when the inventory sees a UFS host, and the
 kernel block wire client and the installer (`nonos_blk_client`,
-`Driver::Ufs`) reach it. It has no owner certificate yet, so no image carries
-it until the project signs it.
+`Driver::Ufs`) reach it. Its trust set is in `nonos-data/trust/capsules`,
+and the Standard image carries it (`microkernel-full-gui`).
 
 ## Role
 

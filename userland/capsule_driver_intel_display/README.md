@@ -1,12 +1,13 @@
 # capsule_driver_intel_display
 
-Status: wired, in its own `microkernel-driver-intel-display` profile; not
-yet signed. The kernel mirror (`src/hardware/intel_display_capsule`)
-embeds it under `nonos-capsule-driver-intel-display` and spawns it where
-the inventory sees an Intel graphics function. It joins
-`microkernel-full-gui` (the image `make` builds) once the release seal
-gives it its certificate, manifest and trailer; until then it is in
-`scripts/baselines/display_profiles.txt`.
+Status: wired and signed, in its own `microkernel-driver-intel-display`
+profile; its certificate, manifest and trailer are in
+`nonos-data/trust/capsules`. The kernel mirror
+(`src/hardware/intel_display_capsule`) embeds it under
+`nonos-capsule-driver-intel-display` and spawns it where the inventory sees
+an Intel graphics function. It stays out of `microkernel-full-gui` (the
+image `make` builds) until it boots on real Intel hardware, and is listed
+in `scripts/baselines/display_profiles.txt` until then.
 
 ## Role
 
