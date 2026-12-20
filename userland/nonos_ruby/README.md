@@ -210,7 +210,7 @@ another file is named), and what follows for a Ruby program.
 | `fchmodat2` | no case: ENOSYS | musl asks it first for `File.lchmod` and falls back to `fchmodat` through `/proc/self/fd`, which the probe host answers; what NONOS answers there was not seen |
 | `link`, `symlink` | EPERM (`fd.c`): the store has no links; `readlink` of a name that is there is EINVAL | `File.link` and `File.symlink` raise Errno::EPERM, `File.readlink` raises Errno::EINVAL |
 | `chown`, `lchown`, `fchown` | taken (`chown.c`) when the owner and group are the ones the file has, or -1; else EPERM | `File.chown(nil, nil, path)` works, `File.chown(0, nil, path)` raises Errno::EPERM |
-| `chmod`, `fchmod` | taken (`fd.c`) when the mode is the one the file has, or 0644 or 0444 with any execute bits on a regular file; else EPERM | `File.chmod(0o755, file)` works, `File.chmod(0o600, file)` raises Errno::EPERM |
+| `chmod`, `fchmod` | taken (`fd.c`) for any of the nine permission bits that leave the owner read on a file, or read, write and search on a directory; else EPERM | `File.chmod(0o600, file)` works, `File.chmod(0o200, file)` raises Errno::EPERM |
 | `mknod` | EPERM (`fd.c`) | `File.mkfifo` raises Errno::EPERM |
 | `bind`, `connect`, `listen`, `accept` on a Unix-domain socket | EOPNOTSUPP (`unix.c`): such a socket has no name, there is `socketpair` only | `UNIXServer.new` and `UNIXSocket.new` raise (Ruby names the class Errno::ENOTSUP); `UNIXSocket.pair` works |
 | `sendmsg` with ancillary data on a Unix-domain socket | EOPNOTSUPP (`unix.c`) | `UNIXSocket#send_io` raises: no descriptor passes from one socket end to the other |
