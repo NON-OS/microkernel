@@ -9,7 +9,7 @@ proof, or whoever sits between it and settle, chooses every byte
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`eth_proof`](fuzz_targets/eth_proof.rs#L47 "fuzz_target") | A root, a key and proof nodes, each node a little-endian u16 length and its bytes. No reader panics; a value returned lies inside one of the nodes given, and only when the first node hashes to the root; the RLP reader hands back only what it was given. | nightly ([list](../../../fuzz/targets.json#L338 "nonos_eth_proof")) |
+| [`eth_proof`](fuzz_targets/eth_proof.rs#L47 "fuzz_target") | A root, a key and proof nodes, each node a little-endian u16 length and its bytes. No reader panics; a value returned lies inside one of the nodes given, and only when the first node hashes to the root; the RLP reader hands back only what it was given. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,11 +23,11 @@ cargo +nightly-2026-01-16 fuzz run eth_proof
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_eth_proof` plus the
-target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails
+target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails
 when a `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an
-entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes").
+entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes").
 
 ## Seeds and corpus
 

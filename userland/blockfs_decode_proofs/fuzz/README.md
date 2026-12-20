@@ -6,8 +6,8 @@ cargo-fuzz targets for the BlockFS superblock and node decoders, through the che
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`superblock`](fuzz_targets/superblock.rs#L25 "superblock") | Any bytes as a superblock: the decoder never panics, and a superblock it decodes is the one its encoder writes. | nightly ([list](../../../fuzz/targets.json#L109 "superblock")) |
-| [`node`](fuzz_targets/node.rs#L25 "node") | Any bytes as a node: the decoder never panics, and a node it decodes is the one its encoder writes. | nightly ([list](../../../fuzz/targets.json#L113 "node")) |
+| [`superblock`](fuzz_targets/superblock.rs#L25 "superblock") | Any bytes as a superblock: the decoder never panics, and a superblock it decodes is the one its encoder writes. | nightly ([list](../../../fuzz/targets.json)) |
+| [`node`](fuzz_targets/node.rs#L25 "node") | Any bytes as a node: the decoder never panics, and a node it decodes is the one its encoder writes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

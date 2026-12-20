@@ -8,8 +8,8 @@ Agora frame, and any batch net.nym could hand the City ([`Cargo.toml:17`](Cargo.
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`ncty`](fuzz_targets/ncty.rs#L29 "assert") | Any bytes as an NCTY frame: refused with words of its own, or read as the frame whose bytes are the input, byte for byte, at most `MAX_FRAME`; no two inputs read as one frame. | nightly ([list](../../../fuzz/targets.json#L683 "ncty")) |
-| [`inbound`](fuzz_targets/inbound.rs#L36 "assert") | Any batch, reassembled into messages and handled as a peer sent it with a visit open: never a panic, no message past `JOIN_MAX`, at most one review taken from one message, never more peers than `PEERS_MAX`. | nightly ([list](../../../fuzz/targets.json#L687 "inbound")) |
+| [`ncty`](fuzz_targets/ncty.rs#L29 "assert") | Any bytes as an NCTY frame: refused with words of its own, or read as the frame whose bytes are the input, byte for byte, at most `MAX_FRAME`; no two inputs read as one frame. | nightly ([list](../../../fuzz/targets.json)) |
+| [`inbound`](fuzz_targets/inbound.rs#L36 "assert") | Any batch, reassembled into messages and handled as a peer sent it with a visit open: never a panic, no message past `JOIN_MAX`, at most one review taken from one message, never more peers than `PEERS_MAX`. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,10 +23,10 @@ cargo +nightly-2026-01-16 fuzz run ncty
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/city_agora` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-city_agora-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

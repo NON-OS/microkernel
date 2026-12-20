@@ -8,8 +8,8 @@ cargo-fuzz targets for image_codec, compiled from capsule_image_codec by
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`image_decode`](fuzz_targets/image_decode.rs#L43 "assert") | `decode_sized` under PNG, BMP, GIF, JPEG and raw LZ4, overflow checks on: none panics; every input is decoded into a buffer holding every pixel of its reported size and at most `MAX_OUT_PIXELS`, or refused with one of the codec errnos. | nightly, seeded ([list](../../../fuzz/targets.json#L306 "image_decode")) |
-| [`image_request`](fuzz_targets/image_request.rs#L35 "assert") | The request frame and the table of held outputs: neither panics; a frame parses only with the image_codec header and exactly the declared payload; outputs held and let go in any order never number more than `MAX_HELD`, each let go at most once and only after it was held. | nightly ([list](../../../fuzz/targets.json#L311 "image_request")) |
+| [`image_decode`](fuzz_targets/image_decode.rs#L43 "assert") | `decode_sized` under PNG, BMP, GIF, JPEG and raw LZ4, overflow checks on: none panics; every input is decoded into a buffer holding every pixel of its reported size and at most `MAX_OUT_PIXELS`, or refused with one of the codec errnos. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`image_request`](fuzz_targets/image_request.rs#L35 "assert") | The request frame and the table of held outputs: neither panics; a frame parses only with the image_codec header and exactly the declared payload; outputs held and let go in any order never number more than `MAX_HELD`, each let go at most once and only after it was held. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -24,11 +24,11 @@ cargo +nightly-2026-01-16 fuzz run image_decode
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/image_codec_proofs` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-image_codec_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

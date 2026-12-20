@@ -9,15 +9,15 @@ allocator, the capability IPC core and the thread redirect decision
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`elf_header`](fuzz_targets/elf_header.rs#L34 "assert") | Any bytes as a capsule ELF: no panic; an accepted program header table lies inside the file in 56-byte entries. | nightly ([list](../../../fuzz/targets.json#L54 "elf_header")) |
-| [`syscall_gate`](fuzz_targets/syscall_gate.rs#L67 "assert") | Each 32-byte step a call (number, capability bits, address, length): decode agrees with the ABI registry, capability bits round-trip, and a decision depends only on token and number. | nightly, seeded ([list](../../../fuzz/targets.json#L62 "syscall_gate")) |
-| [`allowlist`](fuzz_targets/allowlist.rs#L59 "assert") | The allowlist of a capsule against the capability tables it comes from: a call the tables allow and the list refuses, or the reverse, is a crash; an unsigned token permits nothing. | nightly ([list](../../../fuzz/targets.json#L155 "allowlist")) |
-| [`peer_rows`](fuzz_targets/peer_rows.rs#L65 "assert") | `peer_rows_shape.rs` of MkPeerReadRows: a layout is taken exactly when a u128 reference allows it, and every row of a taken layout lies inside its span at the offset the syscall copies it to. | nightly ([list](../../../fuzz/targets.json#L159 "peer_rows")) |
-| [`peer_pin`](fuzz_targets/peer_pin.rs#L80 "assert") | `pin_rule.rs` mounted from `src/kernel_core/surface_registry/pin`: a shape is pinned exactly when the reference allows it, and no page a guest may not pin is taken ([`fuzz_targets/peer_pin.rs:21`](fuzz_targets/peer_pin.rs#L21 "pin_rule")). | nightly ([list](../../../fuzz/targets.json#L163 "peer_pin")) |
-| [`mmap_va_views`](fuzz_targets/mmap_va_views.rs#L49 "assert") | Any run of reserves and releases on `mmap_va`, held to a model: a view release returns only an exact live guarded range; no range or guard overlaps another. | nightly ([list](../../../fuzz/targets.json#L167 "mmap_va_views")) |
-| [`pin_world`](fuzz_targets/pin_world.rs#L76 "assert") | Maps, pins, unpins, reprotects, unmaps, exits, attaches and releases through the pin, register, unmap and rights rules: no view reads a freed frame, and no frame is left held at the end. | nightly ([list](../../../fuzz/targets.json#L171 "pin_world")) |
-| [`cap_ipc`](fuzz_targets/cap_ipc.rs#L58 "assert") | Any sequence of capability core calls (`src/capabilities/core`): after every step the invariants of `cap_core/invariants.rs` hold. | nightly ([list](../../../fuzz/targets.json#L483 "cap_ipc")) |
-| [`thread_redirect`](fuzz_targets/thread_redirect.rs#L44 "assert") | MkThreadRedirect `decide.rs`: only ops 0 to 2, only a user-half handler, and a thread marked only when an independent reading of ADR 0002 allows it. | nightly ([list](../../../fuzz/targets.json#L58 "thread_redirect")) |
+| [`elf_header`](fuzz_targets/elf_header.rs#L34 "assert") | Any bytes as a capsule ELF: no panic; an accepted program header table lies inside the file in 56-byte entries. | nightly ([list](../../../fuzz/targets.json)) |
+| [`syscall_gate`](fuzz_targets/syscall_gate.rs#L67 "assert") | Each 32-byte step a call (number, capability bits, address, length): decode agrees with the ABI registry, capability bits round-trip, and a decision depends only on token and number. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`allowlist`](fuzz_targets/allowlist.rs#L59 "assert") | The allowlist of a capsule against the capability tables it comes from: a call the tables allow and the list refuses, or the reverse, is a crash; an unsigned token permits nothing. | nightly ([list](../../../fuzz/targets.json)) |
+| [`peer_rows`](fuzz_targets/peer_rows.rs#L65 "assert") | `peer_rows_shape.rs` of MkPeerReadRows: a layout is taken exactly when a u128 reference allows it, and every row of a taken layout lies inside its span at the offset the syscall copies it to. | nightly ([list](../../../fuzz/targets.json)) |
+| [`peer_pin`](fuzz_targets/peer_pin.rs#L80 "assert") | `pin_rule.rs` mounted from `src/kernel_core/surface_registry/pin`: a shape is pinned exactly when the reference allows it, and no page a guest may not pin is taken ([`fuzz_targets/peer_pin.rs:21`](fuzz_targets/peer_pin.rs#L21 "pin_rule")). | nightly ([list](../../../fuzz/targets.json)) |
+| [`mmap_va_views`](fuzz_targets/mmap_va_views.rs#L49 "assert") | Any run of reserves and releases on `mmap_va`, held to a model: a view release returns only an exact live guarded range; no range or guard overlaps another. | nightly ([list](../../../fuzz/targets.json)) |
+| [`pin_world`](fuzz_targets/pin_world.rs#L76 "assert") | Maps, pins, unpins, reprotects, unmaps, exits, attaches and releases through the pin, register, unmap and rights rules: no view reads a freed frame, and no frame is left held at the end. | nightly ([list](../../../fuzz/targets.json)) |
+| [`cap_ipc`](fuzz_targets/cap_ipc.rs#L58 "assert") | Any sequence of capability core calls (`src/capabilities/core`): after every step the invariants of `cap_core/invariants.rs` hold. | nightly ([list](../../../fuzz/targets.json)) |
+| [`thread_redirect`](fuzz_targets/thread_redirect.rs#L44 "assert") | MkThreadRedirect `decide.rs`: only ops 0 to 2, only a user-half handler, and a thread marked only when an independent reading of ADR 0002 allows it. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -32,10 +32,10 @@ cargo +nightly-2026-01-16 fuzz run syscall_gate
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/kernel_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-kernel_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

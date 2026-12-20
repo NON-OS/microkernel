@@ -6,7 +6,7 @@ cargo-fuzz target for the SPCR and PCCT parsers of the kernel, through the check
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`shared_tables`](fuzz_targets/shared_tables.rs#L27 "all(data)") | Any bytes as an SPCR and as a PCCT: neither parser panics or reads a table that fails its header check, every field is the one at its offset, and the subspaces tile the table. | nightly ([list](../../../fuzz/targets.json#L93 "shared_tables")) |
+| [`shared_tables`](fuzz_targets/shared_tables.rs#L26 "all(data)") | Any bytes as an SPCR and as a PCCT: neither parser panics or reads a table that fails its header check, every field is the one at its offset, and the subspaces tile the table. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

@@ -8,7 +8,7 @@ read and written by [nonos_terminal_start](../README.md). It links the crate its
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`frames`](fuzz_targets/frames.rs#L29 "fuzz_target") | Any bytes are read whole or refused, never a panic. A request, a start of a release and a reply that read are written back to the same bytes, and a reply never reads under the sequence number of another request. | nightly ([list](../../../fuzz/targets.json#L714 "nonos_terminal_start")) |
+| [`frames`](fuzz_targets/frames.rs#L29 "fuzz_target") | Any bytes are read whole or refused, never a panic. A request, a start of a release and a reply that read are written back to the same bytes, and a reply never reads under the sequence number of another request. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,11 +22,11 @@ cargo +nightly-2026-01-16 fuzz run frames
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_terminal_start` plus the
-target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes").
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes").
 
 ## Seeds and corpus
 

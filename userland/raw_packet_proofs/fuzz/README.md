@@ -9,9 +9,9 @@ net.core runs ([`Cargo.toml:20`](Cargo.toml#L20 "smoltcp")); see [raw_packet_pro
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`raw_ipv4_vs_smoltcp`](fuzz_targets/raw_ipv4_vs_smoltcp.rs#L34 "assert") | Whatever the IPv4 reader of net.raw accepts, smoltcp accepts with the same addresses, protocol and lengths; TCP and UDP checksums agree with smoltcp. | nightly ([list](../../../fuzz/targets.json#L183 "raw_ipv4_vs_smoltcp")) |
-| [`raw_admit`](fuzz_targets/raw_admit.rs#L52 "assert") | The admit rule never panics; an admitted packet is from the lab card address, to a lab host, whole, and TCP, UDP or a non-error ICMP message. | nightly ([list](../../../fuzz/targets.json#L187 "raw_admit")) |
-| [`raw_frame`](fuzz_targets/raw_frame.rs#L27 "assert") | Ethernet, ARP, IPv4 and ICMP readers never panic or read past the bytes; an accepted ARP packet writes back to exactly the bytes read. | nightly ([list](../../../fuzz/targets.json#L191 "raw_frame")) |
+| [`raw_ipv4_vs_smoltcp`](fuzz_targets/raw_ipv4_vs_smoltcp.rs#L34 "assert") | Whatever the IPv4 reader of net.raw accepts, smoltcp accepts with the same addresses, protocol and lengths; TCP and UDP checksums agree with smoltcp. | nightly ([list](../../../fuzz/targets.json)) |
+| [`raw_admit`](fuzz_targets/raw_admit.rs#L52 "assert") | The admit rule never panics; an admitted packet is from the lab card address, to a lab host, whole, and TCP, UDP or a non-error ICMP message. | nightly ([list](../../../fuzz/targets.json)) |
+| [`raw_frame`](fuzz_targets/raw_frame.rs#L27 "assert") | Ethernet, ARP, IPv4 and ICMP readers never panic or read past the bytes; an accepted ARP packet writes back to exactly the bytes read. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -25,11 +25,11 @@ cargo +nightly-2026-01-16 fuzz run raw_ipv4_vs_smoltcp
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/raw_packet_proofs` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-raw_packet_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

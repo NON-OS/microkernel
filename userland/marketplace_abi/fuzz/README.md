@@ -9,7 +9,7 @@ cargo-fuzz target for the three documents capsule_market reads from outside, in
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`documents`](fuzz_targets/documents.rs#L19 "assert") | Each document is read or refused, never a panic; an entry or release document writes back to exactly its bytes; the signed part of an index is the input it was read from. | nightly ([list](../../../fuzz/targets.json#L695 "documents")) |
+| [`documents`](fuzz_targets/documents.rs#L19 "assert") | Each document is read or refused, never a panic; an entry or release document writes back to exactly its bytes; the signed part of an index is the input it was read from. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,11 +23,11 @@ cargo +nightly-2026-01-16 fuzz run documents
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/marketplace_abi` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-marketplace_abi-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

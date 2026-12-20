@@ -10,7 +10,7 @@ settle, chooses every byte
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`beacon_json`](fuzz_targets/beacon_json.rs#L34 "fuzz_target") | The same bytes read as a bootstrap, a finality update and a list of updates. No reader panics; a bootstrap holds exactly 512 keys, a finality update no next committee, a list at most 128 updates each with one, and extra data at most 32 bytes. | nightly ([list](../../../fuzz/targets.json#L342 "nonos_beacon_light")) |
+| [`beacon_json`](fuzz_targets/beacon_json.rs#L34 "fuzz_target") | The same bytes read as a bootstrap, a finality update and a list of updates. No reader panics; a bootstrap holds exactly 512 keys, a finality update no next committee, a list at most 128 updates each with one, and extra data at most 32 bytes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -27,11 +27,11 @@ A real bootstrap is about 54 KiB, so `-max_len` must be raised past the
 default for the fuzzer to reach a whole committee.
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_beacon_light` plus the
-target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails
+target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails
 when a `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an
-entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes").
+entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes").
 
 ## Seeds and corpus
 

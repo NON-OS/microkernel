@@ -11,9 +11,9 @@ compositor ([`Cargo.toml:17`](Cargo.toml#L17 "NVGP"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`gfx_request`](fuzz_targets/gfx_request.rs#L37 "assert") | NVGP framing: none panics; a request decodes to exactly the payload its header declares, never past 256 bytes or the frame, and its header encodes back to its bytes; a reply is held to its request; an output notice gives only a reason it names. | nightly ([list](../../../fuzz/targets.json#L294 "gfx_request")) |
-| [`gfx_body`](fuzz_targets/gfx_body.rs#L45 "assert") | Every NVGP body: none panics; a decoded body encodes and decodes back to itself; a flush or mode list holds no more entries than carried or allowed; a cursor is at most 64 a side with its hot spot inside; the resize rule never asks for the size already shown. | nightly ([list](../../../fuzz/targets.json#L298 "gfx_body")) |
-| [`compositor_requests`](fuzz_targets/compositor_requests.rs#L41 "assert") | Each client request body of the compositor: OP_LAYER_CONTENT is taken only at its own length with a layer named, never its own content, and its words held as sent; scene submit and damage are clipped to the canvas; every other request is read without a panic. | nightly ([list](../../../fuzz/targets.json#L302 "compositor_requests")) |
+| [`gfx_request`](fuzz_targets/gfx_request.rs#L37 "assert") | NVGP framing: none panics; a request decodes to exactly the payload its header declares, never past 256 bytes or the frame, and its header encodes back to its bytes; a reply is held to its request; an output notice gives only a reason it names. | nightly ([list](../../../fuzz/targets.json)) |
+| [`gfx_body`](fuzz_targets/gfx_body.rs#L45 "assert") | Every NVGP body: none panics; a decoded body encodes and decodes back to itself; a flush or mode list holds no more entries than carried or allowed; a cursor is at most 64 a side with its hot spot inside; the resize rule never asks for the size already shown. | nightly ([list](../../../fuzz/targets.json)) |
+| [`compositor_requests`](fuzz_targets/compositor_requests.rs#L41 "assert") | Each client request body of the compositor: OP_LAYER_CONTENT is taken only at its own length with a layer named, never its own content, and its words held as sent; scene submit and damage are clipped to the canvas; every other request is read without a panic. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -27,11 +27,11 @@ cargo +nightly-2026-01-16 fuzz run gfx_request
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/gfx_wire_proofs` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-gfx_wire_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus
