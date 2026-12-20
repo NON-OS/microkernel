@@ -1,6 +1,6 @@
 # Code map
 
-The NONOS repository as a map: every top-level directory, every kernel module and every userland directory, each with its size and a link to the page that explains it. On 2026-12-14 the tree holds 73,284 tracked files and 6,755,174 lines in 46 top-level directories and the files at the root. The map says where code lives and how big it is; what the code does is on the pages it links.
+The NONOS repository as a map: every top-level directory, every kernel module and every userland directory, each with its size and a link to the page that explains it. On 2026-12-20 the tree holds 77,924 tracked files and 7,048,200 lines in 46 top-level directories and the files at the root. The map says where code lives and how big it is; what the code does is on the pages it links.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -51,12 +51,12 @@ flowchart LR
 
 | Page | What it maps | Size |
 |---|---|---|
-| [Top-level directories](top.md) | All 46 directories, with README links | 73,284 files, 6,755,174 lines |
-| [Kernel](kernel.md) | The 29 top-level entries of `src/` and their internals pages | 7,558 files, 410,849 lines |
-| [Userland](userland.md) | The 13 families of the 650 `userland/` directories, and the small families in full | 46,695 files, 3,614,869 lines |
-| [Capsules](capsules.md) | The 122 `capsule_*` apps and services and the 67 `capsule_driver_*` drivers | |
-| [Libraries](libraries.md) | The 134 `nonos_*` libraries | |
-| [Proof crates](proofs.md) | The 258 `*_proofs` crates | |
+| [Top-level directories](top.md) | All 46 directories, with README links | 77,924 files, 7,048,200 lines |
+| [Kernel](kernel.md) | The 29 top-level entries of `src/` and their internals pages | 7,579 files, 413,538 lines |
+| [Userland](userland.md) | The 13 families of the 665 `userland/` directories, and the small families in full | 50,397 files, 3,833,783 lines |
+| [Capsules](capsules.md) | The 123 `capsule_*` apps and services and the 67 `capsule_driver_*` drivers | |
+| [Libraries](libraries.md) | The 137 `nonos_*` libraries | |
+| [Proof crates](proofs.md) | The 268 `*_proofs` crates | |
 
 ## Where to start reading
 
@@ -73,7 +73,7 @@ Eight entry points, in the order a machine runs them, for an engineer new to the
 
 ## Limits
 
-- Sizes are a snapshot of 2026-12-14 and count newlines in every tracked file, vendored and binary files included; they are not lines of NONOS code.
+- Sizes are a snapshot of 2026-12-20 and count newlines in every tracked file, vendored and binary files included; they are not lines of NONOS code.
 - The map places code; it does not say what is gated. Release status is in [the 0.9.4 release](../release/README.md); 0.9.4 is not yet released.
 - `userland/README.md` gives 191 `Capsule.mk` files and 260 proof crates [`userland/README.md:13`](../../userland/README.md#L13 "Capsule.mk"), as the tree holds on 2026-12-20.
 
