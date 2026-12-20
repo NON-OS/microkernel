@@ -25,7 +25,7 @@ use nonos_libc::Deadline;
 
 use crate::constants::queue::TX_HANG_MS;
 use crate::constants::regs::REG_PHY_STATUS;
-use crate::init::recover;
+use crate::init::resume;
 use crate::link::decode;
 use crate::log::Line;
 use crate::setup::Driver;
@@ -45,7 +45,9 @@ pub fn check(driver: &mut Driver, busy: bool) -> bool {
         return false;
     }
     let line = Line::new("rtl8169: tx hang, reset: ");
-    match recover(driver) {
+    // A hung part is put right as a sleep's wake would: stopped, reset and
+    // started again on the grants it has.
+    match resume(driver) {
         Ok(()) => line.text("done").send(),
         // Tried again once the watchdog falls due again.
         Err(e) => line.text(e).send(),

@@ -27,8 +27,7 @@ use nonos_libc::{mk_device_release, MmioMapOut};
 
 use super::pci::command;
 use crate::chip::MacVersion;
-use crate::constants::regs::REG_CMD;
-use crate::init::reset_part;
+use crate::init::suspend;
 use crate::regs::Regs;
 
 /// Before any DMA frame is taken: Bus Master off, then the device back.
@@ -45,9 +44,6 @@ pub fn after(device_id: u64, epoch: u64, mmio: &MmioMapOut, ver: MacVersion) {
 /// back, with Bus Master off, and the broker's own stop runs before any
 /// frame is freed.
 pub fn release(device_id: u64, epoch: u64, regs: &Regs, ver: MacVersion) {
-    // SAFETY: ChipCmd (0x37) lies inside every mapped window, and the driver
-    // owns the part.
-    unsafe { regs.w8(REG_CMD, 0) };
-    let _ = reset_part(regs, ver);
-    unclaim(device_id, epoch);
+    let _ = suspend(regs, device_id, epoch, ver);
+    let _ = mk_device_release(device_id);
 }

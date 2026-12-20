@@ -76,14 +76,7 @@ fn a_whole_frame_is_copied_without_its_crc_and_the_slot_handed_back() {
 
 #[test]
 fn hostile_lengths_are_dropped_without_a_copy_and_the_ring_moves_on() {
-    let lengths = [
-        0u32,
-        1,
-        4,
-        BUFFER_SIZE as u32 + 1,
-        0x3FFF,
-        MAX_ETHERNET_FRAME as u32 + 5,
-    ];
+    let lengths = [0u32, 1, 4, BUFFER_SIZE as u32 + 1, 0x3FFF, MAX_ETHERNET_FRAME as u32 + 5];
     for len in lengths {
         let bar = window();
         let mut mem = Memory::new();
