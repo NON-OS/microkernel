@@ -293,6 +293,10 @@
       "target": "iwlwifi_rx"
     },
     {
+      "crate": "userland/nonos_wifi_core",
+      "target": "dot11_mgmt"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },
