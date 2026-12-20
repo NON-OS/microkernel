@@ -75,6 +75,13 @@ def minimums():
     only_dhcp = [dhcp([(53, b"\x01"), (61, b"\x01" + GUEST)])]
     assert run(only_dhcp)["status"] == "incomplete", "DHCP and nothing pinned reached"
     assert run(CLEAN[2:])["status"] == "incomplete", "a pinned peer and no DHCP"
+    # After a return of the link: DHCP again, and the relay already held.
+    back = [CLEAN[0], CLEAN[5]]
+    resumed = lambda f: judge(pcap(f), pcap(INGRESS), ALLOW, resumed=True)["status"]
+    assert run(back)["status"] == "incomplete", "a relay alone does not complete a boot"
+    assert resumed(back) == "pass", "a relay resumed after a return completes it"
+    assert resumed([CLEAN[5]]) == "incomplete", "resumed with no DHCP"
+    assert resumed(back + [tcp((203, 0, 113, 9), 443, b"\x00" * 40)]) == "fail", "resumed, a peer not chosen"
 
 
 def allowlist():

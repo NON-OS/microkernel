@@ -37,7 +37,9 @@
   peer       a TCP or UDP (address, port) neither pinned nor a relay
 
 Then a capture with no guest frame is empty, and one with no DHCP or no
-pinned peer reached is incomplete: neither is a pass."""
+pinned peer reached is incomplete: neither is a pass. A capture after a
+return of the link (resumed) is complete with a learned relay in place of
+the pinned peer, since the guest resumes the relays it already holds."""
 
 from .allow import Allow
 from .pcap import frames
@@ -46,13 +48,15 @@ from .dhcp_rules import servers
 from .report import QEMU_NIC_MAC, Report
 
 
-def judge(egress, ingress=b"", allow=Allow(), nic_mac=QEMU_NIC_MAC):
+def judge(egress, ingress=b"", allow=Allow(), nic_mac=QEMU_NIC_MAC, resumed=False):
     """The report for an egress capture's bytes, with the ingress capture's
-    relays allowed. Either capture damaged raises Unreadable."""
+    relays allowed. `resumed` judges a capture that follows a return of the
+    link, where a learned relay reached is as complete as a pinned peer.
+    Either capture damaged raises Unreadable."""
     out = frames(egress)
     inward = frames(ingress) if ingress else []
     learned = relays(inward, allow.authorities)
-    r = Report(allow, learned, nic_mac, servers(inward))
+    r = Report(allow, learned, nic_mac, servers(inward), resumed)
     for f in out:
         r.frame(f)
     return r.done()
