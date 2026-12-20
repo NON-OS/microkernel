@@ -28,6 +28,7 @@
 extern crate alloc;
 
 mod build;
+pub mod grant;
 mod kept;
 mod lang;
 pub mod layout;
