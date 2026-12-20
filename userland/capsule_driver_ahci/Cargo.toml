@@ -19,6 +19,11 @@ description = "NONOS userland AHCI SATA controller driver capsule"
 name = "driver_ahci"
 path = "src/main.rs"
 
+[features]
+# A timed read of the disk before it is served, for measuring this
+# driver alone (src/throughput). No image set builds it.
+throughput = []
+
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 
