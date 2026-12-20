@@ -46,7 +46,7 @@ creation: creation waits on it.
 
 **N3, major: a reused tgid under a `Live` member.** Holds
 ([`teardown.rs:69`](../src/process/exit/teardown.rs#L69 "release_names"),
-[`finalize.rs:94`](../src/process/exit/finalize.rs#L94 "leave_process"),
+[`src/process/exit/finalize.rs:101`](../src/process/exit/finalize.rs#L101 "leave_process"),
 [`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")).
 Response: the account token; `purge_for_new_pid` logs and never frees.
 

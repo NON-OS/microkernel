@@ -21,7 +21,7 @@ broker call is charged to the attested parent it names, only when the
 kernel finds that parent waiting on the request the installer took last,
 never to the installer itself ([installer](0004-spawn-image-staged-in-frames-installer.md)).
 ProcessSpawn is held by the development Terminal
-([`spawn.rs:60`](../src/userspace/capsule_terminal/spawn.rs#L60 "dev_build_caps"))
+([`src/userspace/capsule_terminal/spawn.rs:61`](../src/userspace/capsule_terminal/spawn.rs#L61 "dev_build_caps"))
 and by any signed capsule whose manifest asks for it, such as
 [`capsule_js`](../userland/capsule_js/Capsule.mk) for `os.exec`.
 

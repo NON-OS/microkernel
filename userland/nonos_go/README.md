@@ -146,7 +146,7 @@ code that serves each.
 | another toolchain, by exec | no exec on NONOS | refused as on js and wasip1 (patch 0020); run with `GOTOOLCHAIN=local` |
 | telemetry counters and their uploader | mapped files and a child at every run | off on nonos (patch 0020) |
 | modules from a network | `net.sockets` and `net.dns` | not run: the check builds with `GOPROXY=off` |
-| to run what it built (`go run`, `go test`) | `MkProcSpawn` in its local form, as the Terminal starts a local build ([`userland/capsule_terminal/src/command/builtin/dev/start.rs:65`](../capsule_terminal/src/command/builtin/dev/start.rs#L65 "proc_spawn")) | not in the port: `StartProcess` starts signed programs alone, and a program `go build` wrote has no signature |
+| to run what it built (`go run`, `go test`) | `MkProcSpawn` in its local form, as the Terminal starts a local build ([`userland/capsule_terminal/src/command/builtin/dev/start.rs:79`](../capsule_terminal/src/command/builtin/dev/start.rs#L79 "proc_spawn")) | not in the port: `StartProcess` starts signed programs alone, and a program `go build` wrote has no signature |
 
 The tools call no function of the NONOS C library, so none is missing for
 them and `userland/nonos_musl` is not changed.

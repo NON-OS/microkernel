@@ -11,7 +11,7 @@
 | `an_ek_certificate_passes_for_its_own_ek_through_a_root_held` | an EK certificate passes only for its own EK | [`chain.rs:50`](src/tests/chain.rs#L50 "an_ek_certificate_passes_for_its_own_ek_through_a_root_held") |
 | `the_ek_area_is_exactly_an_l1_or_l2_template` | only template L-1 or L-2 | [`chain.rs:69`](src/tests/chain.rs#L69 "the_ek_area_is_exactly_an_l1_or_l2_template") |
 | `the_kdfs_give_the_independent_values` | KDFa and KDFe equal values computed from TPM 2.0 Part 1, 11.4.10 | [`make.rs:35`](src/tests/make.rs#L35 "the_kdfs_give_the_independent_values") |
-| `a_credential_is_shaped_as_activate_credential_takes_it`, `what_cannot_be_made_is_refused` | credential shape and refusals | [`make.rs:51`](src/tests/make.rs#L51 "a_credential_is_shaped_as_activate_credential_takes_it") |
+| `a_credential_is_shaped_as_activate_credential_takes_it`, `what_cannot_be_made_is_refused` | credential shape and refusals | [`userland/nsh_ek_proofs/src/tests/make.rs:58`](src/tests/make.rs#L58 "a_credential_is_shaped_as_activate_credential_takes_it") |
 | `juror.rs`, 4 tests | a juror votes not genuine only on a bad certificate, a wrong answer or silence at the end of the window; an unreachable machine is retried | [`juror.rs:17`](src/tests/juror.rs#L17 "juror") |
 | `juror_evidence.rs`, 2 tests | the AK name equals the independent value; bad evidence is a vote before any credential | [`juror_evidence.rs:24`](src/tests/juror_evidence.rs#L24 "the_ak_name_is_the_independent_value") |
 

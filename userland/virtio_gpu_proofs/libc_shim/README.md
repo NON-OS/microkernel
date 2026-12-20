@@ -16,6 +16,6 @@ Only [`virtio_gpu_proofs`](../) links it, as a dev-dependency in place of the re
 | [`safe_forms.rs`](src/safe_forms.rs#L17 "forms") | The safe libc wrappers over the raw calls above |
 | [`yield_hook.rs`](src/yield_hook.rs#L16 "device") | `mk_yield` with a test device step hung on it |
 
-Some code is not faked but mounted from the shipping tree with `#[path]`, so the driver under test reaches it through the code it ships with: `userland/libc/src/broker/dma_order.rs` ([`lib.rs:57`](src/lib.rs#L57 "dma_order")); `userland/libc/src/broker/mmio_access.rs` ([`lib.rs:59`](src/lib.rs#L59 "mmio_access")).
+Some code is not faked but mounted from the shipping tree with `#[path]`, so the driver under test reaches it through the code it ships with: `userland/libc/src/broker/dma_order.rs` ([`userland/virtio_gpu_proofs/libc_shim/src/lib.rs:60`](src/lib.rs#L60 "dma_order")); `userland/libc/src/broker/mmio_access.rs` ([`userland/virtio_gpu_proofs/libc_shim/src/lib.rs:62`](src/lib.rs#L62 "mmio_access")).
 
 It has no tests of its own; the proofs in the parent crate test through it. A call that the mounted driver files make and the shim does not provide is a build error there, never a silent default.

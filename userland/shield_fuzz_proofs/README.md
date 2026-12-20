@@ -16,7 +16,7 @@ cargo-fuzz directory: it holds no libFuzzer target.
 
 The rounds live in `userland/shield_core/src/fuzz/`, built only under the `fuzzing` feature
 ([`mod.rs:4`](../shield_core/src/fuzz/mod.rs#L4 "fuzzing"),
-[`Cargo.toml:52`](../shield_core/Cargo.toml#L52 "fuzzing")), and draw their bytes from a xorshift
+[`userland/shield_core/Cargo.toml:55`](../shield_core/Cargo.toml#L55 "fuzzing")), and draw their bytes from a xorshift
 stream of the seed ([`rng.rs:2`](../shield_core/src/fuzz/rng.rs#L2 "xorshift")).
 
 ## What it proves

@@ -9,9 +9,9 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 | Shipping source | Mounted at |
 |---|---|
 | `toolchain/nonos-std/sys` (13 files) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search") and 10 more |
-| `userland/capsule_spawn_proof` (1 file) | [`lib.rs:30`](src/lib.rs#L30 "store") |
+| `userland/capsule_spawn_proof` (1 file) | [`userland/std_pal_proofs/src/lib.rs:37`](src/lib.rs#L37 "store") |
 | `userland/capsule_vfs` (2 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat") |
-| `userland/libc` (1 file) | [`lib.rs:38`](src/lib.rs#L38 "entry") |
+| `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:45`](src/lib.rs#L45 "entry") |
 
 The crate adds its own model and tests:
 

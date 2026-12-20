@@ -31,18 +31,18 @@ made before any hold or copy, save the second on the parent of a load
 
 **`sys_proc_spawn`, every form.** Once `tool_form` is read and its `None`
 arm has answered EINVAL
-([`mod.rs:80`](../src/syscall/microkernel/proc_spawn/mod.rs#L80 "ERRNO_INVAL")),
+([`call.rs:70`](../src/syscall/microkernel/proc_spawn/call.rs#L70 "ERRNO_INVAL")),
 one call takes the form the request names
-([`mod.rs:82`](../src/syscall/microkernel/proc_spawn/mod.rs#L82 "current_process_id")):
+([`call.rs:72`](../src/syscall/microkernel/proc_spawn/call.rs#L72 "current_process_id")):
 the tool form for `Some(true)`; for `Some(false)`, the release, copy, local
 or signed form, by
 [`start_form`](../src/syscall/microkernel/proc_spawn/start_form.rs#L25 "start_form"),
 the same tests of the lengths, in the same order, as the branches
-([`mod.rs:96`](../src/syscall/microkernel/proc_spawn/mod.rs#L96 "cert_len")).
+([`call.rs:86`](../src/syscall/microkernel/proc_spawn/call.rs#L86 "cert_len")).
 The call comes before the tool arm
-([`mod.rs:84`](../src/syscall/microkernel/proc_spawn/mod.rs#L84 "tool::start"))
+([`call.rs:74`](../src/syscall/microkernel/proc_spawn/call.rs#L74 "tool::start"))
 and before the hold
-([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")),
+([`call.rs:78`](../src/syscall/microkernel/proc_spawn/call.rs#L78 "hold")),
 so it binds every form, not the tool form alone. An admitted tool form
 answered through `tool::refused` until unit 8; this unit admits none.
 

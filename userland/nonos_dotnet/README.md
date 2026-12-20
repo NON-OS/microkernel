@@ -107,7 +107,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   suspension of the threads, `GC.Collect` included. Both calls are 0:
   MkMprotect changes the page in place and ends with one TLB round over the
   CPUs that run the address space
-  ([`src/memory/paging/manager/api/span_reprotect_in_asid.rs:64`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L64 "flush_tlb_range_smp")).
+  ([`src/memory/paging/manager/api/span_reprotect_in_asid.rs:61`](../../src/memory/paging/manager/api/span_reprotect_in_asid.rs#L61 "flush_tlb_range_smp")).
   Whether that round is the barrier the GC needs on more than one core is
   the guest job of `dotnet-hello`.
 - `get_mempolicy` is `ENOSYS`, as on a Linux kernel built without NUMA

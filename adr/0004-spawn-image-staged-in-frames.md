@@ -27,7 +27,7 @@ checked by [`copy.rs:72`](../src/syscall/microkernel/capsule_load/copy.rs#L72 "r
 with EINVAL before anything is allocated. The calls are `MkCapsuleLoad`
 ([`handle.rs:68`](../src/syscall/microkernel/capsule_load/handle.rs#L68 "read_blob")),
 the signed form of `MkProcSpawn`
-([`mod.rs:108`](../src/syscall/microkernel/proc_spawn/mod.rs#L108 "read_blob")),
+([`call.rs:98`](../src/syscall/microkernel/proc_spawn/call.rs#L98 "read_blob")),
 its local and release forms
 ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob")),
 its copy form ([`copy.rs:34`](../src/syscall/microkernel/proc_spawn/copy.rs#L34 "read_blob"))

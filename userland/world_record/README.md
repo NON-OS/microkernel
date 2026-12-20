@@ -45,9 +45,9 @@ A record is at most 512 KiB, the Nym reassembly cap ([`layout.rs:34`](src/layout
 cargo test --manifest-path userland/world_record/Cargo.toml --features testing --release
 ```
 
-The tests need feature `testing` ([`Cargo.toml`](Cargo.toml#L37 "required-features")); without it `cargo test` runs none. Run here on 2026-12-14 with `--offline`: in release, 11 tests passed. In the debug profile 10 passed and `two_stores_that_reconcile_end_with_the_same_set` failed with `attempt to multiply with overflow` at [`converge.rs:52`](tests/converge.rs#L52 "seed * 0x9E37"), where the seed is multiplied without wrapping.
+The tests need feature `testing` ([`Cargo.toml`](Cargo.toml#L37 "required-features")); without it `cargo test` runs none. Run here on 2026-12-14 with `--offline`: in release, 11 tests passed. In the debug profile 10 passed and `two_stores_that_reconcile_end_with_the_same_set` failed with `attempt to multiply with overflow` at [`userland/world_record/tests/converge.rs:53`](tests/converge.rs#L53 "two_stores_that_reconcile_end_with_the_same_set"), where the seed is multiplied without wrapping.
 
-The three fuzz targets are registered in [targets.json](../../fuzz/targets.json#L638 "world_record") and run with `cargo fuzz run <target>` from `userland/world_record/fuzz` (not run here).
+The three fuzz targets are registered in [`fuzz/targets.json:646`](../../fuzz/targets.json#L646 "world_record") and run with `cargo fuzz run <target>` from `userland/world_record/fuzz` (not run here).
 
 ## Limits
 

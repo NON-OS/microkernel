@@ -75,7 +75,7 @@ passes none and holds no LocalSign (routes page).
 
 **T5, nit: a tool form with no manifest.** Holds: `manifest_len == 0`
 and `trailer_len == 0` fall into the copy branch
-([`src/syscall/microkernel/proc_spawn/mod.rs:100`](../src/syscall/microkernel/proc_spawn/mod.rs#L100 "manifest_len == 0")).
+([`src/syscall/microkernel/proc_spawn/call.rs:90`](../src/syscall/microkernel/proc_spawn/call.rs#L90 "manifest_len == 0")).
 The start rule makes it EPERM today, so it is not reached. Response:
 EINVAL in the form word (start page).
 

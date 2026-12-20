@@ -10,7 +10,7 @@ LocalSign reaches a process by its spec: the install role of the
 Linux personality
 ([`roles.rs:42`](../src/userspace/capsule_linux/roles.rs#L42 "LocalSign")),
 the Terminal on a development kernel
-([`spawn.rs:60`](../src/userspace/capsule_terminal/spawn.rs#L60 "dev_build_caps")),
+([`src/userspace/capsule_terminal/spawn.rs:61`](../src/userspace/capsule_terminal/spawn.rs#L61 "dev_build_caps")),
 and spawn_proof
 ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")).
 The role is a `const`
@@ -65,9 +65,9 @@ never in a spec, a `static`, a manifest or a process record:
   serves RUN and TERMINAL and passes `None`, as does the terminal run
   ([`run.rs:44`](../src/userspace/capsule_linux/terminal/run.rs#L44 "spawn_role"));
 - the Terminal, at the boot spawn
-  ([`spawn.rs:85`](../src/userspace/capsule_terminal/spawn.rs#L85 "spawn_terminal_capsule"))
+  ([`src/userspace/capsule_terminal/spawn.rs:86`](../src/userspace/capsule_terminal/spawn.rs#L86 "spawn_terminal_capsule"))
   and each window
-  ([`spawn.rs:71`](../src/userspace/capsule_terminal/spawn.rs#L71 "spawn_terminal_instance")).
+  ([`src/userspace/capsule_terminal/spawn.rs:72`](../src/userspace/capsule_terminal/spawn.rs#L72 "spawn_terminal_instance")).
   [`InstanceSpawn`](../src/kernel_core/process_spawn/capsule_spawn/instance/spawn.rs#L39 "InstanceSpawn")
   gains no field:
   [`spawn_next_held(app, holder)`](../src/kernel_core/process_spawn/capsule_spawn/instance/spawn.rs#L68 "spawn_next_held")

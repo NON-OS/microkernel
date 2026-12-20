@@ -40,10 +40,10 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   as caps, and
   [`TOOL_FORM`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")
   beside the routes. Not rooted, ENOENT stays the answer. Rust std
-  [`read`](../toolchain/nonos-std/sys/process/nonos/program.rs#L82 "read")
+  [`toolchain/nonos-std/sys/process/nonos/program.rs:84`](../toolchain/nonos-std/sys/process/nonos/program.rs#L84 "read")
   takes the same order: a certificate is the signed form; else rooted is
   the tool form, root by
-  [`file_root`](../toolchain/nonos-std/sys/process/nonos/program.rs#L67 "file_root")
+  [`toolchain/nonos-std/sys/process/nonos/program.rs:68`](../toolchain/nonos-std/sys/process/nonos/program.rs#L68 "file_root")
   (`NONOS_FILE_ROOT` as the child sees it, else its working directory),
   caps by [`caps`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L68 "caps"),
   no `MkLocalSign`; else LocalSign is the local form; else the copy form.

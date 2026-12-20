@@ -13,7 +13,7 @@ of a tool keeps the path of today and its bound of 16 MiB.
 A bit of the reserved word, `TOOL_FORM`
 ([`form.rs:30`](../src/syscall/microkernel/proc_spawn/form.rs#L30 "TOOL_FORM")),
 beside `RELEASE_FORM`. Built, in this order, before the hold
-([`mod.rs:88`](../src/syscall/microkernel/proc_spawn/mod.rs#L88 "hold")):
+([`call.rs:78`](../src/syscall/microkernel/proc_spawn/call.rs#L78 "hold")):
 
 1. `TOOL_FORM` is masked out of the word the routes are read from
    ([`form.rs:73`](../src/syscall/microkernel/proc_spawn/form.rs#L73 "routes_word")).
@@ -43,7 +43,7 @@ The manifest field carries the asked root, as on the local form.
 3. The image copied and measured by the kernel.
 4. The admission, with no tag: the enrolled local root must name
    `Authority::Developer`, the test of the local form
-   ([`local_proof.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L47 "authority_for")),
+   ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L57 "authority_for")),
    else `NotLocalBuild`, EACCES
    ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild")).
    The caps are those of
@@ -69,7 +69,7 @@ The entries of cc-test and rustc-test
 become `SANDBOX_CAPS | serial_debug_cap() | tool_start_caps()`, where
 `tool_start_caps` is LocalSign and ProcessSpawn under
 `cfg!(feature = "nonos-dev-attest")` and 0 otherwise, as
-[`dev_build_caps`](../src/userspace/capsule_terminal/spawn.rs#L60 "dev_build_caps")
+[`src/userspace/capsule_terminal/spawn.rs:61`](../src/userspace/capsule_terminal/spawn.rs#L61 "dev_build_caps")
 is for the Terminal. The two bits also go in `CAPSULE_DEV_OPTIONAL_CAPS`
 of each tool, which grants nothing by itself. `scripts/check_sealed_caps.py`
 reads sealed manifests and the catalogue, not the registry, so a new
@@ -84,7 +84,7 @@ holds with no feature.
 
 `[TOOL-START] tool=cc-test pid=T measurement=M caps=C root=R`, the root last, where `M`
 is the first 8 bytes of the measurement, as the label of a local build
-([`local_proof.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L66 "label")),
+([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:76`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L76 "label")),
 printed after the admission and before the start.
 
 **Consent** to run what this machine builds is the enrolment of the
@@ -104,7 +104,7 @@ refused the tool form: no local build starts unattended.
 The install role of the Linux personality
 ([`roles.rs:47`](../src/userspace/capsule_linux/roles.rs#L47 "LocalSign")),
 the Terminal on a development kernel
-([`spawn.rs:62`](../src/userspace/capsule_terminal/spawn.rs#L62 "LocalSign")),
+([`src/userspace/capsule_terminal/spawn.rs:63`](../src/userspace/capsule_terminal/spawn.rs#L63 "LocalSign")),
 spawn_proof ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 each by a holder token (routes page, T4), and cc-test and rustc-test on a
 development kernel when started as the registered tool. The comment at
