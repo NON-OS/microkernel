@@ -98,3 +98,10 @@ name = "thread_redirect"
 path = "fuzz_targets/thread_redirect.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "acpi_tables"
+path = "fuzz_targets/acpi_tables.rs"
+test = false
+doc = false
+bench = false
