@@ -43,6 +43,7 @@ while read -r f; do
 done < "$HERE/remove.list"
 cp -R "$HERE/overlay/." "$SRC/"
 patch -d "$SRC" -p1 -f -F 0 < "$HERE/strptime.patch"
+patch -d "$SRC" -p1 -f -F 0 < "$HERE/thread-name.patch"
 
 # clang, as the flags below are clang (--target, -fuse-ld=lld). A shell
 # CC, which `nix develop` sets to gcc, is not taken for it; MUSL_CC names

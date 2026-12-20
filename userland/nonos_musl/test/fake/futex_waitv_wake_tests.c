@@ -23,14 +23,14 @@ static struct waiter {
 	long nr, result;
 	struct timespec *at;
 	int named;                       /* a thread the library knows, to cancel */
-	struct fake_pthread *self;
+	struct pthread *self;
 } w;
 
 static void *waiter(void *p)
 {
 	(void)p;
 	if (w.named) {
-		struct fake_pthread *me = fake_self();
+		struct pthread *me = fake_self();
 		me->tid = (int)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 		known_thread(me->tid);
 		__atomic_store_n(&w.self, me, __ATOMIC_SEQ_CST);
@@ -93,7 +93,7 @@ int futex_waitv_cancelled(void)
 	fake_threads_alive = 1;
 	__nonos_pid = 100;
 	start(&t, 3, 0, 0, 1);
-	struct fake_pthread *self = __atomic_load_n(&w.self, __ATOMIC_SEQ_CST);
+	struct pthread *self = __atomic_load_n(&w.self, __ATOMIC_SEQ_CST);
 	self->cancel = 1;
 	__nonos_syscall(SYS_tkill, self->tid, SIGCANCEL, 0, 0, 0, 0);
 	struct timespec until = in_ms(CLOCK_REALTIME, 1000);

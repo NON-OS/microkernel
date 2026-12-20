@@ -26,13 +26,13 @@ long __nonos_syscall(long, long, long, long, long, long, long);
 /* The thread exit (svc.c), which these tests never reach. */
 _Noreturn void __nonos_exit_thread(int code) { (void)code; pthread_exit(0); }
 
-static __thread struct fake_pthread me;
-struct fake_pthread *fake_self(void) { return &me; }
+static __thread struct pthread me;
+struct pthread *fake_self(void) { return &me; }
 
 static struct waiter {
 	int disable;
 	long ms;                     /* 0: no time limit */
-	struct fake_pthread *self;
+	struct pthread *self;
 	volatile int ready;
 	long result;
 } w;

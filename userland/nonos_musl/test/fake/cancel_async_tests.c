@@ -20,8 +20,8 @@ long __nonos_cancel_async(uint32_t tid);
 _Noreturn void __nonos_cancel_redirected(uint32_t tid);
 
 static long sets, marks, set_answer, mark_answer, handler;
-static __thread struct fake_pthread me;
-struct fake_pthread *fake_self(void) { return &me; }
+static __thread struct pthread me;
+struct pthread *fake_self(void) { return &me; }
 
 long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 {

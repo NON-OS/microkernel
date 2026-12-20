@@ -1,6 +1,6 @@
 """The thread name fixes of reverts.py: prctl routed to thread_name.c
-(sys.c) and the name each thread keeps there, as the exact text each
-changed."""
+(sys.c), the name each thread keeps in its struct pthread, and another
+thread named there, as the exact text each changed."""
 
 SYS = "src/nonos/sys.c"
 NAME = "src/nonos/thread_name.c"
@@ -13,12 +13,22 @@ THREAD_NAME = {
               "\tcase SYS_prctl:       return -EINVAL;\n"),
     ]),
     "name-per-thread": (*KEPT, [
-        (NAME, "static __thread char name[NAME_LEN];\nstatic __thread int named;\n",
-               "static char name[NAME_LEN];\nstatic int named;\n"),
+        (NAME, "hidden long __nonos_prctl(int option, unsigned long arg)\n",
+               "static struct pthread one;\nhidden long __nonos_prctl(int option, unsigned long arg)\n"),
+        (NAME, "\t\t__nonos_name_set(__pthread_self(), (const char *)arg);\n",
+               "\t\t__nonos_name_set(&one, (const char *)arg);\n"),
+        (NAME, "\t\t__nonos_name_get(__pthread_self(), (char *)arg);\n",
+               "\t\t__nonos_name_get(&one, (char *)arg);\n"),
     ]),
-    "name-set": (*KEPT, [(NAME, "\t\tnamed = 1;\n", "")]),
-    "name-cut": (*KEPT, [(NAME, "\t\tto[NAME_LEN - 1] = 0;\n", "")]),
+    "name-set": (*KEPT, [(NAME, "\tstrncpy(t->name, from, sizeof t->name - 1);\n", "")]),
+    "name-named": (*KEPT, [(NAME, "\tt->named = 1;\n", "")]),
+    "name-cut": (*KEPT, [(NAME, "\tto[sizeof t->name - 1] = 0;\n", "")]),
     "name-program": (*KEPT, [
-        (NAME, "named ? name : program_invocation_short_name;", "name;"),
+        (NAME, "t->named ? t->name : program_invocation_short_name;", "t->name;"),
+    ]),
+    "name-other": (*KEPT, [
+        (NAME, "hidden void __nonos_name_set(struct pthread *t, const char *from)\n{\n",
+               "hidden void __nonos_name_set(struct pthread *other, const char *from)\n{\n"
+               "\tstruct pthread *t = __pthread_self();\n\t(void)other;\n"),
     ]),
 }

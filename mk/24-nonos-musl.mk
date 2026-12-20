@@ -7,7 +7,7 @@ NONOS_MUSL_DIR := target/nonos_musl
 NONOS_MUSL_CC  := $(NONOS_MUSL_DIR)/nonos-cc
 
 $(NONOS_MUSL_CC): userland/nonos_musl/build.sh userland/nonos_musl/dev_probe.sh userland/nonos_musl/nonos-cc.in \
-		userland/nonos_musl/strptime.patch \
+		userland/nonos_musl/strptime.patch userland/nonos_musl/thread-name.patch \
 		$(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* \
 			userland/nonos_musl/overlay/*/*/*/*)
 	userland/nonos_musl/build.sh $(NONOS_MUSL_DIR)
@@ -17,7 +17,7 @@ $(NONOS_MUSL_CC): userland/nonos_musl/build.sh userland/nonos_musl/dev_probe.sh 
 # nonos-cc, so the C library is still built here and nowhere else.
 target/nonos_musl-%/nonos-cc: userland/nonos_musl/build.sh userland/nonos_musl/dev_probe.sh \
 		userland/nonos_musl/nonos-cc.in \
-		userland/nonos_musl/strptime.patch \
+		userland/nonos_musl/strptime.patch userland/nonos_musl/thread-name.patch \
 		$(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* \
 			userland/nonos_musl/overlay/*/*/*/*)
 	userland/nonos_musl/build.sh target/nonos_musl-$* $*
