@@ -30,7 +30,7 @@ from .step import BENCH, CHECK, OWNER, Step
 STEPS = (
     Step("tree", "cut", CHECK, "a clean checkout at origin/main", tree.tree),
     Step("version", "REL-3", OWNER, "the version in VERSION", hand=hands.VERSION),
-    Step("static", "S3", CHECK, "nonos-ci/run-static-checks.sh, 0 errors", tree.static),
+    Step("static", "S3", CHECK, "every static check of the flake passes", tree.static),
     Step("holes", "S4", CHECK, "no sorry in the extraction corpus", tree.proof_holes),
     Step("image", "S1", CHECK, "the image built from this commit", tree.image),
     Step("selftest", "S2, SEC-5", BENCH, "make selftest on a booted image", hand=hands.SELFTEST),
