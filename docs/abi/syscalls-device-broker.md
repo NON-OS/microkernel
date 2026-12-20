@@ -97,6 +97,7 @@ there is no ACPI, as on aarch64 and riscv64, each answers ENOSYS.
 | `MIED` | `0x4445494D` | `MkInputEventDrain` | InputConsumer | `can_input_consumer` [`src/syscall/contract/cap_table/mk_surface.rs:41`](../../src/syscall/contract/cap_table/mk_surface.rs#L41 "can_input_consumer") | Drain input events from the ring. |
 | `MIEW` | `0x5745494D` | `MkInputEventWait` | InputConsumer | `can_input_consumer` [`src/syscall/contract/cap_table/mk_surface.rs:41`](../../src/syscall/contract/cap_table/mk_surface.rs#L41 "can_input_consumer") | Wait for new input events. |
 | `GDIM` | `0x4D494447` | `GraphicsDisplayDimensions` | GraphicsDisplayQuery | `Capability::GraphicsDisplayQuery` [`src/syscall/contract/cap_table/graphics.rs:29`](../../src/syscall/contract/cap_table/graphics.rs#L29 "GraphicsDisplayQuery") | The width and height of the display, and its physical size when the firmware gives it; with no framebuffer, ENOTSUP and, in the optional fifth argument, why (`nonos_display_refusal`). |
+| `MBGL` | `0x4C47424D` | `MkBootLogo` | valid token | `is_valid` [`src/syscall/contract/cap_table/mk_surface.rs:29`](../../src/syscall/contract/cap_table/mk_surface.rs#L29 "MkBootLogo") | Retired: answers EINVAL before any dispatch; it gave the boot splash the logo of the firmware ([`src/syscall/microkernel/retired.rs:29`](../../src/syscall/microkernel/retired.rs#L29 "MBGL")). |
 
 Both display calls know display 0 only. `wait_for_vsync` sleeps to the next
 multiple of a period taken from `TARGET_HZ`, 60 by default, and reads no

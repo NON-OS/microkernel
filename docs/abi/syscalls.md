@@ -1,6 +1,6 @@
 # Syscalls
 
-Every native syscall NONOS 0.9.3 accepts, with its number, the
+Every native syscall NONOS accepts, the 232 of `abi/syscalls.toml` on 2026-12-20, with its number, the
 [capability](../overview/glossary-boot-root-record.md#capability) that admits it, and what it
 does.
 
