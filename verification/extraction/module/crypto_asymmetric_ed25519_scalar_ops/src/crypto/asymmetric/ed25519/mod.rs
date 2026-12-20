@@ -5,3 +5,5 @@
 pub mod field;
 
 pub mod scalar;
+
+pub(crate) use field::{fe_frombytes, fe_tobytes};

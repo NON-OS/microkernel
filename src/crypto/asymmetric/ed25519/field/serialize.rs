@@ -20,63 +20,52 @@
 use super::types::Fe;
 
 pub(crate) fn fe_frombytes(s: &[u8; 32]) -> Fe {
-    let h0 = load4(&s[0..4]);
-    let h1 = load3(&s[4..7]) << 6;
-    let h2 = load3(&s[7..10]) << 5;
-    let h3 = load3(&s[10..13]) << 3;
-    let h4 = load3(&s[13..16]) << 2;
-    let h5 = load4(&s[16..20]);
-    let h6 = load3(&s[20..23]) << 7;
-    let h7 = load3(&s[23..26]) << 5;
-    let h8 = load3(&s[26..29]) << 4;
-    let h9 = (load3(&s[29..32]) & 0x7fffff) << 2;
+    let mut h0 = load4(&s[0..4]);
+    let mut h1 = load3(&s[4..7]) << 6;
+    let mut h2 = load3(&s[7..10]) << 5;
+    let mut h3 = load3(&s[10..13]) << 3;
+    let mut h4 = load3(&s[13..16]) << 2;
+    let mut h5 = load4(&s[16..20]);
+    let mut h6 = load3(&s[20..23]) << 7;
+    let mut h7 = load3(&s[23..26]) << 5;
+    let mut h8 = load3(&s[26..29]) << 4;
+    let mut h9 = (load3(&s[29..32]) & 0x7fffff) << 2;
 
-    let mut carry: i64;
-    let mut h = [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9];
+    let mut carry = (h9 + (1 << 24)) >> 25;
+    h0 += carry * 19;
+    h9 -= carry << 25;
+    carry = (h1 + (1 << 24)) >> 25;
+    h2 += carry;
+    h1 -= carry << 25;
+    carry = (h3 + (1 << 24)) >> 25;
+    h4 += carry;
+    h3 -= carry << 25;
+    carry = (h5 + (1 << 24)) >> 25;
+    h6 += carry;
+    h5 -= carry << 25;
+    carry = (h7 + (1 << 24)) >> 25;
+    h8 += carry;
+    h7 -= carry << 25;
 
-    carry = (h[9] + (1 << 24)) >> 25;
-    h[0] += carry * 19;
-    h[9] -= carry << 25;
-    carry = (h[1] + (1 << 24)) >> 25;
-    h[2] += carry;
-    h[1] -= carry << 25;
-    carry = (h[3] + (1 << 24)) >> 25;
-    h[4] += carry;
-    h[3] -= carry << 25;
-    carry = (h[5] + (1 << 24)) >> 25;
-    h[6] += carry;
-    h[5] -= carry << 25;
-    carry = (h[7] + (1 << 24)) >> 25;
-    h[8] += carry;
-    h[7] -= carry << 25;
-
-    carry = (h[0] + (1 << 25)) >> 26;
-    h[1] += carry;
-    h[0] -= carry << 26;
-    carry = (h[2] + (1 << 25)) >> 26;
-    h[3] += carry;
-    h[2] -= carry << 26;
-    carry = (h[4] + (1 << 25)) >> 26;
-    h[5] += carry;
-    h[4] -= carry << 26;
-    carry = (h[6] + (1 << 25)) >> 26;
-    h[7] += carry;
-    h[6] -= carry << 26;
-    carry = (h[8] + (1 << 25)) >> 26;
-    h[9] += carry;
-    h[8] -= carry << 26;
+    carry = (h0 + (1 << 25)) >> 26;
+    h1 += carry;
+    h0 -= carry << 26;
+    carry = (h2 + (1 << 25)) >> 26;
+    h3 += carry;
+    h2 -= carry << 26;
+    carry = (h4 + (1 << 25)) >> 26;
+    h5 += carry;
+    h4 -= carry << 26;
+    carry = (h6 + (1 << 25)) >> 26;
+    h7 += carry;
+    h6 -= carry << 26;
+    carry = (h8 + (1 << 25)) >> 26;
+    h9 += carry;
+    h8 -= carry << 26;
 
     Fe([
-        h[0] as i32,
-        h[1] as i32,
-        h[2] as i32,
-        h[3] as i32,
-        h[4] as i32,
-        h[5] as i32,
-        h[6] as i32,
-        h[7] as i32,
-        h[8] as i32,
-        h[9] as i32,
+        h0 as i32, h1 as i32, h2 as i32, h3 as i32, h4 as i32, h5 as i32, h6 as i32, h7 as i32,
+        h8 as i32, h9 as i32,
     ])
 }
 
