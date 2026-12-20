@@ -15,17 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev publish` reads of a built app: its manifest, as text and
 //! as nonos dev holds it, the program, its start tag and the recipe
-//! digest, the trailer, root and receipt, each refusal said as the command
-//! line. The program must be the one its trailer folds to the root for,
-//! and the receipt is read as its build wrote it, so one build is
-//! published again after its receipt was quoted.
+//! digest, the trailer, root and receipt. nonos_dev_release_check decides
+//! the rest (publish_manifest, publishable): the program must be the one
+//! its trailer folds to the root for, and the receipt is read as its build
+//! wrote it, so one build is published again after its receipt was quoted.
 
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_dev::{layout, Manifest};
-use nonos_dev_release_check::proves;
+use nonos_dev_release_check::{publish_manifest, publishable, Out, Publishable};
 
 use crate::term::state::State;
 
@@ -44,15 +44,12 @@ pub(super) struct Read {
 const RECEIPT_MAX: u32 = 64 * 1024;
 
 pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
-    let manifest = super::app::manifest(state, "publish", name)?;
-    /* The strip shows the manifest name; the line here must name the same app. */
-    if manifest.name != name {
-        return Err(nonos_dev::misnamed("publish", name, &manifest.name));
-    }
     let file =
         |state: &mut State, rel: &str, max: u32| super::app::file(state, "publish", name, rel, max);
+    let text = file(state, "app.manifest", nonos_dev::MAX_MANIFEST as u32)?;
+    /* The strip shows the manifest name; the line here must name the same app. */
+    let manifest = publish_manifest(name, &text)?;
     let built = (
-        file(state, "app.manifest", nonos_dev::MAX_MANIFEST as u32),
         file(state, &layout::program(name), super::app::PROGRAM_MAX),
         file(state, &layout::recipe(name), 66),
         file(state, &layout::start_tag(name), nonos_libc::DEV_TAG_LEN as u32 + 1),
@@ -60,26 +57,18 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
         file(state, &layout::root(name), 33),
         file(state, &layout::receipt(name), RECEIPT_MAX),
     );
-    let (Ok(text), Ok(program), Ok(hex), Ok(tag), Ok(trailer), Ok(root), Ok(receipt)) = built
-    else {
+    let (Ok(program), Ok(recipe), Ok(tag), Ok(trailer), Ok(root), Ok(receipt)) = built else {
         return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
     };
-    let recipe = nonos_dev::recipe_of(&hex).ok_or_else(|| {
-        format!("nonos dev publish: {name}/out/{name}.recipe does not read; build it again")
-    })?;
-    let receipt = nonos_dev::built_receipt(&receipt).ok_or_else(|| {
-        format!("nonos dev publish: {name}/out/{name}.receipt does not read; build it again")
-    })?;
-    let root = <[u8; 32]>::try_from(root.as_slice()).map_err(|_| {
-        format!("nonos dev publish: {name}/out/{name}.root does not read; build it again")
-    })?;
     /* The listing names the hash of out/NAME, and neither the quote nor the
-     * keyring reads that file: a program changed after its build would be
-     * listed under a proof of another. Checked as an importer checks it. */
-    if proves(&program, manifest.required, &root, &trailer).is_err() {
-        return Err(format!(
-            "nonos dev publish: {name}/out/{name} is not the program its trailer proves; build it again"
-        ));
-    }
+     * keyring reads that file, so its proof is checked here first. */
+    let out = Out {
+        program: &program,
+        recipe: &recipe,
+        trailer: &trailer,
+        root: &root,
+        receipt: &receipt,
+    };
+    let Publishable { recipe, root, receipt } = publishable(name, &manifest, &out)?;
     Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })
 }
