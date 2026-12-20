@@ -4370,6 +4370,7 @@
  },
  "userland/capsule_install": {
   "exclude": [
+   "userland/nonos_disk/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -7890,6 +7891,7 @@
  },
  "userland/fs_proofs": {
   "exclude": [
+   "userland/nonos_disk/fuzz",
    "userland/nonos_pkg_drive/fuzz"
   ],
   "include": [
@@ -11109,7 +11111,9 @@
   "signed": []
  },
  "userland/nonos_disk": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_disk/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
@@ -14595,7 +14599,9 @@
   "signed": []
  },
  "userland/tool_install": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_disk/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
