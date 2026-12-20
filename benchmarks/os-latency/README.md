@@ -29,7 +29,7 @@ The probes, side by side:
 |---|---|---|
 | O-K3 | `mk_getpid` ([`probes.rs:43`](../../userland/capsule_terminal/src/command/builtin/bench/probes.rs#L43 "mk_getpid")) | `syscall(SYS_getppid)`, no vDSO, no libc cache ([`linux_lat.c:83`](linux_lat.c#L83 "SYS_getppid")) |
 | O-K4 | call and reply to a peer capsule ([`run.rs:55`](../../userland/capsule_terminal/src/command/builtin/bench/run.rs#L55 "ping")) | one byte out and back through two pipes to a child ([`linux_lat.c:90`](linux_lat.c#L90 "probe_pipe")) |
-| O-K5 | two-thread ping-pong, specified below; not in the tree yet | two threads on one CPU handing a futex word back and forth, sample halved ([`linux_lat.c:142`](linux_lat.c#L142 "probe_switch")) |
+| O-K5 | two-thread ping-pong, half a round ([`switch.rs:73`](../../userland/capsule_terminal/src/command/builtin/bench/switch.rs#L73 "switch")) | two threads on one CPU handing a futex word back and forth, sample halved ([`linux_lat.c:142`](linux_lat.c#L142 "probe_switch")) |
 
 `reduce.py` reads the Linux lines and the NONOS table and, per row and
 kernel, reports the median across runs of the per-run p50 and p99, and the
@@ -41,7 +41,8 @@ printed.
 A context switch is measured as a ping-pong, never as a yield: `mk_yield`
 with nothing else runnable returns without switching
 ([`probes.rs:49`](../../userland/capsule_terminal/src/command/builtin/bench/probes.rs#L49 "mk_yield")).
-The probe the owning lane adds to the terminal `bench` builtin:
+The `switch` row of the terminal `bench` builtin
+([`run.rs:61`](../../userland/capsule_terminal/src/command/builtin/bench/run.rs#L61 "switch")):
 
 - Two threads of one capsule and two notifications, A and B. A capsule has
   no call that pins a thread, so the run that takes this row boots with one
@@ -87,7 +88,6 @@ host and pinning. Each seL4 figure is taken as the sel4bench app reports it:
 - A NONOS run prints only its percentiles, so the O-K3 median and p99 of
   NONOS are the medians of 489 per-run figures, not the percentiles of one
   pool of 10^6 samples. The table says so beside the figures.
-- O-K5 has no NONOS figure until the probe above lands.
 - The comparison kernels are a proposal: neither seL4 nor Linux 6.12 runs on
   the runner before the owner allows it.
 - Under KVM, exits and host interrupts land in the tail; the bare host Linux
