@@ -4,6 +4,9 @@
 #[path = "../../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs"]
 pub mod arithmetic;
 
+#[path = "../../../../../../../../../src/crypto/asymmetric/ed25519/field/carry.rs"]
+pub mod carry;
+
 #[path = "../../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs"]
 pub mod power;
 
