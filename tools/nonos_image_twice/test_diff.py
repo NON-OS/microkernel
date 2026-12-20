@@ -21,6 +21,7 @@ import os
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -29,7 +30,7 @@ from nonos_image_twice import diff, fat
 EPOCH = 1767225600
 
 
-def volume(work, name, files, epoch=EPOCH, serial="4e4f4e4f", fat32=True):
+def volume(work, name, files, epoch=EPOCH, serial="4e4f4e4f", fat32=True, mib=None, sectors_per_cluster=None):
     """The bytes of a fresh volume holding `files` ({path: bytes}), every date
     taken from `epoch` as SOURCE_DATE_EPOCH gives it to mtools."""
     img, src = Path(work) / f"{name}.img", Path(work) / name
@@ -38,9 +39,10 @@ def volume(work, name, files, epoch=EPOCH, serial="4e4f4e4f", fat32=True):
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
         (src / rel).write_bytes(body)
     subprocess.run(["find", src, "-exec", "touch", "-h", "-d", f"@{epoch}", "{}", "+"], check=True)
-    size = 40 if fat32 else 4
+    size = mib or (40 if fat32 else 4)
     subprocess.run(["dd", "if=/dev/zero", f"of={img}", "bs=1M", f"count={size}", "status=none"], check=True)
-    subprocess.run(["mformat", "-i", img, "-N", serial, *(["-F"] if fat32 else []), "::"], env=env, check=True)
+    spc = ["-c", str(sectors_per_cluster)] if sectors_per_cluster else []
+    subprocess.run(["mformat", "-i", img, "-N", serial, *(["-F"] if fat32 else []), *spc, "::"], env=env, check=True)
     subprocess.run(["mcopy", "-s", "-m", "-i", img, *sorted(map(str, src.iterdir())), "::/"], env=env, check=True)
     return img.read_bytes()
 
@@ -89,6 +91,14 @@ class DiffTests(unittest.TestCase):
         a = volume(self.work.name, "c", ESP, fat32=False)
         b = volume(self.work.name, "d", dict(ESP, **{"startup.nsh": b"exit\n"}), fat32=False)
         self.assertEqual(diff.lines(a, b), ["/startup.nsh: contents, size"])
+
+    def test_a_file_of_many_clusters_is_read_in_time(self):
+        body = bytes(range(256)) * (32 << 12)
+        big = volume(self.work.name, "e", {"EFI/nonos/kernel.bin": body}, mib=96, sectors_per_cluster=1)
+        start = time.monotonic()
+        got = fat.files(big)["/EFI/nonos/kernel.bin"]
+        self.assertLess(time.monotonic() - start, 30)
+        self.assertEqual(got[1], len(body))
 
     def test_a_looping_cluster_chain_is_refused(self):
         v = fat.Volume(self.base)

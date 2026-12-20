@@ -71,7 +71,10 @@ class Volume:
         return out
 
     def read(self, first, size=None):
-        parts = [self.data[self.heap + (n - 2) * self.cluster:][:self.cluster] for n in self.chain(first)]
+        at = [self.heap + (n - 2) * self.cluster for n in self.chain(first)]
+        # A bounded slice per cluster: one to the end of the volume copied the
+        # rest of it for every cluster, hours on a real ESP.
+        parts = [self.data[a:a + self.cluster] for a in at]
         body = b"".join(parts)
         if size is not None and len(body) < size:
             raise FatError(f"file from cluster {first} shorter than its size")
