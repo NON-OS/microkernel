@@ -42,6 +42,9 @@ pub(super) const CONTINUITY_DIV: i64 = 8;
 /// report rates; the travel bound is what actually separates a tap from a drag.
 pub(super) const TAP_MAX_FRAMES: u16 = 40;
 pub(super) const TAP_TRAVEL_DIV: i64 = 16;
+/// Two-finger tap: the reports it may last. A pad in hybrid mode sends one
+/// report per finger, so two fingers take twice the reports of one.
+pub(super) const TWO_TAP_MAX_REPORTS: u16 = 2 * TAP_MAX_FRAMES;
 /// Two-finger scroll: one wheel notch for every 1/`SCROLL_NOTCHES_PER_PAD`
 /// of the pad's height, about 2 mm on a laptop pad, which is what one notch
 /// of a mouse wheel scrolls in an app. A full swipe is a long scroll, a short

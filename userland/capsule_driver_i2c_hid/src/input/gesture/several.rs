@@ -39,10 +39,15 @@ impl TouchGesture {
         let contacts = if s.contacts == 0 && s.tip { self.frame_contacts } else { s.contacts };
 
         if contacts >= 2 {
+            if !self.multi_touch {
+                self.two_begin(s.x_max as u32);
+            }
             self.multi_touch = true;
-            if let Some(wheel) = self.scroll(s.contact_id, s.tip, y, y_max) {
+            let wheel = self.scroll(s.contact_id, s.tip, y, y_max);
+            if let Some(wheel) = wheel {
                 act.wheel = wheel;
             }
+            self.two_report(contacts, s.button, wheel.is_some());
             return true;
         }
         self.scrolling = false;
@@ -54,8 +59,10 @@ impl TouchGesture {
         // between alternate finger positions and would teleport the cursor;
         // hold all movement until every finger has lifted.
         if self.multi_touch {
+            self.two_report(contacts, s.button, false);
             if !s.tip {
                 self.multi_touch = false;
+                self.two_lift(act);
             }
             return true;
         }

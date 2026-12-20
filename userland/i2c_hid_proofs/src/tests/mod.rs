@@ -37,6 +37,7 @@ mod gate_open_tests;
 mod gate_tests;
 mod gesture_multi_tests;
 mod gesture_tests;
+mod gesture_two_tap_tests;
 mod hostile_desc_tests;
 mod hostile_gen;
 mod hostile_tests;

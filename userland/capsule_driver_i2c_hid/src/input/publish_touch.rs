@@ -40,6 +40,11 @@ pub fn publish_touch(state: &mut State, act: &TouchActions) {
     if act.button_up {
         ok &= post(INPUT_KIND_BUTTON_UP, 1, 0, 0);
     }
+    // Button 2 is the right button, as a mouse numbers it (hid_decode).
+    if act.secondary {
+        ok &= post(INPUT_KIND_BUTTON_DOWN, 2, 0, 0);
+        ok &= post(INPUT_KIND_BUTTON_UP, 2, 0, 0);
+    }
     if !ok {
         state.post_failures = state.post_failures.wrapping_add(1);
     }

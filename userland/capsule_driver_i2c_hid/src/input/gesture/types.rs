@@ -46,6 +46,10 @@ pub struct TouchGesture {
     pub(super) tip_frames: u16,
     pub(super) tap_travel: i64,
     pub(super) tap_ok: bool,
+    // The two-finger tap of the current touch: reports since its first
+    // finger came down, and whether it may still be one (two_tap).
+    pub(super) two_reports: u16,
+    pub(super) two_ok: bool,
 }
 
 /// What one sample should do. The driver posts these as input events.
@@ -58,4 +62,6 @@ pub struct TouchActions {
     pub wheel: i32,
     pub button_down: bool,
     pub button_up: bool,
+    /// A secondary click, down then up in this report: a two-finger tap.
+    pub secondary: bool,
 }
