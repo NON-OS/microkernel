@@ -20,7 +20,7 @@
 //! only ever names a slot already copied out, never one past it.
 
 use super::serve::{ask, serve, status};
-use crate::constants::queue::{RX_BUFFER_LEN, RX_STATUS_DD, RX_STATUS_EOP};
+use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT, RX_STATUS_DD, RX_STATUS_EOP};
 use crate::constants::regs::REG_RDT;
 use crate::constants::Family;
 use crate::model::memory::Memory;
@@ -29,6 +29,8 @@ use crate::protocol::{E_AGAIN, E_IO, OP_RX_PACKET, RESP_HDR_LEN, STATUS_LEN};
 use crate::queue::layout::RxDesc;
 
 const DONE: u8 = RX_STATUS_DD | RX_STATUS_EOP;
+/// The tail at the last descriptor, every slot handed to the part.
+const LAST: u32 = RX_DESC_COUNT as u32 - 1;
 
 fn written(status: u8, errors: u8, length: u16) -> RxDesc {
     RxDesc { status, errors, length, ..RxDesc::default() }
@@ -53,11 +55,11 @@ fn hostile_descriptors_answer_io_and_their_slots_go_back() {
 #[test]
 fn a_good_frame_is_copied_out_whole_before_its_slot_goes_back() {
     let bar = i82574();
-    bar.present32(REG_RDT, 31);
+    bar.present32(REG_RDT, LAST);
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar, Family::I82574, 0x10D3);
     let idle = serve(&mut d, &[ask(OP_RX_PACKET, &[])]);
-    assert_eq!((status(&idle[0].1), bar.wrote32(REG_RDT)), (E_AGAIN, 31), "nothing yet");
+    assert_eq!((status(&idle[0].1), bar.wrote32(REG_RDT)), (E_AGAIN, LAST), "nothing yet");
     for (slot, len) in [(0, 1514), (1, 14)] {
         let fill = 0x5A + slot as u8;
         mem.rx_buf[slot * RX_BUFFER_LEN..][..len].fill(fill);
