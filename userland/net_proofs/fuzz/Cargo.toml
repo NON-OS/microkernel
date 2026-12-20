@@ -83,4 +83,10 @@ name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "net_roughtime"
+path = "fuzz_targets/net_roughtime.rs"
+test = false
+doc = false
 bench = false

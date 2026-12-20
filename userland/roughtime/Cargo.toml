@@ -1,0 +1,19 @@
+# NONOS userland: nonos_roughtime
+#
+# Roughtime (RFC 10049) for a client that sets its clock
+# through an anonymity network: the request, the TCP framing, the checks a
+# signed answer must pass, and the offset three or more servers agree on.
+# no_std with alloc; the signatures and hashes are the tree's own.
+[package]
+name = "nonos_roughtime"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos_hash = { path = "../nonos_hash" }
