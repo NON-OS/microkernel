@@ -19,11 +19,12 @@
 
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nonos_selftest import capsule_lane, halt, linux_lane  # noqa: E402
+from nonos_selftest import boots, capsule_lane, halt, linux_lane  # noqa: E402
 
 STOP = "[FATAL] IOMMU: no IOMMU is confining device DMA\n"
 
@@ -45,6 +46,11 @@ class Halt(unittest.TestCase):
         cannot = capsule_lane.capsule_cannot_finish(capsule_lane.Stalled(clock=lambda: 0.0))
         self.assertIn("the kernel stopped the boot", cannot("UEFI\n" + STOP))
         self.assertIsNone(cannot("UEFI\n"))
+
+    def test_every_boot_of_the_plan_ends_on_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            for b in boots.plan(None, d, "o"):
+                self.assertIn("the kernel stopped the boot", b.fail("UEFI\n" + STOP), b.name)
 
 
 if __name__ == "__main__":
