@@ -51,7 +51,7 @@ The description of the profile says the `production` loader refuses to start wit
 | `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, [`nonos.toml:30-32`](../../nonos.toml#L30-L32 "rollback_index")) |
 | `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, [`nonos.toml:34-35`](../../nonos.toml#L34-L35 "features")) |
 | `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, [`nonos.toml:37-39`](../../nonos.toml#L37-L39 "loader")) |
-| `linux_packages` | empty | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from (`linux_packages`, `nonos.toml:38-44`) |
+| `linux_packages` | `mirror.nonos.software:80` | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from; empty, the image lists none and has no such mirror (`linux_packages`, [`nonos.toml:43-47`](../../nonos.toml#L43-L47 "linux_packages")) |
 | `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample films (`store`, [`nonos.toml:62-65`](../../nonos.toml#L62-L65 "store")) |
 
 The defaults live in the flake as well, and a key the flake does not know fails the evaluation (`defaults`, [`tools/nix/config.nix:232-246`](../../tools/nix/config.nix#L232-L246 "defaults")).
