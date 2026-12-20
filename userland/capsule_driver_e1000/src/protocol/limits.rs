@@ -19,6 +19,7 @@
 //! misbehaving caller cannot drive the TX DMA buffer past its
 //! grant.
 
+use crate::constants::queue::RX_DESC_COUNT;
 use crate::constants::{MAC_LEN, MAX_ETHERNET_FRAME};
 
 pub const STATUS_LEN: usize = 4;
@@ -29,8 +30,10 @@ pub const LINK_STATUS_PAYLOAD_LEN: usize = 1;
 pub const STATS_PAYLOAD_LEN: usize = 48;
 // rx_packet body: u32 length followed by frame bytes.
 pub const RX_PAYLOAD_PREFIX_LEN: usize = 4;
-/// Frames one batch carries at most: most of the 32-slot ring, so the part
-/// keeps buffers to fill while the batch is on its way.
-pub const BATCH_MAX_FRAMES: usize = 24;
+/// Frames one batch carries at most: the whole ring. Each slot goes back to
+/// the part as soon as its frame is copied, so a batch never holds buffers
+/// the part could be filling, and BATCH_MAX_BYTES stops a batch of
+/// full-size frames at 43 of them.
+pub const BATCH_MAX_FRAMES: usize = RX_DESC_COUNT;
 /// Batch body bytes at most; net.core's reply buffer holds 64 KiB.
 pub const BATCH_MAX_BYTES: usize = 64 * 1024;

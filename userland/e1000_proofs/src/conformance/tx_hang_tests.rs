@@ -23,6 +23,7 @@ use nonos_libc::{entropy, logged, set_command, Deadline, MK_PCI_CMD_MEMORY_SPACE
 use super::live::{live_part, Live};
 use super::memory::{Memory, RX_RING_PHYS};
 use super::model::window;
+use crate::constants::queue::RX_DESC_COUNT;
 use crate::constants::regs::{REG_RCTL, REG_RDBAL, REG_RDT, REG_STATUS, REG_TCTL};
 use crate::constants::status::{RCTL_EN, STATUS_LU, TCTL_EN};
 use crate::server::tx_watch::check;
@@ -52,7 +53,7 @@ fn a_transmitter_stalled_with_the_link_up_is_reset_and_its_rings_restarted() {
     assert_eq!(part.resets(), resets + 1, "the part was reset");
     assert_eq!((d.tx.tail, d.tx.clean, d.rx.head), (0, 0, 0), "rings start over");
     assert_eq!(bar.wrote32(REG_RDBAL), RX_RING_PHYS as u32);
-    assert_eq!(bar.wrote32(REG_RDT), 31, "every receive slot handed back");
+    assert_eq!(bar.wrote32(REG_RDT), RX_DESC_COUNT as u32 - 1, "every receive slot handed back");
     assert_ne!(bar.wrote32(REG_RCTL) & RCTL_EN, 0);
     assert_ne!(bar.wrote32(REG_TCTL) & TCTL_EN, 0);
     let line = "driver.e1000: tx hang, reset: done\n";
