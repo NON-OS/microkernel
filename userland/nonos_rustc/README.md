@@ -1,13 +1,12 @@
 # nonos_rustc: rustc and cargo for NONOS
 
-The recipe that cross builds rustc, cargo and rust-lld of the pinned
-nightly (`tools/nonos_rustc/pins.py`: the source tarball of 2026-01-16,
-commit `22c74ba9`, held to its sha256) to run on NONOS and build Rust
-programs for `x86_64-nonos-user`, the target whose std is
+The recipe that cross builds rustc, cargo and rust-lld of the pinned nightly
+(commit `22c74ba9`, `tools/nonos_rustc/pins.py`) to run on NONOS and build
+Rust programs for `x86_64-nonos-user`, the target whose std is
 `toolchain/nonos-std`. rustc-test (`userland/capsule_rustc_test`) carries
-the result, compiles, links and runs hello world with it, and builds
-ripgrep 15.2.0 from its sources and its `Cargo.lock` with cargo, offline.
-The proof of the recipe has run here (below); nothing has run on NONOS.
+the result, compiles, links and runs hello world with it, and builds ripgrep
+15.2.0 with cargo, offline. The proof of the recipe has run here (below); on
+NONOS only the vendor check has passed so far.
 
 | File | What it does |
 |---|---|
@@ -20,6 +19,7 @@ The proof of the recipe has run here (below); nothing has run on NONOS.
 | `patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch` | a hook that hands cargo each probe of rustc in place of a child |
 | `patches/0006-lld-against-the-llvm-of-the-source.patch` | LLD linked against the LLVM of the source, not one on the PATH of the build machine |
 | `patches/0007-compiler-crates-apart-from-cargo-for-one-host.patch` | the crates of the compiler under a metadata apart from those of cargo, so both link into rustc-test |
+| `patches/0008-sysroot-of-a-static-host-from-its-argument.patch` | the `--sysroot` given as the default sysroot too, as a static rustc has no dladdr to find one |
 | `drive/` | rustc-test: runner, steps, ELF check, cargo, rustc and its links in the process, pack |
 | `cargo.md` | what rustc-test starts and what a command cargo hands it meets |
 | `test/std_proof.sh` | std of NONOS checked, the host std linked on the NONOS C library, proc-macro refused |

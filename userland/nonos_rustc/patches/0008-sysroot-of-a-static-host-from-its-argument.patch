@@ -1,0 +1,49 @@
+A static rustc finds its sysroot with a --sysroot alone.
+
+rustc looks for its default sysroot even when given one, from argv[0]
+when that is a link, else by dladdr on rustc_driver. A rustc linked as
+one static program has no dynamic symbol table for dladdr to read, and
+panics before it compiles anything. With a --sysroot, that one serves as
+the default too: each use of the default is a search path beside the
+explicit one.
+
+--- a/compiler/rustc_session/src/config.rs
++++ b/compiler/rustc_session/src/config.rs
+@@ -1327,7 +1327,8 @@
+ 
+ impl Sysroot {
+     pub fn new(explicit: Option<PathBuf>) -> Sysroot {
+-        Sysroot { explicit, default: filesearch::default_sysroot() }
++        let default = filesearch::default_sysroot(explicit.as_deref());
++        Sysroot { explicit, default }
+     }
+ 
+     /// Return explicit sysroot if it was passed with `--sysroot`, or default sysroot otherwise.
+--- a/compiler/rustc_session/src/filesearch.rs
++++ b/compiler/rustc_session/src/filesearch.rs
+@@ -185,8 +185,9 @@
+ }
+ 
+ /// This function checks if sysroot is found using env::args().next(), and if it
+-/// is not found, finds sysroot from current rustc_driver dll.
+-pub(crate) fn default_sysroot() -> PathBuf {
++/// is not found, finds sysroot from current rustc_driver dll, else takes the
++/// `--sysroot` given.
++pub(crate) fn default_sysroot(explicit: Option<&Path>) -> PathBuf {
+     fn default_from_rustc_driver_dll() -> Result<PathBuf, String> {
+         let dll = current_dll_path()?;
+ 
+@@ -251,6 +252,11 @@
+         rustlib_path.exists().then_some(p)
+     }
+ 
+-    from_env_args_next()
+-        .unwrap_or_else(|| default_from_rustc_driver_dll().expect("Failed finding sysroot"))
++    // A static rustc has no dynamic symbol table for dladdr to read, and with
++    // a --sysroot it needs none.
++    from_env_args_next().unwrap_or_else(|| {
++        default_from_rustc_driver_dll()
++            .or_else(|e| explicit.map(Path::to_path_buf).ok_or(e))
++            .expect("Failed finding sysroot")
++    })
+ }

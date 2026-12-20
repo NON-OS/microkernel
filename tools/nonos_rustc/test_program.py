@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""How rustc-test, one static program, names itself and its sysroot on
-NONOS, where it has no /proc/self/exe to read."""
+"""How rustc-test, one static program, names itself and finds its sysroot
+on NONOS, where it has no /proc/self/exe and no dladdr to read."""
 
 import subprocess
 import tempfile
@@ -39,6 +39,15 @@ class StaticHost(unittest.TestCase):
         lib = (RUSTC / "drive/cargo_lib.rs").read_text()
         self.assertIn("program::this(std::env::current_exe(), std::env::args().next().as_deref())?", lib)
         self.assertIn('("CARGO", program.display().to_string()),', lib)
+
+    def test_patch_0008_takes_the_sysroot_given_when_dladdr_finds_none(self):
+        # Boot 027p: "Failed finding sysroot: dladdr failed" with --sysroot set.
+        patch = (RUSTC / "patches/0008-sysroot-of-a-static-host-from-its-argument.patch").read_text()
+        self.assertIn("+        let default = filesearch::default_sysroot(explicit.as_deref());", patch)
+        self.assertIn("+pub(crate) fn default_sysroot(explicit: Option<&Path>) -> PathBuf {", patch)
+        fallback = patch.index("+            .or_else(|e| explicit.map(Path::to_path_buf).ok_or(e))")
+        self.assertLess(patch.index("+        default_from_rustc_driver_dll()"), fallback)
+        self.assertLess(fallback, patch.index('+            .expect("Failed finding sysroot")'))
 
     def test_rustc_test_names_the_sysroot_on_each_compile(self):
         compile_rs = (RUSTC / "drive/compile.rs").read_text()
