@@ -14,7 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::carry::fe_carry;
 use super::types::Fe;
+
+// The sum of ten products. Every caller passes factors of at most 2^27 and
+// 2^31, so each product fits in 2^58 and the sum in i64.
+#[inline(always)]
+fn dot(x: [i64; 10], y: [i64; 10]) -> i64 {
+    x[0] * y[0]
+        + x[1] * y[1]
+        + x[2] * y[2]
+        + x[3] * y[3]
+        + x[4] * y[4]
+        + x[5] * y[5]
+        + x[6] * y[6]
+        + x[7] * y[7]
+        + x[8] * y[8]
+        + x[9] * y[9]
+}
 
 pub(crate) fn fe_mul(a: &Fe, b: &Fe) -> Fe {
     let a0 = a.0[0] as i64;
@@ -27,7 +44,6 @@ pub(crate) fn fe_mul(a: &Fe, b: &Fe) -> Fe {
     let a7 = a.0[7] as i64;
     let a8 = a.0[8] as i64;
     let a9 = a.0[9] as i64;
-
     let b0 = b.0[0] as i64;
     let b1 = b.0[1] as i64;
     let b2 = b.0[2] as i64;
@@ -38,7 +54,6 @@ pub(crate) fn fe_mul(a: &Fe, b: &Fe) -> Fe {
     let b7 = b.0[7] as i64;
     let b8 = b.0[8] as i64;
     let b9 = b.0[9] as i64;
-
     let b1_19 = b1 * 19;
     let b2_19 = b2 * 19;
     let b3_19 = b3 * 19;
@@ -54,151 +69,48 @@ pub(crate) fn fe_mul(a: &Fe, b: &Fe) -> Fe {
     let a7_2 = a7 * 2;
     let a9_2 = a9 * 2;
 
-    let mut c0 = a0 * b0
-        + a1_2 * b9_19
-        + a2 * b8_19
-        + a3_2 * b7_19
-        + a4 * b6_19
-        + a5_2 * b5_19
-        + a6 * b4_19
-        + a7_2 * b3_19
-        + a8 * b2_19
-        + a9_2 * b1_19;
-    let mut c1 = a0 * b1
-        + a1 * b0
-        + a2 * b9_19
-        + a3 * b8_19
-        + a4 * b7_19
-        + a5 * b6_19
-        + a6 * b5_19
-        + a7 * b4_19
-        + a8 * b3_19
-        + a9 * b2_19;
-    let mut c2 = a0 * b2
-        + a1_2 * b1
-        + a2 * b0
-        + a3_2 * b9_19
-        + a4 * b8_19
-        + a5_2 * b7_19
-        + a6 * b6_19
-        + a7_2 * b5_19
-        + a8 * b4_19
-        + a9_2 * b3_19;
-    let mut c3 = a0 * b3
-        + a1 * b2
-        + a2 * b1
-        + a3 * b0
-        + a4 * b9_19
-        + a5 * b8_19
-        + a6 * b7_19
-        + a7 * b6_19
-        + a8 * b5_19
-        + a9 * b4_19;
-    let mut c4 = a0 * b4
-        + a1_2 * b3
-        + a2 * b2
-        + a3_2 * b1
-        + a4 * b0
-        + a5_2 * b9_19
-        + a6 * b8_19
-        + a7_2 * b7_19
-        + a8 * b6_19
-        + a9_2 * b5_19;
-    let mut c5 = a0 * b5
-        + a1 * b4
-        + a2 * b3
-        + a3 * b2
-        + a4 * b1
-        + a5 * b0
-        + a6 * b9_19
-        + a7 * b8_19
-        + a8 * b7_19
-        + a9 * b6_19;
-    let mut c6 = a0 * b6
-        + a1_2 * b5
-        + a2 * b4
-        + a3_2 * b3
-        + a4 * b2
-        + a5_2 * b1
-        + a6 * b0
-        + a7_2 * b9_19
-        + a8 * b8_19
-        + a9_2 * b7_19;
-    let mut c7 = a0 * b7
-        + a1 * b6
-        + a2 * b5
-        + a3 * b4
-        + a4 * b3
-        + a5 * b2
-        + a6 * b1
-        + a7 * b0
-        + a8 * b9_19
-        + a9 * b8_19;
-    let mut c8 = a0 * b8
-        + a1_2 * b7
-        + a2 * b6
-        + a3_2 * b5
-        + a4 * b4
-        + a5_2 * b3
-        + a6 * b2
-        + a7_2 * b1
-        + a8 * b0
-        + a9_2 * b9_19;
-    let mut c9 = a0 * b9
-        + a1 * b8
-        + a2 * b7
-        + a3 * b6
-        + a4 * b5
-        + a5 * b4
-        + a6 * b3
-        + a7 * b2
-        + a8 * b1
-        + a9 * b0;
+    // ref10: limb k of the product sums a_i b_j over i + j = k, with 19 for a
+    // wrap past 2^255 and 2 where both limbs are odd.
+    let c0 = dot(
+        [a0, a1_2, a2, a3_2, a4, a5_2, a6, a7_2, a8, a9_2],
+        [b0, b9_19, b8_19, b7_19, b6_19, b5_19, b4_19, b3_19, b2_19, b1_19],
+    );
+    let c1 = dot(
+        [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9],
+        [b1, b0, b9_19, b8_19, b7_19, b6_19, b5_19, b4_19, b3_19, b2_19],
+    );
+    let c2 = dot(
+        [a0, a1_2, a2, a3_2, a4, a5_2, a6, a7_2, a8, a9_2],
+        [b2, b1, b0, b9_19, b8_19, b7_19, b6_19, b5_19, b4_19, b3_19],
+    );
+    let c3 = dot(
+        [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9],
+        [b3, b2, b1, b0, b9_19, b8_19, b7_19, b6_19, b5_19, b4_19],
+    );
+    let c4 = dot(
+        [a0, a1_2, a2, a3_2, a4, a5_2, a6, a7_2, a8, a9_2],
+        [b4, b3, b2, b1, b0, b9_19, b8_19, b7_19, b6_19, b5_19],
+    );
+    let c5 = dot(
+        [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9],
+        [b5, b4, b3, b2, b1, b0, b9_19, b8_19, b7_19, b6_19],
+    );
+    let c6 = dot(
+        [a0, a1_2, a2, a3_2, a4, a5_2, a6, a7_2, a8, a9_2],
+        [b6, b5, b4, b3, b2, b1, b0, b9_19, b8_19, b7_19],
+    );
+    let c7 = dot(
+        [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9],
+        [b7, b6, b5, b4, b3, b2, b1, b0, b9_19, b8_19],
+    );
+    let c8 = dot(
+        [a0, a1_2, a2, a3_2, a4, a5_2, a6, a7_2, a8, a9_2],
+        [b8, b7, b6, b5, b4, b3, b2, b1, b0, b9_19],
+    );
+    let c9 =
+        dot([a0, a1, a2, a3, a4, a5, a6, a7, a8, a9], [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0]);
 
-    let mut carry: i64;
-
-    carry = (c0 + (1 << 25)) >> 26;
-    c1 += carry;
-    c0 -= carry << 26;
-    carry = (c4 + (1 << 25)) >> 26;
-    c5 += carry;
-    c4 -= carry << 26;
-    carry = (c1 + (1 << 24)) >> 25;
-    c2 += carry;
-    c1 -= carry << 25;
-    carry = (c5 + (1 << 24)) >> 25;
-    c6 += carry;
-    c5 -= carry << 25;
-    carry = (c2 + (1 << 25)) >> 26;
-    c3 += carry;
-    c2 -= carry << 26;
-    carry = (c6 + (1 << 25)) >> 26;
-    c7 += carry;
-    c6 -= carry << 26;
-    carry = (c3 + (1 << 24)) >> 25;
-    c4 += carry;
-    c3 -= carry << 25;
-    carry = (c7 + (1 << 24)) >> 25;
-    c8 += carry;
-    c7 -= carry << 25;
-    carry = (c4 + (1 << 25)) >> 26;
-    c5 += carry;
-    c4 -= carry << 26;
-    carry = (c8 + (1 << 25)) >> 26;
-    c9 += carry;
-    c8 -= carry << 26;
-    carry = (c9 + (1 << 24)) >> 25;
-    c0 += carry * 19;
-    c9 -= carry << 25;
-
-    carry = (c0 + (1 << 25)) >> 26;
-    c1 += carry;
-    c0 -= carry << 26;
-
-    Fe([
-        c0 as i32, c1 as i32, c2 as i32, c3 as i32, c4 as i32, c5 as i32, c6 as i32, c7 as i32,
-        c8 as i32, c9 as i32,
-    ])
+    fe_carry([c0, c1, c2, c3, c4, c5, c6, c7, c8, c9])
 }
 
 #[inline]

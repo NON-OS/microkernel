@@ -20,6 +20,7 @@
 
 mod add;
 mod arithmetic;
+mod carry;
 mod compare;
 mod power;
 mod serialize;
