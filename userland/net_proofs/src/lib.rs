@@ -109,6 +109,8 @@ mod roughtime_verify_tests;
 #[cfg(test)]
 mod sntp_tests;
 #[cfg(test)]
+mod tcp_retx_tests;
+#[cfg(test)]
 mod tcp_rtt_tests;
 #[cfg(test)]
 mod tcp_tests;
