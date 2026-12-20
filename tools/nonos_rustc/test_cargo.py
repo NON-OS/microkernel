@@ -44,7 +44,7 @@ class Cargo(unittest.TestCase):
     def test_cargo_does_not_start_where_the_process_could_steer_it(self):
         lib = (DRIVE / "cargo_lib.rs").read_text()
         held = ["confine::env::check(&names)?;", "names.iter().find(|n| STEERING.contains(&n.as_str()))",
-                "let program = std::env::current_exe()"]
+                "let program = program::this(std::env::current_exe()"]
         self.assertEqual([lib.index(h) for h in held], sorted(lib.index(h) for h in held))
         gctx = ["gctx.configure(", "gctx.jobserver_from_env().is_some()",
                 "gctx.cli_unstable().build_std.is_some()", "Workspace::new("]

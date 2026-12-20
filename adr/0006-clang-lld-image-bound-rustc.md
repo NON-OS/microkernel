@@ -29,7 +29,7 @@ scripts of the packages it takes
 steps check. Before this record cargo was itself a child, given
 rustc-test as its `RUSTC_WRAPPER`, and started the build scripts; it now
 runs in rustc-test
-([`cargo_lib.rs:47`](../userland/nonos_rustc/drive/cargo_lib.rs#L47 "build")).
+([`cargo_lib.rs:48`](../userland/nonos_rustc/drive/cargo_lib.rs#L48 "build")).
 
 ## Why the first version cannot work
 

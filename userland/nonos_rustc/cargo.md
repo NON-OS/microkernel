@@ -21,29 +21,29 @@ so the build scripts and run steps record the refusal until the review of
 
 ## What cargo sees
 
-cargo is given three variables of its own
-([`cargo_lib.rs:93`](drive/cargo_lib.rs#L93 "set_env")): `RUSTC`, which
-is rustc-test itself, the program each command must name; `CARGO_HOME`
-under `out/`; and the rustflags. It names rustc-test as `CARGO` too, its
-own program. A build script still inherits the variables of the process,
+cargo is given four variables of its own
+([`cargo_lib.rs:95`](drive/cargo_lib.rs#L95 "set_env")): `RUSTC` and
+`CARGO`, rustc-test itself, the program each command must name (on NONOS,
+with no `/proc/self/exe`, the image of argv[0], `drive/program.rs`);
+`CARGO_HOME` under `out/`; and the rustflags. A build script still inherits the variables of the process,
 and rustc and rust-lld run in it and read them, so the build is refused
 before cargo starts when the process holds a variable step 2 refuses,
 `__CARGO_TEST_ROOT`, which moves the search stop, or `RUSTC_ICE`,
 `RUSTC_OVERRIDE_VERSION_STRING` or `RUSTC_LOG`, which the rustc here reads
-([`cargo_lib.rs:51`](drive/cargo_lib.rs#L51 "check")), and when it hands
+([`cargo_lib.rs:52`](drive/cargo_lib.rs#L52 "check")), and when it hands
 down a jobserver, which would run more than one job, or the crate asks
 for build-std, whose probe is a child
-([`cargo_lib.rs:96`](drive/cargo_lib.rs#L96 "jobserver")).
+([`cargo_lib.rs:98`](drive/cargo_lib.rs#L98 "jobserver")).
 
 A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
 On Linux rustc-test answers `--version` alone, as rustc would, and gives
 anything else started under cargo a refusal
-([`main.rs:60`](drive/main.rs#L60 "CARGO_PKG_NAME")), so the probe anyhow
+([`main.rs:61`](drive/main.rs#L61 "CARGO_PKG_NAME")), so the probe anyhow
 compiles fails on both and the version serde, serde_core and zmij read
 sets none of their cfgs. cargo reads no configuration above the crate,
 runs offline and locked with one job, and writes what it prints to
 `out/cargo.log`, whose last lines a failed `rg.build` records
-([`cargo_lib.rs:47`](drive/cargo_lib.rs#L47 "build")).
+([`cargo_lib.rs:48`](drive/cargo_lib.rs#L48 "build")).
 
 ## What a command meets before rustc runs
 

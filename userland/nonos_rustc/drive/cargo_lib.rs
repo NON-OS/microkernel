@@ -27,6 +27,7 @@ use crate::cargo_exec::{self, InProcess};
 use crate::cargo_rustc::{self, Rustc};
 use crate::config::Config;
 use crate::confine;
+use crate::program;
 
 /// Variables of the process that cargo-util or the rustc here read, beyond
 /// those confine_env.rs refuses: the search stop, where an ICE report is
@@ -62,7 +63,7 @@ pub fn build(cfg: &Config, work: &Path, krate: &Path, target_dir: &Path) -> Resu
     // program, where rustc runs. A script that starts it to probe rustc,
     // as anyhow and serde do, is refused, EPERM on NONOS and the usage of
     // the runner on Linux, so both build with the same cfgs.
-    let program = std::env::current_exe().map_err(|e| format!("this program is not found: {e}"))?;
+    let program = program::this(std::env::current_exe(), std::env::args().next().as_deref())?;
     let rustc = Rustc { cfg: cfg.clone(), program: program.clone(), calls };
     cargo_rustc::RUSTC.set(rustc).map_err(|_| "cargo already ran in this process".to_string())?;
     cargo::util::rustc::PROBE
@@ -72,6 +73,7 @@ pub fn build(cfg: &Config, work: &Path, krate: &Path, target_dir: &Path) -> Resu
     let log = File::create(&log).map_err(|e| format!("{}: {e}", log.display()))?;
     let vars = [
         ("RUSTC", program.display().to_string()),
+        ("CARGO", program.display().to_string()),
         ("CARGO_HOME", home.display().to_string()),
         ("CARGO_ENCODED_RUSTFLAGS", cfg.encoded_rustflags()),
     ];
