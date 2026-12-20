@@ -2,8 +2,9 @@
 # Check the tests of NONOS itself (nonos/): the build lists them first, the
 # main stack test as one the runner calls on the main thread and the thread
 # test as one it gives the worker; each passes against the C library of this
-# host; and the main stack test fails, without writing out of range, on the
-# answer the NONOS C library gave before its fix: one page in its data.
+# host; the main stack test fails, without writing out of range, on the
+# answer the NONOS C library gave before its fix: one page in its data; and
+# the thread name test fails on the refusal it gave for another thread.
 #   check-nonos-tests.sh <libc-test checkout>
 # The build uses LIBC_TEST_CC as build-libc-test.sh does; CC builds the host
 # programs.
@@ -53,4 +54,22 @@ if grep -q "frames written" "$out/stale.log"; then
 	echo "nonos/main_stack wrote below a range it should have refused" >&2
 	exit 1
 fi
-echo "nonos tests: listed first, 2 pass on this host, the stale answer caught"
+# thread_title passes here, and fails on the answer the NONOS C library gave
+# before the name moved into struct pthread: ENOENT for another thread, from
+# the /proc/self/task file that NONOS does not have.
+host "$here/nonos/thread_title.c" -o "$out/thread_title"
+"$out/thread_title"
+cat > "$out/noproc.c" <<'NOPROC'
+#include <errno.h>
+#include <pthread.h>
+int noproc_set(pthread_t t, const char *n) { (void)t; (void)n; return ENOENT; }
+int noproc_get(pthread_t t, char *n, size_t l) { (void)t; (void)n; (void)l; return ENOENT; }
+NOPROC
+host -Dpthread_setname_np=noproc_set -Dpthread_getname_np=noproc_get \
+	"$here/nonos/thread_title.c" "$out/noproc.c" -o "$out/noproc"
+if "$out/noproc" > "$out/noproc.log" 2>&1; then
+	echo "nonos/thread_title passed with no name for another thread" >&2
+	exit 1
+fi
+grep -q "pthread_getname_np of the thread failed with 2" "$out/noproc.log"
+echo "nonos tests: listed first, 3 pass on this host, the stale answers caught"

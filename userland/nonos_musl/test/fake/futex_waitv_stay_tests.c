@@ -72,7 +72,7 @@ static void cancelled_in_call(void)
 
 static void *async_waiter(void *p)
 {
-	struct fake_pthread *me = fake_self();
+	struct pthread *me = fake_self();
 	me->tid = (int)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 	known_thread(me->tid);
 	me->cancelasync = 1;

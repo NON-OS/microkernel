@@ -4,36 +4,48 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The name of a thread, as PR_SET_NAME and PR_GET_NAME of prctl set and read
- * it: at most 15 bytes and a NUL. The kernel keeps no thread name, so each
- * thread holds its own. Until it names itself a thread has the name of the
- * program, where Linux gives a new thread the name of the thread that made
- * it. musl names a thread other than the caller through /proc/self/task,
- * which NONOS does not have, so that stays a refusal. Every other option is
- * EINVAL, as one Linux does not know.
+ * it: at most 15 bytes and a NUL. The kernel keeps no thread name, so it
+ * lives in the thread's own struct pthread (thread-name.patch), where
+ * pthread_setname_np and pthread_getname_np reach it for any thread of the
+ * process without the /proc/self/task file musl would open. Until it is
+ * named, even with an empty name, a thread has the name of the program, where Linux gives a new
+ * thread the name of the thread that made it. Every other option is EINVAL,
+ * as one Linux does not know.
  */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <string.h>
 #include <sys/prctl.h>
+#include "pthread_impl.h"
+#include "lock.h"
 #include "nonos.h"
 
-#define NAME_LEN 16
+hidden void __nonos_name_set(struct pthread *t, const char *from)
+{
+	LOCK(t->namelock);
+	strncpy(t->name, from, sizeof t->name - 1);
+	t->name[sizeof t->name - 1] = 0;
+	t->named = 1;
+	UNLOCK(t->namelock);
+}
 
-static __thread char name[NAME_LEN];
-static __thread int named;
+hidden void __nonos_name_get(struct pthread *t, char *to)
+{
+	LOCK(t->namelock);
+	const char *own = t->named ? t->name : program_invocation_short_name;
+	strncpy(to, own ? own : "", sizeof t->name - 1);
+	to[sizeof t->name - 1] = 0;
+	UNLOCK(t->namelock);
+}
 
 hidden long __nonos_prctl(int option, unsigned long arg)
 {
-	char *to = (char *)arg;
-	const char *own = named ? name : program_invocation_short_name;
 	switch (option) {
 	case PR_SET_NAME:
-		strncpy(name, (const char *)arg, NAME_LEN - 1);
-		named = 1;
+		__nonos_name_set(__pthread_self(), (const char *)arg);
 		return 0;
 	case PR_GET_NAME:
-		strncpy(to, own ? own : "", NAME_LEN - 1);
-		to[NAME_LEN - 1] = 0;
+		__nonos_name_get(__pthread_self(), (char *)arg);
 		return 0;
 	default:
 		return -EINVAL;

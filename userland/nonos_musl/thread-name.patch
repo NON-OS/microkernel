@@ -1,0 +1,15 @@
+--- a/src/internal/pthread_impl.h
++++ b/src/internal/pthread_impl.h
+@@ -58,6 +58,12 @@
+ 	volatile int killlock[1];
+ 	char *dlerror_buf;
+ 	void *stdio_locks;
++	/* NONOS: the name prctl and pthread_setname_np give a thread, which
++	 * Linux keeps in the kernel; here, so another thread can set and
++	 * read it with no /proc (src/nonos/thread_name.c). */
++	volatile int namelock[1];
++	char name[16];
++	unsigned char named;
+ 
+ 	/* Part 3 -- the positions of these fields relative to
+ 	 * the end of the structure is external and internal ABI. */
