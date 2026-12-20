@@ -15,3 +15,24 @@ fn breakpoints_follow_the_viewport() {
     assert!(!media_query_matches("print", 1280, 720), "the page is on a screen");
     assert!(media_query_matches("", 1280, 720), "an empty list matches");
 }
+
+/// A page asks whether the person turned motion off; the answer is the
+/// setting this process follows (nonos_toolkit::animation), not a constant.
+#[test]
+fn reduced_motion_follows_the_motion_setting() {
+    use nonos_toolkit::animation::set_enabled;
+    set_enabled(false);
+    let off = (
+        media_query_matches("(prefers-reduced-motion: reduce)", 1280, 720),
+        media_query_matches("(prefers-reduced-motion: no-preference)", 1280, 720),
+        media_query_matches("(prefers-reduced-motion)", 1280, 720),
+    );
+    set_enabled(true);
+    let on = (
+        media_query_matches("(prefers-reduced-motion: reduce)", 1280, 720),
+        media_query_matches("(prefers-reduced-motion: no-preference)", 1280, 720),
+        media_query_matches("(prefers-reduced-motion)", 1280, 720),
+    );
+    assert_eq!(off, (true, false, true), "motion off");
+    assert_eq!(on, (false, true, false), "motion on");
+}
