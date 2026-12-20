@@ -18,6 +18,7 @@
 //! node that is short, altered, or carries another magic or version.
 
 use super::bytes::{reseal, Bytes};
+use crate::check;
 use crate::fs::blockfs::constants::{NODE_BYTES, NODE_DIGEST_OFFSET, VERSION};
 use crate::fs::blockfs::deserialize_node::deserialize_node;
 use crate::fs::blockfs::serialize_node::serialize_node;
@@ -95,5 +96,16 @@ fn random_bytes_of_any_length_are_refused_without_a_panic() {
         let len = (src.next() as usize) % buf.len();
         src.fill(&mut buf[..len]);
         assert_eq!(deserialize_node(&buf[..len]), Err(BlockFsError::InvalidSuperblock));
+    }
+}
+
+#[test]
+fn a_decoded_record_is_the_one_its_encoder_writes() {
+    assert!(check::node(&serialize_node(&sample())));
+    let mut src = Bytes::new(0x5B1F_0003);
+    let mut buf = [0u8; PLAIN_BLOCK_BYTES];
+    for _ in 0..2_000 {
+        src.fill(&mut buf);
+        assert!(!check::node(&buf));
     }
 }
