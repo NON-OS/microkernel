@@ -57,6 +57,10 @@ timed by the same clock.
   its mark ([`linux_desktop_mark.sh:29`](linux_desktop_mark.sh#L29 "city-mem-in-use-kib")).
 - Each run keeps: the commit, the image sha256, the command, the JSON line of
   the clock, the serial log and the last capture.
+- `reduce_boot.py` turns the runs of both kernels into the published table:
+  the median and maximum `city_lit_s` per kernel, every boot that never lit
+  named, and the O-K2 verdict, every boot under 15 s
+  ([`reduce_boot.py:75`](reduce_boot.py#L75 "ok2")).
 
 ## Limits
 
@@ -74,6 +78,8 @@ timed by the same clock.
 python3 benchmarks/os-boot/city_time.py --serial target/qemu/serial.log \
     --shot <out>/city.ppm -- <the boot command of the row>
 python3 benchmarks/os-boot/test_city_time.py
+python3 benchmarks/os-boot/reduce_boot.py <nonos-runs> <linux-runs> --nonos-mem-kib <in use>
+python3 benchmarks/os-boot/test_reduce_boot.py
 ```
 
 The boot command must start QEMU with QMP on `target/qemu/qmp.sock`, as
