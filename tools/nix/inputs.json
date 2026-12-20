@@ -2031,6 +2031,30 @@
   "md": [],
   "signed": []
  },
+ "userland/blockfs_decode_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/fs/blockfs/constants.rs",
+   "src/fs/blockfs/deserialize.rs",
+   "src/fs/blockfs/deserialize_node.rs",
+   "src/fs/blockfs/digest.rs",
+   "src/fs/blockfs/node_types.rs",
+   "src/fs/blockfs/read_u16.rs",
+   "src/fs/blockfs/read_u32.rs",
+   "src/fs/blockfs/read_u64.rs",
+   "src/fs/blockfs/serialize.rs",
+   "src/fs/blockfs/serialize_node.rs",
+   "src/fs/blockfs/types.rs",
+   "src/fs/blockfs/write_u16.rs",
+   "src/fs/blockfs/write_u32.rs",
+   "src/fs/blockfs/write_u64.rs",
+   "src/fs/cryptoblock/constants.rs",
+   "userland/blockfs_decode_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/boot_memory_proofs": {
   "exclude": [],
   "include": [

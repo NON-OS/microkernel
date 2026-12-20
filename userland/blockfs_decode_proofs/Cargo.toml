@@ -1,0 +1,21 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the BlockFS superblock and node decoders, the code that
+# reads disk bytes into a mount, mounted by #[path] from the shipping source.
+[package]
+name = "blockfs_decode_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The digest the mounted digest.rs asks crate::crypto::hash for. The kernel
+# has its own BLAKE3; the decoders are held against their own encoders here,
+# so the hash only has to be one function both sides call.
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+
+[workspace]
