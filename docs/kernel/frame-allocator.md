@@ -12,14 +12,14 @@ flowchart TD
     P --> F[frame_alloc]
     F --> PM[paging manager]
     F --> V[VmapAllocator]
-    V --> PA[page_allocator]
+    V --> PA[allocate_guarded]
     PA --> KS[kernel stacks]
 ```
 
 - The UEFI memory map from the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) says which RAM is usable.
 - `phys` is a bitmap with one bit per 4 KiB frame. It alone hands out physical memory.
 - `frame_alloc` is the entry point the rest of the kernel calls. It draws from `phys` and from nothing else. The paging manager takes every new page-table frame from its `allocate_frame` ([`src/memory/paging/manager/mapping/tables.rs:60`](../../src/memory/paging/manager/mapping/tables.rs#L60 "allocate_frame")).
-- `VmapAllocator` is a buddy allocator over a kernel virtual window. `page_allocator` wraps it and backs each page with a frame.
+- `VmapAllocator` is a buddy allocator over a kernel virtual window. `buddy_alloc::allocate_guarded` takes a range of it, leaves the lowest page unmapped as a guard, and backs every other page with a frame ([`src/memory/buddy_alloc/allocator/api/guarded.rs:40-67`](../../src/memory/buddy_alloc/allocator/api/guarded.rs#L40-L67 "allocate_guarded")).
 - Two [DMA pools](../overview/glossary-dma-pool.md#dma-pool) are carved out of the bitmap at boot: a low one below 4 GiB for devices that can only address 32 bits, and a high one for display surfaces.
 
 ## From the memory map to the bitmap
@@ -34,7 +34,7 @@ The result is one line on the [serial console](../overview/glossary-rollback-ind
 [MEM] 3967 MiB free to allocate, in a span of 0x100000..0x180000000
 ```
 
-The numbers depend on the machine; the example is the one in the comment of the code itself. If the bitmap cannot be set up, `init_fallback` tries fixed spans of 1 MiB to 2 GiB, 1 MiB to 1 GiB and 2 MiB to 256 MiB in turn and prints `[MEM] fallback OK` when one works (`src/kernel_core/init/memory/fallback.rs:20-32`).
+The numbers depend on the machine; the example is the one in the comment of the code itself. If the bitmap over the whole span cannot be set up, `bring_up` manages the largest single usable region instead and prints `[MEM] the whole span refused; managing the largest region`. The boot stops when the map names no usable memory above 1 MiB, when neither span can be managed, or when the live page tables cannot be read whole ([`src/kernel_core/init/memory/bring_up.rs:45-60`](../../src/kernel_core/init/memory/bring_up.rs#L45-L60 "bring_up")). There is no fixed span to fall back on ([`src/kernel_core/init/memory/fallback.rs:17-20`](../../src/kernel_core/init/memory/fallback.rs#L17-L20 "guessed span")).
 
 Last, `find_low_dma_region` picks usable memory between `DMA_POOL_MIN_BASE`, 16 MiB, and `DMA_CEILING_32BIT`, 4 GiB, for the 32-bit DMA pool, and those frames are reserved so the bitmap never hands them out ([`src/kernel_core/init/memory/low_dma.rs:24-28`](../../src/kernel_core/init/memory/low_dma.rs#L24-L28 "DMA_CEILING_32BIT"), [`src/kernel_core/init/memory/setup.rs:70-75`](../../src/kernel_core/init/memory/setup.rs#L70-L75 "init_display_pool")). The display pool is one high contiguous run that `init_display_pool` takes from the bitmap with `HIGH` ([`src/hardware/broker/dma/pool/display.rs:37-55`](../../src/hardware/broker/dma/pool/display.rs#L37-L55 "init_display_pool")). Both pools belong to the [hardware broker](hardware-broker.md).
 
@@ -75,11 +75,10 @@ One piece exists in the tree and is not used to boot in this release:
 ## Limits
 
 - Physical memory at addresses above 64 GiB is not managed: `init_memory` caps the span at `MAX_PHYSICAL_MEMORY` ([`src/kernel_core/init/memory/setup.rs:50`](../../src/kernel_core/init/memory/setup.rs#L50 "MAX_PHYSICAL_MEMORY")). RAM there is never handed out.
-- The fallback spans are not checked against the memory map. `init_fallback` only sets up the bitmap ([`src/memory/phys/constants/bitmap.rs:22-24`](../../src/memory/phys/constants/bitmap.rs#L22-L24 "MAX_PHYSICAL_MEMORY")), so every frame of the span it picks starts out free, firmware and device memory inside it included.
 - The bitmap has one lock, `ALLOCATOR` ([`src/memory/phys/allocator/api.rs:24`](../../src/memory/phys/allocator/api.rs#L24 "ALLOCATOR")), and `frame_alloc` has its own, `GLOBAL_ALLOCATOR` ([`src/memory/frame_alloc/manager/global.rs:24`](../../src/memory/frame_alloc/manager/global.rs#L24 "GLOBAL_ALLOCATOR")). A frame taken through `frame_alloc` takes both.
 - The scan for one frame is linear, a bit at a time. On a nearly full machine one allocation can walk the whole bitmap. The search for a run from the top reads a word at a time.
-- Every range `page_allocator` hands out comes from the one 256 MiB vmap window. At 32 KiB each, at most 8192 process kernel stacks fit, fewer when other users hold part of the window.
-- Allocation order is not randomised. `init` stores a `random_seed` drawn from the boot nonce, but the scan never reads it and starts from frame 0 (`src/memory/phys/allocator/init.rs:56-57`).
+- Every range `allocate_guarded` hands out comes from the one 256 MiB vmap window ([`src/memory/layout/constants/mmio.rs:19-20`](../../src/memory/layout/constants/mmio.rs#L19-L20 "VMAP_SIZE")). A 32 KiB kernel stack and its 4 KiB guard round up to a 64 KiB block ([`src/memory/buddy_alloc/constants/helpers.rs:26-33`](../../src/memory/buddy_alloc/constants/helpers.rs#L26-L33 "size_to_order")), so at most 4096 process kernel stacks fit, fewer when other users hold part of the window.
+- Allocation order is not randomised. `init` stores a `random_seed` drawn from the boot nonce, but nothing reads it ([`src/memory/phys/allocator/init.rs:69`](../../src/memory/phys/allocator/init.rs#L69 "random_seed")). The scan for one frame starts at the frame after the one it last gave, and a `HIGH` scan from the top of the map ([`src/memory/phys/allocator/alloc.rs:21-34`](../../src/memory/phys/allocator/alloc.rs#L21-L34 "next_hint")), so the order follows the order of the calls.
 
 ## See also
 
