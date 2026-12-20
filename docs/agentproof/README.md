@@ -66,7 +66,7 @@ flowchart LR
 | [Quickstart](quickstart.md) | an agent written, run in a box, its report read, the box kept as a file, on a booted 0.9.3 development image |
 | [Policy format](policy-format.md) | the `nonos-box 1` file, its lines, and `agentproof policy check`, `word` and `hash` |
 | [Gauntlet](gauntlet.md) | the job folder, what a pass means, the files a run leaves, use in CI |
-| [Receipt](receipt.md) | what is sealed, the NAPR v0 format and the challenge, status in 0.9.3 |
+| [Receipt](receipt.md) | what is sealed, the NAPR v0 format and the challenge, status |
 | [Receipt verifier](receipt-verify.md) | the checks in order, the trust file, `pin`, what a pass does not prove |
 | [agentproof.yml](agentproof.yml) | a GitHub Actions workflow to copy into another repository |
 
@@ -82,7 +82,7 @@ flowchart LR
 
 ## Limits
 
-- Status in 0.9.3: built and booted on a development image under QEMU with a software TPM and
+- Status: built and booted on a development image under QEMU with a software TPM and
   test keys; never on hardware, and no release image has made a receipt
   ([receipt](receipt.md)).
 - v0 pins the attestation key on first use and checks no EK certificate chain

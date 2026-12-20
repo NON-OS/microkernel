@@ -30,7 +30,7 @@ sends a number it does not know to `redirect`, which hands the call of a
 and answers `ENOSYS` when there is no supervisor
 ([`src/arch/x86_64/syscall/manager/entry.rs:59-73`](../../src/arch/x86_64/syscall/manager/entry.rs#L59-L73 "ENOSYS")).
 
-Vector 0x80 is not a syscall path in 0.9.2, though `abi/wire.toml` names `int80`
+Vector 0x80 is not a syscall path on 2026-12-20, though `abi/wire.toml` names `int80`
 as `gateway_default` ([`abi/wire.toml:13`](../../abi/wire.toml#L13 "gateway_default")). The gate for `VECTOR_SYSCALL` leads
 to `handle`, which only counts the interrupt with `increment_syscalls`
 ([`src/interrupts/stats/counters.rs:59-61`](../../src/interrupts/stats/counters.rs#L59-L61 "increment_syscalls"),
