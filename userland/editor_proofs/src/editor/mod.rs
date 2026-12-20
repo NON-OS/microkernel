@@ -65,3 +65,4 @@ pub(crate) mod square_tests;
 mod status_tests;
 mod strip_look_tests;
 mod strip_tests;
+mod theme_floor_tests;
