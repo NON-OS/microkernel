@@ -68,3 +68,28 @@ pub fn read_at<S: Sectors>(dev: &mut S, offset: u64, out: &mut [u8]) -> Result<(
     }
     Ok(())
 }
+
+/// Bytes from one sector kept in `cache`, read again only when `offset`
+/// moves to another sector: a cluster chain walks the same table sector
+/// entry after entry.
+pub(crate) fn cached_bytes<S: Sectors>(
+    dev: &mut S,
+    cache: &mut Option<(u64, [u8; SECTOR])>,
+    offset: u64,
+    out: &mut [u8],
+) -> Result<(), FsError> {
+    for (i, b) in out.iter_mut().enumerate() {
+        let at = offset + i as u64;
+        let lba = at / SECTOR as u64;
+        let sector = match cache {
+            Some((l, s)) if *l == lba => s,
+            _ => {
+                let mut s = [0u8; SECTOR];
+                read_at(dev, lba * SECTOR as u64, &mut s)?;
+                &mut cache.insert((lba, s)).1
+            }
+        };
+        *b = sector[(at % SECTOR as u64) as usize];
+    }
+    Ok(())
+}

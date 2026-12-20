@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use super::boot::{parse, Geometry, Width};
 use super::dirent::Entry;
 use super::{dir, path};
-use crate::{read_at, FsError, Sectors, SECTOR};
+use crate::{cached_bytes, read_at, FsError, Sectors, SECTOR};
 
 pub struct Fat<S: Sectors> {
     dev: S,
@@ -76,19 +76,7 @@ impl<S: Sectors> Fat<S> {
 
     /// A field of the allocation table, at most 4 bytes, through the cache.
     pub(super) fn table_bytes(&mut self, offset: u64, out: &mut [u8]) -> Result<(), FsError> {
-        for (i, b) in out.iter_mut().enumerate() {
-            let at = offset + i as u64;
-            let lba = at / SECTOR as u64;
-            if self.table.map(|(l, _)| l) != Some(lba) {
-                let mut s = [0u8; SECTOR];
-                read_at(&mut self.dev, lba * SECTOR as u64, &mut s)?;
-                self.table = Some((lba, s));
-            }
-            if let Some((_, s)) = &self.table {
-                *b = s[(at % SECTOR as u64) as usize];
-            }
-        }
-        Ok(())
+        cached_bytes(&mut self.dev, &mut self.table, offset, out)
     }
 
     /// Where data cluster `n` starts.

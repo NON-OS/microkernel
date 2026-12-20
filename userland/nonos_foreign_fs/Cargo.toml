@@ -1,9 +1,9 @@
 # NONOS userland: nonos_foreign_fs
 #
-# The file systems of drives NONOS did not format: MBR and GPT tables and
-# FAT12, FAT16 and FAT32 read today, over any 512-byte sector source. Pure
-# parsing, no capability: a capsule hands in the sectors, and the host tests
-# hand in images the Linux tools made (testimages/make_*.sh).
+# The file systems of drives NONOS did not format: MBR and GPT tables,
+# FAT12, FAT16, FAT32 and exFAT read today, over any 512-byte sector
+# source. Pure parsing, no capability: a capsule hands in the sectors, and
+# the host tests hand in images the Linux tools made (testimages/make_*.sh).
 
 [package]
 name = "nonos_foreign_fs"

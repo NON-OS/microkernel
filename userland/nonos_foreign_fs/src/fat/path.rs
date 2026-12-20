@@ -20,8 +20,8 @@ use alloc::string::String;
 
 use super::dir::entries;
 use super::dirent::Entry;
-use super::name::same;
 use super::volume::Fat;
+use crate::fold::same;
 use crate::{FsError, Sectors};
 
 pub(super) fn resolve<S: Sectors>(fat: &mut Fat<S>, path: &str) -> Result<Entry, FsError> {

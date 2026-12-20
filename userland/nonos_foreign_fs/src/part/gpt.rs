@@ -24,19 +24,12 @@ use alloc::vec::Vec;
 
 use super::crc32::crc32;
 use super::{Kind, Partition};
+use crate::le::{u32_at, u64_at};
 use crate::{read_at, FsError, Sectors, SECTOR};
 
 const SIGNATURE: &[u8; 8] = b"EFI PART";
 /// 128 entries of 128 bytes is the usual array; a megabyte is far past any.
 const MOST_ARRAY: u64 = 1 << 20;
-
-fn u32_at(b: &[u8], at: usize) -> u32 {
-    u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
-}
-
-fn u64_at(b: &[u8], at: usize) -> u64 {
-    u32_at(b, at) as u64 | (u32_at(b, at + 4) as u64) << 32
-}
 
 pub(super) fn partitions<S: Sectors>(dev: &mut S) -> Result<Vec<Partition>, FsError> {
     match table(dev, 1) {

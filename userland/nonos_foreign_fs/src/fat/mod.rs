@@ -21,7 +21,6 @@ mod boot;
 mod chain;
 mod dir;
 mod dirent;
-mod le;
 mod name;
 mod path;
 mod table;
