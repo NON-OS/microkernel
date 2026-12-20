@@ -26,10 +26,11 @@ target runs itself again inside `nix develop` when `NONOS_IN_FLAKE` is unset
 
 The last column is what each tool did when run by hand on 2026-12-20,
 outside the flake. Nothing that needs a build, a boot or the trust set was run.
-The `verify` workflow runs on `pull_request` and on a push to `main` or
-`develop` (`.github/workflows/verify.yml:14-16`). Its `flake-check` job runs
-`nix flake check` on a Linux and a macOS runner
-(`.github/workflows/verify.yml`), so a flake check is a CI check too. In the last
+The `verify` workflow runs on `pull_request`, by hand, and on a push to `main`,
+`develop` or a `nonos/**` branch ([`.github/workflows/verify.yml:17-20`](../../.github/workflows/verify.yml#L17-L20 "develop")). Its `flake-check` job runs
+`nix flake check` on a macOS runner ([`verify.yml:43-58`](../../.github/workflows/verify.yml#L43-L58 "macos-latest")); on Linux
+`flake-eval` evaluates every check once and eight `flake-build` shards build
+them ([`verify.yml:63-107`](../../.github/workflows/verify.yml#L63-L107 "SHARDS")), so a flake check is a CI check too. In the last
 recorded flake run, on 6 October 2026, `static-abi` stopped at
 `scripts/check_prebuilt.py`, before any check this page names, and `static-tree`
 reported its `cap_audit --strict` gate as passed while failing on other gates.

@@ -101,7 +101,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 | `src/usercopy` | 19 | 985 | Checked copies between user and kernel memory. |
 | `src/userspace` | 525 | 26084 | The kernel side of every capsule the boot spawns: embedded bytes, spawn entry and liveness. |
 
-The note at the top of `src/userspace` states the rule for that folder: no protocol logic lives in the kernel, only what spawning a capsule needs, with the applications declared in `apps` (`src/userspace/mod.rs:16-29`).
+The note at the top of `src/userspace` states the rule for that folder: no protocol logic lives in the kernel, only what spawning a capsule needs, with the applications declared in `apps` ([`src/userspace/mod.rs:16-31`](../../src/userspace/mod.rs#L16-L31 "apps")).
 
 ## See also
 

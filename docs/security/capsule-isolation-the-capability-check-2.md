@@ -6,11 +6,12 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 A refusal is passed by `log_deny` to the kernel structured log as `[CAP-DENY]
 pid=<pid> syscall=<name>(<number>)` ([`src/syscall/contract/dispatch.rs:51-54`](../../src/syscall/contract/dispatch.rs#L51-L54 "log_deny")).
-That `log` writes only when a log manager is installed, and nothing in the
-kernel calls its `init` (`src/log/manager/api.rs:29-56`), so in this release the
-line is dropped. It reaches neither the screen nor the [serial
-console](../overview/glossary-rollback-index.md#serial-console), and the `log` of the Terminal
-command does not show refusals.
+That `log` keeps the line in the RAM ring of the log manager, which is
+installed when the kernel image is loaded ([`src/log/manager/state.rs:31`](../../src/log/manager/state.rs#L31 "LOGGER"), [`src/log/manager/state.rs:80-86`](../../src/log/manager/state.rs#L80-L86 "ram_buffer")).
+It reaches the [serial
+console](../overview/glossary-rollback-index.md#serial-console) only on attack-suite and serial-debug
+images, and never the screen ([`src/log/manager/lifecycle.rs:24-33`](../../src/log/manager/lifecycle.rs#L24-L33 "SerialBackend")). On other images the `log` of the Terminal
+command, which reads back the serial console ([`userland/capsule_terminal/src/command/builtin/log.rs:17-18`](../../userland/capsule_terminal/src/command/builtin/log.rs#L17-L18 "serial console")), does not show refusals.
 
 Revoking a bit through `revoke` mints a new token and raises the epoch, so the
 older token fails at the next call ([`src/process/caps/calls.rs:52-75`](../../src/process/caps/calls.rs#L52-L75 "revoke"), [`src/process/caps/reissue.rs:34-53`](../../src/process/caps/reissue.rs#L34-L53 "revoke")). A process

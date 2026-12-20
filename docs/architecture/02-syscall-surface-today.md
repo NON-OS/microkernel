@@ -53,7 +53,7 @@ flowchart LR
 4. The allowlist is not the capability word. When a token is published, `derive` evaluates the capability table once for every registry slot ([`src/syscall/contract/allowlist/derive.rs:35`](../../src/syscall/contract/allowlist/derive.rs#L35 "derive"), [`src/syscall/contract/cap_table/mod.rs:38`](../../src/syscall/contract/cap_table/mod.rs#L38 "is_allowed")) and stores the answers as two bitmaps, one for ordinary callers and one for launchers. At call time only the bit is read.
 5. On refusal the call returns `EPERM`. A call outside the capsule signed `declared_caps` envelope ends the process with `SIGSYS` ([`src/process/signal/constants.rs:50`](../../src/process/signal/constants.rs#L50 "SIGSYS")).
 
-Some handlers check again on their own: `MkKill` needs `ProcessControl` or `Admin` to end a process that is not its child (`src/syscall/microkernel/kill.rs:52`), `MkCapGrant` needs `Admin` (`src/syscall/contract/cap_table/mk_ipc.rs:61`) and then every granted bit.
+Some handlers check again on their own: `MkKill` needs `ProcessControl` or `Admin` to end a process that is not its child (`src/syscall/microkernel/kill.rs:52`), `MkCapGrant` needs `Admin` ([`src/syscall/contract/cap_table/mk_ipc.rs:72`](../../src/syscall/contract/cap_table/mk_ipc.rs#L72 "can_admin")) and then every granted bit.
 
 The token itself is a `Vec<Capability>` with a nonce and a 64-byte keyed-BLAKE3 MAC ([`src/capabilities/token/types/defs.rs:23`](../../src/capabilities/token/types/defs.rs#L23 "CapabilityToken"), `src/capabilities/token/material.rs:45`).
 
