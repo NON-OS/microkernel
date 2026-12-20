@@ -57,7 +57,9 @@
   "signed": []
  },
  "benchmarks/terminal-throughput": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_vt/fuzz"
+  ],
   "include": [
    ".cargo",
    "benchmarks/terminal-throughput",
@@ -6155,6 +6157,7 @@
    "userland/nonos_http/fuzz",
    "userland/nonos_receipt/fuzz",
    "userland/nonos_terminal_start/fuzz",
+   "userland/nonos_vt/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -7072,6 +7075,7 @@
    "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
+   "userland/nonos_vt/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9960,6 +9964,7 @@
    "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
+   "userland/nonos_vt/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -12263,7 +12268,9 @@
   "signed": []
  },
  "userland/nonos_vt": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_vt/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_vt"
@@ -14826,6 +14833,7 @@
  "userland/terminal_line_proofs": {
   "exclude": [
    "userland/nonos_git/fuzz",
+   "userland/nonos_vt/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [

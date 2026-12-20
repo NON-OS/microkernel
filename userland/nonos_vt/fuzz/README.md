@@ -1,0 +1,42 @@
+# nonos_vt fuzz
+
+A cargo-fuzz target for the terminal in [nonos_vt](../README.md), fed whatever a program writes to
+it ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
+
+## Targets
+
+| Target | Property checked | CI list |
+|---|---|---|
+| [`vt_feed`](fuzz_targets/vt_feed.rs#L48 "fuzz_target!(") | Nothing panics; the screen keeps its size, the cursor stays on it, the history holds no more than its scrollback, and replies never pass `MAX_REPLY`. | nightly ([list](../../../fuzz/targets.json)) |
+
+## How it works
+
+The first three input bytes make a terminal with
+[`Term::new`](../src/term/new.rs#L36 "pub fn new"): its columns, its rows and its scrollback. The
+rest is a run of steps. Each step feeds a piece of output through
+[`feed`](../src/term/feed.rs#L23 "pub fn feed"), resizes, scrolls the view, takes the replies, or
+reads text back. After every step:
+
+- a line on the screen is as wide as the screen
+  ([`vt_feed.rs:39`](fuzz_targets/vt_feed.rs#L39 "width == cols")). A line in the history keeps
+  only its text, so it is not held to the width;
+- the history holds no more than the scrollback the terminal was made with
+  ([`vt_feed.rs:44`](fuzz_targets/vt_feed.rs#L44 "history_len")).
+
+The replies a program can ask for, such as a cursor report or a colour query, never pass
+`MAX_REPLY` ([`vt_feed.rs:67`](fuzz_targets/vt_feed.rs#L67 "MAX_REPLY")).
+
+## Limits
+
+- The input encoder, which turns keys and mouse events into bytes, is not fuzzed here.
+- No seed script and no committed corpus. `.gitignore` keeps `corpus/` out of the tree.
+
+## Check it yourself
+
+Needs cargo-fuzz and the nightly that [`rust-toolchain.toml`](../../../rust-toolchain.toml#L2 "channel")
+pins:
+
+```
+cd userland/nonos_vt/fuzz
+cargo +nightly-2026-01-16 fuzz run vt_feed -- -max_total_time=1800
+```
