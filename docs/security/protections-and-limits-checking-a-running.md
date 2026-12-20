@@ -34,7 +34,7 @@ boot state. See [Device secrets and keys](device-secrets-and-keys.md).
 
 The tools in the tree that test these claims, from the capability audit to the
 tamper tests, are on [Checking the security claims
-yourself](checking-the-claims.md), with what each printed at this commit.
+yourself](checking-the-claims.md), with what each printed on 2026-12-20.
 
 ## See also
 

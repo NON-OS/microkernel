@@ -73,7 +73,7 @@ Part of [NONOS documentation](README.md).
 - [Host tools](build/host-tools.md): every program under `tools/`, what runs it,
   and how to call it yourself on the build machine.
 - [CI](build/ci.md): the GitHub workflows, what `make check` covers, and how the
-  checks stood at this commit.
+  checks stood on 6 October 2026.
 
 ### Contributing
 
@@ -84,6 +84,6 @@ Part of [NONOS documentation](README.md).
 - [Commits](contributing/commits.md): the subject line, the body, and what a
   commit leaves out.
 - [Tests and proofs](contributing/tests-and-proofs.md): proof crates, static
-  checks, Kani, Lean and fuzzing, and which checks fail at this commit.
+  checks, Kani, Lean and fuzzing, and which checks failed on 6 October 2026.
 - [Review](contributing/review.md): what CI runs on a pull request, who reviews
   it, and what reviewers look for.

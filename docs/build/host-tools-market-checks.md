@@ -1,6 +1,6 @@
 # Host tools: benchmarks, security checks and boot tests
 
-The benchmark code, the security checks, and the boot tests that have no scripts at this commit; part of [Host tools: Market](host-tools-market.md).
+The benchmark code, the security checks, and the boot tests that have no scripts on 2026-12-20; part of [Host tools: Market](host-tools-market.md).
 
 ## Benchmarks
 
@@ -32,4 +32,4 @@ These tools check a claim the design makes. Each gets one line here; [Checking t
 
 ## Boot tests with no scripts
 
-Seventeen `nonos-mk-boot-*` targets, from `nonos-mk-boot-ramfs` to `nonos-mk-boot-terminal`, and `nonos-mk-pack-install-test` run shell scripts under `tests/boot`, such as `ramfs_round_trip` and `terminal_round_trip` ([`mk/40-run.mk:368-431`](../../mk/40-run.mk#L368-L431 "ramfs_round_trip")). This tree has no `tests/` folder, so none of these targets can run at this commit. The other boot targets, `nonos-mk-boot-matrix` and `nonos-mk-boot-evidence` among them, do not use `tests/boot`.
+Seventeen `nonos-mk-boot-*` targets, from `nonos-mk-boot-ramfs` to `nonos-mk-boot-terminal`, and `nonos-mk-pack-install-test` run shell scripts under `tests/boot`, such as `ramfs_round_trip` and `terminal_round_trip` ([`mk/40-run.mk:368-431`](../../mk/40-run.mk#L368-L431 "ramfs_round_trip")). This tree has no `tests/` folder, so none of these targets can run on 2026-12-20. The other boot targets, `nonos-mk-boot-matrix` and `nonos-mk-boot-evidence` among them, do not use `tests/boot`.
