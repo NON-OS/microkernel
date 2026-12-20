@@ -23,7 +23,7 @@ use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_dev::{local_tag, script, Recipe};
+use nonos_dev::{local_tag, not_built_here, script, Recipe};
 
 use super::super::fs::abspath;
 use super::built::Built;
@@ -59,10 +59,7 @@ fn prepare(state: &mut State, args: &[&[u8]]) -> Result<Plan, String> {
     let lang = manifest.language;
     let (Some(run), Ok(recipe)) = (script(lang, name), Recipe::for_language(lang, name).digest())
     else {
-        let lang = lang.word();
-        return Err(alloc::format!(
-            "nonos dev build: a {lang} app is not built on this machine yet; a rust one is"
-        ));
+        return Err(alloc::format!("nonos dev build: {}", not_built_here(lang)));
     };
     let (archive, tree) = super::sources::archive(state, name)?;
     let dir = abspath(state, name.as_bytes());

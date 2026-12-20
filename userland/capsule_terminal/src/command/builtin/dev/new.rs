@@ -21,7 +21,7 @@
 //! that already exists is left alone.
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_dev::{scaffold, Language};
+use nonos_dev::{built_here, not_built_here, scaffold, Language};
 
 use super::super::fs::{abspath, pid};
 use crate::command::output::Output;
@@ -56,6 +56,10 @@ pub(super) fn new(state: &mut State, args: &[&[u8]]) -> bool {
         language.word()
     );
     Output::new(&mut state.scrollback).writeln(line.as_bytes());
+    if !built_here(language) {
+        let line = alloc::format!("nonos dev new: {}", not_built_here(language));
+        Output::new(&mut state.scrollback).writeln(line.as_bytes());
+    }
     true
 }
 
