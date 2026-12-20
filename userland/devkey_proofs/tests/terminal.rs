@@ -74,6 +74,8 @@ fn the_index_is_kept_only_when_quoted_and_an_import_hands_it_over_unchanged() {
     assert!(!no_tpm[..at(no_tpm, "Ok(None)")].contains("listing"));
     let read = at(IMPORT, "&layout::listing(name), LISTING_MAX)");
     assert!(read < at(IMPORT, "market(OP_PUBLISH_LOCAL, &index)"));
+    let checked = at(IMPORT, "checked(owner, &dir, name)");
+    assert!(checked < at(IMPORT, "market(OP_PUBLISH_LOCAL, &index)"), "checked before listed");
     assert!(IMPORT.contains("[name] if valid(name) =>"));
     assert!(!IMPORT.contains("write_file"), "an import writes nothing here");
 }

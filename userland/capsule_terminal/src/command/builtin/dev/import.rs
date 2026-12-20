@@ -20,7 +20,9 @@
 //! trailer, the quoted receipt and the sealed index (publish_quote.rs). The
 //! market keeps the index as it keeps one published here: unready until
 //! the person trusts its key, and never counted as signed by the operator
-//! (capsule_market, ingest/load/local.rs).
+//! (capsule_market, ingest/load/local.rs). The listing and the three files
+//! are checked first, as a start of the app checks them (imported.rs), so a
+//! wrong or damaged copy is refused here, not found later in the window.
 
 use alloc::format;
 
@@ -28,8 +30,9 @@ use nonos_dev::layout;
 use nonos_market_proto::OP_PUBLISH_LOCAL;
 use nonos_terminal_start::valid;
 
+use super::super::fs::{abspath, pid};
 use super::super::market::call as market;
-use super::imported::LISTING_MAX;
+use super::imported::{checked, LISTING_MAX};
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -42,6 +45,10 @@ pub fn import(state: &mut State, args: &[&[u8]]) -> bool {
         Ok(index) => index,
         Err(line) => return super::grant::say(state, line.as_bytes()),
     };
+    let (owner, dir) = (pid(state), abspath(state, name.as_bytes()));
+    if let Err(why) = checked(owner, &dir, name) {
+        return super::grant::say(state, format!("nonos dev import: {why}").as_bytes());
+    }
     let mut out = Output::new(&mut state.scrollback);
     match market(OP_PUBLISH_LOCAL, &index) {
         Ok(_) => {
