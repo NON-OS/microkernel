@@ -22,6 +22,8 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 | [dev-mirror.md](dev-mirror.md) | the development mirror: how a development image installs Linux apps from this machine, and why no release image can |
 | [feature-inventory.md](feature-inventory.md) | every kernel feature the default image leaves out, and why |
 | [host-tools-market.md](host-tools-market.md) | the second part of the host tools page: keys, coverage, test vectors, assets, benchmarks, security checks and boot tests |
+| [host-tools-gates.md](host-tools-gates.md) | the host tools the local gate, the static checks, the flake and the image build call by themselves |
+| [host-tools-suites.md](host-tools-suites.md) | the host tools whose suites CI runs, the comparisons against Linux, and the tools a make target calls |
 
 ## From clone to boot
 

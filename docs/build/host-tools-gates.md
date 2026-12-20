@@ -20,5 +20,6 @@ was run for this page.
 ## See also
 
 - [Host tools](host-tools.md)
+- [Runtime suites and build steps](host-tools-suites.md)
 - [CI](ci.md)
 - [Reproducible builds](reproducible-builds.md)
