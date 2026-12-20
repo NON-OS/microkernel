@@ -62,6 +62,6 @@ does not read this file.
 - [Kernel capabilities](../kernel/capabilities.md)
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md)
 - [Shipping an app: choosing the capability
-  word](../userland/shipping-an-app.md#choosing-the-capability-word)
+  word](../userland/shipping-an-app-declare.md#choosing-the-capability-word)
 - [Capsule isolation](../security/capsule-isolation.md)
 - [abi/caps.toml](../../abi/caps.toml)

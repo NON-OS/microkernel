@@ -24,7 +24,7 @@ const CODE: [&str; 3] = [
     include_str!("../../../capsule_linux/src/linux/serve/refused_gone.rs"),
     include_str!("../../../capsule_linux/src/linux/serve/refused_absent.rs"),
 ];
-const PAGE: &str = include_str!("../../../../docs/userland/linux-personality.md");
+const PAGE: &str = include_str!("../../../../docs/userland/linux-personality-calls.md");
 
 fn in_code() -> Vec<(String, &'static str)> {
     CODE.iter()
