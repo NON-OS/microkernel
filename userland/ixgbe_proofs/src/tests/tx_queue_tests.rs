@@ -25,6 +25,7 @@ use crate::bring::rings::tx::program;
 use crate::facts::mac::DMATXCTL_TE;
 use crate::facts::regs::*;
 use crate::queue::layout::TxDesc;
+use crate::sizes::ring::TX_RING_BYTES;
 
 use super::memory::Memory;
 use super::model::{regs, window};
@@ -41,7 +42,7 @@ fn queue_zero_is_programmed_at_0x6000_after_the_engine_and_enabled() {
     assert_eq!(bar.wrote32(REG_DMATXCTL), 0x0000_0008 | DMATXCTL_TE, "TE, the rest kept");
     assert_eq!(bar.wrote32(0x6000), 0x2345_6000, "TDBAL");
     assert_eq!(bar.wrote32(0x6004), 0x0000_0001, "TDBAH");
-    assert_eq!(bar.wrote32(0x6008), 512, "TDLEN, 32 x 16 bytes");
+    assert_eq!(bar.wrote32(0x6008), TX_RING_BYTES as u32, "TDLEN");
     assert_eq!(bar.wrote32(REG_TDH), 0);
     assert_eq!(bar.wrote32(REG_TDT), 0);
     let txdctl = bar.wrote32(0x6028);
