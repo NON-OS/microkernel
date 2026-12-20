@@ -19,7 +19,7 @@ On hardware the person owns. A capability microkernel in Rust, post-quantum sign
 
 > [!IMPORTANT]
 > **0.9.4 is not yet released.** It ships when all 323 [release gates](docs/release/0.9.4-gates.md) pass
-> on one booted image; 2 have passed. No Agora contract is deployed, and nothing here has had an
+> on one booted image; 3 have passed. No Agora contract is deployed, and nothing here has had an
 > external audit.
 
 ## At a glance

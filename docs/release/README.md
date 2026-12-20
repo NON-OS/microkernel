@@ -3,7 +3,7 @@
 This directory holds the release notes of every NONOS release, the gates a release must pass
 before it ships, and the pages on how a sealed release is checked. A release page states only
 what its evidence shows; the evidence itself is under
-[`docs/release-evidence/`](../release-evidence/README.md). 0.9.4 is a pre-release: 2 of its 323
+[`docs/release-evidence/`](../release-evidence/README.md). 0.9.4 is a pre-release: 3 of its 323
 gate rows have passed ([gates](0.9.4-gates.md)).
 
 ```mermaid
