@@ -60,11 +60,11 @@ fn the_local_phrases_are_the_local_ceiling() {
 const PUBLISH: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish.rs");
 const PUBLISH_JOB: &str =
     include_str!("../../capsule_terminal/src/command/builtin/dev/publish_job.rs");
-const QUOTE: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/publish_quote.rs");
 
 /*
  * The lines the guide quotes for `nonos dev publish` are the ones the
- * Terminal writes: the ask, and the line of a listing kept.
+ * Terminal writes: the ask, the line of a listing kept, and the refusal
+ * of a machine with no TPM.
  */
 #[test]
 fn the_publish_lines_are_what_the_terminal_says() {
@@ -80,8 +80,9 @@ fn the_publish_lines_are_what_the_terminal_says() {
     assert!(PUBLISH_JOB.contains("\"published {APP_PREFIX}{name} under Community, key {id}...; \\"));
     assert!(section.contains("approve the key in the Marketplace window to install it"));
     assert!(PUBLISH_JOB.contains("approve the key in the Marketplace window to install it"));
-    assert!(section.contains("no TPM here; hello is listed for this machine only"));
-    assert!(QUOTE.contains("no TPM here; {name} is listed for this machine only"));
+    let no_tpm = "no TPM here; the developer key is bound to a TPM, so nothing is listed";
+    assert!(section.contains(no_tpm));
+    assert!(PUBLISH.contains(no_tpm));
     assert!(section.contains("\", with a TPM quote: its clock links its apps.\""));
     let strip = include_str!("../../../src/security/workbench/ask/describe.rs");
     assert!(strip.contains("b\", with a TPM quote: its clock links its apps.\";"));
