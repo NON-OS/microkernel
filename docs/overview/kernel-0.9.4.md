@@ -136,7 +136,7 @@ flowchart LR
 
 *Figure 3. One IPC send. Sources: `src/syscall/`, `src/ipc/`.*
 
-- The ABI has 229 system calls; the registry counts them
+- The ABI has 232 system calls (2026-12-20); the registry counts them
   ([`src/syscall/abi/index.rs:36`](../../src/syscall/abi/index.rs#L36 "COUNT")).
 - `dispatch` resolves the capability each call needs and returns EPERM when
   the caller lacks it ([`src/syscall/contract/dispatch.rs:35`](../../src/syscall/contract/dispatch.rs#L35 "dispatch")).
