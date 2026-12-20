@@ -61,6 +61,7 @@ import NonosExtraction.FieldSerializeRefinement
 import NonosExtraction.PointDecodeRefinement
 import NonosExtraction.PointEncodeRefinement
 import NonosExtraction.PointAddRefinement
+import NonosExtraction.PointDoubleRefinement
 import NonosExtraction.FieldTobytesRefinement
 import NonosExtraction.PointCanonRefinement
 import NonosExtraction.PointUnpackRefinement

@@ -37633,6 +37633,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PointDouble.ge_double_spec",
+  "file": "NonosExtraction/PointDoubleRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PointEncode.ge_pack_spec",
   "file": "NonosExtraction/PointEncodeRefinement.lean",
   "area": "Point",
