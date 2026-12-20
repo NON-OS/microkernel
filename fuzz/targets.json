@@ -781,6 +781,10 @@
     {
       "crate": "userland/nsh_server_proofs",
       "target": "nsh_shell_line"
+    },
+    {
+      "crate": "userland/nonos_foreign_fs",
+      "target": "volumes"
     }
   ],
   "not_in_ci": [
