@@ -81,6 +81,14 @@
       "seed": true
     },
     {
+      "crate": "userland/acpi_aml_proofs",
+      "target": "aml_devices"
+    },
+    {
+      "crate": "userland/acpi_aml_proofs",
+      "target": "crs"
+    },
+    {
       "crate": "userland/blockfs_decode_proofs",
       "target": "superblock"
     },

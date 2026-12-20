@@ -9,5 +9,7 @@ are what is tested, against fixtures in `src/fixtures.rs`, plus the
 HID-over-I2C enumeration in `src/arch/x86_64/acpi/devices/i2c` (`_HID`/`_CID`,
 `_DSM`, interrupt and bus speed).
 
+The same readers are fuzzed by the targets in [`fuzz`](fuzz/README.md).
+
 Run with `cargo test --release` from this directory. `nix flake check` runs
 the same as `proofs-acpi_aml_proofs`, with overflow checks on and clippy. See [the proofs page](../../docs/overview/proving-the-kernel.md).
