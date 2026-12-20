@@ -26,7 +26,7 @@ use nonos_libc::Deadline;
 use crate::constants::ctrl::STATUS_LU;
 use crate::constants::regs::REG_STATUS;
 use crate::constants::timeouts::TX_HANG_MS;
-use crate::init::recover;
+use crate::init::resume;
 use crate::log::Line;
 use crate::setup::Driver;
 
@@ -47,7 +47,7 @@ pub fn check(driver: &mut Driver, advanced: bool) -> bool {
         return false;
     }
     // A reset that fails is tried again once the watchdog falls due again.
-    let outcome = recover(driver).err().unwrap_or("done");
+    let outcome = resume(driver).err().unwrap_or("done");
     Line::new().text("tx hang, reset: ").text(outcome).send();
     driver.tx_watch = Deadline::after_ms(TX_HANG_MS);
     true
