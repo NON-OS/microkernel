@@ -20,13 +20,16 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::band;
 
 /// Logical point size at the smallest zoom level less one step; each zoom
 /// level from 1 to 6 adds `ZOOM_STEP`, and level 2 is the readable default.
 const BASE_PX: u32 = 11;
 /// Logical points one zoom level adds.
 const ZOOM_STEP: u32 = 2;
-/// Logical leading under the point size, which makes the row height.
+/// Logical leading under the point size, which makes the row height. A text
+/// size above the usual grows the glyphs, so the row grows with the line it
+/// holds, keeping this much under it, and lines never overlap.
 const LEADING: u32 = 5;
 
 // The monospace body metrics for one frame: point size, measured cell advance,
@@ -43,6 +46,7 @@ impl Metrics {
         let logical = BASE_PX + font_scale.clamp(1, 6) * ZOOM_STEP;
         let px = scale().font(logical as f32);
         let adv = fb.measure_ttf_mono("M", px).max(1) as u32;
-        Metrics { px, adv, lh: scale().px(logical + LEADING) }
+        let lh = band(scale().px(logical + LEADING), px, 1, scale().px(LEADING));
+        Metrics { px, adv, lh }
     }
 }
