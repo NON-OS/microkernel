@@ -15,8 +15,8 @@ surfaces. A run of pages goes back only to the pool it came from. Explained in
 A capsule, built from a `userland/capsule_driver_*` crate, that drives one kind
 of device from ring 3. It reaches its device only through grants from the
 hardware broker and serves it over IPC, to the kernel or to other capsules. The
-tree has 27 driver crates; 18 of them are built in this release, and the other
-nine are in no image. Explained in [Writing a
+tree has 67 driver crates on 2026-12-20; the default image carries 52, and the
+[driver capsules](../drivers/driver-capsules.md) page names the rest. Explained in [Writing a
 driver](../drivers/writing-a-driver.md). Code: `mk/20-build.mk`,
 `userland/capsule_driver_virtio_rng/Capsule.mk`.
 
