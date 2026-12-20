@@ -19,7 +19,9 @@
 Every [[bin]] of every tracked */fuzz/Cargo.toml must be named in
 fuzz/targets.json, under "ci" (fuzzed by the workflow) or "not_in_ci", and
 every name there must still be a target, so the list cannot drift from the
-tree either way. Prints the matrix as JSON ({"include": [...]}) and, under
+tree either way. Every target the parser table of fuzz/README.md names is
+fuzzed in CI: a reader of untrusted bytes is fuzzed every night, never set
+aside in not_in_ci. Prints the matrix as JSON ({"include": [...]}) and, under
 Actions, writes it to $GITHUB_OUTPUT as `matrix` and the targets left out to
 the job summary.
 
@@ -28,11 +30,14 @@ the job summary.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tomllib
 
 LIST = "fuzz/targets.json"
+README = "fuzz/README.md"
+PARSERS = "## The parsers of untrusted bytes and their targets"
 
 
 def tree_targets():
@@ -45,6 +50,21 @@ def tree_targets():
         with open(path, "rb") as src:
             for b in tomllib.load(src).get("bin", []):
                 out.add((crate, b["name"]))
+    return out
+
+
+def parser_targets(text, tree):
+    """(crate, target) for each fuzz target the parser table names: in the
+    target column, a code span that is a crate followed by one that is a
+    target of that crate."""
+    out = set()
+    table = text.split(PARSERS, 1)[1].split("\n## ", 1)[0] if PARSERS in text else ""
+    for line in table.splitlines():
+        cells = line.strip().strip("|").split("|")
+        if len(cells) < 3:
+            continue
+        spans = re.findall(r"`([^`]+)`", cells[-1])
+        out |= {p for p in zip(spans, spans[1:]) if p in tree}
     return out
 
 
@@ -69,6 +89,12 @@ def main():
             errors.append(f"{pair[0]} {pair[1]}: named in {LIST} but no fuzz/Cargo.toml has it")
     for pair in sorted(tree - seen):
         errors.append(f"{pair[0]} {pair[1]}: a fuzz target {LIST} does not name (add it to ci or not_in_ci)")
+    with open(README, encoding="utf-8") as src:
+        parsers = parser_targets(src.read(), tree)
+    if not parsers:
+        errors.append(f"{README}: no parser table, or no target in it")
+    for pair in sorted(parsers - set(ci)):
+        errors.append(f"{pair[0]} {pair[1]}: a parser {README} names, not fuzzed in CI (move it to ci)")
     if errors:
         for e in errors:
             print(f"::error file={LIST}::{e}", file=sys.stderr)
