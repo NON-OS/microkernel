@@ -28,6 +28,9 @@ const END_GUTTER: u32 = 26;
 const COL_PAD: u32 = 12;
 const GAP: u32 = 8;
 const CHECK_PAD: u32 = 8;
+/// The narrowest name column kept before a meta column gives way, in logical
+/// pixels: a name of about twelve characters at the row's size.
+const NAME_MIN: u32 = 120;
 
 /// The header strip's band at the display scale in force, in drawing pixels.
 pub fn head_h() -> u32 {
@@ -40,6 +43,14 @@ pub struct HeadCol {
     pub w: u32,
     pub mode: SortMode,
     pub label: &'static str,
+}
+
+impl HeadCol {
+    /// Whether the column is drawn: a meta column the pane has no room for is
+    /// laid out with no width, and neither its label nor its cells are drawn.
+    pub fn shown(&self) -> bool {
+        self.w > 0
+    }
 }
 
 /// The one column layout for the detail list: `list_head` draws its strip from
@@ -65,21 +76,34 @@ pub fn check_w() -> u32 {
 }
 
 /// Right-to-left from the content edge, leaving the name column what is left
-/// between the filetype tile and the first meta cell.
+/// between the filetype tile and the first meta cell. When that would be
+/// narrower than `NAME_MIN`, Type gives way, then Size, then Modified, so a
+/// window the fit rule had to shrink still shows names.
 pub fn cols(left: u32, cw: u32) -> Cols {
     let (end, gap) = ((left + cw).saturating_sub(px(END_GUTTER)), px(GAP));
-    let (dw, sw, tw) = (col_w("Modified", 128), col_w("Size", 92), col_w("Type", 84));
-    let date_x = end.saturating_sub(gap + dw);
-    let size_x = date_x.saturating_sub(gap + sw);
-    let type_x = size_x.saturating_sub(gap + tw);
     let tile_x = left + px(CHECK_COL);
+    let mut w = [col_w("Type", 84), col_w("Size", 92), col_w("Modified", 128)];
+    // Each column sits left of the one after it; one with no width takes none.
+    let before = |x: u32, w: u32| if w == 0 { x } else { x.saturating_sub(gap + w) };
+    let xs = |w: [u32; 3]| {
+        let date_x = before(end, w[2]);
+        let size_x = before(date_x, w[1]);
+        [before(size_x, w[0]), size_x, date_x]
+    };
+    for drop in 0..3 {
+        if xs(w)[0].saturating_sub(gap).saturating_sub(tile_x) >= px(NAME_MIN) {
+            break;
+        }
+        w[drop] = 0;
+    }
+    let [type_x, size_x, date_x] = xs(w);
     let tag_end = type_x.saturating_sub(gap);
     let name_w = tag_end.saturating_sub(tile_x);
     let cols = [
         HeadCol { x: tile_x, w: name_w, mode: SortMode::Name, label: "Name" },
-        HeadCol { x: type_x, w: tw, mode: SortMode::Type, label: "Type" },
-        HeadCol { x: size_x, w: sw, mode: SortMode::Size, label: "Size" },
-        HeadCol { x: date_x, w: dw, mode: SortMode::Date, label: "Modified" },
+        HeadCol { x: type_x, w: w[0], mode: SortMode::Type, label: "Type" },
+        HeadCol { x: size_x, w: w[1], mode: SortMode::Size, label: "Size" },
+        HeadCol { x: date_x, w: w[2], mode: SortMode::Date, label: "Modified" },
     ];
     Cols { check_x: left + px(CHECK_PAD), tile_x, tag_end, cols }
 }
