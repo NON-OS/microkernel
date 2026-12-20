@@ -14,37 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! PCI device lookups over the scanned table: by vendor and device id,
-//! by class and subclass with optional prog-if, counts, an extended
-//! enumeration and `rescan`.
+//! PCI device lookups over the scanned table: by class and subclass, the
+//! count, whether the table is ready, and an extended enumeration.
 
 extern crate alloc;
 
 use super::types::{devices, PciDevice, SCAN};
-
-pub fn find_device_by_id(vendor: u16, device_id: u16) -> Option<PciDevice> {
-    for &dev in devices() {
-        if dev.vendor_id == vendor && dev.device_id == device_id {
-            return Some(dev);
-        }
-    }
-    None
-}
-
-pub fn find_device(class: u8, subclass: u8, prog_if: Option<u8>) -> Option<PciDevice> {
-    for &dev in devices() {
-        if dev.class == class && dev.subclass == subclass {
-            if let Some(pi) = prog_if {
-                if dev.prog_if == pi {
-                    return Some(dev);
-                }
-            } else {
-                return Some(dev);
-            }
-        }
-    }
-    None
-}
 
 pub fn find_devices(class: u8, subclass: u8) -> impl Iterator<Item = PciDevice> {
     devices().iter().filter_map(move |&dev| {
@@ -54,10 +29,6 @@ pub fn find_devices(class: u8, subclass: u8) -> impl Iterator<Item = PciDevice> 
             None
         }
     })
-}
-
-pub fn device_count() -> usize {
-    devices().len()
 }
 
 pub fn is_init() -> bool {
@@ -94,10 +65,6 @@ pub struct PciDeviceExt {
     pub vendor_id: u16,
     pub device_id: u16,
     pub class: u32,
-}
-
-pub fn rescan() {
-    crate::bus::pci::init::init();
 }
 
 pub struct PciDriver {

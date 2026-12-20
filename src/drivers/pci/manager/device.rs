@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `PciManager`: the enumerated device list with readiness, count, and
-//! lookups by address and class, bridge listing and statistics.
+//! `PciManager`: the enumerated device list with readiness, bridge
+//! listing and statistics.
 
 extern crate alloc;
 
@@ -30,37 +30,12 @@ pub struct PciManager {
 }
 
 impl PciManager {
-    pub(super) fn new() -> Self {
-        Self { devices: Vec::new(), initialized: false }
-    }
-
-    pub(super) fn with_devices(devices: Vec<PciDevice>) -> Self {
-        let mut mgr = Self::new();
-        mgr.devices = devices;
-        mgr.initialized = true;
-        mgr
-    }
-
     pub fn is_ready(&self) -> bool {
         self.initialized
     }
 
     pub fn devices(&self) -> &[PciDevice] {
         &self.devices
-    }
-
-    pub fn device_count(&self) -> usize {
-        self.devices.len()
-    }
-
-    pub fn find_by_class(&self, class: u8, subclass: u8) -> Option<&PciDevice> {
-        self.devices.iter().find(|d| d.class() == class && d.subclass() == subclass)
-    }
-
-    pub fn find_by_address(&self, bus: u8, device: u8, function: u8) -> Option<&PciDevice> {
-        self.devices
-            .iter()
-            .find(|d| d.bus() == bus && d.device() == device && d.function() == function)
     }
 
     pub fn find_bridges(&self) -> Vec<&PciDevice> {

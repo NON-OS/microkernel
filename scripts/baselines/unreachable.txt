@@ -67,8 +67,6 @@ src/arch/x86_64/uefi/variable/variable.rs:98 as_string
 src/boot/handoff/types/constants.rs:25 validate_cmdline_len
 src/boot/handoff/types/constants.rs:29 truncate_cmdline
 src/boot/main/mode.rs:24 get_boot_mode
-src/bus/pci/find.rs:25 find_device_by_id
-src/bus/pci/find.rs:99 rescan
 src/capabilities/token/validate.rs:24 is_token_signature_valid
 src/crypto/application/vault/key_vault.rs:63 generate_and_store_ed25519_keypair
 src/crypto/asymmetric/p256/point/affine.rs:83 to_compressed
@@ -133,10 +131,6 @@ src/crypto/util/rng/entropy/collect/seed.rs:26 collect_seed_entropy
 src/crypto/util/rng/entropy/collect/seed.rs:43 mix_entropy_into_seed
 src/crypto/util/rng/global/seed.rs:35 seed_rng
 src/crypto/util/rng/global/seed.rs:66 seed_direct
-src/drivers/pci/api.rs:24 pci_read_config32
-src/drivers/pci/api.rs:28 pci_write_config32
-src/drivers/pci/api.rs:32 pci_read_config32_safe
-src/drivers/pci/api.rs:36 pci_write_config32_safe
 src/drivers/pci/bar/info.rs:45 enumerate_bars
 src/drivers/pci/bar/info.rs:77 calculate_bar_alignment
 src/drivers/pci/bar/info.rs:89 is_bar_address_valid
@@ -145,22 +139,12 @@ src/drivers/pci/capabilities/helpers.rs:104 has_sriov_capability
 src/drivers/pci/capabilities/helpers.rs:110 has_pasid_capability
 src/drivers/pci/capabilities/helpers.rs:116 has_ats_capability
 src/drivers/pci/capabilities/helpers.rs:96 has_aer_capability
-src/drivers/pci/config/bridge.rs:71 memory_window
-src/drivers/pci/config/config_space.rs:124 set_bar
-src/drivers/pci/config/config_space.rs:156 is_multifunction
-src/drivers/pci/config/config_space.rs:31 from_bdf
 # The PciError kind tests are extracted and proven never to fail in Lean
 # (ModDriversPciError); no PCI path calls them.
 src/drivers/pci/error.rs:69 is_fatal
 src/drivers/pci/error.rs:79 is_security_related
 src/drivers/pci/error.rs:92 is_recoverable
-src/drivers/pci/manager/global.rs:102 count_devices
-src/drivers/pci/manager/global.rs:106 get_pci_stats
-src/drivers/pci/manager/global.rs:34 init_pci
-src/drivers/pci/manager/global.rs:77 find_device_by_class
 src/drivers/pci/manager/global.rs:81 find_device_by_id
-src/drivers/pci/manager/global.rs:94 get_device_by_address
-src/drivers/pci/manager/global.rs:98 get_device_by_class
 src/drivers/pci/msi/controller.rs:23 disable_legacy_interrupt
 src/drivers/pci/msi/controller.rs:27 enable_legacy_interrupt
 src/drivers/pci/msi/controller.rs:31 get_interrupt_line

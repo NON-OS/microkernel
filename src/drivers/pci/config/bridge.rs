@@ -67,10 +67,4 @@ impl BridgeConfigSpace {
     pub fn bridge_control(&self) -> Result<u16> {
         self.config.read16(CFG_BRIDGE_CONTROL)
     }
-
-    pub fn memory_window(&self) -> Result<(u32, u32)> {
-        let base = (self.memory_base()? as u32 & 0xFFF0) << 16;
-        let limit = ((self.memory_limit()? as u32 & 0xFFF0) << 16) | 0xFFFFF;
-        Ok((base, limit))
-    }
 }
