@@ -129,6 +129,8 @@ let
 in
 rec {
   inherit rustSrcLock;
+  # The pinned tree of a git dependency by commit, for the bill of materials.
+  inherit gitTree;
 
   # The vendor directory for a set of lock files, and the cargo configuration
   # that points cargo at it. Real copies, so every path rustc sees sits under

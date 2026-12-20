@@ -4,8 +4,8 @@
 # build is held to rather than what one run happened to fetch, and it is the
 # same file on every machine. Each registry crate then gets the licence its own
 # manifest declares, read at build time from the tarball its lock pins
-# (tools/nonos_sbom/licences.py).
-{ pkgs, lib, pins, userland, lockFiles, self }:
+# (tools/nonos_sbom/licences.py), or for a git crate from the tree its lock pins.
+{ pkgs, lib, pins, userland, lockFiles, self, gitTree }:
 let
   packagesOf = f: builtins.filter (p: p ? source) ((builtins.fromTOML (builtins.readFile f)).package or [ ]);
   all = lib.concatMap packagesOf lockFiles;
@@ -18,6 +18,10 @@ let
     url = "https://static.crates.io/crates/${p.name}/${p.name}-${p.version}.crate";
     sha256 = p.checksum;
   })) registry);
+  # A git crate's licence is read from the tree vendor.nix vendors it from.
+  gitCrates = builtins.filter (p: lib.hasPrefix "git+" p.source) crates;
+  trees = lib.filterAttrs (_: t: t != null) (builtins.listToAttrs (map (p: lib.nameValuePair "${p.name}@${p.version}"
+    (gitTree (lib.last (lib.splitString "#" p.source)))) gitCrates));
   reader = builtins.path { path = self + "/tools/nonos_sbom"; name = "nonos_sbom"; };
 
   crate =
@@ -79,8 +83,9 @@ pkgs.runCommand "nonos.cdx.json" {
   nativeBuildInputs = [ pins.python ];
   bom = builtins.toJSON bom;
   tarballs = builtins.toJSON tarballs;
-  passAsFile = [ "bom" "tarballs" ];
+  trees = builtins.toJSON trees;
+  passAsFile = [ "bom" "tarballs" "trees" ];
 } ''
   mkdir -p py && cp -r ${reader} py/nonos_sbom
-  PYTHONPATH=py python3 -m nonos_sbom.licences "$bomPath" "$tarballsPath" $out
+  PYTHONPATH=py python3 -m nonos_sbom.licences "$bomPath" "$tarballsPath" "$treesPath" $out
 ''
