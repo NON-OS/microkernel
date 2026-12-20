@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The theme types and profiles, mounted by path.
+//! The theme types and profiles, and the paint helpers that read them,
+//! mounted by path.
 
 #[path = "../../../capsule_terminal/src/term"]
 pub mod term {
@@ -24,3 +25,9 @@ pub mod term {
         pub mod profiles;
     }
 }
+
+#[path = "../../../capsule_terminal/src/paint/shade.rs"]
+pub mod shade;
+
+#[path = "../../../capsule_terminal/src/paint/meta_ink.rs"]
+pub mod meta_ink;

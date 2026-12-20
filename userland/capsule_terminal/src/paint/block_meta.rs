@@ -17,12 +17,16 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 
-use crate::term::block::Block;
+use crate::term::block::{Block, Status};
 use crate::term::theme::types::Theme;
 
 #[path = "block_mark.rs"]
 mod block_mark;
 use block_mark::status_mark;
+
+#[path = "meta_ink.rs"]
+mod meta_ink;
+use meta_ink::duration_ink;
 
 /// Size the meta is drawn at. Below the body, because it annotates a command
 /// rather than being part of what the command said.
@@ -60,7 +64,8 @@ pub(super) fn draw_meta(
     let (dbuf, dlen) = crate::term::dur::fmt_dur(b.dur_ms);
     if let Ok(dur) = core::str::from_utf8(&dbuf[..dlen]) {
         let x = right - fb.measure_ttf(dur, px);
-        let _ = fb.text_ttf(x, baseline, dur, stripe, px);
+        let ink = duration_ink(stripe, b.status == Status::Running, t.dim);
+        let _ = fb.text_ttf(x, baseline, dur, ink, px);
     }
 }
 
