@@ -46,4 +46,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "boot_media"
+path = "fuzz_targets/boot_media.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

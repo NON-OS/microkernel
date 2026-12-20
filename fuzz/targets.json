@@ -740,6 +740,10 @@
     },
     {
       "crate": "userland/nonos_disk",
+      "target": "boot_media"
+    },
+    {
+      "crate": "userland/nonos_disk",
       "target": "read_installed"
     },
     {
