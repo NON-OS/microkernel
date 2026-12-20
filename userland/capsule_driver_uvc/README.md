@@ -1,11 +1,11 @@
 # capsule_driver_uvc
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/uvc_capsule`)
-embeds and spawns it under `nonos-capsule-driver-uvc` wherever the
-inventory sees a USB host, after the hub walker. It has no owner
-certificate yet, so no image carries it until the project signs it. No
-capsule holds CameraCapture until the project decides who may capture, so
-today nothing streams.
+Status: wired and signed. The kernel mirror (`src/hardware/uvc_capsule`)
+embeds and spawns it under `nonos-capsule-driver-uvc` wherever the inventory
+sees a USB host, after the hub walker. Its trust set is in
+`nonos-data/trust/capsules`; `microkernel-full-gui` does not name it, so no
+shipped image carries it. No capsule holds CameraCapture until the project
+decides who may capture, so today nothing streams.
 
 ## Role
 

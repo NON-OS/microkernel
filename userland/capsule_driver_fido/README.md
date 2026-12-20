@@ -1,12 +1,12 @@
 # capsule_driver_fido
 
-Status: wired, not yet signed, and held to no one. The kernel mirror
+Status: wired and signed, and held to no one. The kernel mirror
 (`src/hardware/fido_capsule`) embeds and spawns it under
 `nonos-capsule-driver-fido` wherever the inventory sees a USB host, after
-the hub walker. It has no owner certificate yet, so no image carries it
-until the project signs it. Its endpoint is held `KERNEL_ONLY`: it finds a
-key and says so, and serves nobody until the project names who may ask a
-key to sign.
+the hub walker. Its trust set is in `nonos-data/trust/capsules`;
+`microkernel-full-gui` does not name it, so no shipped image carries it. Its
+endpoint is held `KERNEL_ONLY`: it finds a key and says so, and serves
+nobody until the project names who may ask a key to sign.
 
 ## Role
 

@@ -1,10 +1,10 @@
 # capsule_driver_usb_hub
 
-Status: wired, not yet signed. The kernel mirror
-(`src/hardware/usb_hub_capsule`) embeds and spawns it under
-`nonos-capsule-driver-usb-hub` wherever the inventory sees a USB host,
-after the host drivers. It has no owner certificate yet, so no image
-carries it until the project signs it.
+Status: wired and signed. The kernel mirror (`src/hardware/usb_hub_capsule`)
+embeds and spawns it under `nonos-capsule-driver-usb-hub` wherever the
+inventory sees a USB host, after the host drivers. Its trust set is in
+`nonos-data/trust/capsules`, and the Standard image carries it
+(`microkernel-full-gui`).
 
 ## Role
 

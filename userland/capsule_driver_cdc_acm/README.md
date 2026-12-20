@@ -1,10 +1,10 @@
 # capsule_driver_cdc_acm
 
-Status: wired, not yet signed. The kernel mirror
-(`src/hardware/cdc_acm_capsule`) embeds and spawns it under
-`nonos-capsule-driver-cdc-acm` wherever the inventory sees a USB host,
-after the hub walker. It has no owner certificate yet, so no image carries
-it until the project signs it.
+Status: wired and signed. The kernel mirror (`src/hardware/cdc_acm_capsule`)
+embeds and spawns it under `nonos-capsule-driver-cdc-acm` wherever the
+inventory sees a USB host, after the hub walker. Its trust set is in
+`nonos-data/trust/capsules`; `microkernel-full-gui` does not name it, so no
+shipped image carries it.
 
 ## Role
 

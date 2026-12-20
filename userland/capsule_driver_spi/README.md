@@ -1,10 +1,10 @@
 # capsule_driver_spi
 
-Status: wired, not yet signed. The kernel mirror
-(`src/hardware/spi_capsule`) embeds and spawns it under
-`nonos-capsule-driver-spi`, after the I2C host. It has no owner certificate
-yet, so no image carries it until the project signs it. Its endpoint is held
-to `driver.spi_hid0`, the HID-over-SPI driver above it, alone.
+Status: wired and signed. The kernel mirror (`src/hardware/spi_capsule`)
+embeds and spawns it under `nonos-capsule-driver-spi`, after the I2C host.
+Its trust set is in `nonos-data/trust/capsules`; `microkernel-full-gui` does
+not name it, so no shipped image carries it. Its endpoint is held to
+`driver.spi_hid0`, the HID-over-SPI driver above it, alone.
 
 ## Role
 

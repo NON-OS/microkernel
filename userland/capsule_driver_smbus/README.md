@@ -1,11 +1,12 @@
 # capsule_driver_smbus
 
-Status: wired, not yet signed. The kernel mirror (`src/hardware/smbus_capsule`)
+Status: wired and signed. The kernel mirror (`src/hardware/smbus_capsule`)
 embeds and spawns it under `nonos-capsule-driver-smbus` (the
 `microkernel-driver-smbus` build) when the inventory sees `SerialSmbus`, an
 Intel function of class 0Ch subclass 05h. `driver.smbus0` is held to the
-kernel alone until a driver above it needs the bus. It has no owner
-certificate yet, so no image carries it until the project signs it.
+kernel alone until a driver above it needs the bus. Its trust set is in
+`nonos-data/trust/capsules`, and the Standard image carries it
+(`microkernel-full-gui`).
 
 ## Role
 
