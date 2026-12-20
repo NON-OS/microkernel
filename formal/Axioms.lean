@@ -429,3 +429,7 @@ import Formal
 #print axioms Formal.Nox.DrawEpoch.read_is_start
 #print axioms Formal.Nox.DrawEpoch.writes_ep
 #print axioms Formal.Nox.DrawEpoch.read_later
+#print axioms Formal.Cores.one_inside
+#print axioms Formal.Cores.serial
+#print axioms Formal.Cores.serial_inside
+#print axioms Formal.Cores.can_step

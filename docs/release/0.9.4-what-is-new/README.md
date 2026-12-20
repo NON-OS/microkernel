@@ -61,5 +61,5 @@ flowchart LR
 
 | Page | What it covers |
 |---|---|
-| [Formal and proofs](formal-and-proofs.md) | extraction to Lean, the capability core refinement, 429 theorems, STARK attestation |
+| [Formal and proofs](formal-and-proofs.md) | extraction to Lean, the capability core refinement, 433 theorems, STARK attestation |
 | [Security, build and release](security-build-release.md) | the attack suite, CI gates, supply chain, reproducible builds, the seal |
