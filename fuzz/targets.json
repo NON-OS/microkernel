@@ -313,6 +313,10 @@
       "target": "bt_wire"
     },
     {
+      "crate": "userland/nonos_bt_hogp",
+      "target": "report_map"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },

@@ -2400,6 +2400,7 @@
  },
  "userland/bt_usb_proofs": {
   "exclude": [
+   "userland/nonos_bt_hogp/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -3357,7 +3358,8 @@
  },
  "userland/capsule_driver_bt_usb": {
   "exclude": [
-   "userland/hid_decode/fuzz"
+   "userland/hid_decode/fuzz",
+   "userland/nonos_bt_hogp/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11268,7 +11270,9 @@
   "signed": []
  },
  "userland/nonos_bt_hogp_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_bt_hogp/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_bt_hogp",
