@@ -66,6 +66,11 @@ class PkgDrive(unittest.TestCase):
         self.assertEqual(pkg_drive.iommu("p.img", asked="amd"), "amd")
         self.assertEqual(pkg_drive.iommu(asked="amd"), "amd")
 
+    def test_the_local_test_chain_brings_an_iommu_for_its_network_card(self):
+        self.assertEqual(pkg_drive.iommu(dev_chain=8545), "intel")
+        self.assertEqual(pkg_drive.iommu(dev_chain=8545, asked="amd"), "amd")
+        self.assertIsNone(pkg_drive.iommu(dev_chain=None))
+
     def test_the_drive_device_goes_through_the_iommu(self):
         from nonos_qemu import iommu
         words = ["-machine", "q35", *pkg_drive.args(image(self.d, "p.img", 1))]

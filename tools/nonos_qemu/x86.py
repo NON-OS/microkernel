@@ -113,7 +113,7 @@ def _run(a, target_dir, size, qmp, delayed=None):
            *pkg_drive.args(a.package_drive, a.model_drive),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]
-    unit = pkg_drive.iommu(a.package_drive, a.model_drive, lane.swaps.get("iommu"))
+    unit = pkg_drive.iommu(a.package_drive, a.model_drive, lane.swaps.get("iommu"), a.dev_chain)
     print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), unit)), flush=True)
     try:
         return launch(cmd, a.serial, a.timeout if to_file else 0, a.expect, delayed)
