@@ -27,7 +27,7 @@ TPM under the label `blockfs.data.v1`; the kernel can also key it with a
 passphrase, but no capsule asks for that in this release. On a live stick the
 volume is held in RAM under a key drawn for that boot and is gone at power off.
 Explained in [Device secrets and
-keys](../security/device-secrets-and-keys.md#the-data-volume). Code:
+keys](../security/device-secrets-and-keys-storage.md#the-data-volume). Code:
 `src/fs/blockfs_volume/open_machine.rs`, `src/fs/blockfs_volume/session.rs`.
 
 ## Development image
@@ -56,7 +56,7 @@ under a policy the release approves over PCR 9 and this machine PCRs 0, 4 and
 7. It is never stored; a firmware or loader change gives a new one, while a
 kernel update the release approved keeps it. In this release only `app.prove`
 holds the `DeviceSecret` capability that receives it. Explained in [Device
-secrets and keys](../security/device-secrets-and-keys.md#the-device-secret).
+secrets and keys](../security/device-secrets-and-keys-sealing.md#the-device-secret).
 Code: `src/security/tpm/device_secret/mod.rs`.
 
 ## Directmap
@@ -73,7 +73,7 @@ One plain sector at LBA 245,760, with the magic `NONOSDP1`, that names the data
 volume range and up to 30 files to import. The kernel checks every range in it
 against the disk and against each other before it uses any; a live stick plan
 names no volume. Explained in [Storage
-drivers](../drivers/storage/README.md#the-disk-layout). Code:
+drivers](../drivers/storage/README-disks.md#the-disk-layout). Code:
 `src/fs/blockfs_volume/plan_types.rs`.
 
 ## Display scale

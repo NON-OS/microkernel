@@ -16,7 +16,7 @@ The 32-byte root of the capsule attestation tree, written by the
 enrollment of the capsule set by the seal and compiled into the kernel. The spawn gate tries
 every capsule trailer against it first, then against any developer roots
 enrolled on this machine. Explained in [STARK
-attestation](../security/stark-attestation.md#three-trees). Code:
+attestation](../security/stark-attestation-trailers.md#three-trees). Code:
 `src/security/capsule_attest/policy_root.rs`,
 `src/security/capsule_attest/verify.rs`.
 

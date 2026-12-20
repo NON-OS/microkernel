@@ -10,7 +10,7 @@ ECDSA P-256. The kernel checks its loader slot under that root and the epoch
 against the TPM rollback floor; with no TPM log to replay, it hashes the
 loader file it was handed instead and checks the epoch against a floor of 0.
 Explained in [Measured boot and the
-TPM](../security/measured-boot-and-tpm.md#the-kernel-checks-its-loader). Code:
+TPM](../security/measured-boot-and-tpm-loader-check.md#the-kernel-checks-its-loader). Code:
 `nonos-boot-measure/src/record/mod.rs`,
 `nonos-boot-measure/src/gate/verdict.rs`.
 
