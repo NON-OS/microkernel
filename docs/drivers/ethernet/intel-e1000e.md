@@ -1,6 +1,6 @@
 # Intel e1000e (82574, 82583, I217, I218, I219)
 
-The e1000e [capsule](../../overview/glossary-boot-root-record.md#capsule) is written and host-tested but built into no image in 0.9.2. The e1000 driver in the image is on the [Intel Ethernet](intel.md) page.
+Since 27 October 2026 the Standard image carries it ([`Cargo.toml:1283`](../../../Cargo.toml#L1283 "nonos-capsule-driver-e1000e")), started only when the PCI inventory finds one of its ids, and the Air-Gapped image drops it ([`tools/nix/config.nix:55`](../../../tools/nix/config.nix#L55 "nonos-capsule-driver-e1000e")). The e1000 driver for the older 8254x family is on the [Intel Ethernet](intel.md) page.
 
 ## Device ids
 
@@ -26,11 +26,13 @@ The capsule has the same link protocol and the same polled, interrupt-free desig
 
 Since 27 October 2026 it serves operation 6, `OP_RX_BATCH`, as e1000, igc and virtio-net do: the empty probe is answered with an empty batch, every waiting frame comes in one numbered reply of at most 24 frames and 64 KiB, errored slots are given back and left out, and a batch asked for again by the same number is sent again rather than lost (`userland/capsule_driver_e1000e/src/server/handlers/rx_batch.rs`, `handle`; [`userland/capsule_driver_e1000e/src/queue/rx_batch.rs:37`](../../../userland/capsule_driver_e1000e/src/queue/rx_batch.rs#L37 "take_batch"), `take_batch`). The register snapshot stays at operation 7 (`userland/capsule_driver_e1000e/src/protocol/ops.rs`, `OP_STATS`). `e1000e_proofs` reads its replies with the `batch_served` and `batch_frames` of `net.core`, mounted unmodified ([`userland/e1000e_proofs/src/tests/net_reader.rs`](../../../userland/e1000e_proofs/src/tests/net_reader.rs)).
 
-## Why it is not in 0.9.2
+## How it is wired
 
-- The build does not include its makefile, whose `CAPSULE_SLUG` is `driver-e1000e`; a comment in it says wiring it into the kernel and the stack is a separate step ([`userland/capsule_driver_e1000e/Capsule.mk:9-12`](../../../userland/capsule_driver_e1000e/Capsule.mk#L9-L12 "CAPSULE_SLUG"), `CAPSULE_SLUG`). The Ethernet makefiles the build includes are those of virtio-net, e1000, RTL8139 and RTL8169 ([`mk/20-build.mk:794-804`](../../../mk/20-build.mk#L794-L804 "capsule_driver_e1000"), `capsule_driver_e1000`).
-- The [kernel mirror](../../overview/glossary-hardware-broker.md#kernel-mirror) it names, `src/hardware/e1000e_capsule`, does not exist in the tree ([`userland/capsule_driver_e1000e/Capsule.mk:29`](../../../userland/capsule_driver_e1000e/Capsule.mk#L29 "CAPSULE_KERNEL_MIRROR"), `CAPSULE_KERNEL_MIRROR`), so the kernel cannot start it.
-- The kernel holds no endpoint for it, and `net.core` does not look it up (`userland/capsule_net_core/src/setup/candidates.rs:25-38`, `WIRED_NICS`).
+In 0.9.2 the build left it out and the kernel could not start it. Since then:
+
+- The build includes its makefile, whose handle is `driver.e1000e_0` ([`mk/20-build.mk:796`](../../../mk/20-build.mk#L796 "capsule_driver_e1000e"), [`userland/capsule_driver_e1000e/Capsule.mk:10`](../../../userland/capsule_driver_e1000e/Capsule.mk#L10 "CAPSULE_HANDLE")).
+- The kernel mirror `src/hardware/e1000e_capsule` starts it ([`src/userspace/init/spawn_plan/drivers_nic/intel_pcie.rs:26`](../../../src/userspace/init/spawn_plan/drivers_nic/intel_pcie.rs#L26 "spawn_e1000e"), `spawn_e1000e`), and the broker scope row gives it the Intel ids it takes ([`src/hardware/broker/scope_table.rs:22`](../../../src/hardware/broker/scope_table.rs#L22 "driver.e1000e_0")).
+- `net.core` binds it as a wired card ([`src/services/registry/nics.rs:48`](../../../src/services/registry/nics.rs#L48 "driver.e1000e_0")).
 
 ## Tests
 

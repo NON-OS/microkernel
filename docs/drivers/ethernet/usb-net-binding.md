@@ -1,6 +1,6 @@
 # What each USB network capsule binds
 
-The four USB network [capsules](../../overview/glossary-boot-root-record.md#capsule) each take one kind of device; none runs in 0.9.2, for the reasons on the [USB networking](usb-net.md) page. The `BINDING.md` of each capsule gives its steps in full.
+The four USB network [capsules](../../overview/glossary-boot-root-record.md#capsule) each take one kind of device; the [USB networking](usb-net.md) page says which images carry them and what is booted. The `BINDING.md` of each capsule gives its steps in full.
 
 | Capsule | Service and port | Binds |
 |---|---|---|

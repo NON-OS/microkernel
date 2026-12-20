@@ -6,7 +6,7 @@ NONOS has five Wi-Fi [driver capsules](../../overview/glossary-dma-pool.md#drive
 
 Each Wi-Fi driver is a [capsule](../../overview/glossary-boot-root-record.md#capsule): a signed ring 3 program that reaches its card only through grants from the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker).
 
-| Chip | PCI vendor:device | Capsule | State in 0.9.2 | Page |
+| Chip | PCI vendor:device | Capsule | State | Page |
 |---|---|---|---|---|
 | Realtek RTL8821CE | 10ec:b821, 10ec:c821 | `driver.rtl8821ce0` | Works: see the hardware report below the table | [rtl8821ce.md](rtl8821ce.md) |
 | Realtek RTL8822CE | 10ec:c822, 10ec:c82f | `driver.rtl8822ce0` | Partial: host-proven only, never run on the card; 2.4 GHz, no IQK | [rtl8822ce.md](rtl8822ce.md) |

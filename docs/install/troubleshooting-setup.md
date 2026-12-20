@@ -7,7 +7,7 @@ boots from an installed disk, what each one means, and what to do about it.
 
 | Message | Meaning and what to do |
 |---|---|
-| `No Wi-Fi driver is running: none for this chip yet, or it did not start.` | no driver answers for this card; Settings names the chip. The screen also suggests a USB Wi-Fi adapter, but NONOS 0.9.2 has no USB Wi-Fi driver. Read from the code, a wired card on real hardware gets no address in this release either ([the receive fault](../drivers/ethernet/README.md#the-receive-fault)) |
+| `No Wi-Fi driver is running: none for this chip yet, or it did not start.` | no driver answers for this card; Settings names the chip. The screen also suggests a USB Wi-Fi adapter, but NONOS has no USB Wi-Fi driver: every Wi-Fi driver is for a PCI card ([Audio; Wi-Fi](../hardware/matrix-audio-wifi.md)). A wired card that got no address in 0.9.2 gets one on QEMU since 0.9.3, and has not been booted on real hardware ([the receive fault](../drivers/ethernet/README.md#the-receive-fault)) |
 | `card not supported yet; use Ethernet or USB Wi-Fi` | the iwlwifi driver took the card but has no air path for it. A wired card does not help on real hardware in this release, for the reason in the row above |
 | `firmware stopped:` and a step | the RTL8821CE firmware load stopped at that step; report it with the log |
 | `This boot runs no network: the boot menu chose it.` | Safe Mode or Air-Gapped; boot Standard for a network |

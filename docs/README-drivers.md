@@ -60,4 +60,4 @@ Part of [NONOS documentation](README.md).
 - [Realtek Ethernet](drivers/ethernet/realtek.md): the RTL8139 and RTL8169
   family drivers.
 - [USB networking](drivers/ethernet/usb-net.md): five USB network drivers, and
-  why none of them runs in 0.9.2.
+  which images carry them.
