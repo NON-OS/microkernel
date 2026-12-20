@@ -79,7 +79,9 @@ macro_rules! wide_class {
             q5_0: super::x86_q5::q5_0_row,
             q4_k: super::x86_wide_k::q4_k_row,
             q6_k: super::x86_wide_q6::q6_k_row,
-            k4: Some([super::x86_wide_k::q4_k_four, super::x86_wide_q6::q6_k_four]),
+            // Four rows at a time decoded slower than one on Zen 4, by
+            // tide-run; only the AMX class, which gained, takes them.
+            k4: None,
             dot8: super::x86_avx2::dot8,
             widen: super::x86_avx2::widen,
             gate: super::x86_gate::gate,
