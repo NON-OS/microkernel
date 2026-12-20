@@ -139,8 +139,8 @@ leaves `/`, whose create fails the same way. The pack goes under
   followed
   ([`runner.c:45`](../userland/nonos_llvm/cc/runner.c#L45 "lstat")), not
   `nftw`, which in musl descends no more levels than its descriptor limit
-  and so leaves a deeper tree; by `remove_dir_all` in Rust
-  ([`runner.rs:54`](../userland/nonos_rustc/drive/runner.rs#L54 "remove_dir_all"));
+  and so leaves a deeper tree; by path in Rust
+  ([`tree.rs:17`](../userland/nonos_rustc/drive/tree.rs#L17 "remove"));
   a removal that fails prints `the run directory was not removed` and exits
   2. `<run>` holds no tool tree, so the gate admits it
   ([`tool_tree.rs:78`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L78 "holds_tool_tree")).
@@ -160,7 +160,7 @@ leaves `/`, whose create fails the same way. The pack goes under
 - Built, on the build machine: the runner of each tool with two steps of
   its own and a pack of one file
   ([`nonos_llvm/runner_build.py`](../tools/nonos_llvm/runner_build.py#L77 "Harness"),
-  [`nonos_rustc/runner_build.py`](../tools/nonos_rustc/runner_build.py#L62 "Harness"),
+  [`nonos_rustc/runner_build.py`](../tools/nonos_rustc/runner_build.py#L64 "Harness"),
   `runner.rs` and `counts.rs` mounted by path).
   [`nonos_llvm/test_runner.py`](../tools/nonos_llvm/test_runner.py#L19 "Runner")
   (seven tests) and

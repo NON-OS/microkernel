@@ -17,7 +17,7 @@ use std::process::ExitCode;
 
 use crate::config::Config;
 use crate::counts::Counts;
-use crate::{pack, steps};
+use crate::{pack, steps, tree};
 
 fn say(line: &str) {
     let mut out = std::io::stdout().lock();
@@ -51,7 +51,7 @@ fn make_run() -> Result<PathBuf, String> {
 
 /// The run removed whole; `code` when it went, else 2 with the reason.
 fn end_run(run: &Path, code: ExitCode) -> ExitCode {
-    match std::fs::remove_dir_all(run) {
+    match tree::remove(run) {
         Ok(()) => code,
         Err(e) => {
             say(&format!("rustc-test: the run directory was not removed: {e}"));

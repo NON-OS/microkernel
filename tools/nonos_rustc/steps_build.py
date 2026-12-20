@@ -2,13 +2,13 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """rustc-test (userland/nonos_rustc/drive) with its own steps.rs and run.rs,
-built on the build machine for test_steps_child.py: runner.rs and counts.rs
-with them, and a pack, a Config, rustc, cargo, the ELF check and the vendor
-check of its own. A link and the fake cargo each put, in place of the
+built on the build machine for test_steps_child.py: runner.rs, counts.rs and
+tree.rs with them, and a pack, a Config, rustc, cargo, the ELF check and the
+vendor check of its own. A link and the fake cargo each put, in place of the
 program, a shell script that prints where it runs (child/<k>), what that
 directory holds and the files below work/ there. FAKE_TAKEN makes
-<run>/child/3 before the step that runs there; FAKE_BARE leaves the
-fixture out of the pack."""
+<run>/child/3 before the step that runs there; FAKE_BARE leaves the fixture
+out of the pack."""
 
 import subprocess
 from pathlib import Path
@@ -20,6 +20,8 @@ CRATE = r"""#[path = "DRIVE/runner.rs"]
 mod runner;
 #[path = "DRIVE/counts.rs"]
 mod counts;
+#[path = "DRIVE/tree.rs"]
+mod tree;
 #[path = "DRIVE/steps.rs"]
 mod steps;
 #[path = "DRIVE/run.rs"]

@@ -34,7 +34,7 @@ class Ends(Harness, unittest.TestCase):
             rc, out = self.run_in(parent, work=str(Path(parent) / "run"), move=moved)
             self.assertEqual(rc, 2, out)
             self.assertIn("SUMMARY total 2 pass 2 fail 0", out)
-            self.assertIn("rustc-test: the run directory was not removed: No such file or directory", out)
+            self.assertIn(f"rustc-test: the run directory was not removed: {parent}/run: No such file", out)
             self.assertEqual(os.listdir(parent), ["moved"])
 
     def test_the_removal_never_follows_a_link(self):

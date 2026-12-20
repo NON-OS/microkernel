@@ -41,6 +41,7 @@ mod run;
 mod runner;
 mod steps;
 mod streams;
+mod tree;
 mod unpack;
 mod vendor;
 
