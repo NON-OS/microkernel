@@ -11,7 +11,7 @@ Intel HD Audio playback only (one 48 kHz 16-bit stereo stream), held to audio.se
 - **medium** `controller/codec/path.rs:92`: the codec path search has no work budget; a dense or broken widget graph from codec firmware can cost billions of steps at bring-up. -> wave 4
 - **medium** `controller/codec/program.rs:170`: input-amp verbs alias for connection index 16 and up, which can mute the chosen path or unmute another input, such as mic loopback to the speakers. -> wave 4
 - **medium** `controller/verb.rs:102`: verb waits busy-spin for 100 ms, and the jack poll keeps sending verbs to a dead codec forever. -> wave 4
-- **medium** `userland/capsule_driver_hda/README.md:225`: no capture and no hardware volume; capture will need a consent gate and an indicator that do not exist. -> wave 4
+- **medium** [`userland/capsule_driver_hda/docs/release.md:55`](../../../../userland/capsule_driver_hda/docs/release.md#L55 "capture"): no capture and no hardware volume; capture will need a consent gate and an indicator that do not exist. -> wave 4
 - **medium** `userland/hda_proofs/src/lib.rs:32`: setup and teardown order, server handlers, refill and hostile codec graphs are untested. -> D8 in part
 - low: `controller/reset.rs:117` stop_engines ignores whether inherited engines stopped; `server/runner/refill.rs:81` 76 unsafe uses, 2 SAFETY comments, DMA as raw u64; `setup/sequence.rs:79` 23 files over 75 lines.
 

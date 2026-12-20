@@ -3,7 +3,7 @@
 The kernel check of the bootloader that started it, as a `no_std` crate the
 kernel links. It also lends the bootloader its TCG log reader and the enroll
 tool its Authenticode digest, so all three read the same bytes the same way.
-The check is described on [the STARK layer page](../docs/security/stark-attestation.md#the-loader-checked-by-the-kernel)
+The check is described on [the STARK layer page](../docs/security/stark-attestation-checks.md#the-loader-checked-by-the-kernel)
 and the TPM side on [the TPM page](../docs/security/measured-boot-and-tpm.md).
 
 ## What is in it

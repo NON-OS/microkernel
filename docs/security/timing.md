@@ -48,6 +48,6 @@ on aarch64 takes a barrier between processes.
 - **Measurement.** No statistical timing test of the constant-time code runs
   in CI.
 
-The [M9 plan](../roadmap/formal-depth.md#m9-timing-channels-and-wcet) gives
+The [M9 plan](../roadmap/formal-depth-trust-path.md#m9-timing-channels-and-wcet) gives
 the order: step bounds after the whole-core refinement, then time protection
 following the hardware and software contract approach.
