@@ -35,6 +35,11 @@ carries or reading its records.
   `ocaml-test resume` goes on after a batch or after a case that ended
   the process, which it records as a `CRASH`. Records go to a descriptor
   of their own (`records.h`).
+- After each case the runner waits up to a second for the domains it
+  joined to count themselves out, then writes a `LEFT` record naming the
+  case and the domains still running besides the main one (`ocaml.h`):
+  every case shares one runtime and its 16 domains, so a domain left
+  running takes a place from every case after it.
 - `case.h` runs a case as ocamltest runs a test program: the standard
   input an empty file, the standard output and error both in
   `/tmp/ocaml-test/ocaml-test.out`, read back after it. It passes when it

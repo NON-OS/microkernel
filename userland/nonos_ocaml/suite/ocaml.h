@@ -16,6 +16,9 @@
 #include <caml/alloc.h>
 #include <caml/callback.h>
 #include <caml/mlvalues.h>
+#include <caml/signals.h>
+#include <stdatomic.h>
+#include <unistd.h>
 
 #define DOMAINS "d=16"
 
@@ -33,4 +36,27 @@ static int ocaml_case(int i)
 {
 	value r = caml_callback_exn(*caml_named_value("ocaml_test_run"), Val_int(i));
 	return Is_exception_result(r) ? -1 : Int_val(r);
+}
+
+/* The count of domains of the runtime that run, the main one among them
+ * (runtime/domain.c), exported by the runtime but declared only for its
+ * own build. */
+CAMLextern atomic_uintnat caml_num_domains_running;
+
+/* The domains still running besides the main one after a case, so a record
+ * names the case that leaves one behind: every case shares one runtime and
+ * its DOMAINS, so a domain left running takes a place from each case after.
+ * A domain a case joined counts itself out as the last step of its end,
+ * after its joiner went on, so the count is read for up to a second, with
+ * the runtime lock let go, before what is left is told. */
+static unsigned long ocaml_domains_left(void)
+{
+	uintnat n = atomic_load(&caml_num_domains_running);
+	for (int tries = 0; n > 1 && tries < 100; tries++) {
+		caml_enter_blocking_section();
+		usleep(10000);
+		caml_leave_blocking_section();
+		n = atomic_load(&caml_num_domains_running);
+	}
+	return n > 1 ? (unsigned long)(n - 1) : 0;
 }

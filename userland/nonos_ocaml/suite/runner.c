@@ -120,6 +120,8 @@ int main(int argc, char **argv)
 		counts[v == V_PASS ? C_PASS : C_FAIL]++;
 		if (v == V_PASS) record("PASS %s\n", cases[i].name);
 		else record("FAIL %s (%s)\n", cases[i].name, why);
+		unsigned long left = ocaml_domains_left();
+		if (left) record("LEFT %s (domains running besides the main one: %lu)\n", cases[i].name, left);
 	}
 	return say_summary();
 }
