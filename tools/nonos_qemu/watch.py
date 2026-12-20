@@ -68,6 +68,12 @@ def watch(proc, serial, timeout, expect, previous=None, capture=None):
         if expect and not pending:
             if capture is None:
                 return 0
+            if not waiting_to_capture:
+                try:
+                    capture.tick()
+                except (OSError, ValueError) as error:
+                    print(f"cannot change the link: {error}")
+                    return 1
             if waiting_to_capture:
                 if time.monotonic() > deadline:
                     break
@@ -83,5 +89,8 @@ def watch(proc, serial, timeout, expect, previous=None, capture=None):
         return 1
     if proc.poll() is not None:
         print(f"QEMU stopped (exit {proc.returncode}) before the boot finished")
+        return 1
+    if capture is not None and not capture.complete():
+        print("the capture ended before every link change was made")
         return 1
     return 0

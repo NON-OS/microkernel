@@ -35,7 +35,7 @@ def run(a, target_dir, size):
         return _run(a, target_dir, size, os.path.join(target_dir, "qmp.sock"))
     with TemporaryDirectory(prefix="nc-") as path:
         qmp = os.path.join(path, "qmp.sock")
-        return _run(a, target_dir, size, qmp, Capture(qmp, a.capture, a.capture_seconds))
+        return _run(a, target_dir, size, qmp, Capture(qmp, a.capture, a.capture_seconds, a.link_events))
 
 
 def _run(a, target_dir, size, qmp, delayed=None):
