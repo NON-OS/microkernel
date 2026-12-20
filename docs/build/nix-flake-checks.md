@@ -4,7 +4,7 @@ Every check the flake builds, how to run them one at a time or all together, and
 
 ## Checks
 
-`nix flake check` builds every check for the host. Each check is its own derivation, cached until its inputs change, so a failure names itself (`checks.nix`, [`tools/nix/checks.nix:1-3`](../../tools/nix/checks.nix#L1-L3 "check")). The set is the union of five groups (`proofChecks`, [`tools/nix/checks.nix:171`](../../tools/nix/checks.nix#L171 "proofChecks")):
+`nix flake check` builds every check for the host. Each check is its own derivation, cached until its inputs change, so a failure names itself (`checks.nix`, [`tools/nix/checks.nix:1-3`](../../tools/nix/checks.nix#L1-L3 "check")). The set is the union of five groups (`proofChecks`, [`tools/nix/checks.nix:172`](../../tools/nix/checks.nix#L172 "proofChecks")):
 
 | group | names | what each one does |
 |---|---|---|

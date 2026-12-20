@@ -63,7 +63,7 @@ Both a tap and a clickpad press post button 1 (`publish_touch`,
 [`userland/capsule_driver_i2c_hid/src/input/publish_touch.rs:29-46`](../../../userland/capsule_driver_i2c_hid/src/input/publish_touch.rs#L29-L46 "publish_touch")). In touchpad
 mode there is no right click, no three-finger gesture and no pinch. Natural
 scrolling is a constant in the source, off, and not a setting (`NATURAL_SCROLL`,
-[`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:53`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L53 "NATURAL_SCROLL")).
+[`userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs:56`](../../../userland/capsule_driver_i2c_hid/src/input/gesture/tuning.rs#L56 "NATURAL_SCROLL")).
 
 ## See also
 

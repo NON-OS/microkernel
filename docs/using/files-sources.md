@@ -19,7 +19,7 @@ The code behind each section, at the commit in the footer.
   - Which app opens which extension: `TABLE` in [`userland/capsule_file_manager/src/fm/open_with_table.rs:45-61`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L45-L61 "TABLE").
   - The preview when no app starts: `open_selected` in [`userland/capsule_file_manager/src/fm/event_open.rs:26-48`](../../userland/capsule_file_manager/src/fm/event_open.rs#L26-L48 "open_selected").
 - Working with files
-  - The key list, closed by any key: `KEYS` in [`userland/capsule_file_manager/src/fm/help.rs:27`](../../userland/capsule_file_manager/src/fm/help.rs#L27 "KEYS"), and `on_key` in [`userland/capsule_file_manager/src/fm/help.rs:64`](../../userland/capsule_file_manager/src/fm/help.rs#L64 "on_key").
+  - The key list, closed by any key: `KEYS` in [`userland/capsule_file_manager/src/fm/help.rs:39`](../../userland/capsule_file_manager/src/fm/help.rs#L39 "KEYS"), and `on_key` in [`userland/capsule_file_manager/src/fm/help.rs:86`](../../userland/capsule_file_manager/src/fm/help.rs#L86 "on_key").
   - Content search skips files over 1 MiB and binary files: `SEARCH_MAX_FILE_BYTES` in [`userland/capsule_vfs/src/store/fdtable/search.rs:24`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L24 "SEARCH_MAX_FILE_BYTES"), applied in [`userland/capsule_vfs/src/store/fdtable/search.rs:24-28`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L24-L28 "SEARCH_MAX_FILE_BYTES").
 - Limits of the file store
   - 2048 names and 64 MiB for one file: `MAX_FILES` and `MAX_FILE_BYTES` in [`userland/capsule_vfs/src/store/fdtable/types.rs:26-31`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L26-L31 "MAX_FILE_BYTES").

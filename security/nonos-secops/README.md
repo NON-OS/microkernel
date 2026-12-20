@@ -44,7 +44,7 @@ bash security/tests/run.sh 50000
 nix build .#checks.x86_64-linux.attest-battery
 ```
 
-The script runs the battery, checks that the JSON report says `"held":true`, then fuzzes ([`run.sh:16`](../tests/run.sh#L16 "nonos-attack")). Nix runs it as `attest-battery` ([`tools/nix/checks.nix:213`](../../tools/nix/checks.nix#L213 "attest-battery")). The crate holds no `#[test]` functions. Not run here on 2026-12-14: the offline registry lacks `clap`, which `embed-trailer` needs.
+The script runs the battery, checks that the JSON report says `"held":true`, then fuzzes ([`run.sh:16`](../tests/run.sh#L16 "nonos-attack")). Nix runs it as `attest-battery` ([`tools/nix/checks.nix:214`](../../tools/nix/checks.nix#L214 "attest-battery")). The crate holds no `#[test]` functions. Not run here on 2026-12-14: the offline registry lacks `clap`, which `embed-trailer` needs.
 
 ## Limits
 

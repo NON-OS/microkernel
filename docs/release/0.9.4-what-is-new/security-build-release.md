@@ -40,8 +40,8 @@ flowchart LR
 ### Gates and CI
 
 - **The release gate for one commit.** `tools/kvm-host/gate.sh <commit>` runs the static checks, `make dev-image`, `make selftest` and the city image booted under KVM with screendumps at 1920x1080 and 3840x2160, each with its own log; it exits 0 only when every step passed, and stops when the disk holding the checkout has less than 70 GB free. [`tools/kvm-host/gate.sh:14`](../../../tools/kvm-host/gate.sh#L14 "selftest"), [`tools/kvm-host/gate.sh:33`](../../../tools/kvm-host/gate.sh#L33 "min_free_gb")
-- **Local checks before review.** `nonos-ci/local-checks.sh` refuses an added `todo!`, `unimplemented!`, `sorry` or `admit`, an unsafe block without a SAFETY reason in a touched file, a lock that names another STARKs commit than `flake.lock`, and a stale extraction; it changes nothing. [`nonos-ci/local-checks.sh:33`](../../../nonos-ci/local-checks.sh#L33 "stubs")
-- **The STARKs red team on a pin change.** A unit that moves the `starks` input runs `tools/starks-redteam`: every bit flip of the pinned proof, the forgery families, verifier fuzz, forged transactions on a local chain and the four-verifier cross-test (PF-2, PF-3). [`nonos-ci/local-checks.sh:83`](../../../nonos-ci/local-checks.sh#L83 "redteam"), [`tools/starks-redteam:88`](../../../tools/starks-redteam#L88 "main")
+- **Local checks before review.** `nonos-ci/local-checks.sh` refuses an added `todo!`, `unimplemented!`, `sorry` or `admit`, an unsafe block without a SAFETY reason in a touched file, a lock that names another STARKs commit than `flake.lock`, and a stale extraction; it changes nothing. [`nonos-ci/local-checks.sh:34`](../../../nonos-ci/local-checks.sh#L34 "stubs")
+- **The STARKs red team on a pin change.** A unit that moves the `starks` input runs `tools/starks-redteam`: every bit flip of the pinned proof, the forgery families, verifier fuzz, forged transactions on a local chain and the four-verifier cross-test (PF-2, PF-3). [`nonos-ci/local-checks.sh:85`](../../../nonos-ci/local-checks.sh#L85 "redteam"), [`tools/starks-redteam:88`](../../../tools/starks-redteam#L88 "main")
 - **CI on one machine, and a landing lane.** `ci-local.sh` runs the local checks, then every Linux job of the workflow files; `land.sh` pushes a unit to main only as a plain fast-forward of the main it was gated on, rebasing and gating again when main moved. [`nonos-ci/ci-local.sh:8`](../../../nonos-ci/ci-local.sh#L8 "ci"), [`nonos-ci/land.sh:6`](../../../nonos-ci/land.sh#L6 "main")
 
 ### Attack suite and nonos-selftest
@@ -79,7 +79,7 @@ flowchart LR
 
 ## Changed
 
-- `deny.toml` is read by `nonos-verify supply-chain` and allows the shielded-pool repository as a second git source. [`deny.toml:20`](../../../deny.toml#L20 "yanked")
+- `deny.toml` is read by `nonos-verify supply-chain` and allows the shielded-pool repository as a second git source. [`deny.toml:23`](../../../deny.toml#L23 "yanked")
 - Policy tools sign P-256 deterministically (RFC 6979). [`tools/nonos_release_tests/test_p256.py:16`](../../../tools/nonos_release_tests/test_p256.py#L16 "RFC")
 
 ## Status and limits

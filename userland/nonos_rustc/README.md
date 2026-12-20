@@ -47,7 +47,7 @@ and the vendored crates as fixed outputs (`tools/nix/capsules.nix`).
 rustc is not hosted on the std of NONOS (a triple `x86_64-unknown-nonos`)
 because LLVM, which rustc holds, is C++ on a C library, and the two cannot
 share one thread pointer: std of NONOS sets the FS base of each of its
-threads itself (`toolchain/nonos-std/sys/thread_local_key/nonos.rs:42`)
+threads itself ([`toolchain/nonos-std/sys/thread_local_key/nonos.rs:42`](../../toolchain/nonos-std/sys/thread_local_key/nonos.rs#L42 "set_tls_base"))
 and so does the C library (`userland/nonos_musl/overlay/src/nonos/sys.c:640`),
 and a thread std starts has no thread of the C library under it, so the
 first `malloc` or `errno` of LLVM on it reads a stranger. On the musl

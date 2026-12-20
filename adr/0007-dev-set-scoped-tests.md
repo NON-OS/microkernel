@@ -15,7 +15,7 @@ A new `dev_scope.py` in `tools/nonos_seal` holds:
 
 ## Host tests
 
-`scripts/check_seal_dev_refusal.py` is unchanged and must still pass its 7 cases and 3 mutants: the carried farm keeps the name it refuses. The new tests go in a new `test_dev_scope.py` in [`tools/nonos_dev_image_tests`](../tools/nonos_dev_image_tests), with the seal rig in a second new file, `test_dev_scope_seal.py`, both run by the flake check that runs that directory ([`tools/nix/checks.nix:370`](../tools/nix/checks.nix#L370 "nonos_dev_image_tests")). Each catches the mutant or change named beside it.
+`scripts/check_seal_dev_refusal.py` is unchanged and must still pass its 7 cases and 3 mutants: the carried farm keeps the name it refuses. The new tests go in a new `test_dev_scope.py` in [`tools/nonos_dev_image_tests`](../tools/nonos_dev_image_tests), with the seal rig in a second new file, `test_dev_scope_seal.py`, both run by the flake check that runs that directory ([`tools/nix/checks.nix:374`](../tools/nix/checks.nix#L374 "nonos_dev_image_tests")). Each catches the mutant or change named beside it.
 
 | Test | What it catches |
 |---|---|

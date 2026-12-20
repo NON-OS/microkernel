@@ -53,9 +53,9 @@ is not booted: every answer below is a host test or a prediction.
   variant, the const `LOCAL_SIGN` or a shift by 33. Both run with their self-tests, the plants of
   `tool_start_caps_plants.py` and `cap_audit_local_sign_plants.py`, in
   `nonos-ci/run-static-checks.sh`
-  ([`nonos-ci/run-static-checks.sh:5291`](../nonos-ci/run-static-checks.sh#L5291 "check_tool_start_caps"))
+  ([`nonos-ci/run-static-checks.sh:5297`](../nonos-ci/run-static-checks.sh#L5297 "check_tool_start_caps"))
   and in the flake check `static-abi`
-  ([`tools/nix/checks.nix:409`](../tools/nix/checks.nix#L409 "check_tool_start_caps")).
+  ([`tools/nix/checks.nix:413`](../tools/nix/checks.nix#L413 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit

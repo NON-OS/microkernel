@@ -49,7 +49,7 @@ flowchart LR
 
 - Nine classes: scalar, AVX2, AVX-512BW, AVX-512 VNNI, AMX, NEON, SDOT, SME and wasm simd128; `best` takes the last class the CPU and its OS run. [`userland/tide_engine/src/kernels/class.rs:58`](../../../userland/tide_engine/src/kernels/class.rs#L58 "BUILT"), [`userland/tide_engine/src/kernels/class.rs:98`](../../../userland/tide_engine/src/kernels/class.rs#L98 "best")
 - Every class sums integer products exactly and folds one float term per block in block order, so a SIMD class gives the bits of the scalar one whatever the batch or thread count. [`userland/tide_engine/src/kernels/fold.rs:86`](../../../userland/tide_engine/src/kernels/fold.rs#L86 "q4_k_step")
-- Tile kernels pack a wave batch for 16 rows by 16 activations (vpdpbusd, TDPBSSD, SMOPA); decode row kernels prefetch 24 blocks ahead. [`userland/tide_engine/src/kernels/set.rs:81`](../../../userland/tide_engine/src/kernels/set.rs#L81 "batch")
+- Tile kernels pack a wave batch for 16 rows by 16 activations (vpdpbusd, TDPBSSD, SMOPA); decode row kernels prefetch 24 blocks ahead. [`userland/tide_engine/src/kernels/set.rs:104`](../../../userland/tide_engine/src/kernels/set.rs#L104 "batch")
 
 ### Waves, memory tiers and fitted models
 

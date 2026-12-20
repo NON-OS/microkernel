@@ -43,7 +43,7 @@ pins; that build is the reference the NONOS results are held against.
 Lua is ISO C over the C library, so a Lua program on NONOS makes no call of
 its own: every request goes through a C library function, and from there
 through `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:731`](../../nonos_musl/overlay/src/nonos/sys.c#L731 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:756`](../../nonos_musl/overlay/src/nonos/sys.c#L756 "__nonos_syscall")),
 which answers it from NONOS calls and services or refuses it with a fixed
 errno.
 
@@ -89,7 +89,7 @@ way (`test/rules.h`), and the records of the suite stay the same under it:
   The C library maps `/etc/localtime` shared for `os.date` and `os.time`; refused,
   it keeps UTC.
 - `mremap` answers ENOSYS
-  ([`userland/nonos_musl/overlay/src/nonos/sys.c:631`](../../nonos_musl/overlay/src/nonos/sys.c#L631 "mremap")),
+  ([`userland/nonos_musl/overlay/src/nonos/sys.c:656`](../../nonos_musl/overlay/src/nonos/sys.c#L656 "mremap")),
   and `realloc` copies instead.
 
 `execve` has a case that is a bare ENOSYS as well; the one `execve` of each
