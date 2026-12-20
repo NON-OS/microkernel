@@ -35,6 +35,11 @@ pub fn buf_trans(ddi: u32, e: u32) -> u32 {
 /// DDI_BUF_CTL: enable, translation select (27:24), idle status (7),
 /// DisplayPort port width (3:1: 000 one lane, 001 two, 011 four).
 pub const BUF_ENABLE: u32 = 1 << 31;
+/// The highest DisplayPort swing level with a translation entry. The
+/// recommended DisplayPort entries are 0 to 8, swing 0 to 2 (SKL PRM Vol 12,
+/// May 2016, p181-182), and entry 9 of DDI B, C and D is HDMI and DVI
+/// (SKL PRM Vol 2c part 1, May 2016, p443, DDI_BUF_TRANS).
+pub const MAX_DP_SWING: u8 = 2;
 pub const TRANS_SHIFT: u32 = 24;
 pub const TRANS_MASK: u32 = 0xF << 24;
 pub const BUF_IDLE: u32 = 1 << 7;

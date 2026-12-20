@@ -65,4 +65,8 @@ impl Link for Hostile {
     fn now_us(&self) -> Option<u64> {
         Some(self.waited_us)
     }
+
+    fn max_swing(&self) -> u8 {
+        3
+    }
 }

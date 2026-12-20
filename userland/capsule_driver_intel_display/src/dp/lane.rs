@@ -31,15 +31,27 @@ impl Drive {
     /// The nearest level the standard allows: each at most 3, together
     /// at most 3, pre-emphasis yielding to swing.
     pub fn legal(self) -> Drive {
-        let swing = self.swing.min(3);
+        self.legal_to(3)
+    }
+
+    /// `legal`, with the swing held to `max`, the highest a transmitter
+    /// has an entry for.
+    pub fn legal_to(self, max: u8) -> Drive {
+        let swing = self.swing.min(max.min(3));
         Drive { swing, pre: self.pre.min(3 - swing) }
     }
 
     /// TRAINING_LANEx_SET: swing in 1:0, max swing reached 2, pre-emphasis
     /// in 4:3, max pre-emphasis reached 5.
     pub fn lane_set(self) -> u8 {
-        let d = self.legal();
-        let max_swing = (d.swing == 3) as u8;
+        self.lane_set_to(3)
+    }
+
+    /// `lane_set` for a transmitter whose highest swing is `max`: max swing
+    /// reached at that level, so the sink asks for no more.
+    pub fn lane_set_to(self, max: u8) -> u8 {
+        let d = self.legal_to(max);
+        let max_swing = (d.swing == max.min(3)) as u8;
         let max_pre = (d.swing + d.pre == 3) as u8;
         d.swing | (max_swing << 2) | (d.pre << 3) | (max_pre << 5)
     }

@@ -56,6 +56,9 @@ pub trait Link {
     fn stop(&mut self);
     /// Microseconds on the source's clock, None when it has none.
     fn now_us(&self) -> Option<u64>;
+    /// The highest swing level the transmitter has a drive for, 0 to 3:
+    /// the trainer asks for no more and gives up past it.
+    fn max_swing(&self) -> u8;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

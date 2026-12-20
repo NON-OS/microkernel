@@ -65,4 +65,7 @@ impl Link for Budget<'_> {
     fn now_us(&self) -> Option<u64> {
         self.s.now_us()
     }
+    fn max_swing(&self) -> u8 {
+        self.s.max_swing()
+    }
 }

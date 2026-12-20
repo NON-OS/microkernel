@@ -19,7 +19,7 @@
 
 use super::access::{rmw, Expiry, Until};
 use super::ddi::{buf_ctl, entry, tp_ctl, NORMAL, PATTERN_MASK, TPS1, TPS2, TPS3};
-use super::ddi::{TRANS_MASK, TRANS_SHIFT};
+use super::ddi::{MAX_DP_SWING, TRANS_MASK, TRANS_SHIFT};
 use super::port::Port;
 use crate::dp::lane::Drive;
 use crate::dp::train::{Link, Pattern, TrainError};
@@ -57,5 +57,9 @@ impl Link for Port<'_> {
 
     fn now_us(&self) -> Option<u64> {
         self.clock.now_us()
+    }
+
+    fn max_swing(&self) -> u8 {
+        MAX_DP_SWING
     }
 }
