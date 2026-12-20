@@ -6,8 +6,9 @@ library, and runs as a capsule under its own manifest. An unmodified Linux
 program runs as a guest of the Linux personality, holds no capability at
 all, and has each system call answered by that capsule. Each language
 runtime below is one of these, with its caps fixed in its manifest. The
-counts of every runtime live in one place, the
+counts of every gated runtime live in the
 [0.9.4 application rows](release/0.9.4/os-apps.md); this page names the row.
+Suites booted outside a row are in [runtime suites booted](release/0.9.4/runtimes-booted.md).
 
 ## 11.1 Two ways in
 
@@ -77,9 +78,12 @@ tests are development capsules, never in a release image
 
 - Rust: 502 of 504 std tests pass on a booted image, 0 fail, against 511
   of 512 on Linux (row O-R1, passed). C: libc-test passes 305 of 343 against 316 for musl on
-  Linux, with each gap named in row O-R2.
-- C++, Python, JavaScript, WASM, Zig and Java have no booted upstream suite
+  Linux, with each gap named in row O-R2; a later image, booted on
+  2026-12-16, passes 317 of 345 against 322 on Linux ([runtime suites booted](release/0.9.4/runtimes-booted.md#a-third-image-2026-12-16)).
+- C++, Python, JavaScript, WASM and Java have no booted upstream suite
   run yet; Go has run batches 1 to 3 of 22, the third cut short (row O-R4).
+  Zig `zig-std`, booted on 2026-12-15, ran cases 0 to 314, all passing but
+  2 that hung, and did not finish the run ([runtime suites booted](release/0.9.4/runtimes-booted.md)).
 - No fork: `vfork` and named semaphores are stated refusals in the C
   library, and no signal from another process reaches a native process
   (row O-R2).

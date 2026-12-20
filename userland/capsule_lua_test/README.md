@@ -76,7 +76,8 @@ key authority.
 
 ## Not done yet
 
-- No booted run yet.
+- Booted on 2026-12-15: total 30, pass 27, fail 1, skip 2, the same as
+  Linux ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is built and checked as a file; it was not run.
 - The call probe on the build machine predicts the Linux result for NONOS
   with no call left without a case and three refusals met on the way

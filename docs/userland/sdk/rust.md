@@ -1,6 +1,6 @@
 # Rust
 
-This page is for a developer who writes a Rust program with `std` for NONOS. Such a program is an ordinary `use std::...` crate: the NONOS platform layer in `toolchain/nonos-std` gives `std` its backends, and the start object of `toolchain/nonos-rt` starts it. The `no_std` route of most capsules, `nonos_libc` and `nonos_runtime`, is on [libc and the Rust runtimes](../libc.md). Status: built. The std test suite has a booted run of 498 of 504 tests in [row O-R1](../../release/0.9.4/os-apps.md#runtimes-and-compilers), which is not a pass of the whole suite.
+This page is for a developer who writes a Rust program with `std` for NONOS. Such a program is an ordinary `use std::...` crate: the NONOS platform layer in `toolchain/nonos-std` gives `std` its backends, and the start object of `toolchain/nonos-rt` starts it. The `no_std` route of most capsules, `nonos_libc` and `nonos_runtime`, is on [libc and the Rust runtimes](../libc.md). Status: passed. The std test suite booted 502 of 504 tests with 0 failed, against 511 of 512 on Linux, and [row O-R1](../../release/0.9.4/os-apps.md#runtimes-and-compilers) records it as passed.
 
 ## Build
 

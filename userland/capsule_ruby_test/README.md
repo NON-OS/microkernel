@@ -82,7 +82,11 @@ their own. It holds no device, graphics or key authority.
 
 ## Not done yet
 
-- No build of the program and no booted run yet.
-- The Linux reference has not been written: it needs a ruby of the pinned
-  release built for Linux, which `host.sh` takes.
+- The run booted on 2026-12-15 stopped at case 149 with no `SUMMARY`:
+  pass 97, fail 26, crash 20, skip 6
+  ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
+- The Linux reference, written by `host.sh` with ruby 4.0.9 built for
+  Linux on 2026-12-20, gives total 1716, pass 1532, fail 46, skip 138
+  ([`ruby-test.expected`](../nonos_ruby/test/ruby-test.expected)). No
+  booted run has reached the end to compare with it.
 - The aarch64 program has not been built.

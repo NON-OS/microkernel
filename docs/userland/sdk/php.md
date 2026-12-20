@@ -1,6 +1,6 @@
 # PHP
 
-This page is for a developer who writes PHP for NONOS. PHP 8.4.28 is built as a native NONOS program on the NONOS C library: `php`, the command line program, with its extensions linked in, and `libphp.a`, the embed library; the PHP source is compiled as released, with no patch (`userland/nonos_php`). Status: built. No booted run is recorded.
+This page is for a developer who writes PHP for NONOS. PHP 8.4.28 is built as a native NONOS program on the NONOS C library: `php`, the command line program, with its extensions linked in, and `libphp.a`, the embed library; the PHP source is compiled as released, with no patch (`userland/nonos_php`). Status: built. Booted on 2026-12-15, `php-test` does not start: `No space left on device` as it writes the suite under `/tmp/php-test`, at 8 GB and at 16 GB of memory ([runtime suites booted](../../release/0.9.4/runtimes-booted.md)).
 
 ## Build
 
@@ -31,7 +31,7 @@ PHP is a C program, so every call goes through the C library and `__nonos_syscal
 | shared extensions, `dl()` | no dynamic loader | [`userland/nonos_php/configure.args:13-14`](../../../userland/nonos_php/configure.args#L13-L14 "--disable-shared") |
 | OPcache and its JIT, the PCRE JIT | they write machine code into memory and run it | [`userland/nonos_php/configure.args:16-20`](../../../userland/nonos_php/configure.args#L16-L20 "--without-pcre-jit") |
 | `exec`, `shell_exec`, `system`, `popen` | PHP runs each command through `popen` of the C library, which starts `/bin/sh` through `posix_spawn`: only a development image carries `/bin/sh`, and a capsule without ProcessSpawn is refused with EPERM | [`userland/nonos_musl/overlay/src/nonos/spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
-| `proc_open` | PHP starts the program through a fork, which the C library answers ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
+| `proc_open` | PHP starts the program through a fork, which the C library answers ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:737-742`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L737-L742 "SYS_execve") |
 | curl, openssl, sockets, sqlite3, pdo, xml and the other extensions | each needs a library outside the release or the network; the build starts from `--disable-all` | [`userland/nonos_php/configure.args:6`](../../../userland/nonos_php/configure.args#L6 "--disable-all") |
 | cgi, fpm, phpdbg | servers and a debugger that start or serve other processes | [`userland/nonos_php/configure.args:10-11`](../../../userland/nonos_php/configure.args#L10-L11 "--disable-cgi") |
 

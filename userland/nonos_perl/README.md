@@ -115,7 +115,9 @@ files on a booted NONOS ([`suite/README.md`](suite/README.md)).
 
 ## Not done yet
 
-- No booted run: nothing above ran a NONOS program.
+- No row gates the booted run of 2026-12-15 (total 202, pass 177, fail 0,
+  skip 25, the same as Linux): it is in
+  [runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results).
 - `alarm` and `times` have no case in the C library.
 - Starting a program from Perl is not possible: there is no fork on NONOS,
   and Perl on Unix starts every program through one.

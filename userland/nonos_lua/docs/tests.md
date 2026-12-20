@@ -83,7 +83,9 @@ table. `tools/nonos_libc_compare` reads the records under `--suite lua`.
 
 ## Not done yet
 
-- No booted run yet: nothing on these pages ran a NONOS program.
+- No row gates the booted run of 2026-12-15 (total 30, pass 27, fail 1,
+  skip 2, the same as Linux): it is in
+  [runtime suites booted](../../../docs/release/0.9.4/runtimes-booted.md#results).
 - The runner stops a batch when the monotonic clock stops answering; no
   test makes that clock fail.
 - The aarch64 programs are built and checked as files; no aarch64 program

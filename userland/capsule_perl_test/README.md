@@ -85,7 +85,8 @@ holds no device, graphics or key authority.
 
 ## Not done yet
 
-- No booted run yet.
+- Booted on 2026-12-15: total 202, pass 177, fail 0, skip 25, the same
+  as Linux ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is not built.
 - Under the call probe on the build machine (`PERL_TEST_PROBE=1
   userland/nonos_perl/suite/host.sh`) no call is left without a case and

@@ -83,6 +83,8 @@ authority.
 
 ## Not done yet
 
-- No booted run yet.
+- Booted on 2026-12-15: total 4250, pass 2178, fail 57, skip 2015,
+  against pass 2197, fail 37, skip 2016 on Linux
+  ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is built and checked as a file, not run.
 - The Nix derivation is written but not built here.
