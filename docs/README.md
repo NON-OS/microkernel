@@ -40,6 +40,27 @@ flowchart LR
 | check every claim, and where the claims stop | [Security reviewer](README-security-reviewer.md) |
 | put a Linux program in the Marketplace | [Packager](README-packager.md) |
 
+## The system in thirteen chapters
+
+Read in order, these take the system from what it guarantees down to the
+proofs. Each chapter cites the code it describes.
+
+| Chapter | What it answers |
+|---|---|
+| [0. What NØNOS is](00-what-nonos-is.md) | what the system is and what it guarantees |
+| [1. Architecture and layers](01-architecture-and-layers.md) | what runs in ring 0, what runs in ring 3, and the one entry between them |
+| [2. Boot and attestation](02-boot-and-attestation.md) | what the loader checks before it jumps to the kernel |
+| [3. Memory and W^X](03-memory-and-wx.md) | how address spaces are kept apart and why no page is writable and executable |
+| [4. Capabilities and consent](04-capabilities-and-consent.md) | the bits a process holds and the codes a person types |
+| [5. Processes, spawn and roots](05-processes-spawn-and-roots.md) | when a signed capsule may start, and from which roots |
+| [6. IPC](06-ipc.md) | how capsules send messages without sharing memory |
+| [7. Hardware broker and drivers](07-hardware-broker-and-drivers.md) | how a driver in ring 3 reaches only the device it claimed |
+| [8. File system and storage](08-file-system-and-storage.md) | what is kept on disk, and how every sector is sealed |
+| [9. Networking and privacy routes](09-networking-and-privacy-routes.md) | which network each connection leaves through |
+| [10. Userland and desktop](10-userland-and-desktop.md) | why no window can read another or draw over a system prompt |
+| [11. Runtimes](11-runtimes.md) | how a native program and an unmodified Linux program each run |
+| [12. Formal proofs](12-formal-proofs.md) | what is proved in Lean, at which depth, and on what assumptions |
+
 ## The operating system
 
 | Part | Door |
