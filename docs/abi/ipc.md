@@ -8,8 +8,8 @@ How NONOS [capsules](../overview/glossary-boot-root-record.md#capsule) send mess
 - [The envelope and limits](ipc-envelope-limits.md)
 - [Who may send where](ipc-who-may-send.md)
 - [Well-known service ports](ipc-ports.md)
-- [Service ports 4310 to 4505](ipc-ports-desktop.md)
-- [Service ports 4610 to 5191](ipc-ports-apps.md)
+- [Service ports 4310 to 4575](ipc-ports-desktop.md)
+- [Service ports 4610 to 5277](ipc-ports-apps.md)
 
 ## The model
 
