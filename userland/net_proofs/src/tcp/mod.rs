@@ -24,6 +24,8 @@ pub mod seq;
 pub mod window;
 
 // Matches the capsule constant (tcp/mod.rs).
+pub use header::FLAG_FIN;
+
 pub const REASM_MAX_SEGS: usize = 32;
 pub const RTO_MIN_MS: u32 = 200;
 pub const RTO_MAX_MS: u32 = 60_000;
