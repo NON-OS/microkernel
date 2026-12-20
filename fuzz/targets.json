@@ -81,6 +81,14 @@
       "seed": true
     },
     {
+      "crate": "userland/blockfs_decode_proofs",
+      "target": "superblock"
+    },
+    {
+      "crate": "userland/blockfs_decode_proofs",
+      "target": "node"
+    },
+    {
       "crate": "userland/capsule_linux_proofs",
       "target": "linux_inputs"
     },

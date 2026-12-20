@@ -52,6 +52,7 @@ bash nonos-ci/fuzz-run.sh userland/kernel_proofs syscall_gate 10 true
 | net.core requests on `net.tcp`, and the LISTEN and ACCEPT bodies | `userland/capsule_net_core/src/server/parse_req.rs` `parse` and `server/handlers/tcp/passive_body.rs` `listen_port`, `accept_handle` (never past the bytes sent; port 0 refused) | `userland/net_core_proofs` `net_tcp_passive` |
 | capsule manifest | `src/security/capsule_manifest/decode` | `userland/admission_proofs` `manifest` |
 | NONOS-ID certificate | `src/security/nonos_id_cert/decode` | `userland/admission_proofs` `id_cert` |
+| BlockFS superblock and node from disk | `src/fs/blockfs/deserialize.rs` `deserialize`, `deserialize_node.rs` `deserialize_node` (refused short, altered or of another magic or version; a decoded record is the one its encoder writes back) | `userland/blockfs_decode_proofs` `superblock`, `node` |
 | STARK attestation trailer | `nonos-attest-path` `parse_v4` (the crate the spawn gate of the kernel calls, `src/security/capsule_attest/path.rs`); `stark-attest` `verify_attestation_trailer` | `nonos-attest-path` `v4_parse`; `stark-attest` `trailer` |
 | `.approval` record (104-byte binary, not CBOR) | `nonos-boot-measure` `record::parse` | `nonos-boot-measure` `record_parse` (any bytes), `boot_record` (mutated real records through `check`) |
 | Nym gateway and client bytes | `capsule_net_nym` ws frame, fragment, padding, request header, reply reassembly and reply message | `userland/nym_reply_proofs` `nym_inbound` |
