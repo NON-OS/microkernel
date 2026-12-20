@@ -16,7 +16,10 @@
 
 use nonos_app_skeleton::{AppManifest, WindowKind};
 
-pub const WIDTH: u32 = 860;
+/// Logical width: the sidebar, the info panel and a list with every column
+/// beside a name of about twelve characters (list_cols::NAME_MIN). The fit
+/// rule caps it to the screen, and on a smaller one the meta columns give way.
+pub const WIDTH: u32 = 1200;
 pub const HEIGHT: u32 = 560;
 
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;
