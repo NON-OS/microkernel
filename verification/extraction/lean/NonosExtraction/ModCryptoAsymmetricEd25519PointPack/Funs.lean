@@ -634,580 +634,90 @@ def crypto.asymmetric.ed25519.field.compare.fe_equal
   let sb ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes b
   crypto.asymmetric.ed25519.field.compare.ct_eq_32 sa sb
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 31:4-33:5 -/
+/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
 @[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop0.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
+def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body
+  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
+  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe × Std.U32)
     crypto.asymmetric.ed25519.field.types.Fe)
   := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
+  if i < n
+  then
     let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
+    let i1 ← i + 1#u32
+    ok (cont (t1, i1))
+  else ok (done t)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 31:4-33:5 -/
+/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
 @[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop0
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
+def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop
+  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
   loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop0.body iter1 t1)
-    (iter, t)
+    (fun (t1, i1) => crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body n
+      t1 i1)
+    (t, i)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 1:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 37:4-39:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop1.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 1:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 37:4-39:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop1
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
+/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_sq_n]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 21:0-29:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_sq_n
+  (a : crypto.asymmetric.ed25519.field.types.Fe) (n : Std.U32) :
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop1.body iter1 t1)
-    (iter, t)
+  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq a
+  crypto.asymmetric.ed25519.field.power.fe_sq_n_loop n t 1#u32
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 2:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 43:4-45:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop2.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow_2_250]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 32:0-47:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_pow_2_250
+  (z : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result (crypto.asymmetric.ed25519.field.types.Fe ×
     crypto.asymmetric.ed25519.field.types.Fe)
   := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 2:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 43:4-45:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop2
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop2.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 3:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 49:4-51:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop3.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 3:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 49:4-51:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop3
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop3.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 4:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 55:4-57:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop4.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 4:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 55:4-57:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop4
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop4.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 5:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 61:4-63:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop5.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 5:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 61:4-63:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop5
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop5.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 6:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 67:4-69:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop6.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 6:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 67:4-69:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop6
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop6.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop body 7:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 73:4-75:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop7.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]: loop 7:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 73:4-75:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_invert_loop7
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_invert_loop7.body iter1 t1)
-    (iter, t)
+  let z2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z
+  let z8 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z2 2#u32
+  let z9 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z8 z
+  let z11 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z9 z2
+  let z22 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z11
+  let z_5_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z22 z9
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_5_0 5#u32
+  let z_10_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z_5_0
+  let f1 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_10_0 10#u32
+  let z_20_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f1 z_10_0
+  let f2 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_20_0 20#u32
+  let z_40_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f2 z_20_0
+  let f3 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_40_0 10#u32
+  let z_50_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f3 z_10_0
+  let f4 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_50_0 50#u32
+  let z_100_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f4 z_50_0
+  let f5 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_100_0 100#u32
+  let z_200_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f5 z_100_0
+  let f6 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_200_0 50#u32
+  let z_250_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f6 z_50_0
+  ok (z11, z_250_0)
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_invert]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 20:0-77:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 50:0-53:1 -/
 def crypto.asymmetric.ed25519.field.power.fe_invert
   (z : crypto.asymmetric.ed25519.field.types.Fe) :
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  let z2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z
-  let z4 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z2
-  let z8 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z4
-  let z9 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z8 z
-  let z11 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z9 z2
-  let z22 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z11
-  let z_5_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z22 z9
-  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_5_0
-  let t1 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop0
-      { start := 1#i32, «end» := 5#i32 } t
-  let z_10_5 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t1 z_5_0
-  let t2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_10_5
-  let t3 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop1
-      { start := 1#i32, «end» := 10#i32 } t2
-  let z_20_10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t3 z_10_5
-  let t4 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_20_10
-  let t5 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop2
-      { start := 1#i32, «end» := 20#i32 } t4
-  let z_40_20 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t5 z_20_10
-  let t6 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_40_20
-  let t7 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop3
-      { start := 1#i32, «end» := 10#i32 } t6
-  let z_50_10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t7 z_10_5
-  let t8 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_50_10
-  let t9 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop4
-      { start := 1#i32, «end» := 50#i32 } t8
-  let z_100_50 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t9 z_50_10
-  let t10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_100_50
-  let t11 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop5
-      { start := 1#i32, «end» := 100#i32 } t10
-  let z_200_100 ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul t11 z_100_50
-  let t12 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_200_100
-  let t13 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop6
-      { start := 1#i32, «end» := 50#i32 } t12
-  let z_250_50 ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul t13 z_50_10
-  let t14 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_250_50
-  let t15 ←
-    crypto.asymmetric.ed25519.field.power.fe_invert_loop7
-      { start := 1#i32, «end» := 5#i32 } t14
-  crypto.asymmetric.ed25519.field.arithmetic.fe_mul t15 z11
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 90:4-92:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop0.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 90:4-92:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop0
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop0.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 1:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 96:4-98:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop1.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 1:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 96:4-98:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop1
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop1.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 2:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 102:4-104:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop2.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 2:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 102:4-104:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop2
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop2.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 3:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 108:4-110:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop3.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 3:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 108:4-110:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop3
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop3.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 4:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 114:4-116:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop4.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 4:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 114:4-116:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop4
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop4.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 5:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 120:4-122:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop5.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 5:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 120:4-122:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop5
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop5.body iter1 t1)
-    (iter, t)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop body 6:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 126:4-128:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop6.body
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (ControlFlow ((core.ops.range.Range Std.I32) ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepI32 iter
-  match o with
-  | none => ok (done t)
-  | some _ =>
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    ok (cont (iter1, t1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]: loop 6:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 126:4-128:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_pow2523_loop6
-  (iter : core.ops.range.Range Std.I32)
-  (t : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  loop
-    (fun (iter1, t1) =>
-      crypto.asymmetric.ed25519.field.power.fe_pow2523_loop6.body iter1 t1)
-    (iter, t)
+  let (z11, z_250_0) ← crypto.asymmetric.ed25519.field.power.fe_pow_2_250 z
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_250_0 5#u32
+  crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z11
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::power::fe_pow2523]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 79:0-134:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 57:0-60:1 -/
 def crypto.asymmetric.ed25519.field.power.fe_pow2523
   (z : crypto.asymmetric.ed25519.field.types.Fe) :
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  let z2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z
-  let z4 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z2
-  let z8 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z4
-  let z9 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z8 z
-  let z11 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z9 z2
-  let z22 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z11
-  let z_5_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z22 z9
-  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_5_0
-  let t1 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop0
-      { start := 1#i32, «end» := 5#i32 } t
-  let z_10_5 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t1 z_5_0
-  let t2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_10_5
-  let t3 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop1
-      { start := 1#i32, «end» := 10#i32 } t2
-  let z_20_10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t3 z_10_5
-  let t4 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_20_10
-  let t5 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop2
-      { start := 1#i32, «end» := 20#i32 } t4
-  let z_40_20 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t5 z_20_10
-  let t6 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_40_20
-  let t7 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop3
-      { start := 1#i32, «end» := 10#i32 } t6
-  let z_50_10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t7 z_10_5
-  let t8 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_50_10
-  let t9 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop4
-      { start := 1#i32, «end» := 50#i32 } t8
-  let z_100_50 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul t9 z_50_10
-  let t10 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_100_50
-  let t11 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop5
-      { start := 1#i32, «end» := 100#i32 } t10
-  let z_200_100 ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul t11 z_100_50
-  let t12 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_200_100
-  let t13 ←
-    crypto.asymmetric.ed25519.field.power.fe_pow2523_loop6
-      { start := 1#i32, «end» := 50#i32 } t12
-  let z_250_50 ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul t13 z_50_10
-  let t14 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z_250_50
-  let t15 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t14
-  crypto.asymmetric.ed25519.field.arithmetic.fe_mul t15 z
+  let (_, z_250_0) ← crypto.asymmetric.ed25519.field.power.fe_pow_2_250 z
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_250_0 2#u32
+  crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::serialize::load4]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 89:0-91:1 -/

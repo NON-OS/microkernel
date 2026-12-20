@@ -17,118 +17,44 @@
 use super::arithmetic::{fe_mul, fe_sq};
 use super::types::Fe;
 
-pub(crate) fn fe_invert(z: &Fe) -> Fe {
-    let z1 = *z;
-    let z2 = fe_sq(&z1);
-    let z4 = fe_sq(&z2);
-    let z8 = fe_sq(&z4);
-    let z9 = fe_mul(&z8, &z1);
-    let z11 = fe_mul(&z9, &z2);
-    let z22 = fe_sq(&z11);
-    let z_5_0 = fe_mul(&z22, &z9);
-
-    let mut t = fe_sq(&z_5_0);
-    for _ in 1..5 {
+// n squarings in a row, n at least 1.
+fn fe_sq_n(a: &Fe, n: u32) -> Fe {
+    let mut t = fe_sq(a);
+    let mut i = 1;
+    while i < n {
         t = fe_sq(&t);
+        i += 1;
     }
-    let z_10_5 = fe_mul(&t, &z_5_0);
-
-    t = fe_sq(&z_10_5);
-    for _ in 1..10 {
-        t = fe_sq(&t);
-    }
-    let z_20_10 = fe_mul(&t, &z_10_5);
-
-    t = fe_sq(&z_20_10);
-    for _ in 1..20 {
-        t = fe_sq(&t);
-    }
-    let z_40_20 = fe_mul(&t, &z_20_10);
-
-    t = fe_sq(&z_40_20);
-    for _ in 1..10 {
-        t = fe_sq(&t);
-    }
-    let z_50_10 = fe_mul(&t, &z_10_5);
-
-    t = fe_sq(&z_50_10);
-    for _ in 1..50 {
-        t = fe_sq(&t);
-    }
-    let z_100_50 = fe_mul(&t, &z_50_10);
-
-    t = fe_sq(&z_100_50);
-    for _ in 1..100 {
-        t = fe_sq(&t);
-    }
-    let z_200_100 = fe_mul(&t, &z_100_50);
-
-    t = fe_sq(&z_200_100);
-    for _ in 1..50 {
-        t = fe_sq(&t);
-    }
-    let z_250_50 = fe_mul(&t, &z_50_10);
-
-    t = fe_sq(&z_250_50);
-    for _ in 1..5 {
-        t = fe_sq(&t);
-    }
-    fe_mul(&t, &z11)
+    t
 }
 
-pub(crate) fn fe_pow2523(z: &Fe) -> Fe {
-    let z1 = *z;
-    let z2 = fe_sq(&z1);
-    let z4 = fe_sq(&z2);
-    let z8 = fe_sq(&z4);
-    let z9 = fe_mul(&z8, &z1);
+// The ref10 addition chain both powers share: z^11 and z^(2^250 - 1).
+fn fe_pow_2_250(z: &Fe) -> (Fe, Fe) {
+    let z2 = fe_sq(z);
+    let z8 = fe_sq_n(&z2, 2);
+    let z9 = fe_mul(&z8, z);
     let z11 = fe_mul(&z9, &z2);
     let z22 = fe_sq(&z11);
     let z_5_0 = fe_mul(&z22, &z9);
+    let z_10_0 = fe_mul(&fe_sq_n(&z_5_0, 5), &z_5_0);
+    let z_20_0 = fe_mul(&fe_sq_n(&z_10_0, 10), &z_10_0);
+    let z_40_0 = fe_mul(&fe_sq_n(&z_20_0, 20), &z_20_0);
+    let z_50_0 = fe_mul(&fe_sq_n(&z_40_0, 10), &z_10_0);
+    let z_100_0 = fe_mul(&fe_sq_n(&z_50_0, 50), &z_50_0);
+    let z_200_0 = fe_mul(&fe_sq_n(&z_100_0, 100), &z_100_0);
+    let z_250_0 = fe_mul(&fe_sq_n(&z_200_0, 50), &z_50_0);
+    (z11, z_250_0)
+}
 
-    let mut t = fe_sq(&z_5_0);
-    for _ in 1..5 {
-        t = fe_sq(&t);
-    }
-    let z_10_5 = fe_mul(&t, &z_5_0);
+// z^(p - 2) = z^(2^255 - 21), the inverse of z for z not zero mod p.
+pub(crate) fn fe_invert(z: &Fe) -> Fe {
+    let (z11, z_250_0) = fe_pow_2_250(z);
+    fe_mul(&fe_sq_n(&z_250_0, 5), &z11)
+}
 
-    t = fe_sq(&z_10_5);
-    for _ in 1..10 {
-        t = fe_sq(&t);
-    }
-    let z_20_10 = fe_mul(&t, &z_10_5);
-
-    t = fe_sq(&z_20_10);
-    for _ in 1..20 {
-        t = fe_sq(&t);
-    }
-    let z_40_20 = fe_mul(&t, &z_20_10);
-
-    t = fe_sq(&z_40_20);
-    for _ in 1..10 {
-        t = fe_sq(&t);
-    }
-    let z_50_10 = fe_mul(&t, &z_10_5);
-
-    t = fe_sq(&z_50_10);
-    for _ in 1..50 {
-        t = fe_sq(&t);
-    }
-    let z_100_50 = fe_mul(&t, &z_50_10);
-
-    t = fe_sq(&z_100_50);
-    for _ in 1..100 {
-        t = fe_sq(&t);
-    }
-    let z_200_100 = fe_mul(&t, &z_100_50);
-
-    t = fe_sq(&z_200_100);
-    for _ in 1..50 {
-        t = fe_sq(&t);
-    }
-    let z_250_50 = fe_mul(&t, &z_50_10);
-
-    t = fe_sq(&z_250_50);
-    t = fe_sq(&t);
-    fe_mul(&t, &z1)
+// z^((p - 5) / 8) = z^(2^252 - 3), the power the square root in the point
+// decoder takes.
+pub(crate) fn fe_pow2523(z: &Fe) -> Fe {
+    let (_, z_250_0) = fe_pow_2_250(z);
+    fe_mul(&fe_sq_n(&z_250_0, 2), z)
 }
