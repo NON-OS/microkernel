@@ -1,4 +1,4 @@
-# ADR 0020: suspend to idle, ordered in ring 3 and parked in ring 0
+# ADR 0021: suspend to idle, ordered in ring 3 and parked in ring 0
 
 **Status:** proposed, 2026-12-20. Design only: this record changes no code. It covers suspend to idle. S3 is out of scope: it needs a waking-vector trampoline, saved processor state and the device grants set up again on resume, and has a record of its own.
 
