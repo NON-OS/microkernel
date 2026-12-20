@@ -67,5 +67,4 @@ pub const SIG_MCFG: u32 = u32::from_le_bytes(*b"MCFG");
 pub const SIG_DMAR: u32 = u32::from_le_bytes(*b"DMAR");
 pub const SIG_SRAT: u32 = u32::from_le_bytes(*b"SRAT");
 pub const SIG_SLIT: u32 = u32::from_le_bytes(*b"SLIT");
-pub const SIG_DSDT: u32 = u32::from_le_bytes(*b"DSDT");
 pub const SIG_SSDT: u32 = u32::from_le_bytes(*b"SSDT");

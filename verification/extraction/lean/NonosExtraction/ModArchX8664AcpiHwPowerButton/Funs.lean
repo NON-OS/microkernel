@@ -27,7 +27,7 @@ def arch.x86_64.acpi.hw.fadt_decode.FLAG_HW_REDUCED_ACPI : Result Std.U32 :=
   1#u32 <<< 20#i32
 
 /-- [nonos_m_arch_x86_64_acpi_hw_power_button::arch::x86_64::acpi::hw::fadt_decode::{nonos_m_arch_x86_64_acpi_hw_power_button::arch::x86_64::acpi::hw::fadt_decode::FadtInfo}::is_hw_reduced]:
-    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 123:4-125:5
+    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 122:4-124:5
     Visibility: public -/
 def arch.x86_64.acpi.hw.fadt_decode.FadtInfo.is_hw_reduced
   (self : arch.x86_64.acpi.hw.fadt_decode.FadtInfo) : Result Bool := do
