@@ -19,6 +19,9 @@
 
 use nonos_foreign_fs::{FsError, Sectors, SECTOR};
 
+/// The top bit of a sector number: the sector is one byte repeated.
+const FILL: u64 = 1 << 63;
+
 pub struct Image {
     pub bytes: Vec<u8>,
     pub reads: u64,
@@ -31,9 +34,18 @@ impl Image {
         assert_eq!(&raw[..8], b"NSPARSE1", "{path}: not a sparse image");
         let sectors = u64::from_le_bytes(raw[8..16].try_into().unwrap()) as usize;
         let mut bytes = vec![0u8; sectors * SECTOR];
-        for rec in raw[16..].chunks_exact(8 + SECTOR) {
-            let lba = u64::from_le_bytes(rec[..8].try_into().unwrap()) as usize;
-            bytes[lba * SECTOR..(lba + 1) * SECTOR].copy_from_slice(&rec[8..]);
+        let mut at = 16;
+        while at < raw.len() {
+            let tag = u64::from_le_bytes(raw[at..at + 8].try_into().unwrap());
+            let lba = (tag & !FILL) as usize;
+            let sector = &mut bytes[lba * SECTOR..(lba + 1) * SECTOR];
+            if tag & FILL != 0 {
+                sector.fill(raw[at + 8]);
+                at += 9;
+            } else {
+                sector.copy_from_slice(&raw[at + 8..at + 8 + SECTOR]);
+                at += 8 + SECTOR;
+            }
         }
         Image { bytes, reads: 0 }
     }

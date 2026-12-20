@@ -35,6 +35,7 @@ pub mod ext4;
 pub mod fat;
 mod fold;
 mod le;
+pub mod ntfs;
 pub mod part;
 
 pub(crate) use dev::cached_bytes;

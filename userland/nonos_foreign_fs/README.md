@@ -1,8 +1,8 @@
 # nonos_foreign_fs
 
-Readers for the file systems of drives NONOS did not format. Four things
+Readers for the file systems of drives NONOS did not format. Five things
 can be read now: the partition table of a drive (MBR or GPT), FAT12, FAT16
-and FAT32 volumes, exFAT volumes, and ext4 volumes. For a volume that means directories
+and FAT32 volumes, exFAT, ext4 and NTFS volumes. For a volume that means directories
 with their long names, and file bytes at any offset. It is a pure library over a sector source the caller
 supplies (`Sectors`), with no capability and no device of its own.
 
@@ -58,6 +58,19 @@ supplies (`Sectors`), with no capability and no device of its own.
   as empty records, as a reader without the index does
   ([`src/ext4/dir.rs:39-58`](src/ext4/dir.rs#L39-L58 "names")). Names
   match exactly, since ext4 keeps case.
+- `Ntfs::mount` finds the MFT from the boot sector, then every record
+  through the run list of record 0. A record or index record has its
+  update sequence applied, and a stride that does not carry the sequence
+  number was torn, so the record is refused
+  ([`src/ntfs/fixup.rs:25-45`](src/ntfs/fixup.rs#L25-L45 "apply")). A
+  reference must match the sequence number of the record it names
+  ([`src/ntfs/record.rs:53-71`](src/ntfs/record.rs#L53-L71 "read")). A
+  directory is its `$I30` index: the root entries, then each index record
+  below, read at most once
+  ([`src/ntfs/index.rs:80-114`](src/ntfs/index.rs#L80-L114 "names")).
+  DOS short names and system files are not listed. A compressed or
+  encrypted stream, and a record with an attribute list, are refused by
+  name ([`src/ntfs/data.rs:79-106`](src/ntfs/data.rs#L79-L106 "read")).
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).
@@ -71,8 +84,11 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- Read only. Writing FAT, exFAT and ext4, and reading NTFS, are later
-  units.
+- Read only. Writing FAT, exFAT and ext4 is a later unit; NTFS stays
+  read only, as the release row asks.
+- NTFS: compressed and encrypted streams, and files large or fragmented
+  enough to need an attribute list, are refused. Named streams are not
+  read.
 - ext4: the block map of ext2 and ext3 files, inline data and meta_bg are
   refused. Metadata checksums are not checked, and a journal left to replay
   is not replayed, so a drive pulled without unmounting reads as its last
