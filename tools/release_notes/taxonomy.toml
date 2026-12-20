@@ -16,7 +16,8 @@ title = "Proofs"
 patterns = ["formal", "extraction", "verification", "lean", "STARKs", "stark*", "*_proofs",
   "proofs", "proof-*", "proof_*", "assumptions", "attest-path", "spawn_proof", "spawn-proof",
   "zk", "zk_*", "zerostate", "holes", "kernel_proofs", "mechanism_proofs", "nonos_proofs_*",
-  "fs-proofs", "std_proof", "nonos_proof_abi", "isolation_*", "nonos-proof-*", "Proof*"]
+  "fs-proofs", "std_proof", "nonos_proof_abi", "isolation_*", "nonos-proof-*", "Proof*",
+  "scoreboard"]
 
 [[area]]
 name = "privacy"
@@ -25,7 +26,8 @@ patterns = ["nox", "nox*", "nonos_nox*", "capsule_nox*", "wallet", "capsule_wall
   "settle*", "payment*", "capsule_payment", "net.anon", "net.nym", "net_nym", "nym*",
   "capsule_net_anon", "capsule_net_nym", "privacy", "socks5", "capsule_socks5", "allowance",
   "nonos_allowance", "market*", "capsule_market", "marketplace_*", "city_agora", "nonos_eth_rpc",
-  "send_consent", "nonos-privacy", "anon", "devnet*", "nonos_receipt*", "receipt", "records", "world_record"]
+  "send_consent", "nonos-privacy", "anon", "devnet*", "nonos_receipt*", "receipt", "records", "world_record",
+  "eth_proof", "eth_rpc", "beacon_light", "egress", "no-telemetry"]
 
 [[area]]
 name = "apple"
@@ -55,7 +57,9 @@ patterns = ["city*", "capsule_city*", "nonos_city*", "nonos-city-gate", "composi
   "nonos_qjs", "js", "test262", "catalogue", "surface_registry", "capsule_image_viewer",
   "remove/capsule-snake", "snake", "store", "setup", "review", "launch_proto", "clipboard",
   "workbench", "street-art", "process_manager", "process-manager", "text_editor", "image_viewer",
-  "qrgen", "login", "game_*", "clock", "image", "UI", "dark-features", "nonos_pixel_rows", "switch"]
+  "qrgen", "login", "game_*", "clock", "image", "UI", "dark-features", "nonos_pixel_rows", "switch",
+  "input_proof", "gui_proof", "egui_proof", "gui_demo", "hello", "prove", "workbench_*", "qjs",
+  "files"]
 
 [[area]]
 name = "kernel"
@@ -76,7 +80,8 @@ patterns = ["kernel", "kernel_core", "capabilit*", "caps", "cap_*", "syscall", "
   "boot_log", "boot-measure", "spectre", "nonos_seal", "sealed-caps", "trust", "verify",
   "process_spawn", "proc_spawn", "signal", "faults", "frame_alloc", "apic", "entropy", "boot_*",
   "device-attest", "attest-lane", "anon-fail-closed", "image-ceiling", "hardware_broker", "dev_grants",
-  "input_ring", "nonos_selftest", "nonos_hash", "refinement", "Formal.Cap", "nonos_linux_policy"]
+  "input_ring", "nonos_selftest", "nonos_hash", "refinement", "Formal.Cap", "nonos_linux_policy",
+  "ed25519"]
 
 [[area]]
 name = "platform"
@@ -98,7 +103,10 @@ patterns = ["capsule_*", "net", "net.*", "net_*", "linux*", "libc*", "nonos_musl
   "ruby", "perl", "java", "ocaml", "haskell", "kotlin", "swift", "php", "lua", "nonos_lua", "erlang",
   "elixir", "dotnet", "node", "r", "llvm", "tokio-smoke", "nonos_gitcred", "nonos_raw_*", "nonos_egress",
   "nonos_musl", "nic", "driver_*", "drivers", "nvme", "pci-vmd", "intel_display", "blockfs", "data-drives",
-  "recon_probe", "tool_install", "module_crate", "Tor*"]
+  "recon_probe", "tool_install", "module_crate", "Tor*",
+  "nonos_rustc", "nonos_r", "nonos_llvm", "rustc-test", "cc-test", "php-test", "musl",
+  "intel-display", "vmware-svga", "virtio-gpu", "bga", "gfx-serve", "aml", "nonos_terminal_*",
+  "ahci", "nonos_ocaml", "i2c_hid"]
 
 [[area]]
 name = "release"
@@ -114,4 +122,6 @@ patterns = ["release*", "supply-chain", "nonos-ci", "ci", "prepush", "checks", "
   "receipt_check", "attack_suite", "static", "ratchet", "capsule.mk", "build(nix)", "ci*", "ci(*)",
   "chore(*)", "check_*", "test-lanes", "stubs", "scans", "scratch", "release_notes", "prebuilt",
   "net-fuzz", "e1000-fuzz", "egress-audit", "cap-audit-kill", "debug", "data-plan", "flake", "make",
-  "baselines", "baked-names", "nonos_build_budget"]
+  "baselines", "baked-names", "nonos_build_budget",
+  "native-check", "hygiene", "bringup_gate", "preflight", "profiles", "unenforced", "nonos_devkey",
+  "audit", "tcb", "deny", "image-twice"]
