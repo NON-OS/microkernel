@@ -17,17 +17,19 @@
 
     python3 -m tools.nonos_tcb measure --profile x86_64-core --out DIR
     python3 -m tools.nonos_tcb report DIR [DIR ...] [--dead FILE]
+    python3 -m tools.nonos_tcb delta [--base REV] [--block]
 
 `measure` builds one profile into DIR and keeps its dep-info, symbols and
 DWARF; `report` reads one DIR per profile and prints the modules side by
 side, the crates linked, and with --dead writes the files and functions
-that left no machine code in any of them."""
+that left no machine code in any of them; `delta` is the budget of a
+change, from git alone."""
 
 import argparse
 import sys
 from pathlib import Path
 
-from . import measure, profiles, report
+from . import delta, measure, profiles, report
 
 COLUMNS = ("code", "live", "bytes")
 
@@ -79,7 +81,12 @@ def main():
     r = sub.add_parser("report")
     r.add_argument("dirs", type=Path, nargs="+")
     r.add_argument("--dead", type=Path)
+    d = sub.add_parser("delta")
+    d.add_argument("--base", default="origin/main")
+    d.add_argument("--block", action="store_true", help="fail when ring 0 grows")
     a = ap.parse_args()
+    if a.cmd == "delta":
+        return delta.run(a.root, a.base, a.block)
     if a.cmd == "measure":
         measure.measure(a.root, profiles.named(a.profile), a.out, a.jobs)
         return 0

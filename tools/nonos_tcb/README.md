@@ -9,6 +9,7 @@ profile measured. `tools/nonos-tcb` stays the single file-level count that
 ```
 python3 -m tools.nonos_tcb measure --profile x86_64-core --out DIR
 python3 -m tools.nonos_tcb report DIR [DIR ...] [--dead FILE]
+python3 -m tools.nonos_tcb delta [--base REV] [--block]
 ```
 
 ## How it works
@@ -28,6 +29,10 @@ python3 -m tools.nonos_tcb report DIR [DIR ...] [--dead FILE]
   third-party `src/lib.rs` is never read as `src/lib.rs` of the kernel.
 - [symbols.py](symbols.py#L35) reads `nm -S -C` and places each function in
   the file of the line-table row at its first byte.
+- [delta.py](delta.py#L60) is the budget of one change: per module, the
+  code lines of each `src/` file the change touches, at the merge base and
+  at HEAD, read from git alone. `nonos-ci/local-checks.sh` prints it as a
+  note; `--block` makes growth fail.
 - [functions.py](functions.py#L43) finds the span of each `fn` with a body;
   [report.py](report.py#L75) lists those, and whole files, with no live line
   in any profile.
@@ -45,6 +50,8 @@ python3 -m tools.nonos_tcb report DIR [DIR ...] [--dead FILE]
 - The function scan reads text. It does not see functions a macro writes,
   and a span read too long can only make a function look live.
 - The standard profile needs every capsule binary it embeds built first.
+- `delta` counts source, every architecture and feature included, not what
+  a profile compiles.
 
 ## Check it yourself
 
