@@ -21,10 +21,7 @@ pub mod i2c;
 pub mod lookup;
 pub mod pci;
 
-pub use i2c::{
-    classify_hid_device, enumerate_i2c_hid_devices, find_touchpads, find_touchscreens,
-    I2cHidDevice, I2cHidDeviceType,
-};
+pub use i2c::{classify_hid_device, enumerate_i2c_hid_devices, I2cHidDevice, I2cHidDeviceType};
 pub use lookup::{
     enabled_processor_count, get_hpet_base, get_ioapic_addresses, get_ioapic_for_gsi,
     get_lapic_base, get_pcie_ecam, has_8042, has_legacy_pics, numa_domains, processor_count,

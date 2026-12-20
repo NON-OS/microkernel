@@ -52,11 +52,3 @@ pub fn enumerate_pci_i2c_hosts() -> Vec<I2cPciHost> {
     }
     out
 }
-
-pub fn find_touchpads() -> Vec<I2cHidDevice> {
-    enumerate_i2c_hid_devices().into_iter().filter(|d| d.is_touchpad()).collect()
-}
-
-pub fn find_touchscreens() -> Vec<I2cHidDevice> {
-    enumerate_i2c_hid_devices().into_iter().filter(|d| d.is_touchscreen()).collect()
-}
