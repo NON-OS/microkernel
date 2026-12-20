@@ -31,5 +31,5 @@ for the kernel as a whole.
 | devices reach memory only through their grants | a model of the broker DMA grants over every reachable state, not of the Rust | F-10 partial |
 | timing channels | not covered | F-13 open |
 | the compiler computes what the model computes | stated per theorem (`formal/assumptions.json`) | F-12 partial |
-| one processor | multicore is not proved | F-8 open |
+| one processor | on n cores only the capability core lock is proved: one holder, and the calls in a serial order | F-8 partial |
 | library calls Aeneas has no model of (`binary_search`, `sort_unstable`, `dedup`, `starts_with`, slice `any`) | named hypotheses of each theorem that uses them (`verification/extraction/ASSUMPTIONS.md`) | none |

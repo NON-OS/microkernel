@@ -65,7 +65,7 @@ flowchart LR
 
 ### What each theorem rests on
 
-- **`formal/assumptions.json` (F-12).** One entry per headline theorem: 429 entries, of which 287 are hand models naming code (68 with a differential test, the rest assumed), 118 are abstract models naming no code, and 24 are statements for code not on main; 206 carry named hypotheses and 41 rest on no axiom. `verification/lean/assumptions.json` does the same for 916 theorems, and `formal/scripts/assumption_cover.py` refuses a theorem file that neither table reaches. `formal/scripts/assumptions.py` writes it. [`formal/scripts/assumptions.py:32`](../../../formal/scripts/assumptions.py#L32 "assumption")
+- **`formal/assumptions.json` (F-12).** One entry per headline theorem: 433 entries, of which 291 are hand models naming code (68 with a differential test, the rest assumed), 118 are abstract models naming no code, and 24 are statements for code not on main; 210 carry named hypotheses and 41 rest on no axiom. `verification/lean/assumptions.json` does the same for 916 theorems, and `formal/scripts/assumption_cover.py` refuses a theorem file that neither table reaches. `formal/scripts/assumptions.py` writes it. [`formal/scripts/assumptions.py:32`](../../../formal/scripts/assumptions.py#L32 "assumption")
 - **`formal/SCOREBOARD.md` (F-4).** Measured from the symbol table and DWARF of a built x86_64 image: 0 functions refined to a whole-kernel specification, 56 tied by a theorem to the `formal/` model, 761 extracted with a property theorem, 16 functions with a hole. It names the commit it was measured at. [`formal/SCOREBOARD.md:31`](../../../formal/SCOREBOARD.md#L31 "Extracted"), [`formal/scripts/scoreboard.py:436`](../../../formal/scripts/scoreboard.py#L436 "main")
 - **Corpus root.** `proof-corpus-root.sh` now hashes every source under `verification/extraction` and `formal/` beside the Lean corpus, so the root the kernel attestation binds to moves with any proof change. F-2 records 198 modules and 1,586 theorems at 0417b0af2. [`verification/lean/proof-corpus-root.sh:23`](../../../verification/lean/proof-corpus-root.sh#L23 "extraction")
 - **Runnable proof crates.** 26 crates under `userland/*_proofs` are new since 0.9.3.5 (among them `elf_loader_proofs`, `shield_pool_proofs`, `city_proofs`, `tide_engine_proofs`), and every crate with a Kani harness must be in the CI matrix or say why not. [`userland/elf_loader_proofs/Cargo.toml:11`](../../../userland/elf_loader_proofs/Cargo.toml#L11 "elf_loader_proofs"), [`nonos-ci/kani_matrix_check.py:48`](../../../nonos-ci/kani_matrix_check.py#L48 "harness_crates")
@@ -95,10 +95,10 @@ flowchart LR
 | F-5 | open | F-13 | open | F-21 | partial |
 | F-6 | partial | F-14 | partial | F-22 | built |
 | F-7 | partial | F-15 | partial | PF-1 to PF-6 | open |
-| F-8 | open | F-16 | partial | S4 (gates) | partial |
+| F-8 | partial | F-16 | partial | S4 (gates) | partial |
 
 - No whole-kernel specification exists (F-5); scheduler, file systems, drivers and the network stack have no abstract model.
-- Not covered: multicore (F-8), timing (F-13), cache and TLB management, and DMA and boot admission of the Rust (F-9 and F-10 are models). Every property and its premises: [formal-properties.md](../0.9.4/formal-properties.md) (F-21).
+- Not covered: multicore beyond the capability core lock (F-8), timing (F-13), cache and TLB management, and DMA and boot admission of the Rust (F-9 and F-10 are models). Every property and its premises: [formal-properties.md](../0.9.4/formal-properties.md) (F-21).
 - 18 extraction holes stay trusted: inline assembly, model-specific registers, raw pointers, linker symbols (F-1).
 - PF-5: the capsule transcript has 168 slots and 167 trailers. PF-6: a kernel slot proves in 193 ms at 6,720 KiB peak, verified in 28 ms, not yet on the release image.
 

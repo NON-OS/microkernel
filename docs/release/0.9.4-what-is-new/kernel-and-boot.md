@@ -92,7 +92,7 @@ flowchart LR
 | O-K14 MkDevRun (design only) | open |
 | X5, X6 DrivePackages and DriveModels at the next release seal | open |
 | F-6 capability core refined, F-7 integrity and confinement | partial |
-| F-8 multicore, F-M4 | open |
+| F-8 multicore, F-M4 | partial (the capability core lock) |
 | F-9 boot chain and admission | partial |
 
 O-K1 to O-K6 (boot time and latency against Linux) are open. Until the next seal, DrivePackages and DriveModels are granted only on a development image. MkTpmOwner is interim and goes once the TPM service exists. No theorem covers two cores at once (F-8).

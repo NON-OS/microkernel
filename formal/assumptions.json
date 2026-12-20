@@ -6326,6 +6326,76 @@
   ]
  },
  {
+  "theorem": "Formal.Cores.one_inside",
+  "file": "Formal/Cores/Lock.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/held.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op",
+   "Start",
+   "inside"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cores.serial",
+  "file": "Formal/Cores/Lock.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/held.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op",
+   "Start"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cores.serial_inside",
+  "file": "Formal/Cores/Lock.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/held.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op",
+   "Start",
+   "inside"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cores.can_step",
+  "file": "Formal/Cores/Lock.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/held.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op",
+   "Start"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Boot.Admit.admit_names_cert",
   "file": "Formal/Boot/AdmitChecks.lean",
   "tier": "model",
