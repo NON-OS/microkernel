@@ -41,6 +41,9 @@ pub struct SinkState {
     pub link: Option<(u32, u32)>,
     pub pattern: Pattern,
     pub drive: Drive,
+    /// The highest swing the transmitter has, and the highest it was driven at.
+    pub max_swing: u8,
+    pub driven_swing: u8,
     pub transfers: u32,
     pub waited_us: u64,
     pub stops: u32,
@@ -67,6 +70,8 @@ pub fn sink(edid: Vec<u8>) -> Sink {
         link: None,
         pattern: Pattern::Off,
         drive: Drive::default(),
+        max_swing: 3,
+        driven_swing: 0,
         transfers: 0,
         waited_us: 0,
         stops: 0,

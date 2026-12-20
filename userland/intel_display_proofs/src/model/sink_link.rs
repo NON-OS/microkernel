@@ -33,7 +33,8 @@ impl Link for LinkEnd {
         self.0.borrow_mut().set_pattern(p);
     }
     fn drive(&mut self, d: Drive) {
-        self.0.borrow_mut().drive = d;
+        let mut s = self.0.borrow_mut();
+        (s.drive, s.driven_swing) = (d, s.driven_swing.max(d.swing));
     }
     fn wait_us(&mut self, us: u32) {
         self.0.borrow_mut().waited_us += us as u64;
@@ -48,5 +49,8 @@ impl Link for LinkEnd {
     /// The sink's time is the waits it was given.
     fn now_us(&self) -> Option<u64> {
         Some(self.0.borrow().waited_us)
+    }
+    fn max_swing(&self) -> u8 {
+        self.0.borrow().max_swing
     }
 }

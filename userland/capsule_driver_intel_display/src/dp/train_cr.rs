@@ -17,7 +17,7 @@
 //! Clock recovery (DisplayPort 1.4a section 3.5.1.2.1): TPS1 unscrambled,
 //! 100 us between tries, the drive the sink asks for applied each time.
 //! It fails when the same swing has been tried five times, or when the
-//! sink still has no lock at the highest swing.
+//! sink still has no lock at the highest swing the transmitter has.
 
 use super::aux::Aux;
 use super::dpcd::{LANE0_1_STATUS, TRAINING_PATTERN_SET};
@@ -33,10 +33,10 @@ const SAME_SWING_TRIES: u32 = 5;
 pub const CR_TRIES: u32 = 10;
 
 /// TRAINING_PATTERN_SET and every lane's TRAINING_LANEx_SET in one write.
-pub(super) fn set(aux: &mut dyn Aux, pattern: u8, d: Drive, lanes: u32) -> Result<(), TrainError> {
+pub(super) fn set(s: &mut dyn Source, pattern: u8, d: Drive, lanes: u32) -> Result<(), TrainError> {
     let mut b = [pattern, 0, 0, 0, 0];
-    b[1..=lanes as usize].fill(d.lane_set());
-    write(aux, TRAINING_PATTERN_SET, &b[..=lanes as usize])?;
+    b[1..=lanes as usize].fill(d.lane_set_to(s.max_swing()));
+    write(s, TRAINING_PATTERN_SET, &b[..=lanes as usize])?;
     Ok(())
 }
 
@@ -59,8 +59,9 @@ pub fn clock_recovery(s: &mut dyn Source, lanes: u32) -> Result<Drive, TrainErro
         if st.cr_done(lanes) {
             return Ok(d);
         }
-        let want = st.requested(lanes);
-        if d.swing == 3 || (want.swing == d.swing && same >= SAME_SWING_TRIES) {
+        let top = s.max_swing().min(3);
+        let want = st.requested(lanes).legal_to(top);
+        if d.swing == top || (want.swing == d.swing && same >= SAME_SWING_TRIES) {
             return Err(TrainError::Failed);
         }
         same = if want.swing == d.swing { same + 1 } else { 1 };

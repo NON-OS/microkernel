@@ -51,4 +51,7 @@ impl Link for Both {
     fn now_us(&self) -> Option<u64> {
         LinkEnd(self.0.clone()).now_us()
     }
+    fn max_swing(&self) -> u8 {
+        LinkEnd(self.0.clone()).max_swing()
+    }
 }

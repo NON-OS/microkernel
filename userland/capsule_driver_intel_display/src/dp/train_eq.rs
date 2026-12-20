@@ -44,7 +44,7 @@ pub fn equalise(
         if st.eq_done(lanes) {
             return Ok(d);
         }
-        d = st.requested(lanes);
+        d = st.requested(lanes).legal_to(s.max_swing());
         s.drive(d);
         set(s, code, d, lanes)?;
     }
