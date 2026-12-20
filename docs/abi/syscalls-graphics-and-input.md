@@ -54,7 +54,7 @@ the kinds are the `INPUT_KIND_KEY_DOWN` to `INPUT_KIND_TOUCH` constants of
   reads as `EPERM` ([`src/syscall/microkernel/dispatch/route.rs:59-75`](../../src/syscall/microkernel/dispatch/route.rs#L59-L75 "route_tail")). The
   default of the router itself, `util::errno` with 38, is `ENOSYS`
   (`src/syscall/dispatch/router/dispatch_fn.rs:62`). Neither is reached by a
-  number in `REGISTRY` at this commit; `scripts/check_syscall_abi.py` checks
+  number in `REGISTRY` on 2026-12-20; `scripts/check_syscall_abi.py` checks
   that every published call reaches a handler.
 - `AbiStatus::Unavailable` is declared and never used: every entry is routed
   ([`src/syscall/abi/status.rs:23-24`](../../src/syscall/abi/status.rs#L23-L24 "Unavailable")).

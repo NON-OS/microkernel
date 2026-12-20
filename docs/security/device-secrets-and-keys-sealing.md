@@ -34,7 +34,7 @@ The anonymous device proof uses a second TPM-derived value, the [device secret](
 
 ## The keyring
 
-The keyring capsule, `capsule_keyring`, stores key records for the capsules that use it and signs with the wallet keys. Its [manifest](../overview/glossary-linux-personality.md#manifest) asks for `IPC`, `Memory` and `Crypto` (together 0x38) and the `Keyring` bit, `CAPSULE_REQUIRED_CAPS := 0x10000038` (`userland/capsule_keyring/Capsule.mk:17`), so it has no file system, network or device access.
+The keyring capsule, `capsule_keyring`, stores key records for the capsules that use it and signs with the wallet keys. Its [manifest](../overview/glossary-linux-personality.md#manifest) asks for `IPC`, `Memory` and `Crypto` (together 0x38) and the `Keyring` bit, `CAPSULE_REQUIRED_CAPS := 0x10000038` ([`userland/capsule_keyring/Capsule.mk:20`](../../userland/capsule_keyring/Capsule.mk#L20 "CAPSULE_REQUIRED_CAPS")), so it has no file system, network or device access.
 
 - Records live in a `Store` in the capsule memory and are gone at reboot ([`userland/capsule_keyring/src/store/types/store.rs:20-23`](../../userland/capsule_keyring/src/store/types/store.rs#L20-L23 "Store")).
 - The store holds `MAX_KEYS`, 128 records, and at most `MAX_KEYS_PER_OWNER`, 16, for one capsule ([`userland/capsule_keyring/src/store/types/constants.rs:21`](../../userland/capsule_keyring/src/store/types/constants.rs#L21 "MAX_KEYS_PER_OWNER")).

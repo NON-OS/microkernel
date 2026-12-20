@@ -10,7 +10,7 @@ Each entry is a `DeviceRecord` of 176 bytes: the device id, the bus kind, the PC
 
 | Class | Id | PCI class:subclass matched, or platform source |
 |---|---|---|
-| `RNG` | `0x0001` | none; no entry gets this class at this commit |
+| `RNG` | `0x0001` | none; no entry gets this class on 2026-12-20 |
 | `BLOCK` | `0x0010` | 01 any, and 08:05 SD host |
 | `NETWORK` | `0x0020` | 02 any |
 | `DISPLAY` | `0x0030` | 03 any |
