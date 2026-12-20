@@ -41,6 +41,10 @@ impl App for ProcessManager {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
+        // The table is read at each frame, so no frame shows a process that
+        // has ended or misses one that has started since the last tick.
+        self.state.sync_rows();
+        rehover(&mut self.state);
         paint(&mut self.state, fb);
     }
 
