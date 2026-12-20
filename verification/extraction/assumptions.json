@@ -12746,6 +12746,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldAdd.fe_add_spec",
+  "file": "NonosExtraction/FieldAddRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldAdd.fe_sub_spec",
+  "file": "NonosExtraction/FieldAddRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldTypes.fe_one_denotes_one",
   "file": "NonosExtraction/FieldTypesRefinement.lean",
   "area": "Field",
@@ -37427,6 +37453,32 @@
  {
   "theorem": "NonosExtraction.PointCanon.below_p_spec",
   "file": "NonosExtraction/PointCanonRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointUnpack.below_p_same",
+  "file": "NonosExtraction/PointUnpackRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointUnpack.ge_unpack_refuses_above_p",
+  "file": "NonosExtraction/PointUnpackRefinement.lean",
   "area": "Point",
   "tier": "extracted",
   "axioms": [
