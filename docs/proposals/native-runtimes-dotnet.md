@@ -89,7 +89,7 @@ Each call site is read from the line tables of the release objects
 | `get_mempolicy` | `NUMASupportInitialize`, `gc/unix/numasupport.cpp:60` | `ENOSYS`, as a kernel built without NUMA ([`memlock.c:65`](../../userland/nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")); .NET reads it as a machine without NUMA |
 | `clone` | `pthread_create` from `PalStartBackgroundWork`, `nativeaot/Runtime/unix/PalUnix.cpp:824` (the finalizer), and `CreateSignalHandlerThread`, `native/libs/System.Native/pal_signal.c:538` | not a gap: the stock musl makes the call with `CLONE_VM` and `CLONE_THREAD`; the C library starts the thread over MkThreadSpawn ([`clone.c:27`](../../userland/nonos_musl/overlay/src/thread/clone.c#L27 "CLONE_VM")) and never makes it. The runtime makes no raw `clone` |
 | the main thread stack | `pthread_getattr_np` of musl | `mremap` is refused ([`sys.c:646`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")): a stack of one page, which the hello program never reaches |
-| `prctl` | thread names | `EINVAL` ([`sys.c:726`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")), which the runtime ignores |
+| `prctl` | thread names | a thread names itself ([`thread_name.c:30`](../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")); the name of another thread goes through `/proc/self/task` and is refused, which the runtime ignores |
 
 The reads under `/proc` and `/sys` and the 256 MiB reservation of the GC
 pass through the probe; what NONOS answers is not predicted. With the

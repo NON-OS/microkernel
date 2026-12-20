@@ -28,6 +28,7 @@ from reverts_spawn import SPAWN_REVERTS
 from reverts_cputime import CPU_TIME
 from reverts_chown import CHOWN_REVERTS
 from reverts_dotdot import DOTDOT_REVERTS
+from reverts_thread_name import THREAD_NAME
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -557,7 +558,7 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
 

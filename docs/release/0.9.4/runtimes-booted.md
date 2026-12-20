@@ -87,6 +87,12 @@ cause is not known.
   ([`__unmapself.s`](../../../userland/nonos_musl/overlay/src/thread/x86_64/__unmapself.s "__unmapself")).
   The exit now finds the wake count before the unmap and uses only
   registers after it. Not yet confirmed by a booted run.
+- Zig: `Thread.test.setName,_getName` hung because `prctl` refused
+  `PR_SET_NAME`: the thread under test returned with the error before it
+  set the event the main thread waits on. The C library now keeps the name a
+  thread gives itself
+  ([`thread_name.c:30`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")).
+  Not yet confirmed by a booted run.
 - Erlang: the emulator does not exit after a `BATCH` line; Ctrl+C, then
   `erlang-test resume`, goes on.
 - The screen locks after 5 idle minutes by default and takes the keys typed
