@@ -89,8 +89,8 @@ class BuildTools(unittest.TestCase):
         named = set(re.findall(r"(?m)^\s+pkgs\.([\w-]+)\s*$", tools))
         for tool in ("autoconf", "gnumake", "zip", "unzip"):
             self.assertIn(tool, named)
-        readme = read(HERE, "README.md")
-        self.assertIn("(autoconf, make, zip, unzip)", readme)
+        building = read(HERE, "docs", "building.md")
+        self.assertIn("(autoconf, make, zip, unzip)", building)
 
 
 if __name__ == "__main__":

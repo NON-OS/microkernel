@@ -29,21 +29,20 @@ NONOS only the vendor check has passed so far.
 
 ## The route
 
-rustc runs as the builtin triple `x86_64-unknown-linux-musl`, linked as
-one static PIE with the NONOS C library (`userland/nonos_musl`) in place of
-musl and with libc++ of `userland/nonos_libcxx`, the route clang takes
-(`userland/nonos_llvm`). It builds for `x86_64-nonos-user`, the spec the
-tree has (`userland/x86_64-nonos-user.json`, unchanged), carried as
-`lib/rustlib/x86_64-nonos-user/target.json`, where rustc looks for the spec
-of a target it was not built with. The bootstrap runs on the build machine
+rustc runs as the builtin triple `x86_64-unknown-linux-musl`, linked as one
+static PIE with the NONOS C library (`userland/nonos_musl`) in place of musl
+and with libc++ of `userland/nonos_libcxx`, the route clang takes
+(`userland/nonos_llvm`). It builds for `x86_64-nonos-user`, the spec the tree
+has (`userland/x86_64-nonos-user.json`, unchanged), carried as
+`lib/rustlib/x86_64-nonos-user/target.json`, where rustc looks for the spec of
+a target it was not built with. The bootstrap runs on the build machine
 (`build = "x86_64-unknown-linux-gnu"`) with the `bootstrap.toml` of
 `tools/nonos_rustc/bootstrap.py`: 180 lines, 57 keys, each one the
 `bootstrap.example.toml` of the pinned source documents
-(`tools/nonos_rustc/test_bootstrap.py`). Its stage 0 is the pinned
-nightly, the commit of the source (`local-rebuild`), and LLVM is the one
-of the source, so the bootstrap fetches nothing; the Nix build gives it
-the source, the crate and the vendored crates as fixed outputs
-(`tools/nix/capsules.nix`).
+(`tools/nonos_rustc/test_bootstrap.py`). Its stage 0 is the pinned nightly,
+the commit of the source (`local-rebuild`), and LLVM is the one of the source,
+so the bootstrap fetches nothing; the Nix build gives it the source, the crate
+and the vendored crates as fixed outputs (`tools/nix/capsules.nix`).
 
 rustc is not hosted on the std of NONOS (a triple `x86_64-unknown-nonos`)
 because LLVM, which rustc holds, is C++ on a C library, and the two cannot
@@ -91,9 +90,8 @@ rustc-test checks each vendored package against the lock on NONOS (step
 
 ## Starting what was built
 
-What rustc-test starts, what cargo in it sees and what a command meets
-before rustc runs, and the mode of the carried program:
-[`cargo.md`](cargo.md).
+What rustc-test starts, what cargo in it sees and what a command meets before
+rustc runs, and the mode of the carried program: [`cargo.md`](cargo.md).
 
 ## Proved here
 
