@@ -16,6 +16,7 @@
 
 //! Drawing a character at the cursor.
 
+use super::present::EMOJI_SELECTOR;
 use super::state::Term;
 use crate::width::{is_emoji_modifier, width, ZWJ};
 
@@ -44,6 +45,9 @@ impl Term {
             && self.attach_mark(c)
         {
             return;
+        }
+        if c == EMOJI_SELECTOR && self.modes.emoji_width {
+            self.widen_prev();
         }
         match width(c) {
             0 => {

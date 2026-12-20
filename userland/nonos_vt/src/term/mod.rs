@@ -43,6 +43,7 @@ mod mouse_mode;
 mod new;
 mod osc;
 mod pick;
+mod present;
 mod print;
 mod reflow;
 mod reset;
