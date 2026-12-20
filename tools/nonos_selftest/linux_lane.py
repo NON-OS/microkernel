@@ -43,7 +43,10 @@ def build_cmd():
 
 
 def boot_cmd(log):
-    return ["make", "--no-print-directory", "nonos-mk-run-serial-log", f"QEMU_SERIAL_LOG={log}", *VARS]
+    """The image build_cmd made, booted and not built again: the run target
+    re-enters the ESP pack, which rebuilds the loader and attests the kernel
+    again inside the bound of the boot."""
+    return ["make", "--no-print-directory", "nonos-mk-run-serial-log-boot", f"QEMU_SERIAL_LOG={log}", *VARS]
 
 
 def until():
