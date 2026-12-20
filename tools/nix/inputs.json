@@ -10742,6 +10742,18 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_gfx_serve": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_edid",
+   "userland/nonos_gfx_serve",
+   "userland/nonos_gfx_wire",
+   "userland/nonos_modes"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_gguf": {
   "exclude": [
    "userland/nonos_gguf/fuzz"

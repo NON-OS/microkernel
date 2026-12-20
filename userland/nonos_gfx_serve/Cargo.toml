@@ -14,6 +14,9 @@ publish = false
 license = "AGPL-3.0"
 description = "NONOS display wire server core for VRAM drivers"
 
+[package.metadata.nonos]
+test-lane = true
+
 [lib]
 name = "nonos_gfx_serve"
 path = "src/lib.rs"

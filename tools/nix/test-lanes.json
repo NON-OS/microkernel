@@ -70,6 +70,7 @@
  "userland/nonos_eth_proof": "",
  "userland/nonos_eth_rpc": "",
  "userland/nonos_eventlog": "",
+ "userland/nonos_gfx_serve": "",
  "userland/nonos_gguf": "",
  "userland/nonos_git": "",
  "userland/nonos_hash": "",
