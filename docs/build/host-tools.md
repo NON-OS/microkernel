@@ -43,6 +43,7 @@ A Linux program reaches a disk image in one of two ways. The build compiles the 
 - [Market: keys, coverage, vectors, assets and apps](host-tools-market.md)
 - [Benchmarks, security checks, and boot tests with no scripts](host-tools-market-checks.md)
 - [What the gates run: the helpers the local gate, the static checks and the flake call](host-tools-gates.md)
+- [Runtime suites and build steps: the comparisons against Linux, and the tools a make target calls](host-tools-suites.md)
 
 ## See also
 
