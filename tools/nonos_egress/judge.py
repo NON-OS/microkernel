@@ -30,7 +30,8 @@
   dhcp-dst   DHCP to an address neither broadcast nor a server the ingress's
              OFFER or ACK named
              (the firmware's DHCP is held to all three: dhcp_rules.py)
-  sni        a TLS server name not on the allow-list
+  sni        a TLS server name not on the allow-list, but the name a link to
+             a relay the consensus named may carry (relay_name.py)
   http       a plaintext Host not on the allow-list, or a request with no
              Host to a peer the image does not pin
   peer       a TCP or UDP (address, port) neither pinned nor a relay

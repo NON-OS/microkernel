@@ -18,8 +18,10 @@
 prints CAUGHT for every mutant the self-test fails on, and exits 1 if any
 survives. Each mutant undoes one rule the judge holds (judge.py)."""
 
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -48,6 +50,8 @@ M = [
  ("dhcp_rules.py", "        elif code not in ALLOWED:", "        elif False:", "any option allowed"),
  ("dhcp_rules.py", "ALLOWED = {53, 50, 54, 55, 57, 61}", "ALLOWED = {53, 50, 54, 55, 57, 61, 52}", "option 52 allowed"),
  ("dhcp_rules.py", "    if any(payload[44:236]):", "    if any(payload[108:236]):", "sname unjudged"),
+ ("report.py", "            if sni not in self.allow.names and not (relay and relay_link_name(sni)):", "            if sni not in self.allow.names and not relay_link_name(sni):", "a relay-shaped name to any peer"),
+ ("relay_name.py", 'SHAPE = re.compile(r"www\\.[a-z2-7]{8,20}\\.net")', 'SHAPE = re.compile(r"www\\.[a-z0-9]{1,63}\\.net")', "any www name taken as a relay name"),
  ("dhcp_rules.py", '97: "machine UUID"}', "}", "the machine UUID not named"),
  ("firmware.py", '    if ethertype == 0x0806:\n        return "arp"', '    if ethertype == 0x0806:\n        return "arp"\n    if ethertype == 0x0800:\n        return "dhcp"', "firmware may send any IPv4"),
 ]
@@ -59,12 +63,18 @@ def main():
         p = HERE / name
         orig = p.read_text()
         assert orig.count(a) == 1, (why, a)
+        # A mutant the same length as its line, written back within the same
+        # second, passes Python's bytecode cache check, so each run compiles
+        # into a cache of its own that nothing after it reads.
+        cache = tempfile.TemporaryDirectory()
         try:
             p.write_text(orig.replace(a, b))
+            env = {**os.environ, "PYTHONPYCACHEPREFIX": cache.name}
             r = subprocess.run([sys.executable, str(HERE.parent / "nonos-pcap-egress"), "--self-test"],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, env=env)
         finally:
             p.write_text(orig)
+            cache.cleanup()
         survived += r.returncode == 0
         print(("CAUGHT  " if r.returncode else "SURVIVED") + "  " + why)
     return 1 if survived else 0
