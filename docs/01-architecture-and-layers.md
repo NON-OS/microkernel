@@ -27,7 +27,7 @@ every image built from the shipped `nonos.toml`, which sets `smp = true`
 
 ## 1.2 Ring 3
 
-190 capsules, each a directory with a `Capsule.mk`: 67 driver capsules
+191 capsules (2026-12-20), each a directory with a `Capsule.mk`: 67 driver capsules
 (`userland/capsule_driver_*`), 12 network capsules (`userland/capsule_net_*`),
 the file system (`capsule_vfs`), the window manager and desktop shell
 (`capsule_wm`, `capsule_desktop_shell`), the keyring, the installer, the
