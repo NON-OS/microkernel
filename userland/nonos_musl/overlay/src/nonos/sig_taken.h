@@ -2,8 +2,11 @@
  * Signals other threads of the process sent this one (threads.c), taken
  * where the library holds nothing: as the outermost library entry begins
  * and as it returns (adr/0007-thread-signals.md). Included at the end of
- * sig.c for its state.
+ * sig.c for its state. That state is TLS, which is not there before
+ * __init_tp sets the thread pointer and can_do_threads: __init_tls maps a
+ * TLS block too big for builtin_tls first, so no call takes one before.
  */
+#include "libc.h"
 #include "threads.h"
 
 /* The entry of this thread in the table, -1 until known. The main thread
@@ -40,11 +43,12 @@ static void take(void)
 
 hidden void __nonos_enter(void)
 {
-	if (++depth == 1) take();
+	if (libc.can_do_threads && ++depth == 1) take();
 }
 
 hidden void __nonos_leave(void)
 {
+	if (!libc.can_do_threads) return;
 	if (depth == 1) take();
 	depth--;
 }

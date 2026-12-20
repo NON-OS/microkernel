@@ -36,3 +36,8 @@ long fake_futex(long n, long a, long b, long c)
 /* The need_locks of musl, as include/lock.h reads it: 1, every LOCK takes
  * its lock, until a test plays the last thread but one leaving. */
 volatile int fake_need_locks = 1;
+
+/* The libc of musl, as include/libc.h names it: the thread pointer is set,
+ * but in thread_signal_none_before_tls. */
+#include "libc.h"
+struct fake_libc_state fake_libc_state = { 1 };

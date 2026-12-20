@@ -18,6 +18,11 @@ def case(name):
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 THREAD_SIG = {
+    # TLS read before the thread pointer is set.
+    "thread-tls-enter": ("thread_signal_none_before_tls", "sys_tests", [
+        (TAKEN, "\tif (libc.can_do_threads && ++depth == 1) take();", "\tif (++depth == 1) take();")]),
+    "thread-tls-leave": ("thread_signal_none_before_tls", "sys_tests", [
+        (TAKEN, "\tif (!libc.can_do_threads) return;\n", "")]),
     "cancel-masked": ("cancel_ends_wait", "sys_tests", [
         (SYS, "self()->canceldisable != PTHREAD_CANCEL_DISABLE;", "self()->canceldisable == 0;"),
     ]),
@@ -84,7 +89,7 @@ THREAD_SIG = {
         (SYS, "\tif (!r) signal_wake((uint32_t)tid);\n", "\tif (!r) cancel_wake((uint32_t)tid);\n"),
     ]),
     "thread-taken-on-entry": (*case("signal_taken_on_entry"), [
-        (TAKEN, "\tif (++depth == 1) take();\n", "\t++depth;\n"),
+        (TAKEN, "if (libc.can_do_threads && ++depth == 1) take();", "if (libc.can_do_threads) ++depth;"),
     ]),
     "thread-sleep-eintr": (*case("signal_ends_sleep"), [
         (SYS, "if (cancel_pending() || __nonos_signal_ends_wait()) {", "if (cancel_pending()) {"),

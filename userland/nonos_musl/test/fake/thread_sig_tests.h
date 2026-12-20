@@ -78,7 +78,7 @@ int thread_signal_in_target(void), thread_signal_to_main(void), thread_signal_bl
 	thread_signal_new_waits(void), thread_signal_nested(void), thread_signal_refusals(void),
 	thread_signal_ends_futex(void), thread_signal_ends_sleep(void), thread_signal_ignored(void),
 	thread_table_bounds(void), thread_signal_senders(void), thread_signal_handler_waits(void),
-	thread_signal_fatal_to_main(void), thread_signal_taken_on_entry(void);
+	thread_signal_fatal_to_main(void), thread_signal_taken_on_entry(void), thread_signal_none_before_tls(void);
 
 #define THREAD_SIG_TESTS \
 	{ "thread_signal_in_target", thread_signal_in_target }, \
@@ -94,6 +94,7 @@ int thread_signal_in_target(void), thread_signal_to_main(void), thread_signal_bl
 	{ "thread_signal_ignored", thread_signal_ignored }, \
 	{ "thread_table_bounds", thread_table_bounds }, \
 	{ "thread_signal_senders", thread_signal_senders }, \
-	{ "thread_signal_taken_on_entry", thread_signal_taken_on_entry },
+	{ "thread_signal_taken_on_entry", thread_signal_taken_on_entry }, \
+	{ "thread_signal_none_before_tls", thread_signal_none_before_tls },
 
 #endif
