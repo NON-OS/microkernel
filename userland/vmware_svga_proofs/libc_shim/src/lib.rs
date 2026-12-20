@@ -17,12 +17,14 @@
 //! The things the included driver files take from `nonos_libc`. Grants are
 //! numbered, and each release is recorded in order, per thread.
 
+mod band;
 mod broker;
 mod ipc;
 mod mmio;
 mod surface;
 pub mod surface_registry;
 
+pub use band::{band_asks, band_next, mk_consent_band, CONSENT_BAND_AGAIN};
 pub use broker::PioGrantOut;
 pub use broker::{calls, mk_device_claim, mk_device_release, mk_pio_grant, mk_pio_release};
 pub use ipc::{mk_debug, mk_ipc_reply, mk_yield, replies, Deadline};

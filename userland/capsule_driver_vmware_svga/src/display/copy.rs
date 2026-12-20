@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The copy of the shadow into the framebuffer at the device's pitch,
-//! fenced, then SVGA_CMD_UPDATE through the FIFO so the host redraws it.
+//! The copy of the shadow into the framebuffer at the pitch of the device, cut
+//! at the consent strip while it shows, fenced, then SVGA_CMD_UPDATE
+//! through the FIFO so the host redraws it.
 
 use super::svga::{Shown, Svga};
 use crate::fifo::update;
@@ -31,22 +32,17 @@ impl Svga {
         let m = self.mode;
         let off = m.offset as usize;
         let (dst, len) = ((self.fb as usize + off) as *mut u8, self.frame_room() as usize - off);
-        // SAFETY: the framebuffer stays mapped, frame_room bytes from fb,
-        // while the driver serves; laid_inside kept offset inside it, and
-        // copy_rects keeps every row inside `len`.
-        unsafe {
-            copy_rects(
-                shadow.bytes,
-                shadow.stride as usize,
-                dst,
-                len,
-                m.pitch as usize,
-                rects,
-                false,
-            )
-        };
+        let strip = self.strip();
+        let cut = |r: &Rect| strip.map_or(Some(*r), |s| s.clip(*r));
+        let (src, pitch) = (shadow.stride as usize, m.pitch as usize);
+        for r in rects.iter().filter_map(cut) {
+            // SAFETY: the framebuffer stays mapped, frame_room bytes from fb,
+            // while the driver serves; laid_inside kept offset inside it, and
+            // copy_rects keeps every row inside `len`.
+            unsafe { copy_rects(shadow.bytes, src, dst, len, pitch, &[r], false) };
+        }
         (self.fence)();
-        for r in rects.iter().filter(|r| inside(r, m)) {
+        for r in rects.iter().filter_map(cut).filter(|r| inside(r, m)) {
             update(&self.regs, &self.fifo, r.x, r.y, r.width, r.height).map_err(|_| ETIMEDOUT)?;
         }
         Ok(())

@@ -38,7 +38,7 @@ pub fn adapter(
 ) -> Result<Svga, &'static str> {
     let mode = Shown { width: w, height: h, pitch: layout.pitch, offset: layout.offset };
     let (fb_len, generation) = (fb_len as usize, 1);
-    let svga = Svga { regs, fifo, fb, fb_len, max, vram, mode, generation, fence };
+    let svga = Svga { regs, fifo, fb, fb_len, max, vram, mode, generation, fence, band: None };
     if !svga.laid_inside(mode) {
         return Err("framebuffer past VRAM");
     }

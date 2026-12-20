@@ -17,6 +17,7 @@
 //! The adapter as the shared wire server drives it (nonos_gfx_serve): one
 //! output, any mode the adapter and its VRAM hold, no hardware cursor.
 
+mod band;
 mod copy;
 mod describe;
 mod health;
