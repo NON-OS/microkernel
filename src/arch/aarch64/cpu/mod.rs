@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Core CPU support on aarch64: bring-up, barriers, feature and identity
-//! registers, exception level, interrupt masking, wait and hwcap words.
+//! registers, interrupt masking, wait and hwcap words.
 
 mod barrier;
 mod control;
@@ -31,7 +31,6 @@ mod irq;
 pub mod percpu;
 mod sctlr;
 pub mod start_words;
-pub mod state;
 mod wait;
 
 pub use barrier::{data_sync_barrier, instruction_barrier, memory_barrier};
@@ -40,5 +39,4 @@ pub use halt::halt;
 pub use id::{cluster_id, core_id, cpu_affinity, cpu_id, mpidr_affinity, pack_affinity};
 pub use init::init_cpu;
 pub use irq::{disable_interrupts, enable_interrupts, interrupts_enabled};
-pub use state::{current_el, is_el1, is_el2};
 pub use wait::{send_event, wait_for_event};
