@@ -15,7 +15,10 @@ no-default-features = false
 feature-depth = 1
 
 [advisories]
-db-path = "~/.cargo/advisory-db"
+# No db-path: the default, $CARGO_HOME/advisory-dbs, is cargo-deny's own.
+# ~/.cargo/advisory-db is where cargo-audit clones its copy, and the one that
+# ran second on a machine refused the other's directory and failed the scan
+# (nonos-ci/advisory_db_check.py).
 db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
 # Each entry: advisory ID, the dependency path it lands at, why this
