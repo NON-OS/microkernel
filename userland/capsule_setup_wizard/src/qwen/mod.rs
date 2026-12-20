@@ -33,7 +33,7 @@ mod state;
 #[path = "../../../capsule_linux/src/linux/install/tcg.rs"]
 mod tcg;
 
-pub use labels::label;
 pub use default::For;
+pub use labels::label;
 pub use need::{memory as need_of, STICK_TIER};
 pub use state::QwenState;
