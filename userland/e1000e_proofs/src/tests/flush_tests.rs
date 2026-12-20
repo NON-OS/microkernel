@@ -23,7 +23,7 @@
 use nonos_libc::{config_reads, set_ring_status};
 
 use crate::constants::pch_bits::FEXTNVM11_DISABLE_MULR_FIX;
-use crate::constants::queue::TX_CMD_IFCS;
+use crate::constants::queue::{RX_DESC_COUNT, TX_CMD_IFCS, TX_RING_BYTES};
 use crate::constants::regs::*;
 use crate::constants::regs_pch::REG_FEXTNVM11;
 use crate::constants::rxtx::{RCTL_EN, RXDCTL_THRESH_UNIT_DESC, TCTL_EN};
@@ -44,7 +44,10 @@ fn a_ring_left_pending_on_a_started_part_is_flushed_through_the_drivers_own_ring
     let mut mem = Memory::new();
     assert!(!flush_rings::run(&started(mem.driver(&bar, Family::PchCnp, 0x15BB))));
     assert_ne!(bar.wrote32(REG_FEXTNVM11) & FEXTNVM11_DISABLE_MULR_FIX, 0);
-    assert_eq!((bar.wrote32(REG_TDBAL), bar.wrote32(REG_TDLEN)), (TX_RING_PHYS as u32, 512));
+    assert_eq!(
+        (bar.wrote32(REG_TDBAL), bar.wrote32(REG_TDLEN)),
+        (TX_RING_PHYS as u32, TX_RING_BYTES as u32)
+    );
     assert_eq!((bar.wrote32(REG_TDH), bar.wrote32(REG_TDT)), (0, 1));
     assert_ne!(bar.wrote32(REG_TCTL) & TCTL_EN, 0);
     let d = mem.tx[0];
@@ -54,7 +57,11 @@ fn a_ring_left_pending_on_a_started_part_is_flushed_through_the_drivers_own_ring
     assert_ne!(bar.wrote32(REG_RXDCTL) & RXDCTL_THRESH_UNIT_DESC, 0);
     assert_eq!(bar.wrote32(REG_RCTL) & RCTL_EN, 0, "the receiver is left off");
     let ring = (bar.wrote32(REG_RDBAL), bar.wrote32(REG_RDT));
-    assert_eq!(ring, (RX_RING_PHYS as u32, 31), "it ran on this driver's own primed ring");
+    assert_eq!(
+        ring,
+        (RX_RING_PHYS as u32, RX_DESC_COUNT as u32 - 1),
+        "it ran on this driver's own primed ring"
+    );
     assert_eq!(config_reads(), [(0xE4, 2), (0xE4, 2)]);
 }
 

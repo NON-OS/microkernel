@@ -19,7 +19,7 @@
 
 use super::net_reader::{batch_frames, served};
 use super::serve::{ask, serve, status};
-use crate::constants::queue::{RX_BUFFER_LEN, RX_STATUS_DD, RX_STATUS_EOP};
+use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT, RX_STATUS_DD, RX_STATUS_EOP};
 use crate::constants::regs::REG_RDT;
 use crate::constants::Family;
 use crate::model::memory::Memory;
@@ -28,6 +28,8 @@ use crate::protocol::{E_AGAIN, OP_RX_BATCH, OP_STATS, RESP_HDR_LEN, STATUS_LEN};
 use crate::queue::layout::RxDesc;
 
 const DONE: u8 = RX_STATUS_DD | RX_STATUS_EOP;
+/// The tail at the last descriptor, every slot handed to the part.
+const LAST: u32 = RX_DESC_COUNT as u32 - 1;
 const AT: usize = RESP_HDR_LEN + STATUS_LEN;
 
 fn net_cores_batch_op() -> u16 {
@@ -56,7 +58,7 @@ fn the_probe_is_answered_with_the_empty_batch_net_core_takes() {
 #[test]
 fn good_frames_come_in_order_and_every_slot_goes_back() {
     let bar = i82574();
-    bar.present32(REG_RDT, 31);
+    bar.present32(REG_RDT, LAST);
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar, Family::I82574, 0x10D3);
     for (slot, len, errors) in [(0, 60, 0), (1, 1514, 0), (2, 60, 0x80u8), (3, 14, 0)] {
