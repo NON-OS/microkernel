@@ -21,6 +21,7 @@
 mod deflate;
 mod golden;
 mod png;
+mod qwen;
 mod review;
 mod shot;
 mod state;
