@@ -45,6 +45,26 @@
   "md": [],
   "signed": []
  },
+ "benchmarks/kernel-latency": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "benchmarks/kernel-latency",
+   "userland/capsule_spawn_proof/src/latency/clock.rs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "benchmarks/terminal-throughput": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "benchmarks/terminal-throughput",
+   "userland/nonos_vt"
+  ],
+  "md": [],
+  "signed": []
+ },
  "nonos-attest-path": {
   "exclude": [
    "nonos-attest-path/fuzz"

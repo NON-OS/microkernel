@@ -6,6 +6,9 @@ publish = false
 license = "AGPL-3.0"
 description = "The host throughput of the NONOS terminal emulation core, for the CMP-TRM row"
 
+[package.metadata.nonos]
+test-lane = true
+
 [[bin]]
 name = "vt-throughput"
 path = "src/main.rs"
