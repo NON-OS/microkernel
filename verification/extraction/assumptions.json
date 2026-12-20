@@ -37659,6 +37659,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PointLadder.ct_spec",
+  "file": "NonosExtraction/PointLadderRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointLadder.has_large_order_spec",
+  "file": "NonosExtraction/PointLadderRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointLadder.vartime_spec",
+  "file": "NonosExtraction/PointLadderRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PointUnpack.below_p_same",
   "file": "NonosExtraction/PointUnpackRefinement.lean",
   "area": "Point",
