@@ -12837,6 +12837,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldPower.fe_invert_spec",
+  "file": "NonosExtraction/FieldPowerRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldPower.fe_pow2523_spec",
+  "file": "NonosExtraction/FieldPowerRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldTobytes.fe_tobytes_spec",
   "file": "NonosExtraction/FieldTobytesRefinement.lean",
   "area": "Field",

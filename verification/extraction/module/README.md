@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 490, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 130 |
+| With a refinement theorem | 131 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -46,6 +46,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `crypto_asymmetric_ed25519_field_add` | `src/crypto/asymmetric/ed25519/field/add.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldAdd` | `FieldAddRefinement` |
 | `crypto_asymmetric_ed25519_field_arithmetic` | `src/crypto/asymmetric/ed25519/field/arithmetic.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldArithmetic` | `FieldMulRefinement` |
 | `crypto_asymmetric_ed25519_field_compare` | `src/crypto/asymmetric/ed25519/field/compare.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldCompare` | `FieldEqualRefinement` |
+| `crypto_asymmetric_ed25519_field_power` | `src/crypto/asymmetric/ed25519/field/power.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldPower` | `FieldPowerRefinement` |
 | `crypto_asymmetric_ed25519_field_tobytes` | `src/crypto/asymmetric/ed25519/field/tobytes.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldTobytes` | `FieldTobytesRefinement` |
 | `crypto_asymmetric_ed25519_point_canon` | `src/crypto/asymmetric/ed25519/point/canon.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointCanon` | `PointCanonRefinement` |
 | `crypto_asymmetric_ed25519_point_pack` | `src/crypto/asymmetric/ed25519/point/pack.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointPack` | `PointUnpackRefinement` |
