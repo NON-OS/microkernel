@@ -24,7 +24,8 @@ ended with SIGSYS ([`src/syscall/contract/dispatch.rs:35`](../src/syscall/contra
    [rollback protection](security/rollback-protection.md) and
    [measured boot and the TPM](security/measured-boot-and-tpm.md).
 2. [Capsule isolation](security/capsule-isolation.md),
-   [capabilities](kernel/capabilities.md), [the IOMMU](kernel/iommu.md) and
+   [capabilities](kernel/capabilities.md) and
+   [object capabilities](kernel/object-capabilities.md), [the IOMMU](kernel/iommu.md) and
    [signing and publisher keys](userland/signing-and-publisher-keys.md).
 3. [Device secrets and keys](security/device-secrets-and-keys.md) and
    [randomness and cryptography](security/randomness-and-cryptography.md).

@@ -26,6 +26,8 @@ Part of [NONOS documentation](README.md).
   dispatch, the capability check and the count.
 - [Capabilities](kernel/capabilities.md): the capability bits, each process
   token, the check, and grant and revoke.
+- [Object capabilities](kernel/object-capabilities.md): the capability table,
+  endpoints and notifications that run beside the bits, and their proofs.
 - [IPC](kernel/ipc.md): endpoints, inboxes, size limits, who may send to whom,
   and timeouts.
 - [Processes and capsule spawn](kernel/processes-and-spawn.md): the spawn gate,
