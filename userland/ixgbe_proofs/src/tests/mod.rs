@@ -18,6 +18,8 @@
 //! the register window, a part that finishes its resets, and the rings in
 //! host memory the rest are run against.
 
+use crate::net_reader;
+
 mod bring_up_tests;
 mod control_tests;
 mod decode_fuzz;
@@ -33,11 +35,13 @@ mod pci_command_tests;
 mod reset_order_tests;
 mod reset_tests;
 mod reset_wait_tests;
+mod rx_batch_limit_tests;
 mod rx_batch_tests;
 mod rx_fuzz;
 mod rx_piece_tests;
 mod rx_queue_tests;
 mod rx_wb_tests;
+mod serve;
 mod stage_tests;
 mod stand_down_tests;
 mod timeout_text_tests;

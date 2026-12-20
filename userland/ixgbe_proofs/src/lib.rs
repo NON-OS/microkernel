@@ -23,6 +23,9 @@
 //! second thread where a handshake needs one. QEMU has no ixgbe device, so
 //! these are the only run the driver gets before real hardware.
 
+// The server loop allocates its buffers through `alloc`, as in the capsule.
+extern crate alloc;
+
 #[path = "../../capsule_driver_ixgbe/src/bring/mod.rs"]
 pub mod bring;
 #[path = "../../capsule_driver_ixgbe/src/facts/mod.rs"]
@@ -37,10 +40,16 @@ pub mod protocol;
 pub mod queue;
 #[path = "../../capsule_driver_ixgbe/src/regs.rs"]
 pub mod regs;
+#[cfg(test)]
+pub mod server;
 pub mod setup;
 #[path = "../../capsule_driver_ixgbe/src/sizes/mod.rs"]
 pub mod sizes;
 
+/// net.core's reading of a batch reply, which the batch tests hold to.
+#[cfg(test)]
+#[path = "tests/net_reader.rs"]
+pub mod net_reader;
 #[cfg(test)]
 mod tests;
 
