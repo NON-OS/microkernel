@@ -86,7 +86,7 @@ Missing: none of the languages the 0.9.4 rows name. No row of the table is passe
 
 - **A1** passed (502 of 504 booted, 0 failed). **A1.1** open: an exact copy of an admitted program admitted by its measurement.
 - **A2.1** built (part): native runtimes. **A2.2** open: native compilers. **A3** built (part): every runtime on aarch64.
-- **O-R1** built; **O-R2** to **O-R14** open, with the numbers in the table. O-R2 lists its stated divergences: no vfork, no named semaphores, no signal from another thread or process.
+- **O-R1** built; **O-R2** to **O-R14** open, with the numbers in the table. O-R2 lists its stated divergences: no vfork, no named semaphores, no signal from another process.
 - rustc, cargo, clang and lld are cross builds whose full build is a job of the build runner; nothing of them has run on NONOS. Node.js has libuv and its test runner built, and no node.
 - **O-R12** open (NONOS builds its own userland tools), **O-R14** open (every runtime on aarch64).
 

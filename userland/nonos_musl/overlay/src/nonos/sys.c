@@ -7,8 +7,8 @@
  * No NONOS meaning, refused:
  *   fork, vfork, clone without CLONE_VM, execve/execveat   ENOSYS (no fork, no exec in place)
  *   setuid/setgid and kin                                  EPERM  (no users to become)
- *   signal delivery to another thread or process,         ENOSYS (no signals reach a native process;
- *     sigsuspend, signalfd, timer_create                          a cancel to a thread, do_tkill below)
+ *   signal delivery to another process, sigsuspend,        ENOSYS (no signals reach a native process;
+ *     signalfd, timer_create                                      another thread, do_tkill below)
  *   ptrace, mount, chroot, pivot_root, reboot, init_module ENOSYS
  *   SysV IPC, POSIX message queues                         ENOSYS
  * A signal a thread raises at itself (raise, abort, kill of this process,
@@ -42,6 +42,7 @@
 #include "spawn_nonos.h"
 #include "fd.h"
 #include "futex2.h"
+#include "threads.h"
 
 /* Resource limits: see do_prlimit. */
 static volatile int limits_lock[1];
@@ -125,7 +126,7 @@ static long do_nanosleep(clockid_t clk, int flags, const struct timespec *req, s
 	for (;;) {
 		long left = end - __nonos_now_mono_ms();
 		if (left <= 0) break;
-		if (cancel_pending()) {
+		if (cancel_pending() || __nonos_signal_ends_wait()) {
 			/* What was left, as an interrupted nanosleep reports it. */
 			if (rem && !(flags & TIMER_ABSTIME)) { rem->tv_sec = left / 1000; rem->tv_nsec = left % 1000 * 1000000; }
 			return -EINTR;
@@ -252,9 +253,19 @@ static void cancel_wake(uint32_t tid)
 	__nonos_trap(MK_FUTEX_WAKE, (long)slot, 0, 0, 0, 0, 0);
 }
 
+/* Wake the wait thread tid is in without counting a wake, so a wait the
+ * signal should not end, and the others on the slot, sleep on (sig_taken.h). */
+static void signal_wake(uint32_t tid)
+{
+	unsigned *slot = __atomic_load_n(&waiting[tid % WAITING_KEYS].slot, __ATOMIC_ACQUIRE);
+	if (slot && __atomic_load_n(&waiting[tid % WAITING_KEYS].tid, __ATOMIC_ACQUIRE) == tid)
+		__nonos_trap(MK_FUTEX_WAKE, (long)slot, 0, 0, 0, 0, 0);
+}
+
 /* Sleep until a wake is counted in slot since seen was read from it: 0,
  * -ETIMEDOUT at deadline (a monotonic ms time; -1 for none), or -EINTR when
- * the thread is cancelled meanwhile and cancellable. */
+ * the thread is cancelled meanwhile and cancellable, or, when cancellable is
+ * 2, sent a signal that should end its wait (sig_taken.h). */
 hidden long __nonos_futex_wait_until(unsigned *slot, unsigned seen, long deadline, int cancellable)
 {
 	uint32_t me = cancellable ? (uint32_t)__pthread_self()->tid : 0;
@@ -272,9 +283,11 @@ hidden long __nonos_futex_wait_until(unsigned *slot, unsigned seen, long deadlin
 		__nonos_trap(MK_FUTEX_WAIT, (long)slot, seen, left, 0, 0, 0);
 		/* Cancelled while waiting: end the wait, as Linux cancel signal
 		 * does, so the cancellation point it is in acts on it. A wake
-		 * counted meanwhile is not lost: every waiter on the slot saw it. */
+		 * counted meanwhile is not lost: every waiter on the slot saw it.
+		 * A signal ends it only when no wake was counted, as on Linux. */
 		if (cancellable && cancel_pending()) { r = -EINTR; break; }
 		if (__atomic_load_n(slot, __ATOMIC_ACQUIRE) != seen) { r = 0; break; }
+		if (cancellable == 2 && __nonos_signal_ends_wait()) { r = -EINTR; break; }
 	}
 	if (me) waiting_on(me, 0);
 	return r;
@@ -362,7 +375,7 @@ hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct 
 			}
 			deadline = __nonos_now_mono_ms() + ms;
 		}
-		return __nonos_futex_wait_until(slot, seen, deadline, 1);
+		return __nonos_futex_wait_until(slot, seen, deadline, 2);
 	}
 	case FUTEX_WAKE:
 	case FUTEX_WAKE_BITSET:
@@ -393,45 +406,14 @@ hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct 
 
 /* ------------------------------------------------------------ threads */
 
-#define THREADS_MAX 1024
-static struct { uint32_t tid, spawner; } threads[THREADS_MAX];
-static volatile int threads_lock[1];
-
-/* Called by __clone (clone.c) with every new thread and who started it. */
-static int our_thread(uint32_t tid)
-{
-	int r = tid == __nonos_pid;
-	LOCK(threads_lock);
-	for (int i = 0; i < THREADS_MAX && !r; i++)
-		if (threads[i].tid == tid) r = 1;
-	UNLOCK(threads_lock);
-	return r && __nonos_trap(MK_PID_ALIVE, tid, 0, 0, 0, 0, 0) == 1;
-}
-
-hidden void __nonos_thread_started(uint32_t tid, uint32_t spawner)
-{
-	LOCK(threads_lock);
-	for (int i = 0; i < THREADS_MAX; i++)
-		if (!threads[i].tid || __nonos_trap(MK_PID_ALIVE, threads[i].tid, 0, 0, 0, 0, 0) != 1) {
-			threads[i].tid = tid;
-			threads[i].spawner = spawner;
-			break;
-		}
-	UNLOCK(threads_lock);
-}
-
 /* End the whole program. The kernel ends only the calling thread, and lets a
  * thread end only threads it started itself, so this ends every live thread
  * the calling thread started, then itself. A thread started by another
  * thread outlives exit() until the kernel can end a whole group. */
 static _Noreturn void exit_group(int code)
 {
-	uint32_t self = __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
-	LOCK(threads_lock);
-	for (int i = 0; i < THREADS_MAX; i++)
-		if (threads[i].tid && threads[i].spawner == self)
-			__nonos_trap(MK_KILL, threads[i].tid, SIGKILL, 0, 0, 0, 0);
-	UNLOCK(threads_lock);
+	__nonos_thread_end_started(__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0));
+	__nonos_thread_ended();
 	for (;;) __nonos_trap(MK_EXIT, code, 0, 0, 0, 0, 0);
 }
 
@@ -493,36 +475,39 @@ static long do_kill(int pid, int sig)
 	return r == -EINVAL ? -ESRCH : r;
 }
 
-/* tkill and tgkill. No signal reaches a thread on NONOS but one it raises
- * at itself, which sig.c delivers. Two that musl
- * threads send need none: 0, which asks whether the thread is there, and
- * SIGCANCEL, which pthread_cancel sends once it has set the thread cancel
- * flag. The flag is what cancels: the thread acts on it at its next
- * cancellation point. A futex wait it is blocked in is woken at once
- * (cancel_wake) and ends with EINTR, and a sleep ends within 20 ms
- * (__nonos_do_futex, do_nanosleep). A wait inside the
- * library calls (a pipe read, poll) is not ended early: the thread
- * is cancelled at its next cancellation point after it. A thread that
- * never calls the library is also marked to be sent, at its next timer
- * tick, to cancel_async.c, which cancels it when its cancellation is
- * asynchronous. Any other signal is ENOSYS. A thread is the main thread of
- * this process or one started here. */
-static int our_thread(uint32_t tid);
+/* tkill and tgkill, to the main thread of this process or one started here.
+ * 0 asks whether the thread is there. SIGCANCEL needs no delivery: the flag
+ * pthread_cancel set is what cancels, at the next cancellation point; a futex
+ * wait or sleep the thread is in ends at once (cancel_wake) with EINTR, and a
+ * thread that never calls the library is reached at its next timer tick
+ * (cancel_async.c). A signal a thread raises at itself sig.c delivers. Any
+ * other is left with the target, which takes it as its outermost library
+ * entry returns, and a futex wait or sleep at that entry ends with EINTR
+ * (adr/0007-thread-signals.md). One whose action ends the process goes to
+ * the main thread, the one whose exit ends the threads it started. SIGKILL
+ * of one thread and the real-time signals have no NONOS meaning; SIGSTOP
+ * stops no thread. */
 hidden long __nonos_cancel_async(uint32_t tid);
 
 static long do_tkill(int tgid, int tid, int sig)
 {
 	if (tid <= 0 || sig < 0 || sig >= _NSIG) return -EINVAL;
 	if (tgid != -1 && (uint32_t)tgid != __nonos_pid) return -ESRCH;
-	if (!our_thread(tid)) return -ESRCH;
+	uint32_t self = __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
+	if ((uint32_t)tid != self && (sig == 0 || sig == SIGCANCEL) && __nonos_thread_slot(tid) < 0) return -ESRCH;
 	if (sig == SIGCANCEL) cancel_wake((uint32_t)tid);
-	/* A thread that never calls the library is reached at its next timer
-	 * tick (cancel_async.c); a refusal leaves the cancel deferred. */
-	if (sig == SIGCANCEL && (uint32_t)tid != (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0))
-		(void)__nonos_cancel_async((uint32_t)tid);
+	/* A refusal leaves the cancel deferred to the next cancellation point. */
+	if (sig == SIGCANCEL && (uint32_t)tid != self) (void)__nonos_cancel_async((uint32_t)tid);
 	if (sig == 0 || sig == SIGCANCEL) return 0;
-	if ((uint32_t)tid == (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return __nonos_raise_self(sig);
-	return -ENOSYS;
+	if ((uint32_t)tid == self) return __nonos_raise_self(sig);
+	if (sig >= 32 || sig == SIGKILL) return -ENOSYS;
+	if (sig == SIGSTOP) return -EPERM;
+	if (__nonos_thread_slot(tid) < 0) return -ESRCH;
+	if (__nonos_signal_fatal(sig)) tid = __nonos_pid;
+	if ((uint32_t)tid == self) return __nonos_raise_self(sig);
+	long r = __nonos_thread_send(tid, sig);
+	if (!r) signal_wake((uint32_t)tid);
+	return r;
 }
 
 static long do_uname(struct utsname *u)
@@ -755,5 +740,8 @@ hidden long __nonos_syscall(long n, long a, long b, long c, long d, long e, long
 		return -EINVAL;
 	}
 #endif
-	return dispatch(n, a, b, c, d, e, f);
+	__nonos_enter();
+	long r = dispatch(n, a, b, c, d, e, f);
+	__nonos_leave();
+	return r;
 }

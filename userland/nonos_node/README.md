@@ -53,14 +53,14 @@ every object and stops the build on a `syscall` (x86_64) or `svc` (aarch64)
 instruction; 39 objects (35 in the Linux build) hold none. Where libuv makes
 a numbered call, it calls `syscall(2)` of the C library, which sends it to
 `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:746`](../nonos_musl/overlay/src/nonos/sys.c#L746 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:731`](../nonos_musl/overlay/src/nonos/sys.c#L731 "__nonos_syscall")),
 so no source of libuv is patched:
 
 | libuv source | Call | The NONOS C library answers |
 |---|---|---|
 | `unix/core.c` | `SYS_close`, `SYS_gettid` | `fd.c`, `sys.c` |
 | `unix/linux.c` | `statx`, `copy_file_range`, `getrandom` | `statx.c`, `fd.c`, `sys.c` |
-| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:692`](../nonos_musl/overlay/src/nonos/sys.c#L692 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
+| `unix/linux.c` | `io_uring_setup` | ENOSYS, as a kernel built without io_uring ([`sys.c:675`](../nonos_musl/overlay/src/nonos/sys.c#L675 "SYS_io_uring_setup")); libuv then uses epoll and its thread pool |
 | `unix/linux.c` | `io_uring_enter`, `io_uring_register` | never made without a ring; no case, so ENOSYS |
 | `unix/random-sysctl-linux.c` | `_sysctl` | no case, so ENOSYS, as Linux since 5.5; reached only if `getrandom` fails |
 

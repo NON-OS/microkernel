@@ -17,8 +17,6 @@
 #include "sys_include/pthread_impl.h"
 #include "futex_waitv_tests.h"
 
-void __nonos_thread_started(uint32_t, uint32_t);
-
 static int words[3];
 static struct waiter {
 	struct waitv v[3];
@@ -34,7 +32,7 @@ static void *waiter(void *p)
 	if (w.named) {
 		struct fake_pthread *me = fake_self();
 		me->tid = (int)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
-		__nonos_thread_started(me->tid, 0);
+		known_thread(me->tid);
 		__atomic_store_n(&w.self, me, __ATOMIC_SEQ_CST);
 	}
 	w.result = fwaitv(w.v, w.nr, 0, w.at, CLOCK_REALTIME);

@@ -1,0 +1,22 @@
+/* The thread table (threads.c) and the signals of a thread (sig_taken.h):
+ * adr/0007-thread-signals.md. */
+#ifndef NONOS_THREADS_H
+#define NONOS_THREADS_H
+
+#include <stdint.h>
+
+int __nonos_thread_reserve(unsigned *gen);
+void __nonos_thread_named(int i, unsigned gen, uint32_t tid, uint32_t spawner);
+void __nonos_thread_ended(void);
+int __nonos_thread_slot(uint32_t tid);
+long __nonos_thread_send(uint32_t tid, int sig);
+uint64_t __nonos_thread_take(int i);
+uint64_t __nonos_thread_sent(int i);
+void __nonos_thread_end_started(uint32_t spawner);
+
+void __nonos_enter(void);
+void __nonos_leave(void);
+int __nonos_signal_ends_wait(void);
+int __nonos_signal_fatal(int sig);
+
+#endif

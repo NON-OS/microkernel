@@ -98,7 +98,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   it does not run and no execute is asked, so both calls are 0.
 - `membarrier` is `ENOSYS` for every command, `MEMBARRIER_CMD_QUERY` too,
   as on a Linux kernel built without it
-  ([`sys.c:725`](../nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier")):
+  ([`sys.c:710`](../nonos_musl/overlay/src/nonos/sys.c#L710 "SYS_membarrier")):
   NONOS has no call that makes a barrier on the other cores that run a
   process. `CanFlushUsingMembarrier` (src/coreclr/gc/unix/gcenv.unix.cpp:161
   to 166) reads any failure of `QUERY` as no barrier call and maps a
@@ -123,12 +123,12 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   `CLONE_SIGHAND`, `CLONE_THREAD`, `CLONE_SYSVSEM`, `CLONE_SETTLS`,
   `CLONE_PARENT_SETTID`, `CLONE_CHILD_CLEARTID` and `CLONE_DETACHED`; the
   C library starts the same thread over MkThreadSpawn
-  ([`clone.c:27`](../nonos_musl/overlay/src/thread/clone.c#L27 "CLONE_VM"))
+  ([`clone.c:28`](../nonos_musl/overlay/src/thread/clone.c#L28 "CLONE_VM"))
   and never makes the call. No raw `clone` is made by the runtime.
 - With the `mprotect` of the program image let through, the probe run
   printed every line of `hello.expected` and exited 0, with `mremap`
   refused as well.
-  `mremap` is refused ([`sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")),
+  `mremap` is refused ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")),
   so `pthread_getattr_np` of musl gives the main thread a stack of one
   page, the bound the runtime takes for it; the hello program never
   reaches that bound.

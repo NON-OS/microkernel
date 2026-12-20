@@ -44,7 +44,7 @@ Zero is the interpreter of HotSpot in C++: it writes no machine code, so it need
 |---|---|---|
 | the JIT, C1 and C2 | Zero interprets every method; the server VM needs executable memory the kernel does not grant | [`src/syscall/microkernel/memory/consts.rs:44`](../../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused") |
 | `java.lang.foreign` downcalls and upcalls | the fallback linker needs memory both written and executed, and is not built | [`userland/nonos_java/configure.args:17-19`](../../../userland/nonos_java/configure.args#L17-L19 "--disable-fallback-linker") |
-| `ProcessBuilder`, `Runtime.exec` | `fork`, `clone` and `execve` are ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
+| `ProcessBuilder`, `Runtime.exec` | `fork`, `clone` and `execve` are ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
 | `System.loadLibrary` of a file, `libjvm.so` | no shared libraries and no `dlopen`: the program is the runtime | [`userland/nonos_musl/nonos-cc.in:11-13`](../../../userland/nonos_musl/nonos-cc.in#L11-L13 "-shared") |
 | a mapped file (`FileChannel.map`, the image index) | the C library maps no file; the image index is read instead | [`userland/nonos_musl/overlay/src/nonos/map.c:75`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L75 "ENODEV") |
 | a GUI | the JDK is configured headless | [`userland/nonos_java/configure.args:20`](../../../userland/nonos_java/configure.args#L20 "--enable-headless-only") |

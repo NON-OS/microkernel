@@ -1,6 +1,6 @@
 /*
  * NONOS: a detached thread frees its own stack and ends. The C library
- * forgets the ranges of the stack (__nonos_map_forget, src/nonos/map.c) and
+ * forgets its entry in the thread table and the ranges of the stack (__nonos_map_forget, src/nonos/map.c) and
  * finds the wake count of the thread-list lock of musl (__nonos_wake_slot,
  * src/nonos/sys.c) while the stack is still there, then MkMunmap, then the
  * register-only end of every exit, which clears and wakes that lock.
@@ -16,6 +16,7 @@ __unmapself:
 	push %rsi
 	sub $8,%rsp                     /* the call wants a 16-byte aligned stack */
 	call __nonos_map_forget
+	call __nonos_thread_ended
 	mov __nonos_clear_tid(%rip),%rdi
 	test %rdi,%rdi
 	jz 1f

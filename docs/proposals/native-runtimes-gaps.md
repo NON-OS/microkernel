@@ -14,8 +14,8 @@ written.
 | A change of protection of a live mapping | MkMprotect changes the pages of the caller in place and keeps what they hold; execute gained, write on a page that runs, the RELRO span, the clock page, surfaces and device windows are refused `EACCES` before any page changes | [`src/syscall/microkernel/memory/protect_rule.rs:87`](../../src/syscall/microkernel/memory/protect_rule.rs#L87 "page_refusal") |
 | Code written, then made executable | execute gained is refused, and execute on a range the C library mapped `PROT_NONE` maps it again zeroed, so written code never runs | [`src/syscall/microkernel/memory/protect_rule.rs:91`](../../src/syscall/microkernel/memory/protect_rule.rs#L91 "bits.exec"), [`userland/nonos_musl/overlay/src/nonos/protect.c:46`](../../userland/nonos_musl/overlay/src/nonos/protect.c#L46 "__nonos_map_remap") |
 | A large reservation | MkMmap maps every page of a range at once, `PROT_NONE` as well, so a reserved range costs its memory | [`src/syscall/microkernel/memory/mmap.rs:49`](../../src/syscall/microkernel/memory/mmap.rs#L49 "pages") |
-| A signal to another thread or process | not delivered: the C library delivers only what a thread raises at itself | [`userland/nonos_musl/overlay/src/nonos/sig.c:3`](../../userland/nonos_musl/overlay/src/nonos/sig.c#L3 "NONOS delivers no signal to a native process") |
-| `membarrier` | ENOSYS for every command, `QUERY` too, as a kernel built without it | [`userland/nonos_musl/overlay/src/nonos/sys.c:725`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier") |
+| A signal to another process | not delivered: the C library delivers what a thread raises at itself, and one another thread of the process sends as the call the target is in returns | [`userland/nonos_musl/overlay/src/nonos/sig.c:3`](../../userland/nonos_musl/overlay/src/nonos/sig.c#L3 "NONOS delivers no signal to a native process") |
+| `membarrier` | ENOSYS for every command, `QUERY` too, as a kernel built without it | [`userland/nonos_musl/overlay/src/nonos/sys.c:710`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L710 "SYS_membarrier") |
 | NUMA memory policy: `get_mempolicy`, `set_mempolicy`, `mbind`, `migrate_pages`, `move_pages` | ENOSYS, as a kernel built without NUMA | [`userland/nonos_musl/overlay/src/nonos/memlock.c:65`](../../userland/nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy") |
 | `fork`, `vfork`, `exec` in place | ENOSYS; `posix_spawn` of a program the store carries is served | [`userland/nonos_musl/README.md:87`](../../userland/nonos_musl/README.md#L87 "fork, vfork, exec in place"), [`userland/nonos_musl/README.md:78`](../../userland/nonos_musl/README.md#L78 "posix_spawn") |
 | `mmap` of a file | ENODEV | [`userland/nonos_musl/README.md:118`](../../userland/nonos_musl/README.md#L118 "mmap of a file") |
@@ -54,7 +54,9 @@ page from writable to executable. Both are a change of the trust path, so
 both need an ADR before any code, as ADR 0002 was for redirecting a thread
 (`adr/0002-thread-redirect.md`).
 
-A signal to another thread needs the kernel to move a computing thread.
+A thread takes a signal another thread sends as the library call it is in
+returns (`adr/0007-thread-signals.md`); one that never calls the library
+needs the kernel to move a computing thread.
 ADR 0002 proposes `MkThreadRedirect` for `pthread_cancel`; a signal to
 another thread on top of it is not in that ADR and would widen its scope,
 which is a second trust-path decision.

@@ -30,6 +30,7 @@ from reverts_chown import CHOWN_REVERTS
 from reverts_dotdot import DOTDOT_REVERTS
 from reverts_thread_name import THREAD_NAME
 from reverts_mode import MODE_REVERTS
+from reverts_thread_sig import THREAD_SIG, THREAD_SIG_TSAN
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -361,7 +362,7 @@ REVERTS = {
         (FD, "\t\tif (file) return -ENOTDIR;\n", ""),
     ]),
     "sig-unblock-delivers": ("sig_pending", "tests", [
-        (SIGC, "\t\tmask &= ~UNBLOCKABLE;\n\t\tdeliver_pending();", "\t\tmask &= ~UNBLOCKABLE;"),
+        (SIGC, "\t\tmasked = 1;\n\t\tdeliver_pending();", "\t\tmasked = 1;"),
     ]),
     "sig-handler-mask": ("sig_handler_mask", "tests", [
         (SIG, "\tif (!(a.flags & SA_NODEFER)) mask |= BIT(sig);\n", ""),
@@ -393,21 +394,6 @@ REVERTS = {
     ]),
     "statfs-missing-path": ("statfs_store", "tests", [
         (FD, "\t\tif ((rc = stat_path(path, &k))) return rc;\n", ""),
-    ]),
-    "cancel-masked": ("cancel_ends_wait", "sys_tests", [
-        (SYS, "self()->canceldisable != PTHREAD_CANCEL_DISABLE;", "self()->canceldisable == 0;"),
-    ]),
-    "cancel-wake": ("cancel_ends_wait", "sys_tests", [
-        (SYS, "\tif (sig == SIGCANCEL) cancel_wake((uint32_t)tid);\n", ""),
-    ]),
-    "cancel-disabled": ("cancel_disabled_sleeps", "sys_tests", [
-        (SYS, "__pthread_self()->canceldisable != PTHREAD_CANCEL_DISABLE;", "1;"),
-    ]),
-    "cancel-timed-slice": ("cancel_timed_slice", "sys_tests", [
-        (SYS, "\t\tif (cancellable && (!left || left > CANCEL_SLICE_MS)) left = CANCEL_SLICE_MS;\n", ""),
-    ]),
-    "async-from-tkill": ("cancel_marks_thread", "sys_tests", [
-        (SYS, "\t\t(void)__nonos_cancel_async((uint32_t)tid);\n", "\t\t(void)0;\n"),
     ]),
     "async-mark": ("async_set_once_and_marks", "async_tests", [
         (ASYNC, "long r = __nonos_trap(MK_THREAD_REDIRECT, REDIRECT_MARK, tid, 0, 0, 0, 0);", "long r = 0;"),
@@ -556,9 +542,9 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS
-TSAN |= WAITV_TSAN | MAP_FIXED_TSAN
+TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN
 
 
 def main():

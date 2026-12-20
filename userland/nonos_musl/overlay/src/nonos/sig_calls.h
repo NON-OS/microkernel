@@ -52,6 +52,7 @@ hidden long __nonos_sigprocmask(int how, const uint64_t *set, uint64_t *old, siz
 		default: return -EINVAL;
 		}
 		mask &= ~UNBLOCKABLE;
+		masked = 1;
 		deliver_pending();
 	}
 	return 0;
@@ -60,6 +61,6 @@ hidden long __nonos_sigprocmask(int how, const uint64_t *set, uint64_t *old, siz
 hidden long __nonos_sigpending(uint64_t *set, size_t sz)
 {
 	if (sz != 8) return -EINVAL;
-	*set = pending;
+	*set = pending | sent_here();
 	return 0;
 }
