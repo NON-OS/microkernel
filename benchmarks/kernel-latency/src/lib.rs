@@ -1,0 +1,69 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Linux side of the CMP-KRN latency comparison: the calls the booted
+//! NONOS figures time (userland/capsule_spawn_proof/src/latency), timed the
+//! same way on Linux. The clock is that file mounted by path, the rounds and
+//! the statistic are the same, so a difference between the two lines is the
+//! kernel and not the harness. Not a general Linux benchmark: each case
+//! exists because a NONOS case stands beside it.
+
+#[path = "../../../userland/capsule_spawn_proof/src/latency/clock.rs"]
+mod clock;
+mod futex;
+mod gate;
+mod pipe;
+mod raw;
+pub mod stats;
+pub mod summary;
+
+use clock::Clock;
+pub use raw::{getpid, power_off};
+
+/// Rounds timed, after as many again run untimed to warm the caches, as
+/// on NONOS (userland/capsule_spawn_proof/src/latency/mod.rs).
+pub const ROUNDS: usize = 2000;
+
+/// The message that ends a server thread; a round message is its index,
+/// which never reaches it.
+const STOP: u64 = u64::MAX;
+
+type Case = fn(&Clock) -> Result<(u64, u64), String>;
+
+/// Each case, its name on the line, and the NONOS case it stands beside.
+const CASES: [(&str, Case); 3] = [
+    ("syscall gate (getpid)", gate::getpid),
+    ("futex call and reply", futex::call_reply),
+    ("pipe call and reply", pipe::call_reply),
+];
+
+/// One case: its name, its p50 and p90 in ns or why it failed, and the
+/// clock it was read on.
+pub type Measured = (&'static str, Result<(u64, u64), String>, &'static str);
+
+/// Each case on one calibrated clock.
+pub fn measure() -> Vec<Measured> {
+    let clock = Clock::calibrate();
+    CASES.iter().map(|(what, case)| (*what, case(&clock), clock.source())).collect()
+}
+
+/// Every case, a line each, then the line the run script waits for.
+pub fn run() {
+    for (what, r, source) in measure() {
+        println!("{}", stats::line(what, r, source));
+    }
+    println!("LINUX LATENCY DONE");
+}
