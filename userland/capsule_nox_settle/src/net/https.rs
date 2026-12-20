@@ -27,6 +27,7 @@ use nonos_settle_proto::{EFBIG, EIO, ENETDOWN, EPROTO};
 use nonos_tls::{exchange, rtc_now, SessionError};
 
 use super::io::RouteIo;
+use super::said;
 
 /// An RPC exchange may take this long in all.
 const RPC_TOTAL_MS: u64 = 90_000;
@@ -43,18 +44,27 @@ pub(super) fn https(host: &str, req: &[u8], limit: usize, ms: u64) -> Result<Vec
     if matches!(route, Route::Down(_)) {
         return Err(ENETDOWN);
     }
-    let stream = RouteStream::connect(route, host, 443).map_err(|_| EIO)?;
+    let stream = RouteStream::connect(route, host, 443).map_err(|why| {
+        said::no_stream(why);
+        EIO
+    })?;
     let mut io = RouteIo::new(stream, route.patience_ms(), ms);
     let max = limit.saturating_add(HEAD_MAX);
-    let plain = exchange(&mut io, host, req, rtc_now(), max).map_err(|e| match e {
-        SessionError::TooLarge => EFBIG,
-        SessionError::Certificate => EPROTO,
-        _ => EIO,
+    let plain = exchange(&mut io, host, req, rtc_now(), max).map_err(|e| {
+        said::tls(e);
+        match e {
+            SessionError::TooLarge => EFBIG,
+            SessionError::Certificate => EPROTO,
+            _ => EIO,
+        }
     })?;
     match http_answer(&plain) {
         Http::Body(body) if body.len() <= limit => Ok(body),
         Http::Body(_) => Err(EFBIG),
-        Http::Status(_) | Http::Incomplete => Err(EIO),
+        Http::Status(_) | Http::Incomplete => {
+            said::not_ok();
+            Err(EIO)
+        }
     }
 }
 
