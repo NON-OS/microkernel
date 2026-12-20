@@ -25,6 +25,10 @@ import re
 PANIC = re.compile(r"KERNEL PANIC|\[PANIC")
 ATTEMPT = re.compile(r"\[ATTACK\] linux-[^\n]*")
 ATTACKS = ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall")
+# The probes of /bin/suite whose attempts are attack lines
+# (userland/linux_guests/src/attack_line.rs), in the order the suite runs
+# them, before every other probe.
+GUESTS = ("native", "bounds", "fs", "proc", "separation")
 # The suite prints its attacks among its first probes, once the desktop
 # profile is up under emulation; these leave several-fold room.
 BEFORE_FIRST = 1200
@@ -43,7 +47,10 @@ def boot_cmd(log):
 
 
 def until():
-    return [rf"\[ATTACK\] {a} " for a in ATTACKS]
+    """The summary of every attack probe. The first line of each attack is
+    not the end: the suite shows all three by the first attempt of fs, and
+    a boot stopped then never printed the rest of fs, proc or separation."""
+    return [rf"\[GUEST\] {g} (?:held|BROKEN): " for g in GUESTS]
 
 
 def last_line(body):
