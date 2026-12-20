@@ -448,290 +448,181 @@ def crypto.asymmetric.ed25519.field.arithmetic.fe_sq
   := do
   crypto.asymmetric.ed25519.field.arithmetic.fe_mul a a
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::tobytes::fe_tobytes]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/tobytes.rs', lines 25:4-28:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.tobytes.fe_tobytes_loop.body
-  (f : crypto.asymmetric.ed25519.field.types.Fe) (h : Array Std.I64 10#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe × (Array
-    Std.I64 10#usize) × Std.Usize) (Array Std.I64 10#usize))
-  := do
-  if i < 10#usize
-  then
-    let i1 ← Array.index_usize f i
-    let i2 ← lift (IScalar.cast .I64 i1)
-    let a ← Array.update h i i2
-    let i3 ← i + 1#usize
-    ok (cont (f, a, i3))
-  else ok (done h)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::tobytes::fe_tobytes]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/tobytes.rs', lines 25:4-28:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.tobytes.fe_tobytes_loop
-  (f : crypto.asymmetric.ed25519.field.types.Fe) (h : Array Std.I64 10#usize)
-  (i : Std.Usize) :
-  Result (Array Std.I64 10#usize)
-  := do
-  loop
-    (fun (f1, h1, i1) =>
-      crypto.asymmetric.ed25519.field.tobytes.fe_tobytes_loop.body f1 h1 i1)
-    (f, h, i)
-
 /-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::tobytes::fe_tobytes]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/tobytes.rs', lines 22:0-110:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/tobytes.rs', lines 22:0-114:1 -/
 def crypto.asymmetric.ed25519.field.tobytes.fe_tobytes
   (f : crypto.asymmetric.ed25519.field.types.Fe) :
   Result (Array Std.U8 32#usize)
   := do
-  let h := Array.repeat 10#usize 0#i64
-  let h1 ←
-    crypto.asymmetric.ed25519.field.tobytes.fe_tobytes_loop f h 0#usize
-  let i ← Array.index_usize h1 9#usize
-  let i1 ← 19#i64 * i
-  let i2 ← 1#i64 <<< 24#i32
-  let i3 ← i1 + i2
-  let carry ← i3 >>> 25#i32
-  let i4 ← Array.index_usize h1 0#usize
-  let i5 ← i4 + carry
-  let carry1 ← i5 >>> 26#i32
-  let i6 ← Array.index_usize h1 1#usize
-  let i7 ← i6 + carry1
-  let carry2 ← i7 >>> 25#i32
-  let i8 ← Array.index_usize h1 2#usize
-  let i9 ← i8 + carry2
-  let carry3 ← i9 >>> 26#i32
-  let i10 ← Array.index_usize h1 3#usize
-  let i11 ← i10 + carry3
-  let carry4 ← i11 >>> 25#i32
-  let i12 ← Array.index_usize h1 4#usize
-  let i13 ← i12 + carry4
-  let carry5 ← i13 >>> 26#i32
-  let i14 ← Array.index_usize h1 5#usize
-  let i15 ← i14 + carry5
-  let carry6 ← i15 >>> 25#i32
-  let i16 ← Array.index_usize h1 6#usize
-  let i17 ← i16 + carry6
-  let carry7 ← i17 >>> 26#i32
-  let i18 ← Array.index_usize h1 7#usize
-  let i19 ← i18 + carry7
-  let carry8 ← i19 >>> 25#i32
-  let i20 ← Array.index_usize h1 8#usize
-  let i21 ← i20 + carry8
-  let carry9 ← i21 >>> 26#i32
-  let i22 ← i + carry9
-  let carry10 ← i22 >>> 25#i32
-  let i23 ← carry10 * 19#i64
-  let i24 ← i4 + i23
-  let h2 ← Array.update h1 0#usize i24
-  let i25 ← Array.index_usize h2 0#usize
-  let carry11 ← i25 >>> 26#i32
-  let i26 ← Array.index_usize h2 1#usize
-  let i27 ← i26 + carry11
-  let h3 ← Array.update h2 1#usize i27
-  let i28 ← carry11 <<< 26#i32
-  let i29 ← Array.index_usize h3 0#usize
-  let i30 ← i29 - i28
-  let h4 ← Array.update h3 0#usize i30
-  let i31 ← Array.index_usize h4 1#usize
-  let carry12 ← i31 >>> 25#i32
-  let i32 ← Array.index_usize h4 2#usize
-  let i33 ← i32 + carry12
-  let h5 ← Array.update h4 2#usize i33
-  let i34 ← carry12 <<< 25#i32
-  let i35 ← Array.index_usize h5 1#usize
-  let i36 ← i35 - i34
-  let h6 ← Array.update h5 1#usize i36
-  let i37 ← Array.index_usize h6 2#usize
-  let carry13 ← i37 >>> 26#i32
-  let i38 ← Array.index_usize h6 3#usize
-  let i39 ← i38 + carry13
-  let h7 ← Array.update h6 3#usize i39
-  let i40 ← carry13 <<< 26#i32
-  let i41 ← Array.index_usize h7 2#usize
-  let i42 ← i41 - i40
-  let h8 ← Array.update h7 2#usize i42
-  let i43 ← Array.index_usize h8 3#usize
-  let carry14 ← i43 >>> 25#i32
-  let i44 ← Array.index_usize h8 4#usize
-  let i45 ← i44 + carry14
-  let h9 ← Array.update h8 4#usize i45
-  let i46 ← carry14 <<< 25#i32
-  let i47 ← Array.index_usize h9 3#usize
-  let i48 ← i47 - i46
-  let h10 ← Array.update h9 3#usize i48
-  let i49 ← Array.index_usize h10 4#usize
-  let carry15 ← i49 >>> 26#i32
-  let i50 ← Array.index_usize h10 5#usize
-  let i51 ← i50 + carry15
-  let h11 ← Array.update h10 5#usize i51
-  let i52 ← carry15 <<< 26#i32
-  let i53 ← Array.index_usize h11 4#usize
-  let i54 ← i53 - i52
-  let h12 ← Array.update h11 4#usize i54
-  let i55 ← Array.index_usize h12 5#usize
-  let carry16 ← i55 >>> 25#i32
-  let i56 ← Array.index_usize h12 6#usize
-  let i57 ← i56 + carry16
-  let h13 ← Array.update h12 6#usize i57
-  let i58 ← carry16 <<< 25#i32
-  let i59 ← Array.index_usize h13 5#usize
-  let i60 ← i59 - i58
-  let h14 ← Array.update h13 5#usize i60
-  let i61 ← Array.index_usize h14 6#usize
-  let carry17 ← i61 >>> 26#i32
-  let i62 ← Array.index_usize h14 7#usize
-  let i63 ← i62 + carry17
-  let h15 ← Array.update h14 7#usize i63
-  let i64 ← carry17 <<< 26#i32
-  let i65 ← Array.index_usize h15 6#usize
-  let i66 ← i65 - i64
-  let h16 ← Array.update h15 6#usize i66
-  let i67 ← Array.index_usize h16 7#usize
-  let carry18 ← i67 >>> 25#i32
-  let i68 ← Array.index_usize h16 8#usize
-  let i69 ← i68 + carry18
-  let h17 ← Array.update h16 8#usize i69
-  let i70 ← carry18 <<< 25#i32
-  let i71 ← Array.index_usize h17 7#usize
-  let i72 ← i71 - i70
-  let h18 ← Array.update h17 7#usize i72
-  let i73 ← Array.index_usize h18 8#usize
-  let carry19 ← i73 >>> 26#i32
-  let i74 ← Array.index_usize h18 9#usize
-  let i75 ← i74 + carry19
-  let h19 ← Array.update h18 9#usize i75
-  let i76 ← carry19 <<< 26#i32
-  let i77 ← Array.index_usize h19 8#usize
-  let i78 ← i77 - i76
-  let h20 ← Array.update h19 8#usize i78
-  let i79 ← 1#i64 <<< 25#i32
-  let i80 ← i79 - 1#i64
-  let i81 ← Array.index_usize h20 9#usize
-  let i82 ← lift (i81 &&& i80)
-  let h21 ← Array.update h20 9#usize i82
-  let s := Array.repeat 32#usize 0#u8
-  let i83 ← Array.index_usize h21 0#usize
+  let i ← Array.index_usize f 0#usize
+  let h0 ← lift (IScalar.cast .I64 i)
+  let i1 ← Array.index_usize f 1#usize
+  let h1 ← lift (IScalar.cast .I64 i1)
+  let i2 ← Array.index_usize f 2#usize
+  let h2 ← lift (IScalar.cast .I64 i2)
+  let i3 ← Array.index_usize f 3#usize
+  let h3 ← lift (IScalar.cast .I64 i3)
+  let i4 ← Array.index_usize f 4#usize
+  let h4 ← lift (IScalar.cast .I64 i4)
+  let i5 ← Array.index_usize f 5#usize
+  let h5 ← lift (IScalar.cast .I64 i5)
+  let i6 ← Array.index_usize f 6#usize
+  let h6 ← lift (IScalar.cast .I64 i6)
+  let i7 ← Array.index_usize f 7#usize
+  let h7 ← lift (IScalar.cast .I64 i7)
+  let i8 ← Array.index_usize f 8#usize
+  let h8 ← lift (IScalar.cast .I64 i8)
+  let i9 ← Array.index_usize f 9#usize
+  let h9 ← lift (IScalar.cast .I64 i9)
+  let i10 ← 19#i64 * h9
+  let i11 ← 1#i64 <<< 24#i32
+  let i12 ← i10 + i11
+  let q ← i12 >>> 25#i32
+  let i13 ← h0 + q
+  let q1 ← i13 >>> 26#i32
+  let i14 ← h1 + q1
+  let q2 ← i14 >>> 25#i32
+  let i15 ← h2 + q2
+  let q3 ← i15 >>> 26#i32
+  let i16 ← h3 + q3
+  let q4 ← i16 >>> 25#i32
+  let i17 ← h4 + q4
+  let q5 ← i17 >>> 26#i32
+  let i18 ← h5 + q5
+  let q6 ← i18 >>> 25#i32
+  let i19 ← h6 + q6
+  let q7 ← i19 >>> 26#i32
+  let i20 ← h7 + q7
+  let q8 ← i20 >>> 25#i32
+  let i21 ← h8 + q8
+  let q9 ← i21 >>> 26#i32
+  let i22 ← h9 + q9
+  let q10 ← i22 >>> 25#i32
+  let i23 ← q10 * 19#i64
+  let h01 ← h0 + i23
+  let c ← h01 >>> 26#i32
+  let h11 ← h1 + c
+  let i24 ← c <<< 26#i32
+  let h02 ← h01 - i24
+  let c1 ← h11 >>> 25#i32
+  let h21 ← h2 + c1
+  let i25 ← c1 <<< 25#i32
+  let h12 ← h11 - i25
+  let c2 ← h21 >>> 26#i32
+  let h31 ← h3 + c2
+  let i26 ← c2 <<< 26#i32
+  let h22 ← h21 - i26
+  let c3 ← h31 >>> 25#i32
+  let h41 ← h4 + c3
+  let i27 ← c3 <<< 25#i32
+  let h32 ← h31 - i27
+  let c4 ← h41 >>> 26#i32
+  let h51 ← h5 + c4
+  let i28 ← c4 <<< 26#i32
+  let h42 ← h41 - i28
+  let c5 ← h51 >>> 25#i32
+  let h61 ← h6 + c5
+  let i29 ← c5 <<< 25#i32
+  let h52 ← h51 - i29
+  let c6 ← h61 >>> 26#i32
+  let h71 ← h7 + c6
+  let i30 ← c6 <<< 26#i32
+  let h62 ← h61 - i30
+  let c7 ← h71 >>> 25#i32
+  let h81 ← h8 + c7
+  let i31 ← c7 <<< 25#i32
+  let h72 ← h71 - i31
+  let c8 ← h81 >>> 26#i32
+  let h91 ← h9 + c8
+  let i32 ← c8 <<< 26#i32
+  let h82 ← h81 - i32
+  let i33 ← 1#i64 <<< 25#i32
+  let i34 ← i33 - 1#i64
+  let h92 ← lift (h91 &&& i34)
+  let i35 ← lift (IScalar.hcast .U8 h02)
+  let i36 ← h02 >>> 8#i32
+  let i37 ← lift (IScalar.hcast .U8 i36)
+  let i38 ← h02 >>> 16#i32
+  let i39 ← lift (IScalar.hcast .U8 i38)
+  let i40 ← h02 >>> 24#i32
+  let i41 ← h12 <<< 2#i32
+  let i42 ← lift (i40 ||| i41)
+  let i43 ← lift (IScalar.hcast .U8 i42)
+  let i44 ← h12 >>> 6#i32
+  let i45 ← lift (IScalar.hcast .U8 i44)
+  let i46 ← h12 >>> 14#i32
+  let i47 ← lift (IScalar.hcast .U8 i46)
+  let i48 ← h12 >>> 22#i32
+  let i49 ← h22 <<< 3#i32
+  let i50 ← lift (i48 ||| i49)
+  let i51 ← lift (IScalar.hcast .U8 i50)
+  let i52 ← h22 >>> 5#i32
+  let i53 ← lift (IScalar.hcast .U8 i52)
+  let i54 ← h22 >>> 13#i32
+  let i55 ← lift (IScalar.hcast .U8 i54)
+  let i56 ← h22 >>> 21#i32
+  let i57 ← h32 <<< 5#i32
+  let i58 ← lift (i56 ||| i57)
+  let i59 ← lift (IScalar.hcast .U8 i58)
+  let i60 ← h32 >>> 3#i32
+  let i61 ← lift (IScalar.hcast .U8 i60)
+  let i62 ← h32 >>> 11#i32
+  let i63 ← lift (IScalar.hcast .U8 i62)
+  let i64 ← h32 >>> 19#i32
+  let i65 ← h42 <<< 6#i32
+  let i66 ← lift (i64 ||| i65)
+  let i67 ← lift (IScalar.hcast .U8 i66)
+  let i68 ← h42 >>> 2#i32
+  let i69 ← lift (IScalar.hcast .U8 i68)
+  let i70 ← h42 >>> 10#i32
+  let i71 ← lift (IScalar.hcast .U8 i70)
+  let i72 ← h42 >>> 18#i32
+  let i73 ← lift (IScalar.hcast .U8 i72)
+  let i74 ← lift (IScalar.hcast .U8 h52)
+  let i75 ← h52 >>> 8#i32
+  let i76 ← lift (IScalar.hcast .U8 i75)
+  let i77 ← h52 >>> 16#i32
+  let i78 ← lift (IScalar.hcast .U8 i77)
+  let i79 ← h52 >>> 24#i32
+  let i80 ← h62 <<< 1#i32
+  let i81 ← lift (i79 ||| i80)
+  let i82 ← lift (IScalar.hcast .U8 i81)
+  let i83 ← h62 >>> 7#i32
   let i84 ← lift (IScalar.hcast .U8 i83)
-  let s1 ← Array.update s 0#usize i84
-  let i85 ← i83 >>> 8#i32
+  let i85 ← h62 >>> 15#i32
   let i86 ← lift (IScalar.hcast .U8 i85)
-  let s2 ← Array.update s1 1#usize i86
-  let i87 ← i83 >>> 16#i32
-  let i88 ← lift (IScalar.hcast .U8 i87)
-  let s3 ← Array.update s2 2#usize i88
-  let i89 ← i83 >>> 24#i32
-  let i90 ← Array.index_usize h21 1#usize
-  let i91 ← i90 <<< 2#i32
-  let i92 ← lift (i89 ||| i91)
-  let i93 ← lift (IScalar.hcast .U8 i92)
-  let s4 ← Array.update s3 3#usize i93
-  let i94 ← i90 >>> 6#i32
-  let i95 ← lift (IScalar.hcast .U8 i94)
-  let s5 ← Array.update s4 4#usize i95
-  let i96 ← i90 >>> 14#i32
-  let i97 ← lift (IScalar.hcast .U8 i96)
-  let s6 ← Array.update s5 5#usize i97
-  let i98 ← i90 >>> 22#i32
-  let i99 ← Array.index_usize h21 2#usize
-  let i100 ← i99 <<< 3#i32
-  let i101 ← lift (i98 ||| i100)
+  let i87 ← h62 >>> 23#i32
+  let i88 ← h72 <<< 3#i32
+  let i89 ← lift (i87 ||| i88)
+  let i90 ← lift (IScalar.hcast .U8 i89)
+  let i91 ← h72 >>> 5#i32
+  let i92 ← lift (IScalar.hcast .U8 i91)
+  let i93 ← h72 >>> 13#i32
+  let i94 ← lift (IScalar.hcast .U8 i93)
+  let i95 ← h72 >>> 21#i32
+  let i96 ← h82 <<< 4#i32
+  let i97 ← lift (i95 ||| i96)
+  let i98 ← lift (IScalar.hcast .U8 i97)
+  let i99 ← h82 >>> 4#i32
+  let i100 ← lift (IScalar.hcast .U8 i99)
+  let i101 ← h82 >>> 12#i32
   let i102 ← lift (IScalar.hcast .U8 i101)
-  let s7 ← Array.update s6 6#usize i102
-  let i103 ← i99 >>> 5#i32
-  let i104 ← lift (IScalar.hcast .U8 i103)
-  let s8 ← Array.update s7 7#usize i104
-  let i105 ← i99 >>> 13#i32
+  let i103 ← h82 >>> 20#i32
+  let i104 ← h92 <<< 6#i32
+  let i105 ← lift (i103 ||| i104)
   let i106 ← lift (IScalar.hcast .U8 i105)
-  let s9 ← Array.update s8 8#usize i106
-  let i107 ← i99 >>> 21#i32
-  let i108 ← Array.index_usize h21 3#usize
-  let i109 ← i108 <<< 5#i32
-  let i110 ← lift (i107 ||| i109)
-  let i111 ← lift (IScalar.hcast .U8 i110)
-  let s10 ← Array.update s9 9#usize i111
-  let i112 ← i108 >>> 3#i32
-  let i113 ← lift (IScalar.hcast .U8 i112)
-  let s11 ← Array.update s10 10#usize i113
-  let i114 ← i108 >>> 11#i32
-  let i115 ← lift (IScalar.hcast .U8 i114)
-  let s12 ← Array.update s11 11#usize i115
-  let i116 ← i108 >>> 19#i32
-  let i117 ← Array.index_usize h21 4#usize
-  let i118 ← i117 <<< 6#i32
-  let i119 ← lift (i116 ||| i118)
-  let i120 ← lift (IScalar.hcast .U8 i119)
-  let s13 ← Array.update s12 12#usize i120
-  let i121 ← i117 >>> 2#i32
-  let i122 ← lift (IScalar.hcast .U8 i121)
-  let s14 ← Array.update s13 13#usize i122
-  let i123 ← i117 >>> 10#i32
-  let i124 ← lift (IScalar.hcast .U8 i123)
-  let s15 ← Array.update s14 14#usize i124
-  let i125 ← i117 >>> 18#i32
-  let i126 ← lift (IScalar.hcast .U8 i125)
-  let s16 ← Array.update s15 15#usize i126
-  let i127 ← Array.index_usize h21 5#usize
-  let i128 ← lift (IScalar.hcast .U8 i127)
-  let s17 ← Array.update s16 16#usize i128
-  let i129 ← i127 >>> 8#i32
-  let i130 ← lift (IScalar.hcast .U8 i129)
-  let s18 ← Array.update s17 17#usize i130
-  let i131 ← i127 >>> 16#i32
-  let i132 ← lift (IScalar.hcast .U8 i131)
-  let s19 ← Array.update s18 18#usize i132
-  let i133 ← i127 >>> 24#i32
-  let i134 ← Array.index_usize h21 6#usize
-  let i135 ← i134 <<< 1#i32
-  let i136 ← lift (i133 ||| i135)
-  let i137 ← lift (IScalar.hcast .U8 i136)
-  let s20 ← Array.update s19 19#usize i137
-  let i138 ← i134 >>> 7#i32
-  let i139 ← lift (IScalar.hcast .U8 i138)
-  let s21 ← Array.update s20 20#usize i139
-  let i140 ← i134 >>> 15#i32
-  let i141 ← lift (IScalar.hcast .U8 i140)
-  let s22 ← Array.update s21 21#usize i141
-  let i142 ← i134 >>> 23#i32
-  let i143 ← Array.index_usize h21 7#usize
-  let i144 ← i143 <<< 3#i32
-  let i145 ← lift (i142 ||| i144)
-  let i146 ← lift (IScalar.hcast .U8 i145)
-  let s23 ← Array.update s22 22#usize i146
-  let i147 ← i143 >>> 5#i32
-  let i148 ← lift (IScalar.hcast .U8 i147)
-  let s24 ← Array.update s23 23#usize i148
-  let i149 ← i143 >>> 13#i32
-  let i150 ← lift (IScalar.hcast .U8 i149)
-  let s25 ← Array.update s24 24#usize i150
-  let i151 ← i143 >>> 21#i32
-  let i152 ← Array.index_usize h21 8#usize
-  let i153 ← i152 <<< 4#i32
-  let i154 ← lift (i151 ||| i153)
-  let i155 ← lift (IScalar.hcast .U8 i154)
-  let s26 ← Array.update s25 25#usize i155
-  let i156 ← i152 >>> 4#i32
-  let i157 ← lift (IScalar.hcast .U8 i156)
-  let s27 ← Array.update s26 26#usize i157
-  let i158 ← i152 >>> 12#i32
-  let i159 ← lift (IScalar.hcast .U8 i158)
-  let s28 ← Array.update s27 27#usize i159
-  let i160 ← i152 >>> 20#i32
-  let i161 ← Array.index_usize h21 9#usize
-  let i162 ← i161 <<< 6#i32
-  let i163 ← lift (i160 ||| i162)
-  let i164 ← lift (IScalar.hcast .U8 i163)
-  let s29 ← Array.update s28 28#usize i164
-  let i165 ← i161 >>> 2#i32
-  let i166 ← lift (IScalar.hcast .U8 i165)
-  let s30 ← Array.update s29 29#usize i166
-  let i167 ← i161 >>> 10#i32
-  let i168 ← lift (IScalar.hcast .U8 i167)
-  let s31 ← Array.update s30 30#usize i168
-  let i169 ← i161 >>> 18#i32
-  let i170 ← lift (IScalar.hcast .U8 i169)
-  Array.update s31 31#usize i170
+  let i107 ← h92 >>> 2#i32
+  let i108 ← lift (IScalar.hcast .U8 i107)
+  let i109 ← h92 >>> 10#i32
+  let i110 ← lift (IScalar.hcast .U8 i109)
+  let i111 ← h92 >>> 18#i32
+  let i112 ← lift (IScalar.hcast .U8 i111)
+  ok
+    (Array.make 32#usize [
+      i35, i37, i39, i43, i45, i47, i51, i53, i55, i59, i61, i63, i67, i69,
+      i71, i73, i74, i76, i78, i82, i84, i86, i90, i92, i94, i98, i100, i102,
+      i106, i108, i110, i112
+      ])
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_pack::crypto::asymmetric::ed25519::field::compare::fe_is_odd]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 21:0-23:1 -/

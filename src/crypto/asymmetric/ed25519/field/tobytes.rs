@@ -20,91 +20,95 @@
 use super::types::Fe;
 
 pub(crate) fn fe_tobytes(f: &Fe) -> [u8; 32] {
-    let mut h = [0i64; 10];
-    let mut i = 0;
-    while i < 10 {
-        h[i] = f.0[i] as i64;
-        i += 1;
-    }
+    let mut h0 = f.0[0] as i64;
+    let mut h1 = f.0[1] as i64;
+    let mut h2 = f.0[2] as i64;
+    let mut h3 = f.0[3] as i64;
+    let mut h4 = f.0[4] as i64;
+    let mut h5 = f.0[5] as i64;
+    let mut h6 = f.0[6] as i64;
+    let mut h7 = f.0[7] as i64;
+    let mut h8 = f.0[8] as i64;
+    let mut h9 = f.0[9] as i64;
 
     // ref10: q is the floor of the value over p, read from the limbs as
     // they stand, signed; a balanced carry pass first would leave limbs
     // negative under a chain that assumes they are not (NKA-2026-171).
-    let mut carry: i64 = (19 * h[9] + (1 << 24)) >> 25;
-    carry = (h[0] + carry) >> 26;
-    carry = (h[1] + carry) >> 25;
-    carry = (h[2] + carry) >> 26;
-    carry = (h[3] + carry) >> 25;
-    carry = (h[4] + carry) >> 26;
-    carry = (h[5] + carry) >> 25;
-    carry = (h[6] + carry) >> 26;
-    carry = (h[7] + carry) >> 25;
-    carry = (h[8] + carry) >> 26;
-    carry = (h[9] + carry) >> 25;
+    let mut q: i64 = (19 * h9 + (1 << 24)) >> 25;
+    q = (h0 + q) >> 26;
+    q = (h1 + q) >> 25;
+    q = (h2 + q) >> 26;
+    q = (h3 + q) >> 25;
+    q = (h4 + q) >> 26;
+    q = (h5 + q) >> 25;
+    q = (h6 + q) >> 26;
+    q = (h7 + q) >> 25;
+    q = (h8 + q) >> 26;
+    q = (h9 + q) >> 25;
 
-    h[0] += carry * 19;
+    h0 += q * 19;
 
-    carry = h[0] >> 26;
-    h[1] += carry;
-    h[0] -= carry << 26;
-    carry = h[1] >> 25;
-    h[2] += carry;
-    h[1] -= carry << 25;
-    carry = h[2] >> 26;
-    h[3] += carry;
-    h[2] -= carry << 26;
-    carry = h[3] >> 25;
-    h[4] += carry;
-    h[3] -= carry << 25;
-    carry = h[4] >> 26;
-    h[5] += carry;
-    h[4] -= carry << 26;
-    carry = h[5] >> 25;
-    h[6] += carry;
-    h[5] -= carry << 25;
-    carry = h[6] >> 26;
-    h[7] += carry;
-    h[6] -= carry << 26;
-    carry = h[7] >> 25;
-    h[8] += carry;
-    h[7] -= carry << 25;
-    carry = h[8] >> 26;
-    h[9] += carry;
-    h[8] -= carry << 26;
-    h[9] &= (1 << 25) - 1;
+    let c = h0 >> 26;
+    h1 += c;
+    h0 -= c << 26;
+    let c = h1 >> 25;
+    h2 += c;
+    h1 -= c << 25;
+    let c = h2 >> 26;
+    h3 += c;
+    h2 -= c << 26;
+    let c = h3 >> 25;
+    h4 += c;
+    h3 -= c << 25;
+    let c = h4 >> 26;
+    h5 += c;
+    h4 -= c << 26;
+    let c = h5 >> 25;
+    h6 += c;
+    h5 -= c << 25;
+    let c = h6 >> 26;
+    h7 += c;
+    h6 -= c << 26;
+    let c = h7 >> 25;
+    h8 += c;
+    h7 -= c << 25;
+    let c = h8 >> 26;
+    h9 += c;
+    h8 -= c << 26;
+    h9 &= (1 << 25) - 1;
 
-    let mut s = [0u8; 32];
-    s[0] = h[0] as u8;
-    s[1] = (h[0] >> 8) as u8;
-    s[2] = (h[0] >> 16) as u8;
-    s[3] = ((h[0] >> 24) | (h[1] << 2)) as u8;
-    s[4] = (h[1] >> 6) as u8;
-    s[5] = (h[1] >> 14) as u8;
-    s[6] = ((h[1] >> 22) | (h[2] << 3)) as u8;
-    s[7] = (h[2] >> 5) as u8;
-    s[8] = (h[2] >> 13) as u8;
-    s[9] = ((h[2] >> 21) | (h[3] << 5)) as u8;
-    s[10] = (h[3] >> 3) as u8;
-    s[11] = (h[3] >> 11) as u8;
-    s[12] = ((h[3] >> 19) | (h[4] << 6)) as u8;
-    s[13] = (h[4] >> 2) as u8;
-    s[14] = (h[4] >> 10) as u8;
-    s[15] = (h[4] >> 18) as u8;
-    s[16] = h[5] as u8;
-    s[17] = (h[5] >> 8) as u8;
-    s[18] = (h[5] >> 16) as u8;
-    s[19] = ((h[5] >> 24) | (h[6] << 1)) as u8;
-    s[20] = (h[6] >> 7) as u8;
-    s[21] = (h[6] >> 15) as u8;
-    s[22] = ((h[6] >> 23) | (h[7] << 3)) as u8;
-    s[23] = (h[7] >> 5) as u8;
-    s[24] = (h[7] >> 13) as u8;
-    s[25] = ((h[7] >> 21) | (h[8] << 4)) as u8;
-    s[26] = (h[8] >> 4) as u8;
-    s[27] = (h[8] >> 12) as u8;
-    s[28] = ((h[8] >> 20) | (h[9] << 6)) as u8;
-    s[29] = (h[9] >> 2) as u8;
-    s[30] = (h[9] >> 10) as u8;
-    s[31] = (h[9] >> 18) as u8;
-    s
+    [
+        h0 as u8,
+        (h0 >> 8) as u8,
+        (h0 >> 16) as u8,
+        ((h0 >> 24) | (h1 << 2)) as u8,
+        (h1 >> 6) as u8,
+        (h1 >> 14) as u8,
+        ((h1 >> 22) | (h2 << 3)) as u8,
+        (h2 >> 5) as u8,
+        (h2 >> 13) as u8,
+        ((h2 >> 21) | (h3 << 5)) as u8,
+        (h3 >> 3) as u8,
+        (h3 >> 11) as u8,
+        ((h3 >> 19) | (h4 << 6)) as u8,
+        (h4 >> 2) as u8,
+        (h4 >> 10) as u8,
+        (h4 >> 18) as u8,
+        h5 as u8,
+        (h5 >> 8) as u8,
+        (h5 >> 16) as u8,
+        ((h5 >> 24) | (h6 << 1)) as u8,
+        (h6 >> 7) as u8,
+        (h6 >> 15) as u8,
+        ((h6 >> 23) | (h7 << 3)) as u8,
+        (h7 >> 5) as u8,
+        (h7 >> 13) as u8,
+        ((h7 >> 21) | (h8 << 4)) as u8,
+        (h8 >> 4) as u8,
+        (h8 >> 12) as u8,
+        ((h8 >> 20) | (h9 << 6)) as u8,
+        (h9 >> 2) as u8,
+        (h9 >> 10) as u8,
+        (h9 >> 18) as u8,
+    ]
 }
