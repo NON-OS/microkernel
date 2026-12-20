@@ -21,7 +21,7 @@ The Agora is the market of NONOS: one machine sells what it built or learned (an
 | E-6 | releases accepted only by reproduced builds | open |
 | E-7, E-7a | anonymous STARK proofs on chain | open; E-7a not started |
 | E-8 | fuzzing and symbolic checks on the bytecode | in progress |
-| E8 | every listing of software a machine built carries a receipt `nonos-verify` accepts offline | open: a `nonos dev build` receipt fails at the quote |
+| E8 | every listing of software a machine built carries a receipt `nonos-verify` accepts offline | open: a receipt `nonos dev publish` quotes passes all seven links, noted as quoted at publish by a key not certified |
 | E-10 | mainnet after two independent audits | open |
 | E-12 | a listing bought, installed and paid on the fork | built on a local fork; the wallet install on the fork open |
 

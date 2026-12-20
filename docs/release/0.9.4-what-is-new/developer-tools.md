@@ -76,7 +76,7 @@ The Terminal offers the test tools a development image carries, and grants Local
 - **A4.1-3** built (no gate log recorded): `nonos dev new`, `grant`, `confirm` on a booted image. **A4.2** open: `nonos dev build` compiles on the machine and signs. **A4.4-8** open: developer root, local prover, install, open, publish to a second machine.
 - **O-R15** open: `nonos dev` end to end on a booted image. **O-R16** open: an SDK and documentation an outside developer follows. **O-A13** open: editor with language servers.
 - **O-K14** open: `nonos dev run` on a release Terminal; this release ships the design only.
-- **E8** open: a `nonos dev build` receipt has an empty link 7 and fails at the quote, which nothing builds yet.
+- **E8** open: a `nonos dev build` receipt has an empty link 7 and fails at the quote until `nonos dev publish` quotes it; the quoted receipt passes, noted as quoted by a key not certified.
 
 ## Check it yourself
 
