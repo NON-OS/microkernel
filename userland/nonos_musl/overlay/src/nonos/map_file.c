@@ -8,6 +8,8 @@
  * mapping must see later writes to the file (LMDB reads through one and
  * writes with pwrite), which a copy would not. Execute stays ENODEV too:
  * the pages are written, and a written page never runs on NONOS.
+ * /dev/zero maps as anonymous memory, shared or not: nothing forks on
+ * NONOS, so no other process could share it.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -22,15 +24,18 @@ hidden long __nonos_mmap(uintptr_t, size_t, int, int, int, long);
 hidden long __nonos_munmap(uintptr_t, size_t);
 hidden long __nonos_mprotect(uintptr_t, size_t, int);
 
-/* Linux answers EACCES for a file not open for reading and ENODEV for
- * one of a kind no mmap reaches. */
+enum { FILE_COPY, ZEROES };
+
+/* What fd maps as, or the errno of Linux, in its order: EBADF, EACCES
+ * for one not open for reading, ENODEV for a kind no mmap reaches. */
 static long mappable(int fd)
 {
 	struct nonos_ofd *o = __nonos_fd_get(fd);
 	if (!o) return -EBADF;
-	long rc = 0;
-	if (o->kind != K_FILE) rc = -ENODEV;
-	else if ((ofd_flags(o) & O_ACCMODE) == O_WRONLY) rc = -EACCES;
+	long rc = FILE_COPY;
+	if ((ofd_flags(o) & O_ACCMODE) == O_WRONLY) rc = -EACCES;
+	else if (o->kind == K_NULL && o->handle == NONOS_DEV_ZERO_MINOR) rc = ZEROES;
+	else if (o->kind != K_FILE) rc = -ENODEV;
 	__nonos_ofd_put(o);
 	return rc;
 }
@@ -50,13 +55,14 @@ static long fill(uintptr_t p, size_t span, int fd, long off)
 
 hidden long __nonos_mmap_file(uintptr_t addr, size_t len, int prot, int flags, int fd, long off)
 {
-	if ((flags & MAP_TYPE) != MAP_PRIVATE || (prot & PROT_EXEC)) return -ENODEV;
 	if (off < 0 || (off & 4095)) return -EINVAL;
+	long rc = mappable(fd);
+	if (rc < 0) return rc;
+	if (rc == ZEROES) return __nonos_mmap(addr, len, prot, flags | MAP_ANONYMOUS, -1, 0);
+	if ((flags & MAP_TYPE) != MAP_PRIVATE || (prot & PROT_EXEC)) return -ENODEV;
 	size_t span = (len + 4095) & ~(size_t)4095;
 	if (!span) return -ENOMEM;
 	if (span > (size_t)(LONG_MAX - off)) return -EOVERFLOW;
-	long rc = mappable(fd);
-	if (rc) return rc;
 	long p = __nonos_mmap(addr, len, prot | PROT_WRITE, flags | MAP_ANONYMOUS, -1, 0);
 	if (p < 0 && p > -4096) return p;
 	rc = fill(p, span, fd, off);

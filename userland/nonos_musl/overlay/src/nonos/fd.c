@@ -581,7 +581,7 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
  * is Linux memory device of the same name, with its 1:minor number,
  * which programs compare against. A K_NULL description keeps the minor in
  * its handle. */
-enum { DEV_NULL = NONOS_DEV_NULL_MINOR, DEV_ZERO = 5, DEV_FULL = 7, DEV_RANDOM = 8, DEV_URANDOM = 9 };
+enum { DEV_NULL = NONOS_DEV_NULL_MINOR, DEV_ZERO = NONOS_DEV_ZERO_MINOR, DEV_FULL = 7, DEV_RANDOM = 8, DEV_URANDOM = 9 };
 static const struct { const char *path; unsigned minor; } devices[] = {
 	{ "/dev/null", DEV_NULL },       /* reads end at once, writes go nowhere */
 	{ "/dev/zero", DEV_ZERO },       /* reads give zeros, writes go nowhere */

@@ -2,8 +2,9 @@
  * mmap of a file, MAP_PRIVATE (map_file.c), against the arena of the fake
  * kernel (fake_mem.c) and the store of fake.c: the pages hold the file
  * from the offset, zero past its end, with the protection asked, and what
- * is written to them never reaches the file. What a copy cannot serve is
- * refused with the errno of Linux, and no page stays mapped.
+ * is written to them never reaches the file; /dev/zero maps as anonymous
+ * memory. What a copy cannot serve is refused with the errno of Linux,
+ * and no page stays mapped.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -92,5 +93,19 @@ int map_file_refused(void)
 	fake_protect_fail_next(ENOMEM);
 	CHECK(map_fd(PG, PROT_READ, MAP_PRIVATE, fd, 0) == -ENOMEM, "the read-only protection refused");
 	for (long i = 0; i < FAKE_PAGES; i++) CHECK(!fake_page_at(i).mapped, "page %ld was left mapped", i);
+	return 0;
+}
+
+int map_file_zero(void)
+{
+	fake_arena_start();
+	long z = __nonos_syscall(SYS_openat, AT_FDCWD, (long)"/dev/zero", O_RDWR, 0, 0, 0);
+	CHECK(z >= 0, "open /dev/zero: %ld", z);
+	long p = map_fd(PG, PROT_READ | PROT_WRITE, MAP_PRIVATE, z, 0);
+	long q = map_fd(PG, PROT_READ | PROT_WRITE, MAP_SHARED, z, 0);
+	CHECK(p > 0 && q > 0, "mmap of /dev/zero: %ld, shared %ld", p, q);
+	CHECK(pages_hold(p, 1, 0) && pages_hold(q, 1, 0), "/dev/zero did not map zeroed");
+	memset((void *)q, 0x5a, PG);
+	CHECK(pages_hold(q, 1, 0x5a), "the shared mapping of /dev/zero is not writable");
 	return 0;
 }

@@ -57,7 +57,7 @@ These follow from the kernel and the C library, so they hold for every language 
 | starting another program without ProcessSpawn | `posix_spawn` asks the kernel for the right first and answers EPERM | [`userland/nonos_musl/overlay/src/nonos/spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
 | IPv6, raw sockets | the socket layer is IPv4 TCP and UDP | [`userland/nonos_musl/overlay/src/nonos/sock.c:334-335`](../../../userland/nonos_musl/overlay/src/nonos/sock.c#L334-L335 "EAFNOSUPPORT") |
 | listening for connections from outside the machine | a listen by any capsule but nsh.front is for loopback alone | [`userland/capsule_net_sockets/src/loopback/listen.rs:18`](../../../userland/capsule_net_sockets/src/loopback/listen.rs#L18 "nsh.front") |
-| a file mapped shared or to run | the C library maps a file only private and not executable, as a copy, and answers ENODEV otherwise | [`userland/nonos_musl/overlay/src/nonos/map_file.c:53`](../../../userland/nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV") |
+| a file mapped shared or to run | the C library maps a file only private and not executable, as a copy, and answers ENODEV otherwise | [`userland/nonos_musl/overlay/src/nonos/map_file.c:62`](../../../userland/nonos_musl/overlay/src/nonos/map_file.c#L62 "ENODEV") |
 | a program image over 16 MiB | the kernel loads no larger ELF | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX") |
 
 Network access is a capability like any other: a program reaches `net.sockets` only with the Network bit and the peer in its manifest. [Putting a program into an image](capsules.md) says how a capsule asks for it.

@@ -98,8 +98,9 @@ MAP_FIXED |= {
     "mfile-overflow": ("map_file_refused", "sys_tests", [
         (FILE, "\tif (span > (size_t)(LONG_MAX - off)) return -EOVERFLOW;\n", "")]),
     "mfile-write-only": ("map_file_refused", "sys_tests", [
-        (FILE, "\telse if ((ofd_flags(o) & O_ACCMODE) == O_WRONLY) rc = -EACCES;\n", "")]),
-    "mfile-kind": ("map_file_refused", "sys_tests", [
-        (FILE, "\tif (o->kind != K_FILE) rc = -ENODEV;\n\telse if", "\tif")]),
+        (FILE, "\tif ((ofd_flags(o) & O_ACCMODE) == O_WRONLY) rc = -EACCES;\n\telse if", "\tif")]),
+    "mfile-kind": ("map_file_refused", "sys_tests", [(FILE, "\telse if (o->kind != K_FILE) rc = -ENODEV;\n", "")]),
+    "mfile-zero": ("map_file_zero", "sys_tests", [
+        (FILE, "\tif (rc == ZEROES) return __nonos_mmap(addr, len, prot, flags | MAP_ANONYMOUS, -1, 0);\n", "")]),
     "mfile-unmap": ("map_file_refused", "sys_tests", [(FILE, "\t__nonos_munmap(p, span);\n", "")]),
 }
