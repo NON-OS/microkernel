@@ -74,7 +74,7 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
         // Back from a client's buffer, the primary's surfaces are drawn whole.
         let whole = [Rect { x: 0, y: 0, width: size.0, height: size.1 }];
         let rects = if h.direct.shown.is_some() { &whole[..] } else { rects };
-        let strip = consent.as_mut().filter(|k| output == 0 && k.lays(rects));
+        let strip = consent.as_mut().filter(|k| output == 0 && k.lays(rects, &h.scan));
         copy(&mut h.frames, h.scan.back(), size, stride, rects, shadow)?;
         if let Some(k) = &strip {
             k.lay(&mut h.frames, h.scan.back(), &h.scan)?;
