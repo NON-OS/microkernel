@@ -9,7 +9,7 @@ answer to the probe control, and the payloads of its stream, read by
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`uvc_stream`](fuzz_targets/uvc_stream.rs#L58 "assert") | Any bytes as descriptors, a probe answer and payloads: the walk and the probe read never panic; a frame bound taken is within the heap cap and what the agreed frame size can hold; the assembler, held to that bound or 512 bytes, hands out no frame past it and never holds more than twice it. | nightly ([list](../../../fuzz/targets.json#L342 "uvc_stream")) |
+| [`uvc_stream`](fuzz_targets/uvc_stream.rs#L58 "assert") | Any bytes as descriptors, a probe answer and payloads: the walk and the probe read never panic; a frame bound taken is within the heap cap and what the agreed frame size can hold; the assembler, held to that bound or 512 bytes, hands out no frame past it and never holds more than twice it. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

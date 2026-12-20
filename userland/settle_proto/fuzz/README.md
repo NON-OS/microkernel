@@ -8,7 +8,7 @@ the wallet, the meter, the store and the installer read ([`Cargo.toml:5`](Cargo.
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`replies`](fuzz_targets/replies.rs#L19 "assert") | Each reader refuses or reads without a panic, and what it reads writes back to the very bytes, so no two byte strings read as one. | nightly ([list](../../../fuzz/targets.json#L691 "replies")) |
+| [`replies`](fuzz_targets/replies.rs#L19 "assert") | Each reader refuses or reads without a panic, and what it reads writes back to the very bytes, so no two byte strings read as one. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,10 +22,10 @@ cargo +nightly-2026-01-16 fuzz run replies
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/settle_proto` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-settle_proto-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

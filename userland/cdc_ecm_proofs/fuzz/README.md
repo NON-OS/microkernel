@@ -10,8 +10,8 @@ feature and the usbnet proof crate as `nonos_usbnet` ([`Cargo.toml:18`](Cargo.to
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`cdc_ecm_rx`](fuzz_targets/cdc_ecm_rx.rs#L62 "assert") | Bulk IN transfers of any length, idle looks and errors among them, through `recv` on a bound device: never a panic; a frame handed up is the leading 14 to 1514 bytes of a transfer that ended short and did not follow one that filled the buffer; the bus error is passed up. | nightly ([list](../../../fuzz/targets.json#L216 "cdc_ecm_rx")) |
-| [`cdc_ecm_notice`](fuzz_targets/cdc_ecm_notice.rs#L54 "assert") | Notification endpoint bytes of any shape through `notice` and `watch` on QEMU usb-net with any interrupt wMaxPacketSize: never a panic; every notification read as the model in `cdc_ecm_notice_model.rs` says; one look in eight ticks; the link moves only on a well-formed NETWORK_CONNECTION to the bound interface. | nightly ([list](../../../fuzz/targets.json#L220 "cdc_ecm_notice")) |
+| [`cdc_ecm_rx`](fuzz_targets/cdc_ecm_rx.rs#L62 "assert") | Bulk IN transfers of any length, idle looks and errors among them, through `recv` on a bound device: never a panic; a frame handed up is the leading 14 to 1514 bytes of a transfer that ended short and did not follow one that filled the buffer; the bus error is passed up. | nightly ([list](../../../fuzz/targets.json)) |
+| [`cdc_ecm_notice`](fuzz_targets/cdc_ecm_notice.rs#L54 "assert") | Notification endpoint bytes of any shape through `notice` and `watch` on QEMU usb-net with any interrupt wMaxPacketSize: never a panic; every notification read as the model in `cdc_ecm_notice_model.rs` says; one look in eight ticks; the link moves only on a well-formed NETWORK_CONNECTION to the bound interface. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -25,10 +25,10 @@ cargo +nightly-2026-01-16 fuzz run cdc_ecm_rx
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/cdc_ecm_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-cdc_ecm_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

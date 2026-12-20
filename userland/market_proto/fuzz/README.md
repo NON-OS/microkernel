@@ -9,8 +9,8 @@ app store runs over a reply ([`Cargo.toml:17`](Cargo.toml#L17 "linux_policy"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`linux_policy`](fuzz_targets/linux_policy.rs#L36 "assert") | Neither reader panics, the two agree on every byte string, what they accept is exactly what the market writer sends for it, and init takes it only for the pin it was made for. | nightly, seeded ([list](../../../fuzz/targets.json#L113 "linux_policy")) |
-| [`catalogue`](fuzz_targets/catalogue.rs#L45 "assert") | Catalogue list, app, ids, release and escrow, commerce, logo, readiness gates and the reply framing: none panics; a catalogue list re-encodes to exactly the bytes read; a logo is accepted only as the writer sends it. | nightly ([list](../../../fuzz/targets.json#L118 "catalogue")) |
+| [`linux_policy`](fuzz_targets/linux_policy.rs#L36 "assert") | Neither reader panics, the two agree on every byte string, what they accept is exactly what the market writer sends for it, and init takes it only for the pin it was made for. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`catalogue`](fuzz_targets/catalogue.rs#L45 "assert") | Catalogue list, app, ids, release and escrow, commerce, logo, readiness gates and the reply framing: none panics; a catalogue list re-encodes to exactly the bytes read; a logo is accepted only as the writer sends it. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -25,10 +25,10 @@ cargo +nightly-2026-01-16 fuzz run linux_policy
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/market_proto` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-market_proto-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

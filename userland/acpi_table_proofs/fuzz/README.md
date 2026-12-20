@@ -6,7 +6,7 @@ cargo-fuzz target for the ACPI table decoders of the kernel, through the checks 
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`acpi_tables`](fuzz_targets/acpi_tables.rs#L27 "all") | Any bytes, as an MADT, MCFG, HPET, SLIT, SRAT, LPIT, HMAT and WDAT: no decoder panics, and what each returns stays inside what its table may say. | nightly ([list](../../../fuzz/targets.json#L85 "acpi_tables")) |
+| [`acpi_tables`](fuzz_targets/acpi_tables.rs#L27 "all") | Any bytes, as an MADT, MCFG, HPET, SLIT, SRAT, LPIT, HMAT and WDAT: no decoder panics, and what each returns stays inside what its table may say. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

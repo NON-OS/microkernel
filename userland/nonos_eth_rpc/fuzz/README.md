@@ -8,7 +8,7 @@ cargo-fuzz target for the Ethereum JSON-RPC answer readers the wallet runs on ev
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`rpc_reply`](fuzz_targets/rpc_reply.rs#L37 "assert") | HTTP framing, the batch object for an id, quantities, words, hashes, the receipt, the logs and the eth_getProof nodes: no reader panics, and what each hands back lies inside what it was given or is a fixed-size value. | nightly ([list](../../../fuzz/targets.json#L335 "rpc_reply")) |
+| [`rpc_reply`](fuzz_targets/rpc_reply.rs#L37 "assert") | HTTP framing, the batch object for an id, quantities, words, hashes, the receipt, the logs and the eth_getProof nodes: no reader panics, and what each hands back lies inside what it was given or is a fixed-size value. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,10 +22,10 @@ cargo +nightly-2026-01-16 fuzz run rpc_reply
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_eth_rpc` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-nonos_eth_rpc-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

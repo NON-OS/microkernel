@@ -9,8 +9,8 @@ tests use ([`Cargo.toml:24`](Cargo.toml#L24 "x25519-dalek")).
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`readers`](fuzz_targets/readers.rs#L26 "assert") | Offer, escrow pin, proof of work field, sealed answer, vault wrap, delivery and dispute: each refuses or reads without a panic; a record read writes back to its bytes; a dispute proves its chunk under the given roots. | nightly ([list](../../../fuzz/targets.json#L703 "readers")) |
-| [`escrow`](fuzz_targets/escrow.rs#L37 "assert") | Any content, key and secrets through the whole escrow: the sealed offer opens to itself, `check_offer` passes it, the revealed key delivers the content, a flipped cipher byte is refused as that chunk. | nightly ([list](../../../fuzz/targets.json#L707 "escrow")) |
+| [`readers`](fuzz_targets/readers.rs#L26 "assert") | Offer, escrow pin, proof of work field, sealed answer, vault wrap, delivery and dispute: each refuses or reads without a panic; a record read writes back to its bytes; a dispute proves its chunk under the given roots. | nightly ([list](../../../fuzz/targets.json)) |
+| [`escrow`](fuzz_targets/escrow.rs#L37 "assert") | Any content, key and secrets through the whole escrow: the sealed offer opens to itself, `check_offer` passes it, the revealed key delivers the content, a flipped cipher byte is refused as that chunk. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -24,11 +24,11 @@ cargo +nightly-2026-01-16 fuzz run readers
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_nox_chunks` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-nonos_nox_chunks-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

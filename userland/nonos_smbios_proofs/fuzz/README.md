@@ -8,7 +8,7 @@ cargo-fuzz target for the SMBIOS entry point and structure table readers, mounte
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`smbios`](fuzz_targets/smbios.rs#L54 "assert") | No reader panics; an accepted entry point sums to zero; the kernel copies at most `ENTRY_MAX` bytes and a table span never empty, over `TABLE_MAX` or wrapping; every structure and string lies inside the table; shown text is printable ASCII within `MAX_TEXT`. | nightly ([list](../../../fuzz/targets.json#L265 "smbios")) |
+| [`smbios`](fuzz_targets/smbios.rs#L54 "assert") | No reader panics; an accepted entry point sums to zero; the kernel copies at most `ENTRY_MAX` bytes and a table span never empty, over `TABLE_MAX` or wrapping; every structure and string lies inside the table; shown text is printable ASCII within `MAX_TEXT`. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,11 +22,11 @@ cargo +nightly-2026-01-16 fuzz run smbios
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_smbios_proofs` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-nonos_smbios_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

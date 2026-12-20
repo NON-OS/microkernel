@@ -6,8 +6,8 @@ cargo-fuzz targets for the kernel AML resource extractor, the bounded reader tha
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`aml_devices`](fuzz_targets/aml_devices.rs#L30 "parse_hid_devices") | Any bytes as an AML block: the HID device, platform host, PCI host and controller searches never panic, and every slave address fits seven bits. | nightly ([list](../../../fuzz/targets.json#L97 "aml_devices")) |
-| [`crs`](fuzz_targets/crs.rs#L30 "parse_crs") | Any bytes as a `_CRS` value: the touchpad and controller readers never panic, a slave address fits seven bits, and a Memory32Fixed window has a base that is not zero and fits 32 bits. | nightly ([list](../../../fuzz/targets.json#L101 "crs")) |
+| [`aml_devices`](fuzz_targets/aml_devices.rs#L30 "parse_hid_devices") | Any bytes as an AML block: the HID device, platform host, PCI host and controller searches never panic, and every slave address fits seven bits. | nightly ([list](../../../fuzz/targets.json)) |
+| [`crs`](fuzz_targets/crs.rs#L30 "parse_crs") | Any bytes as a `_CRS` value: the touchpad and controller readers never panic, a slave address fits seven bits, and a Memory32Fixed window has a base that is not zero and fits 32 bits. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

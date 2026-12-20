@@ -9,7 +9,7 @@ compiled from the capsule by [capsule_socks5_proofs](../README.md)
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`socks5_request`](fuzz_targets/socks5_request.rs#L48 "assert") | Neither reader panics. The request decode `ask` names exactly the bytes it was given; the handshake machine, fed any bytes in any pieces, sends replies that fit their buffer, relays after an open and parses nothing more, stays closed once closed, and holds no more than one request. | nightly ([list](../../../fuzz/targets.json#L290 "socks5_request")) |
+| [`socks5_request`](fuzz_targets/socks5_request.rs#L48 "assert") | Neither reader panics. The request decode `ask` names exactly the bytes it was given; the handshake machine, fed any bytes in any pieces, sends replies that fit their buffer, relays after an open and parses nothing more, stays closed once closed, and holds no more than one request. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,11 +23,11 @@ cargo +nightly-2026-01-16 fuzz run socks5_request
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/capsule_socks5_proofs` plus the
-target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-capsule_socks5_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

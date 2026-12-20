@@ -10,7 +10,7 @@ so any topics and data must be read or refused without a panic. It links the cra
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`logs`](fuzz_targets/logs.rs#L104 "fuzz_target") | A log that reads has two topics and data in 32-byte words. A payment carries 1186 bytes and its index in the second topic; a settlement carries a 1506-byte record and at most 4 indexes. The log the pool would emit for the event reads back as the same event. | nightly ([list](../../../fuzz/targets.json#L718 "shield_pool_chain")) |
+| [`logs`](fuzz_targets/logs.rs#L104 "fuzz_target") | A log that reads has two topics and data in 32-byte words. A payment carries 1186 bytes and its index in the second topic; a settlement carries a 1506-byte record and at most 4 indexes. The log the pool would emit for the event reads back as the same event. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -24,11 +24,11 @@ cargo +nightly-2026-01-16 fuzz run logs
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/shield_pool_chain` plus the
-target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+target name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes").
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes").
 
 ## Seeds and corpus
 

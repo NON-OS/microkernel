@@ -7,7 +7,7 @@ cargo-fuzz target for NRV1 reviews in [nonos_review](../README.md)
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nrv1`](fuzz_targets/nrv1.rs#L28 "assert") | Refused, or read as the review whose unsigned bytes and signature are the input byte for byte; the reader accepts nothing the writer would not write. | nightly ([list](../../../fuzz/targets.json#L679 "nrv1")) |
+| [`nrv1`](fuzz_targets/nrv1.rs#L28 "assert") | Refused, or read as the review whose unsigned bytes and signature are the input byte for byte; the reader accepts nothing the writer would not write. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -21,10 +21,10 @@ cargo +nightly-2026-01-16 fuzz run nrv1
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_review` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-nonos_review-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

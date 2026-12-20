@@ -8,7 +8,7 @@ cargo-fuzz target for the UFS driver reading a hostile host and device, mounted 
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`ufs_volume`](fuzz_targets/ufs_volume.rs#L113 "assert") | Every register read and doorbell answered from the input: bring-up never panics or hangs; a served unit has 512 or 4096-byte blocks, a size that fits 64 bits, single-level LUNs named once and ascending, and transfers inside the data region; REPORT LUNS, READ CAPACITY, sense and response readers hold the same bounds alone. | nightly ([list](../../../fuzz/targets.json#L282 "ufs_volume")) |
+| [`ufs_volume`](fuzz_targets/ufs_volume.rs#L113 "assert") | Every register read and doorbell answered from the input: bring-up never panics or hangs; a served unit has 512 or 4096-byte blocks, a size that fits 64 bits, single-level LUNs named once and ascending, and transfers inside the data region; REPORT LUNS, READ CAPACITY, sense and response readers hold the same bounds alone. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,10 +22,10 @@ cargo +nightly-2026-01-16 fuzz run ufs_volume
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/ufs_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-ufs_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

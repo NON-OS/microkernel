@@ -8,7 +8,7 @@ mounted by [fdt_proofs](../README.md) ([`Cargo.toml:17`](Cargo.toml#L17 "flatten
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`fdt`](fuzz_targets/fdt.rs#L41 "assert") | The parser and every walker and finder the boot path calls: none panics or loops; an accepted blob is no larger than the input or `MAX_BLOB` and its blocks lie inside it; every node body, property name and value lies inside its block; no node is deeper than `MAX_DEPTH`; a finder never reports more entries than the caller array holds. | nightly, seeded ([list](../../../fuzz/targets.json#L273 "fdt")) |
+| [`fdt`](fuzz_targets/fdt.rs#L41 "assert") | The parser and every walker and finder the boot path calls: none panics or loops; an accepted blob is no larger than the input or `MAX_BLOB` and its blocks lie inside it; every node body, property name and value lies inside its block; no node is deeper than `MAX_DEPTH`; a finder never reports more entries than the caller array holds. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,10 +23,10 @@ cargo +nightly-2026-01-16 fuzz run fdt
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/fdt_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-fdt_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

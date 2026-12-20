@@ -6,7 +6,7 @@ cargo-fuzz target for the MADT parser of the kernel, through the check of [madt_
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`madt`](fuzz_targets/madt.rs#L27 "madt") | Any bytes as an MADT: the parser never panics, records each processor once, and every record stays within what its structure can say. | nightly ([list](../../../fuzz/targets.json#L89 "madt")) |
+| [`madt`](fuzz_targets/madt.rs#L27 "madt") | Any bytes as an MADT: the parser never panics, records each processor once, and every record stays within what its structure can say. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

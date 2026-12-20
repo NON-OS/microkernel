@@ -9,7 +9,7 @@ region reads answered from the input ([`Cargo.toml:17`](Cargo.toml#L17 "AML"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`aml`](fuzz_targets/aml.rs#L115 "fuzz_target") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json#L134 "aml")) |
+| [`aml`](fuzz_targets/aml.rs#L115 "fuzz_target") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -24,10 +24,10 @@ cargo +nightly-2026-01-16 fuzz run aml -- -timeout=10 -rss_limit_mb=2048
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_aml` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-nonos_aml-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

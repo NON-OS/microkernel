@@ -11,8 +11,8 @@ crate ([`Cargo.toml:18`](Cargo.toml#L18 "fuzzing"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`e1000_rx`](fuzz_targets/e1000_rx.rs#L61 "assert") | Whatever the part writes back into the RX ring and its buffers, through `consume` and `take_batch`: never a panic; a slot taken only with DD set, in ring order; a frame only from a whole, error-free descriptor that does not end a split frame, 1 to `MAX_ETHERNET_FRAME` bytes of its own slot, checked against the model in `e1000_rx_model.rs`; a batch inside the caller limits. | nightly ([list](../../../fuzz/targets.json#L495 "e1000_rx")) |
-| [`e1000_rx_reply`](fuzz_targets/e1000_rx_reply.rs#L82 "assert") | The OP_RX_PACKET handler through a reply buffer of any size: one reply a request, never longer than its buffer, its header echoing the request; `E_AGAIN` while the head slot is not done; `E_IO` for a slot `consume` lets go or a frame the buffer cannot hold whole; otherwise the length and exactly the frame bytes; every slot taken handed back through RDT. | nightly ([list](../../../fuzz/targets.json#L499 "e1000_rx_reply")) |
+| [`e1000_rx`](fuzz_targets/e1000_rx.rs#L61 "assert") | Whatever the part writes back into the RX ring and its buffers, through `consume` and `take_batch`: never a panic; a slot taken only with DD set, in ring order; a frame only from a whole, error-free descriptor that does not end a split frame, 1 to `MAX_ETHERNET_FRAME` bytes of its own slot, checked against the model in `e1000_rx_model.rs`; a batch inside the caller limits. | nightly ([list](../../../fuzz/targets.json)) |
+| [`e1000_rx_reply`](fuzz_targets/e1000_rx_reply.rs#L82 "assert") | The OP_RX_PACKET handler through a reply buffer of any size: one reply a request, never longer than its buffer, its header echoing the request; `E_AGAIN` while the head slot is not done; `E_IO` for a slot `consume` lets go or a frame the buffer cannot hold whole; otherwise the length and exactly the frame bytes; every slot taken handed back through RDT. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -26,10 +26,10 @@ cargo +nightly-2026-01-16 fuzz run e1000_rx
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/e1000_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-e1000_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

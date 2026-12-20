@@ -10,7 +10,7 @@ feature and the usbnet proof crate as `nonos_usbnet` ([`Cargo.toml:17`](Cargo.to
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`cdc_ncm_ntb`](fuzz_targets/cdc_ncm_ntb.rs#L61 "assert") | An NTB of any bytes through `ntb_in::datagrams`, then `recv` on a bound device: never a panic; every datagram lies whole inside the block, past index 0, at least an Ethernet header long, from a header of the negotiated format, at most `MAX_DATAGRAMS`; `recv` hands up exactly those that fit the caller buffer, in order, byte for byte. | nightly, seeded ([list](../../../fuzz/targets.json#L211 "cdc_ncm_ntb")) |
+| [`cdc_ncm_ntb`](fuzz_targets/cdc_ncm_ntb.rs#L61 "assert") | An NTB of any bytes through `ntb_in::datagrams`, then `recv` on a bound device: never a panic; every datagram lies whole inside the block, past index 0, at least an Ethernet header long, from a header of the negotiated format, at most `MAX_DATAGRAMS`; `recv` hands up exactly those that fit the caller buffer, in order, byte for byte. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -25,10 +25,10 @@ cargo +nightly-2026-01-16 fuzz run cdc_ncm_ntb
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/cdc_ncm_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-cdc_ncm_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

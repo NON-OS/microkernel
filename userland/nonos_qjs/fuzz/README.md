@@ -8,8 +8,8 @@ by [nonos_qjs](../README.md) with AddressSanitizer and libFuzzer coverage
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`js_eval`](fuzz_targets/js_eval.rs#L46 "fuzz_target") | Any script in a fresh engine with the heap and stack limits of the browser and a shorter time budget: the engine returns from every script, an answer or an exception, never a fault the sanitizer sees. | nightly ([list](../../../fuzz/targets.json#L331 "js_eval")) |
-| [`dom_eval`](fuzz_targets/dom_eval.rs#L60 "assert") | Any script with the C DOM bindings over a real tree, the host answering as the browser does (-1 for no node, ids that may be stale): no fault, under the same limits as `js_eval`. | nightly ([list](../../../fuzz/targets.json#L459 "dom_eval")) |
+| [`js_eval`](fuzz_targets/js_eval.rs#L46 "fuzz_target") | Any script in a fresh engine with the heap and stack limits of the browser and a shorter time budget: the engine returns from every script, an answer or an exception, never a fault the sanitizer sees. | nightly ([list](../../../fuzz/targets.json)) |
+| [`dom_eval`](fuzz_targets/dom_eval.rs#L60 "assert") | Any script with the C DOM bindings over a real tree, the host answering as the browser does (-1 for no node, ids that may be stale): no fault, under the same limits as `js_eval`. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -23,10 +23,10 @@ cargo +nightly-2026-01-16 fuzz run js_eval -- -dict=js.dict
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nonos_qjs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs the `ci` entries through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"),
-30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"),
+30 minutes each unless an entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"),
 under the slug `userland-nonos_qjs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

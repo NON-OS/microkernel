@@ -8,7 +8,7 @@ capsule_net_nym by [nym_reply_proofs](../README.md) ([`Cargo.toml:17`](Cargo.tom
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nym_inbound`](fuzz_targets/nym_inbound.rs#L40 "assert") | None panics. A fragment header reads back to its bytes; unpadding returns a prefix; a WebSocket frame never claims more than the buffer; a request decode returns exactly the declared payload; reply reassembly stays inside its set and byte bounds for fragments in any order. | nightly ([list](../../../fuzz/targets.json#L122 "nym_inbound")) |
+| [`nym_inbound`](fuzz_targets/nym_inbound.rs#L40 "assert") | None panics. A fragment header reads back to its bytes; unpadding returns a prefix; a WebSocket frame never claims more than the buffer; a request decode returns exactly the declared payload; reply reassembly stays inside its set and byte bounds for fragments in any order. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -22,11 +22,11 @@ cargo +nightly-2026-01-16 fuzz run nym_inbound
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/nym_reply_proofs` plus the target
-name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a
+name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a
 `[[bin]]` here is missing from it. The nightly
 [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron") runs the `ci` entries through
 [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes each unless an entry
-sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes"), under the slug
+sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes"), under the slug
 `userland-nym_reply_proofs-<target>` ([fuzz](../../../fuzz/README.md)).
 
 ## Seeds and corpus

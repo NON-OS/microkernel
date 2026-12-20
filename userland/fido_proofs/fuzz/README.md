@@ -8,7 +8,7 @@ mounted by [fido_proofs](../README.md) from the driver
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`fido_getinfo`](fuzz_targets/fido_getinfo.rs#L36 "assert") | Any bytes as a GetInfo answer: the reader never panics; the item length it finds lies inside the bytes; it reads only an answer whose status is success; it keeps at most `MAX_VERSIONS` names, each a slice of the input. | nightly ([list](../../../fuzz/targets.json#L351 "fido_getinfo")) |
+| [`fido_getinfo`](fuzz_targets/fido_getinfo.rs#L36 "assert") | Any bytes as a GetInfo answer: the reader never panics; the item length it finds lies inside the bytes; it reads only an answer whose status is success; it keeps at most `MAX_VERSIONS` names, each a slice of the input. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
