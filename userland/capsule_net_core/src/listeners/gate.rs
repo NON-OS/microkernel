@@ -19,6 +19,7 @@
 //! Network can reach `net.tcp`, so this is checked here and not left to
 //! net.sockets' own check.
 
+use super::lane_exempt::lane_exempt;
 use crate::route_choice::Choice;
 
 /// `sockets_pid` is net.sockets' pid as the service registry gave it;
@@ -88,14 +89,8 @@ pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Choi
     false
 }
 
-/// The same, plus the one destination a development build dials directly
-/// off whatever route is chosen: the dev-mirror relay of the host, reached
-/// at the address the user network of QEMU gives the host
-/// (capsule_linux install/mirror.rs, docs/build/dev-mirror.md). That
-/// relay is the loopback of the host, never the clearnet, so answering it
-/// outside Direct leaks nothing the route is meant to hide; this build
-/// carries no such address otherwise, since a release mirror is named, not
-/// addressed (mirror.rs::AT).
+/// The same, for a connection to `remote` on `port`: a destination of the
+/// development lanes (lane_exempt.rs) is reached on any route.
 pub fn connect_allowed_to(
     sender_pid: u32,
     transports: &[Option<u32>],
@@ -103,16 +98,19 @@ pub fn connect_allowed_to(
     remote: smoltcp::wire::IpAddress,
     port: u16,
 ) -> bool {
-    is_dev_mirror(remote, port) || connect_allowed(sender_pid, transports, chosen)
+    lane_exempt(remote, port) || connect_allowed(sender_pid, transports, chosen)
 }
 
-#[cfg(feature = "dev-mirror")]
-fn is_dev_mirror(remote: smoltcp::wire::IpAddress, port: u16) -> bool {
-    use smoltcp::wire::{IpAddress, Ipv4Address};
-    remote == IpAddress::Ipv4(Ipv4Address::new(10, 0, 2, 2)) && port == 8080
-}
-
-#[cfg(not(feature = "dev-mirror"))]
-fn is_dev_mirror(_remote: smoltcp::wire::IpAddress, _port: u16) -> bool {
-    false
+/// conn_may_stay for a connection whose far end is `remote`: one the client
+/// opened to a destination of the development lanes stays on any route, as
+/// it was let open on any route; every other is held to conn_may_stay.
+pub fn conn_may_stay_to(
+    owner_pid: u32,
+    passive: bool,
+    transports: &[Option<u32>],
+    chosen: Choice,
+    remote: Option<(smoltcp::wire::IpAddress, u16)>,
+) -> bool {
+    let exempt = !passive && remote.is_some_and(|(addr, port)| lane_exempt(addr, port));
+    exempt || conn_may_stay(owner_pid, passive, transports, chosen)
 }

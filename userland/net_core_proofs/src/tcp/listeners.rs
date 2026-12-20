@@ -20,5 +20,7 @@
 pub mod arm;
 #[path = "../../../capsule_net_core/src/listeners/gate.rs"]
 pub mod gate;
+#[path = "../../../capsule_net_core/src/listeners/lane_exempt.rs"]
+mod lane_exempt;
 #[path = "../../../capsule_net_core/src/listeners/table.rs"]
 pub mod table;

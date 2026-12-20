@@ -86,7 +86,7 @@
  },
  {
   "slug": "net-core",
-  "dev_cargo_features": "dev-mirror,direct-route",
+  "dev_cargo_features": "dev-mirror,devnet,direct-route",
   "dev_optional_caps": ""
  },
  {

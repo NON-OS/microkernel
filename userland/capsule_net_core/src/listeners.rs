@@ -19,6 +19,7 @@
 
 mod arm;
 pub mod gate;
+mod lane_exempt;
 mod table;
 
 use alloc::vec::Vec;

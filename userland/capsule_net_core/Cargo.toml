@@ -18,6 +18,10 @@ direct-route = ["nonos_route_choice/direct-route"]
 # the loopback of the host (capsule_linux carries the matching feature for the
 # address itself). No release build carries it.
 dev-mirror = []
+# The local test chain (nonos_route_link devnet.rs): the RPC address the boot
+# lane forwards, answered off the Direct route like the dev-mirror relay.
+# Development images alone.
+devnet = []
 
 [dependencies]
 # The sent ledger every frame handed to the NIC is counted in.
