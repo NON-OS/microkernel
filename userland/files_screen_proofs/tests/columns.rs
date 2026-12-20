@@ -17,7 +17,8 @@
 //! The list columns on every pane width the window can be given: the name
 //! column keeps its minimum while any meta column is shown, no shown column
 //! starts left of the tile or overlaps the next, and the columns shown are a
-//! suffix of Type, Size, Modified, so the most useful one goes last.
+//! suffix of Type, Size, Modified, so the most useful one goes last. Its
+//! own binary, so setting the scale races no other test.
 
 use files_screen_proofs::fm::list_cols::cols;
 use nonos_toolkit::design::scale::set_scale;

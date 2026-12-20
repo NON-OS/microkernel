@@ -29,13 +29,14 @@ let
   # The proof crates that run x86 code or Linux system calls on the host, or
   # build ELF assembly: they pass on an x86_64 Linux machine, the only one that
   # has them, and are not part of the checks on any other. The screen goldens
-  # of the store, the wallet and the lock are drawn on x86_64, where their
-  # text rounds as recorded.
+  # of the store, the wallet, the lock and Files are drawn on x86_64, where
+  # their text rounds as recorded.
   needsX86Linux = [
     "userland/kernel_proofs" "userland/market_proofs" "userland/demo_screen_proofs"
     "userland/user_files_proofs" "userland/std_pal_proofs" "userland/loader_arm_proofs"
     "userland/capsule_wayland_proofs" "userland/store_screen_proofs"
     "userland/wallet_screen_proofs" "userland/lock_screen_proofs"
+    "userland/files_screen_proofs"
   ];
   # The proof crates whose lock reaches the OpenSSL of the host; their build script
   # needs pkg-config and the library. None now: deny.toml bans it in every
