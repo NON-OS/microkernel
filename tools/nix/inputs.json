@@ -6349,7 +6349,9 @@
    "userland/nonos_hash",
    "userland/nonos_pkg_drive"
   ],
-  "md": [],
+  "md": [
+   "userland/capsule_vfs/docs"
+  ],
   "signed": []
  },
  "userland/capsule_video_player": {

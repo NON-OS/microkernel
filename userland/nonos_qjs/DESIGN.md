@@ -36,81 +36,10 @@ capsule, with no libc and no operating system underneath it.
   be called from Rust directly.
 - The stub layer supplies the C-ABI symbols the freestanding core references.
 
-## The freestanding build
+## Parts
 
-build.rs cross-compiles the C core with clang for a bare x86_64 target:
-
-```
-clang --target=x86_64-unknown-none -ffreestanding -fno-stack-protector \
-      -fno-builtin -mno-red-zone -fPIC -Dalloca=__builtin_alloca -nostdinc \
-      -isystem shim -isystem <clang-resource>/include -I vendor -O2
-```
-
-QuickJS assumes a hosted C library, so shim/ provides minimal headers declaring
-exactly the symbols it uses (stdlib, string, stdio, math, pthread, time, and a
-few more). Nothing in shim/ implements anything; it only declares. `-fPIC` is
-required because the browser capsule links as a position-independent
-executable.
-
-## The stub layer
-
-The freestanding core resolves to about seventy external symbols, and almost all
-of them cost nothing:
-
-- libm (sin, cos, pow, exp, log, fmod, and the rest): forwarded to the pure-Rust
-  `libm` crate in src/math_stubs.rs.
-- allocator (malloc, calloc, realloc, free, usable_size): src/alloc_stubs.rs
-  over the Rust global allocator, with a header word per block carrying its size.
-- mem routines (memcpy, memset, memmove, memcmp): from compiler_builtins.
-- string routines (strlen, strchr, strcmp, strstr): src/str_stubs.rs.
-- abort and a decimal strtod: src/misc_stubs.rs.
-- pthread (single-threaded no-ops, since a capsule runs one context), zeroed
-  time sources, and a minimal integer/string vsnprintf: vendor/stubs.c.
-
-The only hand-written work of any weight is vsnprintf; everything heavy is
-already in the dependency tree.
-
-## The DOM bindings
-
-A DOM element is a JS object carrying a hidden `__node` integer, its index in
-the host DOM. Every mutating method and property accessor routes through an
-`njs_dom_*` callback that the host (the browser capsule) implements over its
-real node tree. The host pointer travels as the QuickJS context opaque, so the
-callbacks reach the tree without globals.
-
-Bound today:
-
-- document.createElement, getElementById, querySelector, querySelectorAll (the
-  last two backed by the css of the browser::select), and document.body.
-- element.appendChild, removeChild, setAttribute, getAttribute, innerHTML
-  (parsed and grafted with the browser HTML parser).
-- element.textContent (get and set), className (get and set), id, tagName.
-- element.style.<prop> = <val> through a Proxy set-trap, accumulating into the
-  the inline style of node, with camelCase keys converted to kebab-case.
-- element.addEventListener and event dispatch: listeners are held with a
-  duplicated function reference so they survive between the script run and a
-  later UI event; dispatch fires them with an event object and drains the job
-  queue.
-
-## The page executor
-
-`qjs_run::run_scripts(dom)` collects a page `<script>` elements, runs them
-through QuickJS with the DOM installed, and returns the engine. Because the
-engine holds the page listeners and closure state, it is returned rather than
-dropped, so later UI events can be dispatched into it. The caller lays the
-mutated tree out afterwards, which is the reflow.
-
-The browser wires this in at page commit. `fetch::render_response` now hands
-back the parsed DOM alone; the page state homes it in `state.page_dom` and then
-`fetch::commit_html` runs its scripts through QuickJS against that stable
-address, keeps the engine in `state.engine`, and lays the mutated tree out. The
-engine holds a pointer into `page_dom`, which keeps its address for the page
-life, so a navigation drops the engine before it replaces the DOM. A click, a
-form field edit or a submit dispatches straight into the retained engine and the
-page relays out, so a script that mutates the tree in response to input is
-reflected on screen. QuickJS is the only script executor of the browser. The earlier
-tree-walk interpreter under capsule_browser/src/browser/js is still compiled,
-but `World::empty` is an inert companion that no script runs in.
+- [The freestanding build, the stub layer and the fixes](docs/freestanding.md)
+- [The DOM bindings and the page executor](docs/dom.md)
 
 ## Verification
 
@@ -128,22 +57,8 @@ The crate compiles for x86_64-nonos-user, links into the browser capsule, and
 the archive carries the QuickJS symbols. It also runs on the real kernel: a
 startup probe that created a runtime and evaluated an expression ran to
 completion on hardware with no fault, which is how the input-termination and
-stack-anchor fixes below were confirmed. The probe has since been retired in
+stack-anchor [fixes](docs/freestanding.md#the-freestanding-fixes) were confirmed. The probe has since been retired in
 favour of the live render path.
-
-## The freestanding fixes
-
-Two defects only show up in the freestanding, on-device build and were fixed
-against the contract of the engine:
-
-- `JS_Eval` requires its input to be NUL terminated (`input[len] == '\0'`). The
-  Rust caller passes a `&str`, which is not, so the eval shim now copies the
-  source into a terminated buffer before handing it to the engine. Without it
-  the lexer reads past the source and faults on a page boundary.
-- The runtime captures its stack top when it is created, and the browser creates
-  the engine far above the frame a page script later runs from. The shim
-  re-anchors the stack top before each eval and each event dispatch, so a
-  shallow script cannot trip a false stack-overflow.
 
 ## Honest status and remaining work
 
