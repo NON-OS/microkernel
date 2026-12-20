@@ -14,9 +14,9 @@ The tables below say what runs each tool:
 - the [seal](../overview/glossary-rollback-index.md#seal), which calls several of them in turn;
 - you, by hand, when nothing in the tree calls it.
 
-`tools/` holds 65 entries. Some are a launcher and the package it starts, such as `tools/nonos-qemu` and `tools/nonos_qemu`; those share a row. `tools/nix` holds the files of the flake itself, described in [The Nix flake](nix-flake.md).
+`tools/` holds 210 entries on 2026-12-20. Some are a launcher and the package it starts, such as `tools/nonos-qemu` and `tools/nonos_qemu`; those share a row. `tools/nix` holds the files of the flake itself, described in [The Nix flake](nix-flake.md).
 
-Where the text says an example was run, it was run on this tree at this commit. Every other example was not tested in this release.
+Where the text says an example was run, it gives the date of the run. Every other example was not tested in this release.
 
 ## How the store and boot tools fit together
 
@@ -42,6 +42,7 @@ A Linux program reaches a disk image in one of two ways. The build compiles the 
 - [Store and packages: the store, capsule packing, and Linux programs](host-tools-store.md)
 - [Market: keys, coverage, vectors, assets and apps](host-tools-market.md)
 - [Benchmarks, security checks, and boot tests with no scripts](host-tools-market-checks.md)
+- [What the gates run: the helpers the local gate, the static checks and the flake call](host-tools-gates.md)
 
 ## See also
 
