@@ -5,7 +5,7 @@ Items marked **proposed** are suggestions, not commitments the project has made.
 
 ## 1. Before you start
 
-- NØNOS is pre-1.0 (`VERSION` 0.9.2). Fixes land on `main`. There is no long-term-support branch.
+- NØNOS is pre-1.0 ([`VERSION`](../VERSION) 0.9.3.5 on 2026-12-20). Fixes land on `main`. There is no long-term-support branch.
 - **What is not yet shown to work.** Several protections exist in code but have no committed
  evidence of running on a booted system:
  - the bootloader STARK check of the kernel at boot;
