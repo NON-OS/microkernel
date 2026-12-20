@@ -78,3 +78,23 @@ fn table_takes_the_median_boot_and_counts_a_lost_case() {
         "{t}"
     );
 }
+
+#[test]
+fn boot_reads_both_systems_and_skips_the_host() {
+    use kernel_latency_linux::boot::{first_user_ms, line, table};
+    assert_eq!(line(412), "LINUX boot first_user_ms=412");
+    assert!(line(-22).contains("FAIL"));
+    assert_eq!(first_user_ms("noise\nLINUX boot first_user_ms=412\r\n"), Some(412));
+    let nonos = "[BENCH] 1000 kernel_entry\r\n[BENCH] 1800 vm_ready\r\n[BENCH] 2250 init_enter_userspace\r\n";
+    assert_eq!(first_user_ms(nonos), Some(1250));
+    assert_eq!(first_user_ms("[BENCH] 2250 init_enter_userspace\n"), None);
+    assert_eq!(first_user_ms("[BENCH] 900 kernel_entry\n[BENCH] 800 init_enter_userspace\n"), None);
+    let logs = [
+        ("NONOS, KVM guest".to_string(), nonos.to_string()),
+        ("NONOS, KVM guest".to_string(), String::new()),
+        ("Linux, host".to_string(), "LINUX latency x: p50=1 p90=2 n=3 clock=tsc\n".to_string()),
+    ];
+    let t = table(&logs);
+    assert!(t.contains("| NONOS, KVM guest | 2 | 1250 (1250-1250) | 1 |"), "{t}");
+    assert!(!t.contains("Linux, host"), "{t}");
+}

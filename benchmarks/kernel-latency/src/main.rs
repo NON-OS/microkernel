@@ -18,6 +18,8 @@
 //! as a program on the host; `linux-latency summarize <label>=<log>...` for
 //! the table of a run. As init it powers the guest off at the end, since an
 //! init that returns panics the kernel and the panic would end the log.
+//! As init it first prints the boot clock, before anything else runs, as
+//! the moment the first user process began (src/boot.rs).
 
 use std::io::Write;
 
@@ -26,8 +28,12 @@ fn main() {
     if args.first().map(String::as_str) == Some("summarize") {
         std::process::exit(summarize(&args[1..]));
     }
+    let init = kernel_latency_linux::getpid() == 1;
+    if init {
+        println!("{}", kernel_latency_linux::boot::line(kernel_latency_linux::boot_ms()));
+    }
     kernel_latency_linux::run();
-    if kernel_latency_linux::getpid() == 1 {
+    if init {
         let _ = std::io::stdout().flush();
         let r = kernel_latency_linux::power_off();
         println!("LINUX latency: power off refused ({r})");
@@ -50,5 +56,6 @@ fn summarize(args: &[String]) -> i32 {
         }
     }
     print!("{}", kernel_latency_linux::summary::table(&logs));
+    print!("\n{}", kernel_latency_linux::boot::table(&logs));
     0
 }

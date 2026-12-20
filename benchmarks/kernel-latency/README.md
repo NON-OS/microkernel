@@ -1,9 +1,10 @@
 # Kernel latency against Linux
 
-The method and the Linux side of the system call and IPC part of the
-CMP-KRN row of the 0.9.4 release table: the calls the booted NONOS
+The method and the Linux side of the system call, IPC and boot time parts
+of the CMP-KRN row of the 0.9.4 release table: the calls the booted NONOS
 figures time, timed the same way on Linux on the same machine, under the
-same virtualisation.
+same virtualisation, and the time from kernel entry to the first user
+process on each.
 
 ## How it works
 
@@ -17,7 +18,7 @@ and MkGetPid through the whole system call gate
 ([`userland/capsule_spawn_proof/src/latency/gate.rs:26`](../../userland/capsule_spawn_proof/src/latency/gate.rs#L26 "getpid")).
 
 This crate is the Linux side, one case beside each NONOS case
-([`benchmarks/kernel-latency/src/lib.rs:47`](src/lib.rs#L47 "CASES")):
+([`benchmarks/kernel-latency/src/lib.rs:48`](src/lib.rs#L48 "CASES")):
 
 | Linux case | Beside the NONOS case | What one round is |
 |---|---|---|
@@ -33,7 +34,7 @@ one can be read against them.
 
 Both sides time each round alone with the same code. The clock is the
 NONOS file itself, mounted by path
-([`benchmarks/kernel-latency/src/lib.rs:24`](src/lib.rs#L24 "clock.rs")): the
+([`benchmarks/kernel-latency/src/lib.rs:25`](src/lib.rs#L25 "clock.rs")): the
 TSC scaled to nanoseconds against the monotonic clock over 200 ms
 ([`userland/capsule_spawn_proof/src/latency/clock.rs:55`](../../userland/capsule_spawn_proof/src/latency/clock.rs#L55 "calibrate")).
 Each case runs 2,000 rounds untimed, then 2,000 timed, and reports the p50
@@ -66,6 +67,16 @@ that failed a case or lost it
 `summary.md` heads it with the commit, the date, the CPU model, the host
 kernel, the guest kernel, the QEMU version and the NONOS image sha256.
 
+The boot figure is read on the clock of each kernel
+([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
+Linux: the boot clock its init reads before it does anything else. NONOS:
+the `init_enter_userspace` mark
+([`src/kernel_core/init/entry/microkernel_main.rs:76`](../../src/kernel_core/init/entry/microkernel_main.rs#L76 "init_enter_userspace"))
+less the `kernel_entry` mark
+([`src/boot/main/core_init/init_core_systems.rs:36`](../../src/boot/main/core_init/init_core_systems.rs#L36 "kernel_entry")),
+so the origin of its uptime counter drops out. `summary.md` gives the
+median over boots with its range.
+
 ## Limits
 
 - The program is x86_64 only. Nil is x86_64, and a register convention
@@ -78,8 +89,15 @@ kernel, the guest kernel, the QEMU version and the NONOS image sha256.
 - A guest figure carries the VM exits of KVM on both sides alike. The host
   row shows what they cost Linux.
 - Figures from a run without `/dev/kvm` are not kept: `run.py` stops.
-- The formally verified microkernel of the row, boot time and memory
-  footprint are later units.
+- The boot figure starts at kernel entry. UEFI and the NONOS loader come
+  before it, and the Linux guest boots its kernel directly with no
+  firmware stage, so a wall time from power on would not compare like
+  with like.
+- Each kernel reads its own clock: NONOS the TSC from its boot epoch,
+  Linux its boot clock, which starts with its timekeeping a little after
+  entry. The Linux figure is the shorter by that gap.
+- Memory footprint is not measured: NONOS has no call that reports the
+  memory in use. The formally verified microkernel is a later unit.
 
 ## Check it yourself
 

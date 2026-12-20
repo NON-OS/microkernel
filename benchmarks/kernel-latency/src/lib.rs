@@ -21,6 +21,7 @@
 //! kernel and not the harness. Not a general Linux benchmark: each case
 //! exists because a NONOS case stands beside it.
 
+pub mod boot;
 #[path = "../../../userland/capsule_spawn_proof/src/latency/clock.rs"]
 mod clock;
 mod futex;
@@ -31,7 +32,7 @@ pub mod stats;
 pub mod summary;
 
 use clock::Clock;
-pub use raw::{getpid, power_off};
+pub use raw::{boot_ms, getpid, power_off};
 
 /// Rounds timed, after as many again run untimed to warm the caches, as
 /// on NONOS (userland/capsule_spawn_proof/src/latency/mod.rs).

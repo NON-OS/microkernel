@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The three Linux system calls the cases make and std does not offer as a
+//! The Linux system calls the cases make and std does not offer as a
 //! bare call: getpid with no libc cache in front of it, futex wait and
-//! wake, and the power-off the program asks for when it is the init of a
+//! wake, the boot clock, and the power-off the program asks for when it is the init of a
 //! guest. Raw, so the timed call is the trap and nothing a libc adds.
 //! x86_64 only: the comparison runs on Nil, and an untested register
 //! convention for another architecture would be a guess.
@@ -30,6 +30,8 @@ compile_error!("kernel_latency_linux makes its calls on x86_64 only");
 const SYS_GETPID: u64 = 39;
 const SYS_FUTEX: u64 = 202;
 const SYS_REBOOT: u64 = 169;
+const SYS_CLOCK_GETTIME: u64 = 228;
+const CLOCK_BOOTTIME: u64 = 7;
 const FUTEX_WAIT_PRIVATE: u64 = 128;
 const FUTEX_WAKE_PRIVATE: u64 = 129;
 const EAGAIN: i64 = 11;
@@ -86,4 +88,17 @@ pub fn power_off() -> i64 {
     // SAFETY: reboot with its two magic words and LINUX_REBOOT_CMD_POWER_OFF
     // takes no pointer.
     unsafe { syscall4(SYS_REBOOT, 0xfee1_dead, 672_274_793, 0x4321_fedc, 0) }
+}
+
+/// Milliseconds on the boot clock of the kernel, or a negative errno.
+pub fn boot_ms() -> i64 {
+    let mut ts = [0i64; 2];
+    // SAFETY: clock_gettime writes one struct timespec, two i64 on x86_64,
+    // into `ts`, which lives across the call.
+    let r = unsafe { syscall4(SYS_CLOCK_GETTIME, CLOCK_BOOTTIME, ts.as_mut_ptr() as u64, 0, 0) };
+    if r < 0 {
+        r
+    } else {
+        ts[0] * 1000 + ts[1] / 1_000_000
+    }
 }
