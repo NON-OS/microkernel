@@ -4,7 +4,7 @@ Plug in a cable. There is nothing to configure. About once a second (1000 ms), `
 
 In 0.9.3 the e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip drivers each got a DHCP lease on QEMU ([the runs](../../release-evidence/0.9.3/drivers/)), and the 0.9.2 receive fault of the e1000 and RTL8139 is shown fixed on a boot. No Ethernet card has a report from real hardware yet, so a cable on a real machine is not shown to work. See [the receive fault](../../drivers/ethernet/README.md#the-receive-fault).
 
-The `igc` driver capsule is in the source tree, but no image carries it: no kernel profile embeds it. See [Intel Ethernet](../../drivers/ethernet/intel.md).
+The `igc` driver for the Intel I225 and I226 is in the Standard image. QEMU has no model of those parts, so it is held by host tests alone. See [Intel Ethernet](../../drivers/ethernet/intel.md).
 
 ## USB tethering and USB Ethernet
 

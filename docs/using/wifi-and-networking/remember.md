@@ -22,7 +22,7 @@ The `Status` row on the Wi-Fi page reads:
 | `Card not claimed: <step> refused, <reason> (-N)` | The kernel refused the RTL8821CE driver the card: `claim`, `memory enable` (the PCI command register) or `register map`, with the error number, for example `claim refused, busy (-16)`. Send this line with a report: it says which check refused. |
 | `No Wi-Fi hardware found` | No wireless chip is on the bus. |
 | `Wi-Fi driver did not start for vvvv:dddd` | This build has a driver for the chip, and the driver is not running. |
-| `Wi-Fi chip vvvv:dddd has no NONOS driver; use Ethernet or USB Wi-Fi` | No driver for this chip. NONOS has no USB Wi-Fi driver in this release, so a cable is the only other way, and on real hardware a cable gets no address in this release (see [Ethernet](wired.md#ethernet)). |
+| `Wi-Fi chip vvvv:dddd has no NONOS driver; use Ethernet or USB Wi-Fi` | No driver for this chip. NONOS has no USB Wi-Fi driver, so a cable is the only other way; the wired drivers get a lease on QEMU and have no report from real hardware yet (see [Ethernet](wired.md#ethernet)). |
 
 On an Intel card the driver takes but cannot use, the stage reads `card not supported yet; use Ethernet or USB Wi-Fi`. The same note about USB Wi-Fi applies. [Not supported](../../drivers/wifi/not-supported.md) lists the cards with no driver.
 

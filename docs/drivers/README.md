@@ -91,7 +91,7 @@ The other hardware code the [support matrix](../hardware/MATRIX.md) marks as ker
 - No SPI controller driver in `microkernel-full-gui`: `capsule_driver_spi` builds only in its own profile. The EHCI, OHCI and UHCI host drivers are carried ([USB and platform drivers](driver-capsules-usb-and-platform.md)).
 - An Intel VMD function, `StorageVmd`, is listed and never spawned for ([`src/hardware/inventory/family.rs:20-22`](../../src/hardware/inventory/family.rs#L20-L22 "StorageVmd")). The PCI layer of the kernel brings up the drives behind it instead, untested on a machine with a VMD; [Intel VMD](storage/vmd.md) has the details.
 - The 15 driver capsules `microkernel-full-gui` does not carry run on no machine that boots the standard image ([Driver capsules and images](driver-capsules.md)).
-- No wired network on real hardware. Read from the code, `net.core` drops every frame received through the e1000, RTL8139 and RTL8169 drivers, so DHCP gets no lease through them; only virtio-net receives ([`userland/capsule_net_core/src/device/rx_batch.rs:65-67`](../../userland/capsule_net_core/src/device/rx_batch.rs#L65-L67 "batch_frames"), `batch_frames`). [Ethernet drivers](ethernet/README.md#the-receive-fault) has the cause.
+- No wired card has a report from real hardware. The receive fault of 0.9.2 is fixed, and the e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip drivers each took a DHCP lease on QEMU on 27 October 2026 ([Ethernet drivers](ethernet/README.md#the-receive-fault)).
 
 ## See also
 
