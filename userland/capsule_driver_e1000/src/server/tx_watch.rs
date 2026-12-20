@@ -26,7 +26,7 @@ use nonos_libc::Deadline;
 use crate::constants::queue::TX_HANG_MS;
 use crate::constants::regs::REG_STATUS;
 use crate::constants::status::STATUS_LU;
-use crate::init::recover;
+use crate::init::resume;
 use crate::report;
 use crate::setup::Driver;
 
@@ -46,7 +46,9 @@ pub fn check(d: &mut Driver, advanced: bool) -> bool {
     if !d.tx_watch.expired() {
         return false;
     }
-    report::tx_hang(recover(d));
+    // A hung part is put right as a sleep's wake would: stopped, reset and
+    // started again on the grants it has.
+    report::tx_hang(resume(d));
     d.tx_watch = Deadline::after_ms(TX_HANG_MS);
     true
 }

@@ -25,8 +25,7 @@
 
 use nonos_libc::{mk_device_release, MmioMapOut};
 
-use super::pci::command;
-use crate::init::reset_part;
+use crate::init::suspend;
 use crate::regs::Regs;
 
 pub fn after(device_id: u64, epoch: u64, mmio: &MmioMapOut) {
@@ -36,7 +35,6 @@ pub fn after(device_id: u64, epoch: u64, mmio: &MmioMapOut) {
 /// Best-effort throughout: a part that will not reset still goes back, with
 /// Bus Master off, and the broker's own stop runs before any frame is freed.
 pub fn release(device_id: u64, epoch: u64, regs: &Regs) {
-    let _ = reset_part(regs);
-    let _ = command(device_id, epoch, false);
+    let _ = suspend(regs, device_id, epoch);
     let _ = mk_device_release(device_id);
 }
