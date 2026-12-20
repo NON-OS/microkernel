@@ -82,6 +82,10 @@ In this order ([`cargo_rustc.rs:48`](drive/cargo_rustc.rs#L48 "line")):
    `#![feature(link_arg_attribute)]` to put link arguments in its source
    fails with E0725
    ([`confine_flags.rs:100`](drive/confine_flags.rs#L100 "NO_FEATURES")).
+6. A command naming `x86_64-nonos-user` takes `-Zunstable-options`, as
+   rustc refuses a target spec read from a file without it; the checks
+   above already hold every `-Z` key and library kind as with it on
+   ([`config.rs:70`](drive/config.rs#L70 "spec_flag")).
 
 rustc then runs in the directory cargo set, with stdin an empty file and
 stdout and stderr on files that go back to cargo line by line, as from a
@@ -90,7 +94,7 @@ back to at most 16 MiB, a call past that failing
 ([`streams.rs:34`](drive/streams.rs#L34 "KEPT")), one call at a time
 ([`cargo_rustc.rs:77`](drive/cargo_rustc.rs#L77 "ONE_CALL")). A
 panic of the compiler is its exit code 101
-([`compile.rs:41`](drive/compile.rs#L41 "driver")); an exit or abort
+([`compile.rs:44`](drive/compile.rs#L44 "driver")); an exit or abort
 inside rustc ends rustc-test with it, and no later step runs. rustc-test
 refuses to start with fd 0, 1 or 2 closed, as the next file it opened
 would take that number

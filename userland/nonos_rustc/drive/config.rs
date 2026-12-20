@@ -64,8 +64,23 @@ fn host_flags(root: &Path) -> Vec<String> {
     vec![format!("-Clinker={}", lld.display()), "-Clinker-flavor=ld.lld".to_string()]
 }
 
+/// The flag a command naming the NONOS user target lacks, if any: rustc
+/// loads a target spec from a file only under `-Zunstable-options`, and
+/// cargo never sets it.
+pub fn spec_flag(args: &[String]) -> Option<&'static str> {
+    let named = args.windows(2).any(|w| matches!(w, [a, b] if a == "--target" && b == TARGET))
+        || args.iter().any(|a| a.strip_prefix("--target=") == Some(TARGET));
+    let given = args.iter().any(|a| a == "-Zunstable-options")
+        || args.windows(2).any(|w| matches!(w, [a, b] if a == "-Z" && b == "unstable-options"));
+    (named && !given).then_some("-Zunstable-options")
+}
+
 /// The runtime object a program of the NONOS user target links, in the
 /// sysroot at `root`: the one link argument rustc-test sets.
 pub fn runtime_object(root: &Path) -> PathBuf {
     root.join("lib/rustlib").join(TARGET).join("lib/nonos_rt.o")
 }
+
+#[cfg(test)]
+#[path = "config_tests.rs"]
+mod tests;

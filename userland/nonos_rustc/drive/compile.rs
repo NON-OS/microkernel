@@ -27,6 +27,9 @@ pub fn rustc(cfg: &Config, args: &[String]) -> i32 {
     if let Some(root) = &cfg.sysroot {
         argv.insert(1.min(argv.len()), format!("--sysroot={}", root.display()));
     }
+    if let Some(flag) = crate::config::spec_flag(&argv) {
+        argv.insert(1.min(argv.len()), flag.to_string());
+    }
     #[cfg(link_in_process)]
     crate::link::install();
     driver(&argv)
