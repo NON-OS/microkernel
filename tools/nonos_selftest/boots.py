@@ -23,7 +23,7 @@ throwaway keys it makes there (guard.py holds every boot to that)."""
 import collections
 import os
 
-from . import capsule_lane, linux_lane, probe
+from . import capsule_lane, halt, linux_lane, probe
 
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
@@ -79,14 +79,15 @@ def attest(root, out):
     image, with the STARK enrollment the variants of the probe are cut from, is
     built first under the build bound; the probe powers its QEMU off once
     its lines are written, and ATTEST_REFUSAL_BOUND (1800 s) only ends a boot
-    that hangs. A fixed 240 s once ended a boot before init reached the probe."""
+    that hangs; a boot the kernel halts ends at its [FATAL] line (halt.py).
+    A fixed 240 s once ended a boot before init reached the probe."""
     log = os.path.join(out, "attest.log")
     lane = [CAPSULE_SET, TEST_IMAGE]
     # The boot target has no image prerequisite: the run target packs the
     # ESP again, inside the bound of the boot, after the build just did.
     cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-boot", f"ATTEST_REFUSAL_LOG={log}", *lane]
     build = ["make", "--no-print-directory", "nonos-mk-attest-refusal-image", *lane]
-    return Boot("attest", cmd, log, [], 0, *in_copy(root), build=build)
+    return Boot("attest", cmd, log, [], 0, *in_copy(root), fail=halt.fatal, build=build)
 
 
 def linux(root, out):
