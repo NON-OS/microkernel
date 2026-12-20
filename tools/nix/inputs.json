@@ -777,7 +777,7 @@
    "src/arch/x86_64/acpi/aml/controller/find.rs",
    "src/arch/x86_64/acpi/aml/controller/interrupt.rs",
    "src/arch/x86_64/acpi/aml/controller/memory32.rs",
-   "src/arch/x86_64/acpi/aml/crs.rs",
+   "src/arch/x86_64/acpi/aml/crs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/crs.rs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/hid_match.rs",
    "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
