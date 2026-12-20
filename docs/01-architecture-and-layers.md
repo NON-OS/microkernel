@@ -32,7 +32,7 @@ every image built from the shipped `nonos.toml`, which sets `smp = true`
 the file system (`capsule_vfs`), the window manager and desktop shell
 (`capsule_wm`, `capsule_desktop_shell`), the keyring, the installer, the
 browser, the terminal, and the Linux personality (`capsule_linux`), which
-runs Linux programs in boxes. 258 proof crates (`userland/*_proofs`) test the
+runs Linux programs in boxes. 260 proof crates (`userland/*_proofs`, 2026-12-19) test the
 shipped source of the kernel, the loader and these capsules.
 
 ## 1.3 The one entry
