@@ -16,9 +16,8 @@ now extracts whole, with the field arithmetic it calls.
 - `ge_unpack_refuses_above_p`: `ge_unpack` returns no point for an encoding
   whose 255-bit y is p or above, before any field arithmetic.
 
-What these do not say: that `ge_unpack` never fails on the encodings it
-takes (the bounds of the field multiply), the square root, and the refusal
-of x = 0 with the sign bit set.
+The decoded point itself, never failing, on the curve, with x of the
+parity of the sign bit, is `PointDecodeRefinement.lean`.
 -/
 
 import NonosExtraction.ModCryptoAsymmetricEd25519PointPack.Funs

@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 491, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 132 |
+| With a refinement theorem | 133 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -54,6 +54,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `crypto_asymmetric_ed25519_scalar_constants` | `src/crypto/asymmetric/ed25519/scalar/constants.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarConstants` | `ScalarLRefinement` |
 | `crypto_asymmetric_ed25519_scalar_ops` | `src/crypto/asymmetric/ed25519/scalar/ops.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarOps` | `ScGeBitsRefinement` |
 | `crypto_util_argon2_params` | `src/crypto/util/argon2/params.rs` | `NonosExtraction.ModCryptoUtilArgon2Params` | `Argon2BlocksRefinement` |
+| `crypto_util_constant_time_compare` | `src/crypto/util/constant_time/compare.rs` | `NonosExtraction.ModCryptoUtilConstantTimeCompare` | `PointDecodeRefinement` |
 | `crypto_util_rng_entropy_health` | `src/crypto/util/rng/entropy/health.rs` | `NonosExtraction.ModCryptoUtilRngEntropyHealth` | `EntropyHealthTestsRefinement` |
 | `drivers_pci_bar_slots` | `src/drivers/pci/bar/slots.rs` | `NonosExtraction.ModDriversPciBarSlots` | `PciBarSlotsRefinement` |
 | `drivers_pci_config_check` | `src/drivers/pci/config/check.rs` | `NonosExtraction.ModDriversPciConfigCheck` | `PciConfigCheckRefinement` |
