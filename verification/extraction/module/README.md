@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 491, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 133 |
+| Crates | 492, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 134 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -50,6 +50,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `crypto_asymmetric_ed25519_field_serialize` | `src/crypto/asymmetric/ed25519/field/serialize.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldSerialize` | `FieldSerializeRefinement` |
 | `crypto_asymmetric_ed25519_field_tobytes` | `src/crypto/asymmetric/ed25519/field/tobytes.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldTobytes` | `FieldTobytesRefinement` |
 | `crypto_asymmetric_ed25519_point_canon` | `src/crypto/asymmetric/ed25519/point/canon.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointCanon` | `PointCanonRefinement` |
+| `crypto_asymmetric_ed25519_point_ops` | `src/crypto/asymmetric/ed25519/point/ops.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointOps` | `PointAddRefinement` |
 | `crypto_asymmetric_ed25519_point_pack` | `src/crypto/asymmetric/ed25519/point/pack.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointPack` | `PointUnpackRefinement` |
 | `crypto_asymmetric_ed25519_scalar_constants` | `src/crypto/asymmetric/ed25519/scalar/constants.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarConstants` | `ScalarLRefinement` |
 | `crypto_asymmetric_ed25519_scalar_ops` | `src/crypto/asymmetric/ed25519/scalar/ops.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519ScalarOps` | `ScGeBitsRefinement` |

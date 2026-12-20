@@ -37542,6 +37542,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PointAdd.D2_value",
+  "file": "NonosExtraction/PointAddRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointAdd.ge_add_spec",
+  "file": "NonosExtraction/PointAddRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PointCanon.below_p_loop_spec",
   "file": "NonosExtraction/PointCanonRefinement.lean",
   "area": "Point",
