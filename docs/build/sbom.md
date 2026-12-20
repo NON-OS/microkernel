@@ -55,7 +55,7 @@ The `deny.toml` policy, for the kernel crate:
 - licences: only those on the allow list are accepted, among them `AGPL-3.0`, `Apache-2.0`, `MIT`, `BSD-3-Clause`, `ISC`, `MPL-2.0` and `Zlib` (`allow`, `deny.toml:29-50`);
 - bans: `openssl`, `openssl-sys` and `time` below 0.3 are refused, and a wildcard version is refused (`deny`, `deny.toml:58-70`);
 - sources: crates.io and the STARKs git repository only (`sources`, `deny.toml:74-78`);
-- advisories: yanked crates are refused, and three entries are tolerated with a written reason each, two unmaintained crates and the yanked `spin` 0.9.8 (`ignore`, `deny.toml:14-27`).
+- advisories: yanked crates are refused, and on 2026-12-20 no advisory is tolerated: the ignore list is empty ([`deny.toml:29`](../../deny.toml#L29 "ignore")).
 
 ## The other records
 
