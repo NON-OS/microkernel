@@ -43,16 +43,6 @@ pub(super) struct Read {
 /// More than a receipt nonos dev build writes, which carries no quote.
 const RECEIPT_MAX: u32 = 64 * 1024;
 
-fn recipe(hex: &[u8]) -> Option<[u8; 32]> {
-    let text = core::str::from_utf8(hex).ok()?.trim();
-    let mut out = [0u8; 32];
-    (text.len() == 64).then_some(())?;
-    for (i, b) in out.iter_mut().enumerate() {
-        *b = u8::from_str_radix(text.get(2 * i..2 * i + 2)?, 16).ok()?;
-    }
-    Some(out)
-}
-
 pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let manifest = super::app::manifest(state, "publish", name)?;
     /* The strip shows the manifest name; the line here must name the same app. */
@@ -65,7 +55,7 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let built = (
         file(state, "app.manifest", nonos_dev::MAX_MANIFEST as u32),
         file(state, &layout::program(name), super::app::PROGRAM_MAX),
-        file(state, &format!("{}/{name}.recipe", layout::OUT), 130),
+        file(state, &layout::recipe(name), 66),
         file(state, &layout::start_tag(name), nonos_libc::DEV_TAG_LEN as u32 + 1),
         file(state, &layout::trailer(name), 4096),
         file(state, &layout::root(name), 33),
@@ -75,7 +65,7 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     else {
         return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
     };
-    let recipe = recipe(&hex).ok_or_else(|| {
+    let recipe = nonos_dev::recipe_of(&hex).ok_or_else(|| {
         format!("nonos dev publish: {name}/out/{name}.recipe does not read; build it again")
     })?;
     let receipt = nonos_dev::built_receipt(&receipt).ok_or_else(|| {
