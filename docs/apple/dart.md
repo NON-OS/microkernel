@@ -23,6 +23,7 @@ torvalds/linux master). Its host tests and fuzz targets are in
 All but `window.rs` only compute.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     dev[DMA master] -->|stream id, device address| dart[DART unit]
     dart -->|TTBR: root| root[root table]

@@ -17,6 +17,7 @@ A device that works is worth reporting too. The matrix lists real hardware only 
 You do not need a serial port. The kernel keeps what it writes to its [serial console](../overview/glossary-rollback-index.md#serial-console) in memory: the first 64 KiB of the boot for good, then the latest 64 KiB. The Terminal `log` command reads it back.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     Kernel[kernel lines] --> Serial[serial console]
     Drivers[drivers with the Debug capability] --> Serial

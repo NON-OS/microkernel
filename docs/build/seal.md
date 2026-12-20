@@ -34,6 +34,7 @@ With `--release`, the seal refuses a tree that differs from the commit outside `
 ## The six phases
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     inputs --> capsules
     capsules --> kernel

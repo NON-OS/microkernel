@@ -30,6 +30,7 @@ This page covers where `net.anon` read the protocol, how it checks the directory
 ## The guard link and its CERTS check
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant C as net.anon
     participant G as guard relay

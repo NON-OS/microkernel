@@ -13,6 +13,7 @@ How NONOS puts the desktop on a screen: through the UEFI GOP framebuffer on any 
 There is no native driver for an Intel, AMD or NVIDIA GPU. On real hardware the desktop is drawn through the framebuffer the firmware set up before boot.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     L[GOP mode choice] --> K[init_framebuffer]
     K --> C[compositor]

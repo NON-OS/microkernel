@@ -32,6 +32,7 @@ All but `linux sqlite3` come from the tour the image carries at `/usr/share/nono
 The program runs under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), the [capsule](../overview/glossary-boot-root-record.md#capsule) `capsule_linux`, which answers every Linux system call the program makes. The kernel itself knows nothing of Linux.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant T as Terminal
     participant K as kernel

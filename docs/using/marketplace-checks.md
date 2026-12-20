@@ -5,6 +5,7 @@ Every check a Marketplace listing passes before it installs.
 ## How a listing is checked before it installs
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     window["Marketplace window"] --> market["market.index"]
     window --> kernel["kernel install queue"]

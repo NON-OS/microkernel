@@ -9,6 +9,7 @@ How a person runs these programs from the Terminal is on [Linux programs](../usi
 The kernel serves no Linux system call itself. The personality, `capsule_linux`, is the only capsule that holds ForeignExec, the right to create a process the kernel has not verified, build its address space and answer its calls ([`userland/capsule_linux/Capsule.mk:4-9`](../../userland/capsule_linux/Capsule.mk#L4-L9 "ForeignExec"), `ForeignExec`). No other entry in `tools/nix/capsules.json` declares that bit.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant G as guest
   participant K as kernel

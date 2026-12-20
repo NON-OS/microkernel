@@ -7,6 +7,7 @@ This page covers every place a trailer is checked, the anonymous device proof, a
 ### At every capsule spawn
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant P as preflight
     participant G as attest_gate

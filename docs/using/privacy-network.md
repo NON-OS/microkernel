@@ -38,6 +38,7 @@ Not tested in this release.
 ## How a connection finds its way
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     app["Program"] --> route["nonos_route_link"]
     route --> socks["net.socks5"]

@@ -69,6 +69,7 @@ The compositor keeps a band at the top right of the screen, inside the menu bar 
 The keyboard and pointer drivers send their events to the input router. A window gets the keys while it has focus. A small set of reserved keys never reaches a window and always goes to the desktop shell: they are listed under [Keys the desktop answers](desktop.md#keys-the-desktop-answers). The app tells the window manager its geometry, and the window manager keeps the stacking the compositor draws.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     drivers["keyboard and pointer drivers"] --> router["input router"]
     router -->|"reserved keys"| shell["desktop shell"]

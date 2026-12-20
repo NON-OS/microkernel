@@ -16,6 +16,7 @@ Terminal (`app.terminal`) is one [capsule](../overview/glossary-boot-root-record
 A typed name runs through one of four routes, and `type <name>` says which:
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     line["typed line"] --> qwen["qwen question"]
     line --> tool["installed tool"]

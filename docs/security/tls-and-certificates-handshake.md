@@ -44,6 +44,7 @@ A record over a size limit, or one that does not decrypt, ends the reading, and 
 ## What runs where
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     APP["calling capsule"] --> SRV["server"]
     APP -->|"CryptoX25519Public, CryptoX25519Shared"| K["kernel"]

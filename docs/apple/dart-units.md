@@ -15,6 +15,7 @@ Otherwise, as Linux does, it:
 4. flushes every stream.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant K as Kernel
     participant D as DART

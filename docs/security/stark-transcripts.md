@@ -17,6 +17,7 @@ transcript, `"NONOS-STARK-EXT"`), [`stark-attest/crates/stark-core/src/fri_ext/p
 ## The two transcripts
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant S as STARK transcript
     participant F as FRI transcript

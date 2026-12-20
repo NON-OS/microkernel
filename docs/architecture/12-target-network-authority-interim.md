@@ -16,6 +16,7 @@ The registry rule, the kernel facts and the removal of Network from the personal
 ## Interim: the anonymity fronts as the authority
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant P as personality
   participant K as kernel

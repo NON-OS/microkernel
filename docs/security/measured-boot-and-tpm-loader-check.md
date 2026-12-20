@@ -20,6 +20,7 @@ The [serial console](../overview/glossary-rollback-index.md#serial-console) gets
 ## The kernel checks its loader
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant L as BOOTX64.EFI
     participant K as check_bootloader

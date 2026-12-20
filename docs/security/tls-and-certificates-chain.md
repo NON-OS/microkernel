@@ -7,6 +7,7 @@ This page covers how a certificate chain is checked and where the trusted roots 
 `verify_chain` runs on the server Certificate message, for the host the caller asked for, at the clock reading the caller passes ([`userland/nonos_tls/src/chain_walk.rs:29-36`](../../userland/nonos_tls/src/chain_walk.rs#L29-L36 "verify_chain"), `verify_chain`). Anything it cannot parse refuses the chain.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A["Certificate message"] --> B{"1 to MAX_CHAIN certificates"}
     B -->|"no"| R["refuse"]

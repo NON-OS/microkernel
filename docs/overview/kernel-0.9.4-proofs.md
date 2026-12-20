@@ -5,6 +5,7 @@ This page covers what is proved about the 0.9.4 kernel, what changed against 0.9
 ## The proof surface
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   L["Cargo.lock<br/>nox_verify at 63d9cbd"] --> NV["verify_slot<br/>nonos-boot-measure/src/gate/slot.rs"]
   FL["flake.lock starks"] --> VN["stale-starks check<br/>tools/nix/vendor.nix"]

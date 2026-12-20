@@ -5,6 +5,7 @@ Take an app crate into a signed image and into the table of apps the shell opens
 [Writing an app](writing-an-app.md) covers the program itself and its tests. Every path here is the copy in hello; a new app adds the same pieces under its own name.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     A[Capsule.mk] --> B[mk/20-build.mk]
     B --> C[capsules.json]

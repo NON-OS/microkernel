@@ -85,6 +85,7 @@ Setup first waits up to 30 seconds for the store of this boot to load. If setup 
 ## After setup
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
   review[Review] --> mode{Mode step}
   mode -->|Amnesic| desk[desktop]

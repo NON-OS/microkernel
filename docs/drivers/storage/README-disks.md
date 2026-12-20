@@ -17,6 +17,7 @@ For each disk the layer checks three things ([`src/hardware/block_device/identif
 3. LBA 256 starts with `NONOSTR1`, the header of the [package store](../../overview/glossary-linux-personality.md#package-store), or LBA 245760 starts with `NONOSDP1`, the [disk plan](../../overview/glossary-claim-epoch.md#disk-plan) ([`src/hardware/block_device/identify.rs:27-31`](../../../src/hardware/block_device/identify.rs#L27-L31 "NONOSDP1"), `STORE_MAGIC`, `PLAN_MAGIC`).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     Next[next backend in ORDER] --> Answer{its driver answers}
     Next -->|none left| None[block I/O refused for now]

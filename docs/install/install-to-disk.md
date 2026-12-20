@@ -15,6 +15,7 @@ If you leave the full-screen installer without installing, the desktop starts, a
 ## The screens
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 stateDiagram-v2
   Welcome --> Proofs
   Proofs --> Disks

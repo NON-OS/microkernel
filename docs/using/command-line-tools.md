@@ -57,6 +57,7 @@ Each tool owns two fixed [endpoints](../overview/glossary-dma-pool.md#endpoint),
 ## How a tool runs
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
     typed["typed command"] --> term
     term --> gate["spawn gate"]

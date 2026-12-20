@@ -19,6 +19,7 @@ from the running system first and refuses it
 tested in `tools/nonos-install-mac/src/tests/m5_tests.rs` on the recorded `diskutil` output of the M5).
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant H as Build host
     participant I as Installer (macOS)

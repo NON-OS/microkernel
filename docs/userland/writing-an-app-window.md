@@ -5,6 +5,7 @@ Steps 3 to 5: how a window opens, where the host tests of an app live, and the w
 ## 3. How a window opens
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
     participant S as desktop shell
     participant K as kernel

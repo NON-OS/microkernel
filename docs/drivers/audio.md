@@ -14,6 +14,7 @@ Nothing plays at boot. The ring starts silent and the codec outputs stay muted u
 ## The path of a sound
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
   APP[player or app] --> SERVER[audio.server]
   SHELL[desktop_shell] -->|volume| SERVER

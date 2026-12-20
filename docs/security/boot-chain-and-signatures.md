@@ -5,6 +5,7 @@ Each stage of a NONOS boot is checked: with [Secure Boot](../overview/glossary-r
 ## The chain
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD
     A[UEFI firmware] --> B[BOOTX64.EFI]
     B --> C[run_crypto_verification]

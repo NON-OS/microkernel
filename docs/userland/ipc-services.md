@@ -11,6 +11,7 @@ A service is a capsule that registered a name on a port, its service [endpoint](
 3. The service reads requests with `mk_ipc_recv`, or `mk_ipc_recv_from` when it wants the kernel-recorded sender pid, and answers with `mk_ipc_reply` or `mk_ipc_send_to_pid`.
 
 ```mermaid
+%%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 sequenceDiagram
   participant C as client capsule
   participant K as kernel
