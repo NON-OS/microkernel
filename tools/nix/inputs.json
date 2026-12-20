@@ -5054,7 +5054,9 @@
   "signed": []
  },
  "userland/capsule_model_fetch": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_http/fuzz"
+  ],
   "include": [
    ".cargo",
    ".keys/marketplace_operator_ed25519.pub",
@@ -6125,6 +6127,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
+   "userland/nonos_http/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -7029,6 +7032,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
+   "userland/nonos_http/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
@@ -8603,7 +8607,9 @@
   "signed": []
  },
  "userland/http_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_http/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/http_proofs",
@@ -9910,6 +9916,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
+   "userland/nonos_http/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
@@ -11698,7 +11705,9 @@
   "signed": []
  },
  "userland/nonos_http": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_http/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_http"
