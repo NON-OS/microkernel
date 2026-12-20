@@ -18,7 +18,7 @@
 //! checksums: twelve bytes shaped as an empty record, the last four the
 //! CRC32C of the records before it under the seed of the directory inode.
 
-use super::super::csum::crc32c;
+use super::super::crc::crc32c;
 use super::dirent::TAIL;
 
 /// Seals a leaf block: its tail holds the checksum of the records before it.

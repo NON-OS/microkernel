@@ -19,6 +19,7 @@
 //! ext2 and ext3, inline data and indexed directories are not written; a
 //! volume or file that needs them is refused by name.
 
+mod crc;
 mod csum;
 mod dir;
 mod extent;

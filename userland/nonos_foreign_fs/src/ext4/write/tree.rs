@@ -22,7 +22,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::super::csum::crc32c;
+use super::super::crc::crc32c;
 
 const MAGIC: u16 = 0xF30A;
 const MOST_RUN: u64 = 32_768;

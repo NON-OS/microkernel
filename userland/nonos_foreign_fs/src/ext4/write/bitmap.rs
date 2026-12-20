@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::super::csum::crc32c;
+use super::super::crc::crc32c;
 use super::super::volume::Ext4;
 use super::meta::{put_desc, Desc, Meta};
 use crate::{write_at, FsError, SectorsMut};
