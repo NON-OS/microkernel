@@ -1,0 +1,134 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""A downloaded release holds only as published: the eight assets under both
+sums, a bundle whose every file is in both bundle sums and in provenance.json,
+and no member that leaves bundle/ or is a link. Each test lays out a release
+the way ci-release-artifacts.yml does, then changes one thing."""
+
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import tarfile
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPEC = importlib.util.spec_from_file_location("release_verify", os.path.join(HERE, "..", "..", "nonos-ci", "release_verify.py"))
+rv = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(rv)
+
+FILES = {"build/kernel.elf": b"\x7fELF kernel", "nonos-data/trust/anchor.pub": b"public anchor"}
+
+
+def b3(data):
+    return subprocess.run(["b3sum", "--no-names"], input=data, capture_output=True, check=True).stdout.decode().strip()
+
+
+def pack(path, files, extra=None):
+    with tarfile.open(path, "w:gz") as tar:
+        for name, data in files.items():
+            info = tarfile.TarInfo(f"bundle/{name}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        if extra:
+            tar.addfile(extra, io.BytesIO(b"") if extra.isfile() else None)
+
+
+def lay(d, files=FILES, extra=None, commit="c" * 40):
+    pack(os.path.join(d, rv.ASSETS[0]), files, extra)
+    rows = [{"path": p, "status": "present", "sha256": hashlib.sha256(v).hexdigest(), "blake3": b3(v)} for p, v in sorted(files.items())]
+    for name, field in (("BUNDLE-SHA256SUMS", "sha256"), ("BUNDLE-BLAKE3SUMS", "blake3")):
+        with open(os.path.join(d, name), "w") as f:
+            f.write("".join(f"{r[field]}  {r['path']}\n" for r in rows))
+    with open(os.path.join(d, "provenance.json"), "w") as f:
+        json.dump({"schema": rv.SCHEMA, "commit": commit, "artifacts": rows}, f)
+    for name in rv.ASSETS[4:]:
+        with open(os.path.join(d, name), "wb") as f:
+            f.write(name.encode())
+    sums(d)
+
+
+def sums(d):
+    subprocess.run(f"sha256sum {' '.join(rv.ASSETS)} > SHA256SUMS && b3sum {' '.join(rv.ASSETS)} > BLAKE3SUMS",
+                   shell=True, cwd=d, check=True)
+
+
+class ReleaseVerify(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_release_laid_out_as_published_holds(self):
+        lay(self.d)
+        self.assertEqual(rv.verify(self.d), [])
+
+    def test_a_changed_asset_fails_both_sums(self):
+        lay(self.d)
+        with open(os.path.join(self.d, "verifier.wasm"), "ab") as f:
+            f.write(b"x")
+        self.assertEqual(len(rv.verify(self.d)), 2)
+
+    def test_a_bundle_file_no_sums_line_names_fails(self):
+        lay(self.d)
+        pack(os.path.join(self.d, rv.ASSETS[0]), dict(FILES, **{"build/extra": b"unlisted"}))
+        sums(self.d)
+        self.assertIn("bundle/build/extra: in the bundle, not in BUNDLE-SHA256SUMS", rv.verify(self.d))
+
+    def test_a_bundle_blake3_line_of_another_file_fails(self):
+        lay(self.d)
+        path = os.path.join(self.d, "BUNDLE-BLAKE3SUMS")
+        lines = open(path).read().splitlines()
+        lines[0] = "0" * 64 + lines[0][64:]
+        open(path, "w").write("\n".join(lines) + "\n")
+        sums(self.d)
+        self.assertEqual(rv.verify(self.d), ["bundle/build/kernel.elf: blake3 differs"])
+
+    def test_sums_over_another_set_of_assets_fail(self):
+        lay(self.d)
+        with open(os.path.join(self.d, "SHA256SUMS"), "a") as f:
+            f.write("0" * 64 + "  nonos.img\n")
+        self.assertEqual(rv.verify(self.d), ["SHA256SUMS does not name exactly the 8 assets"])
+
+    def test_a_member_outside_bundle_or_a_link_is_refused(self):
+        for extra in (tarfile.TarInfo("bundle/../escape"), tarfile.TarInfo("bundle/link")):
+            if extra.name.endswith("link"):
+                extra.type, extra.linkname = tarfile.SYMTYPE, "/etc/passwd"
+            lay(self.d, extra=extra)
+            self.assertTrue(any("not a plain file or directory under bundle/" in b for b in rv.verify(self.d)), extra.name)
+
+    def test_provenance_that_names_other_digests_or_schema_fails(self):
+        lay(self.d)
+        path = os.path.join(self.d, "provenance.json")
+        prov = json.load(open(path))
+        prov["artifacts"][0]["sha256"] = "0" * 64
+        prov["schema"] = "nonos.release.provenance.v1"
+        json.dump(prov, open(path, "w"))
+        sums(self.d)
+        self.assertEqual(len(rv.verify(self.d)), 2)
+
+    def test_the_tag_must_name_the_commit_provenance_names(self):
+        lay(self.d, commit="d" * 40)
+        self.assertEqual(len(rv.verify(self.d, tag="no-such-tag")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
