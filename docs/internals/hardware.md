@@ -38,7 +38,7 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 | `find_device_by_id` | [`src/bus/pci/find.rs:25`](../../src/bus/pci/find.rs#L25 "find_device_by_id") | The first device with a vendor and device id. |
 | `enumerate_devices` | [`src/bus/pci/find.rs:67`](../../src/bus/pci/find.rs#L67 "enumerate_devices") | Every scanned device as a `PciDeviceExt`. |
 | `struct PciDevice` | [`src/bus/pci/types.rs:58`](../../src/bus/pci/types.rs#L58 "PciDevice") | One scanned function: address, ids, class, BARs. |
-| `assign_unassigned` / `set_windows` | [`src/bus/pci/mod.rs:33`](../../src/bus/pci/mod.rs#L33 "assign_unassigned") | Give BARs the firmware left empty an address inside the bridge windows. |
+| `assign_unassigned` / `set_windows` | [`src/bus/pci/mod.rs:32`](../../src/bus/pci/mod.rs#L32 "assign_unassigned") | Give BARs the firmware left empty an address inside the bridge windows. |
 
 ## drivers
 
@@ -52,7 +52,7 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 
 ## Three PCI paths
 
-They are distinct, and only one is open to a capsule. `bus::pci` is the raw scan, `drivers::pci` the manager and the config transport under both, and `hardware::broker::pci` the brokered config read and write a capsule reaches through the syscall layer ([`src/hardware/broker/exports.rs:67`](../../src/hardware/broker/exports.rs#L67 "pci_config_read")).
+They are distinct, and only one is open to a capsule. `bus::pci` is the raw scan, `drivers::pci` the manager and the config transport under both, and `hardware::broker::pci` the brokered config read and write a capsule reaches through the syscall layer ([`src/hardware/broker/exports.rs:68`](../../src/hardware/broker/exports.rs#L68 "pci_config_read")).
 
 ## Limits
 

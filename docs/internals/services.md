@@ -47,7 +47,7 @@ pub fn register_endpoint(name: &str, port: u32, pid: u32, caps: u64) -> Result<(
     if eps.len() >= MAX_SERVICES {
 ```
 
-Callers: the spawn install path registers the service port of a capsule, and `MkIpc` register goes through `required_caps` ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:124`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L124 "register_endpoint"), [`src/syscall/microkernel/ipc/register.rs:62`](../../src/syscall/microkernel/ipc/register.rs#L62 "required_caps")). Finalize drops every endpoint of an exited pid ([`src/process/exit/finalize.rs:83`](../../src/process/exit/finalize.rs#L83 "unregister_endpoints_for_pid")).
+Callers: the spawn install path registers the service port of a capsule, and `MkIpc` register goes through `required_caps` ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:124`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L124 "register_endpoint"), [`src/syscall/microkernel/ipc/register.rs:62`](../../src/syscall/microkernel/ipc/register.rs#L62 "required_caps")). Finalize drops every endpoint of an exited pid ([`src/process/exit/finalize.rs:90`](../../src/process/exit/finalize.rs#L90 "unregister_endpoints_for_pid")).
 
 ## Who may reach a service
 

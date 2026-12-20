@@ -26,7 +26,7 @@ sequenceDiagram
 4. The personality waits for such a trap with `mk_foreign_wait`, at most 250 ms at a time and less when a sleeper, a closing stream or a frame is due sooner, answers it, and between traps settles sleepers, futexes and waits and reaps what has exited ([`userland/capsule_linux/src/linux/serve/loop_impl.rs:20-42`](../../userland/capsule_linux/src/linux/serve/loop_impl.rs#L20-L42 "mk_foreign_wait"), `WAIT_MS`).
 5. The answer goes back with `mk_foreign_reply` and the guest resumes with that value in `rax`. A call that has to block, such as a read on an empty pipe or `futex` wait, is parked inside the personality and answered later.
 
-Guest memory is read and written through the kernel, by pid, with `mk_peer_read` and `mk_peer_write` ([`userland/capsule_linux/src/linux/guest/mem_copy.rs:22`](../../userland/capsule_linux/src/linux/guest/mem_copy.rs#L22 "mk_peer_write"), `mk_peer_read`). Each of these calls is gated on ForeignExec; `MkForeignSpawn`, for example, is `MFSP` ([`abi/syscalls.toml:633-636`](../../abi/syscalls.toml#L633-L636 "args"), `MFSP`).
+Guest memory is read and written through the kernel, by pid, with `mk_peer_read` and `mk_peer_write` ([`userland/capsule_linux/src/linux/guest/mem_copy.rs:22`](../../userland/capsule_linux/src/linux/guest/mem_copy.rs#L22 "mk_peer_write"), `mk_peer_read`). Each of these calls is gated on ForeignExec; `MkForeignSpawn`, for example, is `MFSP` ([`abi/syscalls.toml:631-634`](../../abi/syscalls.toml#L631-L634 "args"), `MFSP`).
 
 ## Which calls are served
 
@@ -36,7 +36,7 @@ The personality answers 256 of the 373 x86_64 Linux system calls, 68.6%. The cou
 python3 tools/nonos-linux-coverage --list
 ```
 
-It prints `[syscalls] 256 of 373 served (68.6%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 256 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:230`](../../tools/nix/checks.nix#L230 "standIns"), `baseline`).
+It prints `[syscalls] 256 of 373 served (68.6%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 256 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:253`](../../tools/nix/checks.nix#L253 "standIns"), `baseline`).
 
 The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked ([`userland/capsule_linux/src/linux/serve/dispatch.rs:40-80`](../../userland/capsule_linux/src/linux/serve/dispatch.rs#L40-L80 "route"), `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls ([`userland/capsule_linux/src/linux/serve/table/all.rs:30-76`](../../userland/capsule_linux/src/linux/serve/table/all.rs#L30-L76 "plain"), `plain`). Served, by family:
 

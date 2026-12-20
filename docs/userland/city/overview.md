@@ -50,7 +50,7 @@ flowchart LR
 | `city_sense` | machine records from the bytes the kernel returns: starts, exits, load, refusals, box reports | [`sense.rs:33`](../../../userland/city_sense/src/sense.rs#L33 "Sense") |
 | `city_feed` | a host tool writing sealed logs from git history, a source tree or `cargo test` output | [`main.rs:28`](../../../userland/city_feed/src/main.rs#L28 "main") |
 | `city_agora` | the `NCTY` frames, addresses and read-only visits proven by seals, over Nym | [`agora.rs:51`](../../../userland/city_agora/src/agora.rs#L51 "Agora") |
-| `city_proofs` | host proofs and benchmarks through the shipping renderers | [`lib.rs:43`](../../../userland/city_proofs/src/lib.rs#L43 "draw") |
+| `city_proofs` | host proofs and benchmarks through the shipping renderers | [`userland/city_proofs/src/lib.rs:53`](../../../userland/city_proofs/src/lib.rs#L53 "draw") |
 | `nonos_scene` | the Terminal World street of `capsule_terminal`, with the licensed sprite set; the City reuses its baked art | [`renderer_new.rs:56`](../../../userland/nonos_scene/src/renderer_new.rs#L56 "broken_art") |
 
 Each crate has its own README beside its `Cargo.toml`; [nonos_city](../../../userland/nonos_city/README.md), [city_neon](../../../userland/city_neon/README.md) and [city_agora](../../../userland/city_agora/README.md) go deepest.

@@ -27,7 +27,7 @@ and its narrowing, the sweep for a pad with no declared address, waits on a busy
 machine).
 
 The check for `input_proofs` runs its tests without clippy, which the flake
-allows for that crate (`lintNone`, [`tools/nix/checks.nix:85`](../../../tools/nix/checks.nix#L85 "lintNone")).
+allows for that crate (`lintNone`, [`tools/nix/checks.nix:101`](../../../tools/nix/checks.nix#L101 "lintNone")).
 
 The QEMU run target gives the guest its keyboard and mouse through the q35
 machine and its i8042, and attaches xHCI on its own (`QEMU_USB`,

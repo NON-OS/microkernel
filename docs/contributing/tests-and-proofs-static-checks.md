@@ -8,18 +8,18 @@ Four checks read the whole tree, each built by `static`:
 
 - `static-hygiene` runs the stub, lint-switch, unreachable-export, driver-proof
   and dark-feature scans, each after its own self-test where it has one
-  (`scripts`, [`tools/nix/checks.nix:269-275`](../../tools/nix/checks.nix#L269-L275 "scripts")).
+  (`scripts`, [`tools/nix/checks.nix:295-301`](../../tools/nix/checks.nix#L295-L301 "scripts")).
 - `static-abi` holds the syscall ABI to its declaration and to its stable set,
   and checks capsule ports, the handoff mirror, capability tables, prebuilt
   binaries, the assumption list, Linux and Wayland coverage and the mutation
-  results, among others (`scripts`, [`tools/nix/checks.nix:269-282`](../../tools/nix/checks.nix#L269-L282 "scripts")).
+  results, among others (`scripts`, [`tools/nix/checks.nix:295-308`](../../tools/nix/checks.nix#L295-L308 "scripts")).
 - `static-tree` runs `nonos-ci/run-static-checks.sh`, the grep gates over the
-  whole tree (`static`, [`tools/nix/checks.nix:257-260`](../../tools/nix/checks.nix#L257-L260 "static")). Its `fail_with` records
+  whole tree (`static`, [`tools/nix/checks.nix:283-286`](../../tools/nix/checks.nix#L283-L286 "static")). Its `fail_with` records
   a failure and lets the script carry on, so one run reports every gate that
   fails ([`nonos-ci/run-static-checks.sh:15-17`](../../nonos-ci/run-static-checks.sh#L15-L17 "fail")).
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
-  proven-functions ratchet ([`tools/nix/checks.nix:241-246`](../../tools/nix/checks.nix#L241-L246 "source")).
+  proven-functions ratchet ([`tools/nix/checks.nix:231-236`](../../tools/nix/checks.nix#L231-L236 "source")).
 
 Many gates compare against a
 [baseline](../overview/glossary-amnesic-boot.md#baseline). In `scripts/`, `run`

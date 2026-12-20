@@ -48,7 +48,7 @@ flowchart TD
    ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:41`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid")).
 3. `attests_under` refuses a zero root, parses the v4 trailer, folds the
    depth-8 path and checks the STARK proof of the same slot
-   ([`nonos-bootloader/src/kernel_verify/self_attest_check.rs:22`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L22 "attests_under"), [`nonos-bootloader/src/kernel_verify/self_attest_check.rs:19`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L19 "DEPTH")).
+   ([`nonos-bootloader/src/kernel_verify/self_attest_check.rs:20`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L20 "attests_under"), [`nonos-bootloader/tools/embed-trailer/tests/kernel_self_attest_poc.rs:29`](../../nonos-bootloader/tools/embed-trailer/tests/kernel_self_attest_poc.rs#L29 "DEPTH")).
 4. `attest_kernel` resets the machine when the trailer is missing or
    refused, in every build mode
    ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:34`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34 "attest_kernel"), [`nonos-bootloader/src/boot/attestation/kernel_gate.rs:62`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset")).
