@@ -8,7 +8,7 @@ The `igc` driver capsule is in the source tree, but no image carries it: no kern
 
 ## USB tethering and USB Ethernet
 
-Not available in 0.9.2 images. `net.core` lists the `cdc_ecm`, `cdc_ncm`, `rndis`, `ax88179` and `rtl8153` drivers among its candidates, and the drivers are in the source tree, but no kernel profile embeds them. A phone sharing its connection over USB, or a USB Ethernet adapter, is not used. See [USB networking](../../drivers/ethernet/usb-net.md).
+The Standard image carries the CDC-ECM, CDC-NCM and RNDIS drivers ([`Cargo.toml:1286-1288`](../../../Cargo.toml#L1286-L1288 "nonos-capsule-driver-cdc-ecm")), so a phone sharing its connection over USB or a class-compliant USB Ethernet adapter can be driven, but none has been tried on a real device yet. The AX88179 and RTL8153 drivers are in no shipped image. See [USB networking](../../drivers/ethernet/usb-net.md).
 
 A driver for ASIX AX88179 and AX88178A USB 3.0 gigabit dongles is written but not in the Standard image: the project has still to rule on where its register programming came from. It has not yet been tried on a real dongle; see [ASIX AX88179](../../drivers/ethernet/usb-net.md#asix-ax88179).
 

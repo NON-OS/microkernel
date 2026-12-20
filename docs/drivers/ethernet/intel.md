@@ -1,16 +1,16 @@
 # Intel Ethernet
 
-NONOS has three Intel Ethernet driver [capsules](../../overview/glossary-boot-root-record.md#capsule): e1000 for the 8254x family is in the image, while e1000e (82574, 82583, I217, I218, I219) and igc (I225, I226) are written and host-tested but built into no image in 0.9.2. This page covers e1000; [e1000e](intel-e1000e.md) and [igc](intel-igc.md) have their own pages.
+NONOS has three Intel Ethernet driver [capsules](../../overview/glossary-boot-root-record.md#capsule): e1000 for the 8254x family, e1000e (82574, 82583, I217, I218, I219) and igc (I225, I226). The Standard image carries all three, and the Air-Gapped image none. This page covers e1000; [e1000e](intel-e1000e.md) and [igc](intel-igc.md) have their own pages.
 
 ## Which driver takes which chip
 
-| Driver | Chips | In the 0.9.2 image | State |
+| Driver | Chips | In the Standard image | State |
 |---|---|---|---|
-| `driver.e1000_0` | 8254x family, 28 device ids | yes | Partial: host tests pass, receive batches fixed in code but not booted ([the receive fault](README.md#the-receive-fault)), no hardware report, no QEMU run target |
-| `driver.e1000e_0` | 82574, 82583, and the I217, I218, I219 PHYs on Intel PCH chipsets, 64 device ids | no | Not supported: not built, not started, not bound by `net.core` |
-| `driver.igc_0` | I225, I226 and their variants, 16 device ids | no | Not supported: not built, not started, not bound by `net.core` |
+| `driver.e1000_0` | 8254x family, 28 device ids | yes | Works on QEMU: a DHCP lease read in batches ([evidence](../../release-evidence/0.9.3/drivers/e1000/README.md)); no hardware report |
+| `driver.e1000e_0` | 82574, 82583, and the I217, I218, I219 PHYs on Intel PCH chipsets, 64 device ids | yes | Works on QEMU: a DHCP lease ([evidence](../../release-evidence/0.9.3/drivers/e1000e/README.md)); no hardware report |
+| `driver.igc_0` | I225, I226 and their variants, 16 device ids | yes | Partial: host tests pass; QEMU has no model of the part; no hardware report |
 
-An Intel I217, I218, I219, I225 or I226 port has no driver in the 0.9.2 image. In 0.9.2 the e1000 driver carried [the receive fault](README.md#the-receive-fault): `net.core` dropped every frame it received, so a cable on an 8254x port got no DHCP lease. It is fixed in code and has not been booted. Read [what to use instead](../wifi/not-supported.md#what-to-use-instead) before you plan on a wired link.
+In 0.9.2 an Intel I217, I218, I219, I225 or I226 port had no driver, and the e1000 driver carried [the receive fault](README.md#the-receive-fault): `net.core` dropped every frame it received, so a cable on an 8254x port got no DHCP lease. The fault was fixed and booted on QEMU on 27 October 2026; no wired card has a report from real hardware. Read [what to use instead](../wifi/not-supported.md#what-to-use-instead) before you plan on a wired link.
 
 ## e1000 (8254x)
 

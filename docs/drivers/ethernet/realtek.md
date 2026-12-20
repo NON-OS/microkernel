@@ -10,7 +10,7 @@ NONOS has two Realtek PCI Ethernet driver [capsules](../../overview/glossary-boo
 | `driver.rtl8169_0` | RTL8169, RTL8110, RTL8168, RTL8111, RTL810x, RTL8125 | 8169, 8167, 8168, 8161, 8162, 2502, 2600, 8136, 8125, 3000 | Partial: in the image, host tests pass, receive batches fixed in code but not booted ([the receive fault](README.md#the-receive-fault)), no hardware report; its flake check fails on a lint |
 | none | RTL8126A, RTL8127A | 8126, 8127 | Not supported: left out of the id table |
 
-In 0.9.2 `net.core` dropped every frame either driver received, so a cable on these ports got no DHCP lease; see [the receive fault](README.md#the-receive-fault). It is fixed in code and has not been booted.
+In 0.9.2 `net.core` dropped every frame either driver received, so a cable on these ports got no DHCP lease; see [the receive fault](README.md#the-receive-fault). The RTL8139 driver took a DHCP lease on QEMU on 27 October 2026 once it was fixed ([evidence](../../release-evidence/0.9.3/drivers/rtl8139/README.md)); QEMU has no RTL8169 model, so that driver is held by host tests alone.
 
 The USB Realtek RTL8153 and RTL8153B have their own capsule, `capsule_driver_rtl8153`, which drives them in their vendor configuration; an adapter that also offers CDC-ECM may instead be bound there by the CDC-ECM capsule. See [USB networking](usb-net.md).
 

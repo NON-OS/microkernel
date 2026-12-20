@@ -20,8 +20,8 @@ Part of [Hardware support matrix](MATRIX.md).
 | Class | Chip and id | Driver capsule | State | How verified | Release |
 |---|---|---|---|---|---|
 | USB | xHCI host controller, class 0c/03 prog-if 30 | `capsule_driver_xhci` | Works | proof crate `xhci_proofs`: the check fails at this commit on clippy lints; QEMU `qemu-xhci` | 0.9.2 |
-| USB | EHCI, OHCI and UHCI host controllers, class 0c/03 | none | Not supported: no driver; the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) lists them as a generic USB host | none | 0.9.2 |
-| USB | Hubs, class 09 | `capsule_driver_usb_hub` over `nonos_usb_hub` | Wired, not signed: hubs on every host through ops 0x20 to 0x22 (xHCI; EHCI with split transactions through the TT; UHCI and OHCI behind full-speed hubs), each child a virtual port every class driver claims ([USB hubs](../drivers/usb/hubs.md)) | proof crates `usb_hub_proofs` (24), hub lanes in `uhci_proofs`, `ohci_proofs`, `ehci_proofs`; not booted | unreleased |
+| USB | EHCI, OHCI and UHCI host controllers, class 0c/03 prog-if 20, 10 and 00 | `capsule_driver_ehci`, `capsule_driver_ohci`, `capsule_driver_uhci` | Partial: in the Standard image ([`Cargo.toml:1293-1295`](../../Cargo.toml#L1293-L1295 "nonos-capsule-driver-uhci")), EHCI handing full- and low-speed devices to its companions ([USB](../drivers/usb/README.md)); no boot on a controller recorded | proof crates `ehci_proofs`, `ohci_proofs`, `uhci_proofs` | 0.9.3 |
+| USB | Hubs, class 09 | `capsule_driver_usb_hub` over `nonos_usb_hub` | Partial: in the Standard image, hubs on every host through ops 0x20 to 0x22 (xHCI; EHCI with split transactions through the TT; UHCI and OHCI behind full-speed hubs), each child a virtual port every class driver claims ([USB hubs](../drivers/usb/hubs.md)) | proof crates `usb_hub_proofs` (24), hub lanes in `uhci_proofs`, `ohci_proofs`, `ehci_proofs`; not booted | 0.9.3 |
 
 ## Input
 

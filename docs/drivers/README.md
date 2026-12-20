@@ -31,7 +31,7 @@ To check one machine devices, look them up in the [support matrix](../hardware/M
 | [Realtek RTL8821CE](wifi/rtl8821ce.md) | the Wi-Fi driver with a real-hardware report |
 | [Intel Wi-Fi (iwlwifi)](wifi/iwlwifi.md) | which Intel cards boot, which are refused, and why |
 | [Wi-Fi chips with no driver](wifi/not-supported.md) | how to tell whether your chip has a driver, and what to use instead |
-| [Ethernet drivers](ethernet/README.md) | every wired driver, and the receive fault in 0.9.2 |
+| [Ethernet drivers](ethernet/README.md) | every wired driver, and the receive fault of 0.9.2 |
 | [Intel Ethernet](ethernet/intel.md) | e1000, e1000e, igb, igc and ixgbe, all in `microkernel-full-gui` |
 | [Realtek Ethernet](ethernet/realtek.md) | the RTL8139 and RTL8169 family drivers |
 | [USB networking](ethernet/usb-net.md) | the five USB network drivers: CDC ECM, CDC NCM and RNDIS in `microkernel-full-gui`, AX88179 and RTL8153 in their own profiles |

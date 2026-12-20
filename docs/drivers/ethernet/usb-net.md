@@ -2,17 +2,19 @@
 
 Five USB network driver [capsules](../../overview/glossary-boot-root-record.md#capsule) (CDC-ECM,
 CDC-NCM, RNDIS, and ASIX AX88179 and Realtek RTL8153, both written again) sit in the tree on
-one shared core, `nonos_usbnet`; none runs in 0.9.2. This page says what kept them out and where
-they stand now; [what each binds](usb-net-binding.md) has its own page.
+one shared core, `nonos_usbnet`. The Standard image carries CDC-ECM, CDC-NCM and RNDIS
+([`Cargo.toml:1286-1288`](../../../Cargo.toml#L1286-L1288 "nonos-capsule-driver-cdc-ecm")); AX88179
+and RTL8153 build only through their own profiles. None has been booted on an adapter. This page
+says what kept them out of 0.9.2 and what changed; [what each binds](usb-net-binding.md) has its own page.
 
 ## State
 
-USB Ethernet adapters and USB tethering from a phone do not work in NONOS 0.9.2. Four facts in that release code stopped them, and each is now addressed on this tree:
+USB Ethernet adapters and USB tethering from a phone did not work in NONOS 0.9.2. Four facts in that release code stopped them, and each is now addressed:
 
 1. No image built them. Each now has a kernel mirror and a spawn wherever an xHCI controller is
    (`src/userspace/init/spawn_plan/drivers_usbnet.rs`, `spawn`), and the build includes their
-   makefiles (`mk/20-build.mk`, `capsule_driver_cdc_ecm`); none has an owner certificate yet, so no
-   image carries one until the project signs it.
+   makefiles (`mk/20-build.mk`, `capsule_driver_cdc_ecm`). All five have a trust set in
+   `nonos-data/trust/capsules`, such as `driver_cdc_ecm.nonos_id_cert.bin`.
 2. The USB host driver did not serve their polled bulk IN, operation 0x0014
    (`userland/nonos_usbnet/src/xhci/wire.rs`, `OP_BULK_IN_POLL`). It now keeps one IN transfer armed
    per slot on its own page and answers each look at once

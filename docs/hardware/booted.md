@@ -2,7 +2,7 @@
 
 What NONOS drives on the PCs of the last ten years, measured on main,
 and the order in which the gaps are closed. The
-user-facing 0.9.2 matrix is docs/hardware/MATRIX.md; this is the engineering
+user-facing matrix is docs/hardware/MATRIX.md; this is the engineering
 view, every class against mainstream chips with its blocker. Procedures for
 testing on a real machine sit beside it, one per driver (procedure-*.md).
 

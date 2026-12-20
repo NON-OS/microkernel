@@ -50,7 +50,7 @@ image](../install/get-an-image.md) and [Make targets](../build/make-targets.md).
 The Power key, or Power Off in the desktop menu, asks first and then powers
 off through the wipe below. Forcing the machine off with its power button skips
 that wipe, as a power cut does; a kernel panic wipes the kernel heap and powers
-off, but not process memory (see the [release notes](../release/0.9.2.md)).
+off, but not process memory (see [ZeroState](glossary-stark-proof.md#zerostate)).
 
 The orderly paths, that power-off and the installer restart, run the
 [ZeroState](glossary-stark-proof.md#zerostate) wipe first. The kernel stops the other CPUs

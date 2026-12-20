@@ -34,7 +34,7 @@ NONOS 0.9.2 has no driver for any USB Wi-Fi adapter. The `USB Wi-Fi` suggestion 
 
 The Settings tests hold these ids to `has_driver` returning false ([`userland/capsule_settings_proofs/src/tests/interface_driver_tests.rs:34-46`](../../../userland/capsule_settings_proofs/src/tests/interface_driver_tests.rs#L34-L46 "MT7915"), `has_driver`). The chip names follow the comment above them in that test, in its order:
 
-| Chip | PCI vendor:device | Driver in 0.9.2 |
+| Chip | PCI vendor:device | Driver |
 |---|---|---|
 | MediaTek MT7915 | 14c3:7915 | none |
 | MediaTek MT7925 | 14c3:7925 | none |
@@ -62,15 +62,15 @@ The tree carries vendor firmware for several of these chips, and their presence 
 
 ## What to use instead
 
-On real hardware, 0.9.2 offers little here.
+On real hardware the choice is narrow.
 
-1. If the Wi-Fi card is a replaceable module, a Realtek RTL8821CE card (10ec:c821, or 10ec:b821). It is the only Wi-Fi chip with a hardware report for 0.9.2; read its [page](rtl8821ce.md) first.
+1. If the Wi-Fi card is a replaceable module, a Realtek RTL8821CE card (10ec:c821, or 10ec:b821). It is the only Wi-Fi chip with a report from real hardware ([support matrix](../../hardware/MATRIX.md)); read its [page](rtl8821ce.md) first.
 2. In a virtual machine, the virtio network device, which the QEMU run targets attach; see [Ethernet drivers](../ethernet/README.md#virtio-net-in-a-virtual-machine).
+3. A wired port. The e1000, e1000e, igb and RTL8139 drivers each took a DHCP lease on QEMU on 27 October 2026, after [the receive fault](../ethernet/README.md#the-receive-fault) was fixed; no wired card has a report from real hardware yet.
 
-Three routes that look possible are not available in 0.9.2:
+Two routes stay closed or untried:
 
-- A wired port on the Intel 8254x, Realtek RTL8139 or Realtek RTL8169 family. Their drivers are in the image, but read from the code, `net.core` takes no received frame from them; see [the receive fault](../ethernet/README.md#the-receive-fault). The Intel I217, I218, I219, I225 and I226 drivers are in no image ([Intel Ethernet](../ethernet/intel.md)).
-- USB tethering from a phone and USB Ethernet adapters. Capsules for CDC-ECM, CDC-NCM, RNDIS, the ASIX AX88179 and the Realtek RTL8153 exist in the tree, but no image includes them and the USB host driver does not serve the bulk transfer they need. The reasons are on the [USB networking page](../ethernet/usb-net.md).
+- USB tethering from a phone and USB Ethernet adapters. The Standard image carries CDC-ECM, CDC-NCM and RNDIS, but none has been booted on an adapter, and AX88179 and RTL8153 are in no shipped image ([USB networking](../ethernet/usb-net.md)).
 - USB Wi-Fi adapters: no driver.
 
 ## Reporting your chip
