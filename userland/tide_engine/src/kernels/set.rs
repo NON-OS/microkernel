@@ -22,6 +22,10 @@ use tide_abi::CpuClass;
 /// A K-quant row against a Q8_K activation scales, values and group sums.
 type KRow = fn(&[u8], &[f32], &[i8], &[i16]) -> f32;
 
+/// Four K-quant rows, `row_bytes` apart, against one Q8_K activation, into
+/// `out[..4]`: Q4_K, then Q6_K.
+type KRows4 = fn(&[u8], usize, &[f32], &[i8], &[i16], &mut [f32]);
+
 /// A row against every activation of a batch.
 type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 
@@ -40,6 +44,7 @@ pub struct Kernels {
     pub(super) q5_0: fn(&[u8], &[f32], &[i8]) -> f32,
     pub(super) q4_k: KRow,
     pub(super) q6_k: KRow,
+    pub(super) k4: Option<[KRows4; 2]>,
     pub(super) dot8: fn(&[f32], &[f32]) -> f32,
     pub(super) widen: fn(&[u16], &mut [f32]),
     pub(super) gate: fn(&[f32], &[f32], &mut [f32]),
@@ -62,6 +67,24 @@ impl Kernels {
     /// A Q4_K row against a Q8_K activation.
     pub fn q4_k(&self, row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
         (self.q4_k)(row, d, qs, bsums)
+    }
+
+    /// Four Q4_K or Q6_K rows, `row_bytes` apart, against one Q8_K
+    /// activation, into `out[..4]`, each the bits of its row alone; false
+    /// when the class has no such kernel, and then nothing is written.
+    pub fn k_rows4(
+        &self,
+        kind: BatchKind,
+        (w, row_bytes): (&[u8], usize),
+        act: (&[f32], &[i8], &[i16]),
+        out: &mut [f32],
+    ) -> bool {
+        let f = match (kind, self.k4) {
+            (BatchKind::Q4K, Some([f, _])) | (BatchKind::Q6K, Some([_, f])) => f,
+            _ => return false,
+        };
+        f(w, row_bytes, act.0, act.1, act.2, out);
+        true
     }
 
     /// A Q6_K row against a Q8_K activation.

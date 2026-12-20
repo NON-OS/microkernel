@@ -94,6 +94,7 @@ macro_rules! arm_table {
             q5_0: q5_0_row,
             q4_k: q4_k_row,
             q6_k: q6_k_row,
+            k4: None,
             dot8: super::arm_float::dot8,
             widen: super::arm_float::widen,
             gate: super::gate::gate,

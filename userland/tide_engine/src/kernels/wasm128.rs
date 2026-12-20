@@ -45,6 +45,7 @@ pub static WASM128: Kernels = Kernels {
     q5_0: q5_0_row,
     q4_k: q4_k_row,
     q6_k: q6_k_row,
+    k4: None,
     dot8: scalar::dot8,
     widen: scalar::widen,
     gate: super::super::gate::gate,

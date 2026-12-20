@@ -81,6 +81,10 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
             let w = &w[first..first + out.len() / batch * row_bytes];
             return k.rows(*kind, w, row_bytes, rows, packed, out);
         }
+        if batch == 1 {
+            let first = task * per * row_bytes;
+            return acts[0].dot_rows(k, &w[first..first + out.len() * row_bytes], row_bytes, out);
+        }
         // A tile of activations stays in cache while the rows of the task sweep
         // it, rather than every row sweeping the whole batch.
         for first in (0..batch).step_by(ACTS_PER_TILE) {
@@ -89,10 +93,6 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
                 let r = task * per + i;
                 let row = &w[r * row_bytes..(r + 1) * row_bytes];
                 match &quantized {
-                    // One activation, a decoding step: the row of the class
-                    // kernel, which is faster than a batch of one and gives
-                    // the same bits.
-                    Some(_) if batch == 1 => o[0] = acts[0].dot(k, row),
                     Some((kind, rows)) => {
                         k.batch(*kind, row, &rows[first..last], &mut o[first..last])
                     }

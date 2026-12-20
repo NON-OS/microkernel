@@ -22,6 +22,8 @@ use super::x86_wide_k::{join, load512, load512_i8, scaled, tree};
 use super::x86_wide_spread as spread;
 use core::arch::x86_64::*;
 
+mod rows4;
+
 /// The values as 0..63, the -32 taken out afterwards through the
 /// the group sums of activation: sum((q - 32) a) = sum(q a) - 32 sum(a).
 /// Half the 64 low-nibble bytes of h and 32 high-bit bytes give two
@@ -62,4 +64,18 @@ fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
 pub(super) fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     // SAFETY: reached only through a class `kernels` checked this CPU runs.
     unsafe { q6_k_simd(row, d, qs, bsums) }
+}
+
+// Handed out only in the tables of classes `kernels` hands out after CPUID
+// says AVX-512BW is present and the OS saves its registers.
+pub(super) fn q6_k_four(
+    w: &[u8],
+    row_bytes: usize,
+    d: &[f32],
+    qs: &[i8],
+    bsums: &[i16],
+    out: &mut [f32],
+) {
+    // SAFETY: reached only through a class `kernels` checked this CPU runs.
+    unsafe { rows4::q6_k_rows4(w, row_bytes, d, qs, bsums, out) }
 }

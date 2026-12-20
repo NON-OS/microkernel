@@ -17,7 +17,7 @@
 
 use super::f16::f16_to_f32;
 use super::{iq4_nl, q2_k, q3_k, q4_0, q4_k, q5_0, q5_1, q5_k, q6_k, q8_0, Act, GgmlType};
-use crate::kernels::{plain, plain_low, Kernels};
+use crate::kernels::{plain, plain_low, BatchKind, Kernels};
 
 impl Act {
     /// The dot product of one row of the weight type this was quantized for.
@@ -41,6 +41,32 @@ impl Act {
                 let w = row.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]));
                 sum_f64(w.zip(x))
             }
+        }
+    }
+}
+
+impl Act {
+    /// The dot products of consecutive rows `row_bytes` long in `w`, one into
+    /// each of `out`, each the bits `dot` gives its row: Q4_K and Q6_K rows
+    /// four at a time where the class has a kernel for that.
+    pub fn dot_rows(&self, k: &Kernels, w: &[u8], row_bytes: usize, out: &mut [f32]) {
+        let mut done = 0;
+        let kind = match self {
+            Act::Q8K { ty: GgmlType::Q4K, .. } => Some(BatchKind::Q4K),
+            Act::Q8K { ty: GgmlType::Q6K, .. } => Some(BatchKind::Q6K),
+            _ => None,
+        };
+        if let (Some(kind), Act::Q8K { d, qs, bsums, .. }) = (kind, self) {
+            while done + 4 <= out.len() {
+                let rows = (&w[done * row_bytes..(done + 4) * row_bytes], row_bytes);
+                if !k.k_rows4(kind, rows, (d, qs, bsums), &mut out[done..done + 4]) {
+                    break;
+                }
+                done += 4;
+            }
+        }
+        for (r, o) in out.iter_mut().enumerate().skip(done) {
+            *o = self.dot(k, &w[r * row_bytes..(r + 1) * row_bytes]);
         }
     }
 }
