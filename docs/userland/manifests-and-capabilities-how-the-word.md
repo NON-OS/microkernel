@@ -38,7 +38,7 @@ arguments it reads every `Capsule.mk`, the ten the build leaves out included:
 python3 scripts/check_device_secret_cap.py
 ```
 
-On this tree it prints `device-secret-cap: 107 capsules, 0 problems`.
+On 2026-12-20 it prints `device-secret-cap: 191 capsules, 0 problems`.
 
 At enrollment. The STARK
 [enrollment](../overview/glossary-dma-pool.md#enrollment) takes each capsule as
