@@ -22,7 +22,7 @@ use crate::protocol::{
 
 pub(crate) fn reply_status(tx: &mut [u8], req: &Request, status: i32) {
     if let Some(frame) = framed(tx, req, status) {
-        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &frame);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, frame);
     }
 }
 

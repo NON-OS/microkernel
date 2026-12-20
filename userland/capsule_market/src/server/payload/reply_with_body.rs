@@ -25,7 +25,7 @@ use crate::protocol::{
 /// the kernel is never handed a length past the buffer.
 pub(crate) fn reply_with_body(tx: &mut [u8], req: &Request, body_len: usize) {
     if let Some(frame) = framed(tx, req, body_len) {
-        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &frame);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, frame);
     }
 }
 

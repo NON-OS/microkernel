@@ -35,8 +35,7 @@ fn the_city_is_the_service_named_for_review_peers() {
 
 #[test]
 fn the_runner_hands_the_share_handler_the_stamped_sender() {
-    let recv =
-        at(RUNNER, "ipc_recv_from(0, &mut rx[..RX_BUF_LEN], bonds.wait_ms(), &mut sender, None);");
+    let recv = at(RUNNER, "ipc_recv_from(0, &mut rx, bonds.wait_ms(), &mut sender, None);");
     let call = at(RUNNER, "handlers::share_reviews::handle(&reviews, sender, body, &req, &mut tx)");
     assert!(recv < call);
     assert_eq!(RUNNER.matches("let mut sender").count(), 1, "one sender, the stamped one");
