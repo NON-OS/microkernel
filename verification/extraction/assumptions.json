@@ -12772,6 +12772,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldTobytes.fe_tobytes_spec",
+  "file": "NonosExtraction/FieldTobytesRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldTypes.fe_one_denotes_one",
   "file": "NonosExtraction/FieldTypesRefinement.lean",
   "area": "Field",
