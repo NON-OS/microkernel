@@ -59,7 +59,8 @@ fn paint_row(fb: &mut PaintBuffer, screen: Screen, y: u32, active: bool, look: L
 // on-screen proof that the whole window is live data and not a frozen frame.
 fn paint_foot(fb: &mut PaintBuffer, h: u32, refreshes: u32) {
     let (r, m) = (roles(), metrics());
-    let (y, px) = (h.saturating_sub(m.side_foot_h), m.body_px);
+    // Above the status strip, which is drawn over the full width after this.
+    let (y, px) = (h.saturating_sub(m.status_h + m.side_foot_h), m.body_px);
     Separator::new().draw(fb, Rect { x: row_x(), y, w: row_w(fb.width), h: scale().hair() });
     let x = row_x() + m.nav_pad_x;
     text::left(fb, x, y + m.side_foot_top, b"SAMPLED", r.muted, px);
