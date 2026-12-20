@@ -25,6 +25,7 @@ use crate::bring::finish;
 use crate::facts::mac::*;
 use crate::facts::regs::*;
 use crate::link::LinkState;
+use crate::sizes::ring::RX_DESC_COUNT;
 
 use super::memory::Memory;
 use super::model::{live, window};
@@ -54,7 +55,7 @@ fn the_part_comes_up_under_the_drawn_address_and_says_so() {
     assert_eq!(bar.wrote32(REG_PHPM), 0, "no PHPM on an 82576");
     assert_eq!(bar.wrote32(REG_RCTL) & 0x2, 0x2, "receiver on");
     assert_eq!(bar.wrote32(REG_TCTL) & 0x2, 0x2, "transmitter on");
-    assert_eq!(bar.wrote32(REG_RDT), 31);
+    assert_eq!(bar.wrote32(REG_RDT), RX_DESC_COUNT as u32 - 1);
     assert_eq!(d.link, Some(LinkState { up: false, mbps: 10, full: false }));
     let want = "igb: up 10c9 link=down\n".to_string();
     assert_eq!(said().last(), Some(&want));
