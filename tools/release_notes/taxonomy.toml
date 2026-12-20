@@ -106,7 +106,7 @@ patterns = ["capsule_*", "net", "net.*", "net_*", "linux*", "libc*", "nonos_musl
   "recon_probe", "tool_install", "module_crate", "Tor*",
   "nonos_rustc", "nonos_r", "nonos_llvm", "rustc-test", "cc-test", "php-test", "musl",
   "intel-display", "vmware-svga", "virtio-gpu", "bga", "gfx-serve", "aml", "nonos_terminal_*",
-  "ahci", "nonos_ocaml", "i2c_hid"]
+  "ahci", "nonos_ocaml", "i2c_hid", "fido", "nonos_vt", "roughtime"]
 
 [[area]]
 name = "release"
