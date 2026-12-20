@@ -31,6 +31,8 @@ mod poll_irq;
 mod refill;
 #[path = "../../../capsule_driver_hda/src/server/runner/refill_log.rs"]
 mod refill_log;
+#[path = "../../../capsule_driver_hda/src/server/runner/soak.rs"]
+mod soak;
 
 mod jack_lost_tests;
 mod jack_poll_tests;
@@ -42,4 +44,5 @@ mod refill_minute_tests;
 mod refill_tests;
 mod serve_tests;
 mod serving;
+mod soak_tests;
 mod stream_serve_tests;

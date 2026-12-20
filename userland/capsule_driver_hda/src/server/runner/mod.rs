@@ -24,6 +24,8 @@ mod run;
 #[cfg(feature = "nonos-driver-hda-smoketest")]
 mod selftest;
 mod serve;
+#[cfg(feature = "nonos-driver-hda-soak")]
+mod soak;
 mod status;
 mod stream;
 

@@ -45,13 +45,19 @@ pub fn handle_stream_stop(
     q: &mut PcmQueue,
     running: &mut bool,
 ) {
+    stop(driver, q, running);
+    reply_with_status(tx, req, E_OK);
+}
+
+/// The stream stopped, its outputs closed and its queue emptied; nothing
+/// when it was not running.
+pub fn stop(driver: &mut Driver, q: &mut PcmQueue, running: &mut bool) {
     if *running {
         stream_run::stop(driver.regs, driver.stream_off);
         let _ = open(driver, false);
         q.clear();
         *running = false;
     }
-    reply_with_status(tx, req, E_OK);
 }
 
 /// Open the codec's output amps for a stream that now runs, or close them
