@@ -14,7 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Files window on the host: its modules as the capsule declares them.
+//! The Files window on the host: its modules as the capsule declares them,
+//! and its screens against their goldens at the size it opens at on each
+//! canvas. SETUP_GOLDEN=update refreshes the frames: the golden check is the
+//! one of setup_screen_proofs, mounted as it is.
 
 mod census;
-mod columns;
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
+mod files;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
+mod states;

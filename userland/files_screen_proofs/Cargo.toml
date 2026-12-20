@@ -35,6 +35,9 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_policy_proto = { path = "../policy_proto" }
 
+[dev-dependencies]
+nonos_inflate = { path = "../inflate" }
+
 [[test]]
 name = "screens"
 path = "tests/screens/main.rs"
