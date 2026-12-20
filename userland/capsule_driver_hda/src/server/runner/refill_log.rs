@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The console account of a stream: its first marks and its totals.
+//! The console account of a stream: its first marks, its totals each minute
+//! while it plays, and its totals at stop.
 
 use alloc::format;
 
@@ -23,14 +24,19 @@ use nonos_libc::slice::bytes::debug_line;
 use super::refill::Refill;
 
 /*
- * The serial console hears about a stream three times at most: the first
- * period it played, the first underrun, and the totals when it stops. Every
- * other period is only counted, so a long playback or an idle stream cannot
- * fill the log.
+ * The serial console hears about a stream at its first period played, its
+ * first underrun, once per minute of stream time in which it played, and at
+ * stop. Every other period is only counted, so a long playback writes one
+ * line a minute and an idle stream none, and a run cut short before its
+ * stop still leaves the totals of its last minute.
  */
 pub(super) const REFILL_MARK: &str = "[HDA] refill\n";
 pub(super) const UNDERRUN_MARK: &str =
-    "[HDA] underrun: the queue ran dry; counted, totals at stream stop\n";
+    "[HDA] underrun: the queue ran dry; counted, totals each minute and at stop\n";
+
+/// One minute of the one format the driver plays (`codec/format.rs`
+/// PLAYBACK): 48 000 frames a second of two 16-bit samples.
+pub(super) const MINUTE_BYTES: u64 = 48_000 * 2 * 2 * 60;
 
 impl Refill {
     /// One line with the totals of this run, if it played anything, then a fresh
@@ -45,6 +51,19 @@ impl Refill {
             debug_line(line.as_ref());
         }
         self.reset();
+    }
+
+    /// The totals so far, once a minute has passed, if anything played in it.
+    pub(super) fn running(&mut self) {
+        let p = self.periods;
+        if p.played != self.told {
+            self.told = p.played;
+            let line = format!(
+                "[HDA] playing: {} min, {} periods played, {} underruns\n",
+                self.minutes, p.played, p.underruns
+            );
+            debug_line(line.as_ref());
+        }
     }
 }
 

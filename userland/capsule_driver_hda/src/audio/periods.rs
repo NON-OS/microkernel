@@ -21,7 +21,9 @@
  * playing silence, which is not a fault. A shortfall after audio was flowing
  * is an underrun, counted once per dry spell however many silent periods
  * follow it, so a client that stops feeding reads as one underrun, not one
- * per period until the stream is stopped.
+ * per period until the stream is stopped. Every period, of any kind, is
+ * also counted as stream time, so the runner can say the totals once a
+ * minute of it has passed.
  */
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,16 +37,18 @@ pub enum Period {
 pub struct Periods {
     pub played: u32,
     pub underruns: u32,
+    pub refilled: u32,
     flowing: bool,
 }
 
 impl Periods {
     pub const fn new() -> Self {
-        Periods { played: 0, underruns: 0, flowing: false }
+        Periods { played: 0, underruns: 0, refilled: 0, flowing: false }
     }
 
     /// Accounts one refilled period: `filled` bytes of the `want` it holds.
     pub fn period(&mut self, filled: usize, want: usize) -> Period {
+        self.refilled = self.refilled.saturating_add(1);
         if filled >= want {
             self.played = self.played.saturating_add(1);
             self.flowing = true;
@@ -61,5 +65,14 @@ impl Periods {
     /// Whether this run played anything, so a stop has something to report.
     pub fn any(&self) -> bool {
         self.played != 0 || self.underruns != 0
+    }
+
+    /// Whole spans of `span` bytes of stream time the refilled periods of
+    /// `period` bytes each have covered; none for a span of zero.
+    pub fn spans(&self, period: u64, span: u64) -> u64 {
+        match span {
+            0 => 0,
+            _ => u64::from(self.refilled).saturating_mul(period) / span,
+        }
     }
 }
