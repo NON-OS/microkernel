@@ -20,8 +20,8 @@
 use crate::arch::x86_64::acpi::parser;
 
 // True when the platform has an i8042 PS/2 controller. Defaults to true
-// when the FADT is unavailable or unparsed so we never drop the i8042 on
-// firmware that a real controller (QEMU and legacy hardware) depends on.
+// when the FADT is unavailable or unparsed, so the i8042 is never dropped on
+// firmware whose real controller (QEMU and legacy hardware) needs it.
 pub fn has_8042() -> bool {
     parser::has_8042().unwrap_or(true)
 }
