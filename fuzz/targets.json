@@ -321,6 +321,10 @@
       "target": "usb_msc"
     },
     {
+      "crate": "userland/nonos_scsi",
+      "target": "scsi_probe"
+    },
+    {
       "crate": "userland/fdt_proofs",
       "target": "fdt",
       "seed": true
