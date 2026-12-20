@@ -58,7 +58,7 @@ class Confine(unittest.TestCase):
         self.assertIn("gctx.set_env(env);", lib)
         self.assertIn("gctx.set_search_stop_path(krate);", lib)
         self.assertIn("JobsConfig::Integer(1)", lib)
-        self.assertIn("let program = std::env::current_exe()", lib)
+        self.assertIn("let program = program::this(std::env::current_exe()", lib)
         self.assertNotIn("RUSTC_WRAPPER", lib)
         self.assertIn(".set(cargo_exec::probe)", lib)
         for name in ["config.rs", "steps.rs", "cargo_lib.rs", "cargo_rustc.rs", "compile.rs", "main.rs"]:

@@ -36,6 +36,7 @@ mod link;
 #[cfg(link_in_process)]
 mod link_args;
 mod pack;
+mod program;
 mod run;
 mod runner;
 mod steps;
