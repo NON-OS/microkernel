@@ -22,7 +22,7 @@
       "harnesses": 120
     },
     "lean_extraction": {
-      "bv_decide_calls": 3,
+      "bv_decide_calls": 4,
       "bv_decide_theorems": 0,
       "counts": {
         "extracted": 1040,
@@ -3318,6 +3318,18 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/Types.lean",
           "sha256": "282c6d7b4bd9fb4b115e1fb331301f07b94dec73ebf617049d6fa651f3407414"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointScalarmult/Funs.lean",
+          "sha256": "0ef29ce03a68de0447728912f757bf69063d2124b8deb407c3f1284e7b31d8b8"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointScalarmult/FunsExternal.lean",
+          "sha256": "31fea6e4ba93736bbff2fec1808f224c53117d69b9706d47e7b52cd65c51de76"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointScalarmult/Types.lean",
+          "sha256": "b7bc98190ced8b8c72528a7d78e52eb6d692fe089375adb683767ce090ac1a50"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointTypes/Funs.lean",
@@ -7422,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 265
+      "proof_crates": 266
     },
     "verus": {
       "source_files": 6

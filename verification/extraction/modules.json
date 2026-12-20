@@ -143,6 +143,7 @@
   "src/crypto/asymmetric/ed25519/point/canon.rs",
   "src/crypto/asymmetric/ed25519/point/ops.rs",
   "src/crypto/asymmetric/ed25519/point/pack.rs",
+  "src/crypto/asymmetric/ed25519/point/scalarmult.rs",
   "src/crypto/asymmetric/ed25519/point/types.rs",
   "src/crypto/asymmetric/ed25519/scalar/constants.rs",
   "src/crypto/asymmetric/ed25519/scalar/ops.rs",
