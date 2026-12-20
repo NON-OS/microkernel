@@ -8,7 +8,7 @@ Part of [Threat model](threat-model.md).
 |---|---|---|
 | Qwen models on an installed disk | the [data volume](glossary-claim-epoch.md#data-volume) | every sector sealed, under a TPM-derived key |
 | Files a program keeps, the answers of setup and kept settings | the [package store](glossary-linux-personality.md#store) on the NONOS disk | nothing: the store is not encrypted, and only a record its capsule sealed, such as the saved Wi-Fi list or the key of the wallet, is protected |
-| What a live boot holds | RAM | power off; the [ZeroState](glossary-stark-proof.md#zerostate) wipe runs in 0.9.2 only at the installer restart, and leaves the in-memory data volume and its key |
+| What a live boot holds | RAM | power off; the [ZeroState](glossary-stark-proof.md#zerostate) wipe runs before every shutdown and restart ([`src/syscall/dispatch/router/admin/shutdown.rs:28-30`](../../src/syscall/dispatch/router/admin/shutdown.rs#L28-L30 "shutdown"), [`reboot.rs:29-31`](../../src/syscall/dispatch/router/admin/reboot.rs#L29-L31 "reboot")), and leaves the in-memory data volume and its key |
 | The key of the wallet | the keyring capsule | the vault gate of the keyring |
 | Where this machine is on the network | its IP address and its cards' station addresses | the chosen anonymity network for the connections of the system itself, and a fresh station address at each bring-up |
 | What runs | the kernel image and every capsule | signatures, attestation and the [capability word](glossary-boot-root-record.md#capability-word) |
