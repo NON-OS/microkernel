@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kernel log: backends, the hash-chained log manager, entry and
-//! severity types, the debug ring, helper functions and macros, and the
+//! severity types, the debug ring, macros, and the
 //! older module paths kept for compatibility.
 
 pub mod backend;
@@ -23,16 +23,14 @@ mod compat;
 /// Debug trace emission and panic drain for diagnostic builds.
 #[cfg(feature = "dbg-ring")]
 pub mod dbg_ring;
-mod helpers;
 mod macros;
 pub mod manager;
 pub mod types;
 
 pub use backend::{LogBackend, RamBufferBackend, RAM_BUF_SIZE};
-pub use helpers::{debug_simple, info_simple, log_error_simple, warn_simple};
 pub use manager::{
-    clear_log_buffer, enter_panic_mode, get_log_entries, get_recent_logs, init, log, log_critical,
-    log_entry_count, try_get_logger, wipe_ram_log, LogManager, LOGGER, PANIC_MODE,
+    enter_panic_mode, init, log, log_critical, try_get_logger, wipe_ram_log, LogManager, LOGGER,
+    PANIC_MODE,
 };
 pub use types::{LogEntry, Severity};
 

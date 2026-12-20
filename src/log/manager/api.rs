@@ -15,12 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kernel log API over `LOGGER`: `log` and `log_critical`, panic mode
-//! entry, logger access, and reads of all, recent and counted entries.
+//! entry and logger access.
 
 use super::state::{LogManager, LOGGER, PANIC_MODE};
-use crate::log::types::{LogEntry, Severity};
+use crate::log::types::Severity;
 use crate::sys::sync::IrqMutex;
-use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 
 pub fn log(sev: Severity, msg: &str) {
@@ -39,34 +38,4 @@ pub fn log_critical(msg: &str) {
 
 pub fn try_get_logger() -> Option<&'static IrqMutex<Option<LogManager>>> {
     Some(&LOGGER)
-}
-
-pub fn get_log_entries() -> Vec<LogEntry> {
-    if let Some(mgr) = LOGGER.lock().as_ref() {
-        mgr.get_entries()
-    } else {
-        Vec::new()
-    }
-}
-
-pub fn get_recent_logs(count: usize) -> Vec<LogEntry> {
-    if let Some(mgr) = LOGGER.lock().as_ref() {
-        mgr.get_recent(count)
-    } else {
-        Vec::new()
-    }
-}
-
-pub fn log_entry_count() -> usize {
-    if let Some(mgr) = LOGGER.lock().as_ref() {
-        mgr.entry_count()
-    } else {
-        0
-    }
-}
-
-pub fn clear_log_buffer() {
-    if let Some(mgr) = LOGGER.lock().as_mut() {
-        mgr.clear_buffer();
-    }
 }
