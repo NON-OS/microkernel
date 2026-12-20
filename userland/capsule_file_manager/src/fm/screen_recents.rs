@@ -25,8 +25,8 @@ use super::file_kind::kind_of_name;
 use super::layout::{metrics, px};
 use super::recents_chip_paint::paint_chips;
 use super::recents_chips::{chips_bottom, kind_chips, KindChip};
-use super::recents_tally::{kind_counts, shown};
 use super::recents_group::{group, parent_of, rel_time};
+use super::recents_tally::{kind_counts, shown};
 use super::screen_list::Line;
 use super::screen_row::{label_adv, list_row_h, screen_row, section_label};
 use super::sidebar_rows::base_label;
@@ -106,7 +106,7 @@ pub fn paint_recents(state: &State, fb: &mut PaintBuffer) {
         let title = base_label(path);
         let row = (title.as_str(), parent_of(path), line.meta.as_str());
         let lit = look(state, Target::Line(i));
-        screen_row(fb, x, line.y, w, row, line.dir, color(kind_of_name(path)), lit);
+        screen_row(fb, (x, line.y, w), row, line.dir, color(kind_of_name(path)), lit);
     }
 }
 

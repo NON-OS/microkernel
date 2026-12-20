@@ -25,15 +25,13 @@ use super::layout::{font, hair, px};
 mod geom;
 pub use geom::*;
 
-/// One list line: filetype icon, title, its parent path beneath, and an
-/// optional right-aligned meta column placed by `measure_ttf` rather than by
-/// glyph count. Returns the height consumed so a column stacks without repeated
+/// One list line at `(x, y)`, `w` wide: filetype icon, title, its parent
+/// path beneath, and an optional right-aligned meta column placed by
+/// `measure_ttf` rather than by glyph count. Returns the height consumed so a column stacks without repeated
 /// arithmetic. The row is a shared `Row` body drawn in `look`.
 pub fn screen_row(
     fb: &mut PaintBuffer,
-    x: u32,
-    y: u32,
-    w: u32,
+    (x, y, w): (u32, u32, u32),
     row: (&str, &str, &str),
     dir: bool,
     tint: u32,
