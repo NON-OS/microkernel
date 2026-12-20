@@ -38,6 +38,10 @@ Migration specifications, one per subsystem the audit flagged:
 | [migration/spawn-gate.md](migration/spawn-gate.md) | NKA-2026-023, NKA-2026-026, NKA-2026-012 |
 | [migration/tpm-rollback-floor.md](migration/tpm-rollback-floor.md) | NKA-2026-006 |
 
+## Since the review
+
+On main on 2026-12-20 `abi/syscalls.toml` publishes 232 system calls: the 196 of the review and 36 added since (`grep -c '^\[desc\.' abi/syscalls.toml`). Thirteen of the 36 are calls of the target surface of [08-target-syscall-surface.md](08-target-syscall-surface.md): `KNEW`, the six capability table calls `KCPY`, `KMNT`, `KMOV`, `KDEL`, `KRVK` and `KIDN`, the endpoint calls `KSND`, `KCAL`, `KRCV` and `KRPY`, and the notification calls `KSIG` and `KWAI` ([`src/syscall/abi/registry/mk2.rs:32-44`](../../src/syscall/abi/registry/mk2.rs#L32-L44 "KNEW")). They run beside the old calls, as phase 3 of [13-migration-plan.md](13-migration-plan.md) plans; the other 33 target calls and the removal of the old interface are still ahead. Two old numbers are retired and answer `EINVAL`: `MBGL` and `MLRN` ([`src/syscall/microkernel/retired.rs:29`](../../src/syscall/microkernel/retired.rs#L29 "RETIRED")).
+
 ## Three structural findings
 
 | Finding at `551bbd34` | Where the target answers it |
