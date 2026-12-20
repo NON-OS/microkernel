@@ -21,6 +21,7 @@
 use nonos_gfx_wire::errno::ENXIO;
 use nonos_gfx_wire::Errno;
 
+use super::consent::Consent;
 use super::frames::Frames;
 use super::head::Head;
 use crate::ddc::pace::Pacer;
@@ -53,6 +54,8 @@ pub struct Intel<M: Mmio, F: Frames, C: Clock, P: Park> {
     /// flips use it.
     pub park: P,
     pub blank: [Blank; MAX_PIPES],
+    /// The consent strip the kernel last handed for output 0.
+    pub consent: Option<Consent>,
 }
 
 impl<M: Mmio, F: Frames, C: Clock, P: Park> Intel<M, F, C, P> {
@@ -64,7 +67,7 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Intel<M, F, C, P> {
         park: P,
     ) -> Self {
         let (ddc, blank) = ([Pacer::new(); MAX_HEADS], [Blank::Irq; MAX_PIPES]);
-        Intel { m, clock, gen, heads, ddc, plugs: None, park, blank }
+        Intel { m, clock, gen, heads, ddc, plugs: None, park, blank, consent: None }
     }
 
     pub fn count(&self) -> usize {

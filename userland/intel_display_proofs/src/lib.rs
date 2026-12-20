@@ -24,6 +24,8 @@
 //! the GGTT into IOVA pages. It proves the code against the PRM as this
 //! driver reads it, not against silicon; the project's boot does that.
 
+extern crate alloc;
+
 #[path = "../../capsule_driver_intel_display/src/ddc/mod.rs"]
 pub mod ddc;
 #[path = "../../capsule_driver_intel_display/src/display/mod.rs"]

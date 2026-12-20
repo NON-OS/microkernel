@@ -22,12 +22,12 @@
 //! engine is scanning out, so nothing tears.
 
 use nonos_gfx_serve::{Display, Shadow};
-use nonos_gfx_wire::errno::{ENXIO, ETIMEDOUT};
+use nonos_gfx_wire::errno::{EBUSY, ENXIO, ETIMEDOUT};
 use nonos_gfx_wire::{Caps, Cursor, Errno, Mode, Rect, Scanout, State};
 
 use super::copy::copy;
-use super::direct::{leave, own_stride};
 use super::describe;
+use super::direct::{leave, own_stride};
 use super::frames::Frames;
 use super::intel::{Intel, FLIP_US};
 use super::modes::modes;
@@ -57,7 +57,7 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
     }
 
     fn flush(&mut self, output: u16, rects: &[Rect], shadow: &Shadow) -> Result<(), Errno> {
-        let Intel { m, clock, gen, heads, park, blank, .. } = self;
+        let Intel { m, clock, gen, heads, park, blank, consent, .. } = self;
         let h = heads.get_mut(output as usize).and_then(|h| h.as_mut()).ok_or(ENXIO)?;
         if h.plug != Plug::In {
             // Nothing is lit; the mode set that lights it copies it whole.
@@ -74,7 +74,11 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
         // Back from a client's buffer, the primary's surfaces are drawn whole.
         let whole = [Rect { x: 0, y: 0, width: size.0, height: size.1 }];
         let rects = if h.direct.shown.is_some() { &whole[..] } else { rects };
+        let strip = consent.as_mut().filter(|k| output == 0 && k.lays(rects));
         copy(&mut h.frames, h.scan.back(), size, stride, rects, shadow)?;
+        if let Some(k) = &strip {
+            k.lay(&mut h.frames, h.scan.back(), &h.scan)?;
+        }
         h.frames.fence();
         let until = Until::new(clock, FLIP_US);
         let pipe = h.scan.pipe;
@@ -83,8 +87,13 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
         h.scan.present_parked(m, &until, irq).map_err(|_| ETIMEDOUT)?;
         // Plane 1 shows the primary: the client's buffer and the band go.
         leave(m, h);
-        // Checked whole above, so the second copy cannot be refused.
-        copy(&mut h.frames, h.scan.back(), size, stride, rects, shadow)
+        // Checked whole above, so the second copy and lay cannot be refused.
+        copy(&mut h.frames, h.scan.back(), size, stride, rects, shadow)?;
+        if let Some(k) = strip {
+            k.lay(&mut h.frames, h.scan.back(), &h.scan)?;
+            k.due = false;
+        }
+        Ok(())
     }
 
     fn cursor(&mut self, output: u16, c: &Cursor, slot: &[u8]) -> Result<(), Errno> {
@@ -92,6 +101,10 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
     }
 
     fn scanout(&mut self, output: u16, s: &Scanout, shadow: &Shadow) -> Result<(), Errno> {
+        // A client buffer on the plane would cover the consent strip.
+        if self.consent_shown(output) {
+            return Err(EBUSY);
+        }
         self.scan_client(output, s, shadow)
     }
 }

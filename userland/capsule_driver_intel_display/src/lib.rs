@@ -20,6 +20,8 @@
 
 #![no_std]
 
+extern crate alloc;
+
 pub mod ddc;
 pub mod display;
 pub mod dmc;
