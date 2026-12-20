@@ -4,7 +4,7 @@
 # tool checks each one is refused before it writes it.
 
 .PHONY: nonos-mk-attest-refusal-variants nonos-mk-attest-refusal-test nonos-mk-attest-refusal-image \
-	nonos-mk-attest-refusal-run
+	nonos-mk-attest-refusal-run nonos-mk-attest-refusal-boot
 
 ATTEST_REFUSAL_DIR := $(TARGET_DIR)/attest-refusal
 ATTEST_REFUSAL_LOG := $(TARGET_DIR)/attest-refusal/serial.log
@@ -80,6 +80,11 @@ nonos-mk-attest-refusal-image: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP)
 	$(call nonos_kernel_and_esp,nonos-mk-attest-refusal-test)
 
 nonos-mk-attest-refusal-run: nonos-mk-attest-refusal-image
+	@$(MAKE) --no-print-directory nonos-mk-attest-refusal-boot
+
+# The boot and the read of its log alone: no prerequisite and no make, so the
+# bound of the selftest is the boot, not a rebuild of the image it already built.
+nonos-mk-attest-refusal-boot:
 	@mkdir -p $(dir $(ATTEST_REFUSAL_LOG))
 	@-timeout $(ATTEST_REFUSAL_BOUND) $(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
