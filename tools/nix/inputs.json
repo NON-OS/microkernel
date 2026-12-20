@@ -4376,6 +4376,7 @@
    ".cargo",
    "VERSION",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
+   "nonos-bootloader/src/loader/file/load.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
    "nonos-brand-spec",
@@ -7897,6 +7898,7 @@
    "nonos-boot-measure/src/tests/fixture/boot_root.approval",
    "nonos-boot-measure/src/tests/fixture/boot_root.pub",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
+   "nonos-bootloader/src/loader/file/load.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
    "nonos-data/trust/capsules/hello.manifest.bin",
@@ -11111,6 +11113,7 @@
   "include": [
    ".cargo",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
+   "nonos-bootloader/src/loader/file/load.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
    "nonos-data/wallpapers",
@@ -14596,6 +14599,7 @@
   "include": [
    ".cargo",
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
+   "nonos-bootloader/src/loader/file/load.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
    "nonos-data/wallpapers",
