@@ -12,8 +12,11 @@
 # on the host, the documentation standard on every changed page, the demo
 # screens built when the change touches an app or libc, every proof crate
 # the change reaches built and tested, the extraction families current, and
-# every fuzz target of the tree named in fuzz/targets.json, and the ring 0
-# source the change adds per module, reported. It changes nothing.
+# every fuzz target of the tree named in fuzz/targets.json, no admission of
+# unsupported work beyond the baseline, every crate's tests in a lane, no
+# kernel pub fn left without a caller, the README figures matching the
+# evidence, and the ring 0 source the change adds per module, reported. It
+# changes nothing.
 #
 #   nonos-ci/local-checks.sh [base]   (default: origin/main)
 set -uo pipefail
@@ -127,6 +130,15 @@ step "extracted modules current" extracted
 # fuzz/Cargo.toml has a target the list does not name; the same check here
 # fails the change that adds the target, not the night after it.
 step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
+# Checks of the static run that landings broke when only the release run
+# had them: a new admission of unsupported work, a test crate no lane runs,
+# a kernel pub fn whose last caller a change removed, and a README figure
+# the evidence no longer gives. Each takes seconds, so the change that
+# breaks one is refused instead of the release candidate.
+step "stub admissions" python3 scripts/check_stubs.py
+step "test lanes" python3 scripts/check_test_lanes.py
+step "unreachable kernel functions" python3 scripts/check_unreachable.py
+step "README figures" python3 nonos-ci/readme_figures_check.py
 
 # Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
 for t in doc_audit doc_style; do python3 "tools/$t/$t.py" --summary 2>/dev/null | sed 's/^/local-checks: note /'; done
