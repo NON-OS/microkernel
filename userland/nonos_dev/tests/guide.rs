@@ -13,13 +13,15 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! docs/using/build-an-app.md held to the code: its phrase table names every
+//! docs/using/build-an-app pages held to the code: its phrase table names every
 //! phrase a manifest may use and no other, and the phrases it says a local
 //! build can bind are exactly those inside the local ceiling.
 
 use nonos_dev::{bits_of, LOCAL_CEILING, WORDS};
 
-const GUIDE: &str = include_str!("../../../docs/using/build-an-app.md");
+const MANIFEST: &str = include_str!("../../../docs/using/build-an-app-manifest.md");
+const PUBLISHING: &str = include_str!("../../../docs/using/build-an-app-publish.md");
+const MACHINES: &str = include_str!("../../../docs/using/build-an-app-other-machines.md");
 
 fn backticked(line: &str) -> Vec<&str> {
     line.split('`').skip(1).step_by(2).collect()
@@ -27,8 +29,8 @@ fn backticked(line: &str) -> Vec<&str> {
 
 #[test]
 fn the_phrase_table_is_the_manifests_words() {
-    let start = GUIDE.find("| Phrase | What it allows |").expect("the phrase table");
-    let rows: Vec<&str> = GUIDE[start..]
+    let start = MANIFEST.find("| Phrase | What it allows |").expect("the phrase table");
+    let rows: Vec<&str> = MANIFEST[start..]
         .lines()
         .skip(2)
         .take_while(|l| l.starts_with('|'))
@@ -40,9 +42,10 @@ fn the_phrase_table_is_the_manifests_words() {
 
 #[test]
 fn the_local_phrases_are_the_local_ceiling() {
-    let at =
-        GUIDE.find("A build tagged by this machine alone binds at most").expect("the local line");
-    let sentence = &GUIDE[at..at + GUIDE[at..].find("counting").expect("its end")];
+    let at = MANIFEST
+        .find("A build tagged by this machine alone binds at most")
+        .expect("the local line");
+    let sentence = &MANIFEST[at..at + MANIFEST[at..].find("counting").expect("its end")];
     let joined = sentence.replace('\n', " ");
     let named = backticked(&joined);
     let mut said = 0;
@@ -68,8 +71,8 @@ const PUBLISH_JOB: &str =
  */
 #[test]
 fn the_publish_lines_are_what_the_terminal_says() {
-    let at = GUIDE.find("## Publish it").expect("the publish section");
-    let section = &GUIDE[at..at + GUIDE[at..].find("## On a release image").expect("its end")];
+    let at = PUBLISHING.find("## Publish it").expect("the publish section");
+    let section = &PUBLISHING[at..];
     assert!(
         section.contains("approve on the screen strip: Publish hello to the Agora (Ctrl+C stops)")
     );
@@ -97,8 +100,9 @@ const RUN: &str = include_str!("../../capsule_terminal/src/command/builtin/dev/r
 #[test]
 fn the_import_section_names_the_files_and_the_command() {
     use nonos_dev::layout::{listing, program, receipt, trailer};
-    let at = GUIDE.find("## Install it on another machine").expect("the import section");
-    let section = &GUIDE[at..at + GUIDE[at..].find("## On a release image").expect("its end")];
+    let at = MACHINES.find("## Install it on another machine").expect("the import section");
+    let section =
+        &MACHINES[at..at + MACHINES[at..].find("## On a release image").expect("its end")];
     for f in [program("hello"), trailer("hello"), receipt("hello"), listing("hello")] {
         let name = f.strip_prefix("out/").expect("under out/");
         assert!(section.contains(&format!("`{name}`")), "{name}");

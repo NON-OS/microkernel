@@ -7,7 +7,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 - NONOS forgets by default. Unless it was installed to a disk, everything you make lives in memory and is gone at power off. Even an installed system keeps only some things; [Files](files.md) lists them.
 - Apps are [capsules](../overview/glossary-boot-root-record.md#capsule), each with its own short list of capabilities. A window that hangs cannot take the desktop with it: `Ctrl+Alt+Esc` always brings Processes forward, where you can end it.
 - The browser, Music downloads and the `curl` of the Terminal and `git` leave through the default network chosen at setup or in Settings: the Nym mixnet, Tor, or Direct. A route that cannot carry a request fails it and never falls back to another. Two things do not simply follow it: the wallet never goes direct, and Qwen model and Linux package downloads take Tor unless you ask for one model download to go direct. [Privacy networks](privacy-network.md) has the whole table.
-- The power key, or Power Off in the desktop menu, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot)).
+- The power key, or Power Off in the desktop menu, asks `Power off and wipe memory?` and then turns the machine off after wiping memory. Holding the power button four seconds still forces it off, and that skips the shutdown wipe ([Device secrets and keys](../security/device-secrets-and-keys-storage.md#wiped-at-shutdown-and-reboot)).
 
 ## The pages
 
