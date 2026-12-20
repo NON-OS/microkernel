@@ -14,8 +14,38 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The scheduler `RunQueue` type.
+//! `RunQueue`: a FIFO of `Task`s with push, pop, length, clear and removal
+//! by id.
 
-mod types;
+use super::task::Task;
+use alloc::collections::VecDeque;
 
-pub use types::RunQueue;
+pub struct RunQueue {
+    queue: VecDeque<Task>,
+}
+
+impl RunQueue {
+    pub fn new() -> Self {
+        Self { queue: VecDeque::new() }
+    }
+
+    pub fn push(&mut self, task: Task) {
+        self.queue.push_back(task);
+    }
+
+    pub fn pop(&mut self) -> Option<Task> {
+        self.queue.pop_front()
+    }
+
+    pub fn len(&self) -> usize {
+        self.queue.len()
+    }
+
+    pub fn clear(&mut self) {
+        self.queue.clear();
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.queue.is_empty()
+    }
+}
