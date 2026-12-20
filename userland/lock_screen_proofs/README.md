@@ -1,0 +1,43 @@
+# lock_screen_proofs
+
+The lock screen and the passphrase prompt drawn on the host through the desktop shell paint code. The shell is the one `demo_screen_proofs` mounts, named again here so both crates draw the same copy with the same shims ([`lib.rs:21`](src/lib.rs#L21 "desk")). The frame is painted by `paint_seen`, which builds the context with the shell constructor and paints the chrome ([`desk.rs:48`](../demo_screen_proofs/src/desk.rs#L48 "paint_seen")); the chrome draws the lock screen alone while it covers the canvas ([`chrome.rs:35`](../capsule_desktop_shell/src/render/chrome.rs#L35 "paint_screen")) and the prompt over everything else ([`chrome.rs:76`](../capsule_desktop_shell/src/render/chrome.rs#L76 "paint_prompt")). The flake runs it on x86_64 Linux only, where its text rounds as recorded ([`checks.nix:38`](../../tools/nix/checks.nix#L38 "lock")).
+
+## What it holds
+
+| File | Role |
+|---|---|
+| [`src/lib.rs`](src/lib.rs#L17 "demo_screen_proofs") | the shell, as `demo_screen_proofs` mounts it |
+| [`tests/screens/lock.rs`](tests/screens/lock.rs#L17 "locked") | seven states drawn on three canvases and checked |
+| [`tests/screens/main.rs`](tests/screens/main.rs#L22 "deflate") | the deflate, PNG, shot and golden files of `boot_screen_proofs` and `setup_screen_proofs`, mounted as they are |
+| `tests/goldens/` | 21 frames: 7 states at 1920x1080, 2560x1440 and 3840x2160 pixels |
+
+## What it proves
+
+| Property | State |
+|---|---|
+| The locked screen with an empty field matches its golden | [`lock.rs:78`](tests/screens/lock.rs#L78 "lock_01_locked") |
+| Seven characters typed show as seven dots | [`lock.rs:79`](tests/screens/lock.rs#L79 "lock_02_typing") |
+| The screen says it checks while the keyring answers | [`lock.rs:80`](tests/screens/lock.rs#L80 "lock_03_checking") |
+| Three wrong entries show the count and the wait | [`lock.rs:81`](tests/screens/lock.rs#L81 "lock_04_wrong_wait") |
+| A silent keyring is said and the screen stays locked | [`lock.rs:82`](tests/screens/lock.rs#L82 "lock_05_no_answer") |
+| The first passphrase being chosen, over the menubar | [`lock.rs:83`](tests/screens/lock.rs#L83 "lock_06_choose_first") |
+| The passphrase being changed asks for the current one | [`lock.rs:84`](tests/screens/lock.rs#L84 "lock_07_choose_change") |
+
+Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`lock.rs:97`](tests/screens/lock.rs#L97 "the scale")). All 21 frames are one test, because the scale is one setting for the process ([`lock.rs:106`](tests/screens/lock.rs#L106 "One test")).
+
+## Run it
+
+```sh
+cargo test --manifest-path userland/lock_screen_proofs/Cargo.toml
+```
+
+Run on 2026-12-20 on x86_64 Linux: 1 passed, 0 failed, in 14.9 s. Changing one word of the wrong-entry note put 2284 pixels of `lock_04_wrong_wait` off its golden and failed the test. `SETUP_GOLDEN=update` refreshes the frames, since the golden check is the one of `setup_screen_proofs` ([`main.rs:24`](tests/screens/main.rs#L24 "golden")).
+
+## Limits
+
+- The frames prove layout and rendering of fixed states only. No keyring is asked; each answer is handed to the lock state in the test ([`lock.rs:59`](tests/screens/lock.rs#L59 "answered")).
+- The clock is the fixed one of the `demo_screen_proofs` libc shim, 24 October 2026 10:00.
+- Where the chrome and the desk are both clear the wallpaper would show; the frame is black there ([`lock.rs:88`](tests/screens/lock.rs#L88 "black")).
+- The login capsule overlay, a flat ground and an accent bar, is not drawn here; `login_proofs` mounts it.
+- The 2560x1440 and 3840x2160 frames are the canvases of panels the compositor draws one canvas pixel per screen pixel on. A panel of 2560x1440 or more with no size in its EDID, as under QEMU, gets a canvas half as wide and tall ([`canvas_scale.rs:30`](../compositor/src/setup/canvas_scale.rs#L30 "scale_for")), so a booted 2160p shot there shows the 1920x1080 frame doubled.
+- The goldens hold on x86_64 only.
