@@ -47,6 +47,13 @@ pub fn manifest_line(cmd: &str, name: &str, r: Refused) -> String {
     alloc::format!("nonos dev {cmd}: {name}/app.manifest does not read{at}: {}", r.why.says())
 }
 
+/// The line for an app in folder `name` whose manifest names `named`: the
+/// program, its tags and its listing all go by one name, so build refuses
+/// it as publish would, before anything is made.
+pub fn misnamed(cmd: &str, name: &str, named: &str) -> String {
+    alloc::format!("nonos dev {cmd}: {name}/app.manifest names {named}; rename one")
+}
+
 /// The line for sources of `name` past what a build is given.
 pub fn too_large(name: &str) -> String {
     alloc::format!("nonos dev build: {name}/ holds more than a build is given (1 MiB)")
@@ -56,6 +63,9 @@ pub fn too_large(name: &str) -> String {
 /// sources by path in that folder, or the line that says why not.
 pub fn check_build(name: &str, text: &[u8], sources: &[(&str, &[u8])]) -> Result<Checked, String> {
     let manifest = parse(text).map_err(|r| manifest_line("build", name, r))?;
+    if manifest.name != name {
+        return Err(misnamed("build", name, &manifest.name));
+    }
     let ceiling = local_tag(&manifest).map_err(|past| {
         alloc::format!(
             "nonos dev build: {name} asks for {}, which this machine alone cannot tag; \

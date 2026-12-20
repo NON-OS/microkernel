@@ -73,6 +73,10 @@ fn each_refusal_is_its_own_line() {
         refused(OK, &[("../up", b"x")]),
         "nonos dev build: a file in hello/ has a name an archive cannot carry"
     );
+    assert_eq!(
+        refused("name: other\nlanguage: rust\nneeds: run\n", main),
+        "nonos dev build: hello/app.manifest names other; rename one"
+    );
     let exactly: &[(&str, &[u8])] = &[("blob", &big[1..])];
     assert!(check_build("hello", OK.as_bytes(), exactly).is_ok(), "1 MiB less one byte is given");
 }
