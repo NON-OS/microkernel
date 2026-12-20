@@ -30,8 +30,12 @@ extern crate alloc;
 
 mod dev;
 mod error;
+pub mod exfat;
 pub mod fat;
+mod fold;
+mod le;
 pub mod part;
 
+pub(crate) use dev::cached_bytes;
 pub use dev::{read_at, Sectors, SECTOR};
 pub use error::FsError;

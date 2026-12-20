@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Names on a FAT volume: the 8.3 short name with its case bits, the long
-//! name in UTF-16 pieces with the checksum that ties it to its short entry,
-//! and the comparison a path lookup makes, which ignores case as FAT does.
+//! name in UTF-16 pieces with the checksum that ties it to its short entry.
 
 use alloc::string::String;
 
@@ -60,8 +59,4 @@ pub(super) fn long(pieces: &[[u16; 13]]) -> Option<String> {
     let units = pieces.iter().flatten().copied().take_while(|&u| u != 0);
     let name: Result<String, _> = char::decode_utf16(units).collect();
     name.ok().filter(|n| !n.is_empty())
-}
-
-pub(super) fn same(a: &str, b: &str) -> bool {
-    a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase))
 }

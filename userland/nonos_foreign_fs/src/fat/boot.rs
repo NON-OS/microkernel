@@ -18,7 +18,7 @@
 //! bytes from the start of the volume. The width comes from the count of
 //! data clusters, as the specification says, never from the label text.
 
-use super::le::{u16_at, u32_at};
+use crate::le::{u16_at, u32_at};
 use crate::FsError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

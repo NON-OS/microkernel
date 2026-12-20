@@ -21,8 +21,8 @@
 
 use alloc::string::String;
 
-use super::le::{u16_at, u32_at};
 use super::name::{checksum, long, short};
+use crate::le::{u16_at, u32_at};
 
 const ATTR_LONG: u8 = 0x0F;
 const ATTR_LABEL: u8 = 0x08;
