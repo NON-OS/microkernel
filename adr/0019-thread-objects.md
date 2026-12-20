@@ -1,6 +1,6 @@
 # ADR 0019: threads as capability objects
 
-**Status:** proposed, 2026-12-20. Design only: this record changes no code. It fixes the Thread object and five calls of the target surface, `KTHC`, `KTSU`, `KTRS`, `KTPR` and `KEXT`, before they land.
+**Status:** accepted, 2026-12-20. Design only: this record changes no code. It fixes the Thread object and five calls of the target surface, `KTHC`, `KTSU`, `KTRS`, `KTPR` and `KEXT`, before they land.
 
 How to read it. A sentence about the tree as it stands cites the file and line it rests on. A sentence under a heading marked proposed describes code that does not exist.
 
