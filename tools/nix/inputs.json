@@ -971,8 +971,10 @@
    "userland/nonos_agentfeed",
    "userland/nonos_allowance",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_linux_policy",
@@ -1000,8 +1002,11 @@
   "md": [
    "docs/using/build-an-app.md",
    "userland/agent_forge_proofs/README.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -2498,8 +2503,10 @@
    "userland/market_proto",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
@@ -2529,8 +2536,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": [
    "nonos-data/trust/COMMIT"
@@ -4557,8 +4567,10 @@
    "userland/marketplace_abi",
    "userland/nonos_allowance",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_dev_listing",
    "userland/nonos_devkey",
    "userland/nonos_ed25519",
@@ -4579,8 +4591,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -6030,6 +6045,7 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
@@ -7244,6 +7260,7 @@
   "md": [
    "docs/userland/linux-personality.md",
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
@@ -7395,6 +7412,7 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
@@ -9467,13 +9485,6 @@
    "userland/nonos_blk_wire/src/limits.rs",
    "userland/nonos_blk_wire/src/ops.rs",
    "userland/nonos_dev/src/words.rs",
-   "userland/nonos_dev/templates/c",
-   "userland/nonos_dev/templates/go",
-   "userland/nonos_dev/templates/python",
-   "userland/nonos_dev/templates/rust/Cargo.toml",
-   "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml",
-   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_linux_policy/Cargo.toml",
    "userland/nonos_linux_policy/build",
    "userland/nonos_linux_policy/build.rs",
@@ -10107,6 +10118,7 @@
   "md": [
    "docs/userland/linux-personality.md",
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
@@ -10322,8 +10334,10 @@
    "userland/market_proto",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_eth_rpc",
    "userland/nonos_eventlog",
@@ -10367,8 +10381,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": [
    "nonos-data/market/index.bin"
@@ -11026,8 +11043,10 @@
    "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
    "userland/capsule_terminal/src/command/builtin/dev/run.rs",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_receipt",
@@ -11040,8 +11059,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -11077,8 +11099,10 @@
    "userland/capsule_terminal/src/command/builtin/dev/run.rs",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_dev_listing",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
@@ -11093,8 +11117,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -11140,8 +11167,10 @@
    "userland/capsule_terminal/src/command/builtin/dev/run.rs",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_dev_listing",
    "userland/nonos_dev_release_check",
    "userland/nonos_dev_root",
@@ -11158,8 +11187,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -11771,8 +11803,10 @@
    "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
    "userland/capsule_terminal/src/command/builtin/dev/run.rs",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_receipt",
@@ -11786,8 +11820,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": []
  },
@@ -14139,8 +14176,10 @@
    "userland/market_proto",
    "userland/marketplace_abi",
    "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
@@ -14174,8 +14213,11 @@
   ],
   "md": [
    "docs/using/build-an-app.md",
+   "userland/nonos_dev/README.md",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
    "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml"
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev/templates/rust/src"
   ],
   "signed": [
    "nonos-data/trust/COMMIT"
@@ -14321,13 +14363,6 @@
    "userland/capsule_terminal/src/term",
    "userland/inflate",
    "userland/libc",
-   "userland/nonos_dev/templates/c",
-   "userland/nonos_dev/templates/go",
-   "userland/nonos_dev/templates/python",
-   "userland/nonos_dev/templates/rust/Cargo.toml",
-   "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml",
-   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_git",
    "userland/nonos_shell/src/flags",
    "userland/nonos_user_agent",
@@ -14378,13 +14413,6 @@
    "userland/capsule_text_editor/src/editor/goto_line.rs",
    "userland/capsule_text_editor/src/editor/quick_open.rs",
    "userland/libc",
-   "userland/nonos_dev/templates/c",
-   "userland/nonos_dev/templates/go",
-   "userland/nonos_dev/templates/python",
-   "userland/nonos_dev/templates/rust/Cargo.toml",
-   "userland/nonos_dev/templates/rust/app.manifest",
-   "userland/nonos_dev/templates/rust/cargo-config.toml",
-   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_git",
    "userland/nonos_gitcred",
    "userland/nonos_route_link/src/direct_only.rs",

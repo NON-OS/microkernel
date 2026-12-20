@@ -33,7 +33,7 @@ The Terminal command has six subcommands ([`userland/capsule_terminal/src/comman
 
 | Command | What it does | Code |
 |---|---|---|
-| `nonos dev new NAME LANGUAGE` | a new app in folder NAME from the template of rust, c, go or python; a name the manifest refuses writes nothing, and an existing folder is left alone | [new](../../../userland/capsule_terminal/src/command/builtin/dev/new.rs#L31 "new") |
+| `nonos dev new NAME LANGUAGE` | a new app in folder NAME from the template of rust, c, go or python; a name the manifest refuses writes nothing, and an existing folder is left alone | [new](../../../userland/capsule_terminal/src/command/builtin/dev/new.rs#L30 "new") |
 | `nonos dev build NAME` | reads the manifest, holds it to what this machine alone can tag, packs the sources as one archive and runs the build for its language | [plan](../../../userland/capsule_terminal/src/command/builtin/dev/build.rs#L41 "plan") |
 | `nonos dev run NAME [ARGS...]` | starts what the build made | [`userland/capsule_terminal/src/command/builtin/dev/start.rs:52`](../../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L52 "start") |
 | `nonos dev grant NAME PHRASE` | asks for one capability the manifest may ask for; the kernel writes a code to the console, which the Terminal cannot read | [grant](../../../userland/capsule_terminal/src/command/builtin/dev/grant.rs#L33 "grant") |

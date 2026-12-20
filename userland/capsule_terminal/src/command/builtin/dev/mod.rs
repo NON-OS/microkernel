@@ -46,7 +46,6 @@ mod run;
 mod sources;
 mod start;
 mod start_release;
-mod templates;
 
 pub use build::plan as build_plan;
 pub use imported::{checked_home, imported_home};

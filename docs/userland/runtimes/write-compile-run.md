@@ -40,7 +40,7 @@ flowchart LR
 
 ### 1. Write
 
-On the booted image, `nonos dev new hello c` makes a folder with `main.c` and `app.manifest` from the C template ([`templates.rs:39`](../../../userland/capsule_terminal/src/command/builtin/dev/templates.rs#L39 "C")). Open a file in the Editor with Ctrl+O and save it with Ctrl+S; a file that never had a path goes through Save As ([`on_ctrl.rs:52`](../../../userland/capsule_text_editor/src/editor/on_ctrl.rs#L52 "PromptOp::Save")). A saved file stays in RAM and is gone at power off ([`README.md:78`](../../../userland/capsule_text_editor/README.md#L78 "persist")). The example is the first program cc-test compiles, [`hello.c:7-13`](../../../userland/nonos_llvm/test/hello.c#L7-L13 "printf"):
+On the booted image, `nonos dev new hello c` makes a folder with `main.c` and `app.manifest` from the C template ([`template.rs:44`](../../../userland/nonos_dev/src/template.rs#L44 "C")). Open a file in the Editor with Ctrl+O and save it with Ctrl+S; a file that never had a path goes through Save As ([`on_ctrl.rs:52`](../../../userland/capsule_text_editor/src/editor/on_ctrl.rs#L52 "PromptOp::Save")). A saved file stays in RAM and is gone at power off ([`README.md:78`](../../../userland/capsule_text_editor/README.md#L78 "persist")). The example is the first program cc-test compiles, [`hello.c:7-13`](../../../userland/nonos_llvm/test/hello.c#L7-L13 "printf"):
 
 ```c
 #include <stdio.h>
