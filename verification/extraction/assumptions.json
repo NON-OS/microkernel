@@ -37671,6 +37671,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.PointDecodeComplete.ge_unpack_complete",
+  "file": "NonosExtraction/PointDecodeCompleteRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.PointDecodeComplete.root_cases",
+  "file": "NonosExtraction/PointDecodeCompleteRefinement.lean",
+  "area": "Point",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.PointDouble.ge_double_spec",
   "file": "NonosExtraction/PointDoubleRefinement.lean",
   "area": "Point",
