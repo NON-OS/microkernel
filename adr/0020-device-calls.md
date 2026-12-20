@@ -6,7 +6,7 @@ How to read it. A sentence about the tree as it stands cites the file and line i
 
 ## Context
 
-The device authority page keeps the mechanism of the broker in the kernel and moves its policy to devmgr: Device, IommuDomain, IrqHandler and PortRange objects, their rights and the order of revocation ([`docs/architecture/10-target-device-authority.md:43-51`](../docs/architecture/10-target-device-authority.md#L43-L51 "Revocation")). The surface page gives the eight calls their arguments ([`docs/architecture/08-target-syscall-surface.md:99-106`](../docs/architecture/08-target-syscall-surface.md#L99-L106 "irq_ack")). This record fixes, call by call, the right each needs and what it refuses, so the first unit can land on the broker as it is.
+The device authority page keeps the mechanism of the broker in the kernel and moves its policy to devmgr: Device, IommuDomain, IrqHandler and PortRange objects, their rights and the order of revocation ([`docs/architecture/10-target-device-authority.md:43-51`](../docs/architecture/10-target-device-authority.md#L43-L51 "Revocation")). The surface page gives the eight calls their arguments ([`docs/architecture/08-target-syscall-surface-calls.md:99-106`](../docs/architecture/08-target-syscall-surface-calls.md#L99-L106 "irq_ack")). This record fixes, call by call, the right each needs and what it refuses, so the first unit can land on the broker as it is.
 
 ## What the code does today
 

@@ -57,7 +57,7 @@ The host is driven as SDHCI 3.0 or 4.x and the card as JEDEC eMMC 5.1 ([`userlan
 
 ## USB card readers
 
-A USB card reader is a USB mass-storage device, and the one way to read an SD card in this release. `driver.usb_msc0` serves the first logical unit that has a card in it ([`userland/capsule_driver_usb_msc/src/disk/lun.rs:31-40`](../../../userland/capsule_driver_usb_msc/src/disk/lun.rs#L31-L40 "max_lun"), `max_lun`). An empty slot that is not the last unit of the reader is given up at once rather than waited on ([`userland/capsule_driver_usb_msc/src/disk/ready.rs:54-61`](../../../userland/capsule_driver_usb_msc/src/disk/ready.rs#L54-L61 "unit_ready"), `unit_ready`). Plug the reader into a port of the machine, not a hub; see [USB mass storage](usb-mass-storage.md).
+A USB card reader is a USB mass-storage device, and the one way to read an SD card in this release. `driver.usb_msc0` serves the first logical unit that has a card in it ([`userland/capsule_driver_usb_msc/src/disk/lun.rs:31-40`](../../../userland/capsule_driver_usb_msc/src/disk/lun.rs#L31-L40 "max_lun"), `max_lun`). An empty slot that is not the last unit of the reader is given up at once rather than waited on ([`userland/capsule_driver_usb_msc/src/disk/ready.rs:54-61`](../../../userland/capsule_driver_usb_msc/src/disk/ready.rs#L54-L61 "unit_ready"), `test_ready`). Plug the reader into a port of the machine, not a hub; see [USB mass storage](usb-mass-storage.md).
 
 ## Realtek PCIe card readers
 

@@ -92,7 +92,7 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 
 ## Another profile
 
-`nonos.toml` picks the [build profile](../overview/glossary-boot-root-record.md#build-profile), and `standard` is the default (`profile`, `nonos.toml:17`). Name another one for a single build without editing the file:
+`nonos.toml` picks the [build profile](../overview/glossary-boot-root-record.md#build-profile), and `standard` is the default (`profile`, [`nonos.toml:20`](../../nonos.toml#L20 "profile")). Name another one for a single build without editing the file:
 
 ```
 make PROFILE=hardened

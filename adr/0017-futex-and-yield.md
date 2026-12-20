@@ -6,7 +6,7 @@ How to read it. A sentence about the tree as it stands cites the file and line i
 
 ## Context
 
-The target surface keeps a futex and a yield beside the object calls ([`docs/architecture/08-target-syscall-surface.md:86`](../docs/architecture/08-target-syscall-surface.md#L86 "KYLD"), [`:92-93`](../docs/architecture/08-target-syscall-surface.md#L92-L93 "futex_wait")). They name no object but the address space of the caller, so they need no capability; what they need is one timeout convention with the other target calls, and a meaning for `yield_to` before Thread objects exist.
+The target surface keeps a futex and a yield beside the object calls ([`docs/architecture/08-target-syscall-surface-calls.md:86`](../docs/architecture/08-target-syscall-surface-calls.md#L86 "KYLD"), [`:92-93`](../docs/architecture/08-target-syscall-surface-calls.md#L92-L93 "futex_wait")). They name no object but the address space of the caller, so they need no capability; what they need is one timeout convention with the other target calls, and a meaning for `yield_to` before Thread objects exist.
 
 ## What the code does today
 

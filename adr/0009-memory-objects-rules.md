@@ -15,7 +15,7 @@ The root capability `KMEM` and `KASN` return holds every right of its kind, as `
 
 ## Permissions
 
-`perms` of `KMAP` and `KPRT` is bit 0 read, bit 1 write, bit 2 execute, as the loader page fixes ([`docs/architecture/migration/elf-loading.md:80`](../docs/architecture/migration/elf-loading.md#L80 "perms")). Any other bit set, write with execute, or no bit set is EINVAL.
+`perms` of `KMAP` and `KPRT` is bit 0 read, bit 1 write, bit 2 execute, as the loader page fixes ([`docs/architecture/migration/elf-loading-design.md:39`](../docs/architecture/migration/elf-loading-design.md#L39 "perms")). Any other bit set, write with execute, or no bit set is EINVAL.
 
 ## The mapping record
 
@@ -30,7 +30,7 @@ A mapping is one row: the address space, the first virtual page, the page count,
 
 1. `KMAP` with write needs `MapWrite` on the object capability and an unsealed object.
 2. `KMAP` with execute needs a sealed object. With read alone it needs `Map`.
-3. `KPRT` never adds execute to a row of an unsealed object and never adds write to a row of a sealed one. On an address space that has started it only removes permissions, unless the caller holds the space of its own process, as the surface page says ([`docs/architecture/08-target-syscall-surface.md:68`](../docs/architecture/08-target-syscall-surface.md#L68 "as_protect")).
+3. `KPRT` never adds execute to a row of an unsealed object and never adds write to a row of a sealed one. On an address space that has started it only removes permissions, unless the caller holds the space of its own process, as the surface page says ([`docs/architecture/08-target-syscall-surface-calls.md:68`](../docs/architecture/08-target-syscall-surface-calls.md#L68 "as_protect")).
 4. The paging manager keeps its own refusal ([`src/memory/paging/manager/protection/update.rs:37-39`](../src/memory/paging/manager/protection/update.rs#L37-L39 "is_wx_violation")), so a leaf with both bits is refused twice over.
 
 Together these hold the invariant the proofs state: for every frame, if any row maps it to run, no row maps it to write.

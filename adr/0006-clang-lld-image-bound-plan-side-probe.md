@@ -62,7 +62,7 @@ Not taken: a raw trap in cc-test, an `own` verdict
 the two functions in `libc.a`, where every program built on the machine
 could link them; `__nonos_syscall`, which answers ENOSYS to every number
 that is not Linux
-([`sys.c:710`](../userland/nonos_musl/overlay/src/nonos/sys.c#L710 "ENOSYS"));
+([`sys.c:744`](../userland/nonos_musl/overlay/src/nonos/sys.c#L744 "ENOSYS"));
 `--traps`, which holds names, not instructions.
 
 No new capability: the kernel is the boundary, not the native rule. Any

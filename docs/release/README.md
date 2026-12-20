@@ -28,8 +28,8 @@ flowchart LR
 
 The text a tagged release shows on its download page is
 [`.github/RELEASE_NOTES.md`](../../.github/RELEASE_NOTES.md), which the publish job reads as the
-release body ([`release.yml:138`](../../.github/workflows/release.yml#L138 "body_path")) and marks
-a pre-release ([`release.yml:137`](../../.github/workflows/release.yml#L137 "prerelease")).
+release body ([`release.yml:145`](../../.github/workflows/release.yml#L145 "body_path")) and marks
+a pre-release ([`release.yml:144`](../../.github/workflows/release.yml#L144 "prerelease")).
 
 ## Releases
 

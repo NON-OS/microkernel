@@ -89,8 +89,8 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 ## Limits
 
 - No NØNOS boot of the M5 is filed. Every row above but A-4, A-5 and A-14 is open, and those three are built, not gated ([`m5.md:12`](../release/0.9.4/m5.md#094-rows-nønos-native-on-the-apple-m5 "A-4")).
-- QEMU models no caches, so the cleaning around the MMU and before the kernel entry is not proven by these checks ([`nonos-apple-stage1/README.md:160`](../../nonos-apple-stage1/README.md#L160 "caches")).
-- No floor rises with each boot: the stage refuses a kernel below its compiled floor only ([`nonos-apple-stage1/README.md:118`](../../nonos-apple-stage1/README.md#L118 "APPLE_ROLLBACK_FLOOR")).
+- QEMU models no caches, so the cleaning around the MMU and before the kernel entry is not proven by these checks ([`nonos-apple-stage1/docs/checks.md:52`](../../nonos-apple-stage1/docs/checks.md#L52 "QEMU models no caches")).
+- No floor rises with each boot: the stage refuses a kernel below its compiled floor only ([`nonos-apple-stage1/docs/checks.md:8`](../../nonos-apple-stage1/docs/checks.md#L8 "APPLE_ROLLBACK_FLOOR")).
 - Storage (ANS), USB-C, Wi-Fi, Bluetooth and the display coprocessor have no driver ([support.md](support.md)).
 
 ## Check it yourself

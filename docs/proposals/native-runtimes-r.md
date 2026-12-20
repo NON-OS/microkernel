@@ -75,7 +75,7 @@ that is the one new compile of LLVM code in R1.
 |---|---|---|
 | the base packages with native code (`stats`, `utils`, `methods`, `graphics`, `grDevices`, `grid`, `splines`, `tools`) and the modules `lapack` and `internet` | R loads each with `dlopen` (`unix/dynload.c` of the `src` tree of the release); the static C library has none | `dynload.c` of the new `nonos_r` directory of `userland` replaces that file: a table from the name of each package and module to its `R_init_` function, all linked into the one program |
 | `libcurl` with https, which configure requires (line 53828 of `configure`) | built as a static library over the OpenSSL of the CPython recipe | `r-test` holds no network capability, so no case reaches it |
-| `parallel::mcfork`, `system()`, `pipe()` | `fork` is ENOSYS; `system` and `popen` start `/bin/sh -c`, which on a development image runs only Terminal builtins ([`userland/nonos_musl/README.md:79`](../../userland/nonos_musl/README.md#L79 "popen, system")) | a file that starts a program is a skip with that reason |
+| `parallel::mcfork`, `system()`, `pipe()` | `fork` is ENOSYS; `system` and `popen` start `/bin/sh -c`, which on a development image runs only Terminal builtins ([`userland/nonos_musl/docs/mapping.md:43`](../../userland/nonos_musl/docs/mapping.md#L43 "popen, system")) | a file that starts a program is a skip with that reason |
 | `Rscript` | it `execv`s `R`, and exec in place is ENOSYS | `r-test` embeds R, one case a process; `Rscript` is not carried |
 | the library of R (`R_HOME/library`) | larger than a program may be | one pack in the store, as java-test carries its image |
 | threads, OpenMP | R runs one thread | built with `--disable-openmp` |

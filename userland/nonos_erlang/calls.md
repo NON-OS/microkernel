@@ -4,7 +4,7 @@ How the emulator of [`README.md`](README.md) is answered on NONOS: the
 emulator is C over the C library, and the beam code it runs reaches the
 machine only through the emulator, so every request goes through a C
 library function and from there through `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:731`](../nonos_musl/overlay/src/nonos/sys.c#L731 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:756`](../nonos_musl/overlay/src/nonos/sys.c#L756 "__nonos_syscall")),
 which answers it from NONOS calls and services or refuses it with a fixed
 errno. Nothing on this page comes from a booted run. The call probe of
 `userland/nonos_lua/test/probe.sh` does not run the emulator: the stock
@@ -16,11 +16,11 @@ refuses as the NONOS C library does.
 | Part of the emulator | On NONOS |
 |---|---|
 | the schedulers, the dirty schedulers, the async and aux threads | pthreads of the C library (`erts/lib_src/pthread/ethread.c` of the release), which the C library starts with MkThreadSpawn ([`overlay/src/thread/clone.c:18`](../nonos_musl/overlay/src/thread/clone.c#L18 "__clone")) |
-| the count of schedulers | `sysconf(_SC_NPROCESSORS_ONLN)` and `sched_getaffinity`, which the C library answers from the CPU count of MkProcStat ([`sys.c:708`](../nonos_musl/overlay/src/nonos/sys.c#L708 "SYS_sched_getaffinity")) |
-| locks, condition variables, `ethr_event` | the futex of the C library ([`sys.c:662`](../nonos_musl/overlay/src/nonos/sys.c#L662 "SYS_futex")) and the atomic instructions of the machine; `erlang-test` asks no scheduler to spin while it waits (`+sbwt none`, `suite/runner.c`) |
-| monotonic and system time, timers | `clock_gettime` ([`sys.c:633`](../nonos_musl/overlay/src/nonos/sys.c#L633 "SYS_clock_gettime")), at millisecond resolution; the CPU-time clocks are answered to the nanosecond from the time the kernel keeps ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_cpu_clock")), but `config.nonos` still answers `clock_gettime_cpu_time=no`, written when they were EINVAL, and the runtime has not been built again without it |
-| the carriers of the allocators | anonymous `mmap` and `munmap` ([`sys.c:627`](../nonos_musl/overlay/src/nonos/sys.c#L627 "SYS_mmap")); NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs`), so the 1 GiB the literal area reserves by default would take 1 GiB of memory: `erlang-test` reserves 64 MiB (`+MIscs 64`, `suite/runner.c`) |
-| the alternate signal stack | `sigaltstack` ([`sys.c:682`](../nonos_musl/overlay/src/nonos/sys.c#L682 "SYS_sigaltstack")); `config.nonos` answers `linux_usable_sigaltstack=yes` |
+| the count of schedulers | `sysconf(_SC_NPROCESSORS_ONLN)` and `sched_getaffinity`, which the C library answers from the CPU count of MkProcStat ([`sys.c:733`](../nonos_musl/overlay/src/nonos/sys.c#L733 "SYS_sched_getaffinity")) |
+| locks, condition variables, `ethr_event` | the futex of the C library ([`sys.c:687`](../nonos_musl/overlay/src/nonos/sys.c#L687 "SYS_futex")) and the atomic instructions of the machine; `erlang-test` asks no scheduler to spin while it waits (`+sbwt none`, `suite/runner.c`) |
+| monotonic and system time, timers | `clock_gettime` ([`sys.c:658`](../nonos_musl/overlay/src/nonos/sys.c#L658 "SYS_clock_gettime")), at millisecond resolution; the CPU-time clocks are answered to the nanosecond from the time the kernel keeps ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_cpu_clock")), but `config.nonos` still answers `clock_gettime_cpu_time=no`, written when they were EINVAL, and the runtime has not been built again without it |
+| the carriers of the allocators | anonymous `mmap` and `munmap` ([`sys.c:652`](../nonos_musl/overlay/src/nonos/sys.c#L652 "SYS_mmap")); NONOS maps every page of a range at once, `PROT_NONE` as well (`src/syscall/microkernel/memory/mmap.rs`), so the 1 GiB the literal area reserves by default would take 1 GiB of memory: `erlang-test` reserves 64 MiB (`+MIscs 64`, `suite/runner.c`) |
+| the alternate signal stack | `sigaltstack` ([`sys.c:707`](../nonos_musl/overlay/src/nonos/sys.c#L707 "SYS_sigaltstack")); `config.nonos` answers `linux_usable_sigaltstack=yes` |
 
 ## Input, output and the network
 
@@ -37,11 +37,11 @@ refuses as the NONOS C library does.
 
 | Part of the emulator | On NONOS |
 |---|---|
-| the forker, which starts `erl_child_setup` at boot | `fork` is ENOSYS ([`sys.c:712`](../nonos_musl/overlay/src/nonos/sys.c#L712 "SYS_fork")); with `forker.patch` the emulator keeps that errno and goes on, where the release would end with "erl_child_setup closed" |
+| the forker, which starts `erl_child_setup` at boot | `fork` is ENOSYS ([`sys.c:738`](../nonos_musl/overlay/src/nonos/sys.c#L738 "SYS_fork")); with `forker.patch` the emulator keeps that errno and goes on, where the release would end with "erl_child_setup closed" |
 | `open_port({spawn, ...})`, `open_port({spawn_executable, ...})` | `{error, enosys}` from the errno the forker kept (`forker.patch`, `spawn_start`) |
 | `os:cmd` | `error:badarg` with the cause `{open_port, enosys}` |
 | `erl_ddll`, `erlang:load_nif` of a file | the static C library has no dynamic loader: `dlopen` fails with "Dynamic loading not supported" and makes no call, so `{error, ...}` (`test/refused.expected`) |
-| `halt`, `init:stop` | `exit_group` ([`sys.c:613`](../nonos_musl/overlay/src/nonos/sys.c#L613 "SYS_exit_group")) |
+| `halt`, `init:stop` | `exit_group` ([`sys.c:638`](../nonos_musl/overlay/src/nonos/sys.c#L638 "SYS_exit_group")) |
 
 `test/run.sh` runs `test/refused.erl` on the Erlang of `host.sh` with
 `fork` and `vfork` answered ENOSYS (`strace -e inject`), as the NONOS C

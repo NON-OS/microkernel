@@ -20,7 +20,7 @@ authPolicy = H( H(0^32 || TPM_CC_PolicyAuthorize || name(release key)) || FLOOR_
 FLOOR_REF  = "NONOS-ROLLBACK-FLOOR-v1"
 ```
 
-(`auth_policy` in `nonos-bootloader/src/security/tpm_nv/policy_digest.rs`). The release key is the device policy key, P-256, compiled into the loader from `NONOS_DEVICE_POLICY_PUBKEY` (`nonos-bootloader/build.rs`, `stage_floor_policy_key`; `nonos-bootloader/src/security/tpm_nv/policy_key.rs`). A write succeeds only in a policy session that reaches a digest the release key signed. The release signs one approved policy per command and per PCR 4 value:
+(`auth_policy` in `nonos-bootloader/src/security/tpm_nv/policy_digest.rs`). The release key is the device policy key, P-256, compiled into the loader from `NONOS_DEVICE_POLICY_PUBKEY` (`nonos-bootloader/build.rs`, `stage_device_policy_key`; `nonos-bootloader/src/security/tpm_nv/policy_key.rs`). A write succeeds only in a policy session that reaches a digest the release key signed. The release signs one approved policy per command and per PCR 4 value:
 
 ```
 approved = H( H(0^32 || TPM_CC_PolicyCommandCode || cc) || TPM_CC_PolicyPCR || sel(PCR 4) || H(PCR 4) )

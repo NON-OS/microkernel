@@ -35,6 +35,6 @@ The surface registry is budgeted at 0 lines in the target ([`docs/architecture/1
 
 1. The page limits: 16,384 and 262,144 pages are proposals, measured against nothing yet. A count of the frames each capsule maps on a booted image would set them.
 2. `MAPPINGS`, the bound on rows: 16,384 is a proposal of the same kind.
-3. `KNEW` has no row in the table of the surface page ([`docs/architecture/08-target-syscall-surface.md:39`](../docs/architecture/08-target-syscall-surface.md#L39 "KNEW")). Either the table gains it or `KMEM` and `KASN` stay separate calls and `KNEW` keeps endpoints and notifications; this record assumes the second.
+3. `KNEW` has no row in the table of the surface page ([`docs/architecture/08-target-syscall-surface-calls.md:39`](../docs/architecture/08-target-syscall-surface-calls.md#L39 "KNEW")). Either the table gains it or `KMEM` and `KASN` stay separate calls and `KNEW` keeps endpoints and notifications; this record assumes the second.
 4. ASID exhaustion: whether `KASN` refuses or the space waits for an ASID at start.
 5. How long the memory calls of today run beside these, open on the decisions page ([`docs/architecture/15-decisions.md:34`](../docs/architecture/15-decisions.md#L34 "coexist")).

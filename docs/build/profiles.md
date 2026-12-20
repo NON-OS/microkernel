@@ -38,21 +38,21 @@ Not tested in this release.
 
 `capsule-serial-debug` lets service capsules write to the [serial console](../overview/glossary-rollback-index.md#serial-console), which no release image allows: `standard`, `hardened` and `airgapped` take it out, and only `qemu`, `dev`, `selftest`, `gauntlet`, `records` and a profile development twin keep it (`debugFeatures`, [`tools/nix/config.nix:76-78`](../../tools/nix/config.nix#L76-L78 "debugFeatures")). The network features the airgapped profile removes are everything that reaches a network: the drivers, the stack, and the programs whose only job is to go online, such as the browser, the market and the model fetcher (`networkFeatures`, [`tools/nix/config.nix:50-63`](../../tools/nix/config.nix#L50-L63 "networkFeatures")).
 
-The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, `tools/nix/image.nix:161-162`); the refusal itself is in the loader verification code and is not checked on this page.
+The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, [`tools/nix/image.nix:284`](../../tools/nix/image.nix#L284 "cargo")); the refusal itself is in the loader verification code and is not checked on this page.
 
 ## The keys of `nonos.toml`
 
 | key | default | what it does |
 |---|---|---|
-| `profile` | `standard` | the kind of image (`profile`, `nonos.toml:17`) |
+| `profile` | `standard` | the kind of image (`profile`, [`nonos.toml:20`](../../nonos.toml#L20 "profile")) |
 | `dev` | `false` | builds the profile development twin, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, [`tools/nix/config.nix:247-251`](../../tools/nix/config.nix#L247-L251 "false")) |
-| `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, `nonos.toml:19-20`) |
+| `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, [`nonos.toml:22-23`](../../nonos.toml#L22-L23 "smp")) |
 | `install` | `true` | keeps first-boot setup and the installer; `false` takes both out (`install`, `nonos.toml:22-25`) |
-| `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, `nonos.toml:27-29`) |
-| `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, `nonos.toml:31-32`) |
-| `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, `nonos.toml:34-36`) |
+| `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, [`nonos.toml:30-32`](../../nonos.toml#L30-L32 "rollback_index")) |
+| `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, [`nonos.toml:34-35`](../../nonos.toml#L34-L35 "features")) |
+| `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, [`nonos.toml:37-39`](../../nonos.toml#L37-L39 "loader")) |
 | `linux_packages` | empty | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from (`linux_packages`, `nonos.toml:38-44`) |
-| `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample films (`store`, `nonos.toml:46-49`) |
+| `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample films (`store`, [`nonos.toml:62-65`](../../nonos.toml#L62-L65 "store")) |
 
 The defaults live in the flake as well, and a key the flake does not know fails the evaluation (`defaults`, [`tools/nix/config.nix:232-246`](../../tools/nix/config.nix#L232-L246 "defaults")).
 
