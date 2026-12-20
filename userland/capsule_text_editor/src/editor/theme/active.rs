@@ -21,6 +21,7 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 use nonos_toolkit::theme::roles;
 
 use super::fields::Theme;
+use super::held::held;
 use super::named::{NAMES, THEMES};
 use super::system::from_roles;
 
@@ -39,7 +40,7 @@ static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 pub fn active() -> Theme {
     match ACTIVE.load(Ordering::Relaxed) % CHOICES {
         0 => from_roles(&roles()),
-        n => THEMES[n - 1],
+        n => held(THEMES[n - 1]),
     }
 }
 
