@@ -31,9 +31,9 @@ pub fn run(state: &mut State, index: usize) -> EventOutcome {
     match action {
         SelAction::Move => yank(state, true),
         SelAction::Duplicate => duplicate(state),
-        SelAction::Tag => return start_prompt(state, PromptKind::Tag, b"tag: "),
+        SelAction::Tag => return start_prompt(state, PromptKind::Tag, b"Tag"),
         SelAction::Delete => {
-            return start_prompt(state, PromptKind::Delete, b"delete? type y + Enter: ")
+            return start_prompt(state, PromptKind::Delete, b"Type y and press Enter to delete")
         }
         SelAction::Clear => {
             clear(state);

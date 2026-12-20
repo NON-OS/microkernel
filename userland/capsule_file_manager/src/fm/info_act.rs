@@ -50,7 +50,7 @@ pub fn run_info(state: &mut State, t: Target) -> EventOutcome {
             };
             remove_tag(state, name.as_str())
         }
-        Target::AddTag => start_prompt(state, PromptKind::Tag, b"tag: "),
+        Target::AddTag => start_prompt(state, PromptKind::Tag, b"Tag"),
         Target::Perms => {
             toggle_readonly(state);
             EventOutcome::Repaint
@@ -67,9 +67,9 @@ pub fn run_quick(state: &mut State, action: Quick) -> EventOutcome {
         Quick::Copy => yank(state, false),
         Quick::Duplicate => duplicate(state),
         Quick::Pin => toggle_favorite(state),
-        Quick::Tag => return start_prompt(state, PromptKind::Tag, b"tag: "),
+        Quick::Tag => return start_prompt(state, PromptKind::Tag, b"Tag"),
         Quick::Delete => {
-            return start_prompt(state, PromptKind::Delete, b"delete? type y + Enter: ")
+            return start_prompt(state, PromptKind::Delete, b"Type y and press Enter to delete")
         }
     }
     EventOutcome::Repaint

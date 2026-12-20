@@ -50,7 +50,7 @@ pub fn on_head(state: &mut State, hit: HeadHit) -> EventOutcome {
             state.hits.clear();
         }
         HeadHit::Undo => return undo(state),
-        HeadHit::New => return start_prompt(state, PromptKind::NewFile, b"new file: "),
+        HeadHit::New => return start_prompt(state, PromptKind::NewFile, b"New file name"),
         HeadHit::NavBack => return open_parent(state),
         HeadHit::NavFwd => return open_forward(state),
     }
