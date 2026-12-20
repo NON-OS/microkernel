@@ -11,3 +11,4 @@ stated.
 - [The halmos checks of the compiled bytecode](verification-halmos.md)
 - [The checks under the integer solver](verification-solver.md)
 - [The Lean theorems](verification-lean.md)
+- [The three-staker slash check, which has no solver pass](verification-slash-three.md)

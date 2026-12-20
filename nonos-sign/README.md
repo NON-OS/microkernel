@@ -38,6 +38,11 @@ Plain cargo. `cargo build --release --bin capsule-sign` produces the
 tool; the workspace tests cover encode and decode round-trips, the
 signature chain, and refusal paths.
 
+## Parts
+
+- [Wire formats](docs/wire-formats.md): the three binary schemas of the trust chain
+- [Verification](docs/verification.md): the one chain, as the host, CI and the kernel spawn gate run it
+
 ## License
 
 AGPL-3.0, like the rest of NONOS.

@@ -70,6 +70,8 @@ whole-system model, which the extracted core refines, is in
 [`formal/proof-targets.md`](../formal/proof-targets.md).
 
 - [The extraction](extraction/README.md): the pipeline, its pins and its scope.
+- [The verification map](MAP.md), [binding the proof corpus into the boot attestation](design/stark-lean-binding.md)
+  and [the paper](research/nonos-verification.md) on the layered refinement.
 - The hand-written extraction crates each have a README, and the generated
   families [`module`](extraction/module/README.md), [`tree`](extraction/tree/README.md)
   and [`sweep`](extraction/sweep/README.md) list which refinement module proves

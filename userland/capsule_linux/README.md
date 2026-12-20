@@ -42,6 +42,8 @@ and returns `ENOSYS`. Guest memory is read and written with `mk_peer_read` and
 - [Network: family-local sockets and routed streams](docs/network.md)
 - [Wayland, and installing a shipped Qwen tier](docs/wayland.md)
 - [State and privacy, and what a guest can make this capsule hold](docs/state.md)
+- Design notes: [how an install reaches a mirror](design/install-network.md),
+  [package trust anchors](design/package-trust.md) and [the socket model](design/socket-model.md)
 
 ## Build and test
 

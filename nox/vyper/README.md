@@ -92,14 +92,15 @@ The Lean specification builds from `formal/` with `lake build`, then
 
 | File | Topic |
 |---|---|
-| `docs/specification.md` | rules common to every contract, the deployment order, and an index of the topic pages that specify each contract: purpose, state, functions, events, reverts, constants |
-| `docs/threat-model.md` | trust assumptions, what each party can and cannot do, known limits |
-| `docs/submitters.md` | what each call makes public |
-| `docs/economics.md` | the fee and its split, pools, bonds, stakes, caps |
-| `docs/gas.md` | the gas of every user call, the verifier and the shielded pool |
-| `docs/operations.md` | deployment with `tools/deploy_plan.py` and `tools/shield_plan.py`, CI |
-| `docs/release-check.md` | the node-gated suites and their recorded runs |
-| `docs/devnet-flows.md` | every flow of the set end to end on a local devnet, with a TPM, and the books checked after each |
-| `docs/verification.md` | checkers, tests, fuzzing, halmos checks, Lean theorems |
-| `docs/audit-scope.md` | files, questions, materials and exclusions for an audit |
+| [docs/specification.md](docs/specification.md) | rules common to every contract, the deployment order, and an index of the topic pages that specify each contract: purpose, state, functions, events, reverts, constants |
+| [docs/threat-model.md](docs/threat-model.md) | trust assumptions, what each party can and cannot do, known limits |
+| [docs/submitters.md](docs/submitters.md) | what each call makes public |
+| [docs/economics.md](docs/economics.md) | the fee and its split, pools, bonds, stakes, caps |
+| [docs/gas.md](docs/gas.md) | the gas of every user call, the verifier and the shielded pool |
+| [docs/operations.md](docs/operations.md) | deployment with `tools/deploy_plan.py` and `tools/shield_plan.py`, CI |
+| [docs/release-check.md](docs/release-check.md) | the node-gated suites and their recorded runs |
+| [docs/devnet-flows.md](docs/devnet-flows.md) | every flow of the set end to end on a local devnet, with a TPM, and the books checked after each |
+| [docs/verification.md](docs/verification.md) | checkers, tests, fuzzing, halmos checks, Lean theorems |
+| [docs/fuzz-results.md](docs/fuzz-results.md) | the stateful suites at the nightly deep depth, chunk by chunk |
+| [docs/audit-scope.md](docs/audit-scope.md) | files, questions, materials and exclusions for an audit |
 | [Internal contract reviews](docs/review/README.md) | findings and review scope by contract |

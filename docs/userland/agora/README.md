@@ -60,7 +60,7 @@ The roadmap names four goods ([nox-agora.md](../../roadmap/nox-agora.md)). On ch
 | Good | Contents | Basis for trust |
 |---|---|---|
 | applications | software a machine built | sealed-test hash and receipt chain on the listing |
-| skill packs | adapters, task templates, sealed test suites | scores re-checkable in deterministic mode; a score can be challenged before a jury |
+| [skill packs](../../../abi/skill_pack.md) | adapters, task templates, sealed test suites | scores re-checkable in deterministic mode; a score can be challenged before a jury |
 | model packs | models laid out for Tide: expert maps, prefetch plans, codecs | quality and speed measured on the published benchmark |
 | bounties | a project, hidden tests and a NOX reward | judged by five machines re-running the hidden tests |
 

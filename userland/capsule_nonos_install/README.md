@@ -69,8 +69,9 @@ arena in `src/arch/x86_64/asm/prove.S`. The capsule writes nothing to any disk i
 
 - Steps 4 to 7 have no service to call yet and refuse (`src/arch/x86_64/asm/steps.S`), so the
   program installs nothing; the desktop installer and `install-cli` do.
-- the design notes records that block drivers answered writes only from the
+- [The design note on write authority](design/write-authority.md) records that block drivers answered writes only from the
   kernel-internal client. They now also serve a sender that holds StoreWrite, which this
-  capsule dropped from its word, so it cannot write a disk.
+  capsule dropped from its word, so it cannot write a disk. [Per-device driver instancing](design/driver-instancing.md)
+  is the design for a target disk served by its own driver instance.
 - The `SYS_DEBUG` fallback in `console.S` needs the Debug capability per
   `src/syscall/microkernel/debug.rs`, which `CAPSULE_REQUIRED_CAPS` does not include.
