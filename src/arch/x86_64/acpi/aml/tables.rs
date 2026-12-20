@@ -57,9 +57,9 @@ pub fn dsdt_aml() -> Option<Vec<u8>> {
 fn copy_aml_block(phys: u64) -> Option<Vec<u8>> {
     let virt = directmap(phys)?;
 
-    // SAFETY: `virt` is a direct-map address for a firmware ACPI table. We read
-    // the fixed 36-byte header by value; the parser previously validated that a
-    // table exists at this physical address.
+    // SAFETY: `virt` is a direct-map address for a firmware ACPI table, and
+    // only its fixed 36-byte header is read, by value; the parser validated
+    // earlier that a table exists at this physical address.
     let header = unsafe { ptr::read_volatile(virt as *const SdtHeader) };
     let total = header.length as usize;
     if total < SDT_HEADER_LEN || total > MAX_AML_LEN {
