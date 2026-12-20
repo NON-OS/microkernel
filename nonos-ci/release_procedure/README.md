@@ -54,10 +54,11 @@ Every command writes its whole output to a log in the run directory,
   run stops at every other bench step.
 - The procedure checks the image it is given; it does not prove the image
   was built from the commit checked out.
-- S3 runs the whole of `nonos-ci/run-static-checks.sh`: 5,024 s on the
-  runner, by row S3 of [0.9.4-gates.md](../../docs/release/0.9.4-gates.md)
-  on 2026-12-20. `--skip static` leaves it out of a dry run, reported as
-  skipped.
+- S3 builds every `static-*` check of `tools/nix/checks.nix` with
+  `nix build`: the tree, hygiene, ABI and evidence checks, where row S3 of
+  [0.9.4-gates.md](../../docs/release/0.9.4-gates.md) names the tree check
+  alone, which took 5,024 s on the runner by that row on 2026-12-20.
+  `--skip static` leaves it out of a dry run, reported as skipped.
 
 ## Check it yourself
 

@@ -14,10 +14,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The checks of the tree itself: the commit cut, the static checks (S3), the
-proof holes (S4) and the image (S1)."""
+proof holes (S4) and the image (S1).
+
+S3 builds every static check of the flake, the ones CI holds a commit to,
+and not only nonos-ci/run-static-checks.sh: that script is the static-tree
+check alone, and the hygiene, ABI and evidence checks live beside it."""
 
 import hashlib
 import os
+import platform
 import re
 
 from .shell import run, tail
@@ -38,9 +43,39 @@ def tree(ctx):
     return Result(PASSED, lines)
 
 
+CHECKS = "tools/nix/checks.nix"
+
+
+def static_names(text):
+    """The static checks the flake defines, by their attribute names."""
+    return re.findall(r"^\s*(static-[\w-]+) = static ", text, re.M)
+
+
+# A failing nix build ends in its own generic lines; the cause is a line the
+# check printed: an ::error:: annotation, a FAIL, an unreachable function or
+# a line of a diff of generated output.
+CAUSE = re.compile(r"::error::|\bFAIL\b|nothing calls|^[\w-]+> [-+] ")
+
+
+def causes(out, n=4):
+    found = [l for l in out.splitlines() if CAUSE.search(l)]
+    return found[-n:] if found else tail(out, 3)
+
+
 def static(ctx):
-    code, out = run(ctx, "s3-static", ["bash", "nonos-ci/run-static-checks.sh"])
-    return Result(PASSED if code == 0 else FAILED, [f"exit {code}"] + tail(out))
+    with open(os.path.join(ctx.root, CHECKS), encoding="utf-8") as f:
+        names = static_names(f.read())
+    if not names:
+        return Result(FAILED, [f"no static check found in {CHECKS}"])
+    system = f"{platform.machine()}-linux"
+    lines, failed = [], False
+    for name in names:
+        code, out = run(ctx, f"s3-{name}", ["nix", "build", "--no-link", "-L", f".#checks.{system}.{name}"])
+        lines.append(f"{name}: {'passed' if code == 0 else f'failed, exit {code}'}")
+        if code:
+            failed = True
+            lines += [f"  {l}" for l in causes(out)]
+    return Result(FAILED if failed else PASSED, lines)
 
 
 def proof_holes(ctx):
