@@ -21,6 +21,7 @@ path = "src/main.rs"
 
 [features]
 nonos-driver-hda-smoketest = []
+nonos-driver-hda-soak = ["nonos-driver-hda-smoketest"]
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }

@@ -56,6 +56,11 @@ pub fn run(mut driver: Driver) -> ! {
         if st.running {
             super::selftest::feed_idle(&mut st.q);
         }
+        #[cfg(feature = "nonos-driver-hda-soak")]
+        if super::soak::due(st.running, st.rf.minutes) {
+            crate::server::handlers::stream::stop(&mut driver, &mut st.q, &mut st.running);
+            st.rf.report();
+        }
         poll_irq(&driver, &mut last_irq_seq, &mut st.played, &mut st.q, &mut st.rf, st.running);
         let mut wait = RECV_TIMEOUT_MS;
         for _ in 0..DRAIN_MAX {

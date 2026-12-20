@@ -61,6 +61,11 @@ pub(super) fn serve(driver: &mut Driver, msg: &[u8], tx: &mut [u8], st: &mut Str
             }
         }
         OP_STREAM_STOP => {
+            #[cfg(feature = "nonos-driver-hda-soak")]
+            if super::soak::holds(st.running, st.rf.minutes) {
+                error::reply_with_status(tx, &req, crate::protocol::E_OK);
+                return;
+            }
             let was = st.running;
             handlers::stream::handle_stream_stop(driver, &req, tx, &mut st.q, &mut st.running);
             if was && !st.running {
