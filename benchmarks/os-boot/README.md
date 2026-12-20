@@ -46,12 +46,15 @@ timed by the same clock.
 - O-K2: 10 later boots of the same disk; every `city_lit_s` below 15 s
   passes, and the median and maximum are published.
 - O-K6, time: the O-K2 runs, against a Linux guest of the same vCPU count and
-  memory with the `--mark` of its session start; both kernel versions and the
-  Linux desktop are recorded.
+  memory, timed with `--mark city-session-up`, the line
+  `linux_desktop_mark.sh` writes to serial when the desktop session starts
+  ([`linux_desktop_mark.sh:26`](linux_desktop_mark.sh#L26 "city-session-up"));
+  both kernel versions and the Linux desktop are recorded.
 - O-K6, memory: 60 s after `city_lit_s`, NONOS in use, which is total less
   free ([`mem.rs:46`](../../userland/capsule_terminal/src/rail/mem.rs#L46 "summarize")),
   against Linux `MemTotal` less `MemFree` from `/proc/meminfo` on the same
-  idle desktop, both in KiB.
+  idle desktop, both in KiB; the same script writes it to serial 60 s after
+  its mark ([`linux_desktop_mark.sh:29`](linux_desktop_mark.sh#L29 "city-mem-in-use-kib")).
 - Each run keeps: the commit, the image sha256, the command, the JSON line of
   the clock, the serial log and the last capture.
 
