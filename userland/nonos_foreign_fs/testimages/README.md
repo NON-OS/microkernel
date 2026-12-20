@@ -2,7 +2,9 @@
 
 The drives the tests of `nonos_foreign_fs` read, made by the Linux tools
 with the scripts beside this page. Each is kept as its non-zero 512-byte
-sectors ([`sparse.py`](sparse.py)), and `tests/common/sparse.rs` rebuilds it.
+sectors, a sector of one repeated byte (the 0xFF of an NTFS log) as that
+byte alone ([`sparse.py`](sparse.py)), and `tests/common/sparse.rs`
+rebuilds it.
 
 ## What they hold and which test reads them
 
@@ -44,6 +46,16 @@ volume to about 85 KiB.
   directory record are each refused by name. 2,000 images with bytes
   flipped at random over the sectors that hold anything are read without
   a panic, and the test asserts that most of them still mount.
+- `tests/ntfs_read.rs`: the same tree on an NTFS image formatted by
+  mkntfs and filled through ntfs-3g 2022.10 (`make_ntfs.sh`, which needs
+  root, a loop device and `/dev/fuse`), read back as the others are. Small
+  files are resident in their records and larger ones run along clusters.
+- `tests/ntfs_damage.rs` and `tests/ntfs_flips.rs`: the index of `many/`
+  is shown to need index records beside its root. A torn record, a stream
+  marked compressed or encrypted, and a boot sector that puts the MFT off
+  the volume are each refused by name. 2,000 images with bytes flipped at
+  random over the sectors that hold anything are read without a panic, and
+  most still mount.
 - `tests/fat_damage.rs`: a looping chain, impossible boot sectors and a
   drive shorter than its volume are each refused by name. 2,100 images
   with bytes flipped at random over the boot sector, tables and
@@ -53,6 +65,6 @@ volume to about 85 KiB.
 
 ```sh
 sh make_fat.sh && sh make_part.sh && sh make_ext4.sh
-sudo sh make_exfat.sh   # root, a loop device and /dev/fuse
+sudo sh make_exfat.sh && sudo sh make_ntfs.sh   # root, a loop device, /dev/fuse
 cd .. && cargo +nightly-2026-01-16 test
 ```
