@@ -39,8 +39,11 @@ with Aeneas and keeps the file only if every stage succeeds. Run over 196
 candidate files, it kept 117. Nine of those produced Lean that does not
 type-check and two collided with an existing crate name, so 106 were added.
 Each new crate regenerates from the kernel source without a byte of
-difference. The tier now has 391 crates and 1,169 extracted functions, up
-from 285 and 978, and the whole project builds with no `sorry`. Six library
+difference. The sweep took the tier from 285 crates and 978 extracted functions to 391
+and 1,169, and the whole project builds with no `sorry`. Deleting kernel code
+that nothing called later retired the crates that mirrored it, so on
+2026-12-20 the tier has 341 crates and 1,040 functions, every one named by a
+theorem ([`tools/ratchets/proven_floors.py:28-81`](../../tools/ratchets/proven_floors.py#L28-L81 "FLOOR")). Six library
 functions that Aeneas leaves opaque in the new crates are listed in
 `verification/extraction/ASSUMPTIONS.md` with what each one models.
 

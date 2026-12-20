@@ -21,8 +21,8 @@ The whole procedure, with every tool and pin, is on [Reproduce the proofs](../bu
 
 ## Extraction and Verus
 
-Charon and Aeneas lower Rust MIR into Lean. At this commit 1174 functions are
-extracted; 533 are counted `substantive` and 641 `trivial`
+Charon and Aeneas lower Rust MIR into Lean. On 2026-12-20, 1040 functions are
+extracted; 555 are counted `substantive` and 485 `trivial`
 ([`verification/evidence/EVIDENCE.json:31-35`](../../verification/evidence/EVIDENCE.json#L31-L35 "trivial")). The classes come from names,
 not from what a theorem states (`tools/ratchets/proven_classify.py`): a
 function is counted when a theorem in a file importing its module names it,
