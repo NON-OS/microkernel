@@ -54,6 +54,7 @@ hidden unsigned long __nonos_limit(int);
 hidden uint32_t __nonos_pid;
 hidden volatile int *__nonos_clear_tid;
 hidden _Noreturn void __nonos_exit_thread(int);
+hidden void __nonos_end_if_exiting(void);
 
 /* ------------------------------------------------------------ memory */
 
@@ -132,6 +133,7 @@ static long do_nanosleep(clockid_t clk, int flags, const struct timespec *req, s
 			return -EINTR;
 		}
 		__nonos_sleep_ms(left < CANCEL_SLICE_MS ? left : CANCEL_SLICE_MS);
+		__nonos_end_if_exiting();
 	}
 	if (rem) rem->tv_sec = rem->tv_nsec = 0;
 	return 0;
@@ -190,6 +192,22 @@ static long robust_get(long pid, void **head, size_t *len)
 	*head = h;
 	*len = ROBUST_HEAD_LEN;
 	return 0;
+}
+
+/* The code of the exit() under way, -1 until one starts. The kernel lets a
+ * thread end only the threads it started (exit_group), so an exit from a
+ * thread that did not start the others, as the Erlang emulator makes from a
+ * scheduler while its main thread sleeps in select, left them running.
+ * Every wait here comes back at least once a slice and looks at this: a
+ * thread that finds an exit under way ends the threads it started and
+ * itself, with the same code. */
+static long long exit_with = -1;
+static _Noreturn void exit_group(int code);
+
+hidden void __nonos_end_if_exiting(void)
+{
+	long long code = __atomic_load_n(&exit_with, __ATOMIC_ACQUIRE);
+	if (code >= 0) exit_group((int)code);
 }
 
 /* Wakes per futex word, counted here. As on Linux, a FUTEX_WAIT that has
@@ -281,6 +299,7 @@ hidden long __nonos_futex_wait_until(unsigned *slot, unsigned seen, long deadlin
 		/* A cancellable wait looks at the flag at least every slice. */
 		if (cancellable && (!left || left > CANCEL_SLICE_MS)) left = CANCEL_SLICE_MS;
 		__nonos_trap(MK_FUTEX_WAIT, (long)slot, seen, left, 0, 0, 0);
+		__nonos_end_if_exiting();
 		/* Cancelled while waiting: end the wait, as Linux cancel signal
 		 * does, so the cancellation point it is in acts on it. A wake
 		 * counted meanwhile is not lost: every waiter on the slot saw it.
@@ -408,10 +427,15 @@ hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct 
 
 /* End the whole program. The kernel ends only the calling thread, and lets a
  * thread end only threads it started itself, so this ends every live thread
- * the calling thread started, then itself. A thread started by another
- * thread outlives exit() until the kernel can end a whole group. */
+ * the calling thread started, then itself, and leaves the code in exit_with
+ * for each other thread to end itself and its own at its next slice. The
+ * first exit names the code, as the first exit_group does on Linux. */
 static _Noreturn void exit_group(int code)
 {
+	long long none = -1;
+	__atomic_compare_exchange_n(&exit_with, &none, (long long)(unsigned)code, 0,
+	                            __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+	code = (int)__atomic_load_n(&exit_with, __ATOMIC_ACQUIRE);
 	__nonos_thread_end_started(__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0));
 	__nonos_thread_ended();
 	for (;;) __nonos_trap(MK_EXIT, code, 0, 0, 0, 0, 0);
@@ -446,6 +470,7 @@ static long do_wait4(int pid, int *status, int options, void *ru)
 		 * up, ECHILD for a pid that is not the child of this thread. A death by
 		 * signal is reported as 128 + the signal (MkKill teardown). */
 		long r = __nonos_trap(MK_WAIT, pid, (options & WNOHANG) ? 0 : pumped ? 20 : 60000, 0, 0, 0, 0);
+		__nonos_end_if_exiting();
 		if (r == -ETIMEDOUT) {
 			if (options & WNOHANG) return 0;
 			continue;

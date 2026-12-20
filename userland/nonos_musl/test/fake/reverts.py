@@ -31,6 +31,7 @@ from reverts_dotdot import DOTDOT_REVERTS
 from reverts_thread_name import THREAD_NAME
 from reverts_mode import MODE_REVERTS
 from reverts_thread_sig import THREAD_SIG, THREAD_SIG_TSAN
+from reverts_exit import EXIT_REVERTS
 
 FD = "src/nonos/fd.c"
 FDH = "src/nonos/fd.h"
@@ -544,6 +545,7 @@ TSAN = {
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS
+REVERTS |= EXIT_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN
 
 
