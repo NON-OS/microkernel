@@ -13,17 +13,17 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! `nonos dev build NAME`: what the build of the app in the folder NAME
-//! needs before it starts. Its manifest read and held to what this machine
-//! alone can tag, the run for its language (nonos_dev::script), and its
-//! sources as one archive (sources.rs). jobs/dev_build.rs starts the run;
-//! built.rs keeps what it wrote.
+//! `nonos dev build NAME`: what the job that builds the app in folder NAME
+//! needs before it starts. The Terminal reads the manifest and the sources
+//! (sources.rs); nonos_dev::check_build decides the rest, the same way a host
+//! check of the folder does. jobs/dev_build.rs starts the run; built.rs keeps
+//! what it wrote.
 
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_dev::{local_tag, not_built_here, script, Recipe};
+use nonos_dev::{check_build, MAX_MANIFEST};
 
 use super::super::fs::abspath;
 use super::built::Built;
@@ -51,22 +51,15 @@ pub fn plan(state: &mut State, args: &[&[u8]]) -> Option<Plan> {
 fn prepare(state: &mut State, args: &[&[u8]]) -> Result<Plan, String> {
     let [name] = args else { return Err("usage: nonos dev build NAME".into()) };
     let name = core::str::from_utf8(name).unwrap_or("");
-    let manifest = super::app::manifest(state, "build", name)?;
-    let ceiling = local_tag(&manifest).map_err(|past| {
-        let past = past.join(", ");
-        alloc::format!("nonos dev build: {name} asks for {past}, which this machine alone cannot tag; that needs a developer root")
-    })?;
-    let lang = manifest.language;
-    let (Some(run), Ok(recipe)) = (script(lang, name), Recipe::for_language(lang, name).digest())
-    else {
-        return Err(alloc::format!("nonos dev build: {}", not_built_here(lang)));
-    };
-    let (archive, tree) = super::sources::archive(state, name)?;
+    let text = super::app::file(state, "build", name, "app.manifest", MAX_MANIFEST as u32)?;
+    let files = super::sources::sources(state, name)?;
+    let refs: Vec<(&str, &[u8])> = files.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
+    let c = check_build(name, &text, &refs)?;
     let dir = abspath(state, name.as_bytes());
-    let required = manifest.required;
+    let (required, ceiling, recipe, tree) = (c.manifest.required, c.ceiling, c.recipe, c.tree);
     Ok(Plan {
-        archive,
-        script: run,
+        archive: c.archive,
+        script: c.script,
         after: Box::new(Built { dir, name: name.into(), required, ceiling, recipe, tree }),
     })
 }
