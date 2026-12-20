@@ -18,12 +18,18 @@
 //! (testimages/make_fat.sh), read back through the crate: every name, every
 //! byte, and every refusal a path can earn.
 
-mod common;
+#[path = "common/sparse.rs"]
+mod sparse;
+#[path = "common/stream.rs"]
+mod stream;
+#[path = "common/tree.rs"]
+mod tree;
 
-use common::sparse::Image;
-use common::tree::{files, stream};
 use nonos_foreign_fs::fat::{Fat, Width};
 use nonos_foreign_fs::FsError;
+use sparse::Image;
+use stream::stream;
+use tree::files;
 
 const IMAGES: [(&str, Width); 3] =
     [("fat12", Width::Fat12), ("fat16", Width::Fat16), ("fat32", Width::Fat32)];

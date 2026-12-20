@@ -19,12 +19,17 @@
 //! where it would mislead a reader; the rest is bytes flipped at random over
 //! the boot sector, the tables and the directories.
 
-mod common;
+#[path = "common/sparse.rs"]
+mod sparse;
+#[path = "common/stream.rs"]
+mod stream;
+#[path = "common/tree.rs"]
+mod tree;
 
-use common::sparse::Image;
-use common::tree::files;
 use nonos_foreign_fs::fat::{Fat, Width};
 use nonos_foreign_fs::FsError;
+use sparse::Image;
+use tree::files;
 
 fn put32(img: &mut Image, at: u64, v: u32) {
     img.bytes[at as usize..at as usize + 4].copy_from_slice(&v.to_le_bytes());
