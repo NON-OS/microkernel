@@ -1,6 +1,6 @@
 # ADR 0018: one-shot timers onto notifications
 
-**Status:** proposed, 2026-12-20. Design only: this record changes no code. It fixes the meaning of `KTMR` of the target surface before it lands.
+**Status:** accepted, 2026-12-20. Design only: this record changes no code. It fixes the meaning of `KTMR` of the target surface before it lands.
 
 How to read it. A sentence about the tree as it stands cites the file and line it rests on. A sentence under a heading marked proposed describes code that does not exist.
 
