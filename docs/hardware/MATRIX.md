@@ -4,7 +4,7 @@ Look up your chips here to see whether NONOS 0.9.4 drives them, how far, and wha
 
 ## How to read it
 
-Find your machine ids first: [Reporting a machine](report.md#read-the-ids-on-another-operating-system) shows how to read them with `lspci` and `lsusb`. Then find the row for each chip. Each row has one of four states:
+Find your machine ids first: [Reporting a machine](report-read.md#read-the-ids-on-another-operating-system) shows how to read them with `lspci` and `lsusb`. Then find the row for each chip. Each row has one of four states:
 
 - Works: the 0.9.4 Standard image carries the whole path for this device.
 - Partial: part of the path is there; the row says what is missing.

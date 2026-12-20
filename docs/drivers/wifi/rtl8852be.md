@@ -4,7 +4,7 @@ The RTL8852BE driver [capsule](../../overview/glossary-boot-root-record.md#capsu
 
 ## What works
 
-Nothing has been run on the card. The driver is proven on the host only, in `userland/rtl8852_proofs`: its own bring-up runs against a modelled chip (registers, efuse, the download and mailbox of the firmware CPU, the PCI DMA engine, RF channel registers) to Ready, then scans, joins WPA2 and WPA3 access points on 2.4 and 5 GHz and carries traffic both ways through the rings, sealed and opened by the chip under the keys the join and each rekey installed. The chip of the model drops a protected frame no installed key opens, the behaviour that would break a station keeping its keys to itself. One host mutant per rule and bound is in `verification/host_mutants/rtl8852be.json`, all killed. [The real-hardware checklist](../../hardware/real-hardware-checklist.md#realtek-rtl8852be-wi-fi) says how to give it its first run.
+Nothing has been run on the card. The driver is proven on the host only, in `userland/rtl8852_proofs`: its own bring-up runs against a modelled chip (registers, efuse, the download and mailbox of the firmware CPU, the PCI DMA engine, RF channel registers) to Ready, then scans, joins WPA2 and WPA3 access points on 2.4 and 5 GHz and carries traffic both ways through the rings, sealed and opened by the chip under the keys the join and each rekey installed. The chip of the model drops a protected frame no installed key opens, the behaviour that would break a station keeping its keys to itself. One host mutant per rule and bound is in `verification/host_mutants/rtl8852be.json`, all killed. [The real-hardware checklist](../../hardware/real-hardware-checklist-realtek-wifi.md#realtek-rtl8852be-wi-fi) says how to give it its first run.
 
 ## Identity
 

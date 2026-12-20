@@ -14,7 +14,7 @@ So on every real machine the desktop takes one of two paths:
 
 1. **Firmware framebuffer.** The loader picks a linear 32-bit mode from the UEFI GOP,
    the kernel maps it, and the compositor presents through `MkSurfacePresent`
-   ([Display](../drivers/display.md#the-gop-framebuffer)). Every GPU whose UEFI
+   ([Display](../drivers/display-paths.md#the-gop-framebuffer)). Every GPU whose UEFI
    firmware offers such a mode gets a desktop at that one mode. There is no mode change
    after boot, no second monitor, no hardware cursor, no vblank and no acceleration.
 2. **No picture.** A GPU whose option ROM carries no UEFI GOP driver, or whose GOP

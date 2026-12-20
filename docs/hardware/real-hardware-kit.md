@@ -49,5 +49,5 @@ splash must say `device DMA not confined by hardware` in red, and the band of th
 Put the checklist, the report file and the photos in one folder per machine, named by the
 machine number above and the date, and send it to the maintainers. Never include serial
 numbers, MAC addresses, network names, passwords or anything from your own files; the
-[report rules](report.md#what-not-to-include) say what to leave out. The maintainers file each
+[report rules](report-send.md#what-not-to-include) say what to leave out. The maintainers file each
 report, and each one becomes matrix rows and fixes.
