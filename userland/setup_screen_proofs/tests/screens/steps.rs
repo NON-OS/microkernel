@@ -24,7 +24,7 @@ use crate::golden::check;
 use crate::shot::Shot;
 
 /// Step `step` drawn at `w` by `h`, after `tweak` sets the context.
-fn frame(step: u8, w: u32, h: u32, tweak: impl FnOnce(&mut Context)) -> Shot {
+pub fn frame(step: u8, w: u32, h: u32, tweak: impl FnOnce(&mut Context)) -> Shot {
     let mut px = vec![0u32; (w * h) as usize];
     let mut ctx = crate::state::context(px.as_mut_ptr() as u64, w, h, step);
     tweak(&mut ctx);
