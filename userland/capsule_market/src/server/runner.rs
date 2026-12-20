@@ -20,6 +20,7 @@ use nonos_libc::ipc_recv_from;
 
 use crate::bonds::Bonds;
 use crate::clock::now_ms;
+use crate::follow::Follower;
 use crate::protocol::{decode_request, E_INVAL, E_MSGSIZE, HDR_LEN, RX_BUF_LEN, TX_BUF_LEN};
 use crate::protocol::{OP_GET_APP, OP_GET_COMMERCE, OP_GET_LINUX_POLICY, OP_GET_RELEASE};
 use crate::protocol::{OP_GET_LOGO, OP_HEALTHCHECK, OP_INSTALL_READY, OP_LIST_APPS, OP_LOAD_INDEX};
@@ -36,16 +37,24 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V, mut restored: bool) -> 
     let mut tx = vec![0u8; TX_BUF_LEN];
     let mut bonds = Bonds::default();
     let mut reviews = Reviews::default();
+    let mut follow = Follower::default();
     loop {
         let mut sender = 0u32;
-        let n = ipc_recv_from(0, &mut rx, bonds.wait_ms(), &mut sender, None);
+        let wait = bonds.wait_ms().max(follow.wait_ms());
+        let n = ipc_recv_from(0, &mut rx, wait, &mut sender, None);
         bonds.tick(now_ms());
-        // The answer of Settle to a bond read is taken here and needs no reply.
+        follow.tick(store, &mut bonds.work, now_ms());
+        bonds.pump(now_ms());
+        // Settle answers to the follow plan and the bond reads are taken here
+        // and need no reply.
         /* A count past the buffer is not trusted: the frame is dropped. */
         let Some(frame) = usize::try_from(n).ok().and_then(|n| rx.get(..n)) else {
             continue;
         };
-        if frame.is_empty() || bonds.on_frame(sender, frame, now_ms()) {
+        if frame.is_empty()
+            || follow.on_frame((sender, frame), store, verifier, now_ms())
+            || bonds.on_frame(sender, frame, now_ms())
+        {
             continue;
         }
         let Some(req) = decode_request(frame) else {

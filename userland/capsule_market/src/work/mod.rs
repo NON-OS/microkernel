@@ -24,5 +24,5 @@ mod refresh;
 
 pub use cache::WorkCache;
 pub use gate::work_gate;
-pub use listed::OnChain;
+pub use listed::{ListedKey, OnChain};
 pub use meter::ask_owned;

@@ -28,6 +28,7 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 # the host hashes of the schema 3 proofs.
 blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
 nonos_payment_proto = { path = "../payment_proto" }
+nonos_settle_proto = { path = "../settle_proto" }
 # The Terminal start frames the window sends and reads (local_start.rs).
 nonos_terminal_start = { path = "../nonos_terminal_start" }
 # The shared widgets the tab strip of the window is, and the skeleton

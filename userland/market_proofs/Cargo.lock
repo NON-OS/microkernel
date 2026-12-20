@@ -199,6 +199,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_eth_rpc"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_eventlog"
 version = "0.1.0"
 dependencies = [
@@ -223,6 +227,7 @@ dependencies = [
  "nonos_payment_proto",
  "nonos_review",
  "nonos_secp256k1",
+ "nonos_settle_proto",
  "nonos_terminal_start",
  "nonos_toolkit",
  "sha3",
@@ -272,6 +277,14 @@ name = "nonos_secp256k1"
 version = "0.1.0"
 dependencies = [
  "nonos_hash",
+]
+
+[[package]]
+name = "nonos_settle_proto"
+version = "0.1.0"
+dependencies = [
+ "nonos_eth_rpc",
+ "nonos_nox_config",
 ]
 
 [[package]]

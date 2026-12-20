@@ -32,6 +32,7 @@ mod boot_index;
 mod bootstrap_trust;
 mod chain_hosts;
 mod clock;
+mod follow;
 mod ingest;
 mod install_ready;
 mod local_keep;

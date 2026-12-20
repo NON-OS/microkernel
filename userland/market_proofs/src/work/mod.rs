@@ -35,7 +35,7 @@ mod tests;
 
 pub use cache::{Read, WorkCache, NOT_OWNED_RECHECK, WORK_REFRESH_AFTER};
 pub use gate::work_gate;
-pub use listed::{OnChain, LISTED_REFRESH_AFTER, VIEW_RELEASE_OF};
+pub use listed::{ListedKey, OnChain, LISTED_REFRESH_AFTER, VIEW_RELEASE_OF};
 pub use rebuilt::{REBUILT_MAX, REBUILT_REFRESH_AFTER};
 pub use rebuilt_read::{REFUTED, VIEW_CLAIM, VIEW_REBUILT};
 pub use refresh::{VIEW_LISTING, VIEW_ORDER};
