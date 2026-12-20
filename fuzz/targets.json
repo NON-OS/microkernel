@@ -741,6 +741,10 @@
     {
       "crate": "userland/nonos_disk",
       "target": "read_installed"
+    },
+    {
+      "crate": "userland/nonos_disk",
+      "target": "kept_answers"
     }
   ],
   "not_in_ci": [

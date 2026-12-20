@@ -30,10 +30,18 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 nonos_disk = { path = ".." }
 nonos_disk_map = { path = "../../nonos_disk_map" }
+nonos_policy_proto = { path = "../../policy_proto" }
 
 [[bin]]
 name = "read_installed"
 path = "fuzz_targets/read_installed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "kept_answers"
+path = "fuzz_targets/kept_answers.rs"
 test = false
 doc = false
 bench = false
