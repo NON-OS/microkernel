@@ -16,7 +16,7 @@ The CPU itself overwrites `rcx` and `r11`. The entry code saves the `rdi` of the
 
 ## How many there are
 
-The kernel registers and dispatches 232 system calls, and publishes all 232. The count is the same three ways at this commit:
+The kernel registers and dispatches 232 system calls, and publishes all 232. The count is the same three ways on 2026-12-20:
 
 - `abi/syscalls.toml` has 232 `[desc.TAG]` blocks, one per call.
 - The kernel enum `SyscallNumber` has 232 variants (`src/syscall/numbers/defs.rs` and the lists it includes, `defs_more.rs` and `defs_last.rs`).
