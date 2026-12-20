@@ -13,7 +13,7 @@ its signed manifest with SIGSYS ([`src/syscall/contract/dispatch.rs:35`](../src/
    [memory and paging](kernel/memory-and-paging.md),
    [scheduler and SMP](kernel/scheduler-and-smp.md) and
    [system calls](kernel/syscalls.md).
-4. [Capabilities](kernel/capabilities.md), [IPC](kernel/ipc.md) and
+4. [Capabilities](kernel/capabilities.md), [object capabilities](kernel/object-capabilities.md), [IPC](kernel/ipc.md) and
    [processes and capsule spawn](kernel/processes-and-spawn.md).
 5. [The kernel source map](internals/README.md): one page per module of
    `src/`, with its types and functions.
