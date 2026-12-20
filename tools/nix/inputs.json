@@ -3,7 +3,8 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
-   "userland/nonos_pkg_drive/fuzz"
+   "userland/nonos_pkg_drive/fuzz",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -436,7 +437,8 @@
  },
  "nonos-verify": {
   "exclude": [
-   "userland/admission_proofs/fuzz"
+   "userland/admission_proofs/fuzz",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -583,7 +585,8 @@
    "nonos-attest-path/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
-   "userland/nonos_dev_release_check/fuzz"
+   "userland/nonos_dev_release_check/fuzz",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -1027,6 +1030,7 @@
   "exclude": [
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz",
    "userland/tide_engine/fuzz"
   ],
   "include": [
@@ -2603,6 +2607,7 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
@@ -4705,7 +4710,8 @@
  "userland/capsule_keyring": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
-   "userland/nonos_dev/templates/rust"
+   "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -6129,6 +6135,7 @@
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
    "userland/nonos_http/fuzz",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -7044,6 +7051,7 @@
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
    "userland/nonos_http/fuzz",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
@@ -7565,7 +7573,8 @@
  "userland/devkey_proofs": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
-   "userland/nonos_dev/templates/rust"
+   "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -9185,7 +9194,8 @@
  },
  "userland/kernel_proofs": {
   "exclude": [
-   "userland/kernel_proofs/fuzz"
+   "userland/kernel_proofs/fuzz",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -9928,6 +9938,7 @@
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
    "userland/nonos_http/fuzz",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
@@ -10430,6 +10441,7 @@
    "userland/nonos_dev/templates/rust",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_eventlog/fuzz",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/settle_proto/fuzz",
@@ -11307,7 +11319,8 @@
  },
  "userland/nonos_dev": {
   "exclude": [
-   "userland/nonos_dev/templates/rust"
+   "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11366,7 +11379,8 @@
  "userland/nonos_dev_listing": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
-   "userland/nonos_dev/templates/rust"
+   "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11434,7 +11448,8 @@
    "nonos-attest-path/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
-   "userland/nonos_dev_release_check/fuzz"
+   "userland/nonos_dev_release_check/fuzz",
+   "userland/nonos_receipt/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11957,7 +11972,9 @@
   "signed": []
  },
  "userland/nonos_receipt": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_receipt/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/receipt_chain.toml",
@@ -11967,7 +11984,9 @@
   "signed": []
  },
  "userland/nonos_receipt_check": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_receipt/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/receipt_chain.toml",
@@ -12104,6 +12123,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_terminal_start/fuzz"
   ],
   "include": [
@@ -14510,6 +14530,7 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/toolkit/image_tests"
