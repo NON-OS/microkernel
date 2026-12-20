@@ -18,7 +18,8 @@
 //! infinities, NaNs and subnormals among them. Long rows give the scalar
 //! bits too: a row of sixteen or seventeen blocks folds its terms in block
 //! order, and since a few rows can agree by chance when the order changes,
-//! many are checked.
+//! many are checked. Q4_K and Q6_K rows taken four at a time, as a
+//! decoding step takes them, give each row the bits it has alone.
 
 use crate::quants::k_blocks;
 use crate::rng::Rng;
@@ -73,6 +74,36 @@ fn long_q4_k_rows_fold_in_block_order_on_every_class() {
         for class in CpuClass::ALL {
             if let Some(k) = crate::cpu::table(*class) {
                 assert_eq!(act.dot(k, &row).to_bits(), want, "{class:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn k_rows_four_at_a_time_give_each_row_its_bits() {
+    let mut r = Rng(11);
+    let kinds = [(GgmlType::Q4K, 144, &[0usize, 2][..]), (GgmlType::Q6K, 210, &[208][..])];
+    for (ty, block, d_at) in kinds {
+        for (i, rows) in (1..=11).enumerate() {
+            let n = 256 * [6, 17][i % 2];
+            let row_bytes = n / 256 * block;
+            let mut w = k_blocks(&mut r, n * rows, block, d_at);
+            // An infinity, a NaN and a subnormal among the multipliers.
+            let at = [d_at[0], row_bytes + d_at[d_at.len() - 1], 2 * block + d_at[0]];
+            for (at, h) in at.into_iter().zip([0x7c00u16, 0x7e00, 0x0001]) {
+                if at + 2 <= w.len() {
+                    w[at..at + 2].copy_from_slice(&h.to_le_bytes());
+                }
+            }
+            let act = Act::quantize(ty, &r.floats(n, 2.0));
+            let want: Vec<u32> =
+                w.chunks_exact(row_bytes).map(|row| act.dot(&SCALAR, row).to_bits()).collect();
+            for class in CpuClass::ALL {
+                let Some(k) = crate::cpu::table(*class) else { continue };
+                let mut out = vec![0f32; rows];
+                act.dot_rows(k, &w, row_bytes, &mut out);
+                let got: Vec<u32> = out.iter().map(|v| v.to_bits()).collect();
+                assert_eq!(got, want, "{ty:?} {class:?}, {rows} rows of {n}");
             }
         }
     }
