@@ -12635,6 +12635,30 @@
   "md": [],
   "signed": []
  },
+ "userland/recovery_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-bootloader/src/bootmenu/entries.rs",
+   "nonos-bootloader/src/bootmenu/input.rs",
+   "nonos-bootloader/src/bootmenu/list.rs",
+   "nonos-bootloader/src/entry/action.rs",
+   "nonos-bootloader/src/entry/pipeline.rs",
+   "nonos-bootloader/src/handoff/types/constants.rs",
+   "nonos-bootloader/src/menu/types/action.rs",
+   "nonos-bootloader/src/menu/types/mode.rs",
+   "src/boot/handoff/api/profile.rs",
+   "src/boot/handoff/types/constants.rs",
+   "src/boot/handoff/types/flag_names.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs",
+   "src/services/registry/nics.rs",
+   "src/userspace/init/app_choice/bits.rs",
+   "src/userspace/init/app_choice/profile.rs",
+   "userland/recovery_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/relocate_proofs": {
   "exclude": [],
   "include": [
