@@ -77,6 +77,7 @@ fn checks() {
     report("inherited stdin", inherited_stdin());
     report("beyond-parent", beyond_parent());
     report("tampered", tampered());
+    report("copy form", copy_form());
     report("cross-thread file", cross_thread_file());
     report("thread reads a program", thread_reads_program());
     report("relative mkdir", relative_mkdir());

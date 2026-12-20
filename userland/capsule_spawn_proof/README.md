@@ -26,6 +26,9 @@ from (`src/parent/store.rs`, `enter`). With the image there, it checks:
 - the refusals: a child asked for caps past its parent (Crypto, which the
   boot spawn never grants), a tampered image, and a child without
   ProcessSpawn at both spawn calls;
+- the copy form (gate A1.1): a child started without LocalSign runs a copy
+  of its own image with no certificate, byte for byte, and the same copy
+  with one byte flipped is refused EACCES (`src/copy_form.rs`);
 - files and threads: a handle opened on one thread and used on another, and
   after its opener ends; a thread reading a large store file; relative
   `mkdir`, a large copy, `read_dir` and `remove_dir_all`, permissions, times,

@@ -16,6 +16,7 @@
 
 //! A child reading the stdin its parent reads.
 
+use super::output::output;
 use super::run::BASE;
 use crate::raw::{self, Files};
 
@@ -46,30 +47,9 @@ pub(super) fn inherited_stdin() -> Result<String, String> {
     if fed != SENT.len() as i64 || closed != 0 {
         return Err(format!("feeding the middle: {fed}, closing: {closed}"));
     }
-    let mut got = Vec::new();
-    let mut buf = [0u8; 4096];
-    let drain = |got: &mut Vec<u8>, buf: &mut [u8; 4096]| loop {
-        let n = raw::call4(raw::MOUT, pid, buf.as_mut_ptr() as u64, buf.len() as u64, 0);
-        if n <= 0 {
-            break;
-        }
-        got.extend_from_slice(&buf[..n as usize]);
-    };
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
-    let code = loop {
-        drain(&mut got, &mut buf);
-        let rc = raw::call4(raw::MWAT, pid, 50, 0, 0);
-        if rc != raw::ETIMEDOUT {
-            break rc;
-        }
-        if std::time::Instant::now() > deadline {
-            return Err(format!(
-                "the middle had not exited after 60 s; read {:?}",
-                String::from_utf8_lossy(&got)
-            ));
-        }
-    };
-    drain(&mut got, &mut buf);
+    let (code, got) = output(pid, 60).map_err(|got| {
+        format!("the middle had not exited after 60 s; read {:?}", String::from_utf8_lossy(&got))
+    })?;
     match (code, got.as_slice() == SENT) {
         (0, true) => Ok("two lines fed to a child reached its own child through an inherited stdin, and came back through the inherited stdout".into()),
         _ => Err(format!("middle exited {code}, printed {:?}", String::from_utf8_lossy(&got))),
