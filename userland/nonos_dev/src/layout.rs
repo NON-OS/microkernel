@@ -42,6 +42,11 @@ pub fn ceiling_tag(name: &str) -> String {
     alloc::format!("{OUT}/{name}.ceiling")
 }
 
+/// The digest of how the program was built, as recipe_file.rs writes it.
+pub fn recipe(name: &str) -> String {
+    alloc::format!("{OUT}/{name}.recipe")
+}
+
 /// The v5 trailer of the program and what it requires (nonos_dev_root), the
 /// proof a second machine checks against the developer root beside it.
 pub fn trailer(name: &str) -> String {

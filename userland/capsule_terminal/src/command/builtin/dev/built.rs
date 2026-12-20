@@ -23,7 +23,7 @@
 
 use alloc::{boxed::Box, string::String, vec::Vec};
 
-use nonos_dev::{judge, layout, receipt, Made};
+use nonos_dev::{judge, layout, receipt, recipe_text, Made};
 
 use super::out::tag;
 use crate::command::output::Output;
@@ -58,12 +58,12 @@ impl After for Built {
         let Some(receipt) = receipt(&made) else {
             return fail(out, alloc::format!("{name}: no receipt is written for this build"));
         };
-        let hex: String = self.recipe.iter().map(|b| alloc::format!("{b:02x}")).collect();
+        let hex = recipe_text(&self.recipe);
         let files = [
             (layout::program(name), held.as_slice()),
             (layout::start_tag(name), start.as_slice()),
             (layout::ceiling_tag(name), ceiling.as_slice()),
-            (alloc::format!("{}/{name}.recipe", layout::OUT), hex.as_bytes()),
+            (layout::recipe(name), hex.as_bytes()),
             (layout::trailer(name), proof.trailer.as_slice()),
             (layout::root(name), proof.root.as_slice()),
             (layout::receipt(name), receipt.as_slice()),
