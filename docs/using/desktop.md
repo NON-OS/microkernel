@@ -70,12 +70,12 @@ These are the apps the shell opens, in the order of its table ([`userland/capsul
 |---|---|---|
 | Terminal | `app.terminal` | The shell, with tabs and jobs. See [Terminal](terminal.md). |
 | Files | `app.file_manager` | The file browser. See [Files](files.md). |
-| Editor | `app.text_editor` | A text and code editor. See [Everyday apps](apps.md#editor). |
+| Editor | `app.text_editor` | A text and code editor. See [Everyday apps](apps-editor.md#editor). |
 | Settings | `app.settings` | The settings window. See [Settings](settings.md). |
-| Processes | `app.process_manager` | Every process with its CPU, memory, capabilities and state; it can end one. See [Everyday apps](apps.md#processes). |
+| Processes | `app.process_manager` | Every process with its CPU, memory, capabilities and state; it can end one. See [Everyday apps](apps-processes.md#processes). |
 | About | `app.about` | The machine account of itself. See [About and its Proofs screen](desktop-copy-and-paste.md#about-and-its-proofs-screen). |
 | Marketplace | `app.store` | Browse and install signed apps. See [Marketplace](marketplace.md). |
-| Calculator | `app.calculator` | Arithmetic, scientific and programmer modes, and unit conversion. See [Everyday apps](apps.md#calculator). |
+| Calculator | `app.calculator` | Arithmetic, scientific and programmer modes, and unit conversion. See [Everyday apps](apps-calculator.md#calculator). |
 | Wallet | `app.nonos_wallet` | Keys and payments. See [Wallet](wallet.md). |
 | Browser | `app.browser` | Web pages over the network you chose. See [The Browser](browser.md). |
 | Qwen | `tool.qwen` | A chat with the local Qwen model. It is not a [capsule](../overview/glossary-boot-root-record.md#capsule): the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) runs it in a window of its own. See [Local model](local-ai.md). |

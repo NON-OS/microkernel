@@ -2,6 +2,11 @@
 
 Every panel of the Settings window, what each row changes, and how long a change lasts.
 
+## Parts
+
+- [The General, Network, Wi-Fi and Bluetooth panels](settings-general-and-connections.md)
+- [The Security, Appearance, Privacy, Sound, Updates and Developer panels](settings-security-and-system.md)
+
 ## How Settings works
 
 Settings (`app.settings`) is an editor for the [policy store](../overview/glossary-peer-list.md#policy-store), the service that holds the system choices. When the window opens it reads every value it shows. Each change you make is sent to the policy store at once, and on success the desktop shows the notice `settings applied`. If the policy store does not answer, the values shown are defaults, the status strip says `Policy service unavailable - values shown are not stored`, and Settings asks again on its own.
@@ -22,7 +27,7 @@ A card note breaks across as many lines as the window width needs, and the card 
 | `Ctrl+V`, `Shift+Insert` | Paste into the field being edited. |
 | `Esc` | Close the window. |
 
-Click the search field to find a row by name. The Wi-Fi and Bluetooth panels have keys of their own, listed below.
+Click the search field to find a row by name. The Wi-Fi and Bluetooth panels have keys of their own, listed under [Wi-Fi](settings-general-and-connections.md#wi-fi) and [Bluetooth](settings-general-and-connections.md#bluetooth).
 
 ## The ten panels
 
@@ -40,108 +45,6 @@ The panels, in sidebar order:
 | Sound | System tones and how loud they are. |
 | Updates | The image this machine is running. |
 | Developer | How the scheduler shares the processor. |
-
-### General
-
-| Row | What it changes |
-|---|---|
-| `Your name` | The name the Terminal shows in its prompt and in `whoami`. Never sent on a network. |
-| `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. |
-| `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). |
-| `Timezone (hours from UTC)` | The offset the menu bar clock uses. |
-| `24-hour clock` | The format of the menu bar clock. |
-| `Notifications` | Notices from apps. Warnings and errors always show. |
-
-### Network
-
-| Row | What it changes or shows |
-|---|---|
-| `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the `curl` of the Terminal and `git` take: `Nym mixnet`, `Tor` or `Direct`. A route never falls back to another. |
-| `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. |
-| `Network address` | Where the address of the wired card came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: `Hyper-V drops a chosen address unless MAC spoofing is on for this VM adapter.` Empty for a card that always uses the address it drew for the boot. |
-| `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. |
-
-The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take Tor whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Tor. See [Privacy networks](privacy-network.md) for what each route hides and costs.
-
-### Wi-Fi
-
-| Row | What it changes or shows |
-|---|---|
-| `Wi-Fi` | The radio. Off leaves the network and stops every scan and join. |
-| `Status`, `Last join` | The link, and how the last join went. |
-| Networks | The networks found by the last scan. |
-| `Remember networks I join` | Whether a network you join is saved. It is saved only on a machine where `Keep data across reboots` is on. |
-| Saved networks | The saved networks, sealed with the TPM machine key. |
-
-WPA2-Personal and WPA3-Personal (SAE) networks can be joined. Open networks cannot: the join engine refuses a network with no RSN element. The panel note `WPA2-Personal or open. WPA3 (SAE) cannot be joined.` is older than this code and says the reverse. The panel keys: `Enter` or `Space` scans, `C` or a click joins the highlighted network, `D` leaves, `R` switches remembering, `F` forgets the highlighted saved network, and `W` switches the radio. While you type a passphrase, `Tab` shows or hides it, so a symbol the keyboard layout moved can be checked before joining. See [Wi-Fi and networking](wifi-and-networking.md).
-
-### Bluetooth
-
-| Row | What it shows |
-|---|---|
-| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the built-in one of the laptop (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. |
-| `Status` | The link: `Off: not looking for devices`, `Looking for devices`, `Connecting`, `Securing the link`, or which device is connected. |
-| `Scanning` | Whether the driver is looking for keyboards and mice. |
-| `Pairing` | Whether a new device may pair now, and for how many seconds more. Otherwise only paired devices connect. |
-| `Asks` | What pairing needs from you: digits to type on the device, the digits the device shows, or a number to check. |
-| Paired devices | Each paired device by its address, whether it was paired with a check, whether it is connected, and its battery. |
-
-The panel keys: `S` starts or stops scanning, `P` lets one new device pair within the next minute, `Up` and `Down` choose a device, and `F` forgets it. When a device shows six digits, type them and press `Enter`. When both sides show a number, `Y` says they match and `N` says they do not. `N` also declines a passkey. A device you pair is kept only until the machine switches off.
-
-The Bluetooth driver is in the Standard image and starts wherever the machine has an xHCI USB host; on an RTL8821CE laptop it first loads the Realtek patch into the card Bluetooth controller. Hardened and Air-Gapped images carry no Bluetooth, so there the panel says `Bluetooth is not running` and its keys ask nothing. To pair a keyboard: press `P`, put the keyboard in pairing mode, and type on it the six digits `Asks` shows, then its `Enter`. A mouse pairs with nothing to type, and is marked `Paired without a check: Just Works`; a keyboard paired that way does not type. See [the Bluetooth driver](../../userland/capsule_driver_bt_usb/README.md).
-
-### Security
-
-| Row | What it shows |
-|---|---|
-| `Machine key` | Asked of the TPM each time the panel opens. Saved Wi-Fi passphrases are sealed with it. |
-
-The panel also notes that SMEP, SMAP, UMIP, NX and WP are set at boot when the CPU has them. Nothing here can switch them off. See [Protections and limits](../security/protections-and-limits.md).
-
-### Appearance
-
-| Row | What it changes |
-|---|---|
-| `Wallpaper` | The desktop wallpaper. |
-| `Wallpapers kept` and the list under it | Which wallpapers are read from the disk at all. The wallpaper of the desktop itself is always kept. |
-| `Pointer speed` | How far the pointer moves. It scales mouse movement only. |
-
-Four wallpapers ship, by the NØNOS team: `Canyon neon`, the default, then `Canyon real`, `Canyon real soft` and `Neon sign` (`nonos-data/wallpapers/catalog.txt`, `userland/policy_proto/src/wallpaper_labels.rs`). Each is served only if its bytes match its SHA-256 pin (`userland/nonos_wallpapers/src/pins.rs`). The 62 wallpapers of 0.9.2 and earlier stay in the source tree and are not in the build.
-
-A wallpaper picked in 0.9.2 or earlier was kept by its place in the old list of 63, and that place now names another picture or none. So after an update, a kept choice reads as `Canyon neon` with all four kept, and everything else kept with it, such as the name, keyboard and network, is restored as it was. Pick again in `Wallpaper` to change it. The setup record says this with its version, 7 (`userland/policy_proto/src/setup_record/era.rs`); the settings record says it with an entry naming the era of the list (`userland/policy_proto/src/settings_record/era.rs`).
-
-### Privacy
-
-| Row | What it shows |
-|---|---|
-| `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk. |
-
-The note under the row says `Files and installed apps are kept between boots`. Only part of that holds. A Qwen model installed from the store is kept, but a Linux package is held in memory until restart, and files you make in Files or Editor are not kept. What is kept when the field is on, and what is not even then, is on [Files](files.md#what-is-kept-after-power-off).
-
-### Sound
-
-| Row | What it changes or shows |
-|---|---|
-| `Output device` | What the sound hardware reported when the panel opened, for example `Speakers and headphone jack` or `Headphones`, or the reason nothing plays. |
-| `System sound` | The tones of the desktop itself, on or off. |
-| `Volume` | How loud the desktop tones are. |
-| `Alert sounds` | A tone for warnings and errors. |
-
-`Volume` here is the tones' level only. The master volume, which every sound passes through, is set with the volume keys or the slider in Music. The notes under `System sound` and `Volume` still say Music has its own volume; in this release The Music slider is the master volume. See [Sound and media](audio.md).
-
-### Updates
-
-| Row | What it shows |
-|---|---|
-| `Version`, `Commit`, `Toolchain`, `Architecture` | What was recorded when this image was built. |
-
-The panel shows no "signed" badge: Settings cannot check the image signature itself, so it does not claim one. To install a newer image, see [Update](../install/update.md).
-
-### Developer
-
-| Row | What it changes |
-|---|---|
-| `Preemptive scheduling` | Whether the timer ends the turn of a program, so none can hold the processor. The policy store passes the change to the kernel. |
 
 ## What Settings does not have
 

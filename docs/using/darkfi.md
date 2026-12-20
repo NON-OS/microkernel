@@ -75,7 +75,7 @@ What remains outside NØNOS: a Tor exit that accepts 25551 and 26661, or a DarkF
 
 ## Install them
 
-They come from the NØNOS package mirror. On the 0.9.3 release image that is `http://mirror.nonos.software/linux/<blake3>.tar`, fetched over the Anyone network that release joined; images built since fetch it over Tor. On a development boot it is `tools/nonos-mirror-relay --content <dir>` ([the development mirror](../build/dev-mirror.md)). Plain HTTP is enough: the signature of each listing pins the BLAKE3 of the content, which the device checks before unpacking ([the catalogue](../userland/marketplace-catalogue.md#apps-built-from-source)). From the Terminal:
+They come from the NØNOS package mirror. On the 0.9.3 release image that is `http://mirror.nonos.software/linux/<blake3>.tar`, fetched over the Anyone network that release joined; images built since fetch it over Tor. On a development boot it is `tools/nonos-mirror-relay --content <dir>` ([the development mirror](../build/dev-mirror.md)). Plain HTTP is enough: the signature of each listing pins the BLAKE3 of the content, which the device checks before unpacking ([the catalogue](../userland/marketplace-catalogue-from-source.md#apps-built-from-source)). From the Terminal:
 
 ```
 market install linux.nonos-darkfi-app

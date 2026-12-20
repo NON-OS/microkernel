@@ -2,6 +2,12 @@
 
 How to use Editor, Calculator and Processes: what each does, its keys, what it keeps and where, its limits and the messages it shows.
 
+## Parts
+
+- [The Editor](apps-editor.md)
+- [The Calculator](apps-calculator.md)
+- [Processes](apps-processes.md)
+
 ## The three apps
 
 Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) that opens when its label, `editor`, `calculator` or `processes`, is typed in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:31-33`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L31-L33 "named")). All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
@@ -16,180 +22,7 @@ The required capabilities make up each app [capability word](../overview/glossar
 
 First-boot setup can turn Editor and Calculator off. Processes has no switch. Asking for an app that setup turned off shows a notice ending `turned off at setup`. The other apps are on [The desktop](desktop.md).
 
-## Editor
-
-Editor edits text and code. Every file opens in the code view, with line numbers, and with colours when it is code. `Ctrl+M` switches to the page view, which lays the text out on pages under a formatting ribbon, and back again.
-
-To open a file, use any of these. A file that is already open in a tab is brought to the front, not opened twice.
-
-- Click a desktop icon that is neither a folder nor a picture.
-- Open a `.txt`, `.md`, `.log`, `.rs`, `.toml`, `.json` or `.html` file in [Files](files.md).
-- In Editor, `Ctrl+O` asks for a path, `Ctrl+P` finds a file by part of its name, and `Ctrl+B` shows the file tree of the whole store.
-- The Home screen, second on the activity bar at the left, lists every file in the store and the last 8 files this window opened.
-
-The status bar names the language from the extension of the file: Rust, C, C++, Python, JavaScript, TypeScript, Go, Shell, TOML, JSON, YAML, HTML, CSS, Java, Kotlin, Ruby, PHP, Lua or SQL. All of these are coloured by one shared lexer, not a grammar per language: `//`, `#` and `--` comments, `/* */` blocks, strings, numbers and one common set of keywords. Markdown and any other extension are shown as plain text.
-
-### Editor keys
-
-Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate) checks it against the key handlers.
-
-| Keys | Action |
-|---|---|
-| `Ctrl+N`, `Ctrl+W` | New tab, close tab |
-| `Ctrl+O`, `Ctrl+P` | Open by path, open by part of the name |
-| `Ctrl+S`, `Ctrl+Shift+S` | Save, save as |
-| `Ctrl+E` | Export to Markdown, DOCX or PDF |
-| `Ctrl+Z`, then `Ctrl+Y` or `Ctrl+Shift+Z` | Undo, then redo |
-| `Ctrl+X`, `Ctrl+C`, `Ctrl+V`, `Ctrl+A` | Cut, copy, paste, select all |
-| `Ctrl+Backspace` | Delete a word |
-| `Ctrl+F`, `Ctrl+H`, `Ctrl+Shift+H` | Find, replace, replace all |
-| `Ctrl+G` | Go to a line by number |
-| `Ctrl+D`, `Ctrl+Shift+K`, `Ctrl+/` | Duplicate the line, delete the line, comment or uncomment |
-| `Tab`, `Shift+Tab` | Indent, dedent |
-| `Ctrl+Left`, `Ctrl+Right`, `Ctrl+Home`, `Ctrl+End` | Move by word, or to either end |
-| `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | Zoom in, zoom out, reset |
-| `Ctrl+M`, `Ctrl+B`, `Ctrl+K` then `T` | Page or code view, file tree, next theme |
-| `Ctrl+Shift+B`, `Ctrl+I`, `Ctrl+U` | Bold, italic, underline |
-
-`Esc` closes a prompt or the find bar, and in the text it clears the selection. It never closes the window.
-
-### Saving and exporting
-
-`Ctrl+S` writes the document to its own path. A new document, or `Ctrl+Shift+S`, asks for a path first. Saving over a different file that already exists asks once more: `a file with that name exists: Enter again replaces it`.
-
-Save writes the text alone. Headings are text, a leading `#`, so they are saved. Bold, italic, underline, strike, colour, font, size and alignment from the ribbon stay beside the text in the window memory, and the status line says so: `saved the text; formatting goes out with Export (.docx, .pdf, .md)`.
-
-`Ctrl+E` exports. Type a path that ends in `.md`, `.docx` or `.pdf`. Any other ending is refused with `export needs .md, .docx or .pdf`. Export writes out the formatting that Save leaves behind, and Markdown as far as Markdown can say it. A finished export says `exported`. Export does not ask before it replaces a file that is already at that path.
-
-Save does not reach the disk. Editor writes into the file store, which holds every file in memory, and it never asks the store to keep one. The Terminal command `keep` cannot keep a file Editor created either, because only the process that created a file may keep it. A file you save in Editor is gone at power off, even on a NONOS installed to a disk. [Files](files.md) says what is kept, and how.
-
-### Closing and deleting
-
-- On a tab with unsaved changes, the first `Ctrl+W` or close says `unsaved changes: close again to discard them, Ctrl+S to save`. A second close discards them.
-- The window close button does the same for the whole window: `unsaved changes: close the window again to discard them`.
-- `Delete` in the file tree right-click menu acts at once, without asking. On a folder it removes everything inside. There is no trash.
-
-### Editor limits
-
-- A document holds at most 256 KiB.
-- A larger file does not open, and no tab opens for it. The status line says `open refused: file is larger than 256 KiB`. A file that is not UTF-8 says `open refused: file is not valid UTF-8`. The open reads one byte past the limit, so a file cut off at 256 KiB is never opened and saved back short.
-- Typing that would take a document past 256 KiB does nothing, and the status line says nothing.
-- Paste takes at most the first 512 bytes of the clipboard. A longer copy is cut there. A cut that splits a character, or a paste that would take the document past 256 KiB, is refused with `paste rejected`.
-- `Ctrl+C` with nothing selected copies the whole document. The clipboard holds at most 64 KiB in one copy and refuses more, and the status line then says `clipboard unavailable`. [Copy and paste](desktop-copy-and-paste.md) says what the clipboard keeps and for how long.
-- Undo reaches back at least 400 steps. A run of typing at one place counts as one step.
-- The Settings screen has one section, Editing, with two switches: `Highlight the current line` starts on and `Show invisible characters` off. Like the theme and the zoom, they last only as long as the window.
-
-### Editor messages
-
-| Status line | Cause |
-|---|---|
-| `open failed: file service not reachable` | Editor could not find the file store. |
-| `open failed: file could not be read` | The store refused the read. |
-| `save failed: file service not reachable` | Editor could not find the file store. |
-| `save failed: the file store did not answer; try again` | The store did not answer. |
-| `save failed: the file could not be made there; check the folder exists` | The store would not open the file at that path: a missing folder, a folder of that name, a read-only place such as `/capsules`, or no free file slot. |
-| `save failed: the file store is full; delete files to make room` | The store ran out of room while writing, at one of the limits listed on [Files](files.md). |
-
-The table lists what a save can reach. Every failure to open the file at a path comes back from the store client as one reason, so a folder of that name says `could not be made there`, not the `a folder has that name` the editor gives. An export that fails says the same things, starting `export failed:`.
-
-## Calculator
-
-Calculator does arithmetic in five modes, picked from the rail at the side of its window: Basic, Scientific, Programmer, Convert and History.
-
-- Numbers are fixed point: an `i128` with 8 digits after the point. You can type 16 digits before the point; more are ignored. A result too large stops with an error and never wraps.
-- Typing digits after the point has a fault in this release. The first digit after the point lands in the hundredths place, so `1`, `.`, `5` enters 1.05, and only seven digits after the point are taken. A pasted number is typed the same way and has the same fault. Results are not affected: `1`, `/`, `4`, `=` shows 0.25, so enter a fraction as a division. This is read from the code and was not observed on a running image.
-- Scientific adds sin, cos and tan and their inverses, ln, log to base 10, exp, `n!`, `x²`, `xʸ`, `π` and `e`. Angles are in radians: there is no degree switch. The factorial `n!` takes a whole number from 0, and `28!` is the largest it can show.
-- Programmer works on a 32-bit word in HEX, DEC, OCT or BIN, signed in DEC only, with AND, OR, XOR, NOT, `<<` and `>>`.
-- Convert has four groups. Length: millimetre, centimetre, metre, kilometre, inch, foot, mile. Weight: milligram, gram, kilogram, tonne, ounce, pound. Temperature: Celsius, Fahrenheit, Kelvin. Data: bit, byte, kibibyte, mebibyte, gibibyte, tebibyte. There is no currency, on purpose: Calculator has no source of live exchange rates, and fixed ones would give wrong answers that look right.
-- History holds the last 32 results, newest first. Scroll it with the wheel or `Up` and `Down`. A click on a row puts its result back on the Basic keypad.
-
-### Calculator keys
-
-Letters work in either case, except `m` and `M`.
-
-| Key | Action |
-|---|---|
-| `0` to `9`, `.` | Type a number |
-| `+`, `-`, `*` or `x`, `/` | Add, subtract, multiply, divide |
-| `=` or `Enter` | Equals |
-| `%`, `n`, `r`, `q`, `i` | Percent, change sign, square root, square, reciprocal |
-| `M`, `m` | Store in memory, recall memory |
-| `a`, `s`, `l` | Add to memory, subtract from memory, clear memory |
-| `c` or `Backspace` | `AC`: clear the entry, the pending sum and any error |
-| `Ctrl+V` or `Shift+Insert` | Paste a number or a sum |
-| `Esc` | Close the window |
-
-In Programmer mode `a` to `f` are hex digits, as on its keypad, never memory or clear keys, so `Backspace` is the way to clear there. No key deletes a single digit: `Backspace` clears everything, as `AC` does.
-
-### Calculator errors and limits
-
-- Three errors take the place of a number. `Cannot divide by zero`. `Result too large`, for any overflow, a conversion included. `Not defined`, for the square root of a negative, the logarithm of zero or less, an inverse sine or cosine outside -1 to 1, a tangent that has no finite value, a negative number to a fractional power, or the factorial of a negative or fractional number. After an error, digits and operators are ignored until you clear with `AC`.
-- A paste is entered as the keys that would type it: a number such as `1,234.56`, or a sum such as `100/8-2`. Anything else, a word, a date or `3,5`, is refused whole and the display keeps its number.
-- Calculator cannot copy its result to the clipboard.
-- History, memory and the mode last as long as the window. Calculator holds no FileSystem capability, so it reads and writes no file.
-
-## Processes
-
-Processes shows every process the kernel runs, with its CPU share, memory, capabilities and state, and it can end one. Open it from Help then Processes on the menu bar ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:59`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L59 "HELP_ITEMS")), or with `Ctrl+Alt+Esc` from any window, even one that takes every key. It reads the process table again once a second.
-
-It has six screens: Overview, Processes, CPU, Memory, Authority and Security. Overview and Processes show the table beside an inspector for the selected process. The other four are views of the same reading.
-
-### Processes keys
-
-Press `?` to see this list in the window. Letters work in either case.
-
-| Key | Action |
-|---|---|
-| `1` to `6`, `Tab` | Go to a screen by its number, go to the next screen |
-| `s` | Go to Security, and back to the table |
-| `/` | Search by name. `Esc` empties the search. |
-| Arrows, `Page Up`, `Page Down`, `Home`, `End` | Move the selection |
-| `c`, `m`, `n`, `p`, `i`, `y` | Sort by CPU share, resident memory, name, pid, messages per second, syscalls per second |
-| `a`, `e`, `t`, `g` | Show every process, only those with sensitive authority, only the protected core processes, only those the monitor flagged |
-| `r` | Read the table again now |
-| `k` | End the selected process, pressed twice |
-| `Esc` | Close the window |
-
-### Ending a process
-
-1. Click a row, or move to it with the arrows, to select a process.
-2. Press End Process in the inspector, or `k`. This first press leaves that pid armed, and the status strip says `press End Process or k again to confirm`. Moving the selection, sorting or changing screen disarms it.
-3. Press End Process or `k` again. The second press sends it.
-
-```mermaid
-flowchart TD
-    sel["select a process"] --> p1["End Process or k"]
-    p1 --> prot{"protected"}
-    prot -->|"yes"| refuse["refused, nothing sent"]
-    prot -->|"no"| arm["armed for that pid"]
-    arm -->|"selection, sort or screen moves"| sel
-    arm --> p2["End Process or k again"]
-    p2 --> kill["SIGTERM to the kernel"]
-    kill --> ok["ended"]
-    kill --> deny["denied by the kernel"]
-```
-
-The window asks the kernel to end the process with SIGTERM. The kernel accepts SIGINT, SIGTERM and SIGKILL and tears the process down at once for each, with no handler run, so there is no gentler way and no separate force quit. Without ProcessControl or Admin, the kernel lets a process end only its own children and the Linux guests it supervises. The status strip then shows the kernel answer:
-
-- `ended`: the process is gone, or had already gone.
-- `denied by the kernel: no authority over that process`.
-- `the kernel refused the request as invalid`, or `the kernel refused to end it`.
-
-Processes refuses, before it asks the kernel, to end the processes the desktop and the kernel services stand on: `init`, `login`, `keyring`, `entropy_pool`, `crypto_pool`, `policy`, `input_router`, `vfs_pool`, `net.core`, `compositor`, `wm` and `desktop_shell`. It refuses to end its own window too. For these the inspector shows `Protected: cannot be ended here` where the button would be, and `k` says `protected: a core system process or this window cannot be ended here`. No app is on the list, and neither are other Processes windows.
-
-### What the status strip says
-
-The left of the status strip shows the worst finding of the monitor, or `NO FINDINGS`. The monitor looks for three things only:
-
-- `CRIT`: a watched service it saw running is gone. The watched services are the protected processes above less `login`, which exits on its own.
-- `WARN`: one process held 95% or more of the CPU for 3 readings in a row.
-- `INFO`: a process other than `init` holds Admin.
-
-`NO FINDINGS` means none of those three was seen. It does not say the system is secure.
-
-A table with no rows says why: `reading process table`, `process table unavailable: the kernel refused the read`, `No process matches the current filter or search`, or `The kernel listed no processes`. Processes reads at most 256 processes at a time, and it keeps the last 60 readings of CPU share and memory, for the whole system and for each live process. It holds no FileSystem capability, so it writes no file.
-
-## Image Viewer and Clock
+## Image viewer and clock
 
 Image Viewer and Clock are in no image that a build profile makes: no profile turns on `nonos-capsule-image-viewer` or `nonos-capsule-clock`. Their code is in the source tree, and the `apps_proofs` proof crate tests parts of it on the build machine. The image viewer is also built into `microkernel-image-viewer-smoketest`, a test kernel with no desktop that exercises only its rotate, scale and viewport steps.
 
