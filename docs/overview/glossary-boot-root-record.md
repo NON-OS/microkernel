@@ -32,8 +32,8 @@ with every bit in [Capabilities ABI](../abi/capabilities.md). Code:
 The most capability bits something may hold. A publisher NONOS ID certificate
 carries one, and the spawn gate refuses a manifest whose required or optional
 bits go past it. Each build also writes an image-wide ceiling into the kernel,
-but in this release a capsule above it only logs `[CEILING] not enforced` and
-starts anyway. Explained in
+and on 2026-12-20 a capsule above it is refused at spawn with `[CEILING] refused`
+and refused at install. Explained in
 [Profiles](../build/profiles.md#the-image-capability-ceiling). Code:
 `src/security/capsule_manifest/verify/caps.rs`,
 `src/security/image_ceiling/admits.rs`.
