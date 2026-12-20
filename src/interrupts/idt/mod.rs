@@ -35,8 +35,7 @@ pub use constants::{
 pub use entry::{EntryOptions, GateType};
 pub use init::init;
 pub use load::{
-    are_interrupts_enabled, disable_interrupts, enable_interrupts, halt, halt_loop, is_loaded,
-    load as load_idt, without_interrupts,
+    disable_interrupts, enable_interrupts, halt, halt_loop, load as load_idt, without_interrupts,
 };
 pub use table::IDT;
 pub use vectors::{

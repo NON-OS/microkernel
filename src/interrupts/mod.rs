@@ -33,10 +33,8 @@ pub mod stats;
 pub mod timer;
 
 pub use allocation::{
-    allocate_vector, free_vector, get_handler, init as init_interrupt_allocation,
-    is_vector_available, register_handler as register_interrupt_handler, unregister_handler,
-    ErrorCodeHandler, NoErrorHandler, KEYBOARD_VECTOR, REGISTRY, RESERVED_VECTORS_END,
-    SYSCALL_VECTOR, TIMER_VECTOR, VECTOR_COUNT,
+    free_vector, init as init_interrupt_allocation, ErrorCodeHandler, NoErrorHandler,
+    KEYBOARD_VECTOR, REGISTRY, RESERVED_VECTORS_END, SYSCALL_VECTOR, TIMER_VECTOR, VECTOR_COUNT,
 };
 
 #[cfg(target_arch = "x86_64")]
@@ -47,8 +45,8 @@ pub use handlers::{
     alignment_check, bound_range_exceeded, breakpoint, debug, device_not_available, divide_error,
     double_fault, general_protection_fault, invalid_opcode, invalid_tss, keyboard, machine_check,
     mouse, nmi, overflow, page_fault, segment_not_present, simd_floating_point,
-    stack_segment_fault, syscall, virtualization, x87_floating_point,
-    ExceptionContext, PageFaultContext, PageFaultErrorCode,
+    stack_segment_fault, syscall, virtualization, x87_floating_point, ExceptionContext,
+    PageFaultContext, PageFaultErrorCode,
 };
 
 #[cfg(target_arch = "x86_64")]
@@ -69,9 +67,9 @@ pub use isr::{
 
 #[cfg(target_arch = "x86_64")]
 pub use pic::{
-    get_mask, init as init_pic, mask_all, mask_irq, send_eoi, set_mask, unmask_all, unmask_irq,
-    EOI, ICW1_ICW4, ICW1_INIT, ICW4_8086, MASTER_CASCADE_LINE, MASTER_COMMAND, MASTER_DATA,
-    MASTER_VECTOR_OFFSET, SLAVE_CASCADE_ID, SLAVE_COMMAND, SLAVE_DATA, SLAVE_VECTOR_OFFSET,
+    init as init_pic, send_eoi, set_mask, EOI, ICW1_ICW4, ICW1_INIT, ICW4_8086,
+    MASTER_CASCADE_LINE, MASTER_COMMAND, MASTER_DATA, MASTER_VECTOR_OFFSET, SLAVE_CASCADE_ID,
+    SLAVE_COMMAND, SLAVE_DATA, SLAVE_VECTOR_OFFSET,
 };
 
 pub use stats::{

@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! 8259 PIC control for the IDT: `remap_pic` moves both PICs to `IRQ_BASE`
-//! keeping their masks, `disable_pic` masks every line, and the mask
-//! setter and getter.
+//! keeping their masks, and `disable_pic` masks every line.
 
 use super::super::constants::*;
 use super::super::handlers::{inb, io_wait, outb};
@@ -58,18 +57,4 @@ pub fn disable_pic() {
         outb(PIC1_DATA, 0xFF);
         outb(PIC2_DATA, 0xFF);
     }
-}
-
-pub fn set_pic_masks(mask1: u8, mask2: u8) {
-    // SAFETY: OCW1 writes to the 8259 data ports set which lines are masked;
-    // every PIC vector has a gate, and port I/O touches no memory.
-    unsafe {
-        outb(PIC1_DATA, mask1);
-        outb(PIC2_DATA, mask2);
-    }
-}
-
-pub fn get_pic_masks() -> (u8, u8) {
-    // SAFETY: reading the 8259 data ports returns the masks; no effect.
-    unsafe { (inb(PIC1_DATA), inb(PIC2_DATA)) }
 }

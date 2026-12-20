@@ -44,7 +44,6 @@ pub mod state;
 pub mod timer;
 mod timer_mask;
 mod timer_mode;
-mod timer_ops;
 
 pub use adopt::{adopt_bsp_state, cache_bsp_apic_id};
 pub use boot_id::latch_boot_id;
@@ -59,6 +58,4 @@ pub use ops::{eoi, get_tpr, id, max_lvt, send_eoi, set_tpr, status, version, Api
 pub use state::{
     has_tsc_deadline, has_x2apic, has_xapic, is_initialized, is_x2apic, supports_tsc_deadline,
 };
-pub use timer::{
-    calibrate_timer, divider_to_code, timer_enable, timer_mask, timer_oneshot, TimerMode,
-};
+pub use timer::{calibrate_timer, divider_to_code, timer_mask, TimerMode};

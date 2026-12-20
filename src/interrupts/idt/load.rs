@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! IDT loading and interrupt control: `load` and `is_loaded`, enable,
-//! disable and query of IF, `without_interrupts`, `halt` and `halt_loop`.
+//! IDT loading and interrupt control: `load`, enable and disable of IF,
+//! `without_interrupts`, `halt` and `halt_loop`.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -28,20 +28,12 @@ pub fn load() {
     IDT_LOADED.store(true, Ordering::Release);
 }
 
-pub fn is_loaded() -> bool {
-    IDT_LOADED.load(Ordering::Acquire)
-}
-
 pub fn enable_interrupts() {
     x86_64::instructions::interrupts::enable();
 }
 
 pub fn disable_interrupts() {
     x86_64::instructions::interrupts::disable();
-}
-
-pub fn are_interrupts_enabled() -> bool {
-    x86_64::instructions::interrupts::are_enabled()
 }
 
 pub fn without_interrupts<F, R>(f: F) -> R
