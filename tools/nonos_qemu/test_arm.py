@@ -13,10 +13,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The aarch64 machine: its command line, and a real start that reaches a
-first frame of 1920x1080 on the virtio GPU, read back over QMP as
-tools/nonos-drive reads its shots. The start needs qemu-system-aarch64 and
-edk2 for aarch64, and is skipped without them."""
+"""The aarch64 machine: its command line, and a real start that reaches a frame of 1920x1080 on
+the virtio GPU, read back over QMP as tools/nonos-drive reads its shots. Until the guest sets a
+mode, QEMU shows its own 640x480 notice, which a loaded host can still be drawing at the first
+dump; that notice is not a frame of the guest. Needs qemu-system-aarch64 and edk2 for aarch64."""
 
 import json
 import os
@@ -115,7 +115,7 @@ class FirstFrame(unittest.TestCase):
             if not os.path.exists(sock) or "return" not in qmp(sock, "screendump", filename=shot):
                 continue
             w, h, pixels = ppm(shot)
-            if len(set(pixels[i:i + 3] for i in range(0, len(pixels), 3 * 997))) > 1:
+            if (w, h) != (640, 480) and len(set(pixels[i:i + 3] for i in range(0, len(pixels), 3 * 997))) > 1:
                 self.assertEqual((w, h), (1920, 1080))
                 return
         self.fail("no frame with more than one colour within 180 s")
