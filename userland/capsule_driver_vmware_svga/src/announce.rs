@@ -31,7 +31,7 @@ pub const SERVICE_PORT: u32 = 4280;
 /// Whether the kernel took the service. Only the compositor is meant to
 /// reach it: the kernel holder table names who may send to it.
 pub fn announce() -> bool {
-    service_register(&SERVICE_NAME, SERVICE_PORT) >= 0
+    service_register(SERVICE_NAME, SERVICE_PORT) >= 0
 }
 
 /// `driver`, once its service is taken. The compositor finds the display

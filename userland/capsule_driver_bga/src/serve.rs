@@ -36,7 +36,7 @@ pub fn run(server: &mut Server<Bga, Pool>, device_id: u64) -> ! {
         let mut sender = 0u32;
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], WATCH_MS, &mut sender, None);
         let now = mk_uptime_ms().max(0) as u64;
-        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(&l));
+        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(l));
         if let Some(p) = server.slots.first().and_then(|s| s.current) {
             server.with_shadow(p, |bga, shadow| bga.band_turn(shadow));
         }

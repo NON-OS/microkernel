@@ -47,7 +47,7 @@ pub fn run(server: &mut Server<Engine, Pool>, device_id: u64) -> ! {
         let mut sender = 0u32;
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], WAIT_MS, &mut sender, None);
         let now = mk_uptime_ms().max(0) as u64;
-        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(l.as_ref()));
+        server.watch_said(now, |l| _ = nonos_libc::slice::bytes::debug_line(l));
         if let Some(p) = server.slots.first().and_then(|s| s.current) {
             server.with_shadow(p, crate::consent::turn);
         }
