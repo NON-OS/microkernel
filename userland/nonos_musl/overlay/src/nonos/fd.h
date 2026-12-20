@@ -112,8 +112,8 @@ static inline void ofd_flags_set(struct nonos_ofd *o, int clear, int set)
 		;
 }
 
-/* Whether o is /dev/null itself, Linux 1:3 (fd.c devices). */
-#define NONOS_DEV_NULL_MINOR 3
+#define NONOS_DEV_NULL_MINOR 3   /* Linux 1:3 and 1:5 (fd.c devices) */
+#define NONOS_DEV_ZERO_MINOR 5
 static inline int __nonos_is_dev_null(const struct nonos_ofd *o)
 {
 	return o->kind == K_NULL && o->handle == NONOS_DEV_NULL_MINOR;

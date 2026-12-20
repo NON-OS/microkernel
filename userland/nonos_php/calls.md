@@ -16,7 +16,7 @@ errno.
 | Part of PHP | On NONOS |
 |---|---|
 | memory | the Zend allocator takes 2 MiB chunks of anonymous memory with `mmap`; `mremap` is ENOSYS ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")), so a huge block that grows is copied |
-| files mapped | `mmap` of a file is ENODEV unless it is private and not executable, which is a copy ([`map_file.c:53`](../nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV")); the streams of PHP then read the file instead |
+| files mapped | `mmap` of a file is ENODEV unless it is private and not executable, which is a copy ([`map_file.c:62`](../nonos_musl/overlay/src/nonos/map_file.c#L62 "ENODEV")); the streams of PHP then read the file instead |
 | `exec`, `shell_exec`, `system`, `popen`, `proc_open` | `fork`, `clone` and `execve` are ENOSYS ([`sys.c:712`](../nonos_musl/overlay/src/nonos/sys.c#L712 "SYS_fork")): each returns false (`test/host.sh` runs each under the probe) |
 | `dl()` and shared extensions | not built: no `dlopen` is linked |
 | `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer`, which has no case and answers ENOSYS ([`sys.c:718`](../nonos_musl/overlay/src/nonos/sys.c#L718 "default")); the CLI default of 0 arms nothing |

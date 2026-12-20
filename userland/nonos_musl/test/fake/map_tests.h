@@ -19,6 +19,7 @@ int map_protect_same(void), map_protect_keeps(void), map_protect_split(void), ma
 int map_protect_bounds(void), map_protect_image(void), map_protect_none(void), map_protect_while_mapping(void);
 int map_protect_part(void);
 int map_file_reads(void), map_file_offset(void), map_file_private(void), map_file_refused(void);
+int map_file_zero(void);
 
 #define MAP_TESTS \
 	{ "map_fixed_new_prot", map_fixed_new_prot }, \
@@ -50,6 +51,7 @@ int map_file_reads(void), map_file_offset(void), map_file_private(void), map_fil
 	{ "map_file_reads", map_file_reads }, \
 	{ "map_file_offset", map_file_offset }, \
 	{ "map_file_private", map_file_private }, \
-	{ "map_file_refused", map_file_refused },
+	{ "map_file_refused", map_file_refused }, \
+	{ "map_file_zero", map_file_zero },
 
 #endif
