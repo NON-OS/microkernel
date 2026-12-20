@@ -43,6 +43,7 @@ mod reset_tests;
 mod ring_tests;
 mod runner_tests;
 mod rx_handler_tests;
+mod suspend_tests;
 mod tx_handler_tests;
 mod tx_hang_fail_tests;
 mod tx_hang_mac_tests;

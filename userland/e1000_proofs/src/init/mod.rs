@@ -25,8 +25,6 @@ mod hold;
 mod link_up;
 #[path = "../../../capsule_driver_e1000/src/init/mac_filter.rs"]
 mod mac_filter;
-#[path = "../../../capsule_driver_e1000/src/init/recover.rs"]
-mod recover;
 #[path = "../../../capsule_driver_e1000/src/init/reset.rs"]
 mod reset;
 #[path = "../../../capsule_driver_e1000/src/init/reset_part.rs"]
@@ -39,16 +37,18 @@ mod rx_setup;
 mod start;
 #[path = "../../../capsule_driver_e1000/src/init/station_address.rs"]
 mod station_address;
+#[path = "../../../capsule_driver_e1000/src/init/suspend.rs"]
+mod suspend;
 #[path = "../../../capsule_driver_e1000/src/init/tx_setup.rs"]
 mod tx_setup;
 
 pub use finish::finish;
 pub use hold::{hold_ms, until};
 pub use mac_filter::program as mac_program;
-pub use recover::recover;
 pub use reset::run as reset_run;
 pub use reset_part::run as reset_part;
 pub use run::bring_up;
 pub use rx_setup::program as rx_program;
 pub use station_address::draw;
+pub use suspend::{resume, suspend};
 pub use tx_setup::program as tx_program;
