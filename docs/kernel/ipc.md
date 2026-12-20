@@ -36,15 +36,11 @@ On [the blocking, timeouts and errors page](ipc-blocking-errors.md#errors-a-send
 
 ## When a capsule exits
 
-On [the exit, unused code and tests page](ipc-exit-tests.md#when-a-capsule-exits).
-
-## Code that is present but not used
-
-On [the exit, unused code and tests page](ipc-exit-tests.md#code-that-is-present-but-not-used).
+On [the exit and tests page](ipc-exit-tests.md#when-a-capsule-exits).
 
 ## Tests and proofs
 
-On [the exit, unused code and tests page](ipc-exit-tests.md#tests-and-proofs).
+On [the exit and tests page](ipc-exit-tests.md#tests-and-proofs).
 
 ## See also
 

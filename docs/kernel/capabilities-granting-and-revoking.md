@@ -63,8 +63,9 @@ them, and the syscall check calls only the five checks above.
 
 A capability says what kind of call a process may make, not whom it may talk to.
 The [held endpoints](../overview/glossary-hardware-broker.md#held-endpoint) and the [peer
-list](../overview/glossary-peer-list.md#peer-list) on [IPC](ipc.md) add that. `IO` and
-`Hardware` gate nothing at this commit, and `Keyring` and `Entropy` gate only
-kernel clients that nothing calls. A capability check is only as good as the
+list](../overview/glossary-peer-list.md#peer-list) on [IPC](ipc.md) add that. `IO`,
+`Hardware` and `Entropy` gate nothing on 2026-12-20; [`nonos_cap_audit_checks.py:34`](../../tools/nonos_cap_audit_checks.py#L34 "UNENFORCED")
+lists the three. `Keyring` gates only kernel clients that nothing calls
+([`capability.rs:30`](../../src/security/keyring_capsule/capability.rs#L30 "gate_caller")). A capability check is only as good as the
 process isolation under it; [Capsule
 isolation](../security/capsule-isolation.md) covers that side.
