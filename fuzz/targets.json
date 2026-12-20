@@ -757,6 +757,10 @@
     {
       "crate": "userland/boot_slots_proofs",
       "target": "kernel_footer"
+    },
+    {
+      "crate": "userland/nsh_server_proofs",
+      "target": "nsh_shell_line"
     }
   ],
   "not_in_ci": [
@@ -863,10 +867,6 @@
     {
       "crate": "userland/nsh_server_proofs",
       "target": "nsh_server_feed"
-    },
-    {
-      "crate": "userland/nsh_server_proofs",
-      "target": "nsh_shell_line"
     },
     {
       "crate": "userland/nsh_wire_proofs",
