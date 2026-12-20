@@ -22,4 +22,5 @@
 pub mod core_rule;
 pub mod index_inv;
 pub mod invariants;
+pub mod wait_inv;
 pub mod walk_ops;
