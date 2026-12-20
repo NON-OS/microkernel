@@ -21,7 +21,7 @@ profile's features, `nonos-smp`, `nonos-release`, with its drop list taken
 out the way `without` there takes it out, so a feature that would bring a
 dropped one in is replaced by its members. The resolver is repeated here
 rather than run, because evaluating the flake needs its inputs fetched;
-`test_profiles.py` holds the copy to the source it repeats."""
+`features_of` refuses a resolve that no longer fits `Cargo.toml`."""
 
 import tomllib
 
@@ -63,15 +63,28 @@ def without(features, drop, fs):
     return out
 
 
-def resolve(root, profile):
-    """(name, target JSON, comma-separated features) for one profile."""
-    name, target, listed, drop = profile
-    fs = without(table(root), drop, listed)
+def features_of(features, profile):
+    """The features of a profile over a feature table, in order, each once.
+    Refuses a feature the table does not have and a resolve that still
+    turns a dropped feature on, so a profile that drifts from Cargo.toml is
+    never measured as if it shipped."""
+    name, _, listed, drop = profile
+    unknown = [f for f in listed if f not in features]
+    if unknown:
+        raise SystemExit(f"{name}: Cargo.toml has no feature {', '.join(unknown)}")
     seen = []
-    for f in fs:
+    for f in without(features, drop, listed):
         if f not in seen:
             seen.append(f)
-    return name, target, ",".join(seen)
+    kept = [d for d in drop if d in closure(features, seen)]
+    if kept:
+        raise SystemExit(f"{name}: still turns on {', '.join(kept)}")
+    return seen
+
+
+def resolve(root, profile):
+    """(name, target JSON, comma-separated features) for one profile."""
+    return profile[0], profile[1], ",".join(features_of(table(root), profile))
 
 
 def named(name):

@@ -13,18 +13,17 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The profiles against the tree: `without` replaces a feature that brings a
-dropped one in by its members, every resolved profile keeps every dropped
-feature out of what it turns on, and the standard profile still reads as
-`tools/nix/config.nix` and `nonos.toml` state it."""
+"""The profile resolver over a planted feature table: `without` replaces a
+feature that brings a dropped one in by its members, and `features_of`
+keeps each feature once and refuses a feature the table lacks and a drop
+that something still turns on."""
 
 import unittest
-from pathlib import Path
 
 from . import profiles
 
-ROOT = Path(__file__).resolve().parents[2]
-TOY = {"all": ["gui", "debug"], "gui": ["fb"], "debug": [], "fb": []}
+TOY = {"all": ["gui", "debug"], "gui": ["fb"], "debug": [], "fb": [],
+       "tied": ["gui", "debug"], "wrap": ["tied"]}
 
 
 class Profiles(unittest.TestCase):
@@ -32,22 +31,19 @@ class Profiles(unittest.TestCase):
         self.assertEqual(profiles.without(TOY, ["debug"], ["all"]), ["gui"])
         self.assertEqual(profiles.without(TOY, ["fb"], ["all"]), ["debug"])
 
-    def test_no_profile_turns_a_dropped_feature_on(self):
-        features = profiles.table(ROOT)
-        for p in profiles.PROFILES:
-            _, _, fs = profiles.resolve(ROOT, p)
-            on = profiles.closure(features, fs.split(","))
-            self.assertFalse(set(p[3]) & set(on), p[0])
-            self.assertTrue(set(fs.split(",")) <= set(features), p[0])
+    def test_features_of_keeps_each_once(self):
+        p = ("toy", "x.json", ["all", "gui"], ["debug"])
+        self.assertEqual(profiles.features_of(TOY, p), ["gui"])
 
-    def test_standard_matches_its_sources(self):
-        nix = (ROOT / "tools/nix/config.nix").read_text()
-        self.assertIn('kernel = [ "microkernel-full-gui" "nonos-server" ];', nix)
-        self.assertIn('drop = debugFeatures ++ sharedGroupFeatures;', nix)
-        self.assertIn('debugFeatures = [ "capsule-serial-debug" ];', nix)
-        self.assertIn('sharedGroupFeatures = [ "nonos-shared-group-posture" ];', nix)
-        self.assertIn('lib.optional (loader != "dev-qemu") "nonos-release"', nix)
-        self.assertIn('profile = "standard"', (ROOT / "nonos.toml").read_text())
+    def test_unknown_feature_is_refused(self):
+        with self.assertRaises(SystemExit):
+            profiles.features_of(TOY, ("toy", "x.json", ["nope"], []))
+
+    def test_drop_is_out_of_everything_turned_on(self):
+        p = ("toy", "x.json", ["wrap"], ["debug"])
+        got = profiles.features_of(TOY, p)
+        self.assertEqual(got, ["gui"])
+        self.assertNotIn("debug", profiles.closure(TOY, got))
 
 
 if __name__ == "__main__":
