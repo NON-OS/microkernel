@@ -1810,8 +1810,8 @@ static int path_race(void)
 
 /* The store keeps a file owner-write bit and refuses to open it for
  * writing without it; stat, access and chmod agree with it: 0444 is a file
- * that cannot be written, 0644 one that can. A mode the store cannot keep
- * and give back is refused, not read back different. */
+ * that cannot be written, 0664 one that can. A mode that claims what the
+ * store does not keep, a file the owner cannot read, is refused. */
 static int chmod_write_bit(void)
 {
 	struct stat st;
@@ -1825,9 +1825,9 @@ static int chmod_write_bit(void)
 	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", W_OK, 0) == -EACCES, "access(W_OK) on a read-only file");
 	CHECK(fs(SYS_openat, AT_FDCWD, (long)"/m/f", O_WRONLY, 0) == -EACCES, "a read-only file opened for writing");
 	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", R_OK, 0) == 0, "access(R_OK) on a read-only file");
-	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0777, 0) == -EPERM, "group-write chmod was not refused");
-	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0644, 0) == 0, "chmod 0644 failed");
-	CHECK(fs(SYS_newfstatat, AT_FDCWD, (long)"/m/f", (long)&st, 0) == 0 && (st.st_mode & 0777) == 0644,
+	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0244, 0) == -EPERM, "a mode without owner read was kept");
+	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0664, 0) == 0, "chmod 0664 failed");
+	CHECK(fs(SYS_newfstatat, AT_FDCWD, (long)"/m/f", (long)&st, 0) == 0 && (st.st_mode & 0777) == 0664,
 	      "a writable file stats as %o", st.st_mode & 0777);
 	fd = fs(SYS_openat, AT_FDCWD, (long)"/m/f", O_WRONLY, 0);
 	CHECK(fd >= 0, "a writable file could not be opened for writing: %ld", fd);
@@ -1859,9 +1859,9 @@ static int chmod_exec_metadata(void)
 	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", X_OK, 0) == -EACCES,
 	      "execute metadata authorised execution");
 	CHECK(fs(SYS_fchmod, fd, 04755, 0, 0) == -EPERM, "set-ID mode accepted");
-	CHECK(fs(SYS_fchmod, fd, 0700, 0, 0) == -EPERM, "unrepresented read permissions accepted");
+	CHECK(fs(SYS_fchmod, fd, 0311, 0, 0) == -EPERM, "a mode without owner read accepted");
 	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m", 0700, 0) == -EPERM,
-	      "unrepresented directory mode accepted");
+	      "a directory mode on a store that gives none back accepted");
 	fs(SYS_close, fd, 0, 0, 0);
 	return 0;
 }

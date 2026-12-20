@@ -236,7 +236,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		int f = find(path);
 		if (f < 0) return -2;
 		put64(body, files[f].len);
-		put32(body + 8, files[f].dir | (!files[f].dir && (!files[f].mode || files[f].mode & 0200) ? 2 : 0));
+		put32(body + 8, files[f].dir | (!files[f].mode || files[f].mode & 0200 ? 2 : 0));
 		put64(body + 12, files[f].mtime);
 		if (files[f].with_mode) {
 			put64(body + 20, files[f].atime);

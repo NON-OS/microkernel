@@ -562,7 +562,7 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 	k->st_nlink = isdir ? 2 : 1;
 	/* Execute bits describe the file. They confer no native execution
 	 * authority, and writable paths still require the store write flag. */
-	k->st_mode = isdir ? (S_IFDIR | 0755) : (S_IFREG | v->mode);
+	k->st_mode = isdir ? (S_IFDIR | (v->has_mode ? v->mode : 0755)) : (S_IFREG | v->mode);
 	k->st_uid = NONOS_UID;
 	k->st_gid = NONOS_GID;
 	k->st_size = isdir ? 0 : v->size;
@@ -2139,10 +2139,10 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 	case SYS_chmod:
 #endif
 	case SYS_fchmod: case SYS_fchmodat:
-		/* Keep owner-write plus executable metadata for regular files.
-		 * Directories retain 0755. Reject modes that imply changed read
-		 * or group-write access, and execute bits on older stores that
-		 * cannot return them. */
+		/* The store keeps the nine permission bits (0644 or 0444 alone if it
+		 * gives none back) and refuses a write without owner write, but no read
+		 * and no change in a directory: taking those from the owner, or a set-ID
+		 * or sticky bit it drops, is EPERM. Group and other bits grant nothing. */
 		{
 			mode_t m = (n == SYS_fchmodat ? c : b) & 07777;
 			struct kstat k;
@@ -2160,9 +2160,9 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 			int has_mode;
 			if ((rc = stat_path_mode(path, &k, &has_mode))) return rc;
 			if (m == (k.st_mode & 07777)) return 0;
-			mode_t access = m & ~0111;
-			if (!S_ISREG(k.st_mode) || (access != 0644 && access != 0444) ||
-			    (!has_mode && (m & 0111))) return -EPERM;
+			int file = S_ISREG(k.st_mode), dir = S_ISDIR(k.st_mode), owner = dir ? 0700 : 0400;
+			if (!(file || dir) || (m & 07000) || (m & owner) != owner ||
+			    (!has_mode && !(file && (m == 0644 || m == 0444)))) return -EPERM;
 			unsigned char body[1 + NONOS_PATH_MAX + 2];
 			size_t bl = put_path(body, path);
 			uint16_t mode16 = m;
