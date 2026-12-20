@@ -1,0 +1,16 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the Recovery entry: the loader menu line and mode, the
+# handoff flag, and what the kernel starts on a Recovery boot, each from the
+# shipping source mounted by #[path].
+[package]
+name = "recovery_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]
