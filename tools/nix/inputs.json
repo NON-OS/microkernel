@@ -3601,7 +3601,9 @@
   "signed": []
  },
  "userland/capsule_driver_iwlwifi": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/intel/iwlwifi-Qu-b0-hr-b0-77.ucode",
@@ -3658,7 +3660,9 @@
   "signed": []
  },
  "userland/capsule_driver_mt7921": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -3815,7 +3819,9 @@
   "signed": []
  },
  "userland/capsule_driver_rtl8821ce": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8821c_fw.bin",
@@ -3831,7 +3837,9 @@
   "signed": []
  },
  "userland/capsule_driver_rtl8822ce": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8822c_fw.bin",
@@ -3921,7 +3929,9 @@
   "signed": []
  },
  "userland/capsule_driver_rtl8852be": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8852b_fw-1.bin",
@@ -9084,7 +9094,8 @@
  },
  "userland/iwlwifi_proofs": {
   "exclude": [
-   "userland/iwlwifi_proofs/fuzz"
+   "userland/iwlwifi_proofs/fuzz",
+   "userland/nonos_wifi_core/fuzz"
   ],
   "include": [
    ".cargo",
@@ -10865,7 +10876,9 @@
   "signed": []
  },
  "userland/mt7921_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_mt7921/src/bringup",
@@ -12189,7 +12202,9 @@
   "signed": []
  },
  "userland/nonos_wifi_core": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_aes",
@@ -12201,7 +12216,9 @@
   "signed": []
  },
  "userland/nonos_wifi_core_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_rtl8852be/src/mac/port.rs",
@@ -13392,7 +13409,9 @@
   "signed": []
  },
  "userland/rtl8821ce_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8821c_fw.bin",
@@ -13480,7 +13499,9 @@
   "signed": []
  },
  "userland/rtl8822ce_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8821c_fw.bin",
@@ -13594,7 +13615,9 @@
   "signed": []
  },
  "userland/rtl8852_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_wifi_core/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/firmware/realtek/rtw8852b_fw-1.bin",
