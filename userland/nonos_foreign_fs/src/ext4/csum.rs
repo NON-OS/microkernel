@@ -20,22 +20,12 @@
 //! block. Every formula here was matched against volumes mke2fs 1.47 made
 //! (tests/ext4_csum.rs). A volume without the feature checks nothing.
 
+use super::crc::crc32c;
 use crate::le::{u16_at, u32_at};
 use crate::FsError;
 
 const RO_METADATA_CSUM: u32 = 0x400;
 const INCOMPAT_CSUM_SEED: u32 = 0x2000;
-
-/// CRC32C (Castagnoli, reflected) from `crc` over `data`, a bit at a time.
-pub(super) fn crc32c(mut crc: u32, data: &[u8]) -> u32 {
-    for &b in data {
-        crc ^= b as u32;
-        for _ in 0..8 {
-            crc = if crc & 1 != 0 { (crc >> 1) ^ 0x82F6_3B78 } else { crc >> 1 };
-        }
-    }
-    crc
-}
 
 /// The seed of every checksum but the superblock own, or None when the
 /// volume keeps none. The superblock is checked here too.

@@ -22,7 +22,8 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::super::csum::{crc32c, desc_sum};
+use super::super::crc::crc32c;
+use super::super::csum::desc_sum;
 use super::super::volume::Ext4;
 use crate::le::{u16_at, u32_at};
 use crate::{write_at, FsError, Sectors, SectorsMut};
