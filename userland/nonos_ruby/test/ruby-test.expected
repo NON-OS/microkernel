@@ -1,0 +1,1717 @@
+PASS bootstraptest/test_attr.rb@1
+PASS bootstraptest/test_attr.rb@27
+PASS bootstraptest/test_attr.rb@38
+PASS bootstraptest/test_autoload.rb@1
+PASS bootstraptest/test_autoload.rb@13
+PASS bootstraptest/test_autoload.rb@25
+PASS bootstraptest/test_autoload.rb@33
+PASS bootstraptest/test_autoload.rb@39
+PASS bootstraptest/test_autoload.rb@46
+PASS bootstraptest/test_autoload.rb@54
+FAIL bootstraptest/test_autoload.rb@62 ("#<Class:0x00007f63b2fb9a60>::A::C" (expected "A::C"))
+PASS bootstraptest/test_block.rb@1
+PASS bootstraptest/test_block.rb@10
+PASS bootstraptest/test_block.rb@13
+PASS bootstraptest/test_block.rb@22
+PASS bootstraptest/test_block.rb@29
+PASS bootstraptest/test_block.rb@36
+PASS bootstraptest/test_block.rb@43
+PASS bootstraptest/test_block.rb@52
+PASS bootstraptest/test_block.rb@61
+PASS bootstraptest/test_block.rb@64
+PASS bootstraptest/test_block.rb@69
+PASS bootstraptest/test_block.rb@81
+PASS bootstraptest/test_block.rb@95
+PASS bootstraptest/test_block.rb@109
+PASS bootstraptest/test_block.rb@120
+PASS bootstraptest/test_block.rb@132
+PASS bootstraptest/test_block.rb@151
+PASS bootstraptest/test_block.rb@170
+PASS bootstraptest/test_block.rb@178
+PASS bootstraptest/test_block.rb@186
+PASS bootstraptest/test_block.rb@196
+PASS bootstraptest/test_block.rb@207
+PASS bootstraptest/test_block.rb@217
+PASS bootstraptest/test_block.rb@227
+PASS bootstraptest/test_block.rb@243
+PASS bootstraptest/test_block.rb@252
+PASS bootstraptest/test_block.rb@261
+PASS bootstraptest/test_block.rb@270
+PASS bootstraptest/test_block.rb@279
+PASS bootstraptest/test_block.rb@287
+PASS bootstraptest/test_block.rb@297
+PASS bootstraptest/test_block.rb@307
+PASS bootstraptest/test_block.rb@315
+PASS bootstraptest/test_block.rb@320
+PASS bootstraptest/test_block.rb@329
+PASS bootstraptest/test_block.rb@339
+PASS bootstraptest/test_block.rb@368
+PASS bootstraptest/test_block.rb@375
+PASS bootstraptest/test_block.rb@382
+PASS bootstraptest/test_block.rb@389
+PASS bootstraptest/test_block.rb@396
+PASS bootstraptest/test_block.rb@414
+PASS bootstraptest/test_block.rb@420
+PASS bootstraptest/test_block.rb@426
+PASS bootstraptest/test_block.rb@435
+PASS bootstraptest/test_block.rb@444
+SKIP bootstraptest/test_block.rb@458: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_block.rb@467
+PASS bootstraptest/test_block.rb@476
+PASS bootstraptest/test_block.rb@480
+PASS bootstraptest/test_block.rb@489
+PASS bootstraptest/test_block.rb@498
+SKIP bootstraptest/test_block.rb@507: reopens or closes a standard stream of the runner
+PASS bootstraptest/test_block.rb@519
+SKIP bootstraptest/test_block.rb@529: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_block.rb@568
+PASS bootstraptest/test_block.rb@584
+PASS bootstraptest/test_block.rb@600
+FAIL bootstraptest/test_class.rb@2 ("false" (expected "true"))
+PASS bootstraptest/test_class.rb@4
+FAIL bootstraptest/test_class.rb@6 ("#<Class:0x00007f63b2ffef70>::C" (expected "C"))
+FAIL bootstraptest/test_class.rb@8 ("#<Class:0x00007f63b2fbece0>::C" (expected "C"))
+FAIL bootstraptest/test_class.rb@10 ("#<Class:0x00007f63b2fbb5e0>::C" (expected "C"))
+PASS bootstraptest/test_class.rb@12
+PASS bootstraptest/test_class.rb@14
+PASS bootstraptest/test_class.rb@17
+PASS bootstraptest/test_class.rb@20
+FAIL bootstraptest/test_class.rb@26 ("false" (expected "true"))
+PASS bootstraptest/test_class.rb@29
+FAIL bootstraptest/test_class.rb@32 ("#<Class:0x00007f63b2fb6b80>::C" (expected "C"))
+FAIL bootstraptest/test_class.rb@35 ("#<Class:0x00007f63b2fb42e0>::C" (expected "C"))
+FAIL bootstraptest/test_class.rb@38 ("#<Class:0x00007f63b2fb2300>::C" (expected "C"))
+PASS bootstraptest/test_class.rb@41
+FAIL bootstraptest/test_class.rb@46 ("false" (expected "true"))
+PASS bootstraptest/test_class.rb@48
+FAIL bootstraptest/test_class.rb@50 ("#<Class:0x00007f63b2fc6c38>::M" (expected "M"))
+FAIL bootstraptest/test_class.rb@52 ("#<Class:0x00007f63b2fc42f8>::C" (expected "C"))
+FAIL bootstraptest/test_class.rb@57 ("#<Class:0x00007f63b2fc0518>::A::B" (expected "A::B"))
+FAIL bootstraptest/test_class.rb@60 ("#<Class:0x00007f63b2ffb0f0>::A::B" (expected "A::B"))
+FAIL bootstraptest/test_class.rb@63 ("#<Class:0x00007f63b2fbf140>::A::B" (expected "A::B"))
+PASS bootstraptest/test_class.rb@66
+FAIL bootstraptest/test_class.rb@69 ("#<Class:0x00007f63b2fb8de0>::A::B::C" (expected "A::B::C"))
+FAIL bootstraptest/test_class.rb@73 ("#<Class:0x00007f63b2fb60e0>::A::B::C" (expected "A::B::C"))
+PASS bootstraptest/test_class.rb@77
+FAIL bootstraptest/test_class.rb@81 ("#<Class:0x00007f63b2fb1540>::A::B::C" (expected "A::B::C"))
+PASS bootstraptest/test_class.rb@85
+FAIL bootstraptest/test_class.rb@89 ("#<Class:0x00007f63b2fcbc38>::A::B2" (expected "A::B2"))
+PASS bootstraptest/test_class.rb@93
+FAIL bootstraptest/test_class.rb@99 ("" (expected "true"))
+PASS bootstraptest/test_class.rb@102
+PASS bootstraptest/test_class.rb@105
+PASS bootstraptest/test_class.rb@107
+PASS bootstraptest/test_class.rb@109
+PASS bootstraptest/test_class.rb@113
+PASS bootstraptest/test_class.rb@114
+PASS bootstraptest/test_class.rb@115
+PASS bootstraptest/test_class.rb@116
+PASS bootstraptest/test_class.rb@117
+PASS bootstraptest/test_class.rb@118
+PASS bootstraptest/test_class.rb@119
+PASS bootstraptest/test_class.rb@122
+PASS bootstraptest/test_class.rb@123
+PASS bootstraptest/test_class.rb@126
+PASS bootstraptest/test_class.rb@144
+PASS bootstraptest/test_class.rb@158
+SKIP bootstraptest/test_class.rb@164: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_constant_cache.rb@2
+PASS bootstraptest/test_constant_cache.rb@14
+PASS bootstraptest/test_constant_cache.rb@29
+PASS bootstraptest/test_constant_cache.rb@46
+PASS bootstraptest/test_constant_cache.rb@66
+PASS bootstraptest/test_constant_cache.rb@88
+PASS bootstraptest/test_constant_cache.rb@112
+PASS bootstraptest/test_constant_cache.rb@135
+FAIL bootstraptest/test_constant_cache.rb@161 ("" (expected "2"))
+PASS bootstraptest/test_constant_cache.rb@176
+PASS bootstraptest/test_env.rb@1
+PASS bootstraptest/test_env.rb@8
+PASS bootstraptest/test_eval.rb@1
+PASS bootstraptest/test_eval.rb@9
+PASS bootstraptest/test_eval.rb@18
+PASS bootstraptest/test_eval.rb@32
+FAIL bootstraptest/test_eval.rb@42 ("" (expected "top"))
+PASS bootstraptest/test_eval.rb@53
+PASS bootstraptest/test_eval.rb@65
+FAIL bootstraptest/test_eval.rb@73 ("#<Class:0x00007f63b2fc7c78>::C" (expected "C"))
+PASS bootstraptest/test_eval.rb@81
+PASS bootstraptest/test_eval.rb@84
+PASS bootstraptest/test_eval.rb@87
+PASS bootstraptest/test_eval.rb@91
+PASS bootstraptest/test_eval.rb@96
+PASS bootstraptest/test_eval.rb@101
+PASS bootstraptest/test_eval.rb@106
+SKIP bootstraptest/test_eval.rb@111: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_eval.rb@119: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_eval.rb@127
+PASS bootstraptest/test_eval.rb@135
+PASS bootstraptest/test_eval.rb@146
+PASS bootstraptest/test_eval.rb@155
+PASS bootstraptest/test_eval.rb@167
+FAIL bootstraptest/test_eval.rb@179 ("" (expected "[:top, :C, :top, :C]"))
+FAIL bootstraptest/test_eval.rb@200 ("[10, #<Object:0x00007f63b294ece8>]" (expected "[10, main]"))
+PASS bootstraptest/test_eval.rb@220
+PASS bootstraptest/test_eval.rb@220+2
+PASS bootstraptest/test_eval.rb@220+3
+SKIP bootstraptest/test_eval.rb@230: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_eval.rb@240: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_eval.rb@250: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_eval.rb@269
+PASS bootstraptest/test_eval.rb@278
+PASS bootstraptest/test_eval.rb@288
+PASS bootstraptest/test_eval.rb@298
+PASS bootstraptest/test_eval.rb@308
+PASS bootstraptest/test_eval.rb@315
+SKIP bootstraptest/test_eval.rb@322: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_eval.rb@326
+FAIL bootstraptest/test_eval.rb@338 ("[:x, :c, :box, :fsl, :code]" (expected "[:x]"))
+SKIP bootstraptest/test_eval.rb@348: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_eval.rb@358: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_eval.rb@367: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@371: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@375: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@379: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@383: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@387: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@391: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_eval.rb@395: runs under the interpreter option --enable-frozen-string-literal
+PASS bootstraptest/test_exception.rb@1
+PASS bootstraptest/test_exception.rb@8
+PASS bootstraptest/test_exception.rb@20
+PASS bootstraptest/test_exception.rb@37
+PASS bootstraptest/test_exception.rb@47
+PASS bootstraptest/test_exception.rb@58
+PASS bootstraptest/test_exception.rb@61
+PASS bootstraptest/test_exception.rb@68
+PASS bootstraptest/test_exception.rb@78
+PASS bootstraptest/test_exception.rb@95
+PASS bootstraptest/test_exception.rb@111
+PASS bootstraptest/test_exception.rb@128
+PASS bootstraptest/test_exception.rb@135
+PASS bootstraptest/test_exception.rb@144
+PASS bootstraptest/test_exception.rb@151
+PASS bootstraptest/test_exception.rb@160
+PASS bootstraptest/test_exception.rb@173
+PASS bootstraptest/test_exception.rb@190
+PASS bootstraptest/test_exception.rb@205
+PASS bootstraptest/test_exception.rb@232
+PASS bootstraptest/test_exception.rb@257
+PASS bootstraptest/test_exception.rb@276
+PASS bootstraptest/test_exception.rb@283
+PASS bootstraptest/test_exception.rb@296
+PASS bootstraptest/test_exception.rb@305
+PASS bootstraptest/test_exception.rb@314
+PASS bootstraptest/test_exception.rb@323
+PASS bootstraptest/test_exception.rb@334
+PASS bootstraptest/test_exception.rb@352
+PASS bootstraptest/test_exception.rb@362
+SKIP bootstraptest/test_exception.rb@373: starts a command
+PASS bootstraptest/test_exception.rb@388
+PASS bootstraptest/test_exception.rb@405
+PASS bootstraptest/test_exception.rb@418
+PASS bootstraptest/test_fiber.rb@15
+PASS bootstraptest/test_fiber.rb@21
+PASS bootstraptest/test_fiber.rb@26
+SKIP bootstraptest/test_fiber.rb@33: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_fiber.rb@37: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_fiber.rb@42: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_finalizer.rb@1: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_finalizer.rb@10: acts when its process exits
+PASS bootstraptest/test_flip.rb@1
+PASS bootstraptest/test_flow.rb@1
+PASS bootstraptest/test_flow.rb@10
+PASS bootstraptest/test_flow.rb@19
+SKIP bootstraptest/test_flow.rb@24: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_flow.rb@37
+PASS bootstraptest/test_flow.rb@43
+PASS bootstraptest/test_flow.rb@49
+PASS bootstraptest/test_flow.rb@58
+PASS bootstraptest/test_flow.rb@69
+PASS bootstraptest/test_flow.rb@81
+PASS bootstraptest/test_flow.rb@93
+PASS bootstraptest/test_flow.rb@103
+PASS bootstraptest/test_flow.rb@113
+PASS bootstraptest/test_flow.rb@125
+PASS bootstraptest/test_flow.rb@141
+PASS bootstraptest/test_flow.rb@159
+PASS bootstraptest/test_flow.rb@175
+PASS bootstraptest/test_flow.rb@193
+PASS bootstraptest/test_flow.rb@203
+PASS bootstraptest/test_flow.rb@215
+PASS bootstraptest/test_flow.rb@227
+PASS bootstraptest/test_flow.rb@234
+PASS bootstraptest/test_flow.rb@239
+PASS bootstraptest/test_flow.rb@249
+PASS bootstraptest/test_flow.rb@259
+PASS bootstraptest/test_flow.rb@272
+PASS bootstraptest/test_flow.rb@279
+PASS bootstraptest/test_flow.rb@287
+PASS bootstraptest/test_flow.rb@297
+PASS bootstraptest/test_flow.rb@305
+PASS bootstraptest/test_flow.rb@315
+PASS bootstraptest/test_flow.rb@323
+PASS bootstraptest/test_flow.rb@333
+PASS bootstraptest/test_flow.rb@343
+PASS bootstraptest/test_flow.rb@356
+PASS bootstraptest/test_flow.rb@365
+PASS bootstraptest/test_flow.rb@374
+PASS bootstraptest/test_flow.rb@384
+PASS bootstraptest/test_flow.rb@395
+PASS bootstraptest/test_flow.rb@409
+PASS bootstraptest/test_flow.rb@428
+PASS bootstraptest/test_flow.rb@449
+PASS bootstraptest/test_flow.rb@470
+PASS bootstraptest/test_flow.rb@494
+PASS bootstraptest/test_flow.rb@560
+PASS bootstraptest/test_flow.rb@561
+PASS bootstraptest/test_flow.rb@562
+PASS bootstraptest/test_flow.rb@563
+PASS bootstraptest/test_flow.rb@560+2
+PASS bootstraptest/test_flow.rb@561+2
+PASS bootstraptest/test_flow.rb@562+2
+PASS bootstraptest/test_flow.rb@563+2
+PASS bootstraptest/test_flow.rb@560+3
+PASS bootstraptest/test_flow.rb@561+3
+PASS bootstraptest/test_flow.rb@562+3
+PASS bootstraptest/test_flow.rb@563+3
+PASS bootstraptest/test_flow.rb@560+4
+PASS bootstraptest/test_flow.rb@561+4
+PASS bootstraptest/test_flow.rb@562+4
+PASS bootstraptest/test_flow.rb@563+4
+PASS bootstraptest/test_flow.rb@566
+PASS bootstraptest/test_flow.rb@593
+SKIP bootstraptest/test_fork.rb@1: forks a process
+SKIP bootstraptest/test_fork.rb@12: forks a process
+SKIP bootstraptest/test_fork.rb@33: forks a process
+SKIP bootstraptest/test_fork.rb@59: forks a process
+SKIP bootstraptest/test_fork.rb@78: forks a process
+SKIP bootstraptest/test_gc.rb@1: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_gc.rb@19: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_insns.rb@473
+PASS bootstraptest/test_insns.rb@473+2
+PASS bootstraptest/test_insns.rb@473+3
+PASS bootstraptest/test_insns.rb@473+4
+PASS bootstraptest/test_insns.rb@473+5
+PASS bootstraptest/test_insns.rb@473+6
+PASS bootstraptest/test_insns.rb@473+7
+PASS bootstraptest/test_insns.rb@473+8
+PASS bootstraptest/test_insns.rb@473+9
+PASS bootstraptest/test_insns.rb@473+10
+PASS bootstraptest/test_insns.rb@473+11
+PASS bootstraptest/test_insns.rb@473+12
+SKIP bootstraptest/test_insns.rb@473+13: starts a command
+PASS bootstraptest/test_insns.rb@473+14
+PASS bootstraptest/test_insns.rb@473+15
+PASS bootstraptest/test_insns.rb@473+16
+PASS bootstraptest/test_insns.rb@473+17
+PASS bootstraptest/test_insns.rb@473+18
+PASS bootstraptest/test_insns.rb@473+19
+PASS bootstraptest/test_insns.rb@473+20
+PASS bootstraptest/test_insns.rb@473+21
+PASS bootstraptest/test_insns.rb@473+22
+PASS bootstraptest/test_insns.rb@473+23
+PASS bootstraptest/test_insns.rb@473+24
+PASS bootstraptest/test_insns.rb@473+25
+PASS bootstraptest/test_insns.rb@473+26
+PASS bootstraptest/test_insns.rb@473+27
+PASS bootstraptest/test_insns.rb@473+28
+PASS bootstraptest/test_insns.rb@473+29
+PASS bootstraptest/test_insns.rb@473+30
+PASS bootstraptest/test_insns.rb@473+31
+PASS bootstraptest/test_insns.rb@473+32
+PASS bootstraptest/test_insns.rb@473+33
+PASS bootstraptest/test_insns.rb@473+34
+PASS bootstraptest/test_insns.rb@473+35
+PASS bootstraptest/test_insns.rb@473+36
+PASS bootstraptest/test_insns.rb@473+37
+PASS bootstraptest/test_insns.rb@473+38
+PASS bootstraptest/test_insns.rb@473+39
+PASS bootstraptest/test_insns.rb@473+40
+PASS bootstraptest/test_insns.rb@473+41
+PASS bootstraptest/test_insns.rb@473+42
+PASS bootstraptest/test_insns.rb@473+43
+PASS bootstraptest/test_insns.rb@473+44
+PASS bootstraptest/test_insns.rb@473+45
+PASS bootstraptest/test_insns.rb@473+46
+PASS bootstraptest/test_insns.rb@473+47
+PASS bootstraptest/test_insns.rb@473+48
+PASS bootstraptest/test_insns.rb@473+49
+PASS bootstraptest/test_insns.rb@473+50
+PASS bootstraptest/test_insns.rb@473+51
+PASS bootstraptest/test_insns.rb@473+52
+PASS bootstraptest/test_insns.rb@473+53
+PASS bootstraptest/test_insns.rb@473+54
+PASS bootstraptest/test_insns.rb@473+55
+PASS bootstraptest/test_insns.rb@473+56
+PASS bootstraptest/test_insns.rb@473+57
+PASS bootstraptest/test_insns.rb@473+58
+PASS bootstraptest/test_insns.rb@473+59
+PASS bootstraptest/test_insns.rb@473+60
+PASS bootstraptest/test_insns.rb@473+61
+PASS bootstraptest/test_insns.rb@473+62
+PASS bootstraptest/test_insns.rb@473+63
+PASS bootstraptest/test_insns.rb@473+64
+PASS bootstraptest/test_insns.rb@473+65
+PASS bootstraptest/test_insns.rb@473+66
+PASS bootstraptest/test_insns.rb@473+67
+PASS bootstraptest/test_insns.rb@473+68
+PASS bootstraptest/test_insns.rb@473+69
+PASS bootstraptest/test_insns.rb@473+70
+PASS bootstraptest/test_insns.rb@473+71
+PASS bootstraptest/test_insns.rb@473+72
+PASS bootstraptest/test_insns.rb@473+73
+PASS bootstraptest/test_insns.rb@473+74
+PASS bootstraptest/test_insns.rb@473+75
+PASS bootstraptest/test_insns.rb@473+76
+PASS bootstraptest/test_insns.rb@473+77
+PASS bootstraptest/test_insns.rb@473+78
+PASS bootstraptest/test_insns.rb@473+79
+PASS bootstraptest/test_insns.rb@473+80
+PASS bootstraptest/test_insns.rb@473+81
+PASS bootstraptest/test_insns.rb@473+82
+PASS bootstraptest/test_insns.rb@473+83
+PASS bootstraptest/test_insns.rb@473+84
+PASS bootstraptest/test_insns.rb@473+85
+PASS bootstraptest/test_insns.rb@473+86
+PASS bootstraptest/test_insns.rb@473+87
+PASS bootstraptest/test_insns.rb@473+88
+PASS bootstraptest/test_insns.rb@473+89
+PASS bootstraptest/test_insns.rb@473+90
+PASS bootstraptest/test_insns.rb@473+91
+SKIP bootstraptest/test_insns.rb@473+92: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+93
+SKIP bootstraptest/test_insns.rb@473+94: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+95
+PASS bootstraptest/test_insns.rb@473+96
+PASS bootstraptest/test_insns.rb@473+97
+PASS bootstraptest/test_insns.rb@473+98
+SKIP bootstraptest/test_insns.rb@473+99: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+100
+PASS bootstraptest/test_insns.rb@473+101
+SKIP bootstraptest/test_insns.rb@473+102: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+103
+PASS bootstraptest/test_insns.rb@473+104
+SKIP bootstraptest/test_insns.rb@473+105: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+106
+PASS bootstraptest/test_insns.rb@473+107
+PASS bootstraptest/test_insns.rb@473+108
+PASS bootstraptest/test_insns.rb@473+109
+PASS bootstraptest/test_insns.rb@473+110
+PASS bootstraptest/test_insns.rb@473+111
+PASS bootstraptest/test_insns.rb@473+112
+PASS bootstraptest/test_insns.rb@473+113
+PASS bootstraptest/test_insns.rb@473+114
+PASS bootstraptest/test_insns.rb@473+115
+PASS bootstraptest/test_insns.rb@473+116
+PASS bootstraptest/test_insns.rb@473+117
+PASS bootstraptest/test_insns.rb@473+118
+PASS bootstraptest/test_insns.rb@473+119
+PASS bootstraptest/test_insns.rb@473+120
+PASS bootstraptest/test_insns.rb@473+121
+PASS bootstraptest/test_insns.rb@473+122
+PASS bootstraptest/test_insns.rb@473+123
+PASS bootstraptest/test_insns.rb@473+124
+PASS bootstraptest/test_insns.rb@473+125
+PASS bootstraptest/test_insns.rb@473+126
+PASS bootstraptest/test_insns.rb@473+127
+PASS bootstraptest/test_insns.rb@473+128
+PASS bootstraptest/test_insns.rb@473+129
+PASS bootstraptest/test_insns.rb@473+130
+PASS bootstraptest/test_insns.rb@473+131
+PASS bootstraptest/test_insns.rb@473+132
+PASS bootstraptest/test_insns.rb@473+133
+PASS bootstraptest/test_insns.rb@473+134
+PASS bootstraptest/test_insns.rb@473+135
+PASS bootstraptest/test_insns.rb@473+136
+PASS bootstraptest/test_insns.rb@473+137
+PASS bootstraptest/test_insns.rb@473+138
+PASS bootstraptest/test_insns.rb@473+139
+PASS bootstraptest/test_insns.rb@473+140
+PASS bootstraptest/test_insns.rb@473+141
+PASS bootstraptest/test_insns.rb@473+142
+PASS bootstraptest/test_insns.rb@473+143
+PASS bootstraptest/test_insns.rb@473+144
+PASS bootstraptest/test_insns.rb@473+145
+PASS bootstraptest/test_insns.rb@473+146
+PASS bootstraptest/test_insns.rb@473+147
+PASS bootstraptest/test_insns.rb@473+148
+PASS bootstraptest/test_insns.rb@473+149
+PASS bootstraptest/test_insns.rb@473+150
+PASS bootstraptest/test_insns.rb@473+151
+PASS bootstraptest/test_insns.rb@473+152
+PASS bootstraptest/test_insns.rb@473+153
+PASS bootstraptest/test_insns.rb@473+154
+PASS bootstraptest/test_insns.rb@473+155
+PASS bootstraptest/test_insns.rb@473+156
+PASS bootstraptest/test_insns.rb@473+157
+PASS bootstraptest/test_insns.rb@473+158
+PASS bootstraptest/test_insns.rb@473+159
+PASS bootstraptest/test_insns.rb@473+160
+PASS bootstraptest/test_insns.rb@473+161
+PASS bootstraptest/test_insns.rb@473+162
+PASS bootstraptest/test_insns.rb@473+163
+PASS bootstraptest/test_insns.rb@473+164
+PASS bootstraptest/test_insns.rb@473+165
+PASS bootstraptest/test_insns.rb@473+166
+PASS bootstraptest/test_insns.rb@473+167
+PASS bootstraptest/test_insns.rb@473+168
+PASS bootstraptest/test_insns.rb@473+169
+PASS bootstraptest/test_insns.rb@473+170
+PASS bootstraptest/test_insns.rb@473+171
+PASS bootstraptest/test_insns.rb@473+172
+PASS bootstraptest/test_insns.rb@473+173
+PASS bootstraptest/test_insns.rb@473+174
+PASS bootstraptest/test_insns.rb@473+175
+PASS bootstraptest/test_insns.rb@473+176
+PASS bootstraptest/test_insns.rb@473+177
+PASS bootstraptest/test_insns.rb@473+178
+PASS bootstraptest/test_insns.rb@473+179
+PASS bootstraptest/test_insns.rb@473+180
+PASS bootstraptest/test_insns.rb@473+181
+PASS bootstraptest/test_insns.rb@473+182
+PASS bootstraptest/test_insns.rb@473+183
+PASS bootstraptest/test_insns.rb@473+184
+PASS bootstraptest/test_insns.rb@473+185
+PASS bootstraptest/test_insns.rb@473+186
+PASS bootstraptest/test_insns.rb@473+187
+PASS bootstraptest/test_insns.rb@473+188
+PASS bootstraptest/test_insns.rb@473+189
+PASS bootstraptest/test_insns.rb@473+190
+PASS bootstraptest/test_insns.rb@473+191
+PASS bootstraptest/test_insns.rb@473+192
+SKIP bootstraptest/test_insns.rb@473+193: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@473+194
+SKIP bootstraptest/test_insns.rb@473+195: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485
+PASS bootstraptest/test_insns.rb@485+2
+PASS bootstraptest/test_insns.rb@485+3
+PASS bootstraptest/test_insns.rb@485+4
+PASS bootstraptest/test_insns.rb@485+5
+PASS bootstraptest/test_insns.rb@485+6
+PASS bootstraptest/test_insns.rb@485+7
+PASS bootstraptest/test_insns.rb@485+8
+PASS bootstraptest/test_insns.rb@485+9
+PASS bootstraptest/test_insns.rb@485+10
+PASS bootstraptest/test_insns.rb@485+11
+PASS bootstraptest/test_insns.rb@485+12
+SKIP bootstraptest/test_insns.rb@485+13: starts a command
+PASS bootstraptest/test_insns.rb@485+14
+PASS bootstraptest/test_insns.rb@485+15
+PASS bootstraptest/test_insns.rb@485+16
+PASS bootstraptest/test_insns.rb@485+17
+PASS bootstraptest/test_insns.rb@485+18
+PASS bootstraptest/test_insns.rb@485+19
+PASS bootstraptest/test_insns.rb@485+20
+PASS bootstraptest/test_insns.rb@485+21
+PASS bootstraptest/test_insns.rb@485+22
+PASS bootstraptest/test_insns.rb@485+23
+PASS bootstraptest/test_insns.rb@485+24
+PASS bootstraptest/test_insns.rb@485+25
+PASS bootstraptest/test_insns.rb@485+26
+PASS bootstraptest/test_insns.rb@485+27
+PASS bootstraptest/test_insns.rb@485+28
+PASS bootstraptest/test_insns.rb@485+29
+PASS bootstraptest/test_insns.rb@485+30
+PASS bootstraptest/test_insns.rb@485+31
+PASS bootstraptest/test_insns.rb@485+32
+PASS bootstraptest/test_insns.rb@485+33
+PASS bootstraptest/test_insns.rb@485+34
+PASS bootstraptest/test_insns.rb@485+35
+PASS bootstraptest/test_insns.rb@485+36
+PASS bootstraptest/test_insns.rb@485+37
+PASS bootstraptest/test_insns.rb@485+38
+PASS bootstraptest/test_insns.rb@485+39
+PASS bootstraptest/test_insns.rb@485+40
+PASS bootstraptest/test_insns.rb@485+41
+PASS bootstraptest/test_insns.rb@485+42
+PASS bootstraptest/test_insns.rb@485+43
+PASS bootstraptest/test_insns.rb@485+44
+PASS bootstraptest/test_insns.rb@485+45
+PASS bootstraptest/test_insns.rb@485+46
+PASS bootstraptest/test_insns.rb@485+47
+PASS bootstraptest/test_insns.rb@485+48
+PASS bootstraptest/test_insns.rb@485+49
+PASS bootstraptest/test_insns.rb@485+50
+PASS bootstraptest/test_insns.rb@485+51
+PASS bootstraptest/test_insns.rb@485+52
+PASS bootstraptest/test_insns.rb@485+53
+PASS bootstraptest/test_insns.rb@485+54
+PASS bootstraptest/test_insns.rb@485+55
+PASS bootstraptest/test_insns.rb@485+56
+PASS bootstraptest/test_insns.rb@485+57
+PASS bootstraptest/test_insns.rb@485+58
+PASS bootstraptest/test_insns.rb@485+59
+PASS bootstraptest/test_insns.rb@485+60
+PASS bootstraptest/test_insns.rb@485+61
+PASS bootstraptest/test_insns.rb@485+62
+PASS bootstraptest/test_insns.rb@485+63
+PASS bootstraptest/test_insns.rb@485+64
+PASS bootstraptest/test_insns.rb@485+65
+PASS bootstraptest/test_insns.rb@485+66
+PASS bootstraptest/test_insns.rb@485+67
+PASS bootstraptest/test_insns.rb@485+68
+PASS bootstraptest/test_insns.rb@485+69
+PASS bootstraptest/test_insns.rb@485+70
+PASS bootstraptest/test_insns.rb@485+71
+PASS bootstraptest/test_insns.rb@485+72
+PASS bootstraptest/test_insns.rb@485+73
+PASS bootstraptest/test_insns.rb@485+74
+PASS bootstraptest/test_insns.rb@485+75
+PASS bootstraptest/test_insns.rb@485+76
+PASS bootstraptest/test_insns.rb@485+77
+PASS bootstraptest/test_insns.rb@485+78
+PASS bootstraptest/test_insns.rb@485+79
+PASS bootstraptest/test_insns.rb@485+80
+PASS bootstraptest/test_insns.rb@485+81
+PASS bootstraptest/test_insns.rb@485+82
+PASS bootstraptest/test_insns.rb@485+83
+PASS bootstraptest/test_insns.rb@485+84
+PASS bootstraptest/test_insns.rb@485+85
+PASS bootstraptest/test_insns.rb@485+86
+PASS bootstraptest/test_insns.rb@485+87
+PASS bootstraptest/test_insns.rb@485+88
+PASS bootstraptest/test_insns.rb@485+89
+PASS bootstraptest/test_insns.rb@485+90
+PASS bootstraptest/test_insns.rb@485+91
+SKIP bootstraptest/test_insns.rb@485+92: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+93
+SKIP bootstraptest/test_insns.rb@485+94: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+95
+PASS bootstraptest/test_insns.rb@485+96
+PASS bootstraptest/test_insns.rb@485+97
+PASS bootstraptest/test_insns.rb@485+98
+SKIP bootstraptest/test_insns.rb@485+99: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+100
+PASS bootstraptest/test_insns.rb@485+101
+SKIP bootstraptest/test_insns.rb@485+102: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+103
+PASS bootstraptest/test_insns.rb@485+104
+SKIP bootstraptest/test_insns.rb@485+105: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+106
+PASS bootstraptest/test_insns.rb@485+107
+PASS bootstraptest/test_insns.rb@485+108
+PASS bootstraptest/test_insns.rb@485+109
+PASS bootstraptest/test_insns.rb@485+110
+PASS bootstraptest/test_insns.rb@485+111
+PASS bootstraptest/test_insns.rb@485+112
+PASS bootstraptest/test_insns.rb@485+113
+PASS bootstraptest/test_insns.rb@485+114
+PASS bootstraptest/test_insns.rb@485+115
+PASS bootstraptest/test_insns.rb@485+116
+PASS bootstraptest/test_insns.rb@485+117
+PASS bootstraptest/test_insns.rb@485+118
+PASS bootstraptest/test_insns.rb@485+119
+PASS bootstraptest/test_insns.rb@485+120
+PASS bootstraptest/test_insns.rb@485+121
+PASS bootstraptest/test_insns.rb@485+122
+PASS bootstraptest/test_insns.rb@485+123
+PASS bootstraptest/test_insns.rb@485+124
+PASS bootstraptest/test_insns.rb@485+125
+PASS bootstraptest/test_insns.rb@485+126
+PASS bootstraptest/test_insns.rb@485+127
+PASS bootstraptest/test_insns.rb@485+128
+PASS bootstraptest/test_insns.rb@485+129
+PASS bootstraptest/test_insns.rb@485+130
+PASS bootstraptest/test_insns.rb@485+131
+PASS bootstraptest/test_insns.rb@485+132
+PASS bootstraptest/test_insns.rb@485+133
+PASS bootstraptest/test_insns.rb@485+134
+PASS bootstraptest/test_insns.rb@485+135
+PASS bootstraptest/test_insns.rb@485+136
+PASS bootstraptest/test_insns.rb@485+137
+PASS bootstraptest/test_insns.rb@485+138
+PASS bootstraptest/test_insns.rb@485+139
+PASS bootstraptest/test_insns.rb@485+140
+PASS bootstraptest/test_insns.rb@485+141
+PASS bootstraptest/test_insns.rb@485+142
+PASS bootstraptest/test_insns.rb@485+143
+PASS bootstraptest/test_insns.rb@485+144
+PASS bootstraptest/test_insns.rb@485+145
+PASS bootstraptest/test_insns.rb@485+146
+PASS bootstraptest/test_insns.rb@485+147
+PASS bootstraptest/test_insns.rb@485+148
+PASS bootstraptest/test_insns.rb@485+149
+PASS bootstraptest/test_insns.rb@485+150
+PASS bootstraptest/test_insns.rb@485+151
+PASS bootstraptest/test_insns.rb@485+152
+PASS bootstraptest/test_insns.rb@485+153
+PASS bootstraptest/test_insns.rb@485+154
+PASS bootstraptest/test_insns.rb@485+155
+PASS bootstraptest/test_insns.rb@485+156
+PASS bootstraptest/test_insns.rb@485+157
+PASS bootstraptest/test_insns.rb@485+158
+PASS bootstraptest/test_insns.rb@485+159
+PASS bootstraptest/test_insns.rb@485+160
+PASS bootstraptest/test_insns.rb@485+161
+PASS bootstraptest/test_insns.rb@485+162
+PASS bootstraptest/test_insns.rb@485+163
+PASS bootstraptest/test_insns.rb@485+164
+PASS bootstraptest/test_insns.rb@485+165
+PASS bootstraptest/test_insns.rb@485+166
+PASS bootstraptest/test_insns.rb@485+167
+PASS bootstraptest/test_insns.rb@485+168
+PASS bootstraptest/test_insns.rb@485+169
+PASS bootstraptest/test_insns.rb@485+170
+PASS bootstraptest/test_insns.rb@485+171
+PASS bootstraptest/test_insns.rb@485+172
+PASS bootstraptest/test_insns.rb@485+173
+PASS bootstraptest/test_insns.rb@485+174
+PASS bootstraptest/test_insns.rb@485+175
+PASS bootstraptest/test_insns.rb@485+176
+PASS bootstraptest/test_insns.rb@485+177
+PASS bootstraptest/test_insns.rb@485+178
+PASS bootstraptest/test_insns.rb@485+179
+PASS bootstraptest/test_insns.rb@485+180
+PASS bootstraptest/test_insns.rb@485+181
+PASS bootstraptest/test_insns.rb@485+182
+PASS bootstraptest/test_insns.rb@485+183
+PASS bootstraptest/test_insns.rb@485+184
+PASS bootstraptest/test_insns.rb@485+185
+PASS bootstraptest/test_insns.rb@485+186
+PASS bootstraptest/test_insns.rb@485+187
+PASS bootstraptest/test_insns.rb@485+188
+PASS bootstraptest/test_insns.rb@485+189
+PASS bootstraptest/test_insns.rb@485+190
+PASS bootstraptest/test_insns.rb@485+191
+PASS bootstraptest/test_insns.rb@485+192
+SKIP bootstraptest/test_insns.rb@485+193: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_insns.rb@485+194
+SKIP bootstraptest/test_insns.rb@485+195: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_insns.rb@489: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_io.rb@2
+PASS bootstraptest/test_io.rb@11
+SKIP bootstraptest/test_io.rb@35: reads the standard input, the console of the runner
+SKIP bootstraptest/test_io.rb@45: reopens or closes a standard stream of the runner
+SKIP bootstraptest/test_io.rb@61: reopens or closes a standard stream of the runner
+SKIP bootstraptest/test_io.rb@78: reads the standard input, the console of the runner
+SKIP bootstraptest/test_io.rb@84: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_io.rb@90: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_io.rb@111: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_jump.rb@1
+PASS bootstraptest/test_jump.rb@20
+PASS bootstraptest/test_jump.rb@25
+PASS bootstraptest/test_jump.rb@30
+PASS bootstraptest/test_jump.rb@35
+PASS bootstraptest/test_jump.rb@40
+PASS bootstraptest/test_jump.rb@45
+PASS bootstraptest/test_jump.rb@52
+PASS bootstraptest/test_jump.rb@59
+PASS bootstraptest/test_jump.rb@67
+SKIP bootstraptest/test_jump.rb@77: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_jump.rb@99
+PASS bootstraptest/test_jump.rb@111
+PASS bootstraptest/test_jump.rb@126
+PASS bootstraptest/test_jump.rb@135
+PASS bootstraptest/test_jump.rb@149
+PASS bootstraptest/test_jump.rb@161
+PASS bootstraptest/test_jump.rb@167
+PASS bootstraptest/test_jump.rb@183
+PASS bootstraptest/test_jump.rb@201
+PASS bootstraptest/test_jump.rb@212
+PASS bootstraptest/test_jump.rb@223
+PASS bootstraptest/test_jump.rb@234
+PASS bootstraptest/test_jump.rb@242
+SKIP bootstraptest/test_jump.rb@253: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_jump.rb@264: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_jump.rb@276: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_jump.rb@287: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_jump.rb@299: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_literal.rb@2
+PASS bootstraptest/test_literal.rb@3
+PASS bootstraptest/test_literal.rb@4
+PASS bootstraptest/test_literal.rb@7
+PASS bootstraptest/test_literal.rb@8
+PASS bootstraptest/test_literal.rb@9
+PASS bootstraptest/test_literal.rb@10
+PASS bootstraptest/test_literal.rb@11
+PASS bootstraptest/test_literal.rb@12
+PASS bootstraptest/test_literal.rb@13
+PASS bootstraptest/test_literal.rb@14
+PASS bootstraptest/test_literal.rb@15
+PASS bootstraptest/test_literal.rb@16
+PASS bootstraptest/test_literal.rb@17
+PASS bootstraptest/test_literal.rb@18
+PASS bootstraptest/test_literal.rb@19
+PASS bootstraptest/test_literal.rb@20
+PASS bootstraptest/test_literal.rb@21
+PASS bootstraptest/test_literal.rb@22
+PASS bootstraptest/test_literal.rb@23
+PASS bootstraptest/test_literal.rb@24
+PASS bootstraptest/test_literal.rb@25
+PASS bootstraptest/test_literal.rb@26
+PASS bootstraptest/test_literal.rb@27
+PASS bootstraptest/test_literal.rb@28
+PASS bootstraptest/test_literal.rb@29
+PASS bootstraptest/test_literal.rb@30
+FAIL bootstraptest/test_literal.rb@33 ("#<Object:0x00007f63b272e6c0>" (expected "main"))
+PASS bootstraptest/test_literal.rb@34
+PASS bootstraptest/test_literal.rb@37
+PASS bootstraptest/test_literal.rb@38
+PASS bootstraptest/test_literal.rb@39
+PASS bootstraptest/test_literal.rb@40
+PASS bootstraptest/test_literal.rb@41
+PASS bootstraptest/test_literal.rb@42
+PASS bootstraptest/test_literal.rb@43
+PASS bootstraptest/test_literal.rb@44
+PASS bootstraptest/test_literal.rb@45
+PASS bootstraptest/test_literal.rb@46
+PASS bootstraptest/test_literal.rb@47
+PASS bootstraptest/test_literal.rb@48
+PASS bootstraptest/test_literal.rb@49
+PASS bootstraptest/test_literal.rb@50
+PASS bootstraptest/test_literal.rb@51
+PASS bootstraptest/test_literal.rb@52
+PASS bootstraptest/test_literal.rb@53
+PASS bootstraptest/test_literal.rb@54
+PASS bootstraptest/test_literal.rb@55
+PASS bootstraptest/test_literal.rb@58
+PASS bootstraptest/test_literal.rb@59
+PASS bootstraptest/test_literal.rb@60
+PASS bootstraptest/test_literal.rb@63
+PASS bootstraptest/test_literal.rb@64
+PASS bootstraptest/test_literal.rb@65
+SKIP bootstraptest/test_literal.rb@70: starts a command
+SKIP bootstraptest/test_literal.rb@71: starts a command
+SKIP bootstraptest/test_literal.rb@73: starts a command
+PASS bootstraptest/test_literal.rb@76
+PASS bootstraptest/test_literal.rb@77
+PASS bootstraptest/test_literal.rb@78
+PASS bootstraptest/test_literal.rb@79
+PASS bootstraptest/test_literal.rb@80
+PASS bootstraptest/test_literal.rb@81
+PASS bootstraptest/test_literal.rb@82
+PASS bootstraptest/test_literal.rb@83
+PASS bootstraptest/test_literal.rb@84
+PASS bootstraptest/test_literal.rb@85
+PASS bootstraptest/test_literal.rb@86
+PASS bootstraptest/test_literal.rb@87
+PASS bootstraptest/test_literal.rb@90
+PASS bootstraptest/test_literal.rb@91
+PASS bootstraptest/test_literal.rb@94
+PASS bootstraptest/test_literal.rb@95
+PASS bootstraptest/test_literal.rb@96
+PASS bootstraptest/test_literal.rb@97
+PASS bootstraptest/test_literal.rb@98
+PASS bootstraptest/test_literal.rb@99
+PASS bootstraptest/test_literal.rb@100
+PASS bootstraptest/test_literal.rb@101
+PASS bootstraptest/test_literal.rb@102
+PASS bootstraptest/test_literal.rb@103
+PASS bootstraptest/test_literal.rb@104
+PASS bootstraptest/test_literal.rb@105
+PASS bootstraptest/test_literal.rb@106
+PASS bootstraptest/test_literal.rb@107
+PASS bootstraptest/test_literal.rb@108
+PASS bootstraptest/test_literal.rb@109
+PASS bootstraptest/test_literal.rb@110
+PASS bootstraptest/test_literal.rb@111
+PASS bootstraptest/test_literal.rb@112
+PASS bootstraptest/test_literal.rb@113
+PASS bootstraptest/test_literal.rb@114
+PASS bootstraptest/test_literal.rb@115
+PASS bootstraptest/test_literal.rb@116
+PASS bootstraptest/test_literal.rb@117
+PASS bootstraptest/test_literal.rb@118
+PASS bootstraptest/test_literal.rb@119
+PASS bootstraptest/test_literal.rb@120
+PASS bootstraptest/test_literal.rb@121
+PASS bootstraptest/test_literal.rb@122
+PASS bootstraptest/test_literal.rb@126
+PASS bootstraptest/test_literal.rb@127
+PASS bootstraptest/test_literal.rb@128
+PASS bootstraptest/test_literal.rb@129
+PASS bootstraptest/test_literal.rb@130
+PASS bootstraptest/test_literal.rb@131
+PASS bootstraptest/test_literal.rb@132
+PASS bootstraptest/test_literal.rb@133
+PASS bootstraptest/test_literal.rb@134
+PASS bootstraptest/test_literal.rb@135
+PASS bootstraptest/test_literal.rb@138
+PASS bootstraptest/test_literal.rb@139
+PASS bootstraptest/test_literal.rb@140
+PASS bootstraptest/test_literal.rb@141
+PASS bootstraptest/test_literal.rb@142
+PASS bootstraptest/test_literal.rb@143
+PASS bootstraptest/test_literal.rb@144
+PASS bootstraptest/test_literal.rb@145
+PASS bootstraptest/test_literal.rb@146
+PASS bootstraptest/test_literal.rb@147
+PASS bootstraptest/test_literal.rb@148
+PASS bootstraptest/test_literal.rb@149
+PASS bootstraptest/test_literal.rb@150
+PASS bootstraptest/test_literal.rb@151
+PASS bootstraptest/test_literal.rb@152
+PASS bootstraptest/test_literal.rb@153
+PASS bootstraptest/test_literal.rb@154
+PASS bootstraptest/test_literal.rb@155
+PASS bootstraptest/test_literal.rb@156
+PASS bootstraptest/test_literal.rb@157
+PASS bootstraptest/test_literal.rb@158
+PASS bootstraptest/test_literal.rb@159
+PASS bootstraptest/test_literal.rb@160
+PASS bootstraptest/test_literal.rb@161
+PASS bootstraptest/test_literal.rb@162
+PASS bootstraptest/test_literal.rb@163
+PASS bootstraptest/test_literal.rb@164
+PASS bootstraptest/test_literal.rb@165
+PASS bootstraptest/test_literal.rb@166
+PASS bootstraptest/test_literal.rb@167
+PASS bootstraptest/test_literal.rb@168
+PASS bootstraptest/test_literal.rb@169
+PASS bootstraptest/test_literal.rb@170
+PASS bootstraptest/test_literal.rb@171
+PASS bootstraptest/test_literal.rb@173
+PASS bootstraptest/test_literal.rb@174
+PASS bootstraptest/test_literal.rb@178
+SKIP bootstraptest/test_literal.rb@184: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_literal.rb@192: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_literal.rb@200
+PASS bootstraptest/test_literal.rb@204
+PASS bootstraptest/test_literal.rb@208
+PASS bootstraptest/test_literal.rb@214
+PASS bootstraptest/test_literal.rb@219
+PASS bootstraptest/test_literal.rb@225
+SKIP bootstraptest/test_literal.rb@230: acts when its process exits
+PASS bootstraptest/test_literal.rb@248
+PASS bootstraptest/test_literal_suffix.rb@2
+PASS bootstraptest/test_literal_suffix.rb@3
+PASS bootstraptest/test_literal_suffix.rb@4
+PASS bootstraptest/test_literal_suffix.rb@5
+PASS bootstraptest/test_literal_suffix.rb@6
+PASS bootstraptest/test_literal_suffix.rb@7
+PASS bootstraptest/test_literal_suffix.rb@8
+PASS bootstraptest/test_literal_suffix.rb@9
+PASS bootstraptest/test_literal_suffix.rb@10
+PASS bootstraptest/test_literal_suffix.rb@11
+PASS bootstraptest/test_literal_suffix.rb@12
+PASS bootstraptest/test_literal_suffix.rb@13
+PASS bootstraptest/test_literal_suffix.rb@14
+PASS bootstraptest/test_literal_suffix.rb@15
+PASS bootstraptest/test_literal_suffix.rb@16
+PASS bootstraptest/test_literal_suffix.rb@17
+PASS bootstraptest/test_literal_suffix.rb@18
+PASS bootstraptest/test_literal_suffix.rb@19
+PASS bootstraptest/test_literal_suffix.rb@20
+PASS bootstraptest/test_literal_suffix.rb@21
+PASS bootstraptest/test_literal_suffix.rb@22
+PASS bootstraptest/test_literal_suffix.rb@23
+PASS bootstraptest/test_literal_suffix.rb@24
+PASS bootstraptest/test_literal_suffix.rb@25
+PASS bootstraptest/test_literal_suffix.rb@26
+PASS bootstraptest/test_literal_suffix.rb@27
+PASS bootstraptest/test_literal_suffix.rb@28
+PASS bootstraptest/test_literal_suffix.rb@29
+PASS bootstraptest/test_literal_suffix.rb@30
+PASS bootstraptest/test_literal_suffix.rb@31
+PASS bootstraptest/test_literal_suffix.rb@32
+PASS bootstraptest/test_literal_suffix.rb@33
+PASS bootstraptest/test_literal_suffix.rb@34
+PASS bootstraptest/test_literal_suffix.rb@35
+PASS bootstraptest/test_literal_suffix.rb@36
+PASS bootstraptest/test_literal_suffix.rb@37
+PASS bootstraptest/test_literal_suffix.rb@38
+PASS bootstraptest/test_literal_suffix.rb@39
+PASS bootstraptest/test_literal_suffix.rb@40
+PASS bootstraptest/test_literal_suffix.rb@41
+PASS bootstraptest/test_literal_suffix.rb@42
+PASS bootstraptest/test_literal_suffix.rb@43
+PASS bootstraptest/test_literal_suffix.rb@44
+PASS bootstraptest/test_literal_suffix.rb@45
+PASS bootstraptest/test_literal_suffix.rb@46
+PASS bootstraptest/test_literal_suffix.rb@49
+PASS bootstraptest/test_literal_suffix.rb@51
+PASS bootstraptest/test_literal_suffix.rb@53
+PASS bootstraptest/test_load.rb@1
+PASS bootstraptest/test_load.rb@17
+SKIP bootstraptest/test_marshal.rb@2: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_massign.rb@1
+PASS bootstraptest/test_massign.rb@2
+PASS bootstraptest/test_massign.rb@4
+PASS bootstraptest/test_massign.rb@5
+PASS bootstraptest/test_massign.rb@6
+PASS bootstraptest/test_massign.rb@7
+PASS bootstraptest/test_massign.rb@8
+PASS bootstraptest/test_massign.rb@16
+PASS bootstraptest/test_massign.rb@43
+PASS bootstraptest/test_massign.rb@48
+PASS bootstraptest/test_massign.rb@53
+PASS bootstraptest/test_massign.rb@58
+PASS bootstraptest/test_massign.rb@63
+PASS bootstraptest/test_massign.rb@68
+PASS bootstraptest/test_massign.rb@73
+PASS bootstraptest/test_massign.rb@78
+PASS bootstraptest/test_massign.rb@83
+PASS bootstraptest/test_massign.rb@88
+PASS bootstraptest/test_massign.rb@93
+PASS bootstraptest/test_massign.rb@98
+PASS bootstraptest/test_massign.rb@103
+PASS bootstraptest/test_massign.rb@108
+PASS bootstraptest/test_massign.rb@113
+PASS bootstraptest/test_massign.rb@118
+PASS bootstraptest/test_massign.rb@123
+PASS bootstraptest/test_massign.rb@128
+PASS bootstraptest/test_massign.rb@133
+PASS bootstraptest/test_massign.rb@138
+PASS bootstraptest/test_massign.rb@143
+PASS bootstraptest/test_massign.rb@148
+PASS bootstraptest/test_massign.rb@153
+PASS bootstraptest/test_massign.rb@158
+PASS bootstraptest/test_massign.rb@165
+PASS bootstraptest/test_massign.rb@177
+PASS bootstraptest/test_method.rb@2
+PASS bootstraptest/test_method.rb@3
+PASS bootstraptest/test_method.rb@4
+PASS bootstraptest/test_method.rb@5
+PASS bootstraptest/test_method.rb@6
+PASS bootstraptest/test_method.rb@15
+PASS bootstraptest/test_method.rb@25
+PASS bootstraptest/test_method.rb@26
+PASS bootstraptest/test_method.rb@27
+PASS bootstraptest/test_method.rb@28
+PASS bootstraptest/test_method.rb@29
+PASS bootstraptest/test_method.rb@30
+PASS bootstraptest/test_method.rb@31
+PASS bootstraptest/test_method.rb@32
+PASS bootstraptest/test_method.rb@33
+PASS bootstraptest/test_method.rb@34
+PASS bootstraptest/test_method.rb@35
+PASS bootstraptest/test_method.rb@36
+PASS bootstraptest/test_method.rb@39
+PASS bootstraptest/test_method.rb@40
+PASS bootstraptest/test_method.rb@41
+PASS bootstraptest/test_method.rb@42
+PASS bootstraptest/test_method.rb@43
+PASS bootstraptest/test_method.rb@44
+PASS bootstraptest/test_method.rb@45
+PASS bootstraptest/test_method.rb@46
+PASS bootstraptest/test_method.rb@47
+PASS bootstraptest/test_method.rb@48
+PASS bootstraptest/test_method.rb@49
+PASS bootstraptest/test_method.rb@50
+PASS bootstraptest/test_method.rb@51
+PASS bootstraptest/test_method.rb@52
+PASS bootstraptest/test_method.rb@53
+PASS bootstraptest/test_method.rb@54
+PASS bootstraptest/test_method.rb@55
+PASS bootstraptest/test_method.rb@58
+PASS bootstraptest/test_method.rb@59
+PASS bootstraptest/test_method.rb@60
+PASS bootstraptest/test_method.rb@61
+PASS bootstraptest/test_method.rb@62
+PASS bootstraptest/test_method.rb@63
+PASS bootstraptest/test_method.rb@64
+PASS bootstraptest/test_method.rb@65
+PASS bootstraptest/test_method.rb@66
+PASS bootstraptest/test_method.rb@67
+PASS bootstraptest/test_method.rb@68
+PASS bootstraptest/test_method.rb@69
+PASS bootstraptest/test_method.rb@70
+PASS bootstraptest/test_method.rb@71
+PASS bootstraptest/test_method.rb@72
+PASS bootstraptest/test_method.rb@75
+PASS bootstraptest/test_method.rb@76
+PASS bootstraptest/test_method.rb@77
+PASS bootstraptest/test_method.rb@78
+PASS bootstraptest/test_method.rb@79
+PASS bootstraptest/test_method.rb@80
+PASS bootstraptest/test_method.rb@81
+PASS bootstraptest/test_method.rb@82
+PASS bootstraptest/test_method.rb@83
+PASS bootstraptest/test_method.rb@84
+PASS bootstraptest/test_method.rb@85
+PASS bootstraptest/test_method.rb@86
+PASS bootstraptest/test_method.rb@89
+PASS bootstraptest/test_method.rb@90
+PASS bootstraptest/test_method.rb@91
+PASS bootstraptest/test_method.rb@92
+PASS bootstraptest/test_method.rb@93
+PASS bootstraptest/test_method.rb@94
+PASS bootstraptest/test_method.rb@95
+PASS bootstraptest/test_method.rb@96
+PASS bootstraptest/test_method.rb@97
+PASS bootstraptest/test_method.rb@98
+PASS bootstraptest/test_method.rb@99
+PASS bootstraptest/test_method.rb@100
+PASS bootstraptest/test_method.rb@103
+PASS bootstraptest/test_method.rb@106
+PASS bootstraptest/test_method.rb@109
+PASS bootstraptest/test_method.rb@114
+PASS bootstraptest/test_method.rb@117
+PASS bootstraptest/test_method.rb@118
+PASS bootstraptest/test_method.rb@119
+PASS bootstraptest/test_method.rb@120
+PASS bootstraptest/test_method.rb@121
+PASS bootstraptest/test_method.rb@128
+PASS bootstraptest/test_method.rb@129
+PASS bootstraptest/test_method.rb@130
+PASS bootstraptest/test_method.rb@131
+PASS bootstraptest/test_method.rb@132
+PASS bootstraptest/test_method.rb@133
+PASS bootstraptest/test_method.rb@134
+PASS bootstraptest/test_method.rb@135
+PASS bootstraptest/test_method.rb@136
+PASS bootstraptest/test_method.rb@137
+PASS bootstraptest/test_method.rb@144
+PASS bootstraptest/test_method.rb@145
+PASS bootstraptest/test_method.rb@146
+PASS bootstraptest/test_method.rb@147
+PASS bootstraptest/test_method.rb@148
+PASS bootstraptest/test_method.rb@154
+PASS bootstraptest/test_method.rb@157
+PASS bootstraptest/test_method.rb@160
+PASS bootstraptest/test_method.rb@166
+PASS bootstraptest/test_method.rb@170
+PASS bootstraptest/test_method.rb@176
+PASS bootstraptest/test_method.rb@179
+PASS bootstraptest/test_method.rb@184
+PASS bootstraptest/test_method.rb@189
+PASS bootstraptest/test_method.rb@194
+PASS bootstraptest/test_method.rb@199
+PASS bootstraptest/test_method.rb@207
+PASS bootstraptest/test_method.rb@212
+PASS bootstraptest/test_method.rb@220
+PASS bootstraptest/test_method.rb@226
+PASS bootstraptest/test_method.rb@233
+PASS bootstraptest/test_method.rb@241
+PASS bootstraptest/test_method.rb@247
+PASS bootstraptest/test_method.rb@256
+PASS bootstraptest/test_method.rb@262
+PASS bootstraptest/test_method.rb@267
+PASS bootstraptest/test_method.rb@273
+PASS bootstraptest/test_method.rb@278
+PASS bootstraptest/test_method.rb@287
+PASS bootstraptest/test_method.rb@294
+PASS bootstraptest/test_method.rb@302
+PASS bootstraptest/test_method.rb@306
+PASS bootstraptest/test_method.rb@310
+PASS bootstraptest/test_method.rb@314
+PASS bootstraptest/test_method.rb@318
+PASS bootstraptest/test_method.rb@324
+PASS bootstraptest/test_method.rb@326
+PASS bootstraptest/test_method.rb@328
+PASS bootstraptest/test_method.rb@330
+PASS bootstraptest/test_method.rb@332
+PASS bootstraptest/test_method.rb@334
+PASS bootstraptest/test_method.rb@336
+PASS bootstraptest/test_method.rb@338
+PASS bootstraptest/test_method.rb@340
+PASS bootstraptest/test_method.rb@344
+PASS bootstraptest/test_method.rb@360
+PASS bootstraptest/test_method.rb@388
+PASS bootstraptest/test_method.rb@391
+PASS bootstraptest/test_method.rb@398
+PASS bootstraptest/test_method.rb@405
+PASS bootstraptest/test_method.rb@412
+PASS bootstraptest/test_method.rb@419
+PASS bootstraptest/test_method.rb@426
+PASS bootstraptest/test_method.rb@433
+PASS bootstraptest/test_method.rb@440
+PASS bootstraptest/test_method.rb@447
+PASS bootstraptest/test_method.rb@454
+PASS bootstraptest/test_method.rb@461
+PASS bootstraptest/test_method.rb@468
+PASS bootstraptest/test_method.rb@475
+PASS bootstraptest/test_method.rb@482
+PASS bootstraptest/test_method.rb@489
+PASS bootstraptest/test_method.rb@496
+PASS bootstraptest/test_method.rb@503
+PASS bootstraptest/test_method.rb@510
+PASS bootstraptest/test_method.rb@517
+PASS bootstraptest/test_method.rb@657
+PASS bootstraptest/test_method.rb@662
+PASS bootstraptest/test_method.rb@667
+PASS bootstraptest/test_method.rb@672
+PASS bootstraptest/test_method.rb@677
+PASS bootstraptest/test_method.rb@682
+PASS bootstraptest/test_method.rb@687
+PASS bootstraptest/test_method.rb@692
+PASS bootstraptest/test_method.rb@698
+PASS bootstraptest/test_method.rb@703
+PASS bootstraptest/test_method.rb@708
+PASS bootstraptest/test_method.rb@713
+PASS bootstraptest/test_method.rb@718
+PASS bootstraptest/test_method.rb@723
+PASS bootstraptest/test_method.rb@728
+PASS bootstraptest/test_method.rb@733
+PASS bootstraptest/test_method.rb@738
+PASS bootstraptest/test_method.rb@743
+PASS bootstraptest/test_method.rb@748
+PASS bootstraptest/test_method.rb@753
+PASS bootstraptest/test_method.rb@758
+PASS bootstraptest/test_method.rb@763
+PASS bootstraptest/test_method.rb@769
+PASS bootstraptest/test_method.rb@775
+PASS bootstraptest/test_method.rb@781
+PASS bootstraptest/test_method.rb@787
+PASS bootstraptest/test_method.rb@792
+PASS bootstraptest/test_method.rb@798
+PASS bootstraptest/test_method.rb@804
+PASS bootstraptest/test_method.rb@810
+PASS bootstraptest/test_method.rb@815
+PASS bootstraptest/test_method.rb@820
+PASS bootstraptest/test_method.rb@825
+PASS bootstraptest/test_method.rb@830
+PASS bootstraptest/test_method.rb@835
+PASS bootstraptest/test_method.rb@840
+PASS bootstraptest/test_method.rb@845
+PASS bootstraptest/test_method.rb@850
+PASS bootstraptest/test_method.rb@855
+PASS bootstraptest/test_method.rb@860
+PASS bootstraptest/test_method.rb@865
+PASS bootstraptest/test_method.rb@870
+PASS bootstraptest/test_method.rb@881
+PASS bootstraptest/test_method.rb@893
+SKIP bootstraptest/test_method.rb@911: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_method.rb@923: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_method.rb@939: reopens or closes a standard stream of the runner
+PASS bootstraptest/test_method.rb@944
+PASS bootstraptest/test_method.rb@975
+PASS bootstraptest/test_method.rb@986
+PASS bootstraptest/test_method.rb@993
+PASS bootstraptest/test_method.rb@1001
+PASS bootstraptest/test_method.rb@1020
+SKIP bootstraptest/test_method.rb@1034: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_method.rb@1057: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_method.rb@1068
+PASS bootstraptest/test_method.rb@1073
+PASS bootstraptest/test_method.rb@1078
+PASS bootstraptest/test_method.rb@1093
+FAIL bootstraptest/test_method.rb@1113 ("" (expected "DC"))
+FAIL bootstraptest/test_method.rb@1142 ("" (expected "DC"))
+PASS bootstraptest/test_method.rb@1171
+PASS bootstraptest/test_method.rb@1180
+PASS bootstraptest/test_method.rb@1186
+PASS bootstraptest/test_method.rb@1192
+PASS bootstraptest/test_method.rb@1198
+PASS bootstraptest/test_method.rb@1204
+PASS bootstraptest/test_method.rb@1210
+PASS bootstraptest/test_method.rb@1216
+PASS bootstraptest/test_method.rb@1223
+PASS bootstraptest/test_method.rb@1230
+PASS bootstraptest/test_method.rb@1236
+PASS bootstraptest/test_method.rb@1242
+PASS bootstraptest/test_method.rb@1248
+PASS bootstraptest/test_method.rb@1254
+PASS bootstraptest/test_method.rb@1260
+PASS bootstraptest/test_method.rb@1266
+PASS bootstraptest/test_method.rb@1272
+PASS bootstraptest/test_method.rb@1280
+PASS bootstraptest/test_method.rb@1286
+PASS bootstraptest/test_method.rb@1297
+PASS bootstraptest/test_method.rb@1312
+PASS bootstraptest/test_method.rb@1317
+PASS bootstraptest/test_method.rb@1330
+PASS bootstraptest/test_method.rb@1339
+PASS bootstraptest/test_method.rb@1348
+PASS bootstraptest/test_method.rb@1363
+PASS bootstraptest/test_method.rb@1378
+PASS bootstraptest/test_method.rb@1399
+PASS bootstraptest/test_method.rb@1423
+PASS bootstraptest/test_method.rb@1431
+SKIP bootstraptest/test_objectspace.rb@1: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_objectspace.rb@16: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_objectspace.rb@27: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_objectspace.rb@36: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_objectspace.rb@42: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_objectspace.rb@48
+PASS bootstraptest/test_proc.rb@1
+PASS bootstraptest/test_proc.rb@23
+PASS bootstraptest/test_proc.rb@38
+PASS bootstraptest/test_proc.rb@51
+PASS bootstraptest/test_proc.rb@69
+PASS bootstraptest/test_proc.rb@86
+PASS bootstraptest/test_proc.rb@119
+PASS bootstraptest/test_proc.rb@146
+PASS bootstraptest/test_proc.rb@170
+PASS bootstraptest/test_proc.rb@182
+PASS bootstraptest/test_proc.rb@194
+PASS bootstraptest/test_proc.rb@201
+PASS bootstraptest/test_proc.rb@211
+PASS bootstraptest/test_proc.rb@219
+PASS bootstraptest/test_proc.rb@227
+PASS bootstraptest/test_proc.rb@233
+PASS bootstraptest/test_proc.rb@243
+PASS bootstraptest/test_proc.rb@250
+PASS bootstraptest/test_proc.rb@260
+PASS bootstraptest/test_proc.rb@267
+PASS bootstraptest/test_proc.rb@279
+PASS bootstraptest/test_proc.rb@293
+PASS bootstraptest/test_proc.rb@298
+PASS bootstraptest/test_proc.rb@303
+PASS bootstraptest/test_proc.rb@314
+PASS bootstraptest/test_proc.rb@323
+PASS bootstraptest/test_proc.rb@334
+PASS bootstraptest/test_proc.rb@347
+PASS bootstraptest/test_proc.rb@355
+PASS bootstraptest/test_proc.rb@368
+PASS bootstraptest/test_proc.rb@385
+SKIP bootstraptest/test_proc.rb@409: acts when its process exits
+PASS bootstraptest/test_proc.rb@419
+FAIL bootstraptest/test_proc.rb@430 ("" (expected "ok"))
+PASS bootstraptest/test_proc.rb@446
+PASS bootstraptest/test_proc.rb@454
+PASS bootstraptest/test_proc.rb@461
+PASS bootstraptest/test_ractor.rb@2
+PASS bootstraptest/test_ractor.rb@7
+PASS bootstraptest/test_ractor.rb@12
+PASS bootstraptest/test_ractor.rb@30
+PASS bootstraptest/test_ractor.rb@37
+PASS bootstraptest/test_ractor.rb@44
+PASS bootstraptest/test_ractor.rb@53
+PASS bootstraptest/test_ractor.rb@63
+PASS bootstraptest/test_ractor.rb@68
+PASS bootstraptest/test_ractor.rb@76
+PASS bootstraptest/test_ractor.rb@84
+PASS bootstraptest/test_ractor.rb@94
+PASS bootstraptest/test_ractor.rb@103
+PASS bootstraptest/test_ractor.rb@113
+PASS bootstraptest/test_ractor.rb@122
+PASS bootstraptest/test_ractor.rb@138
+PASS bootstraptest/test_ractor.rb@148
+PASS bootstraptest/test_ractor.rb@154
+PASS bootstraptest/test_ractor.rb@161
+PASS bootstraptest/test_ractor.rb@171
+PASS bootstraptest/test_ractor.rb@192
+PASS bootstraptest/test_ractor.rb@221
+PASS bootstraptest/test_ractor.rb@259
+PASS bootstraptest/test_ractor.rb@272
+PASS bootstraptest/test_ractor.rb@289
+PASS bootstraptest/test_ractor.rb@319
+PASS bootstraptest/test_ractor.rb@328
+PASS bootstraptest/test_ractor.rb@345
+PASS bootstraptest/test_ractor.rb@357
+PASS bootstraptest/test_ractor.rb@365
+PASS bootstraptest/test_ractor.rb@384
+PASS bootstraptest/test_ractor.rb@391
+PASS bootstraptest/test_ractor.rb@401
+PASS bootstraptest/test_ractor.rb@415
+PASS bootstraptest/test_ractor.rb@429
+PASS bootstraptest/test_ractor.rb@442
+PASS bootstraptest/test_ractor.rb@455
+PASS bootstraptest/test_ractor.rb@467
+PASS bootstraptest/test_ractor.rb@500
+PASS bootstraptest/test_ractor.rb@510
+PASS bootstraptest/test_ractor.rb@524
+PASS bootstraptest/test_ractor.rb@595
+PASS bootstraptest/test_ractor.rb@622
+PASS bootstraptest/test_ractor.rb@643
+PASS bootstraptest/test_ractor.rb@660
+PASS bootstraptest/test_ractor.rb@671
+PASS bootstraptest/test_ractor.rb@685
+SKIP bootstraptest/test_ractor.rb@698: reads the standard input, the console of the runner
+SKIP bootstraptest/test_ractor.rb@713: reads the standard input, the console of the runner
+SKIP bootstraptest/test_ractor.rb@725: starts a command
+PASS bootstraptest/test_ractor.rb@784
+PASS bootstraptest/test_ractor.rb@793
+PASS bootstraptest/test_ractor.rb@806
+PASS bootstraptest/test_ractor.rb@819
+PASS bootstraptest/test_ractor.rb@832
+PASS bootstraptest/test_ractor.rb@844
+FAIL bootstraptest/test_ractor.rb@849 ("can not get unshareable values from instance variables of classes/modules from non-main Ractors (@iv from #<Class:0x... (expected "can not get unshareable values from instance variables of classes/modules from non-main Ractors (@iv from C)"))
+PASS bootstraptest/test_ractor.rb@868
+SKIP bootstraptest/test_ractor.rb@884: changes a class of the core, which every case and the runner share
+SKIP bootstraptest/test_ractor.rb@910: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_ractor.rb@931
+PASS bootstraptest/test_ractor.rb@943
+PASS bootstraptest/test_ractor.rb@989
+PASS bootstraptest/test_ractor.rb@1004
+FAIL bootstraptest/test_ractor.rb@1025 ("can not access class variables from non-main Ractors (@@cv from #<Class:0x00007f9901adb230>::C)" (expected "can not access class variables from non-main Ractors (@@cv from C)"))
+FAIL bootstraptest/test_ractor.rb@1044 ("can not access class variables from non-main Ractors (@@cv from #<Class:0x00007f9901ad85d0>::C)" (expected "can not access class variables from non-main Ractors (@@cv from C)"))
+FAIL bootstraptest/test_ractor.rb@1066 ("can not access non-shareable objects in constant #<Class:0x00007f9901ad64b0>::C::CONST by non-main Ractor." (expected "can not access non-shareable objects in constant C::CONST by non-main Ractor."))
+FAIL bootstraptest/test_ractor.rb@1081 ("undefined method 'str' for an instance of Ractor" (expected "can not access non-shareable objects in constant Object::STR by non-main Ractor."))
+FAIL bootstraptest/test_ractor.rb@1093 ("can not access non-shareable objects in constant #<Class:0x00007f9901ad1cd0>::STR by non-main ractor." (expected "can not access non-shareable objects in constant Object::STR by non-main Ractor."))
+PASS bootstraptest/test_ractor.rb@1107
+FAIL bootstraptest/test_ractor.rb@1121 ("" (expected "defined with an un-shareable Proc in a different Ractor"))
+PASS bootstraptest/test_ractor.rb@1132
+PASS bootstraptest/test_ractor.rb@1140
+PASS bootstraptest/test_ractor.rb@1162
+PASS bootstraptest/test_ractor.rb@1171
+PASS bootstraptest/test_ractor.rb@1184
+PASS bootstraptest/test_ractor.rb@1202
+PASS bootstraptest/test_ractor.rb@1276
+PASS bootstraptest/test_ractor.rb@1283
+PASS bootstraptest/test_ractor.rb@1299
+PASS bootstraptest/test_ractor.rb@1321
+PASS bootstraptest/test_ractor.rb@1330
+FAIL bootstraptest/test_ractor.rb@1341 ("[#<Class:0x00007f9901aee420>::C, #<Class:0x00007f9901aee420>::M]" (expected "[C, M]"))
+PASS bootstraptest/test_ractor.rb@1349
+PASS bootstraptest/test_ractor.rb@1359
+FAIL bootstraptest/test_ractor.rb@1374 ("[4, 8]" (expected "[6, 10]"))
+PASS bootstraptest/test_ractor.rb@1387
+PASS bootstraptest/test_ractor.rb@1394
+SKIP bootstraptest/test_ractor.rb@1402: sends or traps a signal, which reaches the runner
+SKIP bootstraptest/test_ractor.rb@1420: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_ractor.rb@1439
+PASS bootstraptest/test_ractor.rb@1452
+PASS bootstraptest/test_ractor.rb@1468
+PASS bootstraptest/test_ractor.rb@1492
+PASS bootstraptest/test_ractor.rb@1501
+PASS bootstraptest/test_ractor.rb@1521
+PASS bootstraptest/test_ractor.rb@1536
+PASS bootstraptest/test_ractor.rb@1548
+PASS bootstraptest/test_ractor.rb@1562
+PASS bootstraptest/test_ractor.rb@1586
+PASS bootstraptest/test_ractor.rb@1626
+PASS bootstraptest/test_ractor.rb@1652
+SKIP bootstraptest/test_ractor.rb@1679: reopens or closes a standard stream of the runner
+PASS bootstraptest/test_ractor.rb@1686
+PASS bootstraptest/test_ractor.rb@1706
+PASS bootstraptest/test_ractor.rb@1714
+PASS bootstraptest/test_ractor.rb@1723
+PASS bootstraptest/test_ractor.rb@1771
+PASS bootstraptest/test_ractor.rb@1803
+PASS bootstraptest/test_ractor.rb@1817
+PASS bootstraptest/test_ractor.rb@1822
+SKIP bootstraptest/test_ractor.rb@1828: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_ractor.rb@1850
+PASS bootstraptest/test_ractor.rb@1871
+PASS bootstraptest/test_ractor.rb@1885
+FAIL bootstraptest/test_ractor.rb@1900 ("#<Tempfile:/tmp/20261220-5605-ugepl2>" (expected "LoadError"))
+PASS bootstraptest/test_ractor.rb@1915
+PASS bootstraptest/test_ractor.rb@1928
+PASS bootstraptest/test_ractor.rb@1937
+PASS bootstraptest/test_ractor.rb@1946
+PASS bootstraptest/test_ractor.rb@1955
+PASS bootstraptest/test_ractor.rb@1964
+PASS bootstraptest/test_ractor.rb@1973
+PASS bootstraptest/test_ractor.rb@2000
+PASS bootstraptest/test_ractor.rb@2014
+PASS bootstraptest/test_ractor.rb@2028
+PASS bootstraptest/test_ractor.rb@2042
+PASS bootstraptest/test_ractor.rb@2052
+PASS bootstraptest/test_ractor.rb@2063
+PASS bootstraptest/test_ractor.rb@2076
+FAIL bootstraptest/test_ractor.rb@2091 ("" (expected "ok"))
+PASS bootstraptest/test_ractor.rb@2103
+PASS bootstraptest/test_ractor.rb@2117
+PASS bootstraptest/test_ractor.rb@2130
+SKIP bootstraptest/test_ractor.rb@2205: forks a process
+SKIP bootstraptest/test_ractor.rb@2216: forks a process
+SKIP bootstraptest/test_ractor.rb@2233: forks a process
+PASS bootstraptest/test_ractor.rb@2252
+PASS bootstraptest/test_ractor.rb@2270
+PASS bootstraptest/test_ractor.rb@2281
+PASS bootstraptest/test_ractor.rb@2293
+PASS bootstraptest/test_ractor.rb@2305
+PASS bootstraptest/test_ractor.rb@2317
+PASS bootstraptest/test_ractor.rb@2328
+PASS bootstraptest/test_ractor.rb@2340
+PASS bootstraptest/test_ractor.rb@2369
+PASS bootstraptest/test_ractor.rb@2384
+PASS bootstraptest/test_ractor.rb@2395
+FAIL bootstraptest/test_ractor.rb@2419 ("" (expected "ok"))
+PASS bootstraptest/test_ractor.rb@2455
+SKIP bootstraptest/test_ractor.rb@2471: forks a process
+SKIP bootstraptest/test_ractor.rb@2491: forks a process
+PASS bootstraptest/test_ractor.rb@2514
+PASS bootstraptest/test_ractor.rb@2560
+SKIP bootstraptest/test_string.rb@1: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_struct.rb@1
+PASS bootstraptest/test_syntax.rb@1
+PASS bootstraptest/test_syntax.rb@2
+PASS bootstraptest/test_syntax.rb@3
+PASS bootstraptest/test_syntax.rb@4
+PASS bootstraptest/test_syntax.rb@5
+PASS bootstraptest/test_syntax.rb@6
+PASS bootstraptest/test_syntax.rb@7
+PASS bootstraptest/test_syntax.rb@8
+PASS bootstraptest/test_syntax.rb@9
+PASS bootstraptest/test_syntax.rb@10
+PASS bootstraptest/test_syntax.rb@11
+PASS bootstraptest/test_syntax.rb@16
+PASS bootstraptest/test_syntax.rb@27
+PASS bootstraptest/test_syntax.rb@39
+PASS bootstraptest/test_syntax.rb@51
+PASS bootstraptest/test_syntax.rb@57
+PASS bootstraptest/test_syntax.rb@65
+PASS bootstraptest/test_syntax.rb@75
+PASS bootstraptest/test_syntax.rb@85
+PASS bootstraptest/test_syntax.rb@95
+PASS bootstraptest/test_syntax.rb@105
+PASS bootstraptest/test_syntax.rb@116
+PASS bootstraptest/test_syntax.rb@125
+PASS bootstraptest/test_syntax.rb@134
+PASS bootstraptest/test_syntax.rb@145
+PASS bootstraptest/test_syntax.rb@156
+PASS bootstraptest/test_syntax.rb@218
+PASS bootstraptest/test_syntax.rb@221
+PASS bootstraptest/test_syntax.rb@226
+PASS bootstraptest/test_syntax.rb@229
+PASS bootstraptest/test_syntax.rb@233
+PASS bootstraptest/test_syntax.rb@251
+PASS bootstraptest/test_syntax.rb@256
+PASS bootstraptest/test_syntax.rb@260
+PASS bootstraptest/test_syntax.rb@263
+PASS bootstraptest/test_syntax.rb@267
+PASS bootstraptest/test_syntax.rb@270
+PASS bootstraptest/test_syntax.rb@276
+PASS bootstraptest/test_syntax.rb@279
+PASS bootstraptest/test_syntax.rb@283
+PASS bootstraptest/test_syntax.rb@286
+PASS bootstraptest/test_syntax.rb@290
+FAIL bootstraptest/test_syntax.rb@293 ("" (expected "constant"))
+PASS bootstraptest/test_syntax.rb@297
+PASS bootstraptest/test_syntax.rb@300
+PASS bootstraptest/test_syntax.rb@308
+PASS bootstraptest/test_syntax.rb@317
+SKIP bootstraptest/test_syntax.rb@326: changes a class of the core, which every case and the runner share
+PASS bootstraptest/test_syntax.rb@356
+PASS bootstraptest/test_syntax.rb@357
+PASS bootstraptest/test_syntax.rb@358
+PASS bootstraptest/test_syntax.rb@359
+PASS bootstraptest/test_syntax.rb@360
+PASS bootstraptest/test_syntax.rb@361
+PASS bootstraptest/test_syntax.rb@362
+PASS bootstraptest/test_syntax.rb@363
+PASS bootstraptest/test_syntax.rb@364
+PASS bootstraptest/test_syntax.rb@365
+PASS bootstraptest/test_syntax.rb@366
+PASS bootstraptest/test_syntax.rb@367
+PASS bootstraptest/test_syntax.rb@368
+PASS bootstraptest/test_syntax.rb@369
+PASS bootstraptest/test_syntax.rb@370
+PASS bootstraptest/test_syntax.rb@371
+PASS bootstraptest/test_syntax.rb@372
+PASS bootstraptest/test_syntax.rb@373
+PASS bootstraptest/test_syntax.rb@374
+PASS bootstraptest/test_syntax.rb@375
+PASS bootstraptest/test_syntax.rb@376
+PASS bootstraptest/test_syntax.rb@377
+PASS bootstraptest/test_syntax.rb@378
+PASS bootstraptest/test_syntax.rb@379
+PASS bootstraptest/test_syntax.rb@380
+PASS bootstraptest/test_syntax.rb@381
+PASS bootstraptest/test_syntax.rb@382
+PASS bootstraptest/test_syntax.rb@383
+PASS bootstraptest/test_syntax.rb@384
+PASS bootstraptest/test_syntax.rb@396
+PASS bootstraptest/test_syntax.rb@408
+PASS bootstraptest/test_syntax.rb@417
+PASS bootstraptest/test_syntax.rb@422
+PASS bootstraptest/test_syntax.rb@439
+PASS bootstraptest/test_syntax.rb@448
+PASS bootstraptest/test_syntax.rb@457
+PASS bootstraptest/test_syntax.rb@468
+PASS bootstraptest/test_syntax.rb@477
+PASS bootstraptest/test_syntax.rb@486
+PASS bootstraptest/test_syntax.rb@496
+PASS bootstraptest/test_syntax.rb@501
+PASS bootstraptest/test_syntax.rb@506
+PASS bootstraptest/test_syntax.rb@511
+PASS bootstraptest/test_syntax.rb@516
+PASS bootstraptest/test_syntax.rb@523
+PASS bootstraptest/test_syntax.rb@531
+PASS bootstraptest/test_syntax.rb@535
+PASS bootstraptest/test_syntax.rb@531+2
+PASS bootstraptest/test_syntax.rb@531+3
+PASS bootstraptest/test_syntax.rb@531+4
+PASS bootstraptest/test_syntax.rb@531+5
+PASS bootstraptest/test_syntax.rb@540
+PASS bootstraptest/test_syntax.rb@531+6
+PASS bootstraptest/test_syntax.rb@542
+PASS bootstraptest/test_syntax.rb@531+7
+PASS bootstraptest/test_syntax.rb@546
+PASS bootstraptest/test_syntax.rb@547
+PASS bootstraptest/test_syntax.rb@531+8
+PASS bootstraptest/test_syntax.rb@549
+PASS bootstraptest/test_syntax.rb@550
+PASS bootstraptest/test_syntax.rb@551
+PASS bootstraptest/test_syntax.rb@552
+PASS bootstraptest/test_syntax.rb@560
+PASS bootstraptest/test_syntax.rb@572
+PASS bootstraptest/test_syntax.rb@577
+PASS bootstraptest/test_syntax.rb@584
+PASS bootstraptest/test_syntax.rb@592
+PASS bootstraptest/test_syntax.rb@600
+PASS bootstraptest/test_syntax.rb@607
+PASS bootstraptest/test_syntax.rb@614
+PASS bootstraptest/test_syntax.rb@618
+FAIL bootstraptest/test_syntax.rb@630 ("" (match /invalid multibyte char/))
+PASS bootstraptest/test_syntax.rb@636
+PASS bootstraptest/test_syntax.rb@637
+PASS bootstraptest/test_syntax.rb@638
+PASS bootstraptest/test_syntax.rb@639
+PASS bootstraptest/test_syntax.rb@643
+SKIP bootstraptest/test_syntax.rb@647: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_syntax.rb@650
+PASS bootstraptest/test_syntax.rb@668
+PASS bootstraptest/test_syntax.rb@678
+PASS bootstraptest/test_syntax.rb@687
+PASS bootstraptest/test_syntax.rb@697
+PASS bootstraptest/test_syntax.rb@708
+SKIP bootstraptest/test_syntax.rb@719: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@733: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@743: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_syntax.rb@752
+PASS bootstraptest/test_syntax.rb@765
+PASS bootstraptest/test_syntax.rb@773
+PASS bootstraptest/test_syntax.rb@775
+PASS bootstraptest/test_syntax.rb@788
+SKIP bootstraptest/test_syntax.rb@801: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@805: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_syntax.rb@814
+PASS bootstraptest/test_syntax.rb@824
+SKIP bootstraptest/test_syntax.rb@829: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_syntax.rb@835
+PASS bootstraptest/test_syntax.rb@840
+SKIP bootstraptest/test_syntax.rb@845: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@853: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@861: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@873: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@885: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_syntax.rb@893
+PASS bootstraptest/test_syntax.rb@894
+PASS bootstraptest/test_syntax.rb@896
+SKIP bootstraptest/test_syntax.rb@897: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_syntax.rb@908: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@912: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@916: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@920: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@924: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@928: runs under the interpreter option --disable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@932: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_syntax.rb@936: runs under the interpreter option --enable-frozen-string-literal
+PASS bootstraptest/test_thread.rb@13
+PASS bootstraptest/test_thread.rb@18
+PASS bootstraptest/test_thread.rb@23
+PASS bootstraptest/test_thread.rb@38
+PASS bootstraptest/test_thread.rb@52
+PASS bootstraptest/test_thread.rb@66
+PASS bootstraptest/test_thread.rb@78
+PASS bootstraptest/test_thread.rb@83
+PASS bootstraptest/test_thread.rb@88
+PASS bootstraptest/test_thread.rb@97
+PASS bootstraptest/test_thread.rb@111
+PASS bootstraptest/test_thread.rb@124
+PASS bootstraptest/test_thread.rb@137
+PASS bootstraptest/test_thread.rb@150
+PASS bootstraptest/test_thread.rb@158
+PASS bootstraptest/test_thread.rb@167
+PASS bootstraptest/test_thread.rb@174
+FAIL bootstraptest/test_thread.rb@181 ("[1, 2]" (expected "[1, 1]"))
+PASS bootstraptest/test_thread.rb@191
+PASS bootstraptest/test_thread.rb@198
+PASS bootstraptest/test_thread.rb@209
+SKIP bootstraptest/test_thread.rb@217: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@232: forks a process
+SKIP bootstraptest/test_thread.rb@245: forks a process
+SKIP bootstraptest/test_thread.rb@259: forks a process
+PASS bootstraptest/test_thread.rb@273
+PASS bootstraptest/test_thread.rb@279
+SKIP bootstraptest/test_thread.rb@289: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@294: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_thread.rb@306
+SKIP bootstraptest/test_thread.rb@323: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@328: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@333: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@338: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@343: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_thread.rb@348: checks how its process ends: the in-process runner gives it none
+PASS bootstraptest/test_thread.rb@352
+PASS bootstraptest/test_thread.rb@362
+PASS bootstraptest/test_thread.rb@374
+PASS bootstraptest/test_thread.rb@380
+PASS bootstraptest/test_thread.rb@386
+PASS bootstraptest/test_thread.rb@392
+PASS bootstraptest/test_thread.rb@399
+SKIP bootstraptest/test_thread.rb@406: starts a command
+PASS bootstraptest/test_thread.rb@412
+SKIP bootstraptest/test_thread.rb@422: forks a process
+SKIP bootstraptest/test_thread.rb@449: forks a process
+SKIP bootstraptest/test_thread.rb@471: forks a process
+SKIP bootstraptest/test_thread.rb@479: ends or replaces its process
+SKIP bootstraptest/test_thread.rb@498: checks how its process ends: the in-process runner gives it none
+PASS test/ruby/test_array.rb (459 passed, 18 skipped)
+PASS test/ruby/test_hash.rb (282 passed, 24 skipped)
+PASS test/ruby/test_string.rb (425 passed, 17 skipped)
+PASS test/ruby/test_symbol.rb (44 passed, 15 skipped)
+PASS test/ruby/test_integer.rb (34 passed, 4 skipped)
+PASS test/ruby/test_integer_comb.rb (41 passed, 0 skipped)
+PASS test/ruby/test_fixnum.rb (39 passed, 0 skipped)
+PASS test/ruby/test_float.rb (61 passed, 2 skipped)
+PASS test/ruby/test_numeric.rb (26 passed, 1 skipped)
+PASS test/ruby/test_math.rb (34 passed, 0 skipped)
+PASS test/ruby/test_rational.rb (51 passed, 1 skipped)
+PASS test/ruby/test_rational2.rb (1 passed, 0 skipped)
+PASS test/ruby/test_complex.rb (47 passed, 10 skipped)
+PASS test/ruby/test_complex2.rb (2 passed, 0 skipped)
+PASS test/ruby/test_complexrational.rb (2 passed, 0 skipped)
+PASS test/ruby/test_range.rb (66 passed, 1 skipped)
+PASS test/ruby/test_arithmetic_sequence.rb (37 passed, 0 skipped)
+PASS test/ruby/test_comparable.rb (11 passed, 0 skipped)
+PASS test/ruby/test_enumerator.rb (69 passed, 1 skipped)
+PASS test/ruby/test_lazy_enumerator.rb (62 passed, 2 skipped)
+PASS test/ruby/test_set.rb (58 passed, 5 skipped)
+PASS test/ruby/test_struct.rb (100 passed, 2 skipped)
+PASS test/ruby/test_data.rb (16 passed, 0 skipped)
+PASS test/ruby/test_sprintf.rb (33 passed, 0 skipped)
+PASS test/ruby/test_sprintf_comb.rb (95 passed, 0 skipped)
+PASS test/ruby/test_pack.rb (49 passed, 5 skipped)
+PASS test/ruby/test_marshal.rb (227 passed, 4 skipped)
+PASS test/ruby/test_m17n.rb (125 passed, 2 skipped)
+PASS test/ruby/test_m17n_comb.rb (81 passed, 0 skipped)
+PASS test/ruby/test_encoding.rb (9 passed, 6 skipped)
+PASS test/ruby/test_transcode.rb (92 passed, 6 skipped)
+PASS test/ruby/test_econv.rb (83 passed, 1 skipped)
+PASS test/ruby/test_unicode_escape.rb (7 passed, 1 skipped)
+PASS test/ruby/test_mixed_unicode_escapes.rb (1 passed, 0 skipped)
+PASS test/ruby/test_stringchar.rb (4 passed, 0 skipped)
+PASS test/ruby/test_regexp.rb (130 passed, 32 skipped)
+PASS test/ruby/test_proc.rb (110 passed, 8 skipped)
+PASS test/ruby/test_lambda.rb (26 passed, 1 skipped)
+PASS test/ruby/test_method.rb (86 passed, 12 skipped)
+PASS test/ruby/test_yield.rb (12 passed, 1 skipped)
+PASS test/ruby/test_iterator.rb (31 passed, 1 skipped)
+PASS test/ruby/test_arity.rb (2 passed, 1 skipped)
+PASS test/ruby/test_assignment.rb (29 passed, 0 skipped)
+PASS test/ruby/test_case.rb (5 passed, 1 skipped)
+PASS test/ruby/test_pattern_matching.rb (27 passed, 3 skipped)
+PASS test/ruby/test_condition.rb (1 passed, 0 skipped)
+PASS test/ruby/test_ifunless.rb (1 passed, 0 skipped)
+PASS test/ruby/test_whileuntil.rb (3 passed, 0 skipped)
+PASS test/ruby/test_flip.rb (5 passed, 0 skipped)
+PASS test/ruby/test_not.rb (2 passed, 0 skipped)
+PASS test/ruby/test_super.rb (45 passed, 5 skipped)
+PASS test/ruby/test_alias.rb (13 passed, 5 skipped)
+PASS test/ruby/test_undef.rb (3 passed, 0 skipped)
+PASS test/ruby/test_const.rb (4 passed, 1 skipped)
+PASS test/ruby/test_variable.rb (29 passed, 3 skipped)
+PASS test/ruby/test_defined.rb (38 passed, 1 skipped)
+PASS test/ruby/test_literal.rb (25 passed, 6 skipped)
+PASS test/ruby/test_object.rb (58 passed, 9 skipped)
+PASS test/ruby/test_class.rb (51 passed, 11 skipped)
+PASS test/ruby/test_metaclass.rb (1 passed, 0 skipped)
+PASS test/ruby/test_frozen.rb (6 passed, 0 skipped)
+PASS test/ruby/test_frozen_error.rb (5 passed, 0 skipped)
+PASS test/ruby/test_dup.rb (5 passed, 1 skipped)
+PASS test/ruby/test_clone.rb (6 passed, 1 skipped)
+PASS test/ruby/test_nomethod_error.rb (10 passed, 0 skipped)
+PASS test/ruby/test_name_error.rb (10 passed, 1 skipped)
+PASS test/ruby/test_key_error.rb (6 passed, 0 skipped)
+PASS test/ruby/test_exception.rb (71 passed, 27 skipped)
+PASS test/ruby/test_basicinstructions.rb (24 passed, 2 skipped)
+PASS test/ruby/test_eval.rb (36 passed, 4 skipped)
+PASS test/ruby/test_backtrace.rb (24 passed, 7 skipped)
+PASS test/ruby/test_fiber.rb (25 passed, 10 skipped)
+SKIP test/ruby/test_continuation.rb: every test skipped, first TestContinuation#test_ary_flatten: requires callcc support
+PASS test/ruby/test_thread_queue.rb (38 passed, 3 skipped)
+PASS test/ruby/test_thread_cv.rb (12 passed, 2 skipped)
+PASS test/ruby/test_threadgroup.rb (3 passed, 0 skipped)
+PASS test/ruby/test_time.rb (87 passed, 1 skipped)
+PASS test/ruby/test_time_tz.rb (155 passed, 0 skipped)
+PASS test/ruby/test_dir.rb (36 passed, 3 skipped)
+PASS test/ruby/test_fnmatch.rb (15 passed, 0 skipped)
+PASS test/ruby/test_path.rb (6 passed, 0 skipped)
+PASS test/ruby/test_pipe.rb (10 passed, 2 skipped)
+PASS test/ruby/test_readpartial.rb (4 passed, 0 skipped)
+PASS test/ruby/test_io_buffer.rb (79 passed, 1 skipped)
+PASS test/ruby/test_env.rb (47 passed, 47 skipped)
+PASS test/ruby/test_rand.rb (38 passed, 3 skipped)
+PASS test/ruby/test_random_formatter.rb (26 passed, 0 skipped)
+PASS test/ruby/test_weakmap.rb (13 passed, 6 skipped)
+PASS test/ruby/test_weakkeymap.rb (10 passed, 3 skipped)
+FAIL test/ruby/test_objectspace.rb (3 of 37 tests failed, first TestObjectSpace#test_each_object: <1> expected but was)
+PASS test/ruby/test_primitive.rb (25 passed, 0 skipped)
+PASS test/ruby/test_sleep.rb (1 passed, 1 skipped)
+SUMMARY total 1716 pass 1532 fail 46 crash 0 timeout 0 skip 138
