@@ -4,8 +4,8 @@ A receipt says: this NONOS kernel, measured into this TPM PCR 9, sealed this run
 program in this box, and the TPM signed it. It trusts the kernel, the TPM and the release.
 It does not trust whoever hands the receipt over.
 
-**Status in 0.9.3.** Built, and booted on a development image under QEMU with a software
-TPM and test keys (26 October, main). A headless Gauntlet run of `linux --box
+**Status.** Built, and booted on a development image under QEMU with a software
+TPM and test keys (26 October 2026, main); no later run is recorded. A headless Gauntlet run of `linux --box
 strict python3 ...` got a 7246-byte receipt from the RECEIPT job of `nonos.prove`, logged it and
 acknowledged it, and the record was dropped. The rule of the job held: asked again, the same
 bytes; asked anything else, EBUSY; after the ack, the record gone. On the host the receipt
