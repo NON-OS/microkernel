@@ -12,7 +12,8 @@
 # on the host, the documentation standard on every changed page, the demo
 # screens built when the change touches an app or libc, every proof crate
 # the change reaches built and tested, the extraction families current, and
-# every fuzz target of the tree named in fuzz/targets.json. It changes nothing.
+# every fuzz target of the tree named in fuzz/targets.json, and the ring 0
+# source the change adds per module, reported. It changes nothing.
 #
 #   nonos-ci/local-checks.sh [base]   (default: origin/main)
 set -uo pipefail
@@ -129,6 +130,10 @@ step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
 
 # Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
 for t in doc_audit doc_style; do python3 "tools/$t/$t.py" --summary 2>/dev/null | sed 's/^/local-checks: note /'; done
+
+# Ring 0 source this change adds or removes, per module (tools/nonos_tcb
+# delta, from git alone); reported, and a failure only once it gains --block.
+python3 -m tools.nonos_tcb delta --base "$base" 2>/dev/null | sed 's/^/local-checks: note /'
 if [ "$fail" -ne 0 ]; then
     echo "local-checks: FAIL"
     exit 1
