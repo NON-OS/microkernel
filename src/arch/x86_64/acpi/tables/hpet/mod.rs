@@ -24,7 +24,7 @@ mod table;
 
 pub mod registers;
 
-pub use bits::{gcap_bits, gconf_bits, int_type, timer_bits};
+pub use bits::{gcap_bits, timer_bits};
 pub use bits::{FEMTOSECONDS_PER_SECOND, MAX_PERIOD_FS, MIN_PERIOD_FS};
 pub use protection::PageProtection;
 pub use table::Hpet;

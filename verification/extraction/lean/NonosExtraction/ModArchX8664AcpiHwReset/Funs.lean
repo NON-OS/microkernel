@@ -34,7 +34,7 @@ def arch.x86_64.acpi.hw.gas.Gas.is_present
   ok (self.address != 0#u64)
 
 /-- [nonos_m_arch_x86_64_acpi_hw_reset::arch::x86_64::acpi::hw::fadt_decode::{nonos_m_arch_x86_64_acpi_hw_reset::arch::x86_64::acpi::hw::fadt_decode::FadtInfo}::has_reset_reg]:
-    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 128:4-130:5
+    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 127:4-129:5
     Visibility: public -/
 def arch.x86_64.acpi.hw.fadt_decode.FadtInfo.has_reset_reg
   (self : arch.x86_64.acpi.hw.fadt_decode.FadtInfo) : Result Bool := do

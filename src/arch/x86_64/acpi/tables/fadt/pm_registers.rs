@@ -16,33 +16,21 @@
 
 //! PM1 register bit constants from the FADT power management block:
 //! `pm1_status`, `pm1_enable` and `pm1_control`, including the `SLP_TYP`
-//! field shift and mask and `SLP_EN` used to enter sleep states.
+//! field shift and `SLP_EN` used to enter sleep states.
 
 pub mod pm1_status {
-    pub const TMR_STS: u16 = 1 << 0;
-    pub const BM_STS: u16 = 1 << 4;
     pub const GBL_STS: u16 = 1 << 5;
     pub const PWRBTN_STS: u16 = 1 << 8;
-    pub const SLPBTN_STS: u16 = 1 << 9;
-    pub const RTC_STS: u16 = 1 << 10;
-    pub const PCIEXP_WAKE_STS: u16 = 1 << 14;
     pub const WAK_STS: u16 = 1 << 15;
 }
 
 pub mod pm1_enable {
-    pub const TMR_EN: u16 = 1 << 0;
-    pub const GBL_EN: u16 = 1 << 5;
     pub const PWRBTN_EN: u16 = 1 << 8;
-    pub const SLPBTN_EN: u16 = 1 << 9;
-    pub const RTC_EN: u16 = 1 << 10;
-    pub const PCIEXP_WAKE_DIS: u16 = 1 << 14;
 }
 
 pub mod pm1_control {
     pub const SCI_EN: u16 = 1 << 0;
-    pub const BM_RLD: u16 = 1 << 1;
     pub const GBL_RLS: u16 = 1 << 2;
     pub const SLP_TYP_SHIFT: u16 = 10;
-    pub const SLP_TYP_MASK: u16 = 0x07 << SLP_TYP_SHIFT;
     pub const SLP_EN: u16 = 1 << 13;
 }

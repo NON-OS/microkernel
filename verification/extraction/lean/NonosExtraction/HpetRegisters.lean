@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_hpet_registers
 
 /-- [nonos_x_hpet_registers::registers::timer_config]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 22:0-24:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 17:0-19:1
     Visibility: public -/
 def registers.timer_config (n : Std.U8) : Result Std.U64 := do
   let i ← lift (UScalar.cast .U64 n)
@@ -23,7 +23,7 @@ def registers.timer_config (n : Std.U8) : Result Std.U64 := do
   256#u64 + i1
 
 /-- [nonos_x_hpet_registers::registers::timer_comparator]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 26:0-28:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 21:0-23:1
     Visibility: public -/
 def registers.timer_comparator (n : Std.U8) : Result Std.U64 := do
   let i ← lift (UScalar.cast .U64 n)
@@ -31,7 +31,7 @@ def registers.timer_comparator (n : Std.U8) : Result Std.U64 := do
   264#u64 + i1
 
 /-- [nonos_x_hpet_registers::registers::timer_fsb_route]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 30:0-32:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/registers.rs', lines 25:0-27:1
     Visibility: public -/
 def registers.timer_fsb_route (n : Std.U8) : Result Std.U64 := do
   let i ← lift (UScalar.cast .U64 n)

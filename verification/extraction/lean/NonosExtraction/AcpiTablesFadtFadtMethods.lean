@@ -48,7 +48,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::flags::fadt_flags::RESET_REG_SUP]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 28:4-28:43
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 21:4-21:43
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.RESET_REG_SUP
@@ -123,7 +123,7 @@ structure arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt where
   hypervisor_vendor_id : Std.U64
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_reset_register]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 25:4-27:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 22:4-24:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.has_reset_register
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -136,7 +136,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.has_reset_register
   else ok false
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::flags::fadt_flags::HW_REDUCED_ACPI]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 38:4-38:45
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 23:4-23:45
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.HW_REDUCED_ACPI
@@ -144,7 +144,7 @@ def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.HW_REDUCED_ACPI
   1#u32 <<< 20#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::is_hw_reduced]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 28:4-30:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 25:4-27:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.is_hw_reduced
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -153,7 +153,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.is_hw_reduced
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::flags::fadt_flags::TMR_VAL_EXT]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 26:4-26:40
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 20:4-20:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.TMR_VAL_EXT
@@ -161,7 +161,7 @@ def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.TMR_VAL_EXT
   1#u32 <<< 8#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::is_pm_timer_32bit]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 31:4-33:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 28:4-30:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.is_pm_timer_32bit
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -170,7 +170,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.is_pm_timer_32bit
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::flags::fadt_flags::LOW_POWER_S0]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 39:4-39:42
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 24:4-24:42
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.LOW_POWER_S0
@@ -178,7 +178,7 @@ def arch.x86_64.acpi.tables.fadt.flags.fadt_flags.LOW_POWER_S0
   1#u32 <<< 21#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::supports_low_power_s0]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 34:4-36:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 31:4-33:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.supports_low_power_s0
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -187,35 +187,35 @@ def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.supports_low_power_s0
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::sci_interrupt]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 40:4-42:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 37:4-39:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.sci_interrupt
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U16 := do
   ok self.sci_interrupt
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::c2_latency_us]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 43:4-45:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 40:4-42:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.c2_latency_us
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U16 := do
   ok self.c2_latency
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::c3_latency_us]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 46:4-48:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 43:4-45:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.c3_latency_us
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U16 := do
   ok self.c3_latency
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::supports_c2]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 49:4-51:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 46:4-48:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.supports_c2
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
   ok (self.c2_latency <= 100#u16)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_methods::{nonos_x_acpi_tables_fadt_fadt_methods::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::supports_c3]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 52:4-54:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_methods.rs', lines 49:4-51:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_methods.Fadt.supports_c3
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do

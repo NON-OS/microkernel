@@ -14,11 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub const GCAP_ID: u64 = 0x000;
-pub const GCONF: u64 = 0x010;
-pub const GINTR_STS: u64 = 0x020;
-pub const MAIN_CNT: u64 = 0x0F0;
-
 pub const fn timer_config(n: u8) -> u64 {
     0x100 + (n as u64) * 0x20
 }

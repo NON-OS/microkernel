@@ -19,9 +19,6 @@ use super::flags::fadt_flags;
 use super::profile::PmProfile;
 
 impl Fadt {
-    pub const MIN_LENGTH: u32 = 116;
-    pub const ACPI_2_LENGTH: u32 = 244;
-
     pub fn has_reset_register(&self) -> bool {
         self.flags & fadt_flags::RESET_REG_SUP != 0 && self.reset_reg.is_valid()
     }
