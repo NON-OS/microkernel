@@ -76,7 +76,9 @@ or `STOPPED` (5), and writes `report.json` to `target/no-telemetry`.
 five `make -n` runs of the serial boot targets (`default_cmd`,
 [`scripts/audit_qemu_network_mode.sh:24-37`](../../scripts/audit_qemu_network_mode.sh#L24-L37 "default_cmd")). Its first check expects the default
 serial boot to attach no network card, but `QEMU_NET_MODE` defaults to `nat`
-([`mk/10-qemu.mk:39`](../../mk/10-qemu.mk#L39 "QEMU_NET_MODE")), so by the code that check fails at this commit.
+([`mk/10-qemu.mk:39`](../../mk/10-qemu.mk#L39 "QEMU_NET_MODE")), so by the code that check fails. Run on 2026-12-20, the audit
+stops before it: the first `make -n` finds no rule for the publisher key of
+the `recon_probe` capsule under `nonos-data/trust/keys`, and the target exits 2.
 
 Only make runs the boot forms: the target `ci-soak` runs the capture and
 `ci-security` the audit (`mk/50-ci.mk`). No GitHub workflow calls either target.

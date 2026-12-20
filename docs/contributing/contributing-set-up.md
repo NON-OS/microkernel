@@ -29,7 +29,7 @@ Not tested in this release.
 
 `make check` builds every flake check for your machine and prints what each one
 proved; [Tests and proofs](tests-and-proofs.md) lists the checks and says which
-fail at this commit. `make help` prints the short forms of the other build
+failed on 6 October 2026. `make help` prints the short forms of the other build
 commands, and [the build guide](../build/README.md) covers them one by one.
 
 ## Before you start

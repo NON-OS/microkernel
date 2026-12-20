@@ -22,7 +22,7 @@ Count the checks for a host:
 nix eval --json .#checks.x86_64-linux --apply builtins.attrNames
 ```
 
-On 2026-12-20 that gives 457 checks on x86_64-linux, 443 on aarch64-linux and 440 on aarch64-darwin. On x86_64-linux the 457 are 269 checks named after a proof crate, 137 `proofs-` checks for other test crates and for proof crates built with a feature, 14 kernel profiles, 8 kernel feature sets, 5 static checks and 24 others, the 9 drift checks among them. [ci.md](ci.md) says how they stood at this commit.
+On 2026-12-20 that gives 457 checks on x86_64-linux, 443 on aarch64-linux and 440 on aarch64-darwin. On x86_64-linux the 457 are 269 checks named after a proof crate, 137 `proofs-` checks for other test crates and for proof crates built with a feature, 14 kernel profiles, 8 kernel feature sets, 5 static checks and 24 others, the 9 drift checks among them. [ci.md](ci.md) says how they stood in the run of 6 October 2026.
 
 ### Run them
 
