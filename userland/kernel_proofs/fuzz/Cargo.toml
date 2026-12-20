@@ -105,3 +105,10 @@ path = "fuzz_targets/acpi_tables.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "gpt_table"
+path = "fuzz_targets/gpt_table.rs"
+test = false
+doc = false
+bench = false
