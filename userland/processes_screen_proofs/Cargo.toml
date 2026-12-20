@@ -33,4 +33,15 @@ nonos_libc = { package = "processes_screen_proofs_libc", path = "libc_shim" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 
+[dev-dependencies]
+nonos_inflate = { path = "../inflate" }
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"
+
+[[test]]
+name = "frames"
+path = "tests/frames.rs"
+
 [workspace]
