@@ -13,10 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The consent strip of the kernel on the taken-over engine: laid into the
-//! back surface and flipped to, kept over every flush that reaches it, the
-//! picture shown again once the ask ends, and no client buffer on the
-//! plane while it shows.
+//! The consent strip on the taken-over engine: laid in the back surface and
+//! flipped to, kept over every flush, gone when the ask ends, and no client
+//! buffer on the plane while it shows.
 
 use nonos_gfx_serve::band::Answer;
 use nonos_gfx_serve::{Display, Shadow};
@@ -30,12 +29,12 @@ use crate::tests::wire_rig::{h0, h0m, rig, shadow_bytes, Rig};
 const STRIP: u32 = 0xFF0C_0FEE;
 const TOP: u32 = 1000;
 
-fn shadow(bytes: &[u8]) -> Shadow<'_> {
+pub fn shadow(bytes: &[u8]) -> Shadow<'_> {
     Shadow { bytes, width: 1920, height: 1080, stride: 7680, cursor_offset: 0 }
 }
 
 /// The rows the kernel would write, then its answer that they show.
-fn hand(d: &mut Rig, bytes: &[u8]) {
+pub fn hand(d: &mut Rig, bytes: &[u8]) {
     let (w, h, again, px) = d.consent_rows().unwrap();
     assert_eq!((w, h, again), (1920, 1080, true));
     px.fill(STRIP);

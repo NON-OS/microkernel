@@ -42,17 +42,19 @@ const RUN: usize = 256;
 pub struct Consent {
     pub strip: Strip,
     pub px: Vec<u32>,
-    /// The generation of output 0 the rows were handed for. Another one
-    /// may have drawn the surfaces whole, so the kernel hands them again.
+    /// The generation of output 0 the rows were handed for; another may
+    /// have drawn the surfaces whole, so the kernel hands them again.
     generation: u32,
     /// Laid by the next flush whatever it copies.
     pub due: bool,
 }
 
 impl Consent {
-    /// Whether a flush copying `rects` is to lay the rows.
-    pub fn lays(&self, rects: &[Rect]) -> bool {
-        self.strip.shown && (self.due || self.strip.reached(rects))
+    /// Whether a flush of `rects` onto `s` lays the rows. Rows painted for
+    /// another size wait for the next turn and refuse no frame.
+    pub fn lays(&self, rects: &[Rect], s: &Scanout) -> bool {
+        let fits = (self.strip.width, self.strip.height) == (s.width, s.height);
+        fits && self.strip.shown && (self.due || self.strip.reached(rects))
     }
 
     /// The rows into surface `frame` of scanout `s`.
