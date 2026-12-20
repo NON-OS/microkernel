@@ -1,7 +1,7 @@
 # NONOS userland: nonos_foreign_fs
 #
 # The file systems of drives NONOS did not format: MBR and GPT tables,
-# FAT12, FAT16, FAT32, exFAT, ext4 and NTFS read and FAT written today,
+# FAT12, FAT16, FAT32, exFAT, ext4 and NTFS read, FAT and exFAT written,
 # over any 512-byte sector source. No capability: a capsule hands in the
 # sectors, and the host tests hand in images the Linux tools made
 # (testimages/make_*.sh).

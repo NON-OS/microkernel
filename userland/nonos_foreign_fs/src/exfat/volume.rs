@@ -91,6 +91,15 @@ impl<S: Sectors> ExFat<S> {
         cached_bytes(&mut self.dev, &mut self.table, offset, out)
     }
 
+    pub(super) fn dev_mut(&mut self) -> &mut S {
+        &mut self.dev
+    }
+
+    /// Drops the cached table sector after the writer changed the table.
+    pub(super) fn forget_table(&mut self) {
+        self.table = None;
+    }
+
     pub(super) fn cluster_offset(&self, n: u32) -> u64 {
         self.geo.heap_offset + (n as u64 - 2) * self.geo.cluster_bytes as u64
     }

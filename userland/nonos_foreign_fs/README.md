@@ -71,14 +71,14 @@ supplies (`Sectors`), with no capability and no device of its own.
   DOS short names and system files are not listed. A compressed or
   encrypted stream, and a record with an attribute list, are refused by
   name ([`src/ntfs/data.rs:79-106`](src/ntfs/data.rs#L79-L106 "read")).
-- A FAT volume is also written: a file whole, a directory made, an entry
-  removed. Each write lands in the order a cut can stand: the new bytes,
-  the chain that holds them, the entry that names them, then the old
-  chain freed, with a flush between the entry and the free
-  ([`src/fat/write/ops.rs`](src/fat/write/ops.rs)). Every copy of the
-  table is kept equal, a new name gets its long entries and a unique
-  `BASE~N.EXT` alias ([`src/fat/write/names.rs`](src/fat/write/names.rs)),
-  and the FAT32 free-count hints are marked unknown rather than kept.
+- FAT and exFAT volumes are also written: a file whole, a directory
+  made, an entry removed, in the order a cut can stand: the new bytes,
+  their chain, the entry that names them, then the old chain freed
+  ([`src/fat/write/ops.rs`](src/fat/write/ops.rs),
+  [`src/exfat/write/ops.rs`](src/exfat/write/ops.rs)). FAT keeps every
+  table copy equal and gives a new name a unique `BASE~N.EXT` alias.
+  exFAT marks its bitmap, hashes each name through the up-case table of
+  the volume, and writes each sealed entry set in one piece.
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).
@@ -92,11 +92,14 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- FAT is written; exFAT and ext4 are read only until their writers land,
+- FAT and exFAT are written; ext4 is read only until its writer lands,
   and NTFS stays read only, as the release row asks.
-- A FAT write takes the whole file, keeps no clock (new entries carry
-  1980-01-01), and makes no 8.3-only names: every new name has long
-  entries beside its alias.
+- exFAT: a new set of up to 16 slots is placed inside one sector and
+  written whole. A longer one (a name past 210 units) can straddle two,
+  and a cut between them leaves that file unreadable until a repair.
+- A FAT or exFAT write takes the whole file and keeps no clock (new
+  entries carry 1980-01-01). FAT makes no 8.3-only names: every new name
+  has long entries beside its alias.
 - NTFS: compressed and encrypted streams, and files large or fragmented
   enough to need an attribute list, are refused. Named streams are not
   read.

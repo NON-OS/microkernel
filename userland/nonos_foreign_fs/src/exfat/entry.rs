@@ -48,7 +48,7 @@ pub struct Entry {
 }
 
 /// One set, from its File entry and the entries after it.
-fn set(raw: &[u8]) -> Option<Entry> {
+pub(super) fn set(raw: &[u8]) -> Option<Entry> {
     let s = &raw[32..64];
     if s[0] != STREAM || sum::set(raw) != u16_at(raw, 2) {
         return None;
