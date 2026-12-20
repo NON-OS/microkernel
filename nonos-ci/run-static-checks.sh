@@ -5456,6 +5456,17 @@ else
 fi
 unset zkc_out
 
+# The ring 0 report reads only the kernel's own lines, of code the linker
+# kept, and refuses a profile that drifts from Cargo.toml (tools/nonos_tcb).
+# Every test there runs on planted input.
+if tcb_out="$(python3 -m unittest discover -s tools/nonos_tcb -t tools -p 'test_*.py' 2>&1)"; then
+    note ok "the ring 0 report counts only kept kernel code (nonos_tcb)"
+else
+    printf '%s\n' "${tcb_out}" >&2
+    fail_with "nonos_tcb: the ring 0 report miscounts a line table, a symbol, a function or a profile"
+fi
+unset tcb_out
+
 # The boot-root record both ways: a build takes the release record only for
 # its own root, and a selftest test image signs a scratch one.
 # NONOS_IN_FLAKE=1 lets make read mk/ outside the shell of the flake, as the
