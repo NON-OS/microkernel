@@ -2463,7 +2463,9 @@
   "signed": []
  },
  "userland/buslogic_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/pci/change.rs",
@@ -3403,7 +3405,9 @@
   "signed": []
  },
  "userland/capsule_driver_buslogic": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -3653,7 +3657,9 @@
   "signed": []
  },
  "userland/capsule_driver_mpt": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -3760,7 +3766,9 @@
   "signed": []
  },
  "userland/capsule_driver_pvscsi": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4023,7 +4031,9 @@
   "signed": []
  },
  "userland/capsule_driver_storvsc": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4259,7 +4269,9 @@
   "signed": []
  },
  "userland/capsule_driver_virtio_scsi": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -10885,7 +10897,9 @@
   "signed": []
  },
  "userland/mpt_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_mpt/src/constants",
@@ -12047,7 +12061,9 @@
   "signed": []
  },
  "userland/nonos_scsi": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_scsi"
@@ -13141,7 +13157,9 @@
   "signed": []
  },
  "userland/pvscsi_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_pvscsi/src/adapter.rs",
@@ -14645,7 +14663,9 @@
   ]
  },
  "userland/storvsc_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_storvsc/src/constants",
@@ -16030,7 +16050,9 @@
   "signed": []
  },
  "userland/virtio_scsi_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_scsi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_virtio_scsi/src/constants",
