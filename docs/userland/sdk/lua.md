@@ -1,6 +1,6 @@
 # Lua
 
-This page is for a developer who writes Lua for NONOS. Lua 5.5.1 is built as native NONOS programs on the NONOS C library: `lua`, `luac` and `lua-test`, the interpreter with the official test suite carried inside; the Lua source is compiled as released, with no patch (`userland/nonos_lua`). Status: built. No booted run is recorded.
+This page is for a developer who writes Lua for NONOS. Lua 5.5.1 is built as native NONOS programs on the NONOS C library: `lua`, `luac` and `lua-test`, the interpreter with the official test suite carried inside; the Lua source is compiled as released, with no patch (`userland/nonos_lua`). Status: built. Booted on 2026-12-15: total 30, pass 27, fail 1, skip 2, the same as Linux ([runtime suites booted](../../release/0.9.4/runtimes-booted.md)).
 
 ## Build
 

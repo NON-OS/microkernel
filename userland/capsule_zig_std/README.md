@@ -65,7 +65,8 @@ its `/`), and a test removes its own as it ends. It holds no device, graphics or
 
 ## Not done yet
 
-- No booted run yet.
+- Booted on 2026-12-15: cases 0 to 314 all pass but 2 that hung; the run
+  from case 315 is not finished ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - x86_64 only; the aarch64 suite is not built.
 - The suite has not been run over only the calls the NONOS C library answers. The library
   answers ENOSYS to io_uring_setup and futex_waitv (`userland/nonos_musl/README.md`), so the

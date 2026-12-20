@@ -1,6 +1,6 @@
 # Perl
 
-This page is for a developer who writes Perl for NONOS. Perl 5.42.3 is built as native NONOS programs on the NONOS C library, `perl` with the XS extensions of `ext.list` linked in, and `miniperl`; the Perl source is compiled as released, with no patch (`userland/nonos_perl`). Status: built. No booted run is recorded.
+This page is for a developer who writes Perl for NONOS. Perl 5.42.3 is built as native NONOS programs on the NONOS C library, `perl` with the XS extensions of `ext.list` linked in, and `miniperl`; the Perl source is compiled as released, with no patch (`userland/nonos_perl`). Status: built. Booted on 2026-12-15: total 202, pass 177, fail 0, skip 25, the same as Linux ([runtime suites booted](../../release/0.9.4/runtimes-booted.md)).
 
 ## Build
 
@@ -28,7 +28,7 @@ Perl is a C program, so every call goes through the C library and `__nonos_sysca
 | What | Why | Code |
 |---|---|---|
 | XS modules loaded from a file (`DynaLoader`), ithreads | perl is configured without dynamic loading and without threads | [`userland/nonos_perl/host.sh:34`](../../../userland/nonos_perl/host.sh#L34 "-Uusedl -Uuseithreads") |
-| `fork`, and with it `system`, backquotes, `open` of a pipe, `exec` | Perl on Unix starts every program through a fork, which the C library answers ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
+| `fork`, and with it `system`, backquotes, `open` of a pipe, `exec` | Perl on Unix starts every program through a fork, which the C library answers ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:737-742`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L737-L742 "SYS_execve") |
 | `IPC::SysV`, `PerlIO::mmap`, `Sys::Syslog`, `threads` | not linked: SysV IPC has no case in the C library, `PerlIO::mmap` was left out while it mapped no file, there is no syslog socket, and no ithreads | [`userland/nonos_perl/ext.list:9-13`](../../../userland/nonos_perl/ext.list#L9-L13 "IPC/SysV") |
 | `DB_File`, `GDBM_File`, `NDBM_File` | the libraries they need are not built | [`userland/nonos_perl/ext.list:5`](../../../userland/nonos_perl/ext.list#L5 "DB_File") |
 

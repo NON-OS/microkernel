@@ -85,7 +85,9 @@ device, graphics or key authority.
 
 ## Not done yet
 
-- No booted run yet.
+- On the image booted on 2026-12-15 the program does not start: `No
+  space left on device` as it writes the suite under `/tmp/php-test`
+  ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is built and checked as a file, not run.
 - Under the call probe on the build machine (`PHP_TEST_PROBE=1
   userland/nonos_php/suite/host.sh`) no call is left without a case and

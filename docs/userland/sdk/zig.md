@@ -1,6 +1,6 @@
 # Zig
 
-This page is for a developer who writes a Zig program for NONOS. `nonos-zig` (`userland/nonos_zig`) compiles a Zig program with the pinned Zig 0.17.1 against the NONOS C library and links it with `nonos-cc` into the same static PIE a C program is. Status: built. No booted run is recorded ([row O-R8](../../release/0.9.4/os-apps.md#runtimes-and-compilers)).
+This page is for a developer who writes a Zig program for NONOS. `nonos-zig` (`userland/nonos_zig`) compiles a Zig program with the pinned Zig 0.17.1 against the NONOS C library and links it with `nonos-cc` into the same static PIE a C program is. Status: built. Row [O-R8](../../release/0.9.4/os-apps.md#runtimes-and-compilers) is open; `zig-std` booted on 2026-12-15: cases 0 to 314 all pass but 2 that hung, and the run from case 315 is not finished; Linux gives total 3406, pass 3374, skip 32 ([runtime suites booted](../../release/0.9.4/runtimes-booted.md)).
 
 ## Build the toolchain
 

@@ -83,6 +83,8 @@ graphics or key authority.
 
 ## Not done yet
 
-- No booted run yet.
+- The booted run recorded on 2026-12-11 is partial: batches 1 to 3 of 22,
+  4,795 tests pass, 13 fail, 216 skip
+  ([row O-R4](../../docs/release/0.9.4/os-apps.md#runtimes-and-compilers)).
 - The aarch64 program is built and checked as a file, not run.
 - The Nix derivation is written but not built here.

@@ -1,6 +1,6 @@
 # Erlang
 
-This page is for a developer who writes Erlang for NONOS. Erlang/OTP 28.5 is built with its BEAM emulator native on the NONOS C library: the emu flavor, with no JIT, and the NIFs and drivers of the release linked in statically (`userland/nonos_erlang`). The beam files of kernel, stdlib and compiler are machine independent and are compiled on the build machine by the same release. One patch is applied, `forker.patch`. Status: built. No booted run is recorded.
+This page is for a developer who writes Erlang for NONOS. Erlang/OTP 28.5 is built with its BEAM emulator native on the NONOS C library: the emu flavor, with no JIT, and the NIFs and drivers of the release linked in statically (`userland/nonos_erlang`). The beam files of kernel, stdlib and compiler are machine independent and are compiled on the build machine by the same release. One patch is applied, `forker.patch`. Status: built. Booted on 2026-12-15: total 4250, pass 2178, fail 57, skip 2015, against pass 2197, fail 37, skip 2016 on Linux ([runtime suites booted](../../release/0.9.4/runtimes-booted.md)).
 
 ## Build
 

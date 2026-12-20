@@ -83,7 +83,9 @@ authority.
 
 ## Not done yet
 
-- No booted run yet.
+- Booted on 2026-12-15 over four boots: 411 cases, pass 280, fail 2,
+  3 hung, skip 126, against pass 285 and skip 126 on Linux
+  ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is built and checked as a file, not run.
 - Under the call probe on the build machine (`OCAML_TEST_PROBE=1
   userland/nonos_ocaml/suite/host.sh`) no call is left without a case; the

@@ -105,7 +105,9 @@ reading of a `.phpt` and the pack, with their tests (`test_*.py`).
 
 ## Not done yet
 
-- No booted run: nothing above ran a NONOS program.
+- `php-test` did not start on the image booted on 2026-12-15: `No space
+  left on device` as it writes the suite under `/tmp/php-test`
+  ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - Starting a program from PHP is not possible: there is no fork on NONOS,
   and `exec`, `system`, `popen` and `proc_open` start every program through
   one.
