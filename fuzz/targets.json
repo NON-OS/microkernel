@@ -321,6 +321,10 @@
       "target": "vt_feed"
     },
     {
+      "crate": "userland/nonos_vt",
+      "target": "vt_input"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },
