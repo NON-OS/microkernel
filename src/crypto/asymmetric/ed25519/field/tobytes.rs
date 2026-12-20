@@ -21,8 +21,10 @@ use super::types::Fe;
 
 pub(crate) fn fe_tobytes(f: &Fe) -> [u8; 32] {
     let mut h = [0i64; 10];
-    for (out, &limb) in h.iter_mut().zip(f.0.iter()) {
-        *out = limb as i64;
+    let mut i = 0;
+    while i < 10 {
+        h[i] = f.0[i] as i64;
+        i += 1;
     }
 
     // ref10: q is the floor of the value over p, read from the limbs as
