@@ -3135,6 +3135,7 @@
   "exclude": [
    "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
+   "userland/nonos_eventlog/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -6764,7 +6765,8 @@
  },
  "userland/city_agora": {
   "exclude": [
-   "userland/city_agora/fuzz"
+   "userland/city_agora/fuzz",
+   "userland/nonos_eventlog/fuzz"
   ],
   "include": [
    ".cargo",
@@ -6778,7 +6780,9 @@
   "signed": []
  },
  "userland/city_feed": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
@@ -6790,7 +6794,9 @@
   "signed": []
  },
  "userland/city_neon": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
@@ -6807,6 +6813,7 @@
   "exclude": [
    "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
+   "userland/nonos_eventlog/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -6860,7 +6867,9 @@
   "signed": []
  },
  "userland/city_scene": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
@@ -6875,7 +6884,9 @@
   "signed": []
  },
  "userland/city_sense": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
@@ -10418,6 +10429,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_eth_rpc/fuzz",
+   "userland/nonos_eventlog/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
    "userland/settle_proto/fuzz",
@@ -11279,7 +11291,9 @@
   "signed": []
  },
  "userland/nonos_city": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
@@ -11640,7 +11654,9 @@
   "signed": []
  },
  "userland/nonos_eventlog": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eventlog/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
