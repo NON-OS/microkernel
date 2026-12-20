@@ -737,6 +737,10 @@
     {
       "crate": "userland/shield_pool_chain",
       "target": "logs"
+    },
+    {
+      "crate": "userland/nonos_disk",
+      "target": "read_installed"
     }
   ],
   "not_in_ci": [
