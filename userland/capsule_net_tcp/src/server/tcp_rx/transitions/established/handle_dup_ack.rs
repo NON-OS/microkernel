@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `handle_dup_ack`: on a duplicate ACK that the congestion control counts as the
-//! trigger, resends the oldest unacknowledged segment (fast retransmit).
+//! trigger, resends the oldest unacknowledged segment (fast retransmit). The
+//! resend counts as a transmission, so the ACK that later takes the segment
+//! gives no RTT sample (Karn, RFC 6298 section 3).
 
 use crate::state::Entry;
 use crate::tcp::{TcpHeader, FLAG_ACK};
@@ -36,5 +38,6 @@ pub fn handle_dup_ack(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
         t.send.nxt = seg.seq;
         let _ = crate::server::tcp_tx::send(t, seg.flags, &seg.data);
         seg.sent_ms = crate::clock::now_ms();
+        seg.xmits = seg.xmits.saturating_add(1);
     }
 }

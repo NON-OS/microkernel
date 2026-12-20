@@ -25,6 +25,7 @@ mod half_open;
 mod half_open_window;
 mod handshake;
 mod hostile;
+mod karn;
 mod linger;
 mod mss;
 mod orphans;
