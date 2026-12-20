@@ -31,7 +31,14 @@ use crate::state::{Gateway, Transport};
 pub(crate) static SLOT: Mutex<()> = Mutex::new(());
 
 fn gateway(ip: [u8; 4], stream: u32) -> Gateway {
-    Gateway { ip, port: 9000, stream, transport: Transport::WebSocket, identity: [3; 32] }
+    Gateway {
+        ip,
+        port: 9000,
+        stream,
+        transport: Transport::WebSocket,
+        identity: [3; 32],
+        tls: None,
+    }
 }
 
 fn zeros_at(p: *const u8) -> bool {

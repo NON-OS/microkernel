@@ -1,0 +1,16 @@
+# NONOS userland: nym_reply_proofs nonos_tls stand-in
+#
+# The names the gateway wire of net.nym takes from nonos_tls: the Io trait, its
+# error, the RTC clock and a stream session. The session here seals nothing;
+# it marks every record it writes, so the proofs can tell bytes that went
+# through a session from bytes written to the socket directly.
+
+[package]
+name = "nym_reply_proofs_tls"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"

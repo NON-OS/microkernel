@@ -17,9 +17,10 @@
 committed allowlist.json: a pinned address or port that changes in the
 source fails the run until a reviewer commits the new list.
 
-  - names: the TLS name Nym's directory client pins (live.rs)
+  - names: the TLS name Nym's directory client pins (live.rs), and the name
+    the certificate of each bootstrap gateway carries, sent as its TLS server name
   - Nym's directory API: its addresses (live.rs), on HTTPS_PORT (fetch_at.rs)
-  - Nym's bootstrap gateways, each with its port (state/bootstrap.rs)
+  - Nym's bootstrap gateways, each on their TLS_PORT (state/bootstrap.rs)
   - Tor's directory authorities, each with its dir_port (authority/list.rs);
     their consensus names the relays, so they are marked authorities"""
 
@@ -46,8 +47,14 @@ def scrape(root=Path(".")):
         raise ValueError("a pinned name, the HTTPS port or the API addresses moved in the source")
     peers = [{"ip": _ip(m), "port": int(https.group(1)), "what": "Nym directory API"}
              for m in re.finditer(QUAD, api.group(1))]
-    for m in re.finditer(r"\(\s*\(" + QUAD + r", (\d+)\)", read(NYM / "state/bootstrap.rs")):
-        peers.append({"ip": _ip(m), "port": int(m.group(5)), "what": "Nym bootstrap gateway"})
+    boot = read(NYM / "state/bootstrap.rs")
+    tls_port = re.search(r"const TLS_PORT: u16 = (\d+);", boot)
+    gateway = r"\(\s*\(" + QUAD + r', TlsEntry::named\("([a-z0-9.-]+)", TLS_PORT\)\)'
+    for m in re.finditer(gateway, boot):
+        if not tls_port:
+            raise ValueError("the bootstrap gateways name no TLS port")
+        peers.append({"ip": _ip(m), "port": int(tls_port.group(1)), "what": "Nym bootstrap gateway"})
+        names.append(m.group(5))
     for m in re.finditer(r"address: " + QUAD + r",\s*dir_port: (\d+),", read(ANON)):
         peers.append({"ip": _ip(m), "port": int(m.group(5)), "what": "Tor directory authority",
                       "authority": True})

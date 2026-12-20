@@ -113,6 +113,7 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "net_proofs_shim",
+ "nym_reply_proofs_tls",
  "spin",
 ]
 
@@ -123,6 +124,10 @@ dependencies = [
  "libfuzzer-sys",
  "nym_reply_proofs",
 ]
+
+[[package]]
+name = "nym_reply_proofs_tls"
+version = "0.1.0"
 
 [[package]]
 name = "r-efi"

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! WebSocket upgrade: send the GET with a random base64 key, read headers for up to
-//! 5 seconds and 2048 bytes, and require a matching accept value.
+//! 5 seconds and 2048 bytes, and require a matching accept value. Both ways
+//! cross the TLS session of the stream (gateway_client/wire.rs), opened first.
 
 extern crate alloc;
 
@@ -24,20 +25,19 @@ use nonos_libc::{mk_uptime_ms, mk_yield};
 
 use super::{accept, base64, request};
 use crate::crypto::fill_random;
+use crate::gateway_client::wire;
 use crate::state::Gateway;
-use crate::tcp_client;
 
 pub fn handshake(tcp_port: u32, gateway: Gateway) -> Result<(), u16> {
     let mut raw_key = [0u8; 16];
     fill_random(&mut raw_key).map_err(|_| 9u16)?;
     let mut key = [0u8; 24];
     let Some(key_len) = base64::encode(&raw_key, &mut key) else { return Err(9) };
-    let req = request::build(
-        gateway.ip,
-        gateway.port,
-        core::str::from_utf8(&key[..key_len]).map_err(|_| 9u16)?,
-    );
-    tcp_client::send_all(tcp_port, gateway.stream, req.as_bytes())?;
+    let tls = gateway.tls.ok_or(9u16)?;
+    let host = core::str::from_utf8(tls.host()).map_err(|_| 9u16)?;
+    let req =
+        request::build(host, tls.port, core::str::from_utf8(&key[..key_len]).map_err(|_| 9u16)?);
+    wire::send_all(tcp_port, gateway.stream, req.as_bytes())?;
     let resp = read_headers(tcp_port, gateway.stream)?;
     if !accept::verify(&resp, &key[..key_len]) {
         return Err(9);
@@ -55,7 +55,7 @@ fn read_headers(tcp_port: u32, stream: u32) -> Result<Vec<u8>, u16> {
     let mut chunk = [0u8; 512];
     let deadline = mk_uptime_ms().saturating_add(HEADER_DEADLINE_MS);
     loop {
-        let n = tcp_client::recv(tcp_port, stream, &mut chunk)?;
+        let n = wire::recv(tcp_port, stream, &mut chunk)?;
         if n > 0 {
             resp.extend_from_slice(&chunk[..n]);
             if resp.windows(4).any(|w| w == b"\r\n\r\n") {

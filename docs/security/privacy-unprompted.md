@@ -32,8 +32,8 @@ Turn MAC spoofing on for the adapter of the VM to keep the drawn address
 | Address | Who | Why | How to turn it off |
 |---|---|---|---|
 | `92.39.63.14`, `validator.nymtech.net` | `net_nym` | The directory of gateways and mix nodes, over TLS on port 443 | `Air-Gapped` boot |
-| `188.172.228.15`, `172.232.103.199`, `159.89.174.132` | `net_nym` | Gateways dialled until the directory arrives, port 9000 | `Air-Gapped` boot |
-| `213.226.71.95`, `152.53.92.255` | `net_nym` | The same, the last two of five | `Air-Gapped` boot |
+| `188.172.228.15` `nym-exit-at02.hermes-stakepool.de`, `172.232.103.199` `node.darthfruits.ai` | `net_nym` | Gateways dialled until the directory arrives, over TLS on port 9001, each chain checked for its name | `Air-Gapped` boot |
+| `213.226.71.95` `adelita.noisk8.xyz`, `152.53.92.255` `nym-exit-at01.hermes-stakepool.de` | `net_nym` | The same, the last two of four | `Air-Gapped` boot |
 | `95.141.37.15`, `45.249.91.121`, `194.182.189.84` | `net_nym` | Layer-one mix nodes, for routes made before the directory | `Air-Gapped` boot |
 | `54.38.81.30`, `207.148.68.94`, `162.55.174.117` | `net_nym` | Layer-two mix nodes, the same | `Air-Gapped` boot |
 | `15.235.208.197`, `23.128.116.127`, `152.53.236.228` | `net_nym` | Layer-three mix nodes, the same | `Air-Gapped` boot |

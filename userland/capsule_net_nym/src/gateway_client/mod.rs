@@ -25,6 +25,7 @@ mod ops;
 mod pick;
 mod register;
 pub mod trace;
+mod wire;
 mod ws;
 
 pub use bandwidth::claim_free_bandwidth;

@@ -17,6 +17,8 @@
 //! Directory wire constants (`NYMD`, 128-byte header, 76-byte nodes, at most 512),
 //! four route hops, and the `Node`, `Role` and error and status types.
 
+use super::tls_entry::TlsEntry;
+
 pub const DIR_MAGIC: [u8; 4] = *b"NYMD";
 pub const DIR_VERSION: u8 = 1;
 pub const DIR_HEADER_LEN: usize = 128;
@@ -28,8 +30,9 @@ pub const DIR_HEADER_LEN: usize = 128;
 /// prefix of it instead would mean every client routed through the same few
 /// gateways, which is a smaller crowd to hide in for no saving worth having.
 pub const NODE_CAP: usize = 512;
-/// A node record on the wire. Carries both ports a node answers on: the mix
-/// port a packet is routed to, and the websocket port a client dials.
+/// A node record on the wire. Its last two bytes are the clear WebSocket port
+/// of a gateway, which is no longer dialled, so the reader passes them by and
+/// the layout of a signed directory stays as it was.
 pub const NODE_WIRE_LEN: usize = 76;
 /// Hops a header holds a layer for: one per mix layer, then the gateway the
 /// packet leaves by. Five nodes carry a packet, but the entry of the client
@@ -53,12 +56,12 @@ pub struct Node {
     /// Where a packet is routed to. This is the address a header names, so
     /// it is the mix port even for a gateway.
     pub port: u16,
-    /// Where a client dials to hold a session. Gateways answer on a
-    /// different port from the one they take packets on, so a route address
-    /// cannot double as one.
-    pub ws_port: u16,
     pub identity: [u8; 32],
     pub packet_key: [u8; 32],
+    /// Where a gateway holds sessions over TLS, and the name its certificate
+    /// carries. Only the live directory names one; every other source leaves
+    /// it empty, and such a gateway is not dialled over TLS.
+    pub tls: Option<TlsEntry>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

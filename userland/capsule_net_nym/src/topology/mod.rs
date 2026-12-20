@@ -31,6 +31,7 @@ pub mod refresh;
 mod select;
 mod status;
 mod store;
+mod tls_entry;
 mod types;
 mod verify;
 
@@ -43,4 +44,5 @@ pub use parse::install;
 pub use select::route;
 pub use status::current as status;
 pub use store::{meta, node_count, snapshot};
+pub use tls_entry::{TlsEntry, TLS_HOST_MAX};
 pub use types::{Node, Role, TopologyError, TopologyStatus, NODE_CAP, ROUTE_HOPS};

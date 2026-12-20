@@ -29,3 +29,5 @@ mod node_admit_tests;
 mod refresh_tests;
 #[cfg(test)]
 mod requester_tests;
+#[cfg(test)]
+mod tls_entry_tests;

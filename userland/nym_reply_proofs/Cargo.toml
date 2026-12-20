@@ -19,6 +19,9 @@ path = "src/lib.rs"
 [dependencies]
 # The stand-in nonos_libc the request decode's reply goes through.
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
+# The names the gateway wire takes from nonos_tls, with a session that marks
+# its records (gateway_wire_tests).
+nonos_tls = { package = "nym_reply_proofs_tls", path = "tls_shim" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 # The reference BLAKE3 the capsule's HKDF is checked against (hkdf_tests).
 blake3 = "=1.8.7"
