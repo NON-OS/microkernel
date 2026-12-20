@@ -548,6 +548,10 @@
       "target": "url"
     },
     {
+      "crate": "userland/nonos_eventlog",
+      "target": "log_read"
+    },
+    {
       "crate": "userland/nonos_qjs",
       "target": "dom_eval"
     },
