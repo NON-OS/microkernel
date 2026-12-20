@@ -21,7 +21,7 @@ from .judge import judge
 from .selftest_frames import GUEST, arp, consensus, dhcp, hello, offer, pcap, reply, tcp
 
 AUTH = ("131.188.40.189", 80)
-ALLOW = Allow(names=frozenset({"validator.nymtech.net", "www.abcdefgh.net"}),
+ALLOW = Allow(names=frozenset({"validator.nymtech.net"}),
               peers=frozenset({("92.39.63.14", 443), ("188.172.228.15", 9000), AUTH}),
               authorities=frozenset({AUTH}))
 GET = b"GET /tor/status-vote/current/consensus-microdesc.z HTTP/1.0\r\n\r\n"

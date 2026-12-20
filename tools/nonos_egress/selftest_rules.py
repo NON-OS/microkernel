@@ -29,6 +29,11 @@ def rules():
     caught("mac", [udp((92, 39, 63, 14), 9999, b"x", src=BURNED)], "a burned-in address")
     caught("dhcp-id", [dhcp([(53, b"\x01"), (12, b"nonos-laptop")])], "a hostname")
     caught("sni", [tcp((92, 39, 63, 14), 443, hello("tracker.example"))], "SNI")
+    caught("sni", [tcp((92, 39, 63, 14), 443, hello("www.abcdefghij.net"))],
+           "a relay-shaped name to a peer the consensus did not name")
+    for name in ("www.ABCDEFGH.net", "www.abcdefg.net", "www.abcdefgh.com", "www.abcdefgh1.net",
+                 "www." + "a" * 21 + ".net", "mail.abcdefgh.net", "www.abcdefgh.net.example"):
+        caught("sni", [tcp((5, 6, 7, 8), 9001, hello(name))], f"{name} to a relay", naming=name)
     caught("http", [tcp((92, 39, 63, 14), 443, b"GET / HTTP/1.1\r\nHost: telemetry.example\r\n\r\n")],
            "a Host not allowed, to a pinned address")
     caught("http", [tcp((203, 0, 113, 7), 80, b"GET / HTTP/1.0\r\n\r\n")], "no Host, to a peer not pinned")

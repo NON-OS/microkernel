@@ -21,6 +21,7 @@ from collections import Counter
 
 from . import dhcp_rules, firmware
 from .payloads import http_host, tls_sni
+from .relay_name import relay_link_name
 from .pcap import ip_text, mac_text
 
 QEMU_NIC_MAC = bytes.fromhex("525400123456")
@@ -115,7 +116,8 @@ class Report:
         payload = l4[(l4[12] >> 4) * 4 :] if len(l4) >= 13 else b""
         if sni := tls_sni(payload):
             self.sni[sni] += 1
-            if sni not in self.allow.names:
+            relay = (dst, int.from_bytes(l4[2:4], "big")) in self.learned
+            if sni not in self.allow.names and not (relay and relay_link_name(sni)):
                 self.fail("sni", f"TLS server name {sni} to {where}")
         host = http_host(payload)
         if host is None:
