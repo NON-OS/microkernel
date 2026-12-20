@@ -98,7 +98,7 @@ The proof-crate check runs on any machine with Python and reads only the tree:
 python3 scripts/check_driver_proofs.py
 ```
 
-At this commit its last line is `driver-proofs: 27 of 27 drivers carry a proof crate`.
+On 2026-12-20 its last line is `driver-proofs: 67 of 67 drivers carry a proof crate`.
 
 Building the capsule, running its proofs and running the static checks:
 

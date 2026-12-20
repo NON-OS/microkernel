@@ -4,8 +4,8 @@ Part of [Architecture](architecture.md).
 
 ## Kernel in ring 0
 
-The kernel is a Rust microkernel of 300,321 lines in 5,761 Rust files under
-`src/` (see [Counting the tree](architecture-counting-the-tree.md#counting-the-tree)). It runs on every core: it
+The kernel is a Rust microkernel of 409,376 lines in 7,528 Rust files under
+`src/` on 2026-12-20 (see [Counting the tree](architecture-counting-the-tree.md#counting-the-tree)). It runs on every core: it
 starts every CPU the firmware enables, up to 256, and every one of them takes
 processes from one run queue shared by the whole machine. That holds for every
 image built from the shipped `nonos.toml`, which sets `smp` to true

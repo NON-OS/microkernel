@@ -5,8 +5,8 @@ Part of [Design principles](design-principles.md).
 ## Least privilege by capability word
 
 Every process holds a [capability word](glossary-boot-root-record.md#capability-word), a mask
-over the 40 capability bits the kernel defines (`capability_table` in
-[`src/capabilities/types/defs.rs:19-81`](../../src/capabilities/types/defs.rs#L19-L81 "capability_table")). A [capsule](glossary-boot-root-record.md#capsule) word
+over the 52 capability bits the kernel defines (`capability_table` in
+[`src/capabilities/types/defs.rs:19-102`](../../src/capabilities/types/defs.rs#L19-L102 "capability_table")). A [capsule](glossary-boot-root-record.md#capsule) word
 comes from its signed [manifest](glossary-linux-personality.md#manifest): its required bits, plus
 those of its optional bits the spawning code allows (`install_caps` in
 [`src/security/capsule_manifest/verify/caps_bits.rs:45-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45-L47 "install_caps")). At spawn, a grant

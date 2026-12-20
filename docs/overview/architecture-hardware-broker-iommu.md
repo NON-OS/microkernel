@@ -39,15 +39,10 @@ API](../drivers/broker-api.md), go deeper.
 ## Driver capsules
 
 Each driver is a capsule in ring 3, in a directory named
-`userland/capsule_driver_<name>`. Of the 26 such directories with a
-`Capsule.mk`, the build catalogue `tools/nix/capsules.json` lists 18, and those
-are the drivers this release builds: `ahci`, `e1000`, `hda`, `i2c_hid`,
-`i2c_pci`, `iwlwifi`, `nvme`, `ps2_input`, `rtl8139`, `rtl8169`, `rtl8821ce`,
-`usb_hid`, `usb_msc`, `virtio_blk`, `virtio_gpu`, `virtio_net`, `virtio_rng` and
-`xhci`. The other eight, `ax88179`, `cdc_ecm`, `cdc_ncm`, `e1000e`, `igc`,
-`rndis`, `rtl8153` and `rtsx`, are in the tree with [proof
-crates](glossary-peer-list.md#proof-crate) but not in this release catalogue, so no
-image carries them. A 27th directory, `capsule_driver_bga`, has no `Capsule.mk`.
+`userland/capsule_driver_<name>`. All 67 such directories have a `Capsule.mk`
+on 2026-12-20, the build includes 64 of them, and the build catalogue
+`tools/nix/capsules.json` lists the same 64. [Driver
+capsules](../drivers/driver-capsules.md) says which image carries each one.
 
 When a driver ends, by exit or by fault, the process teardown gives back every
 claim and grant it held (`release_all_for_pid` in

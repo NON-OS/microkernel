@@ -27,8 +27,10 @@ to the store of the stick itself. See [Install to disk](../install/install-to-di
 ## Trying NONOS in a virtual machine
 
 The `qemu` [build profile](glossary-boot-root-record.md#build-profile) is the desktop for virtual
-machines. It carries 11 of the 18 driver capsules and leaves out the Wi-Fi
-drivers, the Intel and Realtek Ethernet drivers and the I2C drivers. From a
+machines. It carries 12 of the 64 driver capsules the build includes: virtio block,
+display, network and random, AHCI, NVMe, SDHCI, HDA, PS/2, and xHCI with USB
+keyboards, mice and storage ([`tools/nix/config.nix:146`](../../tools/nix/config.nix#L146 "microkernel-desktop-gui"), [`Cargo.toml:1247`](../../Cargo.toml#L1247 "microkernel-desktop-gui")). Every Wi-Fi, Bluetooth and I2C driver and every
+Ethernet driver but virtio-net stay out. From a
 checkout with Nix, the `Makefile` builds a development image, by default the
 development twin of the `qemu` profile with the City and the Tide engine added
 (`BARE=1` leaves them out), and boots it under QEMU with a software TPM

@@ -47,13 +47,13 @@ alias, not through `crate::arch::x86_64` paths ([`src/arch/abi.rs:36-55`](../../
 counts are meant only to shrink:
 
 - `cfg(target_arch` sites outside `src/arch`, counted into `cfg_count` against
-  116 in `nonos-ci/baselines/cfg-target-arch-count.txt`
+  217 in `nonos-ci/baselines/cfg-target-arch-count.txt`
   ([`nonos-ci/run-static-checks.sh:60-61`](../../nonos-ci/run-static-checks.sh#L60-L61 "cfg_count")).
 - `crate::arch::x86_64::` paths outside `src/arch`, counted into
-  `arch_leak_count` against 100 in `nonos-ci/baselines/arch-x86_64-uses.txt`
+  `arch_leak_count` against 91 in `nonos-ci/baselines/arch-x86_64-uses.txt`
   ([`nonos-ci/run-static-checks.sh:73-78`](../../nonos-ci/run-static-checks.sh#L73-L78 "arch_leak_count")).
 
-Both have grown past their baselines. The same `grep` the script runs counts 234
-and 135 at this commit, so `static-tree` fails on both. Do not add to either.
+The same `grep` the script runs counts 217 and 91 on 2026-12-20, each at its
+baseline, so one more site fails `static-tree`. Do not add to either.
 
 [Architectures](../architectures/README.md) describes the boundary.

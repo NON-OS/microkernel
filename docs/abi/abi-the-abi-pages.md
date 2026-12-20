@@ -9,7 +9,7 @@ Part of [The NONOS ABI](README.md).
   one with its arguments, the capability check, and the graphics and input structures.
 - [Errors](errors.md): the codes handlers return and every errno the kernel
   defines.
-- [Capabilities](capabilities.md): the 40 capability bits, what each admits, and
+- [Capabilities](capabilities.md): the 52 capability bits, what each admits, and
   the groups `abi/caps.toml` publishes.
 - [Broker](broker.md): the calls a driver makes to the device
   [broker](../overview/glossary-hardware-broker.md#broker), the records they exchange, and the
@@ -32,7 +32,7 @@ The code is the authority. Three things in the kernel decide every call:
   ([`src/syscall/abi/registry/mod.rs:33-34`](../../src/syscall/abi/registry/mod.rs#L33-L34 "REGISTRY")). There are 229 calls,
   listed in [Syscalls](syscalls.md).
 - `is_allowed` decides which capability admits which call
-  ([`src/syscall/contract/cap_table/mod.rs:38-44`](../../src/syscall/contract/cap_table/mod.rs#L38-L44 "is_allowed")). The 40 capability bits are
+  ([`src/syscall/contract/cap_table/mod.rs:38-44`](../../src/syscall/contract/cap_table/mod.rs#L38-L44 "is_allowed")). The 52 capability bits are
   listed in [Capabilities](capabilities.md).
 - `SyscallResult::error` turns a refusal into a negative errno
   ([`src/syscall/types/result.rs:36-38`](../../src/syscall/types/result.rs#L36-L38 "error")). The codes are listed in

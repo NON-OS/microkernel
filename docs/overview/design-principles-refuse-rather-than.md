@@ -42,12 +42,12 @@ bootloader: a bootloader `mod.rs` with anything but declarations fails
 one past 75 lines (`boot_mod_oversize` at
 [`nonos-ci/run-static-checks.sh:2506-2512`](../../nonos-ci/run-static-checks.sh#L2506-L2512 "f")).
 
-In the kernel it is a convention, not a check. 790 of the 5,761 Rust files under
-`src/` are longer than 75 lines, and 36 of its 841 `mod.rs` files define a
-function. Counted from the repository root:
+In the kernel it is a convention, not a check. 1,082 of the 7,528 Rust files under
+`src/` are longer than 75 lines, and 36 of its 956 `mod.rs` files define a
+function. Counted from the repository root on 2026-12-20:
 
 ```sh
-find src -name '*.rs' -print0 | xargs -0 wc -l | awk '$2 != "total" && $1 > 75' | wc -l      # 790
-find src -name mod.rs | wc -l                                                                # 841
+find src -name '*.rs' -print0 | xargs -0 wc -l | awk '$2 != "total" && $1 > 75' | wc -l      # 1082
+find src -name mod.rs | wc -l                                                                # 956
 grep -lE '^\s*(pub(\([a-z]+\))? )?(const )?(unsafe )?fn ' $(find src -name mod.rs) | wc -l    # 36
 ```
