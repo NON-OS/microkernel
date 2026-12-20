@@ -57,6 +57,7 @@ import NonosExtraction.FieldAddRefinement
 import NonosExtraction.FieldEqualRefinement
 import NonosExtraction.FieldMulRefinement
 import NonosExtraction.FieldPowerRefinement
+import NonosExtraction.FieldPrime
 import NonosExtraction.FieldSerializeRefinement
 import NonosExtraction.PointDecodeRefinement
 import NonosExtraction.PointEncodeRefinement
