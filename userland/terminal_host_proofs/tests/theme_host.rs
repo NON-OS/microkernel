@@ -27,6 +27,8 @@ mod contrast;
 mod grounds;
 #[path = "theme_host/lookup.rs"]
 mod lookup;
+#[path = "theme_host/meta_ink.rs"]
+mod meta_ink_tests;
 #[path = "theme_host/mounts.rs"]
 mod mounts;
 #[path = "theme_host/status.rs"]
@@ -34,4 +36,4 @@ mod status;
 #[path = "theme_host/support.rs"]
 mod support;
 
-use mounts::term;
+use mounts::{meta_ink, shade, term};
