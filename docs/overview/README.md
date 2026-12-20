@@ -30,6 +30,8 @@ NONOS is a private operating system for running AI on hardware the person owns, 
 ## See also
 
 - [Documentation index](../README.md)
+- [Design decisions](decisions.md): what each numbered decision settles
+- [Diagrams](diagrams.md): the figures, each drawn from the code it names
 - [Support matrix](../hardware/MATRIX.md)
 - [Release notes for 0.9.3](../release/0.9.3.md)
 - [Release notes for 0.9.2](../release/0.9.2.md)
