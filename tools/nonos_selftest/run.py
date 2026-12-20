@@ -21,7 +21,7 @@ import os
 import shlex
 import time
 
-from . import watch
+from . import marks, watch
 
 
 # A boot that ran to its end: its patterns seen, or its own exit 0.
@@ -32,7 +32,7 @@ def start(name, cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
     """How it ended, and its seconds on the line the report keeps."""
     t = time.monotonic()
     try:
-        how = watch.run(cmd, log, until, settle, bound, cwd, env, fail)
+        how = watch.run(cmd, log, until, settle, bound, cwd, env, fail, marks.Marks(name))
     except OSError as e:
         how = f"cannot start {e.filename or cmd[0]}: {e.strerror}"
     print(f"selftest: {name}: {how} after {time.monotonic() - t:.0f} s", flush=True)

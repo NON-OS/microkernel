@@ -56,10 +56,11 @@ def stop(proc, grace=10):
             pass
 
 
-def run(cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
+def run(cmd, log, until, settle, bound, cwd=None, env=None, fail=None, mark=None):
     """How the boot ended: "exited N", "seen", "failed: why", or "bound".
     `fail` takes the log so far and returns why the boot cannot finish, or
-    None; the boot is stopped the moment it says so, never left to the bound."""
+    None; the boot is stopped the moment it says so, never left to the bound.
+    `mark` takes the log so far on each poll (marks.py)."""
     pending = [re.compile(p) for p in until]
     proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **(env or {})}, start_new_session=True)
     deadline, seen_at = time.monotonic() + bound, None
@@ -67,9 +68,15 @@ def run(cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
         while True:
             rc = proc.poll()
             if rc is not None:
+                # A boot that ends by itself, as the attest probe does, may
+                # write its last lines between two polls.
+                if mark:
+                    mark(text(log))
                 return f"exited {rc}"
             now = time.monotonic()
-            body = text(log) if (fail or (seen_at is None and pending)) else ""
+            body = text(log) if (fail or mark or (seen_at is None and pending)) else ""
+            if mark:
+                mark(body)
             why = fail(body) if fail else None
             if why:
                 return f"failed: {why}"
