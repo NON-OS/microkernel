@@ -17,7 +17,7 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 | [reproducible-builds.md](reproducible-builds.md) | what is pinned, how to compare two builds, and what is not reproducible yet |
 | [reproduce-the-proofs.md](reproduce-the-proofs.md) | the Lean, extraction, Verus and Kani checks: tools, pins, commands, and what a pass means |
 | [sbom.md](sbom.md) | the CycloneDX bill of materials and the other supply chain records |
-| [ci.md](ci.md) | the GitHub workflows, what runs on a pull request, and the state of the checks at this commit |
+| [ci.md](ci.md) | the GitHub workflows, what runs on a pull request, and the checks in the run of 6 October 2026 |
 | [host-tools.md](host-tools.md) | every program under `tools/`: what it does, what runs it, and how to call it by hand |
 | [dev-mirror.md](dev-mirror.md) | the development mirror: how a development image installs Linux apps from this machine, and why no release image can |
 | [feature-inventory.md](feature-inventory.md) | every kernel feature the default image leaves out, and why |

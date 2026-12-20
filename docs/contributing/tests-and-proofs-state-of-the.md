@@ -1,10 +1,11 @@
-# Tests and proofs: State of the checks at this commit
+# Tests and proofs: State of the checks on 6 October 2026
 
 Part of [Tests and proofs](tests-and-proofs.md).
 
-## State of the checks at this commit
+## State of the checks on 6 October 2026
 
-The flake defines 143 checks for `x86_64-linux` at this commit. In a run of all
+On 6 October 2026 the flake defined 143 checks for `x86_64-linux`, against 457
+on 2026-12-20. In a run of all
 of them on x86_64 Linux, `proofs-model_fetch_proofs` did not evaluate, so it was
 not built; the `inputs` failure below names the same crate. The other 142 were
 built and 133 passed, among them every `kernel-features-*` and

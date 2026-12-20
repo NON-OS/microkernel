@@ -1,6 +1,6 @@
-# CI: local checks, skip ci, and the state at this commit
+# CI: local checks, skip ci, and the checks on 6 October 2026
 
-What `make check` covers on your machine, what `[skip ci]` does, and how the flake checks stood at this commit; part of [CI](ci.md).
+What `make check` covers on your machine, what `[skip ci]` does, and how the flake checks stood in the run of 6 October 2026; part of [CI](ci.md).
 
 ## On your machine
 
@@ -18,9 +18,9 @@ On this release history the command prints 300: every one of the latest 300 comm
 
 `cut-release` refuses to tag a commit only when one of its completed check runs ended other than success, skipped or neutral. A commit on which no workflow ran has no such run, so it passes that test (`verdict`, `.github/workflows/cut-release.yml:40-54`).
 
-## State of the checks at this commit
+## State of the checks on 6 October 2026
 
-The flake checks of this commit were built on one x86_64-linux machine for this release, the same set `make check` builds. Of the 143 checks, 142 evaluated, 133 passed, 9 failed, and 1 did not evaluate. The 110 proof crates that passed ran 6,932 tests.
+The flake checks were built on 6 October 2026 on one x86_64-linux machine, the same set `make check` builds. Of the 143 checks the flake defined then (457 on 2026-12-20), 142 evaluated, 133 passed, 9 failed, and 1 did not evaluate. The 110 proof crates that passed ran 6,932 tests.
 
 | check | state | why |
 |---|---|---|

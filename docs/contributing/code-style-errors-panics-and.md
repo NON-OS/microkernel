@@ -13,9 +13,9 @@ what `skip` leaves out: build output, [proof
 crates](../overview/glossary-peer-list.md#proof-crate), tests, vendored and
 upstream sources, and `build.rs` files
 ([`nonos-verify/src/hygiene/roots.rs:5-31`](../../nonos-verify/src/hygiene/roots.rs#L5-L31 "root_dirs")). Return an error the caller can act
-on, and when bring-up cannot go on, say on the console why. The scan fails at
-this commit; [Tests and
-proofs](tests-and-proofs-state-of-the.md#state-of-the-checks-at-this-commit) says where.
+on, and when bring-up cannot go on, say on the console why. The scan failed on
+6 October 2026; [Tests and
+proofs](tests-and-proofs-state-of-the.md#state-of-the-checks-on-6-october-2026) says where.
 
 Three gates hold sites against a
 [baseline](../overview/glossary-amnesic-boot.md#baseline) that may only shrink:
@@ -37,8 +37,8 @@ Three gates hold sites against a
 Every proof crate must pass `cargo clippy` with `-D warnings` over all its
 targets, except the crates named in `lintLib` and `lintNone`, two lists that
 only shrink and that a new crate never joins ([`tools/nix/checks.nix:85-103`](../../tools/nix/checks.nix#L85-L103 "lintNone")).
-Three proof crates fail that at this commit; [Tests and
-proofs](tests-and-proofs-state-of-the.md#state-of-the-checks-at-this-commit) names them.
+Three proof crates failed that on 6 October 2026; [Tests and
+proofs](tests-and-proofs-state-of-the.md#state-of-the-checks-on-6-october-2026) names them.
 
 ## Architecture boundaries
 

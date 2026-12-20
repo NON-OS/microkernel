@@ -40,7 +40,7 @@ names that `ALIASES` maps to another crate
 - [Code style](code-style.md): formatting, the file header, comments, file size,
   and the panic, lint and dependency rules.
 - [Tests and proofs](tests-and-proofs.md): proof crates, static checks, Kani,
-  Lean, fuzzing, how to run each, and the state of the checks at this commit.
+  Lean, fuzzing, how to run each, and the checks in the run of 6 October 2026.
 - [Review](review.md): what CI runs on a pull request, who is asked to review
   it, and what reviewers look for.
 - [Commits](commits.md): the subject line, the body, and what a commit leaves
