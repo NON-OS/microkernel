@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kernel's `security::boot::slots` files that need no kernel, at the
-//! paths their `super::` imports expect, with the tests beside them.
+//! paths their `super::` imports expect, with the tests beside them. The
+//! footer reader is mounted once, in `kernel_footer`, and read from there.
 
-#[path = "../../../../src/security/boot/slots/footer.rs"]
-mod footer;
 #[path = "../../../../src/security/boot/slots/record.rs"]
 mod record;
 #[path = "../../../../src/security/boot/slots/slot.rs"]

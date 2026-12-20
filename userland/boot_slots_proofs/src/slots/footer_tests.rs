@@ -17,9 +17,9 @@
 //! The kernel reads its own signed file as the loader read it before the jump:
 //! the same regions out of an honest file, and the same refusal of every other.
 
-use super::footer::regions;
 use crate::fixture::{signed_file, HAS_ZK_PROOF};
 use crate::image_format::parse_image_footer;
+use crate::kernel_footer::regions;
 
 pub(super) fn loader(f: &[u8]) -> Option<(&[u8], &[u8])> {
     let p = parse_image_footer(f).ok()?;
@@ -27,7 +27,7 @@ pub(super) fn loader(f: &[u8]) -> Option<(&[u8], &[u8])> {
 }
 
 pub(super) fn ours(f: &[u8]) -> Option<(&[u8], &[u8])> {
-    regions(f).map(|r| (r.kernel, r.proof))
+    regions(f)
 }
 
 #[test]

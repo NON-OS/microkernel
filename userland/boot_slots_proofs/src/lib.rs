@@ -23,6 +23,8 @@
 #[path = "../../../nonos-bootloader/src/image_format/mod.rs"]
 pub mod image_format;
 
+pub mod kernel_footer;
+
 #[cfg(test)]
 #[path = "../../libc/src/boot_slots/record.rs"]
 mod libc_slots;
