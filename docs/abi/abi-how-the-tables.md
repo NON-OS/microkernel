@@ -12,7 +12,7 @@ and their comments.
 The checks in the tree compare the files in `abi/` with the code.
 `check_syscall_abi.py` also compares the capability each `[desc.TAG]` block in
 `abi/syscalls.toml` publishes with the cap table. Run from the repository root,
-each passes at this commit:
+each passed on 2026-12-20:
 
 ```sh
 python3 scripts/check_abi_stable.py
