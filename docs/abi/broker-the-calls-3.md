@@ -49,7 +49,7 @@ which `bar_count` does not count
 | `class` | 12 | `u32` | Broker class, below |
 | `vendor` | 16 | `u16` | Vendor id |
 | `device` | 18 | `u16` | Device id |
-| `flags` | 20 | `u32` | Always 0 in 0.9.2 |
+| `flags` | 20 | `u32` | Device flags, bits 0 to 6: claimed, disabled, external-facing, dependencies unmet, IRQ edge triggered, IRQ active low, DMA not coherent ([`src/hardware/broker/device/flags.rs:28-45`](../../src/hardware/broker/device/flags.rs#L28-L45 "DEVICE_FLAG_CLAIMED")) |
 | `bar_count` | 24 | `u8` | One past the highest BAR slot in use; a BAR keeps its hardware index and empty slots are zero |
 | `irq_line` | 25 | `u8` | Legacy interrupt line, 0xFF for none; the INTx source on x86_64 |
 | `irq_pin` | 26 | `u8` | Interrupt pin |

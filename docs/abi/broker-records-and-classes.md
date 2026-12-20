@@ -43,7 +43,7 @@ controller is `SERIAL` ([`src/hardware/broker/acpi_i2c/record.rs:46-47`](../../s
 
 | Constant | Value | DMA page ceiling | Devices |
 |---|---|---|---|
-| `RNG` | `0x0001` | 1 | Defined, but no record carries it in 0.9.2 |
+| `RNG` | `0x0001` | 1 | Defined, but no record carries it on 2026-12-20 |
 | `BLOCK` | `0x0010` | 1024 | Mass storage, NVMe, SATA and SD host controllers |
 | `NETWORK` | `0x0020` | 64 | Network controllers |
 | `DISPLAY` | `0x0030` | 8192 | Display controllers |
