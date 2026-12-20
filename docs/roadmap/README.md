@@ -35,6 +35,7 @@ moves between machines, confines and signs.
 | [memory.md](memory.md) | recall filtered by the kernel grants |
 | [vault.md](vault.md) | continuous history, encrypted backup, pseudonymous publishing |
 | [nox-agora.md](nox-agora.md) | bonds, settlement, juries, bounties |
+| [nox-access.md](nox-access.md) | what holding NOX gives access to, and the contract behind each |
 | [proofs.md](proofs.md) | receipts any third party can check |
 | [formal.md](formal.md) | formal verification, property by property |
 | [privacy.md](privacy.md) | Tor and Nym, privacy measured |
