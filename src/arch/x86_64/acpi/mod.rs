@@ -25,6 +25,7 @@ pub mod error;
 mod error_strings;
 mod error_types;
 pub(crate) mod first_pass_wait;
+pub(crate) mod hid_id;
 pub mod hw;
 pub mod leave;
 pub mod parser;

@@ -32,6 +32,8 @@ mod fixtures;
 #[cfg(test)]
 mod gas_tests;
 #[cfg(test)]
+mod hid_id_tests;
+#[cfg(test)]
 mod i2c_firmware_ids_tests;
 #[cfg(test)]
 mod i2c_hid_enum_tests;

@@ -21,7 +21,6 @@ mod apply;
 mod crs;
 mod enumerate;
 mod find;
-mod hid_match;
 mod interrupt;
 mod memory32;
 

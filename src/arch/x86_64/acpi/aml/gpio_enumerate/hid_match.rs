@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `hid_is_gpio_controller` and `id_matches`: whether a `_HID` names an
+//! `hid_is_gpio_controller`: whether a `_HID` names an
 //! Intel PCH or AMD FCH GPIO controller the I2C driver knows a layout for.
 
 use super::sideband::community_pids;
+use crate::arch::x86_64::acpi::hid_id::id_matches;
 
 // Intel PCH GPIO `_HID`s with no sideband entry here: Broxton and Gemini
 // Lake declare each community as its own device with a static window, and
@@ -35,14 +36,4 @@ const AMD: [&[u8]; 4] = [b"AMD0030", b"AMDI0030", b"AMDI0031", b"AMDI0033"];
 pub(super) fn hid_is_gpio_controller(hid: &[u8; 8]) -> bool {
     !community_pids(hid).is_empty()
         || STATIC_ONLY.iter().chain(AMD.iter()).any(|&id| id_matches(hid, id))
-}
-
-/// Compare a decoded `_HID` against one identifier, honouring the trailing
-/// zero byte a seven-character id leaves in the eight-byte field.
-pub(super) fn id_matches(hid: &[u8; 8], id: &[u8]) -> bool {
-    if id.len() == 7 {
-        &hid[..7] == id && hid[7] == 0
-    } else {
-        &hid[..8] == id
-    }
 }

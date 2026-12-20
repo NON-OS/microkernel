@@ -27,7 +27,6 @@ mod names;
 mod package;
 mod parse;
 mod pci_hosts;
-mod platform_hids;
 mod resources;
 mod types;
 mod walk;
