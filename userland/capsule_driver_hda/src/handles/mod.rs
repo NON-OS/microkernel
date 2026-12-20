@@ -16,6 +16,7 @@
 
 mod broker_handles;
 mod broker_handles_bus_master_off;
+mod broker_handles_claim;
 mod broker_handles_drop;
 mod broker_handles_irq_grant_id;
 mod broker_handles_mmio_user_va;

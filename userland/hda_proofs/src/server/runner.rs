@@ -19,6 +19,8 @@
 //! Their items are visible to this module alone, so their tests live here,
 //! with the handlers' (`serving` brings up the driver they all run on).
 
+#[path = "../../../capsule_driver_hda/src/server/runner/codec_reset.rs"]
+mod codec_reset;
 #[path = "../../../capsule_driver_hda/src/server/runner/jack_poll.rs"]
 mod jack_poll;
 #[path = "../../../capsule_driver_hda/src/server/runner/jack_schedule.rs"]
@@ -33,6 +35,8 @@ mod refill;
 mod refill_log;
 #[path = "../../../capsule_driver_hda/src/server/runner/soak.rs"]
 mod soak;
+#[path = "../../../capsule_driver_hda/src/server/runner/stream.rs"]
+mod stream;
 
 mod jack_lost_tests;
 mod jack_poll_tests;
@@ -44,5 +48,6 @@ mod refill_minute_tests;
 mod refill_tests;
 mod serve_tests;
 mod serving;
+mod sleep_tests;
 mod soak_tests;
 mod stream_serve_tests;

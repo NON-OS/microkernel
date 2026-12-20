@@ -67,6 +67,6 @@ pub(super) fn one(dev: Found) -> HdaResult<Attempt> {
         Line::new("[HDA] no analog output on this controller, verdict ").dec(v as u32).emit();
         return Ok(Attempt::Silent(v));
     };
-    let up = Linked { handles, epoch, regs, info, link, codec_mask, codecs };
+    let up = Linked { handles, dev, epoch, regs, info, link, corb, rirb, codec_mask, codecs };
     play(dev, up, codec, plan).map(|d| Attempt::Playing(Box::new(d)))
 }

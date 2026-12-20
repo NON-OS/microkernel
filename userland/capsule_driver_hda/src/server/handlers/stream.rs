@@ -25,17 +25,24 @@ use crate::server::error::reply_with_status;
 use crate::setup::Driver;
 
 pub fn handle_stream_start(driver: &mut Driver, req: &Request, tx: &mut [u8], running: &mut bool) {
+    let status = if start(driver, running) { E_OK } else { E_INVAL };
+    reply_with_status(tx, req, status);
+}
+
+/// The stream started from a silent ring with its outputs open; nothing
+/// when it already runs. False, the engine stopped and the outputs closed
+/// again, when it would not start.
+pub fn start(driver: &mut Driver, running: &mut bool) -> bool {
     if !*running {
         silence(driver);
         if !restart(driver) || !open(driver, true) {
             stream_run::stop(driver.regs, driver.stream_off);
             let _ = open(driver, false);
-            reply_with_status(tx, req, E_INVAL);
-            return;
+            return false;
         }
         *running = true;
     }
-    reply_with_status(tx, req, E_OK);
+    true
 }
 
 pub fn handle_stream_stop(
