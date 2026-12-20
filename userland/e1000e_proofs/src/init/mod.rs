@@ -40,7 +40,6 @@ mod files {
     pub mod post_phy_reset;
     pub mod post_reset;
     pub mod quiesce;
-    pub mod recover;
     pub mod reset;
     pub mod reset_block;
     pub mod reset_part;
@@ -48,6 +47,7 @@ mod files {
     pub mod rx_setup;
     pub mod start;
     pub mod station_address;
+    pub mod suspend;
     pub mod tx_setup;
     pub mod ulp;
     pub mod ulp_host;
@@ -55,4 +55,4 @@ mod files {
 
 pub use files::*;
 pub use quiesce::{run as quiesce, stop_dma, stop_units};
-pub use recover::recover;
+pub use suspend::{resume, suspend};

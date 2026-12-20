@@ -51,6 +51,7 @@ mod rx_handler_tests;
 mod rx_ring_tests;
 mod rx_tests;
 mod serve;
+mod suspend_tests;
 mod swflag_tests;
 mod teardown_flush_tests;
 mod tx_handler_tests;
