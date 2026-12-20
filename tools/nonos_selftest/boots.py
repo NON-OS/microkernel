@@ -82,7 +82,9 @@ def attest(root, out):
     that hangs. A fixed 240 s once ended a boot before init reached the probe."""
     log = os.path.join(out, "attest.log")
     lane = [CAPSULE_SET, TEST_IMAGE]
-    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", *lane]
+    # The boot target has no image prerequisite: the run target packs the
+    # ESP again, inside the bound of the boot, after the build just did.
+    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-boot", f"ATTEST_REFUSAL_LOG={log}", *lane]
     build = ["make", "--no-print-directory", "nonos-mk-attest-refusal-image", *lane]
     return Boot("attest", cmd, log, [], 0, *in_copy(root), build=build)
 

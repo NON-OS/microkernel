@@ -54,7 +54,7 @@ class Lane(unittest.TestCase):
         b = self.lane
         self.assertEqual(b.build[0], "make")
         self.assertIn("nonos-mk-run-serial-log-image", b.build)
-        self.assertIn("nonos-mk-run-serial-log", b.cmd)
+        self.assertIn("nonos-mk-run-serial-log-boot", b.cmd)
         for v in linux_lane.VARS:
             self.assertIn(v, b.build)
             self.assertIn(v, b.cmd)
