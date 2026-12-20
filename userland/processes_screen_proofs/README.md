@@ -9,14 +9,17 @@ The process manager drawn on the host through its own paint code. The `pm` modul
 | [`src/lib.rs`](src/lib.rs#L17 "mounted whole") | the mounted window |
 | [`libc_shim/src/gone.rs`](libc_shim/src/gone.rs#L17 "One pid") | one pid taken out of the shim table |
 | [`tests/frames.rs`](tests/frames.rs#L17 "every frame") | the window against the table, frame by frame |
+| [`tests/screens/window.rs`](tests/screens/window.rs#L17 "Each screen") | six screens and the key help drawn on three canvases and checked |
+| `tests/goldens/` | 21 frames: 7 states at 1528x827, 1838x1113 and 2458x1503 pixels |
 
 ## What it proves
 
 | Property | Test |
 |---|---|
 | Two frames of one table are the same, and a process that ends is gone from the next frame, with no tick between them | [`frames.rs:39`](tests/frames.rs#L39 "a_process_that_ends") |
+| Overview, Processes, CPU, Memory, Authority and Security, each reached with its number key, and the key help, match their goldens | [`window.rs:71`](tests/screens/window.rs#L71 "the_process_manager") |
 
-The window holds its rows to the table before each paint ([`app.rs:46`](../capsule_process_manager/src/pm/app.rs#L46 "sync_rows")), and rebuilds them when a pid has started or ended ([`sync.rs:50`](../capsule_process_manager/src/pm/state/sync.rs#L50 "refresh")).
+The window holds its rows to the table before each paint ([`app.rs:46`](../capsule_process_manager/src/pm/app.rs#L46 "sync_rows")), and rebuilds them when a pid has started or ended ([`sync.rs:49`](../capsule_process_manager/src/pm/state/sync.rs#L49 "refresh")).
 
 ## Run it
 
@@ -24,7 +27,12 @@ The window holds its rows to the table before each paint ([`app.rs:46`](../capsu
 cargo test --manifest-path userland/processes_screen_proofs/Cargo.toml
 ```
 
+Each state is drawn into the content area the runner gives the window on a 1920x1080, 2560x1440 and 3840x2160 canvas, at the scale it learns from that canvas ([`window.rs:51`](tests/screens/window.rs#L51 "fit_display")). `SETUP_GOLDEN=update` refreshes the frames, since the golden check is the one of `setup_screen_proofs`.
+
 ## Limits
+
+- The frames prove layout and rendering of the fixed demo machine only: 9 processes, no rates, since a window open for one sample has none to show.
+- The goldens hold on x86_64 only ([`checks.nix:39`](../../tools/nix/checks.nix#L39 "processes_screen_proofs")).
 
 - The shim can end a process but not start one; the started case takes the same path in `sync.rs`.
 - The test compares frames, not the rows drawn: it proves the frame changes when the table does, not what each row says.
