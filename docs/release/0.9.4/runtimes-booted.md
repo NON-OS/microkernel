@@ -91,7 +91,7 @@ cause is not known.
   `PR_SET_NAME`: the thread under test returned with the error before it
   set the event the main thread waits on. The C library now keeps the name a
   thread gives itself
-  ([`thread_name.c:30`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")).
+  ([`thread_name.c:44`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L44 "PR_SET_NAME")).
   Not yet confirmed by a booted run.
 - Erlang: the emulator does not exit after a `BATCH` line; Ctrl+C, then
   `erlang-test resume`, goes on.

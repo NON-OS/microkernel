@@ -56,7 +56,7 @@ with no identity file present.
    out of `scripts/baselines/unsealed.txt` and out of the unsealed list in
    `docs/build/feature-inventory.md`: `scripts/check_release_trust.py`
    fails while a sealed slug is still listed.
-4. `make build PROFILE=server` writes its receipt, named for the profile, under `receipts/` ([`tools/nonos-receipt:265-274`](../../tools/nonos-receipt#L265-L274 "record")).
+4. `make build PROFILE=server` writes its receipt, named for the profile, under `receipts/` ([`tools/nonos-receipt:207-217`](../../tools/nonos-receipt#L207-L217 "record")).
 
 Nothing here touches a key the seal does not already hold. No host key,
 enrolment, role table or revocation list is an input of the build or a

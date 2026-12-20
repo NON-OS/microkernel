@@ -58,7 +58,7 @@ missing.
 
 ### The desktop
 
-`nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, `mk/20-build.mk:1171-1182`). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1040-1051`](../../mk/20-build.mk#L1040-L1051 "NONOS_USER_TARGET")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
+`nonos-mk-arm-gui` builds the desktop base capsules for `aarch64-nonos-user` and a kernel with `microkernel-desktop-base` (`NONOS_USER_TARGET`, [`mk/20-build.mk:1640-1649`](../../mk/20-build.mk#L1640-L1649 "NONOS_USER_TARGET")). `nonos-mk-arm-gui-run` boots it with `ARM_GUI_QEMU_FLAGS`: a virtio GPU, keyboard, tablet and RNG, and 2048 MB ([`mk/20-build.mk:1370-1378`](../../mk/20-build.mk#L1370-L1378 "ARM_GUI_QEMU_FLAGS")). The kernel gets no device tree on this path either, so it uses its 512 MB default rather than the 2048 MB QEMU provides; the list at the end of this page says why. No CI job boots the desktop, and this release has not tested it.
 
 ```
 make nonos-mk-arm-gui-run

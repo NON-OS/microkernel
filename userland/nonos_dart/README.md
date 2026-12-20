@@ -61,7 +61,7 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   `pthread_getattr_np`. For the main thread musl tried `mremap` one page
   further down for as long as it failed with `ENOMEM`; the C library
   refuses `mremap` with `ENOSYS`
-  ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")),
+  ([`sys.c:656`](../nonos_musl/overlay/src/nonos/sys.c#L656 "SYS_mremap")),
   so the main thread had a stack of one page and the VM stopped at
   `RELEASE_ASSERT(HasStackHeadroom())` (`runtime/vm/os_thread.cc:74` of the
   release). The C library now gives the main thread the 2 MiB the kernel

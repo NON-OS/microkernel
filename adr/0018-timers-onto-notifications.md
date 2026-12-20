@@ -6,7 +6,7 @@ How to read it. A sentence about the tree as it stands cites the file and line i
 
 ## Context
 
-The target surface gives time as a read-only clock page and a one-shot timer that signals a notification ([`docs/architecture/08-target-syscall-surface.md:114`](../docs/architecture/08-target-syscall-surface.md#L114 "timer_arm"), [`:120`](../docs/architecture/08-target-syscall-surface.md#L120 "clock page")). A service that waits on one notification for its interrupts, its messages and its deadlines then needs no thread per timeout. This record fixes who may arm a timer, what it signals, how many a process holds, and where it fires.
+The target surface gives time as a read-only clock page and a one-shot timer that signals a notification ([`docs/architecture/08-target-syscall-surface-calls.md:114`](../docs/architecture/08-target-syscall-surface-calls.md#L114 "timer_arm"), [`:120`](../docs/architecture/08-target-syscall-surface-calls.md#L120 "clock page")). A service that waits on one notification for its interrupts, its messages and its deadlines then needs no thread per timeout. This record fixes who may arm a timer, what it signals, how many a process holds, and where it fires.
 
 ## What the code does today
 

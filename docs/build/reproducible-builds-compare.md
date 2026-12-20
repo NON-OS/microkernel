@@ -14,7 +14,7 @@ How to compare a build against the committed receipt, between two machines, as C
 | `CHANGED` | artifacts differ, and so does the commit, a pinned input or a toolchain store path; commit the new receipt once the change is meant |
 | `NOT REPRODUCED` | the same commit and inputs gave different bytes |
 
-Every other outcome writes the new receipt in place of the committed one in your checkout. A `NOT REPRODUCED` build never replaces the receipt it failed: it is written beside it as `<profile>.rejected.json`, and `make` exits with an error (`rejected`, `tools/nonos-receipt:256-263`). The header says `(uncommitted changes)` when the tree is dirty (`tree_clean`, `tools/nonos-receipt:198`); only a receipt written from a clean tree is one to commit.
+Every other outcome writes the new receipt in place of the committed one in your checkout. A `NOT REPRODUCED` build never replaces the receipt it failed: it is written beside it as `<profile>.rejected.json`, and `make` exits with an error ([`tools/nonos-receipt:213-218`](../../tools/nonos-receipt#L213-L218 "rejected"), [`tools/nonos-receipt:233-234`](../../tools/nonos-receipt#L233-L234 "exit")). The header says `(uncommitted changes)` when the tree is dirty ([`tools/nonos_receipt_kit/show.py:31`](../../tools/nonos_receipt_kit/show.py#L31 "uncommitted changes")); only a receipt written from a clean tree is one to commit.
 
 ### Between two machines
 
@@ -28,7 +28,7 @@ diff artifacts-this-machine.json artifacts-other-machine.json
 
 Not tested in this release.
 
-Compare `artifacts`, not the whole file. The `config` section also names each toolchain by its Nix store path, and those paths differ from one host system to another (`toolchain_paths`, [`tools/nix/artifacts.nix:31-39`](../../tools/nix/artifacts.nix#L31-L39 "config")). The kernel embeds the short commit, and Nix gives a tree with uncommitted changes another one, so a dirty checkout does not match a clean one (`rev`, `tools/nix/image.nix:23-26`).
+Compare `artifacts`, not the whole file. The `config` section also names each toolchain by its Nix store path, and those paths differ from one host system to another (`toolchain_paths`, [`tools/nix/artifacts.nix:31-39`](../../tools/nix/artifacts.nix#L31-L39 "config")). The kernel embeds the short commit, and Nix gives a tree with uncommitted changes another one, so a dirty checkout does not match a clean one (`rev`, [`tools/nix/image.nix:29-32`](../../tools/nix/image.nix#L29-L32 "rev")).
 
 ### What CI compares
 

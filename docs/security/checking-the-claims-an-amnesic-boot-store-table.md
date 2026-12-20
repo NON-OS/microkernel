@@ -24,7 +24,7 @@ at its first command on that disk. A scratch store of 70 rows gave exactly that
 error here.
 
 The QEMU boots use `target/qemu-virtio-blk.img`, with the store packed at LBA
-256 (`QEMU_BLK_STORE_STAMP`, `mk/40-run.mk:88-89`). The intended use: boot once
+256 (`QEMU_BLK_STORE_STAMP`, [`mk/40-run.mk:189-190`](../../mk/40-run.mk#L189-L190 "QEMU_BLK_STORE_STAMP")). The intended use: boot once
 so make packs the disk, record it, boot again, stop QEMU, compare.
 
 ```sh

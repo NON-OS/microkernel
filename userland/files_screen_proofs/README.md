@@ -23,7 +23,7 @@ The Files window mounted on the host from its own source. Every module the capsu
 | The name column keeps 120 logical pixels while any meta column shows, and Type, Size and Modified give way in that order | [`columns.rs:30`](tests/columns.rs#L30 "the_name_column") |
 | The window opens on a 1080p, 1440p and 2160p canvas with every list column shown | [`opening.rs:30`](tests/opening.rs#L30 "the_window_opens") |
 | The location under a short name runs on to the end of the name column | [`location.rs:35`](tests/location.rs#L35 "the_location_runs") |
-| Home, a list, a grid, a silent store, a new folder being named and the key help each match their golden | [`files.rs:68`](tests/screens/files.rs#L68 "the_files_window") |
+| Home, a list, a grid, a silent store, a new folder being named and the key help each match their golden | [`files.rs:71`](tests/screens/files.rs#L71 "the_files_window") |
 
 ## Run it
 
@@ -31,11 +31,11 @@ The Files window mounted on the host from its own source. Every module the capsu
 cargo test --manifest-path userland/files_screen_proofs/Cargo.toml
 ```
 
-Each screen is drawn into the content area the runner gives the window on a 1920x1080, 2560x1440 and 3840x2160 canvas, at the scale it learns from that canvas ([`files.rs:46`](tests/screens/files.rs#L46 "fit_display")). `SETUP_GOLDEN=update` refreshes the frames, since the golden check is the one of `setup_screen_proofs`.
+Each screen is drawn into the content area the runner gives the window on a 1920x1080, 2560x1440 and 3840x2160 canvas, at the scale it learns from that canvas ([`files.rs:49`](tests/screens/files.rs#L49 "fit_display")). `SETUP_GOLDEN=update` refreshes the frames, since the golden check is the one of `setup_screen_proofs`.
 
 ## Limits
 
 - The window refresh is never run: its store calls go through the real libc of `app_skeleton`, which has no store to reach on the host.
-- The frames prove layout and rendering of fixed states only. The folder sizes and place counts a sync would ask the store for are not asked, so the info panel and the home show none ([`files.rs:47`](tests/screens/files.rs#L47 "sync")).
+- The frames prove layout and rendering of fixed states only. The folder sizes and place counts a sync would ask the store for are not asked, so the info panel and the home show none ([`files.rs:50`](tests/screens/files.rs#L50 "sync")).
 - The goldens hold on x86_64 only ([`checks.nix:39`](../../tools/nix/checks.nix#L39 "files_screen_proofs")).
 - The census reads `mod` lines only; a module the capsule mounts by `#[path]` inside another file is mounted with that file.

@@ -11,6 +11,6 @@ resolve their `use` lines unchanged ([`Cargo.toml`](Cargo.toml),
 | [`entropy.rs`](src/entropy.rs#L24 "AVAILABLE") | the source the station address is drawn from, switchable off, so the card never goes on the air under its NVM address |
 | [`console.rs`](src/console.rs#L23 "LINES") | the console, every `ixgbe:` line kept per test thread |
 | [`broker.rs`](src/broker.rs#L24 "GIVEN_BACK") | grant and claim releases, recorded per thread |
-| [`safe_forms.rs`](src/safe_forms.rs#L20 "random_fill") | the safe libc forms over these calls |
+| [`safe_forms.rs`](src/safe_forms.rs#L26 "random_fill") | the safe libc forms over these calls |
 
 The shim has no tests of its own.

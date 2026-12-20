@@ -45,7 +45,7 @@ taken inside an entry, or on the way out of a thread, where nothing is
 taken. The LOCK of musl is not counted, as musl holds it
 around user callbacks such as `pthread_atfork` handlers. Depth is touched only
 after the thread pointer exists
-([`sys.c:731`](../userland/nonos_musl/overlay/src/nonos/sys.c#L731 "__nonos_syscall")).
+([`sys.c:756`](../userland/nonos_musl/overlay/src/nonos/sys.c#L756 "__nonos_syscall")).
 An interruptible wait needs depth 1, so it is never reached with a library
 lock held.
 
@@ -67,7 +67,7 @@ a signal sent to it waits. The main thread takes from library start.
 process goes into the `incoming` of the main thread, which started the threads
 its exit can end: blocked there, it waits; taken, `deliver` runs that exit.
 That exit keeps its limit: the kernel lets a thread end only threads it started
-([`sys.c:413`](../userland/nonos_musl/overlay/src/nonos/sys.c#L413 "exit_group")).
+([`sys.c:428-433`](../userland/nonos_musl/overlay/src/nonos/sys.c#L428-L433 "exit_group")).
 No send exits in the sender. SIGKILL to another thread stays ENOSYS, as the
 library cannot end every thread, and SIGSTOP is EPERM, as no stopped state exists.
 
@@ -76,7 +76,7 @@ futex2 `futex_wait` reaching `__nonos_syscall` at depth 1, those of musl as well
 as of the program) and `nanosleep` and `clock_nanosleep` end when a send
 leaves an unblocked signal that is not ignored in `incoming`, a fatal default
 included. The send wakes the futex wait through the waiting slot of the
-target ([`sys.c:248`](../userland/nonos_musl/overlay/src/nonos/sys.c#L248 "cancel_wake"))
+target ([`sys.c:266`](../userland/nonos_musl/overlay/src/nonos/sys.c#L266 "cancel_wake"))
 without counting a wake, so a wait it does not end sleeps on; a wake counted
 as well ends the wait with 0, as on Linux. A sleep looks at `incoming` each
 `CANCEL_SLICE_MS` slice. The call returns EINTR at depth 1, the signal runs at

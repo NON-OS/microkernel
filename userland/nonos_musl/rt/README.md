@@ -1,6 +1,6 @@
 # nonos_musl/rt
 
-`nonos_c_rt` is the compiler-rt builtins for C programs on NONOS, built as a static archive from the Rust `compiler_builtins` of the pinned toolchain: the soft 128-bit float and integer helpers clang calls, and `__clear_cache` ([`lib.rs:18`](src/lib.rs#L18 "compiler_builtins")). It stands in for compiler-rt where the host clang ships none for the target. [`build.sh`](../build.sh#L70 "NONOS_RT") builds it only for aarch64 and only when `NONOS_RT` names no other archive, and `nonos-cc` links it after `libc.a` when it finds no other ([`nonos-cc.in:29`](../nonos-cc.in#L29 "libnonos_c_rt")). The archive leaves `memcpy` and its kin to musl, so the `mem` feature stays off.
+`nonos_c_rt` is the compiler-rt builtins for C programs on NONOS, built as a static archive from the Rust `compiler_builtins` of the pinned toolchain: the soft 128-bit float and integer helpers clang calls, and `__clear_cache` ([`lib.rs:18`](src/lib.rs#L18 "compiler_builtins")). It stands in for compiler-rt where the host clang ships none for the target. [`build.sh`](../build.sh#L71 "NONOS_RT") builds it only for aarch64 and only when `NONOS_RT` names no other archive, and `nonos-cc` links it after `libc.a` when it finds no other ([`nonos-cc.in:29`](../nonos-cc.in#L29 "libnonos_c_rt")). The archive leaves `memcpy` and its kin to musl, so the `mem` feature stays off.
 
 | File | Holds |
 |---|---|

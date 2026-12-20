@@ -48,7 +48,7 @@ Each path is given from the top directory of the repository it goes in.
 R starts a program with its own `fork` in `unix/sys-unix.c` or with
 `popen` and `system` of the C library, and `R_CleanTempDir` runs `rm -Rf`
 at the end of every R. NONOS has no fork
-([`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve")).
+([`userland/nonos_musl/overlay/src/nonos/sys.c:741-746`](../../userland/nonos_musl/overlay/src/nonos/sys.c#L741-L746 "SYS_execve")).
 `port.sh` patches the R tree and copies `proc.c` and `popen.c` into it:
 every start is one `posix_spawn` of `/bin/sh`
 ([`userland/nonos_r/proc.c:69`](../../userland/nonos_r/proc.c#L69 "posix_spawn")),

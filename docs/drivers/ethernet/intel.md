@@ -16,7 +16,7 @@ In 0.9.2 an Intel I217, I218, I219, I225 or I226 port had no driver, and the e10
 
 ### Device ids
 
-The driver takes an Intel PCI function of class network, subclass Ethernet, whose device id is in `E1000_DEVICE_IDS` and whose BAR0 is a memory BAR ([`userland/capsule_driver_e1000/src/constants/pci.rs:19-23`](../../../userland/capsule_driver_e1000/src/constants/pci.rs#L19-L23 "E1000_DEVICE_IDS"), `E1000_DEVICE_IDS`; [`userland/capsule_driver_e1000/src/discover.rs:63-66`](../../../userland/capsule_driver_e1000/src/discover.rs#L63-L66 "E1000_DEVICE_IDS"), `is_match`). The ids, vendor 8086:
+The driver takes an Intel PCI function of class network, subclass Ethernet, whose device id is in `E1000_DEVICE_IDS` and whose BAR0 is a memory BAR ([`userland/capsule_driver_e1000/src/constants/pci.rs:19-23`](../../../userland/capsule_driver_e1000/src/constants/pci.rs#L19-L23 "E1000_DEVICE_IDS"), `E1000_DEVICE_IDS`; [`userland/capsule_driver_e1000/src/discover.rs:64-70`](../../../userland/capsule_driver_e1000/src/discover.rs#L64-L70 "E1000_DEVICE_IDS"), `is_match`). The ids, vendor 8086:
 
 100e, 100f, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 101a, 101d, 101e, 1026, 1027, 1028, 1075, 1076, 1077, 1078, 1079, 107a, 107b, 107c, 1099, 10b5.
 

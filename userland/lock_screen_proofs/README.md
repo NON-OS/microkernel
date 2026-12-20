@@ -15,15 +15,15 @@ The lock screen and the passphrase prompt drawn on the host through the desktop 
 
 | Property | State |
 |---|---|
-| The locked screen with an empty field matches its golden | [`lock.rs:78`](tests/screens/lock.rs#L78 "lock_01_locked") |
-| Seven characters typed show as seven dots | [`lock.rs:79`](tests/screens/lock.rs#L79 "lock_02_typing") |
-| The screen says it checks while the keyring answers | [`lock.rs:80`](tests/screens/lock.rs#L80 "lock_03_checking") |
-| Three wrong entries show the count and the wait | [`lock.rs:81`](tests/screens/lock.rs#L81 "lock_04_wrong_wait") |
-| A silent keyring is said and the screen stays locked | [`lock.rs:82`](tests/screens/lock.rs#L82 "lock_05_no_answer") |
-| The first passphrase being chosen, over the menubar | [`lock.rs:83`](tests/screens/lock.rs#L83 "lock_06_choose_first") |
-| The passphrase being changed asks for the current one | [`lock.rs:84`](tests/screens/lock.rs#L84 "lock_07_choose_change") |
+| The locked screen with an empty field matches its golden | [`lock.rs:81`](tests/screens/lock.rs#L81 "lock_01_locked") |
+| Seven characters typed show as seven dots | [`lock.rs:82`](tests/screens/lock.rs#L82 "lock_02_typing") |
+| The screen says it checks while the keyring answers | [`lock.rs:83`](tests/screens/lock.rs#L83 "lock_03_checking") |
+| Three wrong entries show the count and the wait | [`lock.rs:84`](tests/screens/lock.rs#L84 "lock_04_wrong_wait") |
+| A silent keyring is said and the screen stays locked | [`lock.rs:85`](tests/screens/lock.rs#L85 "lock_05_no_answer") |
+| The first passphrase being chosen, over the menubar | [`lock.rs:86`](tests/screens/lock.rs#L86 "lock_06_choose_first") |
+| The passphrase being changed asks for the current one | [`lock.rs:87`](tests/screens/lock.rs#L87 "lock_07_choose_change") |
 
-Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`lock.rs:97`](tests/screens/lock.rs#L97 "the scale")). All 21 frames are one test, because the scale is one setting for the process ([`lock.rs:106`](tests/screens/lock.rs#L106 "One test")).
+Each canvas is drawn at the scale the shell picks for it, 5, 6 and 8 quarters, and the test fails if the shell picks another ([`lock.rs:100`](tests/screens/lock.rs#L100 "the scale")). All 21 frames are one test, because the scale is one setting for the process ([`lock.rs:109`](tests/screens/lock.rs#L109 "One test")).
 
 ## Run it
 
@@ -37,7 +37,7 @@ Run on 2026-12-20 on x86_64 Linux: 1 passed, 0 failed, in 14.9 s. Changing one w
 
 - The frames prove layout and rendering of fixed states only. No keyring is asked; each answer is handed to the lock state in the test ([`lock.rs:59`](tests/screens/lock.rs#L59 "answered")).
 - The clock is the fixed one of the `demo_screen_proofs` libc shim, 24 October 2026 10:00.
-- Where the chrome and the desk are both clear the wallpaper would show; the frame is black there ([`lock.rs:88`](tests/screens/lock.rs#L88 "black")).
+- Where the chrome and the desk are both clear the wallpaper would show; the frame is black there ([`lock.rs:91`](tests/screens/lock.rs#L91 "black")).
 - The login capsule overlay, a flat ground and an accent bar, is not drawn here; `login_proofs` mounts it.
 - The 2560x1440 and 3840x2160 frames are the canvases of panels the compositor draws one canvas pixel per screen pixel on. A panel of 2560x1440 or more with no size in its EDID, as under QEMU, gets a canvas half as wide and tall ([`canvas_scale.rs:30`](../compositor/src/setup/canvas_scale.rs#L30 "scale_for")), so a booted 2160p shot there shows the 1920x1080 frame doubled.
 - The goldens hold on x86_64 only.
