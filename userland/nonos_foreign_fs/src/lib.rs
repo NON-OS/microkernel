@@ -16,7 +16,7 @@
 
 //! The file systems of drives NONOS did not format, and the partition tables
 //! that hold them, read through a sector source the caller supplies
-//! (`Sectors`).
+//! (`Sectors`), and FAT written through one that also writes (`SectorsMut`).
 //!
 //! Every byte a drive gives is untrusted: a field is checked before it sizes
 //! a read, a chain is bounded by the clusters the volume has, and a value
@@ -29,6 +29,7 @@
 extern crate alloc;
 
 mod dev;
+mod dev_write;
 mod error;
 pub mod exfat;
 pub mod ext4;
@@ -40,4 +41,5 @@ pub mod part;
 
 pub(crate) use dev::cached_bytes;
 pub use dev::{read_at, Sectors, SECTOR};
+pub use dev_write::{write_at, SectorsMut};
 pub use error::FsError;

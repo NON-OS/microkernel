@@ -26,6 +26,13 @@ pub enum FsError {
     Corrupt(&'static str),
     /// A feature of the volume this reader does not follow; the name says which.
     Unsupported(&'static str),
+    /// No room left for what was asked: clusters, or entries in a fixed root.
+    NoSpace,
+    /// A name the volume cannot hold, or one already taken.
+    BadName,
+    Exists,
+    /// A directory that still holds entries.
+    NotEmpty,
     NotFound,
     NotDir,
     IsDir,
