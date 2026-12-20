@@ -24,6 +24,8 @@ pub enum FsError {
     NotThisFs,
     /// A structure on the volume does not add up; the name says which.
     Corrupt(&'static str),
+    /// A feature of the volume this reader does not follow; the name says which.
+    Unsupported(&'static str),
     NotFound,
     NotDir,
     IsDir,
