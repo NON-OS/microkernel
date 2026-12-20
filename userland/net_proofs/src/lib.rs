@@ -99,6 +99,8 @@ mod lease_admin_tests;
 #[cfg(test)]
 mod sntp_tests;
 #[cfg(test)]
+mod tcp_rtt_tests;
+#[cfg(test)]
 mod tcp_tests;
 #[cfg(test)]
 mod udp_bind_tests;
