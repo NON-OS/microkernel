@@ -27,7 +27,7 @@ use nonos_libc::Deadline;
 use crate::constants::regs::REG_STATUS;
 use crate::constants::status::STATUS_LU;
 use crate::constants::timeouts::TX_HANG_MS;
-use crate::init::recover;
+use crate::init::resume;
 use crate::log::Line;
 use crate::setup::Driver;
 
@@ -48,7 +48,9 @@ pub fn check(d: &mut Driver, advanced: bool) -> bool {
         return false;
     }
     // A reset that fails is tried again once the watchdog falls due again.
-    let outcome = recover(d).err().unwrap_or("done");
+    // A hung part is put right as a sleep's wake would: quiesced, reset and
+    // started again on the grants it has.
+    let outcome = resume(d).err().unwrap_or("done");
     Line::new().text("tx hang, reset: ").text(outcome).send();
     d.tx_watch = Deadline::after_ms(TX_HANG_MS);
     true

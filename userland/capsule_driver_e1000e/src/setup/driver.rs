@@ -48,12 +48,11 @@ pub struct Driver {
 }
 
 impl Driver {
-    /// Quiesce the part as before a reset (the I219 descriptor flush runs on
-    /// this driver's own rings, Bus Master still on, once the part has run
-    /// on them), turn Bus Master off, reset it, then give the device back
+    /// Suspend the part (its DMA stopped with the I219 flush on this
+    /// driver's own rings, Bus Master off, reset), then give the device back
     /// (see `rollback`).
     pub fn release(&self) {
-        crate::init::quiesce(self);
-        super::rollback::release(self.device_id, self.claim_epoch, &self.regs, Some(self.family));
+        let _ = crate::init::suspend(self);
+        super::rollback::release(self.device_id, self.claim_epoch, &self.regs, None);
     }
 }
