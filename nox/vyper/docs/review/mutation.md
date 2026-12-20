@@ -65,7 +65,7 @@ Run on 2026-12-14 and 2026-12-15 with Vyper 0.4.3 and titanoboa 0.2.8, from `nox
 | `src/jury_appeal.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_edges.py` | 10 | 0 | 0 | 10 of 10 |
 | `src/jury_verdict.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 31 | 4 | 0 | 24 of 27 |
 | `src/jury_draw.vy` | NoxJury | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 46 | 4 | 0 | 39 of 42 |
-| `src/jury_state.vy` | NoxJury, jury count harness | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py` | 102 | 16 | 1 | 76 of 85 |
+| `src/jury_state.vy` | NoxJury, jury count harness | `test_jury.py`, `test_jury_calls.py`, `test_jury_epoch.py`, `test_jury_minimum.py`, `test_jury_step.py`, `test_jury_count_cycles.py`, `test_differential_jury.py`, `test_disputes.py`, `test_jury_panel_edges.py`, `test_jury_count.py`, `test_jury_draw_tries.py` | 102 | 16 | 1 | 77 of 85 |
 | `src/proof_claims.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py` | 35 | 2 | 0 | 30 of 33 |
 | `src/proof_judging.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 48 | 11 | 0 | 34 of 37 |
 | `src/proof_seal.vy` | NoxProofBounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py`, `test_proof_edges.py` | 47 | 16 | 6 | 25 of 25 |
@@ -136,7 +136,6 @@ The equivalent and surviving mutants, each read by hand:
 | `jury_state.vy:153` and `:164`, `i < seated` to `<=` | the slot past the seated jurors is empty, and a machine id never is |
 | `jury_state.vy:210` to `:212`, the count words 0 to 1 | the `drawCounts` result overwrites all three before they are read |
 | `jury_state.vy:234` and `:237`, `>` to `>=` | at equality both branches give 0 |
-| `jury_state.vy:19`, `MAX_TRIES` 64 to 65 | not equivalent: it differs only on a draw that needs a 65th sample to seat its fifth juror, and no test searches for such a seed |
 
 Every other mutant the first pass left alive now fails a test added for
 it:
@@ -197,6 +196,7 @@ it:
 | `v4_decode.vy:82`, `:90` | `test_a_word_of_p_is_refused_at_any_place_in_a_field_array`, `test_a_proof_cut_inside_a_count_word_is_refused` |
 | `v4_deep.vy:103` | `test_a_value_off_only_in_the_second_coordinate_is_refused` |
 | `NoxV4Verifier.vy:70` | `test_the_length_check_holds_the_proof_and_the_image` |
+| `jury_state.vy:19`, `MAX_TRIES` 64 to 65 | `test_jury_draw_tries.py`: a fifth seat on the last of 64 tries and one that needs a 65th, on subjects found by a mirror of the draw |
 
 The tool itself is held by `tests/test_mutate.py`; 9 of 9 changes to the
 tool by hand fail it.
