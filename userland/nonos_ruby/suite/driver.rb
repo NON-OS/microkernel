@@ -97,6 +97,15 @@ module RubyTest
       kind, why = one(c)
       place.counts[kind] += 1
       rec.record(kind == :skip ? "SKIP #{c.name}: #{why}" : "#{WORD[kind]} #{c.name}#{why ? " (#{why})" : ""}")
+      # A Ractor a case left running cannot be ended from here, and one
+      # that spins starves every case after it in this interpreter, where
+      # upstream gives each assertion a process of its own. The batch stops,
+      # so the resume runs the rest in a fresh interpreter.
+      if Ractor.count > 1 && i + 1 < cases.size
+        place.mark(i + 1, "n")
+        rec.record("BATCH stops before #{i + 1} #{cases[i + 1].name}: run ruby-test resume")
+        return 0
+      end
     end
     summary(cases, place, rec)
   end

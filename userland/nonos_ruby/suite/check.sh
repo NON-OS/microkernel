@@ -6,7 +6,7 @@
 # The ruby-test runner checked on this Linux host, over the fixture
 # (fixture/): every verdict, skip, timeout and the crash of a case that
 # ends the runner, recorded on the resume; a core constant an assertion
-# removes, put back; the done mark; a start at case N; batches; a start the
+# removes, put back; a Ractor an assertion leaves running, which ends the batch; the done mark; a start at case N; batches; a start the
 # runner does not take; a place it cannot keep. Then the pack: what unpack.h
 # writes from pack.c is what pack.py lays out, a second run writes nothing,
 # and a broken pack is refused.
@@ -42,7 +42,8 @@ run
 [ ! -e "$WORK/tmp/ruby-test.done" ] || fail "the run ended with no crash"
 run resume
 run resume
-RUBY_TEST_BATCH=0 run 23
+run resume
+RUBY_TEST_BATCH=0 run 24
 [ ! -e "$WORK/tmp/ruby-test.done" ] || fail "a new run kept the done mark of the last"
 RUBY_TEST_BATCH=0 run resume
 run 99

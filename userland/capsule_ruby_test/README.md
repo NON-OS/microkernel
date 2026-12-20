@@ -29,8 +29,10 @@ the libc-test runner: `RUN N NAME`, then `PASS NAME`, `FAIL NAME (WHY)` or
 `TIMEOUT NAME (WHY)` for an assertion or a file past its limit of 180 s,
 `SKIP NAME: WHY` for a case it does not run, a `CRASH
 NAME` for a case that ended the process or was stopped, `BATCH` where a
-batch of about 120 s stops, and a final `SUMMARY total ... pass ... fail
-... crash ... timeout ... skip ...`. What the tests print goes to the
+batch of about 120 s stops, or where a case left a Ractor running, which
+nothing ends from inside the interpreter (the resume starts a fresh one),
+and a final `SUMMARY total ... pass ... fail ... crash ... timeout ... skip
+...`. What the tests print goes to the
 Terminal between the records.
 
 ## Capabilities

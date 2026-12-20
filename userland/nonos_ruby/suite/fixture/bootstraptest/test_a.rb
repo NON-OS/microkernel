@@ -2,9 +2,9 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Bootstrap assertions for the runner check (check.sh): a pass, a failure,
-# a skip per reason, a timeout, two assertions at one line, one that ends the
-# runner (a crash on the resume) and one that removes a core constant.
+# Bootstrap assertions for the runner check (check.sh): a pass, a failure, a
+# skip per reason, a timeout, two at one line, one ending the runner (a crash
+# on the resume), one removing a core constant, one leaving a Ractor running.
 assert_equal 'ok', %q{ :ok }
 assert_equal '2', %q{ 1 + 2 }
 assert_equal 'ok', %q{ fork { }; :ok }
@@ -26,3 +26,4 @@ assert_equal 'ok', %q{ Dir.pwd == "/" || ENV.key?("RUBY_TEST_CHECK") ? :ng : :ok
 assert_equal '', %q{ raise SignalException, "TERM" }
 assert_equal 'last', %q{ :last }
 assert_equal 'nil', %q{ Object.__send__(:remove_const, :NilClass); nil.inspect }
+assert_equal 'ok', %q{ Ractor.new { loop { sleep 0.01 } }; :ok }
