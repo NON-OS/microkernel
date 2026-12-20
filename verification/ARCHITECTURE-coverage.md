@@ -44,12 +44,12 @@ RFC 8032 algorithm is proving the gate that admits all other code.
 The crate `nonos-bootloader/boot_proofs` runs the real `security::tpm_nv` floor
 read and raise, the floor rule and the `image_format` footer parser. Against a
 TPM scripted to the specification it proves that a new TPM starts the floor at
-1, that a counter the project undefines reads above its old floor, that any other
-read answer is no floor, that raising never lowers, and that without a floor
-Hardened and Air-Gapped refuse; `userland/tpm_enroll_proofs` runs the same files
-on swtpm. Over
-roughly 125,000 crafted image footers with adversarial region offsets and sizes,
-the parser never panics and never returns a region slice that escapes the input.
+1, that a counter the project undefines reads above its old floor, that any
+other read answer is no floor, that raising never lowers, and that without a
+floor Hardened and Air-Gapped refuse; `userland/tpm_enroll_proofs` runs the same
+files on swtpm. Over roughly 125,000 crafted image footers with adversarial
+region offsets and sizes, the parser never panics and never returns a region
+slice that escapes the input.
 Kani extends the core claims over all inputs.
 
 ### Kernel isolation and authorization
@@ -105,22 +105,20 @@ descriptor claiming a zero length rather than looping on it, and never returns
 more bindings than its fixed cap.
 
 The same pattern covers the other storage and transport drivers. The crate
-`userland/nvme_proofs` proves the NVMe command bounds and that the identify
-page parsers stay inside device-returned buffers, and runs the driver
-enable, disable and completion waits against scripted hostile controllers:
-each ends in bounded time, succeeds only on what the spec allows, and keeps
-every doorbell and ring index in range. The crate
-`userland/usb_msc_proofs` proves the USB mass-storage descriptor, CSW, and
-request parsers reject malformed device data instead of reading through it.
-The crate `userland/xhci_proofs` proves the xHCI TRB encodings match the
-specification bit for bit. The crate `userland/virtio_net_proofs` proves the
-virtio-net RX path confines every frame to its own slot: over hostile used
-ring entries the driver clamps a claimed length to the slot payload, drops
-an entry whose descriptor id names no primed slot without handing that id
-back, and hands a drained slot back to the device only after the frame has
-been copied out. The crate
-`userland/virtio_blk_proofs` proves virtio-blk requests are bounded and
-exactly framed. The crates `userland/e1000_proofs` and
-`userland/rtl8139_proofs` prove the e1000 descriptor rings behave as bounded
-state machines over hostile descriptors and that the RTL8139 ring walk stays
-confined to its buffer across wraparound.
+`userland/nvme_proofs` proves the NVMe command bounds and that the identify page
+parsers stay inside device-returned buffers, and runs the driver enable, disable
+and completion waits against scripted hostile controllers: each ends in bounded
+time, succeeds only on what the spec allows, and keeps every doorbell and ring
+index in range. The crate `userland/usb_msc_proofs` proves the USB mass-storage
+descriptor, CSW, and request parsers reject malformed device data instead of
+reading through it. The crate `userland/xhci_proofs` proves the xHCI TRB
+encodings match the specification bit for bit. The crate
+`userland/virtio_net_proofs` proves the virtio-net RX path confines every frame
+to its own slot: over hostile used ring entries the driver clamps a claimed
+length to the slot payload, drops an entry whose descriptor id names no primed
+slot without handing that id back, and hands a drained slot back to the device
+only after the frame has been copied out. The crate `userland/virtio_blk_proofs`
+proves virtio-blk requests are bounded and exactly framed. The crates
+`userland/e1000_proofs` and `userland/rtl8139_proofs` prove the e1000 descriptor
+rings behave as bounded state machines over hostile descriptors and that the
+RTL8139 ring walk stays confined to its buffer across wraparound.
