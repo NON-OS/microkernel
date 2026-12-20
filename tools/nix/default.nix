@@ -46,7 +46,7 @@ let
   lockFileList = pkgs.writeText "nonos-lock-files.txt"
     (lib.concatMapStrings (f: lib.removePrefix (toString src.root + "/") (toString f) + "\n") lockFiles);
 
-  sbom = import ./sbom.nix { inherit pkgs lib pins userland lockFiles self; };
+  sbom = import ./sbom.nix { inherit pkgs lib pins userland lockFiles self; inherit (cargo) gitTree; };
   artifacts = import ./artifacts.nix { inherit pkgs lib pins capsules userland image sbom; };
 
   # One build, configured: nonos.toml as written, and each profile with the

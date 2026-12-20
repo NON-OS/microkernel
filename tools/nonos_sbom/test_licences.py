@@ -18,7 +18,9 @@ pinned tarball: an SPDX expression as written, a licence file by name, and a
 crate that declares neither marked so, never left blank."""
 
 import io
+import os
 import tarfile
+import tempfile
 import unittest
 
 from nonos_sbom import licences
@@ -39,6 +41,13 @@ def bom(*names):
     return {"components": [
         {"type": "library", "name": n, "version": "1.0.0", "purl": f"pkg:cargo/{n}@1.0.0"} for n in names
     ] + [{"type": "framework", "name": "nixpkgs", "version": "abc"}]}
+
+
+def write(root, rel, text):
+    path = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 class LicenceTests(unittest.TestCase):
@@ -69,6 +78,38 @@ class LicenceTests(unittest.TestCase):
         c = crate("other", "1.0.0", '[package]\nname = "other"\nlicense = "MIT"\n')
         with self.assertRaises(licences.LicenceError):
             self.finish({"serde": c}, "serde")
+
+
+class GitTreeTests(unittest.TestCase):
+    """A git crate is read from its pinned tree: a licence the workspace
+    lends it counts, and a crate the tree does not hold is refused."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = self.root = self.tmp.name
+        write(root, "Cargo.toml", '[workspace]\nmembers = ["stark", "verify"]\n'
+              '[workspace.package]\nversion = "0.1.0"\nlicense = "AGPL-3.0-or-later"\n')
+        write(root, "stark/Cargo.toml", '[package]\nname = "stark"\n'
+              'version.workspace = true\nlicense.workspace = true\n')
+        write(root, "verify/Cargo.toml", '[package]\nname = "verify"\nversion = "0.2.0"\nlicense = "MIT"\n')
+        write(root, "target/stark/Cargo.toml", '[package]\nname = "stark"\nversion = "0.1.0"\nlicense = "BUILD"\n')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def finish(self, name, version):
+        b = {"components": [{"name": name, "version": version, "purl": f"pkg:cargo/{name}@{version}"}]}
+        return licences.finish(b, lambda n, v: None, {f"{name}@{version}": self.root})["components"][0]
+
+    def test_a_licence_the_workspace_lends_is_read(self):
+        self.assertEqual(self.finish("stark", "0.1.0")["licenses"], [{"expression": "AGPL-3.0-or-later"}])
+
+    def test_a_crate_with_its_own_licence_keeps_it(self):
+        self.assertEqual(self.finish("verify", "0.2.0")["licenses"], [{"expression": "MIT"}])
+
+    def test_a_version_the_tree_lacks_is_refused(self):
+        with self.assertRaises(licences.LicenceError):
+            self.finish("verify", "0.3.0")
 
 
 if __name__ == "__main__":
