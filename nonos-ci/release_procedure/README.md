@@ -23,8 +23,8 @@ The steps and the rows each serves are one table,
 (SEC-6), the fuzz triage (SEC-4), the advisories (REL-2), the seal drift
 (REL-9), the changelog (REL-3), the full gate and the soak (bench), the cut
 and the seal (owner), the floor approval and the sums of the image (REL-5),
-the recorded run (bench), the bundle of the table (REL-4) and the publish
-(owner).
+the recorded run (bench), the published assets (REL-5, read back with
+`--assets`), the bundle of the table (REL-4) and the publish (owner).
 
 Each step ends in one verdict ([`walk.py:33`](walk.py#L33 "verdict")):
 passed, failed (the tree or a tool is broken), blocked (a row is not yet
@@ -33,7 +33,7 @@ never does. A dry run goes through every step and exits 1 only on a failed
 check; a live run stops at the first failed, blocked, owner or bench step
 ([`walk.py:45`](walk.py#L45 "walk")) and goes on with `--from`. A live run
 refuses `--dev-image` and `--skip`
-([`options.py:49`](options.py#L49 "parse")).
+([`options.py:50`](options.py#L50 "parse")).
 
 A row of the table passes only by the word passed on every page that names
 it ([`table.py:53`](table.py#L53 "passed")). A finding of the ledger is high
@@ -48,9 +48,10 @@ Every command writes its whole output to a log in the run directory,
 
 ## Limits
 
-- The bench steps print their job. Only the full gate is read back, from
-  the `summary.txt` of `tools/kvm-host/gate.sh` given with `--gate-summary`;
-  a live run stops at every other bench step.
+- The bench steps print their job. Two are read back: the full gate, from
+  the `summary.txt` of `tools/kvm-host/gate.sh` given with `--gate-summary`,
+  and the published assets, from the directory given with `--assets`. A live
+  run stops at every other bench step.
 - The procedure checks the image it is given; it does not prove the image
   was built from the commit checked out.
 - S3 runs the whole of `nonos-ci/run-static-checks.sh`: 5,024 s on the

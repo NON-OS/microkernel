@@ -13,13 +13,15 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Reading back what the bench ran: the summary of the full gate (REL-8).
+"""Reading back what was run away from this host: the summary of the full
+gate (REL-8), and the assets the release workflow published (REL-5).
 
 A bench step with nothing handed back prints its job, as before. Given the
 summary.txt of tools/kvm-host/gate.sh, the step passes only when that run
 was of this very commit, finished, and every step the gate runs passed;
 a skipped or missing step is not passed."""
 
+from .shell import run, tail
 from .step import FAILED, PASSED, Result
 
 # The steps tools/kvm-host/gate.sh runs, in its order.
@@ -52,3 +54,13 @@ def gate(ctx):
         return Result(FAILED, [f"cannot read {path}: {e.strerror}"])
     bad = gate_lines(text, ctx.commit)
     return Result(FAILED, bad) if bad else Result(PASSED, [f"{path}: every gate step passed"])
+
+
+def assets(ctx):
+    """The assets of the published release, checked by
+    nonos-ci/release_verify.py as a person who downloads them checks them."""
+    where = ctx.opts.assets
+    if not where:
+        return None
+    code, out = run(ctx, "rel5-assets", ["python3", "nonos-ci/release_verify.py", where])
+    return Result(PASSED if code == 0 else FAILED, [f"exit {code}"] + tail(out, 3))
