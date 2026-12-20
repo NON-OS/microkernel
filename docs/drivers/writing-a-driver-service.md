@@ -110,7 +110,7 @@ bash nonos-ci/run-static-checks.sh
 
 These three commands, as written, were not run for this release. The flake runs the same proof crate and the same static checks in its own build.
 
-At this commit the flake run of the static checks fails. Its log names a finding outside virtio-rng: the `forbidden_import_hits` gate matches an import in the AHCI driver ([`nonos-ci/run-static-checks.sh:4816-4835`](../../nonos-ci/run-static-checks.sh#L4816-L4835 "forbidden_import_hits")). The line it matches imports `read` and `write` from `super::rw` ([`userland/capsule_driver_ahci/src/server/handlers/mod.rs:27`](../../userland/capsule_driver_ahci/src/server/handlers/mod.rs#L27 "write")). The same gate covers virtio-rng, so its crate must not `use` an item named `read`, `write`, `mmap` or `_exit` either.
+The static checks hold virtio-rng, with the other smoke capsules and drivers on one list, to an import rule: no `use` of an item named `read`, `write`, `mmap` or `_exit`, while a path such as `read::x` is allowed ([`nonos-ci/run-static-checks.sh:4816-4835`](../../nonos-ci/run-static-checks.sh#L4816-L4835 "forbidden_import_hits")). On 2026-12-20 no crate on that list breaks it.
 
 Signing needs the private seed of the publisher. The committed trust directory, `NONOS_BAKED_TRUST_DIR`, holds publisher public keys, capsule certificates and manifests and the trust-anchor policy; the seeds stay in a directory git ignores ([`nonos-mk/capsule.mk:64-72`](../../nonos-mk/capsule.mk#L64-L72 "NONOS_BAKED_TRUST_DIR")), so `nonos-mk-<slug>-sign` runs only where the seed is. [Signing and publisher keys](../userland/signing-and-publisher-keys.md) covers publisher keys.
 

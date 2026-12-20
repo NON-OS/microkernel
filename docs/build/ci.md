@@ -1,6 +1,6 @@
 # CI
 
-See what GitHub runs for a pull request, a push, a schedule and a tag, what `make check` covers on your machine, what `[skip ci]` does, and how the checks stood at this commit.
+See what GitHub runs for a pull request, a push, a schedule and a tag, what `make check` covers on your machine, what `[skip ci]` does, and how the checks stood in the run of 6 October 2026.
 
 ## On a pull request
 
@@ -86,7 +86,7 @@ Only a push to the repository may write the binary cache; a pull request reads i
 
 ## Parts
 
-- [On your machine, `[skip ci]`, and the state of the checks at this commit](ci-state.md)
+- [On your machine, `[skip ci]`, and the checks on 6 October 2026](ci-state.md)
 
 ## See also
 

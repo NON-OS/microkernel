@@ -14,7 +14,7 @@ Every check the flake builds, how to run them one at a time or all together, and
 | static checks | `static-hygiene`, `static-abi`, `static-tree`, `static-evidence` | the Python and shell checks over the whole tree (`staticChecks`, [`tools/nix/checks.nix:271-307`](../../tools/nix/checks.nix#L271-L307 "staticChecks")) |
 | drift checks | `catalogues`, `inputs`, `git-pins`, `wallpaper-pins`, `starks-pin`, `shield-vectors-pin`, `busybox-source`, `rust-src-lock`, `config` | the inputs of the flake itself held to the tree they mirror (`driftChecks`, [`tools/nix/checks.nix:456-507`](../../tools/nix/checks.nix#L456-L507 "driftChecks")) |
 
-The proof crates are every `userland/*_proofs` directory with a `Cargo.lock`, and seven more named by hand (`proofDirs`, [`tools/nix/checks.nix:22-32`](../../tools/nix/checks.nix#L22-L32 "proofDirs")). The two live [TPM](../overview/glossary-stark-proof.md#tpm) suites run on Linux only and fail when a live test was skipped (`needsTpm`, [`tools/nix/checks.nix:28-30`](../../tools/nix/checks.nix#L28-L30 "needsTpm")). A few crates are not yet clippy clean in their tests, or at all, and are listed by name; the comment beside the lists says they only shrink (`lintLib`, [`tools/nix/checks.nix:97-107`](../../tools/nix/checks.nix#L97-L107 "lintLib")).
+The proof crates are every `userland/*_proofs` directory with a `Cargo.lock`, 268 on 2026-12-20, and the 138 test lanes of `tools/nix/test-lanes.json`, which `scripts/check_test_lanes.py` writes from the manifests (`proofDirs`, [`tools/nix/checks.nix:20-24`](../../tools/nix/checks.nix#L20-L24 "proofDirs")). The two live [TPM](../overview/glossary-stark-proof.md#tpm) suites run on Linux only and fail when a live test was skipped (`needsTpm`, [`tools/nix/checks.nix:28-30`](../../tools/nix/checks.nix#L28-L30 "needsTpm")). A few crates are not yet clippy clean in their tests, or at all, and are listed by name; the comment beside the lists says they only shrink (`lintLib`, [`tools/nix/checks.nix:97-107`](../../tools/nix/checks.nix#L97-L107 "lintLib")).
 
 Count the checks for a host:
 
@@ -22,7 +22,7 @@ Count the checks for a host:
 nix eval --json .#checks.x86_64-linux --apply builtins.attrNames
 ```
 
-At this commit that gives 143 checks on x86_64-linux and on aarch64-linux, and 141 on aarch64-darwin, where the two TPM suites are left out. On x86_64-linux the 143 are 114 proof crates, 6 kernel feature sets, 6 kernel profiles, 4 static checks, 4 other cargo checks and 9 drift checks. [ci.md](ci.md) says how they stood at this commit.
+On 2026-12-20 that gives 457 checks on x86_64-linux, 443 on aarch64-linux and 440 on aarch64-darwin. On x86_64-linux the 457 are 269 checks named after a proof crate, 137 `proofs-` checks for other test crates and for proof crates built with a feature, 14 kernel profiles, 8 kernel feature sets, 5 static checks and 24 others, the 9 drift checks among them. [ci.md](ci.md) says how they stood at this commit.
 
 ### Run them
 
