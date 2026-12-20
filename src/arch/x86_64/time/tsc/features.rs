@@ -15,11 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `detect_features`: reads CPUID leaves 1, 7, 0x80000001 and 0x80000007
-//! into `TscFeatures` (TSC, RDTSCP, invariant, deadline mode, TSC_ADJUST),
-//! plus the invariant TSC query on the stored set.
+//! into `TscFeatures` (TSC, RDTSCP, invariant, deadline mode, TSC_ADJUST).
 
 use super::asm::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
-use super::state::FEATURES;
 use super::types::TscFeatures;
 
 pub fn detect_features() -> TscFeatures {
@@ -47,8 +45,4 @@ pub fn detect_features() -> TscFeatures {
         tsc_adjust: (ebx_07 & (1 << 1)) != 0,
         always_running: (edx_ext7 & (1 << 8)) != 0,
     }
-}
-
-pub fn is_invariant() -> bool {
-    FEATURES.read().invariant_tsc
 }

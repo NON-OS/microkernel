@@ -8,11 +8,6 @@ src/arch/x86_64/boot/cpu_ops/flags.rs:38 write_rflags
 src/arch/x86_64/boot/validation/cpu.rs:23 validate_cpu_features
 src/arch/x86_64/boot/validation/memory.rs:24 validate_memory
 src/arch/x86_64/boot/validation/simd_types.rs:37 highest_level
-src/arch/x86_64/cpu/msr_safe.rs:23 try_rdmsr
-src/arch/x86_64/cpu/msr_safe.rs:32 try_wrmsr
-src/arch/x86_64/cpu/thermal.rs:58 set_power_state
-src/arch/x86_64/cpu/thermal.rs:86 current_pstate
-src/arch/x86_64/cpu/tsc.rs:42 rdtsc_serialized
 src/arch/x86_64/gdt/fs_gs.rs:102 set_kernel_gs_base
 src/arch/x86_64/gdt/fs_gs.rs:110 get_kernel_gs_base
 src/arch/x86_64/gdt/fs_gs.rs:85 set_gs_base
@@ -45,7 +40,6 @@ src/arch/x86_64/time/rtc/state.rs:75 is_updating
 src/arch/x86_64/time/rtc/write.rs:86 set_unix_timestamp
 src/arch/x86_64/time/timer/hrtimer.rs:27 hrtimer_after_ns
 src/arch/x86_64/time/timer/tsc.rs:62 tsc_to_ns
-src/arch/x86_64/time/tsc/features.rs:52 is_invariant
 src/arch/x86_64/uefi/api.rs:72 get_uefi_stats
 src/arch/x86_64/uefi/constants/status.rs:101 is_success
 src/arch/x86_64/uefi/crc.rs:86 update_byte
