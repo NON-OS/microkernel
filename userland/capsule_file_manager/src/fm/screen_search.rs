@@ -31,8 +31,8 @@ use super::layout::{font, metrics, px};
 use super::recents_chip_paint::paint_chips;
 use super::recents_chips::{chips_bottom, kind_chips, KindChip};
 use super::recents_filter::keeps_kind;
-use super::recents_tally::kind_tally;
 use super::recents_group::parent_of;
+use super::recents_tally::kind_tally;
 use super::screen_list::Line;
 use super::screen_row::{empty_state, screen_row, section_label};
 use super::screen_row::{label_adv, list_row_h};
@@ -117,7 +117,7 @@ fn paint_hit(state: &State, fb: &mut PaintBuffer, (x, w): (u32, u32), i: usize, 
     let title = base_label(path);
     let row = (title.as_str(), parent_of(path), line.meta.as_str());
     let tint = if line.dir { color(Kind::Dir) } else { color(kind_of_name(path)) };
-    screen_row(fb, x, line.y, w, row, line.dir, tint, look(state, Target::Line(i)));
+    screen_row(fb, (x, line.y, w), row, line.dir, tint, look(state, Target::Line(i)));
 }
 
 /// One split of `state.hits` into the screen's line list: name hits (kinds 0

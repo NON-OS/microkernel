@@ -52,6 +52,6 @@ pub fn paint_tags(state: &State, fb: &mut PaintBuffer) {
         let title = base_label(path);
         let row = (title.as_str(), parent_of(path), line.meta.as_str());
         let lit = look(state, Target::Line(i));
-        screen_row(fb, x, line.y, w, row, line.dir, color(kind_of_name(path)), lit);
+        screen_row(fb, (x, line.y, w), row, line.dir, color(kind_of_name(path)), lit);
     }
 }
