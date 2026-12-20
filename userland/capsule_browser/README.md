@@ -115,6 +115,8 @@ not panic the capsule or leave sockets open.
 - ES modules run as classic scripts.
 - No tabs; extra windows come from the instance endpoints.
 
+[CAPABILITIES.md](CAPABILITIES.md) lists what the capsule renders and runs, and where each edge is.
+
 ## Tests
 
 `userland/capsule_browser_proofs`, `userland/capsule_browser_html_proofs` and

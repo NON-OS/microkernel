@@ -27,6 +27,11 @@ mode: no rule demands a seed, and a capsule whose rebuild drifts from
 the enrolled measurement fails by name. The cure for that failure is a
 reproducible build, never a minted key.
 
+## Parts
+
+- [Anatomy of a Capsule.mk](docs/capsule-anatomy.md): each variable a capsule declares and what the macro makes of it
+- [The two trust modes](docs/trust-modes.md): the signing flow and `NONOS_TRUST_REUSE=1`
+
 ## License
 
 AGPL-3.0, like the rest of NONOS.
