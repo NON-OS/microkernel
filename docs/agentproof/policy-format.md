@@ -1,11 +1,10 @@
 # AgentProof box policies: the `nonos-box 1` file
 
-A box policy is a short text file that says what a program run in an AgentProof box may
-write and which destinations it may connect to. `agentproof policy check` reads it, refuses
-it with the line and the reason, or says in plain words what it allows, with the
-`linux --box` word it means and the policy hash of that box. The hash is the one the `BOX REPORT` of the run
-shows, because the word is checked and hashed by `capsule_linux` code, not a copy of
-it.
+A box policy is a short text file that says what a program run in an AgentProof box may write
+and which destinations it may connect to. `agentproof policy check` reads it, refuses it with
+the line and the reason, or says in plain words what it allows, with the `linux --box` word
+it means and the policy hash of that box. The hash is the one the `BOX REPORT` of the run
+shows, because the word is checked and hashed by `capsule_linux` code, not a copy of it.
 
 ## An example
 
