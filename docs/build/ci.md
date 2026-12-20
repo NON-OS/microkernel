@@ -21,15 +21,15 @@ flowchart LR
     benchmark --> attestation
 ```
 
-`ci.yml` composes reusable workflows, and its `attestation` job fuses their reports and fails when a blocking one failed (`attestation`, `.github/workflows/ci.yml:86-91`):
+`ci.yml` composes reusable workflows, and its `attestation` job fuses their reports and fails when a blocking one failed (`attestation`, [`.github/workflows/ci.yml:148-153`](../../.github/workflows/ci.yml#L148-L153 "attestation")):
 
 | job | what it does |
 |---|---|
 | `build` | `nix build .#default` on Linux x86_64, Linux aarch64 and macOS; `make build` and `make check` inside WSL2 on Windows; `nix build` inside the devcontainer; and the `nonos-verify build` checks (`platforms`, `.github/workflows/ci-build.yml:39-49`) |
 | `build-aarch64`, `boot-aarch64` | the aarch64 kernel through `make nonos-mk-arm`, checked as a loadable ELF, then booted under QEMU with each serial log held to its expected lines (`.github/workflows/ci-build-aarch64.yml`) |
-| `trust-ledger` | `sha256sum -c MANIFEST.sha256` over the committed [trust set](../overview/glossary-stark-proof.md#trust-set) (`run`, `.github/workflows/ci.yml:41-50`) |
-| `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md) (`reproducible`, `.github/workflows/ci.yml:55-59`) |
-| `production-build` | the build a release tag runs, against the committed trust set; skipped for Dependabot (`production`, `.github/workflows/ci.yml:64-69`) |
+| `trust-ledger` | `sha256sum -c MANIFEST.sha256` over the committed [trust set](../overview/glossary-stark-proof.md#trust-set) (`run`, [`.github/workflows/ci.yml:56-65`](../../.github/workflows/ci.yml#L56-L65 "sha256sum")) |
+| `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md) (`reproducible`, [`.github/workflows/ci.yml:111-115`](../../.github/workflows/ci.yml#L111-L115 "reproducible")) |
+| `production-build` | the build a release tag runs, against the committed trust set; skipped for Dependabot (`production`, [`.github/workflows/ci.yml:120-125`](../../.github/workflows/ci.yml#L120-L125 "production")) |
 | `supply-chain` | the bill of materials and the policy checks of [sbom.md](sbom.md) |
 | `trust-chain` | `nonos-verify trust-chain`: the certificate and manifest of every embedded [capsule](../overview/glossary-boot-root-record.md#capsule) checked against the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) policy, through `nonos_capsule_sign`, as the kernel checks it at spawn (`nonos_capsule_sign`, `.github/workflows/ci-trust-chain.yml:3-6`) |
 | `adversarial` | `nonos-verify adversarial`: a valid signed capsule tampered with in many ways, each of which must be refused (`adversarial`, `.github/workflows/ci-adversarial.yml:3-7`) |
@@ -37,15 +37,15 @@ flowchart LR
 
 ### verify
 
-`verify.yml` runs `nix flake check -L --keep-going` on Linux and on macOS, one `matrix` entry each, so every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both (`.github/workflows/verify.yml:39-60`). Beside it run the checkers that pin their own toolchains:
+`verify.yml` runs `nix flake check -L --keep-going` on macOS ([`verify.yml:43-58`](../../.github/workflows/verify.yml#L43-L58 "macos-latest")). On Linux one job ran past 240 minutes, so there `flake-eval` evaluates the checks once and eight `flake-build` shards build them round robin ([`verify.yml:60-107`](../../.github/workflows/verify.yml#L60-L107 "SHARDS")). Every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both. Beside it run the checkers that pin their own toolchains:
 
 | job | what it checks |
 |---|---|
-| `kani` | Kani 0.67.0 over `userland/fs_proofs` (`kani`, `.github/workflows/verify.yml:62-72`) |
-| `verus` | the capability theorems in `verification/verus` (`verus`, `.github/workflows/verify.yml:74-92`) |
-| `proof-crates-kani` | Kani over fifteen proof crates, the trailer parser and the loader [rollback floor](../overview/glossary-peer-list.md#rollback-floor) (`crate`, `.github/workflows/verify.yml:94-122`) |
-| `lean` | the Lean specification theorems (`lean`, `.github/workflows/verify.yml:124-149`) |
-| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems (`extraction`, `.github/workflows/verify.yml:151-194`) |
+| `kani` | Kani 0.67.0 over `userland/fs_proofs` (`kani`, [`.github/workflows/verify.yml:109-119`](../../.github/workflows/verify.yml#L109-L119 "kani")) |
+| `verus` | the capability theorems in `verification/verus` (`verus`, [`.github/workflows/verify.yml:121-139`](../../.github/workflows/verify.yml#L121-L139 "verus")) |
+| `proof-crates-kani` | Kani over twenty userland crates, the trailer parser and the loader [rollback floor](../overview/glossary-peer-list.md#rollback-floor), one job per crate (`crate`, [`.github/workflows/verify.yml:141-203`](../../.github/workflows/verify.yml#L141-L203 "crate")) |
+| `lean` | the Lean specification theorems (`lean`, [`.github/workflows/verify.yml:205-230`](../../.github/workflows/verify.yml#L205-L230 "lean")) |
+| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems (`extraction`, [`.github/workflows/verify.yml:232-292`](../../.github/workflows/verify.yml#L232-L292 "extraction")) |
 
 ### ci-boot-smoke
 
@@ -55,7 +55,7 @@ The scratch keys leave the market operator key the one in the tree (`NONOS_SCRAT
 
 ### lean
 
-`lean.yml` builds the Lean 4 specification in `verification/lean` and fails when a profiled theorem depends on `sorryAx` (`sorryAx`, `.github/workflows/lean.yml:49-60`).
+`lean.yml` builds the Lean 4 specification in `verification/lean` and fails when a profiled theorem depends on `sorryAx` (`sorryAx`, [`.github/workflows/lean.yml:11-12`](../../.github/workflows/lean.yml#L11-L12 "sorryAx")), since the axiom profile may name only `propext`, `Classical.choice` and `Quot.sound` ([`.github/workflows/lean.yml:52-63`](../../.github/workflows/lean.yml#L52-L63 "propext")).
 
 ## On a push, a schedule or a tag
 
@@ -72,7 +72,7 @@ that is `tools/nonos-proofs-all`, the same steps as `ci-proofs-all.yml`.
 | `nightly` | daily, 06:00 UTC | build, trust chain, adversarial, supply chain, evidence, the QEMU runtime checks, the reproducibility comparison and every proof crate (`ci-proofs-all`) (`cron`, `.github/workflows/nightly.yml:7-10`) |
 | `ci-boot-matrix` | daily, 06:00 UTC | boots every cell of the machine matrix; its header says it is not a merge check and that the [SMP](../overview/glossary-rollback-index.md#smp) cells are known to fail (`schedule`, `.github/workflows/ci-boot-matrix.yml:3-14`) |
 | `ci-recon-lab` | daily, 05:40 UTC, or by hand | seals the `recon-lab` profile, serves a page on the runner at 127.0.0.1:18082 and boots it; the lab run of the recon probe must reach that server through the QEMU host address 10.0.2.2 and print a 200 on the serial line. Not a merge check (`on`, `.github/workflows/ci-recon-lab.yml:1-18`) |
-| `fuzz` | daily, 01:00 UTC | 30 minutes per fuzz target over the parsers of untrusted input; a crash fails the run and keeps its input (`cron`, `.github/workflows/fuzz.yml:3-12`) |
+| `fuzz` | daily, 01:00 UTC | 30 minutes per fuzz target over the parsers of untrusted input; a crash fails the run and keeps its input (`cron`, [`.github/workflows/fuzz.yml:3-13`](../../.github/workflows/fuzz.yml#L3-L13 "cron")) |
 | `benchmark` | daily, 06:30 UTC | the benchmark suite (`cron`, `.github/workflows/benchmark.yml:27`) |
 | `starks-bump` | daily, 05:17 UTC | moves the `starks` input to STARKs main, syncs every lock, runs `nix flake check` and opens a pull request; it never merges (`cron`, `.github/workflows/starks-bump.yml:3-14`) |
 | `release` | a tag `v*` | every blocking module in production mode, the release bundle, one attestation, then a pre-release with signed build provenance (`tags`, `.github/workflows/release.yml:9-14`) |

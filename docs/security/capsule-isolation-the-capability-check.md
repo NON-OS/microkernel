@@ -5,9 +5,9 @@ Part of [Capsule isolation](capsule-isolation.md).
 ## The capability check on every NONOS system call
 
 A capsule authority is a [capability
-word](../overview/glossary-boot-root-record.md#capability-word): a 64-bit mask in which 44 bits
+word](../overview/glossary-boot-root-record.md#capability-word): a 64-bit mask in which 52 bits
 are defined, one per entry of the `capability_table!` list that defines
-`Capability` (`src/capabilities/types/defs.rs:19-83`). A compile-time check over
+`Capability` ([`src/capabilities/types/defs.rs:18-102`](../../src/capabilities/types/defs.rs#L18-L102 "capability_table")). A compile-time check over
 `Capability::all` refuses a build in which two capabilities share a bit or one
 takes more than one ([`src/capabilities/types/guard.rs:22-33`](../../src/capabilities/types/guard.rs#L22-L33 "_")). The published
 list is [abi/caps.toml](../../abi/caps.toml), and [ABI

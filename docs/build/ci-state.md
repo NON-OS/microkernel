@@ -16,7 +16,7 @@ git log -300 --format=%s | grep -c '\[skip ci\]'
 
 On this release history the command prints 300: every one of the latest 300 commits carries it, so by the GitHub rule no push workflow ran on them. For those commits the record of the checks is a local run of the flake checks, and the run below is that record for this commit.
 
-`cut-release` refuses to tag a commit only when one of its completed check runs ended other than success, skipped or neutral. A commit on which no workflow ran has no such run, so it passes that test (`verdict`, `.github/workflows/cut-release.yml:40-54`).
+`cut-release` refuses to tag a commit when one of its check runs, other than those of its own run, has not finished or ended other than success, skipped or neutral. A commit on which no workflow ran has no check runs, so it passes that test ([`.github/workflows/cut-release.yml:71-83`](../../.github/workflows/cut-release.yml#L71-L83 "skipped")).
 
 ## State of the checks on 6 October 2026
 

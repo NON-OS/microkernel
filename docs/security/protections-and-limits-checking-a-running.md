@@ -24,10 +24,11 @@ domain`, and for `enforcing=1` and `unconfined grants=0` on the last `[IOMMU]
 A device found at boot that no driver claimed still reaches all memory through
 the identity domain, whatever these lines say.
 
-Capability refusals are not visible anywhere in this release. The `[CAP-DENY]`
-lines go through the kernel structured `log`, and nothing in the kernel calls
-its `init` (`src/log/manager/api.rs:29-56`), so they are dropped;
-[Logging](../kernel/logging.md) explains.
+Refusals at the system-call gate do not reach the console on most images. Its
+`[CAP-DENY]` lines go through the kernel structured `log`, which keeps them in
+its RAM ring ([`src/log/manager/state.rs:80-86`](../../src/log/manager/state.rs#L80-L86 "ram_buffer")) and echoes them to the serial console only on
+attack-suite and serial-debug images ([`src/log/manager/lifecycle.rs:24-33`](../../src/log/manager/lifecycle.rs#L24-L33 "SerialBackend")), so on other images
+`log` does not show them; [Logging](../kernel/logging.md) explains.
 
 The Security page in Settings shows whether the TPM gave a machine key in this
 boot state. See [Device secrets and keys](device-secrets-and-keys.md).

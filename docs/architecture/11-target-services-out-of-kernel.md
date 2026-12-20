@@ -12,7 +12,7 @@ Who uses it, at `551bbd34`:
 |---|---|---|---|
 | nvme, ahci, virtio_blk, usb_msc (`src/hardware/*_capsule/client`) | The block layer, for example `src/hardware/block_device/rows/nvme.rs:32-35` | Live | **storage**, with the block layer |
 | crypto (`src/security/crypto_capsule/client`) | The crypto system calls, which forward hash, AEAD, HMAC, HKDF and X25519 (`src/security/crypto_capsule/client/transport.rs:27`) | Live | Deleted: capsules call the crypto capsule directly |
-| entropy (`src/security/entropy_capsule/client`, `fast.rs`) | `CryptoRandom` (`src/syscall/dispatch/crypto/random.rs:40`) | Live | Deleted: the RNG of the kernel serves `KRND`; capsules that need more ask the entropy capsule |
+| entropy (`src/security/entropy_capsule/client`, `fast.rs`) | `CryptoRandom` ([`src/syscall/dispatch/crypto/random.rs:27-40`](../../src/syscall/dispatch/crypto/random.rs#L27-L40 "CryptoRandom")) | Live | Deleted: the RNG of the kernel serves `KRND`; capsules that need more ask the entropy capsule |
 | keyring (`src/security/keyring_capsule/client`) | The data volume (`src/fs/blockfs_volume/mount_volume.rs:27`) | Live | **volume** |
 | market (`src/security/market_capsule/client`) | the Linux jobs of Init (`src/userspace/init/linux_jobs/vouched.rs:24`, `src/userspace/init/linux_jobs/box_of.rs:30`) | Live | **init**, which is then a userland client of the market capsule like any other |
 | e1000, xhci, hda, ps2_kbd, rtl8139, rtl8169, virtio_net, virtio_rng | none | Dead | Deleted |
