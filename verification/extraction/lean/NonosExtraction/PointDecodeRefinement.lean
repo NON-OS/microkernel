@@ -23,8 +23,8 @@ on the same extracted body. The sign and parity tail is proved once over
 the candidate x (`tail_spec`) and used for both the first root and the
 root times sqrt(-1).
 
-What this does not say: that every encoding of a curve point is accepted,
-which needs the square root to exist whenever x^2 = u/v has a solution.
+That every canonical encoding of a curve point is accepted is
+`ge_unpack_complete` in PointDecodeCompleteRefinement.lean.
 -/
 import NonosExtraction.PointUnpackRefinement
 import NonosExtraction.FieldSerializeRefinement
