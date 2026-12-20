@@ -51,7 +51,7 @@ pub use cpuid_ops::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
 pub use delay::{delay_ms, delay_ns, delay_precise_ns, delay_us};
 pub use elapsed::{elapsed_ms, elapsed_ns};
 pub use error::{TscError, TscResult};
-pub use features::{detect_features, is_invariant};
+pub use features::detect_features;
 pub use globals::{
     CALIBRATED, CALIBRATION, FEATURES, INITIALIZED, PER_CPU_TSC, STATS_RDTSCP_CALLS,
     STATS_RDTSC_CALLS,

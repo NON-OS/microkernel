@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Time stamp counter reads: `rdtsc`, `rdtsc_serialized` behind an
-//! `lfence`, and `rdtscp` with the `IA32_TSC_AUX` value.
+//! Time stamp counter reads: `rdtsc`, and `rdtscp` with the
+//! `IA32_TSC_AUX` value.
 
 use core::arch::asm;
 
@@ -32,25 +32,6 @@ pub fn rdtsc() -> u64 {
             out("eax") low,
             out("edx") high,
             options(nomem, nostack, preserves_flags)
-        );
-    }
-
-    ((high as u64) << 32) | (low as u64)
-}
-
-#[inline]
-pub fn rdtsc_serialized() -> u64 {
-    let low: u32;
-    let high: u32;
-
-    // SAFETY: as rdtsc, after an LFENCE that only orders it behind earlier instructions.
-    unsafe {
-        asm!(
-            "lfence",
-            "rdtsc",
-            out("eax") low,
-            out("edx") high,
-            options(nomem, nostack)
         );
     }
 

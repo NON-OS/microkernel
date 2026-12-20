@@ -49,7 +49,6 @@ mod identification_detect;
 mod identification_types;
 pub mod msr;
 mod msr_core;
-mod msr_safe;
 pub mod msr_stats;
 pub mod per_cpu;
 pub mod state;
@@ -86,7 +85,7 @@ pub use frequency_pit::calibrate_tsc_with_pit;
 pub use frequency_report::report_ap_tsc_rate;
 pub(crate) use hybrid_read::own_core_kind;
 pub use identification::CpuId;
-pub use msr::{rdmsr, try_rdmsr, try_wrmsr, wrmsr};
+pub use msr::{rdmsr, wrmsr};
 pub use msr_stats::{increment_reads, increment_writes};
 pub use per_cpu::{PerCpuData, MAX_CPUS};
 pub use state::CpuStats;
@@ -94,8 +93,8 @@ pub use state_features::detect_features;
 pub use state_globals::{
     AP_DATA, BSP_DATA, CACHE_INFO, CPU_COUNT, CPU_FEATURES, CPU_ID, INITIALIZED, TOPOLOGY,
 };
-pub use thermal::{current_pstate, set_power_state, temperature, tj_max, PowerState};
+pub use thermal::{temperature, tj_max, PowerState};
 pub use topology::CpuTopology;
 pub use topology_leaf0b::detect_leaf_0b;
-pub use tsc::{rdtsc, rdtsc_serialized, rdtscp};
+pub use tsc::{rdtsc, rdtscp};
 pub use vendor::CpuVendor;

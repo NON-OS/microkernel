@@ -14,18 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! CPU thermal and P-state control through MSRs: `temperature` from the
-//! thermal status readout below Tj max, `tj_max`, `set_power_state` writing
-//! the turbo bit and `IA32_PERF_CTL`, and `current_pstate`.
+//! CPU thermal readout through MSRs: `temperature` from the thermal status
+//! readout below Tj max, and `tj_max`.
 
 use super::error::CpuError;
-use super::msr::{rdmsr, wrmsr};
+use super::msr::rdmsr;
 
 const MSR_THERM_STATUS: u32 = 0x19C;
 const MSR_TEMPERATURE_TARGET: u32 = 0x1A2;
-const MSR_MISC_ENABLE: u32 = 0x1A0;
-const MSR_PERF_CTL: u32 = 0x199;
-const MSR_PERF_STATUS: u32 = 0x198;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -53,37 +49,4 @@ pub fn temperature() -> Result<i32, CpuError> {
 pub fn tj_max() -> u8 {
     let temp_target = rdmsr(MSR_TEMPERATURE_TARGET);
     ((temp_target >> 16) & 0xFF) as u8
-}
-
-pub fn set_power_state(state: PowerState) -> Result<(), CpuError> {
-    let misc_enable = rdmsr(MSR_MISC_ENABLE);
-
-    // SAFETY: IA32_MISC_ENABLE bit 38 (turbo off) and IA32_PERF_CTL pick a
-    // performance state; neither touches paging, segments or memory types,
-    // and both exist where this CPU reported thermal and P-state support.
-    unsafe {
-        match state {
-            PowerState::Performance => {
-                wrmsr(MSR_MISC_ENABLE, misc_enable & !(1 << 38));
-                wrmsr(MSR_PERF_CTL, 0);
-            }
-            PowerState::Balanced => {
-                wrmsr(MSR_PERF_CTL, 0x400);
-            }
-            PowerState::PowerSave => {
-                wrmsr(MSR_MISC_ENABLE, misc_enable | (1 << 38));
-                wrmsr(MSR_PERF_CTL, 0x800);
-            }
-            PowerState::Minimal => {
-                wrmsr(MSR_PERF_CTL, 0xF00);
-            }
-        }
-    }
-
-    Ok(())
-}
-
-pub fn current_pstate() -> u8 {
-    let status = rdmsr(MSR_PERF_STATUS);
-    ((status >> 8) & 0xFF) as u8
 }
