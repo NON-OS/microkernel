@@ -68,6 +68,8 @@ mod htp_date_tests;
 #[cfg(test)]
 mod htp_tests;
 #[cfg(test)]
+mod ipv4_build_tests;
+#[cfg(test)]
 mod ipv4_parse_tests;
 #[cfg(test)]
 mod ipv4_source_tests;
