@@ -1,9 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Mounts the IPv4 receive side of net.ip: the checksum, the address rules
-//! and the header parser, each from its own file, as siblings so the
-//! `super::` paths of the parser resolve. The header builder stays out: the
-//! egress path is held by its own tests, not by what a peer may send.
+//! Mounts the IPv4 header code of net.ip: the checksum, the address rules,
+//! the parser and the builder, each from its own file, as siblings so their
+//! `super::` paths resolve.
 
 #[path = "../../capsule_net_ip/src/ipv4/checksum.rs"]
 pub mod checksum;
@@ -17,3 +16,6 @@ pub mod header;
 
 #[path = "../../capsule_net_ip/src/ipv4/parse.rs"]
 pub mod parse;
+
+#[path = "../../capsule_net_ip/src/ipv4/build.rs"]
+pub mod build;

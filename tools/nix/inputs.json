@@ -10838,6 +10838,7 @@
    "userland/capsule_net_ip/src/icmp/parse.rs",
    "userland/capsule_net_ip/src/icmp/types.rs",
    "userland/capsule_net_ip/src/ipv4/addr.rs",
+   "userland/capsule_net_ip/src/ipv4/build.rs",
    "userland/capsule_net_ip/src/ipv4/checksum.rs",
    "userland/capsule_net_ip/src/ipv4/header.rs",
    "userland/capsule_net_ip/src/ipv4/parse.rs",
