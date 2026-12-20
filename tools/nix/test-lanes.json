@@ -73,6 +73,7 @@
  "userland/nonos_eth_proof": "",
  "userland/nonos_eth_rpc": "",
  "userland/nonos_eventlog": "",
+ "userland/nonos_foreign_fs": "",
  "userland/nonos_gfx_serve": "",
  "userland/nonos_gguf": "",
  "userland/nonos_git": "",
