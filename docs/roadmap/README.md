@@ -9,7 +9,7 @@ wallet, chat, media, installer and self-update, and its own Tor and Nym
 clients, through which every application reaches the internet. Linux
 programs run unmodified in a box with no rights. NØNOS applications are
 built on the machine and published to the Agora, where they install
-through the same six gates as Linux packages.
+through the same 11 gates as Linux packages.
 
 As a machine for AI, one prompt lets local agents write, compile, test and
 ship software in any language on a machine the person owns, on the CPU,

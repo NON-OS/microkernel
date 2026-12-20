@@ -118,7 +118,7 @@ desktop.
 ## NØNOS applications and the Agora
 
 Exists: `nonos dev new`, `grant` and `confirm` (row A4.1-3); the store
-window with NØNOS, Linux and Community tabs and six install gates per
+window with NØNOS, Linux and Community tabs and 11 install gates per
 listing; `market`, `market_proto`, `marketplace_abi` and the payment
 capsules.
 
@@ -127,7 +127,7 @@ How publishing works: a developer writes an application,
 root key of the developer, the local prover makes its proof, and
 `nonos dev publish` lists it in the Agora with its capabilities in words,
 its receipt chain and its price. Another machine installs it only through
-the six gates, and it runs with only what the person grants.
+the 11 gates, and it runs with only what the person grants.
 
 Missing: native compilers ([runtimes.md](runtimes.md)); build on the
 machine; developer root, local prover, install, open and publish to a
@@ -135,7 +135,7 @@ second machine; community review and reports; paid install; the SDK and
 its documentation.
 
 Done when: an application built on one machine is published, installed
-on a second through all six gates, paid for on a local mainnet fork, and
+on a second through all 11 gates, paid for on a local mainnet fork, and
 its receipt checked.
 
 ## Installer and self-update
