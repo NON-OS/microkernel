@@ -74,7 +74,10 @@ fn choose_change(c: &mut Context) {
     c.lock.choose = Some(Choose::new(Purpose::Change));
 }
 
-const STATES: [(&str, fn(&mut Context)); 7] = [
+/// A frame name and the state it is drawn in.
+type Drawn = (&'static str, fn(&mut Context));
+
+const STATES: [Drawn; 7] = [
     ("lock_01_locked", locked),
     ("lock_02_typing", typing),
     ("lock_03_checking", checking),
