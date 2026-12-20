@@ -325,6 +325,10 @@
       "target": "scsi_probe"
     },
     {
+      "crate": "userland/hid_decode",
+      "target": "hid_report"
+    },
+    {
       "crate": "userland/fdt_proofs",
       "target": "fdt",
       "seed": true
