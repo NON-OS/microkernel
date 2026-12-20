@@ -34,6 +34,8 @@ mod protocol;
 mod regs;
 mod server;
 mod setup;
+#[cfg(feature = "throughput")]
+mod throughput;
 
 use alloc::vec::Vec;
 
@@ -69,5 +71,7 @@ pub unsafe extern "C" fn _start() -> ! {
         Err(code) => mk_exit(exit_code::exit_code(code, last)),
     };
 
+    #[cfg(feature = "throughput")]
+    throughput::run(&mut driver);
     server::run(&mut driver);
 }

@@ -27,8 +27,9 @@
 pub const RUN_BYTES: u64 = 1 << 30;
 
 /// The longest a run takes, in milliseconds. Requests that come in meanwhile
-/// wait in the inbox, and the kernel gives up on its first after
-/// KERNEL_WAIT_MS (35 s), so a slow drive stops early and says how far it got.
+/// wait in the inbox, and the kernel gives up on a capsule reply after 35 s
+/// (SLOW_BUDGET_MS, src/services/lifecycle/reply_wait.rs), so a slow drive
+/// stops early and says how far it got. The AHCI driver runs the same plan.
 pub const RUN_MS: u64 = 20_000;
 
 /// The commands of a run: `commands` of `sectors` each, back to back from

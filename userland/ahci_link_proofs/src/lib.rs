@@ -71,5 +71,10 @@ mod sig_tests;
 mod span_tests;
 #[cfg(test)]
 mod tests;
+/// What a throughput run of the driver reads: the plan of the NVMe driver.
+#[path = "../../capsule_driver_nvme/src/throughput/plan.rs"]
+pub mod throughput_plan;
+#[cfg(test)]
+mod throughput_tests;
 #[cfg(test)]
 mod window_tests;

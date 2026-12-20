@@ -1083,6 +1083,7 @@
    "src/hardware/inventory/vmd.rs",
    "userland/ahci_link_proofs",
    "userland/capsule_driver_ahci/src",
+   "userland/capsule_driver_nvme/src/throughput/plan.rs",
    "userland/libc/src/bringup/policy.rs",
    "userland/libc/src/broker/dma_order.rs",
    "userland/libc/src/broker/mmio_access.rs"
@@ -3096,6 +3097,7 @@
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "userland/capsule_driver_ahci",
+   "userland/capsule_driver_nvme/src/throughput/plan.rs",
    "userland/libc"
   ],
   "md": [],
