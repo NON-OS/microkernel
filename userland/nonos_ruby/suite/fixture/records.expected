@@ -38,19 +38,22 @@ RUN 20 bootstraptest/test_a.rb@27
 PASS bootstraptest/test_a.rb@27
 RUN 21 bootstraptest/test_a.rb@28
 PASS bootstraptest/test_a.rb@28
-RUN 22 test/ruby/test_b.rb
+RUN 22 bootstraptest/test_a.rb@29
+PASS bootstraptest/test_a.rb@29
+BATCH stops before 23 test/ruby/test_b.rb: run ruby-test resume
+RUN 23 test/ruby/test_b.rb
 FAIL test/ruby/test_b.rb (1 of 4 tests failed, first TestRunnerCheckB#test_fail: <3> expected but was)
-RUN 23 test/ruby/test_c.rb
+RUN 24 test/ruby/test_c.rb
 PASS test/ruby/test_c.rb (1 passed, 1 skipped)
-RUN 24 test/ruby/test_d.rb
+RUN 25 test/ruby/test_d.rb
 TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
-SUMMARY total 25 pass 16 fail 2 crash 1 timeout 2 skip 4
+SUMMARY total 26 pass 17 fail 2 crash 1 timeout 2 skip 4
 SUMMARY already complete in this boot
-RUN 23 test/ruby/test_c.rb
+RUN 24 test/ruby/test_c.rb
 PASS test/ruby/test_c.rb (1 passed, 1 skipped)
-BATCH stops before 24 test/ruby/test_d.rb: run ruby-test resume
-RUN 24 test/ruby/test_d.rb
+BATCH stops before 25 test/ruby/test_d.rb: run ruby-test resume
+RUN 25 test/ruby/test_d.rb
 TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
-SUMMARY total 25 pass 1 fail 0 crash 0 timeout 1 skip 0
-ruby-test: usage: ruby-test [resume | N], N from 0 to 25
+SUMMARY total 26 pass 1 fail 0 crash 0 timeout 1 skip 0
+ruby-test: usage: ruby-test [resume | N], N from 0 to 26
 ruby-test: the place of the run cannot be kept in RUBY_TEST_ROOT (Errno::ENOTDIR)
