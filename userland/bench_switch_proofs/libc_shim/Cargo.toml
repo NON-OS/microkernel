@@ -1,0 +1,16 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Stands in for nonos_libc under the included switch probe: notifications
+# as host condition variables in a slot table, the worker seat as a host
+# thread, and switches a test turns to make a call fail.
+[package]
+name = "bench_switch_proofs_libc_shim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "nonos_libc"
+path = "src/lib.rs"

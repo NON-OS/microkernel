@@ -20,9 +20,10 @@ use nonos_bench_core::{measure, Overhead, Summary};
 
 use super::format::{heading, row};
 use super::ipc::Peer;
-use super::probe_list::{IPC_NOTE, PROBES};
+use super::probe_list::{IPC_NOTE, PROBES, SWITCH_NOTE};
 use super::probes::{fire, CALIBRATION, IPC_SAMPLES, SAMPLES};
 use super::run_lines::{blank_line, note};
+use super::switch::switch;
 use crate::command::output::Output;
 
 pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
@@ -56,8 +57,16 @@ pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
         }
         None => out.writeln(b"ipc        peer not registered, nothing measured"),
     }
+    match switch(&mut buf, overhead) {
+        Ok(s) => row(out, b"switch", &s),
+        Err(why) => {
+            let line = [b"switch     ".as_slice(), why.as_bytes(), b", nothing measured"].concat();
+            out.writeln(&line);
+        }
+    }
     for p in PROBES.iter() {
         note(out, p);
     }
     note(out, &IPC_NOTE);
+    note(out, &SWITCH_NOTE);
 }

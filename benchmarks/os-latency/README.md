@@ -28,7 +28,7 @@ The probes, side by side:
 | Row | NONOS probe | Linux probe |
 |---|---|---|
 | O-K3 | `mk_getpid` ([`probes.rs:43`](../../userland/capsule_terminal/src/command/builtin/bench/probes.rs#L43 "mk_getpid")) | `syscall(SYS_getppid)`, no vDSO, no libc cache ([`linux_lat.c:83`](linux_lat.c#L83 "SYS_getppid")) |
-| O-K4 | call and reply to a peer capsule ([`run.rs:54`](../../userland/capsule_terminal/src/command/builtin/bench/run.rs#L54 "ping")) | one byte out and back through two pipes to a child ([`linux_lat.c:90`](linux_lat.c#L90 "probe_pipe")) |
+| O-K4 | call and reply to a peer capsule ([`run.rs:55`](../../userland/capsule_terminal/src/command/builtin/bench/run.rs#L55 "ping")) | one byte out and back through two pipes to a child ([`linux_lat.c:90`](linux_lat.c#L90 "probe_pipe")) |
 | O-K5 | two-thread ping-pong, specified below; not in the tree yet | two threads on one CPU handing a futex word back and forth, sample halved ([`linux_lat.c:142`](linux_lat.c#L142 "probe_switch")) |
 
 `reduce.py` reads the Linux lines and the NONOS table and, per row and

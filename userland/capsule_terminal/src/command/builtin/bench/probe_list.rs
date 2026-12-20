@@ -39,3 +39,10 @@ pub const IPC_NOTE: Probe = Probe {
     name: b"ipc",
     what: b"call and reply through another capsule, the cost every service pays",
 };
+
+/// The switch is measured apart too: it needs a second thread and two
+/// notifications, and its round is halved (switch.rs).
+pub const SWITCH_NOTE: Probe = Probe {
+    name: b"switch",
+    what: b"one thread to another of this process, half a ping-pong round; one CPU only when booted with one",
+};
