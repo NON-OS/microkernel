@@ -22,6 +22,7 @@ every attack each printed.
   tools/nonos-selftest --only capsule  one boot (capsule, attest, linux)
   tools/nonos-selftest --iommu         the capsule boot behind a vIOMMU
   tools/nonos-selftest --dry-run       print the commands, run nothing
+  tools/nonos-selftest --replay DIR    each boot writes DIR/<boot>.log, no build or boot
 
 The logs and the report are under --out (target/selftest): capsule.log,
 attest.log, linux.log, report.txt and report.json. Exit 0 when every boot ran
@@ -32,7 +33,7 @@ import argparse
 import os
 import sys
 
-from . import boots, build, check, guard, run
+from . import boots, build, check, guard, replay, run
 
 
 def main(argv=None):
@@ -46,6 +47,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=3600, help="seconds each boot may take")
     ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each build may take: the selftest image's, the linux lane's")
     ap.add_argument("--dry-run", action="store_true", help="print the commands and run nothing")
+    ap.add_argument("--replay", metavar="DIR", help="replay DIR/<boot>.log as each serial log (replay.py)")
     a = ap.parse_args(argv)
     if a.timeout <= 0 or a.build_timeout <= 0:
         ap.error("timeouts are seconds, more than 0")
@@ -53,7 +55,10 @@ def main(argv=None):
         ap.error("run from the repository root")
     root = os.getcwd()
     plan = boots.plan(a.only, root, a.out, a.iommu)
-    if why := guard.refusal(plan, root, not a.no_build):
+    if a.replay:
+        # Nothing makes, signs or boots: the guard has nothing to hold.
+        plan, a.no_build = [replay.boot(b, a.replay) for b in plan], True
+    elif why := guard.refusal(plan, root, not a.no_build):
         print(f"selftest: refused: {why}", file=sys.stderr)
         return 2
     results = []
