@@ -103,6 +103,8 @@ mod tcp_rtt_tests;
 #[cfg(test)]
 mod tcp_tests;
 #[cfg(test)]
+mod tcp_window_tests;
+#[cfg(test)]
 mod udp_bind_tests;
 #[cfg(test)]
 mod udp_tests;
