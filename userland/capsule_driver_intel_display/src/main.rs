@@ -21,14 +21,15 @@ extern crate alloc;
 
 mod bar;
 mod clock;
+mod consent;
 mod discover;
 mod dma_pair;
 mod error;
 mod frames;
 mod frames_drop;
 mod gone;
-mod lend;
 mod handles;
+mod lend;
 mod senders;
 mod serve;
 mod setup;

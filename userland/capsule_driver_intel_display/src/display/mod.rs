@@ -23,6 +23,7 @@ mod brightness_ops;
 mod brightness_source;
 mod brightness_wire;
 mod caps_poll;
+mod consent;
 mod copy;
 mod cursor;
 mod ddc_bus;
@@ -59,6 +60,7 @@ mod wire;
 
 pub use brightness::Brightness;
 pub use brightness_wire::{answer as brightness_answer, Rights, MAX_REPLY as BRIGHTNESS_REPLY};
+pub use consent::Consent;
 pub use copy::copy;
 pub use direct::{Direct, Shown};
 pub use frames::{Frames, Lent};

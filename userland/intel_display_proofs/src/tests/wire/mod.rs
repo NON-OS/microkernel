@@ -16,6 +16,7 @@
 
 //! What the capsule says and does on the display wire.
 
+mod consent_tests;
 mod cursor_wire_tests;
 mod held_tests;
 mod share_rig;
