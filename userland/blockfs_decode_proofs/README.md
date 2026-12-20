@@ -1,0 +1,29 @@
+# blockfs_decode_proofs
+
+Host proofs for the BlockFS superblock and node decoders, the code that reads disk bytes into a mount ([`deserialize.rs:25`](../../src/fs/blockfs/deserialize.rs#L25 "deserialize"), [`deserialize_node.rs:27`](../../src/fs/blockfs/deserialize_node.rs#L27 "deserialize_node")). Their encoders, constants and byte helpers are mounted by `#[path]` as shipped ([`mod.rs:20`](src/fs/blockfs/mod.rs#L20 "constants.rs")). Two parts are stand-ins: the error type, with the one variant the decoders return ([`error.rs:23`](src/fs/blockfs/error.rs#L23 "InvalidSuperblock")), and the hash the mounted digest calls ([`digest.rs:19`](../../src/fs/blockfs/digest.rs#L19 "digest")), which here is the BLAKE3 of the `blake3` crate ([`hash.rs:21`](src/crypto/hash.rs#L21 "blake3_hash")). No other crate depends on it.
+
+## What it proves
+
+| Property | Superblock | Node |
+|---|---|---|
+| A record the encoder wrote reads back, with its digest | [`superblock.rs:42`](src/tests/superblock.rs#L42 "a_written_superblock_reads_back_with_its_digest") | [`node.rs:45`](src/tests/node.rs#L45 "a_written_node_reads_back_with_its_digest") |
+| Every prefix shorter than the record is refused | [`superblock.rs:52`](src/tests/superblock.rs#L52 "every_short_block_is_refused") | [`node.rs:53`](src/tests/node.rs#L53 "every_short_node_is_refused") |
+| A change to any byte of the record is refused | [`superblock.rs:60`](src/tests/superblock.rs#L60 "every_changed_byte_the_digest_covers_is_refused") | [`node.rs:61`](src/tests/node.rs#L61 "every_changed_byte_the_digest_covers_is_refused") |
+| Bytes after the record in the block are not read | [`superblock.rs:70`](src/tests/superblock.rs#L70 "bytes_past_the_superblock_are_not_read") | [`node.rs:71`](src/tests/node.rs#L71 "bytes_past_the_node_are_not_read") |
+| Another magic or version is refused with a digest that matches it | [`superblock.rs:78`](src/tests/superblock.rs#L78 "another_magic_or_version_is_refused_with_a_matching_digest") | [`node.rs:79`](src/tests/node.rs#L79 "another_magic_or_version_is_refused_with_a_matching_digest") |
+| Random bytes of every length up to two blocks are refused, with no panic | [`superblock.rs:90`](src/tests/superblock.rs#L90 "random_bytes_of_any_length_are_refused_without_a_panic") | [`node.rs:91`](src/tests/node.rs#L91 "random_bytes_of_any_length_are_refused_without_a_panic") |
+
+The layout the decoders rely on is held beside them: each record fits a plain block with its digest last ([`layout.rs:30`](src/tests/layout.rs#L30 "each_record_fits_a_plain_block_with_its_digest_last")), nothing is allocated inside the header ring ([`layout.rs:37`](src/tests/layout.rs#L37 "nothing_is_allocated_inside_the_header_ring")), the mode type bits stay apart from the permission bits ([`layout.rs:42`](src/tests/layout.rs#L42 "the_type_bits_are_apart_from_each_other_and_the_permissions")), and a sealed sector names its own format ([`layout.rs:48`](src/tests/layout.rs#L48 "a_sealed_sector_names_its_own_format")).
+
+## Limits
+
+- The hash is the `blake3` crate, not the kernel implementation; the decoders are held against their own encoders, so these tests say nothing about the kernel BLAKE3.
+- Random bytes come from a seeded generator, the same on every run; this is not a fuzz target.
+- The directory blocks and the tree are held in `fs_proofs`, not here; the sealed sector layer under BlockFS is not mounted.
+
+## Run it
+
+```sh
+cargo test --manifest-path userland/blockfs_decode_proofs/Cargo.toml
+cargo clippy --manifest-path userland/blockfs_decode_proofs/Cargo.toml --all-targets -- -D warnings
+```
