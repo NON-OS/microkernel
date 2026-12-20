@@ -145,6 +145,16 @@ def leval : List Std.U8 → Int
 
 def P : Int := 2 ^ 255 - 19
 
+/-- The integer the ten limbs denote, before reduction mod p. -/
+def feV (f : Fe) : Int :=
+  (f.val[0]!).val + (f.val[1]!).val * 2 ^ 26 + (f.val[2]!).val * 2 ^ 51 +
+    (f.val[3]!).val * 2 ^ 77 + (f.val[4]!).val * 2 ^ 102 + (f.val[5]!).val * 2 ^ 128 +
+    (f.val[6]!).val * 2 ^ 153 + (f.val[7]!).val * 2 ^ 179 + (f.val[8]!).val * 2 ^ 204 +
+    (f.val[9]!).val * 2 ^ 230
+
+/-- Each limb within 2^30 of zero. -/
+def Limbs (f : Fe) : Prop := ∀ i < 10, -2 ^ 30 ≤ (f.val[i]!).val ∧ (f.val[i]!).val ≤ 2 ^ 30
+
 
 theorem or_val (a b : I64) (n : Nat) (hn : n ≤ 8) (ha : 0 ≤ a.val ∧ a.val < 2 ^ n)
     (hb : 0 ≤ b.val ∧ b.val < 2 ^ 62) (hd : b.val % 2 ^ n = 0) : (a ||| b).val = a.val + b.val := by
@@ -261,8 +271,8 @@ theorem pack_exact (g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
-theorem fe_tobytes_spec (f : Fe) (hb : ∀ i < 10, -2 ^ 30 ≤ (f.val[i]!).val ∧ (f.val[i]!).val ≤ 2 ^ 30) :
-    crypto.asymmetric.ed25519.field.tobytes.fe_tobytes f ⦃ s => leval s.val = ((f.val[0]!).val * 2 ^ 0 + (f.val[1]!).val * 2 ^ 26 + (f.val[2]!).val * 2 ^ 51 + (f.val[3]!).val * 2 ^ 77 + (f.val[4]!).val * 2 ^ 102 + (f.val[5]!).val * 2 ^ 128 + (f.val[6]!).val * 2 ^ 153 + (f.val[7]!).val * 2 ^ 179 + (f.val[8]!).val * 2 ^ 204 + (f.val[9]!).val * 2 ^ 230) % P ⦄ := by
+theorem fe_tobytes_spec (f : Fe) (hb : Limbs f) :
+    crypto.asymmetric.ed25519.field.tobytes.fe_tobytes f ⦃ s => leval s.val = feV f % P ⦄ := by
   have b0 : -2 ^ 30 ≤ (f.val[0]'(by simp)).val ∧ (f.val[0]'(by simp)).val ≤ 2 ^ 30 := by
     have := hb 0 (by omega); simpa [getElem!_pos, show 0 < f.val.length by simp] using this
   have b1 : -2 ^ 30 ≤ (f.val[1]'(by simp)).val ∧ (f.val[1]'(by simp)).val ≤ 2 ^ 30 := by
@@ -352,7 +362,7 @@ theorem fe_tobytes_spec (f : Fe) (hb : ∀ i < 10, -2 ^ 30 ≤ (f.val[i]!).val �
   have oi97 : i97.val = i95.val + i96.val := by rw [i97_post1]; exact or_val i95 i96 4 (by omega) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩ (by omega)
   have oi105 : i105.val = i103.val + i104.val := by rw [i105_post1]; exact or_val i103 i104 6 (by omega) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩ (by omega)
   have hB := pack_exact h02.val h12.val h22.val h32.val h42.val h52.val h62.val h72.val h82.val h92.val (i35.val : Int) (i37.val : Int) (i39.val : Int) (i43.val : Int) (i45.val : Int) (i47.val : Int) (i51.val : Int) (i53.val : Int) (i55.val : Int) (i59.val : Int) (i61.val : Int) (i63.val : Int) (i67.val : Int) (i69.val : Int) (i71.val : Int) (i73.val : Int) (i74.val : Int) (i76.val : Int) (i78.val : Int) (i82.val : Int) (i84.val : Int) (i86.val : Int) (i90.val : Int) (i92.val : Int) (i94.val : Int) (i98.val : Int) (i100.val : Int) (i102.val : Int) (i106.val : Int) (i108.val : Int) (i110.val : Int) (i112.val : Int) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-  simp only [leval, Array.make, List.cons, v0, v1, v2, v3, v4, v5, v6, v7, v8, v9]
+  simp only [leval, feV, Array.make, v0, v1, v2, v3, v4, v5, v6, v7, v8, v9]
   clear * - hB hC hQ
   unfold P
   omega

@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 
 | | |
 |---|---|
-| Crates | 488, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 128 |
+| Crates | 489, listed in `verification/extraction/modules.json` |
+| With a refinement theorem | 129 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -44,6 +44,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `ObjectsNamedRefinement`, `RetainKeepsRefinement`, `StepQuotaRefinement` |
 | `crypto_asymmetric_alg_id_types` | `src/crypto/asymmetric/alg_id/types.rs` | `NonosExtraction.ModCryptoAsymmetricAlgIdTypes` | `AlgIdCodeRefinement` |
 | `crypto_asymmetric_ed25519_field_add` | `src/crypto/asymmetric/ed25519/field/add.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldAdd` | `FieldAddRefinement` |
+| `crypto_asymmetric_ed25519_field_compare` | `src/crypto/asymmetric/ed25519/field/compare.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldCompare` | `FieldEqualRefinement` |
 | `crypto_asymmetric_ed25519_field_tobytes` | `src/crypto/asymmetric/ed25519/field/tobytes.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519FieldTobytes` | `FieldTobytesRefinement` |
 | `crypto_asymmetric_ed25519_point_canon` | `src/crypto/asymmetric/ed25519/point/canon.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointCanon` | `PointCanonRefinement` |
 | `crypto_asymmetric_ed25519_point_pack` | `src/crypto/asymmetric/ed25519/point/pack.rs` | `NonosExtraction.ModCryptoAsymmetricEd25519PointPack` | `PointUnpackRefinement` |
