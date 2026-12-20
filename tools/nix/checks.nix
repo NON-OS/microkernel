@@ -330,6 +330,7 @@ let
       "-m unittest discover -s tools/nonos_go_patches -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_nsh_lane -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_records -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_cut_boot -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_privacy -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/doc_audit -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_proofs_affected -t tools -p 'test_*.py'"
