@@ -2,7 +2,7 @@
 
 The driver has never run on an RTL8822CE. Its first boot on one is its
 test; the steps and what to send back are in
-[the real-hardware checklist](../../../docs/hardware/real-hardware-checklist.md#realtek-rtl8822ce-wi-fi).
+[the real-hardware checklist](../../../docs/hardware/real-hardware-checklist-realtek-wifi.md#realtek-rtl8822ce-wi-fi).
 
 ### What the log says, in order
 
