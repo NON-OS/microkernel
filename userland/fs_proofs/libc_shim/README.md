@@ -12,7 +12,7 @@ No capsule and no image links it.
 |---|---|
 | [`store.rs`](src/store.rs#L24 "STORE_BASE_LBA") | `MkStoreRead` and `MkStoreWrite`: shape, window, then disk, with the kernel errno |
 | [`disk.rs`](src/disk.rs#L24 "SECTOR") | the disk itself; unwritten sectors read as zeros |
-| [`drive.rs`](src/drive.rs#L27 "EPERM") | `MkDriveRead` over one package drive image per thread |
+| [`userland/fs_proofs/libc_shim/src/store.rs:29`](src/store.rs#L29 "EPERM") | `MkDriveRead` over one package drive image per thread |
 | [`crypto.rs`](src/crypto.rs#L25 "TAG") | the three ramfs crypto calls, with kernel sizes and refusals and no real cipher |
 | [`keeping.rs`](src/keeping.rs#L24 "KEEPING") | `MkKeeping`, amnesic until a test says otherwise |
 | [`clock.rs`](src/clock.rs#L24 "NOW") | a clock that moves 1 ms per reading, so budgeted loads resume |

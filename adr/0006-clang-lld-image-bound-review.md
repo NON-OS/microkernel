@@ -56,7 +56,7 @@ alone (routes page). Response: the registry constant gated by
 
 **F5, minor: consent is broader than the first version said.** Holds
 ([`local.rs:34`](../src/security/dev_roots/local.rs#L34 "grant_local_root"),
-[`local_proof.rs:48`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L48 "Developer")).
+[`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L58 "Developer")).
 Correction: the review expects `NotLocalBuild` as EPERM; it is EACCES
 ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild"),
 [`errno.rs:45`](../src/syscall/microkernel/proc_spawn/errno.rs#L45 "ERRNO_ACCES")),

@@ -25,7 +25,7 @@ claim that it does.
 - The arm: on a development kernel
   [`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")
   runs step 1, the hold, one copy of the arguments and of the image, then
-  [`spawn_tool_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L95 "spawn_tool_child").
+  [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs:96`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L96 "spawn_tool_child").
   A release kernel keeps
   [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused"),
   EPERM, and compiles nothing of the admission.
@@ -53,7 +53,7 @@ claim that it does.
   killed meanwhile gives its place and its bytes back
   ([place](0006-clang-lld-image-bound-plan-route-place.md) page).
 - The line, before the start:
-  [`tool_line`](../src/security/local_build/tool_again.rs#L98 "tool_line")
+  [`src/security/local_build/tool_again.rs:99`](../src/security/local_build/tool_again.rs#L99 "tool_line")
   prints `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the
   root last; with no space and no `=` in it, it forges no field.
 - The named rule holds the root by the same rule, between the form word

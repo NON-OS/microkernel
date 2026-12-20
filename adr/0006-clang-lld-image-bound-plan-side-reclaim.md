@@ -71,7 +71,7 @@ persisted before this unit (the built page, Open).
   The name is released when the process becomes a zombie
   ([`teardown.rs:66`](../src/process/exit/teardown.rs#L66 "Zombie"),
   [`teardown.rs:69`](../src/process/exit/teardown.rs#L69 "release_names"),
-  [`finalize.rs:63`](../src/process/exit/finalize.rs#L63 "Released the moment it is a zombie")),
+  [`src/process/exit/finalize.rs:70`](../src/process/exit/finalize.rs#L70 "Released the moment it is a zombie")),
   before its tables and its member threads are torn down. So when run `n`
   is marked, the process of every run `m < n` of the tree is a zombie or
   gone.

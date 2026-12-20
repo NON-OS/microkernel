@@ -57,7 +57,7 @@ Within that rule the pin is exact where the byte scan is a bound: at a trap the 
 | Alternative | Why not |
 |---|---|
 | Keep the byte scan of unit 7 alone | Refuses every large runtime for bytes that never run (Context). |
-| Record the table in the manifest | The copy, local and tool forms carry no signed manifest, the last two only a root in its field ([`src/syscall/microkernel/proc_spawn/mod.rs:96-104`](../src/syscall/microkernel/proc_spawn/mod.rs#L96-L104 "copy")); the ELF is the one thing every form measures. |
+| Record the table in the manifest | The copy, local and tool forms carry no signed manifest, the last two only a root in its field ([`src/syscall/microkernel/proc_spawn/call.rs:86-94`](../src/syscall/microkernel/proc_spawn/call.rs#L86-L94 "copy")); the ELF is the one thing every form measures. |
 | A note in a loaded segment, found by PT_NOTE | Needs a second link or a reserved size, since the table is known only after the link; a section added after the strip moves no byte of a segment. |
 | The linker gathers the table from a section each trap layer writes | Works without the check, but any object can write to that section, so the check must vet it all the same; kept as the open question of builds on the device ([plan](0008-trap-origin-pin-plan.md)). |
 | The kernel finds the traps itself at load | It cannot tell a library function from the own code of a program; that is what the check proves. |

@@ -13,7 +13,7 @@ No other crate depends on it; the fuzz target `mio_ready_parse` builds on it.
 | Path | Role |
 |---|---|
 | [`ready`](src/lib.rs#L19 "ready") | the selector half: parse, tokens, waits, the WATCH body, from vendored mio |
-| [`handle`](src/lib.rs#L33 "handle") | the socket handle a net.sockets reply carries, from vendored mio |
+| [`userland/mio_ready_proofs/src/lib.rs:34`](src/lib.rs#L34 "handle") | the socket handle a net.sockets reply carries, from vendored mio |
 | [`src/watch/mod.rs`](src/watch/mod.rs#L19 "doorbell") | the service half: `doorbell.rs`, `doorbell_read.rs` and the watch table of `capsule_net_sockets` |
 
 ## What it proves

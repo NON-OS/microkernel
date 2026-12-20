@@ -45,7 +45,7 @@ a benchmark, and a rate for open callers.
 **F4, major: one ProcessSpawn group could starve the installer.** Holds,
 with a correction: the Terminal holds ProcessSpawn on a development
 kernel alone
-([`spawn.rs:60`](../src/userspace/capsule_terminal/spawn.rs#L60 "dev_build_caps"));
+([`src/userspace/capsule_terminal/spawn.rs:61`](../src/userspace/capsule_terminal/spawn.rs#L61 "dev_build_caps"));
 the line the review cites,
 [`store_start.rs:18`](../userland/capsule_terminal/src/term/terminal/store_start.rs#L18 "ProcessSpawn"),
 is a comment. On a release image a signed capsule whose manifest asks for
@@ -113,7 +113,7 @@ to 4 pass is adopted as written (bounds page).
 handed out again once the process table and the capability tables let it
 go ([`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")), and
 finalize ends with that release
-([`finalize.rs:58`](../src/process/exit/finalize.rs#L58 "terminate_process")),
+([`src/process/exit/finalize.rs:62`](../src/process/exit/finalize.rs#L62 "terminate_process")),
 while the drain may still be zeroing the run. The first response cleared
 the pid and tgid of a dying entry at `orphan`; the second security review
 showed the tgid can be reused while a member is still `Live` (N3 of the

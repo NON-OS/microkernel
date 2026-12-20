@@ -32,7 +32,7 @@ the one before it.
   of a pid handed out again.
 - The teardown of a thread, once it is a zombie, gives back every place
   and every record of bytes the thread holds
-  ([`forget.rs:37`](../src/process/exit/forget.rs#L37 "give_back"),
+  ([`forget.rs:34`](../src/process/exit/forget.rs#L34 "give_back"),
   [`give_back`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L68 "give_back"),
   [`hold.rs:53`](../src/syscall/microkernel/capsule_load/hold.rs#L53 "give_back")).
   It runs on the kill of a thread on any CPU, parked or not.
