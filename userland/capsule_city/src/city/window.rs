@@ -40,7 +40,8 @@ impl App for CityApp {
 
     fn on_tick(&mut self) -> bool {
         self.now = self.clock.now();
-        if self.last_look.is_none_or(|t| self.now >= t + LOOK_EVERY_MS) {
+        let due = self.last_look.is_none_or(|t| self.now >= t + LOOK_EVERY_MS);
+        if due || self.eyes.moved() {
             self.look();
         }
         if self.hud.mode == Mode::Street {

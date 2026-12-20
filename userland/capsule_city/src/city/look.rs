@@ -15,12 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! One look at the machine: the process table, the attestation registry and
 //! the log tail of the kernel, each read into a buffer that grows when the
-//! kernel says it is too small, then handed to city_sense.
+//! kernel says it is too small, then handed to city_sense. Between looks the
+//! table alone is read again at each tick, so a process that starts or ends
+//! is looked at in the frame it happens, not up to a second later.
 
 use alloc::vec;
 use alloc::vec::Vec;
 
-use city_sense::procstat::{ENTRY_LEN, HEADER_LEN};
+use city_sense::procstat::{presence, ENTRY_LEN, HEADER_LEN};
 use city_sense::{Found, Sense};
 use nonos_eventlog::{LogError, LogWriter};
 use nonos_libc::{mk_attest_entries, mk_log_tail, slice::bytes::proc_stat_into};
@@ -34,6 +36,8 @@ const TAIL_LEN: usize = city_sense::tail::KEPT;
 pub struct Eyes {
     sense: Sense,
     table: Vec<u8>,
+    /// The live pids of the table the last look read.
+    seen: Option<Vec<u32>>,
     registry: Vec<u8>,
     tail: Vec<u8>,
 }
@@ -43,6 +47,7 @@ impl Eyes {
         Eyes {
             sense: Sense::new(),
             table: Vec::new(),
+            seen: None,
             registry: vec![0; 45 * 256],
             tail: vec![0; TAIL_LEN],
         }
@@ -50,10 +55,18 @@ impl Eyes {
 
     pub fn look(&mut self, log: &mut LogWriter, t_ms: u64) -> Result<Found, LogError> {
         let table = self.table();
+        self.seen = presence(&self.table[..table]);
         let registry = self.registry();
         let tail = mk_log_tail(&mut self.tail);
         let tail = (tail >= 0).then(|| &self.tail[..tail as usize]);
         self.sense.look(log, t_ms, &self.table[..table], &self.registry[..registry], tail)
+    }
+
+    /// Whether a process has started or ended since the last look: the table
+    /// read again and its live pids held to those the look saw.
+    pub fn moved(&mut self) -> bool {
+        let table = self.table();
+        presence(&self.table[..table]) != self.seen
     }
 
     /// The bytes of the table: room for every pid the kernel counts and a few

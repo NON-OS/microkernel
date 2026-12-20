@@ -89,3 +89,17 @@ pub fn parse(bytes: &[u8]) -> Option<Snapshot> {
     }
     Some(snap)
 }
+
+/// The live pids of the table, sorted, read with no names or counts: what the
+/// City compares between two reads to learn that a process has started or
+/// ended without a whole look. None for a table this reader does not know.
+pub fn presence(bytes: &[u8]) -> Option<Vec<u32>> {
+    let head = bytes.get(..HEADER_LEN)?;
+    if u32_at(head, 12) < VERSION {
+        return None;
+    }
+    let rows = bytes[HEADER_LEN..].chunks_exact(ENTRY_LEN).take(u32_at(head, 8) as usize);
+    let mut live: Vec<u32> = rows.filter(|e| e[4] < STATE_ZOMBIE).map(|e| u32_at(e, 0)).collect();
+    live.sort_unstable();
+    Some(live)
+}
