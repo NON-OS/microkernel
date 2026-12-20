@@ -19,6 +19,7 @@ bench job and a live run stops there."""
 
 import os
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 
@@ -26,7 +27,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from release_procedure import checks_bench  # noqa: E402
 from release_procedure.step import BENCH, PASSED, Result, Step  # noqa: E402
+from release_procedure.shell import Ctx  # noqa: E402
 from release_procedure.walk import OK, STOPPED, walk  # noqa: E402
+
+from nonos_release_tests.test_release_verify import lay  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 
 C = "a" * 40
 GOOD = (f"commit {C}\nhost h 6\nstarted 2027-01-01T00:00:00Z\nstatic passed 5024s\nimage passed 1854s\n"
@@ -49,6 +55,18 @@ class GateSummary(unittest.TestCase):
 
 def ctx(live):
     return SimpleNamespace(opts=SimpleNamespace(live=live, start="b", skip=set()))
+
+
+class PublishedAssets(unittest.TestCase):
+    def test_the_published_assets_pass_only_as_published(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            lay(d)
+            ctx = Ctx(ROOT, out, SimpleNamespace(assets=d))
+            self.assertEqual(checks_bench.assets(ctx).verdict, PASSED)
+            with open(os.path.join(d, "verifier.wasm"), "ab") as f:
+                f.write(b"x")
+            self.assertEqual(checks_bench.assets(ctx).verdict, "failed")
+            self.assertIsNone(checks_bench.assets(Ctx(ROOT, out, SimpleNamespace(assets=None))))
 
 
 class BenchReadBack(unittest.TestCase):

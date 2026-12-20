@@ -55,3 +55,7 @@ PUBLISH = (
     "owner: publish the signed images, the sums, the notes and the table bundle",
     "        of this run (REL-4, REL-5); the procedure never publishes.",
 )
+ASSETS = (
+    "bench: download the assets of the release the workflow published and hand",
+    "        their directory back with --assets; release_verify.py checks them.",
+)

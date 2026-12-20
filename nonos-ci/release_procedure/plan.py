@@ -47,6 +47,7 @@ STEPS = (
     Step("floor", "REL-5", CHECK, "the rollback floor approval of the image", image.floor),
     Step("sums", "REL-5", CHECK, "the image sums, as a user checks them", image.sums),
     Step("run", "REL-6", BENCH, "the recorded run of the release image", hand=hands.RUN),
+    Step("assets", "REL-5", BENCH, "the published assets, as a person checks them", bench.assets, hands.ASSETS),
     Step("bundle", "REL-4", CHECK, "the table, notes and sums for the release", image.bundle),
     Step("publish", "REL-4, REL-5", OWNER, "the release made public", hand=hands.PUBLISH),
 )

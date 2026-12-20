@@ -33,6 +33,7 @@ def parser():
     ap.add_argument("--out", help="the run directory; default target/release-procedure/<commit>")
     ap.add_argument("--skip", action="append", default=[], choices=ids(), metavar="STEP", help="a step not run, reported as skipped (a dry run only)")
     ap.add_argument("--from", dest="start", default=ids()[0], choices=ids(), metavar="STEP", help="the step to start at")
+    ap.add_argument("--assets", help="the directory of the published release assets (REL-5)")
     ap.add_argument("--gate-summary", help="the summary.txt of tools/kvm-host/gate.sh at this commit (REL-8)")
     ap.add_argument("--live", action="store_true", help="stop at every owner step, bench job, blocked row and failure")
     ap.add_argument("--list", action="store_true", help="the steps, their rows and kinds, and nothing run")
