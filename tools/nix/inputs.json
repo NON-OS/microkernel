@@ -2101,6 +2101,35 @@
   "md": [],
   "signed": []
  },
+ "userland/blockfs_cut_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/crypto/symmetric/chacha20poly1305",
+   "src/crypto/util/constant_time",
+   "src/fs/blockfs",
+   "src/fs/cryptoblock/constants.rs",
+   "src/fs/cryptoblock/epoch.rs",
+   "src/fs/cryptoblock/error.rs",
+   "src/fs/cryptoblock/map_block.rs",
+   "src/fs/cryptoblock/open.rs",
+   "src/fs/cryptoblock/pending.rs",
+   "src/fs/cryptoblock/pending_rule.rs",
+   "src/fs/cryptoblock/pending_send.rs",
+   "src/fs/cryptoblock/read.rs",
+   "src/fs/cryptoblock/read_ahead.rs",
+   "src/fs/cryptoblock/seal.rs",
+   "src/fs/cryptoblock/sector_open.rs",
+   "src/fs/cryptoblock/window.rs",
+   "src/fs/cryptoblock/write.rs",
+   "src/fs/cryptoblock/write_deferred.rs",
+   "src/hardware/block_device/error.rs",
+   "src/hardware/block_device/types.rs",
+   "userland/blockfs_cut_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/blockfs_decode_proofs": {
   "exclude": [
    "userland/blockfs_decode_proofs/fuzz"
