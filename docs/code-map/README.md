@@ -75,7 +75,7 @@ Eight entry points, in the order a machine runs them, for an engineer new to the
 
 - Sizes are a snapshot of 2026-12-20 and count newlines in every tracked file, vendored and binary files included; they are not lines of NONOS code.
 - The map places code; it does not say what is gated. Release status is in [the 0.9.4 release](../release/README.md); 0.9.4 is not yet released.
-- `userland/README.md` gives 191 `Capsule.mk` files and 260 proof crates [`userland/README.md:13`](../../userland/README.md#L13 "Capsule.mk"), as the tree holds on 2026-12-20.
+- `userland/README.md` gives 191 `Capsule.mk` files and 268 proof crates ([`userland/README.md:14-16`](../../userland/README.md#L14-L16 "Capsule.mk")), as the tree holds on 2026-12-20.
 
 ## Check it yourself
 

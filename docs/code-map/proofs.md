@@ -77,7 +77,6 @@ The 268 `*_proofs` directories under `userland/`: 15,451 files, 1,486,094 lines 
 ## Limits
 
 - A proof crate tests the source it mounts on the host; it says nothing about code it does not mount. The full inventory is [proving the kernel](../overview/proving-the-kernel.md).
-- `shield_fuzz_proofs` has no README in the tree on 2026-12-14.
 
 ## Check it yourself
 

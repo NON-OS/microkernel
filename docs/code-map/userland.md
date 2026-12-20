@@ -92,7 +92,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 ## Limits
 
 - The family is assigned by directory name only. A crate whose name and role differ (for example `i2c_proofs_libc_shim`, a host stand-in for the libc used by the I2C proof crates [`userland/i2c_proofs_libc_shim/README.md:3`](../../userland/i2c_proofs_libc_shim/README.md#L3 "nonos_libc")) sits with the role, not the prefix.
-- `userland/README.md` counts 191 `Capsule.mk` files and 260 proof crates [`userland/README.md:13`](../../userland/README.md#L13 "Capsule.mk"), as the tree holds on 2026-12-20.
+- `userland/README.md` counts 191 `Capsule.mk` files and 268 proof crates ([`userland/README.md:14-16`](../../userland/README.md#L14-L16 "Capsule.mk")), as the tree holds on 2026-12-20.
 
 ## Check it yourself
 
