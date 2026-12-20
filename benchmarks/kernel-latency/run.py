@@ -92,7 +92,9 @@ def linux_runs(reps, logs, facts):
 
 def nonos_runs(reps, logs, facts):
     script = os.path.join(ROOT, "userland", "capsule_spawn_proof", "latency.sh")
-    kept = os.path.join(ROOT, "target", "latency", "latency.log")
+    # The serial log, not latency.log alone: it holds the latency lines and
+    # the [BENCH] boot marks.
+    kept = os.path.join(ROOT, "target", "latency", "serial.log")
     for i in range(reps):
         # A boot that leaves no log must count as missing, never as the last one.
         if os.path.exists(kept):
