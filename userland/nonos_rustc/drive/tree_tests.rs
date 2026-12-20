@@ -36,7 +36,15 @@ fn the_error_names_the_path_that_stayed() {
     let dir = scratch("stays");
     let file = dir.join("a/g");
     let why = remove(&file).expect_err("not a directory");
-    assert!(why.starts_with(&format!("{}: ", file.display())), "{why}");
+    assert!(why.starts_with(&format!("{}: list: ", file.display())), "{why}");
     assert!(file.is_file());
     assert_eq!(remove(&dir), Ok(()));
+}
+
+#[test]
+fn a_directory_that_is_gone_fails_its_listing() {
+    let dir = scratch("gone");
+    assert_eq!(remove(&dir), Ok(()));
+    let why = remove(&dir).expect_err("no directory");
+    assert!(why.starts_with(&format!("{}: list: ", dir.display())), "{why}");
 }
