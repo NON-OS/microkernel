@@ -21,6 +21,7 @@ mod create_meta;
 mod files;
 mod limits;
 mod mappings;
+mod output;
 mod refusals;
 mod rename;
 mod run;

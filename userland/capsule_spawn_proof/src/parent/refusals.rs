@@ -17,6 +17,7 @@
 //! What the kernel refuses: a page both writable and executable, a child
 //! asking beyond its parent, and a tampered program.
 
+use super::output::output;
 use super::run::{BASE, CRYPTO};
 use crate::raw::{self, Files};
 
@@ -77,5 +78,27 @@ pub(super) fn tampered() -> Result<String, String> {
         Ok(format!("byte {at} flipped: EACCES"))
     } else {
         Err(format!("tampered image returned {rc}"))
+    }
+}
+
+/// A child without LocalSign runs a copy of its own image with no
+/// certificate, and the same copy with a byte flipped (copy_form.rs).
+pub(super) fn copy_form() -> Result<String, String> {
+    let files = Files::read(BASE).map_err(|e| format!("read: {e}"))?;
+    let start =
+        [&b"\x01nonos-start/1"[..], b"cwd=/tmp/spawn_proof", b"\x01", b"spawn_proof", b"copy"]
+            .join(&0u8);
+    let pid = files.spawn(raw::PROCESS_SPAWN, &start);
+    if pid <= 0 {
+        return Err(format!("spawn of the child: {pid}"));
+    }
+    let (code, said) = output(pid as u64, 60).map_err(|said| {
+        format!("the child had not exited after 60 s; read {:?}", String::from_utf8_lossy(&said))
+    })?;
+    let said = String::from_utf8_lossy(&said).trim().to_string();
+    if code == 0 {
+        Ok(said)
+    } else {
+        Err(format!("child exited {code}: {said}"))
     }
 }

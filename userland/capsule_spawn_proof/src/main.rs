@@ -22,6 +22,7 @@
 mod apart;
 mod by_name;
 mod child;
+mod copy_form;
 mod flood;
 mod job_stop;
 mod latency;
@@ -42,6 +43,12 @@ fn main() {
     let mode = std::env::args().nth(1);
     if mode.as_deref() == Some("child") {
         std::process::exit(child::run());
+    }
+    if mode.as_deref() == Some("copy") {
+        std::process::exit(copy_form::run());
+    }
+    if mode.as_deref() == Some("copied") {
+        std::process::exit(0);
     }
     if mode.as_deref() == Some("stdin-middle") {
         std::process::exit(stdin_relay::middle());
