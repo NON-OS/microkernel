@@ -149,6 +149,8 @@ extern long fake_calls;
 /* MkThreadRedirect calls the library made: sets of the handler, marks,
  * and the last thread marked. */
 extern long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
+/* MK_EXIT: the threads that ended and the code of the last. */
+extern long fake_exits, fake_exit_code;
 /* MkProcStat answers with fixed numbers when set (fake.c, fake_procstat). */
 extern int fake_procstat_on;
 

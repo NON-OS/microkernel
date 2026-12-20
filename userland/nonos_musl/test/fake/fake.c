@@ -88,6 +88,7 @@ static void sk_reset(void);
 
 void fake_reset(void)
 {
+	fake_exits = fake_exit_code = 0;
 	pthread_mutex_lock(&m);
 	for (int i = 0; i < nfiles; i++) free(files[i].data);
 	memset(files, 0, sizeof files);
@@ -148,6 +149,7 @@ static uint32_t get32(const unsigned char *p) { uint32_t v; memcpy(&v, p, 4); re
  * service names a caller: by thread, as the resolve_caller of the vfs_pool does at
  * 551bbd3470, or by process, as a kernel sender-tgid stamp or MTGR in the
  * service would: fake.h. */
+long fake_exits, fake_exit_code;
 int fake_identity;
 static __thread uint32_t my_tid;
 static uint32_t next_tid = 101;
@@ -860,6 +862,12 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_STDIN_READ && con_on) return con_read((char *)a, b);
 	if (n == MK_STDOUT_WRITE && con_on) return con_write((const char *)a, b);
 	if (n == MK_GETPID) return tid();
+	if (n == MK_EXIT) {
+		/* The calling thread ends with its code, which exit_group_tests.c reads. */
+		__atomic_store_n(&fake_exit_code, a, __ATOMIC_SEQ_CST);
+		__atomic_fetch_add(&fake_exits, 1, __ATOMIC_SEQ_CST);
+		pthread_exit(0);
+	}
 	if (n == MK_PROC_STAT) return fake_procstat((uint64_t *)a, b);
 	if (n == MK_THREAD_REDIRECT) {
 		/* Set and mark are counted; a resume is never reached here. */

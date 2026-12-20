@@ -128,8 +128,13 @@ the code of - musl asks for Linux-numbered system calls through
   vfs/handles-per-process (not yet merged) maps a
   thread to its process. Sockets do the same once
   net-sockets/sockets-per-process lands.
-- `exit()` ends the threads the calling thread started, not threads other
-  threads started: the kernel has no group exit yet.
+- `exit()` ends the threads the calling thread started at once; every other
+  thread ends itself, and the threads it started, with the same code at its
+  next slice of a wait in the library: a futex wait, a sleep, `wait4`, a
+  `poll` or `select` with no socket among its descriptors
+  (`overlay/src/nonos/sys.c`, `__nonos_end_if_exiting`). A thread that
+  never waits there, one that spins or a `poll` on a socket with no time
+  limit, goes on running: the kernel has no group exit yet.
 - O_EXCL is a STAT before the create, not atomic against another process:
   the OPEN of vfs_pool has no exclusive bit.
 - pread and pwrite are a seek, the transfer and a seek back, under a lock
@@ -266,8 +271,8 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
   SO_KEEPALIVE, SO_RCVBUF, SO_SNDBUF, IP_TOS, IP_TTL and the rest of
   `recorded_opts` in sock.c) are checked, kept and given back by
   getsockopt, and change nothing on the wire.
-- A watchdog thread cannot end the process it is in (no group exit, above),
-  so a test runner cannot stop a test hung on its main thread; libc-test
+- A watchdog thread cannot end the process it is in when its main thread
+  spins (no group exit, above), so a test runner cannot stop a test hung there; libc-test
   runner puts tests that start threads on a worker it can end instead
   (`test/runner.c`).
 
