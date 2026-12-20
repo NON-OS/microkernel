@@ -1,13 +1,14 @@
 # nonos_vt fuzz
 
-A cargo-fuzz target for the terminal in [nonos_vt](../README.md), fed whatever a program writes to
-it ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
+Cargo-fuzz targets for the terminal in [nonos_vt](../README.md): what a program writes to it and
+what the user types ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
 | [`vt_feed`](fuzz_targets/vt_feed.rs#L48 "fuzz_target!(") | Nothing panics; the screen keeps its size, the cursor stays on it, the history holds no more than its scrollback, and replies never pass `MAX_REPLY`. | nightly ([list](../../../fuzz/targets.json)) |
+| [`vt_input`](fuzz_targets/vt_input.rs#L102 "fuzz_target!(") | Nothing panics; a paste holds no control byte but CR and tab inside its brackets, every key the encoder takes sends bytes, and every mouse report reads back to its cell. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -28,7 +29,7 @@ The replies a program can ask for, such as a cursor report or a colour query, ne
 
 ## Limits
 
-- The input encoder, which turns keys and mouse events into bytes, is not fuzzed here.
+- `vt_input` sets the modes directly rather than through the sequences a program sends.
 - No seed script and no committed corpus. `.gitignore` keeps `corpus/` out of the tree.
 
 ## Check it yourself
