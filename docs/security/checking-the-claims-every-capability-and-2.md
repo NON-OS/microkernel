@@ -23,9 +23,9 @@ pointer, a computed system call number or a kernel check not listed in
 python3 scripts/cap_audit.py --strict
 ```
 
-It ended with `cap-audit: 107 capsules, 8 granted bits with no evidence, 1
-capsules missing a bit a call needs, 0 strict failures (attack, toolkit exempt)`
-and exited 0. The one capsule missing a bit is `toolkit`, which is exempt.
+On 2026-12-20 it ended with `cap-audit: 191 capsules, 54 granted bits with no
+evidence, 3 capsules missing a bit a call needs, 0 strict failures (attack,
+toolkit exempt)` and exited 0. The three are `terminal`, `tide` and `vfs`.
 
 `make nonos-mk-check-caps` and `make nonos-mk-static` run `check_cap_parity`
 before anything is built (`mk/40-run.mk:345-356`). The flake check `static-abi`

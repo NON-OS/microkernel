@@ -31,15 +31,11 @@ makes a call its mask has no bit for, except the two capsules in `EXEMPT`,
 with no call behind it but does not refuse one. `scripts/check_mirror_caps.py`
 holds each kernel spawn file and README to its manifest.
 `nonos-ci/run-static-checks.sh` runs both inside the `static-tree` flake check.
-On this commit the strict audit prints `107 capsules, 8 granted bits with no
-evidence, 1 capsules missing a bit a call needs, 0 strict failures (attack,
-toolkit exempt)`, and the capsule missing a bit is `toolkit`. The mirror check
-reports no mask wider than its manifest. `static-tree` still fails on this
-commit, on another rule. It refuses an import named `read` or `write` in a
-listed set of capsules, since such names look like the Linux calls
-(`forbidden_import_dirs` in [`nonos-ci/run-static-checks.sh:4815-4834`](../../nonos-ci/run-static-checks.sh#L4815-L4834 "forbidden_import_dirs")), and the
-eMMC handler of the AHCI driver imports its own `read` and `write`
-([`userland/capsule_driver_ahci/src/server/handlers/mod.rs:27`](../../userland/capsule_driver_ahci/src/server/handlers/mod.rs#L27 "write")).
+On 2026-12-20 the strict audit prints `191 capsules, 54 granted bits with no
+evidence, 3 capsules missing a bit a call needs, 0 strict failures (attack,
+toolkit exempt)`; the three are `terminal`, `tide` and `vfs`, each reported
+with the bit it would fail without. The mirror check reports no mask wider
+than its manifest.
 
 The limits: two bits, `IO` and `Hardware`, enforce nothing
 ([`src/capabilities/types/defs.rs:27-35`](../../src/capabilities/types/defs.rs#L27-L35 "Hardware")), and two more, `Keyring` and `Entropy`,
