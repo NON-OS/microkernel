@@ -3300,6 +3300,14 @@
           "sha256": "59037e8424a7f80d70e8772626702c6621ac8c2c49a7b6bf51f811146c24bce4"
         },
         {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointOps/Funs.lean",
+          "sha256": "5b1853aac01b84d35a1500a7be1159bf85aa5b9d1415ccb705aba46b8165beee"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointOps/Types.lean",
+          "sha256": "f660591f877cda1e292d085e03edbd52c838ac21a14dc9f7929b1667212373c2"
+        },
+        {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/Funs.lean",
           "sha256": "59243c0b7ebdd539e4159fb8164ad6aced15730d2090788e950b825f8df33dcf"
         },

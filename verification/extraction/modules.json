@@ -141,6 +141,7 @@
   "src/crypto/asymmetric/ed25519/field/tobytes.rs",
   "src/crypto/asymmetric/ed25519/field/types.rs",
   "src/crypto/asymmetric/ed25519/point/canon.rs",
+  "src/crypto/asymmetric/ed25519/point/ops.rs",
   "src/crypto/asymmetric/ed25519/point/pack.rs",
   "src/crypto/asymmetric/ed25519/point/types.rs",
   "src/crypto/asymmetric/ed25519/scalar/constants.rs",
