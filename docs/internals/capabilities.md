@@ -71,7 +71,6 @@ Endpoint IPC (`send`, `receive`, `reply`, `signal`, `wait`) is pure as well: eac
 
 - Token revocation by nonce has no writer; a token is bound to the revocation epoch of its process instead ([`src/process/caps/mint.rs:33`](../../src/process/caps/mint.rs#L33 "epoch")).
 - Of the twelve object kinds numbered after `Formal.Cap.Kind`, `Mint` takes only endpoint and notification ([`src/capabilities/core/types.rs:33`](../../src/capabilities/core/types.rs#L33 "KIND_ENDPOINT")).
-- The [capability ABI](../abi/capabilities.md) page describes the 40 bits of 0.9.3; the tree has 52.
 
 ## Check it yourself
 
