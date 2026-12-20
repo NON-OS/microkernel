@@ -12863,6 +12863,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldSerialize.fe_frombytes_spec",
+  "file": "NonosExtraction/FieldSerializeRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldTobytes.fe_tobytes_spec",
   "file": "NonosExtraction/FieldTobytesRefinement.lean",
   "area": "Field",
