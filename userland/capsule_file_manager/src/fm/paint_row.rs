@@ -46,7 +46,9 @@ pub fn row_body(state: &State, fb: &mut impl Surface, index: usize, y: u32, left
     let name = text::truncate(entry.label.trim_end_matches('/'), room, name_px);
     let (name_w, r) = (text::width(&name, name_px), roles());
     text::left(fb, name_x, (y + px(1)) as i32, &name, r.text, name_px);
-    let loc = text::truncate(parent_of(&entry.full_path), name_w, sub_px);
+    // The location has the row's whole name column, not the width of a
+    // short name above it: tags sit on the name line only.
+    let loc = text::truncate(parent_of(&entry.full_path), room, sub_px);
     text::left(fb, name_x, (y + row_sub_dy()) as i32, &loc, r.muted, sub_px);
 
     let mut tx = name_x + name_w + gap;
