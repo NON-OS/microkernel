@@ -17,9 +17,9 @@
 # Install steps whose kernel service has not landed yet. Every handler
 # follows one contract: no arguments, rax nonzero on refusal, all other
 # registers preserved by the caller. Survey and boot-verdict live in
-# their own files; the ones below announce themselves pending and
-# succeed, so the ritual's frame runs end to end while their services
-# are built.
+# their own files; the ones below refuse, so a run stops at the first
+# of them with its step number and never reports an install it did not
+# make.
 
 .text
 
@@ -27,10 +27,10 @@
 .global \name
 .p2align 4
 \name:
-    lea     rdi, [rip + pending]
-    mov     esi, dword ptr [rip + pending_len_w]
+    lea     rdi, [rip + unbuilt]
+    mov     esi, dword ptr [rip + unbuilt_len_w]
     call    console_write
-    xor     eax, eax
+    mov     eax, 1
     ret
 .endm
 

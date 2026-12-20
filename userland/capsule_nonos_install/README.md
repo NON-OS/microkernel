@@ -25,7 +25,8 @@ when all seven ran. What each step does today:
    `.manifest` and `.trailer` and passes them to `SYS_CAPSULE_VERIFY`, printing the caps the
    summary reports. One refusal ends the run.
 4. to 7. `step_mint_root`, `step_enroll`, `step_write_esp`, `step_receipt` (`steps.S`): print
-   "pending" and return success.
+   "refused: not built yet, nothing was written" and refuse, so every run ends at step 4 with
+   exit code 4 and never prints "all steps ran".
 
 ## Capabilities
 
@@ -66,8 +67,8 @@ arena in `src/arch/x86_64/asm/prove.S`. The capsule writes nothing to any disk i
 
 ## Not done yet
 
-- Steps 4 to 7 are stubs (`src/arch/x86_64/asm/steps.S`), so the final "all steps ran" line does not
-  mean anything was written.
+- Steps 4 to 7 have no service to call yet and refuse (`src/arch/x86_64/asm/steps.S`), so the
+  program installs nothing; the desktop installer and `install-cli` do.
 - the design notes records that block drivers answered writes only from the
   kernel-internal client. They now also serve a sender that holds StoreWrite, which this
   capsule dropped from its word, so it cannot write a disk.
