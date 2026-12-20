@@ -17,6 +17,7 @@ mod assemble;
 mod assembled;
 mod frame;
 mod heard;
+mod info;
 mod init;
 mod job;
 mod job_end;
@@ -25,6 +26,7 @@ mod opening;
 mod talk;
 
 pub use frame::{CMD_CANCEL, CMD_CBOR, PACKET};
+pub use info::get_info;
 pub use init::{Channel, CAP_CBOR};
 pub use job::{Fault, Job};
 pub use key::{find_keys, free_keys, Key};
