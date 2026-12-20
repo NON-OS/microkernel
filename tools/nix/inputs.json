@@ -2061,7 +2061,8 @@
  "userland/boot_slots_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
-   "nonos-boot-measure/fuzz"
+   "nonos-boot-measure/fuzz",
+   "userland/boot_slots_proofs/fuzz"
   ],
   "include": [
    ".cargo",

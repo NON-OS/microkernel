@@ -19,17 +19,17 @@
 
 use nonos_attest_path::{boot_context, context_digest, Kind};
 
-use super::footer::regions;
 use super::slot::{slot, KIND_BOOTLOADER, KIND_KERNEL, PATH_LEN};
 use crate::fixture::{measure, signed_file, trailer, tree, EPOCH, HAS_ZK_PROOF};
+use crate::kernel_footer::regions;
 
 #[test]
 fn the_kernel_slot_out_of_its_signed_file_is_the_enrolled_one() {
     let kernel = vec![0x7F; 8192];
     let (root, t) = tree(Kind::Kernel, &[[0x11; 32], measure(&kernel)]);
     let f = signed_file(&kernel, &trailer(&t, Kind::Kernel, 1), HAS_ZK_PROOF, 2);
-    let r = regions(&f).expect("regions");
-    let s = slot(Kind::Kernel, &measure(r.kernel), r.proof).expect("slot");
+    let (kernel_bytes, proof) = regions(&f).expect("regions");
+    let s = slot(Kind::Kernel, &measure(kernel_bytes), proof).expect("slot");
     assert_eq!((s.kind, s.epoch, s.measurement), (KIND_KERNEL, EPOCH, measure(&kernel)));
     assert_eq!(Some(s.digest), context_digest(&boot_context(&measure(&kernel), EPOCH)));
     assert_eq!(s.root, root, "the root the enroll tool committed");

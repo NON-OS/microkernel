@@ -745,6 +745,10 @@
     {
       "crate": "userland/nonos_disk",
       "target": "kept_answers"
+    },
+    {
+      "crate": "userland/boot_slots_proofs",
+      "target": "kernel_footer"
     }
   ],
   "not_in_ci": [
