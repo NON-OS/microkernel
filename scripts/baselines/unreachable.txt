@@ -64,8 +64,6 @@ src/arch/x86_64/uefi/variable/iterator.rs:56 current_guid_mut
 src/arch/x86_64/uefi/variable/iterator.rs:60 set_finished
 src/arch/x86_64/uefi/variable/iterator.rs:64 current_name_string
 src/arch/x86_64/uefi/variable/variable.rs:98 as_string
-src/arch/x86_64/watchdog/ops.rs:70 set_timeout
-src/arch/x86_64/watchdog/ops.rs:73 get_timeout
 src/boot/handoff/types/constants.rs:25 validate_cmdline_len
 src/boot/handoff/types/constants.rs:29 truncate_cmdline
 src/boot/main/mode.rs:24 get_boot_mode
@@ -195,15 +193,7 @@ src/interrupts/safety/context.rs:90 in_interrupt_context
 src/interrupts/stats/query.rs:41 get_stats_tuple
 src/interrupts/timer/hooks.rs:27 set_tick_hook
 src/interrupts/timer/hooks.rs:33 clear_tick_hook
-src/log/helpers.rs:24 debug_simple
-src/log/helpers.rs:29 info_simple
-src/log/helpers.rs:34 warn_simple
-src/log/helpers.rs:39 log_error_simple
 src/log/manager/api.rs:32 enter_panic_mode
-src/log/manager/api.rs:44 get_log_entries
-src/log/manager/api.rs:52 get_recent_logs
-src/log/manager/api.rs:60 log_entry_count
-src/log/manager/api.rs:68 clear_log_buffer
 src/log/manager/state.rs:89 enter_panic_mode
 src/memory/api.rs:23 read_process_memory
 src/memory/buddy_alloc/allocator/api/dealloc.rs:30 free_aligned

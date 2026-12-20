@@ -29,9 +29,8 @@ pub mod logger {
 
 pub mod nonos_logger {
     pub use crate::log::{
-        clear_log_buffer, debug, enter_panic_mode, get_log_entries, get_recent_logs, init,
-        init_logger, log, log_critical, log_entry_count, try_get_logger, LogBackend, LogEntry,
-        LogManager, RamBufferBackend, Severity, LOGGER, PANIC_MODE, RAM_BUF_SIZE,
+        debug, enter_panic_mode, init, init_logger, log, log_critical, try_get_logger, LogBackend,
+        LogEntry, LogManager, RamBufferBackend, Severity, LOGGER, PANIC_MODE, RAM_BUF_SIZE,
     };
 }
 

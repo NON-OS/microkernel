@@ -101,8 +101,4 @@ impl LogManager {
     pub fn entry_count(&self) -> usize {
         self.ram_buffer.entry_count()
     }
-
-    pub fn clear_buffer(&mut self) {
-        self.ram_buffer.clear();
-    }
 }
