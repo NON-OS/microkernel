@@ -42,9 +42,11 @@ with a passphrase, but nothing in this release asks for one. See
 
 ## Hardware NONOS runs on
 
-NONOS 0.9.3 builds images for x86_64 computers, and it runs on every core of the
-processor: the kernel starts every CPU the firmware enables, up to 256, and
-schedules processes on all of them. Drivers are written for device classes and
+NONOS 0.9.4 builds images for x86_64 computers, and it runs on every core of the
+processor: the kernel starts every CPU the firmware enables, up to 256
+([`src/smp/constants.rs:20`](../../src/smp/constants.rs#L20 "MAX_CPUS")), and
+schedules processes on all of them. The [Apple silicon](../apple/README.md) port
+is held under QEMU and by host tests; no run from a Mac is filed yet. Drivers are written for device classes and
 chips, and the [support matrix](../hardware/MATRIX.md) lists each class and chip
 with its PCI or USB id.
 
