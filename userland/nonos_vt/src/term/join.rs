@@ -24,7 +24,8 @@ impl Term {
     /// The cell the last character went into.
     pub(super) fn prev_x(&self) -> Option<usize> {
         let cur = self.scr_ref().cur;
-        let x = if cur.pending_wrap { cur.x } else { cur.x.checked_sub(1)? };
+        let on_cell = cur.pending_wrap || (cur.x + 1 == self.cols && self.edge_row == Some(cur.y));
+        let x = if on_cell { cur.x } else { cur.x.checked_sub(1)? };
         let line = &self.scr_ref().lines[cur.y];
         if line.cell(x).is_tail() {
             x.checked_sub(1)

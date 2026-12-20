@@ -37,6 +37,7 @@ impl Term {
         self.charsets = Charsets::default();
         self.last_char = None;
         self.after_zwj = false;
+        self.edge_row = None;
         self.title.clear();
         self.title_stack.clear();
         self.title_gen = self.title_gen.wrapping_add(1);

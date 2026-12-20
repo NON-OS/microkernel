@@ -45,6 +45,14 @@ fn combining_marks_join_the_character_before() {
 }
 
 #[test]
+fn a_mark_after_the_last_column_with_wrap_off_joins_that_column() {
+    let t = term(4, 1, "\x1b[?7labce\u{301}");
+    let line = t.visible_line(0);
+    assert_eq!(line.marks_of(&line.cell(3)), Some("\u{301}"));
+    assert_eq!(line.marks_of(&line.cell(2)), None);
+}
+
+#[test]
 fn emoji_joined_by_zwj_stay_in_one_cell_pair() {
     let t = term(6, 1, "👩\u{200d}💻!");
     assert_eq!(t.visible_line(0).cell(2).ch, '!');

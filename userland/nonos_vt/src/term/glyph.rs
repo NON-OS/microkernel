@@ -61,12 +61,14 @@ impl Term {
         } else {
             line.put(x, base);
         }
-        if x + w >= cols {
+        let at_edge = x + w >= cols;
+        if at_edge {
             scr.cur.x = cols - 1;
             scr.cur.pending_wrap = autowrap;
         } else {
             scr.cur.x = x + w;
         }
+        self.edge_row = (at_edge && !autowrap).then_some(y);
         self.touch(y);
     }
 }

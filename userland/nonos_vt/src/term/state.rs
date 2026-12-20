@@ -47,6 +47,9 @@ pub struct Term {
     /// For REP, and for joining the character after a zero width joiner.
     pub(super) last_char: Option<char>,
     pub(super) after_zwj: bool,
+    /// The row whose last column took the last character while wrapping was
+    /// off. The cursor stays on that cell, so a mark after it belongs there.
+    pub(super) edge_row: Option<usize>,
     pub(super) parser: Parser,
     pub(super) replies: Vec<u8>,
     pub(super) title: String,

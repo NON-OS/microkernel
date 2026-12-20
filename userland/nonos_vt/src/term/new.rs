@@ -50,6 +50,7 @@ impl Term {
             charsets: Charsets::default(),
             last_char: None,
             after_zwj: false,
+            edge_row: None,
             parser: Parser::new(),
             replies: Vec::new(),
             title: String::new(),
