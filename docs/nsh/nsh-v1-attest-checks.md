@@ -1,0 +1,87 @@
+# nsh/1 host attestation: the signature, the challenge and the document
+
+This page covers the host signature, the challenge, the order in which the client runs its checks, and step 1 on the document.
+
+## The host signature
+
+Before step 1, the client verifies the host keys' signature over the
+transcript:
+
+```
+SHA-512("nsh/1 host-sig\0" || TH(HOST_PROOF without its signatures))
+```
+
+Both halves must verify under the host key carried in `HOST_PROOF`. No
+other check runs over parts the host keys have not been shown to sign.
+
+Implemented in: `userland/nsh_client/src/client/proof.rs`, `userland/nsh_attest/src/evidence_verify.rs`.
+
+## The challenge
+
+The document must carry, as its challenge, the 32 bytes:
+
+```
+challenge = SHA-256("nsh/1 attest\0" || TH(SERVER_HELLO) || H(host keys))
+H(host keys) = SHA-512(host Ed25519 key || host ML-DSA-65 key)
+```
+
+- `TH(SERVER_HELLO)` covers both randoms and the X-Wing exchange, so a
+  document made for another session is refused.
+- `H(host keys)` names the host keys, so a document made for another key
+  is refused.
+- The client reads the challenge from the document itself, at its fixed
+  place, and compares it in constant time.
+
+Implemented in: `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_attest/src/steps/challenge.rs`, `userland/nsh_client/src/host_check.rs`. Vector: `userland/nsh_crypto_proofs/vectors/schedule.txt` (`challenge`).
+
+## What the client checks, in order
+
+| Step | Check | Refusal names |
+|---|---|---|
+| 1 | The document parses as `NONOSATT` version 6. Any other version is refused, versions 3 to 5 included. | `format`, `version` |
+| 2 | The challenge of the document is that of this handshake. | `challenge` |
+| 3 | The quote is a TPM quote, binds the challenge of the document, registry root, release set and DMA posture, is signed by the AK of the document, selects exactly the eight PCRs, and its digest covers the PCR values of the document. | `quote`, `binding`, `signer`, `signature`, `selection`, `pcr-digest` |
+| 4 | The enrolment certificate: the fleet authority signed it, for this fleet, host, AK and host keys; it has not run out; it is not revoked. | `enrol`, `enrol-authority`, `enrol-signature`, `enrol-fleet`, `enrol-host`, `enrol-ak`, `enrol-host-keys`, `enrol-expired`, `enrol-revoked` |
+| 5 | The boot chain: PCR 9 names an accepted release, PCR 8 is that of the release, the event log replays to the quoted PCRs, PCR 4 holds the loader of the release and only enrolled boot applications, PCR 14 records only vendor-admitted capsules, and PCRs 0, 1, 2 and 7 are the enrolled values. | `pcr9`, `pcr8`, `log`, `replay`, `boot-application`, `loader`, `pcr14`, `path-only`, `developer`, `local-build`, `pcr0`, `pcr1`, `pcr2`, `pcr7` |
+| 6 | Device DMA is confined. | `dma` |
+| 7 | The registry entries fold to the quoted root and give the quoted release set, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network belongs to the release: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
+| 8 | The device proof, when the client policy asks for it. | |
+
+Within step 5 the checks run in the order: PCR 9, PCR 8, the log and its
+replay, the applications of PCR 4, the loader, the capsules of PCR 14, then the
+firmware PCRs.
+
+The step numbers are fixed. The order in which the checks run differs
+between the two implementations. Either way, the first failure ends the
+session with `ABORT(POLICY)`.
+
+| Implementation | Order |
+|---|---|
+| `nsh_attest::check` | 1, 2, 3, 4, 5 (release, log, PCR 14, firmware PCRs), 6, 7 |
+| `nsh_client` with `NonosAttester` | host signature, 1, 2, 3, 5 (release, log, PCR 14), 6, 7, the challenge read again, 4, 5 (firmware PCRs) |
+
+> **Not settled by the code:** step 8, the device proof. The code names
+> the step and its refusal (`AttestRefusal::DeviceProof`), and no checker
+> implements it. Its content and the policy field that asks for it are not
+> defined.
+
+Implemented in: `userland/nsh_attest/src/check.rs`, `userland/nsh_attest/src/steps/`, `userland/nsh_attest/src/refusal_kind.rs`, `userland/nsh_attest/src/refusal_name.rs`.
+
+### Step 1: the document
+
+The document is read exactly as [nonosatt-v6.md](nonosatt-v6.md) lays it
+out. These layout rules are part of step 1:
+
+- Big-endian. Every length is capped. Nothing may trail.
+- The whole document is at most 1 114 112 bytes.
+- Flags (`registry_complete`, `iommu_enforcing`) are 0 or 1.
+- `iommu_vendor` is at most 3.
+- `pcr_count` is exactly 8, with indices 0, 1, 2, 4, 7, 8, 9, 14 in that order.
+- `log` is 0 to 1 048 576 bytes. An empty log parses here and is refused
+  in step 5 as `log`.
+- `attest` is 1 to 1024 bytes. `signature` is 1 to 72 bytes.
+- `ak_public` is exactly 64 bytes.
+- The version is read before any field after it. A version other than 5
+  is refused as `version`.
+
+Implemented in: `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src/consts.rs`.
