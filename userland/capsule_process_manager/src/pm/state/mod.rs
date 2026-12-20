@@ -33,6 +33,7 @@ mod search;
 mod secnav;
 mod select;
 mod sort;
+mod sync;
 mod system;
 mod system_update;
 mod types;
