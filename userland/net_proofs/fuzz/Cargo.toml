@@ -63,3 +63,24 @@ doc = false
 bench = false
 
 [workspace]
+
+[[bin]]
+name = "net_dhcp_frame"
+path = "fuzz_targets/net_dhcp_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_udp"
+path = "fuzz_targets/net_udp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_time"
+path = "fuzz_targets/net_time.rs"
+test = false
+doc = false
+bench = false

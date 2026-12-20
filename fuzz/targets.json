@@ -175,6 +175,18 @@
       "target": "net_listen"
     },
     {
+      "crate": "userland/net_proofs",
+      "target": "net_dhcp_frame"
+    },
+    {
+      "crate": "userland/net_proofs",
+      "target": "net_udp"
+    },
+    {
+      "crate": "userland/net_proofs",
+      "target": "net_time"
+    },
+    {
       "crate": "userland/net_core_proofs",
       "target": "net_tcp_passive"
     },
