@@ -6,6 +6,10 @@ C compiled into the standard image: `userland/nonos_qjs/vendor` (QuickJS-ng 0.15
 
 Unique totals over the 109 components and their 208 in-tree crate directories: about 766,600 Rust LOC, 3,606 unsafe sites (2,061 in the kernel `src/`, 877 on the driver side), 1,231 of them with no SAFETY comment in the 6 lines above (heuristic, upper bound). The per-site list was produced with the inventory script and is kept with the audit notes, not in the tree.
 
+Base 551bbd3470 is the commit of 9 November 2026. One component it lists has
+since left the tree: `capsule_snake`, removed on 29 November 2026 (da5b428987).
+Every other directory the parts name exists on 2026-12-20.
+
 ## Parts
 
 - [The kernel, the loader and the capsules that are not drivers](inventory-standard-capsules.md)
