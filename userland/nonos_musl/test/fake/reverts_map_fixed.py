@@ -104,3 +104,13 @@ MAP_FIXED |= {
         (FILE, "\tif (rc == ZEROES) return __nonos_mmap(addr, len, prot, flags | MAP_ANONYMOUS, -1, 0);\n", "")]),
     "mfile-unmap": ("map_file_refused", "sys_tests", [(FILE, "\t__nonos_munmap(p, span);\n", "")]),
 }
+
+# shm_open in /tmp/shm (src/mman/shm_open.c).
+SHM = "src/mman/shm_open.c"
+MAP_FIXED |= {
+    "shm-dir": ("shm_named", "sys_tests", [(SHM, '#define SHM_DIR "/tmp/shm"', '#define SHM_DIR "/dev/shm"')]),
+    "shm-made": ("shm_named", "sys_tests", [
+        (SHM, "\tif (!(flag & O_CREAT) || !mkdir(SHM_DIR, 0777) || errno == EEXIST)\n", "")]),
+    "shm-made-once": ("shm_named", "sys_tests", [(SHM, "!mkdir(SHM_DIR, 0777) || errno == EEXIST)", "!mkdir(SHM_DIR, 0777))")]),
+    "shm-slash": ("shm_names_refused", "sys_tests", [(SHM, "if (*(p = __strchrnul(name, '/')) || p==name ||", "if (p = __strchrnul(name, 0), p==name ||")]),
+}
