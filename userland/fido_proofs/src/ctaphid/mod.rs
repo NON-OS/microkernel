@@ -26,6 +26,8 @@ mod assembled;
 pub(crate) mod frame;
 #[path = "../../../capsule_driver_fido/src/ctaphid/heard.rs"]
 pub(crate) mod heard;
+#[path = "../../../capsule_driver_fido/src/ctaphid/info.rs"]
+mod info;
 #[path = "../../../capsule_driver_fido/src/ctaphid/init.rs"]
 mod init;
 #[path = "../../../capsule_driver_fido/src/ctaphid/job.rs"]
@@ -40,6 +42,7 @@ mod opening;
 mod talk;
 
 pub use frame::{CMD_CANCEL, CMD_CBOR, PACKET};
+pub use info::{get_info, GET_INFO};
 pub use init::{Channel, CAP_CBOR};
 pub use job::{Fault, Job};
 pub use key::{find_keys, free_keys, Key};

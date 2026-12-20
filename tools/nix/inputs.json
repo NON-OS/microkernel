@@ -7839,6 +7839,7 @@
  },
  "userland/fido_proofs": {
   "exclude": [
+   "userland/fido_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
@@ -7847,16 +7848,19 @@
    "userland/capsule_driver_ax88179/Capsule.mk",
    "userland/capsule_driver_cdc_ecm/Capsule.mk",
    "userland/capsule_driver_cdc_ncm/Capsule.mk",
+   "userland/capsule_driver_fido/src/cbor",
    "userland/capsule_driver_fido/src/ctaphid/assemble.rs",
    "userland/capsule_driver_fido/src/ctaphid/assembled.rs",
    "userland/capsule_driver_fido/src/ctaphid/frame.rs",
    "userland/capsule_driver_fido/src/ctaphid/heard.rs",
+   "userland/capsule_driver_fido/src/ctaphid/info.rs",
    "userland/capsule_driver_fido/src/ctaphid/init.rs",
    "userland/capsule_driver_fido/src/ctaphid/job.rs",
    "userland/capsule_driver_fido/src/ctaphid/job_end.rs",
    "userland/capsule_driver_fido/src/ctaphid/key.rs",
    "userland/capsule_driver_fido/src/ctaphid/opening.rs",
    "userland/capsule_driver_fido/src/ctaphid/talk.rs",
+   "userland/capsule_driver_fido/src/getinfo.rs",
    "userland/capsule_driver_rndis/Capsule.mk",
    "userland/capsule_driver_rtl8153/Capsule.mk",
    "userland/capsule_net_core/src/protocol/ops.rs",

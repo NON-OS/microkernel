@@ -26,14 +26,17 @@ extern crate alloc;
 #[path = "../../capsule_driver_usb_hid/src/descriptors/application.rs"]
 mod application;
 mod bind;
+mod cbor;
 mod ctaphid;
 mod device;
 #[path = "../../capsule_driver_cdc_acm/src/frame.rs"]
 mod frame;
+mod getinfo;
 mod gone;
 mod ops;
 #[path = "../../capsule_driver_cdc_acm/src/acm/owner.rs"]
 mod owner;
+mod probe;
 mod pump;
 mod request;
 mod run;

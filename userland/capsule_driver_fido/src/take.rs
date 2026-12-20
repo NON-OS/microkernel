@@ -25,6 +25,7 @@ use nonos_usbnet::{Bind, Bus, Found, Setup};
 use crate::application::application;
 use crate::bind::Port;
 use crate::ctaphid::Key;
+use crate::probe::probe;
 use crate::up::up;
 
 const FIDO: (u16, u16) = (0xF1D0, 0x01);
@@ -54,6 +55,7 @@ pub fn take(mut bus: XhciBus, found: &Found, keys: Vec<Key>, shared: bool) -> Bi
     }
     match up(&mut bus, &key) {
         Ok((dci, ch)) => {
+            probe(&mut bus, port, dci, &ch);
             let ids = (found.info.vendor, found.info.product);
             Bind::Ours(Port { ids, dci, ch, shared })
         }

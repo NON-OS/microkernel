@@ -290,6 +290,10 @@
       "target": "edid"
     },
     {
+      "crate": "userland/fido_proofs",
+      "target": "fido_getinfo"
+    },
+    {
       "crate": "userland/ufs_proofs",
       "target": "ufs_volume"
     },

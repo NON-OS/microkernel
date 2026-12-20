@@ -32,7 +32,7 @@ use crate::search::Search;
 use crate::session::close;
 use crate::wire::{CHUNK, HDR_LEN, REPLY_MAX};
 
-const TAG: &[u8] = b"fido";
+pub const TAG: &[u8] = b"fido";
 const SEARCH_MS: u64 = 1_000;
 /// How long the inbox is waited on while a request runs: how late the
 /// the answer of the key is read, at worst.
