@@ -23,9 +23,9 @@ The names and numbers are those of Linux on x86_64. `posix.rs` says it holds the
 
 ## Limits
 
-- `abi/syscalls.toml` publishes 25 codes and leaves out 9 of the 24 microkernel constants: `EFBIG`, `ENOSPC`, `EBADMSG`, `EOPNOTSUPP`, `ENETDOWN`, `ETIMEDOUT`, `EALREADY`, `EINPROGRESS` and `ESTALE`. It also leaves out `ENODATA`, `EPROTO` and `EMSGSIZE`, which the time and crypto calls return. A toolchain that reads only that file will not have names for them.
+- On 2026-12-20 `abi/syscalls.toml` publishes 26 codes ([`abi/syscalls.toml:21`](../../abi/syscalls.toml#L21 "errors")) and leaves out 10 of the 27 microkernel constants ([`src/syscall/microkernel/errnos.rs:22-58`](../../src/syscall/microkernel/errnos.rs#L22-L58 "ERRNO_PERM")): `EFBIG`, `ENOSPC`, `EPIPE`, `EBADMSG`, `EOPNOTSUPP`, `ENETDOWN`, `ETIMEDOUT`, `EALREADY`, `EINPROGRESS` and `ESTALE`. It also leaves out `ENODATA`, `EPROTO` and `EMSGSIZE`, which the time and crypto calls return. A toolchain that reads only that file will not have names for them.
 - `abi/syscalls.toml` lists `errno_range` down to -4095, but no value the kernel defines is below -133.
-- When no microkernel group handles a number, `route_tail` returns -1, which reads as `EPERM`; no published number reaches that path at this commit ([`src/syscall/microkernel/dispatch/route.rs:59-75`](../../src/syscall/microkernel/dispatch/route.rs#L59-L75 "route_tail")).
+- When no microkernel group handles a number, `route_tail` returns -1, which reads as `EPERM`; no published number reaches that path on 2026-12-20 ([`src/syscall/microkernel/dispatch/route.rs:59-75`](../../src/syscall/microkernel/dispatch/route.rs#L59-L75 "route_tail")).
 
 ## See also
 

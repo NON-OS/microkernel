@@ -24,9 +24,10 @@ pid argument, rather than truncating it, when it does not fit in 32 bits
 `abi/caps.toml` also publishes named groups and the rights each group may hand
 to another. They are policy, written by hand. The file says each group is the
 mask of a real capsule, `SERVICE` for one being that of the keyring
-([`abi/caps.toml:48-51`](../../abi/caps.toml#L48-L51 "POLICY_PUSH")). None matches its capsule exactly at this commit: the
-keyring, for one, declares `IPC`, `Memory` and `Crypto`, 0x38
-(`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_keyring/Capsule.mk:20`](../../userland/capsule_keyring/Capsule.mk#L20 "CAPSULE_REQUIRED_CAPS")). The kernel
+([`abi/caps.toml:64-70`](../../abi/caps.toml#L64-L70 "SERVICE")). None matches its capsule exactly on 2026-12-20: the
+keyring, for one, declares `IPC`, `Memory`, `Crypto` and `Keyring`, 0x10000038
+(`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_keyring/Capsule.mk:20`](../../userland/capsule_keyring/Capsule.mk#L20 "CAPSULE_REQUIRED_CAPS")),
+where `SERVICE` holds `CORE_EXEC`, `MEMORY` and `IPC`. The kernel
 does not read this file.
 
 | Entry | Capabilities |

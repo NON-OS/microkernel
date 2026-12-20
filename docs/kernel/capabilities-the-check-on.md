@@ -53,7 +53,7 @@ graphics tables in turn and refuses any call none of them claims
 ([`src/syscall/contract/cap_table/mod.rs:28-35`](../../src/syscall/contract/cap_table/mod.rs#L28-L35 "mk_trust")). Only `resolve` can build the
 witness type `Capability` ([`src/syscall/contract/capability.rs:36-45`](../../src/syscall/contract/capability.rs#L36-L45 "Capability")), and
 `dispatch` calls the handler only once it holds one; it does not pass the
-witness on to the handler at this commit
+witness on to the handler on 2026-12-20
 ([`src/syscall/contract/dispatch.rs:35-44`](../../src/syscall/contract/dispatch.rs#L35-L44 "dispatch")).
 
 Some handlers check again. `sys_cap_grant` asks for `Admin` once more and for
