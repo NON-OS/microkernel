@@ -10,6 +10,16 @@
 #define CHECK(c, ...) do { if (!(c)) { printf("  " __VA_ARGS__); printf("\n"); return 1; } } while (0)
 
 long __nonos_syscall(long, long, long, long, long, long, long);
+int __nonos_thread_reserve(unsigned *gen);
+void __nonos_thread_named(int i, unsigned gen, uint32_t tid, uint32_t spawner);
+
+/* The entry __clone gives a thread, for one these tests start with pthread. */
+static inline void known_thread(uint32_t tid)
+{
+	unsigned gen;
+	int i = __nonos_thread_reserve(&gen);
+	if (i > 0) __nonos_thread_named(i, gen, tid, 0);
+}
 
 struct waitv { uint64_t val, uaddr; uint32_t flags, reserved; };
 #define ENTRY(word, val, flags) { (val), (uintptr_t)(word), (flags), 0 }

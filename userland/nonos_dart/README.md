@@ -61,7 +61,7 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   `pthread_getattr_np`. For the main thread musl tried `mremap` one page
   further down for as long as it failed with `ENOMEM`; the C library
   refuses `mremap` with `ENOSYS`
-  ([`sys.c:646`](../nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap")),
+  ([`sys.c:631`](../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")),
   so the main thread had a stack of one page and the VM stopped at
   `RELEASE_ASSERT(HasStackHeadroom())` (`runtime/vm/os_thread.cc:74` of the
   release). The C library now gives the main thread the 2 MiB the kernel
@@ -69,7 +69,7 @@ and D3 of [the Dart route](../../docs/proposals/native-runtimes-dart.md).
   ([`pthread_getattr_np.c`](../nonos_musl/overlay/src/thread/pthread_getattr_np.c)),
   and `main.cc` still starts the thread, whose comment names the old cause.
   A thread the C library starts
-  ([`userland/nonos_musl/overlay/src/thread/clone.c:17`](../nonos_musl/overlay/src/thread/clone.c#L17 "__clone"))
+  ([`userland/nonos_musl/overlay/src/thread/clone.c:18`](../nonos_musl/overlay/src/thread/clone.c#L18 "__clone"))
   has the stack its attributes give.
 - [`build.sh`](build.sh) runs no binary of the SDK before
   `python3 -m nonos_dart sdk`

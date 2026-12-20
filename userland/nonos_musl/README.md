@@ -78,7 +78,7 @@ the code of - musl asks for Linux-numbered system calls through
 | posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
 | wait for a child, kill a child | MWAT, MKIL |
 | popen, system | posix_spawn of `/bin/sh -c`, on a development image (`userland/capsule_sh`): the Terminal command language, its builtins and `read`, no other program; a signal it sends with `kill` reaches no process |
-| a signal a thread raises at itself (raise, abort, kill of this process, tkill of this thread) | delivered here (`sig.c`): pending while masked, delivered before the call that unmasks it returns; the handler with its mask, SA_NODEFER, SA_RESETHAND, SA_SIGINFO and SA_ONSTACK on the sigaltstack; a default that ends the program exits 128 + the signal; no signal frame is built |
+| a signal a thread raises at itself (raise, abort, kill of this process, tkill of this thread), or one another thread of the process sends it (tkill, tgkill, pthread_kill) | delivered here (`sig.c`): pending while masked, delivered before the call that unmasks it returns; one from another thread as the outermost library call of the target returns, ending a futex wait or sleep it is in with EINTR (`sig_taken.h`); the handler with its mask, SA_NODEFER, SA_RESETHAND, SA_SIGINFO and SA_ONSTACK on the sigaltstack; a default that ends the program exits 128 + the signal; no signal frame is built |
 
 ## Refused, with the errno and why
 
@@ -88,7 +88,7 @@ the code of - musl asks for Linux-numbered system calls through
 | posix_spawn without ProcessSpawn | EPERM | the kernel ends a capsule that calls outside its manifest, so the library asks first (MCCK) |
 | posix_spawn with a file, socket, another child pipe or a device other than `/dev/null` as a stream | ENOTSUP | a child has stdin and one output stream; such a stream needs a relay |
 | posix_spawn into a process group or session, or a scheduling class | ENOTSUP | none exist |
-| a signal to another thread or process, but 0 and pthread_cancel | ENOSYS | no signals reach a native process from outside it |
+| a signal to another process, but 0; SIGKILL or a real-time signal to another thread, but pthread_cancel | ENOSYS | no signals reach a native process from outside it, and one thread alone cannot be killed; SIGSTOP to another thread is EPERM |
 | link, symlink | EPERM | the store has no links |
 | chown to an owner or group other than the one every file has (getuid, 1000); chmod to a mode the store does not keep | EPERM | the nine permission bits of a file or a directory are kept and read back; a file without owner read, a directory without owner read, write and search, and the set-ID and sticky bits are refused, as the store enforces only owner write on a file. A store that reports no mode keeps 0644 and 0444 alone. Native execution still requires the separate launch path |
 | setuid and kin | EPERM | there are no users to become; getuid is 1000 |

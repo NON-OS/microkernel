@@ -58,7 +58,9 @@ __nonos_clone_entry:
 	jmp __nonos_exit_thread
 
 /*
- * End this thread with the code in %edi. If musl registered a clear-tid
+ * End this thread with the code in %edi. Its entry in the thread table goes
+ * first (src/nonos/threads.c), as once the word below reads 0 its id may be
+ * given to a new thread. If musl registered a clear-tid
  * address, store 0 there and wake its waiters first, as Linux does at a
  * CLONE_CHILD_CLEARTID thread's exit. Nothing after the store touches the
  * stack: a joiner may unmap it the moment the word reads 0.
@@ -68,12 +70,13 @@ __nonos_clone_entry:
 .type   __nonos_exit_thread,@function
 __nonos_exit_thread:
 	mov %edi,%r12d
+	and $-16,%rsp
+	call __nonos_thread_ended
 	mov __nonos_clear_tid(%rip),%rdi
 	test %rdi,%rdi
 	jz 3f
 	/* The library's futex wakes go through a count per word (sys.c,
 	 * wake_slot): find this word's count while the stack is still ours. */
-	and $-16,%rsp
 	call __nonos_wake_slot
 	mov %rax,%r13
 /* The rest, code in %r12d and the count in %r13: clear the word, count the

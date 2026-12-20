@@ -10,8 +10,8 @@
  * the handler, with its mask, SA_NODEFER, SA_RESETHAND and SA_SIGINFO as
  * Linux reads them, on the alternate stack when SA_ONSTACK asks and one is
  * set. A handler returns to the library, which goes on; no signal frame is
- * built, so __restore_rt is never reached. A signal for another thread or
- * process is that of sys.c, and refused there.
+ * built, so __restore_rt is never reached. A signal from another thread of
+ * the process is taken as the outermost library entry returns (sig_taken.h).
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -30,6 +30,7 @@ typedef void (*info_fn)(int, siginfo_t *, void *);
 static struct k_sigaction actions[_NSIG];
 static volatile int sig_lock[1];
 static __thread uint64_t mask, pending;
+static __thread int depth;    /* library entries this thread is inside */
 static __thread stack_t alt = { .ss_flags = SS_DISABLE };
 
 hidden _Noreturn void __nonos_exit_group(int code);
@@ -90,10 +91,14 @@ static void deliver(int sig)
 	si.si_uid = 1000;
 	not_streaming();
 	struct call c = { a.handler, sig, !!(a.flags & SA_SIGINFO), &si, &uc };
+	/* The handler alone runs outside the library, so it may call it. */
+	int outer = depth;
+	depth = 0;
 	if ((a.flags & SA_ONSTACK) && !(alt.ss_flags & SS_DISABLE) && !on_alt())
 		__nonos_call_on_stack((char *)alt.ss_sp + alt.ss_size, call, &c);
 	else
 		call(&c);
+	depth = outer;
 	mask = saved;
 }
 
@@ -108,4 +113,5 @@ static void deliver_pending(void)
 	}
 }
 
+#include "sig_taken.h"
 #include "sig_calls.h"

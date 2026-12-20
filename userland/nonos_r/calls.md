@@ -28,7 +28,7 @@ R starts a program in three ways: `system`, `system(intern = TRUE)` and
 own `fork` (`unix/sys-unix.c`) or with `popen` and `system` of the C
 library. NONOS has no fork: the C library answers `fork`, `vfork` and an
 `execve` in place with ENOSYS
-([`sys.c:727-732`](../nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve")).
+([`sys.c:716-721`](../nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve")).
 The port of how R starts a program, [`proc.c`](proc.c) and
 [`popen.c`](popen.c) with `proc-main.patch`, `proc-unix.patch` and
 `proc-pipe.patch` (applied

@@ -18,10 +18,10 @@ PROBE = ("\t\tchar *p = (void *)libc.auxv;\n"
 
 UNMAPSELF = "src/thread/x86_64/__unmapself.s"
 # The wake count found after the unmap, by a call that pushed onto the stack.
-UNMAP_LATE = ("\tcall __nonos_map_forget\n\tadd $8,%rsp\n\tpop %rsi\n\tpop %rdi\n"
+UNMAP_LATE = ("\tcall __nonos_map_forget\n\tcall __nonos_thread_ended\n\tadd $8,%rsp\n\tpop %rsi\n\tpop %rdi\n"
               "\tmov $0x504d554d,%eax            /* MUMP (base, size) */\n"
               "\tsyscall\n\txor %edi,%edi\n\tjmp __nonos_exit_thread\n")
-UNMAP_FIXED = ("\tcall __nonos_map_forget\n\tmov __nonos_clear_tid(%rip),%rdi\n\ttest %rdi,%rdi\n"
+UNMAP_FIXED = ("\tcall __nonos_map_forget\n\tcall __nonos_thread_ended\n\tmov __nonos_clear_tid(%rip),%rdi\n\ttest %rdi,%rdi\n"
                "\tjz 1f\n\tcall __nonos_wake_slot\n"
                "\tmov %rax,%r13                   /* kept by the calls below */\n"
                "1:\tadd $8,%rsp\n\tpop %rsi\n\tpop %rdi\n"

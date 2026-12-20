@@ -14,6 +14,7 @@
 #include <unistd.h>
 #include "fdop.h"
 #include "../nonos/spawn_nonos.h"
+#include "../nonos/threads.h"
 
 static int spawnx(pid_t *restrict res, const char *restrict path, int search,
                   const posix_spawn_file_actions_t *fa,
@@ -42,7 +43,11 @@ static int spawnx(pid_t *restrict res, const char *restrict path, int search,
 			acts[n].path = op->path;
 		}
 	}
+	/* A library entry of its own: a signal from another thread waits until
+	 * it returns (src/nonos/sig_taken.h). */
+	__nonos_enter();
 	rc = __nonos_spawn(res, path, search, acts, n, attr ? attr->__flags : 0, argv, envp);
+	__nonos_leave();
 	free(acts);
 	return rc;
 }

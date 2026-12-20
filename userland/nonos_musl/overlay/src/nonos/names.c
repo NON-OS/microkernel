@@ -16,6 +16,7 @@
 #include <strings.h>
 #include "lock.h"
 #include "nonos.h"
+#include "threads.h"
 
 #define FIRST_OCTET 240
 #define NAMES_MAX ((1u << 24) - 1)
@@ -77,6 +78,7 @@ static void address_of(uint32_t index, unsigned char ip[4])
 hidden int __nonos_stand_in(const char *name, size_t l, unsigned char ip[4])
 {
 	int r = -1;
+	__nonos_enter();    /* called from getaddrinfo, not through __nonos_syscall */
 	LOCK(lock);
 	if (count < NAMES_MAX && !grow()) {
 		uint32_t *s = slot_of(name, l);
@@ -93,6 +95,7 @@ hidden int __nonos_stand_in(const char *name, size_t l, unsigned char ip[4])
 	}
 out:
 	UNLOCK(lock);
+	__nonos_leave();
 	return r;
 }
 

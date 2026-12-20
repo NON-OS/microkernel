@@ -81,8 +81,8 @@ tests are development capsules, never in a release image
 - C++, Python, JavaScript, WASM, Zig and Java have no booted upstream suite
   run yet; Go has run batches 1 to 3 of 22, the third cut short (row O-R4).
 - No fork: `vfork` and named semaphores are stated refusals in the C
-  library, and no signal from another thread or process reaches a native
-  process (row O-R2).
+  library, and no signal from another process reaches a native process
+  (row O-R2).
 - A Linux guest runs code nobody here wrote. It is held by the personality,
   not by the kernel checking each call: see
   [the Linux personality](userland/linux-personality.md).

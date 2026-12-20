@@ -23,8 +23,6 @@
 #define MASKED 2   /* musl PTHREAD_CANCEL_MASKED */
 
 long __nonos_syscall(long, long, long, long, long, long, long);
-void __nonos_thread_started(uint32_t, uint32_t);
-
 /* The thread exit (svc.c), which these tests never reach. */
 _Noreturn void __nonos_exit_thread(int code) { (void)code; pthread_exit(0); }
 
@@ -45,7 +43,7 @@ static void *wait_on_word(void *p)
 	(void)p;
 	me.tid = (int)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 	me.canceldisable = (unsigned char)w.disable;
-	__nonos_thread_started(me.tid, 0);
+	known_thread(me.tid);
 	w.self = &me;
 	struct timespec ts = { w.ms / 1000, w.ms % 1000 * 1000000 };
 	__atomic_store_n(&w.ready, 1, __ATOMIC_SEQ_CST);

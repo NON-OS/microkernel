@@ -55,7 +55,9 @@ __nonos_clone_entry:
 	b __nonos_exit_thread
 
 /*
- * End this thread with the code in w0. If musl registered a clear-tid
+ * End this thread with the code in w0. Its entry in the thread table goes
+ * first (src/nonos/threads.c), as once the word below reads 0 its id may be
+ * given to a new thread. If musl registered a clear-tid
  * address, store 0 there and wake its waiters first, as Linux does at a
  * CLONE_CHILD_CLEARTID thread exit. Nothing after the store touches the
  * stack: a joiner may unmap it the moment the word reads 0.
@@ -65,6 +67,7 @@ __nonos_clone_entry:
 .type   __nonos_exit_thread,%function
 __nonos_exit_thread:
 	mov w19, w0
+	bl __nonos_thread_ended
 	adrp x0, __nonos_clear_tid
 	ldr x0, [x0, #:lo12:__nonos_clear_tid]
 	cbz x0, 3f

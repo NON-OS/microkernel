@@ -32,7 +32,7 @@ CRuby is a C program, so every call goes through the C library and `__nonos_sysc
 | YJIT, ZJIT | not built: they write machine code at run time | [`userland/nonos_ruby/build.sh:102`](../../../userland/nonos_ruby/build.sh#L102 "--disable-yjit") |
 | `GC.compact` | `NotImplementedError`: compaction needs the fault on a protected page delivered to a `SIGSEGV` handler, which NONOS does not deliver; `mprotect` of a mapped page is served | `patches/gc-no-compaction.patch` |
 | openssl, psych (YAML), zlib, pty | not built: they need libraries not built here, or `forkpty` | [`userland/nonos_ruby/ext.list:1-4`](../../../userland/nonos_ruby/ext.list#L1-L4 "openssl") |
-| `Kernel#exec` | `Errno::ENOSYS` from `execve` | [`userland/nonos_musl/overlay/src/nonos/sys.c:727-732`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L727-L732 "SYS_execve") |
+| `Kernel#exec` | `Errno::ENOSYS` from `execve` | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
 
 Without zlib RubyGems cannot unpack a gem. `Kernel#system`, `spawn` and backquotes reach `system()` and `popen()` of the C library, which need `/bin/sh` and ProcessSpawn; what they report is not claimed.
 

@@ -17,8 +17,6 @@
 #include "futex_waitv_tests.h"
 
 unsigned *__nonos_wake_slot(volatile int *uaddr);
-void __nonos_thread_started(uint32_t, uint32_t);
-
 static int words[2];
 static long results[2], testcancels, async_after;
 
@@ -76,7 +74,7 @@ static void *async_waiter(void *p)
 {
 	struct fake_pthread *me = fake_self();
 	me->tid = (int)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
-	__nonos_thread_started(me->tid, 0);
+	known_thread(me->tid);
 	me->cancelasync = 1;
 	fake_before_futex_wait = cancelled_in_call;
 	wait_on(p);

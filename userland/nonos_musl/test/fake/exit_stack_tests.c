@@ -28,15 +28,17 @@ void __unmapself(void *base, size_t size);
 void __nonos_call_on_stack(void *top, void (*fn)(void *), void *arg);
 
 /* What the library around the two files gives them: the clear-tid word
- * (musl's __thread_list_lock), its wake count, and the forget of the map. */
+ * (musl's __thread_list_lock), its wake count, the forget of the map and the
+ * free of the thread table entry, which must come while the stack is there. */
 volatile int *__nonos_clear_tid;
 static volatile int list_lock = 1;
 static unsigned count;
 static char *stack;
-static volatile int unmapped, woken;
+static volatile int unmapped, woken, freed;
 
 unsigned *__nonos_wake_slot(volatile int *uaddr) { return uaddr == &list_lock ? &count : 0; }
 void __nonos_map_forget(uintptr_t addr, size_t len) { (void)addr; (void)len; }
+void __nonos_thread_ended(void) { freed = !unmapped; }
 
 static void on_sys(int sig, siginfo_t *si, void *p)
 {
@@ -49,7 +51,7 @@ static void on_sys(int sig, siginfo_t *si, void *p)
 	} else if (si->si_syscall == MFTK) {
 		woken = (unsigned *)r[REG_RDI] == &count && count == 1 && !list_lock;
 	} else if (si->si_syscall == MEXT) {
-		_exit(woken && r[REG_RDI] == 0 ? 0 : 3);
+		_exit(!freed ? 8 : woken && r[REG_RDI] == 0 ? 0 : 3);
 	}
 	r[REG_RAX] = 0;
 }
@@ -92,9 +94,10 @@ int exit_stack_unmapped(void)
 	waitpid(pid, &st, 0);
 	static const char *why[] = { "", "", "the stack was written after its unmap",
 		"the lock word was not cleared and woken", "the unmap was not of the stack",
-		"a fault before the unmap", "seccomp refused", "the thread did not end" };
+		"a fault before the unmap", "seccomp refused", "the thread did not end",
+		"the thread table entry was not freed before the unmap" };
 	int code = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
-	if (code) printf("  %s (status %#x)\n", code > 0 && code < 8 ? why[code] : "killed", st);
+	if (code) printf("  %s (status %#x)\n", code > 0 && code < 9 ? why[code] : "killed", st);
 	return code != 0;
 }
 
