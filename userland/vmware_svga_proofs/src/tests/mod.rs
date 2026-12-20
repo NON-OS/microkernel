@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod ask;
+mod band;
 mod bring_up;
 mod caps_modes;
 mod fifo_push;

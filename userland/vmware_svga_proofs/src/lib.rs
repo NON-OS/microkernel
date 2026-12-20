@@ -19,6 +19,8 @@
 //! replaced, by a model of the adapter, and the display pool by `pool`.
 //! The wire server is the shared one, driven as the compositor drives it.
 
+extern crate alloc;
+
 #[path = "../../capsule_driver_vmware_svga/src/constants/mod.rs"]
 pub mod constants;
 #[path = "../../capsule_driver_vmware_svga/src/discover.rs"]
