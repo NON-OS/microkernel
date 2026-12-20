@@ -1,0 +1,23 @@
+# NONOS host tool: nonos-dev-check
+#
+# Checks an app folder off the machine the way `nonos dev build` checks it
+# on the machine, with the same code (nonos_dev::check_build): the manifest,
+# what one machine can tag, the language, the sources. Prints the line the
+# Terminal would, or the recipe digest and tree hash the build will record.
+
+[package]
+name = "nonos-dev-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[package.metadata.nonos]
+test-lane = true
+
+[[bin]]
+name = "nonos-dev-check"
+path = "src/main.rs"
+
+[dependencies]
+nonos_dev = { path = "../../userland/nonos_dev" }

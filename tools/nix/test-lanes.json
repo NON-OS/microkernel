@@ -16,6 +16,7 @@
  "nonos-stark-enroll": "",
  "tools/docs_pack": "--lib --bins --test nav --test repo",
  "tools/nonos-apple-boot-object": "",
+ "tools/nonos-dev-check": "",
  "tools/nonos-drive-pack": "",
  "tools/nonos-install-mac": "",
  "tools/nonos-install-mac+partition": "--features partition",
