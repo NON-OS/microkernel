@@ -99,10 +99,23 @@ you know?" and none of the patterns above appear.
 
 ## Checks
 
-`nonos-ci/check-docs.sh [base]` checks every page changed since `base`
-(default `origin/main`). It fails a changed page that uses a phrase from the
-table, a changed page over 250 lines that is not a `README.md`, or a changed
-page that names a process or person in the ways listed under "What a page
-states". It also runs `tools/doc_cite/doc_cite.py --changed`, which
-fails a citation the unit writes that does not hold, and a new bare
-`path:line` with no name. Run it before every push that touches `docs/`.
+`nonos-ci/check-docs.sh [base]` fails first when the generated reference
+under `docs/reference/` is stale (`tools/doc_ref/doc_ref.py --check`) or when
+the hardware matrix and the Standard image disagree
+(`tools/matrix_check/matrix_check.py`)
+([`nonos-ci/check-docs.sh:20-29`](../../nonos-ci/check-docs.sh#L20-L29 "matrix_check")). Then, for every page changed since
+`base` (default `origin/main`), it fails a filler word from its list, the
+first person, and a page over 250 lines that is not a `README.md` or a
+changelog ([`nonos-ci/check-docs.sh:36-61`](../../nonos-ci/check-docs.sh#L36-L61 "filler")). Last it runs
+`tools/doc_cite/doc_cite.py --changed`, which fails a citation the unit
+writes that does not hold, and a new bare `path:line` with no name. Run it
+before every push that touches `docs/`.
+
+Three more tools read the pages and change nothing.
+`tools/doc_style/doc_style.py PATH` reports a line of prose that holds a
+pattern from the table above; `check-docs.sh` does not run it.
+`tools/doc_audit/doc_audit.py` counts, per area, crates with no `README.md`,
+`.rs` files over 200 lines, files with no module comment and pages with
+banned text. `tools/doc_inventory/doc_inventory.py` lists every page with
+the findings a rewrite starts from. `tools/docs_pack` builds the pack the
+Docs app reads, from the sections `docs/ship-manifest.toml` ships.
