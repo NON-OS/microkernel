@@ -1,5 +1,4 @@
-src/arch/x86_64/acpi/data/acpi_data_methods.rs:40 irq_to_gsi
-src/arch/x86_64/acpi/data/acpi_data_methods.rs:44 find_numa_node
+src/arch/x86_64/acpi/data/acpi_data_methods.rs:35 find_numa_node
 src/arch/x86_64/acpi/tables/sdt/header.rs:37 signature_bytes
 src/arch/x86_64/acpi/tables/sdt/header.rs:60 data_length
 src/arch/x86_64/boot/cpu_ops/control_regs_cr4.rs:37 read_cr8

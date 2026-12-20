@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `AcpiData` queries: processor counts, the BSP APIC id, ISA IRQ override
-//! lookup and GSI mapping, and the NUMA node of an address.
+//! `AcpiData` queries: processor counts, the BSP APIC id and the NUMA node of
+//! an address.
 
 use super::acpi_data_struct::AcpiData;
-use super::interrupt::InterruptOverride;
 
 impl AcpiData {
     pub fn processor_count(&self) -> usize {
@@ -31,14 +30,6 @@ impl AcpiData {
 
     pub fn bsp_apic_id(&self) -> Option<u32> {
         self.processors.first().map(|p| p.apic_id)
-    }
-
-    pub fn find_override(&self, irq: u8) -> Option<&InterruptOverride> {
-        self.overrides.iter().find(|o| o.source_irq == irq)
-    }
-
-    pub fn irq_to_gsi(&self, irq: u8) -> u32 {
-        self.find_override(irq).map(|o| o.gsi).unwrap_or(irq as u32)
     }
 
     pub fn find_numa_node(&self, addr: u64) -> Option<u32> {
