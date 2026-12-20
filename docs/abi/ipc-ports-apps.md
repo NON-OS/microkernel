@@ -1,12 +1,13 @@
-# IPC: service ports 4610 to 5191
+# IPC: service ports 4610 to 5277
 
 Part of [IPC](ipc.md).
 
-Ports 4610 to 5191 of the [well-known service ports](ipc-ports.md#well-known-service-ports).
+Ports 4610 to 5277 of the [well-known service ports](ipc-ports.md#well-known-service-ports).
 
 | Port | Service | Reply port | Capsule |
 |---|---|---|---|
 | 4610 | `toolkit` | 4611 | `toolkit` |
+| 4620 | `engine.tide` | 4621 | `capsule_tide` |
 | 4710 | `app.about` | 4711 | `capsule_about` |
 | 4720 | `app.calculator` | 4721 | `capsule_calculator` |
 | 4722 | `app.terminal` | 4723 | `capsule_terminal` |
@@ -28,7 +29,7 @@ Ports 4610 to 5191 of the [well-known service ports](ipc-ports.md#well-known-ser
 | 4870 | `app.audio_player` | 4871 | `capsule_audio_player` |
 | 4872 | `audio.server` | 4873 | `capsule_audio` |
 | 4900 | `tool.grex` | 4901 | `capsule_grex` |
-| 4902 | `tool.dotenv-linter` | 4903 | `capsule_dotenv-linter` |
+| 4902 | `tool.dotenv` | 4903 | `capsule_dotenv-linter` |
 | 4904 | `tool.pastel` | 4905 | `capsule_pastel` |
 | 4906 | `tool.jsonxf` | 4907 | `capsule_jsonxf` |
 | 4908 | `net.socks5` | 4909 | `capsule_socks5` |
@@ -48,7 +49,40 @@ Ports 4610 to 5191 of the [well-known service ports](ipc-ports.md#well-known-ser
 | 4950 | `app.prove` | 4951 | `capsule_prove` |
 | 4954 | `test.attack` | 4955 | `capsule_attack` |
 | 4956 | `app.nonos_install` | 4957 | `capsule_nonos_install` |
-| 4960 | `tool.model-fetch` | 4961 | `capsule_model_fetch` |
+| 4960 | `tool.model` | 4961 | `capsule_model_fetch` |
 | 4988 | `shield_vectors` | 4989 | `capsule_shield_vectors` |
 | 5012 | `nonos.shield` | 5013 | `capsule_shield` |
+| 5014 | `app.simplex` | 5015 | `capsule_simplex_ui` |
 | 5190 | `smp_stress` | 5191 | `capsule_smp_stress` |
+| 5200 | `nox_settle` | 5201 | `capsule_nox_settle` |
+| 5202 | `nonos.prove.fetch` | 5203 | `capsule_prove_fetch` |
+| 5208 | `nox_probe` | 5209 | `capsule_nox_probe` |
+| 5210 | `tool.recon` | 5211 | `capsule_recon_probe` |
+| 5212 | `tool.cpython` | 5213 | `capsule_cpython` |
+| 5214 | `tool.libc` | 5215 | `capsule_libc_test` |
+| 5216 | `tool.js` | 5217 | `capsule_js` |
+| 5218 | `tool.wasm` | 5219 | `capsule_wasm` |
+| 5220 | `tool.test262` | 5221 | `capsule_test262` |
+| 5222 | `tool.libcxx` | 5223 | `capsule_libcxx_test` |
+| 5224 | `tool.zig` | 5225 | `capsule_zig_test` |
+| 5226 | `tool.zig` | 5227 | `capsule_zig_std` |
+| 5230 | `app.city` | 5231 | `capsule_city` |
+| 5232 | `wasm_spec` | 5233 | `capsule_wasm_spec` |
+| 5234 | `tool.echo` | 5235 | `capsule_echo` |
+| 5236 | `tool.sh` | 5237 | `capsule_sh` |
+| 5238 | `records.probe` | 5239 | `capsule_records` |
+| 5244 | `tool.lua` | 5245 | `capsule_lua_test` |
+| 5248 | `tool.ruby` | 5249 | `capsule_ruby_test` |
+| 5250 | `tool.perl` | 5251 | `capsule_perl_test` |
+| 5252 | `tool.php` | 5253 | `capsule_php_test` |
+| 5254 | `tool.ocaml` | 5255 | `capsule_ocaml_test` |
+| 5256 | `tool.erlang` | 5257 | `capsule_erlang_test` |
+| 5258 | `tool.java` | 5259 | `capsule_java_test` |
+| 5262 | `tool.cc` | 5263 | `capsule_cc_test` |
+| 5264 | `tool.rustc` | 5265 | `capsule_rustc_test` |
+| 5266 | `tool.go` | 5267 | `capsule_go_std` |
+| 5268 | `tool.elixir` | 5269 | `capsule_elixir_test` |
+| 5270 | `tool.go` | 5271 | `capsule_go_test` |
+| 5272 | `tool.haskell` | 5273 | `capsule_haskell_test` |
+| 5274 | `tool.r` | 5275 | `capsule_r_test` |
+| 5276 | `tool.swift` | 5277 | `capsule_swift_embedded_test` |
