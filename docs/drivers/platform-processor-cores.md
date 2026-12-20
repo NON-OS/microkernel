@@ -4,7 +4,7 @@ Part of [Platform](platform.md).
 
 ## Processor cores
 
-NONOS 0.9.2 targets x86_64 processors from Intel and AMD; AMD machines are not
+NONOS targets x86_64 processors from Intel and AMD; AMD machines are not
 tested in this release, and the other targets are in
 [Architectures](../architectures/README.md). The image build adds the
 `nonos-smp` feature when `smp` is true, which is the default, and no build

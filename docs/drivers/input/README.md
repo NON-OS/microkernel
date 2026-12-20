@@ -1,7 +1,7 @@
 # Input drivers
 
 How a key press, a mouse movement or a touch on the touchpad reaches an
-application in NONOS 0.9.2, and which driver handles which device. Keyboard
+application in NONOS, and which driver handles which device. Keyboard
 layouts and what is not there are in [Input: layouts and limits](layouts.md),
 and how it is checked in [Input: how it is checked](checks.md).
 
