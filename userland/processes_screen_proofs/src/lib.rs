@@ -19,5 +19,6 @@
 
 extern crate alloc;
 
+mod defaults;
 #[path = "../../capsule_process_manager/src/pm/mod.rs"]
 pub mod pm;
