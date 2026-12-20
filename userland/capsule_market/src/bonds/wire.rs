@@ -40,7 +40,7 @@ pub struct Bonds {
 
 pub(super) fn settle() -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0, 0);
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SERVICE, Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some((port, pid))
 }
 

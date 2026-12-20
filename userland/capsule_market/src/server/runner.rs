@@ -38,7 +38,7 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V, mut restored: bool) -> 
     let mut reviews = Reviews::default();
     loop {
         let mut sender = 0u32;
-        let n = ipc_recv_from(0, &mut rx[..RX_BUF_LEN], bonds.wait_ms(), &mut sender, None);
+        let n = ipc_recv_from(0, &mut rx, bonds.wait_ms(), &mut sender, None);
         bonds.tick(now_ms());
         // The answer of Settle to a bond read is taken here and needs no reply.
         /* A count past the buffer is not trusted: the frame is dropped. */
