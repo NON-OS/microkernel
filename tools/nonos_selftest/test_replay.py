@@ -77,6 +77,11 @@ class Replay(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("selftest: capsule: failed: the kernel panicked", said)
 
+    def test_a_boot_the_kernel_stopped_ends_at_once(self):
+        rc, said, _ = self.run_with(linux="UEFI\n[FATAL] IOMMU: no IOMMU is confining device DMA\n")
+        self.assertEqual(rc, 1)
+        self.assertIn("selftest: linux: failed: the kernel stopped the boot", said)
+
     def test_a_missing_recording_is_a_boot_that_did_not_run(self):
         rc, said, report = self.run_with(linux=None)
         self.assertEqual(rc, 1)

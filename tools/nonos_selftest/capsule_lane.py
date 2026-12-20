@@ -22,6 +22,7 @@ moving. Each names why, so the report says where the boot stopped."""
 import re
 
 from . import startup
+from .halt import fatal
 
 START = re.compile(r"\[ATTACK-START\] capsule pid (\d+)")
 DONE = "[ATTACK-DONE] capsule"
@@ -99,9 +100,10 @@ def last_line(body):
 
 
 def capsule_cannot_finish(stalled, screen=None):
-    """attack_cut_short first, for its exact reason, then a service of the
-    base system that did not start (the boot runs on to its patterns with
-    the desktop dark), then a dark screen once the desktop should be up
-    (probe.py), then the stall."""
+    """attack_cut_short first, for its exact reason, then a boot the kernel
+    stopped (halt.py), then a service of the base system that did not start
+    (the boot runs on to its patterns with the desktop dark), then a dark
+    screen once the desktop should be up (probe.py), then the stall."""
     looked = screen or (lambda body: None)
-    return lambda body: attack_cut_short(body) or startup.refusal(body) or looked(body) or stalled(body)
+    return lambda body: (attack_cut_short(body) or fatal(body) or startup.refusal(body) or looked(body)
+                         or stalled(body))

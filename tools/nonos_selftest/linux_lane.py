@@ -22,6 +22,8 @@ all three attacks were reported never attempted."""
 
 import re
 
+from .halt import fatal
+
 PANIC = re.compile(r"KERNEL PANIC|\[PANIC")
 ATTEMPT = re.compile(r"\[ATTACK\] linux-[^\n]*")
 ATTACKS = ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall")
@@ -77,6 +79,8 @@ class Stalled:
     def __call__(self, body):
         if PANIC.search(body):
             return f"the kernel panicked; the serial's last line: {last_line(body)}"
+        if why := fatal(body):
+            return why
         now = self.clock()
         if not body:
             return None
