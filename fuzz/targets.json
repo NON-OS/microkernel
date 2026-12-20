@@ -89,6 +89,10 @@
       "target": "crs"
     },
     {
+      "crate": "userland/partition_table_proofs",
+      "target": "partition_table"
+    },
+    {
       "crate": "userland/blockfs_decode_proofs",
       "target": "superblock"
     },

@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the GPT reader of the kernel block layer, the code that
+# decides from disk bytes which table a disk names and where NONOS keeps its
+# store, plan and data, mounted by #[path] from the shipping source.
+[package]
+name = "partition_table_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints.rust]
+# cargo-fuzz builds with --cfg fuzzing; the fuzz targets reach `check` and the
+# mounted reader through it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+[workspace]
