@@ -66,6 +66,7 @@ impl Term {
             1007 => m.alt_scroll = on,
             2004 => m.bracketed_paste = on,
             2026 => m.sync = on,
+            2027 => m.emoji_width = on,
             7727 => m.raw_input = on,
             7728 => m.no_echo = on,
             47 | 1047 | 1048 | 1049 => self.set_screen_mode(mode, on),
