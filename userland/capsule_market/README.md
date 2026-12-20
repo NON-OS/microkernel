@@ -48,7 +48,7 @@ the Terminal cannot disagree on them.
 | 2 | `OP_LIST_APPS` | every listing |
 | 3 | `OP_GET_APP` | one listing metadata |
 | 4 | `OP_GET_RELEASE` | one release, or the first when the release id is empty |
-| 5 | `OP_INSTALL_READY` | the verdict and six gates, seven bytes |
+| 5 | `OP_INSTALL_READY` | the verdict, the 11 gates and the bond code, 13 bytes ([`row.rs:15`](src/install_ready/row.rs#L15 "row")) |
 | 6 | `OP_HEALTHCHECK` | status |
 | 7 | `OP_GET_COMMERCE` | one release commerce: verdicts, on-chain ids, chain, token, block |
 | 10 | `OP_PUBLISH_LOCAL` | status; `E_INVAL`, `E_KEYREJECTED`, `E_EXIST` or `E_MSGSIZE` on refusal |

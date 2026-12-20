@@ -60,7 +60,7 @@ flowchart LR
 ### Terminal, store and keyring
 
 - `nonos dev publish` in the terminal lists an app built here in the Agora: the keyring holds a developer key per app and seals the listing only after approval on the kernel strip. [`userland/capsule_terminal/src/command/builtin/dev/devkey.rs:27`](../../../userland/capsule_terminal/src/command/builtin/dev/devkey.rs#L27 "publish_request"), [`capsule_keyring/src/devkey/publish.rs:25`](../../../userland/capsule_keyring/src/devkey/publish.rs#L25 "publish")
-- The store says each of the six install gates as a sentence. [`userland/capsule_app_store/src/store/gate_words.rs:64`](../../../userland/capsule_app_store/src/store/gate_words.rs#L64 "said")
+- The store says each of its 11 install gates as a sentence, passed or failed ([`userland/market_proto/src/readiness.rs:24`](../../../userland/market_proto/src/readiness.rs#L24 "GATES")). [`userland/capsule_app_store/src/store/gate_words.rs:64`](../../../userland/capsule_app_store/src/store/gate_words.rs#L64 "said")
 - The keyring keeps git credentials sealed under its own machine root across boots, and checks agent payment allowances (chain, fee ceiling, expiry) before it signs. [`capsule_keyring/src/gitcred/seal.rs:42`](../../../userland/capsule_keyring/src/gitcred/seal.rs#L42 "ENTRY_RECORD"), [`capsule_keyring/src/protocol/allowance_callers.rs:32`](../../../userland/capsule_keyring/src/protocol/allowance_callers.rs#L32 "allowance_callers")
 
 ### Files and vfs
