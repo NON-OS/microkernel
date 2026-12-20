@@ -28,6 +28,7 @@ mod constants;
 mod error;
 mod lookup;
 mod op;
+mod reply;
 mod stream;
 
 pub use error::SocketError;

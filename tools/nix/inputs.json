@@ -13913,6 +13913,9 @@
    "userland/capsule_net_sockets/src/watch/waiter_gone.rs",
    "userland/net_proofs/shim",
    "userland/nonos_go/patches/0004-net-sockets-and-names-over-net.sockets-and-net.dns-o.patch",
+   "userland/nonos_socket/src/constants.rs",
+   "userland/nonos_socket/src/error.rs",
+   "userland/nonos_socket/src/reply.rs",
    "userland/policy_proto",
    "userland/sockets_proofs"
   ],
