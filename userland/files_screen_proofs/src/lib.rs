@@ -19,5 +19,6 @@
 
 extern crate alloc;
 
+mod defaults;
 #[path = "fm_mount/fm.rs"]
 pub mod fm;

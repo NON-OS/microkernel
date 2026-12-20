@@ -34,7 +34,10 @@ use crate::states;
 /// Each canvas and the scale, in quarters, the runner is held to pick for it.
 const CANVASES: [(u32, u32, u32); 3] = [(1920, 1080, 5), (2560, 1440, 6), (3840, 2160, 8)];
 
-const STATES: [(&str, fn() -> State); 6] = [
+/// A frame name and the state it is drawn in.
+type Drawn = (&'static str, fn() -> State);
+
+const STATES: [Drawn; 6] = [
     ("files_01_home", states::home),
     ("files_02_list", states::documents_list),
     ("files_03_grid", states::root_grid),
