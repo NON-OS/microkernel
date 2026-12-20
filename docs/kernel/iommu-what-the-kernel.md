@@ -26,15 +26,27 @@ QEMU boot described below.
 
 ## Which IOMMU
 
-The vendor is chosen from the ACPI tables, never from CPUID: a DMAR table with
-at least one remapping unit means VT-d, an IVRS table without one means AMD-Vi,
-and neither means none, the three values of `IommuVendor`
-([`src/memory/iommu/vendor.rs:24-36`](../../src/memory/iommu/vendor.rs#L24-L36 "IommuVendor")). `detect` makes that choice once; when both
+On x86_64 the vendor is chosen from the ACPI tables, never from CPUID: a DMAR
+table with at least one remapping unit means VT-d, an IVRS table without one
+means AMD-Vi, and neither means none. `IommuVendor` has five values on
+2026-12-20: those three, `ArmSmmuV3` and `AppleDart`
+([`src/memory/iommu/vendor.rs:23-35`](../../src/memory/iommu/vendor.rs#L23-L35 "IommuVendor")). `detect` makes the x86_64 choice once; when both
 tables exist VT-d wins and the AMD units are named as unconfined
 (`src/arch/x86_64/iommu/backend/select.rs`).
 
-The x86_64 backend is compiled with `nonos-arch-iommu`; any other build, and any
-other architecture, uses the stand in `backend_unsupported`, which selects
-nothing and refuses every domain call (`src/memory/iommu/backend.rs:21-31`). An
-ARM board has no SMMU driver yet, so a mapping request there is refused rather
-than ignored, as the note above `iommu` says ([`src/memory/mod.rs:45-48`](../../src/memory/mod.rs#L45-L48 "iommu")).
+The x86_64 backend is compiled with `nonos-arch-iommu`; every other build takes
+`src/arch/iommu_backend/`
+([`src/memory/iommu/backend.rs:27-32`](../../src/memory/iommu/backend.rs#L27-L32 "iommu_backend")).
+On aarch64 that backend uses the SMMUv3 of the device tree when it is in
+service, else the Apple DARTs when any is, else neither
+([`src/arch/iommu_backend/aarch64.rs:26-36`](../../src/arch/iommu_backend/aarch64.rs#L26-L36 "select_vendor")).
+On riscv64, and on x86_64 without the feature, the `absent` backend answers
+that nothing translates
+([`src/arch/iommu_backend/mod.rs:17-31`](../../src/arch/iommu_backend/mod.rs#L17-L31 "absent")).
+With no unit in service every mapping request is refused rather than ignored,
+as the note above `iommu` says ([`src/memory/mod.rs:42-45`](../../src/memory/mod.rs#L42-L45 "iommu")).
+On 2026-12-20 no CI cell gives QEMU an SMMUv3, `nix run .#qemu` with `--arch
+aarch64` gives one on every boot
+([`tools/nonos_qemu/arm.py:102`](../../tools/nonos_qemu/arm.py#L102 "iommu=smmuv3")), and no
+log in the tree shows the driver in service
+([aarch64 platform state](../architectures/platform-state-aarch64.md)).
