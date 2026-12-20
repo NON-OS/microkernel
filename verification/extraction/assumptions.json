@@ -12863,6 +12863,44 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldPrime.powMod_eq",
+  "file": "NonosExtraction/FieldPrime.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldPrime.pratt",
+  "file": "NonosExtraction/FieldPrime.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldPrime.prime_p",
+  "file": "NonosExtraction/FieldPrime.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldSerialize.fe_frombytes_spec",
   "file": "NonosExtraction/FieldSerializeRefinement.lean",
   "area": "Field",
