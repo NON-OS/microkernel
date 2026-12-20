@@ -43,7 +43,7 @@ QEMU has no Apple machine, so each check plays iBoot: an ADT and boot arguments 
 | `make nonos-mk-apple-stage1-check` | three load addresses, E2H clear and set, a stop at 0x50 with no kernel, a test kernel admitted and entered (0x58), ten mutants each refused ([`mk/20-build.mk:1957`](../../mk/20-build.mk#L1957 "nonos-mk-apple-stage1-check")) | `apple-stage1` job ([`ci-boot-aarch64.yml:224`](../../.github/workflows/ci-boot-aarch64.yml#L224 "nonos-mk-apple-stage1-check")) |
 | `make nonos-mk-apple-kernel-check` | the real kernel carried by the stage: the tree taken, the AIC3 found, TTBR1, the AIC3 up with 896 interrupts, its console on the panel ([`check_apple_kernel.py:48`](../../scripts/check_apple_kernel.py#L48 "SAYS")) | none |
 | `make nonos-mk-apple-boot-object` | appends a checked kernel and the stage evidence to the stage, from public material only ([`mk/20-build.mk:1886`](../../mk/20-build.mk#L1886 "nonos-mk-apple-boot-object")) | none |
-| `apple-aic`, `high-ram`, `tera-ram` cells | the kernel finds an AIC3 by its generic name, and runs with RAM from 4 GiB and from 1 TiB ([aarch64](../architectures/aarch64.md#what-ci-checks)) | `ci-boot-aarch64.yml` |
+| `apple-aic`, `high-ram`, `tera-ram` cells | the kernel finds an AIC3 by its generic name, and runs with RAM from 4 GiB and from 1 TiB ([aarch64](../architectures/aarch64-ci.md#what-ci-checks)) | `ci-boot-aarch64.yml` |
 
 Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2066`](../../mk/20-build.mk#L2066 "QEMU")).
 
