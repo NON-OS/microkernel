@@ -38,14 +38,14 @@ These tools make, use or name signing keys, and none was run on this tree. [Sign
 
 The proof coverage count and `nonos-tcb` read the dep-info of a kernel build. Run on this tree without one, both print `no kernel dep-info; build the kernel first` and exit 2.
 
-Both coverage tools were run on this tree with their baselines:
+Both coverage tools were run on 2026-12-20 with their baselines:
 
 ```
 python3 tools/nonos-linux-coverage --baseline scripts/baselines/linux-syscalls.txt
 python3 tools/nonos-wayland-coverage --baseline scripts/baselines/wayland-globals.txt
 ```
 
-They printed `[syscalls] 220 of 373 served (59.0%)` against a floor of 107, and `[wayland] 5 of 24 wanted globals advertised` against a floor of 5, and both exited 0. Run with `--list`, the first also names the 153 unserved calls by number, from `29 shmget` on. Inside the flake they run in `static-abi`, which failed at this commit at `scripts/check_prebuilt.py`, a step that runs before them (`scripts`, [`tools/nix/checks.nix:295-306`](../../tools/nix/checks.nix#L295-L306 "scripts")).
+They printed `[syscalls] 256 of 373 served (68.6%)` and `117 refused on purpose, 0 unserved` against a floor of 256, and `[wayland] 16 of 24 wanted globals advertised` against a floor of 5, and both exited 0. Inside the flake they run in `static-abi` after `scripts/check_prebuilt.py`, which exited 0 on the same day (`scripts`, [`tools/nix/checks.nix:295-306`](../../tools/nix/checks.nix#L295-L306 "scripts")).
 
 ## Test vectors
 
@@ -74,7 +74,7 @@ The flake checks do not run the `openpgp`, `xz` or `zstd` tests: those crates ar
 | `tools/nonos-starks-sync` | writes the STARKs commit that `flake.lock` pins into every `Cargo.lock`; `--check` fails on any manifest or lock that disagrees (`tools/nonos-starks-sync:18-32`) | the `starks-pin` flake check (`driftChecks`, [`tools/nix/checks.nix:456-482`](../../tools/nix/checks.nix#L456-L482 "driftChecks")) and `.github/workflows/starks-bump.yml` | `python3 tools/nonos-starks-sync --check` |
 | `tools/nonos-unicode-width` | `gen.py` writes the shell character-width table, `userland/nonos_shell/src/edit/width_table.rs`, from the Unicode Character Database the running Python carries: zero cells for the nonspacing and enclosing marks, two for East Asian Wide and Fullwidth; `--check` fails when the committed table is not what that database gives (`main`, `tools/nonos-unicode-width/gen.py:105-113`) | the `unicode-width` flake check, on the Python 3.13 that `pythonUnicode` pins ([`tools/nix/checks.nix:499-505`](../../tools/nix/checks.nix#L499-L505 "pythonUnicode"), [`tools/nix/pins.nix:25`](../../tools/nix/pins.nix#L25 "pythonUnicode")) | `python3 -I tools/nonos-unicode-width/gen.py --check` |
 
-These were run on this tree and passed: `nonos-wallpaper-pack check` and `nonos-nix-pin --check` printed nothing and exited 0, `nonos-starks-sync --check` reported that every manifest follows STARKs main and every lock names, and `nonos-qwen-tier.py list` printed 17 tiers, the smallest `small` at 0.49 GB and the largest, `max` and `coder-32b`, at 19.85 GB. [Local model](../using/local-ai.md) says how a person picks a tier. `nonos-nix-pin` without `--check` and `nonos-starks-sync` without `--check` fetch over the network and rewrite pinned files.
+These were run on 2026-12-20 and passed: `nonos-wallpaper-pack check` and `nonos-nix-pin --check` printed nothing and exited 0, `nonos-starks-sync --check` reported that every manifest follows STARKs main and every lock names, and `nonos-qwen-tier.py list` printed 20 tiers, the smallest `small` at 0.49 GB and the largest, `max` and `coder-32b`, at 19.85 GB. [Local model](../using/local-ai.md) says how a person picks a tier. `nonos-nix-pin` without `--check` and `nonos-starks-sync` without `--check` fetch over the network and rewrite pinned files.
 
 ## Apps and kernel configuration
 
@@ -83,7 +83,7 @@ These were run on this tree and passed: `nonos-wallpaper-pack check` and `nonos-
 | `tools/nonos-app` | installs a crates.io program as a signed, attested tool capsule, with `add`, `regen`, `list` and `pack`; `add` also makes the publisher keys of the tool (`tools/nonos-app:6-15`) | by hand | `tools/nonos-app list` |
 | `tools/nonos-config` | asks which capsule and driver features to build on the base `BASE_FEATURES` names, and writes `.nonos-config`; `--seed`, `--add`, `--remove` and `--components` run it without prompts (`tools/nonos-config:18-40`) | `make nonos-mk-menuconfig`; `make nonos-mk-from-config` builds from the file (`FROM_CONFIG_DEPS`, `mk/20-build.mk:970-979`) | `make nonos-mk-menuconfig` |
 
-`tools/nonos-app list` was run on this tree and printed the 7 tools in `userland/apps.list` with their service and reply ports, from `grex` on 4900 and 4901 to `csview` on 4914 and 4915. [Userland](../userland/README.md) describes the tool capsules.
+`tools/nonos-app list` was run on 2026-12-20 and printed the 9 tools in `userland/apps.list` with their service and reply ports, the first `grex` on 4900 and 4901 and the last `cpython` on 5212 and 5213. [Userland](../userland/README.md) describes the tool capsules.
 
 ## Parts
 

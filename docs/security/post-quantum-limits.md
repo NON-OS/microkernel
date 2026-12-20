@@ -64,4 +64,4 @@ grep -n "ACCEPTED" nonos-boot-measure/src/gate/slot.rs
 git rev-parse --show-object-format
 ```
 
-On this tree the last command printed `sha1`.
+On 2026-12-20 the last command printed `sha1`.

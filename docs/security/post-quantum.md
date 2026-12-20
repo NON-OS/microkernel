@@ -121,4 +121,4 @@ bash nonos-ci/check-pqc-unvetted.sh
 (cd userland/tide_mesh && cargo test)
 ```
 
-On this tree the pin check printed `ok pqclean tree hash matches pin (0fd27931b0d2587e95c0715c2d9065a07dcc7304)`, and `check-pqc-unvetted.sh` printed nothing and exited 0. The Mesh tests need crates the sandbox could not fetch, and were not run for this page.
+On 2026-12-20 the pin check printed `ok pqclean tree hash matches pin (0fd27931b0d2587e95c0715c2d9065a07dcc7304)`, and `check-pqc-unvetted.sh` printed nothing and exited 0. The Mesh tests need crates the sandbox could not fetch, and were not run for this page.

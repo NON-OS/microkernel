@@ -35,7 +35,7 @@ include nonos-mk/capsule.mk
 python3 scripts/check_capsule_ports.py
 ```
 
-On this tree it prints `capsule ports: 498 ports declared, 0 shared`.
+On 2026-12-20 it prints `capsule ports: 694 ports declared, 0 shared`.
 
 ### Choosing the capability word
 
@@ -89,6 +89,6 @@ The mirror is a directory with four files, named in the declaration as `CAPSULE_
 python3 scripts/check_mirror_caps.py
 ```
 
-On this tree it prints `mirror caps: 91 grants checked, 0 wider than their manifest, 0 READMEs quoting another mask`. It also fails on a capsule `README.md` that quotes a mask other than those of the declaration.
+On 2026-12-20 it prints `mirror caps: 157 grants checked, 0 wider than their manifest, 0 READMEs quoting another mask`. It also fails on a capsule `README.md` that quotes a mask other than those of the declaration.
 
 A plain `make` on a tree where a capsule the profile ships has no certificate, manifest or trailer yet builds no kernel, and writes a note naming the capsule in its place ([`tools/nix/artifacts.nix:28-30`](../../tools/nix/artifacts.nix#L28-L30 "kernelNote"), `kernelNote`). The seal writes those three files; step 7 covers it.
