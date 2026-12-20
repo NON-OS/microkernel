@@ -26,7 +26,7 @@
 // stack; no microkernel caller reads it.
 pub mod pci;
 
-pub use pci::{get_pci_manager, init_pci, PciBar, PciCapability, PciDevice, PciManager, PciStats};
+pub use pci::{get_pci_manager, PciBar, PciCapability, PciDevice, PciManager, PciStats};
 
 // Legacy diagnostics. `critical` and `stats` enumerate the
 // audio/gpu/xhci/ahci device set; they cannot exist without the

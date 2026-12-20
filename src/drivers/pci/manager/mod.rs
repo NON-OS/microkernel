@@ -25,7 +25,6 @@ mod probe_header;
 
 pub use device::PciManager;
 pub use global::{
-    count_devices, find_device_by_class, find_device_by_id, get_device_by_address,
-    get_device_by_class, get_pci_manager, get_pci_stats, init_pci, is_initialized,
-    scan_and_collect, scan_and_collect_safe, with_manager,
+    find_device_by_id, get_pci_manager, is_initialized, scan_and_collect, scan_and_collect_safe,
+    with_manager,
 };

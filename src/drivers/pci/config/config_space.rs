@@ -28,10 +28,6 @@ impl ConfigSpace {
         Self { address }
     }
 
-    pub fn from_bdf(bus: u8, device: u8, function: u8) -> Self {
-        Self::new(PciAddress::new(bus, device, function))
-    }
-
     pub fn address(&self) -> PciAddress {
         self.address
     }
@@ -121,13 +117,6 @@ impl ConfigSpace {
         self.read32(bar_offset(index))
     }
 
-    pub fn set_bar(&self, index: u8, value: u32) -> Result<()> {
-        if index > 5 {
-            return Err(PciError::InvalidBarIndex(index));
-        }
-        self.write32(bar_offset(index), value)
-    }
-
     pub fn subsystem_vendor_id(&self) -> Result<u16> {
         self.read16(CFG_SUBSYSTEM_VENDOR_ID)
     }
@@ -151,11 +140,6 @@ impl ConfigSpace {
     pub fn has_capabilities(&self) -> Result<bool> {
         let status = self.status()?;
         Ok((status & STS_CAPABILITIES_LIST) != 0)
-    }
-
-    pub fn is_multifunction(&self) -> Result<bool> {
-        let header = self.header_type()?;
-        Ok((header & HDR_TYPE_MULTIFUNCTION) != 0)
     }
 
     pub fn is_bus_master_enabled(&self) -> Result<bool> {

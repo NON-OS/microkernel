@@ -18,7 +18,6 @@
 //! capabilities, the device manager, MSI and MSI-X, DMA-capability
 //! analysis, statistics, types and VMD.
 
-mod api;
 pub mod bar;
 mod bar_page;
 pub mod capabilities;
@@ -39,9 +38,6 @@ pub mod stats;
 pub mod types;
 pub mod vmd;
 
-pub use api::{
-    pci_read_config32, pci_read_config32_safe, pci_write_config32, pci_write_config32_safe,
-};
 pub use bar::{decode_all_bars, decode_all_bars_unchecked, decode_bar, enumerate_bars, BarInfo};
 pub use bar_page::with_bar_page;
 pub use capabilities::{
@@ -54,9 +50,8 @@ pub use config::{
 };
 pub use error::{PciError, Result};
 pub use manager::{
-    count_devices, find_device_by_class, find_device_by_id, get_device_by_address,
-    get_device_by_class, get_pci_manager, get_pci_stats, init_pci, is_initialized,
-    scan_and_collect, scan_and_collect_safe, with_manager, PciManager,
+    find_device_by_id, get_pci_manager, is_initialized, scan_and_collect, scan_and_collect_safe,
+    with_manager, PciManager,
 };
 #[cfg(target_arch = "x86_64")]
 pub use msi::{
