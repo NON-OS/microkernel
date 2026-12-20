@@ -46,7 +46,7 @@ flowchart LR
 - **Data drives.** The kernel keeps one read-only drive per role (packages, models) once its signed header verifies, looked for first by serial `NONOS-PACKAGES` or `NONOS-MODELS`; it has no write path. [`src/hardware/block_device/data_drive/mod.rs:75`](../../../src/hardware/block_device/data_drive/mod.rs#L75 "read_drive"), [`src/hardware/block_device/data_drive/serial_rule.rs:29`](../../../src/hardware/block_device/data_drive/serial_rule.rs#L29 "PACKAGES_SERIAL")
 - **virtio-blk per function.** One driver instance per virtio-blk PCI function, up to 4, each with its own name and ports. [`src/hardware/virtio_blk_capsule/instances.rs:41`](../../../src/hardware/virtio_blk_capsule/instances.rs#L41 "MAX")
 - **Boot census tally.** Each driver row counts as up, absent, missing or held; green means none missing. [`src/hardware/boot_census/rule_tally.rs:23`](../../../src/hardware/boot_census/rule_tally.rs#L23 "Tally")
-- **Hardware report.** `hwreport` writes the report of the machine to the home folder; with `--send` it leaves only after the console code. [`userland/capsule_hwreport/src/main.rs:68`](../../../userland/capsule_hwreport/src/main.rs#L68 "run")
+- **Hardware report.** `hwreport` writes the report of the machine to the home folder; with `--send` it leaves only after the console code. No image profile carries it on 2026-12-20 ([the tool](../../hardware/hwreport-tool.md#built-so-far)). [`userland/capsule_hwreport/src/main.rs:68`](../../../userland/capsule_hwreport/src/main.rs#L68 "run")
 
 ### New drivers
 

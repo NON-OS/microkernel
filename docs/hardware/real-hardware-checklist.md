@@ -28,8 +28,10 @@ One copy per machine and boot. Part of [the real-hardware kit](real-hardware-kit
 ## Afterwards
 
 - [ ] In the Terminal: `log > boot-log.txt`, then `log driver- exit > drivers.txt`.
-- [ ] The hardware report, when the image has `nonos-hwreport`: `hwreport` writes it to the
-      stick; copy that file.
+- [ ] The hardware report, on a build that carries `hwreport` (no image profile does on
+      2026-12-20, see [the tool](hwreport-tool.md)): it writes
+      `/home/nonos/hwreport-<build>-<n>.txt`; take it off the machine as [What to
+      collect](report-collect.md#read-the-log-in-the-nonos-terminal) says.
 - [ ] Anything that failed, in a sentence each: what you did, what you expected, what happened.
 
 ## Parts
