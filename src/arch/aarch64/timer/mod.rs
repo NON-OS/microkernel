@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Arm generic timer: counter, clock and delays, the physical and virtual
-//! EL1 timers, the preemption tick and the broadcast timer for idle CPUs.
+//! The Arm generic timer: counter, clock and delays, the physical EL1 timer,
+//! the preemption tick and the broadcast timer for idle CPUs.
 
 pub mod broadcast;
 mod clock;
@@ -28,7 +28,6 @@ mod interrupt;
 pub mod physical;
 pub mod preemption;
 mod state;
-pub mod virtual_timer;
 
 pub use clock::{current_time_ns, current_time_us};
 pub use deadline::{disable_timer, set_timer};
@@ -44,4 +43,3 @@ pub use preemption::{
     tick_line,
 };
 pub use state::describe_tree_frequency;
-pub use virtual_timer::{set_virtual_timer, VirtualTimer};
