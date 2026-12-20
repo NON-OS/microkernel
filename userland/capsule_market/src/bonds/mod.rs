@@ -23,4 +23,5 @@ mod wire;
 
 pub use cache::BondCache;
 pub use refresh::{Ask, STEP_MS};
+pub(crate) use wire::settle;
 pub use wire::Bonds;

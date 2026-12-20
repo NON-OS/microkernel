@@ -16,6 +16,7 @@
 
 mod accepted;
 mod empty;
+mod follow;
 mod holding;
 mod install;
 mod last_serial;
@@ -27,6 +28,7 @@ mod store_type;
 mod trust;
 
 pub use accepted::Accepted;
+pub use follow::NotFollowed;
 pub use local::NotKept;
 pub use restore::NotRestored;
 pub use store_type::Store;

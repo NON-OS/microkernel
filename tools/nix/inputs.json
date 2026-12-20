@@ -10100,8 +10100,10 @@
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_review/fuzz",
    "userland/nonos_terminal_start/fuzz",
+   "userland/settle_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -10219,6 +10221,10 @@
    "userland/capsule_market/src/boot_index.rs",
    "userland/capsule_market/src/bootstrap_trust",
    "userland/capsule_market/src/chain_hosts",
+   "userland/capsule_market/src/follow/page.rs",
+   "userland/capsule_market/src/follow/plan.rs",
+   "userland/capsule_market/src/follow/rows.rs",
+   "userland/capsule_market/src/follow/take.rs",
    "userland/capsule_market/src/ingest",
    "userland/capsule_market/src/install_ready/arch.rs",
    "userland/capsule_market/src/install_ready/bond.rs",
@@ -10277,6 +10283,7 @@
    "userland/nonos_dev/templates/rust/app.manifest",
    "userland/nonos_dev/templates/rust/cargo-config.toml",
    "userland/nonos_ed25519",
+   "userland/nonos_eth_rpc",
    "userland/nonos_eventlog",
    "userland/nonos_hash",
    "userland/nonos_nox_config",
@@ -10313,6 +10320,7 @@
    "userland/payment_proto",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/settle_proto",
    "userland/toolkit"
   ],
   "md": [

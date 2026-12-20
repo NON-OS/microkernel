@@ -19,6 +19,7 @@
 extern crate alloc;
 
 pub mod bonds;
+pub mod follow;
 pub mod install_ready;
 pub mod work;
 

@@ -80,13 +80,19 @@ impl WorkCache {
         let listing = listing_id(k, &entry.publisher_pubkey, &entry.listing_id);
         let key =
             ListedKey { chain, listing, release: release_id(k, &listing, &release.release_id) };
+        self.proven(key, &hash, now)
+    }
+
+    /// What the row of `key` says of a release hashing to `hash`, queuing a
+    /// read when missing or due.
+    pub fn proven(&mut self, key: ListedKey, hash: &[u8; 32], now: u64) -> OnChain {
         let row = self.listed.iter().find(|r| r.0 == key).map(|r| r.1);
         if row.is_none_or(|r| now.saturating_sub(r.read_at) >= LISTED_REFRESH_AFTER) {
             self.want(Read::Listed(key));
         }
         match row {
             None => OnChain::Unread,
-            Some(r) if r.live && r.release_hash == hash => OnChain::Listed,
+            Some(r) if r.live && r.release_hash == *hash => OnChain::Listed,
             Some(_) => OnChain::NotListed,
         }
     }
