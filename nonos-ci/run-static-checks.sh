@@ -288,6 +288,9 @@ for capsule_dir in \
         stable_capsule_doc_fail=1
         continue
     fi
+    # As for drivers: the contract is read across the README and its parts
+    # under the crate docs/, or the README alone for a crate without docs/.
+    doc_text="$(cat "${readme}" "${capsule_dir}"/docs/*.md 2>/dev/null || true)"
     for section in \
         '## Role' \
         '## Microkernel contract' \
@@ -305,20 +308,20 @@ for capsule_dir in \
         '## Release checklist' \
         '## Explicit non-goals today' \
         '## Verification'; do
-        if ! grep -Fq "${section}" "${readme}"; then
+        if ! grep -Fq -- "${section}" <<<"${doc_text}"; then
             fail_with "${readme} missing required section: ${section}"
             stable_capsule_doc_fail=1
         fi
     done
-    if ! grep -Fq '```text' "${readme}"; then
+    if ! grep -Fq '```text' <<<"${doc_text}"; then
         fail_with "${readme} must include an ASCII architecture diagram"
         stable_capsule_doc_fail=1
     fi
-    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' "${readme}"; then
+    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' <<<"${doc_text}"; then
         fail_with "${readme} must describe the manifest capability mask or parked-mask status"
         stable_capsule_doc_fail=1
     fi
-    if ! grep -Fq 'Mk' "${readme}"; then
+    if ! grep -Fq 'Mk' <<<"${doc_text}"; then
         fail_with "${readme} must name the Mk syscall contract"
         stable_capsule_doc_fail=1
     fi
@@ -336,6 +339,9 @@ for capsule_dir in userland/capsule_net_*; do
         network_capsule_doc_fail=1
         continue
     fi
+    # As for drivers: the contract is read across the README and its parts
+    # under the crate docs/, or the README alone for a crate without docs/.
+    doc_text="$(cat "${readme}" "${capsule_dir}"/docs/*.md 2>/dev/null || true)"
     for section in \
         '## Role' \
         '## Microkernel contract' \
@@ -353,20 +359,20 @@ for capsule_dir in userland/capsule_net_*; do
         '## Release checklist' \
         '## Explicit non-goals today' \
         '## Verification'; do
-        if ! grep -Fq "${section}" "${readme}"; then
+        if ! grep -Fq -- "${section}" <<<"${doc_text}"; then
             fail_with "${readme} missing required section: ${section}"
             network_capsule_doc_fail=1
         fi
     done
-    if ! grep -Fq '```text' "${readme}"; then
+    if ! grep -Fq '```text' <<<"${doc_text}"; then
         fail_with "${readme} must include an ASCII architecture diagram"
         network_capsule_doc_fail=1
     fi
-    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' "${readme}"; then
+    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' <<<"${doc_text}"; then
         fail_with "${readme} must name the manifest capability mask"
         network_capsule_doc_fail=1
     fi
-    if ! grep -Fq 'MkIpc' "${readme}"; then
+    if ! grep -Fq 'MkIpc' <<<"${doc_text}"; then
         fail_with "${readme} must name the Mk IPC syscall contract"
         network_capsule_doc_fail=1
     fi
