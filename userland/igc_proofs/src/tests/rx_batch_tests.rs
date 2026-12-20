@@ -7,13 +7,15 @@ use super::memory::Memory;
 use super::model::window;
 use super::net_reader::{batch_frames, served};
 use super::serve::{ask, pools, serve, status};
-use crate::constants::queue::RX_BUFFER_LEN;
+use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT};
 use crate::constants::regs::REG_RDT;
 use crate::constants::rx_bits::{RXDEXT_STATERR_RXE as RXE, RXD_STAT_DD as DD, RXD_STAT_EOP};
 use crate::protocol::{E_AGAIN, OP_RX_BATCH, RESP_HDR_LEN, STATUS_LEN};
 use crate::queue::layout::RxDesc;
 
 const DONE: u32 = DD | RXD_STAT_EOP;
+/// The tail at the last descriptor, every slot handed to the part.
+const LAST: u32 = RX_DESC_COUNT as u32 - 1;
 
 fn body(reply: &[u8]) -> &[u8] {
     &reply[RESP_HDR_LEN + STATUS_LEN..]
@@ -32,7 +34,7 @@ fn the_probe_is_answered_with_the_empty_batch_net_core_takes() {
 #[test]
 fn good_frames_come_in_order_and_every_slot_goes_back() {
     let bar = window();
-    bar.present32(REG_RDT, 31);
+    bar.present32(REG_RDT, LAST);
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar);
     let (mut pool, _tx) = pools(&mut d);

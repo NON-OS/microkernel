@@ -22,7 +22,7 @@
 //! queue_enable_tests, where the part acts on the driver's looks at the
 //! clock, between its write and its first read.
 
-use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT};
+use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT, RX_RING_BYTES};
 use crate::constants::regs::*;
 use crate::init::rx_queue::{enable, program};
 use crate::queue::layout::RxDesc;
@@ -43,7 +43,7 @@ fn queue_zero_is_programmed_for_one_advanced_buffer_then_filled() {
     assert_eq!(enable(&regs(&bar)), Ok(()));
     assert_eq!(bar.wrote32(0xC000), 0x0000_8000, "RDBAL");
     assert_eq!(bar.wrote32(0xC004), 0x0000_0002, "RDBAH");
-    assert_eq!(bar.wrote32(0xC008), 512, "RDLEN");
+    assert_eq!(bar.wrote32(0xC008), RX_RING_BYTES as u32, "RDLEN");
     assert_eq!(bar.wrote32(REG_RDH), 0);
     let srrctl = bar.wrote32(0xC00C);
     assert_eq!(srrctl & 0x7F, 2, "BSIZEPKT 2 KiB");
