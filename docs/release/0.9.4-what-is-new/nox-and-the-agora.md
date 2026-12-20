@@ -94,7 +94,7 @@ From [privacy.md](../0.9.4/privacy.md) and [0.9.4-gates.md](../0.9.4-gates.md):
 | E-12, the marketplace of proofs | on chain, on a fork of block 26,571,166; the wallet install on the fork open |
 | E-13, contracts autonomous | open; the Vyper set has no mainnet addresses |
 | E1, contract suites | built: 459 test functions, 19 symbolic checks |
-| E8, receipts verify offline | open: a `nonos dev build` receipt fails at the quote |
+| E8, receipts verify offline | open: a published receipt passes, quoted by a key not certified |
 | DC-1 to DC-9 | open |
 | SC-7, on-chain verifier soundness ([security.md](../0.9.4/security.md)) | open; the verifier releases no funds until it closes |
 

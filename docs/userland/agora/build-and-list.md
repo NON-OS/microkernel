@@ -35,10 +35,10 @@ The Terminal command has six subcommands ([`userland/capsule_terminal/src/comman
 |---|---|---|
 | `nonos dev new NAME LANGUAGE` | a new app in folder NAME from the template of rust, c, go or python; a name the manifest refuses writes nothing, and an existing folder is left alone | [new](../../../userland/capsule_terminal/src/command/builtin/dev/new.rs#L31 "new") |
 | `nonos dev build NAME` | reads the manifest, holds it to what this machine alone can tag, packs the sources as one archive and runs the build for its language | [plan](../../../userland/capsule_terminal/src/command/builtin/dev/build.rs#L41 "plan") |
-| `nonos dev run NAME [ARGS...]` | starts what the build made | [`userland/capsule_terminal/src/command/builtin/dev/start.rs:41`](../../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L41 "start") |
+| `nonos dev run NAME [ARGS...]` | starts what the build made | [`userland/capsule_terminal/src/command/builtin/dev/start.rs:52`](../../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L52 "start") |
 | `nonos dev grant NAME PHRASE` | asks for one capability the manifest may ask for; the kernel writes a code to the console, which the Terminal cannot read | [grant](../../../userland/capsule_terminal/src/command/builtin/dev/grant.rs#L33 "grant") |
 | `nonos dev confirm CODE` | the six digits typed back grant it; a wrong code grants nothing and the kernel logs it | [confirm](../../../userland/capsule_terminal/src/command/builtin/dev/confirm.rs#L35 "mk_dev_grant_confirm") |
-| `nonos dev publish NAME [DESCRIPTION]` | proposes the listing to the keyring and waits for the answer; a program its trailer does not fold for is refused first ([`publish_read.rs:85`](../../../userland/capsule_terminal/src/command/builtin/dev/publish_read.rs#L85 "proves")) | [`userland/capsule_terminal/src/command/builtin/dev/publish.rs:44`](../../../userland/capsule_terminal/src/command/builtin/dev/publish.rs#L44 "prepare") |
+| `nonos dev publish NAME [DESCRIPTION]` | proposes the listing to the keyring and waits for the answer; a program its trailer does not fold for is refused first ([`publish_read.rs:90`](../../../userland/capsule_terminal/src/command/builtin/dev/publish_read.rs#L90 "proves")) | [`userland/capsule_terminal/src/command/builtin/dev/publish.rs:44`](../../../userland/capsule_terminal/src/command/builtin/dev/publish.rs#L44 "prepare") |
 
 ## The developer key
 
@@ -100,7 +100,7 @@ A sale for NOX is a work listing on `NoxWorkSettlement`. The wallet takes the en
 ## Limits
 
 - A local listing is proved by its start tag at build and never installs on another machine; it runs through the Terminal ([the Marketplace window](../../using/marketplace.md)).
-- E8 is open: a `nonos dev build` receipt fails at the quote, which nothing builds yet ([gates](../../release/0.9.4-gates-city.md)).
+- E8 is open: a `nonos dev build` receipt fails at the quote until `nonos dev publish` has the keyring quote it. The quoted receipt passes all seven links of `nonos-verify` with the note `quoted at publish, key not certified` ([`receipt_pass_tests.rs:55`](../../../nonos-verify/src/receipt_pass_tests.rs#L55 "a_receipt_quoted_at_publish_prints_its_note_and_both_values")), as no certificate yet ties the quoting key to the TPM of the machine ([gates](../../release/0.9.4-gates-city.md)).
 - `nonos_dev_release_check` is a library no capsule depends on in this tree, and `verify_purchase` ([`userland/nonos_nox_receipt/src/verify/decide.rs:53`](../../../userland/nonos_nox_receipt/src/verify/decide.rs#L53 "verify_purchase")) has no caller outside its crate.
 - The Agora between two machines over Nym (D4) is open.
 - No on-chain listing exists: the contracts are not deployed ([README](README.md#status-first)).
