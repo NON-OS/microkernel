@@ -368,6 +368,7 @@ let
       "-m unittest discover -s tools/nonos_bringup_gate -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_release_tests -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_image_twice -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_sbom -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_tide_ladder -t tools -p 'test_*.py'"
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"

@@ -2,12 +2,23 @@
 # hash, in CycloneDX 1.5. It is computed from the pins themselves (the lock
 # files, sources.txt, git-sources.json and flake.lock), so it lists what the
 # build is held to rather than what one run happened to fetch, and it is the
-# same file on every machine.
+# same file on every machine. Each registry crate then gets the licence its own
+# manifest declares, read at build time from the tarball its lock pins
+# (tools/nonos_sbom/licences.py).
 { pkgs, lib, pins, userland, lockFiles, self }:
 let
   packagesOf = f: builtins.filter (p: p ? source) ((builtins.fromTOML (builtins.readFile f)).package or [ ]);
   all = lib.concatMap packagesOf lockFiles;
   crates = builtins.attrValues (builtins.listToAttrs (map (p: lib.nameValuePair "${p.name}@${p.version}@${p.source}" p) all));
+
+  # The same fixed output vendor.nix fetches, so no crate is fetched twice.
+  registry = builtins.filter (p: lib.hasPrefix "registry+" p.source) crates;
+  tarballs = builtins.listToAttrs (map (p: lib.nameValuePair "${p.name}@${p.version}" (pkgs.fetchurl {
+    name = "crate-${p.name}-${p.version}.tar.gz";
+    url = "https://static.crates.io/crates/${p.name}/${p.name}-${p.version}.crate";
+    sha256 = p.checksum;
+  })) registry);
+  reader = builtins.path { path = self + "/tools/nonos_sbom"; name = "nonos_sbom"; };
 
   crate =
     p:
@@ -64,4 +75,12 @@ let
       ++ toolchain;
   };
 in
-pkgs.writeText "nonos.cdx.json" (builtins.toJSON bom)
+pkgs.runCommand "nonos.cdx.json" {
+  nativeBuildInputs = [ pins.python ];
+  bom = builtins.toJSON bom;
+  tarballs = builtins.toJSON tarballs;
+  passAsFile = [ "bom" "tarballs" ];
+} ''
+  mkdir -p py && cp -r ${reader} py/nonos_sbom
+  PYTHONPATH=py python3 -m nonos_sbom.licences "$bomPath" "$tarballsPath" $out
+''
