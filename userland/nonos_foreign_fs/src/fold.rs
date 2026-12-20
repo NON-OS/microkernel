@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Names compared as FAT and exFAT compare them: without regard to case.
-//! Unicode lower case stands in for the up-case table of an exFAT volume,
-//! which agrees with it for every name a test or a person is likely to type.
+//! Names compared without regard to case, in Unicode lower case: as FAT and
+//! NTFS lookups compare them, and as exFAT ones do on a volume whose
+//! up-case table does not read (exfat/upcase.rs).
 
 pub(crate) fn same(a: &str, b: &str) -> bool {
     a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase))

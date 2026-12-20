@@ -18,16 +18,21 @@
 //! of each step kept, and writing a set over the slots it takes.
 
 use super::super::entry::Entry;
+use super::super::upcase::Upcase;
 use super::super::volume::ExFat;
 use super::dir::{open, Dir};
 use crate::{write_at, FsError, Sectors, SectorsMut};
 
 /// The entry and directory `path` names, walked from the root.
-pub(super) fn locate<S: Sectors>(v: &mut ExFat<S>, path: &str) -> Result<(Entry, Dir), FsError> {
+pub(super) fn locate<S: Sectors>(
+    v: &mut ExFat<S>,
+    path: &str,
+    up: &Upcase,
+) -> Result<(Entry, Dir), FsError> {
     let mut entry = super::super::path::root();
     let mut dir = open(v, &entry, None)?;
     for part in path.split('/').filter(|p| !p.is_empty()) {
-        let (e, i, count) = dir.find(part).ok_or(FsError::NotFound)?;
+        let (e, i, count) = dir.find(part, up).ok_or(FsError::NotFound)?;
         if !e.dir {
             return Err(FsError::NotDir);
         }

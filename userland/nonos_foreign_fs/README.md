@@ -110,9 +110,9 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
   unmounting reads as its last checkpoint left it. Writes skip the
   journal and refuse an indexed directory; a cut write can leave counts,
   claimed blocks or a bitmap checksum for e2fsck to set right.
-- exFAT lookups compare names in Unicode lower case, not through the
-  up-case table; the two agree on every name in the tests. Extended MBR
-  partitions are not followed. An 8.3 name keeps ASCII only.
+- exFAT lookups fold names through the up-case table of the volume (in
+  Unicode lower case when it fails its checksum, and nothing is written).
+  Extended MBR partitions are not followed; 8.3 names keep ASCII only.
 
 ## Check it yourself
 

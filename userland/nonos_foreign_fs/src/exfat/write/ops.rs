@@ -30,8 +30,8 @@ impl<S: SectorsMut> ExFat<S> {
     /// Writes `data` as the whole of the file at `path`, making or replacing it.
     pub fn write_file(&mut self, path: &str, data: &[u8]) -> Result<(), FsError> {
         let m = meta(self)?;
-        let (mut d, name) = split(self, path)?;
-        let old = d.find(name);
+        let (mut d, name) = split(self, path, &m.upcase)?;
+        let old = d.find(name, &m.upcase);
         if old.as_ref().is_some_and(|o| o.0.dir) {
             return Err(FsError::IsDir);
         }
@@ -53,9 +53,12 @@ impl<S: SectorsMut> ExFat<S> {
                 retarget(&mut set, first, data.len() as u64)?;
                 put(self, &d, *i, &set)?;
             }
-            None => {
-                add(self, &m, &mut d, &build(name, m.hash(name), false, first, data.len() as u64))?
-            }
+            None => add(
+                self,
+                &m,
+                &mut d,
+                &build(name, m.upcase.hash(name), false, first, data.len() as u64),
+            )?,
         }
         self.dev_mut().flush()?;
         if let Some((e, _, _)) = old {
@@ -67,8 +70,8 @@ impl<S: SectorsMut> ExFat<S> {
     /// Makes the directory `path`.
     pub fn mkdir(&mut self, path: &str) -> Result<(), FsError> {
         let m = meta(self)?;
-        let (mut d, name) = split(self, path)?;
-        if d.find(name).is_some() {
+        let (mut d, name) = split(self, path, &m.upcase)?;
+        if d.find(name, &m.upcase).is_some() {
             return Err(FsError::Exists);
         }
         let c = free(self, &m, 1)?[0];
@@ -77,7 +80,7 @@ impl<S: SectorsMut> ExFat<S> {
         write_at(self.dev_mut(), at, &vec![0u8; cl as usize])?;
         claim(self, &m, &[c])?;
         self.dev_mut().flush()?;
-        add(self, &m, &mut d, &build(name, m.hash(name), true, c, cl))?;
+        add(self, &m, &mut d, &build(name, m.upcase.hash(name), true, c, cl))?;
         finish(self)
     }
 
@@ -85,8 +88,8 @@ impl<S: SectorsMut> ExFat<S> {
     /// its clusters.
     pub fn remove(&mut self, path: &str) -> Result<(), FsError> {
         let m = meta(self)?;
-        let (d, name) = split(self, path)?;
-        let (e, i, count) = d.find(name).ok_or(FsError::NotFound)?;
+        let (d, name) = split(self, path, &m.upcase)?;
+        let (e, i, count) = d.find(name, &m.upcase).ok_or(FsError::NotFound)?;
         if e.dir && !self.list(path)?.is_empty() {
             return Err(FsError::NotEmpty);
         }

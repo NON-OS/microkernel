@@ -23,8 +23,8 @@ use alloc::vec::Vec;
 
 use super::super::chain::clusters;
 use super::super::entry::{set, Entry};
+use super::super::upcase::Upcase;
 use super::super::volume::ExFat;
-use crate::fold::same;
 use crate::{FsError, Sectors};
 
 const MOST: u64 = 256 << 20;
@@ -67,7 +67,7 @@ pub(super) fn open<S: Sectors>(
 
 impl Dir {
     /// The set named `name`: its entry, first slot and slot count.
-    pub fn find(&self, name: &str) -> Option<(Entry, usize, usize)> {
+    pub fn find(&self, name: &str, up: &Upcase) -> Option<(Entry, usize, usize)> {
         let n = self.at.len();
         let mut i = 0;
         while i < n {
@@ -78,7 +78,7 @@ impl Dir {
             let count = 1 + self.raw[i * 32 + 1] as usize;
             if kind == 0x85 && (3..=19).contains(&count) && i + count <= n {
                 if let Some(e) =
-                    set(&self.raw[i * 32..(i + count) * 32]).filter(|e| same(&e.name, name))
+                    set(&self.raw[i * 32..(i + count) * 32]).filter(|e| up.same(&e.name, name))
                 {
                     return Some((e, i, count));
                 }
