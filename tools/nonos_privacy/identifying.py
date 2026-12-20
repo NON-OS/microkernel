@@ -19,23 +19,17 @@ Scans published files and directories, and with --git a repository
 identities, commit dates and messages. Exit 0 pass, 1 fail, 2 input unreadable."""
 
 import argparse
-import os
 import re
 import socket
 import sys
 from collections import Counter
-from pathlib import Path
 
+from .identifying_files import files, scan_file
 from .identifying_git import Unreadable, scan_git
 from .identifying_patterns import MAC, Patterns
 
 TAG = "[pv3]"
-BINARY_LIMIT = 8 << 20
 IDENTITY = re.compile(r"^\s*(.*?)\s*<([^<>\s]+)>\s*$")
-
-
-def walk_error(e):
-    raise Unreadable(f"{e.filename}: {e.strerror or e}")
 
 
 def identity(text):
@@ -64,32 +58,6 @@ def add(subparsers):
     return p
 
 
-def files(paths):
-    for root in paths:
-        root = Path(root)
-        if not root.exists():
-            raise Unreadable(f"{root}: no such file or directory")
-        if root.is_file():
-            yield root
-            continue
-        for d, dirs, names in os.walk(root, onerror=walk_error):
-            dirs[:] = sorted(x for x in dirs if x != ".git")
-            yield from (Path(d) / n for n in sorted(names) if not os.path.islink(Path(d) / n))
-
-
-def scan_file(path, patterns):
-    """Findings (where, kind, text) in one file, or None when skipped as a large binary."""
-    try:
-        with open(path, "rb") as f:
-            if os.fstat(f.fileno()).st_size > BINARY_LIMIT and b"\0" in f.read(8192):
-                return None
-            f.seek(0)
-            return [(f"{path}:{n}", kind, found) for n, raw in enumerate(f, 1)
-                    for kind, found in patterns.line(raw.decode("latin-1"))]
-    except OSError as e:
-        raise Unreadable(f"{path}: {e.strerror or e}") from e
-
-
 def run(args):
     if not args.paths and not args.git:
         print(f"{TAG} nothing to scan: give paths and/or --git REPO", file=sys.stderr)
@@ -104,8 +72,8 @@ def run(args):
     patterns = Patterns(hosts, args.allow_mac, args.allow_path)
     findings, scanned, skipped, commits = [], 0, 0, 0
     try:
-        for path in files(args.paths):
-            got = scan_file(path, patterns)
+        for path, named in files(args.paths):
+            got = scan_file(path, patterns, named)
             if got is None:
                 skipped += 1
             else:
