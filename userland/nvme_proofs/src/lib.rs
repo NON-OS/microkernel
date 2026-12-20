@@ -42,10 +42,6 @@ mod hostile_tests;
 mod idle_tests;
 #[cfg(kani)]
 mod kani_proofs;
-#[path = "../../capsule_driver_nvme/src/server/reply_dest.rs"]
-pub mod reply_dest;
-#[cfg(test)]
-mod reply_dest_tests;
 #[path = "../../capsule_driver_nvme/src/server/medium_rule.rs"]
 pub mod medium_rule;
 #[cfg(test)]
@@ -58,6 +54,10 @@ mod power_off_tests;
 mod ready_tests;
 #[cfg(test)]
 mod reason_tests;
+#[path = "../../capsule_driver_nvme/src/server/reply_dest.rs"]
+pub mod reply_dest;
+#[cfg(test)]
+mod reply_dest_tests;
 
 // The real pure pieces of bring-up: the clock budget every wait is timed on,
 // the order controllers are tried in and the one served, the console line,
@@ -77,3 +77,9 @@ pub mod rank;
 pub mod lba_map;
 #[cfg(test)]
 mod lba_map_tests;
+
+// What a throughput run of the capsule reads and how its rate is told.
+#[path = "../../capsule_driver_nvme/src/throughput/plan.rs"]
+pub mod throughput_plan;
+#[cfg(test)]
+mod throughput_tests;

@@ -34,6 +34,8 @@ mod recover;
 mod regs;
 mod server;
 mod setup;
+#[cfg(feature = "throughput")]
+mod throughput;
 
 use nonos_libc::{heap_init, mk_exit, start_driver};
 
@@ -60,5 +62,7 @@ pub unsafe extern "C" fn _start() -> ! {
         Ok(driver) => driver,
         Err(code) => mk_exit(code),
     };
+    #[cfg(feature = "throughput")]
+    throughput::run(&mut driver);
     server::run(&mut driver);
 }

@@ -11636,6 +11636,7 @@
    "userland/capsule_driver_nvme/src/setup/power_off.rs",
    "userland/capsule_driver_nvme/src/setup/say/failure.rs",
    "userland/capsule_driver_nvme/src/setup/sequence/bring_up.rs",
+   "userland/capsule_driver_nvme/src/throughput/plan.rs",
    "userland/libc/src/broker/dma_order.rs",
    "userland/libc/src/broker/mmio_access.rs",
    "userland/nvme_proofs"
