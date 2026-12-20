@@ -30,8 +30,9 @@ DISCOVERY = {5353, 5355, 1900, 137, 138}
 
 
 class Report:
-    def __init__(self, allow, learned, nic_mac, dhcp_servers=frozenset()):
+    def __init__(self, allow, learned, nic_mac, dhcp_servers=frozenset(), resumed=False):
         self.allow, self.learned, self.nic_mac = allow, learned, nic_mac
+        self.resumed = resumed
         self.dhcp_servers = dhcp_servers
         self.failures, self.peers = [], Counter()
         self.frames = self.guest = self.firmware = 0
@@ -138,11 +139,14 @@ class Report:
             if why == "unchosen":
                 self.fail("peer", f"{proto} to {ip}:{port}, a peer the image did not choose")
         reached = any(p["why"] == "pinned" for p in listed)
+        # After a return of the link the guest resumes the relays it held; it
+        # has no reason to dial a bootstrap peer again, so a relay counts.
+        relay = any(p["why"] == "relay" for p in listed)
         if self.failures:
             status = "fail"
         elif not self.guest:
             status = "empty"
-        elif not (self.dhcp_seen and reached):
+        elif not (self.dhcp_seen and (reached or (self.resumed and relay))):
             status = "incomplete"
         else:
             status = "pass"
@@ -154,6 +158,8 @@ class Report:
             "guest_macs": sorted(mac_text(m) for m in self.macs),
             "dhcp_seen": self.dhcp_seen,
             "pinned_reached": reached,
+            "relay_reached": relay,
+            "resumed": self.resumed,
             "dhcp_parameter_lists": self.dhcp_params,
             "tls_server_names": dict(self.sni),
             "http_hosts": dict(self.http),

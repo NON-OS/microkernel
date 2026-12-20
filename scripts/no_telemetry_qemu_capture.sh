@@ -50,7 +50,8 @@
 #
 # With link changes, the capture after each return of the link (-upN.pcap) is
 # judged as well, against the whole ingress, so relays learned before the
-# change still count: each must pass on its own, which shows the guest came
+# change still count, and resumed: a relay the guest goes back to counts as
+# the peer it reached. Each must pass on its own, which shows the guest came
 # back and what it sent then. Every frame is judged in the whole capture too.
 # The boot before the expected line is not captured; a run without link
 # changes covers it.
@@ -153,7 +154,7 @@ for l in $link_down; do
   n=$((n + 1))
   seg_report=$out/report-up$n.json
   set +e
-  python3 tools/nonos-pcap-egress "$segments-up$n.pcap" --ingress "$ingress" --json "$seg_report"
+  python3 tools/nonos-pcap-egress "$segments-up$n.pcap" --ingress "$ingress" --resumed --json "$seg_report"
   seg=$?
   set -e
   say "$seg" "$seg_report" "after link return $n ($l): "
