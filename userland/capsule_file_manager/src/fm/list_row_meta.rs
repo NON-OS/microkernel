@@ -30,19 +30,21 @@ use super::list_kind_label::kind_label;
 const META_PX: f32 = 14.0;
 const TEXT_DY: u32 = 15;
 
-/// The three right-aligned meta cells. Every cell right-aligns on its own
-/// column end, the same edge `list_head` set its label against. No row menu
+/// The right-aligned meta cells of the columns shown. Every cell right-aligns
+/// on its own column end, the same edge `list_head` set its label against. No row menu
 /// is drawn: the capsule has none to open.
 pub fn row_meta(fb: &mut impl Surface, entry: &Entry, y: u32, c: &Cols) {
     let meta_px = font(META_PX);
     // Centred in a row the chosen text size has grown, as it is in the usual one.
     let centred = metrics().row_h.saturating_sub(line_height(meta_px).max(0) as u32) / 2;
     let (ty, muted) = ((y + px(TEXT_DY).max(centred)) as i32, roles().muted);
-    text::right(fb, c.cols[1].x + c.cols[1].w, ty, kind_label(kind_of(entry)), muted, meta_px);
-    if let Some(size) = entry.size {
+    if c.cols[1].shown() {
+        text::right(fb, c.cols[1].x + c.cols[1].w, ty, kind_label(kind_of(entry)), muted, meta_px);
+    }
+    if let (Some(size), true) = (entry.size, c.cols[2].shown()) {
         text::right(fb, c.cols[2].x + c.cols[2].w, ty, &human_size(size), muted, meta_px);
     }
-    if entry.mtime != 0 {
+    if entry.mtime != 0 && c.cols[3].shown() {
         text::right(fb, c.cols[3].x + c.cols[3].w, ty, &fmt_time(entry.mtime), muted, meta_px);
     }
 }

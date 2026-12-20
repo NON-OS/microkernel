@@ -17,3 +17,4 @@
 //! The Files window on the host: its modules as the capsule declares them.
 
 mod census;
+mod columns;

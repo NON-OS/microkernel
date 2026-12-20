@@ -52,7 +52,7 @@ pub fn paint_head(state: &State, fb: &mut PaintBuffer, left: u32, cw: u32, y: u3
     let (dy, r, h, head_px) = (px(TEXT_DY), roles(), head_h(), font(HEAD_PX));
     let ty = y + dy;
     let (caret, caret_gap) = (px(CARET), px(CARET_GAP));
-    for (i, col) in c.cols.iter().enumerate() {
+    for (i, col) in c.cols.iter().enumerate().filter(|(_, col)| col.shown()) {
         let body = Button::new("").kind(Kind::Plain).state(look(state, Target::Sort(i)));
         body.draw(fb, Rect { x: col.x, y, w: col.w, h });
         let lit = i == on;
