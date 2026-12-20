@@ -47,8 +47,7 @@ pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
     let manifest = super::app::manifest(state, "publish", name)?;
     /* The strip shows the manifest name; the line here must name the same app. */
     if manifest.name != name {
-        let named = &manifest.name;
-        return Err(format!("nonos dev publish: {name}/app.manifest names {named}; rename one"));
+        return Err(nonos_dev::misnamed("publish", name, &manifest.name));
     }
     let file =
         |state: &mut State, rel: &str, max: u32| super::app::file(state, "publish", name, rel, max);

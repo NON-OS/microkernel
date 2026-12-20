@@ -21,7 +21,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | [`lang`](src/lang.rs#L21 "Language") | the languages, each with its template and how its program is made |
 | [`local`](src/local.rs#L31 "LOCAL_CEILING") | what a build tagged by this machine alone may hold: the kernel `LOCAL_CEILING` |
 | [`build`](src/build.rs#L32 "SOURCES_MAX"), [`tar`](src/tar/mod.rs#L22 "fields") | the run `nonos dev build` starts in an `offline` Linux box, and the sources as a reproducible ustar stream |
-| [`check`](src/check.rs#L57 "check_build") | what `nonos dev build` decides before its run, from the bytes of the folder: the manifest, the ceiling, the language, the sources and the archive, each refusal the line the Terminal prints |
+| [`check`](src/check.rs#L64 "check_build") | what `nonos dev build` decides before its run, from the bytes of the folder: the manifest, the ceiling, the language, the sources and the archive, each refusal the line the Terminal prints |
 | [`kept`](src/kept.rs#L26 "NO_LOCAL_SIGN"), [`layout`](src/layout.rs#L26 "OUT") | whether a build is kept (start and ceiling tags both made), and the three files under `out/` |
 | [`receipt`](src/receipt.rs#L31 "Made"), [`recipe`](src/recipe.rs#L34 "RECIPE_DOMAIN"), [`tree`](src/tree.rs#L25 "SEAL_DOMAIN") | the NRC v1 build receipt, the recipe digest, and the tree hashes it names |
 | [`recipe_file`](src/recipe_file.rs#L38 "recipe_of") | the recipe digest as build writes it under `out/` and publish reads it back, nothing else reading |

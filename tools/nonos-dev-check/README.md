@@ -5,7 +5,7 @@ Checks an app folder on the host before it goes to a machine, and says what
 but `out/` and `target/`, as the Terminal does
 ([`src/lib.rs:39`](src/lib.rs#L39 "walk")), then runs the same code the
 Terminal runs before a build,
-[`nonos_dev::check_build`](../../userland/nonos_dev/src/check.rs#L57 "check_build")
+[`nonos_dev::check_build`](../../userland/nonos_dev/src/check.rs#L64 "check_build")
 ([`src/lib.rs:28`](src/lib.rs#L28 "check_dir")).
 
 ## What it says
