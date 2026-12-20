@@ -3240,6 +3240,14 @@
           "sha256": "108dd68b819f329cc0b300762b8e2c66ac0beaf6287834e635b37029512cc9f3"
         },
         {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldArithmetic/Funs.lean",
+          "sha256": "47a3b0862825170a531df7fd33237918c9637ff7d14a807860c2ccdf078ad431"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldArithmetic/Types.lean",
+          "sha256": "bfa2953b496ba4a7c14fa2ea09c5d17025786f0e9612cd9e0d41fa91602b6313"
+        },
+        {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldCompare/Funs.lean",
           "sha256": "3966c60c293e8b738ad41591b9867bf04320e9b1da8cbbba0687f7131f1146ad"
         },
@@ -3253,7 +3261,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldPower/Funs.lean",
-          "sha256": "6a01f5d0edb390401a4294719a433ba659b8b3b27d753f9c6e97dd9e45d82071"
+          "sha256": "5e5b216d1d1e44bc86a9837e45d7fbbad49144db1bdf9e0e85b385095b6c5125"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldPower/Types.lean",
@@ -3285,7 +3293,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/Funs.lean",
-          "sha256": "85bbabafecfdb22c49c15b443ee82cfc6d52cc9408dfe0eb082311f1e1921c50"
+          "sha256": "d067c52e5f72cfc7be6c91d650a7e9e3a660c113086a013e92cadb5bae685ef3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointPack/FunsExternal.lean",
