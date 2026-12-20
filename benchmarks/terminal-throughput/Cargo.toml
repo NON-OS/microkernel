@@ -1,0 +1,20 @@
+[package]
+name = "terminal_throughput"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The host throughput of the NONOS terminal emulation core, for the CMP-TRM row"
+
+[[bin]]
+name = "vt-throughput"
+path = "src/main.rs"
+
+[dependencies]
+nonos_vt = { path = "../../userland/nonos_vt" }
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1
+
+[workspace]
