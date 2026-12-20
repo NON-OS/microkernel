@@ -31,6 +31,8 @@ minimum and its sign (`walker_tests`, `range_tests`); each bound at and past
 it, a vendor report too long to read costing only itself (`bounds_*`,
 `long_tests`, `vendor_tests`); 200 000 hostile descriptors and 300 000
 hand-built layouts, no panic with overflow checks on (`*fuzz_tests`).
+The same walks and decoders have a cargo-fuzz target, seeded with a
+mouse and two pads, one at the report limit ([fuzz](fuzz/README.md)).
 
 A pad that resets itself is set up again, a bounded number of times, and
 lets go of what it held, on every path a reset shows itself: the ring, a
