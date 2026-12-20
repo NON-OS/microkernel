@@ -85,6 +85,8 @@ mod core_table_tests;
 #[cfg(test)]
 mod dhcp_frame_tests;
 #[cfg(test)]
+mod dhcp_option_rules_tests;
+#[cfg(test)]
 mod dhcp_tests;
 #[cfg(test)]
 mod dns_answer_tests;
