@@ -1,0 +1,31 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The data volume cut by power: the kernel BlockFS and cryptoblock source,
+# mounted with #[path], over a disk that records every write and flush. A
+# workload is cut at every device request, writes past the last flush
+# kept or lost, and the volume must mount to a state the workload passed
+# through. Run with: cargo +nightly-2026-01-16 test --release
+
+[package]
+name = "blockfs_cut_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The superblock and node digests of BlockFS (src/fs/blockfs/digest.rs).
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+# The held-sector run of cryptoblock and the reclaim pool lock with spin.
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
+
+# Two lints the mounted kernel source trips, answered in the kernel and not
+# here: a `new` without `Default` (ReadAhead, FileStream, ReadCache) and `%`
+# in place of is_multiple_of (alloc_block).
+[lints.clippy]
+new_without_default = "allow"
+manual_is_multiple_of = "allow"

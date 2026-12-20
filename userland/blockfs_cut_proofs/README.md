@@ -1,0 +1,76 @@
+# blockfs_cut_proofs
+
+The data volume of the kernel cut by power, on the host. The shipping
+BlockFS tree and cryptoblock sector layer run over a disk double that
+records every write and flush. A workload is then cut at every request it
+sent, and each cut is mounted and judged.
+
+## How it works
+
+The crate mounts `src/fs/blockfs` whole and cryptoblock file by file with
+`#[path]` ([`src/fs/cryptoblock/mod.rs`](src/fs/cryptoblock/mod.rs)). Three
+cryptoblock files are doubles: the device, the RAM volume and the I/O scope.
+The seal, the held run, its drain and the flush are the kernel files. So
+sectors and flushes reach the double in the order the kernel sends them.
+
+- A file write ends with the index block written and flushed, a commit to
+  the header ring, then the node
+  ([`src/fs/blockfs/file_close.rs:27-49`](../../src/fs/blockfs/file_close.rs#L27-L49 "close_file")).
+  A commit writes the next header slot and flushes
+  ([`src/fs/blockfs/commit.rs:24-35`](../../src/fs/blockfs/commit.rs#L24-L35 "commit"),
+  [`src/fs/cryptoblock/write.rs:24-28`](../../src/fs/cryptoblock/write.rs#L24-L28 "write")).
+- The workload makes directories, makes files, replaces files whole and
+  removes names. These are the calls the volume makes for its callers
+  ([`src/fs/blockfs_volume/write_or_create.rs:25-45`](../../src/fs/blockfs_volume/write_or_create.rs#L25-L45 "write_or_create")).
+  On a refusal for room it reclaims once and retries, as the volume does
+  ([`src/fs/blockfs_volume/reclaim.rs:103-123`](../../src/fs/blockfs_volume/reclaim.rs#L103-L123 "with_room")).
+  The plan is in [`src/cut/plan.rs:68-96`](src/cut/plan.rs#L68-L96 "plan").
+  The volume is 512 blocks past the header ring, so every workload runs out
+  of fresh blocks and writes into reclaimed ones.
+- One run records the disk after format, every request, which requests each
+  call sent, and the tree after each call. The live tree is read back after
+  every call and must match what the call promised
+  ([`src/cut/run.rs:52-92`](src/cut/run.rs#L52-L92 "run")).
+- A cut keeps every request before the last flush ahead of it. Of the writes
+  after that flush, each sector is kept or lost by a seed
+  ([`src/disk/after_cut.rs:37-64`](src/disk/after_cut.rs#L37-L64 "after_cut")).
+- The judge mounts the cut disk. The tree must be one the workload passed
+  through, from the last call wholly flushed to the call in flight. The
+  volume must then take a new file and still read every file it held
+  ([`src/cut/judge.rs:40-51`](src/cut/judge.rs#L40-L51 "judge")).
+
+The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
+
+- `ten_thousand_cuts_each_mount_a_tree_the_calls_passed_through`: three
+  workloads of 200 calls, cut at every request with three draws each. That
+  is 11,442 cuts (count printed by the test, 2026-12-20), all judged.
+- `every_call_that_returns_has_flushed_what_it_sent`: a call never returns
+  with sectors held or its last request unflushed.
+- `a_torn_sector_leaves_no_more_unreadable_trees_than_measured`
+  (`src/cut/torn.rs`): the same cuts with one cached sector left half
+  written at each. Every one still mounts from the header ring. 1,239 of
+  the 11,442 then read back short of a sector (measured 2026-12-20), and
+  the test holds that count as a ceiling that may only come down.
+
+Four orderings were broken by hand in the kernel source to check the judge.
+Each made cuts fail, and each was put back: no flush in a cryptoblock write,
+the node before the commit in a file close, no commit before a create links
+its node, and data blocks sent before the index without the held run.
+
+## Limits
+
+- The model is a drive that writes each 512-byte sector whole and may lose
+  or reorder whatever it cached since the last flush. A drive that tears a
+  sector is held to the measured count above, not to a whole tree.
+- BlockFS and cryptoblock only. The key header, the disk plan, imports and
+  the capsule store are not cut here. Neither is the flush of each block
+  driver, which is its own proof.
+- A host run, not a boot. The booted tier (a VM killed under load) is
+  separate.
+
+## Check it yourself
+
+```sh
+cd userland/blockfs_cut_proofs
+cargo +nightly-2026-01-16 test --release -- --nocapture
+```
