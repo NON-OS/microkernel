@@ -14,7 +14,8 @@
 # first with Testing of its own, an open box of the formatter flushed,
 # standard error kept and standard input empty, the settings of the
 # collector, its memory profile, the state of Random, the recording of
-# backtraces and the margin put back for the next case, a case that ends
+# backtraces and the margin put back for the next case, a domain a case
+# leaves running named in a LEFT record, a case that ends
 # the process charged as a CRASH on the resume); the output of an
 # exception as the runtime writes it; a batch stop; a start from case N; a
 # resume after the summary; the refusal of a case N past the list, and of
@@ -54,7 +55,7 @@ export OCAML_TEST_ROOT="$WORK/place"
 echo "the standard input of the runner" > "$WORK/stdin"
 exec < "$WORK/stdin"
 P="$WORK/ocaml-test"
-records() { grep -E '^(SKIP|PASS|FAIL|CRASH|SUMMARY|BATCH) ' "$@" || true; }
+records() { grep -E '^(SKIP|PASS|FAIL|CRASH|LEFT|SUMMARY|BATCH) ' "$@" || true; }
 
 "$P" > "$WORK/first" 2>&1 || true
 "$P" resume > "$WORK/second" 2>&1 || true
@@ -71,10 +72,10 @@ printf 'Fatal error: exception T_basic_d_raise.F(_).Mine(4)\n' | cmp -s - "$WORK
 OCAML_TEST_BATCH=0 "$P" resume > "$WORK/next" 2>&1 || true
 [ "$(records "$WORK/next")" = "PASS basic/e_at_exit.ml
 BATCH stops before 5 basic/f_stdin.ml: run ocaml-test resume" ] || fail "a resume after a batch: $(paste -sd'|' "$WORK/next")"
-if "$P" 10 > "$WORK/past" 2>&1; then fail "a start past the list was taken"; fi
-grep -q 'usage: ocaml-test \[resume | N\], N from 0 to 9' "$WORK/past" || fail "a start past the list: $(cat "$WORK/past")"
+if "$P" 11 > "$WORK/past" 2>&1; then fail "a start past the list was taken"; fi
+grep -q 'usage: ocaml-test \[resume | N\], N from 0 to 10' "$WORK/past" || fail "a start past the list: $(cat "$WORK/past")"
 mkdir "$WORK/short-place"
 if OCAML_TEST_ROOT="$WORK/short-place" "$WORK/short" > "$WORK/short.out" 2>&1; then fail "a list shorter than the program was taken"; fi
-grep -qx 'ocaml-test: the program holds 9 cases, the list 8' "$WORK/short.out" || fail "a short list: $(cat "$WORK/short.out")"
+grep -qx 'ocaml-test: the program holds 10 cases, the list 9' "$WORK/short.out" || fail "a short list: $(cat "$WORK/short.out")"
 echo "nonos_ocaml suite check: records.expected, an exception written as the runtime writes it, a batch," \
 	"a start from N, a resume after the summary, a start past the list and a list short of the program hold"

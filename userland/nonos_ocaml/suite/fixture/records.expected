@@ -7,5 +7,7 @@ PASS basic/e_at_exit.ml
 PASS basic/f_stdin.ml
 PASS basic/g_state.ml
 PASS basic/h_after.ml
+PASS basic/h_domain.ml
+LEFT basic/h_domain.ml (domains running besides the main one: 1)
 CRASH basic/i_ends.ml (it ended the process or was stopped)
-SUMMARY total 10 pass 5 fail 3 crash 1 timeout 0 skip 1
+SUMMARY total 11 pass 6 fail 3 crash 1 timeout 0 skip 1

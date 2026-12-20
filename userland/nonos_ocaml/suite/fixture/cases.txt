@@ -8,4 +8,5 @@ run basic/e_at_exit.ml
 run basic/f_stdin.ml
 run basic/g_state.ml
 run basic/h_after.ml
+run basic/h_domain.ml
 run basic/i_ends.ml
