@@ -16,15 +16,14 @@
 
 //! `nonos dev new NAME LANGUAGE`: a new app in a folder NAME below the
 //! current one, from the template of the language, its name written where the
-//! template says. The manifest is read as `nonos dev` will read it before
-//! anything is written, so a name the manifest refuses writes nothing, and
-//! a folder that already exists is left alone.
+//! template says. nonos_dev decides every file before anything is written
+//! (`scaffold`), so a name the manifest refuses writes nothing, and a folder
+//! that already exists is left alone.
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_dev::{parse, Language};
+use nonos_dev::{scaffold, Language};
 
 use super::super::fs::{abspath, pid};
-use super::templates::{files, PLACEHOLDER};
 use crate::command::output::Output;
 use crate::term::state::State;
 
@@ -39,19 +38,16 @@ pub(super) fn new(state: &mut State, args: &[&[u8]]) -> bool {
     let Ok(name) = core::str::from_utf8(name) else {
         return say(state, b"nonos dev new: the name is lower-case letters, digits and -");
     };
-    let made = files(language);
-    let manifest =
-        made.iter().find(|(p, _)| *p == "app.manifest").map(|(_, t)| t.replace(PLACEHOLDER, name));
-    if manifest.as_deref().map(|m| parse(m.as_bytes())).is_none_or(|r| r.is_err()) {
+    let Ok(made) = scaffold(name, language) else {
         return say(state, b"nonos dev new: the name is 1 to 32 lower-case letters, digits and -");
-    }
+    };
     let (owner, dir) = (pid(state), abspath(state, name.as_bytes()));
     if vfs::stat(owner, &dir).is_ok() {
         return say(state, b"nonos dev new: that folder already exists; nothing was written");
     }
     for (path, text) in made {
         let at = [&dir[..], b"/", path.as_bytes()].concat();
-        if let Err(why) = place(owner, &dir, &at, &text.replace(PLACEHOLDER, name)) {
+        if let Err(why) = place(owner, &dir, &at, &text) {
             return say(state, alloc::format!("nonos dev new: {path}: {why}").as_bytes());
         }
     }

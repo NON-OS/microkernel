@@ -34,7 +34,7 @@ CAPSULE_DEV_OPTIONAL_CAPS := 0x100210000000
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_terminal
 # Files the build reads that are not Rust sources, so make rebuilds the
 # Terminal when one changes: the version it shows, and the templates
-# `nonos dev new` copies (command/builtin/dev/templates.rs, include_str!).
+# `nonos dev new` copies (userland/nonos_dev/src/template.rs, include_str!).
 CAPSULE_EXTRA_DEPS       := VERSION $(shell find userland/nonos_dev/templates -type f 2>/dev/null | sort)
 
 CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.anon net.dhcp.client net.dns net.ip net.nym net.sockets net.socks5 net.tcp policy power std_proof tool.model-fetch tool.tokei vfs_pool wm

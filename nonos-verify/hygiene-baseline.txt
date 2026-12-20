@@ -62,9 +62,6 @@ userland/capsule_linux/src/linux/selftest_panic.rs panic 1
 userland/capsule_simplex_ui/src/link/mod.rs allow-dead-code 4
     recorded-session modules the host proofs replay; the window never uses them
 
-userland/capsule_terminal/src/command/builtin/dev/templates.rs placeholder-comment 1
-    the template placeholder the app name goes in, not a marker
-
 userland/capsule_wallet_nonos/src/wallet/chain_hex.rs panic 1
     const fn nox_of in the chain table: a chain without NOX fails the build
 

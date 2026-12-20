@@ -16,10 +16,10 @@
 
 """The development image stopped at capsules-dev: the build of the terminal was
 not given userland/nonos_dev/templates/rust/src/main.rs, which `nonos dev
-new` copies and templates.rs reads with include_str!. tools/nix/inputs.py
-named the four template directories, then collapsed them into templates/,
-and the nested crate templates/rust, excluded from the build, took its own
-files back. The tests read the committed inputs.json the way
+new` copies and nonos_dev template.rs reads with include_str!.
+tools/nix/inputs.py named the four template directories, then collapsed them
+into templates/, and the nested crate templates/rust, excluded from the
+build, took its own files back. The tests read the committed inputs.json the way
 tools/nix/src.nix does and ask whether every file the Rust names of a build is in
 the source the build is given."""
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 INPUTS = json.loads((ROOT / "tools/nix/inputs.json").read_text())
-TEMPLATES = "userland/capsule_terminal/src/command/builtin/dev/templates.rs"
+TEMPLATES = "userland/nonos_dev/src/template.rs"
 
 
 def under(p, d):

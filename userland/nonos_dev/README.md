@@ -24,6 +24,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | [`kept`](src/kept.rs#L26 "NO_LOCAL_SIGN"), [`layout`](src/layout.rs#L26 "OUT") | whether a build is kept (start and ceiling tags both made), and the three files under `out/` |
 | [`receipt`](src/receipt.rs#L31 "Made"), [`recipe`](src/recipe.rs#L34 "RECIPE_DOMAIN"), [`tree`](src/tree.rs#L25 "SEAL_DOMAIN") | the NRC v1 build receipt, the recipe digest, and the tree hashes it names |
 | [`start`](src/start.rs#L24 "ARGV_MAX") | the start blob `nonos dev run` hands the kernel, as nonos-std reads it |
+| [`template`](src/template.rs#L59 "template"), [`scaffold`](src/scaffold.rs#L31 "scaffold") | the files of each template as the image carries them, and the folder `nonos dev new` writes, decided before a byte is written |
 | [`templates/`](templates/README.md) | the folders `nonos dev new` copies: [rust](templates/rust/README.md), c, go, python |
 
 ## What its tests prove
@@ -37,7 +38,8 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | `tests/receipt.rs`, `tests/recipe.rs` | the receipt tree hash is the checker one; the recipe digest uses the chain domain | [receipt](tests/receipt.rs#L34 "the_tree_hash_is_the_checker_one"), [recipe](tests/recipe.rs#L33 "the_domain_and_the_longest_text_are_the_chains") |
 | `tests/tar.rs`, `tests/tar_system.rs` | ustar headers as a reader reads them; the system `tar`, when present, unpacks the same files | [tar](tests/tar.rs#L28 "headers_as_ustar_reads_them") |
 | `tests/start.rs` | the start blob is byte for byte what nonos-std writes | [start](tests/start.rs#L22 "the_blob_nonos_std_writes") |
-| `tests/templates.rs` | each template manifest reads and asks for nothing more | [templates](tests/templates.rs#L30 "each_template_manifest_reads_and_asks_for_nothing_more") |
+| `tests/templates.rs` | each template manifest reads and asks for nothing more | [templates](tests/templates.rs#L33 "each_template_manifest_reads_and_asks_for_nothing_more") |
+| `tests/scaffold.rs` | each template carries every file of its folder; a new app has its name everywhere; a refused name, or one carrying a comment line, yields no file | [scaffold](tests/scaffold.rs#L47 "each_template_carries_every_file_of_its_folder") |
 
 ## Run it
 
