@@ -28,7 +28,7 @@
 .endm
 
 STR banner,  "NONOS install\n==============\n"
-STR pending, "pending\n"
+STR unbuilt, "refused: not built yet, nothing was written\n"
 STR done,    "\ninstall: all steps ran\n"
 STR nl,      "\n"
 
