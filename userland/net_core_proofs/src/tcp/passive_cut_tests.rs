@@ -135,7 +135,7 @@ fn accept_hands_out_passive_handles_and_the_reap_cuts_them_off_direct() {
         at("if listeners::any() && !gate::passive_may_stay(chosen) {")
             < at("let cut = handles::refused_by(")
     );
-    assert!(REAP.contains("gate::conn_may_stay(owner, passive, &carriers, chosen)"));
+    assert!(REAP.contains("gate::conn_may_stay_to(owner, passive, &carriers, chosen, remote)"));
     assert!(at("cut_off(sockets, sock_handle);") < at("fn cut_off("));
     assert!(REAP.contains("reset(sockets.get_mut::<tcp::Socket>(sock_handle));"));
     assert!(!REAP.contains("handles::free"), "a cut connection keeps its slot");
@@ -158,9 +158,9 @@ fn only_its_owner_sees_a_connection_as_passive() {
 #[test]
 fn a_send_on_an_accepted_connection_off_direct_resets_it_and_sends_nothing() {
     let at = |s: &str| SEND.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    let cut = "let cut = !gate::conn_may_stay(sender_pid, passive, &transports(), route());";
-    assert!(at(cut) < at("if cut {"));
-    assert!(at("if cut {") < at("reset(sock);"));
+    let cut = "if !gate::conn_may_stay_to(sender_pid, passive, &carriers, chosen, remote) {";
+    assert!(at("let remote = sock.remote_endpoint()") < at(cut));
+    assert!(at(cut) < at("reset(sock);"));
     assert!(at("reset(sock);") < at("return Err(tcp::SendError::InvalidState);"));
     assert!(at("return Err(tcp::SendError::InvalidState);") < at("sock.send_slice(payload)"));
 }
@@ -176,14 +176,14 @@ fn a_reset_connection_takes_no_more_bytes() {
 #[test]
 fn a_recv_on_an_accepted_connection_off_direct_resets_it_and_reads_nothing() {
     let at = |s: &str| RECV.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    let cut = "let cut = !gate::conn_may_stay(sender_pid, passive, &transports(), route());";
+    let cut = "if !gate::conn_may_stay_to(sender_pid, passive, &carriers, chosen, remote) {";
     assert!(
         at("handles::get(app_handle, sender_pid)")
             < at("let passive = handles::is_passive(app_handle, sender_pid);")
     );
     assert!(at("let passive = handles::is_passive(app_handle, sender_pid);") < at(cut));
-    assert!(at(cut) < at("if cut {"));
-    assert!(at("if cut {") < at("reset(sock);"));
+    assert!(at("let remote = sock.remote_endpoint()") < at(cut));
+    assert!(at(cut) < at("reset(sock);"));
     assert!(at("reset(sock);") < at("return Err(tcp::RecvError::InvalidState);"));
     assert!(at("return Err(tcp::RecvError::InvalidState);") < at("sock.recv_slice(&mut buf)"));
     assert!(!RECV.contains("handles::free"), "a reset connection keeps its slot");

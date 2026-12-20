@@ -88,7 +88,7 @@ and net.ntp, where it ships, binds no port until it may ask
 - The route is chosen in ring 3. net.core, which serves net.tcp, net.udp,
   net.ip and net.dns, refuses a clear connect or datagram off Direct to all
   but net.nym and net.anon
-  ([`gate.rs:75`](../userland/capsule_net_core/src/listeners/gate.rs#L75 "connect_allowed"));
+  ([`gate.rs:76`](../userland/capsule_net_core/src/listeners/gate.rs#L76 "connect_allowed"));
   the kernel bounds only who holds `Network`.
 - Nym and Tor hide this machine from the far end, not which network it
   uses: directory fetches and DHCP, which sends no hostname, leave in the
@@ -100,8 +100,10 @@ and net.ntp, where it ships, binds no port until it may ask
   exactly `DEVNET_RPC_AT`, port 443, leave directly whatever network was chosen
   ([`route_chosen.rs:41`](../userland/capsule_net_sockets/src/server/handlers/route_chosen.rs#L41 "connect_way"),
   [`devnet.rs:50`](../userland/nonos_route_link/src/devnet.rs#L50 "is_devnet_rpc_at")),
-  the address the boot lane forwards to the node on the host. A release
-  build of net.sockets has no such exception.
+  the address the boot lane forwards to the node on the host, and net.core
+  answers it and keeps the connection open off Direct as it does the relay
+  ([`lane_exempt.rs:29`](../userland/capsule_net_core/src/listeners/lane_exempt.rs#L29 "lane_exempt")).
+  A release build of either has no such exception.
 - More: [anonymity transports](security/anonymity-transports.md),
   [privacy guarantees](security/privacy-guarantees.md).
 

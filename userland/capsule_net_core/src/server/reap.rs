@@ -55,13 +55,7 @@ pub fn reap_now() {
         conns.extend(listeners::take_all());
     }
     let carriers = transports();
-    let cut = handles::refused_by(|owner, passive| {
-        gate::conn_may_stay(owner, passive, &carriers, chosen)
-    });
     let ports = udp_ports::take_ended(alive);
-    if conns.is_empty() && ports.is_empty() && cut.is_empty() {
-        return;
-    }
     state::with_sockets(|sockets| {
         for sock_handle in conns {
             release(sockets, sock_handle);
@@ -69,6 +63,13 @@ pub fn reap_now() {
         for sock_handle in ports {
             sockets.remove(sock_handle);
         }
+        // The far end decides for a connection opened to a destination of
+        // the development lanes, so it is read here, under the stack lock.
+        let cut = handles::refused_by(|owner, sock_handle, passive| {
+            let sock = sockets.get::<tcp::Socket>(sock_handle);
+            let remote = sock.remote_endpoint().map(|e| (e.addr, e.port));
+            gate::conn_may_stay_to(owner, passive, &carriers, chosen, remote)
+        });
         for sock_handle in cut {
             cut_off(sockets, sock_handle);
         }

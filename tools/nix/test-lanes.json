@@ -49,6 +49,7 @@
  "userland/market_proto": "",
  "userland/marketplace_abi": "",
  "userland/model_fetch_proofs+direct-route": "--features direct-route",
+ "userland/net_core_proofs+devnet": "--features devnet",
  "userland/net_core_proofs+direct-route": "--features direct-route",
  "userland/nonos_aes": "",
  "userland/nonos_amdgpu": "",

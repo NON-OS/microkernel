@@ -49,10 +49,10 @@ fn fresh(owner: u32, index: u32) {
 }
 
 /// The connections listeners took that are still held.
-/// Every held connection that `may_stay` (its owner, whether a listener took
-/// it) refuses.
-pub fn refused_by(may_stay: impl Fn(u32, bool) -> bool) -> Vec<SocketHandle> {
-    TABLE.lock().each().filter(|&(o, _, p)| !may_stay(o, p)).map(|e| e.1).collect()
+/// Every held connection that `may_stay` (its owner, its socket, whether a
+/// listener took it) refuses.
+pub fn refused_by(may_stay: impl Fn(u32, SocketHandle, bool) -> bool) -> Vec<SocketHandle> {
+    TABLE.lock().each().filter(|&(o, h, p)| !may_stay(o, h, p)).map(|e| e.1).collect()
 }
 
 pub fn is_passive(index: u32, sender_pid: u32) -> bool {

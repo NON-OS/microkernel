@@ -10108,6 +10108,7 @@
    "userland/capsule_net_sockets/src/watch/table",
    "userland/net_core_proofs",
    "userland/net_proofs/shim",
+   "userland/nonos_route_link/src/devnet.rs",
    "userland/policy_proto",
    "userland/route_choice/src/choice.rs",
    "userland/sockets_proofs/src/watch/census.rs"
