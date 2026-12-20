@@ -2,7 +2,7 @@
  * memory calls sys.c routes to map.c (map_tests.h) and the CPU clocks it
  * routes to cputime.c (cputime_tests.c, cpu_clock_id_tests.c), chown,
  * which fd.c routes to chown.c (chown_tests.c), and the lookup of a ".."
- * (dotdot_tests.c). */
+ * (dotdot_tests.c), and the thread name of prctl (thread_name_tests.c). */
 #ifndef ROUTE_TESTS_H
 #define ROUTE_TESTS_H
 
@@ -10,7 +10,8 @@
 
 int zig_calls_routed(void), eventfd_routed(void);
 int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_clock_ids(void),
-	cpu_clock_id_made(void), chown_unchanged(void), chown_refusals(void), dotdot_looked_up(void);
+	cpu_clock_id_made(void), chown_unchanged(void), chown_refusals(void), dotdot_looked_up(void),
+	thread_name_kept(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
@@ -23,6 +24,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "chown_unchanged", chown_unchanged }, \
 	{ "chown_refusals", chown_refusals }, \
 	{ "dotdot_looked_up", dotdot_looked_up }, \
+	{ "thread_name_kept", thread_name_kept }, \
 	MAP_TESTS
 
 #endif

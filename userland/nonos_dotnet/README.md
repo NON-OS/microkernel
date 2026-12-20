@@ -132,9 +132,9 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   so `pthread_getattr_np` of musl gives the main thread a stack of one
   page, the bound the runtime takes for it; the hello program never
   reaches that bound.
-- `prctl` answers `EINVAL` ([`sys.c:726`](../nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl")):
-  the names of the finalizer and signal threads are not set, which the
-  runtime ignores.
+- `prctl` keeps the name a thread gives itself ([`thread_name.c:30`](../nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")):
+  musl names another thread through `/proc/self/task`, which is refused,
+  and the runtime ignores a name it could not set.
 - The probe passes through the reads of `/proc/self/mountinfo`,
   `/proc/self/cgroup` and `/sys/devices/system`, the `statfs` of
   `/sys/fs/cgroup` and the 256 MiB `PROT_NONE` reservation of the GC; what

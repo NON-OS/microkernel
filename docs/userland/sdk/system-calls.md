@@ -51,7 +51,7 @@ Each row is a refusal of the C library, the errno it answers, and the code that 
 | `mremap` | ENOSYS | realloc of musl falls back to copying | [`sys.c:646`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L646 "SYS_mremap") |
 | `io_uring_setup` | ENOSYS | as a kernel built without io_uring | [`sys.c:692`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L692 "SYS_io_uring_setup") |
 | `membarrier` | ENOSYS | not served | [`sys.c:725`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L725 "SYS_membarrier") |
-| `prctl` | EINVAL | no option is served | [`sys.c:726`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L726 "SYS_prctl") |
+| `prctl` | EINVAL | every option but `PR_SET_NAME` and `PR_GET_NAME`, which keep the name of the calling thread | [`thread_name.c:39`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L39 "return -EINVAL") |
 | `RLIMIT_CPU` set to a limit | EINVAL | CPU time is counted, but no limit on it is enforced | [`sys.c:587`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L587 "RLIMIT_CPU") |
 | SysV IPC, POSIX message queues, `ptrace`, `mount`, `chroot`, `reboot` and every other number with no case | ENOSYS | no NONOS meaning | [`sys.c:7-13`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L7-L13 "ptrace") |
 

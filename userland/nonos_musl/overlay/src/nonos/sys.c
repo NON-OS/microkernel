@@ -723,7 +723,7 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_sched_getaffinity: return do_sched_getaffinity(b, (void *)c);
 	case SYS_getcpu:      if (a) *(unsigned *)a = 0; if (b) *(unsigned *)b = 0; return 0;
 	case SYS_membarrier:  return -ENOSYS;   /* QUERY too, as without CONFIG_MEMBARRIER (.NET: gcenv.unix.cpp:161) */
-	case SYS_prctl:       return -EINVAL;
+	case SYS_prctl:       return __nonos_prctl(a, b);
 #ifdef SYS_fork
 	case SYS_fork: case SYS_vfork:
 #endif
