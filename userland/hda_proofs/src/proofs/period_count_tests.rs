@@ -65,3 +65,14 @@ fn each_return_to_flowing_can_run_dry_again() {
     }
     assert_eq!((p.played, p.underruns), (4, 3));
 }
+
+#[test]
+fn stream_time_counts_every_period_played_or_not() {
+    let mut p = Periods::new();
+    for f in [P, 0, 0, P, 100, 0] {
+        p.period(f, P);
+    }
+    assert_eq!(p.refilled, 6);
+    assert_eq!(p.spans(P as u64, 3 * P as u64), 2);
+    assert_eq!(p.spans(P as u64, 0), 0, "a span of zero is none, not a divide");
+}

@@ -14,7 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::refill_log::{mark, REFILL_MARK, UNDERRUN_MARK};
+//! The period refill: each period the controller finished is filled from the
+//! queue, counted, and said on the console only at its marks
+//! (`refill_log.rs`).
+
+use super::refill_log::{mark, MINUTE_BYTES, REFILL_MARK, UNDERRUN_MARK};
 use crate::audio::{PcmQueue, Period, Periods};
 use crate::constants::SD_LPIB;
 use crate::controller::bdl::{N_PERIODS, PERIOD_BYTES, RING_BYTES};
@@ -25,6 +29,10 @@ use crate::setup::Driver;
 pub(super) struct Refill {
     wpos: usize,
     pub(super) periods: Periods,
+    /// Minutes of stream time already passed, and the periods played when
+    /// the totals were last said.
+    pub(super) minutes: u64,
+    pub(super) told: u32,
     buffer: bool,
     position: Position,
 }
@@ -32,12 +40,15 @@ pub(super) struct Refill {
 impl Refill {
     /// `buffer`: the controller writes a DMA position buffer for the stream.
     pub(super) fn new(buffer: bool) -> Self {
-        Refill { wpos: 0, periods: Periods::new(), buffer, position: Position::new(buffer) }
+        let position = Position::new(buffer);
+        Refill { wpos: 0, periods: Periods::new(), minutes: 0, told: 0, buffer, position }
     }
 
     pub(super) fn reset(&mut self) {
         self.wpos = 0;
         self.periods = Periods::new();
+        self.minutes = 0;
+        self.told = 0;
         self.position = Position::new(self.buffer);
     }
 }
@@ -69,6 +80,11 @@ pub(super) fn refill(driver: &Driver, q: &mut PcmQueue, rf: &mut Refill) {
             Period::Played if rf.periods.played == 1 => mark(REFILL_MARK),
             Period::Underrun if rf.periods.underruns == 1 => mark(UNDERRUN_MARK),
             _ => {}
+        }
+        let minutes = rf.periods.spans(PERIOD_BYTES, MINUTE_BYTES);
+        if minutes != rf.minutes {
+            rf.minutes = minutes;
+            rf.running();
         }
         rf.wpos = (rf.wpos + 1) % N_PERIODS;
     }

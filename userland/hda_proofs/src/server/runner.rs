@@ -38,6 +38,7 @@ mod pcm_tests;
 mod poll_irq_tests;
 mod queue_tests;
 mod refill_count_tests;
+mod refill_minute_tests;
 mod refill_tests;
 mod serve_tests;
 mod serving;
