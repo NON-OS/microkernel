@@ -71,6 +71,12 @@ volume to about 85 KiB.
   streams). The same writes passed fsck.exfat (exfatprogs 1.2.2) and read
   back through exfat-fuse 1.4 on 2026-12-20. Each set is written whole,
   since a set written slot by slot could be cut in half.
+- `tests/ext4_write.rs`, `tests/ext4_write_refuse.rs` and
+  `tests/ext4_write_cut.rs`: files new and
+  replaced, one fragmented into an extent leaf, directories made, grown
+  and removed, each read back past every checksum; every cut of five
+  writes holds the path as it was or as written. The same writes passed
+  e2fsck -fn (e2fsprogs 1.47.0) on 2026-12-20.
 - `tests/exfat_write_sector.rs`: 150 names of 3 to 16 slots written and
   some removed; every live set lies inside one sector. The image passed
   fsck.exfat (exfatprogs 1.2.2) on 2026-12-20.

@@ -52,11 +52,15 @@ pub(super) fn superblock(sb: &[u8; 1024]) -> Result<Option<u32>, FsError> {
     }))
 }
 
-/// Group descriptor `group`, its 16-bit checksum at 0x1E taken as zero.
-pub(super) fn desc(seed: u32, group: u32, d: &[u8]) -> Result<(), FsError> {
+/// The checksum of group descriptor `group`, its own field at 0x1E taken
+/// as zero.
+pub(super) fn desc_sum(seed: u32, group: u32, d: &[u8]) -> u16 {
     let c = crc32c(crc32c(crc32c(seed, &group.to_le_bytes()), &d[..0x1E]), &[0, 0]);
-    let c = crc32c(c, &d[0x20..]);
-    match c as u16 == u16_at(d, 0x1E) {
+    crc32c(c, &d[0x20..]) as u16
+}
+
+pub(super) fn desc(seed: u32, group: u32, d: &[u8]) -> Result<(), FsError> {
+    match desc_sum(seed, group, d) == u16_at(d, 0x1E) {
         true => Ok(()),
         false => Err(FsError::Corrupt("ext4 group descriptor checksum")),
     }
@@ -67,21 +71,26 @@ pub(super) fn inode_seed(seed: u32, ino: u32, raw: &[u8]) -> u32 {
     crc32c(crc32c(seed, &ino.to_le_bytes()), &raw[0x64..0x68])
 }
 
-/// An inode, its checksum halves at 0x7C and, past 128 bytes, 0x82.
-pub(super) fn inode(iseed: u32, raw: &[u8]) -> Result<(), FsError> {
-    let wide = raw.len() > 128 && u16_at(raw, 0x80) >= 4;
-    let mut c = crc32c(iseed, &raw[..0x7C]);
-    c = crc32c(c, &[0, 0]);
-    let stored = if wide {
-        c = crc32c(c, &raw[0x7E..0x82]);
-        c = crc32c(crc32c(c, &[0, 0]), &raw[0x84..]);
-        u16_at(raw, 0x7C) as u32 | (u16_at(raw, 0x82) as u32) << 16
+/// The checksum of an inode, its halves at 0x7C and, past 128 bytes,
+/// 0x82 taken as zero; 16 bits of it when the inode keeps only the low half.
+pub(super) fn inode_sum(iseed: u32, raw: &[u8]) -> u32 {
+    let c = crc32c(crc32c(iseed, &raw[..0x7C]), &[0, 0]);
+    if wide(raw) {
+        let c = crc32c(c, &raw[0x7E..0x82]);
+        crc32c(crc32c(c, &[0, 0]), &raw[0x84..])
     } else {
-        c = crc32c(c, &raw[0x7E..]);
-        c &= 0xFFFF;
-        u16_at(raw, 0x7C) as u32
-    };
-    match c == stored {
+        crc32c(c, &raw[0x7E..]) & 0xFFFF
+    }
+}
+
+/// Whether the inode keeps the high half of its checksum (at 0x82).
+pub(super) fn wide(raw: &[u8]) -> bool {
+    raw.len() > 128 && u16_at(raw, 0x80) >= 4
+}
+
+pub(super) fn inode(iseed: u32, raw: &[u8]) -> Result<(), FsError> {
+    let hi = if wide(raw) { (u16_at(raw, 0x82) as u32) << 16 } else { 0 };
+    match inode_sum(iseed, raw) == u16_at(raw, 0x7C) as u32 | hi {
         true => Ok(()),
         false => Err(FsError::Corrupt("ext4 inode checksum")),
     }

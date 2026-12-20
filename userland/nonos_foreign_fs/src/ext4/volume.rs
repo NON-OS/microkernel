@@ -77,7 +77,7 @@ impl<S: Sectors> Ext4<S> {
         file::read(self, &node, offset, out)
     }
 
-    fn resolve(&mut self, path: &str) -> Result<(u32, Inode), FsError> {
+    pub(super) fn resolve(&mut self, path: &str) -> Result<(u32, Inode), FsError> {
         let mut at = (ROOT, inode::read(self, ROOT)?);
         for part in path.split('/').filter(|p| !p.is_empty()) {
             if !at.1.is_dir() {
@@ -97,6 +97,10 @@ impl<S: Sectors> Ext4<S> {
         let mut bytes = vec![0u8; dir.size as usize];
         file::read(self, dir, 0, &mut bytes)?;
         names(&bytes, self.geo.block_bytes as usize, dir.seed)
+    }
+
+    pub(super) fn dev_mut(&mut self) -> &mut S {
+        &mut self.dev
     }
 
     pub(super) fn bytes(&mut self, offset: u64, out: &mut [u8]) -> Result<(), FsError> {

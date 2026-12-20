@@ -1,10 +1,10 @@
 # nonos_foreign_fs
 
-Readers for the file systems of drives NONOS did not format. Five things
-can be read now: the partition table of a drive (MBR or GPT), FAT12, FAT16
-and FAT32 volumes, exFAT, ext4 and NTFS volumes. For a volume that means directories
-with their long names, and file bytes at any offset. It is a pure library over a sector source the caller
-supplies (`Sectors`), with no capability and no device of its own.
+The file systems of drives NONOS did not format: MBR and GPT tables, and
+FAT12, FAT16, FAT32, exFAT, ext4 and NTFS volumes, read as directories
+with their long names and file bytes at any offset. A pure library over
+a sector source the caller supplies (`Sectors`), with no capability and
+no device of its own.
 
 ## How it works
 
@@ -54,7 +54,7 @@ supplies (`Sectors`), with no capability and no device of its own.
   blocks of its file
   ([`src/ext4/extent.rs:50-106`](src/ext4/extent.rs#L50-L106 "runs")).
   A hole or an unwritten run reads as zero. With metadata_csum, every
-  structure read must match its CRC32C ([`src/ext4/csum.rs`](src/ext4/csum.rs)). Directory blocks are read
+  structure read must match its CRC32C. Directory blocks are read
   record by record. The htree index and the checksum tail are passed over
   as empty records, as a reader without the index does
   ([`src/ext4/dir.rs:39-58`](src/ext4/dir.rs#L39-L58 "names")). Names
@@ -72,14 +72,16 @@ supplies (`Sectors`), with no capability and no device of its own.
   DOS short names and system files are not listed. A compressed or
   encrypted stream, and a record with an attribute list, are refused by
   name ([`src/ntfs/data.rs:79-106`](src/ntfs/data.rs#L79-L106 "read")).
-- FAT and exFAT volumes are also written: a file whole, a directory
+- FAT, exFAT and ext4 volumes are also written: a file whole, a directory
   made, an entry removed, in the order a cut can stand: the new bytes,
   their chain, the entry that names them, then the old chain freed
   ([`src/fat/write/ops.rs`](src/fat/write/ops.rs),
-  [`src/exfat/write/ops.rs`](src/exfat/write/ops.rs)). FAT keeps every
+  [`src/exfat/write/ops.rs`](src/exfat/write/ops.rs),
+  [`src/ext4/write/ops.rs`](src/ext4/write/ops.rs)). FAT keeps every
   table copy equal and gives a new name a unique `BASE~N.EXT` alias.
   exFAT marks its bitmap, hashes each name through the up-case table of
-  the volume, and writes each sealed entry set in one piece.
+  the volume, and writes each sealed entry set in one piece. ext4 seals
+  all it changes and moves extents to a leaf block past four runs.
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).
@@ -93,25 +95,24 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- FAT and exFAT are written; ext4 and NTFS are read only.
+- NTFS stays read only, as the release row asks. Compressed and
+  encrypted streams, and files that need an attribute list, are refused;
+  named streams are not read.
 - exFAT: a new set of up to 16 slots is placed inside one sector and
   written whole. A longer one (a name past 210 units) can straddle two,
   and a cut between them leaves that file unreadable until a repair.
-- A FAT or exFAT write takes the whole file and keeps no clock (new
-  entries carry 1980-01-01). FAT makes no 8.3-only names: every new name
-  has long entries beside its alias.
-- NTFS: compressed and encrypted streams, and files large or fragmented
-  enough to need an attribute list, are refused. Named streams are not
-  read.
+- A write takes the whole file and keeps no clock: new FAT and exFAT
+  entries carry 1980-01-01, new ext4 inodes the epoch. FAT makes no
+  8.3-only names: every new name has long entries beside its alias.
 - ext4: the block map of ext2 and ext3 files, inline data and meta_bg are
   refused. The checksums of htree index blocks are not checked, and a
   journal left to replay is not replayed, so a drive pulled without
-  unmounting reads as its last checkpoint left it.
+  unmounting reads as its last checkpoint left it. Writes skip the
+  journal and refuse an indexed directory; a cut write can leave counts,
+  claimed blocks or a bitmap checksum for e2fsck to set right.
 - exFAT lookups compare names in Unicode lower case, not through the
-  up-case table; the two agree on every name in the tests.
-- Extended MBR partitions are not followed; GPT and the four primary
-  entries are.
-- An 8.3 name keeps ASCII only; past it, names come in their long form.
+  up-case table; the two agree on every name in the tests. Extended MBR
+  partitions are not followed. An 8.3 name keeps ASCII only.
 
 ## Check it yourself
 

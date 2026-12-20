@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! ext4, read: the superblock and group descriptors, inodes, extent trees,
-//! directories, and file bytes. Writing, the legacy block map of ext2 and
-//! ext3, and inline data are not here; a volume or file that needs them is
-//! refused by name.
+//! ext4: the superblock and group descriptors, inodes, extent trees,
+//! directories, and file bytes, read and written. The legacy block map of
+//! ext2 and ext3, inline data and indexed directories are not written; a
+//! volume or file that needs them is refused by name.
 
 mod csum;
 mod dir;
@@ -26,6 +26,7 @@ mod file;
 mod inode;
 mod super_block;
 mod volume;
+mod write;
 
 pub use dir::Entry;
 pub use super_block::Geometry;
