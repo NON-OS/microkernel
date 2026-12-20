@@ -55,7 +55,7 @@ pub(crate) fn ge_add(p: &GeP3, q: &GeCached) -> GeP1P1 {
 pub(crate) fn ge_double(p: &GeP2) -> GeP1P1 {
     let xx = fe_sq(&p.x);
     let yy = fe_sq(&p.y);
-    let zz2 = fe_add(&fe_sq(&p.z), &fe_sq(&p.z));
+    let zz2 = fe_mul(&fe_add(&p.z, &p.z), &p.z);
     let x_p_y = fe_add(&p.x, &p.y);
     let x_p_y2 = fe_sq(&x_p_y);
     let yy_p_xx = fe_add(&yy, &xx);
