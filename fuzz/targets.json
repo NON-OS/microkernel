@@ -540,6 +540,14 @@
       "target": "zlib"
     },
     {
+      "crate": "userland/nonos_http",
+      "target": "response"
+    },
+    {
+      "crate": "userland/nonos_http",
+      "target": "url"
+    },
+    {
       "crate": "userland/nonos_qjs",
       "target": "dom_eval"
     },
