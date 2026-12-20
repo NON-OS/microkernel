@@ -13,6 +13,7 @@ top, beyond the absence of a panic.
 | `net_dhcp_frame` | A frame the DHCP client reads before it has an address (capsule_net_dhcp frame/extract.rs): the BOOTP body handed out lies inside the frame, behind the Ethernet, IPv4 and UDP headers |
 | `net_udp` | A UDP segment net.udp reads (capsule_net_udp udp/parse.rs): its payload lies inside it, the length the header names less the header; a datagram it builds reads back with its ports and payload unchanged |
 | `net_time` | An SNTP reply (capsule_net_ntp sntp.rs) and an HTTP Date value (htp_time date.rs), the two answers the clock is set from: a reply taken carries the nonce of its request, a date taken is IMF-fixdate inside the years four digits name |
+| `net_roughtime` | A Roughtime stream, message and answer (userland/roughtime packet.rs, message.rs, verify.rs), the only answers the clock is set from: a packet taken lies inside its bytes, and no answer is believed under a key no one signed with |
 
 Every target here is registered in `fuzz/targets.json` under `ci`.
 

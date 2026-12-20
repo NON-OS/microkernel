@@ -15,6 +15,11 @@ path = "src/lib.rs"
 [dependencies]
 # The clock from HTTP Date answers (O-N5).
 nonos_htp_time = { path = "../htp_time" }
+# The clock from signed Roughtime answers (O-N5).
+nonos_roughtime = { path = "../roughtime" }
+# Signs the answers the Roughtime tests build, with keys made in the test.
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos_hash = { path = "../nonos_hash" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

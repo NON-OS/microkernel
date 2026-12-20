@@ -61,6 +61,8 @@ pub mod lease_admin;
 pub mod sntp;
 // The offset of the clock from HTTP Date answers, with no clear NTP.
 pub use nonos_htp_time as htp;
+// The clock from signed Roughtime answers through the tunnel.
+pub use nonos_roughtime as roughtime;
 #[cfg(test)]
 mod htp_date_tests;
 #[cfg(test)]
@@ -96,6 +98,14 @@ mod dns_tests;
 mod icmp_tests;
 #[cfg(test)]
 mod lease_admin_tests;
+#[cfg(test)]
+mod roughtime_message_tests;
+#[cfg(test)]
+mod roughtime_quorum_tests;
+#[cfg(test)]
+mod roughtime_server;
+#[cfg(test)]
+mod roughtime_verify_tests;
 #[cfg(test)]
 mod sntp_tests;
 #[cfg(test)]

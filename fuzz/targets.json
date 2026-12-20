@@ -187,6 +187,10 @@
       "target": "net_time"
     },
     {
+      "crate": "userland/net_proofs",
+      "target": "net_roughtime"
+    },
+    {
       "crate": "userland/net_core_proofs",
       "target": "net_tcp_passive"
     },
