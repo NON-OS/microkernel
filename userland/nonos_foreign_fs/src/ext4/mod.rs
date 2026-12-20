@@ -19,6 +19,7 @@
 //! ext3, and inline data are not here; a volume or file that needs them is
 //! refused by name.
 
+mod csum;
 mod dir;
 mod extent;
 mod file;

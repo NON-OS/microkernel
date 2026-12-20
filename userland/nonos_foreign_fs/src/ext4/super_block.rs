@@ -41,6 +41,8 @@ pub struct Geometry {
     pub desc_bytes: u32,
     /// The block the group descriptors start in.
     pub desc_block: u64,
+    /// The seed of the metadata checksums, when the volume keeps them.
+    pub csum: Option<u32>,
 }
 
 fn bad(what: &'static str) -> FsError {
@@ -53,6 +55,7 @@ pub(super) fn read<S: Sectors>(dev: &mut S) -> Result<Geometry, FsError> {
     if u16_at(&sb, 56) != MAGIC {
         return Err(FsError::NotThisFs);
     }
+    let csum = super::csum::superblock(&sb)?;
     let incompat = u32_at(&sb, 96);
     if incompat & 0x10 != 0 {
         return Err(FsError::Unsupported("meta_bg"));
@@ -109,5 +112,6 @@ pub(super) fn read<S: Sectors>(dev: &mut S) -> Result<Geometry, FsError> {
         inodes,
         desc_bytes,
         desc_block: first + 1,
+        csum,
     })
 }

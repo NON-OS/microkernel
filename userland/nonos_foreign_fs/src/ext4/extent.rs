@@ -51,11 +51,12 @@ pub(super) fn runs<S: Sectors>(
     v: &mut Ext4<S>,
     root: &[u8],
     size: u64,
+    seed: Option<u32>,
 ) -> Result<Vec<Run>, FsError> {
     let mut out = Vec::new();
     let most = size.div_ceil(v.geo.block_bytes as u64) as usize;
     let mut left = 2 * most + 4;
-    walk(v, root, None, &mut out, &mut left)?;
+    walk(v, root, None, &mut out, &mut left, seed)?;
     if out.len() > most {
         return Err(bad("more extents than blocks"));
     }
@@ -72,6 +73,7 @@ fn walk<S: Sectors>(
     want_depth: Option<u16>,
     out: &mut Vec<Run>,
     left: &mut usize,
+    seed: Option<u32>,
 ) -> Result<(), FsError> {
     let (count, max, depth) = (u16_at(node, 2) as usize, u16_at(node, 4) as usize, u16_at(node, 6));
     if u16_at(node, 0) != MAGIC || count > max || 12 + 12 * max > node.len() {
@@ -79,6 +81,11 @@ fn walk<S: Sectors>(
     }
     if depth > MOST_DEPTH || want_depth.is_some_and(|d| d != depth) {
         return Err(bad("extent tree depth"));
+    }
+    // A node in a block, not the root in the inode, ends in a checksum
+    // tail after the room its header names.
+    if let (Some(s), Some(_)) = (seed, want_depth) {
+        super::csum::tail(s, node, 12 + 12 * max, 12 + 12 * max, "ext4 extent block checksum")?;
     }
     let blocks = v.geo.blocks;
     for e in node[12..12 + 12 * count].chunks_exact(12) {
@@ -100,7 +107,7 @@ fn walk<S: Sectors>(
         *left = left.checked_sub(1).ok_or(bad("more extent nodes than blocks"))?;
         let mut block = vec![0u8; v.geo.block_bytes as usize];
         v.bytes(child * v.geo.block_bytes as u64, &mut block)?;
-        walk(v, &block, Some(depth - 1), out, left)?;
+        walk(v, &block, Some(depth - 1), out, left, seed)?;
     }
     Ok(())
 }

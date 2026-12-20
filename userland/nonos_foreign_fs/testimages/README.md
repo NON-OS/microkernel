@@ -74,6 +74,10 @@ volume to about 85 KiB.
 - `tests/exfat_write_sector.rs`: 150 names of 3 to 16 slots written and
   some removed; every live set lies inside one sector. The image passed
   fsck.exfat (exfatprogs 1.2.2) on 2026-12-20.
+- `tests/ext4_csum.rs`: a changed superblock, group descriptor, inode,
+  directory name and extent pointer, each a structure the reader would take
+  as sound, refused by its checksum; and a volume with the feature cleared
+  read without checks.
 - `tests/fat_damage.rs`: a looping chain, impossible boot sectors and a
   drive shorter than its volume are each refused by name. 2,100 images
   with bytes flipped at random over the boot sector, tables and

@@ -36,7 +36,11 @@ pub struct Entry {
 }
 
 /// The (name, inode) pairs of a directory read whole, `.` and `..` left out.
-pub(super) fn names(bytes: &[u8], block: usize) -> Result<Vec<(String, u32)>, FsError> {
+pub(super) fn names(
+    bytes: &[u8],
+    block: usize,
+    seed: Option<u32>,
+) -> Result<Vec<(String, u32)>, FsError> {
     let mut out = Vec::new();
     for b in bytes.chunks(block) {
         let mut at = 0;
@@ -52,6 +56,12 @@ pub(super) fn names(bytes: &[u8], block: usize) -> Result<Vec<(String, u32)>, Fs
                 out.push((String::from_utf8_lossy(name).into_owned(), ino));
             }
             at += rec;
+        }
+        // A leaf block ends in a checksum tail; an htree index block does
+        // not, and is passed over as a reader without the index does.
+        let tail = b.len() >= 12 && b[b.len() - 12..b.len() - 4] == [0, 0, 0, 0, 12, 0, 0, 0xDE];
+        if let (Some(s), true) = (seed, tail) {
+            super::csum::tail(s, b, b.len() - 12, b.len() - 4, "ext4 directory checksum")?;
         }
     }
     Ok(out)
