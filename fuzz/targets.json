@@ -596,6 +596,10 @@
       "target": "acpi_tables"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "gpt_table"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },

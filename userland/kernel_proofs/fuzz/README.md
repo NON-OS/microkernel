@@ -2,7 +2,7 @@
 
 cargo-fuzz targets for kernel source that [kernel_proofs](../README.md) mounts unchanged: the
 capsule ELF header reader, the syscall gate and allowlist, the peer layout and pin rules, the mmap
-allocator, the capability IPC core, the thread redirect decision and the FADT and MADT readers
+allocator, the capability IPC core, the thread redirect decision, the FADT and MADT readers and the GPT reader
 ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"), [`Cargo.toml:35`](Cargo.toml#L35 "kernel_proofs")).
 
 ## Targets
@@ -19,6 +19,7 @@ allocator, the capability IPC core, the thread redirect decision and the FADT an
 | [`cap_ipc`](fuzz_targets/cap_ipc.rs#L58 "assert") | Any sequence of capability core calls (`src/capabilities/core`): after every step the invariants of `cap_core/invariants.rs` hold. | nightly ([list](../../../fuzz/targets.json)) |
 | [`thread_redirect`](fuzz_targets/thread_redirect.rs#L44 "assert") | MkThreadRedirect `decide.rs`: only ops 0 to 2, only a user-half handler, and a thread marked only when an independent reading of ADR 0002 allows it. | nightly ([list](../../../fuzz/targets.json)) |
 | [`acpi_tables`](fuzz_targets/acpi_tables.rs#L60 "fuzz_target!(") | Any bytes as a FADT and a MADT, through `fadt_decode.rs` and `madt/walk.rs` mounted by path: a FADT is taken only for a FACP table, and bytes past its length change nothing; every MADT structure follows the last and ends inside the table. | nightly ([list](../../../fuzz/targets.json)) |
+| [`gpt_table`](fuzz_targets/gpt_table.rs#L95 "fuzz_target!(") | The first sectors, last sector and entry array of a disk through the GPT reader of `src/hardware/block_device/gpt`, mounted by path: a believed table names partitions on the disk, none sharing a sector. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
