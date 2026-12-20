@@ -47,7 +47,7 @@ holds `Admin`.
 | 29 | `Entropy` | Nothing that runs. No kernel code checks it, and a capsule sends to the entropy service with `IPC` alone. |
 | 30 | `AppInstall` | `MkAppInstall`, `MkAppLaunch`, `MkAppInstallStatus`, `MkAppUninstall`. |
 | 31 | `AttestRead` | `MkAttestEntries`, `MkLogTail`, `MkBootCensus`, `MkTpmVendor`, `MkSendConsentAsk`, `MkSendConsentRedeem`, every field of other processes in `MkProcStat`; `MkAttestDoc` only without `Network`. |
-| 32 | `ForeignExec` | The 15 `MkForeign` and `MkPeer` calls that host a Linux guest, and `MkLocalVerify`. |
+| 32 | `ForeignExec` | On 2026-12-20, 21 published calls: the 18 `MkForeign` and `MkPeer` calls that host a Linux guest, `MkServeOne`, `MkSealNote` and `MkLocalVerify` (`abi/syscalls.toml`). |
 | 33 | `LocalSign` | `MkLocalSign`; `MkAppInstallStatus` only to leave the line of its failed install. |
 | 34 | `StreamImport` | `MkDataFeedBegin`, `MkDataFeed`, `MkDataRemove`. |
 | 35 | `DeviceSecret` | `MkDeviceSecret`, `MkBootSlots`, `MkEnroll` (every operation). |
