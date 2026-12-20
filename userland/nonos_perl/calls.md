@@ -23,7 +23,7 @@ errno.
 | `times` | answered from the CPU time the kernel keeps, all of it as user time; the times of children are 0 ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_times")) |
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:711`](../nonos_musl/overlay/src/nonos/sys.c#L711 "SYS_prctl")); perl ignores it |
 | `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`userland/nonos_musl/overlay/src/nonos/fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlink")); perl takes `argv[0]` |
-| files mapped | `mmap` of a file is ENODEV ([`map.c:75`](../nonos_musl/overlay/src/nonos/map.c#L75 "nothing maps a file")); `PerlIO::mmap` is not built |
+| files mapped | `mmap` of a file is ENODEV unless it is private and not executable, which is a copy ([`map_file.c:53`](../nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV")); `PerlIO::mmap` is not built |
 
 ## What the C library is asked
 

@@ -29,7 +29,7 @@ Perl is a C program, so every call goes through the C library and `__nonos_sysca
 |---|---|---|
 | XS modules loaded from a file (`DynaLoader`), ithreads | perl is configured without dynamic loading and without threads | [`userland/nonos_perl/host.sh:34`](../../../userland/nonos_perl/host.sh#L34 "-Uusedl -Uuseithreads") |
 | `fork`, and with it `system`, backquotes, `open` of a pipe, `exec` | Perl on Unix starts every program through a fork, which the C library answers ENOSYS | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
-| `IPC::SysV`, `PerlIO::mmap`, `Sys::Syslog`, `threads` | not linked: SysV IPC and file mapping have no case in the C library, there is no syslog socket, and no ithreads | [`userland/nonos_perl/ext.list:9-13`](../../../userland/nonos_perl/ext.list#L9-L13 "IPC/SysV") |
+| `IPC::SysV`, `PerlIO::mmap`, `Sys::Syslog`, `threads` | not linked: SysV IPC has no case in the C library, `PerlIO::mmap` was left out while it mapped no file, there is no syslog socket, and no ithreads | [`userland/nonos_perl/ext.list:9-13`](../../../userland/nonos_perl/ext.list#L9-L13 "IPC/SysV") |
 | `DB_File`, `GDBM_File`, `NDBM_File` | the libraries they need are not built | [`userland/nonos_perl/ext.list:5`](../../../userland/nonos_perl/ext.list#L5 "DB_File") |
 
 `Socket` is linked, over the IPv4 sockets of the C library.

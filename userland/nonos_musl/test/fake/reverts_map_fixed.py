@@ -80,3 +80,26 @@ MAP_FIXED_TSAN = {
 from reverts_mprotect import MPROTECT, MPROTECT_TSAN  # noqa: E402
 MAP_FIXED |= MPROTECT
 MAP_FIXED_TSAN |= MPROTECT_TSAN
+
+# mmap of a file as a copy (map_file.c).
+FILE = "src/nonos/map_file.c"
+MAP_FIXED |= {
+    "mfile-route": ("map_file_reads", "sys_tests", [
+        (MAP, "return __nonos_mmap_file(addr, len, prot, flags, fd, off);", "return -ENODEV;")]),
+    "mfile-fill": ("map_file_reads", "sys_tests", [(FILE, "\trc = fill(p, span, fd, off);\n", "")]),
+    "mfile-prot": ("map_file_reads", "sys_tests", [
+        (FILE, "\tif (!rc && !(prot & PROT_WRITE)) rc = __nonos_mprotect(p, span, prot);\n", "")]),
+    "mfile-offset": ("map_file_offset", "sys_tests", [(FILE, "span - at, off + at,", "span - at, at,")]),
+    "mfile-shared": ("map_file_refused", "sys_tests", [
+        (FILE, "(flags & MAP_TYPE) != MAP_PRIVATE || (prot & PROT_EXEC)", "(prot & PROT_EXEC)")]),
+    "mfile-exec": ("map_file_refused", "sys_tests", [
+        (FILE, "(flags & MAP_TYPE) != MAP_PRIVATE || (prot & PROT_EXEC)", "(flags & MAP_TYPE) != MAP_PRIVATE")]),
+    "mfile-page": ("map_file_refused", "sys_tests", [(FILE, "off < 0 || (off & 4095)", "off < 0")]),
+    "mfile-overflow": ("map_file_refused", "sys_tests", [
+        (FILE, "\tif (span > (size_t)(LONG_MAX - off)) return -EOVERFLOW;\n", "")]),
+    "mfile-write-only": ("map_file_refused", "sys_tests", [
+        (FILE, "\telse if ((ofd_flags(o) & O_ACCMODE) == O_WRONLY) rc = -EACCES;\n", "")]),
+    "mfile-kind": ("map_file_refused", "sys_tests", [
+        (FILE, "\tif (o->kind != K_FILE) rc = -ENODEV;\n\telse if", "\tif")]),
+    "mfile-unmap": ("map_file_refused", "sys_tests", [(FILE, "\t__nonos_munmap(p, span);\n", "")]),
+}

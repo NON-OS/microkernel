@@ -140,7 +140,7 @@ code that serves each.
 | file locks between go processes | whole-file locks of the file service ([`lock.rs:25`](../capsule_vfs/src/server/handlers/lock.rs#L25 "lock")) | `syscall.Flock` (patch 0021) |
 | to rename a file onto an existing one | the replace byte of a rename ([`rename.rs:66`](../capsule_vfs/src/server/handlers/rename.rs#L66 "replace")) | sent (patch 0022) |
 | file times, to mark a cache entry used | set-times of the file service, in milliseconds ([`settimes.rs:30`](../capsule_vfs/src/server/handlers/settimes.rs#L30 "settimes")) | `syscall.UtimesNano` (patch 0022) |
-| cache files mapped into memory | no file mapping on NONOS | the go tool reads the file (patch 0020) |
+| cache files mapped into memory | no shared file mapping on NONOS | the go tool reads the file (patch 0020) |
 | signals, to clean up on an interrupt | none delivered | the go tool names no signal (patch 0020) |
 | its environment | the `env=` entries of the start block (patch 0006) | served; GOROOT must be set, since a `-trimpath` image names no tree, and GOCACHE or HOME, since nothing else names a cache directory |
 | another toolchain, by exec | no exec on NONOS | refused as on js and wasip1 (patch 0020); run with `GOTOOLCHAIN=local` |

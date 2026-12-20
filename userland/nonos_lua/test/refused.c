@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * A program that asks three things Linux gives and the NONOS C library
- * refuses: the CPU clock of another process (its parent), a mapping of a
- * file (this program) and mremap. test/host.sh runs it plain, where each
+ * refuses: the CPU clock of another process (its parent), a shared
+ * mapping of a file (this program) and mremap. test/host.sh runs it plain, where each
  * is answered, and under the call probe, where each must come back with
  * the errno of the C library: the proof that the probe holds a program to
  * the refusals of test/rules.h.
@@ -32,7 +32,7 @@ int main(int argc, char **argv)
 	void *anon = mmap(0, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if (fd < 0 || anon == MAP_FAILED || clock_getcpuclockid(getppid(), &by_pid)) return 2;
 	say("clock by pid", clock_gettime(by_pid, &ts));
-	say("file mapping", mmap(0, 4096, PROT_READ, MAP_PRIVATE, fd, 0) == MAP_FAILED);
+	say("file mapping", mmap(0, 4096, PROT_READ, MAP_SHARED, fd, 0) == MAP_FAILED);
 	say("mremap", mremap(anon, 4096, 8192, MREMAP_MAYMOVE) == MAP_FAILED);
 	return 0;
 }

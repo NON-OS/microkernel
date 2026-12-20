@@ -5,7 +5,7 @@
  * (map_stale_tests.c) or changed in part by mprotect, mprotect over MkMprotect
  * (map_protect_tests.c), a second thread mapping while a range is
  * replaced or reprotected (map_race_tests.c), and the map lock once musl stops locking
- * (map_exit_tests.c). */
+ * (map_exit_tests.c); a file mapped as a copy (map_file_tests.c). */
 #ifndef MAP_TESTS_H
 #define MAP_TESTS_H
 
@@ -18,6 +18,7 @@ int map_lock_last_thread(void), map_forget_while_mapping(void);
 int map_protect_same(void), map_protect_keeps(void), map_protect_split(void), map_protect_errors(void);
 int map_protect_bounds(void), map_protect_image(void), map_protect_none(void), map_protect_while_mapping(void);
 int map_protect_part(void);
+int map_file_reads(void), map_file_offset(void), map_file_private(void), map_file_refused(void);
 
 #define MAP_TESTS \
 	{ "map_fixed_new_prot", map_fixed_new_prot }, \
@@ -45,6 +46,10 @@ int map_protect_part(void);
 	{ "map_protect_bounds", map_protect_bounds }, \
 	{ "map_protect_image", map_protect_image }, \
 	{ "map_protect_none", map_protect_none }, \
-	{ "map_protect_while_mapping", map_protect_while_mapping },
+	{ "map_protect_while_mapping", map_protect_while_mapping }, \
+	{ "map_file_reads", map_file_reads }, \
+	{ "map_file_offset", map_file_offset }, \
+	{ "map_file_private", map_file_private }, \
+	{ "map_file_refused", map_file_refused },
 
 #endif

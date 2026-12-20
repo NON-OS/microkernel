@@ -77,7 +77,7 @@ int map_fixed_file(void)
 	fake_arena_start();
 	long p = mm(0, 1, RW, ANON);
 	memset((void *)p, 0x18, PG);
-	CHECK(mm(p, 1, RW, MAP_PRIVATE | MAP_FIXED) == -ENODEV, "a file over a live range");
+	CHECK(mm(p, 1, RW, MAP_PRIVATE | MAP_FIXED) == -EBADF, "a file of no descriptor over a live range");
 	CHECK(mm(p, 1, RW, MAP_SHARED | MAP_FIXED) == -ENODEV, "a shared file over it");
 	CHECK(pages_hold(p, 1, 0x18) && !fake_unmaps(), "the range changed");
 	return 0;

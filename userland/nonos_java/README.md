@@ -300,8 +300,8 @@ Missing, and worked around or degraded:
 - `dlopen` and `dlsym`: the static C library answers nothing. Patches 0003
   and 0009 replace every use that reaches the program itself. The JDWP
   agent loads its transport with `dlopen` (`linker_md.c`): not reached.
-- `mmap` of a file: ENODEV (`map.c:75`). The image index is read instead
-  (patch 0006), and the performance counters stay in memory (`vm.options`).
+- `mmap` of a file: private is a copy, shared ENODEV (`map_file.c:53`).
+  The image index is read (patch 0006), and the performance counters stay in memory (`vm.options`).
 - `AT_EXECFN` and `/proc/self/exe`: the NONOS start code passes neither
   (`userland/nonos_musl/overlay/crt/crt1.c`), so `JAVA_HOME` names the image.
 - `/proc` and `/sys`: none. HotSpot reads `/proc/meminfo`, `/proc/cpuinfo`,

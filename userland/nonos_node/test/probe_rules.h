@@ -23,9 +23,10 @@ static long ruled(long n, long a, long b, long c, long d)
 {
 	switch (n) {
 	case SYS_mmap:
-		/* map.c __nonos_mmap: nothing maps a file. MkMmap refuses memory that
-		 * is both writable and executable (flags_refused in the kernel). */
-		if (!(d & MAP_ANONYMOUS)) return -ENODEV;
+		/* map_file.c: a file is mapped only private and not executable.
+		 * MkMmap refuses memory that is both writable and executable
+		 * (flags_refused in the kernel). */
+		if (!(d & MAP_ANONYMOUS) && ((d & MAP_TYPE) != MAP_PRIVATE || (c & PROT_EXEC))) return -ENODEV;
 		if ((c & PROT_WRITE) && (c & PROT_EXEC)) return -EINVAL;
 		return 0;
 	case SYS_mprotect:

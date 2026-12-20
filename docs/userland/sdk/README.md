@@ -51,13 +51,13 @@ These follow from the kernel and the C library, so they hold for every language 
 
 | Not served | Why | Where |
 |---|---|---|
-| a JIT, or any code written at run time | MkMmap refuses memory that is both writable and executable, and the C library refuses it before asking | [`src/syscall/microkernel/memory/consts.rs:44`](../../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused"), [`userland/nonos_musl/overlay/src/nonos/map.c:35`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L35 "WX(prot)") |
+| a JIT, or any code written at run time | MkMmap refuses memory that is both writable and executable, and the C library refuses it before asking | [`src/syscall/microkernel/memory/consts.rs:44`](../../../src/syscall/microkernel/memory/consts.rs#L44 "flags_refused"), [`userland/nonos_musl/overlay/src/nonos/map.c:37`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L37 "WX(prot)") |
 | `dlopen`, shared objects, native modules loaded from a file | there is no dynamic loader; `nonos-cc` refuses `-shared` and links one static PIE | [`userland/nonos_musl/nonos-cc.in:11-13`](../../../userland/nonos_musl/nonos-cc.in#L11-L13 "-shared") |
 | `fork`, `vfork`, `execve` | a process starts only from signed files, never as a copy | [`userland/nonos_musl/overlay/src/nonos/sys.c:716-721`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L716-L721 "SYS_execve") |
 | starting another program without ProcessSpawn | `posix_spawn` asks the kernel for the right first and answers EPERM | [`userland/nonos_musl/overlay/src/nonos/spawn.c:296`](../../../userland/nonos_musl/overlay/src/nonos/spawn.c#L296 "CAP_PROCESS_SPAWN") |
 | IPv6, raw sockets | the socket layer is IPv4 TCP and UDP | [`userland/nonos_musl/overlay/src/nonos/sock.c:334-335`](../../../userland/nonos_musl/overlay/src/nonos/sock.c#L334-L335 "EAFNOSUPPORT") |
 | listening for connections from outside the machine | a listen by any capsule but nsh.front is for loopback alone | [`userland/capsule_net_sockets/src/loopback/listen.rs:18`](../../../userland/capsule_net_sockets/src/loopback/listen.rs#L18 "nsh.front") |
-| a file mapped into memory | the C library maps anonymous memory only and answers ENODEV | [`userland/nonos_musl/overlay/src/nonos/map.c:75`](../../../userland/nonos_musl/overlay/src/nonos/map.c#L75 "ENODEV") |
+| a file mapped shared or to run | the C library maps a file only private and not executable, as a copy, and answers ENODEV otherwise | [`userland/nonos_musl/overlay/src/nonos/map_file.c:53`](../../../userland/nonos_musl/overlay/src/nonos/map_file.c#L53 "ENODEV") |
 | a program image over 16 MiB | the kernel loads no larger ELF | [`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX") |
 
 Network access is a capability like any other: a program reaches `net.sockets` only with the Network bit and the peer in its manifest. [Putting a program into an image](capsules.md) says how a capsule asks for it.
