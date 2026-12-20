@@ -25,6 +25,9 @@ from .step import FAILED, PASSED, Result
 from .table import PAGES
 
 SUMS = (("IMAGE-SHA256SUMS", "sha256sum"), ("IMAGE-BLAKE3SUMS", "b3sum"))
+# The files the seal sums (tools/nonos_seal/__main__.py, sums.write): a sums
+# file that leaves one out would pass `-c` without checking it.
+SUMMED = ("nonos.img", "nonos.iso")
 
 
 def floor(ctx):
@@ -44,9 +47,15 @@ def sums(ctx):
     the published image (tools/nonos_seal/sums.py)."""
     where = os.path.dirname(os.path.abspath(ctx.opts.image))
     lines = []
+    if os.path.basename(ctx.opts.image) not in SUMMED:
+        return Result(FAILED, [f"{os.path.basename(ctx.opts.image)} is not a file the seal sums"])
     for name, tool in SUMS:
         if not os.path.isfile(os.path.join(where, name)):
             return Result(FAILED, [f"no {name} beside the image"])
+        with open(os.path.join(where, name), encoding="utf-8") as f:
+            named = sorted(l.rstrip("\n").partition("  ")[2] for l in f if l.strip())
+        if named != sorted(SUMMED):
+            return Result(FAILED, [f"{name} names {', '.join(named) or 'nothing'}, not {', '.join(SUMMED)}"])
         code, out = run(ctx, f"sums-{tool}", [tool, "-c", name], cwd=where)
         if code != 0:
             return Result(FAILED, [f"{tool} -c {name}: exit {code}"] + tail(out, 2))
