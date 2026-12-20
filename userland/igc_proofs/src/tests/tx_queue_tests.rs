@@ -20,6 +20,7 @@
 //! queue_enable_tests, where the part acts on the driver's looks at the
 //! clock, between its write and its first read.
 
+use crate::constants::queue::TX_RING_BYTES;
 use crate::constants::regs::*;
 use crate::init::tx_queue::{enable, program};
 use crate::queue::layout::TxDesc;
@@ -39,7 +40,7 @@ fn queue_zero_is_programmed_at_0xe000_and_enabled() {
     assert_eq!(enable(&regs(&bar)), Ok(()));
     assert_eq!(bar.wrote32(0xE000), 0x2345_6000, "TDBAL");
     assert_eq!(bar.wrote32(0xE004), 0x0000_0001, "TDBAH");
-    assert_eq!(bar.wrote32(0xE008), 512, "TDLEN, 32 x 16 bytes");
+    assert_eq!(bar.wrote32(0xE008), TX_RING_BYTES as u32, "TDLEN");
     assert_eq!(bar.wrote32(REG_TDH), 0);
     assert_eq!(bar.wrote32(REG_TDT), 0);
     let txdctl = bar.wrote32(0xE028);

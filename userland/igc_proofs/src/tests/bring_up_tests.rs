@@ -21,6 +21,7 @@ use nonos_devmodel::FakeBar;
 use nonos_libc::{entropy, said};
 
 use crate::constants::ctrl::*;
+use crate::constants::queue::RX_DESC_COUNT;
 use crate::constants::regs::*;
 use crate::init::finish;
 use crate::link::LinkState;
@@ -64,7 +65,7 @@ fn the_part_comes_up_under_the_drawn_address_and_says_so() {
     assert_ne!(bar.wrote32(REG_CTRL) & CTRL_SLU, 0);
     assert_eq!(bar.wrote32(REG_RCTL) & 0x2, 0x2, "receiver on");
     assert_eq!(bar.wrote32(REG_TCTL) & 0x2, 0x2, "transmitter on");
-    assert_eq!(bar.wrote32(REG_RDT), 31);
+    assert_eq!(bar.wrote32(REG_RDT), RX_DESC_COUNT as u32 - 1);
     assert_eq!(d.link, Some(LinkState { up: false, mbps: 10, full: false }));
     let up = "igc: up 125c link=down\n";
     assert_eq!(said().last().map(String::as_str), Some(up), "no station address logged");

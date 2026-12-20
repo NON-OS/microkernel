@@ -22,13 +22,15 @@
 use super::memory::{Memory, RX_BUF_PHYS};
 use super::model::window;
 use super::serve::{ask, pools, serve, status};
-use crate::constants::queue::RX_BUFFER_LEN;
+use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT};
 use crate::constants::regs::REG_RDT;
 use crate::constants::rx_bits::{RXDEXT_STATERR_RXE as RXE, RXD_STAT_DD as DD, RXD_STAT_EOP};
 use crate::protocol::{E_AGAIN, E_IO, OP_RX_PACKET, RESP_HDR_LEN, STATUS_LEN};
 use crate::queue::layout::RxDesc;
 
 const DONE: u32 = DD | RXD_STAT_EOP;
+/// The tail at the last descriptor, every slot handed to the part.
+const LAST: u32 = RX_DESC_COUNT as u32 - 1;
 
 #[test]
 fn hostile_write_backs_answer_io_and_their_slots_go_back() {
@@ -50,12 +52,12 @@ fn hostile_write_backs_answer_io_and_their_slots_go_back() {
 #[test]
 fn a_good_frame_is_copied_out_whole_before_its_slot_goes_back() {
     let bar = window();
-    bar.present32(REG_RDT, 31);
+    bar.present32(REG_RDT, LAST);
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar);
     let (mut rx_pool, _tx_pool) = pools(&mut d);
     let idle = serve(&mut d, &[ask(OP_RX_PACKET, &[])]);
-    assert_eq!((status(&idle[0].1), bar.wrote32(REG_RDT)), (E_AGAIN, 31), "nothing yet");
+    assert_eq!((status(&idle[0].1), bar.wrote32(REG_RDT)), (E_AGAIN, LAST), "nothing yet");
     for (slot, len) in [(0, 1514), (1, 14)] {
         let fill = 0x5A + slot as u8;
         rx_pool[slot * RX_BUFFER_LEN..][..len].fill(fill);
