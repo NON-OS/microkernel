@@ -40,7 +40,7 @@ it ([`table.py:53`](table.py#L53 "passed")). A finding of the ledger is high
 when its severity starts with high or critical, and open until it is fixed
 in this tree ([`holes.py:40`](holes.py#L40 "open_high")). On a development
 image the floor check has to refuse
-([`checks_image.py:30`](checks_image.py#L30 "floor")).
+([`checks_image.py:33`](checks_image.py#L33 "floor")).
 
 Every command writes its whole output to a log in the run directory,
 `target/release-procedure/<commit>/` unless `--out` names another, beside
