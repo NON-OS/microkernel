@@ -10,7 +10,7 @@ The personality answers 256 of the 373 x86_64 Linux system calls, 68.6%. The cou
 python3 tools/nonos-linux-coverage --list
 ```
 
-It prints `[syscalls] 256 of 373 served (68.6%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 256 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:253`](../../tools/nix/checks.nix#L253 "standIns"), `baseline`).
+It prints `[syscalls] 256 of 373 served (68.6%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 256 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:254`](../../tools/nix/checks.nix#L254 "standIns"), `baseline`).
 
 The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked ([`userland/capsule_linux/src/linux/serve/dispatch.rs:40-80`](../../userland/capsule_linux/src/linux/serve/dispatch.rs#L40-L80 "route"), `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls ([`userland/capsule_linux/src/linux/serve/table/all.rs:30-76`](../../userland/capsule_linux/src/linux/serve/table/all.rs#L30-L76 "plain"), `plain`). Served, by family:
 

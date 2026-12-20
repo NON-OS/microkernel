@@ -47,7 +47,7 @@ run a scripted line
 [`boot.rs:59`](../userland/capsule_terminal/src/term/terminal/agentproof/boot.rs#L59 "on_enter")).
 [`check_tool_terminal.py`](../scripts/check_tool_terminal.py#L74 "scripted_builds"),
 run by the static checks
-([`nonos-ci/run-static-checks.sh:5648`](../nonos-ci/run-static-checks.sh#L5648 "check_tool_terminal")),
+([`nonos-ci/run-static-checks.sh:5683`](../nonos-ci/run-static-checks.sh#L5683 "check_tool_terminal")),
 fails when a build pairs either with `nonos-capsule-cc-test` or
 `nonos-capsule-rustc-test`: a make target that sets
 `terminal_CARGO_FEATURES` to a scripted feature and builds a kernel

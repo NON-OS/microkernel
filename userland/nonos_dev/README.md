@@ -35,7 +35,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | File | Property | Cite |
 |---|---|---|
 | `tests/manifest.rs` | a manifest reads into needed and asked bits; the whole file is refused for what it lacks | [manifest](tests/manifest.rs#L26 "a_manifest_reads_into_needed_and_asked_bits") |
-| `tests/guide.rs` | the phrase table of the user guide is exactly the manifest words | [guide](tests/guide.rs#L29 "the_phrase_table_is_the_manifests_words") |
+| `tests/guide.rs` | the phrase table of the user guide is exactly the manifest words | [`userland/nonos_dev/tests/guide.rs:31`](tests/guide.rs#L31 "the_phrase_table_is_the_manifests_words") |
 | `tests/local.rs` | the local ceiling is the kernel ceiling | [local](tests/local.rs#L26 "the_ceiling_is_the_kernels") |
 | `tests/kept.rs`, `tests/release.rs` | without LocalSign nothing is kept and the line says why; a release Terminal neither tags nor starts | [kept](tests/kept.rs#L25 "without_local_sign_nothing_is_kept_and_the_line_says_why"), [release](tests/release.rs#L23 "a_release_terminal_neither_tags_nor_starts_and_says_why") |
 | `tests/receipt.rs`, `tests/recipe.rs` | the receipt tree hash is the checker one; the recipe digest uses the chain domain | [receipt](tests/receipt.rs#L34 "the_tree_hash_is_the_checker_one"), [recipe](tests/recipe.rs#L33 "the_domain_and_the_longest_text_are_the_chains") |

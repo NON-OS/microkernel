@@ -44,7 +44,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   it does not run and no execute is asked, so both calls are 0.
 - `membarrier` is `ENOSYS` for every command, `MEMBARRIER_CMD_QUERY` too,
   as on a Linux kernel built without it
-  ([`sys.c:710`](../../nonos_musl/overlay/src/nonos/sys.c#L710 "SYS_membarrier")):
+  ([`sys.c:735`](../../nonos_musl/overlay/src/nonos/sys.c#L735 "SYS_membarrier")):
   NONOS has no call that makes a barrier on the other cores that run a
   process. `CanFlushUsingMembarrier` (src/coreclr/gc/unix/gcenv.unix.cpp:161
   to 166) reads any failure of `QUERY` as no barrier call and maps a
@@ -74,11 +74,11 @@ name the source line of .NET 10.0.16) and the cases of the C library:
 - With the `mprotect` of the program image let through, the probe run
   printed every line of `hello.expected` and exited 0, with `mremap`
   refused as well.
-  `mremap` is refused ([`sys.c:631`](../../nonos_musl/overlay/src/nonos/sys.c#L631 "SYS_mremap")),
+  `mremap` is refused ([`sys.c:656`](../../nonos_musl/overlay/src/nonos/sys.c#L656 "SYS_mremap")),
   so `pthread_getattr_np` of musl gives the main thread a stack of one
   page, the bound the runtime takes for it; the hello program never
   reaches that bound.
-- `prctl` keeps the name a thread gives itself ([`thread_name.c:30`](../../nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")):
+- `prctl` keeps the name a thread gives itself ([`thread_name.c:44`](../../nonos_musl/overlay/src/nonos/thread_name.c#L44 "PR_SET_NAME")):
   musl names another thread through `/proc/self/task`, which is refused,
   and the runtime ignores a name it could not set.
 - The probe passes through the reads of `/proc/self/mountinfo`,

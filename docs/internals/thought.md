@@ -71,7 +71,7 @@ Failure paths change nothing. `fork` checks every page against `MAX_SHARE` (65,5
 | `narrow(parent, asked)` | [`grant/narrow.rs:27`](../../src/thought/grant/narrow.rs#L27 "narrow") | `Grants` |
 | `recall(g, labels)` | [`grant/recall.rs:34`](../../src/thought/grant/recall.rs#L34 "recall") | `Recalled { kept, refused }` |
 
-The seven rule files are listed for extraction in [`verification/extraction/modules.json:478`](../../verification/extraction/modules.json#L478 "thought"). The Lean model of the page rule is [`formal/Formal/Thought/Kv.lean`](../../formal/Formal/Thought/Kv.lean), with `write_isolated` in [`formal/Formal/Thought/KvRun.lean:51`](../../formal/Formal/Thought/KvRun.lean#L51 "write_isolated"); grant monotonicity is `check_narrow` in [`formal/Formal/Thought/Grant.lean:58`](../../formal/Formal/Thought/Grant.lean#L58 "check_narrow").
+The seven rule files are listed for extraction in [`verification/extraction/modules.json:486`](../../verification/extraction/modules.json#L486 "thought"). The Lean model of the page rule is [`formal/Formal/Thought/Kv.lean`](../../formal/Formal/Thought/Kv.lean), with `write_isolated` in [`formal/Formal/Thought/KvRun.lean:51`](../../formal/Formal/Thought/KvRun.lean#L51 "write_isolated"); grant monotonicity is `check_narrow` in [`formal/Formal/Thought/Grant.lean:58`](../../formal/Formal/Thought/Grant.lean#L58 "check_narrow").
 
 ## Limits
 

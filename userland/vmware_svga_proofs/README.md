@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `userland/capsule_driver_vmware_svga` (9 files) | [`lib.rs:22`](src/lib.rs#L22 "constants"), [`lib.rs:24`](src/lib.rs#L24 "discover"), [`lib.rs:26`](src/lib.rs#L26 "display") and 6 more |
+| `userland/capsule_driver_vmware_svga` (9 files) | [`userland/vmware_svga_proofs/src/lib.rs:25`](src/lib.rs#L25 "constants"), [`userland/vmware_svga_proofs/src/lib.rs:27`](src/lib.rs#L27 "discover"), [`userland/vmware_svga_proofs/src/lib.rs:29`](src/lib.rs#L29 "display") and 6 more |
 
 The crate adds its own model and tests:
 

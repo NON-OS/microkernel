@@ -23,8 +23,8 @@ refuses it unless its LPSS capabilities register says I2C (`classify`,
 [`userland/capsule_driver_i2c_pci/src/discover/classify.rs:38-53`](../../../userland/capsule_driver_i2c_pci/src/discover/classify.rs#L38-L53 "classify")). Controllers
 that firmware declares in ACPI rather than on PCI are matched by `_HID`:
 INT33C2, INT33C3, INT3432, INT3433, INT3442 to INT3447, 80860F41, 808622C1, and
-the AMD controllers AMDI0010, AMDI0510 and AMD0010 (`hid_is_i2c_controller`,
-[`src/arch/x86_64/acpi/aml/controller/hid_match.rs:24-41`](../../../src/arch/x86_64/acpi/aml/controller/hid_match.rs#L24-L41 "hid_is_i2c_controller")). The kernel gives
+the AMD controllers AMDI0010, AMDI0510 and AMD0010 (`is_i2c_host`,
+[`src/arch/x86_64/acpi/hid_id.rs:27-43`](../../../src/arch/x86_64/acpi/hid_id.rs#L27-L43 "I2C_HOSTS")). The kernel gives
 AMD0010 a 133 MHz clock, other AMD ids 150 MHz and the Intel ones 100 MHz
 (`source_clock_hz`, [`src/hardware/broker/acpi_i2c/clock.rs:28-36`](../../../src/hardware/broker/acpi_i2c/clock.rs#L28-L36 "source_clock_hz")). The driver
 tries at most 8 controllers in one bring-up (`MAX_CONTROLLERS`,

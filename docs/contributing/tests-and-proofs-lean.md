@@ -8,7 +8,7 @@ Part of [Tests and proofs](tests-and-proofs.md).
 `defaultTargets` names one library, `Nonos`
 ([`verification/lean/lakefile.toml:2-5`](../../verification/lean/lakefile.toml#L2-L5 "Nonos")), and `verification/lean/lean-toolchain`
 pins Lean 4.15.0. The evidence file counts 198 modules and 1586 `theorems`, and
-`sorry_count` is 0 (2026-12-19, [`verification/evidence/EVIDENCE.json:7354-7357`](../../verification/evidence/EVIDENCE.json#L7354-L7357 "sorry_count")). The `lean`
+`sorry_count` is 0 (2026-12-19, [`verification/evidence/EVIDENCE.json:7432-7435`](../../verification/evidence/EVIDENCE.json#L7432-L7435 "sorry_count")). The `lean`
 workflow runs `lake build`, then fails if the axiom profile shows `sorryAx`
 (`.github/workflows/lean.yml:49-60`).
 
@@ -35,7 +35,7 @@ floor that may only rise, except when the code a theorem named is deleted.
 permission encoding and IPC length guards as restated in its own spec functions.
 It mounts no kernel file, so a kernel change does not reach it;
 `verification/README.md` says so. It has 6 `source_files`
-([`verification/evidence/EVIDENCE.json:7364`](../../verification/evidence/EVIDENCE.json#L7364 "source_files")).
+([`verification/evidence/EVIDENCE.json:7440`](../../verification/evidence/EVIDENCE.json#L7440 "source_files")).
 
 ## Fuzzing
 

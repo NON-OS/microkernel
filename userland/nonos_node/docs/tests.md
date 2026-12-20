@@ -102,6 +102,6 @@ refused where libuv needs an answer:
 | `recvmmsg` | a UDP handle made with `UV_UDP_RECVMMSG` | each read fails with ENOSYS |
 | `sched_getparam`, `setpriority` | `uv_thread_getpriority`, `uv_os_setpriority`, behind `os.setPriority` | ENOSYS to the caller |
 | `sched_setaffinity` | `uv_thread_setaffinity` | ENOSYS to the caller |
-| `prctl(PR_SET_NAME)`, `prctl(PR_GET_NAME)` | `uv_thread_setname`, `uv_thread_getname` | served for the calling thread ([`thread_name.c:30`](../../nonos_musl/overlay/src/nonos/thread_name.c#L30 "PR_SET_NAME")); another thread is named through `/proc/self/task`, which is refused |
+| `prctl(PR_SET_NAME)`, `prctl(PR_GET_NAME)` | `uv_thread_setname`, `uv_thread_getname` | served for the calling thread ([`thread_name.c:44`](../../nonos_musl/overlay/src/nonos/thread_name.c#L44 "PR_SET_NAME")); another thread is named through `/proc/self/task`, which is refused |
 | `fork` | `uv_spawn`, behind `child_process` | ENOSYS; needs a `posix_spawn` path in libuv, and reaches signed capsules only |
 | a socket of AF_NETLINK | `getifaddrs`, behind `os.networkInterfaces` | EAFNOSUPPORT |

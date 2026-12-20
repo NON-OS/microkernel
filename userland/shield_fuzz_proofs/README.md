@@ -41,7 +41,7 @@ cargo test --manifest-path userland/shield_fuzz_proofs/Cargo.toml
 `ci-proofs-all` builds and tests every proof crate it finds by name, this one included
 ([`ci-proofs-all.yml:3`](../../.github/workflows/ci-proofs-all.yml#L3 "proof crate")). It is absent
 from `fuzz/targets.json`, which lists only the `[[bin]]` targets of `*/fuzz/Cargo.toml`
-([`fuzz_targets.py:41`](../../nonos-ci/fuzz_targets.py#L41 "fuzz/Cargo.toml")). Not run here on
+([`fuzz_targets.py:44`](../../nonos-ci/fuzz_targets.py#L44 "fuzz/Cargo.toml")). Not run here on
 2026-12-14: the build needs `k256`, which was not in the offline cargo cache.
 
 ## Limits
