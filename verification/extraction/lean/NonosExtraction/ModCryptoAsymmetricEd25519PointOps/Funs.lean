@@ -469,8 +469,8 @@ def crypto.asymmetric.ed25519.point.ops.ge_double
   := do
   let xx ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.x
   let yy ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.y
-  let f ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.z
-  let zz2 ← crypto.asymmetric.ed25519.field.add.fe_add f f
+  let f ← crypto.asymmetric.ed25519.field.add.fe_add p.z p.z
+  let zz2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f p.z
   let x_p_y ← crypto.asymmetric.ed25519.field.add.fe_add p.x p.y
   let x_p_y2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq x_p_y
   let yy_p_xx ← crypto.asymmetric.ed25519.field.add.fe_add yy xx
