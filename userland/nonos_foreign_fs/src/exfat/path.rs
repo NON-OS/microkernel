@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A path looked up from the root, one name at a time, ignoring case.
+//! A path looked up from the root, one name at a time, in the case the
+//! up-case table of the volume folds names to.
 
 use alloc::string::String;
 
 use super::dir::list;
 use super::entry::Entry;
 use super::volume::ExFat;
-use crate::fold::same;
 use crate::{FsError, Sectors};
 
 /// The root: a directory with no name, first cluster 0 standing for it.
@@ -35,7 +35,7 @@ pub(super) fn resolve<S: Sectors>(v: &mut ExFat<S>, path: &str) -> Result<Entry,
         if !at.dir {
             return Err(FsError::NotDir);
         }
-        let found = list(v, &at)?.into_iter().find(|e| same(&e.name, part));
+        let found = list(v, &at)?.into_iter().find(|e| v.same_name(&e.name, part));
         at = found.ok_or(FsError::NotFound)?;
         if at.dir && at.first < 2 {
             return Err(FsError::Corrupt("directory with no cluster"));

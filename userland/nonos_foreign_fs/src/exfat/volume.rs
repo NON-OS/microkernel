@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 
 use super::boot::{self, Geometry};
 use super::entry::Entry;
+use super::upcase::{self, Upcase};
 use super::{chain, dir, path};
 use crate::{cached_bytes, read_at, FsError, Sectors, SECTOR};
 
@@ -28,13 +29,16 @@ pub struct ExFat<S: Sectors> {
     dev: S,
     pub(super) geo: Geometry,
     table: Option<(u64, [u8; SECTOR])>,
+    /// The up-case table, read on the first lookup; None inside when the
+    /// volume has none that reads.
+    names: Option<Option<Upcase>>,
 }
 
 impl<S: Sectors> ExFat<S> {
     /// The volume that starts at sector 0 of `dev`.
     pub fn mount(mut dev: S) -> Result<ExFat<S>, FsError> {
         let geo = boot::read(&mut dev)?;
-        Ok(ExFat { dev, geo, table: None })
+        Ok(ExFat { dev, geo, table: None, names: None })
     }
 
     pub fn geometry(&self) -> Geometry {
@@ -80,6 +84,18 @@ impl<S: Sectors> ExFat<S> {
         }
         out[stored..want].fill(0);
         Ok(want)
+    }
+
+    /// Whether two names are one name here: through the up-case table of the
+    /// volume, or in Unicode lower case when it has none that reads.
+    pub(super) fn same_name(&mut self, a: &str, b: &str) -> bool {
+        if self.names.is_none() {
+            self.names = Some(upcase::load(self).ok());
+        }
+        match self.names.as_ref().and_then(Option::as_ref) {
+            Some(table) => table.same(a, b),
+            None => crate::fold::same(a, b),
+        }
     }
 
     pub(super) fn bytes(&mut self, offset: u64, out: &mut [u8]) -> Result<(), FsError> {

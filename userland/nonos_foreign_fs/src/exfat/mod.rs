@@ -23,7 +23,9 @@ mod chain;
 mod dir;
 mod entry;
 mod path;
+mod special;
 mod sum;
+mod upcase;
 mod volume;
 mod write;
 

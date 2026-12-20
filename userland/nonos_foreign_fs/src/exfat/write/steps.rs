@@ -22,6 +22,7 @@ use alloc::vec::Vec;
 
 use super::super::chain::clusters;
 use super::super::entry::Entry;
+use super::super::upcase::Upcase;
 use super::super::volume::ExFat;
 use super::alloc_map::mark;
 use super::dir::Dir;
@@ -39,13 +40,14 @@ const PERCENT_IN_USE: u64 = 112;
 pub(super) fn split<'a, S: SectorsMut>(
     v: &mut ExFat<S>,
     path: &'a str,
+    up: &Upcase,
 ) -> Result<(Dir, &'a str), FsError> {
     let path = path.trim_end_matches('/');
     let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
     if !valid(name) {
         return Err(FsError::BadName);
     }
-    Ok((locate(v, dir)?.1, name))
+    Ok((locate(v, dir, up)?.1, name))
 }
 
 pub(super) fn put<S: SectorsMut>(

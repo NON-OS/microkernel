@@ -77,6 +77,9 @@ volume to about 85 KiB.
   and removed, each read back past every checksum; every cut of five
   writes holds the path as it was or as written. The same writes passed
   e2fsck -fn (e2fsprogs 1.47.0) on 2026-12-20.
+- `tests/exfat_upcase.rs`: the up-case table mkfs.exfat wrote swapped
+  for one that gives ü no upper case, so a lookup tells ü from Ü; a table
+  that fails its checksum leaves lookups in lower case and refuses writes.
 - `tests/exfat_write_sector.rs`: 150 names of 3 to 16 slots written and
   some removed; every live set lies inside one sector. The image passed
   fsck.exfat (exfatprogs 1.2.2) on 2026-12-20.
