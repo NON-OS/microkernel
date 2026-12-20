@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_crypto_asymmetric_ed25519_field_power
 
 /-- [nonos_m_crypto_asymmetric_ed25519_field_power::crypto::asymmetric::ed25519::field::arithmetic::fe_mul]:
-    Source: 'src/crypto/asymmetric/ed25519/field/../../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 37:0-220:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/field/../../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 19:0-202:1 -/
 def crypto.asymmetric.ed25519.field.arithmetic.fe_mul
   (a : crypto.asymmetric.ed25519.field.types.Fe)
   (b : crypto.asymmetric.ed25519.field.types.Fe) :
@@ -345,7 +345,7 @@ def crypto.asymmetric.ed25519.field.arithmetic.fe_mul
       ])
 
 /-- [nonos_m_crypto_asymmetric_ed25519_field_power::crypto::asymmetric::ed25519::field::arithmetic::fe_sq]:
-    Source: 'src/crypto/asymmetric/ed25519/field/../../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 223:0-225:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/field/../../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 205:0-207:1 -/
 def crypto.asymmetric.ed25519.field.arithmetic.fe_sq
   (a : crypto.asymmetric.ed25519.field.types.Fe) :
   Result crypto.asymmetric.ed25519.field.types.Fe

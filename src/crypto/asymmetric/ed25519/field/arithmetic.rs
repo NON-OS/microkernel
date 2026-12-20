@@ -16,24 +16,6 @@
 
 use super::types::Fe;
 
-#[inline]
-pub(crate) fn fe_add(a: &Fe, b: &Fe) -> Fe {
-    let mut r = [0i32; 10];
-    for (out, (x, y)) in r.iter_mut().zip(a.0.iter().zip(b.0.iter())) {
-        *out = x + y;
-    }
-    Fe(r)
-}
-
-#[inline]
-pub(crate) fn fe_sub(a: &Fe, b: &Fe) -> Fe {
-    let mut r = [0i32; 10];
-    for (out, (x, y)) in r.iter_mut().zip(a.0.iter().zip(b.0.iter())) {
-        *out = x - y;
-    }
-    Fe(r)
-}
-
 pub(crate) fn fe_mul(a: &Fe, b: &Fe) -> Fe {
     let a0 = a.0[0] as i64;
     let a1 = a.0[1] as i64;
