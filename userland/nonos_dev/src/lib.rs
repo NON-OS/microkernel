@@ -28,6 +28,7 @@
 extern crate alloc;
 
 mod build;
+mod check;
 pub mod grant;
 mod kept;
 mod lang;
@@ -48,6 +49,7 @@ mod words;
 pub use build::{
     built_here, is_source, not_built_here, script, SOURCES_MAX, TARGET, TOOLCHAIN_BIN, WORK,
 };
+pub use check::{check_build, manifest_line, too_large, Checked};
 pub use kept::{judge, NotKept, NO_LOCAL_SIGN};
 pub use lang::Language;
 pub use local::{beyond_local, local_tag, tag_bits, LOCAL_CEILING};

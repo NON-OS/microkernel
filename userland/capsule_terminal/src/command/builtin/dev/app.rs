@@ -21,7 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::read_file;
-use nonos_dev::{parse, Manifest};
+use nonos_dev::{manifest_line, parse, Manifest};
 
 use super::super::fs::{abspath, pid};
 use crate::term::state::State;
@@ -45,8 +45,5 @@ pub(super) fn file(
 /// The app manifest, or the line saying why it does not read.
 pub(super) fn manifest(state: &mut State, cmd: &str, name: &str) -> Result<Manifest, String> {
     let text = file(state, cmd, name, "app.manifest", nonos_dev::MAX_MANIFEST as u32)?;
-    parse(&text).map_err(|r| {
-        let at = if r.line == 0 { String::new() } else { alloc::format!(", line {}", r.line) };
-        alloc::format!("nonos dev {cmd}: {name}/app.manifest does not read{at}: {}", r.why.says())
-    })
+    parse(&text).map_err(|r| manifest_line(cmd, name, r))
 }
