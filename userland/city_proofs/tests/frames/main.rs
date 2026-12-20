@@ -21,6 +21,7 @@ extern crate alloc;
 // The City looks and the grade over them, as the City lays them out.
 #[path = "../../../capsule_city/src/city"]
 mod city {
+    pub mod deco;
     pub mod grade;
     pub mod looks;
     mod looks_neon;
@@ -43,6 +44,7 @@ mod layer_part;
 mod lit_cache;
 mod look_switch;
 mod motion_heap;
+mod motion_off;
 mod neon;
 mod neon_grade;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
