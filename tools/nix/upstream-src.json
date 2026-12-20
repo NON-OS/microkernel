@@ -1,0 +1,249 @@
+{
+ "comment": "Each tree under userland/upstream-src: the crates.io crate it is, by name, version and the sha256 of its .crate, and the files NONOS changed or added, each by sha256. Every other tracked file is the crate's own, byte for byte (scripts/check_upstream_src.py).",
+ "trees": {
+  "atty-0.2.14": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/lib.rs": "e58f731eaacf2bbcc368916e5f2b474a16f6ed1a8d0a90bd2af340185aeb8c67"
+   },
+   "crate": "atty",
+   "sha256": "d9b39be18770d11421cdb1b9947a45dd3f37e93092cbf377614828a319d5fee8",
+   "version": "0.2.14"
+  },
+  "choose": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "24b5ecf89625418cb328e82c93d53e7590a7f515548845d4c18ac0fcdeaf3727",
+    "Cargo.toml": "89e5c0b0e326dbef5e585a5f9135ad0f891735dbad2e8b86198fce4dbd1d1628"
+   },
+   "crate": "choose",
+   "sha256": "d6b78d30d8479d5f57cd1e26192944220a43e641e13ac1274360d9ddd019b81f",
+   "version": "1.3.7"
+  },
+  "csview": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "a217a951818189ce1ca125ac91994674ee124adb59e186da3b111feb295da938",
+    "Cargo.toml": "8a2d9e38aec20ccef311609f88333b01c4d81ac9ed7d5e2be6480b96fa67f499"
+   },
+   "crate": "csview",
+   "sha256": "cf443116c3a82a4bd4097b89c22c27e0511cad75b6fe3c785a1f123e0a57de69",
+   "version": "1.3.4"
+  },
+  "ctrlc-3.5.2": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91",
+    "src/platform/nonos.rs": "a1346fadee2886d580049f438ae1df1c3f9f32b19b8db1adb1d16d0f190f4024"
+   },
+   "changed": {
+    "src/platform/mod.rs": "d59d2e98ee14aba6b4044317adb8e7d1fc782b8fdd1ec6d15d3557a05245ef01"
+   },
+   "crate": "ctrlc",
+   "sha256": "e0b1fab2ae45819af2d0731d60f2afe17227ebb1a1538a236da84c93e9a60162",
+   "version": "3.5.2"
+  },
+  "dirs-6.0.0": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/lin.rs": "4601a68800c48e1ace37422cc73beeb1cd707770d8f10a72d74a88fff3f6cbd5"
+   },
+   "crate": "dirs",
+   "sha256": "c3e8aa94d75141228480295a7d0e7feb620b1a5ad9f12bc40be62411e38cce4e",
+   "version": "6.0.0"
+  },
+  "dotenv-linter": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "6dd816c850d4c851e9bd0ec949132ef338f4e3681ce2b9187559480cbcdade11"
+   },
+   "crate": "dotenv-linter",
+   "sha256": "807a7b280827d3e0e24686186d510b675dbe1d72d26b62382e86078c670827ac",
+   "version": "4.0.0"
+  },
+  "errno-0.3.14": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/sys.rs": "073a6b2d235bbf4f17ad7a1d64e992f5600d75a452cae3d6905844dfbc956640"
+   },
+   "crate": "errno",
+   "sha256": "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb",
+   "version": "0.3.14"
+  },
+  "fd-lock-4.0.4": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91",
+    "src/sys/nonos.rs": "4d69c26d566f30fd298ee73f7e4432b17e87ab0e2dedef490116f7717781d20a"
+   },
+   "changed": {
+    "src/sys/mod.rs": "e4b3c725aa1d0a0d44445400370ae14c13b0a83e44bc7dc906e582b10ce6f6f5"
+   },
+   "crate": "fd-lock",
+   "sha256": "0ce92ff622d6dadf7349484f42c93271a0d49b7cc4d466a936405bacbe10aa78",
+   "version": "4.0.4"
+  },
+  "getrandom-0.2.17": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91",
+    "src/nonos.rs": "148e41ef663e8ca21978cae98dce35fff14676eb43c919fe49573567ff4c7748"
+   },
+   "changed": {
+    "src/lib.rs": "f051908409da0724a5d2788561a785d1431dfc8a62205855890dc8817d170910"
+   },
+   "crate": "getrandom",
+   "sha256": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+   "version": "0.2.17"
+  },
+  "getrandom-0.3.1": {
+   "added": {
+    "src/backends/nonos.rs": "609013649f0b0b467d02f032332376f628668f30f048357029edeec409581103"
+   },
+   "changed": {
+    "src/backends.rs": "908791493d75f0e27463a235864b1d4f1b3357ec622493c8d6775d8d645770a2"
+   },
+   "crate": "getrandom",
+   "sha256": "43a49c392881ce6d5c3b8cb70f98717b7c07aabbdff06687b9030dbfbe2725f8",
+   "version": "0.3.1"
+  },
+  "grex": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "9466b4a627755d93a65139b34c29c84c4bec9a263cd44f6bc21ce9211b112967"
+   },
+   "crate": "grex",
+   "sha256": "4ada730ccbcaf2eaaf9d254661960b0211e042e031e307ba8fd39821307f46dd",
+   "version": "1.4.6"
+  },
+  "home-0.5.12": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/lib.rs": "ad81b0747a631e62583cafcc0224fe161b4a65b359e3614f7b37592f335a06af"
+   },
+   "crate": "home",
+   "sha256": "cc627f471c528ff0c4a49e1d5e60450c8f6461dd6d10ba9dcd3a61d3dff7728d",
+   "version": "0.5.12"
+  },
+  "huniq": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "a5d320c004791ecb1572b33d9caf7abd7446176a040e2d0763f6489ef7e7f7e5",
+    "Cargo.toml": "25cfaab9f5b3bbcc917059f0201ed4375ba4997cd74e20251aba83fa254a4e59"
+   },
+   "crate": "huniq",
+   "sha256": "893e6f77c7f0fc03b40977fe80d09a05e80096b3858c51472c9f954b85a3938f",
+   "version": "2.7.0"
+  },
+  "is-terminal-0.4.17": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/lib.rs": "44746ba262349aaca2c08dc2ffb6a086f281a26b3ebd49ec8a27e8ddc754d49c"
+   },
+   "crate": "is-terminal",
+   "sha256": "3640c1c38b8e4e43584d8df18be5fc6b0aa314ce6ebf51b53313d4306cca8e46",
+   "version": "0.4.17"
+  },
+  "jsonxf": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {},
+   "crate": "jsonxf",
+   "sha256": "50d6889ea54a6add10ed8a757719ec88293201265fa7fe56e09ae66b6df038a6",
+   "version": "1.1.1"
+  },
+  "os_str_bytes-6.6.1": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "src/common/mod.rs": "14785782219922bb1bf4faa361578034f98aaad43276a339526814b29f9bee65"
+   },
+   "crate": "os_str_bytes",
+   "sha256": "e2355d85b9a3786f481747ced0e0ff2ba35213a1f9bd406ed906554d7af805a1",
+   "version": "6.6.1"
+  },
+  "pastel": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "e94fa79e6866254f424066f7ab9e4cdb5b35a5a3f04cfa2ce5c79a2486124687",
+    "Cargo.toml": "7aea8caa0e2215ea10a3a5563952b516302544090b7c3021a8aae57a2b2179b2"
+   },
+   "crate": "pastel",
+   "sha256": "60c08ad0192cd8ba04db7617ab5535089f5cef907b7d09214fb449d68d569b65",
+   "version": "0.12.0"
+  },
+  "ring-0.17.14": {
+   "added": {},
+   "changed": {
+    "build.rs": "e338513aeb41a34ecea54a20654eb97f16100619eb4972494b5a2f33a0500e50"
+   },
+   "crate": "ring",
+   "sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+   "version": "0.17.14"
+  },
+  "sd-1.0.0": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    ".cargo/config.toml": "f8fcccf0a3e531a5bdc4a92c4ed453fb8fddf0d6f722f905b08b27382261d52c",
+    "Cargo.lock": "f95648d7083c390e42d77440028687b609eb613afb4bb7e5ebaf4405026a53ac"
+   },
+   "crate": "sd",
+   "sha256": "70613c41881ca1e5b69e6bb110f2ac499739c03a151b00e41e16090974b826a8",
+   "version": "1.0.0"
+  },
+  "tokei": {
+   "added": {
+    ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+   },
+   "changed": {
+    "Cargo.lock": "abc952d06ebe0006227d85dac8d5eb8ebca91b864c677a5f83019b925cbd435f",
+    "Cargo.toml": "ed943d7ba1bbee81ad8d8d19d1cbf7eefabc6a82c72ba93506dbb32734bf3fe8"
+   },
+   "crate": "tokei",
+   "sha256": "e4de7875c0c312f30e090edb0da5df9f6586033132d36d94c8f9133e82826797",
+   "version": "14.0.0"
+  },
+  "tokio-smoke": {
+   "own": "no crates.io release; NONOS code"
+  },
+  "tools-2048": {
+   "added": {
+    "Cargo.lock": "d16d3902846f30d43ff38c2abdc5d1bf268b05bf0f4abbcaa91303525379c323",
+    "tests/graft.rs": "64288714aeff4a1b489dc93a969a622265bd1120e3f0a8cf784df2de0ae1e388"
+   },
+   "changed": {
+    "Cargo.toml": "2816847bb6cceb38409c9f1685bf31c55e1ce95d499870158102ebfdca365e75",
+    "LICENSE.md": "41900094e736262a29f94a3a089acab4d170250c8764b794631685d4bf37a969",
+    "src/core.rs": "65e7a8bb1f1e5cb2d56b99a61fb7c47b103b52b7c77887457b68ba28d443ea9f",
+    "src/error.rs": "a95c58835d01c323c9681ab414dd3327ff7ccf0898110c476fd2a04ff22ea97d",
+    "src/lib.rs": "2da374c547e83e2e6167a22b301c48a5da7697aee386bda0f3c3b8990afea11c"
+   },
+   "crate": "tools-2048",
+   "sha256": "f191b57f698acb0bc2b00f11e3619817d5d0ed19ae6af16f23f1b0d6583e8a5f",
+   "version": "0.4.1"
+  }
+ }
+}

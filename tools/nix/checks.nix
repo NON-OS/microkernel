@@ -392,6 +392,19 @@ let
       python3 -m unittest discover -s tools/nonos-media -t tools/nonos-media -p 'test_*.py'
       touch $out
     '';
+    # Each tree under userland/upstream-src against the .crate its record pins:
+    # every file not recorded as a NONOS change is the crate's own.
+    upstream-src = let
+      trees = lib.filterAttrs (_: r: r ? crate) (lib.importJSON ./upstream-src.json).trees;
+      crates = pkgs.linkFarm "upstream-src-crates" (lib.mapAttrsToList (_: r: {
+        name = "${r.crate}-${r.version}.crate";
+        path = pkgs.fetchurl {
+          name = "crate-${r.crate}-${r.version}.tar.gz";
+          url = "https://static.crates.io/crates/${r.crate}/${r.crate}-${r.version}.crate";
+          sha256 = r.sha256;
+        };
+      }) trees);
+    in static "upstream-src" "python3 scripts/check_upstream_src.py --self-test\npython3 scripts/check_upstream_src.py --crates ${crates}\n";
     # The mutants of the catalogue: the suite once a mutant, so a lane of its own.
     market-catalogue-mutants = static "catalogue-mutants" (scripts [
       "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_mutants.py'"

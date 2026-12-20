@@ -5441,6 +5441,15 @@ else
     fail_with "a firmware file under nonos-bootloader/firmware has no recorded source or another hash"
 fi
 
+# Each tree under userland/upstream-src is recorded with the files NONOS
+# changed in it; the nix check upstream-src holds the rest to the crate.
+if up_out="$(python3 scripts/check_upstream_src.py --self-test 2>&1 && python3 scripts/check_upstream_src.py 2>&1)"; then
+    note ok "every upstream-src tree is recorded with its patched files (check_upstream_src)"
+else
+    printf '%s\n' "${up_out}" >&2
+    fail_with "an upstream-src tree has no record or a patched file another hash"
+fi
+
 # The C library is built by one rule, mk/24-nonos-musl.mk: two capsules each
 # running its build.sh raced in a parallel make over target/nonos_musl.
 # NONOS_IN_FLAKE=1 reads mk/ outside the shell of the flake too, as the catalogue
