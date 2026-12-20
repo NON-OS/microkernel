@@ -12772,6 +12772,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.FieldEqual.fe_equal_spec",
+  "file": "NonosExtraction/FieldEqualRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldEqual.fe_is_odd_spec",
+  "file": "NonosExtraction/FieldEqualRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.FieldEqual.fe_is_zero_spec",
+  "file": "NonosExtraction/FieldEqualRefinement.lean",
+  "area": "Field",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.FieldTobytes.fe_tobytes_spec",
   "file": "NonosExtraction/FieldTobytesRefinement.lean",
   "area": "Field",

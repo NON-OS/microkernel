@@ -3240,6 +3240,18 @@
           "sha256": "108dd68b819f329cc0b300762b8e2c66ac0beaf6287834e635b37029512cc9f3"
         },
         {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldCompare/Funs.lean",
+          "sha256": "3966c60c293e8b738ad41591b9867bf04320e9b1da8cbbba0687f7131f1146ad"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldCompare/FunsExternal.lean",
+          "sha256": "81c51be85317d3933ea49a84b3ce465a321c865c43b0d392d4ce9aba3e6338b3"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldCompare/Types.lean",
+          "sha256": "9ed46f9b42a75ae2c974ea624754d8398b09e3ef396a86162a0822656f15477d"
+        },
+        {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519FieldPower/Funs.lean",
           "sha256": "6a01f5d0edb390401a4294719a433ba659b8b3b27d753f9c6e97dd9e45d82071"
         },
