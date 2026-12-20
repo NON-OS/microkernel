@@ -31,7 +31,7 @@ model:
   or a token from another boot is refused.
 - `WordSet`, the bit-set lemmas the others share.
 
-The tree now holds 201 modules and 1,604 theorems, with `RevokeBound` added for the revoke rule below.
+On 2026-12-19 the corpus holds 198 modules and 1,586 theorems (`lean_specification` in `verification/evidence/EVIDENCE.json`), `RevokeBound` among them for the revoke rule below.
 
 The extraction tier grew through `tools/extraction/sweep.py`. The script
 builds a crate around a kernel file, lowers it with Charon, translates it

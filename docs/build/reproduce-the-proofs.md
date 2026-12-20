@@ -50,7 +50,7 @@ lake build                      # builds every theorem; no output beyond "Build 
 
 `proof-corpus-root.sh` fails if any theorem `AxiomProfile.lean` names depends on an axiom outside `propext`, `Classical.choice` and `Quot.sound` (`sorryAx` included), if a theorem it names has no record in the output, or if any source in the corpus declares an axiom or writes `sorry`. `check_axiom_profile.py` reads the bracketed axiom list of each theorem; Lean quotes only the name of the theorem, so a check of the quoted names passed every axiom until NKA-2026-014. `AxiomCensus.lean` lists every theorem in the built environment with its axioms, and `check_axiom_profile.py --census` holds each to the same three, so a theorem the profile does not name is checked too; the census is a gate and is not hashed into the root. On success it prints the corpus root, the hash the kernel attestation binds to. The root covers the corpus sources, the toolchain and the axiom digest, and every source file under `verification/extraction` and `formal/`, build output aside, since the level-1 bindings rest on them; it hashes those two trees without building them, and the extraction gate below is what checks them. `python3 -m unittest test_check_axiom_profile`, run in `verification/lean`, tests the parser.
 
-At this release the corpus has 201 modules and 1604 theorems (`verification/evidence/EVIDENCE.json`, `lean_specification`).
+On 2026-12-19 the corpus has 198 modules and 1586 theorems (`verification/evidence/EVIDENCE.json`, `lean_specification`).
 
 ## 2. Rust to Lean extraction
 
@@ -159,7 +159,7 @@ Each `userland/*_proofs` crate pulls the shipped source in through `#[path]` and
 cd userland/fs_proofs && cargo test --release
 ```
 
-`nix flake check` (above) runs all of them. At this release there are 232 proof crates.
+`nix flake check` (above) runs all of them. On 2026-12-19 there are 260 proof crates (`proof_crates` in `verification/evidence/EVIDENCE.json`).
 
 ## When something fails
 

@@ -14,7 +14,7 @@ with the system calls that source makes answered by a shim.
 shim that models the controller ([`userland/ps2_input_proofs/Cargo.toml:22`](../../userland/ps2_input_proofs/Cargo.toml#L22 "nonos_libc")).
 Its 38 tests pass at this commit.
 
-There are 107 crates under `userland/*_proofs`, counted as `proof_crates`
+There are 260 crates under `userland/*_proofs` (2026-12-19), counted as `proof_crates`
 ([`verification/evidence/EVIDENCE.json:7361`](../../verification/evidence/EVIDENCE.json#L7361 "proof_crates")). The flake runs each one the same
 way: one test thread through `RUST_TEST_THREADS`, a release build with overflow
 checks on, then clippy ([`tools/nix/checks.nix:101-110`](../../tools/nix/checks.nix#L101-L110 "lintNone")). Overflow checks stay on

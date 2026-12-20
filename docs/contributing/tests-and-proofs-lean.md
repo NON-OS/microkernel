@@ -7,8 +7,8 @@ Part of [Tests and proofs](tests-and-proofs.md).
 `verification/lean` is a Lean 4 development with no mathlib. Its
 `defaultTargets` names one library, `Nonos`
 ([`verification/lean/lakefile.toml:2-5`](../../verification/lean/lakefile.toml#L2-L5 "Nonos")), and `verification/lean/lean-toolchain`
-pins Lean 4.15.0. At this commit it has 201 modules and 1604 `theorems`, and
-`sorry_count` is 0 ([`verification/evidence/EVIDENCE.json:7356-7363`](../../verification/evidence/EVIDENCE.json#L7356-L7363 "sorry_count")). The `lean`
+pins Lean 4.15.0. The evidence file counts 198 modules and 1586 `theorems`, and
+`sorry_count` is 0 (2026-12-19, [`verification/evidence/EVIDENCE.json:7354-7357`](../../verification/evidence/EVIDENCE.json#L7354-L7357 "sorry_count")). The `lean`
 workflow runs `lake build`, then fails if the axiom profile shows `sorryAx`
 (`.github/workflows/lean.yml:49-60`).
 
