@@ -1,33 +1,3 @@
-## Memory management
-
-The allocator and page-table invariants underwrite every other guarantee, since
-a proof about a mapping is only meaningful if the mapping is what the proof
-assumes.
-
-**Theorem 10e (Physical frame allocation; `Buddy`, `Bitmap`).** The buddy
-allocator returns an aligned block of the requested order that lies inside the
-managed region, and the index of the frame bitmap arithmetic is a bijection between a
-frame number and its bit position, so a frame is neither double-allocated nor
-lost. Freeing a block restores exactly the bits its allocation cleared.
-
-**Theorem 10f (Reference counting and copy-on-write; `Refcount`, `Cow`).** A
-shared page is copied before the first write and never before, and a page whose
-reference count reaches zero is reclaimed exactly once; the count is a faithful
-tally of the live references, so no page is freed while a mapping still names it
-and none leaks after the last is dropped.
-
-**Theorem 10g (Address-space structure; `Vma`, `PageTable`, `Tlb`).** The
-virtual-memory-area list holds pairwise-disjoint ranges, so no two regions of an
-address space overlap; a page-table walk and its inverse agree; and a
-translation-lookaside-buffer entry is invalidated whenever the mapping it caches
-is changed, so a stale translation is never observed.
-
-**Theorem 10h (Memory grants; `MemGrant`, `Interval`).** A grant of a memory
-region confers access to exactly that interval and no superset, and the
-interval algebra the broker uses to decide containment and overlap is sound:
-containment is transitive and overlap is symmetric and decidable, so a grant
-check cannot be fooled into admitting an out-of-range access.
-
 ## Synchronization
 
 Every lock in the kernel carries a proof that it provides the exclusion its
