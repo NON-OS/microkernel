@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `scan`: resends the oldest segment of each connection once its RTO has passed,
-//! backs off RTT and congestion state, and drops a connection past MAX_RETX.
+//! `scan`: resends the oldest segment of each connection once its retransmission
+//! timer has run its RTO, starts the timer again, backs off RTT and congestion
+//! state, and drops a connection past MAX_RETX.
 
 use alloc::vec::Vec;
 
@@ -29,12 +30,7 @@ pub fn scan(now: u64) {
         if e.retx.is_empty() {
             continue;
         }
-        let rto = e.rtt.rto_ms() as u64;
-        let due = match e.retx.oldest_mut() {
-            Some(seg) => now >= seg.sent_ms.saturating_add(rto),
-            None => false,
-        };
-        if !due {
+        if !e.retx.due(now, e.rtt.rto_ms() as u64) {
             continue;
         }
         let mut tcb = e.tcb;
@@ -47,6 +43,7 @@ pub fn scan(now: u64) {
                 abort.push(e.handle);
             }
         }
+        e.retx.restart(now);
         e.cc.on_rto();
         e.rtt.backoff();
     }

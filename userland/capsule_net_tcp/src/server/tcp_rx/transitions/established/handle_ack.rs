@@ -36,7 +36,7 @@ pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
             }
         }
         e.tcb.send.una = hdr.ack;
-        e.retx.ack(hdr.ack);
+        e.retx.ack(hdr.ack, crate::clock::now_ms());
         e.cc.on_new_ack();
     }
     /*
