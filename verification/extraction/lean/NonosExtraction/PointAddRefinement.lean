@@ -19,9 +19,6 @@ the denominators cleared. `D2_value`: the constant `D2` is 2d.
 Every limb bound is tracked through the sums and differences (`Bd`), so
 each product stays within the inputs `fe_mul` takes; the identities are
 then ring identities over ZMod p from T Z = X Y of the two inputs.
-
-What this does not say: anything about `ge_double`, whose second
-difference can leave the limb bound the `fe_mul` proof takes.
 -/
 import NonosExtraction.ModCryptoAsymmetricEd25519PointOps.Funs
 import NonosExtraction.PointDecodeRefinement

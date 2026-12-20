@@ -3301,7 +3301,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointOps/Funs.lean",
-          "sha256": "5b1853aac01b84d35a1500a7be1159bf85aa5b9d1415ccb705aba46b8165beee"
+          "sha256": "3547e55e0f99317daaf6be227005b9147c458594bc7617dbf6dae396250029e6"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricEd25519PointOps/Types.lean",
