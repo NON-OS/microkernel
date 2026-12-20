@@ -805,7 +805,7 @@ let
     nativeBuildInputs = [ pins.rust pins.python ];
     outputHashMode = "flat";
     outputHashAlgo = "sha256";
-    outputHash = "56e75ecd36501f284a3d782920eb3fd8d65ec01246fc54c320381169d2648b76";
+    outputHash = "a33ea815c3f06aab7b3cc441c4145d9a3f480b242a0592eb8fe956d34f8dcd5f";
     dontConfigure = true;
     dontFixup = true;
     buildPhase = ''
