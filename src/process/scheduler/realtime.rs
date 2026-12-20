@@ -18,8 +18,8 @@
 //! `Priority::RealTime` tasks, `run_realtime_tasks` running each until
 //! complete, and whether any is queued.
 
-use super::super::runqueue::RunQueue;
-use super::super::task::{Priority, Task};
+use super::runqueue::RunQueue;
+use super::task::{Priority, Task};
 use spin::{Mutex, Once};
 
 static REALTIME_RUNQUEUE: Once<Mutex<RunQueue>> = Once::new();
