@@ -1,0 +1,34 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The two job calls the confirm screen makes, counted. A new plan is a
+//! good one; a start fails when the test says it does.
+
+use super::state::State;
+
+pub fn replan(state: &mut State) {
+    state.replans += 1;
+    state.prepared = Some(Ok(()));
+}
+
+pub fn start(state: &mut State) -> Result<(), String> {
+    state.starts += 1;
+    state.prepared = None;
+    match state.start_refusal.take() {
+        Some(why) => Err(why),
+        None => Ok(()),
+    }
+}

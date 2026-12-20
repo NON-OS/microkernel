@@ -1,0 +1,20 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the keys of the disk installer (capsule_install) that
+# decide whether a disk is erased, mounted by #[path] from the shipping
+# source over a stand-in state.
+[package]
+name = "disk_install_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The key codes and the event outcome the mounted handlers return.
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+
+[workspace]
