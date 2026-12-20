@@ -8533,7 +8533,9 @@
   "signed": []
  },
  "userland/i2c_hid_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/i2c_hid_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_i2c_hid/src/diag.rs",

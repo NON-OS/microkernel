@@ -310,6 +310,11 @@
       "target": "edid"
     },
     {
+      "crate": "userland/i2c_hid_proofs",
+      "target": "hid_report_desc",
+      "seed": true
+    },
+    {
       "crate": "userland/fido_proofs",
       "target": "fido_getinfo"
     },
