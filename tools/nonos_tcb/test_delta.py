@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The budget of a change over a planted repository: a module that grows,
-one that shrinks, a file added and one removed, comments and blank lines
+one that shrinks, a file added, one removed and one moved, comments and blank lines
 not counted, a file outside `src/` ignored, and `block` failing only a
 change that grows."""
 
@@ -64,6 +64,13 @@ class Delta(unittest.TestCase):
                            "docs/p.md": "more\nlines\n"})
         self.assertEqual(delta.deltas(self.root, self.base),
                          {"mem/a": (2, 1), "net/b": (2, 3)})
+
+    def test_moved_file_counts_on_both_sides(self):
+        body = "fn a() {}\nfn b() {}\nfn c() {}\n"
+        base = commit(self.root, {"src/mem/a/deep/x.rs": body, "src/mem/a/deep/mod.rs": "mod x;\n"})
+        commit(self.root, {"src/mem/a/deep/x.rs": None, "src/mem/a/deep/mod.rs": None,
+                           "src/mem/a/deep.rs": body})
+        self.assertEqual(delta.deltas(self.root, base), {"mem/a": (4, 3)})
 
     def test_block_fails_only_growth(self):
         commit(self.root, {"src/net/b/y.rs": "fn c() {}\nfn e() {}\n"})
