@@ -31,7 +31,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `src/elf/` | The ELF loader that lays a capsule out in memory | 79 | 3,064 | [elf.md](../internals/elf.md) |
 | `src/services/` | The service registry and restart policy | 64 | 3,891 | [services.md](../internals/services.md) |
 | `src/userspace/` | Init: the order capsules start in, and the supervisor | 525 | 26,084 | [userspace.md](../internals/userspace.md) |
-| `src/thought/` | A running model as a kernel object; no internals page yet | 11 | 508 | [roadmap: thought](../roadmap/thought.md) |
+| `src/thought/` | A running model as a kernel object | 11 | 508 | [thought](../internals/thought.md) |
 | `src/sys/` | Low-level facilities shared across the kernel | 160 | 7,962 | [support.md](../internals/support.md#sys) |
 | `src/time/` | The monotonic clock | 5 | 221 | [support.md](../internals/support.md#time) |
 | `src/log/` | The serial log | 21 | 1,103 | [support.md](../internals/support.md#log) |
@@ -43,7 +43,7 @@ The [module layers](../internals/module-layers.md) page groups these into boot, 
 
 ## Limits
 
-- `thought` is in the tree, not yet gated; its design is on the [roadmap](../roadmap/thought.md).
+- `thought` is in the tree, not yet gated, and no kernel path calls it ([thought](../internals/thought.md)); its design is on the [roadmap](../roadmap/thought.md).
 - Sizes include non-Rust files under a module (assembly, linker fragments, tests).
 
 ## Check it yourself
