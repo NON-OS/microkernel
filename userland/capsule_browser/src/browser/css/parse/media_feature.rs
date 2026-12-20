@@ -14,11 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_toolkit::animation;
+
 use crate::browser::css::calc::viewport;
 
 /* Verdict for one parenthesized media feature against the cascade's
  * viewport (calc/viewport.rs), its height too, and a desktop: mouse pointer,
- * hover, landscape, light scheme.
+ * hover, landscape, light scheme. Reduced motion is the setting the process
+ * follows (nonos_toolkit::animation), so a page that offers a still version
+ * shows it to a person who turned motion off.
  * Unknown features fail closed so a block written for capabilities we lack
  * cannot restyle the page. */
 pub(super) fn feature_matches(body: &str, viewport_w: u32) -> bool {
@@ -41,11 +45,21 @@ pub(super) fn feature_matches(body: &str, viewport_w: u32) -> bool {
         ("min-height", Some(v)) => len_px(v).is_some_and(|px| h >= px),
         ("orientation", Some(v)) => v == "landscape",
         ("prefers-color-scheme", Some(v)) => v == "light",
-        ("prefers-reduced-motion" | "prefers-contrast", Some(v)) => v == "no-preference",
+        ("prefers-reduced-motion", Some(v)) => v == motion(),
+        ("prefers-reduced-motion", None) => !animation::enabled(),
+        ("prefers-contrast", Some(v)) => v == "no-preference",
         ("hover" | "any-hover", Some(v)) => v == "hover",
         ("pointer" | "any-pointer", Some(v)) => v == "fine",
         ("hover" | "any-hover" | "pointer" | "any-pointer", None) => true,
         _ => false,
+    }
+}
+
+/* The one value of prefers-reduced-motion that holds now. */
+fn motion() -> &'static str {
+    match animation::enabled() {
+        true => "no-preference",
+        false => "reduce",
     }
 }
 
