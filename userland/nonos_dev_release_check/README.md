@@ -56,6 +56,15 @@ word, the root and the trailer, and the id (L7) of the admitted receipt
 for the install record. `Refused::step` gives the check, 1 to 5, and
 `sentence` the plain sentence the window shows.
 
+## Before a publish
+
+The same proof is held on the building machine before `nonos dev publish`
+asks the keyring for anything: the manifest must name its folder
+([`publish_manifest`](src/publish.rs#L32 "publish_manifest")), and the
+recipe, receipt and root the build left must read, with a program its
+trailer proves ([`publishable`](src/publish.rs#L59 "publishable")). Each
+refusal is the line the Terminal prints.
+
 ## Tests
 
 ```sh
@@ -81,6 +90,9 @@ receipt is the one `nonos dev build` writes (`build_shape` of
   root, other caps or a trailer for other caps, and a trailer at another
   slot.
 - `tests/say.rs`: every refusal has its own sentence.
+- `tests/publish.rs`: a quoted receipt reads back as the one of the build,
+  a program its trailer does not prove is refused, and each file that does
+  not read has its own line.
 
 ## Open
 

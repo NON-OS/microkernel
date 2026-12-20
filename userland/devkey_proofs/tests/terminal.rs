@@ -80,22 +80,12 @@ fn the_index_is_kept_only_when_quoted_and_an_import_hands_it_over_unchanged() {
 
 #[test]
 fn a_program_its_trailer_does_not_prove_is_refused_before_anything_is_asked() {
-    let proved = at(READ, "if proves(&program, manifest.required, &root, &trailer).is_err() {");
+    let checked = at(READ, "publishable(name, &manifest, &out)?;");
     assert!(
-        proved
+        checked
             < at(READ, "Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })")
     );
-    assert!(READ.contains("is not the program its trailer proves; build it again"));
     let read = at(PUBLISH, "super::publish_read::read(state, name)");
     assert!(read < at(PUBLISH, "super::devkey::public_key(&r.manifest.name)"));
     assert!(read < at(PUBLISH, "super::publish_quote::ask(state, &r, name)"));
-}
-
-#[test]
-fn the_receipt_quoted_is_the_one_of_the_build_even_after_a_publish() {
-    let built = at(READ, "let receipt = nonos_dev::built_receipt(&receipt).ok_or_else(|| {");
-    assert!(
-        built
-            < at(READ, "Ok(Read { manifest, text, program, recipe, tag, trailer, root, receipt })")
-    );
 }
