@@ -39,10 +39,10 @@ fn every_display_class_code_and_no_other_maps_to_a_display() {
 }
 
 /// Each class id is the number the broker's ABI publishes (section 4 of
-/// abi/driver_broker_abi.md): a driver matches on it, so the two never part.
+/// abi/driver_broker_abi_record.md): a driver matches on it, so the two never part.
 #[test]
 fn every_class_id_is_the_one_the_abi_publishes() {
-    let abi = include_str!("../../../../../abi/driver_broker_abi.md");
+    let abi = include_str!("../../../../../abi/driver_broker_abi_record.md");
     let table = [
         ("RNG", ids::RNG),
         ("BLOCK", ids::BLOCK),

@@ -50,6 +50,6 @@ fn each_acpi_i2c_hid_record_is_a_touchpad_and_nothing_else_is() {
 /// The broker publishes I2C-HID under the class id its ABI names.
 #[test]
 fn the_capsules_class_is_the_brokers() {
-    let abi = include_str!("../../../../abi/driver_broker_abi.md");
+    let abi = include_str!("../../../../abi/driver_broker_abi_record.md");
     assert!(abi.contains(&format!("CLASS_I2C_HID        = {CLASS_I2C_HID:#06x}")));
 }

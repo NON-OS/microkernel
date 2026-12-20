@@ -589,6 +589,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-mldsa65",
@@ -642,6 +645,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -1036,6 +1042,9 @@
    "benchmarks/held-out-sh/06-join-args/tests",
    "benchmarks/held-out-sh/reference",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
@@ -1100,6 +1109,9 @@
    "userland/tide_text"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/agent_forge_proofs/README.md",
    "userland/nonos_dev/README.md",
@@ -2600,6 +2612,9 @@
    "LICENSE",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-device-attest",
@@ -2677,6 +2692,9 @@
    "userland/toolkit"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -4682,6 +4700,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
@@ -4735,6 +4756,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -4826,7 +4850,7 @@
   ],
   "include": [
    ".cargo",
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
    "nonos-data/market/catalogue",
    "src/arch/x86_64/interrupt/apic/preemption/install.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4902,7 +4926,7 @@
    "userland/zstd"
   ],
   "md": [
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
    "userland/capsule_linux_proofs/fuzz/regressions"
   ],
   "signed": []
@@ -6099,6 +6123,9 @@
    "VERSION",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
@@ -6191,6 +6218,9 @@
    "userland/toolkit"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -7002,7 +7032,10 @@
    "abi/receipt_chain.toml",
    "abi/syscalls.toml",
    "build_cross_tools.rs",
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
@@ -7410,7 +7443,10 @@
    "userland/upstream-src/tools-2048"
   ],
   "md": [
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -7511,6 +7547,9 @@
    "VERSION",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
@@ -7565,6 +7604,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -8632,7 +8674,7 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "abi/driver_broker_abi.md",
+   "abi/driver_broker_abi_record.md",
    "src/hardware/inventory/i2c_host.rs",
    "src/hardware/inventory/i2c_present.rs",
    "src/userspace/init/spawn_plan/drivers_bus/i2c.rs",
@@ -8659,7 +8701,7 @@
    "userland/nonos_devmodel"
   ],
   "md": [
-   "abi/driver_broker_abi.md"
+   "abi/driver_broker_abi_record.md"
   ],
   "signed": []
  },
@@ -9124,13 +9166,13 @@
    "LICENSE",
    "VERSION",
    "abi/caps.toml",
-   "abi/driver_broker_abi.md",
+   "abi/driver_broker_abi_record.md",
    "abi/receipt_chain.toml",
    "abi/syscalls.toml",
    "abi/wire.toml",
    "build_lab_nic.rs",
    "build_lab_nic_rule.rs",
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
    "formal/Formal/Data/CapBits.lean",
    "formal/Formal/Data/Syscalls.lean",
    "linker.ld",
@@ -9710,8 +9752,8 @@
    "x86_64-nonos.json"
   ],
   "md": [
-   "abi/driver_broker_abi.md",
-   "docs/userland/linux-personality.md"
+   "abi/driver_broker_abi_record.md",
+   "docs/userland/linux-personality-calls.md"
   ],
   "signed": [
    "nonos-data/market/index.bin",
@@ -9870,7 +9912,10 @@
    "abi/receipt_chain.toml",
    "abi/syscalls.toml",
    "build_cross_tools.rs",
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
@@ -10283,7 +10328,10 @@
    "userland/upstream-src/tools-2048"
   ],
   "md": [
-   "docs/userland/linux-personality.md",
+   "docs/userland/linux-personality-calls.md",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -10363,6 +10411,9 @@
    "abi/event_log.toml",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-data/market/catalogue/linux.kali.nonos-simplex-core.json",
@@ -10578,6 +10629,9 @@
    "userland/toolkit"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -11225,6 +11279,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
@@ -11260,6 +11317,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -11278,6 +11338,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
@@ -11320,6 +11383,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -11340,6 +11406,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-mldsa65",
@@ -11392,6 +11461,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -12000,6 +12072,9 @@
    ".cargo",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-mldsa65",
@@ -12038,6 +12113,9 @@
    "userland/nsh_wire"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",
@@ -14393,6 +14471,9 @@
    "LICENSE",
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-device-attest",
@@ -14480,6 +14561,9 @@
    "userland/toolkit"
   ],
   "md": [
+   "docs/using/build-an-app-manifest.md",
+   "docs/using/build-an-app-other-machines.md",
+   "docs/using/build-an-app-publish.md",
    "docs/using/build-an-app.md",
    "userland/nonos_dev/README.md",
    "userland/nonos_dev/templates/rust/Cargo.toml",

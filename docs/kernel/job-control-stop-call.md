@@ -68,4 +68,4 @@ is ever told to act (`authorize_stop_continue`) and that every pid not a
 child of the caller gets one answer (`authorize_not_child`), and pins `decode`
 (`decode_spec`). The host tests in `userland/kernel_proofs/src/job_control`
 run the table case by case. The scheduler side is on
-[job control](job-control-stop.md#proofs).
+[job control](job-control-stop-continue.md#proofs).

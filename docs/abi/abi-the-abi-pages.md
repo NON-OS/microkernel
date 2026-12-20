@@ -21,7 +21,7 @@ Part of [The NONOS ABI](README.md).
 reference built from the dispatch arms: the registers of every broker call, the
 output records, the device record, the class IDs and the errors.
 `nonos-ci/run-static-checks.sh` greps it for the broker call names (`abi_doc`,
-[`nonos-ci/run-static-checks.sh:2020`](../../nonos-ci/run-static-checks.sh#L2020 "abi_doc")), so it is kept in step with the handlers.
+[`nonos-ci/run-static-checks.sh:2026`](../../nonos-ci/run-static-checks.sh#L2026 "abi_doc")), so it is kept in step with the handlers.
 [Broker](broker.md) is the fuller narrative of the same surface.
 
 ## What the ABI is made of
