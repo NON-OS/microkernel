@@ -38,7 +38,7 @@ pub fn stalled(resets: &Arc<AtomicU32>) -> (Arc<nonos_devmodel::FakeBar>, Live, 
     let mut d = finish(mem.driver(&bar)).expect("brought up");
     bar.present8(REG_PHY_STATUS, 0x02);
     let owned = Descriptor { opts1: DESC_OWN, opts2: 0, addr_lo: 0, addr_hi: 0 };
-    // SAFETY: slot 3 is inside the 16-descriptor ring `mem` holds.
+    // SAFETY: slot 3 is inside the TX_DESC_COUNT-descriptor ring `mem` holds.
     unsafe { desc_mut(d.tx.desc_va, 3, owned) };
     (d.tx.cur, d.rx.cur, d.tx_watch) = (3, 5, Deadline::after_ms(0));
     (bar, part, d, mem)
