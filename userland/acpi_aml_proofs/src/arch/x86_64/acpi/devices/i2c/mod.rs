@@ -15,8 +15,6 @@ mod package;
 mod parse;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/pci_hosts.rs"]
 mod pci_hosts;
-#[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/platform_hids.rs"]
-mod platform_hids;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/resources.rs"]
 mod resources;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs"]

@@ -21,9 +21,9 @@ use alloc::vec::Vec;
 
 use crate::arch::x86_64::acpi::aml::scan::{find_devices, DeviceScope};
 
-use super::hid_match::hid_is_i2c_controller;
+use crate::arch::x86_64::acpi::hid_id::is_i2c_host;
 
 /// Locate the LPSS I2C host controllers declared in an AML block.
 pub fn find_i2c_controller_devices(aml: &[u8]) -> Vec<DeviceScope<'_>> {
-    find_devices(aml, hid_is_i2c_controller)
+    find_devices(aml, is_i2c_host)
 }

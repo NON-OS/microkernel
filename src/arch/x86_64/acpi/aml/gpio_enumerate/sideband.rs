@@ -17,7 +17,7 @@
 //! Intel PCH GPIO communities behind SBREG_BAR: port ids per `_HID`, each
 //! community window, and SBREG_BAR decoded from the BAR0 of the P2SB bridge.
 
-use super::hid_match::id_matches;
+use crate::arch::x86_64::acpi::hid_id::id_matches;
 
 /// Length of the register window of one community: 64 KiB, recalled: unverified.
 const COMMUNITY_LEN: u64 = 0x1_0000;

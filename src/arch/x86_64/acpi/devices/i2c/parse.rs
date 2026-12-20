@@ -23,12 +23,12 @@ use super::configs::{has_touchpad_vendor_prefix, ids_of, is_hid_over_i2c_id};
 use super::dsm::hid_descriptor_register;
 use super::hids::classify_hid_device;
 use super::names::{buffer_or_method, named_integer};
-use super::platform_hids::is_platform_i2c;
 use super::resources::{apic_level_and_high, extras, gpio_level_and_high};
 use super::types::{HidInterrupt, I2cHidDevice, I2cHidDeviceType};
 use super::walk::devices;
 use crate::arch::x86_64::acpi::aml::crs::parse_crs;
 use crate::arch::x86_64::acpi::aml::types::I2cHidDevice as CrsFields;
+use crate::arch::x86_64::acpi::hid_id::is_i2c_host;
 
 /// Every HID-over-I2C device declared in `aml`: matched by a PNP0C50 or
 /// ACPI0C50 `_HID` or `_CID`, or by a touchpad vendor `_HID`. A device whose
@@ -108,7 +108,7 @@ pub fn parse_platform_controllers(aml: &[u8]) -> Vec<I2cHostName> {
     let mut out = Vec::new();
     for node in devices(aml) {
         let Some(hid) = ids_of(node.body(aml), b"_HID").first().copied() else { continue };
-        if !is_platform_i2c(&hid) {
+        if !is_i2c_host(&hid) {
             continue;
         }
         let Some(crs) = buffer_or_method(node.body(aml), b"_CRS") else { continue };
