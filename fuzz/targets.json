@@ -592,6 +592,10 @@
       "target": "cap_ipc"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "acpi_tables"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
