@@ -65,6 +65,10 @@ pub use nonos_htp_time as htp;
 mod htp_date_tests;
 #[cfg(test)]
 mod htp_tests;
+#[cfg(test)]
+mod ipv4_parse_tests;
+#[cfg(test)]
+mod ipv4_source_tests;
 
 #[cfg(test)]
 mod arp_learn_random_tests;
