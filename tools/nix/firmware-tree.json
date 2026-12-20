@@ -1,0 +1,920 @@
+{
+ "comment": "Every file committed under nonos-bootloader/firmware: its size and sha256, and either the linux-firmware commit and path it is byte for byte, or what it is instead (empty, a text stand-in, a licence). scripts/check_firmware_sources.py holds the tree to it.",
+ "upstream": "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git",
+ "files": [
+  {
+   "path": "amd/LICENSE",
+   "size": 1071,
+   "sha256": "4d5d79ec1c306f97e30e8a20063f51d809a8dc9cb6c10fda35528cc839cc6425",
+   "kind": "licence"
+  },
+  {
+   "path": "amd/amdgpu_navi10_gpu_info.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "amd/amdgpu_navi12_gpu_info.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "amd/amdgpu_navi14_gpu_info.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "amd/amdgpu_rdna2_gpu_info.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "amd/amdgpu_rdna3_gpu_info.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "amd/rx-7900-xt.bin",
+   "size": 47,
+   "sha256": "87100afec9812b9a49d4a0d1d3b34d9ffead7a6dc88b188aa2cdae12281a4dae",
+   "kind": "text"
+  },
+  {
+   "path": "amd/rx-7900-xtx.bin",
+   "size": 48,
+   "sha256": "d68384bf0c3204486e02c983709cbf11912f9fa1a0285f45727f14b36334fcf2",
+   "kind": "text"
+  },
+  {
+   "path": "asus/LICENSE",
+   "size": 182,
+   "sha256": "0ceda91a4ae2b832aac83d37b7955a54ccc715f87b2db2c6d01d14f25d0dd280",
+   "kind": "licence"
+  },
+  {
+   "path": "asus/asus-ac68u.bin",
+   "size": 53,
+   "sha256": "709b8ae2a6cb6c13d4862bc11ac544562a249b1c20cb22d5ac2aeca77dba4105",
+   "kind": "text"
+  },
+  {
+   "path": "asus/asus-ax6000.bin",
+   "size": 56,
+   "sha256": "817b19a93b9c7fa64ce3da0e3cf67e0515bad8650f329f6cf7e8af9610094348",
+   "kind": "text"
+  },
+  {
+   "path": "atheros/LICENSE",
+   "size": 34,
+   "sha256": "c990393f94d46907d1a9711690c852d3d0b1cc62a71045b7fb2b3a04fb127e42",
+   "kind": "licence"
+  },
+  {
+   "path": "atheros/ath10k_qca988x_hw20_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "atheros/ath11k_qca6390_hw20_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "broadcom-ethernet/LICENSE",
+   "size": 199,
+   "sha256": "00fca8b050b7ee1570217215c254af1b53d7cdf5dce424e6b13d93fc4fd2a3e7",
+   "kind": "licence"
+  },
+  {
+   "path": "broadcom-ethernet/bcm57xx.bin",
+   "size": 62,
+   "sha256": "6c4e768ec811c6616ee247775285e107e16f4837ab19d075b961d0a3449b26fb",
+   "kind": "text"
+  },
+  {
+   "path": "broadcom/LICENSE",
+   "size": 851,
+   "sha256": "8bcb3dd0f0f5ea4e1a4991f0e0e3e7ac1ad2cbbaf08557091da222bc81df942a",
+   "kind": "licence"
+  },
+  {
+   "path": "broadcom/brcm_bt_bcm4345c0.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "broadcom/brcmfmac43455-sdio.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "broadcom/brcmfmac43456-sdio.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "broadcom/brcmfmac4366b-pcie.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "broadcom/brcmfmac4377-sdio.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "chelsio/LICENSE",
+   "size": 197,
+   "sha256": "7bde06347445e3c400f0125b9a533e85961741234ca814944d0e28c575e4a0ec",
+   "kind": "licence"
+  },
+  {
+   "path": "chelsio/t6-fw.bin",
+   "size": 58,
+   "sha256": "b4b6d73b35d0467717dd98018dba812955439d493188686fee856629137d079e",
+   "kind": "text"
+  },
+  {
+   "path": "creative/LICENSE",
+   "size": 192,
+   "sha256": "edaa591351d95ffe6f4b625a341563ab68605a311d71c6384917aafa78b805c6",
+   "kind": "licence"
+  },
+  {
+   "path": "creative/soundblaster-ae-9.bin",
+   "size": 59,
+   "sha256": "78ddca15903f16c60a40cb3990c246f563b95e704f4a4a2c7cd7a349d2e36b2d",
+   "kind": "text"
+  },
+  {
+   "path": "creative/soundblaster-x4.bin",
+   "size": 52,
+   "sha256": "d2fc471fc86a33a52e9049a2ad345a3525235cf21449fe760b21c77677b8d2ce",
+   "kind": "text"
+  },
+  {
+   "path": "cypress/LICENSE",
+   "size": 39,
+   "sha256": "8030dee2829f5eb1f218d08b9d479afb7d63beab9f3e661b173c82419e855dec",
+   "kind": "licence"
+  },
+  {
+   "path": "cypress/cyfmac43455-sdio.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "cypress/cyfmac54591-sdio.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "dell/LICENSE",
+   "size": 184,
+   "sha256": "8449b47fb4687c2b1d3a6573422d55f27df99dad4e8d4bcb5df55ec8d348986c",
+   "kind": "licence"
+  },
+  {
+   "path": "dell/perc-h755.bin",
+   "size": 53,
+   "sha256": "d7081ea6de6b4ee2f9fe969b9d04940f6ca07a910eab16ed55ae344803282cf4",
+   "kind": "text"
+  },
+  {
+   "path": "hp/LICENSE",
+   "size": 181,
+   "sha256": "cd5652f7a659d601dd74f967d35563a92475a29fdce4bf54fbefaf60fedc81de",
+   "kind": "licence"
+  },
+  {
+   "path": "hp/smartarray-p408i.bin",
+   "size": 62,
+   "sha256": "551bbd5648fdef4fed7abcb147834fcc6df291dccc490dca77e755cac6dfaece",
+   "kind": "text"
+  },
+  {
+   "path": "intel/LICENCE.ibt_firmware",
+   "size": 2040,
+   "sha256": "5181b0b51efc79d5acb2c9bb92042878fdbad97a92114d4ab5e32e2b5b52fce4",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "LICENSES/LICENCE.ibt_firmware"
+  },
+  {
+   "path": "intel/LICENSE",
+   "size": 2046,
+   "sha256": "16d5040c7cf851fc693b7542e20870935b99802533ea1bfd231c377a2305e5c5",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "LICENSES/LICENCE.iwlwifi_firmware"
+  },
+  {
+   "path": "intel/i225-ethernet.bin",
+   "size": 51,
+   "sha256": "11ed4078d62edeec60985a12868e27785b911e64f46f7a2181988e15abc646f7",
+   "kind": "text"
+  },
+  {
+   "path": "intel/ibt-0041-0041.ddc",
+   "size": 9,
+   "sha256": "fe272982577efdc289cfe3e8bedafca607c0b7d6c9df1aab1880e22ef930d077",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-0041-0041.sfi",
+   "size": 713524,
+   "sha256": "2e5f11ecc302e10dba51e9e07babef1b6d5c2a2359c695f1a23836552271d906",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0041-0041.sfi"
+  },
+  {
+   "path": "intel/ibt-0190-0291-iml.sfi",
+   "size": 57344,
+   "sha256": "26e8d157cc0a0839668cef25bc222c8c5d9d4f2915301dcb53cfe8105cd24858",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0190-0291-iml.sfi"
+  },
+  {
+   "path": "intel/ibt-0190-0291-usb.ddc",
+   "size": 4,
+   "sha256": "e0fb10fe29f60607d6507ced3f697492d9611f62c4765feaee59c4bd4101d3e7",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0093-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-0190-0291-usb.sfi",
+   "size": 864564,
+   "sha256": "9e08108633f2b55532226e90930c9be55e6c452df9af922bfc11a89af483f7b7",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0190-0291-usb.sfi"
+  },
+  {
+   "path": "intel/ibt-0291-0291.ddc",
+   "size": 4,
+   "sha256": "e0fb10fe29f60607d6507ced3f697492d9611f62c4765feaee59c4bd4101d3e7",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0093-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-0291-0291.sfi",
+   "size": 978976,
+   "sha256": "ab04144f4b05dbd7baa2e3b0def81b87e27652accc35193582468f570f606018",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0291-0291.sfi"
+  },
+  {
+   "path": "intel/ibt-1040-0041.ddc",
+   "size": 9,
+   "sha256": "fe272982577efdc289cfe3e8bedafca607c0b7d6c9df1aab1880e22ef930d077",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-1040-0041.sfi",
+   "size": 721052,
+   "sha256": "f14d059858623283f9e1bca3c9f5c5edc272cf538959d8f194327e3a9af5a75a",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.sfi"
+  },
+  {
+   "path": "intel/ibt-19-0-4.ddc",
+   "size": 9,
+   "sha256": "fe272982577efdc289cfe3e8bedafca607c0b7d6c9df1aab1880e22ef930d077",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-19-0-4.sfi",
+   "size": 801412,
+   "sha256": "2e6a2027b9eeb3aa94255f10752bb828077739104b8be6769c7500322edddfd6",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-19-0-4.sfi"
+  },
+  {
+   "path": "intel/ibt-20-1-3.ddc",
+   "size": 9,
+   "sha256": "fe272982577efdc289cfe3e8bedafca607c0b7d6c9df1aab1880e22ef930d077",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-20-1-3.sfi",
+   "size": 801016,
+   "sha256": "fd51628c307a1b03fbd7156f0d2a7f5af67b7202d4f358f5d4d807911982c3cc",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-20-0-3.sfi"
+  },
+  {
+   "path": "intel/ibt-20-1-4.ddc",
+   "size": 9,
+   "sha256": "fe272982577efdc289cfe3e8bedafca607c0b7d6c9df1aab1880e22ef930d077",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-0040-0041.ddc"
+  },
+  {
+   "path": "intel/ibt-20-1-4.sfi",
+   "size": 799640,
+   "sha256": "00e29ce24fc8f312309f9df0282345c8c1e6d0745245ed3a8dfe1de0a4b20289",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/ibt-20-1-4.sfi"
+  },
+  {
+   "path": "intel/iwlwifi-7265D-29.ucode",
+   "size": 1036772,
+   "sha256": "f6776a50107cba4f68362b5cf8455f5a0db6a4e8d1e34f4ede6f26803458e25e",
+   "kind": "upstream",
+   "commit": "11b7607b738eceacdf32505cb77b8151602bff9b",
+   "from": "iwlwifi-7265D-29.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-8265-36.ucode",
+   "size": 2436632,
+   "sha256": "d7d84c9b6a3b1976acb97a2bec7102e24a6b5d794110c0dcbd107ab5d9877e5f",
+   "kind": "upstream",
+   "commit": "56115b259807e0417f30ef84bc6d2093572e6901",
+   "from": "iwlwifi-8265-36.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-9260-th-b0-jf-b0-46.ucode",
+   "size": 1489652,
+   "sha256": "432828456433c7344a4729cc2dbdb5055f987f062839c85bb754556b4e3571f0",
+   "kind": "upstream",
+   "commit": "a91d0e7832eb20e051598d7ce0aa25ad57360bc1",
+   "from": "iwlwifi-9260-th-b0-jf-b0-46.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-Qu-b0-hr-b0-77.ucode",
+   "size": 1406576,
+   "sha256": "df005896aafdf5eb9c427033781890a58c7ab97a8dc1e1ea6b8df4eefc033a9d",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-Qu-b0-hr-b0-77.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-Qu-c0-hr-b0-77.ucode",
+   "size": 1406592,
+   "sha256": "a250e179666288396e19ff15c307edfe8f089341c8713a22b457b7304fc1a6fe",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-Qu-c0-hr-b0-77.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-QuZ-a0-hr-b0-77.ucode",
+   "size": 1406720,
+   "sha256": "39d79587dd035bc84172b6bcf6de81217560088b0ceb06304d5121ba56db8d83",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-QuZ-a0-hr-b0-77.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-bz-b0-fm-c0-92.ucode",
+   "size": 1926176,
+   "sha256": "820f9fb78e43b424befdc2d9253e2b56f9d2bb250d8a42217d9bb1d8b6d7957d",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-bz-b0-fm-c0-92.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-bz-b0-fm-c0.pnvm",
+   "size": 295356,
+   "sha256": "2da92f02418fbde8d8210eb582d9697faa222f8ee2da229e29b8a108ea5c4c5c",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-bz-b0-fm-c0.pnvm"
+  },
+  {
+   "path": "intel/iwlwifi-cc-a0-77.ucode",
+   "size": 1368100,
+   "sha256": "1866a58a1daee56b120362122d5f7548b443b53d33f2558a7e4407d58fd27dab",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-cc-a0-77.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-gl-c0-fm-c0-92.ucode",
+   "size": 1913128,
+   "sha256": "c7092f1f78676f9e9c2c4d12716401db2116b009c5d7c464e8387c5b1c645d6f",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-gl-c0-fm-c0.pnvm",
+   "size": 295036,
+   "sha256": "f481e3b0403ca43a0a444b01c04fa4d1582868afcb026b1e697905f0039ccfa3",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-gl-c0-fm-c0.pnvm"
+  },
+  {
+   "path": "intel/iwlwifi-ma-b0-gf-a0-86.ucode",
+   "size": 1695788,
+   "sha256": "78c4e48743bf4dba6f02bf257290fac6eafa634ea162ec00e02275d24c672d7a",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ma-b0-gf-a0-86.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-ma-b0-gf-a0.pnvm",
+   "size": 55072,
+   "sha256": "65ccc7ed05c0ecb3ea0374b607ecacfdc693df4e5cbf825a4c91f71ce8fa9b7b",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ma-b0-gf-a0.pnvm"
+  },
+  {
+   "path": "intel/iwlwifi-ma-b0-gf4-a0-86.ucode",
+   "size": 1670940,
+   "sha256": "cdd0d9db31343fdc772a099bd4f983ccf6cf03a72ae5bedc33fcfba63cea5c70",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ma-b0-gf4-a0-86.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-ma-b0-gf4-a0.pnvm",
+   "size": 27820,
+   "sha256": "ed9f78deb780a6c50aa0ac594558f3d3324cc57f38a31302c9d71ea853719fda",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ma-b0-gf4-a0.pnvm"
+  },
+  {
+   "path": "intel/iwlwifi-so-a0-gf-a0-86.ucode",
+   "size": 1679788,
+   "sha256": "cea0aaeb034aadb36cde1d7b6f2a0f38cb78209cbe81a40d973318f820ebdd0c",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-so-a0-gf-a0-86.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-so-a0-gf-a0.pnvm",
+   "size": 55152,
+   "sha256": "78abe08cf33bc209b96a887c7e3db8855a1d9650edacf849c4fa0d4596bcfac5",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-so-a0-gf-a0.pnvm"
+  },
+  {
+   "path": "intel/iwlwifi-so-a0-hr-b0-84.ucode",
+   "size": 1549088,
+   "sha256": "20ce23a3c723efddbd909a239b99f9c9451c1f4fbcbdb1568eca9057853aa110",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-so-a0-hr-b0-84.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-ty-a0-gf-a0-86.ucode",
+   "size": 1632464,
+   "sha256": "f100ae9c94503b877311e2aaf036d8c1fa21196db5924c8aaaf7d050f4ac8f25",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ty-a0-gf-a0-86.ucode"
+  },
+  {
+   "path": "intel/iwlwifi-ty-a0-gf-a0.pnvm",
+   "size": 55020,
+   "sha256": "9697e327f8171454b3c19b1ec9449753d5b934d4e91722f469616818a6d477b0",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "intel/iwlwifi/iwlwifi-ty-a0-gf-a0.pnvm"
+  },
+  {
+   "path": "intel/x710-ethernet.bin",
+   "size": 50,
+   "sha256": "5c91eed7bd29c1dabc911b10c854032c21722b2529a1041e11baad96f7da5fa5",
+   "kind": "text"
+  },
+  {
+   "path": "lenovo/LICENSE",
+   "size": 183,
+   "sha256": "9b0ce4a4edfba8d5026984cf814413032db90563654884b4ed185d2d276fc411",
+   "kind": "licence"
+  },
+  {
+   "path": "lenovo/thinkpad-x1-carbon.bin",
+   "size": 50,
+   "sha256": "3573f67c34e315af431fd63ffe1d0cb83e6ca33d723ddd924414f5918426218a",
+   "kind": "text"
+  },
+  {
+   "path": "marvell/LICENSE",
+   "size": 42,
+   "sha256": "b569642f8879a061f20272cda10d21cb4fcdd8257aa7172c58efb6743b2f7658",
+   "kind": "licence"
+  },
+  {
+   "path": "marvell/libertas_usb.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "marvell/pcie8997_wlan_v4.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "marvell/sd8787_uapsta.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "marvell/sd8897_uapsta.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "mediatek/LICENSE",
+   "size": 31,
+   "sha256": "66953cc5e78393eb4d85ee2b8a5b22ab5f223fd8ac34e5042b9ce2ed94f35d89",
+   "kind": "licence"
+  },
+  {
+   "path": "mediatek/mt7915e_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "mediatek/mt7921e_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "mediatek/mt7922_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "mellanox/LICENSE",
+   "size": 191,
+   "sha256": "47242b7bbcfe65624f5f02077797948bb2f21f911bc1091b9078a04265492375",
+   "kind": "licence"
+  },
+  {
+   "path": "mellanox/mlx5-connectx-6.bin",
+   "size": 68,
+   "sha256": "46751ab8bc8e2bf279239f1a20904b4e092b251c6bafd9161bd7fe0c5a57ca12",
+   "kind": "text"
+  },
+  {
+   "path": "mellanox/mlx5-connectx-7.bin",
+   "size": 68,
+   "sha256": "6260d361d8c0dbe94701c815badd023221a369a16a0247d49b4777eb70f27006",
+   "kind": "text"
+  },
+  {
+   "path": "micron/3400-nvme.bin",
+   "size": 35,
+   "sha256": "b502cd92943166c1dfe6187f12dc0f8f5628e0bad9a437972ddb973c4b0e3981",
+   "kind": "text"
+  },
+  {
+   "path": "micron/LICENSE",
+   "size": 186,
+   "sha256": "4c6ad252feccbc4e7dd7e36201576aec0d2ab63f16d56d6b6e60505a0e16e660",
+   "kind": "licence"
+  },
+  {
+   "path": "nvidia/LICENSE",
+   "size": 823,
+   "sha256": "1d4050a28459d515037726cf0e3376b5ad0e58c8f35a4a2cf1c8fbd2d4b151de",
+   "kind": "licence"
+  },
+  {
+   "path": "nvidia/nvidia_ad102_gsp.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_ad104_gsp.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_ga102_gsp.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_ga104_gsp.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_ga106_gsp.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_rtx4070_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_rtx4080_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/nvidia_rtx4090_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "nvidia/rtx-4080.bin",
+   "size": 49,
+   "sha256": "a305e4c8eb93b5a4747411f4b34cd77636c28ae9291f332580d72fdbaabe03cd",
+   "kind": "text"
+  },
+  {
+   "path": "nvidia/rtx-4090.bin",
+   "size": 49,
+   "sha256": "a5023e85dd51b5ba9c460f766df3cd5c6830925a32e97b5ca1f7a7b350627fde",
+   "kind": "text"
+  },
+  {
+   "path": "qualcomm/LICENSE",
+   "size": 818,
+   "sha256": "9b3ed13c15c4c53e81c1657c4a84ca9e66a1ca0bfc2c4bb134555df2996afa71",
+   "kind": "licence"
+  },
+  {
+   "path": "qualcomm/qca6174a-wifi.bin",
+   "size": 57,
+   "sha256": "ca35c2fe37c701a8d999a06e9e693e837c214972c96bf2081bf6ab7d5bb16d5f",
+   "kind": "text"
+  },
+  {
+   "path": "qualcomm/qca6390_wlan_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "qualcomm/qca6490_wlan_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "qualcomm/qca9880-wifi.bin",
+   "size": 60,
+   "sha256": "050214e83334629b487e847d95d889ecb3d021a19c30cab097b2b647380e96fa",
+   "kind": "text"
+  },
+  {
+   "path": "qualcomm/qcm2290_modem_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "qualcomm/qcs404_venus_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "qualcomm/qcs615_adsp_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "qualcomm/wcn6855_wlan_fw.bin",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "kind": "empty"
+  },
+  {
+   "path": "ralink/LICENSE",
+   "size": 177,
+   "sha256": "99d5477b33ccca7cd2e877ef93265c18076c0f73ec277f0c0cdddc7a214bbbb6",
+   "kind": "licence"
+  },
+  {
+   "path": "ralink/rt2870.bin",
+   "size": 37,
+   "sha256": "81b2a18ad5505bc39b9aa8c51c4dd4f33531442e7ac81438ffbd27f2e2dc46cf",
+   "kind": "text"
+  },
+  {
+   "path": "ralink/rt5390.bin",
+   "size": 33,
+   "sha256": "c3b49e18440582708a59954c931cec34241e1885263a532c72aac15b9e7a750e",
+   "kind": "text"
+  },
+  {
+   "path": "realtek/LICENSE",
+   "size": 908,
+   "sha256": "22657efa89cf615519ad5ac12c0a664e0db241146dddbb22846c8fe9e16ceb35",
+   "kind": "licence"
+  },
+  {
+   "path": "realtek/rtw8723d_fw.bin",
+   "size": 28884,
+   "sha256": "9c64e079815a333a3f7b731be7cc0be65206ebc883891659dc8ff5ed36a5e2f5",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "rtw88/rtw8723d_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8821c_fw.bin",
+   "size": 139472,
+   "sha256": "2ef409bc418549fcf294061dd0cae1fc22fd9da79b60524950b25de18732f3f0",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "rtw88/rtw8821c_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8822b_fw.bin",
+   "size": 150984,
+   "sha256": "378ff7b43ae7da18a0311175abc351a1758d25ce553b44f3c5694758efbea84c",
+   "kind": "upstream",
+   "commit": "338684a0c7760644031483311464c7cf5b3aac94",
+   "from": "rtw88/rtw8822b_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8822c_fw.bin",
+   "size": 202600,
+   "sha256": "3deecb31210986d98cdbfb000391e08d602a6eee4ffc883969faa2b907ab03ba",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "rtw88/rtw8822c_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8851b_fw.bin",
+   "size": 1162024,
+   "sha256": "f0980b436211f08682666777161db844f020c7c01f4d5864792f9ad8ee2ffd0a",
+   "kind": "upstream",
+   "commit": "02df6e4f03c08fe95c8967a69b86d2c1165400d6",
+   "from": "rtw89/rtw8851b_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8852a_fw.bin",
+   "size": 1423232,
+   "sha256": "c3dc625eefc631280e3e3359514a71ecb99c5c6a3bc768f127e8e00d8f26db85",
+   "kind": "upstream",
+   "commit": "7f866a1f1da1de427fe2e2875d2c380460080b2f",
+   "from": "rtw89/rtw8852a_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8852b_fw-1.bin",
+   "size": 1245944,
+   "sha256": "5b68415e3bfe72715d63a70703d4471b04b5475b8ff69cfdc8cdf48233cd5d3a",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "rtw89/rtw8852b_fw-1.bin"
+  },
+  {
+   "path": "realtek/rtw8852b_fw.bin",
+   "size": 1035232,
+   "sha256": "5b9c224ae014e0aeade8701412d820e213c8880e08615b3905dba89659f21baf",
+   "kind": "upstream",
+   "commit": "bf992df7a95b5e19bb8f8546eb4d7c53ab2598d0",
+   "from": "rtw89/rtw8852b_fw.bin"
+  },
+  {
+   "path": "realtek/rtw8852c_fw.bin",
+   "size": 1532736,
+   "sha256": "cd003bcc58207f8c289740fca22a3d09f58abb64ff1ce7979055ee9bb85115b9",
+   "kind": "upstream",
+   "commit": "b9c8e9f7056ba3bd0313208ac4d185b695a84f2d",
+   "from": "rtw89/rtw8852c_fw.bin"
+  },
+  {
+   "path": "samsung/LICENSE",
+   "size": 260,
+   "sha256": "4079b1125f9852f3697bd0578e4f15d5436843a8263e9ec897328278a4d5e05b",
+   "kind": "licence"
+  },
+  {
+   "path": "samsung/samsung-980-pro.bin",
+   "size": 40,
+   "sha256": "7153a38ac12faa909f1173fa6783135485f6efd5ac8059a718dfa49dfde13604",
+   "kind": "text"
+  },
+  {
+   "path": "samsung/samsung-990-evo.bin",
+   "size": 40,
+   "sha256": "c670e960ff4cb448aa0f3ea1eeb2d83dfbff53500c572414a6f33e5ea65760fa",
+   "kind": "text"
+  },
+  {
+   "path": "seagate/LICENSE",
+   "size": 188,
+   "sha256": "b721242077ce04ed86a0185ad223c772b34897942e000a7a5e53ca942edb3cf0",
+   "kind": "licence"
+  },
+  {
+   "path": "seagate/firecuda-530.bin",
+   "size": 49,
+   "sha256": "7419299072413607ad6eb1e9790078ce9b6963bc4013976fe43b71cee4466d57",
+   "kind": "text"
+  },
+  {
+   "path": "supermicro/LICENSE",
+   "size": 196,
+   "sha256": "eab22f25a7fee2f24f50f3f764ac23449b038888e94ba922830603e9cdac3e45",
+   "kind": "licence"
+  },
+  {
+   "path": "supermicro/x12dpi-nt6.bin",
+   "size": 56,
+   "sha256": "77721e0c3d92092228440c68f29533c55333c88cef49ad3e258a84de521de5cb",
+   "kind": "text"
+  },
+  {
+   "path": "tp-link/LICENSE",
+   "size": 203,
+   "sha256": "60f105cb0c7eb9cf44d35bedd1f2bb2b65e00c43a16e0c26f8ec3376cdd691ca",
+   "kind": "licence"
+  },
+  {
+   "path": "tp-link/archer-ax73.bin",
+   "size": 71,
+   "sha256": "4604816677e5d1fb936b6b436979b0e09f06749a640d4e1b86dd4ad48d164262",
+   "kind": "text"
+  },
+  {
+   "path": "via/LICENSE",
+   "size": 491,
+   "sha256": "c5c095e539010f70ce4fd5908f48c23b68efe0cad2a54172d3e1be5653d0a16a",
+   "kind": "licence"
+  },
+  {
+   "path": "via/via-chrome-9-hd.bin",
+   "size": 40,
+   "sha256": "bb5306b36802332f5eb9ed17ecc47f4a308bbd35cd24ed9dd4db3c442ac5a9f9",
+   "kind": "text"
+  },
+  {
+   "path": "vmware/LICENSE",
+   "size": 164,
+   "sha256": "a0aa11231cc64e7484dc302d083406eb6a65e4685f41b4f99b856e49d9a8b133",
+   "kind": "licence"
+  },
+  {
+   "path": "vmware/vmxnet3.bin",
+   "size": 57,
+   "sha256": "83bd8e921d964f68cd138c82b687f62f354d14a3f9809a2c36eb0d5b76f1b177",
+   "kind": "text"
+  },
+  {
+   "path": "western-digital/LICENSE",
+   "size": 204,
+   "sha256": "5cd88922348143626af4fa786925d5c5d21e0bb81af4c2a5abe1425a6f30656e",
+   "kind": "licence"
+  },
+  {
+   "path": "western-digital/wd-black-sn850x.bin",
+   "size": 44,
+   "sha256": "47522a7a06ef75d5399ce2d36ebaac1484ae82feff62ba68dea67fe3d8d7b7b0",
+   "kind": "text"
+  }
+ ]
+}
