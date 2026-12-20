@@ -30,7 +30,7 @@ and exited 0. The one capsule missing a bit is `toolkit`, which is exempt.
 `make nonos-mk-check-caps` and `make nonos-mk-static` run `check_cap_parity`
 before anything is built (`mk/40-run.mk:345-356`). The flake check `static-abi`
 runs it, `check_unenforced` and the next two tools in one list after
-`check_prebuilt` ([`tools/nix/checks.nix:271-282`](../../tools/nix/checks.nix#L271-L282 "staticChecks")). `cap_audit.py --strict` is
+`check_prebuilt` ([`tools/nix/checks.nix:297-308`](../../tools/nix/checks.nix#L297-L308 "staticChecks")). `cap_audit.py --strict` is
 one gate of `run-static-checks.sh` (`cap_audit_out`,
 [`nonos-ci/run-static-checks.sh:5147-5154`](../../nonos-ci/run-static-checks.sh#L5147-L5154 "cap_audit_out")), which the flake check `static-tree`
 runs.

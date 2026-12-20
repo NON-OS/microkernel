@@ -8,7 +8,7 @@ Both drivers link their firmware into the capsule with `include_bytes!`, so no f
 
 ## Tests on this commit
 
-The flake runs each proof crate with `cargo test --release`, overflow checks on, and then clippy with warnings denied ([`tools/nix/checks.nix:96-105`](../../../../tools/nix/checks.nix#L96-L105 "testArgs"), `testArgs`, `clippy`). On this commit:
+The flake runs each proof crate with `cargo test --release`, overflow checks on, and then clippy with warnings denied ([`tools/nix/checks.nix:112-121`](../../../../tools/nix/checks.nix#L112-L121 "testArgs"), `testArgs`, `clippy`). On this commit:
 
 | Check | Result | What it covers |
 |---|---|---|

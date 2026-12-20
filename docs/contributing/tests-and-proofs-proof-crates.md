@@ -15,14 +15,14 @@ shim that models the controller ([`userland/ps2_input_proofs/Cargo.toml:22`](../
 Its 38 tests pass at this commit.
 
 There are 107 crates under `userland/*_proofs`, counted as `proof_crates`
-([`verification/evidence/EVIDENCE.json:7255`](../../verification/evidence/EVIDENCE.json#L7255 "proof_crates")). The flake runs each one the same
+([`verification/evidence/EVIDENCE.json:7361`](../../verification/evidence/EVIDENCE.json#L7361 "proof_crates")). The flake runs each one the same
 way: one test thread through `RUST_TEST_THREADS`, a release build with overflow
-checks on, then clippy ([`tools/nix/checks.nix:85-94`](../../tools/nix/checks.nix#L85-L94 "lintNone")). Overflow checks stay on
+checks on, then clippy ([`tools/nix/checks.nix:101-110`](../../tools/nix/checks.nix#L101-L110 "lintNone")). Overflow checks stay on
 because capsules ship without them: on a device an overflow wraps quietly, and a
 proof built the same way would agree with the wrapped value and pass. The
 comment above the script names the case that taught this, a 1968 timestamp in
 `net.ntp` that wrapped the clock while its proof stayed green
-([`tools/nix/checks.nix:81-84`](../../tools/nix/checks.nix#L81-L84 "lintLib")).
+([`tools/nix/checks.nix:97-100`](../../tools/nix/checks.nix#L97-L100 "lintLib")).
 
 To run one crate the same way by hand:
 
@@ -47,9 +47,9 @@ test that skips fails the check instead of passing quietly (`needsTpm`,
    not ship.
 3. Regenerate `tools/nix/inputs.json` with `python3 tools/nix/inputs.py`. The
    `inputs` drift check runs it with `--check` and fails when a path dependency
-   or a `#[path]` was added without it ([`tools/nix/checks.nix:260-264`](../../tools/nix/checks.nix#L260-L264 "src")).
+   or a `#[path]` was added without it ([`tools/nix/checks.nix:286-290`](../../tools/nix/checks.nix#L286-L290 "src")).
 4. Make it pass clippy with `-D warnings` over all targets. `lintLib` and
-   `lintNone` take no new members ([`tools/nix/checks.nix:85-95`](../../tools/nix/checks.nix#L85-L95 "lintNone")).
+   `lintNone` take no new members ([`tools/nix/checks.nix:101-111`](../../tools/nix/checks.nix#L101-L111 "lintNone")).
 5. A new [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) ships
    with its proof crate;
    [Contributing](contributing-where-code-goes.md#where-code-goes) gives the

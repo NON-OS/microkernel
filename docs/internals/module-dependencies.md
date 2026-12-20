@@ -83,7 +83,7 @@ The timer reaches the scheduler through the `sched` shim, `interrupts` to `sched
 | ipc to crypto | 5 | [`src/ipc/nonos_inbox/take.rs:46`](../../src/ipc/nonos_inbox/take.rs#L46 "secure_zero") |
 | fs to crypto / security | 31 / 21 | [`src/fs/cryptoblock/sector_open.rs:26`](../../src/fs/cryptoblock/sector_open.rs#L26 "chacha20poly1305"), [`src/fs/ramfs_capsule/spawn.rs:27`](../../src/fs/ramfs_capsule/spawn.rs#L27 "IdCertVerifyError") |
 | elf to memory | 20 | [`src/elf/loader/core/map_image.rs:25`](../../src/elf/loader/core/map_image.rs#L25 "VirtAddr") |
-| userspace to elf | 4 | [`src/userspace/capsule_attack/reloc.rs:27`](../../src/userspace/capsule_attack/reloc.rs#L27 "load_elf_entry_into") |
+| userspace to elf | 4 | [`src/userspace/capsule_attack/reloc.rs:28`](../../src/userspace/capsule_attack/reloc.rs#L28 "load_elf_entry_into") |
 | process to smp | 67 | [`src/process/scheduler/dispatch/run_queue.rs:26`](../../src/process/scheduler/dispatch/run_queue.rs#L26 "lock_responsive") |
 | smp to interrupts | 3 | [`src/smp/ipi/operations/call.rs:25`](../../src/smp/ipi/operations/call.rs#L25 "disable_interrupts_guard") |
 | bus to drivers | 7 | [`src/bus/pci/config.rs:24`](../../src/bus/pci/config.rs#L24 "read32_unchecked") |

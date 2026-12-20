@@ -42,6 +42,6 @@ The code behind each section, at the commit in the footer.
   - The services `net.core` registers: `all` in [`userland/capsule_net_core/src/register.rs:44-49`](../../../userland/capsule_net_core/src/register.rs#L44-L49 "all").
   - What a lease sets: `handle_configured` in [`userland/capsule_net_core/src/iface/dhcp/handle_configured.rs:29-60`](../../../userland/capsule_net_core/src/iface/dhcp/handle_configured.rs#L29-L60 "handle_configured").
   - The three-second lookup: `TIMEOUT_MS` in [`userland/capsule_net_core/src/server/handlers/dns/lookups.rs:26`](../../../userland/capsule_net_core/src/server/handlers/dns/lookups.rs#L26 "TIMEOUT_MS").
-  - IPv4 only: the `smoltcp` features in [`userland/capsule_net_core/Cargo.toml:31-34`](../../../userland/capsule_net_core/Cargo.toml#L31-L34 "smoltcp").
+  - IPv4 only: the `smoltcp` features in [`userland/capsule_net_core/Cargo.toml:35-38`](../../../userland/capsule_net_core/Cargo.toml#L35-L38 "smoltcp").
   - Desktop images carry `net.core` and `net.sockets` through `microkernel-desktop-base` in `Cargo.toml:591-606`.
   - The no-address line: `offline_line` in [`userland/capsule_terminal/src/command/builtin/offline_gate.rs:43-57`](../../../userland/capsule_terminal/src/command/builtin/offline_gate.rs#L43-L57 "offline_line").

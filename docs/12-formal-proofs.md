@@ -49,7 +49,7 @@ declares no axiom and holds no `sorry`, and CI fails on either.
 
 The extracted `cap_table::is_allowed` is proved to return what the model
 allows, for every syscall, launcher flag and token with no expiry
-(`t.expires_at_ms = none`, as every process token has) ([`CapTableRefinement.lean:51`](../verification/extraction/lean/NonosExtraction/CapTableRefinement.lean#L51 "is_allowed_is_the_model")).
+(`t.expires_at_ms = none`, as every process token has) ([`verification/extraction/lean/NonosExtraction/CapTableRefinement.lean:52`](../verification/extraction/lean/NonosExtraction/CapTableRefinement.lean#L52 "is_allowed_is_the_model")).
 In the extracted tier a panic or an overflow is an error result the theorem
 must rule out. Over the capability core specification, not the code,
 noninterference holds for a separated set `D`: given `Sep`, `MapSep` and
