@@ -22,13 +22,12 @@
 
 use alloc::string::String;
 
-use nonos_dev::{bits_of, layout, tag_bits, WORDS};
+use nonos_dev::grant::{asked_said, asks, grantable};
+use nonos_dev::{layout, tag_bits};
 use nonos_libc::{mk_dev_grant_request, DEV_TAG_LEN};
 
 use crate::command::output::Output;
 use crate::term::state::State;
-
-/// The largest program a grant is asked for, as the kernel maps one.
 
 pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
     let Some((name, phrase)) = args.split_first().map(|(n, rest)| (*n, words(rest))) else {
@@ -44,9 +43,8 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         Ok(m) => m,
         Err(why) => return say(state, why.as_bytes()),
     };
-    let Some(unit) = bits_of(&phrase).filter(|u| manifest.optional & u == *u) else {
-        let asks: alloc::vec::Vec<&str> =
-            WORDS.iter().filter(|(_, b)| manifest.optional & b == *b).map(|(w, _)| *w).collect();
+    let Some(unit) = grantable(&manifest, &phrase) else {
+        let asks = asks(&manifest);
         // A manifest with no `may ask for` line leaves nothing to grant: say
         // so, rather than end the line on an empty list.
         let line = if asks.is_empty() {
@@ -91,22 +89,12 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
             )
         }
     };
-    match mk_dev_grant_request(&elf, &tag, tag_bits(&manifest), unit) {
-        0 => say(state, b"nonos dev grant: the console shows a code; type nonos dev confirm CODE"),
-        -1 => say(
-            state,
-            b"nonos dev grant: the tag is not this machine's on this build; build it again",
-        ),
-        -16 => say(
-            state,
-            b"nonos dev grant: another grant waits at the console, or a wrong code was typed; wait, then ask again",
-        ),
-        -13 => say(
-            state,
-            b"nonos dev grant: too many codes went unconfirmed since this machine started; restart it to ask again",
-        ),
-        e => say(state, alloc::format!("nonos dev grant: refused ({e})").as_bytes()),
-    }
+    let rc = mk_dev_grant_request(&elf, &tag, tag_bits(&manifest), unit);
+    let line = match asked_said(rc) {
+        Some(why) => alloc::format!("nonos dev grant: {why}"),
+        None => alloc::format!("nonos dev grant: refused ({rc})"),
+    };
+    say(state, line.as_bytes())
 }
 
 /// The words after the name, as one phrase.

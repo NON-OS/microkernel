@@ -18,7 +18,7 @@
 //! grants what `nonos dev grant` asked (grant.rs). A code that is not the
 //! one shown grants nothing, and the kernel logs it.
 
-use nonos_dev::{word_of, WORDS};
+use nonos_dev::grant::{confirm_refused, granted};
 use nonos_libc::mk_dev_grant_confirm;
 
 use super::grant::say;
@@ -34,16 +34,10 @@ pub(super) fn confirm(state: &mut State, args: &[&[u8]]) -> bool {
     };
     let got = mk_dev_grant_confirm(code);
     if got < 0 {
-        return say(
-            state,
-            b"nonos dev confirm: not the code the console showed; nothing was granted",
-        );
+        let line = alloc::format!("nonos dev confirm: {}", confirm_refused(got));
+        return say(state, line.as_bytes());
     }
-    let held: alloc::vec::Vec<&str> = WORDS
-        .iter()
-        .filter(|(_, b)| got as u64 & b == *b)
-        .filter_map(|(_, b)| word_of(*b))
-        .collect();
+    let held = granted(got as u64);
     say(
         state,
         alloc::format!("nonos dev confirm: granted; the app may now {}", held.join(", "))
