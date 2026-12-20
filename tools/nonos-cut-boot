@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+"""Cut the power under the data volume of an installed disk, booted, and
+check the boot after each cut.
+
+    tools/nonos-cut-boot [--cuts 20] [--seed 1] [--image IMG] [--out DIR]
+                         [--reinstall] [--timeout 1200]
+
+It makes the installed disk from the records image as tools/nonos-records
+--installed does, or keeps the one an earlier run made, and boots it once
+uncut to time the probe of capsule_records. Each cut then boots the disk,
+waits a random time into the stream and read of the 256 MiB probe file,
+and ends QEMU with SIGKILL; the boot after it must open the volume, stream
+and read the file again, and finish (nonos_cut_boot/judge.py). DIR/cuts.json
+holds every cut, the commit, the image and disk sha256, the seed, the host
+CPU and the accelerator. Exit 1 when a boot after a cut did not find the
+volume whole."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_cut_boot import cut  # noqa: E402
+from nonos_records import host, installed  # noqa: E402
+
+# Where `make dev-image PROFILE=records` leaves the records image.
+IMAGE = "target/dev/tree/target/release/records-dev/nonos.img"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--cuts", type=int, default=20)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--image", default=IMAGE)
+    ap.add_argument("--out", default="target/cut-boot")
+    ap.add_argument("--reinstall", action="store_true", help="make the installed disk new")
+    ap.add_argument("--timeout", type=int, default=1200, help="seconds a boot may take to say done")
+    a = ap.parse_args(argv)
+    image = (ROOT / a.image).resolve()
+    if not image.is_file():
+        sys.exit(f"nonos-cut-boot: no records image at {image}: make dev-image PROFILE=records")
+    out = ROOT / a.out
+    out.mkdir(parents=True, exist_ok=True)
+    said = installed.made(image, out, a.timeout, a.reinstall)
+    if said is not None and not said["done"]:
+        sys.exit(f"nonos-cut-boot: the install did not finish: {said['line']}")
+    disk_before = host.sha256(installed.DISK)
+    why, write_s = cut.uncut(out, a.timeout)
+    if why is not None or write_s is None:
+        sys.exit(f"nonos-cut-boot: the uncut boot failed: {why or 'no storage_seq_write rate'}")
+    span = cut.window(write_s)
+    cuts = cut.run(a.cuts, out, a.timeout, a.seed, span)
+    failed = [c for c in cuts if c["why_not_whole"]]
+    result = {
+        "commit": host.commit(ROOT), "host_cpu": host.cpu_model(), "accel": host.accel(),
+        "command": ["tools/nonos-cut-boot", *(sys.argv[1:] if argv is None else argv)],
+        "image": {"path": str(image), "sha256": host.sha256(image)},
+        "disk_sha256_before": disk_before, "install": said, "seed": a.seed,
+        "write_seconds": write_s, "span_seconds": span, "cuts": cuts, "failed": len(failed),
+    }
+    (out / "cuts.json").write_text(json.dumps(result, indent=1) + "\n")
+    for c in failed:
+        print(f"nonos-cut-boot: cut {c['cut']} at {c['seconds_after_network_figure']} s: "
+              f"{c['why_not_whole']}", flush=True)
+    print(f"nonos-cut-boot: {len(cuts) - len(failed)} of {len(cuts)} cuts left the volume "
+          f"whole; {out / 'cuts.json'}", flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
