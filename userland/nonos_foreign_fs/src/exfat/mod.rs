@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! exFAT, read: the boot region with its checksum, the allocation table,
-//! the entry sets of a directory with theirs, and file bytes, contiguous or
-//! chained. Writing is not here.
+//! exFAT: the boot region with its checksum, the allocation table, the
+//! entry sets of a directory with theirs, and file bytes, contiguous or
+//! chained, read and written.
 
 mod boot;
 mod chain;
@@ -25,6 +25,7 @@ mod entry;
 mod path;
 mod sum;
 mod volume;
+mod write;
 
 pub use boot::Geometry;
 pub use entry::Entry;

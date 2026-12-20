@@ -65,6 +65,15 @@ volume to about 85 KiB.
   keeping a prefix of the writes or a random part of those after the last
   flush. Each cut mounts, checks clean but for clusters no entry names, and
   holds the file as it was or as written.
+- `tests/exfat_write.rs` and `tests/exfat_write_cut.rs`: the same writes
+  and cuts on the exFAT image, checked by `tests/common/exfat_check.rs`
+  (every cluster a stream holds marked in the bitmap, none in two
+  streams). The same writes passed fsck.exfat (exfatprogs 1.2.2) and read
+  back through exfat-fuse 1.4 on 2026-12-20. Each set is written whole,
+  since a set written slot by slot could be cut in half.
+- `tests/exfat_write_sector.rs`: 150 names of 3 to 16 slots written and
+  some removed; every live set lies inside one sector. The image passed
+  fsck.exfat (exfatprogs 1.2.2) on 2026-12-20.
 - `tests/fat_damage.rs`: a looping chain, impossible boot sectors and a
   drive shorter than its volume are each refused by name. 2,100 images
   with bytes flipped at random over the boot sector, tables and
