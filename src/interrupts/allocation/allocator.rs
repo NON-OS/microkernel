@@ -14,26 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Dynamic interrupt vector allocation: `allocate_vector` takes the first
-//! free vector above the reserved range, `free_vector` returns one, and
-//! `is_vector_available` tests a vector, all against `REGISTRY`.
+//! Dynamic interrupt vector release: `free_vector` returns a vector to
+//! `REGISTRY`.
 
 use super::registry::REGISTRY;
 use super::types::RESERVED_VECTORS_END;
-
-pub fn allocate_vector() -> Option<u8> {
-    let mut registry = REGISTRY.write();
-
-    for vector in RESERVED_VECTORS_END..=255 {
-        let idx = vector as usize;
-        if !registry.reserved[idx] && registry.handlers[idx].is_none() {
-            registry.reserved[idx] = true;
-            return Some(vector);
-        }
-    }
-
-    None
-}
 
 pub fn free_vector(vector: u8) -> Result<(), &'static str> {
     if vector < RESERVED_VECTORS_END {
@@ -51,15 +36,4 @@ pub fn free_vector(vector: u8) -> Result<(), &'static str> {
     registry.handlers[idx] = None;
 
     Ok(())
-}
-
-pub fn is_vector_available(vector: u8) -> bool {
-    if vector < RESERVED_VECTORS_END {
-        return false;
-    }
-
-    let registry = REGISTRY.read();
-    let idx = vector as usize;
-
-    !registry.reserved[idx] && registry.handlers[idx].is_none()
 }

@@ -16,7 +16,7 @@
 
 //! IDT bring-up: `init` builds the exception and IRQ gates, remaps the PIC
 //! and loads the table once with interrupts off; a racing caller waits and
-//! gets `AlreadyInitialized`. Also holds `load_idt` and the AP load path.
+//! gets `AlreadyInitialized`. Also holds `load_idt`.
 
 use core::arch::asm;
 use core::ptr::addr_of_mut;
@@ -73,10 +73,6 @@ unsafe fn load_idt() {
 
 // AP-side load against the IDT prepared by the BSP. Caller must ensure
 // `init()` ran on the BSP before any AP reaches this point.
-pub unsafe fn load_on_ap() {
-    // SAFETY: the contract of the caller above: init ran on the BSP.
-    unsafe { load_idt() }
-}
 
 #[inline]
 pub fn is_initialized() -> bool {

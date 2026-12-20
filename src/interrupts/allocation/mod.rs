@@ -15,17 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Interrupt vector allocation: the vector `REGISTRY`, its `init`, vector
-//! allocate and free, handler registration, and the handler types and
-//! fixed vector numbers.
+//! release, and the handler types and fixed vector numbers.
 
 mod allocator;
-mod handlers;
 mod init;
 mod registry;
 mod types;
 
-pub use allocator::{allocate_vector, free_vector, is_vector_available};
-pub use handlers::{get_handler, register_handler, unregister_handler};
+pub use allocator::free_vector;
+
 pub use init::init;
 pub use registry::REGISTRY;
 pub use types::{

@@ -44,10 +44,6 @@ impl ExceptionContext {
     pub fn is_user_mode(&self) -> bool {
         (self.code_segment & 0x3) == 3
     }
-
-    pub fn is_kernel_mode(&self) -> bool {
-        (self.code_segment & 0x3) == 0
-    }
 }
 
 #[derive(Debug, Clone, Copy)]

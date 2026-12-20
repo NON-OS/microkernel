@@ -29,5 +29,5 @@ pub use commands::{
 };
 pub use eoi::send_eoi;
 pub use init::init;
-pub use mask::{get_mask, mask_all, mask_irq, set_mask, unmask_all, unmask_irq};
+pub use mask::set_mask;
 pub use ports::{MASTER_COMMAND, MASTER_DATA, SLAVE_COMMAND, SLAVE_DATA};
