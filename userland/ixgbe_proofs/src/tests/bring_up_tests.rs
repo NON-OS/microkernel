@@ -27,6 +27,7 @@ use crate::bring::finish;
 use crate::facts::mac::*;
 use crate::facts::regs::*;
 use crate::link::LinkState;
+use crate::sizes::ring::RX_DESC_COUNT;
 
 use super::memory::Memory;
 use super::model::{live, window};
@@ -60,7 +61,7 @@ fn the_part_comes_up_under_the_drawn_address_and_says_so() {
     assert_ne!(bar.wrote32(REG_RXDCTL) & (1 << 25), 0);
     assert_ne!(bar.wrote32(REG_RXCTRL) & RXCTRL_RXEN, 0, "receiver on");
     assert_eq!(bar.wrote32(REG_SECRXCTRL) & SECRXCTRL_RX_DIS, 0, "security path let go");
-    assert_eq!(bar.wrote32(REG_RDT), 31);
+    assert_eq!(bar.wrote32(REG_RDT), RX_DESC_COUNT as u32 - 1);
     assert_eq!(d.link, Some(LinkState { up: true, mbps: 10_000 }));
     let want = "ixgbe: up 10fb link=up\n".to_string();
     assert_eq!(said().last(), Some(&want));

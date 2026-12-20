@@ -26,7 +26,7 @@
 use crate::bring::rings::rx::program;
 use crate::facts::regs::*;
 use crate::queue::layout::RxDesc;
-use crate::sizes::ring::{RX_BUFFER_LEN, RX_DESC_COUNT};
+use crate::sizes::ring::{RX_BUFFER_LEN, RX_DESC_COUNT, RX_RING_BYTES};
 
 use super::memory::{Memory, RX_BUF_PHYS};
 use super::model::{regs, window};
@@ -43,7 +43,7 @@ fn queue_zero_is_programmed_for_one_advanced_buffer_then_filled() {
     assert_eq!(program(&regs(&bar), &mem.rx_ring(), RING), Ok(()));
     assert_eq!(bar.wrote32(0x1000), 0x0000_8000, "RDBAL");
     assert_eq!(bar.wrote32(0x1004), 0x0000_0002, "RDBAH");
-    assert_eq!(bar.wrote32(0x1008), 512, "RDLEN");
+    assert_eq!(bar.wrote32(0x1008), RX_RING_BYTES as u32, "RDLEN");
     assert_eq!(bar.wrote32(REG_RDH), 0);
     let srrctl = bar.wrote32(0x2100);
     assert_eq!(srrctl & 0x1F, 2, "BSIZEPKT 2 KiB");
