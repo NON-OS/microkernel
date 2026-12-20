@@ -53,7 +53,7 @@ RIPGREP_SHA256 = "a30750b6d0743bfdd2656ebbaf4555aa278c43144b84bc389bcbfa399485ec
 RIPGREP_LOCK = f"tools/nix/locks/ripgrep-{RIPGREP_VERSION}.Cargo.lock"
 # The tarball vendor.py writes of `cargo vendor --locked --versioned-dirs`
 # for that crate and lock (names sorted, times, owners and modes fixed).
-VENDOR_SHA256 = "56e75ecd36501f284a3d782920eb3fd8d65ec01246fc54c320381169d2648b76"
+VENDOR_SHA256 = "a33ea815c3f06aab7b3cc441c4145d9a3f480b242a0592eb8fe956d34f8dcd5f"
 VENDOR_TARBALL = f"ripgrep-{RIPGREP_VERSION}-vendor.tar.gz"
 
 
