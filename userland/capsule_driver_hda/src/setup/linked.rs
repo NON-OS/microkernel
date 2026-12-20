@@ -23,6 +23,7 @@ use crate::constants::STREAM_TAG;
 use crate::controller::codec::{plan::Plan, widget::Codec};
 use crate::controller::verb::Link;
 use crate::controller::{CodecProbe, ControllerInfo, StreamDescriptor, MAX_CODECS};
+use crate::discover::Found;
 use crate::handles::BrokerHandles;
 use crate::protocol::OutputStatus;
 use crate::regs::Regs;
@@ -31,10 +32,13 @@ use crate::regs::Regs;
 /// what an attempt carries into `play`, and from there into the `Driver`.
 pub(super) struct Linked {
     pub handles: BrokerHandles,
+    pub dev: Found,
     pub epoch: u64,
     pub regs: Regs,
     pub info: ControllerInfo,
     pub link: Link,
+    pub corb: DmaMapOut,
+    pub rirb: DmaMapOut,
     pub codec_mask: u16,
     pub codecs: [CodecProbe; MAX_CODECS],
 }
@@ -56,8 +60,11 @@ impl Linked {
     pub(super) fn into_driver(self, r: Ready) -> Driver {
         Driver {
             handles: self.handles,
+            dev: self.dev,
             regs: self.regs,
             link: self.link,
+            corb: self.corb,
+            rirb: self.rirb,
             codec_mask: self.codec_mask,
             codecs: self.codecs,
             codec: r.codec,

@@ -16,14 +16,16 @@
 
 //! A codec that answers nothing while jack events keep arriving. Each event
 //! reads the jack at once, back-off or not, so the codec is lost within a
-//! second; after that no event reads it again, and the line saying it was
-//! lost is logged once however many passes the serving loop makes.
+//! second. Each time it is lost the poll asks for a controller reset and
+//! reads it again from the start, RESETS_MAX times; after that no event
+//! reads it again, and the line saying it was lost is logged once however
+//! many passes the serving loop makes.
 
 use std::time::{Duration, Instant};
 
 use nonos_libc::logged;
 
-use super::jack_poll::JackPoll;
+use super::jack_poll::{JackPoll, RESETS_MAX};
 use super::jack_schedule::MAX_FAILS;
 use super::serving::{playing, Playing};
 use crate::constants::{RIRBWP, RIRB_EX_UNSOL};
@@ -57,5 +59,6 @@ fn a_codec_lost_under_a_stream_of_jack_events_is_logged_once_and_not_read_again(
     }
     assert_eq!(lost(), 1, "lines logged saying the codec was lost");
     let reads = p.b.sim.sent().len() - asked;
-    assert_eq!(reads, MAX_FAILS as usize, "the jack was read {reads} times");
+    let want = MAX_FAILS as usize * (RESETS_MAX as usize + 1);
+    assert_eq!(reads, want, "the jack was read {reads} times");
 }

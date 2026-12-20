@@ -30,9 +30,11 @@ mod place;
 mod play;
 mod ring;
 mod sequence;
+mod sleep;
 mod take;
 
 pub use driver::{Driver, Started};
 pub use fail::mark_setup_fail;
 pub(crate) use mark::Line;
 pub use sequence::{machine_verdict, run};
+pub use sleep::{resume, suspend};

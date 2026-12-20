@@ -21,14 +21,20 @@ use crate::controller::codec::plan::Plan;
 use crate::controller::codec::widget::Codec;
 use crate::controller::verb::Link;
 use crate::controller::{CodecProbe, MAX_CODECS};
+use crate::discover::Found;
 use crate::handles::BrokerHandles;
 use crate::protocol::OutputStatus;
 use crate::regs::Regs;
 
 pub struct Driver {
     pub handles: BrokerHandles,
+    /// The controller as discovery found it, for the quirks a reset needs.
+    pub dev: Found,
     pub regs: Regs,
     pub link: Link,
+    /// The verb rings, named to the controller again after every reset.
+    pub corb: DmaMapOut,
+    pub rirb: DmaMapOut,
     /// STATESTS as the reset left it; the register is cleared after reading.
     pub codec_mask: u16,
     pub codecs: [CodecProbe; MAX_CODECS],

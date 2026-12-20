@@ -51,7 +51,9 @@ pub fn run(mut driver: Driver) -> ! {
     let mut jack = JackPoll::new();
     let _service_name = SERVICE_NAME;
     loop {
-        jack.poll(&mut driver);
+        if jack.poll(&mut driver) {
+            super::codec_reset::codec_reset(&mut driver, &mut st);
+        }
         #[cfg(feature = "nonos-driver-hda-smoketest")]
         if st.running {
             super::selftest::feed_idle(&mut st.q);

@@ -27,7 +27,7 @@ impl BrokerHandles {
     /// change.rs) and could not clear it. Nothing is written when the
     /// register cannot be read; the release that follows clears it again,
     /// before any grant is torn down.
-    pub(super) fn bus_master_off(&self) {
+    pub(crate) fn bus_master_off(&self) {
         let (dev, epoch) = (self.device_id, self.claim_epoch);
         if mk_pci_config_read(dev, epoch, MK_PCI_CFG_COMMAND, 2) >= 0 {
             let bit = MK_PCI_CMD_BUS_MASTER;
