@@ -52,7 +52,9 @@ def lines_at(root, rev, path):
 
 
 def changed(root, base):
-    out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD", "--", "src"],
+    # --no-renames: a moved file is a deletion at its old path and an
+    # addition at its new one, so both sides of the move are counted.
+    out = subprocess.run(["git", "diff", "--no-renames", "--name-only", f"{base}...HEAD", "--", "src"],
                          cwd=root, capture_output=True, text=True, check=True).stdout
     return [p for p in out.split() if p.endswith(".rs")]
 
