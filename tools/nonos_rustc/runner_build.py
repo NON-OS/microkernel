@@ -2,8 +2,8 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """rustc-test (userland/nonos_rustc/drive/runner.rs) built on the build
-machine for test_runner.py and test_runner_ends.py: runner.rs and counts.rs
-mounted in a crate with two steps of its own, a pack of one file and a
+machine for test_runner.py and test_runner_ends.py: runner.rs, counts.rs and
+tree.rs mounted in a crate with two steps of its own, a pack of one file and a
 Config in place of steps.rs, pack.rs and config.rs. A FAKE_ variable asks
 for one thing: UNPACK fails the unpack, CONFIG fails the Config, FAIL fails
 step two, MOVE moves the run away during step two, LINK links out/link to a
@@ -20,6 +20,8 @@ CRATE = """#[path = "DRIVE/runner.rs"]
 mod runner;
 #[path = "DRIVE/counts.rs"]
 mod counts;
+#[path = "DRIVE/tree.rs"]
+mod tree;
 fn fake(name: &str) -> Option<std::ffi::OsString> { std::env::var_os(format!("FAKE_{name}")) }
 mod config {
     pub struct Config;
