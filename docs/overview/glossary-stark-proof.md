@@ -25,7 +25,7 @@ The round in which a CPU that changed a page table makes every other CPU that
 may cache the old translation drop it and answer. A round still unanswered after
 50 ms is sent again as an NMI, and after 2000 ms the machine stops. Explained in
 [Scheduler and
-SMP](../kernel/scheduler-and-smp.md#shootdowns-and-stopping-the-other-cpus).
+SMP](../kernel/scheduler-and-smp-scheduling.md#shootdowns-and-stopping-the-other-cpus).
 Code: `src/memory/paging/manager/shootdown/request.rs`,
 `src/memory/paging/manager/shootdown/slow.rs`.
 
@@ -101,6 +101,6 @@ kernel panic wipes only the kernel heap before it powers off. Apart from the RAM
 log it does not reach kernel statics outside the heap, the data volume key among
 them, or a live stick in-memory volume. The desktop Power Off and the
 installers' restart run it, through the power capsule. Explained in [Device secrets and
-keys](../security/device-secrets-and-keys.md#wiped-at-shutdown-and-reboot).
+keys](../security/device-secrets-and-keys-storage.md#wiped-at-shutdown-and-reboot).
 Code: `src/security/zerostate/terminate.rs`,
 `src/security/hardening/memory_sanitization/shutdown_wipe.rs`.

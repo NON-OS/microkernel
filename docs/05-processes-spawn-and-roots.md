@@ -46,7 +46,7 @@ The vendor root is 32 bytes kept whole in `.rodata`
 The table holds at most 16 roots
 ([`release_rule.rs:29`](../src/security/dev_roots/release_rule.rs#L29 "MAX_ROOTS")),
 at most 12 of them release roots. A root is enrolled after a kernel code is
-typed back ([section 4.3](04-capabilities-and-consent.md#43-consent)), or by
+typed back ([section 4.3](04-capabilities-and-consent-limits.md#43-consent)), or by
 setup with `EnrolDevRoot`. The local root comes back on later boots from a
 setup token, and release roots from a sealed list.
 

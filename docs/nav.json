@@ -115,6 +115,7 @@
         "02-boot-and-attestation.md",
         "03-memory-and-wx.md",
         "04-capabilities-and-consent.md",
+        "04-capabilities-and-consent-limits.md",
         "05-processes-spawn-and-roots.md",
         "06-ipc.md",
         "07-hardware-broker-and-drivers.md",

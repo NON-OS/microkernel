@@ -28,7 +28,7 @@ Boot, loader or kernel change gives another. The data volume key and the key
 that seals saved Wi-Fi networks are machine keys; a capsule holding Crypto asks
 for one with `CryptoMachineKey`, under any label except those of the kernel itself, which
 start with a zero byte. Explained in [Device secrets and
-keys](../security/device-secrets-and-keys.md#the-machine-key). Code:
+keys](../security/device-secrets-and-keys-sealing.md#the-machine-key). Code:
 `src/security/tpm/machine_key/mod.rs`, `src/security/tpm/machine_key/pcrs.rs`,
 `src/security/tpm/machine_key/kernel_label.rs`.
 
@@ -56,7 +56,7 @@ Direct. Explained in [Privacy networks](../using/privacy-network.md). Code:
 
 ## Package store
 
-<a id="store"></a>The region of a NONOS disk from sector 256 up to the disk plan at sector 245,760, headed by the magic `NONOSTR1`. The seal fills it with what `tools/nix/store.json` declares, the Linux userland, demo capsules, sample films and wallpapers among them; on a boot that keeps data, the file store adds each file a program asks it to keep, the answers of setup and kept settings among them. It is written unencrypted, and a Linux package install is not added to it but held in memory until restart. Explained in [Storage drivers](../drivers/storage/README.md#the-disk-layout). Code: `userland/nonos_disk_map/src/places.rs`, `userland/capsule_vfs/src/server/handlers/store_persist.rs`, [`userland/capsule_linux/src/linux/install/place/mod.rs`](../../userland/capsule_linux/src/linux/install/place/mod.rs).
+<a id="store"></a>The region of a NONOS disk from sector 256 up to the disk plan at sector 245,760, headed by the magic `NONOSTR1`. The seal fills it with what `tools/nix/store.json` declares, the Linux userland, demo capsules, sample films and wallpapers among them; on a boot that keeps data, the file store adds each file a program asks it to keep, the answers of setup and kept settings among them. It is written unencrypted, and a Linux package install is not added to it but held in memory until restart. Explained in [Storage drivers](../drivers/storage/README-disks.md#the-disk-layout). Code: `userland/nonos_disk_map/src/places.rs`, `userland/capsule_vfs/src/server/handlers/store_persist.rs`, [`userland/capsule_linux/src/linux/install/place/mod.rs`](../../userland/capsule_linux/src/linux/install/place/mod.rs).
 
 ## PCR
 

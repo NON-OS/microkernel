@@ -35,14 +35,14 @@ each running capsule measurement and the authority whose tree proved it, which
 a holder of `AttestRead` can read. The Proofs screen of About marks each part with a
 tick when it holds, a cross when it is broken and a dash when it could not be
 read, and never draws an unread part as a pass. Explained in [STARK
-attestation](../security/stark-attestation.md#who-checks-them). Code:
+attestation](../security/stark-attestation-checks.md#who-checks-them). Code:
 `src/security/attest_registry/mod.rs`,
 [`userland/capsule_about/src/about/data/proofs/session/mod.rs`](../../userland/capsule_about/src/about/data/proofs/session/mod.rs),
 `userland/capsule_about/src/about/ui/screens/verify_mark.rs`.
 
 ## Attestation trailer
 
-<a id="trailer"></a>The proof a capsule, the kernel or the loader carries that its measurement fills a slot of an enrolled tree: a Merkle path and a STARK proof of the same slot, in a v4 container with the magic `NATTV4`. For a capsule the measurement is the BLAKE3 hash of its ELF, bound to its manifest required capabilities, and an empty or refused trailer ends the spawn with `AttestationRejected`. The seal writes one for every capsule, the kernel and the loader; a development image trailers carry the path alone. Explained in [STARK attestation](../security/stark-attestation.md#the-trailer). Code: `nonos-attest-path/src/v4/layout.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`.
+<a id="trailer"></a>The proof a capsule, the kernel or the loader carries that its measurement fills a slot of an enrolled tree: a Merkle path and a STARK proof of the same slot, in a v4 container with the magic `NATTV4`. For a capsule the measurement is the BLAKE3 hash of its ELF, bound to its manifest required capabilities, and an empty or refused trailer ends the spawn with `AttestationRejected`. The seal writes one for every capsule, the kernel and the loader; a development image trailers carry the path alone. Explained in [STARK attestation](../security/stark-attestation-trailers.md#the-trailer). Code: `nonos-attest-path/src/v4/layout.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs`.
 
 ## Baseline
 
