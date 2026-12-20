@@ -50,8 +50,10 @@ pub(crate) fn ct_eq_32(a: &[u8; 32], b: &[u8; 32]) -> bool {
 pub(crate) fn fe_cmov(a: &Fe, b: &Fe, mask: u8) -> Fe {
     let mut r = [0i32; 10];
     let m = if mask == 0xFF { !0i32 } else { 0i32 };
-    for (out, (x, y)) in r.iter_mut().zip(a.0.iter().zip(b.0.iter())) {
-        *out = (x & !m) | (y & m);
+    let mut i = 0;
+    while i < 10 {
+        r[i] = (a.0[i] & !m) | (b.0[i] & m);
+        i += 1;
     }
     Fe(r)
 }
