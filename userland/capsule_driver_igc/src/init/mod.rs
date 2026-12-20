@@ -23,15 +23,15 @@ mod finish;
 pub mod link;
 pub mod mac_filter;
 pub mod phy;
-mod recover;
 pub mod reset;
 mod run;
 pub mod rx_queue;
 pub mod stand_down;
 mod start;
 mod station_address;
+mod suspend;
 pub mod tx_queue;
 pub mod wait;
 
 pub use finish::finish;
-pub use recover::recover;
+pub use suspend::{resume, suspend};

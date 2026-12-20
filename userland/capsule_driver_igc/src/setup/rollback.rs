@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Giving the device back, from any attempt that took DMA frames: both
-//! queues and engines stood down, the master stop waited for and the part
-//! reset, then Bus Master turned off, then the device released. The release
-//! frees every grant tied to the device after the broker has read Bus Master
-//! back off, so no frame is unmapped here: a queue left running could write
-//! into ring memory the broker hands to someone else.
+//! Giving the device back, from any attempt that took DMA frames: the part
+//! suspended (both queues and engines stood down, the master stop waited
+//! for and the part reset, then Bus Master turned off), then the device
+//! released. The release frees every grant tied to the device after the
+//! broker has read Bus Master back off, so no frame is unmapped here: a
+//! queue left running could write into ring memory the broker hands to
+//! someone else.
 
 use nonos_libc::{mk_device_release, MmioMapOut};
 
-use super::pci::command;
-use crate::init::{reset, stand_down};
+use crate::init::suspend;
 use crate::regs::Regs;
 
 pub fn after(device_id: u64, epoch: u64, mmio: &MmioMapOut) {
@@ -35,8 +35,6 @@ pub fn after(device_id: u64, epoch: u64, mmio: &MmioMapOut) {
 /// (that is the hang the master stop exists for), but still goes back with
 /// Bus Master off, and the broker's own stop runs before any frame is freed.
 pub fn release(device_id: u64, epoch: u64, regs: &Regs) {
-    stand_down::run(regs);
-    let _ = reset::run(regs);
-    let _ = command(device_id, epoch, false);
+    let _ = suspend(regs, device_id, epoch);
     let _ = mk_device_release(device_id);
 }

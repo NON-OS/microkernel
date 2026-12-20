@@ -56,6 +56,7 @@ mod rx_handler_tests;
 mod rx_queue_tests;
 mod rx_wb_tests;
 mod semaphore_tests;
+mod suspend_tests;
 mod swfw_tests;
 mod timeout_text_tests;
 mod tx_encode_tests;
