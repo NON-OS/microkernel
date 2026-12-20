@@ -94,7 +94,7 @@ or choose them in the Linux tab of the Marketplace. *host-tested* (the listing a
 
 - **Live, the default.** A home lasts until the machine powers off. Then the chat history and the keys are gone, for good.
 - **Kept.** On a machine installed to disk, with keeping chosen at setup, a home is kept across reboots, sealed under this machine key (kept homes). *design*: kept homes are not in yet.
-- **The size limit.** A kept home holds 16 MiB and 128 names in 0.9.3. A long chat history can pass that.
+- **The size limit.** On 2026-12-20 a kept home holds 16 MiB and 128 names ([`home.rs:32-34`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L34 "HOME_NAMES")); only the Monero and Telegram homes are allowed 64 MiB ([`home_listings.rs:63-64`](../../userland/capsule_linux/src/linux/app/home_listings.rs#L63-L64 "LARGER")). A long chat history can pass that.
 
 ## How it reaches the network
 
