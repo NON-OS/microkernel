@@ -58,7 +58,7 @@ The fetch is dialled directly and logged as
 `[LINUX] mirror 10.0.2.2 is on the local network: reached directly`.
 
 The host serves it with `tools/nonos-mirror-relay`
-([host tools](host-tools.md#serve-package-mirrors-to-a-guest)), started before the boot:
+([host tools](host-tools-boot.md#serve-package-mirrors-to-a-guest)), started before the boot:
 
     nix develop --command python3 tools/nonos-mirror-relay --cache target/mirror-cache
 

@@ -1,0 +1,52 @@
+# Host tools: boot and drive
+
+The host tools that boot a sealed image, drive it and serve package mirrors to a guest; part of [Host tools](host-tools.md).
+
+## Boot and drive
+
+| tool | what it does | run by | example |
+|---|---|---|---|
+| `tools/nonos_qemu`, started by `tools/nonos-qemu` | boots a sealed image under QEMU on a q35 machine with UEFI firmware; `devices` adds a virtio display and RNG, a USB controller, Intel HD Audio, a network card unless `--net off`, a [TPM](../overview/glossary-stark-proof.md#tpm) on a CRB interface with `--tpm`, and a QMP control socket ([`tools/nonos_qemu/machine.py:130-142`](../../tools/nonos_qemu/machine.py#L130-L142 "ingress_path")); each boot lays the system partition and the variable store fresh, and `--keep-machine` boots on that of the last boot instead (`disk.vars_store`, `tools/nonos_qemu/disk.py`) | `make boot`, `make dev-boot` and `nix run .#qemu` (`qemu`, [`tools/nix/apps.nix:43-53`](../../tools/nix/apps.nix#L43-L53 "qemu")) | `nix run .#qemu -- --tpm --headless --timeout 600` |
+| `tools/nonos-dev-image` | builds the [development image](../overview/glossary-claim-epoch.md#development-image) of a [build profile](../overview/glossary-boot-root-record.md#build-profile), that of the `qemu` profile unless `--profile` names another, in a copy of the checkout under `target/dev/tree`, and seals it with throwaway keys made in that copy (`TREE`, `tools/nonos-dev-image:18-45`) | `make dev-image` (`DEV_ATTR`, `Makefile:73-75`) | `make dev-image PROFILE=hardened` |
+| `tools/nonos-drive` | boots an image headless with a software TPM, then drives it from a list of input steps over the QEMU control socket, taking screenshots (`QMP`, `tools/nonos-drive`, `tools/nonos_drive/`); an `until` step that times out first writes the registers of every CPU and the code at the PC of each one to `DIR/stuck.txt` (`tools/nonos_drive/dump.py`) | by hand | `python3 tools/nonos-drive --image IMG --out target/drive shot:start` |
+| `tools/nonos-mirror-relay` | serves five package mirrors to a booted guest over plain HTTP on loopback, fetching each path over HTTPS and caching it, and a package the market catalogue lists only as the bytes its lock pins (`HOSTS`, `tools/nonos-mirror-relay:52`; `tools/nonos_mirror_relay/pins.py`) | by hand | `nix develop --command python3 tools/nonos-mirror-relay --cache target/mirror-cache` |
+
+[Make targets](make-targets.md) lists every option of a QEMU boot.
+
+### Drive a booted image
+
+`nonos-drive` starts `nix run .#qemu` with your image, `--tpm`, `--headless` and the [serial console](../overview/glossary-rollback-index.md#serial-console) written to `serial.log` in the output folder. It waits up to 600 seconds for the QEMU control socket, runs the steps in order, and stops the machine at the end (`main`, `tools/nonos-drive:95-128`). Each step is a word and an argument (`run`, `tools/nonos-drive:67-92`):
+
+| step | what it does |
+|---|---|
+| `until:TEXT` or `until:TEXT:SECS` | waits for `TEXT` on the serial console, 600 seconds unless `SECS` says otherwise |
+| `wait:SECS` | sleeps |
+| `shot:NAME` | saves a screenshot as `NAME.png` in the output folder |
+| `key:A+B` | presses keys together, by QEMU key name: `ret`, `tab`, `esc`, `ctrl`, `alt`, `shift`, `f1`, a letter |
+| `type:TEXT` | types the text |
+| `move:DX,DY` | moves the mouse by `DX`, `DY` |
+| `click` or `click:right` | presses and releases a mouse button |
+
+`--steps FILE` reads more steps from a file, one per line, and skips blank lines and lines that start with `#` (`steps`, `tools/nonos-drive:104-106`). A wait that does not see its text stops the run, and the tool exits 1. Init writes `Capsules spawned` once it has started the [capsules](../overview/glossary-boot-root-record.md#capsule), and only when none failed to spawn; otherwise it writes `[INIT] capsule spawn incomplete: N failed` and the wait never ends (`report`, `src/userspace/init/spawn_report.rs`). So this boots the development image, waits for that line and takes a screenshot:
+
+```
+python3 tools/nonos-drive --image target/dev/tree/target/release/qemu-dev/nonos.img \
+  --out target/drive 'until:Capsules spawned:900' wait:20 shot:desktop
+```
+
+Not tested in this release.
+
+### Serve package mirrors to a guest
+
+`nonos-mirror-relay` listens on `127.0.0.1`, port 8080 unless `--port` names another (`main`, `tools/nonos-mirror-relay:109-137`). It answers a GET only when the Host line names `dl-cdn.alpinelinux.org`, `geo.mirror.pkgbuild.com`, `www.blackarch.org`, `deb.debian.org` or `kali.download`; any other Host line, and any path that holds `..` or does not start with `/`, gets 403 (`do_GET`, `tools/nonos-mirror-relay:67-73`). It fetches the path over HTTPS through the proxy `HTTPS_PROXY` names, or directly when none is set, and keeps each file it fetched in the `--cache` folder under the SHA-256 of host and path (`fetcher` and `do_GET`, `tools/nonos-mirror-relay:55-83`). The relay checks no signature: the guest does. It does hold one thing to a pin. A package `userland/capsule_market/linux-catalogue.lock.json` lists, at its locked version from Alpine v3.20 x86_64, is served only when its BLAKE3 is the `B` of the lock; otherwise the relay answers 502 and drops the cached copy (`checked`, `tools/nonos_mirror_relay/pins.py`; tests in `test_pins.py`, run with the static checks). It holds a package to its pin with `b3sum`, so it runs inside the shell of the flake and refuses to start when `b3sum` is not on the PATH (`main`, `tools/nonos-mirror-relay`). `--tamper APP`, repeatable, serves the package of that locked app with its last byte changed, and logs it `TAMPERED`, so a boot can show the guest refusing bytes its pin does not name. `--content DIR` makes it the NONOS package mirror of a development image as well: a GET for `/linux/<64 hex>.tar` with `10.0.2.2` as the Host line is answered from DIR, never fetched, and only when the BLAKE3 of the file is its name; otherwise 502, or 404 when DIR has no such file (`answer`, `tools/nonos_mirror_relay/content.py`; tests in `test_content.py`).
+
+This was run on this tree, with `$CACHE` set to an empty folder:
+
+```
+python3 tools/nonos-mirror-relay --port 18080 --cache "$CACHE" &
+curl -s -o /dev/null -w '%{http_code}\n' --noproxy '*' -H 'Host: example.com' http://127.0.0.1:18080/index.html
+```
+
+It printed `403`, and the relay logged `refused example.com/index.html`.
+
+A QEMU guest on user networking reaches the host loopback at `10.0.2.2` (`tools/nonos-mirror-relay:17-34`). A guest uses the relay for Alpine only when its [Linux personality](../overview/glossary-linux-personality.md#linux-personality) is a development build, compiled with the `dev-mirror` feature of capsule_linux, which the capsule set of every `<profile>-dev` image has: its Alpine mirror is then `10.0.2.2` port 8080, asked with `dl-cdn.alpinelinux.org` as the Host line, and the Alpine signatures still authenticate the bytes (`AT` and `mirror`, [`userland/capsule_linux/src/linux/install/mirror.rs:38-51`](../../userland/capsule_linux/src/linux/install/mirror.rs#L38-L51 "mirror")). No release build has that path, and every build refuses `NONOS_ALPINE_MIRROR` ([The development mirror](dev-mirror.md)). Every other download goes over [Tor](../overview/glossary-stark-proof.md#tor-network). The Debian and pacman installers have no default mirror: they fetch nothing unless the build sets `NONOS_DEB_MIRROR` with `NONOS_DEB_HOST`, `NONOS_DEB_ROOT` and `NONOS_DEB_SUITE` (`source`, [`userland/capsule_linux/src/linux/install/deb/source.rs:39-45`](../../userland/capsule_linux/src/linux/install/deb/source.rs#L39-L45 "source")), or `NONOS_PACMAN_MIRROR` with `NONOS_PACMAN_HOST` and `NONOS_PACMAN_PATH` (`source`, [`userland/capsule_linux/src/linux/install/pacman/source.rs:36-42`](../../userland/capsule_linux/src/linux/install/pacman/source.rs#L36-L42 "source")). The flake sets the Debian ones from `linux_debian` in `nonos.toml`: the Kali archive, `kali.download:80` under `/kali`, suite `kali-rolling`, reached over the route the person chose (`tools/nix/capsules.nix`), and in a development build at the relay, asked as `kali.download` ([The development mirror](dev-mirror.md)). Nothing sets the pacman ones.

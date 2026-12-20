@@ -1,6 +1,6 @@
 # Host tools: Market
 
-The second part of [Host tools](host-tools.md).
+Part of [Host tools](host-tools.md): the tools behind the market and the signed indexes it embeds.
 
 | tool | what it does | run by | example |
 |---|---|---|---|
@@ -85,37 +85,9 @@ These were run on this tree and passed: `nonos-wallpaper-pack check` and `nonos-
 
 `tools/nonos-app list` was run on this tree and printed the 7 tools in `userland/apps.list` with their service and reply ports, from `grex` on 4900 and 4901 to `csview` on 4914 and 4915. [Userland](../userland/README.md) describes the tool capsules.
 
-## Benchmarks
+## Parts
 
-The benchmark code lives outside `tools/`, in the `nonos_bench_core` crate under `nonos-bench`, which the kernel and the Terminal `bench` command share (`nonos_bench_core`, [`nonos-bench/Cargo.toml:10-17`](../../nonos-bench/Cargo.toml#L10-L17 "nonos_bench_core")). It reports a run as percentiles and a maximum in cycles, never a mean, with the cost of the counter itself subtracted (`Summary`, [`nonos-bench/src/summary.rs:30-52`](../../nonos-bench/src/summary.rs#L30-L52 "Summary")). Its proof crate, `userland/bench_core_proofs`, passed its 12 tests at this commit.
-
-| what | what it does | run by |
-|---|---|---|
-| the kernel feature `nonos-bench-micro` | compiles the in-kernel `suite` (`suite`, [`src/sys/bench/mod.rs:22-23`](../../src/sys/bench/mod.rs#L22-L23 "suite")), which runs once at boot; at this commit it times five hashes over a 4096-byte block, 64 times each, BLAKE3, SHA-256, SHA-512, SHA3-256 and Keccak-256 (`run`, [`src/sys/bench/suite/hashes.rs:26-72`](../../src/sys/bench/suite/hashes.rs#L26-L72 "report")), and prints each as a `[BENCH]` line on the serial console (`report`, [`src/sys/bench/measure/report.rs:27-31`](../../src/sys/bench/measure/report.rs#L27-L31 "report")) | `make nonos-mk-bench-micro` (`nonos_kernel_build`, `mk/20-build.mk:918-919`) and `make nonos-mk-arm-bench` |
-| `make nonos-mk-bench` | runs `nonos-ci/bench_suite.py`, which times the build and a QEMU boot and writes the results to `NONOS_BENCH_OUT` (`NONOS_BENCH_OUT`, [`mk/50-ci.mk:46-54`](../../mk/50-ci.mk#L46-L54 "NONOS_BENCH_OUT")) | `.github/workflows/ci-benchmark.yml` (`NONOS_BENCH_OUT`, `.github/workflows/ci-benchmark.yml:104-123`), which `ci.yml` and the manual `benchmark.yml` call |
-
-No benchmark was run on this tree, and the tree holds no benchmark run: `benchmarks/runs` carries only its README.
-
-## Security checks
-
-These tools check a claim the design makes. Each gets one line here; [Checking the security claims yourself](../security/checking-the-claims.md) gives the command for each, what a pass and a failure print, and whether CI runs it, and [Tests and proofs](../contributing/tests-and-proofs.md) explains the checks they belong to.
-
-| tool | what it checks | run by |
-|---|---|---|
-| `tools/nonos-tcb` | counts the non-comment Rust lines under `src/` in the files the kernel build read, through `kernel_files`, and fails above the budget of 132,664 lines in `nonos-ci/baselines/tcb-x86_64-capsules.txt` (`tools/nonos-tcb:17-38`) | `make nonos-mk-tcb` (`TCB_BUDGET`, `mk/40-run.mk:359-363`) and `nonos-verify build` (`tcb`, `nonos-verify/src/build.rs:44-55`) |
-| `tools/nonos-cap-audit` | fails on a [capability](../overview/glossary-boot-root-record.md#capability) nothing consults and on a syscall that is routed but not gated or not named; run on this tree it exits 1, because it now finds `IO` consulted while `IO` is still on its `UNENFORCED` list (`tools/nonos-cap-audit:121-134`) | by hand |
-| `tools/nonos-assumptions` | fails when the security rests on something `verification/ASSUMPTIONS.md` does not name, or when a row of a found kind matches nothing; on this tree it printed `120 found, 10 stated, 0 unlisted, 0 stale` (`unlisted`, `tools/nonos-assumptions:55-63`) | the `static-abi` flake check and `make nonos-mk-check-assumptions` |
-| `tools/nonos-mutant` | `--check` confirms every substitution in `verification/mutants.json` still applies exactly once; `--apply NAME` rewrites a worktree to that one mutant for a build and a boot, and `--verdict NAME LOG` says whether the log of the boot shows the line its hostile guest prints (`MUTANTS`, `tools/nonos-mutant:17-31`); on this tree `--check` printed `7 of 7 apply` | the `static-abi` flake check |
-| `tools/nonos-amnesic-check` | with `--record`, writes the rows of an image `NONOSTR1` store table before a boot; with `--against`, names every row the boot added or changed and exits 1, which an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot) must never cause (`main`, `tools/nonos-amnesic-check:51-71`). It reads only that table, nothing else on the disk, and stops on a store of more than 64 entries (`MAX`, `tools/nonos-amnesic-check:29-40`), while `tools/nix/store.json` lists 195 entries in its `linux` group alone | by hand |
-| `tools/nonos-pcap-egress` | judges every frame a guest sent, from the egress capture, with no address exempt and against the committed allow-list, and reads the ingress capture only for relays (`tools/nonos_egress/`, rules in `judge.py`); a damaged capture is unreadable, an empty one EMPTY, one with no DHCP or no pinned peer INCOMPLETE; `--self-test` checks each rule and evasion, `mutants.py` the mutant of each rule | by `scripts/no_telemetry_qemu_capture.sh`, on the two captures `tools/nonos-qemu --capture` writes; the flake runs `--self-test` and `mutants.py` |
-| `tools/nonos-efi-vars` | which UEFI variables a boot added, changed or removed between two edk2 variable stores, and whether each is one of the exact (vendor GUID, name) pairs the firmware writes on its own; a store of another format, or an after-store with no variable, is unreadable (`FIRMWARE`, `tools/nonos-efi-vars`); `--self-test` checks each rule | by `scripts/amnesic_boot_check.sh`, after each of its two boots; the flake runs `--self-test` |
-| `tools/nonos-flip-byte` | copies a file with one byte flipped and its length kept, for a negative test (`main`, `tools/nonos-flip-byte:17-29`) | the tampered Linux guests (`LINUX_GUEST_TAMPERED`, [`userland/linux_guests/GuestFiles.mk:25-27`](../../userland/linux_guests/GuestFiles.mk#L25-L27 "LINUX_GUEST_TAMPERED")) |
-| `tools/nonos-unit-check` | before a unit is pushed: every `.rs` file it adds or changes since its merge base with `main` (or `--base REF`) is rustfmt-clean with the `rustfmt.toml` of the repository, at most 75 lines or no longer than it was, and adds no `#[allow]`; the lines of the unit carry no private key material (`tools/nonos-unit-check:18-36`). It exits 1 on any finding. `--reached` lists the userland crates whose tests the unit must run, nested ones (a `libc_shim`, a `layout_tests` or `image_tests` lane, a fuzz crate) included: those holding a changed file; those whose targets or build script compile one, walked as rustc walks modules by the walker of the lane check itself (`scripts/test_lanes/modules.py`); those reading one by `include_str!` or `include_bytes!`, naming its path whole in a string of three parts or more, or building it by `concat!` around one argument, as the pin macros do; and their path dependents. Vendored and upstream crates count for changed files and dependencies only | every unit, by hand, before its push; the maintainers' gate runs the same rules; the flake runs `--self-test` in `static-abi`, and `nonos-ci/run-static-checks.sh` runs it too |
-| `tools/ratchets` | modules the counting tools share, such as `budget`, which lets a number move one way only (`held`, `tools/ratchets/budget.py:16-21`), and three checks of their own: `disclosure.py` in `static-abi`, `proven_functions.py` in `static-evidence`, `stated_axioms.py` in `.github/workflows/verify.yml` | the flake checks and `verify.yml` |
-
-## Boot tests with no scripts
-
-Seventeen `nonos-mk-boot-*` targets, from `nonos-mk-boot-ramfs` to `nonos-mk-boot-terminal`, and `nonos-mk-pack-install-test` run shell scripts under `tests/boot`, such as `ramfs_round_trip` and `terminal_round_trip` ([`mk/40-run.mk:368-431`](../../mk/40-run.mk#L368-L431 "ramfs_round_trip")). This tree has no `tests/` folder, so none of these targets can run at this commit. The other boot targets, `nonos-mk-boot-matrix` and `nonos-mk-boot-evidence` among them, do not use `tests/boot`.
+- [Benchmarks, security checks, and boot tests with no scripts](host-tools-market-checks.md)
 
 ## See also
 
