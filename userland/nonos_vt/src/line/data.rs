@@ -20,6 +20,7 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use super::LineSize;
 use crate::cell::Cell;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,12 +29,14 @@ pub struct Line {
     /// The text ran on to the next line rather than ending here, so a copy or
     /// a re-wrap joins the two.
     pub wrapped: bool,
+    /// Drawn as it is, or doubled (DECDWL, DECDHL).
+    pub size: LineSize,
     pub(super) marks: Vec<String>,
 }
 
 impl Line {
     pub fn new(cols: usize, fill: Cell) -> Line {
-        Line { cells: vec![fill; cols], wrapped: false, marks: Vec::new() }
+        Line { cells: vec![fill; cols], wrapped: false, size: LineSize::Single, marks: Vec::new() }
     }
 
     pub fn len(&self) -> usize {
@@ -54,6 +57,7 @@ impl Line {
         }
         self.marks.clear();
         self.wrapped = false;
+        self.size = LineSize::Single;
     }
 
     /// Append `cell`, carrying its marks over from `src`.

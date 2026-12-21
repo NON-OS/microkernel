@@ -22,12 +22,13 @@ use crate::cell::{attr, Cell};
 
 impl Term {
     pub(super) fn put_glyph(&mut self, c: char, w: usize) {
-        let cols = self.cols;
         let autowrap = self.modes.autowrap;
         if self.scr_ref().cur.pending_wrap {
             self.scr().cur.pending_wrap = false;
             self.wrap_to_next_line();
         }
+        // A doubled line holds half the columns (line_size).
+        let cols = self.line_cols(self.scr_ref().cur.y);
         /*
          * A wide character never straddles the edge: it wraps whole, or is
          * dropped when wrapping is off.
@@ -38,6 +39,7 @@ impl Term {
             }
             self.wrap_to_next_line();
         }
+        let cols = self.line_cols(self.scr_ref().cur.y);
         let insert = self.modes.insert;
         let scr = self.scr();
         let (x, y, pen) = (scr.cur.x, scr.cur.y, scr.cur.pen);

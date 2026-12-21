@@ -18,6 +18,7 @@
 
 use super::state::Term;
 use crate::charset::designate;
+use crate::line::LineSize;
 use crate::parser::Seq;
 
 impl Term {
@@ -46,7 +47,14 @@ impl Term {
             [b')'] => self.charsets.g[1] = designate(f),
             [b'*'] => self.charsets.g[2] = designate(f),
             [b'+'] => self.charsets.g[3] = designate(f),
-            [b'#'] if f == b'8' => self.align_test(),
+            [b'#'] => match f {
+                b'3' => self.line_size(LineSize::TallTop),
+                b'4' => self.line_size(LineSize::TallBottom),
+                b'5' => self.line_size(LineSize::Single),
+                b'6' => self.line_size(LineSize::Wide),
+                b'8' => self.align_test(),
+                _ => {}
+            },
             _ => {}
         }
     }
