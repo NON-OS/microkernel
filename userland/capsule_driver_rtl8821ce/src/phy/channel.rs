@@ -24,6 +24,8 @@
 //! `rtl8821ce_proofs`. Writing the value into the chip and the RF read-modify path
 //! build on the RF serial read.
 
+pub use super::retune::set_rf;
+
 /// `RF18_BAND_MASK`: the band field.
 pub const RF18_BAND_MASK: u32 = (1 << 16) | (1 << 9) | (1 << 8);
 /// `RF18_BAND_5G`: the 5GHz band value (2G is zero).
@@ -105,37 +107,4 @@ pub fn rf_switch(channel: u8, rfe_btg: bool) -> RfSwitch {
     } else {
         RfSwitch::Wlg
     }
-}
-
-// RF register numbers used to retune the synthesizer (rtw8821c.h).
-const RF_REG18: u8 = 0x18; // band/channel/synthesizer/bandwidth
-const RF_LUTDBG: u8 = 0xDF;
-const RF_XTALX2: u8 = 0xB8;
-const RF_LUT_2G: u8 = 0x64;
-const RF_LUTDBG_BIT6: u32 = 1 << 6;
-const RF_LUT_2G_MASK: u32 = 0xF;
-const RF_XTALX2_BIT19: u32 = 1 << 19;
-
-/// Retune the RF synthesizer to `channel` at `bw`: program register 0x18, set the
-/// band-specific LUT debug bit (and the 2G LUT), then toggle the crystal-doubler
-/// reload bit. This is the RF-register half of rtw88 `rtw8821c_set_channel_rf`;
-/// the antenna front-end switch (a baseband program) is its companion. The
-/// register program is checked against a modeled device in `rtl8821ce_proofs`.
-pub fn set_rf<M: crate::regs::Mmio>(mmio: &M, channel: u8, bw: Bw) {
-    use super::rf;
-    let rf18 = rf::read_a(mmio, RF_REG18);
-    let value = rf18_value(channel, bw, rf18);
-
-    if channel <= 14 {
-        rf::write_masked_a(mmio, RF_LUTDBG, RF_LUTDBG_BIT6, 1);
-        rf::write_masked_a(mmio, RF_LUT_2G, RF_LUT_2G_MASK, 0xF);
-    } else {
-        rf::write_masked_a(mmio, RF_LUTDBG, RF_LUTDBG_BIT6, 0);
-    }
-
-    rf::write_a(mmio, RF_REG18, value);
-
-    // Reload the crystal doubler: drop then raise the reload bit.
-    rf::write_masked_a(mmio, RF_XTALX2, RF_XTALX2_BIT19, 0);
-    rf::write_masked_a(mmio, RF_XTALX2, RF_XTALX2_BIT19, 1);
 }

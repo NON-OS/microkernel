@@ -22,6 +22,7 @@
 //! (cut version and RF front-end option) is read from the running card.
 
 pub mod apply;
+mod bits;
 // IQK is transmit-side calibration and rides an H2C packet down the H2C queue,
 // which the receive-capable bring-up does not set up; it is exercised in the
 // proofs and wired when the H2C packet path lands. Kept out of the capsule build
@@ -32,7 +33,9 @@ pub mod channel;
 pub mod cond;
 pub mod power;
 pub mod regs;
+mod retune;
 pub mod rf;
+mod rfe;
 pub mod rxpath;
 mod tables;
 pub mod txpower;
