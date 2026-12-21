@@ -163,12 +163,6 @@ src/memory/layout/manager/kaslr_ops.rs:81 randomize_layout_from_kaslr
 src/memory/layout/manager/percpu.rs:50 get_percpu_region_for
 src/memory/mmio/error/methods.rs:39 is_fatal
 src/memory/mmio/manager/api.rs:63 is_mmio_region
-src/memory/mmio/ops/read_direct.rs:30 mmio_r8
-src/memory/mmio/ops/read_direct.rs:43 mmio_r16
-src/memory/mmio/ops/read_direct.rs:69 mmio_r64
-src/memory/mmio/ops/write_direct.rs:30 mmio_w8
-src/memory/mmio/ops/write_direct.rs:43 mmio_w16
-src/memory/mmio/ops/write_direct.rs:69 mmio_w64
 src/memory/mmu/error/methods.rs:36 is_fatal
 src/memory/mmu/mmu/api.rs:32 map_kernel_memory
 src/memory/page_info/error/methods.rs:35 is_recoverable
