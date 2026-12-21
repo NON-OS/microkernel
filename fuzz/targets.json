@@ -417,6 +417,10 @@
       "target": "scsi_probe"
     },
     {
+      "crate": "userland/cdc_acm_proofs",
+      "target": "acm_wire"
+    },
+    {
       "crate": "userland/nonos_blk_wire",
       "target": "blk_wire"
     },
