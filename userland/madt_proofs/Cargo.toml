@@ -1,0 +1,31 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the MADT parser of the kernel, the code that reads the
+# processors, IO-APICs, interrupt overrides and NMIs from firmware bytes,
+# mounted by #[path] from the shipping source.
+[package]
+name = "madt_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# The table registry the mounted parser fills sits behind a spin lock in the
+# kernel; the same crate and features as the kernel lock it with.
+spin = { version = "0.12", default-features = false, features = ["mutex", "spin_mutex", "lazy", "rwlock"] }
+
+[lints.rust]
+# cargo-fuzz builds with --cfg fuzzing; the fuzz target reaches `check` and the
+# mounted parser through it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+[lints.clippy]
+# The mounted table registry has a `new` and no `Default`, as the kernel
+# writes it; kernel_proofs and boot_tables_proofs hold mounted code the same.
+new_without_default = "allow"
+
+[workspace]
