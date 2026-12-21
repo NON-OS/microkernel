@@ -1,0 +1,191 @@
+[
+ {
+  "name": "bt-wire-reader-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/cursor/read.rs",
+  "old": "            0 => Ok(()),\n            _ => Err(WireError::Length),",
+  "new": "            _ => Ok(()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reader-short-read-zero",
+  "file": "userland/nonos_bt_wire/src/cursor/read.rs",
+  "old": "let out = self.buf.get(self.pos..end).ok_or(WireError::Short)?;",
+  "new": "let out = self.buf.get(self.pos..end).unwrap_or(&[]);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-acl-handle-past-max",
+  "file": "userland/nonos_bt_wire/src/hci/acl.rs",
+  "old": "if handle > HANDLE_MAX || bc != 0 {",
+  "new": "if bc != 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-acl-broadcast-taken",
+  "file": "userland/nonos_bt_wire/src/hci/acl.rs",
+  "old": "if handle > HANDLE_MAX || bc != 0 {",
+  "new": "if handle > HANDLE_MAX {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-acl-handle-flags-kept",
+  "file": "userland/nonos_bt_wire/src/hci/acl.rs",
+  "old": "(word & 0x0fff, (word >> 12) & 0b11, word >> 14)",
+  "new": "(word & 0x3fff, (word >> 12) & 0b11, word >> 14)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-acl-send-handle-past-max",
+  "file": "userland/nonos_bt_wire/src/hci/acl.rs",
+  "old": "    if handle > HANDLE_MAX {\n        return Err(WireError::Reserved);\n    }\n    let len",
+  "new": "    let len",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reassembly-continuation-first",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "if b == Boundary::Continuing && !self.open {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reassembly-drop-not-counted",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "self.dropped = self.dropped.saturating_add(1);",
+  "new": "self.dropped = self.dropped;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reassembly-past-max",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "(want > self.max, self.buf.len() > want)",
+  "new": "(want > self.max + 1, self.buf.len() > want)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reassembly-overlong-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "(want > self.max, self.buf.len() > want)",
+  "new": "(want > self.max, false)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-reassembly-error-keeps-open",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "if !matches!(out, Ok(None)) {",
+  "new": "if matches!(out, Ok(Some(_))) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-signal-id-zero-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/signal.rs",
+  "old": "    if id == 0 {\n        return Err(WireError::Reserved);\n    }\n    Ok(",
+  "new": "    Ok(",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-interval-floor",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "let interval = 0x0006..=0x0c80;",
+  "new": "let interval = 0x0005..=0x0c80;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-interval-ceiling",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "let interval = 0x0006..=0x0c80;",
+  "new": "let interval = 0x0006..=0x0c81;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-min-over-max",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "&& self.interval_min <= self.interval_max",
+  "new": "&& true",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-latency-past-499",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "self.latency <= 0x01f3",
+  "new": "self.latency <= 0x01f4",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-timeout-floor",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "(0x000a..=0x0c80).contains(&self.timeout)",
+  "new": "(0x0009..=0x0c80).contains(&self.timeout)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-conn-timeout-at-the-gaps",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "4 * u32::from(self.timeout) > gaps",
+  "new": "4 * u32::from(self.timeout) >= gaps",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-completed-handle-flags-kept",
+  "file": "userland/nonos_bt_wire/src/hci/reports.rs",
+  "old": "out.push((r.u16()? & 0x0fff, r.u16()?));",
+  "new": "out.push((r.u16()?, r.u16()?));",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-adv-data-past-31",
+  "file": "userland/nonos_bt_wire/src/hci/reports.rs",
+  "old": "if len > 31 {",
+  "new": "if len > 32 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-wire-completed-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/hci/reports.rs",
+  "old": "    }\n    r.finish()?;\n    Ok(out)\n}\n\npub struct",
+  "new": "    }\n    Ok(out)\n}\n\npub struct",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
