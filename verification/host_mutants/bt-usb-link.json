@@ -1,0 +1,83 @@
+[
+ {
+  "name": "bt-usb-link-encryption-off-kept",
+  "file": "userland/capsule_driver_bt_usb/src/link/sealed.rs",
+  "old": "(status != 0 || !on)",
+  "new": "(status != 0)",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-encryption-failure-kept",
+  "file": "userland/capsule_driver_bt_usb/src/link/sealed.rs",
+  "old": "(status != 0 || !on)",
+  "new": "(!on)",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-other-link-ends-this",
+  "file": "userland/capsule_driver_bt_usb/src/link/sealed.rs",
+  "old": "if handle == self.handle && (",
+  "new": "if (",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-refresh-handle-flags-kept",
+  "file": "userland/capsule_driver_bt_usb/src/link/sealed.rs",
+  "old": "u16::from_le_bytes([*h0, *h1]) & 0x0fff",
+  "new": "u16::from_le_bytes([*h0, *h1])",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-trust-always-authenticated",
+  "file": "userland/capsule_driver_bt_usb/src/link/trust.rs",
+  "old": "SOURCE_BT | if authenticated { BOND_AUTHENTICATED } else { 0 }",
+  "new": "SOURCE_BT | BOND_AUTHENTICATED",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-trust-not-from-bluetooth",
+  "file": "userland/capsule_driver_bt_usb/src/link/trust.rs",
+  "old": "SOURCE_BT | if authenticated",
+  "new": "0 | if authenticated",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-stray-handle-reuse-kept",
+  "file": "userland/capsule_driver_bt_usb/src/link/stray.rs",
+  "old": "        if link.handle == self.handle {\n            self.give_up(\"the controller gave this link's handle to another\");\n            return Ok(());\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-stray-link-kept",
+  "file": "userland/capsule_driver_bt_usb/src/link/stray.rs",
+  "old": "match host.command_pending(op::DISCONNECT, &[h0, h1, USER_ENDED]) {",
+  "new": "match Ok::<(), HciError>(()) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-link-stray-failed-link-hung-up",
+  "file": "userland/capsule_driver_bt_usb/src/link/stray.rs",
+  "old": "        if link.status != 0 {\n            return Ok(());\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ }
+]
