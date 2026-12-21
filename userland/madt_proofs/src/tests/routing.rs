@@ -17,7 +17,7 @@
 //! The interrupt routing the parser records: IO-APICs, the overrides of ISA
 //! interrupts, the NMI lines, the local APIC address and the legacy PICs.
 
-use super::build::{ioapic, lapic, lapic_override, madt, nmi, override_};
+use super::build::{ioapic, lapic, lapic_override, madt, nmi, other, override_, x2apic_nmi};
 use crate::check;
 
 #[test]
@@ -45,4 +45,23 @@ fn the_local_apic_address_and_legacy_pics_come_from_the_header() {
 fn a_local_apic_override_replaces_the_address() {
     let d = check::madt(&madt(4, 1, &[lapic_override(0x1_0000_0000)]));
     assert_eq!(d.lapic_address, 0x1_0000_0000);
+}
+
+#[test]
+fn nmi_lines_name_one_processor_or_all() {
+    let d = check::madt(&madt(
+        4,
+        1,
+        &[nmi(3, 5, 0), x2apic_nmi(0x1_0000, 4, 1), x2apic_nmi(u32::MAX, 0, 1)],
+    ));
+    let lines: alloc::vec::Vec<_> =
+        d.nmis.iter().map(|n| (n.processor_uid, n.flags, n.lint)).collect();
+    assert_eq!(lines, [(3, 5, 0), (0x1_0000, 4, 1), (u32::MAX, 0, 1)]);
+}
+
+#[test]
+fn routing_structures_too_short_or_of_other_types_are_passed_over() {
+    let t = madt(4, 1, &[other(1, 8), other(2, 6), other(0x7F, 12), ioapic(1, 0xFEC0_0000, 24)]);
+    let d = check::madt(&t);
+    assert_eq!((d.ioapics.len(), d.ioapics[0].gsi_base, d.overrides.len()), (1, 24, 0));
 }

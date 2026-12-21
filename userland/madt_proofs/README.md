@@ -14,6 +14,8 @@ Host proofs for the MADT parser of the kernel ([`parse.rs:30`](../../src/arch/x8
 | IO-APICs, overrides and NMI lines are recorded as written | [`routing.rs:24`](src/tests/routing.rs#L24 "ioapics_overrides_and_nmis_are_recorded_as_written") |
 | The local APIC address and the legacy PICs come from the header | [`routing.rs:38`](src/tests/routing.rs#L38 "the_local_apic_address_and_legacy_pics_come_from_the_header") |
 | A local APIC address override replaces the address | [`routing.rs:45`](src/tests/routing.rs#L45 "a_local_apic_override_replaces_the_address") |
+| NMI lines name one processor, by xAPIC or x2APIC uid, or all of them | [`routing.rs:51`](src/tests/routing.rs#L51 "nmi_lines_name_one_processor_or_all") |
+| Routing structures too short for their record, or of other types, are passed over | [`routing.rs:63`](src/tests/routing.rs#L63 "routing_structures_too_short_or_of_other_types_are_passed_over") |
 | Random tables never break the parser, and no APIC id is recorded twice | [`random.rs:25`](src/tests/random.rs#L25 "random_tables_never_break_the_parser"), [`check.rs:46`](src/check.rs#L46 "an APIC id recorded twice") |
 
 ## Limits
