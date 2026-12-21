@@ -39,6 +39,12 @@ pub struct RetxQueue {
     timer_ms: Option<u64>,
 }
 
+impl Default for RetxQueue {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RetxQueue {
     pub const fn new() -> Self {
         RetxQueue { segs: VecDeque::new(), timer_ms: None }

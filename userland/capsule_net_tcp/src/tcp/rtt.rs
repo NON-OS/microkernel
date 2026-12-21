@@ -26,6 +26,12 @@ pub struct Rtt {
     has_sample: bool,
 }
 
+impl Default for Rtt {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Rtt {
     pub const fn new() -> Self {
         Rtt { srtt: 0, rttvar: 0, rto: RTO_INIT_MS, has_sample: false }

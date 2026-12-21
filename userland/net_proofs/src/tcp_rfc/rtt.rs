@@ -71,7 +71,7 @@ fn any_sample_the_sender_can_take_keeps_the_rto_in_bounds() {
         s ^= s << 13;
         s ^= s >> 17;
         s ^= s << 5;
-        if s % 7 == 0 {
+        if s.is_multiple_of(7) {
             r.backoff();
         } else {
             r.on_sample(s % (RTO_MAX_MS + 1));
