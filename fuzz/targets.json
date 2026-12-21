@@ -333,6 +333,10 @@
       "target": "launch_wire"
     },
     {
+      "crate": "userland/audio_proto",
+      "target": "audio_wire"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },
