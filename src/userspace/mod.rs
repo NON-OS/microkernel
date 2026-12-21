@@ -72,6 +72,8 @@ pub mod capsule_shield;
 #[cfg(feature = "nonos-capsule-shield-vectors")]
 pub mod capsule_shield_vectors;
 pub mod capsule_spawn_proof;
+#[cfg(feature = "nonos-capsule-stage-reaper")]
+pub mod capsule_stage_reaper;
 pub mod capsule_std_proof;
 pub mod capsule_tide;
 pub mod capsule_tokio_smoke;

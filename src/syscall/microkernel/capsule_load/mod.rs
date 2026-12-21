@@ -24,9 +24,20 @@ mod hold;
 mod parent;
 mod request;
 mod shelf;
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) mod stage;
+#[cfg(not(feature = "nonos-staged-load"))]
+#[path = "stage_off.rs"]
+pub(crate) mod stage;
+#[cfg(feature = "nonos-staged-load")]
+mod stage_bounds;
+#[cfg(feature = "nonos-staged-load")]
+mod staged;
 
 pub(crate) use bounds::Artifact;
 pub(crate) use copied::{forget as forget_copies, Copied};
 pub(crate) use copy::read_blob;
 pub use handle::sys_capsule_load;
 pub(crate) use hold::{give_back, hold};
+#[cfg(feature = "nonos-staged-load")]
+pub use stage::StageAccount;

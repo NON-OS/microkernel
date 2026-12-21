@@ -16,11 +16,11 @@
 
 //! The served token of a server under a thread whose pid aliases it modulo
 //! 1 024: a direct reply still answers the call the server took, and the
-//! broker binding of attest (served.rs `serving`) holds for the caller it
+//! broker binding of attest (served.rs `served_call`) holds for the caller it
 //! serves and no other, a pid handed out again included.
 
 use super::model::Server;
-use super::served::{dequeued, serving};
+use super::served::{dequeued, served_call};
 
 /// The pid of a thread that aliases the server of the model modulo 1 024.
 fn alias(s: &Server) -> u32 {
@@ -63,21 +63,24 @@ fn the_broker_binds_only_the_caller_it_serves() {
     let mut s = Server::default();
     s.call_from(40, "r40", 5);
     s.call_from(41, "r41", 6);
-    assert!(!serving(&s.queues, s.pid, 40), "nothing dequeued yet");
+    assert!(served_call(&s.queues, s.pid, 40).is_none(), "nothing dequeued yet");
     s.serve(5);
-    assert!(serving(&s.queues, s.pid, 40));
-    assert!(!serving(&s.queues, s.pid, 41), "queued, not served");
-    assert!(!serving(&s.queues, alias(&s), 40), "another pid serves nothing");
+    assert!(served_call(&s.queues, s.pid, 40).is_some());
+    assert!(served_call(&s.queues, s.pid, 41).is_none(), "queued, not served");
+    assert!(served_call(&s.queues, alias(&s), 40).is_none(), "another pid serves nothing");
     let a = alias(&s);
     s.queues.entry(a).or_default();
     dequeued(&mut s.queues, a, 0);
-    assert!(serving(&s.queues, s.pid, 40), "an alias receive keeps the binding");
+    assert!(served_call(&s.queues, s.pid, 40).is_some(), "an alias receive keeps the binding");
     if let Some(q) = s.queue() {
         q.calls.retain(|e| e.pid != 40);
     }
-    assert!(!serving(&s.queues, s.pid, 40), "pid 40 handed out again has no call");
+    assert!(served_call(&s.queues, s.pid, 40).is_none(), "pid 40 handed out again has no call");
     s.serve(0);
-    assert!(!serving(&s.queues, s.pid, 41), "a request of a kernel sender binds no one");
+    assert!(
+        served_call(&s.queues, s.pid, 41).is_none(),
+        "a request of a kernel sender binds no one"
+    );
 }
 
 /// A dequeue by a pid that owes no call adds no queue, so the map holds no

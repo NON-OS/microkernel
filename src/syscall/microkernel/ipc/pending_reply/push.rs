@@ -46,7 +46,9 @@ pub(in crate::syscall::microkernel::ipc) fn push(
     let mine = queue.iter().filter(|e| e.pid == caller_pid).count();
     if admits(queue.len(), mine) {
         let request = super::request_ids::next(server_pid);
-        queue.push_back(Entry::new(caller_pid, caller_inbox, token, request));
+        let mut entry = Entry::new(caller_pid, caller_inbox, token, request);
+        entry.queued_ms = crate::time::timestamp_millis();
+        queue.push_back(entry);
         Ok(())
     } else {
         Err(Refused::Busy)

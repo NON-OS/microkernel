@@ -110,15 +110,16 @@ fn the_names_check_refuses_them_first_by_name_alone() {
 fn the_signed_form_and_a_load_each_ask_the_names_check_before_the_spawn() {
     for (file, head, call) in [
         ("child.rs", "pub(crate) fn spawn_child(", "names::check(slot.service, slot.reply,"),
-        (
-            "spawn.rs",
-            "pub(crate) fn load_capsule_from_vfs(",
-            "names::check(service_name, reply_name,",
-        ),
+        ("spawn.rs", "pub(crate) fn load_capsule_from_vfs(", "named::named(&manifest,"),
     ] {
         let src = load(file);
         let f = body(&src, head);
         assert!(at(f, call) < at(f, "spawn_verified_as("), "{head}");
         assert!(at(f, call) < at(f, "let spec = CapsuleSpecVerified"), "{head}");
     }
+    // The staged load asks it through the same `named`, before its spawn.
+    assert!(body(&load("named.rs"), "pub(super) fn named(").contains("names::check(service.0,"));
+    let staged = load("staged.rs");
+    let start = body(&staged, "pub(crate) fn start(");
+    assert!(at(start, "named(&manifest, requested_caps,") < at(start, "spawn_staged("));
 }

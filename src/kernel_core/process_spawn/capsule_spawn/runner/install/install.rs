@@ -51,9 +51,9 @@ pub(crate) fn spawn_measured(
         params.on_behalf_of,
     ) {
         Ok(entered) => entered,
-        Err(_) => {
+        Err(why) => {
             forget_reply(params.reply_inbox);
-            return Err(SpawnError::ProcessCreation);
+            return Err(super::parent_live::refused(why));
         }
     };
     params.trace.mark(Phase::ProcessCreated);
@@ -108,7 +108,7 @@ fn finish(
     super::place::kept(params.on_behalf_of).and(super::parent_live::live(pid, parent))?;
     super::own_inboxes::register(pid, params.stdio)?;
     let entry = load_elf_into_pid((image, verdict.measurement()), pid, params.debug_tag)?;
-    params.trace.mark(Phase::ImageLoaded);
+    super::staged_run::loaded(params, image)?;
     let caps = params.caps_bits;
     let taken = super::install_caps::install_caps(pid, caps, params.caps_envelope, &params.mask())?;
     let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;

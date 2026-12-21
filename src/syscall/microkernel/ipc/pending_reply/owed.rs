@@ -18,11 +18,11 @@
 //! PENDING alone (served.rs): the binding of a broker to the parent it
 //! names, which a pid handed out again cannot meet.
 
-use super::served::serving;
+use super::served::served_call;
 use super::state::PENDING;
 
-/// Whether the request `server_pid` took last is a call of `caller` that
-/// is still owed its reply.
-pub(crate) fn serving_now(server_pid: u32, caller: u32) -> bool {
-    serving(&PENDING.lock(), server_pid, caller)
+/// When the request `server_pid` took last was queued, while it is a call
+/// of `caller` still owed its reply.
+pub(crate) fn serving_now(server_pid: u32, caller: u32) -> Option<u64> {
+    served_call(&PENDING.lock(), server_pid, caller)
 }

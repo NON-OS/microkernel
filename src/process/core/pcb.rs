@@ -22,7 +22,7 @@ use crate::arch::context::{SavedUser, UserEntry};
 use crate::capabilities::CapabilityToken;
 use crate::process::mmap_va::MmapVa;
 use alloc::{string::String, sync::Arc, vec::Vec};
-use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
+use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64};
 use spin::{Mutex, RwLock};
 
 pub struct ProcessControlBlock {
@@ -198,6 +198,8 @@ pub struct ProcessControlBlock {
      * by the arch resume-user helper.
      */
     pub saved_user_context: Mutex<Option<SavedUser>>,
+    #[cfg(feature = "nonos-staged-load")]
+    pub stage_account: Arc<crate::syscall::microkernel::capsule_load::StageAccount>,
     /*
      * Per-PCB FP/SIMD slot for the non-x86 lazy-enable path. UnsafeCell
      * inside; accessed only on the CPU running this task. x86 keeps
@@ -207,50 +209,4 @@ pub struct ProcessControlBlock {
     pub arch_fpu: crate::arch::aarch64::fpu::PcbArchFpu,
     #[cfg(target_arch = "riscv64")]
     pub arch_fpu: crate::arch::riscv64::fpu::PcbArchFpu,
-}
-
-impl ProcessControlBlock {
-    #[inline]
-    pub fn pid(&self) -> Pid {
-        self.pid
-    }
-    #[inline]
-    pub fn parent_pid(&self) -> Pid {
-        self.ppid.load(Ordering::Relaxed)
-    }
-    #[inline]
-    pub fn session_id(&self) -> Pid {
-        self.sid.load(Ordering::Relaxed)
-    }
-    /// Stopped by job control. Read under `state` lock where a decision
-    /// to run the process hangs on it (`claim`, `run_on`).
-    #[inline]
-    pub fn is_stopped(&self) -> bool {
-        self.stopped.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn thread_group_id(&self) -> Pid {
-        self.tgid.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn exit_status(&self) -> i32 {
-        self.exit_code.load(Ordering::Relaxed)
-    }
-    #[inline]
-    pub fn get_tls_base(&self) -> u64 {
-        self.tls_base.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn set_tls_base(&self, base: u64) {
-        self.tls_base.store(base, Ordering::Release);
-    }
-    #[inline]
-    pub fn name(&self) -> String {
-        self.name.lock().clone()
-    }
-    #[inline]
-    pub fn terminate(&self, code: i32) {
-        self.exit_code.store(code, Ordering::Relaxed);
-        *self.state.lock() = ProcessState::Terminated(code);
-    }
 }

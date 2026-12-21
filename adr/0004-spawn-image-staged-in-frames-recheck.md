@@ -69,7 +69,7 @@ ENOEXEC, on a hold (alloc page, checks page step 12). Test:
 
 **R6, minor: the attested parent was a bare pid.** Holds: `attest` takes
 any live pid from a broker
-([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest")),
+([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L52 "attest")),
 its comment says pids never recycle while
 [`pid_alloc.rs:28`](../src/process/core/table/pid_alloc.rs#L28 "choose_pid")
 wraps, and a SpawnWindow parent is waived

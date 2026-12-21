@@ -15,13 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /* Mirrors the kernel `crate::memory::phys` parent for the included span walk,
- * and for the tests, its allocator steps, bitmap, errors, quarantine and types. */
+ * and for the tests, its allocator steps, bitmap, errors, quarantine and types;
+ * the stage books (stage_books/) free their runs through the same steps. */
 #[cfg(test)]
 mod alloc_host;
 #[cfg(test)]
-mod alloc_support;
+pub(crate) mod alloc_support;
 #[cfg(test)]
-mod allocator;
+pub(crate) mod allocator;
 #[cfg(test)]
 #[path = "../../../../../src/memory/phys/bitmap/mod.rs"]
 mod bitmap;
@@ -47,7 +48,7 @@ mod promise_glue_tests;
 #[cfg(test)]
 mod promised_tests;
 #[cfg(test)]
-mod quarantine;
+pub(crate) mod quarantine;
 #[cfg(test)]
 mod reported_keep_tests;
 #[cfg(test)]
@@ -68,3 +69,14 @@ pub mod usable_span;
 pub fn walk_usable(sorted: &[(u64, u64)], start: u64, end: u64, gap: impl FnMut(u64, u64)) -> u64 {
     usable_span::walk_usable(sorted, start, end, gap)
 }
+
+#[cfg(test)]
+mod staged_run_tests;
+// The rule of a promise for every count, where Kani builds (lib.rs
+// mounts the test groups of stage_books/ for tests alone).
+#[cfg(kani)]
+#[path = "../../../../../src/memory/phys/allocator/promise_rule.rs"]
+mod promise_rule;
+#[cfg(kani)]
+#[path = "../../stage_books/reserve_kani.rs"]
+mod reserve_kani;

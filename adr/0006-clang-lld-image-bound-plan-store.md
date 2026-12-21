@@ -15,13 +15,13 @@ are amended, the amendment carries every item of the list below, and the
 amendment is reviewed. It also needs the first release of
 [ADR 0004](0004-spawn-image-staged-in-frames.md), units C0 to C4: until
 it lands the installer refuses the image at 16 MiB
-([`artifacts.rs:28`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT")),
+([`artifacts.rs:32`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L32 "MAX_ARTIFACT")),
 and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
 
 1. The dev Terminal asks the installer `load_by_name` for `cc-test`. The
    installer reads `/capsules/cc-test.*` and calls `MkCapsuleLoad` with
    the Terminal as parent, staged in frames by ADR 0004.
-2. [`load_capsule_from_vfs`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L33 "load_capsule_from_vfs")
+2. [`load_capsule_from_vfs`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L32 "load_capsule_from_vfs")
    compares the manifest bytes with the entries of a new `store_tools.rs`,
    a table of the kernel under `nonos-dev-attest` that bakes the manifest,
    certificate and trailer of each store tool and no image. A match,
@@ -35,7 +35,7 @@ and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
    [`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")
    is EACCES as well: the map of `MkCapsuleLoad` answers every spawn
    failure so
-   ([`errno.rs:57`](../src/syscall/microkernel/capsule_load/errno.rs#L57 "Spawn")).
+   ([`errno.rs:60`](../src/syscall/microkernel/capsule_load/errno.rs#L60 "Spawn")).
 4. The parent named by the installer has passed `admits` (unit 2, before
    the hold), and `tool_parent::holds` of units 3 and 4a: LocalSign and
    ProcessSpawn itself, installed with the Terminal holder, else EPERM.

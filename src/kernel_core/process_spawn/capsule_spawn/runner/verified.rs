@@ -20,9 +20,7 @@ use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 use super::super::attested_parent::AttestedParent;
 use super::super::launch_trace::Trace;
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
-use super::install::{spawn_measured, InstallParams};
-use super::preflight;
-use super::start::{agrees, Start};
+use super::start::Start;
 
 // Caps installed on the PCB come from the verified manifest, never from spec.requested_caps,
 // which is only the upper bound the spawn site is willing to grant for optional caps.
@@ -83,38 +81,6 @@ pub(crate) fn spawn_verified_start(
     let trace = Trace::begin(spec.name);
     // Shadowed so no check reads `spec.elf`: only the image carries bytes.
     let (image, spec) = (MeasuredImage::of(spec.elf), spec.imageless());
-    let preflighted = match preflight::run(&image, &spec, trust_anchor, now_ms, &trace) {
-        Ok(preflighted) => preflighted,
-        Err(err) => {
-            crate::sys::bench::mark_named(b"capsule_verify_fail", spec.name.as_bytes());
-            return Err(err);
-        }
-    };
-    crate::sys::bench::mark_named(b"capsule_preflight_ok", spec.name.as_bytes());
-    // A tool start is chosen by service name, the peer rule by namespace.
-    if !agrees(start.tool.as_ref(), preflighted.tree) {
-        crate::log::warn!("[CAP-DENY] tool start {}: the namespace names another tree", spec.name);
-        return Err(SpawnError::ToolNamespace);
-    }
-    /*
-     * The gate's record, the capsule's namespace and its spawn tier are
-     * written inside install, before the pid can run, so its first call
-     * already finds them.
-     */
-    let params = InstallParams {
-        name: spec.name,
-        service_port: spec.service_port,
-        reply_inbox: spec.reply_inbox,
-        reply_port: spec.reply_port,
-        caps_bits: preflighted.install_caps,
-        caps_envelope: preflighted.envelope,
-        debug_tag: spec.debug_tag,
-        on_behalf_of,
-        gate: &preflighted,
-        argv,
-        stdio,
-        trace: &trace,
-        start,
-    };
-    spawn_measured(&image, &preflighted.proved, &params)
+    let launch = (&image, &spec, None, &trace);
+    super::image_start::spawn_image(launch, trust_anchor, now_ms, on_behalf_of, argv, stdio, start)
 }

@@ -42,9 +42,13 @@ test-lane = true
 [profile.release]
 debug = false
 
-# Declared so the cfg of the kernel file is checked; off, as in a release.
+# Declared so the cfg of the kernel file is checked; off, as in a release,
+# but for nonos-staged-load: on, so the digest of a load staged in frames
+# (capsule_attest/image/staging.rs) is built and tested (src/staging_tests.rs).
 [features]
+default = ["nonos-staged-load"]
 nonos-dev-attest = []
+nonos-staged-load = []
 nonos-syscall-token-mac-every-call = []
 
 # The kernel code it mounts keeps its own names, and the capability core

@@ -24,6 +24,8 @@ pub mod vfs {
     // back cut to max_bytes, Ok, since the real loop stops there. lookup
     // replaces stat.rs, which asks OP_STAT over IPC: Ok(None) when nothing is
     // there, the length of a file otherwise, or the answer a test set.
+    #[cfg(feature = "nonos-staged-load")]
+    pub use crate::stream::VfsStream;
     use std::cell::{Cell, RefCell};
     use std::collections::BTreeMap;
 

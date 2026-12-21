@@ -5220,12 +5220,12 @@ unset tide_unsafe_out
 # capsule_linux dials a local-network mirror directly, past nonos_route_link,
 # only in a development build: the dev-mirror feature gates every piece of
 # that path, and no release set builds with it (docs/build/dev-mirror.md).
-if dev_mirror_out="$(python3 scripts/check_dev_mirror.py 2>&1)" \
-    && python3 scripts/check_dev_mirror.py --self-test >/dev/null 2>&1; then
-    note ok "capsule_linux's direct dial is development only (check_dev_mirror)"
+if dev_mirror_out="$(python3 scripts/check_dev_mirror.py 2>&1 && python3 scripts/check_dev_mirror.py --self-test 2>&1 \
+    && python3 scripts/check_capsule_features.py 2>&1 && python3 scripts/check_capsule_features.py --self-test 2>&1)"; then
+    note ok "capsule_linux's direct dial is development only, a capsule rebuilds on new features (check_dev_mirror, check_capsule_features)"
 else
     printf '%s\n' "${dev_mirror_out}" >&2
-    fail_with "check_dev_mirror: capsule_linux's direct dial reaches a release build"
+    fail_with "check_dev_mirror or check_capsule_features: the lines above name the check that failed"
 fi
 unset dev_mirror_out
 

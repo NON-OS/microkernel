@@ -30,6 +30,28 @@ impl ProcessTable {
         let _irq = crate::interrupts::disable_interrupts_guard();
         self.inner.write().push(pcb);
     }
+    /// `add` of a child under the parent override `parent`, read in the
+    /// same hold: the block back, not added, when that parent is gone, a
+    /// zombie or terminated (enter.rs). The state of a process is taken
+    /// under the table lock, the documented order.
+    #[cfg(feature = "nonos-staged-load")]
+    pub(crate) fn add_under(
+        &self,
+        pcb: Arc<ProcessControlBlock>,
+        parent: Option<Pid>,
+    ) -> Result<(), Arc<ProcessControlBlock>> {
+        let _irq = crate::interrupts::disable_interrupts_guard();
+        let mut table = self.inner.write();
+        let live = |p: &Arc<ProcessControlBlock>| {
+            use super::super::types::ProcessState::{Terminated, Zombie};
+            !matches!(*p.state.lock(), Zombie(_) | Terminated(_))
+        };
+        if parent.is_some_and(|want| !table.iter().find(|p| p.pid == want).is_some_and(live)) {
+            return Err(pcb);
+        }
+        table.push(pcb);
+        Ok(())
+    }
     pub fn get_all_processes(&self) -> Vec<Arc<ProcessControlBlock>> {
         self.inner.read().clone()
     }

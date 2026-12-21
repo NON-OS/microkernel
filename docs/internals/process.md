@@ -36,7 +36,7 @@ flowchart LR
 |---|---|---|
 | `struct ProcessControlBlock` | [`src/process/core/pcb.rs:28`](../../src/process/core/pcb.rs#L28 "ProcessControlBlock") | One process: ids, state, memory, token, allowlist, workbench. |
 | `PROCESS_TABLE` | [`src/process/core/table/types.rs:36`](../../src/process/core/table/types.rs#L36 "PROCESS_TABLE") | Every PCB, behind an `RwLock`. |
-| `create_process` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Allocate a pid and add a PCB. |
+| `create_process` | [`src/process/core/table/create.rs:34`](../../src/process/core/table/create.rs#L34 "create_process") | Allocate a pid and add a PCB. |
 | `jump_to_usermode` / `return_to_usermode` | [`src/process/userspace/asm.rs:25`](../../src/process/userspace/asm.rs#L25 "jump_to_usermode") / [`:72`](../../src/process/userspace/asm.rs#L72 "return_to_usermode") | Enter user mode first, and return after a trap. |
 | `teardown` | [`src/process/exit/teardown.rs:27`](../../src/process/exit/teardown.rs#L27 "teardown") | End a process once. |
 | `exit_and_yield` | [`src/process/exit/exit_and_yield.rs:26`](../../src/process/exit/exit_and_yield.rs#L26 "exit_and_yield") | Tear the caller down and park; never returns. |

@@ -54,6 +54,9 @@ pub(crate) struct InstallParams<'a> {
     /// The start beside the spec, the tool mark written from it
     /// (tool_finish.rs).
     pub start: Start,
+    /// The run a staged image lies in, asked of the quarantine before the
+    /// child first runs (`staged_run.rs`); `None` for an image in the heap.
+    pub staged: Option<super::staged_run::StagedRun>,
 }
 
 impl InstallParams<'_> {

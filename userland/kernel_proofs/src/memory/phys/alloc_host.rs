@@ -19,10 +19,10 @@
 use super::alloc_support::Map;
 use super::{allocator::Hold, types::AllocatorState};
 
-pub(super) type Meddle<'m> = Box<dyn FnMut(usize, &mut Map) + 'm>;
+pub(crate) type Meddle<'m> = Box<dyn FnMut(usize, &mut Map) + 'm>;
 /// The lock as a borrow of the map: `meddle` runs before every hold, as
 /// another CPU would between two holds, and each `between` is recorded.
-pub(super) struct Host<'m> {
+pub(crate) struct Host<'m> {
     pub m: &'m mut Map,
     pub holds: usize,
     pub betweens: Vec<u32>,

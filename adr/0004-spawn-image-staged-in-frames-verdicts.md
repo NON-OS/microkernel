@@ -9,7 +9,7 @@ which still copies every image to the heap, builds it otherwise, and why.
   for the 155 spawn sites that build one. Before any check it splits it
   into the image and a
   [`CapsuleSpecImageless`](../src/kernel_core/process_spawn/capsule_spawn/spec.rs#L61 "CapsuleSpecImageless")
-  ([`verified.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "imageless")), the only spec the checks
+  ([`verified.rs:83`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L83 "imageless")), the only spec the checks
   and the start read.
 - The refusal is one comparison,
   [`mapped`](../src/security/capsule_attest/bound.rs#L23 "mapped"), asked
@@ -40,12 +40,12 @@ which still copies every image to the heap, builds it otherwise, and why.
   made under the slot its second step checked and refused, before its
   `[TOOL-START]` line, when the local root enrolled now is no longer that slot.
 - `Proved` keeps its fields `pub(super)` and its constructor is in
-  `image.rs`: an extraction crate mounts `proved.rs` alone. Outside
+  `image/measured.rs`: an extraction crate mounts `proved.rs` alone. Outside
   `capsule_attest` the compiler refuses to fill or touch the fields, and
   `Proved::of` and `Admitted::of` are `pub(in crate::security)`. Over every
   kernel source, read with its comments dropped and `r#name` read as
   `name`, whatever the spacing, `verdict_makers_tests.rs` refuses: a
-  `Proved {` outside `proved.rs` and `image.rs`, an `Admitted {` outside
+  `Proved {` outside `proved.rs` and `image/measured.rs`, an `Admitted {` outside
   `admitted.rs`; `Proved::of` (or `Proved>::of`) outside
   `capsule_attest/verify.rs`, `Admitted::of` outside `sign.rs` and
   `release.rs`, `Admitted::of_parent` outside `copy_child.rs`; an `as`

@@ -14,7 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+// The image of a launcher in a mapping and each record at its kernel bound
+// only with the staged load of the kernel (ADR 0004); without it the read of
+// main, as it was (artifacts_unstaged.rs).
+#[cfg(feature = "nonos-staged-load")]
 mod artifacts;
+#[cfg(not(feature = "nonos-staged-load"))]
+#[path = "load_by_name/artifacts_unstaged.rs"]
+mod artifacts;
+#[cfg(feature = "nonos-staged-load")]
+mod mapped;
 mod open;
 mod own_caps;
 

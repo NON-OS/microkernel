@@ -27,6 +27,9 @@ use crate::security::local_build::tool_trees::{tree_of, tree_of_name};
 
 const VERIFIED: &str =
     include_str!("../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs");
+const IMAGE_START: &str = include_str!(
+    "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs"
+);
 const PREFLIGHT: &str =
     include_str!("../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs");
 const RUN: &str = include_str!("../../../../../src/userspace/tool_capsules/run.rs");
@@ -37,13 +40,15 @@ const ERRNOS: &str = include_str!("../../../../../src/syscall/microkernel/errnos
 fn the_tree_of_the_signed_namespace_is_compared_before_install() {
     let run = body(PREFLIGHT, "pub(crate) fn run(");
     assert!(run.contains("tree: crate::security::local_build::tool_trees::tree_of(namespace),"));
-    let start = body(VERIFIED, "pub(crate) fn spawn_verified_start(");
+    let verified = body(VERIFIED, "pub(crate) fn spawn_verified_start(");
+    assert!(verified.contains("super::image_start::spawn_image(launch, trust_anchor, now_ms,"));
+    let start = body(IMAGE_START, "pub(super) fn spawn_image(");
     let checked = at(start, "if !agrees(start.tool.as_ref(), preflighted.tree) {");
     assert!(at(start, "preflight::run(") < checked);
     assert!(checked < at(start, "return Err(SpawnError::ToolNamespace);"));
     assert!(
         at(start, "return Err(SpawnError::ToolNamespace);")
-            < at(start, "spawn_measured(&image, &preflighted.proved, &params)")
+            < at(start, "spawn_measured(image, &preflighted.proved, &params)")
     );
     let plain = body(VERIFIED, "pub(crate) fn spawn_verified_as(");
     let none = "Start { tool: None, holder: None, toolchains: None }";

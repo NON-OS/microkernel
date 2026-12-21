@@ -26,8 +26,8 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_hello
 include nonos-mk/capsule.mk
 ```
 
-- The template stops the build when the slug, binary, directory, handle, domain, namespace, either endpoint or the required capabilities are missing ([`nonos-mk/capsule.mk:28-54`](../../nonos-mk/capsule.mk#L28-L54 "CAPSULE_SLUG"), `CAPSULE_SLUG`).
-- Left out, the optional bits default to 0x0, the target to `x86_64-nonos-user`, the version to 0.1.0 and the feature to `nonos-capsule-<slug>`; the [capability ceiling](../overview/glossary-boot-root-record.md#capability-ceiling) of the certificate defaults to required plus optional ([`nonos-mk/capsule.mk:96-115`](../../nonos-mk/capsule.mk#L96-L115 "CAPSULE_FEATURE"), `CAPSULE_FEATURE`).
+- The template stops the build when the slug, binary, directory, handle, domain, namespace, either endpoint or the required capabilities are missing ([`nonos-mk/capsule.mk:26-52`](../../nonos-mk/capsule.mk#L26-L52 "CAPSULE_SLUG"), `CAPSULE_SLUG`).
+- Left out, the optional bits default to 0x0, the target to `x86_64-nonos-user`, the version to 0.1.0 and the feature to `nonos-capsule-<slug>`; the [capability ceiling](../overview/glossary-boot-root-record.md#capability-ceiling) of the certificate defaults to required plus optional ([`nonos-mk/capsule.mk:92-110`](../../nonos-mk/capsule.mk#L92-L110 "CAPSULE_FEATURE"), `CAPSULE_FEATURE`).
 - A namespace of `systems.nonos` or below it puts the capsule in the enrolled tier, any other in the [publisher](../overview/glossary-peer-list.md#publisher) tier ([`src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs:22-28`](../../src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs#L22-L28 "classify"), `classify`). [Signing and publisher keys](signing-and-publisher-keys.md) says what each tier means.
 - Pick a service port and a reply port that no other `Capsule.mk` declares. `clashes` collects every port of every declaration and fails on a shared one ([`scripts/check_capsule_ports.py:34-41`](../../scripts/check_capsule_ports.py#L34-L41 "clashes"), `clashes`):
 
@@ -55,7 +55,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:751`](../../mk/20-build.mk#L751 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:221-223`](../../nonos-mk/capsule.mk#L221-L223 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:751`](../../mk/20-build.mk#L751 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:216-218`](../../nonos-mk/capsule.mk#L216-L218 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 

@@ -27,17 +27,17 @@ joins `tool_trees.rs`.
 `{ tool: Option<ToolStart> }` and
 [`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L44 "ToolStart")
 `{ tree, started_by }`, `tree` an entry of `TOOL_TREES` (unit 1).
-[`spawn_verified_start`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L67 "spawn_verified_start")
+[`spawn_verified_start`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L65 "spawn_verified_start")
 takes the arguments of
-[`spawn_verified_as`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L46 "spawn_verified_as")
+[`spawn_verified_as`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L44 "spawn_verified_as")
 and a `Start`, by value; `spawn_verified_as` calls it with no tool
-([`verified.rs:61`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L61 "tool: None")),
+([`verified.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L59 "tool: None")),
 so its callers do not change: of the 163 calls of the verified spawn on
 main, 161 stay as they are, and the two in `tool_capsules/spec.rs` become
 one call of `spawn_verified_start`.
 [`InstallParams`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L30 "InstallParams")
 gains a field [`start`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L56 "start"),
-built in one place ([`verified.rs:104`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L104 "InstallParams")).
+built in one place ([`image_start.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs#L89 "InstallParams")).
 Neither type is `Clone` or `Copy`. The start travels beside the spec,
 which 154 files build (amendment A1).
 
@@ -60,7 +60,7 @@ in [`Preflighted`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflig
 and `spawn_verified_start` refuses, before install, a `ToolStart` whose
 tree is not that one, by the pure
 [`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L49 "agrees")
-([`verified.rs:95`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L95 "agrees")):
+([`image_start.rs:80`](../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs#L80 "agrees")):
 [`SpawnError::ToolNamespace`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L45 "ToolNamespace"),
 with an arm beside `NoPeerList` in each exhaustive match
 ([`error_name.rs:36`](../src/userspace/init/instance_spawn/error_name.rs#L36 "ToolNamespace"),
@@ -92,7 +92,7 @@ is that rule ([`bound.rs:32`](../src/userspace/tool_capsules/bound.rs#L32 "beyon
 so the desktop shell, with SpawnWindow and neither bit ([`spawn.rs:61`](../src/userspace/capsule_desktop_shell/spawn.rs#L61 "SpawnWindow")),
 would otherwise start a marked cc-test holding both. Unit 4a refuses
 every holder but the Terminal. Until then spawn_proof, started by init
-([`dev_proofs.rs:23`](../src/userspace/init/dev_proofs.rs#L23 "spawn_spawn_proof_capsule"))
+([`dev_proofs.rs:24`](../src/userspace/init/dev_proofs.rs#L24 "spawn_spawn_proof_capsule"))
 with both bits ([`spawn.rs:63`](../src/userspace/capsule_spawn_proof/spawn.rs#L63 "LocalSign")),
 passes `holds`; the tool it could start asks neither bit until unit 5 and
 starts nothing before unit 8.

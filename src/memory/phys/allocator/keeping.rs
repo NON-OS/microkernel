@@ -56,16 +56,29 @@ pub(crate) fn claim_keeping(
     reserve: usize,
     keep: usize,
 ) -> PhysAllocResult<u64> {
+    let floor = reserve.checked_add(keep).ok_or(PhysAllocError::OutOfMemory)?;
+    claim_beyond(h, pages, floor, 0)
+}
+
+/// `claim_keeping` with `floor` frames kept free beyond the promises of
+/// others, `own` of the promised frames being those of the caller.
+pub(super) fn claim_beyond(
+    h: &mut impl Hold,
+    pages: usize,
+    floor: usize,
+    own: usize,
+) -> PhysAllocResult<u64> {
     if pages == 0 {
         return Err(PhysAllocError::ZeroFrameCount);
     }
     if pages > RUN_MAX {
         return Err(PhysAllocError::RunTooLong);
     }
-    let floor = reserve.checked_add(keep).ok_or(PhysAllocError::OutOfMemory)?;
+    // The promises of others; a count below `own` refuses every claim.
+    let others = |p: usize| p.checked_sub(own).unwrap_or(usize::MAX);
     let (mut at, mut holds, mut misses) = (None, 0u32, 0u32);
     loop {
-        let idx = match h.hold_counted(|s, p| stretch(s, *p, pages, floor, at)) {
+        let idx = match h.hold_counted(|s, p| stretch(s, others(*p), pages, floor, at)) {
             Step::Found(i) => i,
             Step::Refused(e) => return Err(e),
             Step::More(c) => {
@@ -77,7 +90,7 @@ pub(crate) fn claim_keeping(
         };
         holds = holds.wrapping_add(1);
         h.between(holds);
-        match h.hold_counted(|s, p| claim(s, *p, idx, pages, floor)) {
+        match h.hold_counted(|s, p| claim(s, others(*p), idx, pages, floor)) {
             Claim::Taken(addr) => return Ok(addr),
             Claim::Refused(e) => return Err(e),
             Claim::Moved(top) if misses < RETRIES => {

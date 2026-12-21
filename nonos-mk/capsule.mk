@@ -18,12 +18,10 @@
 # in the per-capsule Capsule.mk; the root Makefile is forbidden by
 # the static gate from defining any of those.
 #
-# Implementation note: the per-capsule rules are wrapped in a
-# `define ... endef` block and instantiated through `$(call ...)`
-# so the slug is interpolated into the rule text at parse time.
-# Without that, recipe text like `$(CAPSULE_SLUG)_HANDLE` would
-# resolve to the *last* value of `CAPSULE_SLUG` (clobbered by the
-# next include), breaking every capsule but the most recent.
+# Implementation note: the per-capsule rules are a `define ... endef` block
+# instantiated through `$(call ...)`, so the slug is interpolated at parse
+# time; otherwise recipe text like `$(CAPSULE_SLUG)_HANDLE` would resolve to
+# the *last* `CAPSULE_SLUG` (the next include clobbers it).
 
 ifndef CAPSULE_SLUG
 $(error CAPSULE_SLUG must be set before including nonos-mk/capsule.mk)
@@ -77,10 +75,8 @@ _NONOS_CAPSULE_CAPS_CEILING  := $(or $(CAPSULE_CAPS_CEILING),$(shell printf '0x%
 _NONOS_CAPSULE_TARGET        := $(or $(CAPSULE_TARGET),$(NONOS_USER_TARGET),x86_64-nonos-user)
 _NONOS_CAPSULE_VERSION       := $(or $(CAPSULE_VERSION),0.1.0)
 _NONOS_CAPSULE_SERIAL        := $(or $(CAPSULE_ID_CERT_SERIAL),1)
-# `$(or X,core,alloc)` parses as three args (X / core / alloc),
-# returning `core` instead of the literal `core,alloc`. Use a
-# comma variable so the default reaches `-Zbuild-std=` as one
-# scalar.
+# `$(or X,core,alloc)` parses as three args and returns `core`; a comma
+# variable makes the default reach `-Zbuild-std=` as one scalar.
 _NONOS_CAPSULE_COMMA         := ,
 # What a capsule that unwinds (panic_unwind in its build-std) adds to rustc.
 NONOS_UNWIND_RUSTFLAGS       := -Cpanic=unwind -Clink-arg=--eh-frame-hdr
@@ -99,9 +95,8 @@ _NONOS_CAPSULE_EXTRA_DEPS    := $(strip $(CAPSULE_EXTRA_DEPS))
 _NONOS_CAPSULE_EXTRA_ORDER_DEPS := $(strip $(CAPSULE_EXTRA_ORDER_DEPS))
 _NONOS_CAPSULE_PREBUILT_BIN  := $(strip $(CAPSULE_PREBUILT_BIN))
 
-# Slug-namespaced variable snapshot. These are evaluated at
-# include time so subsequent Capsule.mk files (which reassign
-# CAPSULE_*) cannot disturb the metadata of a prior capsule.
+# Slug-namespaced snapshot, evaluated at include time so later Capsule.mk
+# files (which reassign CAPSULE_*) cannot disturb a prior capsule.
 $(CAPSULE_SLUG)_DIR              := $(CAPSULE_DIR)
 $(CAPSULE_SLUG)_BIN_NAME         := $(CAPSULE_BIN_NAME)
 $(CAPSULE_SLUG)_TARGET           := $(_NONOS_CAPSULE_TARGET)
@@ -150,6 +145,8 @@ $(CAPSULE_SLUG)_UNWINDS          := $(findstring panic_unwind,$(_NONOS_CAPSULE_B
 $(CAPSULE_SLUG)_METADATA         := $(_NONOS_CAPSULE_METADATA)
 $(CAPSULE_SLUG)_FEATURE          := $(_NONOS_CAPSULE_FEATURE)
 $(CAPSULE_SLUG)_CARGO_FEATURES   := $(_NONOS_CAPSULE_CARGO_FEATURES)
+# Rewritten only on a change of features: the binary rebuilds (scripts/check_capsule_features.py).
+$(CAPSULE_SLUG)_FEATURES_STAMP   := $(CAPSULE_DIR)/target/nonos-features-$(CAPSULE_SLUG)
 # NONOS_CAPSULE_BINS names the capsules output of the flake (nix build .#capsules,
 # laid out <slug>/<bin>): every capsule then takes the binary the seal enrolled
 # and signed, instead of a cargo build of its own, whose paths and so whose
@@ -189,26 +186,24 @@ $(CAPSULE_SLUG)_EXTRA_DEPS       := $(_NONOS_CAPSULE_EXTRA_DEPS)
 $(CAPSULE_SLUG)_EXTRA_ORDER_DEPS := $(_NONOS_CAPSULE_EXTRA_ORDER_DEPS)
 $(CAPSULE_SLUG)_ARTIFACTS        := $($(CAPSULE_SLUG)_BIN) $($(CAPSULE_SLUG)_CERT) $($(CAPSULE_SLUG)_MANIFEST) $($(CAPSULE_SLUG)_ATTESTATION)
 $(CAPSULE_SLUG)_VERIFY           := nonos-mk-$(CAPSULE_SLUG)-verify
+.PHONY: nonos-mk-features-force
+nonos-mk-features-force:
 
-# Shared userland library crates (those exposing a src/lib.rs) are
-# compiled inline into every capsule by cargo, so a change in any of
-# them must rebuild the dependent capsule. The per-capsule src glob
-# above cannot express that, so track the union of their sources once
-# and add it to every capsule ELF prerequisite below. Over-declaring a
-# crate a capsule never links only forces a harmless rebuild; missing
-# one ships a stale binary, which is exactly the trap this prevents.
+# Shared userland library crates (those with a src/lib.rs) are compiled into
+# every capsule by cargo, so a change in any must rebuild it; the src glob
+# above cannot say so, so the union of their sources is a prerequisite of
+# every capsule ELF below. Over-declaring only forces a harmless rebuild;
+# missing one ships a stale binary, the trap this prevents.
 ifndef NONOS_CAPSULE_SHARED_SRCS
 NONOS_CAPSULE_SHARED_SRCS := $(shell find $(patsubst %/lib.rs,%,$(wildcard userland/*/src/lib.rs)) -type f -name '*.rs' 2>/dev/null | sort)
 endif
 
-# Track all capsules that have included this macro so the root
-# Makefile can iterate them through `$(NONOS_VERIFIED_CAPSULES)`.
-# `:=` plus explicit reuse forces eager append: `+=` against a
-# recursive variable would expand `$(CAPSULE_SLUG)` after the reset
-# block clears it, leaving the list empty.
+# Track every capsule that included this macro, for the root Makefile to
+# iterate (`$(NONOS_VERIFIED_CAPSULES)`). `:=` forces eager append: `+=` on a
+# recursive variable would expand `$(CAPSULE_SLUG)` after the reset clears it.
 # A capsule that sets CAPSULE_DEV_ONLY is a development test: it goes on
-# NONOS_DEV_CAPSULES instead, which no make lane signs or enrolls, and the
-# the seal of the flake enrolls it only for a development image (tools/nonos_seal).
+# NONOS_DEV_CAPSULES instead, which no make lane signs or enrolls; the seal
+# of the flake enrolls it only for a development image (tools/nonos_seal).
 ifeq ($(strip $(CAPSULE_DEV_ONLY)),)
 NONOS_VERIFIED_CAPSULES := $(NONOS_VERIFIED_CAPSULES) $(CAPSULE_SLUG)
 else
@@ -237,7 +232,7 @@ $$($(1)_BIN): $$(USERLAND_LIBC) $$($(1)_CAPSULE_MK) \
                $$($(1)_CARGO_TOML) $$($(1)_CARGO_LOCK) $$($(1)_SOURCES) \
                $$(NONOS_CAPSULE_SHARED_SRCS) $$($(1)_EXTRA_DEPS) \
                $$(if $$($(1)_NEEDS_RT),$$(NONOS_RT_OBJ) $$(NONOS_STD_PAL_STAMP),) \
-               | $$($(1)_EXTRA_ORDER_DEPS)
+               $$($(1)_FEATURES_STAMP) | $$($(1)_EXTRA_ORDER_DEPS)
 	@echo "Building $$($(1)_BIN_NAME) capsule..."
 	@cd $$($(1)_DIR) && \
 		RUSTUP_TOOLCHAIN=$$(TOOLCHAIN) \
@@ -249,6 +244,11 @@ $$($(1)_BIN): $$(USERLAND_LIBC) $$($(1)_CAPSULE_MK) \
 		$$(if $$($(1)_BUILD_STD_FEAT),-Zbuild-std-features=$$($(1)_BUILD_STD_FEAT),) \
 		$$(if $$($(1)_TEST_HARNESS),-- --test $$(if $$($(1)_UNWINDS),,-Zpanic-abort-tests),)
 	@touch $$@
+
+$$($(1)_FEATURES_STAMP): nonos-mk-features-force
+	@mkdir -p "$$(@D)"
+	@want='$$(strip $$($(1)_CARGO_FEATURES))'; \
+		[ -f "$$@" ] && [ "$$$$(cat "$$@")" = "$$$$want" ] || printf '%s\n' "$$$$want" > "$$@"
 endif
 
 nonos-mk-$(1): $$($(1)_BIN)

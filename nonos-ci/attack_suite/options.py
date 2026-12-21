@@ -27,7 +27,7 @@ def parser(doc):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--log", action="append", default=[], help="a serial log; repeat once per boot")
     ap.add_argument("--boot", action="append", choices=sorted(BOOTS),
-                    help="judge only the attacks this boot carries; repeat for more (default: all)")
+                    help="judge only the attacks this boot carries; repeat for more (default: all but stage)")
     ap.add_argument("--report", metavar="PATH", help="write the text report here")
     ap.add_argument("--json", metavar="PATH", help="write the report as JSON here")
     ap.add_argument("--mutants", action="store_true", help="prove every mutant of the logs fails")

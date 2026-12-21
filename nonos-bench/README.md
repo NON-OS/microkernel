@@ -45,7 +45,7 @@ The crate holds no tests of its own. A build check:
 cargo build --manifest-path nonos-bench/Cargo.toml
 ```
 
-The kernel microbenchmarks are behind the `nonos-bench-micro` feature ([`Cargo.toml:67`](../Cargo.toml#L67 "nonos-bench-micro")).
+The kernel microbenchmarks are behind the `nonos-bench-micro` feature ([`Cargo.toml:69`](../Cargo.toml#L69 "nonos-bench-micro")).
 
 ## Limits
 

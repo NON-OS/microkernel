@@ -66,7 +66,8 @@ const API: &str = include_str!("../../../src/memory/phys/allocator/api.rs");
 #[test]
 fn the_allocator_lock_is_held_only_with_interrupts_off() {
     let api = flat(API);
-    assert!(api.contains("staticALLOCATOR:Mutex<(AllocatorState,usize)>"));
+    assert!(api.contains("staticALLOCATOR:Mutex<Held>"));
+    assert!(api.contains("typeHeld=(AllocatorState,usize,usize);"));
     assert!(!api.contains("pub(super)staticALLOCATOR"));
     assert_eq!(api.matches("ALLOCATOR.lock()").count(), 1, "one taker");
     assert!(api.contains("crate::arch::run_without_interrupts(||{letmutheld=ALLOCATOR.lock();"));

@@ -19,6 +19,7 @@
 
 from .fault import TRAP
 from .gates import KILL
+from .stage_lines import KILL as BROKER_KILL
 
 FORGED = "[ATTACK] fault-containment refused: the kernel ended pid 41 at its fault on 0x0, and 9 lines followed\n"
 
@@ -49,3 +50,12 @@ def at_trap(t):
 def gate_kill(change):
     """The first gate's [CAP-KILL] line changed."""
     return first(KILL.search, change)
+
+
+def after_kill(keep, change):
+    """`change` each line `keep` picks after the note of the broker kill."""
+    def f(t):
+        lines = t.splitlines(keepends=True)
+        k = next((i for i, l in enumerate(lines) if BROKER_KILL.search(l)), len(lines))
+        return "".join(change(l) if i > k and keep(l) else l for i, l in enumerate(lines))
+    return f

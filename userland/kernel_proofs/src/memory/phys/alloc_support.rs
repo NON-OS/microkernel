@@ -19,13 +19,13 @@
 
 use super::types::AllocatorState;
 
-pub(super) use super::alloc_host::Host;
+pub(crate) use super::alloc_host::Host;
 
-pub(super) const BASE: u64 = 0x10_0000;
-pub(super) const PAGE: u64 = 4096;
+pub(crate) const BASE: u64 = 0x10_0000;
+pub(crate) const PAGE: u64 = 4096;
 
 /// An allocator state of `len` frames from `BASE`, every frame free.
-pub(super) struct Map {
+pub(crate) struct Map {
     _bytes: Vec<u8>,
     pub s: AllocatorState,
     /// Frames promised beside the state, as the lock of the kernel holds it.

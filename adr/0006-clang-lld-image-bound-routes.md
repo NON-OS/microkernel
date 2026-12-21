@@ -12,7 +12,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
   a copy is installed without the mark or the root of its parent
   ([`copy.rs:18`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L18 "without its mark or file root")),
   with the installed caps of its program
-  ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy")).
+  ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L78 "admit_copy")).
   cc-test is of the namespace `systems.nonos.tool.cc-test`
   ([`Capsule.mk:22`](../userland/capsule_cc_test/Capsule.mk#L22 "CAPSULE_NAMESPACE")),
   proved ([`preflight.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82 "Enrolled"))
@@ -21,7 +21,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
 - The local and release forms
   ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local"),
   [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
-- `MkCapsuleLoad` ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children"))
+- `MkCapsuleLoad` ([`handle.rs:97`](../src/syscall/microkernel/capsule_load/handle.rs#L97 "starts_children"))
   and `MkToolRun`
   ([`tool_run.rs:59`](../src/syscall/microkernel/tool_run.rs#L59 "current_is_local_build")).
 
@@ -85,7 +85,7 @@ function that makes the install caps:
   (T4 of the [fourth review](0006-clang-lld-image-bound-review-4.md)).
   Any other program loses the bit, with a `[CAP-DENY]` line. A copy
   installs from the caps recorded for its program
-  ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy"))
+  ([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L78 "admit_copy"))
   through the same masked function with no holder: no LocalSign.
 - ProcessSpawn is removed from a program of a namespace with a tool tree
   ([root](0006-clang-lld-image-bound-root.md)) started with no `tool_root`.

@@ -101,7 +101,7 @@ The rows of the Mesh are in [`docs/release/0.9.4/ai.md:105`](../release/0.9.4/ai
 
 | Hash | What it measures, binds or pins | Code |
 |---|---|---|
-| BLAKE3 | the capsule measurement; the kernel signed message; key ids; the capability token MAC; the local-build tag | [`image.rs:72-77`](../../src/security/capsule_attest/image.rs#L72-L77 "blake3"), [`material.rs:59-60`](../../src/capabilities/token/material.rs#L59-L60 "new_keyed") |
+| BLAKE3 | the capsule measurement; the kernel signed message; key ids; the capability token MAC; the local-build tag | [`measured.rs:72-77`](../../src/security/capsule_attest/image/measured.rs#L72-L77 "blake3"), [`material.rs:59-60`](../../src/capabilities/token/material.rs#L59-L60 "new_keyed") |
 | SHA-256 | the boot-root record digest; the PCR 4 replay; pinned TLS root keys | [`nonos-boot-measure/src/record/check.rs:24-29`](../../nonos-boot-measure/src/record/check.rs#L24-L29 "Sha256"), [`tls-and-certificates.md:130`](tls-and-certificates-chain.md#where-the-roots-come-from "is_trusted_spki_hash") |
 | SHA3-256 | the view tag and seal key of a note | [`notes/README.md:18-20`](../../userland/shield_core/src/notes/README.md#L18-L20 "SHA3-256") |
 | SHA-512 | the Mesh key schedule | [`tide_mesh/src/keys.rs:41-45`](../../userland/tide_mesh/src/keys.rs#L41-L45 "Sha512") |

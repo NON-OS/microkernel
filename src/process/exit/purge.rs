@@ -24,4 +24,6 @@ pub(crate) fn purge_for_new_pid(pid: crate::process::core::Pid) {
     crate::services::lifecycle::forget_transport_holder(pid);
     crate::fs::blockfs_volume::state::forget_holder(pid);
     crate::fs::toolchains::forget_reader(pid);
+    // Only told: a staged run is charged to an account, never to a pid.
+    crate::syscall::microkernel::capsule_load::stage::check_reused(pid);
 }

@@ -6,14 +6,14 @@ Two kernel changes on the trust path, for cc-test, go-test and rustc-test.
 ## Why
 
 The children of a process that ends are given to pid 1 and go on
-([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans"),
+([`finalize.rs:59`](../src/process/exit/finalize.rs#L59 "reparent_orphans"),
 [`init.rs:39-48`](../src/process/core/init.rs#L39-L48 "reparent_orphans")).
 The end of a tool ends its runs
 ([`runs.rs:53`](../src/userspace/tool_capsules/runs.rs#L53 "end_tool_runs_of")),
 not its children. A build script, a run step or a macro process left by a
 tool that failed goes on with its caps, unread. And the tool form ORs the
 console grants of an image into the caps of the start
-([`tool_again.rs:89`](../src/security/local_build/tool_again.rs#L89 "grants")),
+([`src/security/local_build/tool_again.rs:98`](../src/security/local_build/tool_again.rs#L98 "grants")),
 so a tool cannot hold a child below its grants.
 
 ## The rule
@@ -50,7 +50,7 @@ which a tool does not hold.
   ([`start_rule.rs:83`](../src/security/local_build/start_rule.rs#L83 "admits")):
   the ending is one level deep.
 - **A child still being installed.** It enters the table flagged installing
-  ([`create.rs:66`](../src/process/core/table/create.rs#L66 "create_installing")),
+  ([`create_copy.rs:29`](../src/process/core/table/create_copy.rs#L29 "create_installing")),
   before its mark is set, so the list ends it by its parent alone. Its
   finalize waits for the install to let it go
   ([`finalize.rs:25`](../src/process/exit/finalize.rs#L25 "is_installing")),

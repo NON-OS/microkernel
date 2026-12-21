@@ -1,8 +1,8 @@
 # ADR 0004: the spawn image staged in frames, outside the kernel heap
 
 **Status:** accepted with conditions after the third security review,
-2026-12-12, landing one condition set at a time with its tests; a trust
-path change (spawn). Built: rule 4, alloc items 2, 3, 5, 1 and 4 in part.
+2026-12-12; a trust path change (spawn). Built, none of it met before a
+booted run ([books](0004-spawn-image-staged-in-frames-books.md)).
 
 | Page | What it holds |
 |---|---|
@@ -11,10 +11,10 @@ path change (spawn). Built: rule 4, alloc items 2, 3, 5, 1 and 4 in part.
 | [bounds](0004-spawn-image-staged-in-frames-bounds.md) | the class of a call, the bounds, the shares, the account of a group, the entries, the rates and the search gate |
 | [installer](0004-spawn-image-staged-in-frames-installer.md) | the installer as a deputy: who may make it stage what, and the class a broker call is charged to |
 | [checks](0004-spawn-image-staged-in-frames-checks.md) | the checks in the order the kernel makes them, with the errno of each refusal, and the verdict types, built in the first release as the [verdicts](0004-spawn-image-staged-in-frames-verdicts.md) page states |
-| [teardown](0004-spawn-image-staged-in-frames-teardown.md) | the entry, the records, how every path gives a run back, the drain across CPUs, a pid used again |
+| [teardown](0004-spawn-image-staged-in-frames-teardown.md) | the entry, the records, how every path gives a run back, the drain across CPUs, a pid used again; where the books as built differ: [books](0004-spawn-image-staged-in-frames-books.md), [second part](0004-spawn-image-staged-in-frames-books-run.md) |
 | [alloc](0004-spawn-image-staged-in-frames-alloc.md) | the reserve taken with the claim, the promise, the bounded scan and its masked time, the free result and the quarantine |
 | [cost](0004-spawn-image-staged-in-frames-cost.md) | the memory and CPU a spawn commits, what a hostile caller can do, what is left open |
-| [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones, by file |
+| [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones, by file; the [booted tests](0004-spawn-image-staged-in-frames-tests-booted.md) as built |
 | [environment](0004-spawn-image-staged-in-frames-environment.md) | what a start hands a program: the header that carries it, the bounds, the routes, inheritance, no secrets by default, its tests |
 | [review](0004-spawn-image-staged-in-frames-review.md) | the first security review and the review of the revision, each finding and the response |
 | [third review](0004-spawn-image-staged-in-frames-review-3.md) | each finding and condition of the second security review, the response, where it is met and its test |
@@ -26,7 +26,7 @@ The kernel refuses an image over 16 MiB on every call that takes one:
 [`bounds.rs:27`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 checked by [`copy.rs:72`](../src/syscall/microkernel/capsule_load/copy.rs#L72 "read_blob")
 with EINVAL before anything is allocated. The calls are `MkCapsuleLoad`
-([`handle.rs:69`](../src/syscall/microkernel/capsule_load/handle.rs#L69 "read_blob")),
+([`handle.rs:70`](../src/syscall/microkernel/capsule_load/handle.rs#L70 "read_blob")),
 the signed form of `MkProcSpawn`
 ([`call.rs:98`](../src/syscall/microkernel/proc_spawn/call.rs#L98 "read_blob")),
 its local and release forms
@@ -48,8 +48,8 @@ rustc, clang and lld, whose sizes are not measured yet.
 | 1. request | `read_user_value` in each handler | the request | EFAULT |
 | 2. reservation | [`hold.rs:39`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold") | the lengths of all five blobs against [`IN_FLIGHT_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX") and the heap floor, given back by [`Drop`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop") or by the teardown of its thread | ENOMEM |
 | 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | each blob in the kernel heap, read in pieces of 256 KiB, yielding between pieces ([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")) | EINVAL, EFAULT, ENOMEM |
-| 4. measure | [`image.rs:72`](../src/security/capsule_attest/image.rs#L72 "measure") | BLAKE3 over the kernel copy, at each check site | none |
-| 5. check | [`verified.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of"); for `MkCapsuleVerify` through [`verify.rs:69`](../src/syscall/microkernel/capsule_verify/verify.rs#L69 "MeasuredImage::of") and [`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
+| 4. measure | [`measured.rs:72`](../src/security/capsule_attest/image/measured.rs#L72 "measure") | BLAKE3 over the kernel copy, at each check site | none |
+| 5. check | [`verified.rs:83`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L83 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of"); for `MkCapsuleVerify` through [`verify.rs:69`](../src/syscall/microkernel/capsule_verify/verify.rs#L69 "MeasuredImage::of") and [`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
 | 6. map | [`install.rs:110`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L110 "load_elf_into_pid") | a fresh frame per page of the span, filled from the kernel copy | ENOEXEC |
 | 7. return | `Held` dropped | nothing of the call | none |
 
@@ -119,7 +119,7 @@ nothing the books do not take back. The calls left on the path of today
 keep the bound and the cost of today until the later record.
 
 **Consequences.** Large images stop using the kernel heap. The price is a
-contiguous run per staged spawn, which a fragmented machine can refuse
-with ENOMEM, one unsafe slice, changes to the frame allocator (a counter,
-a word scan, a reported free), an account per thread group, new types
-through the check sites, and the loader taking its frames under a promise.
+contiguous run per staged spawn, which a fragmented machine can refuse with
+ENOMEM; an unsafe slice over the run in the kernel, zeroed through the write
+of the allocator, and two in the installer over its image mapping; allocator
+changes; an account per process; new types at the checks; a loader promise.

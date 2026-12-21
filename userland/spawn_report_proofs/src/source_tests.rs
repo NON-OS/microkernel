@@ -32,9 +32,11 @@ fn a_capsule_built_out_of_the_image_is_not_a_failure() {
             "let embedded = [spec.elf, spec.nonos_id_cert_bytes, spec.manifest_bytes];",
             "if embedded.iter().all(|b| b.is_empty()) {",
             "return Err(SpawnError::FeatureDisabled);",
-            "preflight::run(",
+            "super::image_start::spawn_image(",
         ],
     );
+    let image = code("../../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs");
+    order(&image, &["pub(super) fn spawn_image(", "preflight::run("]);
 }
 
 #[test]

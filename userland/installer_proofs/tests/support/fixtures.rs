@@ -20,6 +20,9 @@ use crate::clients::vfs;
 
 /// The cap artifacts.rs reads each artifact under (its MAX_ARTIFACT).
 pub const MAX_ARTIFACT: u32 = 16 * 1024 * 1024;
+/// The caps of certificate, manifest and trailer: the kernel record bounds.
+#[cfg(feature = "nonos-staged-load")]
+pub const RECORDS: [u32; 3] = [64 * 1024, 64 * 1024, 260 * 1024];
 pub const EXTS: [&[u8]; 4] = [b".elf", b".nonos_id_cert.bin", b".manifest.bin", b".zk_trailer.bin"];
 
 pub const NAME: &[u8] = b"demo_app";

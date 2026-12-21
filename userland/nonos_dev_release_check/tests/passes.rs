@@ -74,7 +74,7 @@ fn the_slot_epoch_and_measurement_are_the_kernel_start() {
     );
     assert!(start.contains("let image = MeasuredImage::of(elf);"));
     assert!(start.contains("release_for(&image, requested_caps, trailer)"));
-    let measure = include_str!("../../../src/security/capsule_attest/image.rs");
+    let measure = include_str!("../../../src/security/capsule_attest/image/measured.rs");
     assert!(measure.contains("let mut hasher = blake3::Hasher::new();"));
     assert!(measure.contains("hasher.update(piece);"));
 }

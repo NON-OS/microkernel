@@ -58,5 +58,7 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::StartHeader => {
             alloc::format!("{}: refused, its first argument is a start header", prefix)
         }
+        #[cfg(feature = "nonos-staged-load")]
+        SpawnError::ParentEnded => alloc::format!("{prefix}: its attested parent ended"),
     }
 }

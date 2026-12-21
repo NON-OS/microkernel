@@ -37,6 +37,14 @@ mod parent;
 mod raw;
 mod small_read;
 mod split;
+mod stage_child;
+mod stage_kill;
+mod stage_kill_points;
+mod stage_mem;
+mod stage_parent_death;
+mod stage_reserve;
+mod stage_suite;
+mod stage_wire;
 mod stderr_ends;
 mod stdin_relay;
 mod tls;
@@ -83,6 +91,20 @@ fn main() {
     if mode.as_deref() == Some("overflow") {
         std::process::exit(overflow::run());
     }
+    if let Some(code) = stage_mode(mode.as_deref()) {
+        std::process::exit(code);
+    }
     parent::run();
     latency::run();
+    stage_suite::run();
+}
+
+/// The child halves of the stage checks (stage_child.rs), by mode.
+fn stage_mode(mode: Option<&str>) -> Option<i32> {
+    match mode? {
+        "stage-kill" => Some(stage_child::group_end()),
+        "stage-sender" => Some(stage_child::sender_killed()),
+        "stage-go" => Some(stage_child::go()),
+        _ => None,
+    }
 }

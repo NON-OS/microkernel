@@ -35,8 +35,10 @@ mod priority;
 mod priority_vm;
 mod settle;
 mod spawn_log;
+mod staged_run;
 mod tool_finish;
 mod trace;
 
 pub(crate) use install::spawn_measured;
 pub(super) use params::InstallParams;
+pub(crate) use staged_run::StagedRun;

@@ -17,27 +17,27 @@
 //! Host proofs, group 10: test modules mounted by path from proofs.rs,
 //! each at its own file.
 
-/// Raw network access withheld at spawn outside a lab build.
-#[path = "lab_net/mod.rs"]
-pub mod lab_net;
-/// The saved frame of the syscall entry, read from the assembly.
-#[path = "syscall_frame_tests.rs"]
-mod syscall_frame_tests;
-/// The MMIO window of the TPM, kept from every driver.
-#[path = "tpm_window_tests.rs"]
-mod tpm_window_tests;
-/// The label of a thread: its text, and who may read it.
-#[path = "thread_label_tests.rs"]
-mod thread_label_tests;
 /// `nonos dev grant`: one capability at a time, never past the ceiling.
 #[path = "dev_grant_tests.rs"]
 mod dev_grant_tests;
-/// The slot of a tool ends with the program that started it (NKA-2026-139).
-#[path = "tool_slot/mod.rs"]
-pub mod tool_slot;
+/// Raw network access withheld at spawn outside a lab build.
+#[path = "lab_net/mod.rs"]
+pub mod lab_net;
 /// A capsule can register the endpoint it serves (NKA-2026-142 follow-up).
 #[path = "service_owner/mod.rs"]
 pub mod service_owner;
+/// The saved frame of the syscall entry, read from the assembly.
+#[path = "syscall_frame_tests.rs"]
+mod syscall_frame_tests;
+/// The label of a thread: its text, and who may read it.
+#[path = "thread_label_tests.rs"]
+mod thread_label_tests;
+/// The slot of a tool ends with the program that started it (NKA-2026-139).
+#[path = "tool_slot/mod.rs"]
+pub mod tool_slot;
+/// The MMIO window of the TPM, kept from every driver.
+#[path = "tpm_window_tests.rs"]
+mod tpm_window_tests;
 
 /// Each CPU timer fires for its tick and, between ticks, for a sleeper
 /// deadline, so a timed wait ends at its own millisecond.
@@ -111,3 +111,8 @@ mod cow_refused_tests;
 /// An MSI-X access checks its BAR still decodes where it was described.
 #[path = "msix_bar_live/mod.rs"]
 pub mod msix_bar_live;
+
+/// The stage books of ADR 0004: bounds, accounts, entries, every release
+/// and the reserve they keep.
+#[path = "stage_books/mod.rs"]
+pub mod stage_books;

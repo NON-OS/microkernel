@@ -42,7 +42,7 @@ pub(super) const ALLOWED: [(&str, [usize; 3]); 10] = [
 ];
 
 /// Every line of src/ that hands a holder on, or a kind of one, by file.
-pub(super) const SITES: [(&str, &str); 31] = [
+pub(super) const SITES: [(&str, &str); 32] = [
     ("kernel_core/process_spawn/capsule_spawn/instance/mod.rs", "pub(crate) use spawn::spawn_next_held;"),
     (INSTANCE, "Start { tool: None, holder, toolchains: None },"),
     (INSTANCE, "holder: Option<LocalSignHolder>,"),
@@ -55,6 +55,7 @@ pub(super) const SITES: [(&str, &str); 31] = [
     ("kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs", "holder: None,"),
     ("kernel_core/process_spawn/capsule_spawn/runner/install/params.rs", "holder: self.start.holder.as_ref(),"),
     ("kernel_core/process_spawn/capsule_spawn/runner/verified.rs", "Start { tool: None, holder: None, toolchains: None },"),
+    ("kernel_core/process_spawn/capsule_spawn/runner/image_start.rs", "let start = Start { tool: None, holder: None, toolchains: None };"),
     (HOLD, "*self.sign_holder.lock() = Some(HeldSign { kind: holder.kind() });"),
     (HOLD, "pub(crate) fn record_holder(&self, holder: &LocalSignHolder) {"),
     (HOLD, "self.sign_holder.lock().as_ref().map(|h| h.kind)"),

@@ -95,15 +95,15 @@ is written after the free. `finish` follows the same rules for its own
 entry. One unit a tick per CPU drains 256 MiB (4 096 units) in at most
 41 s on one CPU. A call whose account has no entry left first owns and
 zeroes the dying runs of its own account, so a group that kills its own
-threads pays for their zeroing before it stages again.
+threads pays for their zeroing before it stages again, at the take alone ([books](0004-spawn-image-staged-in-frames-books.md#the-charge-of-an-account)).
 
 ## A pid used again
 
 A tgid is a pid, freed at the end of finalize
-([`src/process/exit/finalize.rs:62`](../src/process/exit/finalize.rs#L62 "terminate_process")),
+([`src/process/exit/finalize.rs:64`](../src/process/exit/finalize.rs#L64 "terminate_process")),
 and the capability table of a group closes at teardown
 ([`teardown.rs:69`](../src/process/exit/teardown.rs#L69 "release_names"),
-[`src/process/exit/finalize.rs:101`](../src/process/exit/finalize.rs#L101 "leave_process")),
+[`src/process/exit/finalize.rs:103`](../src/process/exit/finalize.rs#L103 "leave_process")),
 so pid L can be handed out while a member of the group of L is still
 mid-copy. No count keys on it: the share of a new process given pid L is
 its own new account. `purge_for_new_pid`

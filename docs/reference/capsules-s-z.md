@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-30 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+33 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -17,6 +17,9 @@ Part of the [generated reference](README.md).
 | `simplex-ui` | `userland/capsule_simplex_ui` | CORE_EXEC, IPC, MEMORY, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE | DEBUG | `service:5014:app.simplex` | no |
 | `socks5` | `userland/capsule_socks5` | NETWORK, IPC, MEMORY | DEBUG | `service:4908:net.socks5` | no |
 | `spawn-proof` | `userland/capsule_spawn_proof` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | NETWORK, CRYPTO, DEBUG, ENROL_DEV_ROOT, LOCAL_SIGN, PROCESS_SPAWN | `service:4506:spawn_proof` | yes |
+| `stage-pad` | `userland/capsule_stage_pad` | CORE_EXEC, IPC, MEMORY | none | `service:5280:test.stage_pad` | yes |
+| `stage-page` | `userland/capsule_stage_page` | CORE_EXEC, IPC, MEMORY | none | `service:5286:test.stage_page` | yes |
+| `stage-reaper` | `userland/capsule_stage_reaper` | CORE_EXEC, IPC, MEMORY, DEBUG, PROCESS_CONTROL | none | `service:5292:test.stage_reaper` | yes |
 | `std-proof` | `userland/capsule_std_proof` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:4502:std_proof` | no |
 | `std-tests` | `userland/capsule_std_tests` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM, PROCESS_SPAWN | DEBUG | `service:4532:std_tests` | yes |
 | `swift-embedded-test` | `userland/capsule_swift_embedded_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5276:tool.swift-embedded-test` | yes |

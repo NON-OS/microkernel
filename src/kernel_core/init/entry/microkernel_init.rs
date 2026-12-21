@@ -96,6 +96,10 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     crate::arch::aarch64::apple::smc_window::probe_and_report();
 
     super::super::start_secondary::start_secondary_cpus();
+    // C3 of ADR 0004 times a page fault on a second CPU behind a searcher,
+    // so it waits for the other CPUs.
+    #[cfg(all(feature = "nonos-bench-micro", feature = "nonos-staged-load"))]
+    crate::sys::bench::suite::run_after_smp();
 
     boot_log::ok("NONOS", "Core ready");
     crate::sys::bench::mark(b"microkernel_core_ready");

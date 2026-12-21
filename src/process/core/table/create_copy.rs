@@ -14,11 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The creation of an admitted copy (capsule_spawn::admitted_copies).
+//! The creations of a capsule spawn: a process marked installing, and an
+//! admitted copy (`capsule_spawn::admitted_copies`).
 
 use super::super::types::{Pid, Priority, ProcessState};
 use super::create::create_flagged;
+use super::enter::Refused;
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
+
+/// `create_process_with_parent` for a capsule spawn: the process
+/// enters the table already marked as installing, so a kill that reaches it
+/// before the spawn lets it go cannot free its pid (`core/installing.rs`).
+/// Gives the pid and the parent it entered under; a finalize may set 1 after.
+pub(crate) fn create_installing(
+    name: &str,
+    state: ProcessState,
+    prio: Priority,
+    mem_kb: u64,
+    parent_override: Option<AttestedParent>,
+) -> Result<(Pid, Pid), Refused> {
+    let mark = super::super::installing::INSTALLING;
+    create_flagged(name, state, prio, mem_kb, parent_override, mark)
+}
 
 /// `create_installing` for an admitted copy: marked a copy before it is
 /// visible in the table, the only process that may carry the `copy.` label.
@@ -30,5 +47,5 @@ pub(crate) fn create_installing_copy(
     parent_override: Option<AttestedParent>,
 ) -> Result<(Pid, Pid), &'static str> {
     let mark = super::super::installing::INSTALLING | super::super::copy_mark::COPY;
-    create_flagged(name, state, prio, mem_kb, parent_override, mark)
+    create_flagged(name, state, prio, mem_kb, parent_override, mark).map_err(Refused::why)
 }

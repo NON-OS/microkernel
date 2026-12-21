@@ -20,6 +20,7 @@
 
 use alloc::string::String;
 
+use super::entry::Entry;
 use super::queue::{drop_if_empty, Queues};
 use super::reply_rule::pick;
 use super::served_rule::{eligible, mark, redirect_at};
@@ -59,12 +60,25 @@ pub(crate) fn direct(queues: &mut Queues, server: u32, inbox: &str) -> Option<u6
     Some(token)
 }
 
-/// Whether `server` is serving a call of `caller` now: its `served` token
-/// names a call of that pid still queued. The calls of a dead caller leave
-/// every queue (death.rs) and a token is never given twice, so a pid
-/// handed out again to another process never matches.
-pub(crate) fn serving(queues: &Queues, server: u32, caller: u32) -> bool {
-    queues.get(&server).is_some_and(|q| {
-        q.served != 0 && q.calls.iter().any(|e| e.token == q.served && e.pid == caller)
-    })
+/// When the call `server` took last was queued, while it is a call of
+/// `caller` still queued: its `served` token names it. The calls of a dead
+/// caller leave every queue (death.rs) and a token is never given twice, so
+/// a pid handed out again to another process never matches.
+pub(crate) fn served_call(queues: &Queues, server: u32, caller: u32) -> Option<u64> {
+    let q = queues.get(&server).filter(|q| q.served != 0)?;
+    let e = q.calls.iter().find(|e| e.token == q.served)?;
+    (e.pid == caller && owed(e)).then_some(e.queued_ms)
+}
+
+// With `nonos-staged-load` the call must also be owed its reply, dequeued,
+// not being answered and not given up (ADR 0004, installer page, rule 4).
+#[cfg(feature = "nonos-staged-load")]
+fn owed(e: &Entry) -> bool {
+    eligible(e) && !e.given_up
+}
+
+// Without it, any queued call the server took binds, as on main.
+#[cfg(not(feature = "nonos-staged-load"))]
+fn owed(_: &Entry) -> bool {
+    true
 }

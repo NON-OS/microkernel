@@ -80,7 +80,7 @@ RawNetCapture, both raw bits for its one socket; `CAPSULE_OPTIONAL_CAPS := 0x100
 its serial lines
 ([`userland/capsule_lab_probe/Capsule.mk:14-18`](Capsule.mk#L14-L18 "CAPSULE_REQUIRED_CAPS")).
 Only a lab kernel lets it keep the raw bits
-([`Cargo.toml:464-468`](../../Cargo.toml#L464-L468 "nonos-lab-raw-net")). The kernel mirror
+([`Cargo.toml:468-472`](../../Cargo.toml#L468-L472 "nonos-lab-raw-net")). The kernel mirror
 requests CoreExec, IPC, Memory, `serial_debug_cap()`, RawNetInject and RawNetCapture
 ([`src/userspace/capsule_lab_probe/spawn.rs:56-61`](../../src/userspace/capsule_lab_probe/spawn.rs#L56-L61 "serial_debug_cap")).
 Service `service:4454:lab.probe`, reply `reply:4455:endpoint.lab.probe.reply`
@@ -91,7 +91,7 @@ Service `service:4454:lab.probe`, reply `reply:4455:endpoint.lab.probe.reply`
 | Item | Value | Source |
 |---|---|---|
 | Development only | `CAPSULE_DEV_ONLY := 1` | [`userland/capsule_lab_probe/Capsule.mk:20`](Capsule.mk#L20 "CAPSULE_DEV_ONLY") |
-| Feature chain | `nonos-capsule-lab-probe` needs `nonos-capsule-net-raw`, which needs `nonos-lab-raw-net` | [`Cargo.toml:376-379`](../../Cargo.toml#L376-L379 "nonos-capsule-lab-probe") |
+| Feature chain | `nonos-capsule-lab-probe` needs `nonos-capsule-net-raw`, which needs `nonos-lab-raw-net` | [`Cargo.toml:379-382`](../../Cargo.toml#L379-L382 "nonos-capsule-lab-probe") |
 | Profile | `lab`, the only one that turns them on | [`tools/nix/config.nix:176-182`](../../tools/nix/config.nix#L176-L182 "nonos-capsule-lab-probe") |
 | Spawn | init starts it after `net.raw`, boot-log prefix `LAB-PROBE` | [`src/userspace/init/spawn_plan/network/spawn_raw.rs:29-36`](../../src/userspace/init/spawn_plan/network/spawn_raw.rs#L29-L36 "LAB-PROBE") |
 

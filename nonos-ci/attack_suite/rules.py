@@ -32,7 +32,34 @@ BOOTS = {
                 "copy-flood", "thread-churn", "served-alias", "page-protection"),
     "linux": ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall"),
     "lab": ("raw-escape",),
+    # The stage lane (ADR 0004): the capsule boot of a kernel built with
+    # nonos-staged-load, its store carrying stage_pad and stage_page. Its log
+    # is judged with the capsule boot. stage-tail judges itself only with
+    # AttestRead, which the attack capsule does not hold, so it is no row:
+    # the lane reads the tail from the serial log.
+    # stage-broker-kill is printed by the stage reaper, the one test capsule
+    # that may kill the installer, and only in this lane.
+    "stage": ("stage-rate", "stage-kill", "stage-selfkill", "stage-parent-kill", "load-flood",
+              "served-alias-load", "open-bound", "stage-broker-kill"),
 }
 ATTACKS = tuple(a for attacks in BOOTS.values() for a in attacks)
+# Judged when no boot is named: every boot but the stage lane, so a log with
+# no stage lines is judged as before the lane existed.
+DEFAULT_BOOTS = tuple(b for b in BOOTS if b != "stage")
 
-from .rows import ROWS  # noqa: E402,F401  (judge, mutants and selfcheck read it here)
+from .rows import ROWS as CAPSULE_ROWS  # noqa: E402
+from .rows_stage import STAGE_ROWS  # noqa: E402
+
+ROWS = CAPSULE_ROWS + STAGE_ROWS  # every row, for --list
+
+
+def rows_of(boots):
+    """The rows the judged boots are held to: the stage rows only with the
+    stage lane."""
+    return CAPSULE_ROWS + (STAGE_ROWS if "stage" in boots else ())
+
+
+def attacks_of(boots):
+    """Every attack a mutant may touch: the stage attacks only with the stage
+    lane, the others as before it."""
+    return tuple(a for a in ATTACKS if "stage" in boots or a not in BOOTS["stage"])

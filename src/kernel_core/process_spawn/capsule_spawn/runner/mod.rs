@@ -21,6 +21,7 @@
 
 mod attest_gate;
 pub(crate) mod built_gate;
+mod image_start;
 mod install;
 mod lab_net;
 mod peers_gate;
@@ -36,8 +37,14 @@ mod tier;
 mod verified;
 mod verified_argv;
 
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use image_start::spawn_staged;
 pub(crate) use install::copy::{run as spawn_copy_install, CopyParams};
 pub(crate) use install::local::{run as spawn_local_install, LocalParams};
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use install::StagedRun;
+#[cfg(feature = "nonos-staged-load")]
+pub(super) use profile_gate::check as profile_check;
 pub(crate) use start::{Start, ToolStart};
 pub(crate) use tier::{classify as classify_tier, Tier};
 pub use verified::spawn_verified;

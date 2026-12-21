@@ -80,7 +80,7 @@ let
   # and src/profile_guards.rs refuses the same list beside nonos-release
   # (NKA-2026-146).
   testOnlyFeatures = [ "input-probe-inject" "dbg-ring" "heap-track" "nonos-user-entry-proof"
-    "nonos-capsule-input-probe" "nonos-tool-selftest" ];
+    "nonos-capsule-input-probe" "nonos-tool-selftest" "nonos-staged-load" "nonos-capsule-stage-reaper" ];
 
   # Lets a machine with no IOMMU in service boot with its devices unconfined,
   # said everywhere; a hardened image must refuse those claims instead.

@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Who may make a verdict, read over every kernel source: `Proved` and
-//! `Admitted` are filled in their own files and image.rs alone, made through
-//! `of` only by the checks over an image, never renamed to slip past this
-//! reading, and no field of one is set in a sibling file.
+//! `Admitted` are filled in their own files and image/measured.rs alone, made
+//! through `of` only by the checks over an image, never renamed to slip past
+//! this reading, and no field of one is set in a sibling file.
 
 use super::measured_tests::{only, read, tree, IMAGE, SPAWN};
 use super::tokens::{aliased, code, followed, ident, in_macro, renames, step_to};

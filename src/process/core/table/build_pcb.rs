@@ -18,16 +18,10 @@
 
 use super::super::pcb::ProcessControlBlock;
 use super::super::types::{MemoryState, Pid, Priority, ProcessIoStats, ProcessState};
+pub(super) use super::standing::Standing;
 use crate::memory::addr::VirtAddr;
 use alloc::{string::String, sync::Arc, vec::Vec};
 use core::sync::atomic::{AtomicU32, AtomicU64};
-
-/// What a new block stands in: its capability word and its workbench, given
-/// together so no constructor can set one and forget the other.
-pub(super) struct Standing {
-    pub caps: u64,
-    pub workbench: Option<u64>,
-}
 
 pub(super) fn build_pcb(
     pid: Pid,
@@ -39,7 +33,7 @@ pub(super) fn build_pcb(
     standing: Standing,
     mmap_va: Option<Arc<spin::Mutex<crate::process::mmap_va::MmapVa>>>,
 ) -> Result<Arc<ProcessControlBlock>, &'static str> {
-    let Standing { caps, workbench } = standing;
+    let Standing { caps, workbench, .. } = standing;
     use super::super::types::{ProcessCredentials, ProcessMemoryInfo};
     use core::sync::atomic::{AtomicI32, AtomicU32 as AU32};
     let token = crate::process::caps::new_token(pid, caps).ok_or("boot session nonce missing")?;
@@ -86,6 +80,8 @@ pub(super) fn build_pcb(
         revocation_epoch: AtomicU64::new(0),
         mmap_va: mmap_va
             .unwrap_or_else(|| Arc::new(spin::Mutex::new(crate::process::mmap_va::MmapVa::new()))),
+        #[cfg(feature = "nonos-staged-load")]
+        stage_account: standing.account()?,
         stdio_route: core::sync::atomic::AtomicU8::new(0),
         hold: super::super::pcb_hold::LocalHold::unmarked(),
         ipc_peers: spin::Mutex::new(None),

@@ -23,11 +23,18 @@ mod attested_parent;
 mod from_vfs;
 mod instance;
 pub(crate) mod launch_trace;
+mod parent_bind;
+#[cfg(feature = "nonos-staged-load")]
+mod parent_rule;
 mod runner;
 mod spawn_error;
 mod spec;
 
 pub(crate) use attested_parent::AttestedParent;
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use runner::spawn_staged;
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use runner::StagedRun;
 pub(crate) use runner::{classify_tier, takes_system_name, Tier};
 pub(crate) use runner::{spawn_copy_install, spawn_local_install, CopyParams, LocalParams};
 pub use runner::{spawn_verified, spawn_verified_with_argv};
@@ -41,6 +48,8 @@ pub(crate) use from_vfs::{
 };
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use from_vfs::{spawn_tool_child, tool_step_one};
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use from_vfs::{staged_refusals, staged_start, Cleared, StagedRecords};
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
 pub(crate) use instance::spawn_next_held;

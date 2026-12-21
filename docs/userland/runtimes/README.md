@@ -39,7 +39,7 @@ flowchart LR
 - **Checked, not assumed.** `tools/nonos-native-check` disassembles a program on the build machine and refuses any trap that is not, instruction for instruction, the function of that name in the C library ([`nonos-native-check:10`](../../../tools/nonos-native-check#L10 "program")). With `--pins` it writes the address of each trap it held, which `nonos-native-check pins` adds to the stripped program as a note ([`nonos-native-check:12`](../../../tools/nonos-native-check#L12 "pins")).
 - **Rust std and Go have their own system layers.** `toolchain/nonos-std` traps from Rust directly ([rust.md](../sdk/rust.md)); the Go port adds `GOOS=nonos` with its own runtime ([`README.md:3`](../../../userland/nonos_go/README.md#L3 "GOOS=nonos")).
 - **A Linux guest is not native.** A program built for Linux runs under `userland/capsule_linux`, whose served and refused calls are on [the Linux personality](../linux-personality.md). The musl-hosted rustc that `nonos dev build` runs from `/pkg` is such a guest ([`build.rs:36`](../../../userland/nonos_dev/src/build.rs#L36 "TOOLCHAIN_BIN")).
-- **Development only.** A capsule with `CAPSULE_DEV_ONLY` goes on `NONOS_DEV_CAPSULES`: only the seal of a development image signs it, and no release image carries it ([`capsule.mk:215`](../../../nonos-mk/capsule.mk#L215 "NONOS_DEV_CAPSULES")).
+- **Development only.** A capsule with `CAPSULE_DEV_ONLY` goes on `NONOS_DEV_CAPSULES`: only the seal of a development image signs it, and no release image carries it ([`capsule.mk:210`](../../../nonos-mk/capsule.mk#L210 "NONOS_DEV_CAPSULES")).
 
 ## The languages
 

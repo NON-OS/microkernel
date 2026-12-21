@@ -16,8 +16,8 @@ and `OP_LOAD_BY_NAME` needs no right
 It is one thread serving one request at a time
 ([`runner.rs:29`](../userland/capsule_installer/src/server/runner.rs#L29 "run")),
 and a load reads the four files in full into its own heap
-([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "read"),
-[`artifacts.rs:43`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L43 "read"))
+([`load_by_name.rs:70`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L70 "read"),
+[`artifacts.rs:63`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L63 "fn read"))
 before any refusal of the kernel. The child is charged to the sender as
 its attested parent
 ([`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")),
@@ -37,10 +37,10 @@ request, out of the broker share and unrated, ahead of every install and launch.
 2. **Length before bytes.** For a sender that is not a launcher the
    installer asks vfs for the length of the four files first
    ([`stat.rs:31`](../userland/app_skeleton/src/clients/vfs/stat.rs#L31 "lookup"),
-   [`open.rs:41`](../userland/capsule_installer/src/server/handlers/load_by_name/open.rs#L41 "lengths")),
+   [`open.rs:43`](../userland/capsule_installer/src/server/handlers/load_by_name/open.rs#L43 "lengths")),
    and reads each with a cap of its length plus one byte, so a file grown
    since is refused, never read past
-   ([`artifacts.rs:77`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L77 "checked_add(1)")).
+   ([`artifacts.rs:101`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L101 "checked_add(1)")).
    The installer weighs no installed caps before the read: `MkCapsOf`
    answers one of two rights and never a mask
    ([`rule.rs:17`](../src/syscall/microkernel/caps_of/rule.rs#L17 "one right"),
@@ -66,7 +66,7 @@ request, out of the broker share and unrated, ahead of every install and launch.
    of its attested parent: broker when the parent holds SpawnWindow,
    spawn when it holds ProcessSpawn, open otherwise (bounds page). For a
    staged call `attest` gains two checks it lacks today
-   ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest"),
+   ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L52 "attest"),
    which takes any live pid): the parent started no later than the time
    the kernel stamped on the message, as `MkCapsOf` asks
    ([`rule.rs:50`](../src/syscall/microkernel/caps_of/rule.rs#L50 "started_ms")),
@@ -92,5 +92,5 @@ request, out of the broker share and unrated, ahead of every install and launch.
    is kept, the consent of a launcher whose own call the installer serves,
    trusted under SpawnBroker. Rule 4 holds when rules 1 to 3 are skipped.
 
-[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT")
+[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L32 "MAX_ARTIFACT")
 becomes the broker bound for a launcher, `OPEN_BYTES_MAX` for any other.
