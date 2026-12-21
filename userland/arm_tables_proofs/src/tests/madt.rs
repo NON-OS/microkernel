@@ -32,11 +32,17 @@ fn a_gicc_shorter_than_its_type_refuses_the_table() {
     assert!(madt(&table(&[structure(0x0B, &[0; 60])])).is_none());
 }
 
+/// `n` bytes, each its own place, so a field read from the wrong offset
+/// differs.
+fn pattern(n: u8) -> alloc::vec::Vec<u8> {
+    (2..n + 2).collect()
+}
+
 #[test]
 fn each_gic_part_is_kept_by_its_type() {
-    let gicd = structure(0x0C, &[0; 22]);
-    let gicr = structure(0x0E, &[0; 14]);
-    let its = structure(0x0F, &[0; 18]);
+    let gicd = structure(0x0C, &pattern(22));
+    let gicr = structure(0x0E, &pattern(14));
+    let its = structure(0x0F, &pattern(18));
     let g = madt(&table(&[gicd, gicc(0), gicr, its])).unwrap();
     let kept = [g.gicc.len(), g.gicd.len(), g.gicr.len(), g.its.len()];
     assert_eq!(kept, [1, 1, 1, 1]);
