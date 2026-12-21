@@ -24,7 +24,7 @@ Screenshots of booted hardware runs, by date. Each folder has its own README lis
 - [Emmc](2026-10-26/reruns/emmc/README.md)
 - [Gate](2026-10-26/reruns/gate/README.md)
 - [Rtl8139](2026-10-26/reruns/rtl8139/README.md)
-- [Ufs](2026-10-26/reruns/ufs/README.md)
+- [UFS in QEMU: the installer lists the disk, booted](2026-10-26/reruns/ufs/README.md)
 - [Emmc](2026-10-26/runs/emmc/README.md)
 - [Ufs](2026-10-26/runs/ufs/README.md)
 - [xhci0 on one CPU: the usb_msc0 scan window, booted](2026-10-26/xhci0-smp1/README.md)
