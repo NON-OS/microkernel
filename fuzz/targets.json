@@ -709,6 +709,10 @@
       "target": "log_read"
     },
     {
+      "crate": "userland/usb_mic_proofs",
+      "target": "mic_ring"
+    },
+    {
       "crate": "userland/nonos_qjs",
       "target": "dom_eval"
     },
