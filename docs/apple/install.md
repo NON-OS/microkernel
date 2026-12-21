@@ -16,10 +16,11 @@ the support of kernel for each part of the M5 is in
 | Build | Adds to the Mac | Page |
 |---|---|---|
 | Development | the `NONOS` APFS volume, macOS installed onto it, the stage | [install-a1-dev.md](install-a1-dev.md) |
-| Partition | the same, then a 4 GiB boot area and a 128 GiB data area as GPT partitions beside macOS | [install-partition.md](install-partition.md) |
+| Partition | the same, then a 4 GiB boot area and a 128 GiB data area as GPT partitions beside macOS ([`disks.rs:20-24`](../../tools/nonos-install-mac/src/disks.rs#L20-L24 "BOOT_SIZE")) | [install-partition.md](install-partition.md) |
 
 The development build is the one for row A1. Its stage is signed with keys
-made for that run, and the installer says so in red each time it runs. A
+made for that run, and the installer says so in red each time it runs
+([`BANNER`](../../tools/nonos-install-mac/src/dev_trust.rs#L11 "BANNER")). A
 release stage is signed by the release signer
 ([release-signing.md](release-signing.md)).
 
@@ -27,11 +28,15 @@ release stage is signed by the release signer
 
 - A Time Machine backup that has completed (today or yesterday for the
   partition build). The installer reads `tmutil latestbackup` and stops
-  without one.
+  without one ([`flow_prepare.rs:25`](../../tools/nonos-install-mac/src/flow_prepare.rs#L25 "latestbackup"), [`flow_partition.rs:37`](../../tools/nonos-install-mac/src/flow_partition.rs#L37 "latestbackup")); `prepare`
+  goes on without one only when given `--go-on-without-backup`
+  ([`main.rs:5`](../../tools/nonos-install-mac/src/main.rs#L5 "prepare")).
 - The charger plugged in, and FileVault settled (`fdesetup status` says On
-  or Off, not converting).
-- Free space in the macOS container: 60 GB for the development build, 202 GB
-  for the partition build.
+  or Off, not converting). The partition build checks both
+  ([`preflight.rs:27`](../../tools/nonos-install-mac/src/preflight.rs#L27 "check"), [`flow_partition.rs:57`](../../tools/nonos-install-mac/src/flow_partition.rs#L57 "converting")).
+- Free space in the macOS container: 60 GB for the development build
+  ([`MIN_FREE`](../../tools/nonos-install-mac/src/guard.rs#L15 "MIN_FREE")), 202 GB for the partition build, which keeps 60 GB
+  free after the two areas ([`flow_partition.rs:85`](../../tools/nonos-install-mac/src/flow_partition.rs#L85 "MIN_FREE")).
 - A USB drive, and time for a full macOS reinstall onto the new volume.
 - The three published hashes of the build being installed (`boot.bin`, its
   signature and the tarball), checked before the stage is placed.
@@ -45,7 +50,8 @@ release stage is signed by the release signer
 3. **Install macOS onto `NONOS`** from recoveryOS, which makes it a volume
    group of its own (development build, step 4).
 4. **Verify and place the stage.** The installer checks the SHA-256 and
-   both signatures before it writes anything (development build, step 5).
+   both signatures before it writes anything (development build, step 5;
+   [`flow_stage.rs:35`](../../tools/nonos-install-mac/src/flow_stage.rs#L35 "check")).
 5. **The recoveryOS step.** In the recoveryOS of the `NONOS` install, the
    recorded script lowers the policy of that install and configures the stage
    to boot (development build, step 6). The macOS policy is not named.
@@ -61,12 +67,12 @@ release stage is signed by the release signer
 ## Going back
 
 Each install page ends with "Removing it": the installer removes exactly
-what it recorded adding, and the partition build grows the macOS container
+what it recorded adding ([`flow_uninstall.rs:15`](../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall")), and the partition build grows the macOS container
 back to its recorded size. The Time Machine backup is the fallback for
 anything else.
 
 ## Rollback protection
 
 The Mac has no TPM. The stage carries a compiled rollback floor and refuses
-a kernel signed below it; [rollback.md](rollback.md) describes the floor
+a kernel signed below it ([`admitted.rs:50`](../../nonos-apple-stage1/src/admitted.rs#L50 "floor")); [rollback.md](rollback.md) describes the floor
 and the recorded floor of the boot area.

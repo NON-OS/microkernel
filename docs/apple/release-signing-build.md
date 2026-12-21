@@ -11,7 +11,7 @@ around it.
 
 Enrolment runs on a copy of the ELF, and that copy is what gets signed, so
 the bytes the root measures are the bytes the stage is handed
-(`mk/20-build.mk`, `nonos-mk-arm-esp`). The root, `kernel_attest_root.bin`,
+([`nonos-mk-arm-esp`](../../mk/20-build.mk#L230 "nonos-mk-arm-esp")). The root, `kernel_attest_root.bin`,
 is public.
 
 ## 2. Signing the kernel, on the release signer Mac
@@ -23,7 +23,7 @@ is public.
 
 `N` is the release rollback index. It is signed into the kernel under
 both signatures, and stage 1 reads it
-(`nonos-apple-stage1/src/kernel_check.rs`). Back on the build host,
+([`kernel_check.rs:97`](../../nonos-apple-stage1/src/kernel_check.rs#L97 "rollback_index")). Back on the build host,
 `embed-trailer --input kernel_signed.bin --output kernel_attested.bin
 --proof-file kernel.zk_trailer.bin` adds the self-attestation trailer.
 
@@ -39,17 +39,17 @@ both signatures, and stage 1 reads it
 Each of the five must be named, on the command line or in the environment,
 and each file must exist; otherwise the target stops. It never falls back
 to the defaults under the keys directory, whose make rules would generate a
-key (`apple_named` in `mk/20-build.mk`).
+key ([`apple_named`](../../mk/20-build.mk#L1845 "apple_named"), [`mk/20-build.mk:1886`](../../mk/20-build.mk#L1886 "nonos-mk-apple-boot-object")).
 
 - `NONOS_TRUST_ANCHOR_PUBKEY` is the 32-byte raw Ed25519 public key.
 - `KERNEL_MLDSA65_PUB` is the key tools' envelope: `NONOSPK1`, the
   algorithm byte, a big-endian length, then the 1952-byte key, 1963 bytes
-  in all (`tools/nonos-install-mac/src/dev_trust.rs`, `enveloped`). make
+  in all ([`enveloped`](../../tools/nonos-install-mac/src/dev_trust.rs#L24 "enveloped")). make
   hands it to the build of the stage as `NONOS_MLDSA65_PUBKEY`.
 - `ARM_KERNEL_ATTEST_ROOT_BIN` is the 32-byte root from step 1. The stage
   is built against it, and its `build.rs` stops without one.
 - `APPLE_ROLLBACK_FLOOR` is the lowest kernel rollback index the stage
-  admits. Unset, the build stops (`nonos-apple-stage1/build.rs`). Its
+  admits. Unset, the build stops ([`build.rs:60`](../../nonos-apple-stage1/build.rs#L60 "named")). Its
   meaning is in [rollback.md](rollback.md).
 - `APPLE_KERNEL` is the signed, attested kernel from step 2.
 
@@ -57,15 +57,15 @@ The target builds the raw stage (`nonos-mk-apple-stage1`), then
 `tools/nonos-apple-boot-object` appends the kernel where the stage looks
 for it: the raw image padded to its `__image_end` symbol, a header of
 `NONOSKRN` and the kernel length, then the kernel
-(`nonos-apple-stage1/src/carry.rs`).
+([`carry.rs:28`](../../nonos-apple-stage1/src/carry.rs#L28 "MAGIC")).
 
 Before it appends the kernel, the tool admits it as the stage does
-(`nonos-apple-stage1/src/stage/admit.rs`), with the code of the stage itself mounted from
-its source:
+([`compose.rs:66`](../../tools/nonos-apple-boot-object/src/compose.rs#L66 "admit")), with the code of the stage itself mounted from
+its source ([`lib.rs:45`](../../tools/nonos-apple-boot-object/src/lib.rs#L45 "kernel_check")):
 
-1. `kernel_check::signed`: the image format, the two signers' ids, and both
+1. [`kernel_check::signed`](../../nonos-apple-stage1/src/kernel_check.rs#L86 "signed"): the image format, the two signers' ids, and both
    signatures over the kernel BLAKE3 hash and rollback index.
-2. `admitted::admit`: the rollback index against `APPLE_ROLLBACK_FLOOR`
+2. [`admitted::admit`](../../nonos-apple-stage1/src/admitted.rs#L45 "admit"): the rollback index against `APPLE_ROLLBACK_FLOOR`
    first, then the self-attestation trailer, whose Merkle path and STARK
    proof must hold under `ARM_KERNEL_ATTEST_ROOT_BIN`
    (`nonos-bootloader/src/kernel_verify/self_attest_check.rs`, the check

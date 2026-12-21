@@ -16,7 +16,7 @@ step 2, and `A1` naming the folder with the public keys:
         cargo build --release --features partition,dev-trust
 
 Without the `RUSTFLAGS` line the build stops at compile time: the flag is
-the sign-off that the partition code was reviewed (`tools/nonos-install-mac/src/main.rs`). Drop
+the sign-off that the partition code was reviewed ([`main.rs:56`](../../tools/nonos-install-mac/src/main.rs#L56 "release_partition_reviewed")). Drop
 `dev-trust` when `boot.bin` is signed with the release keys
 ([release-signing.md](release-signing.md)).
 
@@ -46,4 +46,5 @@ area device and GPT UUID. Note them, and keep
 
 It must show, in order, `Apple_APFS_ISC`, `Apple_APFS` (macOS, smaller by
 about 132 GiB), the boot area and the data area (shown by their type
-GUIDs, `E50AD0D6-…` and `183E2CB4-…`), then `Apple_APFS_Recovery`.
+GUIDs, `E50AD0D6-…` and `183E2CB4-…`, [`disks.rs:17`](../../tools/nonos-install-mac/src/disks.rs#L17 "BOOT_TYPE")), then
+`Apple_APFS_Recovery` ([`layout.rs:16`](../../tools/nonos-install-mac/src/layout.rs#L16 "RECOVERY")).

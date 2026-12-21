@@ -9,7 +9,8 @@ order. The development path, with scratch keys, is
 ## Where each step runs
 
 The build host holds only public material: the release Ed25519 public key
-and the release ML-DSA-65 public key. The private release keys stay on the
+and the release ML-DSA-65 public key (the installer and stage builds read
+public keys alone: [`build.rs:44`](../../tools/nonos-install-mac/build.rs#L44 "NONOS_MLDSA65_PUBKEY")). The private release keys stay on the
 Mac where the release signer signs, and only signatures leave it.
 
 ```mermaid
@@ -41,6 +42,6 @@ sequenceDiagram
 
 Every artifact that crosses from the build host to the Mac is public or
 is about to be signed. The release seeds are read only by `sign-kernel` on
-the Mac, so a build host that is compromised can produce a bad `boot.bin`
+the Mac ([`args.rs:31`](../../nonos-bootloader/tools/sign-kernel/src/args.rs#L31 "key")), so a build host that is compromised can produce a bad `boot.bin`
 but cannot sign it; the release signer check of the SHA-256 before step 4 is
 where a bad object is caught.

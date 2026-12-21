@@ -3,8 +3,8 @@
 Tide prompt and decode rates on the MacBook Air M5 under macOS, beside llama.cpp
 CPU and Metal builds, on the same model file, threads and machine. The run
 measures the engine Tide carries into NØNOS on Apple silicon, the SME class
-among it, before NØNOS boots there; the figure on NØNOS itself follows row
-The run of A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
+among it, before NØNOS boots there; the figure on NØNOS itself follows the
+run of row A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
 
 ## What the run needs
 
@@ -24,10 +24,12 @@ The run of A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
 
 The SME class needs `FEAT_SME` and `SME_I8I32` at 1. `FEAT_SME_FA64`
 says whether FP/SIMD moves are legal in streaming mode; the kernel prints
-the same bit as `fa64=`. The proof-sme cell reads Q0..Q31 with STP when it
-is 1, and from the low 128 bits of Z in the saved area when it is 0, so the cell
-runs on either core. `perflevel0` is the
-four performance cores, `perflevel1` the six efficiency cores.
+the same bit as `fa64=` ([`sme_open.rs:122`](../../src/arch/aarch64/fpu/sme_open.rs#L122 "fa64")). The proof-sme cell reads Q0..Q31 with
+STP when it is 1, and from the low 128 bits of Z in the saved area when it
+is 0, so the cell runs on either core
+([`sme_redirect_thread_proof.rs:102`](../../src/arch/aarch64/fpu/sme_redirect_thread_proof.rs#L102 "STP")). On the M5 `perflevel0` is the
+four performance cores, `perflevel1` the six efficiency cores
+([`sysctl.txt:7`](../hardware/apple-m5-j813-sysctl.txt#L7 "logicalcpu"), [`:16`](../hardware/apple-m5-j813-sysctl.txt#L16 "logicalcpu")).
 
 ## 2. The kernels of Tide, class by class
 
@@ -35,10 +37,11 @@ four performance cores, `perflevel1` the six efficiency cores.
       --bin tide-kernels --bin tide-run
     userland/tide_bench/target/release/tide-kernels
 
-One row per class this CPU runs: `neon`, `dot` and `sme`. The `sme` row is
+One row per class this CPU runs: `neon`, `dot` and `sme`
+([`Cargo.toml:68`](../../userland/tide_bench/Cargo.toml#L68 "tide"), [`class.rs:58`](../../userland/tide_engine/src/kernels/class.rs#L58 "BUILT")). The `sme` row is
 the outer products of the streaming unit. Without it, macOS did not report SME
 with its int8 products (step 1); `tide-run ... sme` then stops with
-`sme: no such class on this CPU`. The second table, 128 activations sixteen
+`sme: no such class on this CPU` ([`tide_run.rs:83`](../../userland/tide_bench/src/bin/tide_run.rs#L83 "no")). The second table, 128 activations sixteen
 rows at a time, is where SME carries a batch.
 
 ## 3. Tide prompt and decode
@@ -55,15 +58,16 @@ tokens decoded greedily. Each run prints the class it ran on, then
 tok/s)`, which set beside llama-bench `pp512` and `tg128`.
 
 The SME tiles take a batch of at least sixteen activations (four for
-Q8_0; `tiles::tile_from`): the rows of the prompt, never one decoding
-the single token of sequence. So the prompt rate of the `sme` class is the streaming
-those of unit, and its decode rate is the `dot` kernels', which it runs one row
-at a time. Both classes give the same bits, so the tokens printed on
+Q8_0; [`tiles::tile_from`](../../userland/tide_engine/src/kernels/tiles.rs#L41 "tile_from")): the rows of the prompt, never the single
+token a decode step carries. So the prompt rate of the `sme` class is that
+of the streaming unit, and its decode rate is that of the `dot` kernels,
+which it runs one row at a time ([`arm_sme.rs:22`](../../userland/tide_engine/src/kernels/arm_sme.rs#L22 "dot")). Both classes give the same bits, so the tokens printed on
 `out` are the same three times.
 
 ## 4. llama.cpp, CPU and Metal
 
-At the commit `tools/nix/sources.txt` pins:
+At the commit `tools/nix/sources.txt` pins
+([`sources.txt:56`](../../tools/nix/sources.txt#L56 "llama")):
 
     git -C llama.cpp checkout 00af63567a3ac073919be039db8492f229de5ffc
     cmake -S llama.cpp -B llama.cpp/build-cpu -DCMAKE_BUILD_TYPE=Release \
@@ -84,13 +88,13 @@ At the commit `tools/nix/sources.txt` pins:
     userland/tide_bench/target/release/tide-sme-check
 
 The SME class tiled products against the dot-product class on the
-The unit of M5: Q8_0, Q4_K and Q6_K at 16, 32 and 64 activations. It ends
-`sme against dot: bit-identical` and exits 0, or names the first
-difference and exits 1. This run is the authority for the two classes'
+unit of the M5: Q8_0, Q4_K and Q6_K at 16, 32 and 64 activations
+([`tide_sme_check.rs:38`](../../userland/tide_bench/src/bin/tide_sme_check.rs#L38 "wave")). It ends `sme against dot: bit-identical` and exits 0, or
+names the first difference and exits 1 ([`tide_sme_check.rs:65`](../../userland/tide_bench/src/bin/tide_sme_check.rs#L65 "differ")). This run is the authority for the two classes'
 equality: The SME emulation of QEMU 8.2 computes a 4-way SMOPA in the wrong ZA
-rows (the probe in `userland/capsule_proof_io/src/tide_class/probe.rs`),
+rows (the probe in [`probe.rs:17`](../../userland/capsule_proof_io/src/tide_class/probe.rs#L17 "SMOPA")),
 so no boot cell under it can judge the tiles. Until it passes, the engine
-keeps dot ranked above SME.
+keeps dot ranked above SME ([`class.rs:56`](../../userland/tide_engine/src/kernels/class.rs#L56 "batches")).
 
 ## How the run is filed
 

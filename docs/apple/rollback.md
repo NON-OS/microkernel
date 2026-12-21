@@ -11,7 +11,7 @@ options 1 and 2 together.
 ## What there is to build on
 
 - Every signed kernel carries a rollback index under both signatures, and
-  stage 1 reads it (`nonos-apple-stage1/src/kernel_check.rs`).
+  stage 1 reads it ([`kernel_check.rs:97`](../../nonos-apple-stage1/src/kernel_check.rs#L97 "rollback_index")).
 - The stage itself is the custom boot object of the NONOS install. Its hash is
   in the LocalPolicy of that install, which the Secure Enclave signs (`coih`,
   in the notes of the Asahi project on the boot policy, docs/fw/boot.md).
@@ -72,21 +72,23 @@ does not offer NØNOS.
 
 ## Where it is built
 
-- Option 1: the stage refuses, with status 0x5C, a kernel whose signed
-  rollback index is below the floor it was built with, before the kernel
-  proof runs (`nonos-apple-stage1/src/admitted.rs`). The floor is
+- Option 1: the stage refuses, with status 0x5C ([`stage/stop.rs:64`](../../nonos-apple-stage1/src/stage/stop.rs#L64 "KernelBelowFloor")), a
+  kernel whose signed rollback index is below the floor it was built with,
+  before the kernel proof runs ([`admitted.rs:50`](../../nonos-apple-stage1/src/admitted.rs#L50 "floor")). The floor is
   `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
-  nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`), and the stage
-  console says it beside the kernel index. Every build must name it: an
-  unset or empty floor stops the build rather than meaning 0, and
-  `make nonos-mk-apple-stage1-check` proves that refusal each run.
+  nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`,
+  [`mk/20-build.mk:1859`](../../mk/20-build.mk#L1859 "NONOS_APPLE_ROLLBACK_FLOOR")), and the stage console says it beside the
+  kernel index ([`stage/admit.rs:51`](../../nonos-apple-stage1/src/stage/admit.rs#L51 "floor")). Every build must name it: an unset or
+  empty floor stops the build rather than meaning 0
+  ([`build.rs:60`](../../nonos-apple-stage1/build.rs#L60 "named")), and `make nonos-mk-apple-stage1-check` proves that
+  refusal each run ([`mk/20-build.mk:1994`](../../mk/20-build.mk#L1994 "floor")).
 - Option 2: the header of the boot area carries the recorded floor, the
   highest signed rollback index a kernel from the area has come up at
-  (`nonos-apple-stage1/src/slots.rs`, at byte 16 of each header copy,
-  under the hash of the copy itself). The kernel raises it once it is up, into the
-  header copy not being read, so a raise torn by power loss leaves the old
-  header (`slots_write.rs`, which the stage does not carry); `below_recorded`
-  is the test of the stage of an admitted kernel against it. Next, with the
+  ([`slots.rs:37`](../../nonos-apple-stage1/src/slots.rs#L37 "FLOOR_AT"), at byte 16 of each header copy, under the hash of
+  the copy itself). The raise ([`slots_write.rs:13`](../../nonos-apple-stage1/src/slots_write.rs#L13 "raised"), which the stage does
+  not carry) writes the header copy not being read, so a raise torn by
+  power loss leaves the old header; [`below_recorded`](../../nonos-apple-stage1/src/slots.rs#L161 "below_recorded") is the test of
+  the stage of an admitted kernel against it. Next, with the
   the read path of the stage from the boot area: the stage says in its handoff when
   the kernel it entered is below the recorded floor, and the kernel warns
   at the boot menu, or refuses under the Hardened and Air-Gapped profiles.

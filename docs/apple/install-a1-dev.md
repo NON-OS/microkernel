@@ -5,18 +5,18 @@ Air M5 for the A1 lab run ([a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md
 It is the procedure, step by step, with every prompt the person sees and
 what to do when a step stops. The stage is signed with keys made for this
 run only. The installer development build says so in red each time it
-runs (`tools/nonos-install-mac/src/dev_trust.rs`, `BANNER`).
+runs ([`dev_trust.rs:11`](../../tools/nonos-install-mac/src/dev_trust.rs#L11 "BANNER")).
 
 ## What changes on the Mac
 
 The installer adds one APFS volume, `NONOS`, to the container macOS runs
 from; macOS is then installed onto it, which makes it a volume group of its
-own. The boot policy of Only that install is lowered, in its own recoveryOS.
+own. The boot policy of only that install is lowered, in its own recoveryOS.
 The macOS volume group, its volumes and its Full Security policy are never
 named by any command the installer runs: every step reads the macOS group
 from the running system first and refuses it
-(`tools/nonos-install-mac/src/guard.rs`, `nonos_group`, `plan_remove`;
-tested in `tools/nonos-install-mac/src/tests/m5_tests.rs` on the recorded `diskutil` output of the M5).
+([`nonos_group`](../../tools/nonos-install-mac/src/guard.rs#L101 "nonos_group"), [`plan_remove`](../../tools/nonos-install-mac/src/guard.rs#L130 "plan_remove"); tested in
+[`m5_tests.rs:89`](../../tools/nonos-install-mac/src/tests/m5_tests.rs#L89 "a_record_naming_the_decoy_or_macos_group_removes_nothing") on the recorded `diskutil` output of the M5).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -37,8 +37,8 @@ sequenceDiagram
 ## Before starting
 
 - A Time Machine backup that has completed. `prepare` reads `tmutil
-  latestbackup` and stops without one (`tools/nonos-install-mac/src/flow_prepare.rs`).
-- At least 60 GB free in the macOS container (`MIN_FREE` in `tools/nonos-install-mac/src/guard.rs`).
+  latestbackup` and stops without one ([`flow_prepare.rs:25`](../../tools/nonos-install-mac/src/flow_prepare.rs#L25 "latestbackup"), [`guard.rs:84`](../../tools/nonos-install-mac/src/guard.rs#L84 "NoBackup")).
+- At least 60 GB free in the macOS container ([`MIN_FREE`](../../tools/nonos-install-mac/src/guard.rs#L15 "MIN_FREE")).
 - A USB drive, and time for a full macOS reinstall in step 4.
 
 ## Parts
@@ -49,7 +49,8 @@ sequenceDiagram
 ## When a step stops
 
 The installer ends a stop with `stopped: <reason>` and the path of the log, and
-changes nothing after the step named. The reasons a person can meet here:
+changes nothing after the step named ([`main.rs:161`](../../tools/nonos-install-mac/src/main.rs#L161 "stopped")). The reasons are
+[`Refusal`](../../tools/nonos-install-mac/src/guard.rs#L18 "Refusal") and [`Stop::Verify`](../../tools/nonos-install-mac/src/flow.rs#L21 "Verify"). The reasons a person can meet here:
 
 | Reason | Meaning | What to do |
 |---|---|---|
@@ -62,7 +63,8 @@ changes nothing after the step named. The reasons a person can meet here:
 
 In step 6, a stop after `bputil` says the policy of that NONOS is lowered,
 prints it as `bputil -d` shows it, and prints the command that finishes the
-step and `bputil -f -v <group>`, which restores NONOS to Full Security.
+step and `bputil -f -v <group>`, which restores NONOS to Full Security
+([`recovery.rs:80`](../../tools/nonos-install-mac/src/recovery.rs#L80 "bputil")).
 
 ## Removing it
 
@@ -71,18 +73,18 @@ From the default macOS:
     sudo target/release/nonos-install-mac uninstall
 
 It removes exactly the volume group it recorded, and nothing if there is no
-record or the record names anything else (`tools/nonos-install-mac/src/flow_uninstall.rs`). A
+record or the record names anything else ([`flow_uninstall.rs:15`](../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall")). A
 recorded group that is already gone counts as removed. If it stops with
 `RecordsDiffer` and your copy is the right one,
 `sudo target/release/nonos-install-mac uninstall --adopt-user-record`
 checks your copy against the disk (never the macOS group, only NONOS
-volumes; `tools/nonos-install-mac/src/adopt.rs`), keeps it as root copy too, and uninstalls.
+volumes; [`adopt.rs:21`](../../tools/nonos-install-mac/src/adopt.rs#L21 "adopt")), keeps it as root copy too, and uninstalls.
 
 The startup picker then stops offering NONOS, since it lists volume groups.
 The boot policy recoveryOS made in step 6 stays in the Apple iSC partition,
 at `/System/Volumes/iSCPreboot/<the removed group UUID>`; it names a
 group that no longer exists, so no boot reads it, and the installer never
-writes that partition (`tools/nonos-install-mac/src/boot_policy.rs`). `bputil -d` from macOS shows
-The macOS own policy unchanged. If Startup Disk was ever set to NONOS, set it
+writes that partition ([`boot_policy.rs:16`](../../tools/nonos-install-mac/src/boot_policy.rs#L16 "iSCPreboot")). `bputil -d` from macOS shows
+the own policy of macOS unchanged. If Startup Disk was ever set to NONOS, set it
 back to `Macintosh HD` (System Settings, General, Startup Disk). Both the
 folder and the behaviour of the picker are yet to be confirmed on the M5.
