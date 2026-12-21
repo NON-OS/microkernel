@@ -1,0 +1,83 @@
+[
+ {
+  "name": "hda-pcm-empty-write-taken",
+  "file": "userland/capsule_driver_hda/src/server/handlers/write_pcm.rs",
+  "old": "want == 0 || want > MAX_PCM_CHUNK",
+  "new": "want > MAX_PCM_CHUNK",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-pcm-chunk-one-past-the-limit",
+  "file": "userland/capsule_driver_hda/src/server/handlers/write_pcm.rs",
+  "old": "want > MAX_PCM_CHUNK ||",
+  "new": "want > MAX_PCM_CHUNK + 1 ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-pcm-length-past-the-message",
+  "file": "userland/capsule_driver_hda/src/server/handlers/write_pcm.rs",
+  "old": "|| want > avail {",
+  "new": "{",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-full-one-byte-early",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "QUEUE_BYTES - self.len < n",
+  "new": "QUEUE_BYTES - self.len <= n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-never-full",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "QUEUE_BYTES - self.len < n",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-position-ring-end-kept",
+  "file": "userland/capsule_driver_hda/src/controller/position.rs",
+  "old": "ring == 0 || pos < ring",
+  "new": "ring == 0 || pos <= ring",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-position-past-ring-kept",
+  "file": "userland/capsule_driver_hda/src/controller/position.rs",
+  "old": "pos % ring",
+  "new": "pos",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-position-zero-buffer-proves",
+  "file": "userland/capsule_driver_hda/src/controller/position.rs",
+  "old": "if buffer != 0 {",
+  "new": "if true {",
+  "test": "position",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-position-lpib-never-taken",
+  "file": "userland/capsule_driver_hda/src/controller/position.rs",
+  "old": "self.source = Source::Lpib;",
+  "new": "self.source = Source::Buffer;",
+  "test": "position",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
