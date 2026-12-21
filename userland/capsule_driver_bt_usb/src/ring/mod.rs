@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Keeping bonds in the keyring: connecting to it, and the wire the
+//! driver and the keyring speak.
+
 pub mod answer;
 mod connect;
 mod ipc;

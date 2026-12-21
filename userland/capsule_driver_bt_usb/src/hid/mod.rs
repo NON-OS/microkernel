@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A Bluetooth keyboard's input turned into key events: modifiers and
+//! keys, and their posting, through the USB HID driver's own key code.
+
 mod keys;
 mod keys_press;
 mod modifier;
