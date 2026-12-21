@@ -20,7 +20,7 @@
 use crate::server::tcp_rx::action::RxAction;
 use crate::server::tcp_rx::{rst, transitions};
 use crate::state::{Entry, TimerKind};
-use crate::tcp::{State, TcpHeader, FLAG_ACK, FLAG_RST};
+use crate::tcp::{State, TcpHeader, FLAG_ACK, FLAG_RST, FLAG_SYN};
 
 pub fn step_entry(
     e: &mut Entry,
@@ -39,6 +39,12 @@ pub fn step_entry(
     if e.tcb.state == State::SynReceived && hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.nxt {
         *accepted = Some((e.parent, e.handle));
         return transitions::syn_received::complete(e, hdr, payload);
+    }
+    // A SYN on a synchronized connection, whatever its sequence number, draws
+    // a challenge ACK and changes nothing (RFC 9293 and RFC 5961 4.2): a
+    // real peer that restarted answers it with a reset at RCV.NXT.
+    if hdr.has_flag(FLAG_SYN) && (e.tcb.state == State::CloseWait || e.tcb.state.accepts_data()) {
+        return RxAction::Reply(e.tcb, FLAG_ACK, alloc::vec::Vec::new());
     }
     if e.tcb.state.is_closing() {
         let (action, deadline) = transitions::closing::step(e, hdr, payload, now);

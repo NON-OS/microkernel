@@ -21,7 +21,9 @@ connect reset, a passive open and close, an ACK left unanswered, a segment
 or reset outside the window, a reset inside it, data with a FIN, the first
 retransmission timeout and its doubling, the fast retransmit on the third
 duplicate ACK, data held behind a zero window and the probe of it, and
-a local close through TIME-WAIT and a simultaneous close. `drill/run.sh` runs packetdrill's own TCP
+a local close through TIME-WAIT and a simultaneous close, and the
+challenge ACK a SYN or an inexact reset draws and the ACK a segment
+acknowledging unsent bytes draws (RFC 5961). `drill/run.sh` runs packetdrill's own TCP
 suite as a report.
 
 Run: `cd userland/tcp_proofs && cargo test --release`. `nix flake check` runs it as
