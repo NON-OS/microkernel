@@ -18,13 +18,14 @@
 //! are read without a panic, and what comes back stays inside what the table
 //! may say. Each function asserts for one table; `all` runs them on one input.
 
+mod srat;
+
 use crate::arch::x86_64::acpi::parser::madt::walk::{structures, MAX_STRUCTURES, STRUCTURES_AT};
 use crate::arch::x86_64::acpi::parser::other::hmat_entry::{self, MAX_STRUCTURES as HMAT_MAX};
 use crate::arch::x86_64::acpi::parser::other::hpet_decode::{hpet_base, HPET_LEN};
 use crate::arch::x86_64::acpi::parser::other::lpit_entry::{states, MAX_STATES};
 use crate::arch::x86_64::acpi::parser::other::mcfg_decode::{windows, MAX_WINDOWS};
 use crate::arch::x86_64::acpi::parser::other::slit_matrix::{matrix, LOCAL, MAX_LOCALITIES};
-use crate::arch::x86_64::acpi::parser::other::srat_entry::{entries, MAX_ENTRIES};
 use crate::arch::x86_64::acpi::parser::other::wdat_entry::{self, MAX_ENTRIES as WDAT_MAX};
 
 fn declared(t: &[u8]) -> usize {
@@ -88,10 +89,11 @@ pub fn slit(t: &[u8]) {
     }
 }
 
-/// SRAT, LPIT, HMAT and WDAT read at most what each keeps, and an HMAT
+/// SRAT keeps what an independent walk finds; LPIT, HMAT and WDAT read at
+/// most what each keeps, and an HMAT
 /// matrix has one entry for each initiator and target pair.
 pub fn bounded(t: &[u8]) {
-    assert!(entries(t).len() <= MAX_ENTRIES);
+    srat::srat(t);
     assert!(states(t).len() <= MAX_STATES);
     let h = hmat_entry::structures(t);
     assert!(h.attributes.len() + h.matrices.len() <= HMAT_MAX);
