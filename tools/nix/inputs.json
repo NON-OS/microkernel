@@ -3264,6 +3264,7 @@
  },
  "userland/capsule_desktop_shell": {
   "exclude": [
+   "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
@@ -6149,6 +6150,7 @@
  "userland/capsule_terminal": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
@@ -7066,6 +7068,7 @@
  "userland/demo_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
@@ -7517,6 +7520,7 @@
  },
  "userland/desktop_proofs": {
   "exclude": [
+   "userland/launch_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9850,7 +9854,9 @@
   "signed": []
  },
  "userland/launch_proto": {
-  "exclude": [],
+  "exclude": [
+   "userland/launch_proto/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/launch_proto"
@@ -9955,6 +9961,7 @@
  "userland/lock_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/templates/rust",
