@@ -1,0 +1,38 @@
+[
+ {
+  "name": "e1000-resume-masters-first",
+  "file": "userland/capsule_driver_e1000/src/init/suspend.rs",
+  "old": "command(d.device_id, d.claim_epoch, false)?;",
+  "new": "command(d.device_id, d.claim_epoch, true)?;",
+  "test": "suspend_tests::",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000e-resume-masters-first",
+  "file": "userland/capsule_driver_e1000e/src/init/suspend.rs",
+  "old": "command(d.device_id, d.claim_epoch, false)?;",
+  "new": "command(d.device_id, d.claim_epoch, true)?;",
+  "test": "suspend_tests::",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "igc-resume-masters-first",
+  "file": "userland/capsule_driver_igc/src/init/suspend.rs",
+  "old": "command(d.device_id, d.claim_epoch, false)?;",
+  "new": "command(d.device_id, d.claim_epoch, true)?;",
+  "test": "suspend_tests::",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "rtl8169-resume-masters-first",
+  "file": "userland/capsule_driver_rtl8169/src/init/suspend.rs",
+  "old": "command(driver.device_id, driver.claim_epoch, false)?;",
+  "new": "command(driver.device_id, driver.claim_epoch, true)?;",
+  "test": "suspend_tests::",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ }
+]
