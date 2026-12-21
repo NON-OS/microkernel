@@ -2061,7 +2061,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwPowerButton/Funs.lean",
-          "sha256": "b024000695f72e88243468f7b93fdc95cb5a61b1b83ab6ee9de4a54842b08b9e"
+          "sha256": "496d74cd5419137d4d75452922a50bb5653d7a9a482ea477e77b125d97fc02fc"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwPowerButton/FunsExternal.lean",
@@ -2069,7 +2069,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwPowerButton/Types.lean",
-          "sha256": "dee673c4aff8fab6119e80b6b28be4684b25618494ac3769c1673b965d2a3168"
+          "sha256": "f53d8e958d8099526266a0920b803e1edd6cfa8ed657a4fe18b5e6de19e37937"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwPowerButtonArm/Funs.lean",
@@ -2085,7 +2085,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwReset/Funs.lean",
-          "sha256": "aec50fb676da0d508265da455426099403047395d344f6e212c55eaed0830a55"
+          "sha256": "297fa7f834dc201b9d216915ae88a819eac6494b770122f1ca49c776315dff4a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwReset/FunsExternal.lean",
@@ -2093,11 +2093,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwReset/Types.lean",
-          "sha256": "bcc33219a3ca2b1995fce8f95d0cd345d57119bbfdfed7397952195b7408f8d9"
+          "sha256": "7f56d3d19ab0b7a8e1da5e8ddf1cda80b55a2c4dc831afda48a7a78a2207203f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwSleep/Funs.lean",
-          "sha256": "1e62d3147a101863fa11fe0852f11aee9b084116fa7141683de0a61b5894bc7e"
+          "sha256": "5aa3952f9b96ce02a160de9846f1c8c05cc91b88179e3e60f18e2be0e0f74efe"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwSleep/FunsExternal.lean",
@@ -2105,7 +2105,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiHwSleep/Types.lean",
-          "sha256": "5fe972bd635b1e5320117e68c98d0556c388cd8882bf390d18bf9d173214fb80"
+          "sha256": "9449758c135a2d1c1e6009da8003e305436795065cbb40643d8592a91f25bd13"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/Funs.lean",
@@ -2117,7 +2117,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/Types.lean",
-          "sha256": "e247ab239f0053ce2b296ca44adb8ee23eff0a4564f076a76d4ec605d01a43d1"
+          "sha256": "8d42c52d367ca29bc76f04631cf881293d99cb00874adea13501ec70a3e0d9cd"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModArchX8664AcpiParserMadtEntries/TypesExternal.lean",
@@ -7357,7 +7357,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiDataAcpiDataNew.lean",
-          "sha256": "74f38402dd5f0b97578276fa835c16e3f38ec5ded499f666225aadc67f55f526"
+          "sha256": "a0b1578c9b778ed164560ed0fe5e281efce4e3e8041eb487d036a8757493cf04"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiTablesMcfgTypes.lean",
@@ -7434,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 266
+      "proof_crates": 272
     },
     "verus": {
       "source_files": 6
