@@ -20,14 +20,16 @@ use crate::browser::omnibox::geometry::bubble_h;
 use crate::browser::omnibox::Damage;
 use crate::browser::state::State;
 
-use super::{box_page, bubble, document, rows, scroll_paint, select_list};
+use super::{box_page, bubble, document, focus_ring, rows, scroll_paint, select_list};
 
-/* The whole page area, an open select list over it, then the bubble. */
+/* The whole page area, the keyboard's ring and an open select list over
+ * it, then the bubble. */
 pub(super) fn page_full(state: &mut State, fb: &mut PaintBuffer) {
     match state.box_doc.as_ref() {
         Some(doc) => box_page::paint(state, doc, fb),
         None => document::paint(state, fb),
     }
+    focus_ring::paint(state, fb);
     select_list::paint(state, fb);
     bubble::paint(state, fb);
     state.track.painted_scroll = state.scroll;
@@ -38,9 +40,11 @@ pub(super) fn page_full(state: &mut State, fb: &mut PaintBuffer) {
  * bubble change redraws only the band the bubble sits in. Whatever the
  * cheap path cannot do exactly falls back to the whole page. */
 pub(super) fn page_parts(state: &mut State, fb: &mut PaintBuffer, parts: Damage) {
-    /* An open select list is drawn over the page, so a shift or a band
-     * repaint would leave it torn: the whole page is drawn while it is up. */
-    if parts.has(Damage::PAGE) || state.ui.select.is_some() {
+    /* An open select list and the keyboard's ring are drawn over the page,
+     * so a shift or a band repaint would leave them torn: the whole page is
+     * drawn while either is up. */
+    let over = state.ui.select.is_some() || focus_ring::ring(state).is_some();
+    if parts.has(Damage::PAGE) || over {
         return page_full(state, fb);
     }
     /* A scroll that ended where it started redraws nothing, so a bubble

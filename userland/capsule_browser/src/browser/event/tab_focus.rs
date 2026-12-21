@@ -19,38 +19,39 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::EventOutcome;
 
 use crate::browser::layout::boxmodel::device_px;
-use crate::browser::omnibox::ScrollAct;
+use crate::browser::omnibox::{Change, ScrollAct};
 use crate::browser::state::State;
 
-use super::field_at::{field_at, Field};
+use super::field_at::focusable;
 
-/* Tab and Shift+Tab walk the page's text fields in document order,
- * wrapping around, and bring the focused one into view. */
+/* Tab and Shift+Tab walk what the page lets the keyboard reach, in
+ * document order and wrapping round: its text fields, buttons, boxes,
+ * lists and links. The one reached is brought into view, and Enter or
+ * Space acts on it (activate). */
 pub(super) fn tab_focus(state: &mut State, back: bool) -> EventOutcome {
     let Some(dom) = state.page_dom.as_ref() else {
         return EventOutcome::Idle;
     };
-    let fields: Vec<usize> = (1..dom.nodes.len())
-        .filter(|&i| matches!(field_at(dom, i), Field::Edit(id) if id == i))
-        .collect();
-    if fields.is_empty() {
+    let stops: Vec<usize> = (1..dom.nodes.len()).filter(|&i| focusable(dom, i)).collect();
+    if stops.is_empty() {
         return EventOutcome::Idle;
     }
-    let n = fields.len();
-    let at = state.focus.and_then(|f| fields.iter().position(|&x| x == f));
+    let n = stops.len();
+    let at = state.focus.and_then(|f| stops.iter().position(|&x| x == f));
     let next = match (at, back) {
         (None, false) => 0,
         (None, true) => n - 1,
         (Some(i), false) => (i + 1) % n,
         (Some(i), true) => (i + n - 1) % n,
     };
-    let id = fields[next];
-    let (y, h) = (device_px(dom.box_of(id, 1)), device_px(dom.box_of(id, 3)));
+    let id = stops[next];
+    let [_, y, _, h] = dom.focus_box(id).unwrap_or([0; 4]).map(device_px);
     state.focus_page(Some(id));
+    state.mark(Change::Page);
     let top = state.scroll as i32;
     if y < top || y + h > top + state.viewport_h as i32 {
         let to = y as i64 - state.viewport_h as i64 / 3;
         super::scroll_by::apply_scroll(state, ScrollAct::To(to));
     }
-    EventOutcome::Idle
+    EventOutcome::Repaint
 }

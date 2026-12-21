@@ -47,8 +47,9 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | `Ctrl+A`, `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | address bar | select all, copy, cut and paste, through the desktop clipboard |
 | `Ctrl+Left`, `Ctrl+Right`, `Ctrl+Backspace`, `Ctrl+Delete` | address bar | move or delete by word; `Shift` extends the selection |
 | `Up`, `Down`, `Page Up`, `Page Down`, `Space`, `Shift+Space`, `Home`, `End` | page | scroll |
-| `Tab`, `Shift+Tab` | page | move between form fields |
-| `Esc` | page | leaves a form field, or stops a page that is loading |
+| `Tab`, `Shift+Tab` | page | move between the links, buttons, check boxes, lists and form fields of the page, drawing a ring round the one reached |
+| `Enter`, `Space` | page | clicks the link, button, check box or list `Tab` reached, as a press on it would; `Space` scrolls past a link |
+| `Esc` | page | leaves what `Tab` reached or a form field, or stops a page that is loading |
 
 While the page has the keyboard, its scripts hear each key first, and a script that cancels a key keeps it. The wheel scrolls the page. There are no keys for Back, Forward, Reload, zoom or find in page: in the address bar, `Ctrl` with any letter but `A`, `C`, `X`, `V` and `L` does nothing.
 

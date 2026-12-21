@@ -62,3 +62,11 @@ pub(super) fn field_at(dom: &Dom, node: usize) -> Field {
     }
     Field::None
 }
+
+/* An element Tab stops on: a control a click acts on, or a link. */
+pub(super) fn focusable(dom: &Dom, i: usize) -> bool {
+    match field_at(dom, i) {
+        Field::Edit(id) | Field::Submit(id) | Field::Toggle(id) | Field::Select(id) => id == i,
+        Field::None => dom.nodes.get(i).is_some_and(|n| n.tag == "a" && n.attr("href").is_some()),
+    }
+}

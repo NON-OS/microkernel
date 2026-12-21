@@ -19,6 +19,7 @@ mod builder;
 mod clone;
 mod create;
 mod detach;
+mod focus_box;
 mod insert_before;
 pub mod limits;
 mod measure;

@@ -24,6 +24,8 @@ mod field_toggle;
 #[path = "../../../../capsule_browser/src/browser/event/field_value.rs"]
 mod field_value;
 #[cfg(test)]
+mod focus_tests;
+#[cfg(test)]
 #[path = "../../../../capsule_browser/src/browser/event/form_fields.rs"]
 mod form_fields;
 #[cfg(test)]

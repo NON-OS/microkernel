@@ -15,23 +15,35 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::{
-    EventOutcome, InputEvent, KEY_DOWN, KEY_END, KEY_ESC, KEY_HOME, KEY_PAGE_DOWN, KEY_PAGE_UP,
-    KEY_TAB, KEY_UP, MOD_SHIFT,
+    EventOutcome, InputEvent, KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_HOME, KEY_PAGE_DOWN,
+    KEY_PAGE_UP, KEY_TAB, KEY_UP, MOD_SHIFT,
 };
 
-use crate::browser::omnibox::{Route, ScrollAct};
+use crate::browser::omnibox::{route, Change, Focus, Route, ScrollAct};
 use crate::browser::state::State;
 
+use super::field_at::{field_at, Field};
+
 /* A key while the page has the keyboard: a focused field types, scroll
- * keys scroll, Tab walks the fields, and Esc leaves a field or stops a
- * load. */
+ * keys scroll, Tab walks what the keyboard can reach, Enter or Space acts
+ * on a reached button, box, list or link (Space scrolls past a link, as
+ * elsewhere), and Esc leaves it or stops a load. */
 pub fn on_page_key(state: &mut State, event: InputEvent, route: Route) -> EventOutcome {
     let shift = event.flags & MOD_SHIFT != 0;
+    let route = match route {
+        Route::Field(id) if !typed_into(state, id) => match event.code {
+            KEY_ENTER => return super::activate::activate(state, id),
+            0x20 if !is_link(state, id) => return super::activate::activate(state, id),
+            _ => scroll_route(event.code),
+        },
+        r => r,
+    };
     match (route, event.code) {
         (_, KEY_TAB) => super::tab_focus::tab_focus(state, shift),
-        (Route::Field(_), KEY_ESC) => {
+        (Route::Field(_) | Route::Scroll | Route::Page, KEY_ESC) if state.focus.is_some() => {
             state.focus_page(None);
-            EventOutcome::Idle
+            state.mark(Change::Page);
+            EventOutcome::Repaint
         }
         (Route::Field(id), _) => super::field_key::field_key(state, id, event),
         (Route::Scroll, code) => {
@@ -57,4 +69,20 @@ pub fn on_page_key(state: &mut State, event: InputEvent, route: Route) -> EventO
         }
         _ => EventOutcome::Idle,
     }
+}
+
+/* The focused element is a text field, which takes the keys typed. */
+fn typed_into(state: &State, id: usize) -> bool {
+    let dom = state.page_dom.as_ref();
+    dom.is_some_and(|d| matches!(field_at(d, id), Field::Edit(f) if f == id))
+}
+
+fn is_link(state: &State, id: usize) -> bool {
+    state.page_dom.as_ref().is_some_and(|d| d.nodes.get(id).is_some_and(|n| n.tag == "a"))
+}
+
+/* Where a key goes from a reached element that types nothing: the scroll
+ * keys scroll, as with nothing reached. */
+fn scroll_route(code: u32) -> Route {
+    route(Focus::Page, None, code)
 }
