@@ -2,6 +2,10 @@
 ac_cv_file__dev_ptmx=no
 ac_cv_file__dev_ptc=no
 ac_cv_buggy_getaddrinfo=no
+# tzset works: the C library is musl's own here, which reads a POSIX TZ
+# string with no file, and those are what configure tries. Its run test
+# cannot run when cross compiling and answers no, which drops time.tzset.
+ac_cv_working_tzset=yes
 # No epoll: the C library has none (epoll_create is ENOSYS), so select.epoll
 # would exist and fail on first use, and selectors.DefaultSelector would
 # pick it. Without it, selectors uses poll, which the library implements.
