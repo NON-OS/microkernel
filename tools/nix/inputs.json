@@ -586,6 +586,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_receipt/fuzz"
@@ -1031,6 +1032,7 @@
  "userland/agent_forge_proofs": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz",
    "userland/tide_engine/fuzz"
@@ -2614,6 +2616,7 @@
    "nonos-proof-bundle/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
@@ -4744,6 +4747,7 @@
  "userland/capsule_keyring": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz"
   ],
@@ -6171,6 +6175,7 @@
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
@@ -7090,6 +7095,7 @@
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
@@ -7619,6 +7625,7 @@
  "userland/devkey_proofs": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz"
   ],
@@ -9987,6 +9994,7 @@
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_git/fuzz",
@@ -10492,6 +10500,7 @@
    "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_eth_rpc/fuzz",
    "userland/nonos_eventlog/fuzz",
@@ -11379,6 +11388,7 @@
  },
  "userland/nonos_dev": {
   "exclude": [
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz"
   ],
@@ -11439,6 +11449,7 @@
  "userland/nonos_dev_listing": {
   "exclude": [
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz"
   ],
@@ -11507,6 +11518,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_receipt/fuzz"
@@ -12184,6 +12196,7 @@
  "userland/nonos_terminal_start": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz",
    "userland/nonos_terminal_start/fuzz"
@@ -14597,6 +14610,7 @@
    "nonos-proof-bundle/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
+   "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_receipt/fuzz",
    "userland/nonos_review/fuzz",
