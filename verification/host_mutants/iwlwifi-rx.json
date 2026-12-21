@@ -1,0 +1,173 @@
+[
+ {
+  "name": "iwl-rx-data-bad-crc-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "if status & (STATUS_CRC_OK | STATUS_OVERRUN_OK) != (STATUS_CRC_OK | STATUS_OVERRUN_OK) {\n        return None;\n    }\n    let raw = extract_mpdu(payload, DESC_LEN)?;\n    let hdr_len",
+  "new": "if status & STATUS_OVERRUN_OK == 0 {\n        return None;\n    }\n    let raw = extract_mpdu(payload, DESC_LEN)?;\n    let hdr_len",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-control-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "    if (fc >> 2) & 0x3 == TYPE_CONTROL {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-mic-failure-decrypted",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "SEC_CCM if status & STATUS_MIC_OK != 0 => true,",
+  "new": "SEC_CCM => true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-other-cipher-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "            _ => return None,\n",
+  "new": "            _ => false,\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-plain-claimed-decrypted",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "let decrypted = if fc & FC_PROTECTED == 0 {\n        false",
+  "new": "let decrypted = if fc & FC_PROTECTED == 0 {\n        status & STATUS_MIC_OK != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-ccmp-header-dropped",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "if decrypted { CCMP_HDR } else { 0 }",
+  "new": "0",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-data-pad-kept",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_data.rs",
+  "old": "let pad = if mac_flags2 & MFLG2_PAD != 0 { 2 } else { 0 };\n    let mut len = raw.len().checked_sub(pad)?;\n    let mic_crc = (((mac_flags1 & 0xF0) >> 4) as usize) << 1;\n    if len > mic_crc {\n        len -= mic_crc;\n    }\n    if len < keep {",
+  "new": "let pad = 0;\n    let mut len = raw.len().checked_sub(pad)?;\n    let mic_crc = (((mac_flags1 & 0xF0) >> 4) as usize) << 1;\n    if len > mic_crc {\n        len -= mic_crc;\n    }\n    if len < keep {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-frame-bad-crc-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_frame.rs",
+  "old": "if status & (STATUS_CRC_OK | STATUS_OVERRUN_OK) != (STATUS_CRC_OK | STATUS_OVERRUN_OK) {\n        return None;\n    }\n    let raw = extract_mpdu(payload, DESC_LEN)?;\n    if raw.len()",
+  "new": "if status & STATUS_OVERRUN_OK == 0 {\n        return None;\n    }\n    let raw = extract_mpdu(payload, DESC_LEN)?;\n    if raw.len()",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-frame-data-as-management",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_frame.rs",
+  "old": "|| raw[0] & 0x0C != 0 {",
+  "new": "{",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-frame-signal-not-weakest",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_frame.rs",
+  "old": "(a, b) => -(a.min(b)),",
+  "new": "(a, b) => -(a.max(b)),",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-frame-silent-chain-counted",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_frame.rs",
+  "old": "(0, e) | (e, 0) => -e,",
+  "new": "(0, e) | (e, 0) => -(e / 2),",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-mpdu-past-the-buffer",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_mpdu.rs",
+  "old": "if end > rx.len() {",
+  "new": "if end > rx.len() + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-mpdu-short-length",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/rx_mpdu.rs",
+  "old": "if rx.len() < OFF_MPDU_LEN + 2 {",
+  "new": "if rx.len() < OFF_MPDU_LEN + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-tx-frame-past-max",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/tx_cmd.rs",
+  "old": "if frame_len > FRAME_MAX {",
+  "new": "if frame_len > FRAME_MAX + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-tx-pad-flag-inverted",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/tx_cmd.rs",
+  "old": "if hdr_len.is_multiple_of(4) { 0 } else { TX_CMD_OFFLD_PAD }",
+  "new": "if hdr_len.is_multiple_of(4) { TX_CMD_OFFLD_PAD } else { 0 }",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-tx-encryption-left-on",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/tx_cmd.rs",
+  "old": "let flags = IWL_TX_FLAGS_CMD_RATE | IWL_TX_FLAGS_ENCRYPT_DIS;",
+  "new": "let flags = IWL_TX_FLAGS_CMD_RATE;",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-cmd-second-tb-dropped",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/cmdq/write.rs",
+  "old": "        tbs = 2;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-cmd-first-tb-whole",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/cmdq/write.rs",
+  "old": "let tb0 = total.min(FIRST_TB);",
+  "new": "let tb0 = total.min(FIRST_TB + 4);",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-rx-cmd-version-lost",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/cmdq/write.rs",
+  "old": "    hdr[7] = version;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ }
+]
