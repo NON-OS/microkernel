@@ -322,6 +322,10 @@
       "target": "edid"
     },
     {
+      "crate": "userland/input_proofs",
+      "target": "hid_layout"
+    },
+    {
       "crate": "userland/nvme_proofs",
       "target": "nvme_identify"
     },
