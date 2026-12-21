@@ -20,7 +20,7 @@
 use nonos_openpgp::Verifier;
 use rsa::pkcs8::DecodePublicKey;
 use rsa::sha2::{Sha256, Sha512};
-use rsa::{Pkcs1v15Sign, RsaPublicKey};
+use rsa::{Pkcs1v15Sign, PublicKey};
 
 use crate::install::pgp::request::request;
 
@@ -30,7 +30,7 @@ pub struct Service;
 impl Verifier for Service {
     fn rsa(&self, n: &[u8], e: &[u8], sig: &[u8], hash: u8, digest: &[u8]) -> bool {
         let Some(r) = request(n, e, sig, hash) else { return false };
-        let Ok(key) = RsaPublicKey::from_public_key_der(&r.spki) else { return false };
+        let Ok(key) = PublicKey::from_public_key_der(&r.spki) else { return false };
         match r.hashid {
             0 => key.verify(Pkcs1v15Sign::new::<Sha256>(), digest, &r.sig).is_ok(),
             2 => key.verify(Pkcs1v15Sign::new::<Sha512>(), digest, &r.sig).is_ok(),

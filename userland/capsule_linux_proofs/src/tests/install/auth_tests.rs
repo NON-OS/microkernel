@@ -18,7 +18,7 @@
 //! Alpine lays them out (see vectors/auth/make_vectors.py).
 
 use rsa::pkcs8::DecodePublicKey;
-use rsa::{Pkcs1v15Sign, RsaPublicKey};
+use rsa::{Pkcs1v15Sign, PublicKey};
 
 use crate::install::auth::keys::spki;
 use crate::install::auth::package::verified;
@@ -35,10 +35,10 @@ const NAMED: &[u8] = b"alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub";
 /// Alpine. The key the capsule looked up must still be the one the entry names.
 pub(super) fn rsa(key: &[u8], sig: &[u8], hashid: u8, digest: &[u8]) -> bool {
     assert_eq!(Some(key.to_vec()), spki(NAMED), "the capsule looked up another key");
-    let Ok(test) = RsaPublicKey::from_public_key_der(TEST_KEY) else {
+    let Ok(test) = PublicKey::from_public_key_der(TEST_KEY) else {
         return false;
     };
-    hashid == 3 && test.verify(Pkcs1v15Sign::new::<sha1::Sha1>(), digest, sig).is_ok()
+    hashid == 3 && test.verify(Pkcs1v15Sign::new::<rsa_sha1::Sha1>(), digest, sig).is_ok()
 }
 
 /// The checksum the signed index records for `hello`.
@@ -69,6 +69,6 @@ fn every_embedded_alpine_key_decodes_to_a_public_key() {
         let name = format!("alpine-devel@lists.alpinelinux.org-{id}.rsa.pub");
         let der = spki(name.as_bytes()).expect("the key must decode");
         assert_eq!(der.len(), len, "{id}");
-        assert!(RsaPublicKey::from_public_key_der(&der).is_ok(), "{id}");
+        assert!(PublicKey::from_public_key_der(&der).is_ok(), "{id}");
     }
 }

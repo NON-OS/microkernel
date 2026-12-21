@@ -20,7 +20,7 @@
 //! on the device that passes here is in the crypto service, not the parse.
 
 use rsa::pkcs8::DecodePublicKey;
-use rsa::{Pkcs1v15Sign, RsaPublicKey};
+use rsa::{Pkcs1v15Sign, PublicKey};
 
 use crate::install::auth::keys::spki;
 use crate::install::auth::signature::signed_index;
@@ -28,11 +28,11 @@ use crate::install::auth::signature::signed_index;
 const INDEX: &[u8] = include_bytes!("../../../vectors/alpine/APKINDEX-v3.20-main-x86_64.tar.gz");
 
 fn rsa(key: &[u8], sig: &[u8], hashid: u8, digest: &[u8]) -> bool {
-    let Ok(k) = RsaPublicKey::from_public_key_der(key) else {
+    let Ok(k) = PublicKey::from_public_key_der(key) else {
         return false;
     };
     match hashid {
-        3 => k.verify(Pkcs1v15Sign::new::<sha1::Sha1>(), digest, sig).is_ok(),
+        3 => k.verify(Pkcs1v15Sign::new::<rsa_sha1::Sha1>(), digest, sig).is_ok(),
         0 => k.verify(Pkcs1v15Sign::new::<rsa::sha2::Sha256>(), digest, sig).is_ok(),
         _ => false,
     }

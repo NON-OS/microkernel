@@ -20,7 +20,7 @@
 use nonos_openpgp::{keys, verify, Material};
 use rsa::pkcs8::DecodePublicKey;
 use rsa::traits::PublicKeyParts;
-use rsa::{BigUint, RsaPublicKey};
+use rsa::PublicKey;
 
 use super::service::Service;
 
@@ -37,9 +37,9 @@ fn the_spki_carries_exactly_the_key() {
     let ring = keys(&read("rsa.pub")).expect("rsa.pub");
     let Material::Rsa { n, e } = &ring[0].material else { panic!("not RSA") };
     let r = request(n, e, &[1], 8).expect("a request");
-    let key = RsaPublicKey::from_public_key_der(&r.spki).expect("DER the service parses");
-    assert_eq!(key.n(), &BigUint::from_bytes_be(n));
-    assert_eq!(key.e(), &BigUint::from_bytes_be(e));
+    let key = PublicKey::from_public_key_der(&r.spki).expect("DER the service parses");
+    assert_eq!(&*key.n_bytes(), n.as_slice());
+    assert_eq!(&*key.e_bytes(), e.as_slice());
     assert_eq!(r.sig.len(), n.len(), "padded to the modulus width");
 }
 
