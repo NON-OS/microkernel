@@ -27,12 +27,34 @@
 PROBE_NAMES="nonos_dev_probe_local_sign nonos_dev_probe_tool_form"
 SECTIONS=" .text .text.nonos_dev_probe_local_sign .text.nonos_dev_probe_tool_form .comment .note.GNU-stack"
 SECTIONS+=" .llvm_addrsig .strtab .symtab "
+# On aarch64 the C library is built with branch protection, which marks each
+# object in a note the loader reads, and clang 21 writes its build attributes;
+# neither holds code, and misflagged holds each to the one set of flags it has.
+[ "$arch" != aarch64 ] || SECTIONS+=".note.gnu.property .ARM.attributes "
 
 # listed NAME: NAME is a whole word of SECTIONS.
 listed() {
 	local word
 	for word in $SECTIONS; do [ "$word" = "$1" ] && return 0; done
 	return 1
+}
+
+# unlisted FLAGS: each section of the sections.awk lines FLAGS that is not a
+# word of SECTIONS, in quotes.
+unlisted() {
+	local line
+	while IFS= read -r line; do listed "${line#* }" || echo "'${line#* }'"; done < "$1"
+}
+
+# misflagged FLAGS: each section of FLAGS with flags its name does not have:
+# code AX, the note A, the attributes none, the rest neither W, X nor another.
+misflagged() {
+	local line flags name
+	while IFS= read -r line; do flags="${line%% *}" name="${line#* }"; case "$name" in
+		.text | .text.*) [ "$flags" = AX ] || echo "$name($flags)" ;;
+		.note.gnu.property) [ "$flags" = A ] || echo "$name($flags)" ;;
+		.ARM.attributes) [ "$flags" = - ] || echo "$name($flags)" ;;
+		*) case "$flags" in *[WX+]*) echo "$name($flags)" ;; esac ;; esac; done < "$1"
 }
 
 # dev_probe NONOS_MUSL, before $work/library is made: refuses, or leaves
@@ -62,13 +84,10 @@ dev_probe() {
 	"$READELF" --elf-output-style=LLVM -S "$obj" > "$work/probe.records" || fail "cannot read the sections of $obj"
 	found="$(sed -n 's/^ *Number of section headers: *\([0-9][0-9]*\)$/\1/p' "$work/probe.header")"
 	awk -v headers="$found" -f "$PARTS/sections.awk" "$work/probe.records" > "$work/probe.flags"
-	found="$(while IFS= read -r line; do
-		listed "${line#* }" || echo "'${line#* }'"; done < "$work/probe.flags")"
+	found="$(unlisted "$work/probe.flags")"
 	[ -z "$found" ] || fail "$obj holds sections a probe has no use for:" $found
-	found="$(while IFS= read -r line; do flags="${line%% *}" name="${line#* }"; case "$name" in
-		.text | .text.*) [ "$flags" = AX ] || echo "$name($flags)" ;;
-		*) case "$flags" in *[WX+]*) echo "$name($flags)" ;; esac ;; esac; done < "$work/probe.flags")"
-	[ -z "$found" ] || fail "$obj holds sections of the wrong flags, code AX and the rest neither W, X nor another:" $found
+	found="$(misflagged "$work/probe.flags")"
+	[ -z "$found" ] || fail "$obj holds sections of the wrong flags, code AX, the note A, the attributes none and the rest neither W, X nor another:" $found
 	"$OBJDUMP" -d -r --no-show-raw-insn "$obj" > "$work/probe.dis" || fail "cannot disassemble $obj"
 	found="$(trapping "$obj" | tr '\n' ' ')"
 	[ "$found" = "own nonos_dev_probe_local_sign own nonos_dev_probe_tool_form " ] ||

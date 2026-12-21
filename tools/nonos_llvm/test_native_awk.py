@@ -21,9 +21,9 @@ BITS = {"SHF_WRITE": 0x1, "SHF_ALLOC": 0x2, "SHF_EXECINSTR": 0x4, "SHF_MERGE": 0
         "SHF_GROUP": 0x200}
 
 
-def record(name, flags, value=None):
+def record(name, flags, value=None, kind="SHT_PROGBITS (0x1)"):
     value = value or hex(sum(BITS[f] for f in flags))
-    lines = ["  Section {", "    Index: 1", f"    Name: {name} (5)", "    Type: SHT_PROGBITS (0x1)",
+    lines = ["  Section {", "    Index: 1", f"    Name: {name} (5)", f"    Type: {kind}",
              f"    Flags [ ({value})"]
     return lines + [f"      {f} ({hex(BITS[f])})" for f in flags] + ["    ]", "    Size: 1", "  }"]
 
@@ -43,6 +43,8 @@ GROUP = NULL + record(".text", ["SHF_ALLOC", "SHF_EXECINSTR", "SHF_GROUP"])
 # A bit readelf has no name for, so no line: the value holds it alone.
 UNNAMED = NULL + record(".text", ["SHF_ALLOC", "SHF_EXECINSTR"], "0x100006")
 # Code under a label with a new line in it: the label line is not one.
+# The aarch64 build attributes as llvm-readelf 21 prints them, and a number beside.
+ATTRS, OTHER = (NULL + record(".ARM.attributes", [], "0x0", f"Unknown ({n})") for n in ("0x70000003", "0x7000000f"))
 LOST = ["Disassembly of section .evil:", "", "0000000000001000 <e2", "", "x>:", "    1000:\tsyscall"]
 
 SECTIONS = "sections.awk"
@@ -51,6 +53,7 @@ PLANTS = {
     "a flag line read as another": (SECTIONS, 'f[($1 in map) ? map[$1] : "+"] = 1',
                                           'f["+"] = 1'),
     "the type after a name not held": (SECTIONS, "typed && !/^    Type:", "0 && !/^    Type:"),
+    "any unnamed type taken": (SECTIONS, "Unknown \\(0x70000003\\)", "Unknown \\(0x7[0-9a-f]+\\)"),
     "two names in a record taken": (SECTIONS, "if (!open || names != 1 || lists != 1) bad()",
                                     "if (!open || lists != 1) bad()"),
     "the count of records not held": (SECTIONS, "records != headers + 0 ||", ""),
@@ -92,7 +95,8 @@ class Awk(unittest.TestCase):
         self.assertEqual(self.sections(NULL + record(".comment x", [])), ["- .comment x"])
 
     def test_a_record_out_of_shape_is_a_section_named_ask(self):
-        for lines, headers in ((FORGED, 2), (TWO_NAMES, 2), (TAIL, 2), (HIGH, 3)):
+        self.assertEqual(self.sections(ATTRS), ["- .ARM.attributes"])
+        for lines, headers in ((FORGED, 2), (TWO_NAMES, 2), (TAIL, 2), (HIGH, 3), (OTHER, 2)):
             self.assertIn("+ ?", self.sections(lines, headers), lines)
 
     def traps(self, dis):
@@ -105,8 +109,8 @@ class Awk(unittest.TestCase):
         self.assertEqual(self.traps(LOST), ["own ?"])
 
     def test_each_planted_revert_is_caught(self):
-        cases = {SECTIONS: (lambda: (self.sections(HIGH), self.sections(GROUP), self.sections(UNNAMED),
-                                     [self.sections(x, h) for x, h in ((FORGED, 2), (TWO_NAMES, 2), (TAIL, 2), (HIGH, 3))])),
+        cases = {SECTIONS: (lambda: (self.sections(HIGH), self.sections(GROUP), self.sections(ATTRS),
+                                     [self.sections(x, h) for x, h in ((FORGED, 2), (TWO_NAMES, 2), (TAIL, 2), (HIGH, 3), (OTHER, 2))])),
                  TRAPS: (lambda: [self.traps([f"0000000000001000 {label}", "    1000:\tsyscall"])
                                   for label in ("< hidden>:", "<a b>:", "<>:")] + [self.traps(LOST)])}
         for name, (path, _, _) in PLANTS.items():
