@@ -49,3 +49,10 @@ path = "fuzz_targets/vt_input.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "vt_url"
+path = "fuzz_targets/vt_url.rs"
+test = false
+doc = false
+bench = false
