@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_toolkit::design::scale::scale;
+use crate::browser::layout::boxmodel::page_q;
 
 /* resolution and -webkit-device-pixel-ratio, with their min- and max-
  * forms, against the display's device pixels per CSS px. None for any
@@ -26,7 +26,7 @@ pub(super) fn resolution(name: &str, value: Option<&str>) -> Option<bool> {
     };
     let dppx = value.and_then(|v| if ratio { v.trim().parse().ok() } else { dppx(v) });
     let Some(v) = dppx else { return Some(false) };
-    let z = scale().quarters() as f32 / 4.0;
+    let z = page_q() as f32 / 4.0;
     Some(match bound {
         "min-" => z >= v - 0.001,
         "max-" => z <= v + 0.001,
