@@ -1618,7 +1618,6 @@ linked_list_allocator = { version = "0.10", default-features = false, features =
 
 # Collections.
 smallvec = { version = "1.15", default-features = false }
-bitvec   = { version = "1.0",  default-features = false, features = ["alloc"] }
 heapless = { version = "0.9",  default-features = false }
 
 # External crypto (optional; in-tree implementations are the default).
@@ -1636,9 +1635,6 @@ sha2   = { version = "0.10", default-features = false, features = ["force-soft",
 # Core utilities used in the kernel tree.
 bitflags = { version = "2.4", default-features = false }
 volatile = { version = "0.6", default-features = false }
-
-# Network stack used by the virtio-net interface bridge.
-smoltcp = { version = "0.14", default-features = false, features = ["alloc", "socket-raw", "socket-udp", "socket-tcp", "proto-ipv4", "proto-ipv6", "medium-ethernet"] }
 
 [target.'cfg(target_arch = "x86_64")'.dependencies]
 x86_64 = { version = "0.14", default-features = false, features = ["abi_x86_interrupt", "instructions"] }
