@@ -22,7 +22,8 @@ use crate::off_rule::{battery_critical, fixed_button};
 
 #[test]
 fn critical_batteries() {
-    let levels = [None, Some(0u32), Some(50), Some(100)];
+    // 49 and 51 sit either side of a low level of 50.
+    let levels = [None, Some(0u32), Some(49), Some(50), Some(51), Some(100)];
     for (d, flag) in [(false, false), (false, true), (true, false), (true, true)] {
         for left in levels {
             for low in levels {
