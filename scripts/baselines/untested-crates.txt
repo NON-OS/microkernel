@@ -28,7 +28,6 @@ userland/capsule_audio_player d C no_std capsule: its tests/host programs want a
 userland/capsule_mdview/layout_tests c C the host run lacked the crate pulldown-cmark
 userland/capsule_net_nym d A no_std capsule: a host cargo test stops on a duplicate panic_impl lang item; its inline tests want a #[path] mount in a nym proofs crate
 userland/capsule_net_nym/tests/live_gateway c A needs the sphinx-packet git source, which the host run could not fetch, and its oracle a live Nym gateway
-userland/capsule_process_manager d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
 userland/capsule_settings d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
 userland/capsule_std_tests d upstream Rust's own std integration tests, merged into one capsule to run on a booted NONOS (spawn_proof starts it); on the host they would test the host's std, not ours
 userland/nonos_hd c B the host run lacked the crate serde_json
