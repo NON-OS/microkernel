@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Paint the code pane: the line-number gutter, the current-line band, crisp
-//! monospace body text with syntax colours over the selection, and the caret.
+//! monospace text in syntax colours, selected text in the text colour (the one
+//! ink that reads on the selection in every theme), and the caret.
 //! Everything is drawn relative to the pane rectangle the shell assigns, so the
 //! editor sits to the right of the sidebar and below the tab strip.
 
@@ -142,14 +143,13 @@ fn paint_body(state: &State, fb: &mut PaintBuffer, adv: u32) {
         }
         let ty = row_top(state, line);
         let x = left + col * adv;
-        if let Some((s, e)) = sel {
-            if bi >= s && bi < e {
-                fb.fill_rect(x, ty, adv, lh, th.selection);
-            }
+        let picked = sel.is_some_and(|(s, e)| bi >= s && bi < e);
+        if picked {
+            fb.fill_rect(x, ty, adv, lh, th.selection);
         }
         if ch > ' ' && ch != '\u{7f}' {
             let tok = toks.get(bi).copied().unwrap_or(highlight::Tok::Text);
-            let color = highlight::color(&th, tok);
+            let color = if picked { th.foreground } else { highlight::color(&th, tok) };
             let s = ch.encode_utf8(&mut chbuf);
             let _ = fb.text_ttf_mono(x as i32, ty as i32, s, color, px);
         } else if invisibles {

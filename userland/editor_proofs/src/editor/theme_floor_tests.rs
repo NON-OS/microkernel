@@ -59,6 +59,7 @@ fn check(short: &mut Vec<String>, theme: &str) {
             ("function", t.syn_function, &code[..]),
             ("muted", t.muted, &code[..1]),
             ("line number", t.gutter_fg, &[t.gutter_bg][..]),
+            ("selected text", t.foreground, &[t.selection][..]),
         ];
         for (role, ink, grounds) in checks {
             for &g in grounds {
