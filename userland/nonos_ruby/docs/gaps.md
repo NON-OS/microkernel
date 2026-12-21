@@ -12,7 +12,7 @@ another file is named), and what follows for a Ruby program.
 | Asked | Answer today | What follows |
 |---|---|---|
 | `eventfd2` | no case: ENOSYS | configured out: the timer thread uses a pipe |
-| `getpriority`, `setpriority` | no case: ENOSYS | `Process.getpriority` and `Process.setpriority` raise Errno::ENOSYS |
+| `getpriority`, `setpriority` | answered (`prio.c`): the nice value is 0 for this process, its group and its user; `setpriority` keeps 0, and is EACCES to raise and EPERM to lower | `Process.getpriority` gives 0; `Process.setpriority` to any value but 0 raises |
 | `chroot` | no case: ENOSYS | `Dir.chroot` raises Errno::ENOSYS |
 | `pwritev2` | no case: ENOSYS | musl asks it first for every `pwrite` and then asks `pwrite`, which is answered: `IO#pwrite` works, one refused call each |
 | `fchmodat2` | no case: ENOSYS | musl asks it first for `File.lchmod` and falls back to `fchmodat` through `/proc/self/fd`, which the probe host answers; what NONOS answers there was not seen |

@@ -1,5 +1,6 @@
-"""The reverts of cputime.c (the CPU clocks, getrusage and times) and of
-the lines of sys.c that reach it, in the form of reverts.py:
+"""The reverts of cputime.c (the CPU clocks, getrusage and times), of
+prio.c (getpriority and setpriority, routed beside them) and of the lines
+of sys.c that reach them, in the form of reverts.py:
 name -> (test, binary, [(file, fixed, before)]), with those of the
 interval timer (reverts_itimer.py) merged in."""
 
@@ -7,7 +8,7 @@ from reverts_itimer import ITIMER
 
 SYS = "src/nonos/sys.c"
 PID_ID, TID_ID = "src/time/clock_getcpuclockid.c", "src/thread/pthread_getcpuclockid.c"
-CPU = "src/nonos/cputime.c"
+CPU, PRIO = "src/nonos/cputime.c", "src/nonos/prio.c"
 ADV, UNITS, REF, IDS = "cpu_time_advances", "cpu_time_units", "cpu_time_refusals", "cpu_clock_ids"
 MADE = "cpu_clock_id_made"
 
@@ -63,6 +64,16 @@ CPU_TIME = {
     # The ids were made for any pid or thread, so a pid 2^29 apart named the caller.
     "cpu-pid-id-other": (MADE, "sys_tests", [(PID_ID, "\tif (pid && (unsigned long)pid != __nonos_pid) return ESRCH;\n", "")]),
     "cpu-pid-id-zero": (MADE, "sys_tests", [(PID_ID, "if (pid && (unsigned long)pid", "if ((unsigned long)pid")]),
+    # getpriority and setpriority were ENOSYS.
+    "prio-routed": ("priority_fixed", "sys_tests", [
+        (SYS, "\t__nonos_prio_syscall,\n", ""),
+    ]),
+    "prio-get": ("priority_fixed", "sys_tests", [(PRIO, "if (!set) return 20;", "if (!set) return 0;")]),
+    "prio-who": ("priority_fixed", "sys_tests", [(PRIO, "\tif (who && (unsigned)who != self) return -ESRCH;\n", "")]),
+    "prio-user": ("priority_fixed", "sys_tests", [(PRIO, "self = 1000;", "self = __nonos_pid;")]),
+    "prio-which": ("priority_fixed", "sys_tests", [(PRIO, "default: return -EINVAL;", "default: self = __nonos_pid;")]),
+    "prio-raise": ("priority_fixed", "sys_tests", [(PRIO, "prio < 0 ? -EACCES : prio", "prio")]),
+    "prio-lower": ("priority_fixed", "sys_tests", [(PRIO, " : prio > 0 ? -EPERM : 0;", " : 0;")]),
     "cpu-tid-id-other": (MADE, "sys_tests", [(TID_ID, "\tif (!pthread_equal(t, pthread_self())) return ESRCH;\n", "")]),
 }
 CPU_TIME |= ITIMER

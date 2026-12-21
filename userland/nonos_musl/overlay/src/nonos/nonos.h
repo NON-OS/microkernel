@@ -101,13 +101,13 @@ long __nonos_now_wall_ms(void);
 void __nonos_sleep_ms(unsigned long ms);
 
 /* The CPU clocks, getrusage and times (cputime.c). */
-struct timespec;
-struct rusage;
-struct tms;
+struct timespec; struct rusage; struct tms;
 long __nonos_cpu_clock(int clk, struct timespec *ts);
 long __nonos_clock_res(int clk);
 long __nonos_getrusage(int who, struct rusage *ru);
 long __nonos_times(struct tms *t);
+/* getpriority and setpriority (prio.c). */
+long __nonos_prio_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 
 /* chown and its forms (chown.c), and the thread name of prctl (thread_name.c). */
 long __nonos_chown(long n, long a, long b, long c, long d, long e);

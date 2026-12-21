@@ -622,6 +622,7 @@ static long do_sched_getaffinity(size_t size, unsigned char *set)
 static long (*const routes[])(long, long, long, long, long, long, long, int *) = {
 	__nonos_file_syscall, __nonos_vec_syscall, __nonos_sock_syscall, __nonos_poll_syscall, __nonos_timer_syscall,
 	__nonos_epoll_syscall, __nonos_event_syscall, __nonos_hint_syscall, __nonos_mem_syscall, __nonos_itimer_syscall,
+	__nonos_prio_syscall,
 };
 
 static long dispatch(long n, long a, long b, long c, long d, long e, long f)
@@ -632,7 +633,6 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		r = routes[i](n, a, b, c, d, e, f, &handled);
 		if (handled) return r;
 	}
-
 	switch (n) {
 	case SYS_exit:        __nonos_exit_thread(a);
 	case SYS_exit_group:  exit_group(a);
