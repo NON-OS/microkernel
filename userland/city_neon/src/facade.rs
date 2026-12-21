@@ -50,6 +50,33 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
         return super::far::far(s, st, p);
     }
     let (floor, row) = (p.up / FLOOR, p.up % FLOOR);
+    let trim = p.across == 0 || p.across == p.width - 1 || p.up == p.top - 1;
+    if s.state.busy && trim {
+        return Texel { albedo: MAGENTA, emit: ramp(MAGENTA).core };
+    }
+    let (ww, wh) = st.window;
+    let col = p.across % st.pitch;
+    let window = row >= 2
+        && row < 2 + wh
+        && (st.curtain || (col >= 1 && col <= ww))
+        && p.across > 0
+        && p.across < p.width - 1;
+    let frame = st.curtain && (col == 0 || row == 1 + wh);
+    // A pane takes nothing of the wall around it, so it is settled before
+    // the wall's grain, stains and ledges are worked out.
+    if window && !frame {
+        return pane(s, st, p, (floor, row));
+    }
+    let base = masonry(s, st, p, row);
+    if !window {
+        return Texel { albedo: base, emit: 0 };
+    }
+    Texel { albedo: mix(MIST, base, 120), emit: 0 }
+}
+
+/// The wall itself at the spot: its material, grain, ribs, ledges, stains, the
+/// dark toward its foot and the light caught on its corner and top.
+fn masonry(s: &Spec, st: &Style, p: Spot, row: i64) -> u32 {
     let grain = scramble(s.seed, p.across as u32, p.up as u32);
     // Each building value within the material of its style, so a street
     // of one style is not one colour.
@@ -63,11 +90,7 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     }
     let stained = scramble(s.seed, p.across as u32, 9).is_multiple_of(6);
     if stained && stain(s.age) > 0 {
-        base = mix(
-            base,
-            VOID,
-            stain(s.age) * (p.top - p.up).max(0) as u32 / p.top.max(1) as u32,
-        );
+        base = mix(base, VOID, stain(s.age) * (p.top - p.up).max(0) as u32 / p.top.max(1) as u32);
     }
     if p.up < 6 {
         base = mix(base, VOID, (6 - p.up) as u32 * 26);
@@ -77,27 +100,16 @@ pub fn wall(s: &Spec, st: &Style, p: Spot) -> Texel {
     if p.across == p.width - 1 || p.up == p.top - 1 {
         base = mix(base, MIST, 150);
     }
-    let trim = p.across == 0 || p.across == p.width - 1 || p.up == p.top - 1;
-    if s.state.busy && trim {
-        return Texel { albedo: MAGENTA, emit: ramp(MAGENTA).core };
-    }
-    let (ww, wh) = st.window;
-    let col = p.across % st.pitch;
-    let window = row >= 2
-        && row < 2 + wh
-        && (st.curtain || (col >= 1 && col <= ww))
-        && p.across > 0
-        && p.across < p.width - 1;
-    if !window {
-        return Texel { albedo: base, emit: 0 };
-    }
-    if st.curtain && (col == 0 || row == 1 + wh) {
-        return Texel { albedo: mix(MIST, base, 120), emit: 0 };
-    }
+    base
+}
+
+/// A window pane: the light of the room behind it, or dark glass holding a
+/// little of the sky, brightest at the top of the pane.
+fn pane(s: &Spec, st: &Style, p: Spot, (floor, row): (i64, i64)) -> Texel {
     match super::rooms::room(s, floor, p.across / st.pitch, row) {
         Some((light, k)) => Texel { albedo: light, emit: scale(light, k) },
         None => {
-            // Dark glass holds a little of the sky, brightest at the top of the pane.
+            let wh = st.window.1;
             let g = scramble(s.seed, (p.across / st.pitch) as u32, floor as u32) % 40;
             Texel { albedo: mix(DUSK, STEEL, (2 + wh - row).max(0) as u32 * 70 + g), emit: 0 }
         }
