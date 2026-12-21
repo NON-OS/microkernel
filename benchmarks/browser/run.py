@@ -72,10 +72,13 @@ def one(srv, browser, pins, page, timeout):
     p = subprocess.Popen(browsers.command(browser, pins, profile, url),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        got = srv.wait(page, timeout)
+        got = srv.wait(page, timeout, alive=lambda: p.poll() is None)
+        code = p.poll()
     finally:
         browsers.stop(p)
         shutil.rmtree(profile, ignore_errors=True)
+    if got is None and code is not None:
+        return f"BRW {browser} {page} FAIL the browser exited with {code} before it reported"
     if got is None:
         return f"BRW {browser} {page} FAIL no report within {timeout} s"
     return f"BRW {browser} {page} load_ms={got[0]:.1f} fcp_ms={got[1]:.1f}"
@@ -86,7 +89,7 @@ def main():
     ap.add_argument("--pins", required=True)
     ap.add_argument("--browsers", default="firefox,chromium")
     ap.add_argument("--loads", type=int, default=10)
-    ap.add_argument("--timeout", type=int, default=60, help="seconds a load may take to report")
+    ap.add_argument("--timeout", type=int, default=30, help="seconds a load may take to report")
     ap.add_argument("--out", default=os.path.join(ROOT, "target", "browser"))
     a = ap.parse_args()
     out, pins = os.path.abspath(a.out), os.path.abspath(a.pins)

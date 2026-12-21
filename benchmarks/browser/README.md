@@ -37,14 +37,16 @@ contentful paint, waiting up to 2 s for the paint entry
 ([`benchmarks/browser/pages.py:28`](pages.py#L28 "REPORT")). The figure is
 the one the browser measured, with no automation framework in between. The
 server takes only a report that names a page it serves and carries numbers
-([`benchmarks/browser/server.py:60`](server.py#L60 "take")).
+([`benchmarks/browser/server.py:61`](server.py#L61 "take")).
 
 A load
 ([`benchmarks/browser/run.py:69`](run.py#L69 "one")) starts the browser
 headless at 1920 by 1080 with a profile of its own, removed after, so every
 load is cold
 ([`benchmarks/browser/browsers.py:28`](browsers.py#L28 "command")). The
-browsers take turns, page by page, 10 loads each by default. The table
+browsers take turns, page by page, 10 loads each by default. A load waits
+30 s for its report, and fails at once if the browser exits first
+([`benchmarks/browser/server.py:70`](server.py#L70 "wait")). The table
 gives per browser and page the load end and the first paint, median and
 range, and counts every load that never reported
 ([`benchmarks/browser/run.py:49`](run.py#L49 "table")). `summary.md` heads
@@ -53,7 +55,7 @@ size and the loads.
 
 The tests serve the pages, send the server bad and good reports, and read
 the table, with no browser
-([`benchmarks/browser/test_browser.py:57`](test_browser.py#L57 "server")).
+([`benchmarks/browser/test_browser.py:58`](test_browser.py#L58 "server")).
 
 ## Limits
 

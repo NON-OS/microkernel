@@ -20,6 +20,7 @@ that was asked for and carry numbers; anything else is ignored."""
 
 import http.server
 import threading
+import time
 from urllib.parse import parse_qs, urlsplit
 
 import pages
@@ -66,14 +67,18 @@ class Server:
             self.reports.append(got)
             self.ready.set()
 
-    def wait(self, page, timeout):
-        """The (load ms, fcp ms) the browser reported for `page`, or None."""
-        while self.ready.wait(timeout):
-            self.ready.clear()
-            for r in self.reports:
-                if r[0] == page:
-                    self.reports.clear()
-                    return r[1], r[2]
+    def wait(self, page, timeout, alive=lambda: True):
+        """The (load ms, fcp ms) the browser reported for `page`, or None
+        once `timeout` s pass or `alive()` says the browser has gone: a
+        browser that dies at start fails its load at once."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and alive():
+            if self.ready.wait(0.2):
+                self.ready.clear()
+                for r in self.reports:
+                    if r[0] == page:
+                        self.reports.clear()
+                        return r[1], r[2]
         return None
 
     def close(self):
