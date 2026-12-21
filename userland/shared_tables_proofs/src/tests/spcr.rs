@@ -18,6 +18,7 @@
 //! field from its own offsets, and one that does not is not read.
 
 use super::build::spcr as table;
+use crate::arch::aarch64::acpi::spcr::Interface;
 use crate::check::spcr;
 
 #[test]
@@ -57,4 +58,15 @@ fn a_namespace_path_outside_the_table_tail_is_not_read() {
     t[84..86].copy_from_slice(&40u16.to_le_bytes());
     let t = crate::check::seal(b"SPCR", &t);
     assert!(spcr(&t).is_none(), "a path past the end");
+}
+
+#[test]
+fn a_pci_port_and_its_interface_come_from_their_offsets() {
+    let mut t = table(3, b"");
+    t[36] = 0x12;
+    t[64..66].copy_from_slice(&0x8086u16.to_le_bytes());
+    t[68..71].copy_from_slice(&[2, 3, 4]);
+    t[75] = 1;
+    let s = spcr(&crate::check::seal(b"SPCR", &t)).unwrap();
+    assert_eq!((s.interface, s.pci), (Interface::Ns16550Gas, Some((1, 2, 3, 4))));
 }

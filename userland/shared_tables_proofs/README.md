@@ -6,10 +6,11 @@ Host proofs for the SPCR and PCCT parsers of the kernel ([`spcr.rs:50`](../../sr
 
 | Property | Test |
 |---|---|
-| An SPCR of each revision is read field by field from its own offsets | [`spcr.rs:24`](src/tests/spcr.rs#L24 "every_revision_holds_to_its_table") |
-| An SPCR cut short, with a bad sum or another signature is not read | [`spcr.rs:33`](src/tests/spcr.rs#L33 "a_table_cut_unsealed_or_misnamed_is_not_read") |
-| The namespace path stops at its terminator | [`spcr.rs:45`](src/tests/spcr.rs#L45 "a_namespace_path_stops_at_its_terminator") |
-| A namespace path outside the table tail is not read | [`spcr.rs:51`](src/tests/spcr.rs#L51 "a_namespace_path_outside_the_table_tail_is_not_read") |
+| An SPCR of each revision is read field by field from its own offsets | [`spcr.rs:25`](src/tests/spcr.rs#L25 "every_revision_holds_to_its_table") |
+| An SPCR cut short, with a bad sum or another signature is not read | [`spcr.rs:34`](src/tests/spcr.rs#L34 "a_table_cut_unsealed_or_misnamed_is_not_read") |
+| The namespace path stops at its terminator | [`spcr.rs:46`](src/tests/spcr.rs#L46 "a_namespace_path_stops_at_its_terminator") |
+| A namespace path outside the table tail is not read | [`spcr.rs:52`](src/tests/spcr.rs#L52 "a_namespace_path_outside_the_table_tail_is_not_read") |
+| A PCI port and its interface type come from their offsets | [`spcr.rs:64`](src/tests/spcr.rs#L64 "a_pci_port_and_its_interface_come_from_their_offsets") |
 | PCCT subspaces of every type keep their place and their type | [`pcct.rs:26`](src/tests/pcct.rs#L26 "subspaces_of_every_type_keep_their_place") |
 | A subspace shorter than its type keeps its place unread | [`pcct.rs:37`](src/tests/pcct.rs#L37 "a_subspace_shorter_than_its_type_keeps_its_place_unread") |
 | A PCCT its subspaces do not tile is not read | [`pcct.rs:44`](src/tests/pcct.rs#L44 "a_table_its_subspaces_do_not_tile_is_not_read") |
