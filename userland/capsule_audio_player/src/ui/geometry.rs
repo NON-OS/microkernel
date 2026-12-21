@@ -26,63 +26,9 @@ pub const TRANSPORT_H: i32 = 74;
 /// The narrowest window that keeps the right rail, logical like the rest.
 pub const RAIL_FROM: i32 = 1080;
 
-#[derive(Clone, Copy)]
-pub struct Rect {
-    pub x: i32,
-    pub y: i32,
-    pub w: i32,
-    pub h: i32,
-}
-
-impl Rect {
-    pub fn new(x: i32, y: i32, w: i32, h: i32) -> Rect {
-        Rect { x, y, w: w.max(0), h: h.max(0) }
-    }
-
-    pub fn contains(&self, px: i32, py: i32) -> bool {
-        px >= self.x && px < self.x + self.w && py >= self.y && py < self.y + self.h
-    }
-
-    pub fn right(&self) -> i32 {
-        self.x + self.w
-    }
-
-    pub fn bottom(&self) -> i32 {
-        self.y + self.h
-    }
-
-    pub fn cx(&self) -> i32 {
-        self.x + self.w / 2
-    }
-
-    pub fn cy(&self) -> i32 {
-        self.y + self.h / 2
-    }
-
-    pub fn inset(&self, d: i32) -> Rect {
-        Rect::new(self.x + d, self.y + d, self.w - d * 2, self.h - d * 2)
-    }
-
-    pub fn pad(&self, dx: i32, dy: i32) -> Rect {
-        Rect::new(self.x + dx, self.y + dy, self.w - dx * 2, self.h - dy * 2)
-    }
-
-    pub fn row(&self, y: i32, h: i32) -> Rect {
-        Rect::new(self.x, self.y + y, self.w, h)
-    }
-
-    pub fn centred(&self, w: i32, h: i32) -> Rect {
-        Rect::new(self.x + (self.w - w) / 2, self.y + (self.h - h) / 2, w, h)
-    }
-
-    /// This box on the shared widgets' unsigned grid, cut where it runs past
-    /// the window's left or top edge.
-    pub fn tk(&self) -> Drawn {
-        let (x, y) = (self.x.max(0), self.y.max(0));
-        let (w, h) = ((self.right() - x).max(0), (self.bottom() - y).max(0));
-        Drawn { x: x as u32, y: y as u32, w: w as u32, h: h as u32 }
-    }
-}
+#[path = "geometry_rect.rs"]
+mod rect;
+pub use rect::Rect;
 
 /// Where `x` falls along `r`, in thousandths clamped to 0..=1000: a click on
 /// a groove asks for the value drawn under it.
