@@ -41,7 +41,9 @@ mod opening;
 #[path = "../../../capsule_driver_fido/src/ctaphid/talk.rs"]
 mod talk;
 
-pub use frame::{CMD_CANCEL, CMD_CBOR, PACKET};
+pub use assemble::Assembler;
+pub use frame::{CMD_CANCEL, CMD_CBOR, MESSAGE_MAX, PACKET};
+pub use heard::Heard;
 pub use info::{get_info, GET_INFO};
 pub use init::{Channel, CAP_CBOR};
 pub use job::{Fault, Job};

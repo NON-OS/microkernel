@@ -420,6 +420,10 @@
     },
     {
       "crate": "userland/fido_proofs",
+      "target": "ctaphid_stream"
+    },
+    {
+      "crate": "userland/fido_proofs",
       "target": "fido_getinfo"
     },
     {
