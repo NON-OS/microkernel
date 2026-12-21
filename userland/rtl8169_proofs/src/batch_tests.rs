@@ -17,9 +17,13 @@
 //! OP_RX_BATCH's gather, over a scripted `recv_one`: the frames come in the
 //! body net.core reads, in order; it stops at the frame limit, at an empty
 //! part and at the first error; and an error after frames keeps both the
-//! frames and the error, never one at the cost of the other.
+//! frames and the error, never one at the cost of the other. Full-size
+//! frames stop it at the byte limit before it takes one it has no room for.
 
 use crate::batch_script::run;
+use crate::constants::queue::RX_DESC_COUNT;
+use crate::constants::MAX_ETHERNET_FRAME;
+use crate::protocol::{BATCH_MAX_BYTES, BATCH_MAX_FRAMES};
 
 #[test]
 fn nothing_waiting_is_no_batch_and_no_error() {
@@ -49,4 +53,15 @@ fn an_error_after_frames_keeps_the_frames_and_the_error() {
     let steps =
         vec![Ok(Some(b"kept".to_vec())), Err("frame too large"), Ok(Some(b"later".to_vec()))];
     assert_eq!(run(16, steps), (Some(vec![b"kept".to_vec()]), Some("frame too large"), 2));
+}
+
+#[test]
+fn full_size_frames_stop_at_the_byte_limit_before_one_is_taken_without_room() {
+    let steps = (0..RX_DESC_COUNT).map(|i| Ok(Some(vec![i as u8; MAX_ETHERNET_FRAME]))).collect();
+    let (body, err, calls) = run(BATCH_MAX_FRAMES, steps);
+    let frames = body.unwrap();
+    let bytes = 4 + frames.iter().map(|f| 4 + f.len()).sum::<usize>();
+    let per = ((BATCH_MAX_BYTES - 4) / (4 + MAX_ETHERNET_FRAME)).min(BATCH_MAX_FRAMES);
+    assert!(bytes <= BATCH_MAX_BYTES, "a body of {bytes} bytes");
+    assert_eq!((frames.len(), err, calls), (per, None, per), "no frame taken past the room");
 }
