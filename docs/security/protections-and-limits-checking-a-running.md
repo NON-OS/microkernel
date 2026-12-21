@@ -26,7 +26,7 @@ the identity domain, whatever these lines say.
 
 Refusals at the system-call gate do not reach the console on most images. Its
 `[CAP-DENY]` lines go through the kernel structured `log`, which keeps them in
-its RAM ring ([`src/log/manager/state.rs:80-86`](../../src/log/manager/state.rs#L80-L86 "ram_buffer")) and echoes them to the serial console only on
+its RAM ring ([`src/log/manager/state.rs:78-84`](../../src/log/manager/state.rs#L78-L84 "ram_buffer")) and echoes them to the serial console only on
 attack-suite and serial-debug images ([`src/log/manager/lifecycle.rs:24-33`](../../src/log/manager/lifecycle.rs#L24-L33 "SerialBackend")), so on other images
 `log` does not show them; [Logging](../kernel/logging.md) explains.
 

@@ -7,7 +7,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 A refusal is passed by `log_deny` to the kernel structured log as `[CAP-DENY]
 pid=<pid> syscall=<name>(<number>)` ([`src/syscall/contract/dispatch.rs:51-54`](../../src/syscall/contract/dispatch.rs#L51-L54 "log_deny")).
 That `log` keeps the line in the RAM ring of the log manager, which is
-installed when the kernel image is loaded ([`src/log/manager/state.rs:31`](../../src/log/manager/state.rs#L31 "LOGGER"), [`src/log/manager/state.rs:80-86`](../../src/log/manager/state.rs#L80-L86 "ram_buffer")).
+installed when the kernel image is loaded ([`src/log/manager/state.rs:30`](../../src/log/manager/state.rs#L30 "LOGGER"), [`src/log/manager/state.rs:78-84`](../../src/log/manager/state.rs#L78-L84 "ram_buffer")).
 It reaches the [serial
 console](../overview/glossary-rollback-index.md#serial-console) only on attack-suite and serial-debug
 images, and never the screen ([`src/log/manager/lifecycle.rs:24-33`](../../src/log/manager/lifecycle.rs#L24-L33 "SerialBackend")). On other images the `log` of the Terminal

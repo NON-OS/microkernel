@@ -28,10 +28,7 @@ pub mod manager;
 pub mod types;
 
 pub use backend::{LogBackend, RamBufferBackend, RAM_BUF_SIZE};
-pub use manager::{
-    enter_panic_mode, init, log, log_critical, try_get_logger, wipe_ram_log, LogManager, LOGGER,
-    PANIC_MODE,
-};
+pub use manager::{init, log, log_critical, try_get_logger, wipe_ram_log, LogManager, LOGGER};
 pub use types::{LogEntry, Severity};
 
 pub use init as init_logger;

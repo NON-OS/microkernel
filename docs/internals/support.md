@@ -53,9 +53,9 @@ The wall clock is not read from the RTC on each call. `sys::clock::init` records
 
 ## log
 
-`LOGGER` is an `IrqMutex<Option<LogManager>>`, built in place ([`src/log/manager/state.rs:31`](../../src/log/manager/state.rs#L31 "LOGGER")). Each entry is stamped with the counter and CPU, hashed with the previous hash, sent to the backends when it is `Warn` or worse, and always written to the RAM ring:
+`LOGGER` is an `IrqMutex<Option<LogManager>>`, built in place ([`src/log/manager/state.rs:30`](../../src/log/manager/state.rs#L30 "LOGGER")). Each entry is stamped with the counter and CPU, hashed with the previous hash, sent to the backends when it is `Warn` or worse, and always written to the RAM ring:
 
-[`src/log/manager/state.rs:80-86`](../../src/log/manager/state.rs#L80-L86 "ram_buffer")
+[`src/log/manager/state.rs:78-84`](../../src/log/manager/state.rs#L78-L84 "ram_buffer")
 ```rust
         if (sev as u8) >= (Severity::Warn as u8) {
             for backend in self.backends.iter_mut() {
@@ -71,8 +71,8 @@ There is no screen backend. `init` adds the serial backend only on the attack-su
 | Item | Where | What it does |
 |---|---|---|
 | `init` / `wipe_ram_log` | [`src/log/manager/lifecycle.rs:28`](../../src/log/manager/lifecycle.rs#L28 "init") / [`:38`](../../src/log/manager/lifecycle.rs#L38 "wipe_ram_log") | Start the backends once; overwrite the RAM log. |
-| `log` / `log_critical` | [`src/log/manager/api.rs:25`](../../src/log/manager/api.rs#L25 "log") / [`:35`](../../src/log/manager/api.rs#L35 "log_critical") | Record an entry; the panic-path entry. |
-| `try_get_logger` | [`src/log/manager/api.rs:39`](../../src/log/manager/api.rs#L39 "try_get_logger") | A handle on the global log manager, `LOGGER`. |
+| `log` / `log_critical` | [`src/log/manager/api.rs:24`](../../src/log/manager/api.rs#L24 "log") / [`src/log/manager/api.rs:30`](../../src/log/manager/api.rs#L30 "log_critical") | Record an entry; the panic-path entry. |
+| `try_get_logger` | [`src/log/manager/api.rs:34`](../../src/log/manager/api.rs#L34 "try_get_logger") | A handle on the global log manager, `LOGGER`. |
 | `RAM_BUF_SIZE` | [`src/log/backend/ram_buffer.rs:20`](../../src/log/backend/ram_buffer.rs#L20 "RAM_BUF_SIZE") | 1,024 entries; the oldest is overwritten. |
 | `enum Severity` | [`src/log/types/severity.rs:18`](../../src/log/types/severity.rs#L18 "Severity") | `Debug`, `Info`, `Warn`, `Err`, `Fatal`. |
 | the macros | [`src/log/macros.rs:22`](../../src/log/macros.rs#L22 "info") | `info!`, `warn!`, `error!`, `debug!`, `log_*!`, `security_log!`. |

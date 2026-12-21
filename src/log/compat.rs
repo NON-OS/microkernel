@@ -18,9 +18,7 @@
 //! `simple_logger` re-export the log API and macros under older names.
 
 pub mod logger {
-    pub use crate::log::{
-        enter_panic_mode, init, log, log_critical, try_get_logger, LogManager, Severity,
-    };
+    pub use crate::log::{init, log, log_critical, try_get_logger, LogManager, Severity};
     pub use crate::{
         debug, info, log_dbg, log_debug, log_err, log_error, log_fatal, log_info, log_warn,
         log_warning, warn,
@@ -29,8 +27,8 @@ pub mod logger {
 
 pub mod nonos_logger {
     pub use crate::log::{
-        debug, enter_panic_mode, init, init_logger, log, log_critical, try_get_logger, LogBackend,
-        LogEntry, LogManager, RamBufferBackend, Severity, LOGGER, PANIC_MODE, RAM_BUF_SIZE,
+        debug, init, init_logger, log, log_critical, try_get_logger, LogBackend, LogEntry,
+        LogManager, RamBufferBackend, Severity, LOGGER, RAM_BUF_SIZE,
     };
 }
 

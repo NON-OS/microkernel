@@ -16,7 +16,7 @@
 
 //! `LogManager`: stamps each entry with TSC and CPU, chains a SHA3-256 hash
 //! over messages, sends warnings and worse to its backends and every entry
-//! to the RAM buffer; also its wipe. Holds `LOGGER` and `PANIC_MODE`.
+//! to the RAM buffer; also its wipe. Holds `LOGGER`.
 
 use crate::arch::cpu::get_cpu_id as cpu_id;
 use crate::arch::read_time_counter as tsc_now;
@@ -26,10 +26,8 @@ use crate::log::types::{LogEntry, Severity};
 use crate::sys::sync::IrqMutex;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, Ordering};
 
 pub static LOGGER: IrqMutex<Option<LogManager>> = IrqMutex::new(Some(LogManager::new()));
-pub static PANIC_MODE: AtomicBool = AtomicBool::new(false);
 
 pub struct LogManager {
     backends: heapless::Vec<Box<dyn LogBackend>, 4>,
@@ -84,10 +82,6 @@ impl LogManager {
         }
 
         self.ram_buffer.write(&entry);
-    }
-
-    pub fn enter_panic_mode(&self) {
-        PANIC_MODE.store(true, Ordering::SeqCst);
     }
 
     pub fn get_entries(&self) -> Vec<LogEntry> {
