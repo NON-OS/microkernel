@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Mounts net.dhcp message, constants, parser and request builder.
+//! Mounts net.dhcp message, constants, parser, request builder and the
+//! subnet mask to prefix rule.
 
 #[path = "../../../capsule_net_dhcp/src/dhcp/constants.rs"]
 pub mod constants;
@@ -16,3 +17,7 @@ pub use parse::parse;
 pub mod build;
 pub use build::build_request;
 pub use constants::{CLIENT_PORT, SERVER_PORT};
+#[path = "../../../capsule_net_dhcp/src/dora/mask.rs"]
+pub mod mask;
+#[cfg(test)]
+mod mask_tests;
