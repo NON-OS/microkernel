@@ -20,6 +20,7 @@ plan to verdict, with no build and no boot."""
 import contextlib
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -34,10 +35,16 @@ from nonos_selftest import linux_lane  # noqa: E402
 from nonos_selftest.__main__ import main  # noqa: E402
 
 
+# The lines run.py prints for each step it starts: a build, or a boot.
+BUILD = re.compile(r"^selftest: (?:\w+ )?build: ", re.M)
+STARTED = re.compile(r"^selftest: (\w+): \(in [^)]*\) (.*)$", re.M)
+
+
 class Replay(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
+        self.base = d.name
         self.src, self.out = os.path.join(d.name, "src"), os.path.join(d.name, "out")
         os.makedirs(self.src)
         attest, capsule, linux, _ = passing()
@@ -61,10 +68,21 @@ class Replay(unittest.TestCase):
         return rc, said.getvalue(), open(report).read() if os.path.exists(report) else ""
 
     def test_the_sample_logs_pass_with_nothing_built_or_booted(self):
-        rc, said, report = self.run_with()
-        self.assertEqual(rc, 0, said + report)
-        self.assertNotIn("build", said.replace("--build", ""))
-        self.assertIn("attack suite: PASS", report)
+        # A tree under /build, as the nix sandbox puts it, prints that word
+        # in every path; only the steps the run started say what it ran.
+        for base in (self.base, os.path.join(self.base, "build", "tree")):
+            with self.subTest(base=base):
+                self.src, self.out = os.path.join(base, "src"), os.path.join(base, "out")
+                os.makedirs(self.src, exist_ok=True)
+                rc, said, report = self.run_with()
+                self.assertEqual(rc, 0, said + report)
+                self.assertEqual(BUILD.findall(said), [])
+                ran = STARTED.findall(said)
+                self.assertEqual(sorted(name for name, _ in ran), ["attest", "capsule", "linux"])
+                for name, cmd in ran:
+                    self.assertIn("-m nonos_selftest.replay", cmd, name)
+                    self.assertFalse(re.search(r"\b(make|nix|qemu-system-\w+)\b", cmd), cmd)
+                self.assertIn("attack suite: PASS", report)
 
     def test_a_linux_escape_never_shown_fails_by_name(self):
         linux = "".join(l for l in self.logs["linux"].splitlines(True) if "linux-raw-syscall" not in l)
