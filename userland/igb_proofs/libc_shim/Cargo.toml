@@ -13,3 +13,6 @@ license = "AGPL-3.0-or-later"
 [lib]
 name = "nonos_libc"
 path = "src/lib.rs"
+
+[dependencies]
+nonos_devmodel = { path = "../../nonos_devmodel" }
