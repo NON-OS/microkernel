@@ -28,7 +28,7 @@ fn the_run_path_checks_before_every_spawn() {
     assert!(linux < at("super::linux_terminal::run(argv)"));
     assert!(linux < at("run_qwen_for_caller(argv)"));
     assert!(at("ifname==LINUX_TOOL||name==QWEN_TOOL{") < linux);
-    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,super::release_strip::start_request(tool.caps),name)?;letpid=spawn(&tool,argv,StartedBy::Caller).inspect_err(");
+    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,super::release_strip::start_request(tool.caps),name)?;letpid=spawn(&tool,argv,env,StartedBy::Caller).inspect_err(");
     assert!(tool < at("pubfnrun_embedded_for_kernel("), "run_named checks before its spawn");
     assert!(!code.contains("LINUX_NET_TOOL") && !code.contains("run_net("), "no network role");
     let fetch =

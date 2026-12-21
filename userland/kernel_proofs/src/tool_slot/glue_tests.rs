@@ -29,7 +29,7 @@ fn at(text: &str, needle: &str) -> usize {
 
 #[test]
 fn a_run_is_recorded_with_its_caller_and_a_refusal_names_the_holder() {
-    let spawn = at(RUN, "let pid = spawn(&tool, argv, StartedBy::Caller)");
+    let spawn = at(RUN, "let pid = spawn(&tool, argv, env, StartedBy::Caller)");
     assert!(at(RUN, "super::runs::note_busy(name)") > spawn);
     assert!(at(RUN, "super::runs::record(tool.name, pid,") > spawn);
     assert!(RUNS.contains("[TOOL-BUSY]"));

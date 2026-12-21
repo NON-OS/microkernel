@@ -92,7 +92,7 @@ tools/nonos-drive --image target/dev/tree/target/release/qemu-dev/nonos.img \
     --out target/py-run --steps userland/nonos_cpython/test/cpython-smoke.steps
 ```
 
-At the console the same line is `cpython -c "import sys; print(sys.version)"`. A saved script is `cpython` with its absolute path: the Terminal gives a tool its arguments and no working directory ([`tool_spawn.rs:35`](../../../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L35 "mk_tool_run")).
+At the console the same line is `cpython -c "import sys; print(sys.version)"`. A saved script is `cpython` with its absolute path: the Terminal gives a tool its arguments and no working directory ([`tool_spawn.rs:55`](../../../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L55 "mk_tool_run")).
 
 ### 3. See the result
 

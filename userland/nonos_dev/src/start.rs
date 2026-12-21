@@ -15,20 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The start blob `nonos dev run` hands the kernel with a local build, in
 //! the form nonos-std reads back (toolchain/nonos-std/sys/process/nonos.rs,
-//! start_blob): the version word, the working directory, the end of the
-//! environment, then the arguments, NUL-separated.
+//! `start_blob`): the version word, the working directory, the environment
+//! as `env=` words, the end of the header, then the arguments, NUL-separated.
 
 use alloc::vec::Vec;
 
 /// The kernel bound on the blob (ARGV_BYTES_MAX).
 pub const ARGV_MAX: usize = 4096;
 
-/// The blob for a program started in `cwd` with `args` (its name first), no
-/// environment given; None when a word holds a NUL or the blob passes
-/// ARGV_MAX.
-pub fn start_blob(cwd: &[u8], args: &[&[u8]]) -> Option<Vec<u8>> {
+/// The blob for a program started in `cwd` with `env` (its `NAME=VALUE`
+/// words, which the kernel checks) and `args` (its name first); None when a
+/// word holds a NUL or the blob passes `ARGV_MAX`.
+pub fn start_blob(cwd: &[u8], env: &[&[u8]], args: &[&[u8]]) -> Option<Vec<u8>> {
     let cwd_word = [&b"cwd="[..], cwd].concat();
-    let mut words: Vec<&[u8]> = alloc::vec![b"\x01nonos-start/1", &cwd_word, b"\x01"];
+    let env_words: Vec<Vec<u8>> = env.iter().map(|e| [&b"env="[..], e].concat()).collect();
+    let mut words: Vec<&[u8]> = alloc::vec![b"\x01nonos-start/1", &cwd_word];
+    words.extend(env_words.iter().map(Vec::as_slice));
+    words.push(b"\x01");
     words.extend_from_slice(args);
     if words.iter().any(|w| w.contains(&0)) {
         return None;

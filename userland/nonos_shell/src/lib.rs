@@ -78,6 +78,12 @@ pub mod redirect;
 /// Whether a tool is admitted to run given its redirect plan.
 pub mod tool_admit;
 
+/// The environment a start is given: exported variables and assignments.
+pub mod start_env;
+
+/// The assignments in front of a command, found before expansion.
+pub mod start_lead;
+
 /// "did you mean" nearest-command suggestion.
 pub mod suggest;
 

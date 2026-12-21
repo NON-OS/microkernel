@@ -8,8 +8,8 @@ refuses a start header, and how the runner makes the run.
 ## A2. The exclusive create of the run
 
 **The library learns the root. Not trust path. Built.** A tool start gives an
-argument vector and no start header
-([`spec.rs:116`](../src/userspace/tool_capsules/spec.rs#L116 "tool_words")),
+argument vector and a header with no `cwd=` word
+([`run.rs:114`](../src/userspace/tool_capsules/run.rs#L114 "tool_words")),
 so the runner has no working directory to learn its root from. The C
 library ([`crt1.c:83`](../userland/nonos_musl/overlay/crt/crt1.c#L83 "cwd="))
 and the Rust std PAL
@@ -34,13 +34,13 @@ libraries read a first word equal to the header as one
 [`nonos.rs:76`](../toolchain/nonos-std/sys/args/nonos.rs#L76 "HEADER")),
 so a caller could set the `cwd=` and `env=` of a tool. Both tool start
 paths take their words from
-[`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L30 "tool_words"):
+[`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L32 "tool_words"):
 `spawn_with_args`, Caller and Kernel
-([`spec.rs:116`](../src/userspace/tool_capsules/spec.rs#L116 "tool_words")),
+([`run.rs:114`](../src/userspace/tool_capsules/run.rs#L114 "tool_words")),
 and the model fetcher
 ([`model_fetch/spawn.rs:69`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L69 "tool_words")),
 which drops empty words as before and refuses the blob when the first word
-left begins with byte 1 ([`tool_argv.rs:37`](../src/userspace/tool_capsules/tool_argv.rs#L37 "START_MARK")),
+left begins with byte 1 ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")),
 `SpawnError::StartHeader` ([`spawn_error.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L56 "StartHeader")),
 EINVAL
 ([`linux_terminal.rs:46`](../src/userspace/tool_capsules/linux_terminal.rs#L46 "ERRNO_INVAL"),

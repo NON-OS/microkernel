@@ -15,7 +15,7 @@ A resume reads a place file an earlier process wrote, which a fresh root
 exists to forbid.
 
 - **Not taken: a resume the kernel admits**: a new word on
-  [`sys_tool_run`](../src/syscall/microkernel/tool_run.rs#L44 "sys_tool_run"),
+  [`sys_tool_run`](../src/syscall/microkernel/tool_run.rs#L48 "sys_tool_run"),
   a table of ended runs, one root held by two processes in turn.
 - **Taken: every run starts at step 0.** With no word, every step runs in
   one run. `N` stays, from step N in a fresh run; no steps file uses it.

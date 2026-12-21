@@ -24,7 +24,8 @@
  * joins two streams, is kept whole as one word for the redirect plan to
  * refuse, so `2>f` never hands a program a stray "2".
  */
-pub(super) fn operator(input: &[u8], i: usize) -> Option<(&[u8], usize)> {
+#[must_use]
+pub fn operator(input: &[u8], i: usize) -> Option<(&[u8], usize)> {
     let mut j = i;
     while j < input.len() && input[j].is_ascii_digit() {
         j += 1;

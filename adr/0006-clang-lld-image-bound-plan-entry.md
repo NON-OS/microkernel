@@ -82,13 +82,13 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   ([`start_caps.rs:24`](../src/userspace/tool_capsules/start_caps.rs#L24 "RELEASE_STRIPPED")).
 - Both spawn requests of the tool tree ask through it: the spawn of a
   registry entry, which `run_named` and the boot run both take
-  ([`spec.rs:113`](../src/userspace/tool_capsules/spec.rs#L113 "start_request")),
+  ([`spec.rs:115`](../src/userspace/tool_capsules/spec.rs#L115 "start_request")),
   and the model fetcher
   ([`src/userspace/tool_capsules/model_fetch/spawn.rs:65`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L65 "start_request")).
   Each MkToolRun bound weighs the same request
-  ([`run.rs:60`](../src/userspace/tool_capsules/run.rs#L60 "start_request")),
+  ([`run.rs:65`](../src/userspace/tool_capsules/run.rs#L65 "start_request")),
   for the fetcher `REQUEST`, which is `start_request(CAPS)`
-  ([`run.rs:46`](../src/userspace/tool_capsules/run.rs#L46 "REQUEST"),
+  ([`run.rs:51`](../src/userspace/tool_capsules/run.rs#L51 "REQUEST"),
   [`src/userspace/tool_capsules/model_fetch/spawn.rs:40`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L40 "REQUEST")).
   The Linux personality is no tool spec; its install role is a holder kind.
 - No release tool needs either bit. No release entry asks one: libc-test

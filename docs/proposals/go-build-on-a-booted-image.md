@@ -76,7 +76,7 @@ of the packages the test module imports (59 for the module of `probe.sh`), not a
 
 A program `go build` wrote has no certificate. NONOS starts such a program in the local form of
 `MkProcSpawn`, with a tag this machine makes over the image and its capabilities
-([`userland/capsule_terminal/src/command/builtin/dev/start.rs:79`](../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L79 "proc_spawn")),
+([`userland/capsule_terminal/src/command/builtin/dev/start.rs:88`](../../userland/capsule_terminal/src/command/builtin/dev/start.rs#L88 "proc_spawn")),
 inside a ceiling of CoreExec, IPC, Memory and FileSystem
 ([`rules_admit.rs:39`](../../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")). The Go
 port has no local form, so `go run` and `go test` build and then fail to start. Two ways:

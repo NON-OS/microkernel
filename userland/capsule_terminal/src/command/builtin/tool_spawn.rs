@@ -2,15 +2,24 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! A tool spawned on this screen: its service, its argv, and a retry while it is ending.
+//! A tool spawned on this screen: its service, its argv, the environment
+//! this Terminal hands a start (`nonos_shell::start_env`), and a retry while it is ending.
 
-use nonos_libc::{mk_idle_ms, mk_tool_run, Deadline};
+use alloc::vec::Vec;
+
+use nonos_libc::{mk_idle_ms, mk_tool_run_env, Deadline};
+use nonos_shell::start_env::{env_blob, environment};
 
 use super::super::tool_busy::{may_be_ending, GAP_MS, RETRY_MS};
 use super::service_for;
 
 use crate::jobs::box_hold::BoxHold;
 use crate::term::state::State;
+
+/// The services that are no program reading a start header, the names
+/// `src/userspace/tool_capsules/run.rs` routes away (held equal by
+/// `terminal_line_proofs` `shell/start_env_tests.rs`).
+const HEADERLESS: [&[u8]; 3] = [b"tool.linux", b"tool.qwen", b"tool.model-fetch"];
 
 /// Spawn the baked tool named by `args[0]` with the rest as its argv, its
 /// `streams` (`jobs::tty::streams`) on this screen, and return its pid.
@@ -32,11 +41,22 @@ pub fn prepare(state: &mut State, args: &[&[u8]], streams: u64) -> Option<(u32, 
         }
     };
     let argv = super::tool_argv::argv(args, key.as_ref());
-    let mut rc = mk_tool_run(&service, &argv);
+    // These read no start header and the kernel gives them none, so an
+    // environment past a bound does not hold them back.
+    let given = !HEADERLESS.contains(&service.as_slice());
+    let env = match given.then(|| environment(&state.vars, &state.exported, &state.start_env)) {
+        None => Vec::new(),
+        Some(Ok(words)) => env_blob(&words),
+        Some(Err(why)) => {
+            state.scrollback.push_error(why);
+            return None;
+        }
+    };
+    let mut rc = mk_tool_run_env(&service, &argv, &env);
     let until = Deadline::after_ms(RETRY_MS);
     while may_be_ending(name, rc) && !until.expired() {
         let _ = mk_idle_ms(GAP_MS);
-        rc = mk_tool_run(&service, &argv);
+        rc = mk_tool_run_env(&service, &argv, &env);
     }
     if rc < 0 {
         super::super::tool_refused::refused(state, name, rc);

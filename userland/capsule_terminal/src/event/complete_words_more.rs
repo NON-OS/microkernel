@@ -23,7 +23,7 @@ pub(super) const SYSTEM: &[&[u8]] =
 /// Filtering text, running programs, and the settings of the shell.
 pub(super) const TEXT: &[&[u8]] = &[
     b"grep", b"wc", b"head", b"tail", b"cut", b"run", b"open", b"set", b"unset", b"alias",
-    b"unalias", b"sort", b"uniq", b"nl", b"install", b"type", b"which", b"tree",
+    b"unalias", b"sort", b"uniq", b"nl", b"install", b"type", b"which", b"tree", b"export",
 ];
 
 // Reachable at the prompt and, until this line, never offered by Tab.

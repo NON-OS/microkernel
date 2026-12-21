@@ -104,7 +104,7 @@ pub(super) fn start_at(
         name: &name,
         caps,
         root: Some(root),
-        argv: super::child::exact_argv(args),
+        argv: super::child::exact_argv(args)?,
         stdio,
         parent,
     };

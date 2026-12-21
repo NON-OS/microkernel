@@ -32,6 +32,11 @@ pub struct State {
     pub fresh: bool,
     // Shell variables, set with `set NAME VALUE` and expanded as $NAME.
     pub vars: Vec<(Vec<u8>, Vec<u8>)>,
+    /// The names `export` marked: their variables reach every start.
+    pub exported: Vec<Vec<u8>>,
+    /// The `NAME=VALUE` words before the command of this statement, for its
+    /// start alone.
+    pub start_env: Vec<(Vec<u8>, Vec<u8>)>,
     // Exit status of the last command: 0 on success, nonzero on failure.
     // Fallible commands set it on error; `&&` and `||` gate the next
     // statement on it.

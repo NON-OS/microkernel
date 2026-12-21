@@ -47,7 +47,6 @@ pub struct ProcessControlBlock {
     pub memory: Mutex<MemoryState>,
     pub thread_group: Option<Arc<ThreadGroup>>,
     pub argv: Mutex<Vec<String>>,
-    pub envp: Mutex<Vec<String>>,
     /*
      * Truth for the authority of this process. `caps_bits` is a derived
      * bitmap cache kept in sync by `process::caps` so the bitmap-only

@@ -36,9 +36,9 @@ not booted: every answer below is a host test or a prediction.
   manifest offers both, so the formal `install_caps`, which has no mask
   term, gives them past the sandbox and Debug. In the kernel the mask of
   the install words keeps them only on a start by a caller
-  ([`run.rs:61`](../src/userspace/tool_capsules/run.rs#L61 "StartedBy::Caller"));
+  ([`run.rs:66`](../src/userspace/tool_capsules/run.rs#L66 "StartedBy::Caller"));
   the kernel run of a tool loses both
-  ([`run.rs:95`](../src/userspace/tool_capsules/run.rs#L95 "StartedBy::Kernel"),
+  ([`run.rs:100`](../src/userspace/tool_capsules/run.rs#L100 "StartedBy::Kernel"),
   [`sign_mask.rs:46`](../src/security/local_build/sign_mask.rs#L46 "cleared")).
   A release kernel asks neither. Fails on main.
 - `strip_tests.rs` of `dev_serial`, five tests: the strip is the pair; a

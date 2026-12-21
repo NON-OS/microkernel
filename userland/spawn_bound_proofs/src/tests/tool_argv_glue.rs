@@ -22,15 +22,16 @@ fn flat(src: &str) -> String {
 
 #[test]
 fn spawn_with_args_takes_its_words_from_the_header_test() {
-    let spec = flat(SPEC);
-    let fun = spec.find("fnspawn_with_args(").expect("spec.rs lost spawn_with_args");
-    let body = &spec[fun..];
-    let test = "letvec=super::tool_argv::tool_words(argv).map_err(|_|SpawnError::StartHeader)?;";
-    let at = body.find(test).expect("spawn_with_args lost the header test");
-    let spawn = body.find("spawn_verified_start(").expect("spawn_with_args lost its spawn");
-    assert!(at < spawn, "the test comes before the spawn");
-    assert_eq!(spec.matches("tool_words(").count(), 1);
-    assert!(!spec.contains(".split("), "no second split of the blob in spec.rs");
+    let run = flat(RUN);
+    let fun = run.find("fnspawn(").expect("run.rs lost spawn");
+    let body = &run[fun..];
+    let test = "letwords=super::tool_argv::tool_words(argv).map_err(|_|SpawnError::StartHeader);";
+    let at = body.find(test).expect("spawn lost the header test");
+    let spawn = "words.and_then(|w|tool.spawn_with_args(env.start_words(w),by))";
+    let spawn = body.find(spawn).expect("spawn lost the kernel header");
+    assert!(at < spawn, "the test comes before the header and the spawn");
+    assert_eq!(run.matches("tool_words(").count(), 1);
+    assert!(!flat(SPEC).contains("tool_words(") && !flat(SPEC).contains(".split("));
 }
 
 #[test]
@@ -38,7 +39,8 @@ fn every_tool_start_takes_its_words_from_tool_words() {
     let run = flat(RUN);
     assert_eq!(run.matches(".spawn_with_args(").count(), 1, "run.rs spawn only");
     assert!(flat(SPEC).contains("pub(super)fnspawn_with_args("), "no wider caller");
-    assert!(run.contains("fnspawn(tool:&super::spec::ToolCapsule,argv:&[u8],by:StartedBy)"));
+    assert!(run
+        .contains("fnspawn(tool:&super::spec::ToolCapsule,argv:&[u8],env:StartEnv,by:StartedBy,)"));
     let fetch = flat(FETCH_SPAWN);
     let test = concat!(
         "letwords=super::super::tool_argv::tool_words(argv)",

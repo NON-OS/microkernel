@@ -63,7 +63,7 @@ fn run_named_asks_holds_of_the_process_before_the_entry_and_the_spawn() {
          return Err(ERRNO_PERM);",
     );
     assert!(tree < asked && asked < at(named, "let tool = embedded(name)?;"));
-    assert!(asked < at(named, "spawn(&tool, argv, StartedBy::Caller)"));
+    assert!(asked < at(named, "spawn(&tool, argv, env, StartedBy::Caller)"));
     assert!(!named.contains("current_pid()"), "the thread is asked, not the process");
     assert_eq!(RUN.matches("tool_parent::holds(").count(), 1);
 }

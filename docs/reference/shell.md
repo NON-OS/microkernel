@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-113 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
+114 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from the `help_usage` tables of the Terminal. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -93,7 +93,8 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/settings.rs`.
 
 | Command | Usage | What it does |
 |---|---|---|
-| `env` | `env` | the shell variables that are set |
+| `env` | `env` | what a tool or nonos dev run started here is given |
+| `export` | `export name[=value]` | for tools and dev runs; NAME=V before one: it alone |
 | `set` | `set [name value]` | list the shell variables, or set one; use it as $name |
 | `unset` | `unset <name>` | remove a shell variable |
 | `alias` | `alias [name expansion]` | list the aliases, or define one |

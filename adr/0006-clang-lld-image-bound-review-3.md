@@ -53,7 +53,7 @@ each step states its errno (routes page).
 Response: `None` is rooted, a missing record is no tool (routes page).
 
 **N6, minor: the self-test starts a tool with no act of the person.**
-Holds ([`run.rs:94`](../src/userspace/tool_capsules/run.rs#L94 "run_embedded_for_kernel")).
+Holds ([`run.rs:99`](../src/userspace/tool_capsules/run.rs#L99 "run_embedded_for_kernel")).
 Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 
 **N7, minor: a machine tag minted for nothing.** Holds

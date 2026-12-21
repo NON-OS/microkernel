@@ -92,12 +92,14 @@ pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
 
 impl ToolCapsule {
     /// Verify the artifacts under the baked trust anchor and spawn the tool with the caps its entry
-    /// declares, less LocalSign and ProcessSpawn on a release kernel (release_strip.rs). Parented
-    /// to the caller, which feeds its stdin and drains its stdout; `argv` (a NUL-separated
-    /// `name\0arg1\0...` blob) becomes the argument vector of the tool. A tool of a tool tree
-    /// carries a `ToolStart` naming `by`, and no other does. A blob whose first word the tool
-    /// receives is in the form of a start header is refused first (tool_argv.rs). Returns the pid.
-    pub(super) fn spawn_with_args(&self, argv: &[u8], by: StartedBy) -> Result<u32, SpawnError> {
+    /// declares, less `LocalSign` and `ProcessSpawn` on a release kernel (`release_strip.rs`),
+    /// parented to the caller, which feeds its stdin and drains its stdout, `argv` from run.rs.
+    /// A tool of a tool tree carries a `ToolStart` naming `by`, and no other does.
+    pub(super) fn spawn_with_args(
+        &self,
+        argv: alloc::vec::Vec<alloc::string::String>,
+        by: StartedBy,
+    ) -> Result<u32, SpawnError> {
         let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
             .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
         let spec = CapsuleSpecVerified {
@@ -113,8 +115,7 @@ impl ToolCapsule {
             requested_caps: super::release_strip::start_request(self.caps),
             debug_tag: b"",
         };
-        let vec = super::tool_argv::tool_words(argv).map_err(|_| SpawnError::StartHeader)?;
-        let argv = (!vec.is_empty()).then_some(vec);
+        let argv = (!argv.is_empty()).then_some(argv);
         let tool = tree_of_name(self.name).map(|tree| ToolStart { tree, started_by: by });
         let start = Start { tool, holder: None, toolchains: None };
         let stdio = crate::process::stdio_route::Routes::DEFAULT;

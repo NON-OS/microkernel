@@ -16,7 +16,8 @@
 //! Usage of the commands that set the shell's variables, aliases and look.
 
 pub(crate) const SETTINGS: &[(&[u8], &[u8], &[u8])] = &[
-    (b"env", b"env", b"the shell variables that are set"),
+    (b"env", b"env", b"what a tool or nonos dev run started here is given"),
+    (b"export", b"export name[=value]", b"for tools and dev runs; NAME=V before one: it alone"),
     (b"set", b"set [name value]", b"list the shell variables, or set one; use it as $name"),
     (b"unset", b"unset <name>", b"remove a shell variable"),
     (b"alias", b"alias [name expansion]", b"list the aliases, or define one"),

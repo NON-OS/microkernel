@@ -48,6 +48,7 @@ pub fn run(out: &mut Output<'_>) {
     out.writeln(b"  pkg <cmd> [arg]  install <path> [--yes] / remove <name> / status");
     out.writeln(b"  set [name val]   list or define a variable (use as $name)");
     out.writeln(b"  unset <name>     remove a variable");
+    out.writeln(b"  export n[=val]   give a variable to each tool and nonos dev run");
     out.writeln(b"  alias [n exp]    list or define a command alias");
     out.writeln(b"  unalias <name>   remove an alias");
     out.writeln(b"  ping <host>      ICMP echo a host");

@@ -79,7 +79,7 @@ pub(crate) fn spawn_copy_child(
         tool_namespace: admitted.tool_namespace,
         tree: admitted.tree,
         ipc_peers: admitted.ipc_peers,
-        argv: super::child::exact_argv(args),
+        argv: super::child::exact_argv(args)?,
         stdio,
         parent,
     };

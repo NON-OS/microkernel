@@ -81,7 +81,7 @@ That parent, and no other, is passed to the spawn
 ([`handle.rs:75`](../src/syscall/microkernel/capsule_load/handle.rs#L75 "on_behalf_of")).
 
 **`sys_tool_run`**, beside its local check
-([`tool_run.rs:51`](../src/syscall/microkernel/tool_run.rs#L51 "Form::ToolRun")).
+([`tool_run.rs:62`](../src/syscall/microkernel/tool_run.rs#L62 "Form::ToolRun")).
 
 - Files: `start_rule.rs`, `start_check.rs`, `proc_spawn/start_form.rs` and
   `capsule_load/parent.rs` (new), their mod roots, `proc_spawn/mod.rs`,

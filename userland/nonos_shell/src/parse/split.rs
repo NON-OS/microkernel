@@ -20,11 +20,12 @@ use crate::util::is_space;
 #[path = "split_operator.rs"]
 mod split_operator;
 
-use split_operator::operator;
+pub use split_operator::operator;
 
 /// Outside quotes these end a word and stand as words of their own, as a
 /// POSIX shell reads them: `a>b`, `<f` and `ls|grep x` hold operators.
-const fn ends_word(byte: u8) -> bool {
+#[must_use]
+pub const fn ends_word(byte: u8) -> bool {
     is_space(byte) || matches!(byte, b'"' | b'\'' | b'<' | b'>' | b'|')
 }
 
@@ -43,15 +44,9 @@ pub fn parse(input: &[u8]) -> Argv<'_> {
         // (`write notes.txt "hello world"`) and `<`, `>` and `|` stay text
         // (`echo "a>b"`). The slice still points into the input; only the
         // quote bytes are excluded. An unterminated quote runs to end of line.
-        if input[i] == b'"' || input[i] == b'\'' {
-            let quote = input[i];
-            let start = i + 1;
-            let mut j = start;
-            while j < input.len() && input[j] != quote {
-                j += 1;
-            }
-            out.argv[out.argc] = &input[start..j];
-            i = if j < input.len() { j + 1 } else { j };
+        if let Some((_, word, next)) = quoted(input, i) {
+            out.argv[out.argc] = word;
+            i = next;
         } else if let Some((word, end)) = operator(input, i) {
             out.argv[out.argc] = word;
             i = end;
@@ -67,4 +62,17 @@ pub fn parse(input: &[u8]) -> Argv<'_> {
     // Words left over are never dropped quietly: the caller refuses the line.
     out.cut = input[i.min(input.len())..].iter().any(|&b| !is_space(b));
     out
+}
+
+/// The quoted text that starts at `at`, when a quote starts there: the quote
+/// byte, the text between the quotes, and where reading goes on after the
+/// closing one. An unterminated quote runs to the end of the input.
+#[must_use]
+pub fn quoted(input: &[u8], at: usize) -> Option<(u8, &[u8], usize)> {
+    let quote = *input.get(at).filter(|&&b| b == b'"' || b == b'\'')?;
+    let rest = input.get(at.checked_add(1)?..)?;
+    match rest.iter().position(|&b| b == quote) {
+        Some(n) => Some((quote, rest.get(..n)?, at.checked_add(n)?.checked_add(2)?)),
+        None => Some((quote, rest, input.len())),
+    }
 }

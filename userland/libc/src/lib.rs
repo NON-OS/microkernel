@@ -186,7 +186,7 @@ pub use time::{
     mk_time_adjust, mk_time_millis, mk_time_rtc, mk_uptime_ms, time_rtc, time_rtc_into, Deadline,
     RtcTime,
 };
-pub use tool_run::mk_tool_run;
+pub use tool_run::{mk_tool_run, mk_tool_run_env};
 pub use tpm_owner::{
     mk_tpm_owner_seal, mk_tpm_owner_state, TPM_FLOOR_PAIR_OURS, TPM_LOCKOUT_AUTH_SET,
     TPM_OWNER_AUTH_SET, TPM_OWNER_CONSENT,

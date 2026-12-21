@@ -66,7 +66,7 @@ member of the old group may still be mid-copy.
 
 So each process gets, when it is made, a `StageAccount` held by `Arc`, as
 the process control block holds its mmap allocator
-([`pcb.rs:112`](../src/process/core/pcb.rs#L112 "mmap_va")); every thread
+([`pcb.rs:111`](../src/process/core/pcb.rs#L111 "mmap_va")); every thread
 takes the `Arc` of its process, and a child a tool starts takes the
 `Arc` of the tool ([ADR 0006](0006-clang-lld-image-bound-root.md)). The
 account carries a token from a 64-bit

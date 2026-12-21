@@ -6,7 +6,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
 
 ## The routes a holder of ProcessSpawn reaches today
 
-- The signed form: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L33 "spawn_child")
+- The signed form: [`spawn_child`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L34 "spawn_child")
   sets no file root.
 - The copy form ([`copy.rs:28`](../src/syscall/microkernel/proc_spawn/copy.rs#L28 "copy")):
   a copy is installed without the mark or the root of its parent
@@ -23,7 +23,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
   [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
 - `MkCapsuleLoad` ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children"))
   and `MkToolRun`
-  ([`tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
+  ([`tool_run.rs:59`](../src/syscall/microkernel/tool_run.rs#L59 "current_is_local_build")).
 
 Today no rooted process holds ProcessSpawn
 ([`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")).
@@ -60,7 +60,7 @@ made in `sys_proc_spawn` once the form is read, before any hold or copy
 The tool mark, a flag of the process control block beside `local_build`,
 and `started_by`, caller or kernel, are written by install from a field
 `tool_root` of the spec
-[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args")
+[`spawn_with_args`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")
 builds, before the pid is queued, and never cleared.
 [`inherit`](../src/process/core/local_build.rs#L65 "inherit") copies both
 to a thread, with the root.

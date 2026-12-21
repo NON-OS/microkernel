@@ -52,6 +52,8 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         // The refusals of the copy form: raised only by MkProcSpawn.
         LoadError::NotAdmittedCopy => ERRNO_ACCES,
         LoadError::CopyEndpoint => ERRNO_PERM,
+        // A start header whose environment breaks the rule (start_env.rs).
+        LoadError::StartEnv(refused) => refused.errno(),
         LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }

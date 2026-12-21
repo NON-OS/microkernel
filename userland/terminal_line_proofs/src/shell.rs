@@ -24,6 +24,8 @@ mod open_name_tests;
 #[cfg(test)]
 mod redirect_tests;
 #[cfg(test)]
+mod start_env_tests;
+#[cfg(test)]
 mod suggest_tests;
 #[cfg(test)]
 mod words_tests;

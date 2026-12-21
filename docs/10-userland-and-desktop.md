@@ -82,7 +82,7 @@ The desktop shell holds `SpawnWindow`, the bit that `MkSpawnInstance` needs,
 and no driver, crypto or display-query bit
 ([`Capsule.mk:27`](../userland/capsule_desktop_shell/Capsule.mk#L27 "CAPSULE_REQUIRED_CAPS")). A Terminal runs tools by name
 with `MkToolRun`, which refuses a local build or a rooted caller
-([`tool_run.rs:44`](../src/syscall/microkernel/tool_run.rs#L44 "sys_tool_run")),
+([`tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "sys_tool_run")),
 and a tool whose caps exceed those of the caller is refused with
 `[CAP-DENY]` ([`bound.rs:25`](../src/userspace/tool_capsules/bound.rs#L25 "check")).
 A release Terminal holds neither `LocalSign` nor `ProcessSpawn`; a

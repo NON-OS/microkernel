@@ -60,7 +60,7 @@ fn flat(text: &str) -> String {
 fn the_kernel_host_starts_reads_and_yields_as_the_kernel() {
     let code = flat(include_str!("../../../../src/userspace/init/tool_selftest.rs"));
     let run = flat(include_str!("../../../../src/userspace/tool_capsules/run.rs"));
-    assert!(run.contains("pubfnrun_embedded_for_kernel(name:&[u8],argv:&[u8])->Result<u32,i64>{spawn(&embedded(name)?,argv,StartedBy::Kernel)}"));
+    assert!(run.contains("pubfnrun_embedded_for_kernel(name:&[u8],argv:&[u8])->Result<u32,i64>{spawn(&embedded(name)?,argv,StartEnv::default(),StartedBy::Kernel)}"));
     for glue in [
         "->Result<u32,i64>{crate::userspace::tool_capsules::run_embedded_for_kernel(service,argv)}",
         "fnalive(&self,pid:u32)->bool{crate::syscall::microkernel::process::sys_pid_alive(pid)==1}",

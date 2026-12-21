@@ -16,12 +16,18 @@
 
 //! A loaded capsule's arguments, NUL-separated, as the argv its process
 //! holds from its first instruction (runner/install/admit.rs); None for none.
+//! Refused when the `env=` words of its start header break the environment
+//! rule (`process/core/start_env.rs`).
 
-pub(super) fn argv_of(args: &[u8]) -> Option<alloc::vec::Vec<alloc::string::String>> {
-    let argv: alloc::vec::Vec<alloc::string::String> = args
-        .split(|&b| b == 0)
-        .filter(|s| !s.is_empty())
-        .map(|s| alloc::string::String::from_utf8_lossy(s).into_owned())
-        .collect();
-    (!argv.is_empty()).then_some(argv)
+use super::super::error::LoadError;
+use crate::process::core::start_env::StartEnv;
+
+pub(super) fn argv_of(
+    args: &[u8],
+) -> Result<Option<alloc::vec::Vec<alloc::string::String>>, LoadError> {
+    let raw: alloc::vec::Vec<&[u8]> = args.split(|&b| b == 0).filter(|s| !s.is_empty()).collect();
+    StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;
+    let words: alloc::vec::Vec<alloc::string::String> =
+        raw.iter().map(|s| alloc::string::String::from_utf8_lossy(s).into_owned()).collect();
+    Ok((!words.is_empty()).then_some(words))
 }

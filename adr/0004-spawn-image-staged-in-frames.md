@@ -15,6 +15,7 @@ path change (spawn). Built: rule 4, alloc items 2, 3, 5, 1 and 4 in part.
 | [alloc](0004-spawn-image-staged-in-frames-alloc.md) | the reserve taken with the claim, the promise, the bounded scan and its masked time, the free result and the quarantine |
 | [cost](0004-spawn-image-staged-in-frames-cost.md) | the memory and CPU a spawn commits, what a hostile caller can do, what is left open |
 | [tests](0004-spawn-image-staged-in-frames-tests.md) | the proofs and tests that change, and the new ones, by file |
+| [environment](0004-spawn-image-staged-in-frames-environment.md) | what a start hands a program: the header that carries it, the bounds, the routes, inheritance, no secrets by default, its tests |
 | [review](0004-spawn-image-staged-in-frames-review.md) | the first security review and the review of the revision, each finding and the response |
 | [third review](0004-spawn-image-staged-in-frames-review-3.md) | each finding and condition of the second security review, the response, where it is met and its test |
 | [fourth review](0004-spawn-image-staged-in-frames-review-4.md) | the third security review: each finding, the response, the implementation conditions C0 to C4 and the test of each |
@@ -87,8 +88,7 @@ pass that copies it. Five rules hold the design:
 4. **Verdicts bound to the image.** Every check whose verdict can start a
    program takes a `MeasuredImage`, and the start refuses a verdict whose
    measurement is not the digest of the image it maps. A check that only
-   answers takes a digest and returns nothing a start accepts
-   ([checks](0004-spawn-image-staged-in-frames-checks.md)).
+   answers takes a digest and returns nothing a start accepts ([checks](0004-spawn-image-staged-in-frames-checks.md)).
 5. **Stage last.** The frames are claimed only after every refusal that
    needs no digest; the installer refuses a large image to a sender that
    is no launcher, and a load past one shared budget, before it reads

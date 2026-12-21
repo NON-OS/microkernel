@@ -22,7 +22,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
 6. Every refusal that needs no digest. On every child form of
    `MkProcSpawn`, signed, local, release and copy, first the process of
    the caller, gone
-   ([`child.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L41 "own_process")):
+   ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "own_process")):
    EPERM. On all forms the limits of the
    parent, `child_limits::check`: EAGAIN. On the signed form and
    `MkCapsuleLoad`, the manifest decode, the endpoint slot, the names,
@@ -62,7 +62,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
     ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
 
 Today the image is copied before the limits of the parent are read
-([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "child_limits"),
+([`child.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L43 "child_limits"),
 [`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits"))
 and before the manifest is decoded
 ([`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).

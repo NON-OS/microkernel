@@ -28,6 +28,7 @@ use alloc::vec::Vec;
 use nonos_dev::{layout, run_refused, start_blob, ARGV_MAX};
 use nonos_libc::slice::spawn::{proc_spawn, Signed};
 use nonos_libc::{mk_cap_check, mk_getpid};
+use nonos_shell::start_env::environment;
 
 use super::super::fs::{abspath, pid};
 use super::app::{file, manifest, PROGRAM_MAX};
@@ -48,6 +49,18 @@ pub(super) fn holds_spawn() -> bool {
     mk_cap_check(mk_getpid(), PROCESS_SPAWN)
 }
 
+/// The start blob of a program in `dir` with `words`, given the environment
+/// this Terminal hands every start: HOME, what was exported, and the
+/// assignments typed before the command (`nonos_shell::start_env`).
+pub(super) fn blob(state: &State, dir: &[u8], words: &[&[u8]]) -> Result<Vec<u8>, String> {
+    let env = environment(&state.vars, &state.exported, &state.start_env)
+        .map_err(|why| String::from_utf8_lossy(why).into_owned())?;
+    let env: Vec<&[u8]> = env.iter().map(Vec::as_slice).collect();
+    start_blob(dir, &env, words).ok_or_else(|| {
+        String::from("nonos dev run: the arguments pass what a program is given (4096 bytes)")
+    })
+}
+
 /// The local build pid, or the line saying why it was not started.
 pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
     let Some((name, rest)) =
@@ -65,11 +78,7 @@ pub fn start(state: &mut State, args: &[&[u8]]) -> Result<u32, String> {
         file(state, "run", name, &layout::start_tag(name), ARGV_MAX as u32).map_err(rebuild)?;
     let root = abspath(state, name.as_bytes());
     let words: Vec<&[u8]> = core::iter::once(name.as_bytes()).chain(rest.iter().copied()).collect();
-    let Some(blob) = start_blob(&root, &words) else {
-        return Err(String::from(
-            "nonos dev run: the arguments pass what a program is given (4096 bytes)",
-        ));
-    };
+    let blob = blob(state, &root, &words)?;
     // The local form: no certificate, the file root where the manifest goes,
     // the start tag where the trailer goes.
     let program = Signed { elf: &elf, cert: &[], manifest: &root, trailer: &tag };

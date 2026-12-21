@@ -54,4 +54,6 @@ pub enum LoadError {
     /// that answers the service is not served yet, and none is started
     /// without it in its place.
     CopyEndpoint,
+    /// The `env=` words of a start header break the environment rule.
+    StartEnv(crate::process::core::start_env::EnvRefused),
 }

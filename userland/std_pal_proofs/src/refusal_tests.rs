@@ -7,6 +7,7 @@
 use crate::refusal::{reason, UNNAMED};
 
 const TABLE: &str = include_str!("../../../src/syscall/microkernel/errnos.rs");
+const RULE: &str = include_str!("../../../src/process/core/start_env.rs");
 /// The call, its four forms, and the copies and the hold before them.
 const CALL: [&str; 8] = [
     include_str!("../../../src/syscall/microkernel/proc_spawn/call.rs"),
@@ -39,10 +40,27 @@ pub(crate) fn value(name: &str, texts: &[&str]) -> i64 {
     digits.and_then(|d| d.trim().parse().ok()).unwrap_or_else(|| panic!("no value for {name}"))
 }
 
+/// The errnos of the environment rule, which the call answers as
+/// `refused.errno()`: each `Self::<variant> => <errno>,` of its `errno`.
+pub(crate) fn rule_errnos() -> Vec<(String, i64)> {
+    let body = RULE.split("pub fn errno(self) -> i64 {").nth(1).unwrap_or_default();
+    let body = body.split('}').next().unwrap_or_default();
+    let arms = body.split("Self::").skip(1).filter_map(|arm| arm.split_once(" => "));
+    arms.map(|(v, rc)| {
+        (v.to_string(), rc.split(',').next().and_then(|n| n.parse().ok()).unwrap_or(0))
+    })
+    .collect()
+}
+
 fn answered() -> Vec<(String, i64)> {
     let sources: Vec<&str> = CALL.iter().copied().chain([TABLE]).collect();
     let pair = |name: String| (value(&name, &sources), name);
-    names(&CALL.concat()).into_iter().map(pair).map(|(rc, name)| (name, rc)).collect()
+    let mut found: Vec<(String, i64)> =
+        names(&CALL.concat()).into_iter().map(pair).map(|(rc, name)| (name, rc)).collect();
+    let new: Vec<_> =
+        rule_errnos().into_iter().filter(|(_, rc)| found.iter().all(|f| f.1 != *rc)).collect();
+    found.extend(new);
+    found
 }
 
 #[test]
@@ -50,7 +68,7 @@ fn every_errno_the_call_answers_has_a_line_of_its_own() {
     let answered = answered();
     let want = [
         "ACCES", "AGAIN", "BUSY", "FAULT", "INVAL", "NOENT", "NOEXEC", "NOMEM", "NOTSUP", "PERM",
-        "SRCH",
+        "SRCH", "TooBig",
     ];
     assert_eq!(answered.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), want);
     let mut lines = Vec::new();

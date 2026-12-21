@@ -39,9 +39,9 @@ use crate::out::ShellOut;
 use alloc::vec::Vec;
 
 pub use history::{MAX_HISTORY, MAX_HISTORY_LINE};
-pub use release::release_line;
 pub use names::{ALIAS_REFUSED, CONTROL, FILTERS, MAX_ALIASES};
-pub use script::{parse, Node, Script};
+pub use release::release_line;
+pub use script::{is_name, parse, Node, Script};
 pub use table::{CLEAR, NAMES};
 pub use who::{Who, NO_LOGIN};
 
@@ -122,15 +122,6 @@ impl Session {
     /// Set `name` to `value`; false, with nothing changed, when the value
     /// passes `MAX_VALUE` or a new name would pass `MAX_VARS`.
     pub fn set_var(&mut self, name: &[u8], value: &[u8]) -> bool {
-        if value.len() > MAX_VALUE {
-            return false;
-        }
-        let full = self.vars.len() >= MAX_VARS;
-        match self.vars.iter_mut().find(|(n, _)| n == name) {
-            Some((_, v)) => *v = value.to_vec(),
-            None if full => return false,
-            None => self.vars.push((name.to_vec(), value.to_vec())),
-        }
-        true
+        crate::start_env::assign(&mut self.vars, name, value).is_ok()
     }
 }
