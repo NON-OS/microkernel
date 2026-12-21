@@ -89,21 +89,22 @@ def qmp(sock, command, **args):
     return reply
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--pins", required=True)
     ap.add_argument("--minutes", type=float, default=20)
     ap.add_argument("--every", type=float, default=5)
     ap.add_argument("--key", action="append", default=[], type=parse_key)
     ap.add_argument("--out", default=os.path.join(ROOT, "target", "app-start-explore"))
-    a = ap.parse_args()
+    ap.add_argument("--qemu", default="qemu-system-x86_64")
+    a = ap.parse_args(argv)
     out = os.path.abspath(a.out)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     code, store = firmware()
     shutil.copyfile(store, os.path.join(out, "vars.fd"))
     sock = os.path.join(out, "qmp.sock")
-    argv = ["qemu-system-x86_64", "-machine", "q35", "-m", "4G", "-smp", "4", *machine.accel(),
+    argv = [a.qemu, "-machine", "q35", "-m", "4G", "-smp", "4", *machine.accel(),
             *machine.firmware(code, os.path.join(out, "vars.fd")), "-cdrom", os.path.join(a.pins, ISO),
             "-vga", "virtio", "-display", "none", "-qmp", f"unix:{sock},server,nowait",
             "-serial", f"file:{out}/serial.log"]
@@ -124,6 +125,10 @@ def main():
     finally:
         p.kill()
         p.wait()
+        # A socket left in the output tree breaks any later copy of it into
+        # a store, which refuses sockets.
+        if os.path.exists(sock):
+            os.remove(sock)
     print(f"explore: {n} screenshots in {out}")
 
 
