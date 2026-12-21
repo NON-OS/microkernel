@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! How long the driver waits: a reset, a stalled transmit, and the rest
+//! between device resets.
+
 /// How long a device may take to read back zero after a reset. QEMU is done
 /// at once; real virtio hardware (vDPA, a SmartNIC) may take longer.
 pub const RESET_MS: u64 = 1_000;

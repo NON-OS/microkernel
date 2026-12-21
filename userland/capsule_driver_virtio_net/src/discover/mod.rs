@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding a virtio-net device and its register BAR among the broker's
+//! device records.
+
 mod bars;
 mod constants;
 mod find_virtio_net;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One port read through the broker; zero when the broker refuses it.
+
 use nonos_libc::slice::into::pio_read_into;
 
 pub(super) fn pio_read(grant: u64, offset: usize, width: u8) -> u32 {

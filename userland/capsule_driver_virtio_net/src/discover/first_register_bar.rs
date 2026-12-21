@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The BAR the legacy registers sit behind: the first memory or I/O BAR
+//! the record names.
+
 use nonos_libc::{DeviceRecord, BAR_KIND_MMIO, BAR_KIND_PIO};
 
 pub(super) fn first_register_bar(r: &DeviceRecord) -> Option<(u8, u8, u64)> {

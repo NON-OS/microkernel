@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether a device record is a virtio-net PCI function.
+
 use nonos_libc::{DeviceRecord, BUS_KIND_PCI};
 
 use crate::constants::{VIRTIO_NET_MODERN, VIRTIO_NET_TRANSITIONAL, VIRTIO_VENDOR_ID};

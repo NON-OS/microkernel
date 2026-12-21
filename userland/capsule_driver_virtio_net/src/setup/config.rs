@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether a negotiated feature bit is on.
+
 pub fn feature_enabled(features: u32, bit: u32) -> bool {
     features & (1u32 << bit) != 0
 }

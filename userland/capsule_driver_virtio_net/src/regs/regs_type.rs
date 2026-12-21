@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The register handle: which way the registers are reached.
+
 use super::io::RegIo;
 
 #[derive(Clone, Copy)]

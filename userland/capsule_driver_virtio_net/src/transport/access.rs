@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Using a transport: a queue notified, status and features read and
+//! written, the same way for the legacy and modern devices.
+
 use super::types::Transport;
 use crate::constants::{LEG_MAC, LEG_QUEUE_NOTIFY};
 

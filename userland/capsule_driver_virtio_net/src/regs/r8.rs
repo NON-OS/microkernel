@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An 8-bit register read, over memory or I/O ports.
+
 use super::io::RegIo;
 use super::pio_read::pio_read;
 use super::regs_type::Regs;

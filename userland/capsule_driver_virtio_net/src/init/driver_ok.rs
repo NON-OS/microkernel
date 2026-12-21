@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DRIVER_OK set in the status: the device may now use its queues.
+
 use crate::constants::{LEG_STATUS, STATUS_DRIVER_OK};
 use crate::regs::Regs;
 

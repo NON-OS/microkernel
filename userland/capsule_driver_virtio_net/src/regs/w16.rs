@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A 16-bit register write, over memory or I/O ports.
+
 use super::io::RegIo;
 use super::pio_write::pio_write;
 use super::regs_type::Regs;

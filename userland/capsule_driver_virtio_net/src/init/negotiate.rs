@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Feature negotiation: the device reset, acknowledged, the features the
+//! driver wants taken from those offered, and FEATURES_OK checked.
+
 use crate::constants::{
     LEGACY_WANTED, LEG_GUEST_FEATURES, LEG_HOST_FEATURES, LEG_STATUS, STATUS_ACKNOWLEDGE,
     STATUS_DRIVER, STATUS_FAILED, STATUS_FEATURES_OK,

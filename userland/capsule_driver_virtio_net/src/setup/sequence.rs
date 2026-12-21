@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One bring-up attempt: the device found and claimed, its registers and
+//! transport, the queues and their DMA, each stage logged.
+
 use nonos_libc::mk_device_release;
 
 use super::driver::Driver;

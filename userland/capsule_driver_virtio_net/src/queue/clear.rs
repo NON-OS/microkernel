@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Zeroing a stretch of a queue's memory.
+
 use nonos_virtio::Mmio;
 
 /// Zero `len` bytes of `region` from `from`. The writes are volatile and

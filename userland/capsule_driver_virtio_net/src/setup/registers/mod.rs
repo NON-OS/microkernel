@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The register BAR: granted as memory or ports, turned into a register
+//! handle, and given back.
+
 mod constants;
 mod grant_mmio;
 mod grant_pio;

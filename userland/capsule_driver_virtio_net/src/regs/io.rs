@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! How the registers are reached: a memory window or an I/O port grant.
+
 use nonos_virtio::Mmio;
 
 /// The legacy window in a memory BAR (every access bounds checked against

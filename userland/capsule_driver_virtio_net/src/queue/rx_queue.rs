@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive queue's state: its ring and buffers, and the used index
+//! the driver has read up to.
+
 use nonos_virtio::Mmio;
 
 use crate::constants::{RX_BUFFER_LEN, RX_QUEUE_SIZE, VIRTIO_NET_HDR_LEN};
