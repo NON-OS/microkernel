@@ -42,17 +42,39 @@ pub fn madt(t: &[u8]) {
     assert!(n <= MAX_STRUCTURES && STRUCTURES_AT + used <= declared(t).max(STRUCTURES_AT));
 }
 
-/// MCFG windows have a base and a bus range in order, at most `MAX_WINDOWS`.
+/// MCFG windows have a base and a bus range in order, at most `MAX_WINDOWS`,
+/// and are, in table order, the allocations an independent walk finds.
 pub fn mcfg(t: &[u8]) {
     let w = windows(t);
     assert!(w.len() <= MAX_WINDOWS);
     assert!(w.iter().all(|w| w.base != 0 && w.start_bus <= w.end_bus));
+    let t = &t[..declared(t)];
+    let walked: alloc::vec::Vec<_> = (0..MAX_WINDOWS)
+        .map(|i| 44 + 16 * i)
+        .take_while(|at| at + 16 <= t.len())
+        .map(|at| {
+            (u64::from_le_bytes(t[at..at + 8].try_into().unwrap()), t[at + 10], t[at + 11], at)
+        })
+        .filter(|(base, start, end, _)| *base != 0 && start <= end)
+        .map(|(base, start, end, at)| {
+            (base, u16::from_le_bytes([t[at + 8], t[at + 9]]), start, end)
+        })
+        .collect();
+    let read: alloc::vec::Vec<_> =
+        w.iter().map(|w| (w.base, w.segment, w.start_bus, w.end_bus)).collect();
+    assert_eq!(read, walked, "a window lost, added or read from elsewhere");
 }
 
-/// An HPET base comes only from a table that holds it, in memory space.
+/// An HPET base comes only from a table that holds it, in memory space, and
+/// is the address of its GAS at 44.
 pub fn hpet(t: &[u8]) {
     if let Some(base) = hpet_base(t) {
         assert!(base != 0 && declared(t) >= HPET_LEN && t[40] == 0);
+        assert_eq!(
+            base,
+            u64::from_le_bytes(t[44..52].try_into().unwrap()),
+            "a base from elsewhere"
+        );
     }
 }
 
