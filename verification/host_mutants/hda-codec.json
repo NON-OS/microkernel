@@ -1,0 +1,164 @@
+[
+ {
+  "name": "hda-codec-conn-long-form-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "let long = len_param & LONG_FORM != 0;",
+  "new": "let long = false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-range-not-expanded",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "if e & range_bit != 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-range-repeats-its-start",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "let mut v = p + 1;",
+  "new": "let mut v = p;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-range-past-the-cap",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "while v <= nid && n < MAX_CONN {",
+  "new": "while v <= nid {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-list-past-the-cap",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "while i < len && n < MAX_CONN {",
+  "new": "while i < len {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-wide-nid-kept",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "out[*n] = if nid > 0x7f { 0 } else { nid as u8 };",
+  "new": "out[*n] = nid as u8;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-conn-fetch-failure-read-on",
+  "file": "userland/capsule_driver_hda/src/controller/codec/conn/list.rs",
+  "old": "                None => break,",
+  "new": "                None => word = 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-walk-nid-past-0x7f",
+  "file": "userland/capsule_driver_hda/src/controller/codec/walk.rs",
+  "old": "        if nid > 0x7f {\n            break;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-walk-past-max-widgets",
+  "file": "userland/capsule_driver_hda/src/controller/codec/walk.rs",
+  "old": "while i < count && (i as usize) < MAX_WIDGETS {",
+  "new": "while i < count {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-walk-no-afg-walked",
+  "file": "userland/capsule_driver_hda/src/controller/codec/walk.rs",
+  "old": "let Some(afg) = find_afg(link, cad)? else { return Ok(None) };",
+  "new": "let afg = find_afg(link, cad)?.unwrap_or(1);",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-search-budget-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/search.rs",
+  "old": "        if budget == 0 {\n            return Err(Miss::OverBudget);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-hop-single-input-exclusive",
+  "file": "userland/capsule_driver_hda/src/controller/codec/hop.rs",
+  "old": "&& w.n_conn > 1",
+  "new": "&& w.n_conn > 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-hop-pin-amp-opened",
+  "file": "userland/capsule_driver_hda/src/controller/codec/hop.rs",
+  "old": "w.has_in_amp() && w.ty() != WIDGET_TYPE_PIN",
+  "new": "w.has_in_amp()",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-hop-amp-index-past-count",
+  "file": "userland/capsule_driver_hda/src/controller/codec/hop.rs",
+  "old": "i < AMP_INDEX_COUNT as usize",
+  "new": "i <= AMP_INDEX_COUNT as usize",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-hop-fixed-select-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/hop.rs",
+  "old": "fixed.is_none_or(|f| f as usize == i)",
+  "new": "true",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-pin-none-is-output",
+  "file": "userland/capsule_driver_hda/src/controller/codec/pincfg.rs",
+  "old": "        if self.connectivity() == CONN_NONE {\n            return None;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-pin-fixed-is-jack",
+  "file": "userland/capsule_driver_hda/src/controller/codec/pincfg.rs",
+  "old": "c == CONN_JACK || c == CONN_BOTH",
+  "new": "c != CONN_NONE",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-codec-pin-device-field-wide",
+  "file": "userland/capsule_driver_hda/src/controller/codec/pincfg.rs",
+  "old": "((self.0 >> 20) & 0xf) as u8",
+  "new": "((self.0 >> 20) & 0x1f) as u8",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
