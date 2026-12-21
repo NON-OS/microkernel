@@ -38,7 +38,9 @@ pub fn build_request(
     server_id: Option<[u8; 4]>,
     out: &mut [u8],
 ) -> Result<usize, BuildError> {
-    if out.len() < HEADER_LEN + 16 {
+    // Message type 3, each address option 6, the parameter list 5, END 1.
+    let addresses = usize::from(requested_ip.is_some()) + usize::from(server_id.is_some());
+    if out.len() < HEADER_LEN + 3 + 6 * addresses + 5 + 1 {
         return Err(BuildError::OutputTooSmall);
     }
     out[..HEADER_LEN].fill(0);
