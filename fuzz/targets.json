@@ -421,6 +421,10 @@
       "target": "hid_report"
     },
     {
+      "crate": "userland/usb_hub_proofs",
+      "target": "hub_wire"
+    },
+    {
       "crate": "userland/fdt_proofs",
       "target": "fdt",
       "seed": true

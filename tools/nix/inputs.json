@@ -15867,7 +15867,9 @@
   "signed": []
  },
  "userland/usb_hub_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/usb_hub_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_usb_hub/src/wire.rs",
