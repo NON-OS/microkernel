@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a foreign volume read can come to besides its bytes.
+//! What a foreign volume read or write can come to besides its bytes, and
+//! the sentence a person is shown for each: a refusal names the feature, so
+//! the owner of the drive learns why it was not opened.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FsError {
@@ -38,4 +40,24 @@ pub enum FsError {
     NotFound,
     NotDir,
     IsDir,
+}
+
+impl core::fmt::Display for FsError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            FsError::Device => f.write_str("the drive did not answer a read or a write"),
+            FsError::NotThisFs => f.write_str("the drive does not hold this kind of volume"),
+            FsError::Corrupt(what) => write!(f, "the volume is damaged: {what} does not add up"),
+            FsError::Refused(what) => {
+                write!(f, "this drive holds {what}, which NONOS leaves alone rather than risk it")
+            }
+            FsError::NoSpace => f.write_str("the drive has no room left for this"),
+            FsError::BadName => f.write_str("this drive cannot keep a name like that"),
+            FsError::Exists => f.write_str("something on the drive already has that name"),
+            FsError::NotEmpty => f.write_str("the folder still holds files"),
+            FsError::NotFound => f.write_str("nothing on the drive has that name"),
+            FsError::NotDir => f.write_str("that is a file, not a folder"),
+            FsError::IsDir => f.write_str("that is a folder, not a file"),
+        }
+    }
 }

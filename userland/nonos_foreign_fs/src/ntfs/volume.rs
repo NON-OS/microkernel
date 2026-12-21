@@ -112,7 +112,7 @@ impl<S: Sectors> Ntfs<S> {
 /// through an attribute list is refused, as its stream may lie there.
 fn data_of<'a>(list: &'a [Attr<'a>]) -> Result<&'a Attr<'a>, FsError> {
     if list.iter().any(|a| a.kind == ATTRIBUTE_LIST) {
-        return Err(FsError::Refused("an attribute list"));
+        return Err(FsError::Refused("an NTFS file that needs an attribute list"));
     }
     let d = list.iter().find(|a| a.kind == DATA && a.name.is_empty());
     d.ok_or(FsError::Corrupt("file without data"))

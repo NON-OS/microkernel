@@ -39,7 +39,7 @@ fn a_write_that_cannot_be_held_is_refused_by_name() {
     assert_eq!(v.write_file("/nowhere/x", b"x"), Err(FsError::NotFound));
     assert_eq!(
         v.write_file("/big/one more", b"x"),
-        Err(FsError::Refused("a change in an indexed directory"))
+        Err(FsError::Refused("a write into an indexed ext4 directory"))
     );
     assert_eq!(v.write_file("/huge.bin", &vec![7u8; 20 << 20]), Err(FsError::NoSpace));
     assert_eq!(v.stat("/huge.bin"), Err(FsError::NotFound));

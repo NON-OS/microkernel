@@ -67,7 +67,8 @@ fn a_record_torn_in_its_write_is_refused() {
 
 #[test]
 fn a_compressed_or_encrypted_stream_is_refused() {
-    for (flag, what) in [(0x0001u16, "a compressed stream"), (0x4000, "an encrypted stream")] {
+    for (flag, what) in [(0x0001u16, "a compressed NTFS file"), (0x4000, "an encrypted NTFS file")]
+    {
         let mut img = Image::load("ntfs");
         let rec = record_of(&img, "Dir/Sub/deep.bin".rsplit('/').next().unwrap());
         let mut at = rec + u16_at(&img.bytes, rec + 20) as usize;
