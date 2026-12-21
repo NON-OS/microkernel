@@ -38,4 +38,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nym_aead"
+path = "fuzz_targets/nym_aead.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
