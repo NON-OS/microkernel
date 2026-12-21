@@ -573,6 +573,10 @@
       "target": "futex_calls"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "linux_names"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },

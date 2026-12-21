@@ -9,8 +9,8 @@ links `nonos_dev` alone ([`Cargo.toml:35`](Cargo.toml#L35 "nonos_dev")).
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`manifest`](fuzz_targets/manifest.rs#L29 "fuzz_target") | Any bytes are read whole or refused, never a panic; a manifest that reads needs `run` and names no phrase in both lists; for every phrase, an ask that succeeds reads back as the same app with that phrase moved to `may ask for` and nothing else changed, and an ask on bytes that do not read is refused. | nightly ([list](../../../fuzz/targets.json#L75 "manifest")) |
-| [`recipe`](fuzz_targets/recipe.rs#L27 "fuzz_target") | Any bytes read as a digest or as nothing, never a panic; a digest that reads writes back as exactly the bytes it came from, one line end aside. | nightly ([list](../../../fuzz/targets.json#L869 "recipe")) |
+| [`manifest`](fuzz_targets/manifest.rs#L29 "fuzz_target") | Any bytes are read whole or refused, never a panic; a manifest that reads needs `run` and names no phrase in both lists; for every phrase, an ask that succeeds reads back as the same app with that phrase moved to `may ask for` and nothing else changed, and an ask on bytes that do not read is refused. | nightly ([list](../../../fuzz/targets.json)) |
+| [`recipe`](fuzz_targets/recipe.rs#L27 "fuzz_target") | Any bytes read as a digest or as nothing, never a panic; a digest that reads writes back as exactly the bytes it came from, one line end aside. | nightly ([list](../../../fuzz/targets.json)) |
 
 The seeds under `corpus/` are the four template manifests, one that asks
 for a phrase, and two recipe files.

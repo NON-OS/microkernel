@@ -9,7 +9,7 @@ Terminal reads from the keyring. The crate links `nonos_devkey` alone
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`requests`](fuzz_targets/requests.rs#L33 "fuzz_target") | Any bytes are read whole or refused, never a panic; a DEV_KEY, DEV_PUBLISH, DEV_PUBLISH_DONE, DEV_QUOTE or DEV_QUOTED request that reads is built back by its builder to exactly the bytes it came from. | nightly ([list](../../../fuzz/targets.json#L868 "requests")) |
+| [`requests`](fuzz_targets/requests.rs#L33 "fuzz_target") | Any bytes are read whole or refused, never a panic; a DEV_KEY, DEV_PUBLISH, DEV_PUBLISH_DONE, DEV_QUOTE or DEV_QUOTED request that reads is built back by its builder to exactly the bytes it came from. | nightly ([list](../../../fuzz/targets.json)) |
 | [`replies`](fuzz_targets/replies.rs#L36 "fuzz_target") | Under any sequence number, a reply is read whole or refused, never a panic; one that reads is exactly the layout of what it read as, and a refusal is never a positive status. | nightly ([list](../../../fuzz/targets.json#L844
 873 "replies")) |
 

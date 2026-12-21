@@ -10,7 +10,7 @@ does and `nonos_ed25519` to sign it.
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`proposal`](fuzz_targets/proposal.rs#L31 "fuzz_target") | Any bytes are taken or refused, never a panic; the summary shown to the person and the seal take exactly the same proposals and refuse the rest for the same reason; a proposal that is taken, sealed under the key, reads on another machine as a listing of that very app under that key. | nightly ([list](../../../fuzz/targets.json#L908 "proposal")) |
+| [`proposal`](fuzz_targets/proposal.rs#L31 "fuzz_target") | Any bytes are taken or refused, never a panic; the summary shown to the person and the seal take exactly the same proposals and refuse the rest for the same reason; a proposal that is taken, sealed under the key, reads on another machine as a listing of that very app under that key. | nightly ([list](../../../fuzz/targets.json)) |
 
 The seed under `corpus/` is the proposal `nonos dev publish` makes for the
 Rust template, under the key the target signs with.
