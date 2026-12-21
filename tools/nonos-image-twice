@@ -18,6 +18,7 @@
 are the same bytes; when not, name each region that differs.
 
     tools/nonos-image-twice [--profile city]       build twice, then compare
+    tools/nonos-image-twice --no-network           each build with no network
     tools/nonos-image-twice --compare A.img B.img  compare two images
 
 A region is the GPT's primary header or entry array, a partition by its
@@ -28,6 +29,7 @@ they do not."""
 
 import argparse
 import hashlib
+import os
 import shutil
 import struct
 import subprocess
@@ -109,9 +111,20 @@ def key_hashes():
     return {str(p.relative_to(t)): sha(p) for p in keys if p.is_file()}
 
 
-def build(profile):
+def command(profile, no_network=False):
+    """The make line of one build. With no_network it runs in a network
+    namespace of its own, with no interface but loopback, so a step that
+    reads anything the pins do not hold fails there by name instead of
+    making two machines differ; root needs no user namespace for that."""
+    cmd = ["make", "dev-image", f"PROFILE={profile}"]
+    if no_network:
+        cmd = ["unshare", "-n" if os.geteuid() == 0 else "-rn", *cmd]
+    return cmd
+
+
+def build(profile, no_network=False):
     """One development image; its path, copied out of the copy's tree."""
-    subprocess.run(["make", "dev-image", f"PROFILE={profile}"], cwd=ROOT, check=True)
+    subprocess.run(command(profile, no_network), cwd=ROOT, check=True)
     return ROOT / f"target/dev/tree/target/release/{profile}-dev/nonos.img"
 
 
@@ -119,11 +132,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--profile", default="city")
     ap.add_argument("--compare", nargs=2, metavar="IMG")
+    ap.add_argument("--no-network", action="store_true", help="build each image with no network")
     a = ap.parse_args(argv)
     if a.compare:
         return compare(*a.compare)
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
-    held = [shutil.copyfile(build(a.profile), keep / f"{n}.img") and key_hashes()
+    held = [shutil.copyfile(build(a.profile, a.no_network), keep / f"{n}.img") and key_hashes()
             for n in ("first", "second")]
     for k in sorted(k for k in set(held[0]) | set(held[1]) if held[0].get(k) != held[1].get(k)):
         print(f"image-twice: key {k} differs between the builds")
