@@ -55,7 +55,8 @@ pub fn first_user_ms(log: &str) -> Option<u64> {
 
 /// Per system: the boots read, the median of the figure by the rule of
 /// stats::spread with its range, and the boots that held none. A host run
-/// has no boot, so a system none of whose logs holds a figure is left out.
+/// has no boot, so a system none of whose logs holds a figure is left out,
+/// and a run with no boot figure at all gets no table.
 pub fn table(logs: &[(String, String)]) -> String {
     let mut rows: BTreeMap<&str, (usize, Vec<u64>)> = BTreeMap::new();
     for (label, text) in logs {
@@ -67,6 +68,9 @@ pub fn table(logs: &[(String, String)]) -> String {
         "| System | Boots | Kernel entry to first user process, ms, median (range) | Missing |\n\
          |---|---|---|---|\n",
     );
+    if rows.values().all(|(_, ms)| ms.is_empty()) {
+        return String::new();
+    }
     for (label, (read, mut ms)) in rows {
         if ms.is_empty() {
             continue;
