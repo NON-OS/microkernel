@@ -36,7 +36,8 @@ cmp -s "$WORK/js" "$OUT/bin/js" || fail "$OUT/bin/js is not $OUT/js.full strippe
 bash "$CHECK" pins "$ARCH" "$WORK/js" "$WORK/pins" > /dev/null || fail "the pin table of js is refused"
 
 # The runner, from the files build.sh already fetched and checked where
-# they are the same ones; the suite itself is not laid out.
+# they are the same ones; test262 itself is not laid out, the suite of
+# QuickJS-ng the runner carries is fetched (QJS_DIR names files at hand).
 mkdir -p "$WORK/dl"
 for f in quickjs-amalgam.zip cutils.h; do cp "$OUT/dl/$f" "$WORK/dl/" 2>/dev/null || true; done
 QJS_DIR="${QJS_DIR:-$WORK/dl}" TEST262_DRIVE=0 CC="$MUSL/nonos-cc" \

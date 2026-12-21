@@ -1,0 +1,68 @@
+# test262 qjs, the suite of QuickJS-ng that the test262 runner carries, on
+# a development image built with nonos-capsule-test262
+# (tools/nonos-dev-image), driven with tools/nonos-drive. Setup, the unlock,
+# the Terminal and its console are the steps of
+# userland/nonos_musl/test/libc-test.steps; the lines are those
+# `cd tools && python3 -m nonos_test262 steps --qjs` prints, and its tests
+# hold the two equal. The serial log is then held to qjs.expected, the same
+# run on Linux: `cd tools && python3 -m nonos_test262 compare
+# ../userland/nonos_js/test262/qjs.expected SERIAL_LOG`.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+type:test262 qjs
+key:ret
+until:Result::900
+shot:result

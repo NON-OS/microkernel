@@ -18,8 +18,9 @@ held against Linux; refused when either log has no Result line, so a run
 that never finished is not read as one that passed.
 nonos_test262 digest DIR [--part P]...: the tree digest of a checkout (test262
 harness and test, or the parts named).
-nonos_test262 steps: the tools/nonos-drive steps that run it on a development
-image (steps.py)."""
+nonos_test262 steps [--qjs]: the tools/nonos-drive steps that run it on a
+development image (steps.py), or with --qjs the suite of QuickJS-ng the
+runner carries (userland/nonos_js/test262/qjs.steps)."""
 
 import argparse
 import json
@@ -38,10 +39,10 @@ def main(argv=None):
     d = sub.add_parser("digest")
     d.add_argument("dir")
     d.add_argument("--part", action="append", help="a directory to digest (default harness and test)")
-    sub.add_parser("steps")
+    sub.add_parser("steps").add_argument("--qjs", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "steps":
-        print("\n".join(steps.steps()))
+        print("\n".join(steps.steps(a.qjs)))
         return 0
     if a.cmd == "digest":
         print(tree.digest(a.dir, tuple(a.part) if a.part else tree.PARTS))

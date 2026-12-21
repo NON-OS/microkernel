@@ -495,14 +495,23 @@ let
     rel = "https://github.com/quickjs-ng/quickjs/releases/download/v0.15.1";
     tag = "https://raw.githubusercontent.com/quickjs-ng/quickjs/v0.15.1";
     get = url: sha256: pkgs.fetchurl { inherit url sha256; };
-  in pkgs.linkFarm "nonos-test262-src" [
+  in pkgs.linkFarm "nonos-test262-src" ([
     { name = "quickjs-amalgam.zip"; path = get "${rel}/quickjs-amalgam.zip" "d4dbf9cbf7a855c790d3c4c468ac45b00371d56fd8ae26e1aaa1d336efc589d8"; }
     { name = "run-test262.c"; path = get "${tag}/run-test262.c" "6e9678dbf1ffcd0ca3d3561e7b950259d9273e9e833747e5ae56d35fb61ded26"; }
     { name = "test262.conf"; path = get "${tag}/test262.conf" "20bb96542cf064b0eb01039f2a178c6d58b0b713f2b012585195c777b8e8b2d9"; }
     { name = "cutils.h"; path = get "${tag}/cutils.h" "b93331edd1bf86e1c0b516657d0b16b95bba5f24d799d9824df16f903173b5c2"; }
     { name = "list.h"; path = get "${tag}/list.h" "cb6e24e8ee54bccdd66234fe54cd702d1160b9841db2b9b9adeb5003afe301d5"; }
     { name = "quickjs-c-atomics.h"; path = get "${tag}/quickjs-c-atomics.h" "29883c742a5c512278fce54d19b1b9af949006e1d7dfc9ffa2e0946b184d8c5c"; }
-  ];
+  ] ++ qjsSuite);
+  # The suite of QuickJS-ng the runner carries, each file under the sha256
+  # userland/nonos_js/test262/qjs-tests.txt names, where qjs-suite.sh looks.
+  qjsSuite = let
+    tag = "https://raw.githubusercontent.com/quickjs-ng/quickjs/v0.15.1";
+    lines = lib.filter (l: l != "" && !(lib.hasPrefix "#" l))
+      (lib.splitString "\n" (builtins.readFile (src.root + "/userland/nonos_js/test262/qjs-tests.txt")));
+    entry = l: let w = lib.filter (x: x != "") (lib.splitString " " l); in
+      { name = "qjs/${lib.elemAt w 1}"; path = pkgs.fetchurl { url = "${tag}/${lib.elemAt w 1}"; sha256 = lib.elemAt w 0; }; };
+  in map entry lines;
 
   # LLVM 21.1.8, the tarball userland/nonos_libcxx/build.sh pins and checks.
   llvmProjectTarball = pkgs.fetchurl {
@@ -901,14 +910,14 @@ let
     test262 = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-test262";
       dontFixup = true;
-      src = src.paths [ "userland/nonos_musl" "userland/nonos_js/test262" "tools/nonos-native-check" "tools/nonos_native_check" ];
-      nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl pkgs.gnupatch pkgs.unzip ];
+      src = src.paths [ "userland/nonos_musl" "userland/nonos_js/test262" "tools/nonos-native-check" "tools/nonos_native_check" "tools/nonos_test262" ];
+      nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl pkgs.gnupatch pkgs.unzip pins.python ];
       dontConfigure = true;
       buildPhase = ''
         export HOME=$TMPDIR
         MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
         export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
-        mkdir -p $TMPDIR/dl && cp -L ${test262Src}/* $TMPDIR/dl/
+        mkdir -p $TMPDIR/dl && cp -rL ${test262Src}/* $TMPDIR/dl/
         QJS_DIR=$TMPDIR/dl TEST262_DRIVE=0 CC=$TMPDIR/musl/nonos-cc bash userland/nonos_js/test262/build.sh $TMPDIR/t262
       '';
       installPhase = "install -D -m 0755 $TMPDIR/t262/bin/run-test262 $out/bin/test262";
