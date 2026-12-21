@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod bounds;
+mod copied;
 mod copy;
 mod errno;
 mod handle;
@@ -22,8 +23,10 @@ mod held_bytes;
 mod hold;
 mod parent;
 mod request;
+mod shelf;
 
 pub(crate) use bounds::Artifact;
+pub(crate) use copied::{forget as forget_copies, Copied};
 pub(crate) use copy::read_blob;
 pub use handle::sys_capsule_load;
 pub(crate) use hold::{give_back, hold};

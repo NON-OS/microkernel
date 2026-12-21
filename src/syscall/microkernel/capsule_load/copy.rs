@@ -18,9 +18,8 @@
 //! length outside its bound before allocating; compile-time asserts tie the
 //! bounds to what the manifest, certificate and trailer decoders accept.
 
-use alloc::vec::Vec;
-
 use super::bounds::{admitted, pieces, Artifact, ARGS_MAX, RECORD_MAX, TRAILER_MAX};
+use super::copied::Copied;
 use crate::crypto::asymmetric::alg_id::{MAX_PUBKEY_BYTES, MAX_SIG_BYTES};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM};
 use crate::usercopy::UsercopyError;
@@ -64,12 +63,13 @@ const _: () = {
  * The copy goes a piece at a time and yields the CPU between pieces. A
  * kernel-mode tick does not switch threads, so a 16 MiB image copied in one
  * go held its CPU for as long as a second under emulation, and every other
- * thread on it waited. Nothing is held across the yield: the blob is this
- * call, and each piece validates and walks its user range afresh, so
- * a range unmapped meanwhile faults rather than being read. The caller may
- * rewrite its buffer between pieces; what is checked later is this copy.
+ * thread on it waited. The blob is on the shelf at every yield (copied.rs),
+ * so a kill there frees it at the teardown; each piece validates and walks
+ * its user range afresh, so a range unmapped meanwhile faults rather than
+ * being read. The caller may rewrite its buffer between pieces; what is
+ * checked later is this copy.
  */
-pub(crate) fn read_blob(kind: Artifact, ptr: u64, len: u32) -> Result<Vec<u8>, i64> {
+pub(crate) fn read_blob(kind: Artifact, ptr: u64, len: u32) -> Result<Copied, i64> {
     if !admitted(kind, len) {
         return Err(ERRNO_INVAL);
     }
@@ -79,7 +79,8 @@ pub(crate) fn read_blob(kind: Artifact, ptr: u64, len: u32) -> Result<Vec<u8>, i
     }
     // The length is in bounds by now, so a size refusal is a heap that
     // cannot hold the blob.
-    let mut blob = crate::usercopy::take_buffer(n).map_err(|_| ERRNO_NOMEM)?;
+    let blob = crate::usercopy::take_buffer(n).map_err(|_| ERRNO_NOMEM)?;
+    let kept = Copied::keep(blob)?;
     for (at, k) in pieces(n) {
         if at != 0 {
             crate::sched::yield_now();
@@ -89,7 +90,9 @@ pub(crate) fn read_blob(kind: Artifact, ptr: u64, len: u32) -> Result<Vec<u8>, i
             UsercopyError::SizeTooLarge => ERRNO_NOMEM,
             _ => ERRNO_FAULT,
         })?;
+        let mut blob = kept.lend()?;
         blob.extend_from_slice(&piece);
+        kept.put_back(blob)?;
     }
-    Ok(blob)
+    Ok(kept)
 }

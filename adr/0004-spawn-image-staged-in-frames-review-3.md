@@ -11,7 +11,7 @@ code on main, by file and line. All hold; two carry a correction.
 
 | Claim | Now |
 |---|---|
-| a killed thread no longer leaks anything (main page) | scoped to a staged call, whose records are in its entry from the first byte; the calls left on the path of today keep the leak of today (main page, teardown page) |
+| a killed thread no longer leaks anything (main page) | scoped to a staged call, whose records are in its entry from the first byte; the calls left on the path of today kept the leak of today, since fixed: their copies stay off the stack (main page, teardown page) |
 | a new thread given the same pid or tgid finds none of it | withdrawn: charges go to an account with a token, never a tgid (bounds page) |
 | the installer and every open application still stage | the installer serves a large image only for a launcher, and charges every load to the parent (installer page) |
 | seven groups to hold all 52 spawn entries | withdrawn: the cost page states the reach of the spawn class within its share |
@@ -56,7 +56,7 @@ Response: one owner per entry, `Live` to `Dying` to `Freed` under the
 lock, the run freed only by the CPU that made it `Freed` (teardown page).
 
 **N5, major: the record copy yields holding stack-owned heap.** Holds
-([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now"),
+([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now"),
 [`bounds.rs:34`](../src/syscall/microkernel/capsule_load/bounds.rs#L34 "TRAILER_MAX")).
 Response: each record copied with no yield into the entry; `Held` and
 `IN_FLIGHT` not used by a staged call; the heap of records bounded at

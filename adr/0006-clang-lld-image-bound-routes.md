@@ -21,7 +21,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
 - The local and release forms
   ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local"),
   [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
-- `MkCapsuleLoad` ([`handle.rs:84`](../src/syscall/microkernel/capsule_load/handle.rs#L84 "starts_children"))
+- `MkCapsuleLoad` ([`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children"))
   and `MkToolRun`
   ([`tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
 

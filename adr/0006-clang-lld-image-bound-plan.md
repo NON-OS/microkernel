@@ -69,9 +69,9 @@ which refuses one over
 16 777 216 bytes, EINVAL: the signed form
 ([`call.rs:98`](../src/syscall/microkernel/proc_spawn/call.rs#L98 "read_blob")),
 the local and release forms
-([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob"))
+([`local.rs:57`](../src/syscall/microkernel/proc_spawn/local.rs#L57 "read_blob"))
 and `MkCapsuleLoad`
-([`handle.rs:68`](../src/syscall/microkernel/capsule_load/handle.rs#L68 "read_blob")).
+([`handle.rs:69`](../src/syscall/microkernel/capsule_load/handle.rs#L69 "read_blob")).
 The store read path is the installer: it reads the four files of
 `/capsules/<name>`
 ([`load_by_name.rs:56`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L56 "Artifacts::read")),
@@ -112,7 +112,7 @@ store; it is not ready ([store](0006-clang-lld-image-bound-plan-store.md)).
 | 9 | the store route of a tool program over `ELF_MAX`; **not ready** | yes | 8, ADR 0004 C0 to C4, and an amendment of the ADR 0006 record, reviewed |
 
 Units 1 to 7 each kept the tool form EPERM on every build. From unit 8 a
-release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused");
+release kernel still answers [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L83 "refused");
 a development kernel admits it (route built page). Each unit is one commit of at most
 about 400 lines of change, lands with its tests, and names in its body
 each revert its tests catch. A unit that rests on a departure from an

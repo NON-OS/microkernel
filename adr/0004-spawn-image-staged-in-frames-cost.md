@@ -57,8 +57,8 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 - A thread killed in any yield of a staged call: the entry holds the
   records, the run and the promise, and finalize and the drain give each
   back once ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
-- A call left on the path of today in the first release: the bound, the
-  cost and the leak on a kill of today, nothing new.
+- A call left on the path of today in the first release: the bound and
+  the cost of today; a kill frees its copies at the teardown.
 - A source rewritten during the copy: EFAULT, or the kernel keeps what it
   read; the digest and the loader see only the run.
 - Frames free but in no single run: ENOMEM after a bounded search.

@@ -25,11 +25,11 @@ The kernel refuses an image over 16 MiB on every call that takes one:
 [`bounds.rs:27`](../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX"),
 checked by [`copy.rs:72`](../src/syscall/microkernel/capsule_load/copy.rs#L72 "read_blob")
 with EINVAL before anything is allocated. The calls are `MkCapsuleLoad`
-([`handle.rs:68`](../src/syscall/microkernel/capsule_load/handle.rs#L68 "read_blob")),
+([`handle.rs:69`](../src/syscall/microkernel/capsule_load/handle.rs#L69 "read_blob")),
 the signed form of `MkProcSpawn`
 ([`call.rs:98`](../src/syscall/microkernel/proc_spawn/call.rs#L98 "read_blob")),
 its local and release forms
-([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob")),
+([`local.rs:57`](../src/syscall/microkernel/proc_spawn/local.rs#L57 "read_blob")),
 its copy form ([`copy.rs:34`](../src/syscall/microkernel/proc_spawn/copy.rs#L34 "read_blob"))
 and `MkCapsuleVerify`
 ([`handle.rs:58`](../src/syscall/microkernel/capsule_verify/handle.rs#L58 "read_blob")).
@@ -46,7 +46,7 @@ rustc, clang and lld, whose sizes are not measured yet.
 |---|---|---|---|
 | 1. request | `read_user_value` in each handler | the request | EFAULT |
 | 2. reservation | [`hold.rs:39`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold") | the lengths of all five blobs against [`IN_FLIGHT_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX") and the heap floor, given back by [`Drop`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop") or by the teardown of its thread | ENOMEM |
-| 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | each blob in the kernel heap, read in pieces of 256 KiB, yielding between pieces ([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now")) | EINVAL, EFAULT, ENOMEM |
+| 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | each blob in the kernel heap, read in pieces of 256 KiB, yielding between pieces ([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")) | EINVAL, EFAULT, ENOMEM |
 | 4. measure | [`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure") | BLAKE3 over the kernel copy, at each check site | none |
 | 5. check | [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L54 "measure"), [`copy_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L54 "measure"); for `MkCapsuleVerify` through [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure") and [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
 | 6. map | [`install.rs:112`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L112 "load_elf_into_pid") | a fresh frame per page of the span, filled from the kernel copy | ENOEXEC |
@@ -56,8 +56,8 @@ A thread killed while it yields in step 3 never comes back to the call:
 the yield parks it
 ([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead"),
 [`park.rs:34`](../src/process/exit/park.rs#L34 "park")), so no `Drop` on its
-kernel stack runs, and the heap copy and the reservation of the call stay
-taken until the machine restarts. This leak is on main today. Each image
+kernel stack runs. Its teardown gives back the reservation and frees each
+copy, moved off the stack and never shared ([`copied.rs:112`](../src/syscall/microkernel/capsule_load/copied.rs#L112 "forget")). Each image
 byte costs one byte of a kernel heap of 96 to 320 MiB
 ([`constants.rs:30`](../src/memory/heap/constants.rs#L30 "BOOTSTRAP_HEAP_SIZE"),
 [`sizing.rs:22`](../src/memory/heap/manager/sizing.rs#L22 "second_region_size")):
@@ -116,7 +116,7 @@ copy the kernel owns, and the type that carries the copy carries its
 digest. The heap a staged call holds falls from about 17 440 768 bytes at
 its peak to at most 401 408. A thread killed in a staged call leaves
 nothing the books do not take back. The calls left on the path of today
-keep the bound, the cost and the leak of today until the later record.
+keep the bound and the cost of today until the later record.
 
 **Consequences.** Large images stop using the kernel heap. The price is a
 contiguous run per staged spawn, which a fragmented machine can refuse

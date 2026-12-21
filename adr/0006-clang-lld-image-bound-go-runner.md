@@ -25,7 +25,7 @@ with are inputs, none trusted.
    before the routes or any other field are read
    ([`call.rs:53`](../src/syscall/microkernel/proc_spawn/call.rs#L53 "named::start")).
    On a release kernel the arm is EPERM with one `[CAP-DENY]` line and
-   reads nothing ([`named.rs:107`](../src/syscall/microkernel/proc_spawn/named.rs#L107 "start")).
+   reads nothing ([`named.rs:110`](../src/syscall/microkernel/proc_spawn/named.rs#L110 "start")).
    The route is granted on a development kernel alone
    ([`named_rule.rs:38`](../src/security/local_build/named_rule.rs#L38 "GRANTED")).
    There the arm asks the gate of the rule, EPERM then EINVAL, before it

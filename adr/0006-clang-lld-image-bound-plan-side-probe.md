@@ -12,7 +12,7 @@ the [child](0006-clang-lld-image-bound-plan-side-child.md) page.
 ## The probe. TRUST PATH
 
 cc-test is held native
-([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")),
+([`build.sh:89`](../userland/nonos_llvm/build.sh#L89 "cc-test is not native")),
 the library shows no NONOS call to a program
 ([`nonos.h:8`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L8 "Nothing here is visible")),
 `posix_spawn` makes no request without ProcessSpawn
@@ -53,7 +53,7 @@ check.
   trap in those two functions more, each held instruction for instruction
   to the object. A repository test finds exactly one `--dev` call, on the
   cc-test line of `build.sh`
-  ([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")).
+  ([`build.sh:89`](../userland/nonos_llvm/build.sh#L89 "cc-test is not native")).
   clang and lld are checked as before, and `refuses` runs once more with
   `--dev`, every function of `traps.c` still refused.
 
@@ -71,7 +71,7 @@ process can trap, and the kernel answers by the declared word
 and the start rule. `MkLocalSign` is made today by Rust std
 ([`local_spawn.rs:77`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L77 "tag")),
 the tool form by any trap, refused to every caller until unit 8
-([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused"), now the release answer).
+([`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L83 "refused"), now the release answer).
 The probe holds no bit; its arguments start and mint nothing: a four-byte
 image that is no ELF and the root `/`; 64 zero bytes, caps 0 and no
 output buffer, so `MkLocalSign` writes no tag. cc-test is dev-only.

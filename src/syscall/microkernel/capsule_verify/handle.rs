@@ -20,7 +20,7 @@
 
 use super::request::CapsuleVerifyRequest;
 use super::summary::{fill, CapsuleVerifySummary};
-use crate::syscall::microkernel::capsule_load::{hold, read_blob, Artifact};
+use crate::syscall::microkernel::capsule_load::{hold, read_blob, Artifact, Copied};
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 
 // Run the exact spawn-time verification chain on four installer-supplied
@@ -56,15 +56,18 @@ fn run(req_ptr: u64, out_ptr: u64) -> Result<(), i64> {
     let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
     let trailer = read_trailer(req.trailer_ptr, req.trailer_len)?;
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    // Off the shelf only now: the copy of the image was the last yield.
+    let (cert, manifest, trailer) = (cert.take()?, manifest.take()?, trailer.take()?);
+    let elf = elf.take()?;
     let verified = super::verify::run(&elf, &cert, &manifest, &trailer)?;
     let summary = fill(&verified);
     crate::usercopy::write_user_value(out_ptr, &summary).map_err(|_| ERRNO_FAULT)?;
     Ok(())
 }
 
-fn read_trailer(ptr: u64, len: u32) -> Result<alloc::vec::Vec<u8>, i64> {
+fn read_trailer(ptr: u64, len: u32) -> Result<Copied, i64> {
     if len == 0 {
-        return Ok(alloc::vec::Vec::new());
+        return Ok(Copied::empty());
     }
     read_blob(Artifact::Trailer, ptr, len)
 }

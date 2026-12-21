@@ -8,7 +8,7 @@ is on its own [page](0006-clang-lld-image-bound-plan-store.md).
 
 Once `admits` passes (unit 2), the tool form of the
 [start](0006-clang-lld-image-bound-start.md) page runs in place of
-[`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L75 "refused"), now [`start`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start"),
+[`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L83 "refused"), now [`start`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start"),
 in this order:
 
 1. in the order of step 2 of the tool form on the start page: the live
@@ -20,7 +20,7 @@ in this order:
    the [Go](0006-clang-lld-image-bound-go.md) port included. `admits` (unit 2) has
    already held the caller to ProcessSpawn and LocalSign;
 2. the hold and the copy, as the local form makes them
-   ([`local.rs:50`](../src/syscall/microkernel/proc_spawn/local.rs#L50 "read_blob")),
+   ([`local.rs:57`](../src/syscall/microkernel/proc_spawn/local.rs#L57 "read_blob")),
    so a child image stays held to `ELF_MAX`;
 3. one measurement of the kernel copy;
 4. the enrolled local root names `Authority::Developer`, the test of

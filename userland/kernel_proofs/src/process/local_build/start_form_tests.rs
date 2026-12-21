@@ -31,9 +31,9 @@ const SPAWN_CALL: &str = include_str!("../../../../../src/syscall/microkernel/pr
 /// The branches of `run`, in its order, read from its source: the test of
 /// each and the call it makes.
 const BRANCHES: [(&str, &str); 4] = [
-    ("if req.cert_len == 0 {\n        if release {", "return local::release(&req, &args, stdio);"),
-    ("if req.manifest_len == 0 && req.trailer_len == 0 {", "return copy(&req, &args, stdio);"),
-    ("        }\n        return local(&req, &args, stdio);", "return local(&req, &args, stdio);"),
+    ("if req.cert_len == 0 {\n        if release {", "return local::release(&req, args, stdio);"),
+    ("if req.manifest_len == 0 && req.trailer_len == 0 {", "return copy(&req, args, stdio);"),
+    ("        }\n        return local(&req, args, stdio);", "return local(&req, args, stdio);"),
     ("let cert = read_blob(Artifact::Cert", "spawn_child(artifacts"),
 ];
 

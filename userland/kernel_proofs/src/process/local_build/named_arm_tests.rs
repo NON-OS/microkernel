@@ -49,7 +49,7 @@ fn the_development_arm_reads_nothing_before_the_gate_and_no_image_bytes() {
         "(Artifact::Elf, req.elf_len),",
         "])?;",
         "if !caller.tree.zip(crate::process::tool_tree(pid)).is_some_and(|(a, b)| core::ptr::eq(a, b)) {\n        return Err(refusal(Refusal::Perm, pid));\n    }",
-        "read_blob(Artifact::Args, req.args_ptr, req.args_len)?;",
+        "read_blob(Artifact::Args, req.args_ptr, req.args_len)?.take()?;",
         "(image.bytes, Some(image.name), false)",
         "spawn_tool_child(bytes, pid, &first, &place, &args, stdio, errno)?;",
     ];

@@ -34,8 +34,8 @@ fn the_release_form_is_one_bit_past_the_routes_and_takes_no_certificate() {
         SPAWN.find("if release && req.cert_len != 0 {\n        return Err(ERRNO_INVAL);").unwrap();
     let read = SPAWN.find("let args = read_blob(").unwrap();
     assert!(routes < cert && cert < read, "a certificate is read for a release form");
-    let form = SPAWN.find("if release {\n            return local::release(&req, &args, stdio);");
-    assert!(form.unwrap() < SPAWN.find("return copy(&req, &args, stdio);").unwrap());
+    let form = SPAWN.find("if release {\n            return local::release(&req, args, stdio);");
+    assert!(form.unwrap() < SPAWN.find("return copy(&req, args, stdio);").unwrap());
 }
 
 #[test]
@@ -68,9 +68,9 @@ fn a_release_form_naming_a_certificate_is_einval_with_nothing_read_or_mapped() {
         "let _held = hold(&[",
         "read_blob(Artifact::",
         "spawn_child(artifacts",
-        "local::release(&req, &args, stdio)",
-        "local(&req, &args, stdio)",
-        "copy(&req, &args, stdio)",
+        "local::release(&req, args, stdio)",
+        "local(&req, args, stdio)",
+        "copy(&req, args, stdio)",
     ] {
         assert!(refuse < run.find(later).unwrap(), "{later} comes before the refusal");
     }

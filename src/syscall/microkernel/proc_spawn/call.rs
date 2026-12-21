@@ -85,18 +85,21 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     if req.cert_len == 0 {
         if release {
-            return local::release(&req, &args, stdio);
+            return local::release(&req, args, stdio);
         }
         if req.manifest_len == 0 && req.trailer_len == 0 {
-            return copy(&req, &args, stdio);
+            return copy(&req, args, stdio);
         }
-        return local(&req, &args, stdio);
+        return local(&req, args, stdio);
     }
     let cert = read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?;
     let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
     let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    // Off the shelf only now: the copy of the image was the last yield.
+    let (cert, manifest, trailer) = (cert.take()?, manifest.take()?, trailer.take()?);
+    let (args, elf) = (args.take()?, elf.take()?);
     let artifacts = CapsuleArtifacts { elf, cert, manifest, trailer };
     let pid = spawn_child(artifacts, req.requested_caps, &args, stdio).map_err(errno)?;
-    Ok(pid as i64)
+    Ok(i64::from(pid))
 }

@@ -18,7 +18,7 @@
 //! proved by its tag and held to the file root the manifest field names;
 //! and its release form, read the same way and proved by a release root.
 
-use super::super::capsule_load::{read_blob, Artifact};
+use super::super::capsule_load::{read_blob, Artifact, Copied};
 use super::super::errnos::ERRNO_INVAL;
 use super::errno::errno;
 use super::form::ROOT_MAX;
@@ -28,26 +28,36 @@ use crate::kernel_core::process_spawn::capsule_spawn::{
 };
 use crate::process::stdio_route::Routes;
 
-pub(super) fn local(req: &ProcSpawnRequest, args: &[u8], stdio: Routes) -> Result<i64, i64> {
+pub(super) fn local(req: &ProcSpawnRequest, args: Copied, stdio: Routes) -> Result<i64, i64> {
     cert_less(req, args, stdio, spawn_local_child)
 }
 
 /// The release form (request.rs): a program built on another machine,
 /// proved by a release root the person enrolled, held to the same file root.
-pub(super) fn release(req: &ProcSpawnRequest, args: &[u8], stdio: Routes) -> Result<i64, i64> {
+pub(super) fn release(req: &ProcSpawnRequest, args: Copied, stdio: Routes) -> Result<i64, i64> {
     cert_less(req, args, stdio, spawn_release_child)
 }
 
 type Spawn = fn(&[u8], &[u8], u64, &str, &[u8], Routes) -> Result<u32, LoadError>;
 
-fn cert_less(req: &ProcSpawnRequest, args: &[u8], stdio: Routes, spawn: Spawn) -> Result<i64, i64> {
+fn cert_less(
+    req: &ProcSpawnRequest,
+    args: Copied,
+    stdio: Routes,
+    spawn: Spawn,
+) -> Result<i64, i64> {
     if req.manifest_len == 0 || req.manifest_len > ROOT_MAX {
         return Err(ERRNO_INVAL);
     }
     let root = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
-    let root = core::str::from_utf8(&root).map_err(|_| ERRNO_INVAL)?;
+    if !root.holds(|r| core::str::from_utf8(r).is_ok())? {
+        return Err(ERRNO_INVAL);
+    }
     let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
-    let pid = spawn(&elf, &trailer, req.requested_caps, root, args, stdio).map_err(errno)?;
-    Ok(pid as i64)
+    // Off the shelf only now: the copy of the image was the last yield.
+    let (root, trailer, elf, args) = (root.take()?, trailer.take()?, elf.take()?, args.take()?);
+    let root = core::str::from_utf8(&root).map_err(|_| ERRNO_INVAL)?;
+    let pid = spawn(&elf, &trailer, req.requested_caps, root, &args, stdio).map_err(errno)?;
+    Ok(i64::from(pid))
 }

@@ -42,7 +42,7 @@ const _: () = assert!(named_word::ROOT_MAX <= admit::UNHELD_MAX);
 /// then the second step and the start, each answering its errno.
 #[cfg(feature = "nonos-dev-attest")]
 pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
-    use super::super::capsule_load::{hold, read_blob, Artifact};
+    use super::super::capsule_load::{hold, read_blob, Artifact, Copied};
     use crate::kernel_core::process_spawn::capsule_spawn::{spawn_tool_child, tool_step_one};
     use crate::security::local_build::named_only::refuses_tool_form;
     let caller = crate::process::current_process_id().ok_or(ERRNO_PERM)?;
@@ -53,11 +53,15 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
         return Err(ERRNO_PERM);
     }
     let (ptr, len) = (req.manifest_ptr, req.manifest_len);
-    let read_root = || read_blob(Artifact::Manifest, ptr, len);
+    // A root fits one piece, so its copy never yields; step 1 makes its
+    // strings of it, shelved below before the next yield.
+    let read_root = || read_blob(Artifact::Manifest, ptr, len)?.take();
     let no_grant = req.reserved & super::form::NO_GRANT != 0;
     let asked = crate::security::local_build::no_grant::asked(no_grant, req.requested_caps);
     // The place held for the child is kept until the start returns.
     let (first, place) = tool_step_one(caller, asked, len, read_root)?;
+    let run = Copied::keep(first.run.into_bytes())?;
+    let root = Copied::keep(first.root.into_bytes())?;
     // The root is counted from here on, as the call keeps it.
     let _held = hold(&[
         (Artifact::Args, req.args_len),
@@ -67,9 +71,13 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     // The one copy of the image: measured and mapped from this buffer.
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    // Off the shelf only now: the copy of the image was the last yield.
+    let (args, elf) = (args.take()?, elf.take()?);
+    let text = |c: Copied| alloc::string::String::from_utf8(c.take()?).map_err(|_| ERRNO_INVAL);
+    let first = admit::First { caps: first.caps, run: text(run)?, root: text(root)? };
     let image = (&elf[..], None, no_grant);
     let pid = spawn_tool_child(image, caller, &first, &place, &args, stdio, super::errno::errno)?;
-    Ok(pid as i64)
+    Ok(i64::from(pid))
 }
 
 /// A release kernel admits no tool form: `refused`, EPERM.

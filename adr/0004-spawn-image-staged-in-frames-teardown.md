@@ -25,10 +25,10 @@ names no tgid. A thread is in one call at a time, so the pid of a `Live`
 entry is unique, and it stays the pid of that thread until `orphan` runs
 in its finalize, before the pid is let go.
 
-**The records are the entry from the first byte.** Today the trailer
-copy yields once mid-copy, holding a heap buffer only its stack knows:
+**The records are the entry from the first byte.** The trailer copy
+yields once mid-copy, its buffer kept on the shelf of copied.rs:
 `read_blob` yields between pieces of 256 KiB
-([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now"))
+([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now"))
 and a trailer is up to 260 KiB
 ([`bounds.rs:34`](../src/syscall/microkernel/capsule_load/bounds.rs#L34 "TRAILER_MAX"),
 [`bounds.rs:38`](../src/syscall/microkernel/capsule_load/bounds.rs#L38 "PIECE")).
