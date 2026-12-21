@@ -29,6 +29,7 @@ The crate adds its own model and tests:
 - [`gate_tests.rs`](src/gate_tests.rs#L16 "CameraCapture") (3 tests): no stream or listing without `CameraCapture`, asked at open and every start; one peer owns the stream
 - [`indicator_tests.rs`](src/indicator_tests.rs#L16 "compositor"), [`shown_first_tests.rs`](src/shown_first_tests.rs#L16 "indicator") (5 tests): the compositor indicator must answer a whole NCMP reply with status 0 before START, in both the camera and microphone drivers, and is taken down again
 - [`listing_tests.rs`](src/listing_tests.rs#L16 "collected"), [`short_frame_tests.rs`](src/short_frame_tests.rs#L2 "anywhere") (4 tests): the wire frames and `OP_OPEN` listing bytes; a request cut short anywhere in its header is refused
+- [`fuzz`](fuzz/README.md): the descriptor walk, probe reader, frame bound and assembler under cargo-fuzz, on any bytes a camera could send
 
 ## Run it
 

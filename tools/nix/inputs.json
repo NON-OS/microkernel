@@ -15654,7 +15654,8 @@
  },
  "userland/uvc_proofs": {
   "exclude": [
-   "userland/usbnet_proofs/fuzz"
+   "userland/usbnet_proofs/fuzz",
+   "userland/uvc_proofs/fuzz"
   ],
   "include": [
    ".cargo",
