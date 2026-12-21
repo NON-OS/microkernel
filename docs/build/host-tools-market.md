@@ -58,7 +58,7 @@ Each generator writes vectors that are committed beside the code they test. They
 | `tools/nonos-xz-vectors` | the inputs of the zstd generator compressed by the reference `xz`, one file per entry of `VECTORS` (`tools/nonos-xz-vectors:17-35`) | the tests of `userland/xz`, from `userland/xz/tests/vectors` | `python3 tools/nonos-xz-vectors userland/xz/tests/vectors` |
 | `tools/nonos-zstd-vectors` | deterministic inputs compressed by the reference `zstd` (`VECTORS`, `tools/nonos-zstd-vectors:17-85`); the Rust tests rebuild the inputs with their own copy of the generator in `userland/zstd/tests/support`, so the decoder is never checked against its own output | the tests of `userland/zstd`, from `userland/zstd/tests/vectors` | `python3 tools/nonos-zstd-vectors userland/zstd/tests/vectors` |
 
-The flake checks do not run the `openpgp`, `xz` or `zstd` tests: those crates are not proof crates (`proofDirs`, [`tools/nix/checks.nix:22-32`](../../tools/nix/checks.nix#L22-L32 "proofDirs")). The `capsule_linux_proofs` check passed its 369 tests at this commit.
+The flake checks do not run the `openpgp`, `xz` or `zstd` tests: those crates are not proof crates (`proofDirs`, [`tools/nix/checks.nix:22-32`](../../tools/nix/checks.nix#L22-L32 "proofDirs")). The `capsule_linux_proofs` crate passed its 1308 tests on the host on 2026-12-21.
 
 ## Assets and pins
 

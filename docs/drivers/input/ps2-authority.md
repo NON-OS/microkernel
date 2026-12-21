@@ -42,10 +42,9 @@ input ring until the router delivers them. The driver writes nothing to disk.
   runs the presence probe, the bring-up sequence and its fallbacks, the keyboard
   and mouse setup, the key framing, the lock LEDs and the bring-up of a mouse
   that reset against a modelled i8042 that records every byte the driver sends:
-  59 tests. At it held 38, and the check
-  `proofs-ps2_input_proofs` passed.
+  66 tests, all passed on 2026-12-21.
 - `input_proofs` holds the packet decode and the layout tables against hostile
-  bytes: 96 tests, check `proofs-input_proofs` passes.
+  bytes: 216 tests, all passed on 2026-12-21.
 - The QEMU run target gives the guest its keyboard and mouse through the q35
   machine and its i8042 (`QEMU_USB`, [`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB")).
 - For the PS/2 keyboard with its layouts and the volume keys there is one

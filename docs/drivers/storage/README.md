@@ -48,7 +48,7 @@ Each [proof crate](../../overview/glossary-peer-list.md#proof-crate) runs the so
 | `driver.sdhci0`, eMMC | `userland/emmc_proofs`, 90 tests pass | none | not tested in this release |
 | VMD bring-up | `userland/kernel_proofs`, 388 tests pass for the crate | none | not tested in this release |
 | `driver.rtsx0` | `userland/rtsx_proofs`, 94 tests pass (2026-12-14) | none | not tested in this release |
-| `driver.usb_msc0` | `userland/usb_msc_proofs`: its check fails on this commit at the clippy step | boot matrix cells with 512 and 4096-byte sticks | not tested in this release |
+| `driver.usb_msc0` | `userland/usb_msc_proofs`: 136 tests and clippy pass, 2026-12-21 | boot matrix cells with 512 and 4096-byte sticks | not tested in this release |
 | `driver.virtio_blk0` | `userland/virtio_blk_proofs`, 13 tests pass | `virtio-blk-pci` data disk | does not apply |
 
 `make boot-install` attaches the blank NVMe target through `tools/nonos_qemu` ([`tools/nonos_qemu/machine.py:87-103`](../../../tools/nonos_qemu/machine.py#L87-L103 "disks"), `disks`). The virtio-blk disk is `QEMU_BLK` in [`mk/10-qemu.mk:61-63`](../../../mk/10-qemu.mk#L61-L63 "QEMU_BLK").

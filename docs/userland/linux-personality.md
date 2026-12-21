@@ -36,7 +36,7 @@ Guest memory is read and written through the kernel, by pid, with `mk_peer_read`
 
 ## Tests
 
-`capsule_linux_proofs` mounts the pure modules of the personality on the host, among them the task limit, the run-request parser, the route choice and the Wayland wire format ([`userland/capsule_linux_proofs/src/linux/call/mod.rs:55`](../../userland/capsule_linux_proofs/src/linux/call/mod.rs#L55 "tasks"), `tasks`). Its 369 tests passed in the flake checks on this commit.
+`capsule_linux_proofs` mounts the pure modules of the personality on the host, among them the task limit, the run-request parser, the route choice and the Wayland wire format ([`userland/capsule_linux_proofs/src/linux/call/mod.rs:55`](../../userland/capsule_linux_proofs/src/linux/call/mod.rs#L55 "tasks"), `tasks`). Its 1308 tests passed on the host on 2026-12-21.
 
 ## See also
 

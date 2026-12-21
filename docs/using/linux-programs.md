@@ -70,7 +70,7 @@ Seven programs in the catalogue are listed with a window: swayimg, Telegram Desk
 
 `sh`, `python3`, `sqlite3` and `john`: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 
-The host tests of the personality pass on this commit: `capsule_linux_proofs` (369 tests) and `terminal_line_proofs` (247).
+The host tests of the personality passed on 2026-12-21: `capsule_linux_proofs` (1308 tests) and `terminal_line_proofs` (421).
 
 ## Where this comes from
 
