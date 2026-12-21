@@ -32,7 +32,8 @@ mod status;
 mod transport;
 
 pub use error::DriverUsbMscError;
-pub use io::{capacity, flush, geometry, read_blocks, write_blocks};
+pub(in crate::hardware) use io::write_blocks;
+pub use io::{capacity, flush, geometry, read_blocks};
 pub(crate) use leave::leave_leg;
 pub use report::{report_line, state_reply, StateReply};
 pub(crate) use transport::REPLY_INBOX;

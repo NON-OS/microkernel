@@ -50,7 +50,7 @@ pub(crate) use leave::leave_leg;
 pub use read_at::{lba_bytes, read_at};
 pub use read_blocks::read_blocks;
 pub use smart_health::{smart_health, NvmeSmartHealth};
-pub use write_blocks::write_blocks;
+pub(in crate::hardware) use write_blocks::write_blocks;
 
 /// Whether the client can map 512-byte sectors onto `lba_size`-byte LBAs.
 pub fn lba_size_addressable(lba_size: u32) -> bool {

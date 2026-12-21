@@ -30,7 +30,11 @@ use super::transport::round_trip;
 
 const RW_HEADER_LEN: usize = 12;
 
-pub fn write_blocks(n: usize, lba: u64, data: &[u8]) -> Result<(), DriverBlkError> {
+pub(in crate::hardware) fn write_blocks(
+    n: usize,
+    lba: u64,
+    data: &[u8],
+) -> Result<(), DriverBlkError> {
     let _caller = gate_call()?;
     if data.is_empty() || data.len() % SECTOR_SIZE != 0 {
         return Err(DriverBlkError::InvalidArgument);

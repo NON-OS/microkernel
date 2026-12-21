@@ -16,8 +16,8 @@
 
 //! The toolchain bundles of the kernel (src/fs/toolchains): the answer of
 //! `MkToolchainList`, who may read the bundles, what the list read comes
-//! to, where the kernel sets and clears the vfs mark, and what
-//! `MkToolchainRead` serves.
+//! to, where the kernel sets and clears the vfs mark, what
+//! `MkToolchainRead` serves, and the writes refused into the partition.
 
 #[cfg(test)]
 #[path = "../../../../../src/fs/toolchains/rule.rs"]
@@ -48,6 +48,10 @@ mod checked;
 mod shelf;
 
 #[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/tools_write.rs"]
+mod tools_write;
+
+#[cfg(test)]
 mod book_tests;
 #[cfg(test)]
 mod claim_sites_tests;
@@ -69,3 +73,7 @@ mod rule_tests;
 mod shelf_tests;
 #[cfg(test)]
 mod sites_tests;
+#[cfg(test)]
+mod write_op_tests;
+#[cfg(test)]
+mod write_tests;

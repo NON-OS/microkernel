@@ -32,10 +32,11 @@ mod spawn;
 mod state;
 
 pub(crate) use client::leave_leg;
+pub(in crate::hardware) use client::write_blocks;
 pub use client::{
     capacity, controller_info, flush, healthcheck, identify_controller, identify_namespace,
-    lba_bytes, lba_size_addressable, read_at, read_blocks, smart_health, write_blocks,
-    NvmeControllerIdentity, NvmeControllerInfo, NvmeNamespaceIdentity, NvmeSmartHealth,
+    lba_bytes, lba_size_addressable, read_at, read_blocks, smart_health, NvmeControllerIdentity,
+    NvmeControllerInfo, NvmeNamespaceIdentity, NvmeSmartHealth,
 };
 pub use error::DriverNvmeError;
 pub use spawn::{spawn_driver_nvme_capsule, SpawnError};
