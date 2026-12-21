@@ -22,10 +22,11 @@ use super::state::Term;
 
 impl Term {
     pub(super) fn moved(&mut self, x: usize, y: usize) {
-        let (cols, rows) = (self.cols, self.rows);
+        let y = y.min(self.rows - 1);
+        let cols = self.line_cols(y);
         let cur = &mut self.scr().cur;
         cur.x = x.min(cols - 1);
-        cur.y = y.min(rows - 1);
+        cur.y = y;
         cur.pending_wrap = false;
     }
 

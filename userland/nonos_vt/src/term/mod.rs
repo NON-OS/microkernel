@@ -34,6 +34,7 @@ mod handler;
 mod history;
 mod index;
 mod join;
+mod line_size;
 mod lines;
 mod logical;
 mod mode_state;

@@ -24,7 +24,9 @@
 mod data;
 mod marks;
 mod shift;
+mod size;
 mod trim;
 mod write;
 
 pub use data::Line;
+pub use size::LineSize;
