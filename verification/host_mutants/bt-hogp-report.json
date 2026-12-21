@@ -1,0 +1,164 @@
+[
+ {
+  "name": "hogp-boot-keyboard-any-length",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "let Ok(r) = <&[u8; 8]>::try_from(raw) else { return Vec::new() };",
+  "new": "let Some(r) = raw.get(..8) else { return Vec::new() };",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-rollover-taken",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "if keys.iter().any(|k| PHANTOM.contains(k)) {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-phantom-one-short",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "0x01..=0x03;",
+  "new": "0x01..=0x02;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-modifier-up-lost",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "if a == 1 && b == 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-key-zero-pressed",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "keys.iter().filter(|&&k| k != 0 && !held(&self.keys, k))",
+  "new": "keys.iter().filter(|&&k| !held(&self.keys, k))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-held-key-pressed-again",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "k != 0 && !held(&self.keys, k)).map(|&k| Input::KeyDown(k))",
+  "new": "k != 0).map(|&k| Input::KeyDown(k))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-keyboard-state-not-kept",
+  "file": "userland/nonos_bt_hogp/src/report/keyboard.rs",
+  "old": "(self.modifiers, self.keys) = (now, keys);",
+  "new": "(self.modifiers, self.keys) = (now, self.keys);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-mouse-y-unsigned",
+  "file": "userland/nonos_bt_hogp/src/report/mouse.rs",
+  "old": "i16::from(y as i8)",
+  "new": "i16::from(y)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-mouse-still-reported",
+  "file": "userland/nonos_bt_hogp/src/report/mouse.rs",
+  "old": "if dx != 0 || dy != 0 {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-boot-mouse-zero-wheel-reported",
+  "file": "userland/nonos_bt_hogp/src/report/mouse.rs",
+  "old": "if wheel != 0 {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-held-release-lost",
+  "file": "userland/nonos_bt_hogp/src/report/held.rs",
+  "old": "ups.chain(downs).collect()",
+  "new": "downs.collect()",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-held-presses-before-releases",
+  "file": "userland/nonos_bt_hogp/src/report/held.rs",
+  "old": "ups.chain(downs).collect()",
+  "new": "downs.chain(ups).collect()",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-keys-past-0xe7",
+  "file": "userland/nonos_bt_hogp/src/report/map/keys.rs",
+  "old": "const KEYS: (u16, u16) = (0x04, 0xe7);",
+  "new": "const KEYS: (u16, u16) = (0x04, 0xe8);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-keys-error-codes-as-keys",
+  "file": "userland/nonos_bt_hogp/src/report/map/keys.rs",
+  "old": "const KEYS: (u16, u16) = (0x04, 0xe7);",
+  "new": "const KEYS: (u16, u16) = (0x03, 0xe7);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-keys-phantom-on-any-page",
+  "file": "userland/nonos_bt_hogp/src/report/map/keys.rs",
+  "old": "page == KEYBOARD && (0x01..=0x03)",
+  "new": "(0x01..=0x03)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-keys-wide-variable-read",
+  "file": "userland/nonos_bt_hogp/src/report/map/keys.rs",
+  "old": "f.array || f.size == 1",
+  "new": "f.array || f.size <= 8",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-keys-consumer-types",
+  "file": "userland/nonos_bt_hogp/src/report/map/keys.rs",
+  "old": "(!typing && consumer(s))",
+  "new": "consumer(s)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-pointer-clamp-wide",
+  "file": "userland/nonos_bt_hogp/src/report/map/pointer.rs",
+  "old": "const RANGE: (i64, i64) = (-128, 127);",
+  "new": "const RANGE: (i64, i64) = (-32768, 32767);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ }
+]
