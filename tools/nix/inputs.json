@@ -3977,7 +3977,9 @@
   "signed": []
  },
  "userland/capsule_driver_sdhci": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_blk_wire/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4075,7 +4077,9 @@
   "signed": []
  },
  "userland/capsule_driver_ufs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_blk_wire/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -8035,7 +8039,8 @@
  },
  "userland/emmc_proofs": {
   "exclude": [
-   "userland/emmc_proofs/fuzz"
+   "userland/emmc_proofs/fuzz",
+   "userland/nonos_blk_wire/fuzz"
   ],
   "include": [
    ".cargo",
@@ -8256,6 +8261,7 @@
  },
  "userland/fs_proofs": {
   "exclude": [
+   "userland/nonos_blk_wire/fuzz",
    "userland/nonos_disk/fuzz",
    "userland/nonos_pkg_drive/fuzz"
   ],
