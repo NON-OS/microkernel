@@ -31,7 +31,7 @@ use super::{building::Spec, gbuf::Gbuf, iso::View, tower_sprite::Sprite};
 /// Sprites drawn a frame at most; the rest wait, drawn straight in.
 pub const BUDGET: usize = 4;
 /// The most the sprites hold, in bytes: past it a tower is drawn straight in.
-pub const CAP: usize = 8 << 20;
+pub const CAP: usize = 16 << 20;
 
 struct Held {
     look: Spec,
