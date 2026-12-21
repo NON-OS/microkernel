@@ -30,6 +30,7 @@ mod ddc_bus;
 mod ddc_of;
 mod describe;
 pub mod direct;
+mod direct_scan;
 mod frames;
 mod head;
 mod health;
