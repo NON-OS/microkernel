@@ -17,7 +17,7 @@ What the tests cover, by area:
 
 - vfs store: paths, budgets (`vfs_budget_tests`), per-client shares
   (`vfs_fd_share_tests`, `store_owner_tests`), the FileSystem gate
-  (`vfs_gate_tests`), reaping of ended Linux runs' private files
+  (`vfs_gate_tests`), `/toolchains` read only (`vfs_read_only_tests`), reaping of ended Linux runs' private files
   (`vfs_private_reap_tests`), the journal, search, tags, favourites and
   sidecars.
 - The capsule store on disk (`vfs_disk/`, `store_patch_tests`,

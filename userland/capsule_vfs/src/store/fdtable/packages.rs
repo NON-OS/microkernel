@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 use super::types::{File, Store, MAX_FILES};
 use crate::blk::store::StoreEntry;
 use crate::blk::streamed::Extent;
+use crate::store::toolchains::under as under_toolchains;
 
 // A package entry served from the device: read-only, as the device copy is.
 const MODE_STREAMED: u16 = 0o444;
@@ -50,7 +51,12 @@ impl Store {
     }
 
     fn stage(&mut self, name: String, data: Vec<u8>, streamed: Option<Extent>) {
-        if self.files.len() >= MAX_FILES || self.files.iter().any(|f| f.name == name) {
+        // A record under /toolchains, persisted before the gate refused it,
+        // would stand where a bundle mounts; it stays on disk, never loaded.
+        if self.files.len() >= MAX_FILES
+            || self.files.iter().any(|f| f.name == name)
+            || under_toolchains(&name)
+        {
             return;
         }
         let mut file = File::new(name, data, false, 0);

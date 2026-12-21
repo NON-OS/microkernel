@@ -76,6 +76,16 @@ the pid it names; every other caller is told the path does not exist
 ([`src/server/fs_gate/tool_tree.rs`](../src/server/fs_gate/tool_tree.rs)). vfs makes both at seed, and no walk
 that starts outside one shows it.
 
+`/toolchains` is served read only: an open that would create, truncate,
+append or write, and every other op that writes, under it is refused with
+`EROFS` before the store is asked, and so is a copy onto, removal or move of
+the root that holds it ([`src/server/fs_gate/read_only.rs`](../src/server/fs_gate/read_only.rs)).
+It is also a read-only root of the handlers, so a handle opened there never
+writes; their `EACCES` never reaches a client, as the gate answers first. A
+record a disk holds under it, persisted before this rule, is never loaded
+([`src/store/toolchains.rs`](../src/store/toolchains.rs)); it keeps its
+place on the disk, as no request can name it to remove it.
+
 ## Privacy and persistence
 
 files are held in the 320 MiB heap of the capsule and are gone at power off. a file

@@ -99,6 +99,8 @@ mod zeroize;
 pub mod guarded;
 #[path = "../../../capsule_vfs/src/store/owned/mod.rs"]
 pub mod owned;
+#[path = "../../../capsule_vfs/src/store/toolchains.rs"]
+pub mod toolchains;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use lock::{conflicts, Lock};

@@ -16,8 +16,10 @@
 
 /// The trees no client may change: the signed capsule artifacts, and the
 /// the trust root of recon probe, whose keys decide which scopes it accepts. vfs
-/// seeds both itself at boot, outside these handlers.
-const READ_ONLY_ROOTS: [&str; 3] = ["/capsules", "/etc/nonos-recon", crate::pkg::ROOT];
+/// seeds both itself at boot, outside these handlers. `/toolchains` is the
+/// mount of the tools partition, so a handle opened there is never writable.
+const READ_ONLY_ROOTS: [&str; 4] =
+    ["/capsules", "/etc/nonos-recon", crate::pkg::ROOT, crate::store::toolchains::TOOLCHAINS];
 
 /// Whether `path` is one of the read-only trees or lies inside one.
 pub(crate) fn is_read_only(path: &str) -> bool {
