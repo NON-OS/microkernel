@@ -7,8 +7,10 @@ JIT, and the NIFs and drivers of the release linked in statically. The
 beam files of kernel, stdlib and compiler are machine independent and are
 compiled on the build machine by the same release (`host.sh`). One patch
 is applied, `forker.patch` (`calls.md` says why). Nothing here runs under
-the Linux personality. It builds for x86_64 and aarch64. This page is for
-someone building Erlang/OTP for NONOS or checking what was built and run.
+the Linux personality. It builds for x86_64 and aarch64. `native.sh` lays
+out the toolchain that runs on NONOS itself, `erl` with kernel, stdlib and
+compiler ([`native.md`](native.md)). This page is for someone building
+Erlang/OTP for NONOS or checking what was built and run.
 
 ## Building
 
