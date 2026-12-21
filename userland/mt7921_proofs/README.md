@@ -44,8 +44,9 @@ No other crate depends on it.
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/mt7921_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 140 tests passed, 0 failed, matching the
-[MT7921 page](../../docs/drivers/wifi/mt7921.md). `real_package_tests.rs`
+Run on 2026-12-21: 141 tests passed, 0 failed. The
+[MT7921 page](../../docs/drivers/wifi/mt7921.md) records 140; a test was
+added since. `real_package_tests.rs`
 reads the pinned MT7922 files only when `NONOS_MT7921_PACKAGE` names a
 directory holding them; without it the test reads nothing and claims nothing
 ([`src/tests/real_package_tests.rs`](src/tests/real_package_tests.rs#L22 "the_pinned_mt7922_files_bring_the_model_up")).

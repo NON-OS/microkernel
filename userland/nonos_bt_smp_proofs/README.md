@@ -9,7 +9,7 @@ the initiator under test. It checks the initiator commitments and DHKey
 check itself, and it can be told to cheat. `Run` passes PDUs between the
 two sides one at a time and plays both users as the test asks.
 
-43 tests:
+49 tests:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -27,6 +27,10 @@ two sides one at a time and plays both users as the test asks.
 | `privacy_tests.rs` | 4 | ah against Vol 3, Part H, D.7; the D.7 address resolvable and resolving; prand marked 0b01 and never all 0 or all 1; another key, a flipped bit, or a matching hash under another kind does not resolve |
 | `privacy_draw_tests.rs` | 1 | a thousand drawn addresses each resolvable, resolving under their key and no other |
 | `pairing_timer_tests.rs` | 2 | 30 s of silence ends pairing, silently, and nothing is answered after; calls in the wrong state, a request without Secure Connections, and a broken random source refused |
+| `auth_level_tests.rs` | 2 | a bond is authenticated exactly when a MITM-protecting user step ran, over every responder IO capability and MITM choice |
+| `identity_level_tests.rs` | 1 | what the host does today: its identity goes to any bond that asked for identity keys, authenticated or not |
+| `sweep_key_tests.rs` | 2 | a key size other than 16, or a public key off the curve or past the field, leaves pairing failed with no key |
+| `sweep_tests.rs` | 1 | pairing parameters read as sent when sound; a lying length, key size, OOB flag or IO capability refused |
 
 Every whole pairing checks that both sides derive the same LTK.
 
