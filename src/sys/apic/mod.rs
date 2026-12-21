@@ -25,7 +25,7 @@ pub mod local;
 pub mod local_calibrate;
 pub mod vectors;
 
-pub use api::{init, is_init, setup_keyboard_irq, setup_mouse_irq};
+pub use api::{init, is_init};
 pub use ioapic::{disable_irq, enable_irq, init_ioapic, ioapic_set_irq};
 pub use local::{
     ack_error, arm_oneshot, eoi, init_ap_local_apic, init_local_apic, lapic_phys_base, lapic_state,

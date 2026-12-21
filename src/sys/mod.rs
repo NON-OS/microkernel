@@ -47,11 +47,11 @@ pub use apic::init as apic_init;
 pub use apic::is_init as apic_is_init;
 #[cfg(target_arch = "x86_64")]
 pub use apic::{
-    disable_irq, enable_irq, eoi, init_ioapic, init_local_apic, ioapic_set_irq, irq_to_vector,
-    setup_keyboard_irq, setup_mouse_irq, setup_timer, stop_timer, IRQ_CASCADE, IRQ_COM1, IRQ_COM2,
-    IRQ_COPROCESSOR, IRQ_FLOPPY, IRQ_FREE1, IRQ_FREE2, IRQ_FREE3, IRQ_KEYBOARD, IRQ_LPT1, IRQ_LPT2,
-    IRQ_MOUSE, IRQ_PRIMARY_ATA, IRQ_RTC, IRQ_SECONDARY_ATA, IRQ_TIMER, TIMER_VECTOR, VECTOR_COM1,
-    VECTOR_KEYBOARD, VECTOR_MOUSE, VECTOR_TIMER,
+    disable_irq, enable_irq, eoi, init_ioapic, init_local_apic, ioapic_set_irq, setup_timer,
+    stop_timer, IRQ_CASCADE, IRQ_COM1, IRQ_COM2, IRQ_COPROCESSOR, IRQ_FLOPPY, IRQ_FREE1, IRQ_FREE2,
+    IRQ_FREE3, IRQ_KEYBOARD, IRQ_LPT1, IRQ_LPT2, IRQ_MOUSE, IRQ_PRIMARY_ATA, IRQ_RTC,
+    IRQ_SECONDARY_ATA, IRQ_TIMER, TIMER_VECTOR, VECTOR_COM1, VECTOR_KEYBOARD, VECTOR_MOUSE,
+    VECTOR_TIMER,
 };
 
 pub use timer::init as timer_init;
