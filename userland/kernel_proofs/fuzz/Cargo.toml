@@ -133,3 +133,10 @@ path = "fuzz_targets/cap_rules.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "futex_queue"
+path = "fuzz_targets/futex_queue.rs"
+test = false
+doc = false
+bench = false
