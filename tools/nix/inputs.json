@@ -2720,7 +2720,9 @@
   ]
  },
  "userland/capsule_attack": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_raw_wire/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4814,7 +4816,9 @@
   "signed": []
  },
  "userland/capsule_lab_probe": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_raw_wire/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -5297,7 +5301,9 @@
   "signed": []
  },
  "userland/capsule_net_raw": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_raw_wire/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -11102,7 +11108,8 @@
  },
  "userland/net_raw_proofs": {
   "exclude": [
-   "userland/net_raw_proofs/fuzz"
+   "userland/net_raw_proofs/fuzz",
+   "userland/nonos_raw_wire/fuzz"
   ],
   "include": [
    ".cargo",

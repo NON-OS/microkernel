@@ -215,6 +215,10 @@
       "target": "net_udp"
     },
     {
+      "crate": "userland/nonos_raw_wire",
+      "target": "raw_wire"
+    },
+    {
       "crate": "userland/net_proofs",
       "target": "net_time"
     },
