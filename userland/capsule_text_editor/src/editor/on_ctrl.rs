@@ -19,10 +19,18 @@ use nonos_app_skeleton::EventOutcome;
 use super::ctrl_copy::ctrl_copy;
 use super::ctrl_cut::ctrl_cut;
 use super::ctrl_paste::ctrl_paste;
-use super::layout::{MAX_SCALE, MIN_SCALE};
-use super::mode::Mode;
 use super::path_prompt;
 use super::state::{PromptOp, State};
+
+#[path = "ctrl_find.rs"]
+mod find;
+#[path = "ctrl_lines.rs"]
+mod lines;
+#[path = "ctrl_view.rs"]
+mod view;
+use find::{open_find, open_replace, replace_all};
+use lines::{comment, line_edit};
+use view::{toggle_view, zoom, zoom_reset};
 
 pub(super) fn on_ctrl(state: &mut State, code: u32, shift: bool) -> EventOutcome {
     match code {
@@ -69,80 +77,11 @@ pub(super) fn on_ctrl(state: &mut State, code: u32, shift: bool) -> EventOutcome
     }
 }
 
-// Step the zoom level within bounds; a no-op at the limit stays idle so the
-// screen is not repainted for nothing.
-fn zoom(state: &mut State, delta: i32) -> EventOutcome {
-    let next = (state.font_scale as i32 + delta).clamp(MIN_SCALE as i32, MAX_SCALE as i32) as u32;
-    if next == state.font_scale {
-        return EventOutcome::Idle;
-    }
-    state.font_scale = next;
-    state.status = b"zoom";
-    EventOutcome::Repaint
-}
-
-fn zoom_reset(state: &mut State) -> EventOutcome {
-    if state.font_scale == 2 {
-        return EventOutcome::Idle;
-    }
-    state.font_scale = 2;
-    state.status = b"zoom reset";
-    EventOutcome::Repaint
-}
-
 // A ribbon run-style toggle driven from the keyboard or a Format menu row, so
 // the row and the shortcut cannot drift apart.
 fn run_toggle(state: &mut State, t: usize) -> EventOutcome {
     state.apply_toggle(t);
     EventOutcome::Repaint
-}
-
-/// Flip between the document view and the code view.
-///
-/// Both are fully built; only the choice between them was missing. Scroll is
-/// reset to the caret because the two views measure lines differently and a
-/// scroll offset from one is meaningless in the other.
-fn toggle_view(state: &mut State) -> EventOutcome {
-    state.mode = match state.mode {
-        Mode::Document => Mode::Code,
-        Mode::Code => Mode::Document,
-    };
-    state.status = match state.mode {
-        Mode::Code => b"code view",
-        Mode::Document => b"page view",
-    };
-    // Edits made in the code view did not rebuild the pages (reflow does
-    // nothing there), so the page view would open on the text as it was.
-    state.reflow();
-    let rows = state.visible_rows;
-    super::follow_caret::follow_caret(state, rows);
-    EventOutcome::Repaint
-}
-
-// Ctrl+/ comments or uncomments the caret line or the selected lines.
-fn comment(state: &mut State) -> EventOutcome {
-    if state.toggle_comment() {
-        let rows = state.visible_rows;
-        super::follow_caret::follow_caret(state, rows);
-        state.status = b"edited";
-        EventOutcome::Repaint
-    } else {
-        EventOutcome::Idle
-    }
-}
-
-// Ctrl+D duplicates the caret line; Ctrl+Shift+K deletes it. Both follow the
-// caret to where it lands and mark the buffer edited.
-fn line_edit(state: &mut State, delete: bool) -> EventOutcome {
-    let changed = if delete { state.delete_line() } else { state.duplicate_line() };
-    if changed {
-        let rows = state.visible_rows;
-        super::follow_caret::follow_caret(state, rows);
-        state.status = b"edited";
-        EventOutcome::Repaint
-    } else {
-        EventOutcome::Idle
-    }
 }
 
 // Ctrl-Z undoes, Ctrl-Y redoes; both collapse any selection and follow the
@@ -164,31 +103,5 @@ fn history(state: &mut State, undo: bool) -> EventOutcome {
 fn select_all(state: &mut State) -> EventOutcome {
     state.sel_anchor = Some(0);
     state.caret = state.len;
-    EventOutcome::Repaint
-}
-
-// Ctrl-F opens the find bar, seeding it with the current selection.
-fn open_find(state: &mut State) -> EventOutcome {
-    state.find_active = true;
-    if let Some((s, e)) = state.sel_range() {
-        state.find_buf = alloc::string::String::from_utf8_lossy(&state.buf[s..e]).into_owned();
-    }
-    state.find_incremental();
-    EventOutcome::Repaint
-}
-
-// Ctrl-H opens find with the replacement field focused.
-fn open_replace(state: &mut State) -> EventOutcome {
-    open_find(state);
-    state.replace_active = true;
-    EventOutcome::Repaint
-}
-
-// Ctrl-Shift-H rewrites every match in one pass and reports the count.
-fn replace_all(state: &mut State) -> EventOutcome {
-    let n = state.replace_all();
-    state.status = if n > 0 { b"replaced all" } else { b"no matches" };
-    let rows = state.visible_rows;
-    super::follow_caret::follow_caret(state, rows);
     EventOutcome::Repaint
 }
