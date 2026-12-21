@@ -21,6 +21,7 @@ mod h4_port;
 mod h4_tests;
 mod h5_ack_tests;
 mod h5_bringup_tests;
+mod h5_frame_tests;
 mod h5_hostile_tests;
 mod h5_line;
 mod h5_link_tests;

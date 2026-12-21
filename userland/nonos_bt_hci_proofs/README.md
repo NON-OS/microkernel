@@ -11,7 +11,8 @@ test scripts for an opcode. It cuts each event into
 every command and bulk transfer the host makes. So each test runs the host,
 the USB transport and the joiner together.
 
-39 tests:
+90 tests. The first table covers the 40 over USB; the second the groups
+added since, and `src/uart/`.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -27,7 +28,16 @@ the USB transport and the joiner together.
 | `encrypt_tests.rs` | 3 | LE Enable Encryption with Rand and EDIV zero and the LTK least significant octet first, a reserved handle refused; the Encryption Change of another link kept; a refusal, and a change that leaves the link clear, are statuses |
 | `encrypt_end_tests.rs` | 2 | a link that drops ends the wait with its reason and its Disconnection Complete stays queued; no change within the budget is a timeout |
 | `address_tests.rs` | 3 | LE Set Random Address laid out byte by byte, then scan and connection made as random; the reserved kind and forbidden random parts refused unsent; an address the controller refuses leaves scans public |
-| `update_tests.rs` | 3 | LE Connection Update laid out byte by byte and taken on Command Status; a refusal is its status; timing out of range or a reserved handle refused unsent |
+| `update_tests.rs` | 4 | LE Connection Update laid out byte by byte and taken on Command Status; a refusal is its status; a Command Complete in its place is no Command Status; timing out of range or a reserved handle refused unsent |
+
+| Group | Tests | What it checks |
+|---|---|---|
+| `credit_*_tests.rs` | 3 | command credits a controller grants unasked clamped to the host's bound; Number of Completed Packets that names more than a link holds refused |
+| `events_hostile/` | 2 | seeded frames: only the waited command completes, an unknown event completes nothing, a lying length is refused |
+| `filter_tests.rs` | 3 | the extended scanner filter policy used only by a controller with the feature |
+| `length_tests/` | 5 | what the host asks a connection's data length for, and nothing asked of a controller without the feature, one that refuses or one out of range |
+| `liar/` | 8 | a link the controller no longer knows, unanswered commands and floods, ACL buffers held per link, and a Hardware Error or a Reset the host did not send |
+| `uart/` | 29 | H4 and Three-wire, as below |
 
 Each expected byte string is laid out by hand from the cited section of the
 Core Specification. None is taken from the tests of another project.
@@ -56,5 +66,7 @@ indicators that are none, lengths over their bound, random lines,
 undefined escapes, overlong frames, every flipped header and CRC bit,
 acknowledgements naming packets never sent, a peer that never answers
 and one that starts over. Every command crosses a line losing up to half
-its frames exactly once and in order.
+its frames exactly once and in order. The CRC is held to its known
+answer, and a frame cut inside an escape, a reliable packet of a kind
+HCI does not carry, and reliable link control are each refused.
 
