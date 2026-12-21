@@ -18,6 +18,7 @@
 
 #[path = "../../../capsule_terminal/src/palette"]
 pub mod palette {
+    pub mod actions;
     pub mod entry;
     pub mod filter;
     pub mod state;
