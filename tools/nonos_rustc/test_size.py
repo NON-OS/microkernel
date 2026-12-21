@@ -17,7 +17,10 @@
 the pieces linked into it, held to the loader span and the kernel file,
 not to ELF_MAX, which bounds an image read from user memory."""
 
+import os
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,8 +41,14 @@ class Sizes(unittest.TestCase):
             with open(f"{out}/bin/rust-lld", "wb") as f:
                 f.truncate(16 * 1024 * 1024 + 1)
             script = 'py() { (cd "$ROOT/tools" && python3 -m "$@"); }\n' + block + "true\n"
-            ran = subprocess.run(["bash", "-euo", "pipefail", "-c", script], capture_output=True, text=True,
-                                 env={"ROOT": str(ROOT), "OUT": out, "PATH": "/usr/bin:/bin"})
+            # The block needs bash and python3 alone: the bash this test finds
+            # and the directory of the python running it, so the run is the
+            # same in a dev shell and in a build sandbox with no /usr/bin.
+            bash = shutil.which("bash")
+            self.assertIsNotNone(bash, "no bash on PATH")
+            path = os.pathsep.join(dict.fromkeys([os.path.dirname(bash), os.path.dirname(sys.executable)]))
+            ran = subprocess.run([bash, "-euo", "pipefail", "-c", script], capture_output=True, text=True,
+                                 env={"ROOT": str(ROOT), "OUT": out, "PATH": path})
             self.assertEqual(ran.returncode, 0, ran.stderr)
             sizes = Path(out, "sizes.txt").read_text().splitlines()
         self.assertTrue(sizes[0].startswith("rustc-test 60000 pages of PT_LOAD"), sizes)
