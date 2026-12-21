@@ -35,6 +35,7 @@ from reverts_exit import EXIT_REVERTS
 from reverts_sem import SEM_REVERTS
 from reverts_realpath import REALPATH_REVERTS
 from reverts_rand import RAND_REVERTS
+from reverts_console import CONSOLE_REVERTS
 
 FD, FDH = "src/nonos/fd.c", "src/nonos/fd.h"
 PIPE = "src/nonos/pipe.c"
@@ -43,10 +44,8 @@ SIG, SIGC = "src/nonos/sig.c", "src/nonos/sig_calls.h"
 SYS = "src/nonos/sys.c"
 ASYNC = "src/nonos/cancel_async.c"
 UNIX, POLL = "src/nonos/unix.c", "src/nonos/poll.c"
-LOCKS = "src/nonos/locks.c"
-SPAWN = "src/nonos/spawn.c"
-SOCK = "src/nonos/sock.c"
-EPOLL = "src/nonos/epoll.c"
+LOCKS, SPAWN = "src/nonos/locks.c", "src/nonos/spawn.c"
+SOCK, EPOLL = "src/nonos/sock.c", "src/nonos/epoll.c"
 EPCALLS, EPWAIT = "src/nonos/epoll_calls.c", "src/nonos/epoll_wait.c"
 HINTS, SYSINFO = "src/nonos/hints.c", "src/nonos/sysinfo.c"
 
@@ -123,12 +122,12 @@ REVERTS = {
              "\t\tr = is_tty(o, fd) ? -ENOSYS : -ENOTTY;"),
     ]),
     "termios-switch": ("termios_terminal", "tests", [
-        (FD, "\tif (n && (!stream_is_tty(1) || console_write(seq, n) != (long)n)) {",
+        (FD, "\tif (n && (!stream_is_tty(1) || __nonos_console_write(seq, n, 0) != (long)n)) {",
              "\tif (n && !stream_is_tty(1)) {"),
     ]),
     "termios-stdout-elsewhere": ("termios_elsewhere", "tests", [
-        (FD, "\tif (n && (!stream_is_tty(1) || console_write(seq, n) != (long)n)) {",
-             "\tif (n && console_write(seq, n) != (long)n) {"),
+        (FD, "\tif (n && (!stream_is_tty(1) || __nonos_console_write(seq, n, 0) != (long)n)) {",
+             "\tif (n && __nonos_console_write(seq, n, 0) != (long)n) {"),
     ]),
     "termios-dup": ("termios_dup", "tests", [
         (FD, "\tif (o->kind == K_STDIN) return stream_is_tty(0);",
@@ -545,7 +544,7 @@ TSAN = {
         (FD, "\t\t__atomic_store_n(&done, 1, __ATOMIC_RELEASE);", "\t\tdone = 1;"),
     ]),
 }
-REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG
+REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG | CONSOLE_REVERTS
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS | EXIT_REVERTS | SEM_REVERTS
 REVERTS |= REALPATH_REVERTS | RAND_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN

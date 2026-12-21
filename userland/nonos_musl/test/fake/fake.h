@@ -65,14 +65,14 @@ enum { FAKE_BY_THREAD = 0, FAKE_BY_PROCESS = 1 };
 extern int fake_identity;
 
 /* A console: tty says which of fd 0, 1 and 2 the kernel reports on a
- * terminal (bit n for fd n, MkTtyQuery), and stdin reads are given input,
- * a piece per read as the Terminal sends a line or a key at a time (pieces
- * are NUL-separated, len counts all of them). What the program writes to
- * stdout is kept in fake_stdout. Until this is called there is no console:
- * stdin reads as closed and stdout writes fail, as before. */
+ * terminal (bit n for fd n, MkTtyQuery); stdin reads are given input, a piece
+ * a read (NUL-separated, len counts all). Stdout goes to fake_stdout, but the
+ * next fake_con_full writes are EAGAIN (a full route Pipe), or all EPIPE when
+ * it is below 0. With no console, stdin is closed and stdout writes fail. */
 void fake_console(int tty, const char *input, size_t len);
 extern char fake_stdout[4096];
 extern size_t fake_stdout_len;
+extern int fake_con_full;
 
 /* The child MkProcSpawn starts. The test sets what it will write
  * (output, NUL-separated pieces, one per MkProcOutput), whether it is
