@@ -37,6 +37,9 @@ pub struct SimCodec {
     /// A hostile codec: every read the description leaves undefined is
     /// answered with a word hashed from this seed and the question (noise.rs).
     pub noise: Option<u64>,
+    /// What GET_POWER_STATE answers for every node: 0, D0 reached, unless a
+    /// test holds the codec in another state or sets the error bit.
+    pub power: u32,
 }
 
 impl SimCodec {
