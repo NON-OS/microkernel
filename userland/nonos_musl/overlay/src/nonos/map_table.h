@@ -33,7 +33,8 @@ hidden void __nonos_map_give(void);
 hidden int __nonos_map_find(uintptr_t base, size_t len, int *prot, uint64_t *origin);
 /* Whether any kept range shares a page with [base, base + len). */
 hidden int __nonos_map_touches(uintptr_t base, size_t len);
-/* Keep a range; origin 0 gives it an origin of its own. */
+/* Keep a range; origin 0 gives it an origin of its own, any other joins it
+ * to the kept ranges of that origin and protection it meets end to end. */
 hidden void __nonos_map_add(uintptr_t base, size_t len, int prot, uint64_t origin);
 /* Forget [base, base + len): a kept range keeps what lies outside it. */
 hidden void __nonos_map_cut(uintptr_t base, size_t len);
