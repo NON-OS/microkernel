@@ -15,12 +15,15 @@ install-cli                      list the disks and what each holds (also: list)
 install-cli write <word>         erase the disk whose word that is and install
             --yes                skip the typed confirmation
             --reboot             restart when the read-back passes
+install-cli remove <word>        remove NONOS from the disk whose word that is
+            --yes                skip the typed confirmation
 ```
 
 The word is the one `list` prints beside each disk: the last four characters of the disk
 serial when the part reports one, the bus name otherwise. Exit codes (`src/cli/mod.rs`): 0 done
 or not confirmed, 1 usage, 2 no such disk or no working driver (also `list` with no disk
-served), 3 the image, the entropy, the plan or the write failed, 4 the read-back failed.
+served), 3 the image, the entropy, the plan or the write failed, or the removal was refused or
+failed, 4 the read-back failed.
 
 ## What `write` does
 
@@ -46,6 +49,21 @@ served), 3 the image, the entropy, the plan or the write failed, 4 the read-back
    partition lies, the store file count and the FAT32 geometry (`src/cli/receipt.rs`).
    `--reboot` then asks capsule_power `power` service for the wiped restart
    (`power_restart`, `src/cli/receipt.rs`); only a refusal comes back.
+
+## What `remove` does
+
+`src/cli/remove.rs`, in order:
+
+1. Finds the disk by its word as `write` does (`src/cli/pick.rs`).
+2. Reads its table with `nonos_disk::removal` and refuses, writing nothing, unless the table holds
+   the four NONOS partitions and nothing else: a disk with another system on it is never touched.
+3. Prints what it clears and what it keeps, and takes the word typed back unless `--yes`.
+4. Clears the head of the ESP, the store header, the plan and key header, the header ring of the
+   data volume, the backup table and the primary table, in that order, then flushes
+   (`nonos_disk::remove`). Cut short, it can be run again.
+
+It is not a secure wipe: every other sector stays as it was. The firmware boot entry the loader
+added for NONOS stays in the firmware settings; firmware passes over it to the next entry.
 
 ## Capabilities and endpoints
 
