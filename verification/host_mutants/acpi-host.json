@@ -1,0 +1,281 @@
+[
+ {
+  "name": "acpi-ec-past-255",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "address <= EC_LAST && width == 1",
+  "new": "address <= EC_LAST + 1 && width == 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-ec-wide-access",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "address <= EC_LAST && width == 1",
+  "new": "address <= EC_LAST",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-smbus-served",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "4 => (Path::Refused, \"SMBus",
+  "new": "4 => (Path::Kernel, \"SMBus",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-cmos-served",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "5 => (Path::Refused, \"CMOS",
+  "new": "5 => (Path::Kernel, \"CMOS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-bar-target-served",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "6 => (Path::Refused, \"PCI BAR",
+  "new": "6 => (Path::Window, \"PCI BAR",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-unknown-space-served",
+  "file": "userland/capsule_acpi/src/host/spaces.rs",
+  "old": "_ => (Path::Refused, \"a space with no handler here\"),",
+  "new": "_ => (Path::Kernel, \"a space with no handler here\"),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-told-past-the-bound",
+  "file": "userland/capsule_acpi/src/host/told.rs",
+  "old": "(false, core::cmp::Ordering::Greater) => Tell::Quiet",
+  "new": "(false, core::cmp::Ordering::Greater) => Tell::New",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-told-repeat-told",
+  "file": "userland/capsule_acpi/src/host/told.rs",
+  "old": "(true, _) | (false, core::cmp::Ordering::Greater) => Tell::Quiet,",
+  "new": "(false, core::cmp::Ordering::Greater) => Tell::Quiet,\n        (true, _) => Tell::New,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-told-last-not-said",
+  "file": "userland/capsule_acpi/src/host/told.rs",
+  "old": "(false, core::cmp::Ordering::Equal) => Tell::Last,",
+  "new": "(false, core::cmp::Ordering::Equal) => Tell::New,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-told-not-kept",
+  "file": "userland/capsule_acpi/src/host/told.rs",
+  "old": "    if verdict != Tell::Quiet {\n        told.push(key);\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-ceiling-loosest-wins",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "Some(w) => w.1 = w.1.min(*limit),",
+  "new": "Some(w) => w.1 = w.1.max(*limit),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-ceiling-past-full",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "None => want.push((*uid, (*limit).min(FULL))),",
+  "new": "None => want.push((*uid, *limit)),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-ceiling-never-lifted",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "        if !want.iter().any(|w| w.0 == *uid) {\n            want.push((*uid, FULL));\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-ceiling-resent",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "    want.retain(|(uid, limit)| *limit != held(*uid));\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-record-full-kept",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "    if limit < FULL {\n        sent.push((uid, limit));\n    }",
+  "new": "    sent.push((uid, limit));",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-record-old-kept",
+  "file": "userland/capsule_acpi/src/cooling/ceilings.rs",
+  "old": "    sent.retain(|s| s.0 != uid);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-bcm-unknown-gpu",
+  "file": "userland/capsule_acpi/src/backlight/engine_rule.rs",
+  "old": "gpu_claimed == Some(false)",
+  "new": "gpu_claimed != Some(true)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-bcm-gpu-claimed",
+  "file": "userland/capsule_acpi/src/backlight/engine_rule.rs",
+  "old": "gpu_claimed == Some(false)",
+  "new": "gpu_claimed.is_some()",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-power-only-runs-all",
+  "file": "userland/capsule_acpi/src/release/rule.rs",
+  "old": "    !power_only\n}",
+  "new": "    true\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-acting-op-runs",
+  "file": "userland/capsule_acpi/src/release/rule.rs",
+  "old": "!power_only || !ACTING_OPS.contains(&op)",
+  "new": "!power_only",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-acting-ops-short",
+  "file": "userland/capsule_acpi/src/release/rule.rs",
+  "old": "pub const ACTING_OPS: [u8; 5] = [4, 5, 10, 13, 20];",
+  "new": "pub const ACTING_OPS: [u8; 5] = [4, 5, 10, 13, 13];",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-props-past-the-wire",
+  "file": "userland/capsule_acpi/src/props/wire_read.rs",
+  "old": "if b.len() > MAX_WIRE {",
+  "new": "if b.len() > MAX_WIRE + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-props-trailing-taken",
+  "file": "userland/capsule_acpi/src/props/wire_read.rs",
+  "old": "(r.at == b.len()).then_some(t)",
+  "new": "Some(t)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-props-too-deep",
+  "file": "userland/capsule_acpi/src/props/wire_read.rs",
+  "old": "4 if depth < MAX_DEPTH =>",
+  "new": "4 if depth <= MAX_DEPTH =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-props-too-many-levels",
+  "file": "userland/capsule_acpi/src/props/wire_read.rs",
+  "old": "if level >= MAX_LEVELS {",
+  "new": "if level > MAX_LEVELS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-depart-early",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "now.saturating_sub(since) >= DEBOUNCE_MS",
+  "new": "now.saturating_sub(since) + 1 >= DEBOUNCE_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-power-without-control",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "        Act::PowerOn | Act::PowerOff if !s.power => (phase, Act::Nothing),\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-button-without-attention",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "Phase::Occupied if r.pressed() && s.button =>",
+  "new": "Phase::Occupied if r.pressed() =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-on-with-latch-open",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "r.pressed() && s.button && !r.latch_open && !r.faulted()",
+  "new": "r.pressed() && s.button && !r.faulted()",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-on-when-faulted",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "&& !r.latch_open && !r.faulted()",
+  "new": "&& !r.latch_open",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-press-cancels-nothing",
+  "file": "userland/capsule_acpi/src/hotplug/native/step.rs",
+  "old": "        Phase::Button { .. } | Phase::Leaving { .. } if r.pressed() => {\n            (Phase::Occupied, Act::Nothing)\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
