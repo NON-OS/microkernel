@@ -20,6 +20,7 @@
 
 mod lpit;
 mod srat;
+mod wdat;
 
 use crate::arch::x86_64::acpi::parser::madt::walk::{structures, MAX_STRUCTURES, STRUCTURES_AT};
 use crate::arch::x86_64::acpi::parser::other::hmat_entry::{self, MAX_STRUCTURES as HMAT_MAX};
@@ -89,8 +90,8 @@ pub fn slit(t: &[u8]) {
     }
 }
 
-/// SRAT and LPIT keep what an independent walk finds; HMAT and WDAT read at
-/// most what each keeps, and an HMAT
+/// SRAT, LPIT and WDAT keep what an independent walk finds; HMAT reads at
+/// most what it keeps, and an HMAT
 /// matrix has one entry for each initiator and target pair.
 pub fn bounded(t: &[u8]) {
     srat::srat(t);
@@ -105,6 +106,7 @@ pub fn bounded(t: &[u8]) {
         assert!(w.entries.len() + w.malformed as usize <= WDAT_MAX);
         assert!(w.entries.iter().all(|i| i.reg.space <= 1 && i.reg.bit_offset < 64));
     }
+    wdat::wdat_check(t);
 }
 
 /// Every check on one input.
