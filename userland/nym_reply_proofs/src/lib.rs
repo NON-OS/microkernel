@@ -56,6 +56,8 @@ mod blocks_tests;
 #[cfg(test)]
 mod busy_gap_tests;
 #[cfg(test)]
+mod cipher_vector_tests;
+#[cfg(test)]
 mod cover_tests;
 #[cfg(test)]
 mod delay_tests;
