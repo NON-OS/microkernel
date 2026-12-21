@@ -1,0 +1,227 @@
+[
+ {
+  "name": "hogp-map-one-byte-past-the-cap",
+  "file": "userland/nonos_bt_hogp/src/report/map/parse.rs",
+  "old": "map.len() > MAP_MAX",
+  "new": "map.len() > MAP_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-open-collection-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/parse.rs",
+  "old": "if p.depth != 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-short-item-read-as-zero",
+  "file": "userland/nonos_bt_hogp/src/report/map/item.rs",
+  "old": "map.get(start..end).ok_or(MapError::Short)?",
+  "new": "map.get(start..end).unwrap_or(&[])",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-reserved-type-read-as-local",
+  "file": "userland/nonos_bt_hogp/src/report/map/item.rs",
+  "old": "_ => return Err(MapError::Unknown),\n    };\n    let start",
+  "new": "_ => Type::Local,\n    };\n    let start",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-push-past-the-stack",
+  "file": "userland/nonos_bt_hogp/src/report/map/parser.rs",
+  "old": "self.stack.len() == STACK_MAX",
+  "new": "self.stack.len() == STACK_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-pop-of-empty-stack-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/parser.rs",
+  "old": "self.stack.pop().ok_or(MapError::Shape)?",
+  "new": "self.stack.pop().unwrap_or_default()",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-nest-past-the-depth",
+  "file": "userland/nonos_bt_hogp/src/report/map/parser.rs",
+  "old": "true if self.depth < DEPTH_MAX",
+  "new": "true if self.depth <= DEPTH_MAX",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-close-without-open-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/parser.rs",
+  "old": "self.depth.checked_sub(1).ok_or(MapError::Shape)?",
+  "new": "self.depth.saturating_sub(1)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-mixed-ids-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/main_item.rs",
+  "old": "!= (g.id != 0) {",
+  "new": "!= (g.id != 0) && false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-inverted-logical-range-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/main_item.rs",
+  "old": "if g.max() < i64::from(g.lmin) {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-field-past-the-cap",
+  "file": "userland/nonos_bt_hogp/src/report/map/main_item.rs",
+  "old": "self.layout.fields.len() == FIELDS_MAX",
+  "new": "self.layout.fields.len() == FIELDS_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-constant-made-a-field",
+  "file": "userland/nonos_bt_hogp/src/report/map/main_item.rs",
+  "old": "it.data & 1 != 0 || bits",
+  "new": "bits",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-unknown-main-tag-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/main_item.rs",
+  "old": "_ => return Err(MapError::Unknown),\n        };\n        let g",
+  "new": "_ => return Ok(()),\n        };\n        let g",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-size-past-32",
+  "file": "userland/nonos_bt_hogp/src/report/map/global.rs",
+  "old": "7 if it.data <= SIZE_MAX",
+  "new": "7 if it.data <= SIZE_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-report-id-zero-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/global.rs",
+  "old": "8 if (1..=255).contains(&it.data)",
+  "new": "8 if (0..=255).contains(&it.data)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-unsigned-max-read-signed",
+  "file": "userland/nonos_bt_hogp/src/report/map/global.rs",
+  "old": "if self.lmin >= 0 && signed < i64::from(self.lmin) {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-span-past-the-cap",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "self.spans.len() == SPANS_MAX",
+  "new": "self.spans.len() == SPANS_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-second-minimum-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "self.min.replace((page, id)).map_or(Ok(()), |_| Err(MapError::Shape))",
+  "new": "{ self.min = Some((page, id)); Ok(()) }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-range-across-pages-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "Some((p, min)) if p == page && min <= id",
+  "new": "Some((_p, min)) if min <= id",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-reversed-range-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "if p == page && min <= id",
+  "new": "if p == page",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-maximum-without-minimum-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "None => Err(MapError::Shape),\n            },",
+  "new": "None => Ok(()),\n            },",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-dangling-minimum-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/local.rs",
+  "old": "if self.min.take().is_some() {",
+  "new": "if self.min.take().is_some() && false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-ids-past-the-cap",
+  "file": "userland/nonos_bt_hogp/src/report/map/layout.rs",
+  "old": "self.reports.len() == IDS_MAX",
+  "new": "self.reports.len() == IDS_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-map-report-past-512-bits",
+  "file": "userland/nonos_bt_hogp/src/report/map/layout.rs",
+  "old": "end > REPORT_BITS_MAX",
+  "new": "end > REPORT_BITS_MAX + 8",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "hogp-bits-out-of-range-value-kept",
+  "file": "userland/nonos_bt_hogp/src/report/map/bits.rs",
+  "old": "(i64::from(f.lmin)..=f.lmax).contains(&v).then_some(v)",
+  "new": "Some(v)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ }
+]
