@@ -18,6 +18,7 @@ pub use nonos_intel_display_hw::access;
 pub mod aux_ch;
 pub mod aux_regs;
 pub mod backlight;
+mod band_carve;
 pub mod band_plane;
 pub mod cdclk;
 pub mod cursor;
