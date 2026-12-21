@@ -14,15 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::actions::ACTIONS;
 use super::entry::{Action, Entry, Kind};
+use super::index_src::HISTORY_MAX;
 use super::verbs::VERBS;
-use crate::term::prefs::types::Project;
+use crate::term::prefs::types::{Project, MAX_PROJECTS};
 use crate::term::state::State;
+use crate::term::terminal::MAX_TABS;
 
-/// Rows the index can hold: the twelve verbs, twelve lines of history, nine
-/// sessions, eight projects and six actions, one row to spare. Fixed so
-/// building an index costs no allocation on the query path.
+/// Rows the index can hold: every verb, a slice of history, every session
+/// and project, and the actions. Fixed so building an index costs no
+/// allocation on the query path.
 pub const CAP: usize = 48;
+
+// Every row the index can be asked for has room, so none is dropped.
+const _: () = assert!(VERBS.len() + HISTORY_MAX + MAX_TABS + MAX_PROJECTS + ACTIONS.len() <= CAP);
 
 pub struct Index<'a> {
     items: [Entry<'a>; CAP],
@@ -42,17 +48,9 @@ impl<'a> Index<'a> {
         for (i, p) in projects.iter().enumerate() {
             ix.push(Kind::Project, p.as_str(), "enter", Action::Project(i as u16));
         }
-        ix.push(Kind::Action, "New Session", "another tab", Action::NewSession);
-        ix.push(Kind::Action, "Add Project", "keep this directory", Action::AddProject);
-        ix.push(Kind::Action, "Toggle Monitor", "the telemetry rail", Action::ToggleMonitor);
-        ix.push(Kind::Action, "Change Theme", "try each on the window", Action::ChangeTheme);
-        ix.push(
-            Kind::Action,
-            "Change Street Look",
-            "glacier or the street's own colours",
-            Action::WorldLook,
-        );
-        ix.push(Kind::Action, "Split Side by Side", "Ctrl+Shift+D", Action::Split);
+        for (label, hint, action) in ACTIONS {
+            ix.push(Kind::Action, label, hint, action);
+        }
         ix
     }
 

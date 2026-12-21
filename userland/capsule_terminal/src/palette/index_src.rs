@@ -19,7 +19,7 @@ use super::index::Index;
 use crate::paint::rail_spot::base_name;
 use crate::term::state::State;
 
-const HISTORY_MAX: usize = 12;
+pub(super) const HISTORY_MAX: usize = 12;
 
 fn text(b: &[u8]) -> &str {
     core::str::from_utf8(b).unwrap_or("")

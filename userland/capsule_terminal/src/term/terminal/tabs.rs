@@ -22,7 +22,7 @@ use super::types::Terminal;
 use crate::term::prefs::RAIL_VISIBLE;
 use crate::term::state::State;
 
-pub(super) const MAX_TABS: usize = 9;
+pub(crate) const MAX_TABS: usize = 9;
 const KEY_T: u32 = 0x54;
 const KEY_W: u32 = 0x57;
 

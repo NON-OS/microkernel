@@ -49,4 +49,5 @@ mod take_handed;
 mod types;
 pub(crate) mod uptime_row;
 
+pub(crate) use tabs::MAX_TABS;
 pub use types::Terminal;

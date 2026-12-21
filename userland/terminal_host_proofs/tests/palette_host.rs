@@ -20,8 +20,11 @@
 // `paint/palette_view.rs`; that geometry is proven in `terminal_line_proofs`
 // (palette_menu_tests.rs, palette_ptr_tests.rs, palette_wash_tests.rs).
 // `index.rs` is left out on purpose: it borrows `State`, which drags in the
-// whole capsule.
+// whole capsule. Its fixed actions are mounted (`actions.rs`), and the room it
+// keeps for every row is a compile-time assertion beside it.
 
+#[path = "palette_host/actions.rs"]
+mod actions;
 #[path = "palette_host/filtering.rs"]
 mod filtering;
 #[path = "palette_host/mounts.rs"]
