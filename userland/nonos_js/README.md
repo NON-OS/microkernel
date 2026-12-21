@@ -90,3 +90,14 @@ each test that fails on NONOS and not on Linux. On the host, Annex B passes 1052
 keys of that image (`test262/drive.sh`), typed into the Terminal by the steps
 `python3 -m nonos_test262 steps` prints.
 
+The runner carries the suite of QuickJS-ng itself as well, the one its
+`make test` runs with the std and os modules loaded: `test262 qjs`, with
+its steps and Linux reference beside it
+([capsule_test262](../capsule_test262/README.md)).
+
+## Installed size
+
+Built here for x86_64 from the pinned release, stripped: `bin/js`
+1498904 bytes; the development runner `test262`, with the suite of
+QuickJS-ng inside, 1798432 bytes. Both are static, so no library is
+shared between them; the runner is for development images only.

@@ -35,6 +35,8 @@
 # commit and held to the tree digest of tools/nonos_test262. TEST262_DRIVE=0
 # builds the runner alone, without the suite: the form the image build
 # takes, with QJS_DIR filled beforehand (tools/nix/capsules.nix, test262).
+# The runner carries the suite of QuickJS-ng as well, `run-test262 qjs`
+# (qjs_suite.c, laid out by qjs-suite.sh into OUT/qjs-suite).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -72,8 +74,14 @@ rm -rf "$SRC"; mkdir -p "$SRC" "$OUT/bin"
 unzip -q -o "$DL/quickjs-amalgam.zip" -d "$SRC"
 cp "$DL/run-test262.c" "$DL/cutils.h" "$DL/list.h" "$DL/quickjs-c-atomics.h" "$SRC/"
 rm -f "$OUT/bin/run-test262"
-(cd "$SRC" && $CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -I. -o "$SRC/run-test262" \
-	run-test262.c quickjs-amalgam.c -lm -lpthread)
+# The suite of QuickJS-ng rides inside the runner (qjs_suite.c), whose
+# main hands every other command line to that of run-test262.
+bash "$HERE/qjs-suite.sh" "$DL" "$OUT/qjs-suite"
+(cd "$ROOT/tools" && python3 -m nonos_test262.embed "$OUT/qjs-suite") > "$SRC/qjs_suite_data.c"
+cp "$HERE/qjs_suite.c" "$HERE/qjs_suite.h" "$SRC/"
+(cd "$SRC" && $CC -O2 -Wall -Wextra -Werror -c qjs_suite.c && $CC -O2 -c qjs_suite_data.c &&
+	$CC -O2 -D_GNU_SOURCE -DQJS_BUILD_LIBC -Dmain=run262_main -I. -o "$SRC/run-test262" \
+	run-test262.c quickjs-amalgam.c qjs_suite.o qjs_suite_data.o -lm -lpthread)
 # Native or not built: the runner reaches OUT/bin only past the check.
 case "$CC" in */nonos-cc)
 	bash "$ROOT/tools/nonos-native-check" program "$ARCH" "$SRC/run-test262" "$(dirname "$CC")" ;;

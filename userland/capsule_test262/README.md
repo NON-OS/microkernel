@@ -38,3 +38,30 @@ boots it with the drive and has the Terminal run
 (`cd tools && python3 -m nonos_test262 steps`), then compares the serial
 log with the Linux log
 (`cd tools && python3 -m nonos_test262 compare LINUX_LOG NONOS_LOG`).
+
+## The suite of QuickJS-ng
+
+The runner also carries the suite of QuickJS-ng itself, the one the
+release runs with `make test`: `tests.conf` and the files under `tests/`
+at the v0.15.1 tag, each held to the sha256 of
+`userland/nonos_js/test262/qjs-tests.txt`. It runs with the `qjs:std`,
+`qjs:os` and `qjs:bjson` modules `js` gives scripts, so it holds the C
+library under them where test262 holds the engine alone. `test262 qjs`
+writes it under `/tmp/qjs-suite` and runs it there
+([`qjs_suite.c:93`](../nonos_js/test262/qjs_suite.c#L93 "main")),
+since `test_std.js` writes files in the current directory; arguments
+after `qjs` go to run-test262, an index range or `-v`. Any other command
+line is run-test262 unchanged.
+
+`userland/nonos_js/test262/qjs.steps` runs it on a development image
+with tools/nonos-drive, no packages drive needed, and
+`userland/nonos_js/test262/qjs.expected` is the same run on Linux, all
+63 tests passing:
+
+```
+cd tools && python3 -m nonos_test262 compare ../userland/nonos_js/test262/qjs.expected SERIAL_LOG
+```
+
+The reference is remade with the runner built for this host,
+`CC=cc userland/nonos_js/test262/build.sh OUT`, then
+`env -i PATH=/usr/bin:/bin QJS_SUITE_ROOT=DIR OUT/bin/run-test262 qjs`.
