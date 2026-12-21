@@ -12,8 +12,8 @@ with the extra bits named (`src/security/image_ceiling/rule.rs`, `gate`, called
 in `preflight::run`).
 
 The arithmetic of the three bit tests is mounted by `mechanism_proofs`
-([`userland/mechanism_proofs/src/spawn/mod.rs:21-22`](../../userland/mechanism_proofs/src/spawn/mod.rs#L21-L22 "caps_bits"), `caps_bits`), whose 56 host
-tests passed in the flake checks on this commit.
+([`userland/mechanism_proofs/src/spawn/mod.rs:21-22`](../../userland/mechanism_proofs/src/spawn/mod.rs#L21-L22 "caps_bits"), `caps_bits`), whose 79 host
+tests passed, with 1 ignored, on 2026-12-21.
 
 
 ## See also

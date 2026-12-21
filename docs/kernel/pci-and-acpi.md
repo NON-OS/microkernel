@@ -74,7 +74,7 @@ On aarch64 the same PCI code reaches config space through ECAM, from the window 
 
 ## Tests
 
-The [proof crate](../overview/glossary-peer-list.md#proof-crate) `userland/acpi_aml_proofs` compiles the AML scanner, the FADT decoder, the MADT CPU entries and the I2C and GPIO controller walks from the kernel sources (`userland/acpi_aml_proofs/src/arch/x86_64/acpi/aml/mod.rs`) and feeds them table bytes shaped as firmware writes them (`userland/acpi_aml_proofs/src/fixtures.rs`). It passed, 82 tests, in the flake check run on this commit. `userland/kernel_proofs` compiles the AER decoder (`userland/kernel_proofs/src/aer_decode/mod.rs`) and the window arithmetic `assign_unassigned` places BARs with (`userland/kernel_proofs/src/bus/mod.rs`); it passed, 388 tests, in the same run.
+The [proof crate](../overview/glossary-peer-list.md#proof-crate) `userland/acpi_aml_proofs` compiles the AML scanner, the FADT decoder, the MADT CPU entries and the I2C and GPIO controller walks from the kernel sources (`userland/acpi_aml_proofs/src/arch/x86_64/acpi/aml/mod.rs`) and feeds them table bytes shaped as firmware writes them (`userland/acpi_aml_proofs/src/fixtures.rs`). It passed, 104 tests, on the host on 2026-12-21. `userland/kernel_proofs` compiles the AER decoder (`userland/kernel_proofs/src/aer_decode/mod.rs`) and the window arithmetic `assign_unassigned` places BARs with (`userland/kernel_proofs/src/bus/mod.rs`); it passed, 388 tests, in the same run.
 
 ## See also
 

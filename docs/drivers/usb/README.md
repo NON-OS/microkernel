@@ -90,7 +90,7 @@ The USB network adapter capsules (CDC-ECM, CDC-NCM, RNDIS, ASIX AX88179, Realtek
 ## How it was verified
 
 - `userland/xhci_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate) for the controller. It runs the TRB layer, the event ring and the bring-up against a register window and host DMA memory. Its 298 tests and its clippy step, run with warnings as errors, passed on 2026-12-21.
-- `userland/usb_proofs` covers the class side, with keyboards, mice and tablets checked against the controller request limits: 74 tests pass on this commit. `userland/usb_hub_proofs` covers the hub class, its walk and the virtual ports: 24 tests.
+- `userland/usb_proofs` covers the class side, with keyboards, mice and tablets checked against the controller request limits: 155 tests passed on 2026-12-21. `userland/usb_hub_proofs` covers the hub class, its walk and the virtual ports: 24 tests.
 - Ten of the twelve QEMU command lines in `mk/40-run.mk` attach a `qemu-xhci` controller ([`mk/10-qemu.mk:107-110`](../../../mk/10-qemu.mk#L107-L110 "QEMU_USB"), `QEMU_USB`), and so does every `make boot` ([`tools/nonos_qemu/machine.py:193-195`](../../../tools/nonos_qemu/machine.py#L193-L195 "devices"), `devices`). Those boots take the keyboard and mouse from PS/2. The comment on `QEMU_USB` gives the reason: USB HID interrupt-IN transfers were not serviced under the macOS hvf accelerator. That host behaviour is not tested in this release.
 - USB has not been tested on hardware in this release.
 

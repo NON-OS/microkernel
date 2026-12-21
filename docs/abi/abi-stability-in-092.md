@@ -14,7 +14,7 @@ to the baseline (`scripts/check_abi_stable.py:18-29`). Its baseline,
 25 errnos and 37 capability bits. The `static-abi` entry of `staticChecks` runs
 it together with `check_syscall_abi.py`, `check_syscall_args.py`,
 `check_caps_abi.py` and other scripts, in order, and stops at the first that
-fails ([`tools/nix/checks.nix:197-234`](../../tools/nix/checks.nix#L197-L234 "qjs-prelude")). In the flake check run on this commit,
+fails ([`tools/nix/checks.nix:197-234`](../../tools/nix/checks.nix#L197-L234 "qjs-prelude")). In the flake check run of 6 October 2026,
 `static-abi` failed on `check_prebuilt.py`, which reports two unclassified
 binaries and is not an ABI check. `check_syscall_abi.py` and
 `check_abi_stable.py` ran before it and passed; `check_syscall_args.py` and

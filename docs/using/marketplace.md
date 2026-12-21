@@ -92,7 +92,7 @@ The window and `market info` give the reason in words, and offer Retry only when
 | `This system has no mirror for it` | No |
 | `This system holds no key to check it with` | No |
 
-The host tests of the market pass on this commit.
+The host tests of the market, 418 in `market_proofs`, passed on 2026-12-21.
 
 ## See also
 

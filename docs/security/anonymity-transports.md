@@ -76,24 +76,24 @@ Each transport posts a `RouteReport` to the attest service every `EVERY_MS`, fiv
 
 ## What is tested
 
-These [proof crates](../overview/glossary-peer-list.md#proof-crate) build the code the transports run, mostly by `#[path]`, and pass under `nix flake check` on this commit:
+These [proof crates](../overview/glossary-peer-list.md#proof-crate) build the code the transports run, mostly by `#[path]`, and passed host `cargo test` on 2026-12-21:
 
 | Proof crate | Tests | What it holds |
 |---|---|---|
-| `anon_ntor_proofs` | 248 | ntor against values from `ntor_ref.py` in the Tor tree (tor-0.4.9.17), relay cell crypto, SHA-1 and SHA-256, authority certificates, a recorded live consensus, microdescriptors and their exit policy summaries, the path draw and /16 exclusion, the exit drawn for a port, the refusals remembered, the retry rule, the guard pick, the refresh rule, circuit build answers, SENDME windows, RELAY_BEGIN, the onion service parts, the SOCKS front of `net.anon` |
-| `anon_link_proofs` | 14 | VERSIONS, the Ed25519 certificates and `bind`, on a CERTS cell and TLS leaf recorded from a live relay |
+| `anon_ntor_proofs` | 312 | ntor against values from `ntor_ref.py` in the Tor tree (tor-0.4.9.17), relay cell crypto, SHA-1 and SHA-256, authority certificates, a recorded live consensus, microdescriptors and their exit policy summaries, the path draw and /16 exclusion, the exit drawn for a port, the refusals remembered, the retry rule, the guard pick, the refresh rule, circuit build answers, SENDME windows, RELAY_BEGIN, the onion service parts, the SOCKS front of `net.anon` |
+| `anon_link_proofs` | 22 | VERSIONS, the Ed25519 certificates and `bind`, on a CERTS cell and TLS leaf recorded from a live relay |
 | `anon_tls12_proofs` | 34 | The TLS 1.2 fallback client against recorded handshakes |
-| `anon_onion_proofs` | 68 | The onion service client against a simulated network, and the choice of circuit by port, the wait and the one retry against exits of chosen policies |
-| `net_anon_proofs` | 2 | Malformed requests are answered |
+| `anon_onion_proofs` | 81 | The onion service client against a simulated network, and the choice of circuit by port, the wait and the one retry against exits of chosen policies |
+| `net_anon_proofs` | 35 | Malformed requests are answered |
 | `equix_proofs` | 28 | `nonos_equix`, the Equi-X solver behind the onion proof of work |
-| `nym_topology_proofs` | 25 | The route draw, the refresh rule and the exit address readers, on answers recorded from the Nym API |
-| `nym_reply_proofs` | 64 | WebSocket frames, fragments and reply reassembly, the SURB budget, each client share of the table of open mixnet sessions |
-| `aes_proofs` | 23 | `net.nym` AES and `nonos_aes` against FIPS 197 and SP 800-38A; `nonos_aes` CMAC against RFC 4493 |
-| `tls_proofs` | 129 | `nonos_tls` |
-| `capsule_socks5_proofs` | 136 | `net.socks5` |
+| `nym_topology_proofs` | 28 | The route draw, the refresh rule and the exit address readers, on answers recorded from the Nym API |
+| `nym_reply_proofs` | 114 | WebSocket frames, fragments and reply reassembly, the SURB budget, each client share of the table of open mixnet sessions |
+| `aes_proofs` | 24 | `net.nym` AES and `nonos_aes` against FIPS 197 and SP 800-38A; `nonos_aes` CMAC against RFC 4493 |
+| `tls_proofs` | 167 | `nonos_tls` |
+| `capsule_socks5_proofs` | 142 | `net.socks5` |
 | `route_proof_proofs` | 36 | `RouteReport`, `may_report` and the attest board |
 
-The counts come from the `nix flake check` results on this commit. The Sphinx header and payload construction, LIONESS, ChaCha20, BLAKE2b, AES-256-GCM-SIV and the gateway handshake of `net.nym` are in none of these crates. Known-answer tests for them, a runner that registers with a live gateway, and an oracle in which Nym sphinx-packet code unwraps packets built by the source of the capsule are in `userland/capsule_net_nym/tests/live_gateway` and `userland/capsule_net_nym/tests/nym_interop`. Both need the network or crates.io, are not part of `nix flake check`, and were not run for this release.
+The counts come from host `cargo test` runs on 2026-12-21; `anon_tls12_proofs` also ignores 1. The Sphinx header and payload construction, LIONESS, ChaCha20, BLAKE2b, AES-256-GCM-SIV and the gateway handshake of `net.nym` are in none of these crates. Known-answer tests for them, a runner that registers with a live gateway, and an oracle in which Nym sphinx-packet code unwraps packets built by the source of the capsule are in `userland/capsule_net_nym/tests/live_gateway` and `userland/capsule_net_nym/tests/nym_interop`. Both need the network or crates.io, are not part of `nix flake check`, and were not run for this release.
 
 ## See also
 

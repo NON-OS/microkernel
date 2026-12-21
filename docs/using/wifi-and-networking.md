@@ -13,7 +13,7 @@ You need a network card NONOS has a driver for, an image that carries that drive
 
 Realtek RTL8821CE Wi-Fi, for scanning, joining, DHCP, DNS and browser traffic: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 
-Everything else on this page is stated from the code, and the host tests of the Wi-Fi path pass on this commit.
+Everything else on this page is stated from the code, and the host tests of the Wi-Fi path passed on 2026-12-21 ([Wi-Fi images and tests](../drivers/wifi/overview/images.md#tests-on-2026-12-21)).
 
 ## Which networks can be joined
 
