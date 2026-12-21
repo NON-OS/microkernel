@@ -58,7 +58,9 @@ impl Terminal {
         leave(&mut self.rail_ptr, &c)
     }
 
-    fn pin_cwd(&mut self) -> EventOutcome {
+    /// The working directory onto the projects list: the rail's plus, and
+    /// the palette's Add Project for whoever is on the keyboard.
+    pub(super) fn pin_cwd(&mut self) -> EventOutcome {
         let path = Vec::from(self.cur_ref().cwd.as_bytes());
         if !self.prefs.push_project(&path) {
             return EventOutcome::Idle;

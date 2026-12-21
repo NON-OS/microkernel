@@ -45,6 +45,7 @@ pub fn assert_rows_keep_their_source(items: &[Entry]) {
         Action::Session(1),
         Action::Project(1),
         Action::NewSession,
+        Action::AddProject,
         Action::ToggleMonitor,
         Action::ChangeTheme,
         Action::WorldLook,
