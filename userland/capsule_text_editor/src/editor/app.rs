@@ -20,7 +20,6 @@
 //! `ws_event` and `ws_paint` modules.
 
 use alloc::string::String;
-use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
@@ -37,6 +36,9 @@ use super::screen::Screen;
 use super::settings::Pick;
 use super::state::State;
 use super::tree::FileTree;
+
+#[path = "app_new.rs"]
+mod new;
 
 pub struct Editor {
     pub(super) docs: Vec<State>,
@@ -89,54 +91,6 @@ pub struct Editor {
     /// The row the arrow keys hold in the open menu bar drop-down or panel.
     pub(super) kb_row: Option<usize>,
     pub(super) screen: Screen,
-}
-
-impl Editor {
-    pub fn new() -> Self {
-        Editor {
-            docs: vec![State::new()],
-            active: 0,
-            tree: FileTree::new(),
-            mru: Vec::new(),
-            sidebar_open: true,
-            chord_ctrl_k: false,
-            close_armed: None,
-            quit_armed: false,
-            owner_pid: 0,
-            last_w: 0,
-            last_h: 0,
-            menu: None,
-            mb_open: None,
-            mb_layout: Vec::new(),
-            rb_open: None,
-            rb_layout: Vec::new(),
-            menu_ptr: Pointer::new(),
-            rb_ptr: Pointer::new(),
-            st_ptr: Pointer::new(),
-            act_ctl: Controls::acting_on_press(),
-            ex_ctl: Controls::acting_on_press(),
-            set_ctl: Controls::acting_on_press(),
-            home_ctl: Controls::acting_on_press(),
-            panel_ctl: Controls::acting_on_press(),
-            entry: None,
-            panel: None,
-            kb_row: None,
-            screen: Screen::Editor,
-        }
-    }
-
-    /// Whether the formatting ribbon is on screen for the active document.
-    ///
-    /// One answer, used by the painter, the pane geometry and the hit test, so
-    /// a click can never land on a band that is not drawn.
-    pub(super) fn ribbon_shown(&self) -> bool {
-        self.docs.get(self.active).map(|d| d.mode == super::mode::Mode::Document).unwrap_or(false)
-    }
-
-    pub(super) fn doc(&mut self) -> &mut State {
-        let i = self.active.min(self.docs.len().saturating_sub(1));
-        &mut self.docs[i]
-    }
 }
 
 impl App for Editor {
