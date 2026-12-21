@@ -5,60 +5,70 @@ answers, and its capabilities and service.
 
 ## Log
 
-`bt-usb:` lines: `bonds last for this boot only (Decision 27)`, where
-bonds are kept, `started`, `no controller yet; looking each second`,
-`Realtek patch loaded: ROM 1, firmware 1975054488, 139 fragments` (or
-`Realtek controller runs its own firmware`), `controller up`, `connected`,
-`to pair, type the passkey Settings shows on the keyboard, then Enter`, `paired`, `bond kept`, `encrypted with the kept bond`, `HID ready: keyboard mouse`,
-`battery 1: 90%` (instances count from 1), `pairing waits on the user, in
-Settings`, `link lost` or `link ended:`
-with the reason, and `controller given back:` with the reason.
+`bt-usb:` lines ([`say.rs:23-29`](../src/run/say.rs#L23-L29 "say")):
+- `bonds last for this boot only (Decision 27)` and where bonds are kept
+  ([`bonds.rs:46-49`](../src/run/bonds.rs#L46-L49 "say"));
+- `started, looking for a controller` and `no controller yet; looking each second`
+  ([`drive.rs:33-38`](../src/run/drive.rs#L33-L38 "say"));
+- `Realtek patch loaded: ROM`, firmware version and fragment count, or
+  `Realtek controller runs its own firmware` ([`mod.rs:21-36`](../src/vendor/realtek/mod.rs#L21-L36 "Running"));
+- `controller up` ([`controller.rs:66`](../src/run/controller.rs#L66 "controller")), `connected`
+  ([`links.rs:65`](../src/run/links.rs#L65 "connected"));
+- `to pair, type the passkey Settings shows on the keyboard, then Enter` ([`env.rs:49`](../src/run/env.rs#L49 "pair")),
+  `pairing waits on the user, in Settings` ([`env_desk.rs:38`](../src/run/env_desk.rs#L38 "pairing"));
+- `paired` ([`paired.rs:29`](../src/link/paired.rs#L29 "paired")), `bond kept` ([`env.rs:65`](../src/run/env.rs#L65 "bond")),
+  `encrypted with the kept bond` ([`again.rs:46`](../src/link/again.rs#L46 "encrypted"));
+- `HID ready:` with what the device is ([`att.rs:60`](../src/link/att.rs#L60 "HID")), and `battery`, its instance and
+  percent ([`env.rs:52-54`](../src/run/env.rs#L52-L54 "battery"));
+- `link lost` or `link ended:` with the reason ([`ended.rs:41-43`](../src/run/ended.rs#L41-L43 "link")), and
+  `controller given back:` with the reason ([`drive.rs:48`](../src/run/drive.rs#L48 "controller")).
 
 ## NBTC v1
 
-the protocol of driver.bt_usb0, on port 4342 with replies on 4343. Its
+The protocol of driver.bt_usb0, on port 4342 with replies on 4343
+([Capsule.mk](../Capsule.mk#L16-L17 "CAPSULE_SERVICE_ENDPOINT")). Its
 numbers, header and payload layouts are `nonos_bt_proto`
-(`userland/bt_proto`), which Settings reads too. The
+(`userland/bt_proto`, [Cargo.toml](../Cargo.toml#L34 "nonos_bt_proto")), which Settings reads too. The
 frame is that of NNET: a 20-byte header (`magic_le32` "NBTC", `version_le16` 1,
 `op_le16`, `flags_le16`, `0_le16`, `request_id_le32`, `len_le32`), then the
 payload; a reply carries the same header, a signed status word and its
-payload, both counted in `len`. Status: 0, or -2 no such bond, -5 the
+payload ([`header.rs:17-29`](../../bt_proto/src/header.rs#L17-L29 "header")). Status: 0, or -2 no such bond, -5 the
 store refused, -13 refused to this caller, -16 busy (ask again), -22
-malformed.
+malformed ([`ops.rs:40-45`](../../bt_proto/src/ops.rs#L40-L45 "E_OK")).
 
 | Op | Name | Who | Request | Reply |
 |---|---|---|---|---|
-| 1 | HEALTH | Settings, shell | none | version (2), controller up (1) |
-| 2 | LINK | Settings, shell | none | state, flags, bond place (0xFF none) |
-| 3 | BATTERY | Settings, shell | none | count, then place, instance, percent each |
-| 4 | BONDS | Settings | none | count, then identity type, address (6), authenticated, linked each |
-| 5 | FORGET | Settings | identity type, address (6) | none; its link ends |
-| 6 | PAIR | Settings | none | none; one device may pair for 60 s |
-| 7 | PASSKEY | Settings | none | kind (0 none, 1 show, 2 enter, 3 confirm), digits (4) |
-| 8 | ANSWER | Settings | kind, digits (4) | none |
-| 9 | SCAN | Settings | 1 on, 0 off | none |
+| 1 | HEALTH | Settings, shell | none | version (2 octets), controller up (1) ([`ops.rs:21-22`](../../bt_proto/src/ops.rs#L21-L22 "Version"), [`look.rs:27-30`](../src/nbtc/look.rs#L27-L30 "health")) |
+| 2 | LINK | Settings, shell | none | state, flags, bond place (0xFF none) ([`ops.rs:24`](../../bt_proto/src/ops.rs#L24 "OP_LINK"), [`look.rs:33-35`](../src/nbtc/look.rs#L33-L35 "LINK")) |
+| 3 | BATTERY | Settings, shell | none | count, then place, instance, percent each ([`ops.rs:26`](../../bt_proto/src/ops.rs#L26 "OP_BATTERY"), [`list.rs:26`](../../bt_proto/src/list.rs#L26 "LEVEL_LEN")) |
+| 4 | BONDS | Settings | none | count, then identity type, address (6), authenticated, linked each ([`ops.rs:28`](../../bt_proto/src/ops.rs#L28 "OP_BONDS"), [`list.rs:25`](../../bt_proto/src/list.rs#L25 "BOND_LEN")) |
+| 5 | FORGET | Settings | identity type, address (6) | none; its link ends ([`ops.rs:29-30`](../../bt_proto/src/ops.rs#L29-L30 "Forget")) |
+| 6 | PAIR | Settings | none | none; one device may pair for 60 s ([`ops.rs:31-32`](../../bt_proto/src/ops.rs#L31-L32 "PAIR_MS"), [`ops.rs:48`](../../bt_proto/src/ops.rs#L48 "PAIR_MS")) |
+| 7 | PASSKEY | Settings | none | kind (0 none, 1 show, 2 enter, 3 confirm), digits (4) ([`ops.rs:59-62`](../../bt_proto/src/ops.rs#L59-L62 "PART_NONE"), [`user.rs:27-31`](../src/nbtc/user.rs#L27-L31 "PASSKEY")) |
+| 8 | ANSWER | Settings | kind, digits (4) | none ([`ops.rs:36`](../../bt_proto/src/ops.rs#L36 "OP_ANSWER")) |
+| 9 | SCAN | Settings | 1 on, 0 off | none ([`ops.rs:38`](../../bt_proto/src/ops.rs#L38 "OP_SCAN")) |
 
 The state of LINK: 0 no controller, 1 idle, 2 scanning, 3 connecting, 4
-securing, 5 ready. Its flags, bits 0 to 5: keyboard, mouse, keys post,
-scanning on, pairing window open, pairing waiting on the user. A place is
-the index of a bond in the list of BONDS. ANSWER answers what PASSKEY says is
+securing, 5 ready ([`ops.rs:51-56`](../../bt_proto/src/ops.rs#L51-L56 "NO_CONTROLLER")). Its flags, bits 0 to 5: keyboard, mouse, keys post,
+scanning on, pairing window open, pairing waiting on the user ([`look.rs:51-59`](../../bt_proto/src/look.rs#L51-L59 "KEYBOARD")). A place is
+the index of a bond in the list of BONDS ([`look.rs:41-42`](../../bt_proto/src/look.rs#L41-L42 "LINK")). ANSWER answers what PASSKEY says is
 asked: ENTER with the digits typed, CONFIRM with 1 for the same and 0
-for not, NONE to decline; a passkey shown needs no answer.
+for not, NONE to decline; a passkey shown needs no answer ([`user.rs:34-35`](../src/nbtc/user.rs#L34-L35 "ANSWER")).
 
 The kernel holds driver.bt_usb0 to Settings (`app.settings`, `.1`, `.2`)
-and `desktop_shell`; the capsule checks each op again, by the sender
-pid against the pid holding each name now, and refuses by default. No
-reply carries a key. Identity addresses go to Settings only: the shell
-sees places in the bond list, never addresses.
+and `desktop_shell` ([`held_table.rs:31`](../../../src/services/registry/held_table.rs#L31 "BLUETOOTH_PANELS"),
+[`src/services/registry/held_lists.rs:86-87`](../../../src/services/registry/held_lists.rs#L86-L87 "BLUETOOTH_PANELS")); the capsule checks each op again, by the sender
+pid against the pid holding each name now, and refuses by default ([`who.rs:17-21`](../src/nbtc/who.rs#L17-L21 "Who"),
+[`who.rs:50-57`](../src/nbtc/who.rs#L50-L57 "may")). No reply carries a key. Identity addresses go to Settings only: the shell
+sees the link state and battery levels, never addresses ([`who.rs:20-21`](../src/nbtc/who.rs#L20-L21 "Settings")).
 
 ## Contract
 
 Caps `0x10208038` (IPC, Memory, Crypto, DeviceEnum, InputSource,
-Keyring), and Debug
-(`0x100`) optional for its log. Crypto is for
+Keyring), and Debug (`0x100`) optional for its log ([Capsule.mk](../Capsule.mk#L18-L19 "IPC"),
+[Capsule.mk](../Capsule.mk#L30-L31 "Debug")). Crypto is for
 CryptoHash; pairing draws its key pair and nonces with CryptoRandom, which
-every capsule may call, and the capsule stops if a draw fails. Keyring is for its
-bonds and its own IRK. Service `driver.bt_usb0` on
-port 4342, reply port 4343 (`endpoint.4294967368`), from the reserved range;
-it answers NBTC v1 (above).
-Proofs: `userland/bt_usb_proofs`.
+every capsule may call, and the capsule stops if a draw fails ([Capsule.mk](../Capsule.mk#L20-L22 "Crypto")). Keyring is for its
+bonds and its own IRK ([Capsule.mk](../Capsule.mk#L24 "Keyring")). Service `driver.bt_usb0` on
+port 4342, reply port 4343 (`endpoint.4294967368`) ([Capsule.mk](../Capsule.mk#L16-L17 "CAPSULE_SERVICE_ENDPOINT")); it answers NBTC v1 (above).
+Proofs: `userland/bt_usb_proofs` ([Cargo.toml](../../bt_usb_proofs/Cargo.toml#L9 "bt_usb_proofs")).
