@@ -21,8 +21,8 @@ LCX="$(cd "$1" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-# binutils on x86_64 reads only x86 objects: LLVM renames the symbols of another machine.
-SUFFIX=""; [ "${3:-x86_64}" = x86_64 ] || { SUFFIX="-$3"; export NM="${NM:-llvm-nm}" OBJCOPY="${OBJCOPY:-llvm-objcopy}"; }
+# binutils on x86_64 reads only x86 objects, and Nix names it in NM and OBJCOPY: LLVM takes another machine.
+SUFFIX=""; [ "${3:-x86_64}" = x86_64 ] || { SUFFIX="-$3"; export NM=llvm-nm OBJCOPY=llvm-objcopy; }
 CXX="${TEST_CXX:-$ROOT/target/nonos_libcxx$SUFFIX/nonos-c++}"
 CC="${TEST_CC:-$ROOT/target/nonos_musl$SUFFIX/nonos-cc}"
 OBJ="$OUT/obj"; rm -rf "$OBJ" "$OUT/libcxx-test"; mkdir -p "$OBJ"
