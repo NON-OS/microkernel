@@ -89,7 +89,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 - On a DSP-only Intel laptop or an AMD ACP machine, Settings' Sound page and the player name the reason instead of staying silent.
 - An `[HDA] intel pci: tcsel=` line means firmware left TCSEL or no-snoop set; the broker does not let the driver change them (see Explicit non-goals).
 - The bring-up tone is heard, and PCM from the audio server plays without `[HDA] underrun` marks.
-- On a laptop whose firmware leaves the interrupt line at 0xFF, the controller is still found; the driver asks for MSI-X, then polls, and still plays.
+- On a laptop whose firmware leaves the interrupt line at 0xFF, the controller is still found; the driver asks for MSI-X, then MSI, then polls, and still plays.
 
 ## Verification
 

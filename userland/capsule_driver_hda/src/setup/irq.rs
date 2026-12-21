@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Binding the controller's interrupt: MSI-X asked for first, the legacy
-//! line after, and none when neither is given.
+//! Binding the controller's interrupt: MSI-X asked for first, then MSI,
+//! then the legacy line when firmware routed one, and none when all are
+//! refused.
 
 use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 

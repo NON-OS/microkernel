@@ -14,7 +14,7 @@ audio.server (the only sender the kernel admits)
     v
 driver.hda0 -- BAR0 MMIO, CORB/RIRB + BDL + PCM DMA --> HDA controller
     |
-    `-- INTx, else one MSI-X vector, else polled
+    `-- one MSI-X vector, else MSI, else INTx, else polled
 ```
 
 ## Parts
