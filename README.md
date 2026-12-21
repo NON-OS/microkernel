@@ -34,7 +34,7 @@ On hardware the person owns. A capability microkernel in Rust, post-quantum sign
 | Enrolment of 170 capsules into slot-bound trees, 4 cores | **0.11 s**, was 101 s | [Formal and proofs](docs/release/0.9.4-what-is-new/formal-and-proofs.md) |
 | Lean 4 theorems in `verification/lean`, in the proof corpus root, no `sorry` | **1,586** | [Formal, F-2](docs/release/0.9.4/formal.md) |
 | Kani harnesses in `userland`, each a bounded model check | **120** | [Formal](docs/release/0.9.4/formal.md) |
-| Runnable proof crates under `userland`, each its own cargo test suite | **268** | [`tools/nix/checks.nix`](tools/nix/checks.nix) |
+| Runnable proof crates under `userland`, each its own cargo test suite | **272** | [`tools/nix/checks.nix`](tools/nix/checks.nix) |
 | Tide decode against llama.cpp, four x86 classes, KVM guest | **1.12x to 1.55x** | [Measured](docs/userland/tide/measured.md) |
 
 ## The system
