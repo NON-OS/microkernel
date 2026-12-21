@@ -23,6 +23,11 @@ use crate::refused::Refused;
 
 const NOTHING: &str = "Nothing was enrolled.";
 
+/// The sentence for an index that does not read as a listing of the app,
+/// signed by the key it names.
+pub const UNLISTED: &str =
+    "The listing does not read, or is not signed by the key it names. Nothing was enrolled.";
+
 /// A plain sentence for `r`, for the Marketplace window.
 pub fn sentence(r: &Refused) -> String {
     let what = match r {

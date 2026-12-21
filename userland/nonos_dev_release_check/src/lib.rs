@@ -38,4 +38,4 @@ pub use listed::{listed, Listed};
 pub use publish::{publish_manifest, publishable, Out, Publishable};
 pub use refused::Refused;
 pub use release::{caps_of, Release, ANCHOR_RECEIPT, ANCHOR_ROOT};
-pub use say::sentence;
+pub use say::{sentence, UNLISTED};
