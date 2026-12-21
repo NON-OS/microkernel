@@ -25,9 +25,9 @@ same `D` (the same coefficients and `z`), FRI could not tell them apart.
 That needs a collision in keccak256, the hash of the transcript, and is the same
 assumption the single-transcript construction makes.
 
-In Lean: `context_bound` proves that two different contexts whose STARK
+In Lean: [`context_bound`](../../formal/Formal/Stark/Transcript.lean#L102 "context_bound") proves that two different contexts whose STARK
 transcripts reach one state, the state that fixes the coefficients, `z` and
-the DEEP codeword, give a keccak256 collision; `fri_root_bound` proves the
+the DEEP codeword, give a keccak256 collision; [`fri_root_bound`](../../formal/Formal/Stark/Transcript.lean#L140 "fri_root_bound") proves the
 same of two FRI runs with different first roots. `verify_ext` absorbs the
 context only when it is non-empty, so the transcript of the empty context is one
 step shorter; the theorem covers that case too, because the step after the
@@ -37,7 +37,8 @@ give one 8-byte challenge by chance, which is the event part (b) counts.
 ## (b) The soundness error with independent query sets
 
 There are two query sets: `n_q` FRI positions from the FRI transcript and
-`n_q` DEEP positions from the STARK transcript (`n_q = N_QUERIES = 32`). A
+`n_q` DEEP positions from the STARK transcript (`n_q = N_QUERIES = 32`,
+[`N_QUERIES`](../../stark-attest/crates/stark-core/src/attest_params.rs#L41 "N_QUERIES")). A
 false statement survives only if `D` is either far from low degree, which
 FRI must miss at all its positions, or close to a low-degree function other
 than the true DEEP quotient, which the DEEP checks must miss at all theirs.
@@ -46,21 +47,25 @@ the commit-phase terms. It is not the error of `2 n_q` queries, because
 the two sets test different failures. Each set gives `n_q` times its
 per-query bits, and no more.
 
-Positions are drawn with replacement (`challenge_index` masks a squeezed
+Positions are drawn with replacement
+([`challenge_index`](../../stark-attest/crates/stark-core/src/transcript.rs#L68-L69 "challenge_index") masks a squeezed
 word to the power-of-two domain), so a set can repeat a position. The bound
 above counts draws, not distinct positions, and needs no correction.
 
 The per-query bits depend on the decoding regime. `bench/soundness.json`
-records 29.2 provable bits under unique decoding (the DEEP set) and 128
-conjectured; the
+records 29.2 provable bits under unique decoding (the DEEP set,
+[`unique_decoding`](../../stark-attest/bench/soundness.json#L6 "unique_decoding")) and 128
+conjectured ([`list_decoding`](../../stark-attest/bench/soundness.json#L8 "list_decoding")); the
 Johnson bound and the commit-phase caps for other parameters are in
-`examples/soundness_table.rs`. The provable figure is an open release risk
+[`examples/soundness_table.rs`](../../stark-attest/crates/stark-core/examples/soundness_table.rs#L46 "main"). The provable figure is an open release risk
 (SC-7 in `docs/release/0.9.4/security.md`).
 
 ## (c) The proof-of-work grinding bound
 
 Before the FRI positions are drawn, the prover must find a nonce that gives
-the FRI transcript `GRIND_BITS = 16` leading zero bits (`Transcript::grind`),
+the FRI transcript `GRIND_BITS = 16` leading zero bits
+([`GRIND_BITS`](../../stark-attest/crates/stark-core/src/attest_params.rs#L45 "GRIND_BITS"),
+[`Transcript::grind`](../../stark-attest/crates/stark-core/src/transcript.rs#L98-L100 "grind")),
 mixed in before the first position is squeezed. A prover who retries the
 FRI transcript to find favourable positions pays about `2^16` hashes per
 attempt, so the query error of FRI gains 16 bits against an attacker bounded by
@@ -71,8 +76,8 @@ new DEEP positions only by changing what the STARK transcript absorbed
 before them: the trace, its composition, or `D`. Each attempt costs a fresh
 commitment to a new trace, not one hash. With `2^k` such attempts the DEEP
 the error of set grows by `k` bits. `bench/soundness.json`, which
-`examples/kernel_soundness.rs` writes, gives each set separately with grinding on
+[`examples/kernel_soundness.rs`](../../stark-attest/crates/stark-core/examples/kernel_soundness.rs#L24 "kernel_soundness") writes, gives each set separately with grinding on
 the FRI set only, and the figure of the profile as those of the weaker set: 29.2
 provable bits under unique decoding and 56.9 under Johnson, both held by
-the DEEP set. An earlier record added grinding to both sets as one total
-and gave 45.2.
+the DEEP set ([`johnson`](../../stark-attest/bench/soundness.json#L7 "johnson")). An earlier record added grinding to both sets as one total
+and gave 45.2 ([`correction`](../../stark-attest/bench/soundness.json#L11 "correction")).

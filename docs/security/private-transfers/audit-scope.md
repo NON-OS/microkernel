@@ -7,14 +7,14 @@ pool covers, what it relies on, and how to run every check.
 
 | File | Lines | What it holds |
 |---|---:|---|
-| `nox/vyper/src/NoxShieldPool.vy` | 115 | construction, `settle`, `claim` |
-| `nox/vyper/src/shield_record.vy` | 86 | the packed record layout and its checks |
-| `nox/vyper/src/shield_statement.vy` | 59 | the 66 public words |
-| `nox/vyper/src/shield_ring.vy` | 50 | the root ring and its window |
-| `nox/vyper/src/shield_spend.vy` | 18 | nullifiers |
-| `nox/vyper/src/shield_payout.vy` | 47 | bounded payouts and credits |
+| [`nox/vyper/src/NoxShieldPool.vy`](../../../nox/vyper/src/NoxShieldPool.vy#L59 "settle") | 144 | construction, `settle`, `claim` |
+| [`nox/vyper/src/shield_record.vy`](../../../nox/vyper/src/shield_record.vy#L19 "RECORD") | 82 | the packed record layout and its checks |
+| [`nox/vyper/src/shield_statement.vy`](../../../nox/vyper/src/shield_statement.vy#L26 "words") | 59 | the 66 public words |
+| [`nox/vyper/src/shield_ring.vy`](../../../nox/vyper/src/shield_ring.vy#L18 "RING") | 56 | the root ring and its window |
+| [`nox/vyper/src/shield_spend.vy`](../../../nox/vyper/src/shield_spend.vy#L16 "spend") | 18 | nullifiers |
+| [`nox/vyper/src/shield_payout.vy`](../../../nox/vyper/src/shield_payout.vy#L19 "pay") | 47 | bounded payouts and credits |
 
-Compiled with Vyper 0.4.3 as pinned in `nox/vyper/compiler.lock`.
+Compiled with Vyper 0.4.3 as pinned in [`nox/vyper/compiler.lock`](../../../nox/vyper/compiler.lock#L3 "vyper").
 
 ## Relied on, audited elsewhere
 

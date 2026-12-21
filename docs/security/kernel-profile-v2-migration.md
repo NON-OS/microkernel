@@ -33,17 +33,20 @@ In the NON-OS/STARKs repository, where these changes are made:
 
 In this repository, once STARKs carries v2:
 
-- the pin of `nox_verify` in `Cargo.toml` and `Cargo.lock`;
-- the gates: `src/security/kernel_attest.rs`, `src/security/capsule_attest/`,
-  `src/process/foreign/seal/hist.rs`,
-  `nonos-bootloader/src/kernel_verify/self_attest.rs` and
-  `self_attest_check.rs`, `nonos-boot-measure/src/gate/membership.rs`;
-- enrolment and checking: `nonos-stark-enroll/src/stark/prove.rs`,
-  `nonos-proof-verify/src/check.rs`;
+- the pin of `nox_verify` in [`Cargo.toml:1610`](../../Cargo.toml#L1610 "nox_verify") and
+  [`Cargo.lock`](../../Cargo.lock#L469-L471 "nox_verify");
+- the gates: [`src/security/kernel_attest.rs`](../../src/security/kernel_attest.rs#L29 "nox_verify"),
+  [`src/security/capsule_attest/`](../../src/security/capsule_attest/format.rs#L22 "nox_verify"),
+  [`src/process/foreign/seal/hist.rs`](../../src/process/foreign/seal/hist.rs#L64 "nox_verify"),
+  [`nonos-bootloader/src/kernel_verify/self_attest.rs`](../../nonos-bootloader/src/kernel_verify/self_attest.rs#L18 "nox_verify") and
+  [`self_attest_check.rs`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L20 "attests_under"),
+  [`nonos-boot-measure/src/gate/membership.rs`](../../nonos-boot-measure/src/gate/membership.rs#L20 "nox_verify");
+- enrolment and checking: [`nonos-stark-enroll/src/stark/prove.rs`](../../nonos-stark-enroll/src/stark/prove.rs#L42 "nox_verify"),
+  [`nonos-proof-verify/src/check.rs`](../../nonos-proof-verify/src/check.rs#L21 "nox_verify");
 - the trust roots in `nonos-data/trust/policy/` (`kernel_attest_root.bin`,
   `bootloader_attest_root.bin` and their transcripts), resealed, and their
-  ledger `MANIFEST.sha256`;
-- the proof-ABI pins in `userland/nonos_proof_abi/src/trust/pins.rs` and the
+  ledger [`MANIFEST.sha256`](../../nonos-data/trust/MANIFEST.sha256#L810 "policy");
+- the proof-ABI pins in [`userland/nonos_proof_abi/src/trust/pins.rs`](../../userland/nonos_proof_abi/src/trust/pins.rs#L22 "nox_verify") and the
   tests that pin images and vectors (`userland/isolation_proofs`,
   `userland/proof_abi_proofs`).
 

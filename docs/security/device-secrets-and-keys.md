@@ -4,7 +4,7 @@ Where NONOS keeps secrets, what protects each one, what is lost at power off, an
 
 ## The short version
 
-- The keys that protect data across boots are derived from the [TPM](../overview/glossary-stark-proof.md#tpm) on demand and never stored. The same machine in the same boot state gets the same key; any other machine or boot state gets a different one.
+- The keys that protect data across boots are derived from the [TPM](../overview/glossary-stark-proof.md#tpm) on demand and never stored ([`derive`](../../src/security/tpm/machine_key/derive.rs#L43 "derive")). The same machine in the same boot state gets the same key; any other machine or boot state gets a different one ([`BOUND_PCRS`](../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS")).
 - Key records in the keyring live in RAM and are gone at reboot. The wallet sealed records are the exception, and they open only on this machine.
 - On an installed disk, the [data volume](../overview/glossary-claim-epoch.md#data-volume) is encrypted per sector. On a live boot it lives in RAM under a key made for that boot.
 - The capsule store on the NONOS disk, the [package store](../overview/glossary-linux-personality.md#package-store), is not encrypted. A file persisted there is readable by anyone who holds the disk, unless the [capsule](../overview/glossary-boot-root-record.md#capsule) that wrote it sealed it first.
