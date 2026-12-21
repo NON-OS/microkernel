@@ -38,9 +38,11 @@ import drive  # noqa: E402
 RELEASE = "vttest-20251205"
 XTERM = "xterm-414"
 # xterm prints its screen as plain text to the file, closed after each
-# print and ended with a form feed, so one print is one screen. c132 lets
-# vttest switch it to 132 columns, as the walk asks of every terminal.
-XTERM_RESOURCES = ("*c132: true", "*printerCommand: cat >> {out}/xterm-print.txt", "*printerAutoClose: true",
+# print and ended with a form feed, so one print is one screen, the whole
+# screen (printerExtent), not only the scrolling region a test has set.
+# c132 lets vttest switch it to 132 columns, as the walk asks of every
+# terminal.
+XTERM_RESOURCES = ("*c132: true", "*printerExtent: true", "*printerCommand: cat >> {out}/xterm-print.txt", "*printerAutoClose: true",
                    "*printerFormFeed: true", "*printAttributes: 0", "*printNewLine: true")
 
 

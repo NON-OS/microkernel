@@ -12,7 +12,7 @@ screen.
 from its upstream archive and refuses it unless its sha256 matches the pin
 ([`benchmarks/terminal-vttest/fetch_pins.sh:30`](fetch_pins.sh#L30 "vttest_sha")).
 `run.py` builds it, and builds `vt-session`
-([`benchmarks/terminal-vttest/run.py:81`](run.py#L81 "build")).
+([`benchmarks/terminal-vttest/run.py:83`](run.py#L83 "build")).
 
 `vt-session` is `nonos_vt`, the core every NONOS terminal tab is drawn
 with, as the terminal of a program under a pty: what the program writes is
@@ -44,9 +44,10 @@ screens over 10 tests on the host, the same bytes on two runs.
 
 `run.py --terminal xterm` makes the same walk in xterm 414, the terminal
 vttest was written against, built from its pinned release and run under
-Xvfb at 80 by 24, allowed to switch to 132 columns
-([`benchmarks/terminal-vttest/run.py:43`](run.py#L43 "XTERM_RESOURCES"),
-[`benchmarks/terminal-vttest/run.py:60`](run.py#L60 "xterm_walk")).
+Xvfb at 80 by 24, allowed to switch to 132 columns, printing the whole
+screen rather than only a scrolling region a test has set
+([`benchmarks/terminal-vttest/run.py:45`](run.py#L45 "XTERM_RESOURCES"),
+[`benchmarks/terminal-vttest/run.py:62`](run.py#L62 "xterm_walk")).
 What vttest writes goes to xterm, and only xterm answers it; `nonos_vt`
 reads the screen alongside only to choose the next key, so both terminals
 get the same keys
@@ -59,9 +60,10 @@ print never came is left out rather than filled from the next
 how many are the same characters in the same cells, and names each that
 differs
 ([`benchmarks/terminal-vttest/compare.py:51`](compare.py#L51 "compare")).
-On 2026-12-21, on the host: 98 screens reached by both, 70 equal, 28
-different, among them the identity the terminal reports (VT200 family for
-`nonos_vt`, VT400 for xterm) and the width of double-width lines.
+On 2026-12-21, on the host: 98 screens reached by both, 76 equal, 22
+different, among them the 132-column mode `nonos_vt` does not take, the
+identity each terminal reports (VT200 family for `nonos_vt`, VT400 for
+xterm), the width of double-width lines and DEC protected areas.
 
 ## Limits
 
