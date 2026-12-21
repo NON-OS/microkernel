@@ -28,6 +28,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
+nonos_policy_proto = { path = "../../policy_proto" }
 nonos_user_agent = { path = "../../nonos_user_agent" }
 
 [workspace]
@@ -46,6 +47,13 @@ bench = false
 [[bin]]
 name = "url_ping"
 path = "fuzz_targets/url_ping.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "shell_handed"
+path = "fuzz_targets/shell_handed.rs"
 test = false
 doc = false
 bench = false
