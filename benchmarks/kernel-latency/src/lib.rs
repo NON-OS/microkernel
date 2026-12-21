@@ -26,6 +26,7 @@ pub mod boot;
 mod clock;
 mod futex;
 mod gate;
+pub mod guest_oslat;
 mod pipe;
 mod raw;
 pub mod stats;
@@ -72,10 +73,9 @@ pub fn measure() -> Vec<Measured> {
     CASES.iter().map(|(what, case)| (*what, case(&clock), clock.source())).collect()
 }
 
-/// Every case, a line each, then the line the run script waits for.
+/// Every case, a line each.
 pub fn run() {
     for (what, r, source) in measure() {
         println!("{}", stats::line(what, r, source));
     }
-    println!("LINUX LATENCY DONE");
 }

@@ -24,8 +24,10 @@ is the kernel and nothing around it.
     python3 benchmarks/kernel-latency/run.py [--reps 5] [--only host,linux,nonos]
 
 Every log, the machine and versions, and summary.md go to
-target/kernel-latency/. Without /dev/kvm it stops, as latency.sh does: a
-figure under emulation says nothing about either kernel."""
+target/kernel-latency/. A run with a guest stops without /dev/kvm, as
+latency.sh does: a figure under emulation says nothing about either
+kernel. The host run needs no KVM. Each run also takes the probes of the
+O-K rows (oslat.py), so their table is in the same summary."""
 
 import argparse
 import os
@@ -41,6 +43,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, HERE)
 
 import initramfs  # noqa: E402
+import oslat  # noqa: E402
 from nonos_qemu import machine  # noqa: E402
 
 OUT = os.path.join(ROOT, "target", "kernel-latency")
@@ -82,19 +85,32 @@ def guest_program(facts):
 
 
 def host_runs(reps, logs):
-    prog = program(static=False)
+    prog, probes = program(static=False), oslat.build(OUT, static=False)
     for i in range(reps):
         path = os.path.join(OUT, f"host-{i}.log")
         with open(path, "w") as f:
             subprocess.run([prog], stdout=f, check=False)
+            oslat.run_probes(probes, f)
         logs.append(("Linux, host", path))
+
+
+def guest_probes(libs):
+    """linux_lat for the guest, static where the machine can link it so,
+    else as the host links it; the libraries it needs added to `libs`."""
+    try:
+        return oslat.build(OUT, static=True)
+    except subprocess.CalledProcessError:
+        probes = oslat.build(OUT, static=False)
+        libs.extend(p for p in initramfs.shared_libs(sh("ldd", probes)) if p not in libs)
+        return probes
 
 
 def linux_runs(reps, logs, facts):
     kernel, qemu = nix("nixpkgs#linuxPackages.kernel"), nix("nixpkgs#qemu")
     initrd = os.path.join(OUT, "init.cpio")
     prog, libs = guest_program(facts)
-    initramfs.build(prog, initrd, libs)
+    probes = guest_probes(libs)
+    initramfs.build(prog, initrd, libs, extra=[("oslat", probes)])
     facts["linux guest kernel"] = os.path.basename(kernel)
     facts["qemu"] = sh(os.path.join(qemu, "bin", "qemu-system-x86_64"), "--version").splitlines()[0]
     for i in range(reps):
@@ -137,7 +153,8 @@ def main():
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--only", default="host,linux,nonos")
     a = ap.parse_args()
-    if not os.access("/dev/kvm", os.R_OK | os.W_OK):
+    guests = {"linux", "nonos"} & set(a.only.split(","))
+    if guests and not os.access("/dev/kvm", os.R_OK | os.W_OK):
         sys.exit("run.py: no writable /dev/kvm; figures under emulation are not kept")
     os.makedirs(OUT, exist_ok=True)
     facts = {"commit": sh("git", "-C", ROOT, "rev-parse", "HEAD"),
@@ -153,6 +170,12 @@ def main():
         nonos_runs(a.reps, logs, facts)
     pairs = [f"{label}={path}" for label, path in logs]
     table = sh(program(static=False), "summarize", *pairs)
+    texts = []
+    for label, path in logs:
+        with open(path, errors="replace") as f:
+            texts.append((label, f.read()))
+    # sh() strips the last newline the summary printed; put it back.
+    table += "\n\n" + oslat.table(texts)
     head = "".join(f"- {k}: {v}\n" for k, v in facts.items())
     with open(os.path.join(OUT, "summary.md"), "w") as f:
         f.write(f"# CMP-KRN latency run\n\n{head}\n{table}\n")
