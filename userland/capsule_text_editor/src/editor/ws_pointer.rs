@@ -24,9 +24,11 @@ use super::app::Editor;
 use super::layout::{activity_w, ribbon_h, tabbar_h, titlebar_h};
 use super::menu_view::bounds;
 use super::sb_menu::{menu_hit, open_menu};
-use super::screen::Screen;
 use super::shell::pane_x;
 use super::strip::Spot;
+
+#[path = "ws_press.rs"]
+mod press;
 
 // The input router posts button codes as bit numbers: 1 = left, 2 = right.
 const BTN_RIGHT: u32 = 2;
@@ -116,36 +118,5 @@ impl Editor {
 
         let lit = act == Step::Repaint || explorer == Step::Repaint;
         lit.then_some(EventOutcome::Repaint)
-    }
-
-    // Apply a view-control click: 0 zoom out, 1 zoom in, 2 cycle the theme. The
-    // theme is process-wide, so it is not tied to the active document.
-    fn toolbar_action(&mut self, btn: usize) {
-        use super::layout::{MAX_SCALE, MIN_SCALE};
-        match btn {
-            0 => {
-                let doc = self.doc();
-                doc.font_scale = doc.font_scale.saturating_sub(1).max(MIN_SCALE);
-            }
-            1 => {
-                let doc = self.doc();
-                doc.font_scale = (doc.font_scale + 1).min(MAX_SCALE);
-            }
-            _ => super::theme::cycle(),
-        }
-    }
-
-    pub(super) fn activity_press(&mut self, target: Screen) -> EventOutcome {
-        if self.screen == target {
-            if target == Screen::Editor {
-                self.sidebar_open = !self.sidebar_open;
-                if self.sidebar_open {
-                    self.tree.reload(self.owner_pid);
-                }
-            }
-        } else {
-            self.screen = target;
-        }
-        EventOutcome::Repaint
     }
 }
