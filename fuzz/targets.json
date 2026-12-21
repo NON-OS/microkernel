@@ -329,6 +329,10 @@
       "target": "vt_url"
     },
     {
+      "crate": "userland/launch_proto",
+      "target": "launch_wire"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },
