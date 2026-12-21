@@ -20,7 +20,7 @@
 use super::fixture::{board, raw, reply, request, ID};
 use crate::nbtc::ops::{E_BUSY, E_INVAL, OP_HEALTH, OP_LINK};
 use crate::nbtc::who::Caller::Settings;
-use crate::nbtc::wire::{decode, REPLY_MAX};
+use crate::nbtc::wire::{decode, reply as encode, Request, HDR_LEN, REPLY_MAX};
 use crate::nbtc::{busy, Board};
 use nonos_bt_bond::{MemoryKeys, Store};
 
@@ -54,6 +54,18 @@ fn a_frame_too_short_for_a_header_is_refused_under_id_zero() {
     assert_eq!(&tx[12..16], &[0; 4]);
     assert_eq!(i32::from_le_bytes(tx[20..24].try_into().unwrap()), E_INVAL);
     assert_eq!(n, 24);
+    let good = request(OP_HEALTH, &[]);
+    for n in 0..HDR_LEN {
+        assert!(decode(&good[..n]).is_err(), "{n} octets read as a header");
+    }
+}
+
+#[test]
+fn a_reply_names_the_request_whole() {
+    let req = Request { op: OP_LINK, flags: 0x0105, request_id: ID };
+    let mut tx = [0u8; REPLY_MAX];
+    let n = encode(&mut tx, &req, 0, 0);
+    assert_eq!(decode(&tx[..n]).unwrap().0, req, "op, flags and id come back");
 }
 
 #[test]
