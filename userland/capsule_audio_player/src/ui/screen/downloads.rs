@@ -23,13 +23,11 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::theme::derive::with_alpha;
-use nonos_toolkit::theme::{roles, Translucent};
-use nonos_toolkit::widgets::{draw, text, Card, Kind, Progress, SectionHeader, State as Look};
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{text, Card, Kind, SectionHeader};
 
-use crate::fetch::list::{Act, Row, State};
-use crate::fetch::row_text::{label, permille, status};
-use crate::ui::drawn::{glow, labelled};
+use crate::fetch::list::{Row, State};
+use crate::ui::drawn::labelled;
 use crate::ui::fmt::count;
 use crate::ui::geometry::{page_head, Rect};
 use crate::ui::hover::Lit;
@@ -37,7 +35,11 @@ use crate::ui::icon::{Glyph, Icons};
 use crate::ui::metrics::{line_h, metrics, px};
 use crate::ui::target::Target;
 
-use super::downloads_geom::{buttons, clear_rect, empty_rect, row_rect, visible, CLEAR};
+use super::downloads_geom::{clear_rect, empty_rect, row_rect, visible, CLEAR};
+
+#[path = "downloads_row.rs"]
+mod row;
+use row::{badge, one};
 
 /// Whether the page offers Clear finished.
 pub fn any_finished(rows: &[Row]) -> bool {
@@ -47,7 +49,9 @@ pub fn any_finished(rows: &[Row]) -> bool {
 pub fn paint(fb: &mut PaintBuffer, icons: &Icons, r: Rect, rows: &[Row], scroll: usize, lit: &Lit) {
     let running = rows.iter().filter(|r| matches!(r.state, State::Running | State::Queued)).count();
     let sub = if rows.is_empty() {
-        alloc::string::String::from("MP3 links you paste into Search download here, over the network you chose.")
+        alloc::string::String::from(
+            "MP3 links you paste into Search download here, over the network you chose.",
+        )
     } else if running > 0 {
         count(running, "download in progress", "downloads in progress")
     } else {
@@ -65,59 +69,6 @@ pub fn paint(fb: &mut PaintBuffer, icons: &Icons, r: Rect, rows: &[Row], scroll:
     for slot in 0..visible(r) {
         let Some(row) = rows.get(scroll + slot) else { break };
         one(fb, icons, row_rect(r, slot), row, |k| lit.of(Target::Fetch(scroll + slot, k)));
-    }
-}
-
-/// The badge `b`, its corners `rad`, holding `glyph` at `size` on a wash of
-/// `tint`.
-fn badge(
-    fb: &mut PaintBuffer,
-    icons: &Icons,
-    b: Rect,
-    (glyph, size, rad): (Glyph, i32, u32),
-    tint: u32,
-) {
-    draw::round(fb, b.tk(), rad, Translucent::new(with_alpha(tint, 0x22)));
-    icons.centred(fb, b, size, glyph, tint);
-}
-
-fn one(fb: &mut PaintBuffer, icons: &Icons, rr: Rect, row: &Row, look: impl Fn(usize) -> Look) {
-    let (t, m) = (roles(), metrics());
-    let (s4, item) = (m.s4, m.item);
-    Card::new().draw(fb, rr.tk());
-    let (glyph, tint) = match row.state {
-        State::Done(_) => (Glyph::Check, t.ok),
-        State::Failed { resumable: false, .. } => (Glyph::Close, t.danger),
-        _ => (Glyph::Download, t.accent),
-    };
-    let b = Rect::new(rr.x + s4, rr.cy() - px(22), px(44), px(44));
-    badge(fb, icons, b, (glyph, px(22), px(12) as u32), tint.argb());
-
-    let labels: Vec<&str> = row.acts().iter().map(|&a| label(a)).collect();
-    let left_of_buttons = buttons(rr, &labels).last().map_or(rr.right() - s4, |(_, b)| b.x - s4);
-    let tx = b.right() + s4;
-    let tw = (left_of_buttons - tx).max(0) as u32;
-    let top = rr.y + s4;
-    text::left(fb, tx as u32, top, &text::truncate(&row.name, tw, item), t.text, item);
-    let said = status(row);
-    let ink = match row.state {
-        State::Failed { .. } => t.danger,
-        State::Done(_) => t.ok,
-        _ => t.text_2,
-    };
-    let line = text::truncate(&said, tw, m.secondary);
-    text::left(fb, tx as u32, top + line_h(item) + px(2), &line, ink, m.secondary);
-    if matches!(row.state, State::Running | State::Stopping) {
-        let bar = Rect::new(tx, rr.bottom() - s4 - px(6), tw as i32, px(8)).tk();
-        Progress::new(permille(row).unwrap_or(0), 1000).draw(fb, bar);
-    }
-    for (k, b) in buttons(rr, &labels) {
-        let lead = matches!(row.acts()[k], Act::Play | Act::Resume);
-        if lead {
-            glow(fb, b);
-        }
-        let kind = if lead { Kind::Primary } else { Kind::Secondary };
-        labelled(fb, icons, b, labels[k], None, kind, look(k));
     }
 }
 
