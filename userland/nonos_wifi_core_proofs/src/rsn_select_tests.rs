@@ -56,6 +56,9 @@ fn unsupported_ciphers_and_akms_are_refused() {
     assert_eq!(select(&tkip_group, false, JoinPolicy::ANY), Err(SelectError::UnsupportedCipher));
     let tkip_only = parse_rsne(&body(2, &[2], &[2], 0)).unwrap();
     assert_eq!(select(&tkip_only, false, JoinPolicy::ANY), Err(SelectError::UnsupportedCipher));
+    // A CCMP group cipher does not make a TKIP-only pairwise set joinable.
+    let tkip_pairwise = parse_rsne(&body(4, &[2], &[2], 0)).unwrap();
+    assert_eq!(select(&tkip_pairwise, false, JoinPolicy::ANY), Err(SelectError::UnsupportedCipher));
     let enterprise = parse_rsne(&body(4, &[4], &[1], 0)).unwrap();
     assert_eq!(select(&enterprise, false, JoinPolicy::ANY), Err(SelectError::UnsupportedAkm));
     let mfpr_without_mfpc = parse_rsne(&body(4, &[4], &[2], 0x0040)).unwrap();
