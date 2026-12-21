@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HCI over a UART: the H4 and H5 transports and the port they run on.
+
 pub mod h4;
 pub mod h5;
 mod port;

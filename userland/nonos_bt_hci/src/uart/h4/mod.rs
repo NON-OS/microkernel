@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! H4, HCI over a UART: each packet sent with its type byte, and packets
+//! read back whole from the byte stream.
+
 mod hci;
 pub mod kind;
 mod reader;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HCI over USB (H2): the interface and endpoints found in the
+//! descriptors, and commands, events and ACL data on their pipes.
+
 mod descriptor;
 mod endpoint;
 mod h2;

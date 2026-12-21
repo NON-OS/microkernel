@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HCI host: bringing a controller up, sending commands and waiting
+//! for their answers, scanning, connecting, encrypting, and keeping track
+//! of every link until it is lost.
+
 mod acl;
 mod address;
 mod alive;
