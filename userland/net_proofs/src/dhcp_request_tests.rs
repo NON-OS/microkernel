@@ -3,8 +3,10 @@
 //! The DISCOVER and REQUEST net.dhcp sends, against RFC 2131 and 2132: a
 //! BOOTREQUEST whose fixed region names nothing but the transaction and the
 //! hardware address, the options a client in each state must send and no
-//! option that names the machine.
+//! option that names the machine, and a buffer too small refused, whatever
+//! options the message carries.
 
+use crate::dhcp::build::BuildError;
 use crate::dhcp::constants::{HEADER_LEN, MAGIC_COOKIE};
 use crate::dhcp::{build_request, Message};
 
@@ -56,4 +58,25 @@ fn no_option_names_the_machine() {
             at += 2 + usize::from(m[at + 1]);
         }
     }
+}
+
+#[test]
+fn a_buffer_too_small_is_refused_with_both_options() {
+    let msg = Message::new_request(&MAC, 1);
+    let need = HEADER_LEN + 21;
+    for len in [0, HEADER_LEN, HEADER_LEN + 16, need - 1] {
+        let mut out = vec![0u8; len];
+        let r = build_request(&msg, 3, Some(OFFERED), Some(SERVER), &mut out);
+        assert_eq!(r, Err(BuildError::OutputTooSmall), "{len} bytes");
+    }
+    let mut out = vec![0u8; need];
+    assert_eq!(
+        build_request(&msg, 3, Some(OFFERED), Some(SERVER), &mut out),
+        Ok(need),
+        "exactly enough"
+    );
+    let mut short = vec![0u8; HEADER_LEN + 8];
+    assert_eq!(build_request(&msg, 1, None, None, &mut short), Err(BuildError::OutputTooSmall));
+    let mut fits = vec![0u8; HEADER_LEN + 9];
+    assert_eq!(build_request(&msg, 1, None, None, &mut fits), Ok(HEADER_LEN + 9));
 }
