@@ -95,6 +95,8 @@ mod dhcp_tests;
 #[cfg(test)]
 mod dns_answer_tests;
 #[cfg(test)]
+mod dns_query_tests;
+#[cfg(test)]
 mod dns_tests;
 #[cfg(test)]
 mod icmp_tests;
