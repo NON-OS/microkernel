@@ -1,0 +1,65 @@
+[
+ {
+  "name": "acpi-prepare-sleep-for-the-shell",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "5 | 15 | 20 => Allowed::Services(&[POWER]),",
+  "new": "5 | 15 | 20 => Allowed::Services(&[POWER, SHELL]),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-shell-ops-lose-the-shell",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "4 | 8 | 18 | 22 => Allowed::Services(&[SHELL]),",
+  "new": "4 | 8 | 18 | 22 => Allowed::Services(&[POWER]),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-unknown-op-for-anyone",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "_ => Allowed::Nobody,",
+  "new": "_ => Allowed::AnyAdmitted,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-sender-zero-admitted",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "Allowed::AnyAdmitted => sender != 0,",
+  "new": "Allowed::AnyAdmitted => true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-sender-zero-runs-a-service",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "Allowed::Services(names) => sender != 0 && names.iter().any(runs),",
+  "new": "Allowed::Services(names) => names.iter().any(runs),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-owner-zero-runs-a-service",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "owner(n).is_some_and(|p| p != 0 && group(p, &group_of) == me)",
+  "new": "owner(n).is_some_and(|p| group(p, &group_of) == me)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-group-zero-taken",
+  "file": "userland/capsule_acpi/src/server/policy.rs",
+  "old": "group_of(pid).filter(|g| *g != 0).unwrap_or(pid)",
+  "new": "group_of(pid).unwrap_or(pid)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
