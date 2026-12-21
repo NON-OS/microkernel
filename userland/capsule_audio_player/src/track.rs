@@ -20,18 +20,20 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::{stat, VfsStream};
-use nonos_libc::{mk_getpid, mk_time_millis};
+use nonos_libc::mk_getpid;
 
-use crate::decode::{self, Decoder};
+use crate::decode;
 use crate::library::Track;
-use crate::loading::{Load, Source, Step, BARS};
+use crate::loading::{Load, Source, BARS};
 use crate::model::TrackMeta;
-use crate::track_fmt::format_of;
 use crate::transport::Transport;
 use crate::waveform::{from_samples, Waveform};
 
 /// Time one tick may spend reading and decoding, so the window still paints
 /// and takes clicks between ticks.
+#[path = "track_step.rs"]
+mod step;
+
 const STEP_MS: i64 = 8;
 
 /// The file, a store round trip per chunk.
@@ -93,34 +95,4 @@ fn begin(
     let size = stat(pid, path).ok().map(|(size, _)| size);
     let stream = VfsStream::open(pid, path)?;
     Load::new(VfsSource(stream), size, decode::open)
-}
-
-impl Loading {
-    /// One tick's worth of the load. Once decoded through, the decoder goes
-    /// to the transport and the waveform comes back.
-    pub fn step(&mut self, transport: &mut Transport, meta: &mut TrackMeta) -> Loaded {
-        let until = mk_time_millis().saturating_add(STEP_MS);
-        match self.load.step(&mut || mk_time_millis() < until) {
-            Step::More => Loaded::More,
-            Step::Ready(dec, bars) => match finish(transport, meta, dec) {
-                Ok(()) => Loaded::Ready(Waveform { buckets: bars }),
-                Err(why) => Loaded::Failed(why),
-            },
-            Step::Failed(why) => Loaded::Failed(why),
-        }
-    }
-
-    /// What the bar says while the track loads.
-    pub fn progress(&self) -> Option<u32> {
-        self.load.percent_read()
-    }
-}
-
-fn finish(
-    transport: &mut Transport,
-    meta: &mut TrackMeta,
-    dec: Box<dyn Decoder>,
-) -> Result<(), &'static str> {
-    meta.format = format_of(&*dec);
-    transport.open(dec)
 }
