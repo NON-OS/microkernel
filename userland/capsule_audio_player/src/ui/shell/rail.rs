@@ -23,7 +23,7 @@ extern crate alloc;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::{draw, text, Row, Separator, State as Look};
+use nonos_toolkit::widgets::{draw, text};
 
 use crate::library::{Library, Queue};
 use crate::model::PlayerView;
@@ -35,12 +35,13 @@ use crate::ui::hover::Lit;
 use crate::ui::icon::{Glyph, Icons};
 use crate::ui::marks::{glyph_on, play_disc, slider};
 use crate::ui::metrics::{cap_h, hair, metrics, px};
-use crate::ui::target::{Key, Target, Target::Rail};
+use crate::ui::target::{Key, Target::Rail};
 
-use super::rail_geom::{
-    art_rect, body, head_rect, play_rect, qrow_h, queue_row, queue_visible, seek_rect, small_rects,
-    speaker_rect, vol_rect,
-};
+#[path = "rail_queue.rs"]
+mod queue;
+use queue::up_next;
+
+use super::rail_geom::{art_rect, body, play_rect, seek_rect, small_rects, speaker_rect, vol_rect};
 
 /// The line top that centres one line at `px` down `r`.
 fn mid(r: Rect, px: f32) -> i32 {
@@ -99,29 +100,5 @@ pub fn rail(
     let level = if view.muted { 0 } else { view.volume_q15.max(0) as u32 };
     slider(fb, vol, level, 32768, lit.of(Rail(Key::Volume)));
 
-    let qh = head_rect(r);
-    let secondary = m.secondary;
-    text::left(fb, bx, mid(qh, secondary), "Up next", ink, secondary);
-    Separator::new().draw(fb, Rect::new(b.x, qh.bottom() - hr, b.w, hr).tk());
-
-    let items = queue.items();
-    let shown = queue_visible(r).min(items.len());
-    for i in 0..shown {
-        let row = queue_row(r, i);
-        let Some(t) = lib.get(items[i]) else { continue };
-        let selected = t.title == view.title;
-        Row::new("").state(Look { selected, ..lit.of(Target::Queue(i)) }).draw(fb, row.tk());
-        let thumb = Rect::new(row.x + m.s2, row.cy() - px(16), px(32), px(32));
-        cover(fb, thumb, &t.title, px(7) as u32);
-        let tx = thumb.right() + m.s3;
-        let tw = (row.right() - m.s3 - tx).max(0) as u32;
-        let top = row.cy() - cap_h(secondary) - m.s1;
-        text::left(fb, tx as u32, top, &text::truncate(&t.title, tw, secondary), ink, secondary);
-        let artist = text::truncate(&t.artist, tw, m.label);
-        text::left(fb, tx as u32, row.cy() + m.s1, &artist, muted, m.label);
-    }
-    if shown == 0 {
-        let empty = Rect::new(b.x, queue_row(r, 0).y, b.w, qrow_h());
-        text::centre(fb, empty.tk(), mid(empty, m.item), "Queue is empty", th.muted, m.item);
-    }
+    up_next(fb, r, (lib, queue), &view.title, lit);
 }
