@@ -45,10 +45,9 @@ place, every chunk checked by the kernel against roots built into it.
    included, lies in a 64 KiB chunk with its own hash, and the root is
    BLAKE3 over the fixed sizes and those hashes
    ([format](0024-toolchains-in-a-verified-region-format.md)). The build
-   writes a record per bundle (name, root, sizes) into
-   `policy/toolchain_roots.bin`, and the kernel bakes the file as it bakes
-   the capsule policy root
-   ([`policy_root.rs:27`](../src/security/capsule_attest/policy_root.rs#L27 "baked_trust")).
+   writes a record per bundle (name, root, sizes) into a records file,
+   committed and published with the release, and the kernel keeps it; it
+   is outside the sealed trust set, so a new toolchain needs no reseal.
 3. **One narrow read.** A new call, `MkToolchainRead(bundle, offset, len)`,
    checks every chunk it touches and copies out only checked bytes, from a
    buffer no driver reaches. Only vfs and the installer may make it, by a
