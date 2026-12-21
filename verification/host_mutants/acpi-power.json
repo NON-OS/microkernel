@@ -1,0 +1,137 @@
+[
+ {
+  "name": "acpi-press-bounce-at-the-edge",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "now.saturating_sub(l) < DEBOUNCE_MS",
+  "new": "now.saturating_sub(l) <= DEBOUNCE_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-press-never-bounces",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "if last.is_some_and(|l| now.saturating_sub(l) < DEBOUNCE_MS) {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-press-guard-one-short",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "now.saturating_sub(t) >= BOOT_GUARD_MS",
+  "new": "now.saturating_sub(t) > BOOT_GUARD_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-press-off-before-pass",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "        _ => Press::BootGuard,\n    }",
+  "new": "        _ => Press::PowerOff,\n    }",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-restart-lifts-a-bounce",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "Press::BootGuard if restarted => Press::PowerOff,",
+  "new": "Press::BootGuard | Press::Bounce if restarted => Press::PowerOff,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-restart-ignored",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "Press::BootGuard if restarted => Press::PowerOff,",
+  "new": "Press::BootGuard if false => Press::PowerOff,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-critical-on-ac",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "discharging && (flag ||",
+  "new": "(flag ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-critical-above-low",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "if r <= l))",
+  "new": "if r <= l + 1))",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-flag-ignored",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "discharging && (flag ||",
+  "new": "discharging && (false ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-fixed-button-flag-inverted",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "& PWR_BUTTON == 0",
+  "new": "& PWR_BUTTON != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-fixed-button-short-fadt",
+  "file": "userland/capsule_acpi/src/power/off/rule.rs",
+  "old": "let Some(f) = fadt.get(FLAGS..FLAGS + 4) else { return false };",
+  "new": "let Some(f) = fadt.get(FLAGS..FLAGS + 4) else { return true };",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-rate-one-past",
+  "file": "userland/capsule_acpi/src/aei/rate.rs",
+  "old": "if self.count >= PER_SECOND {",
+  "new": "if self.count > PER_SECOND {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-rate-window-early",
+  "file": "userland/capsule_acpi/src/aei/rate.rs",
+  "old": ">= SECOND_MS || now_ms < self.window_ms",
+  "new": ">= SECOND_MS - 1 || now_ms < self.window_ms",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-rate-clock-back-held",
+  "file": "userland/capsule_acpi/src/aei/rate.rs",
+  "old": ">= SECOND_MS || now_ms < self.window_ms",
+  "new": ">= SECOND_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-rate-refusal-not-counted",
+  "file": "userland/capsule_acpi/src/aei/rate.rs",
+  "old": "self.refused += 1;",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
