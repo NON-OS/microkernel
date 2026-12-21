@@ -147,3 +147,10 @@ path = "fuzz_targets/wait_rules.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "ipc_rules"
+path = "fuzz_targets/ipc_rules.rs"
+test = false
+doc = false
+bench = false
