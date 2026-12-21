@@ -1,0 +1,12 @@
+--- a/include/stdlib.h
++++ b/include/stdlib.h
+@@ -149,6 +149,9 @@
+ #define WIFCONTINUED(s) ((s) == 0xffff)
+ void *reallocarray (void *, size_t, size_t);
+ void qsort_r (void *, size_t, size_t, int (*)(const void *, const void *, void *), void *);
++unsigned arc4random(void);
++void arc4random_buf(void *, size_t);
++unsigned arc4random_uniform(unsigned);
+ #endif
+ 
+ #ifdef _GNU_SOURCE

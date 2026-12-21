@@ -1,7 +1,7 @@
 # nonos_musl: the NONOS C library
 
-musl 1.2.6 with a native system-call layer and patches for time parsing and
-thread names.
+musl 1.2.6 with a native system-call layer and patches for time parsing,
+thread names and arc4random.
 C programs run as native NONOS processes: they hold capabilities and talk
 to the kernel and to the userland services directly, as Rust std and Go do.
 Nothing here runs under the Linux personality.
@@ -11,8 +11,10 @@ Nothing here runs under the Linux personality.
 - `build.sh [out-dir [arch]]` unpacks the pinned musl release (sha256
   checked; `fetch.sh` asks the musl release host, then the Alpine distfiles,
   and refuses any other bytes), removes the files in `remove.list`, copies `overlay/` over the
-  tree, applies `strptime.patch` and `thread-name.patch` (a thread name in
-  `struct pthread`), and builds `libc.a`, the crt objects and
+  tree, applies `strptime.patch`, `thread-name.patch` (a thread name in
+  `struct pthread`) and `arc4random.patch` (the declarations of
+  `arc4random`, `arc4random_buf` and `arc4random_uniform` in `stdlib.h`,
+  which `overlay/src/nonos/arc4random.c` answers from `getrandom`), and builds `libc.a`, the crt objects and
   the headers into a sysroot,
   plus `nonos-cc`, which compiles and links a static PIE whose only
   relocations are relative. `arch` is `x86_64` (the default) or `aarch64`.

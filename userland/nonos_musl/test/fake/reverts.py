@@ -34,9 +34,9 @@ from reverts_thread_sig import THREAD_SIG, THREAD_SIG_TSAN
 from reverts_exit import EXIT_REVERTS
 from reverts_sem import SEM_REVERTS
 from reverts_realpath import REALPATH_REVERTS
+from reverts_rand import RAND_REVERTS
 
-FD = "src/nonos/fd.c"
-FDH = "src/nonos/fd.h"
+FD, FDH = "src/nonos/fd.c", "src/nonos/fd.h"
 PIPE = "src/nonos/pipe.c"
 TIMER = "src/nonos/timer.c"
 SIG, SIGC = "src/nonos/sig.c", "src/nonos/sig_calls.h"
@@ -547,7 +547,7 @@ TSAN = {
 }
 REVERTS |= FUTEX2 | WAITV | EVENTFD | MAP_FIXED | MEMLOCK | OPATH | VECTORED | DOTDOT_REVERTS | THREAD_NAME | MODE_REVERTS | THREAD_SIG
 REVERTS |= STACK | STATX_FIXES | CRT_REVERTS | PROBE_ARGS | SPAWN_REVERTS | CPU_TIME | CHOWN_REVERTS | EXIT_REVERTS | SEM_REVERTS
-REVERTS |= REALPATH_REVERTS
+REVERTS |= REALPATH_REVERTS | RAND_REVERTS
 TSAN |= WAITV_TSAN | MAP_FIXED_TSAN | THREAD_SIG_TSAN
 
 
