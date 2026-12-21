@@ -33,10 +33,15 @@ plain_names() {
 		! archive "$f" || continue
 		elf "$f" || fail "$f is neither an ELF file nor an ar archive"
 		"$READELF" --elf-output-style=JSON -S "$f" > "$work/sections" || fail "cannot read the sections of $f"
-		grep -oE '"(Index|Offset|Size|Link)":[0-9]+|"Type":\{"Name":"SHT_[A-Za-z0-9_]+"' "$work/sections" |
+		# readelf names no SHT_AARCH64_ATTRIBUTES (0x70000003), which clang
+		# 21 writes on aarch64; that one Unknown type is a record there, and
+		# on no other arch, where the same number means something else.
+		local type='"SHT_[A-Za-z0-9_]+","Value":[0-9]+'
+		[ "$arch" != aarch64 ] || type='("SHT_[A-Za-z0-9_]+","Value":[0-9]+|"Unknown","Value":1879048195)'
+		grep -oE '"(Index|Offset|Size|Link)":[0-9]+|"Type":\{"Name":'"$type"'\}' "$work/sections" |
 			paste - - - - - > "$work/tables"
 		"$READELF" -h "$f" > "$work/table.header" || fail "cannot read $f"
-		awk -v bytes="$(wc -c < "$f")" -f "$PARTS/tables.awk" "$work/table.header" "$work/tables" > "$work/table.list" ||
+		awk -v bytes="$(wc -c < "$f")" -v arch="$arch" -f "$PARTS/tables.awk" "$work/table.header" "$work/tables" > "$work/table.list" ||
 			fail "cannot list the string tables of $f"
 		while read -r at size; do
 			[ "$at" != "?" ] || fail "$f holds section records the check cannot read"
