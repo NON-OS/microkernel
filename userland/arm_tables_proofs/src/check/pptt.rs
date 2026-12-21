@@ -16,7 +16,8 @@
 
 //! The PPTT parser: a table it reads passed the header check, its nodes and
 //! caches are in table order, every parent and next level names one the
-//! table holds, and no chain of either comes back round.
+//! table holds, no chain of either comes back round, and every cache field
+//! and node identity is the one at its offset.
 
 use crate::arch::aarch64::acpi::pptt::{pptt as parse, Pptt};
 
@@ -38,6 +39,23 @@ pub fn pptt(t: &[u8]) -> Option<Pptt> {
             assert!(steps <= nodes.len(), "a chain of parents that loops");
             at = p.nodes[i].parent;
         }
+    }
+    let raw = &t[..len as usize];
+    let u32_at = |at: usize| u32::from_le_bytes(raw[at..at + 4].try_into().unwrap());
+    for c in &p.caches {
+        let o = c.offset as usize;
+        let got = (c.size, c.sets, c.ways, c.line);
+        let line = u16::from_le_bytes([raw[o + 22], raw[o + 23]]);
+        assert_eq!(
+            got,
+            (u32_at(o + 12), u32_at(o + 16), raw[o + 20], line),
+            "a cache read from elsewhere"
+        );
+    }
+    for n in &p.nodes {
+        let o = n.offset as usize;
+        let id = (u32_at(o + 4) & 2 != 0).then(|| u32_at(o + 12));
+        assert_eq!((n.flags, n.acpi_id), (u32_at(o + 4), id), "a node read from elsewhere");
     }
     for c in &p.caches {
         let (mut at, mut steps) = (c.next_level, 0);
