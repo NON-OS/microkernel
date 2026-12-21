@@ -53,7 +53,7 @@ pub(crate) fn spawn_child(
             "[CAP-DENY] spawn: parent pid={caller} child={} missing caps {gap:#x}",
             slot.service
         );
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
         return Err(LoadError::BeyondParent);
     }
     super::empty::refused(&artifacts.elf, slot.service)?;

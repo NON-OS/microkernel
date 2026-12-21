@@ -57,12 +57,13 @@ pub(super) fn caller_satisfies_endpoint(endpoint: u64, target: &str) -> bool {
      * nothing more than EPERM, and this line is what shows which one.
      */
     let pid = crate::process::current_pid().unwrap_or(0);
-    crate::log::warn!(
+    let line = alloc::format!(
         "[CAP-DENY] pid={} ipc to {} needs caps {:#x}, holds {:#x}",
         pid,
         target,
         required,
         held
     );
+    crate::sys::serial::cap_deny(&line);
     false
 }

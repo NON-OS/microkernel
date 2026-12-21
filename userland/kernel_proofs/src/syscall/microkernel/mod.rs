@@ -19,6 +19,10 @@ mod call_refusal_tests;
 #[cfg(test)]
 mod cap_check_tests;
 #[cfg(test)]
+mod cap_deny_line_tests;
+#[cfg(test)]
+mod cap_deny_tail_tests;
+#[cfg(test)]
 #[path = "../../../../../src/syscall/microkernel/capability/errno_of.rs"]
 mod errno_of;
 #[cfg(test)]

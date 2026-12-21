@@ -74,7 +74,7 @@ pub(super) fn install_caps(
 pub(super) fn deny_lines(pid: u32, bits: u64) {
     for (_, name) in NAMED.iter().filter(|(bit, _)| bits & bit != 0) {
         let line = alloc::format!("[CAP-DENY] install: pid={pid} loses {name}");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
     }
 }
 

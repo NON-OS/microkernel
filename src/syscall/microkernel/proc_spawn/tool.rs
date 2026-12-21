@@ -49,7 +49,7 @@ pub(super) fn start(req: &ProcSpawnRequest, stdio: Routes) -> Result<i64, i64> {
     // A tool of a tree with a pack starts by name alone (C2).
     if refuses_tool_form(crate::process::tool_tree(caller)) {
         let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, a pack tree");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
         return Err(ERRNO_PERM);
     }
     let (ptr, len) = (req.manifest_ptr, req.manifest_len);
@@ -91,6 +91,6 @@ pub(super) fn start(_: &ProcSpawnRequest, _: Routes) -> Result<i64, i64> {
 pub(super) fn refused() -> i64 {
     let caller = crate::process::current_pid().unwrap_or(0);
     let line = alloc::format!("[CAP-DENY] proc spawn: pid={caller} tool form, not admitted yet");
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     ERRNO_PERM
 }

@@ -78,7 +78,9 @@ pub(super) fn spawn_image(
     crate::sys::bench::mark_named(b"capsule_preflight_ok", spec.name.as_bytes());
     // A tool start is chosen by service name, the peer rule by namespace.
     if !agrees(start.tool.as_ref(), preflighted.tree) {
-        crate::log::warn!("[CAP-DENY] tool start {}: the namespace names another tree", spec.name);
+        let line =
+            alloc::format!("[CAP-DENY] tool start {}: the namespace names another tree", spec.name);
+        crate::sys::serial::cap_deny(&line);
         return Err(SpawnError::ToolNamespace);
     }
     /*

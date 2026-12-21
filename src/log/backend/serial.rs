@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's warnings on the serial line, [CAP-DENY], [IPC-DENY] and the
-//! rest, which otherwise reach only the screen and the RAM log: on the
-//! attack suite's boot, whose report sets each refusal beside the kernel's
-//! own line for it, and on the images that show capsule output on serial
+//! The kernel's warnings on the serial line, [IPC-DENY] and the rest, which
+//! otherwise reach only the screen and the RAM log ([CAP-DENY] lines reach
+//! serial on every image, through sys::serial::cap_deny under a budget of
+//! its own from serial_budget.rs): on the attack suite's boot, whose report
+//! sets each refusal beside the kernel's own line for it, and on the images
+//! that show capsule output on serial
 //! (`capsule-serial-debug`, which no release loader carries: config.nix
 //! and checks.nix `profile-serial`). Each tag's echo is budgeted
 //! (serial_budget.rs); the RAM log keeps every line. Two lines are also

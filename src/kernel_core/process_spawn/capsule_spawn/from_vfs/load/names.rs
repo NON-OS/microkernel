@@ -33,7 +33,7 @@ use crate::security::local_build::tool_trees::is_tool_name;
 pub(super) fn check(service: &str, reply: &str, namespace: &str) -> Result<(), LoadError> {
     if is_tool_name(service) || is_tool_name(reply) {
         let line = alloc::format!("[CAP-DENY] names: child={service} holds a name of a tool tree");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
         return Err(LoadError::ReservedName);
     }
     let publisher = matches!(classify_tier(namespace), Tier::Publisher);

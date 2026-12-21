@@ -88,7 +88,7 @@ The timer reaches the scheduler through the `sched` shim, `interrupts` to `sched
 | smp to interrupts | 1 | [`src/smp/ap/bring_up_late.rs:41`](../../src/smp/ap/bring_up_late.rs#L41 "load_idt") |
 | bus to drivers | 7 | [`src/bus/pci/config.rs:24`](../../src/bus/pci/config.rs#L24 "read32_unchecked") |
 | drivers to memory | 21 | [`src/drivers/pci/types/bar.rs:17`](../../src/drivers/pci/types/bar.rs#L17 "PhysAddr") |
-| log to sys | 4 | [`src/log/backend/serial.rs:33`](../../src/log/backend/serial.rs#L33 "Line") |
+| log to sys | 4 | [`src/log/backend/serial.rs:35`](../../src/log/backend/serial.rs#L35 "Line") |
 | sys to arch | 53 | [`src/sys/io/ops.rs:19`](../../src/sys/io/ops.rs#L19 "port_io") |
 | time to arch | 3 | [`src/time/boot.rs:22`](../../src/time/boot.rs#L22 "read_time_counter") |
 

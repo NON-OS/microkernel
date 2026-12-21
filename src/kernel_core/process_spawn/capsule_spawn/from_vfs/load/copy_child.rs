@@ -91,7 +91,7 @@ pub(crate) fn spawn_copy_child(
 
 fn refused(caller: u32, r: copies::Refused) -> LoadError {
     let line = alloc::format!("[CAP-DENY] copy: parent pid={caller} refused: {}", r.reason());
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     match r {
         copies::Refused::MissingCap => LoadError::BeyondParent,
         // As every spawn bound refuses: EAGAIN, the caller may try again

@@ -40,6 +40,6 @@ pub(crate) fn holds(parent: Option<u32>) -> bool {
         "[CAP-DENY] tool start: parent pid={pid} holds {held:#x}, holder {kind:?}, \
          not LocalSign, ProcessSpawn and the Terminal holder"
     );
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     false
 }

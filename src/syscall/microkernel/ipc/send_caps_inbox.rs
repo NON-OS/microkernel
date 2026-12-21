@@ -32,11 +32,12 @@ pub(super) fn caller_satisfies_inbox(dest: u32) -> bool {
         return true;
     }
     let pid = crate::process::current_pid().unwrap_or(0);
-    crate::log::warn!(
+    let line = alloc::format!(
         "[CAP-DENY] pid={} ipc to pid {} fails a gate it serves, holds {:#x}",
         pid,
         dest,
         held
     );
+    crate::sys::serial::cap_deny(&line);
     false
 }

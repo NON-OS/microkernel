@@ -10641,6 +10641,7 @@
    ".cargo",
    "src/kernel_core/process_spawn/capsule_spawn/launch_trace",
    "src/kernel_core/surface_registry/input_ring/posted_at.rs",
+   "src/log/backend/serial_budget.rs",
    "src/security/admission_cache",
    "src/sys",
    "src/syscall/dispatch/router/admin",

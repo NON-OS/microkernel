@@ -104,6 +104,6 @@ fn starts_children() -> Result<(), i64> {
     let line = alloc::format!(
         "[CAP-DENY] capsule load: pid={caller} holds neither SpawnBroker nor ProcessSpawn"
     );
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     Err(ERRNO_PERM)
 }

@@ -92,7 +92,6 @@ fn the_kernel_prints_the_line_where_step_two_refuses() {
     assert!(!CHILD.contains("step_two("), "the errno alone names no check");
     let refused =
         body(PROOF, "pub(super) fn tool_refused(why: Why, caller: u32, caps: u64) -> i64 {");
-    let print =
-        "    crate::sys::serial::println(why.line(caller, caps).as_bytes());\n    why.errno()";
+    let print = "    crate::sys::serial::cap_deny(&why.line(caller, caps));\n    why.errno()";
     assert!(refused.ends_with(print), "{refused}");
 }

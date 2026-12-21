@@ -44,11 +44,15 @@ pub(super) fn peers(
         Peers::Signed(list) => Ok(Some(list.iter().map(|p| String::from(p.as_str())).collect())),
         Peers::Open => Ok(None),
         Peers::Tool => {
-            crate::log::warn!("[CAP-DENY] tool peers {}: a tool is held to vfs_pool alone", name);
+            let line =
+                alloc::format!("[CAP-DENY] tool peers {name}: a tool is held to vfs_pool alone");
+            crate::sys::serial::cap_deny(&line);
             Err(SpawnError::NoPeerList)
         }
         Peers::Unlisted => {
-            crate::log::warn!("[CAP-DENY] {}: manifest v3 names no IPC peers; not spawned", name);
+            let line =
+                alloc::format!("[CAP-DENY] {name}: manifest v3 names no IPC peers; not spawned");
+            crate::sys::serial::cap_deny(&line);
             Err(SpawnError::NoPeerList)
         }
     }
