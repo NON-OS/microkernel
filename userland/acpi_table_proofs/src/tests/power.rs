@@ -55,10 +55,23 @@ fn lpit_state(id: u16, flags: u32, address: u64) -> [u8; 56] {
 fn lpit_reads_each_native_state_and_its_counter() {
     let mut body = lpit_state(1, 0, 0xFE00_0000).to_vec();
     body.extend_from_slice(&lpit_state(2, 1 | 2, 0xFE00_0008));
-    let s = states(&table(b"LPIT", &body));
+    let t = table(b"LPIT", &body);
+    check::all(&t);
+    let s = states(&t);
     assert_eq!(s.len(), 2);
     assert!(!s[0].disabled && s[0].counter.map(|c| c.address) == Some(0xFE00_0000));
     assert!(s[1].disabled && s[1].counter.is_none());
+}
+
+#[test]
+fn lpit_passes_over_a_structure_of_another_type() {
+    let mut other = lpit_state(9, 0, 0xFE00_0010);
+    other[0] = 1;
+    let body = [lpit_state(1, 0, 0).as_slice(), &other, &lpit_state(2, 0, 0)].concat();
+    let t = table(b"LPIT", &body);
+    check::all(&t);
+    let ids: alloc::vec::Vec<_> = states(&t).iter().map(|s| s.id).collect();
+    assert_eq!(ids, [1, 2]);
 }
 
 #[test]
