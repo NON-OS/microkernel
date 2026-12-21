@@ -6,7 +6,7 @@ cargo-fuzz target for the GPT reader of the kernel block layer, through the chec
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`partition_table`](fuzz_targets/partition_table.rs#L49 "disk") | Any disk image: the reader never panics, a table it believes names partitions inside the disk that share no sector, and the NONOS places it gives lie on the disk. | nightly ([list](../../../fuzz/targets.json#L97 "partition_table")) |
+| [`partition_table`](fuzz_targets/partition_table.rs#L49 "disk") | Any disk image: the reader never panics, a table it believes names partitions inside the disk that share no sector, and the NONOS places it gives lie on the disk. | nightly ([list](../../../fuzz/targets.json#L101 "partition_table")) |
 
 ## Limits
 

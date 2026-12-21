@@ -85,6 +85,10 @@
       "target": "acpi_tables"
     },
     {
+      "crate": "userland/madt_proofs",
+      "target": "madt"
+    },
+    {
       "crate": "userland/acpi_aml_proofs",
       "target": "aml_devices"
     },
