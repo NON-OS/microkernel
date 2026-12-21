@@ -38,6 +38,20 @@ every read ([`record.rs:18`](src/record.rs#L18 "Record")). `Record::of`
 parses a whole file and checks every chunk; it is what the build runs to
 write the records.
 
+A record is 80 bytes as the kernel bakes it, and the records file is
+those records sorted by name, at most
+[`MAX_BUNDLES`](src/record_bytes.rs#L17 "MAX_BUNDLES") of them
+([`record_bytes.rs:80`](src/record_bytes.rs#L80 "parse_records")).
+
+The list at the start of `NONOS-TOOLS` names each bundle and where it
+starts, nothing more. `parse_list` takes every length from the record of
+its name, and refuses the whole list for a bad magic, version or count,
+nonzero reserved bytes, a name with no record or one that repeats, a start
+off the boundary or inside the list, a bundle past the partition, or one
+over the bundle before it
+([`region.rs:50`](src/region.rs#L50 "parse_list")). `lay_out` builds the
+list and reads it back through the same parser.
+
 `write` sorts the items, lays the payloads out, appends the chunk hashes
 and reads the result back through `Record::of`, so it cannot make a bundle
 a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
@@ -47,5 +61,7 @@ a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
 - `cargo test`: a round trip of every field; each rule broken in an
   otherwise good bundle; parts; the record, the root and the chunk checks
   (`tests/round_trip.rs`, `tests/refusals.rs`, `tests/payload_refusals.rs`,
-  `tests/parts.rs`, `tests/record.rs`).
+  `tests/parts.rs`, `tests/record.rs`); the records file and the region
+  list, each refusal of a hostile list among them (`tests/records.rs`,
+  `tests/region.rs`).
 - [`fuzz`](fuzz/README.md): any bytes, as a bundle file.

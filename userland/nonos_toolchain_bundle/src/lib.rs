@@ -19,6 +19,10 @@ mod layout;
 mod name;
 mod path;
 mod record;
+mod record_bytes;
+mod region;
+mod region_error;
+mod region_write;
 mod write;
 
 pub use entry::Entry;
@@ -31,4 +35,8 @@ pub use layout::{
 };
 pub use name::Name;
 pub use record::Record;
+pub use record_bytes::{parse_records, records_file, MAX_BUNDLES, RECORD_LEN};
+pub use region::{bundle_len, parse_list, Placed, LIST_LEN, LIST_MAGIC, LIST_VERSION};
+pub use region_error::RegionError;
+pub use region_write::lay_out;
 pub use write::{write, Item};
