@@ -61,7 +61,8 @@ impl Spec {
             ak: Key::new(self.doc_key).public().to_vec(),
         };
         (self.doc)(&mut parts);
-        let mut doc = if self.version <= 4 { parts.kernel(self.version) } else { parts.pcrs_and_log() };
+        let mut doc =
+            if self.version <= 4 { parts.kernel(self.version) } else { parts.pcrs_and_log() };
         (self.bytes)(&mut doc);
         doc
     }
