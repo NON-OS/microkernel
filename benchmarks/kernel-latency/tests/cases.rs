@@ -21,7 +21,7 @@
 #[test]
 fn every_case_runs_and_is_ordered() {
     let cases = kernel_latency_linux::measure();
-    assert_eq!(cases.len(), 3);
+    assert_eq!(cases.len(), 5);
     for (what, r, _) in cases {
         let (p50, p90) = r.unwrap_or_else(|e| panic!("{what}: {e}"));
         assert!(p50 <= p90, "{what}: p50 {p50} above p90 {p90}");

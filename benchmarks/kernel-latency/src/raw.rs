@@ -16,7 +16,7 @@
 
 //! The Linux system calls the cases make and std does not offer as a
 //! bare call: getpid with no libc cache in front of it, futex wait and
-//! wake, the boot clock, and the power-off the program asks for when it is the init of a
+//! wake, the boot clock, pinning a thread to a CPU, and the power-off the program asks for when it is the init of a
 //! guest. Raw, so the timed call is the trap and nothing a libc adds.
 //! x86_64 only: the comparison runs on Nil, and an untested register
 //! convention for another architecture would be a guess.
@@ -31,6 +31,7 @@ const SYS_GETPID: u64 = 39;
 const SYS_FUTEX: u64 = 202;
 const SYS_REBOOT: u64 = 169;
 const SYS_CLOCK_GETTIME: u64 = 228;
+const SYS_SCHED_SETAFFINITY: u64 = 203;
 const CLOCK_BOOTTIME: u64 = 7;
 const FUTEX_WAIT_PRIVATE: u64 = 128;
 const FUTEX_WAKE_PRIVATE: u64 = 129;
@@ -100,5 +101,18 @@ pub fn boot_ms() -> i64 {
         r
     } else {
         ts[0] * 1000 + ts[1] / 1_000_000
+    }
+}
+
+/// Pin the calling thread to `cpu`, or the negative errno; a CPU the
+/// machine lacks is refused by the kernel (EINVAL).
+pub fn pin_to(cpu: usize) -> Result<(), i64> {
+    let mut mask = [0u64; 16];
+    *mask.get_mut(cpu / 64).ok_or(-22i64)? = 1 << (cpu % 64);
+    // SAFETY: sched_setaffinity for this thread (pid 0) reads 128 bytes of
+    // CPU mask from `mask`, which lives across the call.
+    match unsafe { syscall4(SYS_SCHED_SETAFFINITY, 0, 128, mask.as_ptr() as u64, 0) } {
+        0 => Ok(()),
+        r => Err(r),
     }
 }

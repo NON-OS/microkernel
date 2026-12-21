@@ -24,7 +24,7 @@
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::*};
 use std::sync::Arc;
 
-use crate::raw::{futex_wait, futex_wake};
+use crate::raw::{futex_wait, futex_wake, pin_to};
 use crate::stats::spread;
 use crate::{Clock, ROUNDS, STOP};
 
@@ -74,18 +74,12 @@ fn call(r: &Rendezvous, m: u64) -> Result<u64, i64> {
     Ok(r.reply.load(Relaxed))
 }
 
-pub(crate) fn call_reply(clock: &Clock) -> Result<(u64, u64), String> {
-    let r = Arc::new(Rendezvous {
-        state: AtomicU32::new(REPLIED),
-        msg: AtomicU64::new(0),
-        reply: AtomicU64::new(0),
-    });
-    let peer = Arc::clone(&r);
-    let server = std::thread::spawn(move || serve(&peer));
+/// The timed rounds and the stop, from the calling thread.
+fn rounds(clock: &Clock, r: &Rendezvous) -> Result<Vec<u64>, String> {
     let mut ns = Vec::with_capacity(ROUNDS);
     for i in 0..2 * ROUNDS as u64 {
         let t0 = clock.now();
-        let got = call(&r, i);
+        let got = call(r, i);
         let t1 = clock.now();
         match got {
             Ok(v) if v == i => {}
@@ -95,10 +89,35 @@ pub(crate) fn call_reply(clock: &Clock) -> Result<(u64, u64), String> {
             ns.push(clock.ns(t0, t1));
         }
     }
-    let stopped = call(&r, STOP);
-    match server.join() {
-        Ok(Ok(())) if stopped == Ok(STOP) => Ok(spread(&mut ns)),
-        Ok(e) => Err(format!("stop answered {stopped:?}, the server ended with {e:?}")),
-        Err(_) => Err("the server thread panicked".into()),
+    match call(r, STOP) {
+        Ok(STOP) => Ok(ns),
+        other => Err(format!("stop answered {other:?}")),
+    }
+}
+
+/// One run: the server on its own thread and the client on this one,
+/// each pinned to its CPU when `cpus` names them (client, server).
+pub(crate) fn exchange(clock: &Clock, cpus: Option<(usize, usize)>) -> Result<(u64, u64), String> {
+    let r = Arc::new(Rendezvous {
+        state: AtomicU32::new(REPLIED),
+        msg: AtomicU64::new(0),
+        reply: AtomicU64::new(0),
+    });
+    if let Some((client, _)) = cpus {
+        pin_to(client).map_err(|e| format!("pin the client to CPU {client}: {e}"))?;
+    }
+    let peer = Arc::clone(&r);
+    let server = std::thread::spawn(move || {
+        if let Some((_, cpu)) = cpus {
+            pin_to(cpu)?;
+        }
+        serve(&peer)
+    });
+    let ns = rounds(clock, &r);
+    match (ns, server.join()) {
+        (Ok(mut ns), Ok(Ok(()))) => Ok(spread(&mut ns)),
+        (Err(e), _) => Err(e),
+        (_, Ok(e)) => Err(format!("the server ended with {e:?}")),
+        (_, Err(_)) => Err("the server thread panicked".into()),
     }
 }

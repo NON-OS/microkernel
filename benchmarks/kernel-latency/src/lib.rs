@@ -45,11 +45,22 @@ const STOP: u64 = u64::MAX;
 type Case = fn(&Clock) -> Result<(u64, u64), String>;
 
 /// Each case, its name on the line, and the NONOS case it stands beside.
-const CASES: [(&str, Case); 3] = [
+/// The two pinned futex cases split what a wake across CPUs costs from
+/// what the sleep and the switch cost.
+const CASES: [(&str, Case); 5] = [
     ("syscall gate (getpid)", gate::getpid),
-    ("futex call and reply", futex::call_reply),
+    ("futex call and reply", |c| futex::exchange(c, None)),
+    ("futex call and reply, one CPU", |c| pinned(c, (0, 0))),
+    ("futex call and reply, two CPUs", |c| pinned(c, (0, 1))),
     ("pipe call and reply", pipe::call_reply),
 ];
+
+/// A pinned exchange on a thread of its own, so the pin never outlives
+/// the case and the cases after it run where the scheduler puts them.
+fn pinned(clock: &Clock, cpus: (usize, usize)) -> Result<(u64, u64), String> {
+    std::thread::scope(|s| s.spawn(|| futex::exchange(clock, Some(cpus))).join())
+        .unwrap_or_else(|_| Err("the client thread panicked".into()))
+}
 
 /// One case: its name, its p50 and p90 in ns or why it failed, and the
 /// clock it was read on.
