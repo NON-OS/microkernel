@@ -97,6 +97,10 @@
       "target": "shared_tables"
     },
     {
+      "crate": "userland/arm_tables_proofs",
+      "target": "arm_tables"
+    },
+    {
       "crate": "userland/acpi_aml_proofs",
       "target": "aml_devices"
     },
