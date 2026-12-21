@@ -12,5 +12,7 @@ pub mod cache;
 pub mod handle;
 pub use cache::Cache;
 pub use handle::{on_inbound, Iface};
+#[cfg(test)]
+mod rfc826_tests;
 #[path = "../../../capsule_net_l2/src/arp/sender.rs"]
 pub mod sender;
