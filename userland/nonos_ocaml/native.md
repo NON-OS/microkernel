@@ -46,6 +46,9 @@ bytes:
 | `lib/ocaml` | 5 257 398 |
 | total | 13 374 331 |
 
+79 files and no symbolic link; the longest path below the layout is
+`lib/ocaml/camlinternalFormatBasics.cmi`, 38 bytes.
+
 `ocamlc`, `ocaml` and `lib/ocaml` are bytecode, the same bytes for both
 machines; only `ocamlrun` is built for each.
 

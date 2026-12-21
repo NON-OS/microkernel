@@ -52,6 +52,9 @@ From a build of the pinned release on an x86_64 build machine, in bytes:
 | `libc` | 3 257 733 |
 | total | 32 585 138 |
 
+963 files and no symbolic link; the longest path below the layout is
+`lib/zig/std/crypto/pcurves/secp256k1/secp256k1_scalar_64.zig`, 60 bytes.
+
 The same source with dev environment `full`, every backend and linker in,
 is 16 023 848 bytes stripped, within 754 KiB of the bound.
 
