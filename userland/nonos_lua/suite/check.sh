@@ -9,9 +9,10 @@
 # global debug left alone, the way it is loaded), a file that ends the
 # process resumed as a CRASH, the counts carried over, the summary, the
 # done mark (written, cleared by a new run, and a failure to do either),
-# the batch stop at a case boundary, a start from a given case, a case
-# list that is not readable refused, and the PATH of a run started with no
-# environment (shell_path.h).
+# the batch stop at a case boundary, and where the monotonic clock stops
+# answering (clock_stop.c), a start from a given case, a case list that is
+# not readable refused, and the PATH of a run started with no environment
+# (shell_path.h).
 set -euo pipefail
 LINUX="$(cd "$1" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,10 +21,10 @@ CC="${LUA_HOST_CC:?nonos_lua: LUA_HOST_CC names the compiler LINUX_OUT was built
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "lua-test runner check: $*" >&2; exit 1; }
-build() { # SUITE_DIR PROGRAM
+build() { # SUITE_DIR PROGRAM [LINK FLAGS...]
 	(cd "$ROOT/tools" && python3 -m nonos_lua.embed "$1") > "$WORK/data.c"
 	"$CC" -c -O2 -I "$HERE" -o "$WORK/data.o" "$WORK/data.c"
-	"$CC" -o "$2" "$LINUX/obj/runner.o" "$WORK/data.o" "$LINUX/liblua.a"
+	"$CC" -o "$2" "$LINUX/obj/runner.o" "$WORK/data.o" "$LINUX/liblua.a" "${@:3}"
 }
 mkdir "$WORK/suite" "$WORK/place"
 cp "$HERE"/fixture/* "$HERE/driver.lua" "$LINUX/suite/tracegc.lua" "$WORK/suite/"
@@ -70,6 +71,14 @@ LUA_TEST_BATCH=0 "$WORK/cases" 6 > "$WORK/six" 2>/dev/null || fail "a batch stop
 has "BATCH stops before 7 stripped.lua: run lua-test resume" six
 at " 7 n 1 0 0"
 [ ! -e "$WORK/place/lua-test.done" ] || fail "a new run kept the done mark of the last"
+# A clock that stops answering ends the batch at the next case boundary; one
+# that never answers stops the run before any case.
+build "$WORK/suite" "$WORK/clock" -Wl,--wrap=clock_gettime "$HERE/clock_stop.c"
+LUA_TEST_CLOCK_STOP=2 "$WORK/clock" 6 > "$WORK/clock-out" 2>/dev/null || fail "a stopped clock is an error"
+has "BATCH stops before 7 stripped.lua: run lua-test resume" clock-out
+if LUA_TEST_CLOCK_STOP=1 "$WORK/clock" 6 > "$WORK/clock-out" 2>/dev/null; then fail "a run without a clock was taken"; fi
+has "lua-test: no monotonic clock: Invalid argument" clock-out
+! grep -q "^RUN" "$WORK/clock-out" || fail "a case ran without a clock"
 # A done mark that cannot be written is said; one that cannot be cleared stops the run.
 ln -s "$WORK/none/done" "$WORK/place/lua-test.done"
 "$WORK/cases" resume > "$WORK/seven" 2>/dev/null || fail "the resume after a batch failed"
@@ -108,4 +117,4 @@ env -i LUA_TEST_ROOT="$WORK/path-place" "$WORK/path-cases" > "$WORK/ten" 2>/dev/
 has "PASS path.lua" ten
 if env -i PATH=/given LUA_TEST_ROOT="$WORK/path-place" "$WORK/path-cases" > "$WORK/ten" 2>/dev/null; then fail "a given PATH was replaced"; fi
 has "FAIL path.lua (path.lua:1: /given)" ten
-echo "lua-test runner check: verdicts, the driver, crash resumed, summary, done mark, batch, start, a bad list and PATH held"
+echo "lua-test runner check: verdicts, the driver, crash resumed, summary, done mark, batch, a stopped clock, start, a bad list and PATH held"

@@ -58,7 +58,8 @@ resume` after that mark only says the run is complete.
   `suite/fixture/`: each verdict, what `driver.lua` holds a file to (its
   return value, the global `debug` left alone, the load through
   `string.dump`, stripped or not), a file that ends the process resumed as
-  a CRASH, the summary, the done mark, the batch stop, a start from a given
+  a CRASH, the summary, the done mark, the batch stop, the stop where the
+  monotonic clock stops answering (`suite/clock_stop.c`), a start from a given
   case, a case list that is not readable, and PATH: `/capsules` for a run
   started with no environment, a PATH that is given kept;
 - on x86_64, `all.lua` with `_U=true` reaches `final OK !!!` on the C
@@ -86,8 +87,6 @@ table. `tools/nonos_libc_compare` reads the records under `--suite lua`.
 - No row gates the booted run of 2026-12-15 (total 30, pass 27, fail 1,
   skip 2, the same as Linux): it is in
   [runtime suites booted](../../../docs/release/0.9.4/runtimes-booted.md#results).
-- The runner stops a batch when the monotonic clock stops answering; no
-  test makes that clock fail.
 - The aarch64 programs are built and checked as files; no aarch64 program
   was run, on a host or on NONOS.
 - The Nix derivation (`upstream.lua-test` in `tools/nix/capsules.nix`) was
