@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Logical extents and usages as items give them (HID 1.11, 6.2.2.7 and
-//! 6.2.2.8).
+//! 6.2.2.8), and which usages are keys: the Keyboard page from 0x04 to
+//! 0xE7 (HUT 1.4, 10), its error codes only on that page.
 
-use super::maps::{global, item, local, main};
-use nonos_bt_hogp::report::map::{parse, MapError, Span};
+use super::maps::{bits_field, global, item, local, main, KEYBOARD};
+use nonos_bt_hogp::report::map::{has_keys, held, parse, types, MapError, Span};
 
 #[test]
 fn a_one_octet_maximum_of_255_is_unsigned_and_minus_one_stays_signed() {
@@ -44,4 +45,15 @@ fn a_four_octet_usage_names_its_own_page() {
     let usage = item(2, 0, &[0xe9, 0x00, 0x0c, 0x00]);
     let m = [global(0, 7), usage, global(7, 1), global(9, 1), global(2, 1), main(8, 2)].concat();
     assert_eq!(parse(&m).unwrap().fields[0].spans, [Span { page: 0x0c, min: 0xe9, max: 0xe9 }]);
+}
+
+#[test]
+fn keys_run_from_0x04_to_0xe7_and_error_codes_are_the_keyboard_pages() {
+    let l = parse(&bits_field(0, 0xe0, 9)).unwrap();
+    assert_eq!(held(&l, 0, &[0x00, 0x01]), Some(vec![]), "0xE8 is reserved");
+    let l = parse(&bits_field(0, 0x01, 3)).unwrap();
+    assert!(!has_keys(&l, 0) && !types(&l, 0), "error codes alone type nothing");
+    // Usage 1 on the Consumer page is Consumer Control, not ErrorRollOver.
+    let l = parse(&KEYBOARD).unwrap();
+    assert_eq!(held(&l, 2, &[0x01, 0x00]), Some(vec![]));
 }
