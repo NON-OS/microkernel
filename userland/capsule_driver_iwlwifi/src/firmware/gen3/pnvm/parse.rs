@@ -14,24 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The platform NVM (PNVM): per-SKU radio configuration an AX210-family GF
-//! radio's firmware reads after ALIVE, when the ALIVE notification names a
-//! non-zero SKU. Linux v6.12 `fw/pnvm.c`: the file is a TLV stream of SKU
-//! sections; the section whose `IWL_UCODE_TLV_PNVM_SKU` matches the SKU and
-//! whose `IWL_UCODE_TLV_HW_TYPE` matches this MAC and RF carries the payload
-//! chunks (`IWL_UCODE_TLV_SEC_RT`). The firmware runs with fragmented PNVM
-//! (`IWL_UCODE_TLV_CAPA_FRAGMENTED_PNVM_IMG`, set in every bundled AX210 image),
-//! so `iwl_pcie_load_payloads_segments` places each chunk in its own DMA block
-//! and a descriptor array of their addresses, and the peripheral scratch's
-//! `pnvm_cfg` takes the array's address and the chunks' total size before the
-//! doorbell. Parsing is pure and every offset is checked; the layout writes
-//! only into the region it is given.
+//! Finding the section a PNVM file holds for one adapter: a walk of its
+//! TLV stream in which every offset is checked.
 
 use alloc::vec::Vec;
 
-use super::plan::PAGE;
-use super::prph_scratch::layout::{OFF_PNVM_BASE, OFF_PNVM_SIZE};
-use super::region::{put64, zero, Region};
+use super::place::area_len;
+use super::{Pnvm, MAX_CHUNKS};
 
 /// `IWL_UCODE_TLV_SEC_RT`: one payload chunk, a 4-byte offset then the data.
 const TLV_SEC_RT: u32 = 19;
@@ -43,18 +32,6 @@ const TLV_PNVM_VERSION: u32 = 62;
 const TLV_PNVM_SKU: u32 = 64;
 /// A deprecated separator some files put in a SEC_RT TLV.
 const SEC_RT_SEPARATOR: u32 = 0xDDDD_EEEE;
-/// `IPC_DRAM_MAP_ENTRY_NUM_MAX`: the descriptor array's entries.
-pub const MAX_CHUNKS: usize = 64;
-/// The descriptor array: one little-endian u64 address per entry.
-pub const DESC_LEN: usize = MAX_CHUNKS * 8;
-
-/// The section of a PNVM file this adapter runs.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Pnvm<'a> {
-    pub chunks: Vec<&'a [u8]>,
-    pub version: u32,
-}
-
 /// One TLV of `data` at `at`: its type and value, and where the next one
 /// starts (values are padded to four bytes). `Ok(None)` at the end (fewer than
 /// a header's eight bytes left, which Linux's loops also stop at); `Err` when
@@ -131,12 +108,6 @@ fn section(file: &[u8], mut at: usize, mac: u16, rf: u16) -> Option<Pnvm<'_>> {
     (hw_match && !chunks.is_empty()).then_some(Pnvm { chunks, version })
 }
 
-/// The bytes a section needs in DMA memory: the descriptor array's page, then
-/// each chunk in its own page-aligned block.
-pub fn area_len(p: &Pnvm<'_>) -> usize {
-    PAGE + p.chunks.iter().map(|c| round_page(c.len())).sum::<usize>()
-}
-
 /// The most any section of `file` for a `mac`/`rf` adapter needs, whatever
 /// its SKU: what the control region reserves before ALIVE names the SKU.
 pub fn reserve(file: &[u8], mac: u16, rf: u16) -> usize {
@@ -151,45 +122,4 @@ pub fn reserve(file: &[u8], mac: u16, rf: u16) -> usize {
         }
     }
     most
-}
-
-fn round_page(n: usize) -> usize {
-    (n + PAGE - 1) & !(PAGE - 1)
-}
-
-/// Where a laid-out PNVM is: the descriptor array's device address and the
-/// chunks' total size, the two values `pnvm_cfg` takes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Placed {
-    pub desc: u64,
-    pub size: u32,
-}
-
-/// Copy `p` into `region` from `off` (page-aligned, `area_len(p)` bytes free):
-/// the descriptor array first, each chunk after it in its own page, and the
-/// array filled with the chunks' device addresses. `None` if the area does not
-/// fit or a write is refused.
-pub fn lay_out<R: Region + ?Sized>(region: &R, off: usize, p: &Pnvm<'_>) -> Option<Placed> {
-    if !off.is_multiple_of(PAGE) || off.checked_add(area_len(p))? > region.len() {
-        return None;
-    }
-    if !zero(region, off, DESC_LEN) {
-        return None;
-    }
-    let mut at = off + PAGE;
-    let mut size: u32 = 0;
-    for (i, chunk) in p.chunks.iter().enumerate() {
-        if !region.write(at, chunk) || !put64(region, off + i * 8, region.dev() + at as u64) {
-            return None;
-        }
-        size = size.checked_add(u32::try_from(chunk.len()).ok()?)?;
-        at += round_page(chunk.len());
-    }
-    Some(Placed { desc: region.dev() + off as u64, size })
-}
-
-/// Point the peripheral scratch at `placed` (`iwl_pcie_set_pnvm_segments`).
-pub fn point_scratch<R: Region + ?Sized>(region: &R, scratch_off: usize, placed: Placed) -> bool {
-    put64(region, scratch_off + OFF_PNVM_BASE, placed.desc)
-        && region.write(scratch_off + OFF_PNVM_SIZE, &placed.size.to_le_bytes())
 }
