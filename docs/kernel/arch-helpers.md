@@ -7,6 +7,8 @@ The small functions in `src/arch` that give the rest of the kernel one call for 
 - This page: the console, cache flushes, interrupt masking, idling, halting, the stack pointer, the outgoing task state, the wake timer and the page-table root.
 - [Boot and platform helpers](arch-boot-and-platform.md): what the firmware handed over, PCI interrupt sources, memory types and the boot checks.
 - [Power and ACPI helpers](arch-power-and-acpi.md): leaving the machine, and the ACPI capsule calls every target compiles.
+- [CPU shims, user entry context and DMA coherence](arch-cpu-and-context.md): `arch::cpu`, `arch::context` and the DMA snoop answers.
+- [Guest register files, hypervisor detection and VMBus](arch-guest-and-hyperv.md): `arch::guest`, the `[PLATFORM]` line and the SynIC calls.
 
 Each helper is a free function with one `cfg(target_arch)` arm per architecture, so a caller never names an architecture type. `src/arch/mod.rs` declares the files and re-exports the helpers, as it does `run_without_interrupts` and `stack_pointer` ([`src/arch/mod.rs:67-68`](../../src/arch/mod.rs#L67-L68 "stack_pointer")).
 

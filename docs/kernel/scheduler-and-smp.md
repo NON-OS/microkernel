@@ -6,6 +6,8 @@ How the NONOS kernel starts every CPU in the machine, what it keeps per CPU, and
 
 - [How many CPUs run, starting the other CPUs, and per-CPU state](scheduler-and-smp-cpus.md)
 - [Choosing what runs, spreading work, time slices, sleep and shootdowns](scheduler-and-smp-scheduling.md)
+- [The saved kernel context of a thread](process-saved-context.md)
+- [SMP boot budget and the ticket lock guard](smp-boot-budget-and-ticket-guard.md)
 
 ## Limits
 
