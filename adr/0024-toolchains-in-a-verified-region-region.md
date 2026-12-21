@@ -48,6 +48,13 @@ the image by their size. On a live boot the kernel reads the region in
 place. Nothing is copied into RAM, and nothing is hashed until a bundle is
 first opened.
 
+The packer lays it from the first MiB past the ESP
+([`stick.rs:43`](../tools/nonos_toolchain/src/stick.rs#L43 "stick")). The
+seal packs each `--toolchain` tree before it builds anything and holds the
+records of the bundles, byte for byte, to the file the kernel bakes, which
+it never writes ([`toolchains.py:69`](../tools/nonos_seal/toolchains.py#L69 "pack")).
+An image with no toolchain has no entry of the type and boots as before.
+
 ## On an installed disk
 
 The installer writes the region between the data volume and the ESP:

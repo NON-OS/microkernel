@@ -19,7 +19,7 @@
 import os
 import shutil
 
-from . import gpt_ids
+from . import gpt_ids, toolchains
 from .esp import ESP_FILES as ESP_FILES, esp as esp
 from .store import store_entries as store_entries, upstream_file as upstream_file
 
@@ -59,8 +59,8 @@ def usb_size_mb(esp_root):
     return max(USB_MB, ESP_MB + (needed + mib - 1) // mib)
 
 
-def usb(step, out, esp_root, entries):
-    """Pack a GPT image from the ESP and store entries, or propagate a packing error."""
+def usb(step, out, esp_root, entries, tools=None, bundles=()):
+    """Pack a GPT image from the ESP, store entries and toolchain bundles, or propagate a packing error."""
     img = os.path.join(out, "nonos.img")
     with open(img, "wb") as f:
         f.truncate(usb_size_mb(esp_root) << 20)
@@ -74,12 +74,12 @@ def usb(step, out, esp_root, entries):
              env=IMAGE_ENV)
     step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/", env=IMAGE_ENV)
     step.run("python3", "tools/nonos-store-pack", "--image", img, "--lba", STORE_LBA, *entries)
-    stick_tier(step, img)
+    stick_tier(step, img, toolchains.stick(step, tools, img, bundles))
     return img
 
 
-def stick_tier(step, img):
-    """Lay the pinned tier files past the ESP and move the backup GPT."""
+def stick_tier(step, img, tools_extent=None):
+    """Lay the pinned tier files past the ESP and NONOS-TOOLS, and move the backup GPT."""
     import sys
     sys.path.insert(0, "tools")
     from nonos_qwen_tier.pins import pins
@@ -88,6 +88,7 @@ def stick_tier(step, img):
     files = [os.path.join(MODELS, upstream(name)) for name, _, _ in pins()[STICK_TIER]]
     step.run("python3", "tools/nonos-data-plan.py", img, "--live-at", str(os.path.getsize(img) // 512),
              *[x for f in files for x in ("--import", f)])
+    toolchains.refuse_meeting(img, tools_extent)
     with open(img, "r+b") as f:
         f.truncate(f.seek(0, os.SEEK_END) + GPT_TAIL * 512)
     step.run("sgdisk", "-e", img)
