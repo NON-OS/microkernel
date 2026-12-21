@@ -45,3 +45,4 @@ On [the exit and reaping page](processes-and-spawn-exit.md#exit-and-reaping).
 - [Capsule model](../userland/README.md): what a capsule is from the side of the author.
 - [Manifests and capabilities](../userland/manifests-and-capabilities.md): what the manifest declares.
 - [Capsule isolation](../security/capsule-isolation.md): what the spawn gate and the address space protect.
+- [Process accounting](process-accounting.md), [Process stdio routes](process-stdio-routes.md), [Process stand-ins and the process record](process-absent-calls-and-record.md) and [Capsule blobs](capsule-blobs.md)

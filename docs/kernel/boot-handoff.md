@@ -19,3 +19,4 @@ How control passes from the NONOS bootloader to the x86_64 kernel, what the kern
 - [Boot modes](../install/boot-modes.md)
 - [Boot chain and signatures](../security/boot-chain-and-signatures.md)
 - [x86_64](../architectures/x86_64.md)
+- [Interrupts: legacy PIC, APIC front and early IDT](interrupts-pic-apic-early-idt.md) and [Kernel entry helpers and module roots](kernel-entry-module-roots.md)
