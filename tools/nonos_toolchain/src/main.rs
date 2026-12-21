@@ -10,18 +10,20 @@
 //! nonos_toolchain region OUT BUNDLE...
 //! nonos_toolchain records OUT BUNDLE...
 //! nonos_toolchain budget NAME
+//! nonos_toolchain stick IMAGE RECORDS BUNDLE...
 //! ```
 //!
 //! `pack` and `show` print the record the kernel bakes, the entry count,
 //! the longest path and the size, one `key value` a line, for the build to
 //! keep. `region` writes the `NONOS-TOOLS` partition; `records` writes the
 //! records file the kernel is built with. `budget` prints the bytes a
-//! bundle may take.
+//! bundle may take; `stick` lays the partition onto a stick image whose
+//! kernel bakes RECORDS and prints its first and last sector.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use nonos_toolchain::{budget, hex, pack, read, records, region, PackError, Packed, Part};
+use nonos_toolchain::{budget, hex, pack, read, records, region, stick, PackError, Packed, Part};
 use nonos_toolchain_bundle::{Index, Record};
 
 fn main() -> ExitCode {
@@ -34,7 +36,10 @@ fn main() -> ExitCode {
             from_bundles(out, bundles, records)
         }
         ["budget", name] => budget_of(name),
-        _ => Err("usage: nonos_toolchain pack|show|region|records|budget".to_owned()),
+        ["stick", image, baked, bundles @ ..] if !bundles.is_empty() => {
+            stick_image(image, baked, bundles)
+        }
+        _ => Err("usage: nonos_toolchain pack|show|region|records|budget|stick".to_owned()),
     };
     match run {
         Ok(()) => ExitCode::SUCCESS,
@@ -80,11 +85,12 @@ fn show(bundle: &str) -> Result<(), String> {
 /// What a set of bundle files builds: a region or a records file.
 type Build = fn(&[Vec<u8>]) -> Result<Vec<u8>, PackError>;
 
+fn read_all(paths: &[&str]) -> Result<Vec<Vec<u8>>, String> {
+    paths.iter().map(|p| std::fs::read(p).map_err(|e| format!("{p}: {e}"))).collect()
+}
+
 fn from_bundles(out: &str, paths: &[&str], build: Build) -> Result<(), String> {
-    let bundles = paths
-        .iter()
-        .map(|p| std::fs::read(p).map_err(|e| format!("{p}: {e}")))
-        .collect::<Result<Vec<_>, _>>()?;
+    let bundles = read_all(paths)?;
     let file = build(&bundles).map_err(|e| e.to_string())?;
     std::fs::write(out, &file).map_err(|e| format!("{out}: {e}"))
 }
@@ -92,6 +98,13 @@ fn from_bundles(out: &str, paths: &[&str], build: Build) -> Result<(), String> {
 fn budget_of(name: &str) -> Result<(), String> {
     let bytes = budget(name).ok_or_else(|| PackError::NoBudget(name.to_owned()).to_string())?;
     println!("{bytes}");
+    Ok(())
+}
+
+fn stick_image(image: &str, baked: &str, paths: &[&str]) -> Result<(), String> {
+    let records = std::fs::read(baked).map_err(|e| format!("stick: {baked}: {e}"))?;
+    let at = stick(Path::new(image), &records, &read_all(paths)?).map_err(|e| e.to_string())?;
+    println!("first {}\nlast {}", at.first, at.last);
     Ok(())
 }
 
