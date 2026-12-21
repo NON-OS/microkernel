@@ -39,7 +39,7 @@ pub(super) fn caller() -> Option<(u32, usize)> {
 
 fn run(call: Call) -> i64 {
     match caller() {
-        Some((c, key)) => held::run(c, key, call).map_or_else(super::refusal::refused, |()| 0),
+        Some((c, key)) => held::run(c, key, call).map_or_else(super::errno_of::refused, |()| 0),
         None => ERRNO_SRCH,
     }
 }
