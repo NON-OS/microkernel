@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the ACPI table decoders of the kernel, the code that reads
+# firmware tables (MADT, MCFG, HPET, SLIT, SRAT, LPIT, HMAT, WDAT) from their
+# bytes, mounted by #[path] from the shipping source.
+[package]
+name = "acpi_table_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints.rust]
+# cargo-fuzz builds with --cfg fuzzing; the fuzz target reaches `check` and the
+# mounted decoders through it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+[workspace]

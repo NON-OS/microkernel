@@ -81,6 +81,10 @@
       "seed": true
     },
     {
+      "crate": "userland/acpi_table_proofs",
+      "target": "acpi_tables"
+    },
+    {
       "crate": "userland/acpi_aml_proofs",
       "target": "aml_devices"
     },

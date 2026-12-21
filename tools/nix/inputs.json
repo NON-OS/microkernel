@@ -936,6 +936,29 @@
   "md": [],
   "signed": []
  },
+ "userland/acpi_table_proofs": {
+  "exclude": [
+   "userland/acpi_table_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/x86_64/acpi/parser/madt/walk.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+   "userland/acpi_table_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/admission_proofs": {
   "exclude": [
    "userland/admission_proofs/fuzz"
