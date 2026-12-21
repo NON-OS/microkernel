@@ -29,6 +29,8 @@ from the reference crates.
   `sphinx-packet` 0.6.0, the release Nym mixes run.
 - `surb_oracle_tests`: a reply block of one to five hops, read and answered
   through by `sphinx-packet` 0.6.0, the answer peeled home unchanged.
+- `gateway_binary_tests`: a binary gateway frame is opened only whole, flagged
+  encrypted and under the shared key, and only a pushed mix message is taken.
 - [`fuzz/`](fuzz/README.md): the gateway readers and the AEAD over any bytes.
 
 Run: `cd userland/nym_reply_proofs && cargo test --release`. `nix flake check` runs it as
