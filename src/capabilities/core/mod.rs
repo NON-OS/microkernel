@@ -20,6 +20,7 @@
 
 mod bounds;
 pub mod create;
+pub mod deadline;
 mod derive;
 pub mod ipc;
 pub mod life;

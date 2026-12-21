@@ -18,6 +18,7 @@
 //! deadline every endpoint call takes.
 
 use crate::capabilities::calls::Caller;
+use crate::capabilities::core::deadline::{deadline as core_deadline, Deadline};
 use crate::capabilities::core::ipc::Msg;
 use crate::capabilities::core::msg_wire::{decode, encode, MSG_BYTES};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_SRCH};
@@ -90,13 +91,12 @@ pub(super) fn info_out(info: u64, badge: u64, landed: u32) -> Result<(), i64> {
     Ok(())
 }
 
-/// A timeout in nanoseconds as a deadline in milliseconds: 0 does not wait,
-/// u64::MAX waits until the call ends. The flag is true for 0.
+/// A timeout in nanoseconds as a deadline in milliseconds of the kernel
+/// clock (core::deadline); the flag is true for a poll.
 pub(super) fn deadline(timeout_ns: u64) -> (Option<u64>, bool) {
-    let now = crate::time::timestamp_millis();
-    match timeout_ns {
-        0 => (Some(now), true),
-        u64::MAX => (None, false),
-        ns => (Some(now.saturating_add(ns.div_ceil(1_000_000))), false),
+    match core_deadline(crate::time::timestamp_millis(), timeout_ns) {
+        Deadline::Poll(now) => (Some(now), true),
+        Deadline::At(at) => (Some(at), false),
+        Deadline::Never => (None, false),
     }
 }
