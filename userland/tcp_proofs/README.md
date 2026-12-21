@@ -15,6 +15,13 @@ updates; a read bounded by its reply; half-open connections under a SYN flood;
 TIME-WAIT and FIN-WAIT-2 lingering; the reset of the connections of an ended owner;
 hostile input; and the reply a refused frame gets.
 
+The packetdrill-format runner (`src/drill/`) plays the scripts in
+`drill/nonos`, every one of which must pass: a SYN to a closed port, a
+connect reset, a passive open and close, an ACK left unanswered, a segment
+or reset outside the window, a reset inside it, data with a FIN, and the
+first retransmission timeout. `drill/run.sh` runs packetdrill's own TCP
+suite as a report.
+
 Run: `cd userland/tcp_proofs && cargo test --release`. `nix flake check` runs it as
 `proofs-tcp_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`. The segment parser and reassembly buffer are

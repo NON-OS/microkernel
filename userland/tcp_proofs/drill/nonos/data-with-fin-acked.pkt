@@ -1,0 +1,14 @@
+// NONOS: data and a FIN in one segment are acknowledged together, the
+// FIN counting one past the data (RFC 9293, segment arrival).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1460>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
+
+   +0 < FP. 1:11(10) ack 1 win 65535
+   +0 > . 1:1(0) ack 12
