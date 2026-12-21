@@ -1,0 +1,4 @@
+name: notes
+language: rust
+needs: run, talk to system services
+may ask for: keep its own files

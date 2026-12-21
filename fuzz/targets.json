@@ -868,6 +868,16 @@
       "target": "escrow"
     },
     {
+      "crate": "userland/nonos_dev",
+      "target": "manifest",
+      "seed": true
+    },
+    {
+      "crate": "userland/nonos_dev",
+      "target": "recipe",
+      "seed": true
+    },
+    {
       "crate": "userland/nonos_dev_release_check",
       "target": "listed"
     },
