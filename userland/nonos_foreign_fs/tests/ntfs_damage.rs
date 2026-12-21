@@ -79,7 +79,7 @@ fn a_compressed_or_encrypted_stream_is_refused() {
         let flags = u16_at(&img.bytes, at + 12) | flag;
         img.bytes[at + 12..at + 14].copy_from_slice(&flags.to_le_bytes());
         let r = Ntfs::mount(img).expect("mount").read("/Dir/Sub/deep.bin", 0, &mut [0u8; 8]);
-        assert_eq!(r, Err(FsError::Unsupported(what)));
+        assert_eq!(r, Err(FsError::Refused(what)));
     }
 }
 
