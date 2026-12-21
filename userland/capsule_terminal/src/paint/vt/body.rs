@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The body's rows: colours after every attribute, wide characters across
-//! two cells, and the selection and search match shaded.
+//! two cells, and the selection and search match shaded, their text in the
+//! theme's text colour (fill.rs).
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_vt::Line;
@@ -24,7 +25,7 @@ use super::area::{Frame, Shade};
 use super::cell::text;
 use super::cursor::draw_cursor;
 use super::deco::decorations;
-use super::fill::background;
+use super::fill::{background, shaded};
 use super::rows::Rows;
 
 pub fn draw_vt(f: &Frame, fb: &mut PaintBuffer, rows: Rows, shade: Shade) {
@@ -49,6 +50,7 @@ fn draw_row(f: &Frame, fb: &mut PaintBuffer, line: &Line, abs: u64, y: u32, shad
         }
         let cell = line.cell(col);
         let (fg, bg) = f.vt.cell_colors(&cell);
+        let fg = if shaded(shade, abs, col) { f.t.fg } else { fg };
         if let Some(bg) = background(f, &cell, bg, abs, col, shade) {
             fb.fill_rect(x, y, m.adv, m.lh, bg);
         }

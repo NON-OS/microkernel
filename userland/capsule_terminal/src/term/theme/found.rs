@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ground under a search match. It leans from the theme's ground towards
-//! its quiet ink, as far as it can while the text on it still clears the body
-//! floor, so a theme with little contrast to spare takes a fainter wash.
+//! The grounds under a search match and under the selection. A match leans
+//! from the theme's ground towards its quiet ink, as far as it can while the
+//! text colour on it still clears the body floor, so a theme with little
+//! contrast to spare takes a fainter wash. Text on either is drawn in the
+//! text colour (paint/vt/fill.rs): a program's own colours and the status
+//! inks fall under 4.5:1 on them in most themes.
 
 use nonos_toolkit::theme::contrast::{at_least, BODY};
 use nonos_toolkit::theme::derive::{mix, opaque};
@@ -32,4 +35,11 @@ pub fn found(t: &Theme) -> u32 {
     let lean = |s: u8| opaque(mix(t.bg, t.run, s));
     let mut steps = (0..=REACH).rev().step_by(STEP).map(lean);
     steps.find(|&c| at_least(t.fg, c, BODY)).unwrap_or(opaque(t.bg))
+}
+
+/// How far, of 255, the selection leans from the ground to the accent.
+const SELECTION: u8 = 90;
+
+pub fn selection(t: &Theme) -> u32 {
+    opaque(mix(t.bg, t.accent, SELECTION))
 }
