@@ -28,6 +28,7 @@ pub mod make;
 pub mod make_steps;
 pub mod mask;
 pub mod member;
+pub mod msg_wire;
 pub mod notice;
 pub mod objects;
 mod outcome;
