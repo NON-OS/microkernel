@@ -54,9 +54,6 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 CARGO_TARGET_DIR=/tmp/t cargo test --manifest-path userland/nonos_dev/Cargo.toml
 ```
 
-Not run here: on 2026-12-14 an offline build stopped fetching the
-`hybrid-array` crate, which the local registry cache does not hold.
-
 ## Limits
 
 It decides and lays out bytes. The kernel makes the tags (`MkLocalSign`), the
