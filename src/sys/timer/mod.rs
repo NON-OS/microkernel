@@ -15,21 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The timer layer: cycle counter setup and conversions, uptime and Unix
-//! time, delays, a stopwatch, periodic callbacks and status helpers.
+//! time, delays and the init status.
 
-pub mod callback;
 pub mod delay;
-pub mod stopwatch;
 pub mod tsc;
 pub mod uptime;
 pub mod util;
 
-pub use callback::{process_callbacks, register_callback, unregister_callback, TimerCallback};
-pub use delay::{delay_ms, delay_us, short_delay};
-pub use stopwatch::Stopwatch;
+pub use delay::{delay_ms, delay_us};
 pub use tsc::{
     init, init_default, ms_to_ticks, rdtsc, ticks_to_ms, ticks_to_ns, ticks_to_us, tsc_frequency,
     us_to_ticks,
 };
-pub use uptime::{unix_timestamp, unix_timestamp_ms, uptime_ms, uptime_seconds, uptime_us};
-pub use util::{format_uptime, is_init, stats};
+pub use uptime::{unix_timestamp, unix_timestamp_ms, uptime_ms, uptime_seconds};
+pub use util::is_init;

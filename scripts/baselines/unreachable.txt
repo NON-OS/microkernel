@@ -262,13 +262,6 @@ src/sys/clock/format/date.rs:20 format_date_short
 src/sys/clock/format/date.rs:67 format_date_only
 src/sys/clock/format/time.rs:19 format_time
 src/sys/clock/format/time.rs:28 format_time_full
-src/sys/timer/callback.rs:33 register_callback
-src/sys/timer/callback.rs:46 unregister_callback
-src/sys/timer/callback.rs:53 process_callbacks
-src/sys/timer/delay.rs:41 short_delay
-src/sys/timer/stopwatch.rs:31 elapsed_us
-src/sys/timer/uptime.rs:30 uptime_us
-src/sys/timer/util.rs:34 format_uptime
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/hardware.rs:25 can_hardware

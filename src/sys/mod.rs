@@ -57,8 +57,6 @@ pub use apic::{
 pub use timer::init as timer_init;
 pub use timer::is_init as timer_is_init;
 pub use timer::{
-    delay_ms, delay_us, format_uptime, init_default, ms_to_ticks, process_callbacks, rdtsc,
-    register_callback, short_delay, stats, ticks_to_ms, ticks_to_ns, ticks_to_us, tsc_frequency,
-    unix_timestamp, unix_timestamp_ms, unregister_callback, uptime_ms, uptime_seconds, uptime_us,
-    us_to_ticks, Stopwatch, TimerCallback,
+    delay_ms, delay_us, init_default, ms_to_ticks, rdtsc, ticks_to_ms, ticks_to_ns, ticks_to_us,
+    tsc_frequency, unix_timestamp, unix_timestamp_ms, uptime_ms, uptime_seconds, us_to_ticks,
 };

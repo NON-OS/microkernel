@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Busy-wait delays: `delay_us` and `delay_ms` spin on the cycle counter
-//! until the converted tick count passes, and `short_delay` spins briefly.
+//! until the converted tick count passes.
 
 use super::tsc::{ms_to_ticks, rdtsc, us_to_ticks};
 
@@ -33,13 +33,6 @@ pub fn delay_ms(ms: u64) {
     let start = rdtsc();
 
     while rdtsc().saturating_sub(start) < target_ticks {
-        core::hint::spin_loop();
-    }
-}
-
-#[inline]
-pub fn short_delay() {
-    for _ in 0..10 {
         core::hint::spin_loop();
     }
 }
