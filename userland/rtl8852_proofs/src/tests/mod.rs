@@ -3,6 +3,7 @@
 
 mod assoc_tests;
 mod bound_tests;
+mod chan_list_tests;
 mod client_stage_tests;
 mod crypt_tests;
 mod data_tests;
@@ -17,10 +18,10 @@ mod pmf_tests;
 mod privacy_tests;
 mod rekey_tests;
 mod ring_tests;
+mod rx_fuzz_tests;
 mod rx_tests;
 mod scan_tests;
 mod stage_tests;
 pub mod station;
 mod tune_tests;
 mod wpa3_tests;
-mod chan_list_tests;
