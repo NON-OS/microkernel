@@ -21,14 +21,16 @@ files, time and randomness go to the NONOS services, sockets and names to
 
 ## Installed size
 
-The GOROOT a NONOS store would carry for one machine, as
+The GOROOT of the Go toolchain for one machine, as
 `build-tools.sh` lays it out from `build.sh` at patch 0025: 102 435 748
 bytes for amd64 and 99 179 428 for arm64, in 3981 files. Of that, the
 four images (`go`, `compile`, `asm`, `link`, linked with `-s -w`, no
 symbol table and no DWARF, the go tool without module download over
 HTTP) are 51 754 128 and 48 497 808 bytes, and the
 standard library sources `go build` reads, without tests and `cmd`, are
-50 674 310 bytes, the same for both machines. Each image per machine is
+50 674 310 bytes, the same for both machines. The tree holds no links, and its
+longest path, `go/src/vendor/golang.org/x/crypto/chacha20poly1305/chacha20poly1305_generic.go`,
+is 78 bytes. Each image per machine is
 in [the tools page](docs/tools.md).
 
 ## License
