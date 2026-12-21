@@ -36,6 +36,8 @@ SKIPS
 # batch, as a test that fills memory does, so one that ends the process takes
 # the time of no other test with it.
 cat > "$OUT/known.txt" <<'KNOWN'
+functional/vfork                no fork: NONOS starts a program from its signed files and never copies a running one
+functional/popen                the shell has no kill, and no signal reaches a native process from another
 KNOWN
 
 CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common"
