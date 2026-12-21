@@ -11,18 +11,29 @@ cargo run --release -- show BUNDLE
 cargo run --release -- region OUT BUNDLE...
 cargo run --release -- records OUT BUNDLE...
 cargo run --release -- budget NAME
+cargo run --release -- stick IMAGE RECORDS BUNDLE...
 ```
 
 `pack` and `show` print one `key value` a line: the name, the root as hex,
 the body, table and chunk counts the kernel bakes, the entry count, the
 longest path and the size of the file
-([`main.rs:98`](src/main.rs#L98 "print_record")).
+([`main.rs:111`](src/main.rs#L111 "print_record")).
 
 `region` writes the `NONOS-TOOLS` partition: the list, then each bundle
 on the 4096-byte boundary after it, sorted by name
 ([`region.rs:19`](src/region.rs#L19 "region")). `records` writes the
 records file the kernel is built with. Both check every bundle whole, each
 chunk against its hash, before they place it.
+
+`stick` lays that partition onto a stick image the seal made
+([`stick.rs:43`](src/stick.rs#L43 "stick")): from the first MiB past
+everything the image holds, the image grown by the region, an entry of type
+`d2f862a1-c9ef-4427-b765-b5abdb9e9002` named `NONOS-TOOLS` added to both
+copies of the table, the backup moved to the new end and the protective MBR
+grown with it. It prints the first and last sector. It first compares the
+records of the bundles with RECORDS, the file the kernel of the image bakes,
+and touches nothing when they differ, since that kernel would serve none of
+them.
 
 ## Budgets
 
@@ -43,6 +54,9 @@ an installed region will be sized to it.
 - A bundle past its budget, naming its size, the budget and its ten
   largest files ([`pack.rs:51`](src/pack.rs#L51 "pack")), and a region past
   the ceiling, naming its size.
+- A stick whose table is not whole in both copies, already holds a tools
+  partition, or has no free entry, and records that differ from the file the
+  kernel bakes, naming the first bundle that differs.
 - A part file that is no bundle, every chunk checked, or a tree that does
   not merge with its parts: a file meeting a path of a part
   ([`pack.rs:82`](src/pack.rs#L82 "meet")). The part entry takes its name
@@ -59,4 +73,9 @@ and a bad bundle name
 (`tests/pack.rs`); a region read back the way the kernel reads it, and a
 broken bundle or a repeated name refused (`tests/region.rs`); every budget
 a valid name and all of them within the ceiling, a bundle past the budget
-kept for its name, and a region past a ceiling (`tests/budget.rs`).
+kept for its name, and a region past a ceiling (`tests/budget.rs`); a stick
+with the region and one without each a table a firmware takes, checked by a
+reader apart from the packer, the list in the image parsed by the bundle
+crate and pointing at bundles whose roots are the records, records that
+differ refused with the image untouched, and a second region or a broken
+header refused (`tests/stick.rs`).

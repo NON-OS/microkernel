@@ -30,6 +30,12 @@ pub enum PackError {
     OverCeiling { size: u64, ceiling: u64 },
     /// A toolchain name no image ships, so it has no budget.
     NoBudget(String),
+    /// The records of the bundles are not, byte for byte, the records the
+    /// kernel bakes: the first name that differs, or the two counts.
+    Records(String),
+    /// A stick image whose partition table cannot take the region: the
+    /// rule it breaks and the value.
+    Table(&'static str, u64),
 }
 
 impl PackError {
@@ -77,6 +83,8 @@ impl fmt::Display for PackError {
                 write!(f, "pack: region of {size} bytes past the ceiling of {ceiling}")
             }
             PackError::NoBudget(name) => write!(f, "pack: {name}: no budget"),
+            PackError::Records(what) => write!(f, "pack: records differ from the kernel: {what}"),
+            PackError::Table(rule, value) => write!(f, "pack: stick table: {rule} {value}"),
         }
     }
 }

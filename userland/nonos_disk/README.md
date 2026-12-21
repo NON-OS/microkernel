@@ -43,11 +43,11 @@ the disk the tests read is the disk that gets written.
 
 ## Tests
 
-`tests/` holds 96 `#[test]` functions on 2026-12-21, one property per file: the GPT is valid
+`tests/` holds 98 `#[test]` functions on 2026-12-21, one property per file: the GPT is valid
 for firmware, the ESP reads back by the FAT specification and through
 `mtools`, every write is whole sectors, the layout fits every disk size, the
 kernel takes what is written, vfs loads the store, verify catches corruption,
-and boot-media detection answers any disk without a panic. The `an_update_*`
+the tools partition type is the one the image build writes, and boot-media detection answers any disk without a panic. The `an_update_*`
 files hold an update to the key header, the layout, the plan and the table it
 leaves, and show it writes nothing outside the ESP and the store, can be
 stopped and run again, and carries the answers of the disk. The `a_removal_*`

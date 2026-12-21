@@ -24,5 +24,6 @@ path = "src/main.rs"
 
 [dependencies]
 nonos_toolchain_bundle = { path = "../../userland/nonos_toolchain_bundle" }
+blake3 = { version = "1", default-features = false, features = ["pure"] }
 
 [workspace]
