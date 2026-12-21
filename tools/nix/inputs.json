@@ -68,6 +68,18 @@
   "md": [],
   "signed": []
  },
+ "benchmarks/terminal-vttest": {
+  "exclude": [
+   "userland/nonos_vt/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "benchmarks/terminal-vttest",
+   "userland/nonos_vt"
+  ],
+  "md": [],
+  "signed": []
+ },
  "nonos-attest-path": {
   "exclude": [
    "nonos-attest-path/fuzz"
