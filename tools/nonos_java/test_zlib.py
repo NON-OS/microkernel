@@ -36,7 +36,8 @@ class Pin(unittest.TestCase):
         self.assertEqual(re.search(r"^ZLIB_SHA=(\S+)$", text, re.MULTILINE).group(1), pins.ZLIB_SHA256)
 
     def test_url(self):
-        self.assertEqual(pins.ZLIB_URL, "https://zlib.net/fossils/zlib-1.3.1.tar.gz")
+        # zlib.net cut the download short on CI runners, a different hash each run.
+        self.assertEqual(pins.ZLIB_URL, "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz")
 
     def test_refuses_wrong_sha(self):
         with tempfile.TemporaryDirectory() as d:
