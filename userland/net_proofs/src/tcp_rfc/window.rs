@@ -11,7 +11,7 @@ use crate::tcp::MSS;
 
 #[test]
 fn the_copied_segment_size_is_the_capsule_one() {
-    let src = include_str!("../../capsule_net_tcp/src/protocol/limits.rs");
+    let src = include_str!("../../../capsule_net_tcp/src/protocol/limits.rs");
     let line = src.lines().find(|l| l.starts_with("pub const SEGMENT_PAYLOAD_MAX: usize = "));
     let shipped = line.and_then(|l| l.rsplit(' ').next()).map(|v| v.trim_end_matches(';'));
     assert_eq!(shipped, Some(MSS.to_string().as_str()));

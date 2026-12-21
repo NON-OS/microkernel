@@ -4,7 +4,7 @@
 //! the RTT estimator, the send MSS and the window rules. The constants these
 //! files read come from capsule files that need the protocol module of the
 //! capsule, so the ones used here are copied and held to those files by
-//! `tcp_rtt_tests.rs` and `tcp_window_tests.rs`.
+//! the tests in `tcp_rfc`.
 
 #[path = "../../../capsule_net_tcp/src/tcp/checksum.rs"]
 pub mod checksum;

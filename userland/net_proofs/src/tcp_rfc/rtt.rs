@@ -10,7 +10,7 @@ use crate::tcp::{RTO_INIT_MS, RTO_MAX_MS, RTO_MIN_MS};
 
 #[test]
 fn the_copied_constants_are_the_capsule_ones() {
-    let src = include_str!("../../capsule_net_tcp/src/tcp/constants.rs");
+    let src = include_str!("../../../capsule_net_tcp/src/tcp/constants.rs");
     for (name, value) in
         [("RTO_MIN_MS", RTO_MIN_MS), ("RTO_MAX_MS", RTO_MAX_MS), ("RTO_INIT_MS", RTO_INIT_MS)]
     {
