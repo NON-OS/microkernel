@@ -717,6 +717,10 @@
       "target": "syscall_words"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "cap_rules"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
