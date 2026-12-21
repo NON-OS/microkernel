@@ -882,6 +882,16 @@
       "target": "listed"
     },
     {
+      "crate": "userland/nonos_devkey",
+      "target": "requests",
+      "seed": true
+    },
+    {
+      "crate": "userland/nonos_devkey",
+      "target": "replies",
+      "seed": true
+    },
+    {
       "crate": "userland/nonos_terminal_start",
       "target": "frames"
     },
