@@ -1,9 +1,10 @@
 # capsule_libcxx_test
 
-The libc++ tests of its containers (`libcxx/test/std/containers`, LLVM 21.1.8, the release
-`userland/nonos_libcxx/build.sh` pins), built against libc++ on the NONOS C library as one
-program. This directory holds only the capsule declaration; the runner and its build are
-`userland/nonos_libcxx/test`. It is the evidence of what C++ containers do on a booted NONOS.
+The libc++ tests of one `std/` part (`libcxx/test/std/containers` unless chosen, LLVM 21.1.8,
+the release `userland/nonos_libcxx/build.sh` pins), built against libc++ on the NONOS C library
+as one program. This directory holds only the capsule declaration; the runner and its build are
+`userland/nonos_libcxx/test`. It is the evidence of what the C++ standard library does on a
+booted NONOS.
 
 ## Role
 
@@ -14,7 +15,7 @@ it only with `nonos-dev-attest` and `nonos-capsule-libcxx-test` (`tools/nix/conf
 the feature outside a development image).
 
 `userland/nonos_libcxx/build.sh` builds libc++, then `ONLY=std/containers
-userland/nonos_libcxx/test/build-libcxx-test.sh` compiles each container test its lit directives
+userland/nonos_libcxx/test/build-libcxx-test.sh` compiles each test of the part its lit directives
 admit and links them into one program around `userland/nonos_musl/test/runner.c`, the runner of
 libc-test. It runs each test in a thread of its own, in batches, and prints one
 `RUN`/`PASS`/`FAIL`/`CRASH`/`SKIP`/`TIMEOUT` line per test and a `SUMMARY` line at the end. The
@@ -53,6 +54,10 @@ device, graphics or key authority.
 
 - `make target/upstream-libcxx-test/bin/libcxx-test`, or the Nix build of a development image
   with `nonos-capsule-libcxx-test` (`upstream.libcxx-test` in `tools/nix/capsules.nix`).
+- An image carries one part: `[store] libcxx_test = "std/utilities"` in `nonos.toml` for the Nix
+  build (one directory under `libcxx/test/std`, `std/containers` when unset). The program of
+  `std/containers` alone is 76 862 144 bytes, and those of all twelve parts 253 074 128 bytes
+  together (built from `main` on 2026-12-21), so each part boots in an image of its own.
 - On the host, the same `build-libcxx-test.sh` with `TEST_CXX` and `TEST_CC` set to the host
   compilers and a libc++ of the same release, `ONLY=std/containers`, run to its summary with
   `resume` after each batch: the baseline that tells the failures of a test itself from the NONOS ones.
@@ -67,7 +72,6 @@ device, graphics or key authority.
 
 ## Not done yet
 
-- Only `std/containers` is in this capsule; the rest of the libc++ tests build with the same
-  script and other `ONLY` patterns.
+- One `std/` part per image, so all of `std/` takes one boot per part.
 - A test that hangs on the main thread of the process cannot be stopped by the runner; the Ctrl-C of the
   boot lane ends it and the next round resumes past it.
