@@ -39,3 +39,5 @@ These runs booted the image named at the top. **They were judged by the tools as
 - The Nym client reached its gateways. Whether a mixnet session carried traffic is not shown.
 - Real hardware is not covered: firmware differs, Wi-Fi drivers probe for SSIDs, and real NICs replace the emulated ones.
 - No RAM was dumped. The wipes in §2 are host-tested and modelled, not observed.
+
+Every privacy run, by date, with its screenshots: [privacy evidence](privacy-evidence/README.md).

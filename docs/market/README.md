@@ -93,3 +93,5 @@ In the dev shell, so `b3sum` is on the PATH:
 cd tools && python3 -m unittest nonos_market_catalogue.test_image_index nonos_market_catalogue.test_image_listing
 cd tools && python3 -m unittest nonos_market_catalogue.test_logos nonos_market_catalogue.test_verdict
 ```
+
+Every booted market run, by date, with its screenshots: [market evidence](evidence/README.md).

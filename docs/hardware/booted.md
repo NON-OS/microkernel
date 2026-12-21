@@ -79,3 +79,5 @@ and a mutant per rule and a procedure-*.md here. The infrastructure comes
 first: a QEMU run that asserts a boot marker per device, so that "booted"
 means something; the default QEMU devices e1000e, igb, nvme, ahci, xhci,
 ehci and intel-hda are what it covers.
+
+Every booted hardware run, by date, with its screenshots: [hardware evidence](evidence/README.md).

@@ -109,6 +109,7 @@ The code behind each section, at the commit in the footer.
 
 ## See also
 
+- [Local model evidence](evidence/README.md): every booted local model run, with its screenshots
 - [Marketplace](marketplace.md)
 - [Linux programs](linux-programs.md)
 - [Privacy networks](privacy-network.md)

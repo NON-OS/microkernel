@@ -109,5 +109,6 @@ Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR
 - [Write a USB stick](../install/usb-stick.md)
 - [Tests and proofs](../contributing/tests-and-proofs.md)
 - [Reproduce the proofs](reproduce-the-proofs.md)
+- [Build evidence](evidence/README.md): screenshots of booted build runs, by date
 - [Architecture in one diagram](../overview/architecture.md)
 - [flake.nix](../../flake.nix) and [nonos.toml](../../nonos.toml)
