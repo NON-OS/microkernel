@@ -12,7 +12,7 @@ What a report must not hold, and where it goes.
 
 ## Where to send it
 
-Open an issue on GitHub at [NON-OS/microkernel](https://github.com/NON-OS/microkernel/issues/new/choose) and choose the form "Hardware or boot bug". Its fields map to what you collected:
+Open an issue on GitHub at [NON-OS/microkernel](https://github.com/NON-OS/microkernel/issues/new/choose) and choose the form "Hardware or boot bug" ([`hardware-bug.yml:1`](../../.github/ISSUE_TEMPLATE/hardware-bug.yml#L1 "name")). Its fields map to what you collected ([`hardware-bug.yml:13-50`](../../.github/ISSUE_TEMPLATE/hardware-bug.yml#L13-L50 "label")):
 
 | Form field | What to put there |
 |---|---|
@@ -30,4 +30,4 @@ A security problem does not go in a public issue. See [Reporting a vulnerability
 The source behind the facts above, at the commit in the footer.
 
 - Where to send it
-  - The `name` of the form, Hardware or boot bug: `.github/ISSUE_TEMPLATE/hardware-bug.yml:1`.
+  - The `name` of the form, Hardware or boot bug: [`.github/ISSUE_TEMPLATE/hardware-bug.yml:1`](../../.github/ISSUE_TEMPLATE/hardware-bug.yml#L1 "name").

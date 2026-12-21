@@ -6,6 +6,8 @@ The Intel xHCI, HD Audio and SATA AHCI functions, platform by platform.
 
 ### xHCI (PCH or SoC standalone, and TCSS / Thunderbolt 4 / USB4)
 
+NONOS claims every one of these by class 0c/03/30, not by id ([`scope_hosts.rs:36`](../../src/hardware/broker/scope_hosts.rs#L36 "Class")).
+
 | Platform | Function | vendor:device | Class | Source |
 |---|---|---|---|---|
 | Coffee Lake-S/H (300-series PCH, CNL-H) | PCH xHCI | 8086:a36d | 0c/03/30 | [pci.ids][ids] ("300/C240 Series ... USB 3.1 xHCI") |
@@ -39,6 +41,8 @@ Note 1: pci.ids now labels 7ec0–7ec7 "Core Ultra 200 Series Processors". Linux
 
 ### HD Audio (same id whether HDA or SOF; DSP state is in the class code)
 
+NONOS claims these by class: 04/03 from any vendor and 04/01 from Intel ([`scope_rows.rs:53-55`](../../src/hardware/broker/scope_rows.rs#L53-L55 "HDA")).
+
 | Platform | vendor:device | Class options | Linux default when DSP class is set | Source |
 |---|---|---|---|---|
 | Coffee Lake (CNL-H PCH) | 8086:a348 | 04/03/00 or 04/01/00 | SOF only if DMIC or SoundWire is present | [hda intel.c][hda] `HDA_CNL_H`; [intel-dsp-config.c][dspcfg] |
@@ -62,6 +66,8 @@ Note 1: pci.ids now labels 7ec0–7ec7 "Core Ultra 200 Series Processors". Linux
 Linux-hardware labels a0c8, 34c8 and a348 "cAVS" or "Smart Sound". That reflects the class most often seen in probes: OEM laptops with DMIC ship the 04/01 class ([DevicePopulation][lhwpop]).
 
 ### SATA AHCI
+
+NONOS claims these by class 01/06 ([`scope_rows.rs:30`](../../src/hardware/broker/scope_rows.rs#L30 "AHCI")).
 
 | Platform | vendor:device (AHCI) | RAID-mode ids | Source |
 |---|---|---|---|

@@ -5,16 +5,17 @@ Part of [GPUs](gpu.md).
 ## The driver
 
 `capsule_driver_intel_display` claims an Intel function of PCI class 03, sub 00 or 80
-(the `INTEL_GFX` broker row, `src/hardware/broker/scope_rows.rs`). It takes the device
-only when its id is in one of the capsule id files
-(`userland/capsule_driver_intel_display/data/gen*_ids.txt`). With no listed id it exits
-absent, and the desktop stays on the firmware framebuffer. The generation of each family, and
-whether that generation sets modes, comes from `Family::gen` and `Family::sets_modes`
-(`userland/capsule_driver_intel_display/src/family.rs`). Only Gen9 answers `MODE_SET`.
-The capsule ships only in `microkernel-driver-intel-display` and has never been booted
-on a machine. Its proofs run against a register model (`userland/intel_display_proofs`).
+(the `INTEL_GFX` broker row, [`src/hardware/broker/scope_rows.rs:70-73`](../../src/hardware/broker/scope_rows.rs#L70-L73 "INTEL_GFX")). It takes the device
+only when its id is in one of the capsule id files ([`ids.rs:27-31`](../../userland/capsule_driver_intel_display/src/ids.rs#L27-L31 "parse"), [`discover.rs:52`](../../userland/capsule_driver_intel_display/src/discover.rs#L52 "family")). With no listed id it exits
+absent ([`gone.rs:35`](../../userland/capsule_driver_intel_display/src/gone.rs#L35 "EXIT_ABSENT")), and the desktop stays on the firmware framebuffer. The generation of each family, and
+whether that generation sets modes, comes from `Family::gen` ([`userland/capsule_driver_intel_display/src/family.rs:60`](../../userland/capsule_driver_intel_display/src/family.rs#L60 "gen")) and `Family::sets_modes`
+([`userland/capsule_driver_intel_display/src/family.rs:72-74`](../../userland/capsule_driver_intel_display/src/family.rs#L72-L74 "sets_modes")). Only Gen9 answers `MODE_SET`.
+The capsule ships only in `microkernel-driver-intel-display` ([`Cargo.toml:820-824`](../../Cargo.toml#L820-L824 "microkernel-driver-intel-display")) and has never been booted
+on a machine. Its proofs run against a register model ([`userland/intel_display_proofs/src/model`](../../userland/intel_display_proofs/src/model)).
 
 ## Families
+
+The id files name each id with a family tag ([`userland/capsule_driver_intel_display/src/family.rs:41`](../../userland/capsule_driver_intel_display/src/family.rs#L41 "from_tag")); the family decides the generation.
 
 | Family | Display | Ids in | With the Intel profile | Display PRM (Intel doc no.) |
 |---|---|---|---|---|

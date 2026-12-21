@@ -30,7 +30,7 @@ One copy per machine and boot. Part of [the real-hardware kit](real-hardware-kit
 - [ ] In the Terminal: `log > boot-log.txt`, then `log driver- exit > drivers.txt`.
 - [ ] The hardware report, on a build that carries `hwreport` (no image profile does on
       2026-12-20, see [the tool](hwreport-tool.md)): it writes
-      `/home/nonos/hwreport-<build>-<n>.txt`; take it off the machine as [What to
+      `/home/nonos/hwreport-<build>-<n>.txt` ([`save.rs:25`](../../userland/capsule_hwreport/src/pure/save.rs#L25 "HOME")); take it off the machine as [What to
       collect](report-collect.md#read-the-log-in-the-nonos-terminal) says.
 - [ ] Anything that failed, in a sentence each: what you did, what you expected, what happened.
 

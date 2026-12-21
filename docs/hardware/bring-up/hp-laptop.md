@@ -20,11 +20,12 @@ and suspend) follow from the same bench.
       python3 -m tools.bench_receive --dir evidence/hp --port 8088
 
   It keeps each file a `push` sends, under the name the push gives, and
-  refuses anything else.
-- A USB Ethernet adapter NONOS drives, for `push`: ASIX AX88179
-  (`capsule_driver_ax88179`), Realtek RTL8153 (`capsule_driver_rtl8153`),
-  or any CDC ECM or NCM adapter. The Wi-Fi of the laptop is row H3 and may
-  have no driver yet; `push` needs the Direct network up.
+  refuses anything else ([`tools/bench_receive/__main__.py:58`](../../../tools/bench_receive/__main__.py#L58 "add_argument"), [`tools/bench_receive/__main__.py:37`](../../../tools/bench_receive/__main__.py#L37 "send_error")).
+- A USB Ethernet adapter NONOS drives, for `push`: any CDC ECM or NCM
+  adapter, which Standard carries ([`Cargo.toml:1286-1287`](../../../Cargo.toml#L1286-L1287 "nonos-capsule-driver-cdc-ecm")), or an ASIX AX88179 or Realtek
+  RTL8153, whose drivers are only in their own profiles ([`Cargo.toml:867`](../../../Cargo.toml#L867 "microkernel-driver-ax88179"), [`Cargo.toml:835`](../../../Cargo.toml#L835 "microkernel-driver-rtl8153")), so a
+  Standard image does not drive them. The Wi-Fi of the laptop is row H3 and
+  may have no driver yet; `push` needs the Direct network up ([`userland/capsule_terminal/src/command/builtin/nox/push/run.rs:39`](../../../userland/capsule_terminal/src/command/builtin/nox/push/run.rs#L39 "refusal_line")).
 
 ## Firmware setup
 
@@ -59,7 +60,7 @@ setting changed. F9 at power-on opens the boot menu.
 - The desktop appears from the stick, photographed, with the commit in
   About, and the time it took.
 - `hp-boot.txt` reached the bench: the log of the kernel from the loader
-  handoff to the desktop, with no `[FATAL]` line.
+  handoff to the desktop, with no `[FATAL]` line ([`src/sys/boot_log/output.rs:56`](../../../src/sys/boot_log/output.rs#L56 "FATAL")).
 - `net.txt`: the driver of the adapter spawned, an interface up and a DHCP
   lease, which is what carried the files.
 

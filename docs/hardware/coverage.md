@@ -26,9 +26,11 @@ Each row is a part, or a family that one driver serves, with:
   driver no build can include.
 - **Gap.** What is missing, or what has and has not been shown.
 
-The two columns read from the tree are written by `tools/hardware/coverage.py`, from
-[coverage-parts.tsv](coverage-parts.tsv). Change the parts file, run the script and commit
-both; `python3 tools/hardware/coverage.py --check` fails while a page is out of date.
+The two columns read from the tree are written by `tools/hardware/coverage.py`
+([`coverage_parts.py:49`](../../tools/hardware/coverage_parts.py#L49 "facts")), from [coverage-parts.tsv](coverage-parts.tsv). Change the parts file, run the script
+and commit both; `python3 tools/hardware/coverage.py --check` fails while a page is out of
+date ([`coverage.py:41`](../../tools/hardware/coverage.py#L41 "argv")). "In Standard" is read from the features `microkernel-full-gui` turns on
+([`coverage_facts.py:25`](../../tools/hardware/coverage_facts.py#L25 "STANDARD")).
 
 ## The areas
 
@@ -51,12 +53,15 @@ both; `python3 tools/hardware/coverage.py --check` fails while a page is out of 
    machines), igb, sdhci and ufs are in full-gui with no trust files committed, so a sealed
    Standard image cannot carry them until they are sealed; igc (I225/I226) has no
    feature at all. The USB hub driver joined Standard on 25 October. Since then igc joined
-   Standard (27 October), and all of these drivers were sealed on 30 October 2026
-; none has run on a real part.
-3. **Intel Wi-Fi.** AX200, AX201 and 9560, in most Intel laptops from 2018 to 2022, are
-   recognised and never claimed.
+   Standard (27 October), and all of these drivers were sealed on 30 October 2026; none
+   has run on a real part. On main e1000e, igb and igc are in full-gui
+   ([`Cargo.toml:1282-1284`](../../Cargo.toml#L1282-L1284 "nonos-capsule-driver-igb")) and sdhci in desktop-offline ([`Cargo.toml:1184`](../../Cargo.toml#L1184 "nonos-capsule-driver-sdhci")).
+3. **Intel Wi-Fi.** AX200, AX201 and 9560, in most Intel laptops from 2018 to 2022, were
+   recognised and never claimed. On main the driver carries images for the AX200 and the
+   AX201 and still not for the 9560, whose JF radio image is not carried
+   ([`generation.rs:45-46`](../../userland/capsule_driver_iwlwifi/src/firmware/generation.rs#L45-L46 "Qu")).
 4. **Intel VMD.** The default storage mode on 11th-gen and later laptops; enumerated by the
-   kernel and never booted on a real machine.
+   kernel ([`vmd/ensure.rs:30`](../../src/drivers/pci/vmd/ensure.rs#L30 "ensure")) and never booted on a real machine.
 
 Every P0 needs a real machine to close; [the real-hardware kit](real-hardware-kit.md) says
 which ones and how.

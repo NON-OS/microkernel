@@ -30,14 +30,14 @@ splash must say `device DMA not confined by hardware` in red, and the band of th
 ## The stick
 
 1. Build the image with the real drivers: `make dev-image PROFILE=standard`. The image is
-   `target/dev/tree/target/release/standard-dev/nonos.img`.
+   `target/dev/tree/target/release/standard-dev/nonos.img` ([`tools/nonos-dev-image:95`](../../tools/nonos-dev-image#L95 "img")).
 2. Write it and check the write: [Write a USB stick](../install/usb-stick.md). Note the
    commit (`git rev-parse --short HEAD`); a report without it cannot be placed.
 3. A second stick, or the same one rewritten, with `make dev-image PROFILE=hardened` for one
    boot per machine with the IOMMU off: it must refuse device claims and say so.
-4. The development image seals every capsule with throwaway keys, so it carries e1000e,
-   igb, igc and the hub driver, which a sealed Standard image cannot until the project seals
-   them. Never seal such an image for use. The four reference machines have one-page plans
+4. The development image seals every capsule with throwaway keys. Never seal such an image
+   for use. The e1000e, igb, igc and hub drivers it carries are in the Standard profile too
+   ([`Cargo.toml:1282-1284`](../../Cargo.toml#L1282-L1284 "nonos-capsule-driver-igb"), [`Cargo.toml:1296`](../../Cargo.toml#L1296 "nonos-capsule-driver-usb-hub")), with their trust files committed under `nonos-data/trust/capsules`. The four reference machines have one-page plans
    in [Bring-up plans](bring-up/README.md).
 
 ## On each machine
