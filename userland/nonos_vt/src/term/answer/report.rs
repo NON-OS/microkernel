@@ -20,6 +20,12 @@
 
 use crate::term::state::Term;
 
+/// Modes this terminal knows and never sets, so DECRQM calls them
+/// permanently reset: 132 columns (DECCOLM) and allowing a switch to them
+/// (40). The window decides the width, and a program asking for 132
+/// columns keeps the screen it had, as xterm does with the switch off.
+const NEVER_SET: [u16; 2] = [3, 40];
+
 impl Term {
     /// DA1: a VT220 with ANSI colour.
     pub(in crate::term) fn reply_da1(&mut self) {
@@ -54,6 +60,7 @@ impl Term {
     /// DECRQM: 1 set, 2 reset, 0 not recognised.
     pub(in crate::term) fn reply_mode(&mut self, mode: u16, dec: bool) {
         let v = match self.mode_state(mode, dec) {
+            _ if dec && NEVER_SET.contains(&mode) => 4,
             Some(true) => 1,
             Some(false) => 2,
             None => 0,
