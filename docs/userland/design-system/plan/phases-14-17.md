@@ -3,7 +3,9 @@
 ## Phase 14: the terminal, the text editor and the browser
 
 Each keeps its own named themes beside System and keeps its content
-painters: the VT grid, the document canvas, the web page.
+painters: the VT grid, the document canvas, the web page. The named themes are fixed colours by
+choice, and the literal check skips them. [`scripts/check_ui_literals.py:71`](../../../../scripts/check_ui_literals.py#L71 "SKIP") The widgets the steps name are the toolkit
+modules of the same names. [`widgets/mod.rs:52`](../../../../userland/toolkit/src/widgets/mod.rs#L52 "tabs") [`widgets/mod.rs:31`](../../../../userland/toolkit/src/widgets/mod.rs#L31 "icon_button") [`widgets/mod.rs:35`](../../../../userland/toolkit/src/widgets/mod.rs#L35 "menu") [`widgets/mod.rs:54`](../../../../userland/toolkit/src/widgets/mod.rs#L54 "toast") [`widgets/mod.rs:55`](../../../../userland/toolkit/src/widgets/mod.rs#L55 "tooltip")
 
 | Step | App | Change |
 |---|---|---|
@@ -17,9 +19,11 @@ painters: the VT grid, the document canvas, the web page.
 | 14.8 | Browser: helpers | Its `wrap.rs`, `fit_text.rs` and both `Rect`s give way to those of the toolkit. `paint/tokens/` keeps only what the named Light and Dark need. |
 
 Each Browser step is one commit with `capsule_browser_proofs`, `capsule_browser_html_proofs` and
-`browser_http_proofs` passing.
+`browser_http_proofs` passing. [`capsule_browser_proofs/Cargo.toml:8`](../../../../userland/capsule_browser_proofs/Cargo.toml#L8 "name") [`capsule_browser_html_proofs/Cargo.toml:9`](../../../../userland/capsule_browser_html_proofs/Cargo.toml#L9 "name") [`browser_http_proofs/Cargo.toml:10`](../../../../userland/browser_http_proofs/Cargo.toml#L10 "name")
 
 ## Phase 15: the last screens, the helpers and the gate
+
+The login screen and the input probe are in the literal check. [`scripts/check_ui_literals.py:63`](../../../../scripts/check_ui_literals.py#L63 "capsule_login") [`scripts/check_ui_literals.py:64`](../../../../scripts/check_ui_literals.py#L64 "capsule_input_probe")
 
 | Step | Change | Commit |
 |---|---|---|
@@ -31,7 +35,10 @@ Each Browser step is one commit with `capsule_browser_proofs`, `capsule_browser_
 
 ## Phase 16: display scale
 
-These steps follow [Display scale](../scaling.md).
+These steps follow [Display scale](../scaling.md). The toolkit keeps one scale in quarters,
+read through `scale().px` [`design/scale.rs:43`](../../../../userland/toolkit/src/design/scale.rs#L43 "px") and set by `set_scale` [`design/scale.rs:71`](../../../../userland/toolkit/src/design/scale.rs#L71 "set_scale"); the skeleton now
+passes the quarters it works out from the window [`runner/chrome.rs:83`](../../../../userland/app_skeleton/src/runner/chrome.rs#L83 "set_scale"), and fits the window to the display at
+start. [`runner/boot.rs:36`](../../../../userland/app_skeleton/src/runner/boot.rs#L36 "fit_to_display")
 
 | Step | Change | Boot |
 |---|---|---|

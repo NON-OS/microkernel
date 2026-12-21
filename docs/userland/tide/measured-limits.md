@@ -8,13 +8,16 @@ Each kernel rate as a share of the limit its work meets, on the same
 machine, every figure the best of four runs. The tile kernels of Prefill meet
 the core byte multiplier: `tide-peak` runs each class multiplier back
 to back with no dependence between results (vpmaddubsw for avx2 and
-avx512, vpdpbusd for vnni, tdpbusd for amx) on one core at 2.9 GHz, and
-`tide-kernels` runs the kernel on one thread against 128 activations, a
-1024 x 3072 matrix in cache. Decode one-row kernels meet memory:
+avx512, vpdpbusd for vnni, tdpbusd for amx) on one core at 2.9 GHz
+([`bin/tide_peak.rs:24`](../../../userland/tide_bench/src/bin/tide_peak.rs#L24 "peak")), and `tide-kernels` runs the kernel on one thread
+against 128 activations, a 1024 x 3072 matrix in cache
+([`bin/tide_kernels.rs:29`](../../../userland/tide_bench/src/bin/tide_kernels.rs#L29 "COLS"), [`bin/tide_kernels.rs:30`](../../../userland/tide_bench/src/bin/tide_kernels.rs#L30 "ROWS")). Decode one-row kernels meet memory:
 `tide-roofline` reads a 512 MiB buffer on 4 threads (a stream test, best
-49.6 GB/s) and runs each kernel over 512 MiB of weights on 4 threads.
+49.6 GB/s) and runs each kernel over 512 MiB of weights on 4 threads
+([`bin/tide_roofline.rs:68`](../../../userland/tide_bench/src/bin/tide_roofline.rs#L68 "512")).
 
-Billions of byte products a second, and the share of the limit of the class:
+Billions of byte products a second, and the share of the limit of the class
+(row B-5 of [`0.9.4/ai.md:26`](../../release/0.9.4/ai.md#L26 "B-5")):
 
 | Class | Limit | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|---|
@@ -23,7 +26,8 @@ Billions of byte products a second, and the share of the limit of the class:
 | vnni | 368.8 (128 a cycle) | 91.0 (25%) | 155.3 (42%) | 114.9 (31%) |
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
-Decode, GB/s of weights read, and the share of 49.6 GB/s:
+Decode, GB/s of weights read, and the share of 49.6 GB/s
+([`0.9.4-what-is-new/tide.md:93`](../../release/0.9.4-what-is-new/tide.md#L93 "49.6")):
 
 | Class | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|
@@ -54,39 +58,40 @@ The three largest gaps, and what closes each:
 - The AMX tile kernels reach 8% to 9% of the unit. Each block of 256
   values folds in f32 with its own activation scale, in block order, so
   its integer sums leave the tiles every block, and the vector fold takes
-  about as long as the sixteen tdpbssd of the block. Sum tiles kept across
-  blocks would change the bits; two sets of sum tiles, so one block
-  multiplies while the one before folds, measured 10% slower. A cheaper
-  fold closes it.
+  about as long as the sixteen tdpbssd of the block
+  ([`kernels/x86_amx_split.rs:84`](../../../userland/tide_engine/src/kernels/x86_amx_split.rs#L84 "tdpbssd")). Sum tiles kept across blocks would
+  change the bits. A cheaper fold closes it.
 - Q8_0 tiles reach 10% to 20% on avx2 and avx512: the weights are
   signed, so each step takes the signs onto the activation (vpsignb)
   before vpmaddubsw and widens every step to i32, three instructions for
-  what vpdpbusd does in one. vnni runs the activations offset by 128
+  what vpdpbusd does in one ([`kernels/x86_avx2_tile_q8.rs:81`](../../../userland/tide_engine/src/kernels/x86_avx2_tile_q8.rs#L81 "_mm256_sign_epi8")). vnni runs the activations offset by 128
   through vpdpbusd, 25%; the rest there is the fold, a multiply and an
-  add for each row and activation every 32 values.
+  add for each row and activation every 32 values
+  ([`kernels/x86_vnni_q8.rs:18`](../../../userland/tide_engine/src/kernels/x86_vnni_q8.rs#L18 "128")).
 - The avx512 tile passes reach 26% to 28% of the multiplier, against 42%
   for vnni: vpmaddubsw and vpmaddwd take two multiplies for each byte
   product vpdpbusd makes in one, and Q6_K repacks its sixteen rows a
   block on every call. A CPU with VNNI runs the vnni class; without it the
   two multiplies are the limit of the ISA, and a pack kept between calls,
-  at the cost of its memory, removes the repack.
+  at the cost of its memory, removes the repack
+  ([`kernels/x86_avx512_tile_pack.rs:39`](../../../userland/tide_engine/src/kernels/x86_avx512_tile_pack.rs#L39 "sixteen")).
 
 The decode row kernels prefetch ahead of the row they read: the K-quant
-ones 24 blocks ahead, from 12, which took Q4_K from 66% to 74% to the
-figures above; the Q8_0 ones 24 groups of eight blocks, without which
-they read at 43% to 50%.
+ones 24 blocks ahead, measured against 12 and 36
+([`kernels/x86.rs:106`](../../../userland/tide_engine/src/kernels/x86.rs#L106 "AHEAD"), [`kernels/x86.rs:104`](../../../userland/tide_engine/src/kernels/x86.rs#L104 "twelve")).
 
 ## Streaming from the drive (B-7)
 
 B-7 asks Tide to stream weights at 90% of the rated sequential read of the
-drive they sit on. Two runs on the same host and file give the two sides.
+drive they sit on ([`0.9.4/ai.md:28`](../../release/0.9.4/ai.md#L28 "B-7")). Two runs on the same host and file give the two sides.
 The rate Tide reads while it decodes a model streamed, nothing held:
 
     cargo run --release --manifest-path userland/tide_bench/Cargo.toml \
       --bin tide-run -- MODEL TOKENS 64 THREADS best streamed
 
-`tide-run` reads the model with O_DIRECT (`userland/tide_bench/src/direct.rs`)
-and ends its keeping line with the GB/s it read over the run. What the
+`tide-run` reads the model with O_DIRECT
+([`userland/tide_bench/src/direct.rs:34`](../../../userland/tide_bench/src/direct.rs#L34 "O_DIRECT")) and ends its keeping line
+with the GB/s it read over the run. What the
 drive itself reads, and which drive it is:
 
     cargo run --release --manifest-path userland/tide_bench/Cargo.toml \
@@ -94,9 +99,11 @@ drive itself reads, and which drive it is:
 
 `tide-drive` reads the whole file with O_DIRECT in 8 MiB spans, eight at a
 time, and names the block device and its model from sysfs, whose data sheet
-gives the rated read. A virtio disk in a KVM guest names no model and its
+gives the rated read ([`bin/tide_drive.rs:32`](../../../userland/tide_bench/src/bin/tide_drive.rs#L32 "SPAN"), [`bin/tide_drive.rs:34`](../../../userland/tide_bench/src/bin/tide_drive.rs#L34 "sysfs")). A virtio disk in a KVM guest names no model and its
 rate is that of the host, so B-7 is measured on a machine with the NVMe drive
-itself. Not yet measured.
+itself. A run on a RAID1 pair of NVMe drives is recorded in row B-7; one
+drive read alone against its rated read is not yet measured
+([`0.9.4/ai.md:28`](../../release/0.9.4/ai.md#L28 "B-7")).
 
 ## A DeepSeek-V3 shaped file end to end (B-R1, B-R2)
 
@@ -107,7 +114,9 @@ It is a July 2025 conversion: the latent expansion split into `attn_k_b`
 and `attn_v_b`, the head widths in the `_mla` keys, sigmoid routing with
 a selection bias, IQ4_NL tensors beside the K-quants, and the `kimi-k2`
 pre-tokenizer. It has no low-rank query and no expert groups, which only
-the tiny model in `tide_engine_proofs` covers.
+the tiny model in `tide_engine_proofs` covers
+([`model/config.rs:52`](../../../userland/tide_engine/src/model/config.rs#L52 "attn_k_b"),
+[`model/experts_read.rs:50`](../../../userland/tide_engine/src/model/experts_read.rs#L50 "expert_group_count")).
 
 Host run, not booted, on 4187eba46 (KVM guest, Xeon @ 2.10GHz, 4 threads,
 class X86Amx). The prompt is the Kimi template around "What is the
@@ -126,4 +135,4 @@ Resident: prefill 19 tokens in 7.304 s, decode 23 tokens in 10.311 s
 Streamed with 1 GiB held and 1 GiB of experts kept: 11,990 MiB read,
 decode 1.77 tok/s, log SHA-256 `53f0191479d52dc72cd410485c81bc523b8b5f7dbe3f3799f489b851d13c92f4`.
 The run checks that the file opens and answers; the speeds are this
-guest, not a record.
+guest, not a record ([`0.9.4-what-is-new/tide.md:94`](../../release/0.9.4-what-is-new/tide.md#L94 "Moonlight-16B-A3B")).
