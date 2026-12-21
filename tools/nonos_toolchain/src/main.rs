@@ -7,15 +7,19 @@
 //! ```text
 //! nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]...
 //! nonos_toolchain show BUNDLE
+//! nonos_toolchain region OUT BUNDLE...
+//! nonos_toolchain records OUT BUNDLE...
 //! ```
 //!
-//! Both print the record the kernel bakes, the entry count, the longest
-//! path and the size, one `key value` a line, for the build to keep.
+//! `pack` and `show` print the record the kernel bakes, the entry count,
+//! the longest path and the size, one `key value` a line, for the build to
+//! keep. `region` writes the `NONOS-TOOLS` partition; `records` writes the
+//! records file the kernel is built with.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use nonos_toolchain::{hex, pack, read, PackError, Packed, Part};
+use nonos_toolchain::{hex, pack, read, records, region, PackError, Packed, Part};
 use nonos_toolchain_bundle::{Index, Record};
 
 fn main() -> ExitCode {
@@ -23,6 +27,10 @@ fn main() -> ExitCode {
     let run = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["pack", name, tree, out, budget, rest @ ..] => pack_tree(name, tree, out, budget, rest),
         ["show", bundle] => show(bundle),
+        ["region", out, bundles @ ..] if !bundles.is_empty() => from_bundles(out, bundles, region),
+        ["records", out, bundles @ ..] if !bundles.is_empty() => {
+            from_bundles(out, bundles, records)
+        }
         _ => Err(
             "usage: nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]... | show BUNDLE"
                 .to_owned(),
@@ -62,6 +70,18 @@ fn show(bundle: &str) -> Result<(), String> {
     let longest = (0..index.len()).filter_map(|i| index.get(i)).map(|e| e.path.len()).max();
     print_record(&Packed { entries: index.len(), longest: longest.unwrap_or(0), file, record });
     Ok(())
+}
+
+/// What a set of bundle files builds: a region or a records file.
+type Build = fn(&[Vec<u8>]) -> Result<Vec<u8>, PackError>;
+
+fn from_bundles(out: &str, paths: &[&str], build: Build) -> Result<(), String> {
+    let bundles = paths
+        .iter()
+        .map(|p| std::fs::read(p).map_err(|e| format!("{p}: {e}")))
+        .collect::<Result<Vec<_>, _>>()?;
+    let file = build(&bundles).map_err(|e| e.to_string())?;
+    std::fs::write(out, &file).map_err(|e| format!("{out}: {e}"))
 }
 
 fn print_record(p: &Packed) {

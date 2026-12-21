@@ -8,12 +8,20 @@ held to a budget, with the record the kernel bakes for it.
 ```sh
 cargo run --release -- pack NAME TREE OUT BUDGET [--part NAME=ROOT]...
 cargo run --release -- show BUNDLE
+cargo run --release -- region OUT BUNDLE...
+cargo run --release -- records OUT BUNDLE...
 ```
 
 Both print one `key value` a line: the name, the root as hex, the body,
 table and chunk counts the kernel bakes, the entry count, the longest path
 and the size of the file
-([`main.rs:67`](src/main.rs#L67 "print_record")).
+([`main.rs:87`](src/main.rs#L87 "print_record")).
+
+`region` writes the `NONOS-TOOLS` partition: the list, then each bundle
+on the 4096-byte boundary after it, sorted by name
+([`region.rs:19`](src/region.rs#L19 "region")). `records` writes the
+records file the kernel is built with. Both check every bundle whole, each
+chunk against its hash, before they place it.
 
 ## What it refuses
 
@@ -32,4 +40,5 @@ and data, mode 0644, otherwise.
 
 `cargo test`: a tree packed and read back with a part, a link refused, the
 budget at and past its edge, the part argument and a bad bundle name
-(`tests/pack.rs`).
+(`tests/pack.rs`); a region read back the way the kernel reads it, and a
+broken bundle or a repeated name refused (`tests/region.rs`).

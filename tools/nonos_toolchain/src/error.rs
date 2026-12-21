@@ -7,7 +7,7 @@
 use std::fmt;
 use std::path::Path;
 
-use nonos_toolchain_bundle::BundleError;
+use nonos_toolchain_bundle::{BundleError, RegionError};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum PackError {
@@ -22,6 +22,10 @@ pub enum PackError {
     OverBudget { size: u64, budget: u64, largest: Vec<(String, u64)> },
     /// A part given on the command line that is not NAME=ROOT.
     Part(String),
+    /// The set of bundles a region list cannot hold.
+    Region(RegionError),
+    /// A region longer than the host can hold in memory.
+    TooLarge(u64),
 }
 
 impl PackError {
@@ -40,6 +44,12 @@ impl From<BundleError> for PackError {
     }
 }
 
+impl From<RegionError> for PackError {
+    fn from(e: RegionError) -> PackError {
+        PackError::Region(e)
+    }
+}
+
 impl fmt::Display for PackError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -51,6 +61,8 @@ impl fmt::Display for PackError {
                 largest.iter().try_for_each(|(p, n)| write!(f, "\n  {n} {p}"))
             }
             PackError::Part(arg) => write!(f, "pack: part {arg}: not NAME=ROOT"),
+            PackError::Region(e) => write!(f, "pack: {e}"),
+            PackError::TooLarge(n) => write!(f, "pack: region of {n} bytes"),
         }
     }
 }
