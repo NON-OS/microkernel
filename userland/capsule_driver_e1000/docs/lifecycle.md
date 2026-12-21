@@ -30,6 +30,10 @@ between them); running out exits `EXIT_GAVE_UP` (6).
 A failure once the DMA grants are taken gives the device back as teardown
 does. A hung transmitter is logged (`tx hang, reset: done` or the step that
 failed) and a failed reset is tried again a whole watchdog bound later.
+The reset is the resume half of the driver's suspend and resume pair
+(`src/init/suspend.rs`): Bus Master stays off until the part is reset and
+both rings are named again, as after a sleep that cleared the Command word;
+release runs the suspend half.
 Runtime TX failure returns a NIC fault without retrying inside the kernel. RX
 empty is non-fatal. Link-down is reported to callers rather than hidden.
 
