@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One LE link to a HID device: found, opened, paired or resumed from
+//! its bond, encrypted, served over ATT, and ended, with the user asked
+//! where pairing needs them.
+
 mod acl;
 mod again;
 pub mod aimed;

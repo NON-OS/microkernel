@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver's control port: the operations Settings sends, and the
+//! answers that name the controller, its bonds and the devices nearby.
+
 mod answer;
 mod board;
 mod bonds;

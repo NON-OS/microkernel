@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver's main loop: the controller probed and brought up, bonds
+//! kept, the desk asked, and every link driven and served until it ends.
+
 mod bonds;
 mod controller;
 mod desk;
