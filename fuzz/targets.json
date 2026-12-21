@@ -406,6 +406,10 @@
       "target": "ccid_reader"
     },
     {
+      "crate": "userland/spi_hid_proofs",
+      "target": "spi_hid_input"
+    },
+    {
       "crate": "userland/uvc_proofs",
       "target": "uvc_stream"
     },
