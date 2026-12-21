@@ -457,7 +457,7 @@ let
       in
       static "release-trust" (scripts [
         "scripts/check_release_trust.py --self-test"
-        "scripts/check_release_trust.py --baseline scripts/baselines/unsealed.txt --doc docs/build/feature-inventory.md ${toString slugs}"
+        "scripts/check_release_trust.py --baseline scripts/baselines/unsealed.txt --doc docs/build/feature-inventory-carried.md ${toString slugs}"
       ]);
     # make nonos-mk-static: the grep gates over the whole tree, and the docs
     # links, which reach files the proofs-docs_pack source leaves out.
