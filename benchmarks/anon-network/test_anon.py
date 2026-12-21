@@ -16,7 +16,8 @@
 """CMP-NET without the network: a fake SOCKS5 proxy on the loopback that
 answers the handshake and then serves an HTTP answer itself, so the
 fetch, its checks and its refusals, the bootstrap watch, the pin and the
-table are held with no Tor relay in reach.
+table are held with no Tor relay in reach. The clients themselves are
+held by test_clients.py.
 
     python3 -m unittest benchmarks/anon-network/test_anon.py"""
 
@@ -30,7 +31,6 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import clients  # noqa: E402
 import run  # noqa: E402
 import socks  # noqa: E402
 import summary  # noqa: E402
@@ -84,32 +84,6 @@ class Anon(unittest.TestCase):
     def test_error_status_raises(self):
         with self.assertRaises(socks.Refused):
             fetch(proxy(status=b"404 Not Found"), "http://example.test/f", "u", timeout=5)
-
-    def test_bootstrap_is_timed_to_its_marker_and_logged(self):
-        with tempfile.TemporaryDirectory() as d:
-            log = os.path.join(d, "c.log")
-            p, took = clients.start([sys.executable, "-c", "print('a'); print('Bootstrapped 100% (done)')"],
-                                    dict(os.environ), "Bootstrapped 100%", log, 10)
-            p.wait()
-            self.assertIsNotNone(took)
-            p2, never = clients.start([sys.executable, "-c", "print('stuck')"], dict(os.environ), "Bootstrapped", log, 1)
-            p2.wait()
-            self.assertIsNone(never)
-
-    def test_tor_gets_its_own_port_and_state(self):
-        with tempfile.TemporaryDirectory() as d:
-            argv, env = clients.command("tor", "/pins", None, d)
-            with open(os.path.join(d, "torrc")) as f:
-                torrc = f.read()
-        self.assertIn(f"SocksPort {clients.PORTS['tor']}", torrc)
-        self.assertIn(f"DataDirectory {d}/data", torrc)
-        self.assertEqual(env["LD_LIBRARY_PATH"], "/pins/tor")
-
-    def test_arti_runs_as_root_only_when_root(self):
-        with tempfile.TemporaryDirectory() as d:
-            argv, _ = clients.command("arti", "/pins", "/bin/arti", d)
-        self.assertEqual(argv[:4], ["/bin/arti", "proxy", "-p", str(clients.PORTS["arti"])])
-        self.assertEqual("application.allow_running_as_root=true" in argv, os.geteuid() == 0)
 
     def test_the_pin_is_the_fetch_script_pin(self):
         url, sha = run.pin()

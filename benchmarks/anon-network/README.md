@@ -1,34 +1,51 @@
 # Anonymity network clients
 
 The method and the host side of the CMP-NET row of the 0.9.4 release
-table: C Tor and Arti, each started fresh on the machine that runs NONOS,
-timed to bootstrap and through a set of fetches over the live Tor network,
-so the NONOS client can be read against both.
+table: C Tor, Arti and the Nym SOCKS5 client, each started fresh on the
+machine that runs NONOS, timed to bootstrap and through a set of fetches
+over the live Tor and Nym networks, so the NONOS clients can be read
+against each.
 
 ## How it works
 
 `fetch_pins.sh` fetches each client from its upstream release and refuses
 any file whose sha256 differs from its pin: C Tor 0.4.9.18 as the expert
 bundle of Tor Browser 16.0.4
-([`benchmarks/anon-network/fetch_pins.sh:30`](fetch_pins.sh#L30 "tor_sha")),
+([`benchmarks/anon-network/fetch_pins.sh:32`](fetch_pins.sh#L32 "tor_sha")),
 and Arti 2.9.0 as its release crate
-([`benchmarks/anon-network/fetch_pins.sh:32`](fetch_pins.sh#L32 "arti_sha")),
-which `run.py` builds with the lockfile the crate carries. Both pins were
-taken on 2026-12-21, from the newest release of each on that day. Nothing
-fetched is committed.
+([`benchmarks/anon-network/fetch_pins.sh:34`](fetch_pins.sh#L34 "arti_sha")),
+which `run.py` builds with the lockfile the crate carries, and the Nym
+SOCKS5 client 1.1.91 as the binary of release `nym-binaries-v2026.24-kyoto`
+([`benchmarks/anon-network/fetch_pins.sh:37`](fetch_pins.sh#L37 "nym_sha")).
+Nym publishes no sum beside it, so that pin is the sha256 of the binary
+fetched. All three pins were taken on 2026-12-21, from the newest release
+of each on that day. Nothing fetched is committed.
 
 One run of a client
-([`benchmarks/anon-network/run.py:61`](run.py#L61 "one")):
+([`benchmarks/anon-network/run.py:63`](run.py#L63 "one")):
 
 - It starts with a state directory of its own, so no consensus or guard
   carries over, and the seconds until it says it can carry traffic are its
   bootstrap: `Bootstrapped 100%` for C Tor, `Sufficiently bootstrapped`
-  for Arti
+  for Arti, `Client startup finished!` for Nym
   ([`benchmarks/anon-network/clients.py:28`](clients.py#L28 "READY"),
-  [`benchmarks/anon-network/clients.py:44`](clients.py#L44 "start")).
-- Then a number of fetches, 10 by default, each through SOCKS5 with a
-  username of its own, which both clients put on a circuit of its own
-  ([`benchmarks/anon-network/socks.py:40`](socks.py#L40 "connect")).
+  [`benchmarks/anon-network/clients.py:53`](clients.py#L53 "start")).
+- Nym needs the exit, its network requester, named up front. A fixed
+  address would go stale when its node leaves, so the run reads the
+  directory of the Nym API, keeps the nodes that declare an exit network
+  requester, and picks one per repetition by a seeded random choice,
+  `--seed` 0 by default
+  ([`benchmarks/anon-network/nym.py:55`](nym.py#L55 "pick")). The seed,
+  the count of exits listed and each address picked go in the log and the
+  summary, so a run can be repeated. The `init` that sets the client up
+  picks and registers with its gateway, so its seconds count into the
+  bootstrap
+  ([`benchmarks/anon-network/nym.py:60`](nym.py#L60 "init")).
+- Then a number of fetches, 10 by default, each through SOCKS5. For C Tor
+  and Arti each has a username of its own, which both put on a circuit of
+  its own. Nym sends each packet on a path of its own and has no circuit,
+  so its fetches ask for no authentication
+  ([`benchmarks/anon-network/socks.py:42`](socks.py#L42 "connect")).
 - Each fetch is timed from before the SOCKS connect to the first byte of
   the answer, so it holds building the circuit, then to the last byte for
   the rate
@@ -45,8 +62,8 @@ rate median and range, and the failures counted
 each client printed.
 
 The tests run the fetch through a fake SOCKS5 proxy on the loopback that
-serves the answer itself, and the bootstrap watch against a stand-in
-process
+serves the answer itself, the bootstrap watch and the Nym set-up against
+stand-in programs, and the exit pick against a fixed node list
 ([`benchmarks/anon-network/test_anon.py:42`](test_anon.py#L42 "proxy")).
 
 ## Limits
@@ -55,14 +72,20 @@ process
   is why the range is part of each figure and the clients take turns.
 - The machine needs direct outbound TCP to Tor relays. A network that cuts
   the relay handshake leaves every bootstrap failed, and the table says so.
-- The NONOS client is booted under QEMU and timed by its own marks; that
-  side, and the Nym client against Nym, are later units.
+- A Nym run depends on the exit picked and the gateway its `init` picks;
+  the address of each exit is in the log, and a run with another seed
+  samples others.
+- The machine needs outbound TCP to Nym gateways on their websocket ports,
+  and HTTPS to the Nym API for the directory.
+- The NONOS clients are booted under QEMU and timed by their own marks;
+  that side is a later unit.
 
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/anon-network/test_anon.py
+python3 -m unittest benchmarks/anon-network/test_anon.py \
+  benchmarks/anon-network/test_clients.py benchmarks/anon-network/test_nym.py
 bash benchmarks/anon-network/fetch_pins.sh <pins>
-python3 benchmarks/anon-network/run.py --pins <pins> --reps 5 --fetches 10
+python3 benchmarks/anon-network/run.py --pins <pins> --reps 5 --fetches 10 --seed 0
 cat target/anon-network/summary.md
 ```

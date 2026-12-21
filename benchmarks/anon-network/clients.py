@@ -16,7 +16,7 @@
 """Each client started fresh, with a state directory of its own so no
 consensus or guard carries over from a run before, and the seconds until
 it says it can carry traffic: C Tor's `Bootstrapped 100%`, Arti's
-`Sufficiently bootstrapped`. The SOCKS ports sit apart from the QEMU
+`Sufficiently bootstrapped`, the Nym client's `Client startup finished!`. The SOCKS ports sit apart from the QEMU
 ports the runner keeps for boots."""
 
 import os
@@ -24,8 +24,8 @@ import subprocess
 import threading
 import time
 
-PORTS = {"tor": 19050, "arti": 19150}
-READY = {"tor": "Bootstrapped 100%", "arti": "Sufficiently bootstrapped"}
+PORTS = {"tor": 19050, "arti": 19150, "nym": 19250}
+READY = {"tor": "Bootstrapped 100%", "arti": "Sufficiently bootstrapped", "nym": "Client startup finished!"}
 
 
 def command(client, pins, arti_bin, work):
@@ -37,6 +37,10 @@ def command(client, pins, arti_bin, work):
             f.write(f"SocksPort {port}\nDataDirectory {work}/data\nLog notice stdout\n")
         tor_dir = os.path.join(pins, "tor")
         return [os.path.join(tor_dir, "tor"), "-f", torrc], dict(os.environ, LD_LIBRARY_PATH=tor_dir)
+    if client == "nym":
+        # Its state lives under HOME, which nym.init set up in `work`.
+        return ([os.path.join(pins, "nym-socks5-client"), "run", "--id", "bench", "-p", str(port)],
+                dict(os.environ, HOME=work))
     argv = [arti_bin, "proxy", "-p", str(port), "-o", f'storage.cache_dir="{work}/cache"',
             "-o", f'storage.state_dir="{work}/state"']
     # Arti refuses to start as root; a runner that is root says so to it,
@@ -62,6 +66,7 @@ def start(argv, env, marker, log_path, timeout):
             if not seen.is_set() and marker in line:
                 took.append(time.perf_counter() - t0)
                 seen.set()
+        p.stdout.close()
         log.close()
 
     threading.Thread(target=watch, daemon=True).start()
