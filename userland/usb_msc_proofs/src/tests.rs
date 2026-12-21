@@ -11,7 +11,7 @@ mod bound_tests;
 #[path = "check_tests.rs"]
 mod check_tests;
 #[path = "codec_tests.rs"]
-mod codec_tests;
+pub(crate) mod codec_tests;
 #[path = "controller_tests.rs"]
 mod controller_tests;
 #[path = "device_time_tests.rs"]
@@ -48,12 +48,16 @@ mod reply_fuzz_tests;
 mod reply_tests;
 #[path = "request_bound_tests.rs"]
 mod request_bound_tests;
+#[path = "request_frames.rs"]
+mod request_frames;
 #[path = "request_refusal_tests.rs"]
 mod request_refusal_tests;
 #[path = "residue_found_tests.rs"]
 mod residue_found_tests;
 #[path = "residue_tests.rs"]
 mod residue_tests;
+#[path = "scsi_codec_tests.rs"]
+mod scsi_codec_tests;
 #[path = "sense_lost_tests.rs"]
 mod sense_lost_tests;
 #[path = "serial_tests.rs"]
