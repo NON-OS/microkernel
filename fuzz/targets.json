@@ -349,6 +349,10 @@
       "target": "dot11_mgmt"
     },
     {
+      "crate": "userland/mt7921_proofs",
+      "target": "mt7921_rx"
+    },
+    {
       "crate": "userland/rtl8852_proofs",
       "target": "rx_frame"
     },
