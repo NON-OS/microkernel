@@ -12,7 +12,7 @@ fn word(b: &[u8], i: usize) -> usize {
 }
 
 /// Cut B's normal suit (type 5, the container's first entry), by hand.
-fn suit_b() -> &'static [u8] {
+pub(super) fn suit_b() -> &'static [u8] {
     let e = &IMAGE[16..32];
     assert_eq!((IMAGE[0], e[0], e[1]), (0xff, 1, 5), "first entry: cut B, normal CE");
     &IMAGE[word(e, 1)..word(e, 1) + word(e, 2)]
