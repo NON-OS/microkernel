@@ -3,6 +3,8 @@
 //! access point and the client's side of the wire.
 
 #[cfg(test)]
+mod client_wire_tests;
+#[cfg(test)]
 mod exchange_clock_tests;
 #[cfg(test)]
 pub(crate) mod join_rig;
