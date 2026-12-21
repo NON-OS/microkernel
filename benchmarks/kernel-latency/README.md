@@ -48,14 +48,17 @@ as a fast one.
 
 - Linux on the host, the program run directly;
 - Linux in a KVM guest, the program as init of an initramfs
-  ([`benchmarks/kernel-latency/initramfs.py:34`](initramfs.py#L34 "build"));
+  ([`benchmarks/kernel-latency/initramfs.py:62`](initramfs.py#L62 "build")),
+  linked static where the machine has a static C library, else carrying
+  its loader and shared libraries at the paths `ldd` names
+  ([`benchmarks/kernel-latency/run.py:68`](run.py#L68 "guest_program"));
 - NONOS in a KVM guest, through `latency.sh`.
 
 The two guests share the QEMU of the flake (`pkgs.qemu`), its accelerator
 and CPU model
 ([`tools/nonos_qemu/machine.py:26`](../../tools/nonos_qemu/machine.py#L26 "accel")),
 q35, 4 GB and 4 CPUs
-([`benchmarks/kernel-latency/run.py:77`](run.py#L77 "linux_runs")). The
+([`benchmarks/kernel-latency/run.py:93`](run.py#L93 "linux_runs")). The
 Linux kernel is `pkgs.linuxPackages.kernel` of the nixpkgs the flake
 locks, the kernel the llama.cpp guest boots
 ([`tools/nix/llama-guest.nix:22`](../../tools/nix/llama-guest.nix#L22 "kernel")).
@@ -103,6 +106,7 @@ median over boots with its range.
 
 ```sh
 cargo test --manifest-path benchmarks/kernel-latency/Cargo.toml
+python3 -m unittest benchmarks/kernel-latency/test_initramfs.py
 python3 benchmarks/kernel-latency/run.py --reps 5
 cat target/kernel-latency/summary.md
 ```
