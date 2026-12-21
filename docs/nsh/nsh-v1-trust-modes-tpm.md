@@ -8,9 +8,9 @@ What the client proves: the host signed the handshake with keys an
 enrolled TPM attestation key vouches for; the boot chain replays to the
 quoted PCRs; PCRs 0, 1, 2 and 7 are the firmware values recorded at
 enrolment; PCR 4 holds the release loader; PCR 14 holds only
-vendor-admitted capsules ([nsh-v1-attest.md](nsh-v1-attest.md)). The disk
+vendor-admitted capsules ([nsh-v1-attest.md](nsh-v1-attest.md); [`userland/nsh_attest/src/check.rs:39-46`](../../userland/nsh_attest/src/check.rs#L39-L46 "challenge")). The disk
 key is derived by the TPM under PCRs 0, 4, 7 and 9
-(`src/security/tpm/machine_key/pcrs.rs`), so the disk opens only in the
+([`src/security/tpm/machine_key/pcrs.rs:24`](../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS")), so the disk opens only in the
 measured boot.
 
 Protects against the provider:
@@ -20,10 +20,10 @@ Protects against the provider:
 - reading the disk offline: the key never leaves the TPM unsealed outside
   the measured boot;
 - reflashing the firmware after enrolment: PCR 0 changes and the client
-  refuses (`pcr0`);
+  refuses (`pcr0`, [`refusal_name.rs:54`](../../userland/nsh_attest/src/refusal_name.rs#L54 "pcr0"));
 - answering for the machine from elsewhere: the host keys are sealed to
-  this TPM, and the transcript signature and the quote both bind the
-  handshake.
+  this TPM ([`userland/capsule_nsh_attest/src/keys/seal.rs:17-22`](../../userland/capsule_nsh_attest/src/keys/seal.rs#L17-L22 "Sealing")), and the transcript signature and the quote both bind the
+  handshake ([`userland/nsh_client/src/host_check.rs:43-49`](../../userland/nsh_client/src/host_check.rs#L43-L49 "attest_challenge")).
 
 Does not protect against:
 
@@ -39,12 +39,12 @@ Does not protect against:
 - **the firmware at enrolment**: the PCR 0, 1, 2 and 7 values are taken
   from the machine at enrolment. Firmware the provider altered before then
   is enrolled as it is;
-- **a TPM that is not a TPM**: enrolment checks the quote, not that the
-  attestation key belongs to a hardware TPM. The EK certificate is not
-  checked against the TPM vendor roots, so a software TPM the provider
-  runs at enrolment is accepted as one. Until that check exists, the
-  enrolment is only as good as the path the request travelled
-  ([nsh-vps-runbook.md](nsh-vps-runbook.md), section 3).
+- **a TPM that is not a TPM**: `nsh-enrol` makes the activation credential
+  only once the EK certificate leads to one of the pinned TPM vendor roots
+  ([`tools/nsh-enrol/src/credential.rs:56`](../../tools/nsh-enrol/src/credential.rs#L56 "credential"),
+  [`userland/nsh_ek/src/chain.rs:36`](../../userland/nsh_ek/src/chain.rs#L36 "ROOTS")), and only a TPM holding
+  that EK and the AK can recover it. A provider that issues its virtual
+  TPMs EK certificates of its own is not among those roots.
 
 ## B. Bare metal with a firmware TPM
 
@@ -73,7 +73,7 @@ virtual TPMs EK certificates of their own.
 
 ## D. Virtual machine without a TPM
 
-nsh.attest makes no keys and claims no attestation, and nsh.front turns
+nsh.attest makes no keys and claims no attestation ([`userland/capsule_nsh_attest/src/said.rs:64`](../../userland/capsule_nsh_attest/src/said.rs#L64 "NoTpm")), and nsh.front turns
 every connection away with `UNATTESTED`
-([nsh-server-runbook.md](nsh-server-runbook.md), "No TPM"). Nothing is
+([nsh-server-runbook.md](nsh-server-runbook.md), "No TPM"; [`userland/capsule_nsh_front/src/unready.rs:52`](../../userland/capsule_nsh_front/src/unready.rs#L52 "Unattested")). Nothing is
 served, so nothing is exposed through nsh.
