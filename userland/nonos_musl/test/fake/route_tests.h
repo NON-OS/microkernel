@@ -16,6 +16,7 @@ int zig_calls_routed(void), eventfd_routed(void);
 int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_clock_ids(void),
 	cpu_clock_id_made(void), chown_unchanged(void), chown_refusals(void), dotdot_looked_up(void),
 	thread_name_kept(void), shm_named(void), shm_names_refused(void),
+	sem_named_open(void), sem_named_kept(void), sem_named_other(void), sem_named_refused(void),
 	exit_ends_others(void);
 
 #define ROUTE_TESTS \
@@ -32,6 +33,10 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "thread_name_kept", thread_name_kept }, \
 	{ "shm_named", shm_named }, \
 	{ "shm_names_refused", shm_names_refused }, \
+	{ "sem_named_open", sem_named_open }, \
+	{ "sem_named_kept", sem_named_kept }, \
+	{ "sem_named_other", sem_named_other }, \
+	{ "sem_named_refused", sem_named_refused }, \
 	THREAD_SIG_TESTS \
 	{ "exit_ends_others", exit_ends_others }, \
 	MAP_TESTS

@@ -87,9 +87,9 @@ tests are development capsules, never in a release image
   The Zig compiler itself builds as an x86_64 NONOS program of 11 140 440
   bytes, with no LLVM, and has not been run on a booted image
   ([`compiler.md`](../userland/nonos_zig/compiler.md)).
-- No fork: `vfork` and named semaphores are stated refusals in the C
-  library, and no signal from another process reaches a native process
-  (row O-R2).
+- No fork: `vfork` and a named semaphore of another process are stated
+  refusals in the C library, and no signal from another process reaches
+  a native process (row O-R2).
 - A Linux guest runs code nobody here wrote. It is held by the personality,
   not by the kernel checking each call: see
   [the Linux personality](userland/linux-personality.md).
