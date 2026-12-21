@@ -693,6 +693,10 @@
       "target": "response"
     },
     {
+      "crate": "userland/i2c_pci_proofs",
+      "target": "i2c_reach"
+    },
+    {
       "crate": "userland/nonos_http",
       "target": "url"
     },
