@@ -1,0 +1,155 @@
+[
+ {
+  "name": "iwl-connect-empty-ssid-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "ssid_len == 0 || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-connect-ssid-of-33-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "ssid_len > SSID_MAX",
+  "new": "ssid_len > SSID_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-connect-short-passphrase-cut",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "body.get(pass_off + 1..pass_end)?",
+  "new": "body.get(pass_off + 1..pass_end.min(body.len()))?",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-connect-wpa3-only-ignored",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "flags & FLAG_WPA3_ONLY != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-connect-hidden-ignored",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "flags & FLAG_HIDDEN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-connect-rejoin-ignored",
+  "file": "userland/capsule_driver_iwlwifi/src/server/join_wire/request.rs",
+  "old": "flags & FLAG_REJOIN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-empty-ssid-taken",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "ssid_len == 0 || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-ssid-of-33-taken",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "ssid_len > 32",
+  "new": "ssid_len > 33",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-short-passphrase-cut",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "body.get(pass_off + 1..pass_end)?",
+  "new": "body.get(pass_off + 1..pass_end.min(body.len()))?",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-wpa3-only-ignored",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "flags & FLAG_WPA3_ONLY != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-hidden-ignored",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "flags & FLAG_HIDDEN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-connect-rejoin-ignored",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/connect/request.rs",
+  "old": "flags & FLAG_REJOIN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "wifi-core-connect-empty-ssid-taken",
+  "file": "userland/nonos_wifi_core/src/softmac/join/request.rs",
+  "old": "ssid_len == 0 || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-connect-ssid-of-33-taken",
+  "file": "userland/nonos_wifi_core/src/softmac/join/request.rs",
+  "old": "ssid_len > 32",
+  "new": "ssid_len > 33",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-connect-short-passphrase-cut",
+  "file": "userland/nonos_wifi_core/src/softmac/join/request.rs",
+  "old": "body.get(pass_off + 1..pass_end)?",
+  "new": "body.get(pass_off + 1..pass_end.min(body.len()))?",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-connect-wpa3-only-ignored",
+  "file": "userland/nonos_wifi_core/src/softmac/join/request.rs",
+  "old": "flags & FLAG_WPA3_ONLY != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-connect-hidden-ignored",
+  "file": "userland/nonos_wifi_core/src/softmac/join/request.rs",
+  "old": "flags & FLAG_HIDDEN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
