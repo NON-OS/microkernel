@@ -48,6 +48,9 @@ static long lockall(int flags)
 	return 0;
 }
 
+/* memfd.c: memfd_create, a call on memory that the file store answers. */
+hidden long __nonos_memfd_create(const char *name, unsigned flags);
+
 hidden long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled)
 {
 	(void)d; (void)e; (void)f;
@@ -62,6 +65,7 @@ hidden long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, 
 #endif
 	case SYS_mlockall: return lockall(a);
 	case SYS_munlockall: return 0;
+	case SYS_memfd_create: return __nonos_memfd_create((const char *)a, (unsigned)b);
 	case SYS_get_mempolicy:
 	case SYS_set_mempolicy:
 	case SYS_mbind:
