@@ -105,6 +105,11 @@ class Browser(unittest.TestCase):
         finally:
             srv.close()
 
+    def test_chromium_never_asks_the_desktop_keyring(self):
+        argv = run.browsers.command("chromium", "/pins", "/p", "http://x")
+        self.assertIn("--password-store=basic", argv)
+        self.assertEqual(argv[-1], "http://x")
+
     def test_chromium_drops_its_sandbox_only_as_root(self):
         argv = run.browsers.command("chromium", "/pins", "/p", "http://x")
         self.assertEqual("--no-sandbox" in argv, os.geteuid() == 0)

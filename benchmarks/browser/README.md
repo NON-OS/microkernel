@@ -43,7 +43,7 @@ A load
 ([`benchmarks/browser/run.py:69`](run.py#L69 "one")) starts the browser
 headless at 1920 by 1080 with a profile of its own, removed after, so every
 load is cold
-([`benchmarks/browser/browsers.py:28`](browsers.py#L28 "command")). The
+([`benchmarks/browser/browsers.py:30`](browsers.py#L30 "command")). The
 browsers take turns, page by page, 10 loads each by default. A load waits
 30 s for its report, and fails at once if the browser exits first
 ([`benchmarks/browser/server.py:70`](server.py#L70 "wait")). The table

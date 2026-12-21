@@ -16,7 +16,9 @@
 """Each browser started headless on one URL, with a profile directory of
 its own so no cache, history or warm state carries over from a load
 before: a load is always cold. Chromium as root needs its sandbox off,
-which only a root runner asks for."""
+which only a root runner asks for. Chromium keeps its cookie key in a
+plain file, not the desktop keyring: asked over D-Bus, a keyring that
+never answers holds every load until its 25 s timeout."""
 
 import os
 import subprocess
@@ -31,7 +33,7 @@ def command(browser, pins, profile, url):
     if browser == "firefox":
         return [path, "--headless", "--no-remote", "--profile", profile, f"--width={w}", f"--height={h}", url]
     argv = [path, "--headless=new", f"--user-data-dir={profile}", f"--window-size={w},{h}",
-            "--no-first-run", "--no-default-browser-check", url]
+            "--no-first-run", "--no-default-browser-check", "--password-store=basic", url]
     if os.geteuid() == 0:
         argv.insert(1, "--no-sandbox")
     return argv
