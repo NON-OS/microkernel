@@ -27,6 +27,8 @@ mod gesture_click_tests;
 mod gesture_tests;
 #[path = "held_keys_tests.rs"]
 mod held_keys_tests;
+#[path = "hid_multitouch_tests.rs"]
+mod hid_multitouch_tests;
 #[path = "hid_touchpad_tests.rs"]
 mod hid_touchpad_tests;
 #[path = "../../../src/services/registry/reserved.rs"]
@@ -49,8 +51,6 @@ mod router_grab_recency_tests;
 mod router_hover_first_tests;
 #[path = "router_hover_tests.rs"]
 mod router_hover_tests;
-#[path = "router_window_tests.rs"]
-mod router_window_tests;
 #[path = "router_key_tests.rs"]
 mod router_key_tests;
 #[path = "router_parse_tests.rs"]
@@ -65,6 +65,8 @@ mod router_route_tests;
 mod router_source_tests;
 #[path = "router_system_key_tests.rs"]
 mod router_system_key_tests;
+#[path = "router_window_tests.rs"]
+mod router_window_tests;
 #[path = "stamp_tests.rs"]
 mod stamp_tests;
 #[path = "usb_keycode_tests.rs"]
