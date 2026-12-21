@@ -36,10 +36,14 @@ pub fn lock(hc: &Mutex<Hc>) -> MutexGuard<'_, Hc> {
     hc.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// What doorbell `target` was rung with since the last look: the DCI.
-fn rung(bar: &FakeBar, target: u8) -> Option<u32> {
+/// What doorbell `target` was rung with since the last look: the DCI. The
+/// window keeps bytes, so the driver's one 32-bit write is read here a byte
+/// at a time and can be caught half landed over IDLE. Every such read keeps
+/// IDLE's low byte, which is no doorbell target, so it is left to be read
+/// whole on the next turn, not taken for a target and cleared.
+pub(super) fn rung(bar: &FakeBar, target: u8) -> Option<u32> {
     let at = DOORBELL + 4 * target as usize;
-    let value = Some(bar.wrote32(at)).filter(|&v| v != IDLE)?;
+    let value = Some(bar.wrote32(at)).filter(|&v| v & 0xFF != IDLE & 0xFF)?;
     bar.present32(at, IDLE);
     Some(value)
 }
