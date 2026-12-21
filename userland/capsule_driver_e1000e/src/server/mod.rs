@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Serving the stack: the request loop and its dispatch, the handlers,
+//! error replies, the link log and the transmit watchdog.
+
 mod dispatch;
 mod error;
 mod handlers;

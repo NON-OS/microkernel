@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Giving the software flag back: the flag bit cleared in EXTCNF_CTRL,
+//! for the PCH parts and the 82574 alike.
+
 use crate::constants::regs::REG_EXTCNF_CTRL;
 use crate::constants::status::EXTCNF_CTRL_SWFLAG;
 use crate::regs::Regs;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI identity of the parts this driver claims: Intel's vendor ID and
+//! the register BAR every family maps its CSRs at.
+
 pub const INTEL_VENDOR_ID: u16 = 0x8086;
 
 /// The register window. Every family maps its CSRs at BAR0.
