@@ -113,4 +113,4 @@ rustc-test, which answers a linker command by its name alone
 the path of `-Clinker` as given, under the carried sysroot: it checks
 neither that the file is there nor `access` with `X_OK`, which the NONOS
 C library answers EACCES for any file that is not a directory
-([`fd.c:1746`](../nonos_musl/overlay/src/nonos/fd.c#L1746 "do_access")).
+([`fd.c:1732`](../nonos_musl/overlay/src/nonos/fd.c#L1732 "do_access")).

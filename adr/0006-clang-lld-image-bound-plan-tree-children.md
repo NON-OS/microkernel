@@ -63,6 +63,19 @@ a climb, and narrowing cannot work on a directory at all.
   its whole-path listing stops at the cap as any other does.
   Without the flag the answer is as before, for every other client.
 - `abi/services.toml`: LIST and `vfs.list_flags`.
+- The C library reads a directory by its children
+  ([`fd.c:829`](../userland/nonos_musl/overlay/src/nonos/fd.c#L829 "list_dir")),
+  again after the last child of a full page
+  ([`fd.c:857`](../userland/nonos_musl/overlay/src/nonos/fd.c#L857 "LIST_FULL")),
+  and stops on a page with no new child and room to spare. A full page
+  with no new child left children out, from a store without pages or one
+  that ignores the name, or after a name with a NUL in it cut the cursor
+  short: EIO, never a short listing
+  ([`fd.c:856`](../userland/nonos_musl/overlay/src/nonos/fd.c#L856 "EIO")).
+  A directory of 255 bytes has no length byte for `<dir>/`, which went as
+  0: ENAMETOOLONG before any LIST
+  ([`fd.c:835`](../userland/nonos_musl/overlay/src/nonos/fd.c#L835 "ENAMETOOLONG")).
+  It never narrows a path, so it never asks for `<dir>/..`.
 
 ## Why the isolation holds
 
@@ -99,8 +112,7 @@ authority enrolled
 ([`tool_again.rs:87`](../src/security/local_build/tool_again.rs#L87 "ok_or(EACCES)")),
 which prints nothing, and a failed install
 ([`errno.rs:45`](../src/syscall/microkernel/proc_spawn/errno.rs#L45 "Spawn(_)")).
-The serial log of boot (d), a `[TOOL-START]` line for the step or none,
-tells the two apart; neither is in vfs.
+The serial log of boot (d) tells the two apart; neither is in vfs.
 
 ## Tests and reverts
 
@@ -121,9 +133,16 @@ tells the two apart; neither is in vfs.
   a drive directory of 86 KiB of names comes whole in two pages, its
   whole-path listing short; `/pkg` and its own children, `bin2` no child of
   `bin`, and `/pkg` a child of `/` but not after `pkg`.
-- Twenty-one reverts planted, each caught, the file put back after each:
-  the stop, the cursor at and before the name, the private filter, the
-  shown nodes, both directory marks, the `/pkg` branch, its whole listing
-  and its cursor, the `/pkg` child of `/` and its cursor, the whole
+- `nonos_musl/test/fake/list_tests.c`: 2000 children, half directories,
+  read whole in two or three calls and none twice; a store without pages,
+  and one that pages but ignores the name, fail EIO in two calls; a
+  255-byte directory is ENAMETOOLONG with no LIST. Reverts in
+  `reverts_list.py` and `reverts.py` (`list-narrowed`, `list-children-flag`,
+  `list-after`, `list-pages`, `list-no-progress`, `list-full-no-progress`,
+  `list-name-long`, `list-children`) are each caught.
+- Twenty-one vfs reverts planted, each caught, the file put back after
+  each: the stop, the cursor at and before the name, the private filter,
+  the shown nodes, both directory marks, the `/pkg` branch, its whole
+  listing and its cursor, the `/pkg` child of `/` and its cursor, the whole
   component in the store and in the drive, the length check, the four name
   and flag checks, the children answer, and the root gate on `..`.

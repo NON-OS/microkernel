@@ -74,7 +74,7 @@ REVERTS = {
              "\t\tif (0) {"),
     ]),
     "list-children": ("l4_listing", "tests", [
-        (FD, "\tsize_t m = children(dir, scratch, n);", "\tsize_t m = n;"),
+        (FD, "\t\tm = children(dir, scratch, n);", "\t\tm = n;"),
     ]),
     "connect-enotconn": ("connect_status6", "tests", [
         (SOCK, "case OP_CONNECT_HOST: case OP_CONNECT_HOST_NB: return -ENOTCONN;",
@@ -357,8 +357,8 @@ REVERTS = {
         (FD, "\tint r = is_kind(in, K_FILE);\n\tif (r < 0) return r;\n\tif (!r) return -EINVAL;",
              "\tint r = 1;"),
     ]),
-    "list-narrowing": ("big_listing", "tests", [
-        (FD, "\tif (!full || pl >= NONOS_PATH_MAX) return 0;", "\treturn 0;"),
+    "list-children-flag": ("big_listing", "tests", [
+        (FD, "\t\tbody[bl++] = LIST_CHILDREN;\n", ""),
     ]),
     "enotdir": ("enotdir_prefix", "tests", [
         (FD, "\t\tif (file) return -ENOTDIR;\n", ""),

@@ -43,12 +43,12 @@ int fake_count(const char *needle);
 /* A store path whose LIST reply is exactly this body. */
 void fake_listing(const char *prefix, const unsigned char *body, size_t len);
 
-/* Stored names that LIST answers from, as the store does: a string-prefix
- * match, in this order, leaving out what does not fit in 64 KiB. Not for
- * STAT or OPEN: only listings see them. fake_list_calls counts the LISTs. */
+/* Stored names LIST answers from, as vfs serves a rooted process (fake_list.c). */
 extern const char *const *fake_names;
 extern size_t fake_nnames;
 extern long fake_list_calls;
+extern int fake_list_no_pages, fake_list_stuck;   /* no CHILDREN; CHILDREN but no after */
+long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, size_t *blen);
 
 /* Arguments the kernel hands the next program, NUL-separated, with no NUL
  * after the last (as src/syscall/microkernel/process/args.rs builds them),

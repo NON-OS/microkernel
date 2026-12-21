@@ -26,7 +26,7 @@ refuses as the NONOS C library does.
 
 | Part of the emulator | On NONOS |
 |---|---|
-| the check of input and output | `poll` ([`poll.c:477`](../nonos_musl/overlay/src/nonos/poll.c#L477 "SYS_poll")) over a wake-up pipe ([`fd.c:2196`](../nonos_musl/overlay/src/nonos/fd.c#L2196 "SYS_pipe")); kernel poll is not built (`--disable-kernel-poll`) |
+| the check of input and output | `poll` ([`poll.c:477`](../nonos_musl/overlay/src/nonos/poll.c#L477 "SYS_poll")) over a wake-up pipe ([`fd.c:2182`](../nonos_musl/overlay/src/nonos/fd.c#L2182 "SYS_pipe")); kernel poll is not built (`--disable-kernel-poll`) |
 | `file`, `prim_file` | the file calls of the C library over the file services (`fd.c`) |
 | the standard output, `user` | `write` on descriptor 1 through `prim_tty`, with no terminal library (`--without-termcap`) |
 | `gen_tcp`, `gen_udp` (`inet_drv`) | the sockets of the C library (`sock.c`); `erlang-test` holds no NETWORK capability (`userland/capsule_erlang_test/Capsule.mk`) and runs no case that uses the network (`tools/nonos_erlang/select.py`), and nothing here measures what a socket answers there |
