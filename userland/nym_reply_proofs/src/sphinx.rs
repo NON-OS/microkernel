@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Sphinx sizes net.nym is written in terms of, which the reply block
-//! layout depends on.
+//! The Sphinx of net.nym as it ships: the sizes the reply block layout
+//! depends on, and the header and packet builders a mix peels.
 
-#[path = "../../capsule_net_nym/src/sphinx/constants/mod.rs"]
-pub mod constants;
+#[path = "../../capsule_net_nym/src/sphinx/mod.rs"]
+mod sphinx_mod;
+pub use sphinx_mod::*;

@@ -78,3 +78,10 @@ pub mod gcm_siv;
 pub mod lioness;
 #[path = "../../capsule_net_nym/src/crypto/polyval/mod.rs"]
 pub mod polyval;
+
+/// X25519, which the capsule asks the kernel for, from the reference crate.
+pub mod ecdh;
+
+/// HKDF and HMAC over SHA-256, which the capsule asks the kernel for, from
+/// the reference crates.
+pub mod kdf;
