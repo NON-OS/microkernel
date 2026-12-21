@@ -6,7 +6,7 @@ a toolchain tree built for NONOS, packed into one `nonos-tc/1` bundle by
 held to a budget, with the record the kernel bakes for it.
 
 ```sh
-cargo run --release -- pack NAME TREE OUT BUDGET [--part NAME=ROOT]...
+cargo run --release -- pack NAME TREE OUT BUDGET [--part BUNDLE]...
 cargo run --release -- show BUNDLE
 cargo run --release -- region OUT BUNDLE...
 cargo run --release -- records OUT BUNDLE...
@@ -15,7 +15,7 @@ cargo run --release -- records OUT BUNDLE...
 Both print one `key value` a line: the name, the root as hex, the body,
 table and chunk counts the kernel bakes, the entry count, the longest path
 and the size of the file
-([`main.rs:87`](src/main.rs#L87 "print_record")).
+([`main.rs:92`](src/main.rs#L92 "print_record")).
 
 `region` writes the `NONOS-TOOLS` partition: the list, then each bundle
 on the 4096-byte boundary after it, sorted by name
@@ -30,8 +30,11 @@ chunk against its hash, before they place it.
   ships its bytes twice ([`tree.rs:31`](src/tree.rs#L31 "read")).
 - A tree the format refuses, with the rule it breaks.
 - A bundle past its budget, naming its size, the budget and its ten
-  largest files ([`pack.rs:59`](src/pack.rs#L59 "pack")).
-- A part that is not a name and 64 hex digits of root.
+  largest files ([`pack.rs:51`](src/pack.rs#L51 "pack")).
+- A part file that is no bundle, every chunk checked, or a tree that does
+  not merge with its parts: a file meeting a path of a part
+  ([`pack.rs:82`](src/pack.rs#L82 "meet")). The part entry takes its name
+  and root from the part file itself, so neither can be mistyped.
 
 A file is a program, mode 0755, when any execute bit is set on the host,
 and data, mode 0644, otherwise.
@@ -39,6 +42,7 @@ and data, mode 0644, otherwise.
 ## Tests
 
 `cargo test`: a tree packed and read back with a part, a link refused, the
-budget at and past its edge, the part argument and a bad bundle name
+budget at and past its edge, a part that meets the tree or is no bundle,
+and a bad bundle name
 (`tests/pack.rs`); a region read back the way the kernel reads it, and a
 broken bundle or a repeated name refused (`tests/region.rs`).

@@ -7,7 +7,7 @@
 use std::fmt;
 use std::path::Path;
 
-use nonos_toolchain_bundle::{BundleError, RegionError};
+use nonos_toolchain_bundle::{BundleError, MeetError, RegionError};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum PackError {
@@ -20,8 +20,8 @@ pub enum PackError {
     /// The bundle passed its budget: its size, the budget, and its largest
     /// entries with their sizes.
     OverBudget { size: u64, budget: u64, largest: Vec<(String, u64)> },
-    /// A part given on the command line that is not NAME=ROOT.
-    Part(String),
+    /// The tree and its parts do not make one tree.
+    Meet(MeetError),
     /// The set of bundles a region list cannot hold.
     Region(RegionError),
     /// A region longer than the host can hold in memory.
@@ -44,6 +44,12 @@ impl From<BundleError> for PackError {
     }
 }
 
+impl From<MeetError> for PackError {
+    fn from(e: MeetError) -> PackError {
+        PackError::Meet(e)
+    }
+}
+
 impl From<RegionError> for PackError {
     fn from(e: RegionError) -> PackError {
         PackError::Region(e)
@@ -60,7 +66,7 @@ impl fmt::Display for PackError {
                 write!(f, "pack: bundle of {size} bytes past its budget of {budget}; largest:")?;
                 largest.iter().try_for_each(|(p, n)| write!(f, "\n  {n} {p}"))
             }
-            PackError::Part(arg) => write!(f, "pack: part {arg}: not NAME=ROOT"),
+            PackError::Meet(e) => write!(f, "pack: {e}"),
             PackError::Region(e) => write!(f, "pack: {e}"),
             PackError::TooLarge(n) => write!(f, "pack: region of {n} bytes"),
         }

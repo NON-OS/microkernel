@@ -56,7 +56,8 @@ list and reads it back through the same parser.
 together: every part the bundle names given once, by its name and the root
 the reader holds for it; no part naming a part; and no path of one tree a
 path of another unless both are directories. A part entry is no path of
-the tree ([`meet.rs:29`](src/meet.rs#L29 "meet")).
+the tree ([`meet.rs:29`](src/meet.rs#L29 "meet")). The packer runs it on
+each bundle it writes, and vfs on each bundle it mounts.
 
 `write` sorts the items, lays the payloads out, appends the chunk hashes
 and reads the result back through `Record::of`, so it cannot make a bundle

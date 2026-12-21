@@ -5,7 +5,7 @@
 //! `nonos_toolchain`: pack a toolchain tree, or show a bundle.
 //!
 //! ```text
-//! nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]...
+//! nonos_toolchain pack NAME TREE OUT BUDGET [--part BUNDLE]...
 //! nonos_toolchain show BUNDLE
 //! nonos_toolchain region OUT BUNDLE...
 //! nonos_toolchain records OUT BUNDLE...
@@ -31,10 +31,10 @@ fn main() -> ExitCode {
         ["records", out, bundles @ ..] if !bundles.is_empty() => {
             from_bundles(out, bundles, records)
         }
-        _ => Err(
-            "usage: nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]... | show BUNDLE"
-                .to_owned(),
-        ),
+        _ => {
+            Err("usage: nonos_toolchain pack NAME TREE OUT BUDGET [--part BUNDLE]... | show BUNDLE"
+                .to_owned())
+        }
     };
     match run {
         Ok(()) => ExitCode::SUCCESS,
@@ -51,7 +51,7 @@ fn pack_tree(name: &str, tree: &str, out: &str, budget: &str, rest: &[&str]) -> 
     let mut flags = rest.iter();
     while let Some(flag) = flags.next() {
         match (*flag, flags.next()) {
-            ("--part", Some(arg)) => parts.push(Part::parse(arg).map_err(|e| e.to_string())?),
+            ("--part", Some(path)) => parts.push(part(path)?),
             _ => return Err(format!("pack: argument {flag}")),
         }
     }
@@ -61,6 +61,11 @@ fn pack_tree(name: &str, tree: &str, out: &str, budget: &str, rest: &[&str]) -> 
         .map_err(|e| PackError::Io(out.to_owned(), e.to_string()).to_string())?;
     print_record(&packed);
     Ok(())
+}
+
+fn part(path: &str) -> Result<Part, String> {
+    let file = std::fs::read(path).map_err(|e| format!("pack: part {path}: {e}"))?;
+    Part::of(file).map_err(|e| format!("pack: part {path}: {e}"))
 }
 
 fn show(bundle: &str) -> Result<(), String> {
