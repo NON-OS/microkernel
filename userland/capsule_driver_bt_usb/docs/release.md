@@ -83,9 +83,9 @@ Typing in an application with a Bluetooth keyboard, after pairing once.
 
 ## Release evidence
 
-Build and host-proof evidence (bt_usb_proofs, 136 tests, among them the
+Build and host-proof evidence (bt_usb_proofs, 200 tests, among them the
 RTL8821C bring-up and a keyboard and a mouse end to end with Settings'
-panel; nonos_bt_rtl_proofs, 36; the HCI, SMP and HOGP proofs underneath).
+panel; nonos_bt_rtl_proofs, 37; the HCI, SMP and HOGP proofs underneath).
 Runtime evidence still needs a QEMU boot of an image that carries it and
 a real controller and keyboard (docs/hardware/real-hardware-checklist.md,
 the HP with the RTL8821CE).
