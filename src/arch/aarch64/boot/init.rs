@@ -24,8 +24,7 @@ use crate::arch::aarch64::{cpu, exceptions, interrupt_controller, mmu, security,
 pub fn init(boot_info: &BootInfo) {
     // Under a NONOS loader only a UART the tree names is driven: the virt
     // guess stops an Apple core at its first write (entry.rs).
-    let guessed = boot_info.uart == BootInfo::default().uart;
-    if !(guessed && super::loader::taken().is_some()) {
+    if super::console_rule::drives_console(boot_info.uart_named, super::loader::taken().is_some()) {
         if let Err(reason) = uart::init_uart(&boot_info.uart) {
             super::refuse(b"console", reason.as_bytes());
         }

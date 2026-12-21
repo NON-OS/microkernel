@@ -19,6 +19,7 @@
 //! that stops a boot that cannot go on.
 
 mod acpi;
+mod console_rule;
 mod core_entry;
 pub mod dtb_adapter;
 pub mod entry;

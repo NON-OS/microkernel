@@ -39,6 +39,9 @@ pub struct BootInfo {
     pub dtb_base: u64,
     pub dtb_size: u64,
     pub uart: UartInfo,
+    /// Whether the tree named `uart`. Under a loader only a named UART is
+    /// driven, and the virt PL011 the tree names equals the default guess.
+    pub uart_named: bool,
     /// The GIC the tree names; `None` without a tree, and the CPU decides.
     pub gic_version: Option<GicVersion>,
     pub gic_dist_base: u64,

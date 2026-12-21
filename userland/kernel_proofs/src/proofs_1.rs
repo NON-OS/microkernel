@@ -25,6 +25,9 @@ pub mod aer_decode;
 pub mod amd_ivhd;
 #[path = "amd_vi/mod.rs"]
 pub mod amd_vi;
+/// The aarch64 console under a loader follows a UART the tree named.
+#[path = "boot_console_rule/mod.rs"]
+pub mod boot_console_rule;
 #[path = "boot_screen/mod.rs"]
 pub mod boot_screen;
 #[path = "bti_pad/mod.rs"]
