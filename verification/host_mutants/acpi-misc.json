@@ -1,0 +1,119 @@
+[
+ {
+  "name": "acpi-key-empty-path-matches",
+  "file": "userland/capsule_acpi/src/serial/bus_key.rs",
+  "old": "Controller::Path(p) => !p.is_empty() && k.path == p,",
+  "new": "Controller::Path(p) => k.path == p,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-key-any-bdf",
+  "file": "userland/capsule_acpi/src/serial/bus_key.rs",
+  "old": "Controller::Pci(f) => k.bdf == Some(f),",
+  "new": "Controller::Pci(_) => k.bdf.is_some(),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-key-high-bit-id-kept",
+  "file": "userland/capsule_acpi/src/serial/bus_key.rs",
+  "old": "(found.device_id & DEVICE == 0).then_some(DEVICE | found.device_id)",
+  "new": "Some(DEVICE | found.device_id)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-key-unmarked",
+  "file": "userland/capsule_acpi/src/serial/bus_key.rs",
+  "old": "then_some(DEVICE | found.device_id)",
+  "new": "then_some(found.device_id)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-device-of-unmarked",
+  "file": "userland/capsule_acpi/src/serial/bus_key.rs",
+  "old": "(key & DEVICE != 0).then_some(key & !DEVICE)",
+  "new": "Some(key & !DEVICE)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-pass-raised-early",
+  "file": "userland/capsule_acpi/src/boot/pass.rs",
+  "old": "!self.raised && self.done == ALL",
+  "new": "!self.raised && self.done != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-pass-raised-twice",
+  "file": "userland/capsule_acpi/src/boot/pass.rs",
+  "old": "let now = !self.raised && self.done == ALL;",
+  "new": "let now = self.done == ALL;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-pass-all-short",
+  "file": "userland/capsule_acpi/src/boot/pass.rs",
+  "old": "const ALL: u8 = 15;",
+  "new": "const ALL: u8 = 7;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-stale-held-by-other-kept",
+  "file": "userland/capsule_acpi/src/dpower/wake_sweep.rs",
+  "old": "holds(o.1, o.2) != Some(o.0)",
+  "new": "holds(o.1, o.2).is_none()",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-stale-order-forward",
+  "file": "userland/capsule_acpi/src/dpower/wake_sweep.rs",
+  "old": "owners.iter().rev().copied().filter(|o| holds",
+  "new": "owners.iter().copied().filter(|o| holds",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-departed-all",
+  "file": "userland/capsule_acpi/src/dpower/wake_sweep.rs",
+  "old": "filter(|o| ids.contains(&o.2))",
+  "new": "filter(|_| true)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-owns-any-sender",
+  "file": "userland/capsule_acpi/src/dpower/wake_sweep.rs",
+  "old": "o.0 == dev && o.1 == sender",
+  "new": "o.0 == dev",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-owns-any-device",
+  "file": "userland/capsule_acpi/src/dpower/wake_sweep.rs",
+  "old": "o.0 == dev && o.1 == sender",
+  "new": "o.1 == sender",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
