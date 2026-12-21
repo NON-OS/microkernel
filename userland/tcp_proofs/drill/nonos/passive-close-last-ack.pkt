@@ -1,0 +1,20 @@
+// NONOS: the peer closes first; a local close then sends the FIN of
+// LAST-ACK, and its acknowledgement ends the connection, after which a
+// segment is answered with a reset (RFC 9293, CLOSE-WAIT, LAST-ACK).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
+
+   +0 < F. 1:1(0) ack 1 win 65535
+   +0 > . 1:1(0) ack 2
+   +0 close(4) = 0
+   +0 > F. 1:1(0) ack 2
+ +.01 < . 2:2(0) ack 2 win 65535
+ +.01 < P. 2:12(10) ack 2 win 65535
+   +0 > R 2:2(0)
