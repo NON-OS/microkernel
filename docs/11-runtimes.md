@@ -84,6 +84,9 @@ tests are development capsules, never in a release image
   run yet; Go has run batches 1 to 3 of 22, the third cut short (row O-R4).
   Zig `zig-std`, booted on 2026-12-15, ran cases 0 to 314, all passing but
   2 that hung, and did not finish the run ([runtime suites booted](release/0.9.4/runtimes-booted.md)).
+  The Zig compiler itself builds as an x86_64 NONOS program of 11 140 440
+  bytes, with no LLVM, and has not been run on a booted image
+  ([`compiler.md`](../userland/nonos_zig/compiler.md)).
 - No fork: `vfork` and named semaphores are stated refusals in the C
   library, and no signal from another process reaches a native process
   (row O-R2).

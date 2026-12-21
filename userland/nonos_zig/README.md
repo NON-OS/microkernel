@@ -4,8 +4,9 @@ Zig 0.17.1 (`tools/nonos_zig/pins.py`) building native NONOS programs on
 the NONOS C library (`userland/nonos_musl`): `nonos-zig` compiles a Zig
 program against the C library and links it with `nonos-cc`, into the same
 static PIE a C program is. Nothing here runs under the Linux personality.
-It builds for x86_64 and aarch64; the compiler itself runs on an x86_64
-build machine.
+It builds for x86_64 and aarch64; `nonos-zig` runs on an x86_64 build
+machine, and `compiler.sh` builds the compiler itself as an x86_64 NONOS
+program ([`compiler.md`](compiler.md)).
 
 ## Building
 
