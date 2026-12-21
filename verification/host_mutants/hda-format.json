@@ -1,0 +1,164 @@
+[
+ {
+  "name": "hda-format-44k1-base-lost",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "44_100 => (BASE_44K1, 1, 1),",
+  "new": "44_100 => (0, 1, 1),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-96k-mult",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "96_000 => (0, 2, 1),",
+  "new": "96_000 => (0, 1, 1),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-8k-div",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "8_000 => (0, 1, 6),",
+  "new": "8_000 => (0, 1, 5),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-32k-taken-as-48k",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "32_000 => (0, 2, 3),",
+  "new": "32_000 => (0, 1, 1),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-unknown-rate-taken",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "        _ => return None,\n    };\n    let size",
+  "new": "        _ => (0, 1, 1),\n    };\n    let size",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-24-bit-as-20",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "24 => 3,",
+  "new": "24 => 2,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-unknown-bits-taken",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "        _ => return None,\n    };\n    if channels",
+  "new": "        _ => 1,\n    };\n    if channels",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-zero-channels",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "if channels == 0 || channels > 16 {",
+  "new": "if channels > 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-17-channels",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "channels > 16 {",
+  "new": "channels > 17 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-mult-field",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "((mult - 1) << 11)",
+  "new": "((mult - 1) << 12)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-div-field",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "((div - 1) << 8)",
+  "new": "((div - 1) << 7)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-format-size-field",
+  "file": "userland/capsule_driver_hda/src/controller/codec/format.rs",
+  "old": "(size << 4)",
+  "new": "(size << 5)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-amp-zero-db-unclamped",
+  "file": "userland/capsule_driver_hda/src/controller/codec/amp.rs",
+  "old": "(if offset > steps { steps } else { offset }) as u16",
+  "new": "offset as u16",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-amp-zero-db-steps",
+  "file": "userland/capsule_driver_hda/src/controller/codec/amp.rs",
+  "old": "let steps = (caps >> 8) & 0x7f;",
+  "new": "let steps = (caps >> 8) & 0xff;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-amp-closed-unmuted",
+  "file": "userland/capsule_driver_hda/src/controller/codec/amp.rs",
+  "old": "        v | AMP_MUTE\n",
+  "new": "        v\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-amp-open-muted",
+  "file": "userland/capsule_driver_hda/src/controller/codec/amp.rs",
+  "old": "    if open {\n        v\n",
+  "new": "    if open {\n        v | AMP_MUTE\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-bdl-no-interrupt",
+  "file": "userland/capsule_driver_hda/src/controller/bdl.rs",
+  "old": "flags: BDL_IOC,",
+  "new": "flags: 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-bdl-same-period",
+  "file": "userland/capsule_driver_hda/src/controller/bdl.rs",
+  "old": "addr: ring_base + i as u64 * PERIOD_BYTES,",
+  "new": "addr: ring_base,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
