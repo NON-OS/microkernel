@@ -68,5 +68,8 @@ No device: one line and `EXIT_ABSENT`. A failing step gives the device back
 as teardown does, logs `igc: <step>`, and the attempt is retried on the
 shared bounded schedule; running out is `EXIT_GAVE_UP`. A hung transmitter
 is logged (`tx hang, reset: done` or the step that failed), and a failed
-reset is tried again a whole watchdog bound later. Link down and RX empty
+reset is tried again a whole watchdog bound later. The reset is the resume
+half of the driver's suspend and resume pair (`src/init/suspend.rs`): Bus
+Master stays off until the part is reset and both rings are named again, as
+after a sleep that cleared the Command word; release runs the suspend half. Link down and RX empty
 are answers, not errors.
