@@ -1,11 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Mounts net.tcp segment checksum, header, options, parser, sequence math,
-//! the RTT estimator, the send MSS and the window rules. The constants these
-//! files read come from capsule files that need the protocol module of the
-//! capsule, so the ones used here are copied and held to those files by
+//! Mounts the net.tcp segment builder, checksum, header, options, parser,
+//! sequence math, RTT estimator, send MSS and window rules. The constants
+//! these files read come from capsule files that need the protocol module of
+//! the capsule, so the ones used here are copied and held to those files by
 //! the tests in `tcp_rfc`.
 
+#[path = "../../../capsule_net_tcp/src/tcp/build.rs"]
+pub mod build;
 #[path = "../../../capsule_net_tcp/src/tcp/checksum.rs"]
 pub mod checksum;
 #[path = "../../../capsule_net_tcp/src/tcp/header.rs"]

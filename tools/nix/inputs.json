@@ -10931,6 +10931,7 @@
    "userland/capsule_net_tcp/src/protocol/limits.rs",
    "userland/capsule_net_tcp/src/state/reasm",
    "userland/capsule_net_tcp/src/state/retx.rs",
+   "userland/capsule_net_tcp/src/tcp/build.rs",
    "userland/capsule_net_tcp/src/tcp/checksum.rs",
    "userland/capsule_net_tcp/src/tcp/constants.rs",
    "userland/capsule_net_tcp/src/tcp/header.rs",
