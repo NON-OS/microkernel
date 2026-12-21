@@ -97,7 +97,13 @@ its steps and Linux reference beside it
 
 ## Installed size
 
-Built here for x86_64 from the pinned release, stripped: `bin/js`
-1498904 bytes; the development runner `test262`, with the suite of
-QuickJS-ng inside, 1798432 bytes. Both are static, so no library is
-shared between them; the runner is for development images only.
+Built here from the pinned release, stripped, each tree one file and no
+link, its longest path `bin/js`:
+
+| Machine | `bin/js` | `test262`, the development runner with the suite of QuickJS-ng |
+|---|---|---|
+| x86_64 | 1498904 bytes | 1798432 bytes |
+| aarch64 | 1502480 bytes | 1881728 bytes |
+
+Both are static, so no library is shared between them; the runner is for
+development images only.
