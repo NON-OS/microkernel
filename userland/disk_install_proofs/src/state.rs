@@ -23,6 +23,7 @@ pub enum Screen {
     Disks,
     Confirm,
     Writing,
+    Done,
     Failed,
 }
 
@@ -30,6 +31,7 @@ pub enum Screen {
 pub enum Choice {
     Update,
     Erase,
+    Remove,
 }
 
 pub struct Disk(pub &'static str);
@@ -48,6 +50,7 @@ pub struct State {
     pub prepared: Option<Result<(), String>>,
     pub keep: Option<()>,
     pub choice: Choice,
+    pub removal: Option<Result<(), String>>,
     pub notice: Option<String>,
     /// The disk holds a NONOS an update could keep.
     pub update_offered: bool,
@@ -67,6 +70,7 @@ impl State {
             prepared: Some(Ok(())),
             keep: None,
             choice: Choice::Erase,
+            removal: None,
             notice: None,
             update_offered: false,
             starts: 0,
@@ -75,8 +79,30 @@ impl State {
         }
     }
 
+    /// On the confirm screen for removing NØNOS from `words[selected]`,
+    /// its table read and allowing it.
+    pub fn removing_from(words: &[&'static str], selected: usize) -> State {
+        let mut s = State::confirming(words, selected);
+        (s.prepared, s.choice, s.removal) = (None, Choice::Remove, Some(Ok(())));
+        s
+    }
+
     pub fn offers_update(&self) -> bool {
-        self.update_offered
+        self.update_offered && !self.removing()
+    }
+
+    pub fn removing(&self) -> bool {
+        self.choice == Choice::Remove
+    }
+
+    /// As the installer has it (state/choice.rs): a removal the table
+    /// allows, or a plan made.
+    pub fn ready(&self) -> bool {
+        if self.removing() {
+            matches!(self.removal, Some(Ok(())))
+        } else {
+            matches!(self.prepared, Some(Ok(_)))
+        }
     }
 
     pub fn selected_disk(&self) -> Option<&Disk> {

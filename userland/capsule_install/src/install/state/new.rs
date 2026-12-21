@@ -49,6 +49,7 @@ impl State {
             looked: None,
             keep: None,
             choice: Choice::Erase,
+            removal: None,
             installed: running_installed(),
             handover: None,
             owned: None,

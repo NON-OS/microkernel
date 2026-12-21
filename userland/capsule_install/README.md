@@ -20,6 +20,10 @@ disk before Confirm (`src/install/job/prepare.rs`, `src/install/job/start.rs`). 
 whose data an update can keep, Confirm offers to update it in place, writing the ESP and the store
 alone (`src/install/state/choice.rs`, `nonos_disk::read_installed`); on a boot from an installed
 NØNOS, Welcome offers to prepare it for that update (`src/install/handover/`).
+X on a disk that holds NØNOS asks to remove it: Confirm then names what is cleared and takes the
+same word, and the removal runs at once to Done (`src/install/job/removal.rs`,
+`nonos_disk::remove`). A disk whose table holds anything beside the four installer partitions is
+refused there, unwritten.
 
 - The image bytes come from the kernel via `mk_install_source` and are copied once into
   capsule memory (`src/install/source/load.rs`); the heap is sized from those sizes

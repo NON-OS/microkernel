@@ -32,6 +32,9 @@ use crate::install::ui::{text, theme};
 pub const RECEIPT_LINES: u32 = 7;
 
 pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
+    if state.removing() {
+        return super::done_removed::paint(state, fb, b);
+    }
     let Some(o) = state.outcome.as_ref() else { return };
     let m = &b.m;
     let said = if state.updating() {

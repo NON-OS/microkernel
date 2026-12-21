@@ -18,7 +18,7 @@
 //! start an erase, and Enter with the wrong word does nothing, which is
 //! the whole reason the word is there. On a disk an update could keep, Up
 //! and Down move between updating and erasing; each move clears the word,
-//! so it is typed for the row it starts.
+//! so it is typed for the row it starts. Removing NØNOS takes the same word.
 
 use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_UP};
 
@@ -29,7 +29,7 @@ pub fn on_confirm_key(state: &mut State, code: u32) -> EventOutcome {
     match code {
         KEY_ESC => {
             state.typed.clear();
-            (state.prepared, state.keep) = (None, None);
+            (state.prepared, state.keep, state.removal) = (None, None, None);
             state.screen = Screen::Disks;
             EventOutcome::Repaint
         }
@@ -48,11 +48,11 @@ pub fn on_confirm_key(state: &mut State, code: u32) -> EventOutcome {
         }
         KEY_ENTER => {
             let word = state.selected_disk().map(|d| d.confirm_word()).unwrap_or_default();
-            if state.typed != word.as_bytes() || !matches!(state.prepared, Some(Ok(_))) {
+            if state.typed != word.as_bytes() || !state.ready() {
                 return EventOutcome::Idle;
             }
             match start(state) {
-                Ok(()) => state.screen = Screen::Writing,
+                Ok(next) => state.screen = next,
                 Err(why) => {
                     state.notice = Some(why);
                     state.screen = Screen::Failed;

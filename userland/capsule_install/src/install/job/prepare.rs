@@ -24,6 +24,7 @@ use crate::install::source::Image;
 use crate::install::state::{Choice, State};
 
 pub fn prepare(state: &mut State) {
+    state.removal = None;
     let image = state.image.as_ref().map(Image::as_disk_image);
     let keep = state.selected_disk().and_then(|d| d.keep);
     state.keep = keep.zip(image).map(|(k, image)| k.for_image(&image));

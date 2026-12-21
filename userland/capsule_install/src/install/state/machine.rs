@@ -56,8 +56,12 @@ pub struct State {
     /// What an update would keep of the chosen disk, held to this image's
     /// boot files when it was chosen; `None` for one that holds no NONOS.
     pub keep: Option<Keep>,
-    /// The confirm screen's row, on a disk an update could keep.
+    /// The confirm screen's row, on a disk an update could keep, or
+    /// `Remove` when X on the disks screen asked to remove NØNOS.
     pub choice: Choice,
+    /// Whether the chosen disk can have NØNOS removed, read off its table
+    /// when removal was asked for (`job::prepare_removal`); `None` otherwise.
+    pub removal: Option<Result<(), String>>,
     /// This boot runs from an installed NØNOS: the first screen offers to
     /// prepare it for an update, and says here what the kernel answered.
     pub installed: bool,

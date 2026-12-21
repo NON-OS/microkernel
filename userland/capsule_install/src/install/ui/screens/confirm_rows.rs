@@ -16,7 +16,7 @@
 
 //! What the install erases and writes, or what an update keeps and writes,
 //! one row each, read off the plan the write follows; or, for a disk that
-//! cannot take NONOS, why not.
+//! cannot take NONOS, why not. A removal shows its own card instead.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_disk::{describe, describe_keep};
@@ -34,6 +34,9 @@ const REFUSED_LINES: u32 = 3;
 /// screen places what follows it (confirm_stack); none when nothing is
 /// prepared yet.
 pub fn written(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32, w: u32) -> u32 {
+    if state.removing() {
+        return super::confirm_removal::removal_card(state, fb, m, x, y, w);
+    }
     match &state.prepared {
         Some(Ok(p)) => {
             let (rows, caption) = if p.plan.keep {

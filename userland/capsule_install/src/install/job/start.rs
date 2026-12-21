@@ -16,7 +16,8 @@
 
 //! Starting the write from the prepared plan: the one made when the disk
 //! was chosen and shown on the confirm screen, so what is written is what
-//! the person read. Nothing touches the disk before this.
+//! the person read. Nothing touches the disk before this. A removal starts
+//! here too, and runs to its end at once (`removal.rs`).
 
 use alloc::string::{String, ToString};
 
@@ -24,10 +25,15 @@ use nonos_blk_client::DeviceSink;
 use nonos_disk::{Layout, Session, WriteError};
 use nonos_libc::mk_time_millis;
 
+use super::removal::remove_now;
 use super::work::Job;
-use crate::install::state::State;
+use crate::install::state::{Screen, State};
 
-pub fn start(state: &mut State) -> Result<(), String> {
+/// Start what the confirm screen offered, and say which screen follows.
+pub fn start(state: &mut State) -> Result<Screen, String> {
+    if state.removing() {
+        return remove_now(state);
+    }
     let prepared = match state.prepared.take() {
         Some(Ok(p)) => p,
         Some(Err(why)) => return Err(why),
@@ -36,7 +42,7 @@ pub fn start(state: &mut State) -> Result<(), String> {
     let now = mk_time_millis().max(0) as u64;
     let sink = DeviceSink { device: prepared.device };
     state.job = Some(Job::writing(sink, Session::new(prepared.plan), now));
-    Ok(())
+    Ok(Screen::Writing)
 }
 
 /// `e` in the writer's words, and for a sector that read back wrong, what

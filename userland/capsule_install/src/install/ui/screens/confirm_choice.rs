@@ -60,7 +60,7 @@ pub fn choices(state: &State, d: &Disk, fb: &mut PaintBuffer, m: &Metrics, x: u3
         r += m.line_h;
     }
     let (line, colour) = match (state.choice, state.keep_ready()) {
-        (Choice::Erase, _) => return warn(fb, m, x, r, d.contents),
+        (Choice::Erase | Choice::Remove, _) => return warn(fb, m, x, r, d.contents),
         (Choice::Update, true) => (KEPT, theme::OK),
         (Choice::Update, false) => (NOT_READY, theme::WARN),
     };
