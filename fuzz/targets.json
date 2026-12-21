@@ -709,6 +709,10 @@
       "target": "gpt_table"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "data_name"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
