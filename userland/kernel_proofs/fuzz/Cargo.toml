@@ -119,3 +119,10 @@ path = "fuzz_targets/data_name.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "syscall_words"
+path = "fuzz_targets/syscall_words.rs"
+test = false
+doc = false
+bench = false

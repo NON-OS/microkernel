@@ -713,6 +713,10 @@
       "target": "data_name"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "syscall_words"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
