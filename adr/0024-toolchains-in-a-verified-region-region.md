@@ -7,7 +7,7 @@ Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
 `NONOS-TOOLS` is one GPT partition of its own type GUID:
 
 ```text
-  0 .. 4096         the list: 0..8 "NONOSTR1", 8..12 version 1,
+  0 .. 4096         the list: 0..8 "NONOSTL1", 8..12 version 1,
                     12..16 bundle count (at most 64), then 48 bytes a
                     bundle from 16: name 0..32 NUL padded, start 32..40
                     (bytes from the partition start), 40..48 zero;
