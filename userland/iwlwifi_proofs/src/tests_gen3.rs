@@ -25,6 +25,8 @@ mod gen3_gen2_tests;
 #[cfg(test)]
 mod gen3_image_tests;
 #[cfg(test)]
+mod gen3_image_walk_tests;
+#[cfg(test)]
 mod gen3_layout_tests;
 #[cfg(test)]
 mod gen3_master_tests;
