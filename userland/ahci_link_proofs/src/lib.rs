@@ -50,7 +50,13 @@ mod discover_tests;
 #[cfg(test)]
 mod identify_reply_tests;
 #[cfg(test)]
+mod identity_feature_tests;
+#[cfg(test)]
 mod identity_fuzz_tests;
+#[cfg(test)]
+mod identity_hostile;
+#[cfg(test)]
+mod identity_sector_tests;
 #[cfg(test)]
 mod identity_tests;
 #[cfg(test)]
