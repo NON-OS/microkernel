@@ -24,23 +24,24 @@
 //! channel, reimplemented over the `Mmio` trait. Checked against a modeled device
 //! in `rtl8821ce_proofs`.
 
+use super::bits::{clr, mask, set};
 use super::channel::{set_rf, Bw};
+use super::rfe::switch_rf;
 use crate::regs::Mmio;
+
+pub use super::rfe::{rfe_is_btg, rfe_is_supported};
 
 // Baseband / analog-front-end register offsets (rtw88 reg.h).
 const REG_RXPSEL: usize = 0x0808;
 const REG_CCK_CHECK: usize = 0x0454;
-const REG_ENTXCCK: usize = 0x0A80;
-const REG_ENRXCCA: usize = 0x0A84;
+pub(super) const REG_ENTXCCK: usize = 0x0A80;
+pub(super) const REG_ENRXCCA: usize = 0x0A84;
 const REG_RXCCAMSK: usize = 0x0814;
 const REG_TXSCALE_A: usize = 0x0C1C;
 const REG_CLKTRK: usize = 0x0860;
 const REG_ADCCLK: usize = 0x08AC;
 const REG_ADC160: usize = 0x08C4;
 const REG_CCK0_FAREPORT: usize = 0x0A2C;
-const REG_RFECTL: usize = 0x0CB8;
-const REG_DMEM_CTRL: usize = 0x1080;
-const REG_SYS_CTRL: usize = 0x0000;
 const REG_ACBB0: usize = 0x0948;
 const REG_ACBBRXFIR: usize = 0x094C;
 const REG_TXDFIR: usize = 0x0C20;
@@ -91,26 +92,6 @@ fn set_channel_bb<M: Mmio>(mmio: &M) {
     mask(mmio, REG_ADC160, 1 << 30, 1); // 160MHz ADC path
 }
 
-// Route the antenna into the receive low-noise amplifier. WiFi-only (WLG) unless
-// the board shares the antenna with Bluetooth (BTG).
-fn switch_rf<M: Mmio>(mmio: &M, rfe_btg: bool) {
-    set(mmio, REG_DMEM_CTRL, 1 << 16);
-    set(mmio, REG_SYS_CTRL, 1 << 26);
-    let mut reg = mmio.read32(REG_RFECTL);
-    if rfe_btg {
-        reg |= 1 << 16;
-        reg &= !((1 << 18) | (1 << 20) | (1 << 22) | (1 << 21) | (1 << 23));
-        mask(mmio, REG_ENRXCCA, 0x00FF_0000, 0x0E);
-        mask(mmio, REG_ENTXCCK, 0x0000_FFFF, 0xFC84);
-    } else {
-        reg |= (1 << 20) | (1 << 22) | (1 << 21);
-        reg &= !((1 << 16) | (1 << 18) | (1 << 23));
-        mask(mmio, REG_ENRXCCA, 0x00FF_0000, 0x12);
-        mask(mmio, REG_ENTXCCK, 0x0000_FFFF, 0x7532);
-    }
-    mmio.write32(REG_RFECTL, reg);
-}
-
 // Set the receive digital filter for a 20MHz channel.
 fn set_rxdfir<M: Mmio>(mmio: &M, bw: Bw) {
     let _ = bw; // only 20MHz is programmed today; the wide filters follow later.
@@ -118,36 +99,4 @@ fn set_rxdfir<M: Mmio>(mmio: &M, bw: Bw) {
     mask(mmio, REG_ACBBRXFIR, (1 << 29) | (1 << 28), 0x2);
     mask(mmio, REG_TXDFIR, 1 << 31, 0x1);
     mask(mmio, REG_CHFIR, 1 << 31, 0x0);
-}
-
-// Read-modify-write the bits under `msk` to `val`, aligned to the mask's low bit.
-fn mask<M: Mmio>(mmio: &M, off: usize, msk: u32, val: u32) {
-    let shift = msk.trailing_zeros();
-    let cur = mmio.read32(off);
-    mmio.write32(off, (cur & !msk) | ((val << shift) & msk));
-}
-
-fn set<M: Mmio>(mmio: &M, off: usize, bits: u32) {
-    let cur = mmio.read32(off);
-    mmio.write32(off, cur | bits);
-}
-
-fn clr<M: Mmio>(mmio: &M, off: usize, bits: u32) {
-    let cur = mmio.read32(off);
-    mmio.write32(off, cur & !bits);
-}
-
-/// Whether the board routes the antenna through the Bluetooth-shared path. rtw88
-/// reads this from the RF front-end option in the efuse; these are the options
-/// that select the shared path, everything else is WiFi-only.
-pub fn rfe_is_btg(rfe_option: u8) -> bool {
-    matches!(rfe_option & 0x1F, 2 | 4 | 7 | 0x0A | 0x0C | 0x0F)
-}
-
-/// Whether this is a front-end the 8821c actually ships with. rtw88 keeps a table
-/// per option and refuses one it has no entry for. 0x1F in particular is what an
-/// erased or unreadable efuse yields, and driving the RF from it programs the
-/// chip for hardware that is not on this board.
-pub fn rfe_is_supported(rfe_option: u8) -> bool {
-    matches!(rfe_option & 0x1F, 0..=7 | 0x0A | 0x0C | 0x0F)
 }
