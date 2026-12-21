@@ -5450,6 +5450,14 @@ else
     fail_with "an upstream-src tree has no record or a patched file another hash"
 fi
 
+# The kernel's build scripts take the time from SOURCE_DATE_EPOCH alone.
+if clock_out="$(python3 scripts/check_build_clock.py --self-test 2>&1 && python3 scripts/check_build_clock.py 2>&1)"; then
+    note ok "no root build script reads the clock (check_build_clock)"
+else
+    printf '%s\n' "${clock_out}" >&2
+    fail_with "a root build script reads the clock"
+fi
+
 # The C library is built by one rule, mk/24-nonos-musl.mk: two capsules each
 # running its build.sh raced in a parallel make over target/nonos_musl.
 # NONOS_IN_FLAKE=1 reads mk/ outside the shell of the flake too, as the catalogue
