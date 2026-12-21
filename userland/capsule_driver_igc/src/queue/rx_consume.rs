@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Taking the next frame off the receive ring once the part has written
+//! its slot back, and putting the slot back in read format for the part.
+
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
 use crate::constants::queue::RX_DESC_COUNT;
