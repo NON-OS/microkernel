@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the walk learned about a codec, held as plain data.
+//! What the walk learned about one widget, held as plain data; the codec
+//! that holds them is in `described`.
 
 use crate::constants::{
     PCM_BITS_16, PCM_RATE_48K, PINCAP_DP, PINCAP_HDMI, WCAP_DIGITAL, WCAP_IN_AMP, WCAP_OUT_AMP,
@@ -22,6 +23,8 @@ use crate::constants::{
 };
 
 use super::pincfg::PinConfig;
+
+pub use super::described::Codec;
 
 /// Widgets per function group the walk records. A Realtek ALC236 has 0x23,
 /// an Intel display codec about 0x10; a codec claiming more is cut here.
@@ -89,47 +92,5 @@ impl Widget {
 
     pub fn connections(&self) -> &[u8] {
         &self.conn[..self.n_conn as usize]
-    }
-}
-
-pub struct Codec {
-    pub cad: u8,
-    pub vendor_id: u32,
-    pub subsystem_id: u32,
-    pub afg: u8,
-    pub gpio_count: u8,
-    pub widgets: [Widget; MAX_WIDGETS],
-    pub n: usize,
-}
-
-impl Codec {
-    pub const fn new(cad: u8) -> Self {
-        Codec {
-            cad,
-            vendor_id: 0,
-            subsystem_id: 0,
-            afg: 0,
-            gpio_count: 0,
-            widgets: [Widget::empty(0); MAX_WIDGETS],
-            n: 0,
-        }
-    }
-
-    pub fn get(&self, nid: u8) -> Option<&Widget> {
-        self.widgets[..self.n].iter().find(|w| w.nid == nid)
-    }
-
-    pub fn all(&self) -> &[Widget] {
-        &self.widgets[..self.n]
-    }
-
-    /// Append a widget; false when the description is full.
-    pub fn push(&mut self, w: Widget) -> bool {
-        if self.n >= MAX_WIDGETS {
-            return false;
-        }
-        self.widgets[self.n] = w;
-        self.n += 1;
-        true
     }
 }
