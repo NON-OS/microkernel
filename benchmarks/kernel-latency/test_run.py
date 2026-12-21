@@ -34,10 +34,10 @@ LDD = "\tlibc.so.6 => /lib/libc.so.6 (0x1)\n\t/lib64/ld-linux-x86-64.so.2 (0x2)\
 
 class GuestProgram(unittest.TestCase):
     def setUp(self):
-        self.saved = run.program, run.sh
+        self.saved = run.program, run.sh, run.initramfs.interpreter
 
     def tearDown(self):
-        run.program, run.sh = self.saved
+        run.program, run.sh, run.initramfs.interpreter = self.saved
 
     def test_static_build_carries_no_libraries(self):
         run.program = lambda static: "/out/static" if static else "/out/host"
@@ -52,11 +52,14 @@ class GuestProgram(unittest.TestCase):
             return "/out/host"
         run.program = program
         run.sh = lambda *argv, **kw: LDD if argv[0] == "ldd" else ""
+        # The program names its loader in a store, not where ldd says.
+        run.initramfs.interpreter = lambda p: "/store/glibc/lib/ld-linux-x86-64.so.2"
         facts = {}
         prog, libs = run.guest_program(facts)
         self.assertEqual(prog, "/out/host")
-        self.assertEqual(libs, ["/lib/libc.so.6", "/lib64/ld-linux-x86-64.so.2"])
-        self.assertEqual(facts["linux guest program"], "dynamic, loader and 2 libraries in the initramfs")
+        self.assertEqual(libs, ["/lib/libc.so.6", "/lib64/ld-linux-x86-64.so.2",
+                                "/store/glibc/lib/ld-linux-x86-64.so.2"])
+        self.assertEqual(facts["linux guest program"], "dynamic, loader and 3 libraries in the initramfs")
 
 
 if __name__ == "__main__":

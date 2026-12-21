@@ -19,6 +19,8 @@ prints, and the paths it names, which become directory and file entries.
     python3 -m unittest benchmarks/kernel-latency/test_initramfs.py"""
 
 import os
+import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -35,7 +37,50 @@ LDD = """\tlinux-vdso.so.1 (0x00007ffd5a1f2000)
 """
 
 
+def elf(path, interp):
+    """A 64-bit ELF of one program header: PT_INTERP naming `interp`, or a
+    PT_LOAD when `interp` is None, as a static program has."""
+    name = (interp or "").encode() + b"\0"
+    head = b"\x7fELF" + bytes([2, 1, 1]) + b"\0" * 9
+    head += struct.pack("<HHIQQQIHHHHHH", 2, 62, 1, 0, 64, 0, 0, 64, 56, 1, 0, 0, 0)
+    kind = 3 if interp else 1
+    ph = struct.pack("<IIQQQQQQ", kind, 4, 120, 0, 0, len(name), len(name), 1)
+    with open(path, "wb") as f:
+        f.write(head + ph + name)
+
+
+STORE_LOADER = "/nix/store/abc-glibc/lib/ld-linux-x86-64.so.2"
+
+
 class Initramfs(unittest.TestCase):
+    def test_loader_is_packed_where_the_program_names_it(self):
+        # ldd names the loader under lib64, the program under lib: the
+        # program's path is the one the kernel opens.
+        ldd = "\tlibc.so.6 => /nix/store/abc-glibc/lib/libc.so.6 (0x1)\n\t/lib64/ld-linux-x86-64.so.2 (0x2)\n"
+        with tempfile.TemporaryDirectory() as d:
+            prog = os.path.join(d, "prog")
+            elf(prog, STORE_LOADER)
+            self.assertEqual(initramfs.interpreter(prog), STORE_LOADER)
+            self.assertIn(STORE_LOADER, initramfs.needs(prog, ldd))
+
+    def test_static_program_names_no_loader(self):
+        with tempfile.TemporaryDirectory() as d:
+            prog = os.path.join(d, "prog")
+            elf(prog, None)
+            self.assertIsNone(initramfs.interpreter(prog))
+
+    def test_a_host_program_names_the_loader_it_runs_with(self):
+        loader = initramfs.interpreter(shutil.which("true"))
+        self.assertTrue(loader and os.path.exists(loader), loader)
+
+    def test_a_file_that_is_not_elf_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x")
+            with open(p, "wb") as f:
+                f.write(b"#!/bin/sh\n")
+            with self.assertRaises(ValueError):
+                initramfs.interpreter(p)
+
     def test_ldd_paths_once_and_no_vdso(self):
         self.assertEqual(initramfs.shared_libs(LDD), [
             "/nix/store/abc-gcc-lib/lib/libgcc_s.so.1",

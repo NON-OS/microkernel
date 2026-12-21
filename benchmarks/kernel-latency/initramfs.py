@@ -22,6 +22,7 @@ form the kernel reads, every time and owner zero, so the same program gives
 the same bytes."""
 
 import os
+import struct
 
 CONSOLE = (5, 1)
 
@@ -43,6 +44,40 @@ def shared_libs(ldd_output):
         word = line.split("=>")[-1].strip().split(" (")[0].strip()
         if word.startswith("/") and word not in paths:
             paths.append(word)
+    return paths
+
+
+def interpreter(program):
+    """The loader path the ELF `program` names in its PT_INTERP header, the
+    path the kernel opens to start it, or None for a static program. This,
+    not the path `ldd` prints, is where the loader must sit: on a machine
+    whose loader lives in a store, the two differ."""
+    with open(program, "rb") as f:
+        data = f.read()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        raise ValueError(f"{program} is not a 64-bit little-endian ELF")
+    phoff, = struct.unpack_from("<Q", data, 32)
+    phentsize, phnum = struct.unpack_from("<HH", data, 54)
+    for i in range(phnum):
+        at = phoff + i * phentsize
+        if at + 40 > len(data):
+            raise ValueError(f"{program}: program header {i} runs past the file")
+        kind, = struct.unpack_from("<I", data, at)
+        if kind == 3:
+            off, _, _, size = struct.unpack_from("<QQQQ", data, at + 8)
+            if off + size > len(data):
+                raise ValueError(f"{program}: PT_INTERP runs past the file")
+            return data[off:off + size].rstrip(b"\0").decode()
+    return None
+
+
+def needs(program, ldd_output):
+    """Every file the guest must hold for `program` to start: the libraries
+    `ldd` names, and the loader at the path the program itself names."""
+    paths = shared_libs(ldd_output)
+    loader = interpreter(program)
+    if loader and loader not in paths:
+        paths.append(loader)
     return paths
 
 
