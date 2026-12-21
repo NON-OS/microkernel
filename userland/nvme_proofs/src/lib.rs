@@ -37,6 +37,16 @@ mod hmb_layout_tests;
 #[cfg(test)]
 mod hmb_plan_tests;
 #[cfg(test)]
+mod hostile_edge_tests;
+#[cfg(test)]
+mod hostile_identify_tests;
+#[cfg(test)]
+mod hostile_loop_tests;
+#[cfg(test)]
+mod hostile_rig;
+#[cfg(test)]
+mod hostile_ring_tests;
+#[cfg(test)]
 mod hostile_tests;
 #[cfg(test)]
 mod idle_tests;
@@ -47,11 +57,19 @@ pub mod medium_rule;
 #[cfg(test)]
 mod medium_tests;
 #[cfg(test)]
+mod nvme_identify_tests;
+#[cfg(test)]
 mod nvme_tests;
+#[cfg(test)]
+mod nvme_wire_tests;
 #[cfg(test)]
 mod power_off_tests;
 #[cfg(test)]
+mod ready_rig;
+#[cfg(test)]
 mod ready_tests;
+#[cfg(test)]
+mod ready_wait_tests;
 #[cfg(test)]
 mod reason_tests;
 #[path = "../../capsule_driver_nvme/src/server/reply_dest.rs"]
@@ -63,6 +81,14 @@ mod reply_dest_tests;
 // the order controllers are tried in and the one served, the console line,
 // and the 64-bit register split.
 #[cfg(test)]
+mod bringup_choose_tests;
+#[cfg(test)]
+mod bringup_clock_tests;
+#[cfg(test)]
+mod bringup_name_tests;
+#[cfg(test)]
+mod bringup_reset_tests;
+#[cfg(test)]
 mod bringup_tests;
 pub use host::{clock::budget, log::line, regs::lo_hi};
 #[path = "../../capsule_driver_nvme/src/discover/choice.rs"]
@@ -72,6 +98,10 @@ pub mod rank;
 
 // The map of the kernel client from 512-byte sectors onto the LBAs of the namespace.
 // Its items are pub(crate) for the sake of the kernel; the tests use them all.
+#[cfg(test)]
+mod lba_chunk_tests;
+#[cfg(test)]
+mod lba_disk_tests;
 #[path = "../../../src/hardware/nvme_capsule/client/lba_map.rs"]
 #[allow(dead_code)]
 pub mod lba_map;

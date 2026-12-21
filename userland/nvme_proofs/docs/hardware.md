@@ -14,19 +14,22 @@ For all 256 MDTS values the per-command ceiling is at least one block, never
 more than the 32 KiB data buffer, and exactly the limit of the spec; the request
 parser under that ceiling never takes more.
 
-## Hostile controller fuzz and named boundaries (`hostile_tests.rs`)
+## Hostile controller fuzz and named boundaries (`hostile_*tests.rs`)
 
-200,000 xorshift rounds draw CAP, CSTS, elapsed time, the mapped window, a
-completion ring and identify pages, run the real decisions and loops, and
-compare each with an oracle written from the spec apart from the driver: no
-panic, no success the spec does not allow, no index out of range, and every
-branch reached in more than one round in a hundred. Named sets then pin 12
-ready wait edges, 12 completion entry edges on every ring size and 16 identify
-edges.
+Four xorshift loops, on the oracles of `hostile_rig.rs` written from the spec
+apart from the driver, run the real decisions and loops: 200,000 rounds of
+CAP, CSTS, elapsed time and the mapped window (`hostile_tests.rs`), one in 64
+of those through the real ready loop on a random clock
+(`hostile_loop_tests.rs`), 200,000 completion rings (`hostile_ring_tests.rs`)
+and 200,000 identify pages (`hostile_identify_tests.rs`). None panics, none
+succeeds where the spec does not allow it, no index leaves its range, and every
+branch is reached in more than one round in a hundred. Named sets then pin 12
+ready wait edges and 12 completion entry edges on every ring size
+(`hostile_edge_tests.rs`) and 16 identify edges.
 The identify pages and the host memory buffer ask also have a cargo-fuzz
 target, coverage guided ([fuzz](../fuzz/README.md)).
 
-## Real hardware bring-up decisions (`bringup_tests.rs`)
+## Real hardware bring-up decisions (`bringup_tests.rs` and the `bringup_*_tests.rs` beside it)
 
 The pure pieces a laptop SSD exercises and QEMU never did. The active
 namespace list (`admin/active_ns.rs`): the first listed NSID is served, a
@@ -44,7 +47,7 @@ failed, and never serves a controller that failed. The SCT of a failed completio
 SC and DNR are read from their bits, each namespace refusal names its field,
 and a console line (`log/line.rs`) reads as written and never overruns.
 
-## 512-byte sectors on native LBAs (`lba_map_tests.rs`)
+## 512-byte sectors on native LBAs (`lba_map_tests.rs`, `lba_chunk_tests.rs`, `lba_disk_tests.rs`)
 
 The kernel client (`src/hardware/nvme_capsule/client/lba_map.rs`) maps the
 block layer sectors onto the LBAs of the namespace. For LBA sizes 512 to 8192

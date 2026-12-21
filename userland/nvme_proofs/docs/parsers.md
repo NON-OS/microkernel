@@ -52,7 +52,7 @@ doorbells the driver rings against the spec formula for every stride, shows
 layouts: those of QEMU, an MSI-X table at 0x1000, a 16 KiB BAR at strides 9, 10 and
 15, the one-byte edge.
 
-## Enable and disable waits (`ready_tests.rs`)
+## Enable and disable waits (`ready_tests.rs` and `ready_wait_tests.rs`, on `ready_rig.rs`)
 
 The decision (`admin/ready_step.rs`) and the polling loop
 (`admin/ready_wait.rs`) take CAP, the CSTS read and the clock from the
