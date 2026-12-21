@@ -14,15 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! What relays and authorities send: cells off the link, relay messages
 //! inside them, the replies to an introduction and a rendezvous, an HSDir's
-//! HTTP answer, and consensus and microdescriptor documents. None may
-//! panic, and a cell parse may never claim more bytes than it was given.
+//! HTTP answer, a directory answer and the document it inflates to, and
+//! consensus and microdescriptor documents. None may panic, a cell parse may
+//! never claim more bytes than it was given, and a directory document comes
+//! only from a 200 answer and never past its bound.
 
 #![no_main]
 
 use anon_onion_proofs::cell::{body, parse, parse_versions, unpack};
+use anon_onion_proofs::directory::fetch::response::{body as directory_body, INFLATED_MAX};
 use anon_onion_proofs::directory::{consensus, microdesc};
 use anon_onion_proofs::onion::cells::{introduce_ack, rendezvous2};
 use anon_onion_proofs::onion::fetch::body as hsdir_body;
@@ -44,6 +46,11 @@ fuzz_target!(|data: &[u8]| {
     let _ = introduce_ack(data);
     let _ = rendezvous2(data);
     let _ = hsdir_body(data);
+    if let Ok(doc) = directory_body(data) {
+        assert!(doc.len() <= INFLATED_MAX, "a document past its bound");
+        let ok = data.starts_with(b"HTTP/1.0 200") || data.starts_with(b"HTTP/1.1 200");
+        assert!(ok && data.windows(4).any(|w| w == b"\r\n\r\n"), "a body from no 200 answer");
+    }
     let _ = consensus::parse(data);
     let _ = microdesc::parse(data);
     for (start, end) in microdesc::pieces(data) {
