@@ -2,8 +2,10 @@
 
 //! The TCP of net.tcp held to the RFCs it follows, one file per part: the
 //! RTT estimator (RFC 6298), the retransmit queue and its timer (RFC 9293,
-//! RFC 6298), and the send window and MSS (RFC 9293).
+//! RFC 6298), segment acceptability and the sequence comparisons, and the
+//! send window and MSS (RFC 9293).
 
 mod retx;
 mod rtt;
+mod seq;
 mod window;
