@@ -9,15 +9,11 @@ NONOS or checking what was built and run.
 
 ## Building
 
+For x86_64, then aarch64, each output in a directory of its own:
+
 ```
 userland/nonos_musl/build.sh target/nonos_musl
 userland/nonos_perl/build.sh target/nonos_perl
-```
-
-For aarch64, each step takes the machine, and each output has a directory
-of its own:
-
-```
 userland/nonos_musl/build.sh target/nonos_musl-aarch64 aarch64
 NONOS_MUSL=target/nonos_musl-aarch64 userland/nonos_perl/build.sh target/nonos_perl-aarch64 aarch64
 ```
@@ -29,6 +25,10 @@ pinned one, and unpacks it under `target/perl`, refusing links and paths
 that leave the tree. The output is `OUT/perl`, `OUT/miniperl`, the build
 tree `OUT/build` with the library under `lib/`, and `OUT/native`, what the
 native check printed. `JOBS` (default 2) is the make parallelism.
+Installed by `make install.perl` (x86_64): `perl`, stripped, 5 691 016 bytes,
+and 1358 library files of 18 327 013 bytes, without the `.pod` pages, headers
+and archives; longest path `lib/perl5/5.42.3/x86_64-linux/auto/Math/BigInt/FastCalc/extralibs.ld`
+(68 bytes). `perl5.42.3`, a second link to `perl`, is left out.
 
 ## How it is configured
 
