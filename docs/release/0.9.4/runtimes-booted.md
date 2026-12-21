@@ -93,8 +93,13 @@ cause is not known.
   thread gives itself
   ([`thread_name.c:44`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L44 "PR_SET_NAME")).
   Not yet confirmed by a booted run.
-- Erlang: the emulator does not exit after a `BATCH` line; Ctrl+C, then
-  `erlang-test resume`, goes on.
+- Erlang: the emulator did not exit after a `BATCH` line; Ctrl+C, then
+  `erlang-test resume`, went on. It halts from a scheduler, and the kernel
+  lets a thread end only the threads it started, so the main thread slept
+  on. The C library now leaves the code of the exit for every other
+  thread, which ends at its next wait
+  ([`sys.c:204`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L204 "exit_with")).
+  Not yet confirmed by a booted run.
 - The screen locks after 5 idle minutes by default and takes the keys typed
   after that. Set Settings, Security, `Auto-lock after idle` to 0 before a
   long run.
