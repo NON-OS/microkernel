@@ -11,7 +11,8 @@ Host tests for `nonos_bt_hogp`. The crate depends on `nonos_bt_hogp` and
   length as fit, keeps every write, and can be told to misbehave.
 - `Run`, which passes PDUs between the host and the peripheral.
 
-24 tests:
+106 tests. The table below covers the 24 on the bearer, the server and
+the lock LEDs; the groups after it hold the rest.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -26,7 +27,15 @@ Host tests for `nonos_bt_hogp`. The crate depends on `nonos_bt_hogp` and
 | `led_set_tests.rs` | 2 | locks set before discovery ends are written when it ends; set when ready, written on a change only, padding bits cleared |
 | `report_tests.rs` | 3 | keys and modifiers down and up, releases first; rollover and wrong lengths change nothing; mouse motion, three buttons, extra bits and octets ignored |
 
-Twenty-one breaks were tried, each on its own:
+| Group | Tests | What it checks |
+|---|---|---|
+| `map/` | 51 | the Report Map: parsing within its bounds, refusing a map out of shape, boot mode kept when a map does not lay out keys or a pointer, reports decoded into keys, pointer motion and LEDs |
+| `battery_*_tests.rs` | 11 | the Battery Service client: levels read and notified, devices with none or many, and a battery that fails never ending HID |
+| `mtu/` | 8 | the MTU exchange: an answer from 23 to the offer taken, every other answer ignored |
+| `second/` | 8 | more than one HID service: two boot keyboards or mice kept apart, report-only services, and services past the bound left unread |
+| `sweep/` | 4 | seeded lies: GATT answers, Report Maps and long maps changed, cut or run on, and the host's own GATT server under any request |
+
+Twenty-one breaks were tried by hand, each on its own:
 - handles allowed to go back;
 - rollover not ignored;
 - indications not confirmed;
@@ -49,4 +58,5 @@ Twenty-one breaks were tried, each on its own:
 - the LEDs written on every keyboard report;
 - the wrong usage for Num Lock.
 
-Each made at least one test fail.
+Each made at least one test fail. The parser's bounds and shape rules
+are held by `verification/host_mutants/bt-hogp-map.json`.
