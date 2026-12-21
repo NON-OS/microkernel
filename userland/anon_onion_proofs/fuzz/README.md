@@ -10,8 +10,8 @@ microdescriptor documents, and the replies to an introduction and a rendezvous
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`anon_descriptor`](fuzz_targets/anon_descriptor.rs#L41 "assert") | A descriptor and each layer inside it (introduction points, proof-of-work line, client authorization block, key lines): none panics or reads past its input, and no introduction point comes back, since each needs certificates signed by a key the fuzzer does not hold. | not fuzzed in CI ([list](../../../fuzz/targets.json#L761 "anon_descriptor")) |
-| [`anon_network`](fuzz_targets/anon_network.rs#L33 "assert") | Cells, relay messages, introduction and rendezvous replies, an HSDir HTTP answer, consensus and microdescriptor documents: none panics, and a cell parse never claims more bytes than it was given. | not fuzzed in CI ([list](../../../fuzz/targets.json#L765 "anon_network")) |
+| [`anon_descriptor`](fuzz_targets/anon_descriptor.rs#L41 "assert") | A descriptor and each layer inside it (introduction points, proof-of-work line, client authorization block, key lines): none panics or reads past its input, and no introduction point comes back, since each needs certificates signed by a key the fuzzer does not hold. | nightly ([list](../../../fuzz/targets.json)) |
+| [`anon_network`](fuzz_targets/anon_network.rs#L33 "assert") | Cells, relay messages, introduction and rendezvous replies, an HSDir HTTP answer, consensus and microdescriptor documents: none panics, and a cell parse never claims more bytes than it was given. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

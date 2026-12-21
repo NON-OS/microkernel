@@ -162,6 +162,22 @@
       "target": "nym_directory"
     },
     {
+      "crate": "userland/anon_link_proofs",
+      "target": "anon_link_certs"
+    },
+    {
+      "crate": "userland/anon_onion_proofs",
+      "target": "anon_descriptor"
+    },
+    {
+      "crate": "userland/anon_onion_proofs",
+      "target": "anon_network"
+    },
+    {
+      "crate": "userland/anon_tls12_proofs",
+      "target": "anon_tls12"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "boot_record"
     },
@@ -969,22 +985,6 @@
     {
       "crate": "userland/agentproof_receipt",
       "target": "napr"
-    },
-    {
-      "crate": "userland/anon_link_proofs",
-      "target": "anon_link_certs"
-    },
-    {
-      "crate": "userland/anon_onion_proofs",
-      "target": "anon_descriptor"
-    },
-    {
-      "crate": "userland/anon_onion_proofs",
-      "target": "anon_network"
-    },
-    {
-      "crate": "userland/anon_tls12_proofs",
-      "target": "anon_tls12"
     },
     {
       "crate": "userland/capsule_linux_proofs",
