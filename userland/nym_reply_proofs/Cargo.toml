@@ -22,3 +22,15 @@ nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 # The reference BLAKE3 the capsule's HKDF is checked against (hkdf_tests).
 blake3 = "=1.8.7"
+# X25519, HKDF and HMAC over SHA-256, which net.nym asks the kernel for; the
+# versions the reference Sphinx below is built on.
+x25519-dalek = { version = "=2.0.1", features = ["static_secrets"] }
+hkdf = "=0.12.4"
+hmac = "=0.12.1"
+sha2 = "=0.10.9"
+
+[dev-dependencies]
+# The Sphinx of Nym, release 0.6.0 (crates.io sha256 c26f0c20d909fdda1c5d0ece
+# 3973127ca421984d55b000215df365e93722fc6e), the one its mixes run: a packet
+# net.nym builds is peeled by it hop by hop.
+sphinx-packet = "=0.6.0"
