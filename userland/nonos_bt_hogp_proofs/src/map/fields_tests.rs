@@ -16,7 +16,8 @@
 
 //! Fields that are not what a key needs: array values past the logical
 //! extent though the usages go on, wide variable fields, and padding at
-//! the end of a report that a short report leaves out.
+//! the end of a report that a short report leaves out, and constants,
+//! which take their bits but are never read.
 
 use super::maps::{bits_field, global, local, main};
 use nonos_bt_hogp::report::map::{held, parse};
@@ -54,4 +55,13 @@ fn a_signed_array_counts_from_its_minimum() {
     assert_eq!(held(&l, 0, &[0x2e]), Some(vec![0x04]), "-2 is the first usage, 2 none");
     assert_eq!(held(&l, 0, &[0x1f]), Some(vec![0x05, 0x07]), "-1, then 1");
     assert_eq!(held(&l, 0, &[0x82]), Some(vec![]), "2 and -8 lie outside");
+}
+
+#[test]
+fn a_constant_with_usages_takes_its_bits_and_holds_no_key() {
+    let m = [global(0, 7), local(0, 0x04), global(1, 0), global(2, 1), global(7, 1)];
+    let m = [m.concat(), global(9, 8), main(8, 1), bits_field(0, 0xe0, 8)].concat();
+    let l = parse(&m).unwrap();
+    assert_eq!(l.fields.len(), 1, "the constant is no field");
+    assert_eq!(held(&l, 0, &[0xff, 0x01]), Some(vec![0xe0]), "the field after it");
 }

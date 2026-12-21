@@ -28,6 +28,9 @@ fn sizes_ids_and_reports_out_of_bounds() {
     let wide = |count: &[u8]| [global(7, 32), item(1, 9, count), main(8, 1)].concat();
     assert!(parse(&wide(&[16])).is_ok(), "512 bits");
     assert_eq!(parse(&wide(&[17])), Err(TooMany));
+    let bits = |count: &[u8]| [global(7, 1), item(1, 9, count), main(8, 1)].concat();
+    assert!(parse(&bits(&[0x00, 0x02])).is_ok(), "512 one-bit fields");
+    assert_eq!(parse(&bits(&[0x01, 0x02])), Err(TooMany), "513 bits");
     assert_eq!(parse(&wide(&[0xff, 0xff, 0xff, 0xff])), Err(TooMany), "no overflow");
     // 32 times this count is 32 more than 2^32: a 32-bit product wraps.
     assert_eq!(parse(&wide(&[0x01, 0x00, 0x00, 0x08])), Err(TooMany), "no wrap");
