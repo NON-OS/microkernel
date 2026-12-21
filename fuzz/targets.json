@@ -407,6 +407,10 @@
       "target": "nvme_identify"
     },
     {
+      "crate": "userland/ahci_link_proofs",
+      "target": "ahci_identify"
+    },
+    {
       "crate": "userland/ccid_proofs",
       "target": "ccid_reader"
     },
