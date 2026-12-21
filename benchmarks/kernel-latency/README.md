@@ -49,10 +49,10 @@ as a fast one.
 
 - Linux on the host, the program run directly;
 - Linux in a KVM guest, the program as init of an initramfs
-  ([`benchmarks/kernel-latency/initramfs.py:62`](initramfs.py#L62 "build")),
-  linked static where the machine has a static C library, else carrying
-  its loader and shared libraries at the paths `ldd` names
-  ([`benchmarks/kernel-latency/run.py:71`](run.py#L71 "guest_program"));
+  ([`benchmarks/kernel-latency/initramfs.py:97`](initramfs.py#L97 "build")),
+  linked static where it can be, else with the libraries `ldd` names and
+  the loader at the path its own ELF header names
+  ([`benchmarks/kernel-latency/initramfs.py:74`](initramfs.py#L74 "needs"));
 - NONOS in a KVM guest, through `latency.sh`.
 
 The two guests share the QEMU of the flake (`pkgs.qemu`), its accelerator

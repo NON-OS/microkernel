@@ -79,7 +79,7 @@ def guest_program(facts):
         return program(static=True), []
     except subprocess.CalledProcessError:
         prog = program(static=False)
-        libs = initramfs.shared_libs(sh("ldd", prog))
+        libs = initramfs.needs(prog, sh("ldd", prog))
         facts["linux guest program"] = f"dynamic, loader and {len(libs)} libraries in the initramfs"
         return prog, libs
 
@@ -101,7 +101,7 @@ def guest_probes(libs):
         return oslat.build(OUT, static=True)
     except subprocess.CalledProcessError:
         probes = oslat.build(OUT, static=False)
-        libs.extend(p for p in initramfs.shared_libs(sh("ldd", probes)) if p not in libs)
+        libs.extend(p for p in initramfs.needs(probes, sh("ldd", probes)) if p not in libs)
         return probes
 
 
