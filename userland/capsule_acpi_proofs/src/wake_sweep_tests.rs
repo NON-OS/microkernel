@@ -20,7 +20,7 @@
 //! held stays armed, and one claimed afresh by another pid does not.
 
 use super::wake_model::{armed, swept};
-use crate::wake_sweep::owns;
+use crate::wake_sweep::{departed, owns};
 
 #[test]
 fn nothing_is_disarmed_while_every_claim_holds() {
@@ -58,4 +58,11 @@ fn only_the_pid_that_armed_reads_the_count() {
     let (_, owners) = armed();
     assert!(owns(&owners, 1, 100) && owns(&owners, 3, 200));
     assert!(!owns(&owners, 1, 200) && !owns(&owners, 5, 100), "nothing armed by default");
+}
+
+#[test]
+fn a_departure_names_only_the_devices_that_left_newest_first() {
+    let (_, owners) = armed();
+    assert_eq!(departed(&owners, &[11, 13]), [(4, 300, 13), (2, 100, 11)]);
+    assert!(departed(&owners, &[]).is_empty() && departed(&owners, &[99]).is_empty());
 }
