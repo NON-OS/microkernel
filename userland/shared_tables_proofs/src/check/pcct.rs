@@ -16,9 +16,25 @@
 
 //! The PCCT parser: a table it reads passed the header check, its subspaces
 //! tile the table from offset 48 in the order they are written, and each
-//! one read keeps the type its structure names.
+//! one read keeps the type its structure names and the base and length at
+//! the offsets of that type.
 
 use crate::arch::aarch64::acpi::pcct::{pcct as parse, Pcct, MAX_SUBSPACES};
+
+fn u64_at(s: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes(s[at..at + 8].try_into().unwrap())
+}
+
+/// The shared memory base and length of a subspace, at the offsets of its
+/// type: 8 and 16 for types 0 to 2, 8 and a u32 at 16 for types 3 and 4,
+/// 4 and 12 for type 5.
+fn window(s: &[u8]) -> (u64, u64) {
+    match s[0] {
+        3 | 4 => (u64_at(s, 8), u64::from(u32::from_le_bytes(s[16..20].try_into().unwrap()))),
+        5 => (u64_at(s, 4), u64_at(s, 12)),
+        _ => (u64_at(s, 8), u64_at(s, 16)),
+    }
+}
 
 /// Parse `t` as a PCCT and hold what comes back to the table.
 pub fn pcct(t: &[u8]) -> Option<Pcct> {
@@ -38,6 +54,7 @@ pub fn pcct(t: &[u8]) -> Option<Pcct> {
         if let Some(s) = s {
             assert_eq!(s.kind, t[at], "a subspace read as another type");
             assert!(s.kind <= 5, "a subspace of a type with no layout");
+            assert_eq!((s.base, s.length), window(&t[at..at + n]), "a window read from elsewhere");
         }
         at += n;
     }
