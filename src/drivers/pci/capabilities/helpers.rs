@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Capability lookups over a `ConfigSpace`: MSI, MSI-X, PCIe and power
-//! management info, presence checks for ACS, AER, ATS, PASID and SR-IOV,
-//! and `collect_all_capabilities`.
+//! management info, and `collect_all_capabilities`.
 
 extern crate alloc;
 
@@ -26,7 +25,6 @@ use super::super::config::ConfigSpace;
 use super::super::constants::*;
 use super::super::error::Result;
 use super::super::types::{MsiInfo, MsixInfo, PciCapability, PcieInfo, PowerManagementInfo};
-use super::enumerate::enumerate_pcie_capabilities;
 use super::parse::{
     parse_msi_capability, parse_msix_capability, parse_pcie_capability,
     parse_power_management_capability,
@@ -91,28 +89,4 @@ pub fn collect_all_capabilities(config: &ConfigSpace) -> Result<Vec<PciCapabilit
     }
 
     Ok(caps)
-}
-
-pub fn has_aer_capability(bus: u8, device: u8, function: u8) -> bool {
-    enumerate_pcie_capabilities(bus, device, function).into_iter().any(|c| c.id == PCIE_CAP_ID_AER)
-}
-
-pub fn has_acs_capability(bus: u8, device: u8, function: u8) -> bool {
-    enumerate_pcie_capabilities(bus, device, function).into_iter().any(|c| c.id == PCIE_CAP_ID_ACS)
-}
-
-pub fn has_sriov_capability(bus: u8, device: u8, function: u8) -> bool {
-    enumerate_pcie_capabilities(bus, device, function)
-        .into_iter()
-        .any(|c| c.id == PCIE_CAP_ID_SRIOV)
-}
-
-pub fn has_pasid_capability(bus: u8, device: u8, function: u8) -> bool {
-    enumerate_pcie_capabilities(bus, device, function)
-        .into_iter()
-        .any(|c| c.id == PCIE_CAP_ID_PASID)
-}
-
-pub fn has_ats_capability(bus: u8, device: u8, function: u8) -> bool {
-    enumerate_pcie_capabilities(bus, device, function).into_iter().any(|c| c.id == PCIE_CAP_ID_ATS)
 }
