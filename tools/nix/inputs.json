@@ -13860,6 +13860,26 @@
   "md": [],
   "signed": []
  },
+ "userland/shared_tables_proofs": {
+  "exclude": [
+   "userland/shared_tables_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/aarch64/acpi/le.rs",
+   "src/arch/aarch64/acpi/pcct.rs",
+   "src/arch/aarch64/acpi/pcct_extended.rs",
+   "src/arch/aarch64/acpi/pcct_subspace.rs",
+   "src/arch/aarch64/acpi/pcct_types.rs",
+   "src/arch/aarch64/acpi/sdt.rs",
+   "src/arch/aarch64/acpi/spcr.rs",
+   "src/arch/aarch64/acpi/spcr_fields.rs",
+   "src/arch/aarch64/acpi/spcr_tail.rs",
+   "userland/shared_tables_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/shell_trusted_proofs": {
   "exclude": [
    "userland/market_proto/fuzz",
