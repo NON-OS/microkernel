@@ -17,17 +17,22 @@
 //! An open panel takes the whole next press: a Special Character row inserts
 //! its text at the caret, anything else just dismisses the panel. Its rows
 //! are fed the pointer through the controls the painter laid them out in.
+//!
+//! It and the menu bar, which F10 opens, take every key while open too, so
+//! none reaches the text behind them and each row is reached without a
+//! pointer.
 
 use nonos_app_skeleton::{feed, EventOutcome, InputEvent, InputKind};
 use nonos_toolkit::widgets::Step;
 
 use super::app::Editor;
-use super::panel::Panel;
+use super::menubar::{menu_key, Keyed};
+use super::panel::{panel_key, Panel, PanelKey};
 use super::specials::SPECIALS;
 
 impl Editor {
     pub(super) fn open_panel(&mut self, panel: Panel) {
-        self.panel = Some(panel);
+        (self.panel, self.kb_row) = (Some(panel), None);
     }
 
     /// Feeds a pointer event to the open panel's rows. With none open the
@@ -51,13 +56,47 @@ impl Editor {
             return (step == Step::Repaint).then_some(EventOutcome::Repaint);
         }
         self.panel = None;
-        if let Some((_, text)) = match step {
-            Step::Act(i) => SPECIALS.get(i),
-            _ => None,
-        } {
-            let doc = self.doc();
-            if !doc.insert(text.as_bytes()) {
-                doc.status = crate::editor::unsupported::NO_ROOM;
+        if let Step::Act(i) = step {
+            self.insert_special(i);
+        }
+        Some(EventOutcome::Repaint)
+    }
+
+    /// Special Character row `i`'s text at the caret.
+    pub(super) fn insert_special(&mut self, i: usize) {
+        let Some((_, text)) = SPECIALS.get(i) else { return };
+        let doc = self.doc();
+        if !doc.insert(text.as_bytes()) {
+            doc.status = crate::editor::unsupported::NO_ROOM;
+        }
+    }
+}
+
+impl Editor {
+    /// The answer to a key an overlay takes, or None for the document's.
+    pub(super) fn overlay_key(&mut self, e: &InputEvent) -> Option<EventOutcome> {
+        if !e.is_key_down() {
+            return None;
+        }
+        if let Some(panel) = self.panel {
+            let rows = if panel == Panel::Special { SPECIALS.len() } else { 0 };
+            match panel_key(rows, self.kb_row, e.code) {
+                PanelKey::Hold(r) => self.kb_row = r,
+                PanelKey::Pick(i) => {
+                    self.panel = None;
+                    self.insert_special(i);
+                }
+                PanelKey::Close => self.panel = None,
+            }
+            return Some(EventOutcome::Repaint);
+        }
+        match menu_key(self.mb_open, self.kb_row, e.code) {
+            Keyed::Pass => return None,
+            Keyed::Open(t, r) => (self.mb_open, self.kb_row) = (Some(t), r),
+            Keyed::Closed => (self.mb_open, self.kb_row) = (None, None),
+            Keyed::Run(t, r) => {
+                (self.mb_open, self.kb_row) = (None, None);
+                self.run_menu_row(t, r);
             }
         }
         Some(EventOutcome::Repaint)

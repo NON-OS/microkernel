@@ -35,7 +35,9 @@ pub(super) const SHORTCUTS: &str = concat!(
     "Ctrl-= zoom in   Ctrl-- zoom out   Ctrl-0 reset zoom\n",
     "Ctrl-M page or code view   Ctrl-B file tree   Ctrl-K then T cycle theme\n\n",
     "Format\n",
-    "Ctrl-Shift-B bold   Ctrl-I italic   Ctrl-U underline\n",
+    "Ctrl-Shift-B bold   Ctrl-I italic   Ctrl-U underline\n\n",
+    "Menus\n",
+    "F10 the menu bar   arrows move   Enter runs the row   Esc closes\n",
 );
 
 pub(super) const ABOUT: &str = concat!(

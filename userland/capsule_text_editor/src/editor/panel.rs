@@ -18,6 +18,7 @@
 //! index doubles as the action selector.
 
 use alloc::vec::Vec;
+use nonos_app_skeleton::{KEY_DOWN, KEY_ENTER, KEY_UP};
 
 use super::specials::SPECIALS;
 
@@ -43,4 +44,30 @@ pub(in crate::editor) fn panel_note(panel: Panel) -> Option<&'static str> {
 
 pub(in crate::editor) fn special_labels() -> Vec<&'static str> {
     SPECIALS.iter().map(|(label, _)| *label).collect()
+}
+
+/// What a key does to an open panel.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(in crate::editor) enum PanelKey {
+    /// The panel stays open with this row held.
+    Hold(Option<usize>),
+    /// The panel closes and this row is picked.
+    Pick(usize),
+    /// The panel closes.
+    Close,
+}
+
+/// What `code` does to a panel of `rows` picking rows with `held` held. Up
+/// and Down move the held row, wrapping, Enter picks it, and any other key
+/// closes the panel, as every key closes one that picks nothing.
+pub(in crate::editor) fn panel_key(rows: usize, held: Option<usize>, code: u32) -> PanelKey {
+    let held = held.filter(|&i| i < rows);
+    match (code, held) {
+        _ if rows == 0 => PanelKey::Close,
+        (KEY_DOWN, h) => PanelKey::Hold(Some(h.map_or(0, |i| (i + 1) % rows))),
+        (KEY_UP, h) => PanelKey::Hold(Some(h.map_or(rows - 1, |i| (i + rows - 1) % rows))),
+        (KEY_ENTER, Some(i)) => PanelKey::Pick(i),
+        (KEY_ENTER, None) => PanelKey::Hold(None),
+        _ => PanelKey::Close,
+    }
 }

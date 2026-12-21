@@ -23,9 +23,9 @@ use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, KEY_ENTER, MOD_CTR
 use nonos_libc::mk_getpid;
 
 use super::app::Editor;
-use super::state::PromptOp;
 use super::event::on_event;
 use super::shell::pane_rect;
+use super::state::PromptOp;
 
 impl Editor {
     pub(super) fn handle_editor_event(&mut self, event: InputEvent) -> EventOutcome {
@@ -33,9 +33,8 @@ impl Editor {
             self.owner_pid = mk_getpid();
         }
 
-        if self.panel.is_some() && event.is_key_down() {
-            self.panel = None;
-            return EventOutcome::Repaint;
+        if let Some(out) = self.overlay_key(&event) {
+            return out;
         }
 
         // Any keystroke that is not a second Ctrl+W disarms a pending close,

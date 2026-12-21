@@ -23,7 +23,7 @@ pub(super) fn view<'a>(panel: Panel, rows: &'a [(&'a str, &'a str)]) -> PanelVie
 pub(super) fn paint(v: &PanelView, c: &mut Controls<usize>) -> Vec<u32> {
     let mut px = vec![0u32; (W * H) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: W, width: W, height: H };
-    v.paint(&mut fb, v.rect(W, H, 26), c);
+    v.paint(&mut fb, v.rect(W, H, 26), c, None);
     px
 }
 

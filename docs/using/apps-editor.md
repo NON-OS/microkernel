@@ -36,8 +36,9 @@ Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs
 | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | Zoom in, zoom out, reset |
 | `Ctrl+M`, `Ctrl+B`, `Ctrl+K` then `T` | Page or code view, file tree, next theme |
 | `Ctrl+Shift+B`, `Ctrl+I`, `Ctrl+U` | Bold, italic, underline |
+| `F10`, then the arrows and `Enter` | The menu bar, so every menu row runs from the keyboard, the ones with no key of their own included |
 
-`Esc` closes a prompt or the find bar, and in the text it clears the selection. It never closes the window.
+`Esc` closes a prompt or the find bar, and in the text it clears the selection. It never closes the window. While the menu bar or a panel is open it takes every key: `Esc`, or any key it has no use for, closes it. In the Special Character panel `Up` and `Down` move through the characters and `Enter` puts the one held at the caret.
 
 ### Saving and exporting
 

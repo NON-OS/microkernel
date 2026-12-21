@@ -37,6 +37,6 @@ impl Editor {
             picks: panel == Panel::Special,
         };
         let at = view.rect(self.last_w, self.last_h, titlebar_h());
-        view.paint(fb, at, &mut self.panel_ctl);
+        view.paint(fb, at, &mut self.panel_ctl, self.kb_row);
     }
 }

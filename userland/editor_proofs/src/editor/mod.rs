@@ -58,6 +58,7 @@ mod layout_text_tests;
 mod menu_lit_tests;
 mod menu_rows_tests;
 mod panel_count_tests;
+mod panel_key_tests;
 mod panel_tests;
 mod rail_tests;
 mod square_look_tests;

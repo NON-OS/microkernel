@@ -48,10 +48,7 @@ pub struct Editor {
     /// completes the chord. Cleared by whatever arrives next, so it can
     /// never swallow more than one keystroke.
     pub(super) chord_ctrl_k: bool,
-    /// A close was asked for on a document with unsaved edits and refused
-    /// once. Cleared by anything else, so the confirmation cannot be
-    /// satisfied by a keystroke from a minute ago.
-    /// The tab whose unsaved text the next close request discards.
+    /// The unsaved tab a second close discards; any other key clears it.
     pub(super) close_armed: Option<usize>,
     /// The window close button was pressed once with unsaved tabs open.
     pub(super) quit_armed: bool,
@@ -87,9 +84,10 @@ pub struct Editor {
     /// The open panel's rows by index, which act on press.
     pub(super) panel_ctl: Controls<usize>,
     pub(super) entry: Option<SbEntry>,
-    // The floating Word Count or Special Character panel, if one is open. It
-    // takes the whole next press, and any key dismisses it.
+    /// The open Word Count or Special Character panel, which takes a press.
     pub(super) panel: Option<Panel>,
+    /// The row the arrow keys hold in the open menu bar drop-down or panel.
+    pub(super) kb_row: Option<usize>,
     pub(super) screen: Screen,
 }
 
@@ -122,6 +120,7 @@ impl Editor {
             panel_ctl: Controls::acting_on_press(),
             entry: None,
             panel: None,
+            kb_row: None,
             screen: Screen::Editor,
         }
     }

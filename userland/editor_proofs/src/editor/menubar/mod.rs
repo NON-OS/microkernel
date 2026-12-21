@@ -17,13 +17,16 @@
 //! The menu bar's row tables, the items built from them, its measured title
 //! spans and its hit test.
 
-#[path = "../../../../capsule_text_editor/src/editor/menubar/items.rs"]
-pub mod items;
-#[path = "../../../../capsule_text_editor/src/editor/menubar/tables.rs"]
-pub mod tables;
 #[path = "../../../../capsule_text_editor/src/editor/menubar/hit.rs"]
 pub mod hit;
+#[path = "../../../../capsule_text_editor/src/editor/menubar/items.rs"]
+pub mod items;
+#[path = "../../../../capsule_text_editor/src/editor/menubar/keys.rs"]
+pub mod keys;
 #[path = "../../../../capsule_text_editor/src/editor/menubar/metrics.rs"]
 pub mod metrics;
+#[path = "../../../../capsule_text_editor/src/editor/menubar/tables.rs"]
+pub mod tables;
 
+mod keys_tests;
 mod scale_tests;
