@@ -48,7 +48,13 @@ impl Pkg {
         m.read(fd - FD_BASE, owner, max).map_err(err)
     }
 
-    pub fn seek(&self, fd: u32, owner: u32, whence: SeekWhence, off: i64) -> Result<u64, StoreError> {
+    pub fn seek(
+        &self,
+        fd: u32,
+        owner: u32,
+        whence: SeekWhence,
+        off: i64,
+    ) -> Result<u64, StoreError> {
         let w = match whence {
             SeekWhence::Set => Whence::Set,
             SeekWhence::Cur => Whence::Cur,
@@ -76,6 +82,14 @@ impl Pkg {
     /// The listing under a directory of the drive, in the form of Store::list.
     pub fn list(&self, rel: &str, max_bytes: usize) -> Vec<u8> {
         self.state.borrow_mut().mounted().map(|m| m.list(rel, ROOT, max_bytes)).unwrap_or_default()
+    }
+
+    /// Each path below a directory of the drive, relative to it, and whether
+    /// it is a directory. A path that is not UTF-8 names no child.
+    pub fn each_below(&self, rel: &str, mut f: impl FnMut(&str, bool)) {
+        if let Some(m) = self.state.borrow_mut().mounted() {
+            m.each_below(rel, |p, dir| core::str::from_utf8(p).map_or((), |p| f(p, dir)));
+        }
     }
 
     /// Whether the drive is mounted: /pkg then shows in the listing of its parent.

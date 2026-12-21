@@ -25,6 +25,7 @@ not a claim that it does.
 | [tree](0006-clang-lld-image-bound-plan-tree.md) | units 6 and 7: the tool trees of vfs and the names check (T1), the tool side of a run |
 | [tree tests](0006-clang-lld-image-bound-plan-tree-tests.md) | unit 6: its files, tests and reverts, and the answers to the review of the tree page |
 | [tree list](0006-clang-lld-image-bound-plan-tree-list.md) | unit 6: a listing by whole component, the finding of the review it fixes, its tests and reverts |
+| [tree children](0006-clang-lld-image-bound-plan-tree-children.md) | after unit 6: the children of a directory a page at a time, for the readdir a rooted run was refused, its tests and reverts |
 | [side](0006-clang-lld-image-bound-plan-side.md) | unit 7: the self-test moved to its own file, the answers the rest of the unit waits for, the two runs of the self-test entry |
 | [side run](0006-clang-lld-image-bound-plan-side-run.md) | unit 7, reviewed: `resume` dropped, the exclusive create of a run, a start header refused to a tool (built), who removes a run (conditions 2 and 3) |
 | [side reclaim](0006-clang-lld-image-bound-plan-side-reclaim.md) | unit 7, built in vfs: vfs removes the ended runs of a tree at the create of the next, and why only ended ones |

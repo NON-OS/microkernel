@@ -16,6 +16,7 @@
 
 mod budget;
 pub(crate) mod budget_size;
+mod children;
 mod chmod;
 mod close;
 mod copy;

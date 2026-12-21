@@ -30,6 +30,9 @@ use crate::files_fixture::{put, PID};
 use crate::protocol::{Request, EINVAL, HDR_LEN, OP_LIST, OP_OPEN};
 use crate::store::Store;
 
+#[path = "vfs_children_tests.rs"]
+mod children_tests;
+
 const A10: &str = "/tmp/cc/00000000000000aa.10";
 
 /// The names vfs lists for `prefix`, or the status it refuses it with.

@@ -26,8 +26,6 @@
 //! the store leaves them out of every walk before it counts, sorts or caps
 //! (store/fdtable/shown.rs), so no cap or sum answers for them.
 
-use alloc::vec::Vec;
-
 pub use crate::store::guarded::{guarded, GUARDED};
 
 /// Whether the normalized `path` is guarded or holds a guarded tree, as the
@@ -38,21 +36,4 @@ pub fn touches(path: &str) -> bool {
         None => false,
     };
     guarded(path) || GUARDED.iter().any(|tree| above(tree))
-}
-
-/// A listing's `<u8 len><name>` entries without any in a guarded or owned
-/// tree (`hidden`).
-/// A malformed tail is dropped, as no listing vfs makes has one.
-pub fn strip_listing(body: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(body.len());
-    let mut rest = body;
-    while let Some((&len, tail)) = rest.split_first() {
-        let Some(name) = tail.get(..len as usize) else { break };
-        if !core::str::from_utf8(name).is_ok_and(crate::store::owned::hidden) {
-            out.push(len);
-            out.extend_from_slice(name);
-        }
-        rest = &tail[len as usize..];
-    }
-    out
 }

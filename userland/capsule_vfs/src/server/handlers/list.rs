@@ -19,11 +19,15 @@ use core::str;
 
 use super::path::normalize;
 use super::util::split_caller;
-use crate::protocol::{encode_response, Request, EINVAL, MAX_LIST_BYTES, MAX_PATH_BYTES, OP_LIST};
+use crate::protocol::{
+    encode_response, Request, EINVAL, LIST_CHILDREN, MAX_LIST_BYTES, MAX_PATH_BYTES, OP_LIST,
+};
 use crate::store::Store;
 
 // Payload: u32 caller_pid, u8 prefix_len, prefix bytes: a directory, whose
 // names below it are listed, never a sibling that only begins the same.
+// Then an optional flags byte: LIST_CHILDREN asks for its children alone,
+// after an optional u8 length and name (store/fdtable/children.rs).
 // Reply body: concatenated `<u8 name_len><name bytes>` entries, capped
 // at MAX_LIST_BYTES.
 pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
@@ -41,6 +45,9 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if rest.len() < 1 + prefix_len {
         return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
     }
+    let Some(asked) = asked(&rest[1 + prefix_len..]) else {
+        return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
+    };
     let prefix = match str::from_utf8(&rest[1..1 + prefix_len]) {
         Ok(s) => s,
         Err(_) => return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]),
@@ -51,10 +58,34 @@ pub fn list(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
     };
     let prefix = prefix.as_str();
-    let body: Vec<u8> = store.list(prefix, MAX_LIST_BYTES as usize, pid);
+    let max = MAX_LIST_BYTES as usize;
+    let body = match asked {
+        Asked::Paths => store.list(prefix, max, pid),
+        Asked::Children(after) => store.children(prefix, max, pid, after),
+    };
     // A guarded or owned prefix got here only from its owner (fs_gate.rs);
-    // any other listing leaves a Linux app's files and the owned trees out.
-    let body =
-        if crate::store::owned::hidden(prefix) { body } else { super::guard::strip_listing(&body) };
+    // any other listing walks only the nodes the store shows, which leave a
+    // Linux app's files and the owned trees out (store/fdtable/shown.rs).
     encode_response(OP_LIST, req.flags, req.request_id, 0, &body)
+}
+
+/// What the bytes past the prefix ask for.
+enum Asked<'a> {
+    /// None at all: every stored path below the directory.
+    Paths,
+    /// `LIST_CHILDREN`: its children, after the name when one is sent.
+    Children(Option<&'a str>),
+}
+
+/// The ask of `tail`, or None for a flag or tail no client sends. The name
+/// is one component, so the answer never reads it as a path.
+fn asked(tail: &[u8]) -> Option<Asked<'_>> {
+    let Some((&flags, after)) = tail.split_first() else { return Some(Asked::Paths) };
+    if flags != LIST_CHILDREN {
+        return None;
+    }
+    let Some((&len, name)) = after.split_first() else { return Some(Asked::Children(None)) };
+    let one = |n: &&str| n.len() == usize::from(len) && !n.is_empty() && !n.contains('/');
+    let name = str::from_utf8(name).ok().filter(one)?;
+    Some(Asked::Children(Some(name)))
 }

@@ -35,7 +35,9 @@ impl<S: Sectors> Mount<S> {
         for i in 0..self.drive.table.len() {
             let Ok(e) = self.drive.table.entry(i) else { break };
             let inside = under.is_empty()
-                || (e.path.len() > under.len() && e.path.starts_with(under.as_bytes()) && e.path[under.len()] == b'/');
+                || (e.path.len() > under.len()
+                    && e.path.starts_with(under.as_bytes())
+                    && e.path[under.len()] == b'/');
             if !inside {
                 continue;
             }
@@ -53,5 +55,24 @@ impl<S: Sectors> Mount<S> {
             out.extend_from_slice(&name);
         }
         out
+    }
+
+    /// Each path below `under`, a directory inside the drive ("" for its
+    /// root), relative to it, and whether it is a directory. The children
+    /// of a directory are found from these one page at a time, as a
+    /// listing within a byte budget leaves names out with no error.
+    pub fn each_below(&self, under: &str, mut f: impl FnMut(&[u8], bool)) {
+        let under = under.trim_matches('/');
+        for i in 0..self.drive.table.len() {
+            let Ok(e) = self.drive.table.entry(i) else { break };
+            let rest = if under.is_empty() {
+                Some(e.path)
+            } else {
+                e.path.strip_prefix(under.as_bytes()).and_then(|r| r.strip_prefix(b"/"))
+            };
+            if let Some(rest) = rest.filter(|r| !r.is_empty()) {
+                f(rest, e.kind == Kind::Dir);
+            }
+        }
     }
 }
