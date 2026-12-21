@@ -113,3 +113,4 @@ Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries th
 - [Troubleshooting](../install/troubleshooting.md)
 - [Report a machine](../hardware/report.md)
 - [Profiles](../build/profiles.md)
+- [Kernel entry helpers and module roots](kernel-entry-module-roots.md): the `log` compatibility paths

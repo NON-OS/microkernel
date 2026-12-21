@@ -25,3 +25,4 @@ How the NONOS kernel starts every CPU in the machine, what it keeps per CPU, and
 - [Panic and boot stop](panic-and-boot-stop.md)
 - [Linux personality](../userland/linux-personality.md)
 - [x86_64](../architectures/x86_64.md)
+- [SMP CPU descriptors](smp-cpu-descriptors.md), [SMP boot claim](smp-boot-claim.md), [SMP long waits](smp-long-wait-report.md) and [Interrupts: legacy PIC, APIC front and early IDT](interrupts-pic-apic-early-idt.md)
