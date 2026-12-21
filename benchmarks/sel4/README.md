@@ -16,8 +16,9 @@ Each one is fetched at that commit and refused if it is anything else
 
 The build runs in `shell.nix`: the compilers, `xmllint`, `protoc`, `cpio`,
 QEMU and the Python modules the seL4 build scripts import, all from the
-nixpkgs the repository flake.lock pins, so the top-level flake gains
-nothing ([`benchmarks/sel4/shell.nix:7`](shell.nix#L7 "let")). `run.py`
+nixpkgs the repository flake.lock pins, fetched by the revision and hash
+the lock records, so the checkout is never copied and the top-level flake
+gains nothing ([`benchmarks/sel4/shell.nix:8`](shell.nix#L8 "let")). `run.py`
 names any build tool or Python module the machine still lacks
 ([`benchmarks/sel4/run.py:52`](run.py#L52 "TOOLS")), then builds, 8
 jobs at once unless `--jobs` says otherwise, release mode with the fast
@@ -36,7 +37,7 @@ statistics
 per row, the median of the per-boot medians in cycles with their range
 ([`benchmarks/sel4/parse.py:49`](parse.py#L49 "table")). A boot whose JSON
 block is cut or missing gives no rows, and the table counts it
-([`benchmarks/sel4/test_sel4.py:48`](test_sel4.py#L48 "cut")).
+([`benchmarks/sel4/test_sel4.py:64`](test_sel4.py#L64 "cut")).
 
 | Row | sel4bench benchmark and row |
 |---|---|

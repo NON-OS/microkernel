@@ -21,10 +21,12 @@ JSON block giving nothing, and the table taking the median of medians.
 
 import json
 import os
+import re
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 import parse  # noqa: E402
 
@@ -39,6 +41,20 @@ def serial(null_median, call_median):
 
 
 class Sel4(unittest.TestCase):
+    def test_the_shell_reads_the_lock_never_the_checkout(self):
+        # Evaluating a path of the checkout copies all of it into the store,
+        # build output and sockets included; the shell reads flake.lock alone.
+        with open(os.path.join(HERE, "shell.nix")) as f:
+            nix = f.read()
+        self.assertNotIn("getFlake", nix)
+        self.assertEqual(re.findall(r"\.\./[\w./-]+", nix), ["../../flake.lock"])
+        with open(os.path.join(HERE, "..", "..", "flake.lock")) as f:
+            lock = json.load(f)
+        locked = lock["nodes"][lock["nodes"]["root"]["inputs"]["nixpkgs"]]["locked"]
+        self.assertEqual(locked["type"], "github")
+        self.assertRegex(locked["rev"], r"^[0-9a-f]{40}$")
+        self.assertTrue(locked["narHash"].startswith("sha256-"))
+
     def test_rows_are_named_by_their_fields(self):
         r = parse.results(serial(120, 300))
         self.assertEqual(r[("Hardware null_syscall thread", "")], 120)
