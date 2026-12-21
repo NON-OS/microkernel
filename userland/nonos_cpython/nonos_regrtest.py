@@ -45,7 +45,9 @@ import time
 # The Linux baseline runs this same file on the same CPython with
 # NONOS_REGRTEST_ZIP (the zip of the suite, as the store carries it) and
 # NONOS_REGRTEST_DIR (a directory of its own for /tmp files); on NONOS
-# neither is set.
+# neither is set. Its RESULT and SUMMARY lines, from a CPython built for
+# Linux and run under env -i with PATH, HOME and LANG alone, so no proxy or
+# terminal of the build machine reaches a test, are test/regrtest.expected.
 TESTS_ZIP = os.environ.get("NONOS_REGRTEST_ZIP", "/usr/lib/python%d%d-tests.zip" % sys.version_info[:2])
 WORK = os.environ.get("NONOS_REGRTEST_DIR", "/tmp")
 UNPACKED = WORK + "/p"   # /tmp/p on NONOS, also named by build.sh nonos-regrtest.pth
