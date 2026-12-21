@@ -65,10 +65,10 @@ NONOS = """[serial] [ruby-test] SKIP bootstraptest/test_fork.rb@3: forks a proce
 class Ruby(unittest.TestCase):
     def test_the_records_of_the_runner_check_read_as_verdicts(self):
         verdicts, summary = parse.report(CHECKED)
-        self.assertIsNone(summary, "the last summary there is of a run started at case 23")
-        self.assertEqual(len(verdicts), 25)
+        self.assertIsNone(summary, "the last summary there is of a run started at case 24")
+        self.assertEqual(len(verdicts), 26)
         self.assertEqual(Counter(verdicts.values()),
-                         Counter({"pass": 16, "fail": 2, "crash": 1, "timeout": 2, "skip": 4}))
+                         Counter({"pass": 17, "fail": 2, "crash": 1, "timeout": 2, "skip": 4}))
         self.assertEqual(verdicts["bootstraptest/test_a.rb@23+2"], "pass")
         self.assertEqual(verdicts["bootstraptest/test_a.rb@11"], "timeout")
         self.assertEqual(verdicts["bootstraptest/test_a.rb@26"], "crash")
@@ -76,6 +76,7 @@ class Ruby(unittest.TestCase):
         self.assertEqual(verdicts["test/ruby/test_b.rb"], "fail")
         self.assertEqual(verdicts["test/ruby/test_c.rb"], "pass")
         self.assertEqual(verdicts["bootstraptest/test_a.rb@28"], "pass")
+        self.assertEqual(verdicts["bootstraptest/test_a.rb@29"], "pass")
         self.assertEqual(verdicts["test/ruby/test_d.rb"], "timeout")
 
     def test_records_read_as_verdicts(self):
