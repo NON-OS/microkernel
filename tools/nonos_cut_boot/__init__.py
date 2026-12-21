@@ -13,4 +13,6 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 """tools/nonos-cut-boot' parts: the serial text of a boot judged after a
-cut (judge), and the cuts themselves (cut)."""
+cut (judge), and the cuts themselves (cut); and tools/nonos-at-rest-boot's,
+the search of the data volume on the disk for names in the clear
+(at_rest)."""
