@@ -23,6 +23,7 @@
 mod check_gate;
 mod decide;
 mod endpoint;
+mod errno_of;
 mod grant_rule;
 mod handlers;
 mod heard;

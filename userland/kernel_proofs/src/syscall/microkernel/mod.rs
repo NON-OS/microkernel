@@ -16,6 +16,11 @@
 
 #[cfg(test)]
 mod cap_check_tests;
+#[cfg(test)]
+#[path = "../../../../../src/syscall/microkernel/capability/errno_of.rs"]
+mod errno_of;
+#[cfg(test)]
+mod errno_of_tests;
 #[allow(dead_code)]
 #[path = "../../../../../src/syscall/microkernel/errnos.rs"]
 pub mod errnos;

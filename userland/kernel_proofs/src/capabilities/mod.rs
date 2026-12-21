@@ -26,6 +26,10 @@ pub(crate) mod token_types;
 pub use token_types::CapabilityToken;
 pub use types::Capability;
 
+/// The capability core, at the path the system call layer names it.
+#[cfg(test)]
+pub use crate::proofs::proofs_8::cap_core::core_rule as core;
+
 mod bit;
 pub use bit::bit_of;
 
