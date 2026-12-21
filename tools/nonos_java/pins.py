@@ -21,8 +21,8 @@ openjdk-25_25.0.5+8-1.dsc. The boot JDK is the x86_64-linux build of
 25.0.2 from download.java.net, with the sha256 in the .sha256 file beside
 it: it compiles the Java code and runs jmod and jlink on the build
 machine, and no byte of it goes into a NONOS program. zlib is the
-release userland/nonos_cpython/build.sh pins, from the zlib.net archive of
-past releases: the Debian tarball leaves out the copy OpenJDK carries
+release userland/nonos_cpython/build.sh pins, from the same GitHub release
+it names: the Debian tarball leaves out the copy OpenJDK carries
 (bundled_zlib.py). libffi is the release userland/nonos_cpython/build.sh
 pins too: the Zero VM calls native methods through it, and
 userland/nonos_java/libffi.sh builds it on the NONOS C library."""
@@ -44,7 +44,7 @@ BOOT_SHA256 = "555ce0821e4fe175ea50d54518cd6fbece9663c1998de529bc6ce429534457df"
 ZLIB_VERSION = "1.3.1"
 ZLIB_NAME = f"zlib-{ZLIB_VERSION}"
 ZLIB_TARBALL = f"{ZLIB_NAME}.tar.gz"
-ZLIB_URL = f"https://zlib.net/fossils/{ZLIB_TARBALL}"
+ZLIB_URL = f"https://github.com/madler/zlib/releases/download/v{ZLIB_VERSION}/{ZLIB_TARBALL}"
 ZLIB_SHA256 = "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
 
 LIBFFI_VERSION = "3.5.2"
