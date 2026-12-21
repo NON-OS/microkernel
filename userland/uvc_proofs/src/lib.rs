@@ -63,3 +63,5 @@ mod short_frame_tests;
 mod shown_first_tests;
 #[cfg(test)]
 mod webcam;
+#[cfg(test)]
+mod wire_tests;
