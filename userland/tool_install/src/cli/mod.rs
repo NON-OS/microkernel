@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Argument parsing and the two commands. Exit codes: 0 done, 1 usage,
-//! 2 no such disk, 3 the write failed, 4 the read-back failed.
+//! Argument parsing and the three commands. Exit codes: 0 done, 1 usage,
+//! 2 no such disk, 3 the write or the removal failed or was refused, 4 the
+//! read-back failed.
 
 mod carry;
 mod confirm;
 mod list;
+mod pick;
 mod receipt;
+mod remove;
 mod run;
 mod source;
 mod tpm_owner;
@@ -38,9 +41,16 @@ pub fn run(args: &[String]) -> i32 {
             let reboot = args.iter().any(|a| a == "--reboot");
             write::run(word, yes, reboot)
         }
+        Some("remove") => {
+            let Some(word) = args.get(1) else {
+                eprintln!("install remove <word> [--yes]");
+                return 1;
+            };
+            remove::run(word, args.iter().any(|a| a == "--yes"))
+        }
         Some(other) => {
             eprintln!("install: unknown command {other}");
-            eprintln!("install [list] | install write <word> [--yes] [--reboot]");
+            eprintln!("install [list] | install write <word> [--yes] [--reboot] | install remove <word> [--yes]");
             1
         }
     }
