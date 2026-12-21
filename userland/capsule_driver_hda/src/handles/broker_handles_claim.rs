@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The claim the handles were taken under: device and epoch.
+
 use super::broker_handles::BrokerHandles;
 
 impl BrokerHandles {

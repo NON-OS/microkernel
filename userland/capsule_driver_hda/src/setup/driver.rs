@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The driver a bring-up ends in: the handles, the verb link, the codec
+//! and its plan, the stream's memory and registers, and its status.
+
 use alloc::boxed::Box;
 
 use nonos_libc::DmaMapOut;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the controller says about itself: GCAP, its version and its
+//! stream counts, read from the global registers.
+
 use crate::constants::{GCAP, GCTL, GSTS, INPAY, INTCTL, INTSTS, OUTPAY, STATESTS, VMAJ, VMIN};
 use crate::controller::streams;
 use crate::regs::Regs;

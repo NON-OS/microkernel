@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The name the driver serves under, and where replies go.
+
 pub const SERVICE_NAME: &str = "driver.hda0";
 pub const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_0010;

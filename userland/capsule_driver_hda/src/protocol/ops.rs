@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NHDA protocol's operations.
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_CONTROLLER_INFO: u16 = 2;
 pub const OP_CODEC_MASK: u16 = 3;

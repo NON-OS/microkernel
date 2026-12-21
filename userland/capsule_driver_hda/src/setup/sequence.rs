@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The bring-up over every controller found: the first that can play
+//! kept, the others given back, and the machine's verdict when none can.
+
 use nonos_libc::mk_device_release;
 
 use super::attempt::{one, Attempt};

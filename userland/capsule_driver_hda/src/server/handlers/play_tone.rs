@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_PLAY_TONE: the tone written into the ring and played once.
+
 use super::restart::restart;
 use super::stream::open;
 use crate::audio;

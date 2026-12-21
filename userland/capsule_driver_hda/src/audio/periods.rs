@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Counting the stream's periods as the refill fills them: played, idle
+//! or an underrun, with the totals the minute and stop lines say.
+
 /*
  * How each period the controller finished was refilled, counted rather than
  * logged one line at a time. A period the queue filled whole was played. A

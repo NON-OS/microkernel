@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_WRITE_PCM: a chunk of PCM taken into the queue, or E_AGAIN when the
+//! queue has no room for it.
+
 use crate::audio::PcmQueue;
 use crate::protocol::{Request, E_AGAIN, E_INVAL, E_OK, HDR_LEN, MAX_PCM_CHUNK};
 use crate::server::error::reply_with_status;

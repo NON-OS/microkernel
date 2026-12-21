@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The bring-up: each controller claimed, reset and linked, its codecs
+//! walked and planned, its stream readied, and the sleep halves.
+
 mod attempt;
 mod choose;
 mod claim;

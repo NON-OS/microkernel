@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_STREAM_START and OP_STREAM_STOP: the stream started from a silent
+//! ring with its outputs open, or stopped with them closed.
+
 use core::ptr::write_volatile;
 
 use super::restart::restart;

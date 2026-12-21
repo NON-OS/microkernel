@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HD Audio driver capsule: find the controllers, bring up the first
+//! that can play, then serve the audio server for as long as the capsule
+//! runs.
+
 #![no_std]
 #![no_main]
 

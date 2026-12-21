@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The broker handles a bring-up holds, and the drop that gives them back
+//! in the safe order.
+
 mod broker_handles;
 mod broker_handles_bus_master_off;
 mod broker_handles_claim;

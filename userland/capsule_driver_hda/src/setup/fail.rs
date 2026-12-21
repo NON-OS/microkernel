@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The line a failed bring-up logs: its error code and the broker's
+//! return value.
+
 use nonos_libc::slice::bytes::debug_line;
 
 use crate::error::{exit_code, HdaError};

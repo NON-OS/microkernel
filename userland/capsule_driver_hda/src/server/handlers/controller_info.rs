@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_CONTROLLER_INFO: the controller's capabilities and version.
+
 use nonos_libc::ipc_send;
 
 use crate::controller::ControllerInfo;

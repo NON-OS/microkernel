@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The largest reply body any operation sends, which sizes the reply
+//! buffer.
+
 use crate::protocol::{MAX_CODEC_LIST_BYTES, MAX_STREAM_LAYOUT_BYTES};
 
 pub(super) const fn max_tx_body() -> usize {
