@@ -21,3 +21,10 @@
 pub mod geometry;
 
 pub use geometry::RELAY_BODY_BYTES;
+
+/// The relay message header, with the offsets above.
+#[path = "../../capsule_net_anon/src/cell/relay"]
+pub mod relay {
+    pub mod header;
+    pub use header::{body, pack, unpack, RelayHeader};
+}
