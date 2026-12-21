@@ -92,6 +92,8 @@ mod session_share_tests;
 #[cfg(test)]
 mod sphinx_oracle_tests;
 #[cfg(test)]
+mod surb_oracle_tests;
+#[cfg(test)]
 mod surb_tests;
 #[cfg(test)]
 mod wipes;

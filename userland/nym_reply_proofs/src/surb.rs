@@ -14,12 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reply block accounting of net.nym that stands alone: the store of
-//! keys awaiting a reply, each with the session it is for, and the budget of
-//! blocks the far end holds.
+//! The reply blocks of net.nym: how one is built and laid out for the far
+//! end, the store of keys awaiting a reply, each with the session it is for,
+//! and the budget of blocks the far end holds.
 
 #[path = "../../capsule_net_nym/src/surb/budget.rs"]
 pub mod budget;
+#[path = "../../capsule_net_nym/src/surb/build.rs"]
+pub mod build;
+#[path = "../../capsule_net_nym/src/surb/bytes.rs"]
+pub mod bytes;
 #[path = "../../capsule_net_nym/src/surb/keys.rs"]
 pub mod keys;
 #[path = "../../capsule_net_nym/src/surb/store.rs"]
