@@ -70,6 +70,8 @@ mod no_path_tests;
 #[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
+mod relay_header_tests;
+#[cfg(test)]
 mod spread_tests;
 #[cfg(test)]
 mod warm_tests;
