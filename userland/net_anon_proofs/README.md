@@ -14,6 +14,8 @@ the cell geometry and circuit window it names, by `#[path]`, over the stand-in
   install streams only; retired at its first failure or after
   `CIRCUIT_DIRTY_SECONDS`. The SOCKS greeting (`server/socks/wire.rs`) reads
   the install mark within the methods it counts.
+- [`fuzz/`](fuzz/README.md): the SOCKS greeting, username and password and
+  CONNECT readers over any bytes, and over every prefix of a whole one.
 
 Not covered here: everything else in `net.anon`, which `anon_ntor_proofs` and
 `anon_link_proofs` hold.
