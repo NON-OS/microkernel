@@ -4,12 +4,7 @@
     clippy::module_inception,
     clippy::needless_doctest_main
 )]
-#![warn(
-    missing_debug_implementations,
-    missing_docs,
-    rust_2018_idioms,
-    unreachable_pub
-)]
+#![warn(missing_debug_implementations, missing_docs, rust_2018_idioms, unreachable_pub)]
 #![deny(unused_must_use, unsafe_op_in_unsafe_fn)]
 #![doc(test(
     no_crate_inject,
@@ -538,7 +533,7 @@ cfg_process! {
     feature = "fs",
     feature = "io-std",
     feature = "net",
-    all(windows, feature = "process"),
+    all(any(windows, target_vendor = "nonos"), feature = "process"),
 ))]
 mod blocking;
 

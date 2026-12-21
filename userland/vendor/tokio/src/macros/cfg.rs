@@ -141,7 +141,7 @@ macro_rules! cfg_io_blocking {
         $( #[cfg(any(
                 feature = "io-std",
                 feature = "fs",
-                all(windows, feature = "process"),
+                all(any(windows, target_vendor = "nonos"), feature = "process"),
         ))] $item )*
     }
 }

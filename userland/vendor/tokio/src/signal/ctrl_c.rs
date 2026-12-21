@@ -1,3 +1,5 @@
+#[cfg(target_vendor = "nonos")]
+use super::nonos::{self as os_impl};
 #[cfg(unix)]
 use super::unix::{self as os_impl};
 #[cfg(windows)]

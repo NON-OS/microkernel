@@ -8,4 +8,4 @@ name = "tokio-smoke"
 path = "src/main.rs"
 
 [dependencies]
-tokio = { version = "1", features = ["rt", "net", "io-util", "time", "macros"] }
+tokio = { version = "1", features = ["rt", "net", "io-util", "time", "macros", "process", "signal"] }
