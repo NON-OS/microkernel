@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI identity of the parts this driver claims: Intel's vendor ID,
+//! the 8254x device IDs, and the register BAR.
+
 pub const INTEL_VENDOR_ID: u16 = 0x8086;
 
 pub const E1000_DEVICE_IDS: &[u16] = &[

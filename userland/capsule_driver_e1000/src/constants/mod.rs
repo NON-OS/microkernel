@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver's fixed numbers: PCI identity, register offsets and bits,
+//! ring sizes, and the Ethernet frame bounds.
+
 mod frame;
 pub mod pci;
 pub mod queue;

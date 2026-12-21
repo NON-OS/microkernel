@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The e1000 driver capsule: find the part, claim and program it, then
+//! serve the NIC protocol for as long as the capsule runs.
+
 #![no_std]
 #![no_main]
 

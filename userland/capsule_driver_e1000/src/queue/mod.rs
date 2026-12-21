@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive and transmit rings: their descriptor layout, and taking
+//! frames off one and posting frames on the other.
+
 pub mod layout;
 pub mod rx;
 mod rx_batch;
