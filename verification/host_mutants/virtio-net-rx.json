@@ -1,0 +1,146 @@
+[
+ {
+  "name": "virtio-net-rx-slot-past-the-buffers",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": "filter(|&s| s < rx.buf_count)",
+  "new": "filter(|&s| s <= rx.buf_count)",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-rx-frame-past-the-out",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": ".filter(|&n| n <= out.len()).unwrap_or(0)",
+  "new": ".unwrap_or(0)",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-rx-buffer-left-dirty",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": "    zero(rx.bufs, base, written);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-rx-slot-not-refilled",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": "    rx.refill(slot);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-rx-header-in-frame",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": "*b = rx.bufs.r8(base + rx.hdr_len + i);",
+  "new": "*b = rx.bufs.r8(base + i);",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-rx-frame-past-ethernet",
+  "file": "userland/capsule_driver_virtio_net/src/rx.rs",
+  "old": "len <= MAX_ETHERNET_FRAME && in_buffer",
+  "new": "len <= MAX_ETHERNET_FRAME + 4 && in_buffer",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-fill-empty-batch-sent",
+  "file": "userland/capsule_driver_virtio_net/src/server/handlers/rx_fill.rs",
+  "old": "    if count == 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-fill-empty-frame-sent",
+  "file": "userland/capsule_driver_virtio_net/src/server/handlers/rx_fill.rs",
+  "old": "frame.get(..len).filter(|b| !b.is_empty())",
+  "new": "frame.get(..len)",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-fill-past-the-frames",
+  "file": "userland/capsule_driver_virtio_net/src/server/handlers/rx_fill.rs",
+  "old": "entries < BATCH_MAX_FRAMES",
+  "new": "entries <= BATCH_MAX_FRAMES",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-fill-past-the-bytes",
+  "file": "userland/capsule_driver_virtio_net/src/server/handlers/rx_fill.rs",
+  "old": "+ MAX_ETHERNET_FRAME <= BATCH_MAX_BYTES",
+  "new": "<= BATCH_MAX_BYTES",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-fill-count-not-written",
+  "file": "userland/capsule_driver_virtio_net/src/server/handlers/rx_fill.rs",
+  "old": "    body[..4].copy_from_slice(&count.to_le_bytes());\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-decode-short-header",
+  "file": "userland/capsule_driver_virtio_net/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-decode-other-magic",
+  "file": "userland/capsule_driver_virtio_net/src/protocol/decode.rs",
+  "old": "if magic != MAGIC {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-decode-other-version",
+  "file": "userland/capsule_driver_virtio_net/src/protocol/decode.rs",
+  "old": "if version != VERSION {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-stall-with-link-down",
+  "file": "userland/capsule_driver_virtio_net/src/queue/reclaim.rs",
+  "old": "        if !link_up {\n            self.full_since = None;\n            return false;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-stall-one-ms-early",
+  "file": "userland/capsule_driver_virtio_net/src/queue/reclaim.rs",
+  "old": ">= TX_STALL_MS",
+  "new": ">= TX_STALL_MS - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ }
+]
