@@ -33,6 +33,7 @@ mod dead_stall_tests;
 mod dead_tests;
 mod disable_tests;
 mod dispatch_fuzz_tests;
+mod doorbell_tests;
 mod ep0_length_tests;
 mod hc;
 mod hc_bulk;
