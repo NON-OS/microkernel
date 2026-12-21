@@ -115,5 +115,77 @@
   "test": "",
   "args": [],
   "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-short-header-read",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-other-magic",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "!= MAGIC {\n        return Err((req, E_BAD_MAGIC));",
+  "new": "!= MAGIC && false {\n        return Err((req, E_BAD_MAGIC));",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-other-version",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "!= VERSION {\n        return Err((req, E_BAD_VERSION));",
+  "new": "!= VERSION && false {\n        return Err((req, E_BAD_VERSION));",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-payload-past-the-frame",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN + payload_len {",
+  "new": "if buf.len() + 1 < HDR_LEN + payload_len {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-payload-whole-rest",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "Ok((req, &buf[HDR_LEN..HDR_LEN + payload_len]))",
+  "new": "Ok((req, &buf[HDR_LEN..]))",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-refusal-id-lost",
+  "file": "userland/capsule_power/src/protocol/decode.rs",
+  "old": "request_id: u32::from_le_bytes([buf[12], buf[13], buf[14], buf[15]]),",
+  "new": "request_id: 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-reply-flags-lost",
+  "file": "userland/capsule_power/src/protocol/encode.rs",
+  "old": "out[8..10].copy_from_slice(&req.flags.to_le_bytes());",
+  "new": "out[8..10].fill(0);",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-frame-status-misplaced",
+  "file": "userland/capsule_power/src/protocol/encode.rs",
+  "old": "out[HDR_LEN..HDR_LEN + 4]",
+  "new": "out[HDR_LEN - 4..HDR_LEN]",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
  }
 ]
