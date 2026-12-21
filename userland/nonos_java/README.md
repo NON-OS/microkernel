@@ -26,6 +26,10 @@ What this directory holds and what has been done with it:
   [what the Zero VM does instead](docs/zero.md#what-the-zero-vm-does-instead));
   that it starts is a prediction until the booted run of `test/java-test.steps`.
 
+The installed size of the JDK (`bin/java` and the runtime image of the
+classes) is not recorded: it is to be measured on the first build from
+this tree.
+
 ## Parts
 
 - [Building, and what is built](docs/building.md)

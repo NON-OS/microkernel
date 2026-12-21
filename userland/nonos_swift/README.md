@@ -88,6 +88,12 @@ starts no thread and takes no signal.
   `swift-embedded-test resume` goes on after a batch of 240 s or after a
   case that ended the process, which it records as a `CRASH`.
 
+## Installed size
+
+Nothing is installed on NONOS for Swift: the compiler runs on the build
+machine, and Embedded Swift links the parts of the standard library a
+program uses into that program.
+
 ## Checks
 
 - `suite/check.sh`: the runner over [`suite/fixture/cases.c`](suite/fixture/cases.c),
