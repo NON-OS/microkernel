@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HID over GATT host for one device: its services and
+//! characteristics found, reports enabled and read, battery, LEDs and
+//! boot mode, and the upgrade to report mode, driven step by step.
+
 mod answer;
 mod bank;
 mod battery;
