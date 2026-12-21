@@ -32,7 +32,7 @@ pub fn draw(fb: &mut PaintBuffer, b: &Bubble, x: u32, w: u32, y: u32, m: Metrics
     fb.fill_round(bx, y, b.w, b.h, m.px(RADIUS), fill);
     let mut ty = y + pad;
     if !b.author.is_empty() {
-        fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent, SMALL_PX);
+        fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent_text, SMALL_PX);
         ty += m.px(SMALL_LINE);
     }
     for line in &b.lines {
@@ -40,6 +40,6 @@ pub fn draw(fb: &mut PaintBuffer, b: &Bubble, x: u32, w: u32, y: u32, m: Metrics
         ty += m.px(LINE);
     }
     let meta_x = bx + b.w - pad - width(&b.meta, SMALL_PX);
-    let tone = if b.failed { c.fail } else { c.quiet };
+    let tone = if b.failed { c.fail } else { c.muted };
     fb.text_ttf(meta_x as i32, ty as i32, &b.meta, tone, SMALL_PX);
 }

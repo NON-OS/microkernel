@@ -38,7 +38,7 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     };
     let cw = width(carrier, SMALL_PX);
     let right = (s.x + s.w).saturating_sub(pad + cw);
-    fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.quiet, SMALL_PX);
+    fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, SMALL_PX);
     let name = model.current().map_or("SimpleX", |chat| chat.name.as_str());
     let name = ellipsize(name, TITLE_PX, right.saturating_sub(s.x + 2 * pad));
     fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);

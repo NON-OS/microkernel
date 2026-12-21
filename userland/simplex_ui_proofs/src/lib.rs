@@ -18,6 +18,8 @@
 //! the capsule's own files, mounted by `#[path]` under the names the capsule
 //! gives them, so their `crate::` paths resolve here as they do there. The
 //! window's paint is not mounted: it needs the toolkit's fonts and a surface.
+//! Its colours are, as `theme`, so every ink is checked on every
+//! ground it's drawn on.
 
 extern crate alloc;
 
@@ -27,9 +29,13 @@ pub mod link;
 pub mod model;
 #[path = "../../capsule_simplex_ui/src/proto/mod.rs"]
 pub mod proto;
+#[path = "../../capsule_simplex_ui/src/ui/theme.rs"]
+pub mod theme;
 
 #[cfg(test)]
 mod channel_tests;
+#[cfg(test)]
+mod contrast_tests;
 #[cfg(test)]
 mod fixture;
 #[cfg(test)]

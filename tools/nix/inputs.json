@@ -14392,13 +14392,20 @@
   "signed": []
  },
  "userland/simplex_ui_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/toolkit/image_tests"
+  ],
   "include": [
    ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/assets/icons",
    "userland/capsule_simplex_ui/src/link",
    "userland/capsule_simplex_ui/src/model",
    "userland/capsule_simplex_ui/src/proto",
-   "userland/simplex_ui_proofs"
+   "userland/capsule_simplex_ui/src/ui/theme.rs",
+   "userland/libc",
+   "userland/simplex_ui_proofs",
+   "userland/toolkit"
   ],
   "md": [],
   "signed": []

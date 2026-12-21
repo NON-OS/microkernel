@@ -37,7 +37,7 @@ fn header(fb: &mut PaintBuffer, v: &View, w: u32) {
     }
     fb.text_ttf(pad as i32, m.px(15) as i32, "Chats", c.text, TITLE_PX);
     let hint_x = w.saturating_sub(pad + width(SEARCH_HINT, SMALL_PX));
-    fb.text_ttf(hint_x as i32, m.px(20) as i32, SEARCH_HINT, c.quiet, SMALL_PX);
+    fb.text_ttf(hint_x as i32, m.px(20) as i32, SEARCH_HINT, c.muted, SMALL_PX);
 }
 
 /// The first row shown, so the selected row stays in view.
