@@ -20,7 +20,9 @@ notifications, signaling frames, raw events, and the link dropping. The
 the clock of the environment moves a millisecond each time it is read, and the
 peer user types whatever passkey the capsule shows.
 
-24 tests:
+203 tests. The table below holds 25 of them and the Intel table 38; the
+`liar/`, `nbtc_proofs/`, `directed_proofs/`, `realtek/` and `usb/` groups
+hold the other 140.
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -28,7 +30,7 @@ peer user types whatever passkey the capsule shows.
 | `pick_tests.rs` | 4 | the HID service in either UUID list; a HID appearance, and others not; report types a central may not answer passed over; broken advertising data ends the walk without a match |
 | `modifier_tests.rs` | 2 | the eight modifier usages to their boot report bits; the layout chord |
 | `find_tests.rs` | 2 | no HID device: the look ends after 10 s, passive, with the scan stopped; the scan stops before connecting |
-| `link_tests.rs` | 1 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder key, HID ready, a key down and up posted, the link lost |
+| `link_tests.rs` | 2 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder key, HID ready, a key down and up posted, the link lost; HID services past the first four left with one line |
 | `mouse_tests.rs` | 2 | a mouse pairs by Just Works with nothing shown and its motion and button posted and released; a key held when the link drops is released |
 | `refuse_tests.rs` | 4 | Numeric Comparison declined and no key used; a refused key ends the link and Disconnect closes it; a silent peripheral runs out the ATT timer; a hardware error ends the link |
 | `signal_tests.rs` | 3 | timing in range accepted and applied with LE Connection Update; out of range rejected and not applied; an LE credit channel request rejected |

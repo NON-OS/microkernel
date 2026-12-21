@@ -37,7 +37,7 @@ every proof expects none unless it is the point.
 
 ## What it proves
 
-`cargo test --release`: 55 tests. Bring-up to Ready with no violation, and
+`cargo test --release`: 81 tests. Bring-up to Ready with no violation, and
 every stage on its fault (`stage_tests`, `give_back_tests`); the firmware
 download byte for byte, five tries, two per boot (`fw_tests`); the efuse
 fields and the PHY capabilities (`efuse_tests`); H2C numbering, acks and

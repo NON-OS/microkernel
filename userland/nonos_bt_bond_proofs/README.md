@@ -4,7 +4,7 @@ Host tests for `nonos_bt_bond`. The crate depends on `nonos_bt_bond`,
 `nonos_bt_smp` and `nonos_bt_wire` by path and calls their public API.
 Everything in `src/` is `#[cfg(test)]`.
 
-32 tests:
+36 tests:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -21,6 +21,7 @@ Everything in `src/` is `#[cfg(test)]`.
 | `store_rollback_tests.rs` | 2 | a refused delete leaves only the old record for a restart to read; an old record already gone lets the renewal stand |
 | `local_store_tests.rs` | 3 | the IRK of this host drawn once and read back after a restart; a zero draw refused and nothing kept; an unreadable key passed over, a refused store an error |
 | `rotation_tests.rs` | 2 | an address due at once and then every 15 minutes, each resolvable under the key, a clock that went back not holding it; a forbidden draw makes nothing and keeps the address |
+| `model/` | 4 | keep, forget and reopen in seeded orders with a keyring fault at each keep; a stray left by a refused cleanup never wins over the record just written nor returns after a forget, and two identities never resolve to each other's record |
 
 Breaks tried, each caught:
 - records and book: the reserved octets checked short; the IRK flag check
