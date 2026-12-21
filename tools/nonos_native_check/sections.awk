@@ -55,7 +55,9 @@ function letters(    out) {
 	open = 1; records++; names = 0; lists = 0; typed = 0; split("", f)
 	next
 }
-typed && !/^    Type: SHT_[A-Z0-9_]+ \(0x[0-9a-fA-F]+\)$/ { bad() }
+# llvm-readelf 21 has no name for the build attributes type of aarch64,
+# SHT_AARCH64_ATTRIBUTES; that one number is taken as Unknown, no other.
+typed && !/^    Type: SHT_[A-Z0-9_]+ \(0x[0-9a-fA-F]+\)$/ && !/^    Type: Unknown \(0x70000003\)$/ { bad() }
 { typed = 0 }
 /^    Name: / {
 	if (!open) bad()
