@@ -15,10 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where a batch stops: at its frame limit, leaving the rest for the next
-//! one, and after one turn of the ring when every slot holds an error.
+//! one; at its byte limit, so a ring of full-size frames never makes a body
+//! net.core refuses; and after one turn of the ring when every slot holds an
+//! error.
 
 use crate::batch_ring::{body_frames, Ring};
 use crate::constants::queue::RX_DESC_COUNT;
+use crate::constants::MAX_ETHERNET_FRAME;
+use crate::protocol::{BATCH_MAX_BYTES, BATCH_MAX_FRAMES};
 
 #[test]
 fn a_batch_stops_at_its_frame_limit_and_the_rest_wait() {
@@ -41,4 +45,26 @@ fn a_ring_of_errors_is_looked_at_once_and_gives_no_batch() {
     let mut gave = Vec::new();
     assert_eq!(r.take(24, &mut gave), None);
     assert_eq!(gave.len(), RX_DESC_COUNT);
+}
+
+#[test]
+fn a_ring_of_full_frames_comes_in_batches_inside_the_byte_limit() {
+    let mut r = Ring::new();
+    for i in 0..RX_DESC_COUNT as u16 {
+        r.complete(i, &[i as u8; MAX_ETHERNET_FRAME]);
+    }
+    let per = ((BATCH_MAX_BYTES - 4) / (4 + MAX_ETHERNET_FRAME)).min(BATCH_MAX_FRAMES);
+    let (mut gave, mut seen) = (Vec::new(), 0usize);
+    while let Some(body) = r.take(BATCH_MAX_FRAMES, &mut gave) {
+        assert!(body.len() <= BATCH_MAX_BYTES, "a body of {} bytes", body.len());
+        let frames = body_frames(&body).unwrap();
+        let left = RX_DESC_COUNT - seen;
+        assert_eq!(frames.len(), per.min(left), "every batch but the last is full");
+        for f in &frames {
+            assert_eq!(f, &vec![seen as u8; MAX_ETHERNET_FRAME], "frame {seen} in order");
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, RX_DESC_COUNT);
+    assert_eq!(gave, (0..RX_DESC_COUNT as u16).collect::<Vec<_>>());
 }
