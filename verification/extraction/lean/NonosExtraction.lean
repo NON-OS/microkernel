@@ -61,6 +61,7 @@ import NonosExtraction.FieldPrime
 import NonosExtraction.FieldSerializeRefinement
 import NonosExtraction.PointDecodeRefinement
 import NonosExtraction.PointDecodeCompleteRefinement
+import NonosExtraction.EdwardsComplete
 import NonosExtraction.PointEncodeRefinement
 import NonosExtraction.PointAddRefinement
 import NonosExtraction.PointDoubleRefinement
