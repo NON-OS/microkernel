@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding a part: the broker's device records read whole, and the first
+//! one that is a part this driver takes, with its register BAR, kept.
+
 use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO};
 
 use super::bar_command::command_bits;

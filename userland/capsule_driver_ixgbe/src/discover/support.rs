@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Which device record is a part this driver takes: an Intel PCI
+//! Ethernet function whose device ID names one of the 82599, X540 or X550.
+
 use nonos_libc::{DeviceRecord, BUS_KIND_PCI};
 
 use crate::facts::ids::{part_of, INTEL_VENDOR_ID};
