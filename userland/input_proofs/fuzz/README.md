@@ -9,7 +9,7 @@ binds keyboards, mice and media keys by, and for its boot mouse reader
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`hid_layout`](fuzz_targets/hid_layout.rs#L32 "body") | Any bytes as a descriptor, then a report: the walk never panics; in a layout it accepts, every bit, field and slot array ends inside the body of the longest report, a variable field is 1 to 32 bits and an array 1 to 6 slots of 1 to 16 bits; the boot mouse reader takes any report. | nightly ([list](../../../fuzz/targets.json#L326 "hid_layout")) |
+| [`hid_layout`](fuzz_targets/hid_layout.rs#L32 "body") | Any bytes as a descriptor, then a report: the walk never panics; in a layout it accepts, every bit, field and slot array ends inside the body of the longest report, a variable field is 1 to 32 bits and an array 1 to 6 slots of 1 to 16 bits; the boot mouse reader takes any report. | nightly ([list](../../../fuzz/targets.json#L330 "hid_layout")) |
 
 ## Run it
 

@@ -9,7 +9,7 @@ descriptors and every transfer it hands up, read by the CCID core
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`ccid_reader`](fuzz_targets/ccid_reader.rs#L41 "assert") | Any bytes as descriptors, then transfers: the reader lookup never panics and keeps no message size past 4 KiB; the data of a reply is exactly the dwLength it names, inside the transfer; a slot notice marks no slot the reader does not have; the ATR check takes any length. | nightly ([list](../../../fuzz/targets.json#L334 "ccid_reader")) |
+| [`ccid_reader`](fuzz_targets/ccid_reader.rs#L41 "assert") | Any bytes as descriptors, then transfers: the reader lookup never panics and keeps no message size past 4 KiB; the data of a reply is exactly the dwLength it names, inside the transfer; a slot notice marks no slot the reader does not have; the ATR check takes any length. | nightly ([list](../../../fuzz/targets.json#L338 "ccid_reader")) |
 
 ## Run it
 

@@ -8,7 +8,7 @@ SPI-HID drivers, mounted by [i2c_hid_proofs](../README.md)
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`hid_report_desc`](fuzz_targets/hid_report_desc.rs#L51 "assert") | Any bytes as a descriptor, then a report: neither walk panics; every field a layout places is at most 32 bits and ends inside the 16 KiB report limit; a decoded touch stays inside its logical range; the mouse decoder takes any report. | nightly, seeded ([list](../../../fuzz/targets.json#L314 "hid_report_desc")) |
+| [`hid_report_desc`](fuzz_targets/hid_report_desc.rs#L51 "assert") | Any bytes as a descriptor, then a report: neither walk panics; every field a layout places is at most 32 bits and ends inside the 16 KiB report limit; a decoded touch stays inside its logical range; the mouse decoder takes any report. | nightly, seeded ([list](../../../fuzz/targets.json#L346 "hid_report_desc")) |
 
 ## Run it
 
