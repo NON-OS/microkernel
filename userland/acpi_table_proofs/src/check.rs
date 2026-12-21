@@ -18,6 +18,7 @@
 //! are read without a panic, and what comes back stays inside what the table
 //! may say. Each function asserts for one table; `all` runs them on one input.
 
+mod fadt;
 mod hmat;
 mod lpit;
 mod srat;
@@ -113,6 +114,7 @@ pub fn bounded(t: &[u8]) {
 
 /// Every check on one input.
 pub fn all(t: &[u8]) {
+    fadt::fadt(t);
     madt(t);
     mcfg(t);
     hpet(t);

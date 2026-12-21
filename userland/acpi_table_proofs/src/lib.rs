@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Host proofs for the ACPI table decoders of the kernel: the MADT walk and
-//! the MCFG, HPET, SLIT, SRAT, LPIT, HMAT and WDAT readers, each of which
+//! the MCFG, HPET, SLIT, SRAT, LPIT, HMAT, WDAT and FADT readers, each of which
 //! takes a firmware table as bytes and reads no pointer. They are mounted as
 //! shipped at the kernel path; the loaders that map a table and the DMAR and
 //! IVRS readers are not. Everything is built for the tests and the fuzz

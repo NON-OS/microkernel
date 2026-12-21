@@ -16,4 +16,5 @@
 
 //! The kernel ACPI tree, as far as the table decoders reach.
 
+pub mod hw;
 pub mod parser;
