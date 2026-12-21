@@ -11,6 +11,9 @@ use nonos_ed25519::KeyPair;
 
 const NONCE: [u8; 32] = [0x5a; 32];
 
+/// One way to break a signed answer.
+type Break = Box<dyn Fn(&mut Server)>;
+
 fn setup() -> (Vec<u8>, Server) {
     let key = KeyPair::from_seed([7; 32]).public;
     let request = build(&NONCE, &key);
@@ -45,7 +48,7 @@ fn an_answer_deep_in_a_tree_is_believed_along_its_path() {
 #[test]
 fn each_broken_check_refuses_the_answer_for_its_reason() {
     let (request, base) = setup();
-    let cases: Vec<(Refusal, Box<dyn Fn(&mut Server)>)> = vec![
+    let cases: Vec<(Refusal, Break)> = vec![
         (Refusal::NotResponse, Box::new(|s| s.ty = 0)),
         (Refusal::OtherNonce, Box::new(|s| s.nonce[0] ^= 1)),
         (Refusal::Delegation, Box::new(|s| s.long_term = KeyPair::from_seed([8; 32]))),

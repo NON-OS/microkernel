@@ -44,7 +44,7 @@ pub enum BuildError {
 
 pub fn build(req: &BuildRequest<'_>, out: &mut [u8]) -> Result<usize, BuildError> {
     let opts = req.options.len();
-    if opts % 4 != 0 || opts > 40 {
+    if !opts.is_multiple_of(4) || opts > 40 {
         return Err(BuildError::BadOptions);
     }
     let hdr = HDR_LEN_MIN + opts;
