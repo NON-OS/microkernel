@@ -1731,6 +1731,7 @@
    "userland/capsule_audio_player/src/library/tags",
    "userland/capsule_audio_player/src/library/track.rs",
    "userland/capsule_audio_player/src/loading.rs",
+   "userland/capsule_audio_player/src/loading_unit.rs",
    "userland/capsule_audio_player/src/peaks.rs",
    "userland/capsule_audio_player/src/resample",
    "userland/capsule_audio_player/src/resample.rs",

@@ -30,7 +30,10 @@ use alloc::vec::Vec;
 
 use crate::decode::Decoder;
 use crate::peaks::Peaks;
-use crate::track_limit::{refuse_size, READ_LIMIT, TOO_LARGE};
+use crate::track_limit::refuse_size;
+
+#[path = "loading_unit.rs"]
+mod unit;
 
 /// Bars in a track's waveform.
 pub const BARS: usize = 96;
@@ -107,56 +110,5 @@ impl<S: Source> Load<S> {
                 return Step::More;
             }
         }
-    }
-
-    /// One chunk read or one block decoded; Some when the load is over.
-    fn unit(&mut self) -> Option<Step> {
-        match &mut self.phase {
-            Phase::Read(source) => {
-                // Never past one byte over the limit, as a whole-file read
-                // asks: a file that long is refused, not cut short.
-                let room = READ_LIMIT.saturating_sub(self.bytes.len() as u32);
-                let n = match source.chunk(room.min(CHUNK), &mut self.bytes) {
-                    Ok(n) => n,
-                    Err(why) => return Some(self.fail(why)),
-                };
-                if refuse_size(self.bytes.len() as u64).is_some() {
-                    return Some(self.fail(TOO_LARGE));
-                }
-                if n > 0 {
-                    return None;
-                }
-                let bytes = core::mem::take(&mut self.bytes);
-                match (self.open)(bytes) {
-                    Ok(dec) => self.phase = Phase::Decode(dec, Peaks::default()),
-                    Err(why) => return Some(self.fail(why)),
-                }
-                None
-            }
-            Phase::Decode(dec, peaks) => {
-                let mut buf = [0i16; BLOCK];
-                let n = dec.next(&mut buf);
-                if n > 0 {
-                    peaks.push(&buf[..n]);
-                    return None;
-                }
-                let Phase::Decode(mut dec, peaks) =
-                    core::mem::replace(&mut self.phase, Phase::Over)
-                else {
-                    return Some(Step::Failed("the load is over"));
-                };
-                if !dec.rewind() {
-                    return Some(Step::Failed("track cannot be rewound"));
-                }
-                Some(Step::Ready(dec, peaks.finish(BARS)))
-            }
-            Phase::Over => Some(Step::Failed("the load is over")),
-        }
-    }
-
-    fn fail(&mut self, why: &'static str) -> Step {
-        self.phase = Phase::Over;
-        self.bytes = Vec::new();
-        Step::Failed(why)
     }
 }
