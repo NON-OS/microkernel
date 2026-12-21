@@ -45,6 +45,7 @@ pub enum Action {
     Session(u16),
     Project(u16),
     NewSession,
+    AddProject,
     ToggleMonitor,
     ChangeTheme,
     WorldLook,
