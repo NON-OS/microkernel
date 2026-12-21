@@ -16,6 +16,7 @@
 
 mod activate;
 mod anchor;
+mod click_on;
 mod dialog_line;
 mod dom_print;
 mod enclosing_form;

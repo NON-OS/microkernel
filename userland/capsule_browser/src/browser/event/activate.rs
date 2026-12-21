@@ -23,7 +23,7 @@ use nonos_qjs::Press;
 use crate::browser::layout::boxmodel::css_px;
 use crate::browser::state::State;
 
-use super::on_page_click::{click_on, Clicked};
+use super::click_on::{click_on, Clicked};
 
 /* Enter or Space on the element Tab brought the keyboard to: the click a
  * press there makes, with the same listeners and the same default action,
