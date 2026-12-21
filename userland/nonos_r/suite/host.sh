@@ -29,6 +29,10 @@ fail() { echo "nonos_r host: $*" >&2; exit 1; }
 . "$R1/flang.sh"
 HR="$OUT/host-r"
 LIBS="$OUT/host-libs"
+# R reads time zones with its own code from the zoneinfo its make unpacks
+# with unzip (share/Makefile.in); with no unzip that tree is missing, the
+# docs step of the make stops on UTC, and the pack carries no zoneinfo.
+command -v unzip > /dev/null || fail "no unzip: the make of R unpacks its zoneinfo with it"
 if [ ! -x "$HR/bin/exec/R" ]; then
 	CC="${HOST_CC:-cc}" bash "$R1/libs.sh" "$SRC" "$LIBS" host
 	rm -rf "$HR"
@@ -49,6 +53,8 @@ if [ ! -x "$HR/bin/exec/R" ]; then
 		{ tail -n 30 "$OUT/host-make.log" >&2; fail "the make of the host R failed"; }
 fi
 [ -x "$HR/bin/R" ] || fail "no $HR/bin/R"
+"$HR/bin/R" --vanilla -s -e 'options(warn = 2); stopifnot(format(as.POSIXct(0, tz = "UTC"), "%Z") == "UTC")' \
+	> /dev/null 2>&1 || fail "the host R cannot resolve the time zone UTC from $HR/share/zoneinfo"
 ISAS="$HR/tests/isas-tests.R"
 if [ ! -f "$ISAS" ]; then
 	(cd "$HR/tests" && R_DEFAULT_PACKAGES= LC_ALL=C "$HR/bin/R" --vanilla < isas-tests.Rin > /dev/null) ||
