@@ -2942,6 +2942,7 @@
    "userland/capsule_browser/src/browser/event/dom_print.rs",
    "userland/capsule_browser/src/browser/event/field_at.rs",
    "userland/capsule_browser/src/browser/event/field_room.rs",
+   "userland/capsule_browser/src/browser/event/field_select.rs",
    "userland/capsule_browser/src/browser/event/field_toggle.rs",
    "userland/capsule_browser/src/browser/event/field_value.rs",
    "userland/capsule_browser/src/browser/event/form_fields.rs",
