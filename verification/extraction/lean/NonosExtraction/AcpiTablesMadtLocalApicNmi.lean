@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_madt_local_apic_nmi
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::header::MadtEntryHeader]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 51:0-54:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 55:0-58:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.MadtEntryHeader where
   entry_type : Std.U8
   length : Std.U8
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 21:0-26:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 25:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -31,7 +31,7 @@ structure arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi where
   lint : Std.U8
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::{nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi}::ALL_PROCESSORS]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 29:4-29:40
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 33:4-33:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.ALL_PROCESSORS
@@ -39,7 +39,7 @@ def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.ALL_PROCESSORS
   255#u8
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::{nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi}::applies_to_all]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 31:4-33:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 35:4-37:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.applies_to_all
   (self : arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi) :
@@ -49,7 +49,7 @@ def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.applies_to_all
     arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.ALL_PROCESSORS)
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::{nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi}::polarity]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 35:4-37:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 39:4-41:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.polarity
   (self : arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi) :
@@ -59,7 +59,7 @@ def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.polarity
   ok (UScalar.cast .U8 i)
 
 /-- [nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::{nonos_x_acpi_tables_madt_local_apic_nmi::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi}::trigger_mode]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 39:4-41:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 43:4-45:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi.trigger_mode
   (self : arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi) :

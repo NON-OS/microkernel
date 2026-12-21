@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_madt_io_apic
 
 /-- [nonos_x_acpi_tables_madt_io_apic::arch::x86_64::acpi::tables::madt::header::MadtEntryHeader]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 51:0-54:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 55:0-58:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.MadtEntryHeader where
   entry_type : Std.U8
   length : Std.U8
 
 /-- [nonos_x_acpi_tables_madt_io_apic::arch::x86_64::acpi::tables::madt::io_apic::MadtIoApic]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -32,7 +32,7 @@ structure arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic where
   gsi_base : Std.U32
 
 /-- [nonos_x_acpi_tables_madt_io_apic::arch::x86_64::acpi::tables::madt::io_apic::{nonos_x_acpi_tables_madt_io_apic::arch::x86_64::acpi::tables::madt::io_apic::MadtIoApic}::address]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 30:4-32:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 33:4-35:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic.impl.address
   (self : arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic) :

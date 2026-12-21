@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT x2APIC NMI structure (type 10): which LINT pin of which
+//! processor, by its UID, carries the NMI, and the pin's polarity and trigger.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

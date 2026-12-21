@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_hpet_protection
 
 /-- [nonos_x_hpet_protection::protection::PageProtection]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/protection.rs', lines 18:0-23:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/protection.rs', lines 21:0-26:1
     Visibility: public -/
 @[discriminant isize]
 inductive protection.PageProtection where
@@ -25,7 +25,7 @@ inductive protection.PageProtection where
 | Unknown : Std.U8 → protection.PageProtection
 
 /-- [nonos_x_hpet_protection::protection::{nonos_x_hpet_protection::protection::PageProtection}::from_u8]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/protection.rs', lines 26:4-33:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/hpet/protection.rs', lines 29:4-36:5
     Visibility: public -/
 def protection.PageProtection.from_u8
   (value : Std.U8) : Result protection.PageProtection := do

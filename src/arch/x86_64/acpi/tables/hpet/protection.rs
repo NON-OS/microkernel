@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HPET table's page protection byte: the guarantee firmware gives that
+//! no other register shares the block's 4 KiB or 64 KiB page.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PageProtection {
     NoGuarantee,

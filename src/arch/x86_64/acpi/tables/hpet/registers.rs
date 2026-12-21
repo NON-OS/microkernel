@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Offsets of each HPET comparator's registers inside the block: the
+//! configuration, the comparator value and the FSB route, 0x20 apart.
+
 pub const fn timer_config(n: u8) -> u64 {
     0x100 + (n as u64) * 0x20
 }

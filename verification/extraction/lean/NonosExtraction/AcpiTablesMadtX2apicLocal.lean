@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_madt_x2apic_local
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::header::MadtEntryHeader]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 51:0-54:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 55:0-58:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.MadtEntryHeader where
   entry_type : Std.U8
   length : Std.U8
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -32,7 +32,7 @@ structure arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic where
   processor_uid : Std.U32
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::{nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic}::ENABLED]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 30:4-30:36
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 33:4-33:36
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.ENABLED
@@ -40,7 +40,7 @@ def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.ENABLED
   1#u32 <<< 0#i32
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::{nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic}::ONLINE_CAPABLE]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 31:4-31:43
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 34:4-34:43
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.ONLINE_CAPABLE
@@ -48,7 +48,7 @@ def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.ONLINE_CAPABLE
   1#u32 <<< 1#i32
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::{nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic}::is_enabled]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 33:4-35:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 36:4-38:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.is_enabled
   (self : arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic) :
@@ -59,7 +59,7 @@ def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.is_enabled
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::{nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic}::is_online_capable]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 37:4-39:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 40:4-42:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.is_online_capable
   (self : arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic) :
@@ -71,7 +71,7 @@ def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.is_online_capable
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::{nonos_x_acpi_tables_madt_x2apic_local::arch::x86_64::acpi::tables::madt::x2apic_local::MadtLocalX2Apic}::is_usable]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 41:4-43:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/x2apic_local.rs', lines 44:4-46:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic.is_usable
   (self : arch.x86_64.acpi.tables.madt.x2apic_local.MadtLocalX2Apic) :

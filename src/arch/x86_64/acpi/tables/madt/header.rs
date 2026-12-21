@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed part of the MADT and the header every MADT structure starts
+//! with: the local APIC address, the PC-AT compatibility flag, and each
+//! structure's type and length.
+
 use crate::arch::x86_64::acpi::tables::sdt::SdtHeader;
 
 pub mod madt_flags {
