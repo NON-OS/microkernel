@@ -1,6 +1,6 @@
 # madt_proofs
 
-Host proofs for the MADT parser of the kernel ([`parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt")), the code that reads the processors, IO-APICs, interrupt overrides and NMI lines from firmware bytes into the table registry. The parser, its walk, its records and everything they name are mounted by `#[path]` as shipped at the kernel path. Three parts are stand-ins: the direct map, which hands back the address of a buffer ([`phys.rs:20`](src/arch/x86_64/acpi/parser/phys.rs#L20 "directmap")), the broker table check, whose answer the parser only logs ([`acpi.rs:21`](src/hardware/broker/acpi.rs#L21 "verify_table")), and the log. One check copies a table into a buffer, cuts its declared length to the bytes held, runs the parser and holds each record to what its structure can say, and the local APIC address and legacy PICs to the header or the last address override ([`check.rs:33`](src/check.rs#L33 "madt")); the fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
+Host proofs for the MADT parser of the kernel ([`parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt")), the code that reads the processors, IO-APICs, interrupt overrides and NMI lines from firmware bytes into the table registry. The parser, its walk, its records and everything they name are mounted by `#[path]` as shipped at the kernel path. Three parts are stand-ins: the direct map, which hands back the address of a buffer ([`phys.rs:20`](src/arch/x86_64/acpi/parser/phys.rs#L20 "directmap")), the broker table check, whose answer the parser only logs ([`acpi.rs:21`](src/hardware/broker/acpi.rs#L21 "verify_table")), and the log. One check copies a table into a buffer, cuts its declared length to the bytes held, runs the parser and holds each processor to what its structure can say, the IO-APICs, overrides and NMI lines to an independent walk of the structures, and the local APIC address and legacy PICs to the header or the last address override ([`check.rs:35`](src/check.rs#L35 "madt")); the fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
 
 ## What it proves
 
@@ -16,7 +16,7 @@ Host proofs for the MADT parser of the kernel ([`parse.rs:30`](../../src/arch/x8
 | A local APIC address override replaces the address | [`routing.rs:45`](src/tests/routing.rs#L45 "a_local_apic_override_replaces_the_address") |
 | NMI lines name one processor, by xAPIC or x2APIC uid, or all of them | [`routing.rs:51`](src/tests/routing.rs#L51 "nmi_lines_name_one_processor_or_all") |
 | Routing structures too short for their record, or of other types, are passed over | [`routing.rs:63`](src/tests/routing.rs#L63 "routing_structures_too_short_or_of_other_types_are_passed_over") |
-| Random tables never break the parser, and no APIC id is recorded twice | [`random.rs:25`](src/tests/random.rs#L25 "random_tables_never_break_the_parser"), [`check.rs:46`](src/check.rs#L46 "an APIC id recorded twice") |
+| Random tables never break the parser, and no APIC id is recorded twice | [`random.rs:25`](src/tests/random.rs#L25 "random_tables_never_break_the_parser"), [`check.rs:48`](src/check.rs#L48 "an APIC id recorded twice") |
 
 ## Limits
 
