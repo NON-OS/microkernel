@@ -44,9 +44,7 @@ pub use calibration::{calibrate, calibrate_with_hpet_base, set_frequency};
 pub use constants::{
     CALIBRATION_SAMPLES, DEFAULT_CALIBRATION_MS, MAX_CPUS, MAX_FREQUENCY, MIN_FREQUENCY,
 };
-pub use conversion::{
-    ms_to_ticks, ns_to_ticks, ns_to_tsc, ticks_to_ms, ticks_to_ns, ticks_to_us, us_to_ticks,
-};
+pub use conversion::{ms_to_ticks, ns_to_ticks, ns_to_tsc, ticks_to_ms, ticks_to_ns, us_to_ticks};
 pub use cpuid_ops::{cpuid, cpuid_max_extended_leaf, cpuid_max_leaf};
 pub use delay::{delay_ms, delay_ns, delay_precise_ns, delay_us};
 pub use elapsed::{elapsed_ms, elapsed_ns};

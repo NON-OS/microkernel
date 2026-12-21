@@ -46,7 +46,6 @@ The wall clock is not read from the RTC on each call. `sys::clock::init` records
 | `unix_ms` | [`src/sys/clock/core/time.rs:55`](../../src/sys/clock/core/time.rs#L55 "unix_ms") | Wall time in milliseconds. |
 | `struct Time` / `get_time` | [`src/sys/clock/time.rs:23`](../../src/sys/clock/time.rs#L23 "Time") / [`:29`](../../src/sys/clock/time.rs#L29 "get_time") | Local hour, minute and second with the timezone policy offset. |
 | `struct IrqMutex` | [`src/sys/sync/irq_mutex/state.rs:26`](../../src/sys/sync/irq_mutex/state.rs#L26 "IrqMutex") | A spin lock that masks local interrupts; the guard restores them. |
-| `register_callback` | [`src/sys/timer/callback.rs:33`](../../src/sys/timer/callback.rs#L33 "register_callback") | A periodic callback; at most 16, `None` past that. |
 | `struct Site` / `refused` | [`src/sys/diag/mod.rs:38`](../../src/sys/diag/mod.rs#L38 "Site") / [`:66`](../../src/sys/diag/mod.rs#L66 "refused") | A refusal line per gate: the first 64 print, then one in 512. |
 | `io_wait` | [`src/sys/io/ops.rs:76`](../../src/sys/io/ops.rs#L76 "io_wait") | The port-I/O settle wait beside `inb` and `outb`. |
 | `idt_setup` | [`src/sys/mod.rs:40`](../../src/sys/mod.rs#L40 "idt_setup") | The early IDT setup, x86_64 only. |

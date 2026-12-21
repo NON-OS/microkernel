@@ -45,11 +45,6 @@ pub fn ticks_to_ns(ticks: u64) -> u64 {
 }
 
 #[inline]
-pub fn ticks_to_us(ticks: u64) -> u64 {
-    scale(ticks, 1_000_000, freq())
-}
-
-#[inline]
 pub fn ticks_to_ms(ticks: u64) -> u64 {
     scale(ticks, 1_000, freq())
 }
