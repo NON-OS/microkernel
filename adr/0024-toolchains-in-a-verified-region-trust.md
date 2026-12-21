@@ -12,17 +12,19 @@ Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
    certificate, manifest and trailer go into the store. The seal refuses a
    program whose ELF is not, byte for byte, the file at its path in the
    bundle.
-3. Enrollment produces the capsule policy root. The build writes the record
-   of each bundle to `policy/toolchain_roots.bin`: name, root, body length
-   and table length, sorted by name.
-4. The kernel bakes both files, as it bakes the policy root today
-   ([`policy_root.rs:27`](../src/security/capsule_attest/policy_root.rs#L27 "baked_trust")).
-   Linked with `nonos-capsule-blobs`, it reads the records from their piece
-   ([`policy_root.rs:38`](../src/security/capsule_attest/policy_root.rs#L38 "capsule_link")).
+3. The packer writes the records file (name, root, body length, table
+   length a bundle, sorted; empty when none ships), committed in the tree
+   beside the sealed trust set, so a toolchain change needs no reseal.
+4. The kernel keeps it whole in `.rodata`, read through `black_box` as the
+   policy root is; the build checks it with the parser of the packer. A
+   development build may name another file in `NONOS_TOOLCHAIN_RECORDS`; a
+   release refuses that as it refuses trust named at build time
+   ([`build_baked_trust_rule.rs:21`](../build_baked_trust_rule.rs#L21 "TEST_TRUST"))
+   and publishes the file with its roots
+   ([`release.rs:23`](../nonos-verify/src/release.rs#L23 "ROOTS")).
 
-The order is bundles, roots, seal and enrollment, kernel; a bundle depends
-on its toolchain alone, so there is no cycle. A change of toolchain is a
-new kernel, updated through the same measured boot as any other.
+The order is bundles, records, seal and enrollment, kernel; there is no
+cycle. A change of toolchain is a new kernel, updated as any other.
 
 ## The marks
 
@@ -71,12 +73,10 @@ of a bundle from `offset`:
 4. Shootdowns are served between chunks, as the data feed serves them
    ([`feed.rs:51`](../src/syscall/microkernel/data/feed.rs#L51 "serve_shootdowns")).
 
-The cache is kernel memory, sized to a budget T4 measures against a
-`cargo build` and a Python start. Chunk hashes stay for the boot once read;
-the build sums them from the records and fails past their kernel budget.
+The cache is kernel memory, sized to a budget T4 measures. Chunk hashes
+stay for the boot; the build sums them and fails past their budget.
 
-vfs keeps its capabilities of today: no FileSystem, no StoreWrite, and
-no right to any import, record or volume file.
+vfs keeps its capabilities: no FileSystem, StoreWrite, import or record.
 
 ## At serve
 

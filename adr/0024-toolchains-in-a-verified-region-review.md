@@ -65,4 +65,9 @@ call of T6 for the handed-over hash; an empty bundle ends at its table, in
 the text and a test; and stale comments of the first draft are gone from
 the crate.
 
+The records file was first to be baked into the sealed trust set, which
+only the owner reseals. It is committed beside it instead and published
+with the release, so anyone can check what a release kernel trusts; a
+build override is for development only, refused by a release.
+
 Each unit from T4 on is reviewed as a diff before it lands.
