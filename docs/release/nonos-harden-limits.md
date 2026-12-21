@@ -5,7 +5,8 @@ This page covers what a GO verdict does not establish, and the declared limits a
 ## What GO does not mean
 
 - **The image was not booted.** No QEMU run and no device are involved. The
-  verdict says so in its `scope` field, every time. The boot gate is a
+  verdict says so in its `scope` field, every time
+  ([`nonos-harden/src/verdict/mod.rs`](../../nonos-harden/src/verdict/mod.rs)). The boot gate is a
   separate step.
 - **The loader and the images are not tied to the tree.** The loader
   (`BOOTX64.EFI`), the ESP other files, and the USB and ISO images are
@@ -39,7 +40,7 @@ This page covers what a GO verdict does not establish, and the declared limits a
   what it names was checked. Read the limits under the verdict line. A check
   that could not run is never a pass: it makes the verdict NO-GO, and so does
   a verifier that is missing.
-- **A development GO exits 5, not 0.** It reads
+- **A development GO exits 5, not 0** ([`nonos-harden/src/exit.rs`](../../nonos-harden/src/exit.rs)). It reads
   `GO (development image, not a release), …` and has
   `"kind": "development"`. Only a release GO exits 0, so a script that
   deploys on exit status 0 alone can never deploy a development image.
@@ -54,7 +55,7 @@ This page covers what a GO verdict does not establish, and the declared limits a
 A `nonos-verify` module may report parts it does not cover, called *gaps*. A
 gap is allowed with GO only if the tree being checked declares it in
 `scripts/baselines/declared-limits.txt` (format
-`nonos-harden-declared-limits/1`, one `<module>: <what>` line each). A
+`nonos-harden-declared-limits/1`, [`nonos-harden/src/tree/declared.rs`](../../nonos-harden/src/tree/declared.rs), one `<module>: <what>` line each). A
 declared gap becomes a limit: it is counted in the verdict line and in the
 JSON `limits` field, and listed under the verdict line.
 
@@ -64,7 +65,7 @@ These cases fail the verifier check, and so the verdict is NO-GO:
 - A list that is missing or not in its format. The list is read before the
   verifier runs.
 
-`scripts/check_declared_limits.py`, run by the static checks, holds the list
+[`scripts/check_declared_limits.py`](../../scripts/check_declared_limits.py), run by the static checks, holds the list
 to two rules:
 
 - Every line must name a gap that module source still declares, so a line

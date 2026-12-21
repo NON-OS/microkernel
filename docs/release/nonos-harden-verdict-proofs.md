@@ -14,8 +14,9 @@ They are in the test lanes of the tree.
 - **GO cases.** That development release reads
   `GO (development image, not a release), 1 declared limit` and exits 5. The
   release profile reads `GO, 1 declared limit` and exits 0.
-- **One flipped byte.** The `tools/nonos-flip-byte` in the tree itself flips one byte
-  in a copy of the release, and the copy reads NO-GO:
+- **One flipped byte.** The [`tools/nonos-flip-byte`](../../tools/nonos-flip-byte)
+  in the tree itself flips one byte in a copy of the release, and the copy
+  reads NO-GO ([`nonos-harden/src/tests/flip_tests.rs:51`](../../nonos-harden/src/tests/flip_tests.rs#L51 "a_flipped_byte_in_the_image_reads_no_go_naming_the_check")):
   - A byte flipped in the image names `release.sealed`.
   - A byte flipped in the kernel names both `release.sealed` and
     `release.kernel-signature`.
@@ -35,7 +36,8 @@ They are in the test lanes of the tree.
   - a FIFO, a link or an oversized file where a file is read;
   - a grandchild process past the time limit.
 - **Fuzzing (proptest).** Every parser of untrusted input gets arbitrary
-  bytes and also mutated or cut copies of the genuine documents. The parsers
+  bytes and also mutated or cut copies of the genuine documents
+  ([`nonos-harden/src/tests/fuzz.rs:49`](../../nonos-harden/src/tests/fuzz.rs#L49 "mutated")). The parsers
   covered are the record, the receipt, the ledger, the kernel image, the
   verifier report, the matrix summary, the key file, and the declared-limits
   list.
@@ -45,8 +47,11 @@ They are in the test lanes of the tree.
   - No mutation of the kernel is accepted as another kernel or another
     rollback index.
   - Every cut of the kernel is refused.
-- **Mutants.** Each line of `nonos-harden/mutants.json` breaks one rule and
-  names the proof that catches it. `python3 nonos-harden/mutants.py` applies
-  each mutant to a copy of the crate and checks that its proof fails. The crate
+- **Mutants.** Each line of
+  [`nonos-harden/mutants.json`](../../nonos-harden/mutants.json) breaks one
+  rule and names the proof that catches it. `python3 nonos-harden/mutants.py`
+  applies each mutant to a copy of the crate and checks that its proof fails
+  ([`nonos-harden/mutants.py:36`](../../nonos-harden/mutants.py#L36 "copy_crate"), [`nonos-harden/mutants.py:47`](../../nonos-harden/mutants.py#L47 "failing")). The crate
   itself is never changed. A separate proof checks that every mutant still
-  applies exactly once.
+  applies exactly once
+  ([`nonos-harden/src/tests/mutants_tests.rs:28`](../../nonos-harden/src/tests/mutants_tests.rs#L28 "every_mutant_applies_exactly_once_and_names_its_proof")).

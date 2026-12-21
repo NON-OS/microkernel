@@ -2,7 +2,7 @@
 
 What the wallet of 0.9.4 hides and what it shows when it pays through the
 depth 26 pool on mainnet (NON-OS/shielded-pool `cbbec04`, pinned in
-`userland/nonos_nox_config/src/deploy/mainnet.rs`). Part of
+[`userland/nonos_nox_config/src/deploy/mainnet.rs`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs)). Part of
 [privacy.md](privacy.md). The design of
 [private transfers](../../security/private-transfers.md) is another pool,
 not deployed; its privacy page does not describe this one.
@@ -13,22 +13,21 @@ not deployed; its privacy page does not describe this one.
   account of the user (`userland/shield_pool_wallet/README.md`). The token
   moves in public, so the account, the asset and the amount are seen. The
   `Pay` log adds the commitment of the note and its 1186-byte payment
-  ciphertext (`userland/shield_pool_chain/src/pay.rs`).
+  ciphertext ([`userland/shield_pool_chain/src/pay.rs`](../../../userland/shield_pool_chain/src/pay.rs)).
 - A private send, an insert of pending notes or a withdrawal. The wallet
   signs the settle with the same account and sends it itself; no relayer
   and no bundler stands in between
-  (`userland/capsule_wallet_nonos/src/wallet/shield/pool_spend.rs`). So the
+  ([`userland/capsule_wallet_nonos/src/wallet/shield/pool_spend.rs`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_spend.rs)). So the
   chain shows which account sent each spend, and when. After a settle the
   wallet says so: "It links this account to the payment."
-  (`userland/capsule_wallet_nonos/src/wallet/shield/apply_confirmed.rs`).
+  ([`userland/capsule_wallet_nonos/src/wallet/shield/apply_confirmed.rs`](../../../userland/capsule_wallet_nonos/src/wallet/shield/apply_confirmed.rs)).
 - The `Transfer` log of each spend: a record of 1506 bytes, the one size
   the reader takes, and at most four queue indices
-  (`userland/shield_pool_chain/src/transfer.rs`).
+  ([`userland/shield_pool_chain/src/transfer.rs`](../../../userland/shield_pool_chain/src/transfer.rs)).
 - A withdrawal pays a public account, so that account and the amount it
   receives are seen. Bundlers carry one only for a pool with a stake; at
   zero stake the account of the user sends it
-  (`userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs`,
-  `bundlers_serve`).
+  ([`userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs:90`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs#L90 "bundlers_serve")).
 
 ## What the record is meant to hide
 
@@ -50,11 +49,11 @@ of its notes, so 0.9.4 makes no claim on the size of that set.
   (`userland/shield_pool_wallet/README.md`, `Session::sync`).
 - To check what it read, it asks the pool for the oldest 64 waiting
   payments, the same set for every wallet, so the question does not point
-  at its own (`userland/capsule_shield/src/ops/pool_anchor.rs`).
+  at its own ([`userland/capsule_shield/src/ops/pool_anchor.rs:39`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L39 "QUEUED")).
 - A node is trusted to answer and for nothing else. The tree built from
   the logs is held to the root and count the pool keeps, on two hosts,
   and a log that does not read is refused before the core sees it
-  (`userland/capsule_shield/src/ops/pool_anchor.rs`,
+  ([`userland/capsule_shield/src/ops/pool_anchor.rs:71`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L71 "held"),
   `userland/shield_pool_chain/src/`).
 
 ## In short
@@ -71,6 +70,6 @@ bundler instead.
 - A deposit, a private send and a withdrawal on the depth 26 pool inside
   a booted guest, against a local fork of mainnet. A development image
   can now take them: its wallet names the pool on the local chain (`LOCAL`
-  in `userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`), and
-  `tools/nonos_qemu/pool_fork.py` checks a fork past the pool block and
+  in [`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`](../../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs)), and
+  [`tools/nonos_qemu/pool_fork.py`](../../../tools/nonos_qemu/pool_fork.py) checks a fork past the pool block and
   funds the account of the wallet on it.
