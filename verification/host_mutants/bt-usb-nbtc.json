@@ -1,0 +1,110 @@
+[
+ {
+  "name": "bt-usb-nbtc-short-header-read",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 12 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-other-magic",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "word(0) != MAGIC || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-other-version",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "half(4) != VERSION || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-reserved-kept",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "half(10) != 0 || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-length-not-matched",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": " || len != buf.len() - HDR_LEN {",
+  "new": " {",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-reply-length-without-status",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "let plen = (STATUS_LEN + data_len) as u32;",
+  "new": "let plen = data_len as u32;",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-reply-flags-lost",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "tx[8..10].copy_from_slice(&req.flags.to_le_bytes());",
+  "new": "tx[8..10].fill(0);",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-reply-id-lost",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/wire.rs",
+  "old": "tx[12..16].copy_from_slice(&req.request_id.to_le_bytes());",
+  "new": "tx[12..16].fill(0);",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-pair-window-not-scanning",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/window.rs",
+  "old": "(b.pair_until, b.scan) = (now_ms.saturating_add(PAIR_MS), true);",
+  "new": "(b.pair_until, b.scan) = (now_ms.saturating_add(PAIR_MS), b.scan);",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-scan-off-keeps-pairing",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/window.rs",
+  "old": "            if !b.scan {\n                b.pair_until = 0;\n            }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-scan-any-octet",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/window.rs",
+  "old": "[on @ (0 | 1)] =>",
+  "new": "[on] =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-nbtc-scan-long-body",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/window.rs",
+  "old": "[on @ (0 | 1)] =>",
+  "new": "[on @ (0 | 1), ..] =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ }
+]
