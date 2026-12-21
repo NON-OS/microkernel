@@ -1,0 +1,56 @@
+[
+ {
+  "name": "smp-legacy-responder-accepted",
+  "file": "userland/nonos_bt_smp/src/pairing/response.rs",
+  "old": "if peer.auth_req & auth::SC == 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "smp-short-key-accepted",
+  "file": "userland/nonos_bt_smp/src/pairing/response.rs",
+  "old": "if peer.max_key_size < self.ours.max_key_size {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "smp-peer-oob-accepted",
+  "file": "userland/nonos_bt_smp/src/pairing/response.rs",
+  "old": "if peer.oob {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "smp-request-without-secure-connections",
+  "file": "userland/nonos_bt_smp/src/pairing/start.rs",
+  "old": "if ours.auth_req & auth::SC == 0 || ours.max_key_size != 16 || ours.oob {",
+  "new": "if ours.oob {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "smp-confirm-value-not-checked",
+  "file": "userland/nonos_bt_smp/src/pairing/stage1.rs",
+  "old": "if f4(&self.peer_x, self.keys.public().0, &nb, self.z(r)) != self.cb {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "smp-dhkey-check-not-checked",
+  "file": "userland/nonos_bt_smp/src/pairing/stage2.rs",
+  "old": "if be(&eb) != want {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ }
+]
