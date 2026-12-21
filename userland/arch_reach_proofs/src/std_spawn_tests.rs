@@ -15,10 +15,10 @@ fn the_trampoline_reads_what_the_spawner_writes() {
         assert!(regs.contains(arm), "trampoline: {arm}");
     }
     let spawn = read("sys/thread/nonos.rs");
-    assert!(spawn.contains("let entry_sp = top - 16;"));
-    assert!(spawn.contains("(entry_sp as *mut u64).write(start as usize as u64);"));
-    assert!(spawn.contains("((top - 8) as *mut u64).write((data as usize) as u64);"));
-    assert!(spawn.contains("thread_spawn(entry, entry_sp)"));
+    assert!(spawn.contains("let entry_sp = top.wrapping_sub(16).cast::<u64>();"));
+    assert!(spawn.contains("entry_sp.write(start as usize as u64);"));
+    assert!(spawn.contains("top.wrapping_sub(8).cast::<u64>().write((data as usize) as u64);"));
+    assert!(spawn.contains("thread_spawn(entry, entry_sp.addr() as u64)"));
 }
 
 #[test]
