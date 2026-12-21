@@ -24,6 +24,7 @@ mod reclaim;
 mod ring;
 mod rx_queue;
 mod tx_error;
+mod tx_new;
 mod tx_queue;
 pub mod used;
 
