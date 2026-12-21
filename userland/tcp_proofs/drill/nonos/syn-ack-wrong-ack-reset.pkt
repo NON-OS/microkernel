@@ -1,0 +1,11 @@
+// NONOS: a SYN-ACK whose ACK is not of the SYN sent is answered with a
+// reset at that ACK, and the connect goes on waiting for the true one
+// (RFC 9293, SYN-SENT).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 connect(3, ..., ...) = -1 EINPROGRESS (Operation now in progress)
+   +0 > S 0:0(0) <...>
+ +.01 < S. 0:0(0) ack 77 win 65535 <mss 1000>
+   +0 > R 77:77(0)
+ +.01 < S. 0:0(0) ack 1 win 65535 <mss 1000>
+   +0 > . 1:1(0) ack 1

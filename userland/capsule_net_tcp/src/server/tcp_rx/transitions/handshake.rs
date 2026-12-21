@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! SynSent `step`: a SYN-ACK acking the SYN sets the peer sequence, window,
-//! scale and MSS, moves to Established and replies with an ACK.
+//! scale and MSS, moves to Established and replies with an ACK; an ACK of
+//! anything else is answered with a reset at it.
 
 use alloc::vec::Vec;
 
@@ -35,6 +36,12 @@ pub fn step(e: &mut Entry, hdr: &TcpHeader) -> RxAction {
         e.tcb.send.wl2 = hdr.ack;
         e.tcb.state = State::Established;
         return RxAction::Reply(e.tcb, FLAG_ACK, Vec::new());
+    }
+    // An ACK of anything but our SYN is answered with a reset at it and
+    // dropped, and the connect waits on for the true answer (RFC 9293,
+    // SYN-SENT). A reset never gets here, so none is answered.
+    if hdr.has_flag(FLAG_ACK) && hdr.ack != e.tcb.send.nxt {
+        return RxAction::Rst { local: e.tcb.local, remote: e.tcb.remote, seq: hdr.ack, ack: 0 };
     }
     RxAction::None
 }
