@@ -13,8 +13,8 @@
 # tool runs rooted at RUN, as go-test, and starts compile, asm and link by
 # name from WORK/pack, the images a development kernel carries. In order:
 #
-#   syscall tests                 which path is a tool name, the root of a
-#                                 child, no fifth child, no start unnamed
+#   syscall tests                 tool names, child roots, no fifth child,
+#                                 no start unnamed, route Pipe, ENOMEM, EAGAIN
 #   go version                    its line must be the expected one
 #   go env, a hostile environment the runner fixes it before the tool reads it
 #   go build, go.env names CC     refused: no program it names starts, EPERM
@@ -62,7 +62,7 @@ fail() { echo "probe.sh: $1" >&2; tail -n 20 "$WORK/$2.out" >&2; exit 1; }
 (cd "$OUT/go/src" && GOOS=nonos GOARCH=amd64 GOFLAGS= GOCACHE="$WORK/gocache" \
 	"$OUT/go/bin/go" test -c -o "$STORE/syscall.test.elf" syscall)
 for r in "$RUN" ""; do probe syscall 300 ${r:+--file-root "$r"} --cwd / /syscall.test \
-	-test.run 'ToolName|RootOfAChild|FifthChild|TreeNames|NamedOnly' || fail "syscall tests, root ${r:-none}" syscall; done
+	-test.run 'ToolName|RootOfAChild|FifthChild|TreeNames|NamedOnly|Spawn|StdoutWrite' || fail "syscall tests, root ${r:-none}" syscall; done
 probe version 300 "${GO[@]}" version || fail "go version failed" version
 # The environment the run was started with is gone before the go tool reads
 # it, and what go.env of the tree names (CC, GOCACHEPROG) is never started.
