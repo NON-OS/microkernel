@@ -15,53 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::{
-    EventOutcome, InputEvent, InputKind, KEY_BACKSPACE, KEY_DELETE, KEY_ENTER, KEY_ESC, KEY_TAB,
-    MOD_CTRL, MOD_SHIFT,
+    EventOutcome, InputEvent, KEY_BACKSPACE, KEY_DELETE, KEY_ENTER, KEY_ESC, KEY_TAB, MOD_CTRL,
+    MOD_SHIFT,
 };
 
-use super::click_caret::click_caret;
 use super::follow_caret::follow_caret;
 use super::on_ctrl::on_ctrl;
 use super::on_nav::on_nav;
 use super::path_prompt;
 use super::state::State;
 
+#[path = "event_pointer.rs"]
+mod pointer;
+
 pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
     let rows = state.visible_rows;
     let shift = event.flags & MOD_SHIFT != 0;
 
-    // Pointer: press starts (or, with Shift, extends) a selection at the click;
-    // dragging extends it; release ends the drag. Two quick presses in the
-    // same spot select the word under them.
-    if event.kind == InputKind::ButtonDown {
-        let double = event.timestamp_ns.saturating_sub(state.last_click_ns) < 400_000_000
-            && (event.x - state.last_click_x).abs() <= 3
-            && (event.y - state.last_click_y).abs() <= 3;
-        state.last_click_ns = event.timestamp_ns;
-        state.last_click_x = event.x;
-        state.last_click_y = event.y;
-        if shift {
-            state.begin_sel();
-            click_caret(state, event.x, event.y);
-        } else {
-            click_caret(state, event.x, event.y);
-            state.anchor_at_caret();
-            if double {
-                state.select_word();
-            }
-        }
-        state.selecting = !double;
-        follow_caret(state, rows);
-        return EventOutcome::Repaint;
-    }
-    if event.kind == InputKind::PointerAbs && state.selecting {
-        click_caret(state, event.x, event.y);
-        follow_caret(state, rows);
-        return EventOutcome::Repaint;
-    }
-    if event.kind == InputKind::ButtonUp {
-        state.selecting = false;
-        return EventOutcome::Idle;
+    if let Some(out) = pointer::on_pointer(state, &event) {
+        return out;
     }
     if !event.is_key_down() {
         return EventOutcome::Idle;
