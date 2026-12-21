@@ -8,6 +8,10 @@ How the kernel embeds a capsule image and starts it at boot, the pattern every `
 - [Driver mirrors](capsule-mirrors-drivers.md): one row per driver mirror, with its feature, capabilities and spawn condition.
 - [Service mirrors](capsule-mirrors-services.md): one row per service, application and development mirror.
 - [The virtio-net mirror](capsule-mirrors-virtio-net.md): the one mirror that also carries a kernel client.
+- [Hardware mirrors](capsule-mirrors-hardware.md): the audio server, display, wired card, USB host, SPI and USB class mirrors, with their signed IPC peers.
+- [Network mirrors](capsule-mirrors-net.md): `net.core`, the split stack services, the onion transports, sockets and the lab raw sockets.
+- [Platform service mirrors](capsule-mirrors-platform.md): policy, the display core, the boot splash, attestation, NOX settlement, Shield, sd and the prover.
+- [Application mirrors](capsule-mirrors-apps.md): the desktop applications and their extra windows.
 
 ## The files of a mirror
 
@@ -62,7 +66,7 @@ Most mirrors add `serial_debug_cap()`, which is `Debug` in a kernel built with `
 
 ## How the boot plan starts a mirror
 
-Init starts every mirror these pages list, except four development proofs, through `boot::capsule` ([`src/userspace/init/spawn_plan/boot.rs:28-44`](../../src/userspace/init/spawn_plan/boot.rs#L28-L44 "capsule")). It tries each name once a boot ([`src/userspace/init/spawn_plan/boot.rs:35`](../../src/userspace/init/spawn_plan/boot.rs#L35 "first")), skips an application the person turned off at setup ([`src/userspace/init/spawn_plan/boot.rs:39-41`](../../src/userspace/init/spawn_plan/boot.rs#L39-L41 "capsule_off")) and otherwise calls `capsule_boot::boot` ([`src/userspace/init/spawn_plan/boot.rs:43`](../../src/userspace/init/spawn_plan/boot.rs#L43 "boot")).
+Init starts most mirrors, except four development proofs, through `boot::capsule` ([`src/userspace/init/spawn_plan/boot.rs:28-44`](../../src/userspace/init/spawn_plan/boot.rs#L28-L44 "capsule")). It tries each name once a boot ([`src/userspace/init/spawn_plan/boot.rs:35`](../../src/userspace/init/spawn_plan/boot.rs#L35 "first")), skips an application the person turned off at setup ([`src/userspace/init/spawn_plan/boot.rs:39-41`](../../src/userspace/init/spawn_plan/boot.rs#L39-L41 "capsule_off")) and otherwise calls `capsule_boot::boot` ([`src/userspace/init/spawn_plan/boot.rs:43`](../../src/userspace/init/spawn_plan/boot.rs#L43 "boot")). The [platform part](capsule-mirrors-platform.md) names the mirrors init starts another way.
 
 `capsule_boot::boot` calls the spawn function. On success it logs `capsule spawned`, registers the capsule with the lifecycle and hands it to the supervisor ([`src/userspace/init/capsule_boot/run.rs:31-37`](../../src/userspace/init/capsule_boot/run.rs#L31-L37 "watch")); `restart` starts a watched service again after it ended ([`src/userspace/init/capsule_boot/run.rs:52-53`](../../src/userspace/init/capsule_boot/run.rs#L52-L53 "restart")). On failure it records the error; `FeatureDisabled` and `ProfileRefused` go to the log as information, every other error as an error ([`src/userspace/init/capsule_boot/run.rs:38-48`](../../src/userspace/init/capsule_boot/run.rs#L38-L48 "ProfileRefused")).
 
