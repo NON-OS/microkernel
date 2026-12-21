@@ -94,9 +94,18 @@ receipt is the one `nonos dev build` writes (`build_shape` of
   a program its trailer does not prove is refused, and each file that does
   not read has its own line.
 
-## Open
+## Callers
 
-No caller yet: the store calls this check in unit 6 of ADR 0003. The
-receipt `nonos dev build` writes has an empty link 7 until the keyring
-quotes it at publish (unit 5), so until then a release is refused at check
-4, link 7, `document`.
+The Terminal runs the check on a folder another machine published: at
+`nonos dev import`, before the market lists anything
+([`import.rs:49`](../capsule_terminal/src/command/builtin/dev/import.rs#L49 "checked")),
+and again before each start
+([`imported.rs:77`](../capsule_terminal/src/command/builtin/dev/imported.rs#L77 "check")).
+Before a publish it runs `publishable` on the build it is about to list
+([`publish_read.rs:72`](../capsule_terminal/src/command/builtin/dev/publish_read.rs#L72 "publishable")).
+
+## Limits
+
+A receipt as `nonos dev build` writes it has an empty link 7; only a
+publish on a machine with a TPM quotes it, so a release published without
+one is refused at check 4, link 7, `document`.
