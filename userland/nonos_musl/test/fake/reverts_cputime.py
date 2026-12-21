@@ -1,6 +1,9 @@
 """The reverts of cputime.c (the CPU clocks, getrusage and times) and of
 the lines of sys.c that reach it, in the form of reverts.py:
-name -> (test, binary, [(file, fixed, before)])."""
+name -> (test, binary, [(file, fixed, before)]), with those of the
+interval timer (reverts_itimer.py) merged in."""
+
+from reverts_itimer import ITIMER
 
 SYS = "src/nonos/sys.c"
 PID_ID, TID_ID = "src/time/clock_getcpuclockid.c", "src/thread/pthread_getcpuclockid.c"
@@ -62,3 +65,4 @@ CPU_TIME = {
     "cpu-pid-id-zero": (MADE, "sys_tests", [(PID_ID, "if (pid && (unsigned long)pid", "if ((unsigned long)pid")]),
     "cpu-tid-id-other": (MADE, "sys_tests", [(TID_ID, "\tif (!pthread_equal(t, pthread_self())) return ESRCH;\n", "")]),
 }
+CPU_TIME |= ITIMER

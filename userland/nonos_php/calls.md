@@ -19,7 +19,7 @@ errno.
 | files mapped | `mmap` of a file is ENODEV unless it is private and not executable, which is a copy ([`map_file.c:62`](../nonos_musl/overlay/src/nonos/map_file.c#L62 "ENODEV")); the streams of PHP then read the file instead |
 | `exec`, `shell_exec`, `system`, `popen`, `proc_open` | `fork`, `clone` and `execve` are ENOSYS ([`sys.c:738`](../nonos_musl/overlay/src/nonos/sys.c#L738 "SYS_fork")): each returns false (`test/host.sh` runs each under the probe) |
 | `dl()` and shared extensions | not built: no `dlopen` is linked |
-| `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer`, which has no case and answers ENOSYS ([`sys.c:743`](../nonos_musl/overlay/src/nonos/sys.c#L743 "default")); the CLI default of 0 arms nothing |
+| `set_time_limit`, `max_execution_time` | PHP arms the limit with `setitimer` of `ITIMER_PROF`, a timer of CPU time the C library refuses with ENOSYS ([`itimer.c:33`](../nonos_musl/overlay/src/nonos/itimer.c#L33 "refused")); the CLI default of 0 arms nothing |
 | the stack limit of the engine | PHP reads the stack of the main thread from `/proc/self/maps`; where that fails it takes the stack as 8 MiB, less 32 KiB, below where the request starts (`Zend/zend_call_stack.c` of the release). The NONOS user stack is 2 MiB ([`sys.c:571`](../nonos_musl/overlay/src/nonos/sys.c#L571 "RLIMIT_STACK")): a limit set with `zend.max_allowed_stack_size` holds, the default one may not |
 | sockets, `fsockopen`, the built-in web server | linked, answered by the socket calls of the C library; no test here uses them |
 

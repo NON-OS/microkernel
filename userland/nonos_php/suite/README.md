@@ -56,7 +56,9 @@ not the list `select.py` makes of the pinned release.
   output past 8 MiB fails. A case that cannot be written, read or started
   fails with the reason; it is never a skip.
 
-There is no time limit of a case: NONOS has no `setitimer`. The Ctrl-C of
+There is no time limit of a case: a timer signal reaches a NONOS program
+only at its next C library call, so none would stop a case that loops
+without one. The Ctrl-C of
 each round of the steps file stops a case that hangs, and the next resume
 records it as a `CRASH`.
 

@@ -45,7 +45,9 @@ holds the run lines to `../test/records`.
   test not ok. A case that cannot be started (`case.h`) fails with the
   reason; it is never a skip.
 
-There is no time limit of a case: NONOS has no `alarm`. The Ctrl-C of each
+There is no time limit of a case: a timer signal reaches a NONOS program
+only at its next C library call, so none would stop a case that loops
+without one. The Ctrl-C of each
 round of the steps file stops a case that hangs, and the next resume
 records it as a `CRASH`.
 

@@ -9,8 +9,8 @@ out of those three directories:
 
 - files that start a second perl (`fresh_perl`, `runperl`) or fork: there
   is no fork on NONOS, so under the probe they fail where they start one;
-- files that set a watchdog or call `alarm`: `alarm` is `setitimer`, which
-  has no case in the NONOS C library;
+- files that set a watchdog or call `alarm`: their `SIGALRM` reaches Perl
+  only at a call into the NONOS C library, not in a loop that makes none;
 - `op/sleep.t`, `op/sselect.t`, `op/time.t`, `op/time_loop.t` and
   `op/waitpid.t`, which measure time or wait for processes;
 - `op/grent.t`, `op/groups.t`, `op/pwent.t`, `op/stat.t`, `op/lfs.t`,

@@ -4,8 +4,8 @@
  * which fd.c routes to chown.c (chown_tests.c), and the lookup of a ".."
  * (dotdot_tests.c), the thread name of prctl (thread_name_tests.c), the
  * signals one thread sends another (thread_sig_tests.h), shm_open
- * (shm_tests.c), and an exit seen by a thread the exiting one did not
- * start (exit_group_tests.c). */
+ * (shm_tests.c), an exit seen by a thread the exiting one did not start
+ * (exit_group_tests.c), and the real interval timer (itimer_tests.c). */
 #ifndef ROUTE_TESTS_H
 #define ROUTE_TESTS_H
 
@@ -17,7 +17,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	cpu_clock_id_made(void), chown_unchanged(void), chown_refusals(void), dotdot_looked_up(void),
 	thread_name_kept(void), shm_named(void), shm_names_refused(void),
 	sem_named_open(void), sem_named_kept(void), sem_named_other(void), sem_named_refused(void),
-	exit_ends_others(void);
+	exit_ends_others(void), itimer_runs(void), itimer_other_thread(void), itimer_ends_waits(void), itimer_refusals(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
@@ -39,6 +39,8 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "sem_named_refused", sem_named_refused }, \
 	THREAD_SIG_TESTS \
 	{ "exit_ends_others", exit_ends_others }, \
+	{ "itimer_runs", itimer_runs }, { "itimer_other_thread", itimer_other_thread }, \
+	{ "itimer_ends_waits", itimer_ends_waits }, { "itimer_refusals", itimer_refusals }, \
 	MAP_TESTS
 
 #endif

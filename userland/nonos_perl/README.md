@@ -118,7 +118,7 @@ files on a booted NONOS ([`suite/README.md`](suite/README.md)).
 - No row gates the booted run of 2026-12-15 (total 202, pass 177, fail 0,
   skip 25, the same as Linux): it is in
   [runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results).
-- `alarm` and `times` have no case in the C library.
+- `alarm` rings at the next C library call; no booted run shows it yet.
 - Starting a program from Perl is not possible: there is no fork on NONOS,
   and Perl on Unix starts every program through one.
 - The aarch64 programs are built and checked as files; no aarch64 program

@@ -57,7 +57,9 @@ carries or reading its records.
 - The runtime asks for at most 16 domains (`OCAMLRUNPARAM=d=16`, unless
   set): [`../calls.md`](../calls.md) says why.
 
-There is no time limit of a case: NONOS has no `setitimer`. The Ctrl-C of
+There is no time limit of a case: a timer signal reaches a NONOS program
+only at its next C library call, so none would stop a case that loops
+without one. The Ctrl-C of
 each round of the steps file stops a case that hangs, and the next resume
 records it as a `CRASH`. A batch stops at a case boundary after 240 s.
 
