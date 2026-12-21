@@ -32,6 +32,10 @@ from release_procedure.step import FAILED, PASSED  # noqa: E402
 
 NIX = """  staticChecks = {
     static-hygiene = static "hygiene" (scripts [
+    static-release-trust =
+      let
+        slugs = [ ];
+      in static "release-trust" ''
     static-tree = static "tree" ''
   };
   driftChecks = {
@@ -56,7 +60,7 @@ class StaticChecks(unittest.TestCase):
             'static-evidence> +      "proof_crates": 267'])
 
     def test_every_static_check_of_the_flake_is_named(self):
-        self.assertEqual(checks_tree.static_names(NIX), ["static-hygiene", "static-tree"])
+        self.assertEqual(checks_tree.static_names(NIX), ["static-hygiene", "static-release-trust", "static-tree"])
 
     def verdict(self, failing):
         with tempfile.TemporaryDirectory() as root:
@@ -73,8 +77,9 @@ class StaticChecks(unittest.TestCase):
         return result.verdict, built
 
     def test_one_failing_check_fails_the_step_and_every_check_is_built(self):
-        self.assertEqual(self.verdict("static-hygiene"), (FAILED, ["static-hygiene", "static-tree"]))
-        self.assertEqual(self.verdict("none"), (PASSED, ["static-hygiene", "static-tree"]))
+        every = ["static-hygiene", "static-release-trust", "static-tree"]
+        self.assertEqual(self.verdict("static-hygiene"), (FAILED, every))
+        self.assertEqual(self.verdict("none"), (PASSED, every))
 
 
 if __name__ == "__main__":
