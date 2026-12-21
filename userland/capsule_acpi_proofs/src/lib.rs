@@ -60,6 +60,8 @@ mod policy_tests;
 #[cfg(test)]
 mod props_tests;
 #[cfg(test)]
+mod props_write_tests;
+#[cfg(test)]
 mod rate_tests;
 #[cfg(test)]
 mod thread_tests;
