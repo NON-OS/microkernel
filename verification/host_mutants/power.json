@@ -1,0 +1,47 @@
+[
+ {
+  "name": "power-installer-may-shut-down",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "3 => from == Caller::Shell,",
+  "new": "3 => matches!(from, Caller::Shell | Caller::Installer),",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-anyone-may-reboot",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "2 => matches!(from, Caller::Shell | Caller::Installer),",
+  "new": "2 => true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-off-from-anyone",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "} else if !from_shell {",
+  "new": "} else if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-off-from-a-malformed-frame",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "if !well_formed {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-every-sender-is-the-shell",
+  "file": "userland/capsule_power/src/off/who.rs",
+  "old": "    if runs(SHELL) {",
+  "new": "    if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ }
+]
