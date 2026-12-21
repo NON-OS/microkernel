@@ -49,3 +49,19 @@ boot, whose first round writes `N n 0 0 0 0 0` to `/tmp/regrtest.at`, the place
 SERIAL...` reads the boots so far and prints the N of the next boot, or `done`. The serial logs
 of all the boots, joined in order, are the NONOS log the comparison reads.
 
+
+## Installed size
+
+Built here from the pinned sources, the interpreter stripped: the nine
+files a release image carries, the interpreter and the eight under `/usr`
+that `mk/40-run.mk` lists, with no link, the longest path
+`/usr/lib/python3.14/nopkg/pip/__main__.py`. The pip wheel rides the
+packages drive and is not counted.
+
+| Machine | `bin/cpython` | `python314.zip` | All nine files |
+|---|---|---|---|
+| x86_64 | 19617512 bytes | 7580087 bytes | 27241903 bytes |
+| aarch64 | 19388336 bytes | 7580007 bytes | 27012649 bytes |
+
+The interpreter is static, with OpenSSL, sqlite, libffi, xz, bzip2, zstd
+and zlib linked in; the pip wheel is 1819850 bytes.
