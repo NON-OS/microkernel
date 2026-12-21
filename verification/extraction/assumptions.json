@@ -11907,6 +11907,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.EdwardsComplete.add_complete",
+  "file": "NonosExtraction/EdwardsComplete.lean",
+  "area": "Edwards",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.EdwardsComplete.add_complete_D",
+  "file": "NonosExtraction/EdwardsComplete.lean",
+  "area": "Edwards",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.EdwardsComplete.d_not_square",
+  "file": "NonosExtraction/EdwardsComplete.lean",
+  "area": "Edwards",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ElfBounds.a_table_whose_end_wraps_is_refused",
   "file": "NonosExtraction/ElfBoundsRefinement.lean",
   "area": "Elf",
