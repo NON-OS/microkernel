@@ -54,8 +54,8 @@ of the program, which the probe lets through.
 Files of `op/`, `re/` and `uni/` outside the lists meet four calls with no
 case under the probe: `setitimer` (`alarm`, and the watchdog of `t/test.pl`),
 which the C library now answers ([`itimer.c:58`](../nonos_musl/overlay/src/nonos/itimer.c#L58 "set")),
-`times`, `getpriority` and `rt_sigreturn` (the signal return of the stock
-musl, in `op/signame_canonical.t`).
+`times`, `getpriority`, now answered as nice 0 (`prio.c`), and `rt_sigreturn`
+(the signal return of the stock musl, in `op/signame_canonical.t`).
 
 What the probe cannot show:
 
