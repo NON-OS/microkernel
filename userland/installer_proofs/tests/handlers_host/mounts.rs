@@ -26,12 +26,14 @@ mod capsule_load;
 mod capsule_verify;
 #[path = "../support/pkg_clients.rs"]
 pub mod clients;
+#[path = "../support/clock.rs"]
+pub mod clock;
 #[path = "../support/fixtures.rs"]
 pub mod fixtures;
-#[path = "../../../capsule_installer/src/server/gate.rs"]
-pub mod gate;
 #[path = "frame.rs"]
 pub mod frame;
+#[path = "gate_load.rs"]
+pub mod gate_load;
 #[path = "../../../libc/src/ipc/lookup.rs"]
 mod lookup;
 #[path = "../support/packages.rs"]
@@ -42,6 +44,8 @@ pub mod pkg_frame;
 pub mod process;
 #[path = "../../../capsule_installer/src/server"]
 pub mod server {
+    pub mod gate;
+    pub mod load_budget;
     pub mod outcomes;
 }
 #[path = "load_outcome_tests.rs"]
@@ -53,8 +57,9 @@ pub mod syscall;
 #[path = "../support/verify.rs"]
 pub mod verify;
 
+pub use caps_of::{mk_caps_of, CAPS_OF_APP_INSTALL, CAPS_OF_SPAWN_WINDOW};
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};
-pub use caps_of::{mk_caps_of, CAPS_OF_APP_INSTALL, CAPS_OF_SPAWN_WINDOW};
+pub use clock::mk_uptime_ms;
 pub use lookup::mk_service_lookup;
 pub use process::mk_getpid;

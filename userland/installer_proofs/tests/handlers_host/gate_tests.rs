@@ -19,9 +19,9 @@
 //! message's time; the other ops ask nothing; and the dispatcher gates first.
 
 use crate::mounts::caps_of::{asked, hold};
-use crate::mounts::gate::{admits, needs, Sender};
 use crate::protocol::{EPERM, OP_HEALTHCHECK, OP_INSTALL, OP_LIST_INSTALLED, OP_LOAD_BY_NAME};
 use crate::protocol::{OP_PKG_COMMIT, OP_PKG_QUERY, OP_PKG_REMOVE};
+use crate::server::gate::{admits, needs, Sender};
 use crate::{CAPS_OF_APP_INSTALL as INSTALL, CAPS_OF_SPAWN_WINDOW as WINDOW};
 
 const S: Sender = Sender { pid: 40, sent_ms: 1234 };
@@ -66,5 +66,5 @@ fn the_dispatcher_gates_before_any_op_and_the_runner_keeps_the_time() {
     assert!(gate.expect("the gate") < d.find("matchreq.op{").expect("the ops"));
     let r: String = RUNNER.split_whitespace().collect();
     assert!(r.contains("mk_ipc_recv_from_at(0,buf.as_mut_ptr(),MAX_MSG,0,&mutpid,&mutsent_ms)"));
-    assert!(r.contains("dispatch(req,Sender{pid,sent_ms},&mutkept)"));
+    assert!(r.contains("dispatch(req,Sender{pid,sent_ms},&mutkept,&mutbudget)"));
 }

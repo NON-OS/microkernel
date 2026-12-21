@@ -21,8 +21,8 @@ code on main, by file and line. All hold; two carry a correction.
 
 **N1, major: any IPC holder makes the installer do broker work.** Holds
 ([`gate.rs:16`](../userland/capsule_installer/src/server/gate.rs#L16 "Any IPC holder"),
-[`runner.rs:28`](../userland/capsule_installer/src/server/runner.rs#L28 "run"),
-[`load_by_name.rs:56`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L56 "read"),
+[`runner.rs:29`](../userland/capsule_installer/src/server/runner.rs#L29 "run"),
+[`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "read"),
 [`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")).
 Response: the first release stages for the installer alone; a large image
 only for a launcher, the lengths before the read, one budget for all

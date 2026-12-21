@@ -18,15 +18,23 @@ use alloc::vec::Vec;
 
 use super::load_by_name::load_by_name;
 use crate::protocol::{encode_response, Request, EINVAL, ENOENT};
+use crate::server::gate::Sender;
+use crate::server::load_budget::LoadBudget;
 use crate::server::outcomes::Outcomes;
 
-/// OP_LOAD_BY_NAME, its outcome kept for its sender (outcomes.rs).
-pub fn load_noted(req: Request<'_>, sender_pid: u32, kept: &mut Outcomes) -> Vec<u8> {
+/// `OP_LOAD_BY_NAME`, its outcome kept for its sender (outcomes.rs), its
+/// reads charged to `budget` unless the sender is a launcher.
+pub fn load_noted(
+    req: Request<'_>,
+    sender: Sender,
+    kept: &mut Outcomes,
+    budget: &mut LoadBudget,
+) -> Vec<u8> {
     let payload = req.payload;
-    let reply = load_by_name(req, sender_pid);
+    let reply = load_by_name(req, sender, budget);
     let status = reply.get(4..8).map_or(EINVAL, |s| i32::from_le_bytes([s[0], s[1], s[2], s[3]]));
     if let Some(name) = name_of(payload) {
-        kept.note(sender_pid, name, status);
+        kept.note(sender.pid, name, status);
     }
     reply
 }

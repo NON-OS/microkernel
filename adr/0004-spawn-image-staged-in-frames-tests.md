@@ -34,7 +34,7 @@ through the installer; one of a later record names the call it moves.
 - `formal/scoreboard.json` lists the functions of `bounds.rs` and `hold.rs`.
 - Mirrors of the 16 MiB bound:
   [`copy_flood.rs:30`](../userland/capsule_attack/src/copy_flood.rs#L30 "ELF"),
-  [`artifacts.rs:26`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L26 "MAX_ARTIFACT"),
+  [`artifacts.rs:28`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT"),
   [`fixtures.rs:22`](../userland/installer_proofs/tests/support/fixtures.rs#L22 "MAX_ARTIFACT")
   and [`spawn.py:35`](../tools/nonos_go_probe/spawn.py#L35 "ELF_MAX").
   `copy_flood.rs` stays at 16 MiB as the open bound and gains a case past it.

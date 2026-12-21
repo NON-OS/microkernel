@@ -18,6 +18,7 @@ use alloc::vec::Vec;
 
 use super::gate::{admits, Sender};
 use super::handlers;
+use super::load_budget::LoadBudget;
 use super::outcomes::Outcomes;
 use crate::protocol::{
     encode_response, retired, Request, EINVAL, EPERM, OP_HEALTHCHECK, OP_INSTALL,
@@ -25,7 +26,12 @@ use crate::protocol::{
     OP_PKG_REMOVE,
 };
 
-pub fn dispatch(req: Request<'_>, sender: Sender, kept: &mut Outcomes) -> Vec<u8> {
+pub fn dispatch(
+    req: Request<'_>,
+    sender: Sender,
+    kept: &mut Outcomes,
+    budget: &mut LoadBudget,
+) -> Vec<u8> {
     if let Some(refused) = retired(&req) {
         return refused;
     }
@@ -35,7 +41,7 @@ pub fn dispatch(req: Request<'_>, sender: Sender, kept: &mut Outcomes) -> Vec<u8
     match req.op {
         OP_HEALTHCHECK => handlers::health(req),
         OP_INSTALL => handlers::install(req),
-        OP_LOAD_BY_NAME => handlers::load_noted(req, sender.pid, kept),
+        OP_LOAD_BY_NAME => handlers::load_noted(req, sender, kept, budget),
         OP_LOAD_OUTCOME => handlers::load_outcome(req, sender.pid, kept),
         OP_LIST_INSTALLED => handlers::list_installed(req),
         OP_PKG_QUERY => handlers::pkg_query(req),

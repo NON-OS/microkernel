@@ -38,7 +38,7 @@ so the binding cannot be made to pass wrongly. Today the same write drops
 installer replies: the redirect reads the slot
 (`pop.rs:33` as reviewed)
 and the installer answers every request by it
-([`runner.rs:46`](../userland/capsule_installer/src/server/runner.rs#L46 "KERNEL_REPLY_ENDPOINT")).
+([`runner.rs:48`](../userland/capsule_installer/src/server/runner.rs#L48 "KERNEL_REPLY_ENDPOINT")).
 Response: a field `served` beside the queue of the exact pid of each
 server replaces `LAST_SERVED`; every dequeue writes it, 0 for a kernel
 sender, in one hold of `PENDING`; rule 4, `pop` and `take_for_reply`
@@ -57,7 +57,7 @@ labels the child from the workbench of the parent
 and finalize reparents only the children present then
 ([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans")).
 The parent is the stamped sender
-([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "sender_pid")),
+([`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "sender.pid")),
 which a sibling holding IPC can end
 ([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")).
 A child can then be linked to a pid no longer in the table, never

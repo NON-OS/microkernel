@@ -27,7 +27,7 @@ Test: `kernel_proofs/src/syscall/microkernel/caps_of/tests.rs`, kept:
 
 **R2, major: the quota per sender bounded no total.** Holds. The installer
 serves one request at a time
-([`runner.rs:28`](../userland/capsule_installer/src/server/runner.rs#L28 "run")),
+([`runner.rs:29`](../userland/capsule_installer/src/server/runner.rs#L29 "run")),
 a parent may hold 64 live children
 ([`child_bounds.rs:23`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN")),
 and a table of 64 rows keyed on a pid is a shared table they fill. The

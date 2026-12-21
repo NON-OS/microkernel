@@ -21,8 +21,8 @@
 // blake3. They name `nonos_libc` and `nonos_app_skeleton`, which this crate
 // answers as itself with libc real capsule_load, capsule_verify and lookup.
 // Host stand-ins (mounts.rs, support/) are only the syscalls under those, the
-// the pid of installer and the vfs client. A swap of the mount paths runs these
-// on other files.
+// pid of the installer, its clock and the vfs client. A swap of the mount paths
+// runs these on other files.
 
 extern crate alloc;
 extern crate self as nonos_app_skeleton;
@@ -47,14 +47,18 @@ mod protocol;
 #[path = "handlers_host/mounts.rs"]
 mod mounts;
 
+#[path = "handlers_host/gate_tests.rs"]
+mod gate_tests;
+#[path = "handlers_host/load_budget_tests.rs"]
+mod load_budget_tests;
 #[path = "handlers_host/load_by_name_read_tests.rs"]
 mod load_by_name_read_tests;
 #[path = "handlers_host/load_by_name_tests.rs"]
 mod load_by_name_tests;
-#[path = "handlers_host/retired_tests.rs"]
-mod retired_tests;
-#[path = "handlers_host/gate_tests.rs"]
-mod gate_tests;
+#[path = "handlers_host/load_gate_tests.rs"]
+mod load_gate_tests;
+#[path = "handlers_host/load_share_tests.rs"]
+mod load_share_tests;
 #[path = "handlers_host/own_caps_glue_tests.rs"]
 mod own_caps_glue_tests;
 #[path = "handlers_host/own_caps_tests.rs"]
@@ -67,9 +71,11 @@ mod pkg_installed_tests;
 mod pkg_query_tests;
 #[path = "handlers_host/protocol_tests.rs"]
 mod protocol_tests;
+#[path = "handlers_host/retired_tests.rs"]
+mod retired_tests;
 
-use mounts::{alloc_watch, clients, fixtures, frame, packages, pkg_frame};
-pub use mounts::{mk_capsule_load, mk_capsule_verify, mk_getpid, mk_service_lookup};
+use mounts::{alloc_watch, clients, fixtures, frame, gate_load, packages, pkg_frame};
+pub use mounts::{mk_capsule_load, mk_capsule_verify, mk_getpid, mk_service_lookup, mk_uptime_ms};
 #[path = "support/slice_full.rs"]
 pub mod slice;
 pub use mounts::{mk_caps_of, CAPS_OF_APP_INSTALL, CAPS_OF_SPAWN_WINDOW};

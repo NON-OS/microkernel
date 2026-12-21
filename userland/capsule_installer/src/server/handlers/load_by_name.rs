@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod artifacts;
+mod open;
 mod own_caps;
 
 use alloc::vec::Vec;
@@ -23,6 +24,8 @@ use nonos_libc::mk_getpid;
 use nonos_libc::slice::spawn::capsule_load;
 
 use crate::protocol::{encode_response, Request, EINVAL};
+use crate::server::gate::{launcher, Sender};
+use crate::server::load_budget::LoadBudget;
 use artifacts::Artifacts;
 
 // Request payload: requested_caps(8) | name_len(1) | name | args.
@@ -31,11 +34,13 @@ use artifacts::Artifacts;
 // /capsules/<name>.{elf,nonos_id_cert.bin,manifest.bin,zk_trailer.bin} and pass
 // them to the load syscall, which runs the full trust chain. A requested_caps
 // of 0 asks for the set of the manifest (own_caps.rs); the kernel refuses any
-// request beyond the manifest. `sender_pid` is the kernel-attested sender
-// (`mk_ipc_recv_from`), never a payload field. It becomes the parent of the child,
-// so the kernel bounds the child by the capabilities of the sender, not this
-// those of installer, and the sender can `mk_wait`/`mk_kill` the child it asked for.
-pub fn load_by_name(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+// request beyond the manifest. `sender` is the kernel-attested sender
+// (`mk_ipc_recv_from_at`), never a payload field. Its pid becomes the parent of
+// the child, so the kernel bounds the child by the capabilities of the sender,
+// not those of this installer, and the sender can `mk_wait`/`mk_kill` the child
+// it asked for. A sender that is not a launcher is read for by length and under
+// `budget` (open.rs), so it cannot make this installer read without bound.
+pub fn load_by_name(req: Request<'_>, sender: Sender, budget: &mut LoadBudget) -> Vec<u8> {
     let p = req.payload;
     if p.len() < 9 {
         return encode_response(req.seq, EINVAL, &[]);
@@ -53,13 +58,19 @@ pub fn load_by_name(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if !valid_name(name) {
         return encode_response(req.seq, EINVAL, &[]);
     }
-    let Some(artifacts) = Artifacts::read(mk_getpid(), name) else {
-        return encode_response(req.seq, EINVAL, &[]);
+    let read = if launcher(sender) {
+        Artifacts::read(mk_getpid(), name).ok_or(EINVAL)
+    } else {
+        open::read_open(mk_getpid(), name, budget)
+    };
+    let artifacts = match read {
+        Ok(artifacts) => artifacts,
+        Err(errno) => return encode_response(req.seq, errno, &[]),
     };
     let Some(caps) = own_caps::asked(caps, &artifacts.manifest) else {
         return encode_response(req.seq, EINVAL, &[]);
     };
-    let rc = capsule_load(&artifacts.signed(), caps, args, sender_pid);
+    let rc = capsule_load(&artifacts.signed(), caps, args, sender.pid);
     if rc < 0 {
         return encode_response(req.seq, rc as i32, &[]);
     }

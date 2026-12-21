@@ -19,6 +19,8 @@
 use crate::fixtures::NAME;
 use crate::handlers::load_by_name::load_by_name;
 use crate::protocol::{decode_request, EINVAL, OP_LOAD_BY_NAME};
+use crate::server::gate::Sender;
+use crate::server::load_budget::LoadBudget;
 
 pub const SEQ: u32 = 0x5EC0_0001;
 
@@ -39,10 +41,15 @@ pub fn einval() -> Vec<u8> {
     reply(EINVAL, &[])
 }
 
+/// A load from `sender_pid`, stamped at 0 ms, under a budget of its own.
 pub fn by_name(f: &[u8], sender_pid: u32) -> Vec<u8> {
+    by_name_in(f, Sender { pid: sender_pid, sent_ms: 0 }, &mut LoadBudget::new())
+}
+
+pub fn by_name_in(f: &[u8], sender: Sender, budget: &mut LoadBudget) -> Vec<u8> {
     let req = decode_request(f).expect("frame decodes");
     assert_eq!(req.op, OP_LOAD_BY_NAME);
-    load_by_name(req, sender_pid)
+    load_by_name(req, sender, budget)
 }
 
 /// caps | name_len | NAME | args, the load_by_name payload.

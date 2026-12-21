@@ -17,16 +17,18 @@ and pins `blake3` 1.8.6. No other crate depends on it.
 | [`tests/support/packages.rs`](tests/support/packages.rs#L20 "MAX_PACKAGE") | NOS1 packages as `nonos-pack` lays them out: header, four entries, sections, a two-signature trailer |
 | [`tests/support/caps_of.rs`](tests/support/caps_of.rs#L24 "CAPS_OF_SPAWN_WINDOW"), [`verify.rs`](tests/support/verify.rs#L28 "NAME") | stand-ins for `mk_caps_of` and `mk_capsule_verify`, each call kept |
 | [`tests/support/syscall.rs`](tests/support/syscall.rs#L25 "tag") | the syscall bridge under the real `capsule_load.rs` |
-| [`tests/support/store.rs`](tests/support/store.rs#L28 "ERR_INVALID"), [`clients.rs`](tests/support/clients.rs#L19 "vfs") | vfs stat, install, uninstall and read over one store |
+| [`tests/support/store.rs`](tests/support/store.rs#L28 "ERR_INVALID"), [`clients.rs`](tests/support/clients.rs#L19 "vfs") | vfs stat, lookup, install, uninstall and read over one store |
+| [`tests/support/clock.rs`](tests/support/clock.rs#L31 "mk_uptime_ms") | the monotonic clock of libc, at a time each test sets |
 
 ## What it proves
 
 | Property | Cite |
 |---|---|
 | Each package op refuses a sender the kernel says lacks the right, and the dispatcher gates before any op (S-13b) | [gate](tests/handlers_host/gate_tests.rs#L32 "each_package_op_needs_a_launcher_and_asks_about_its_own_sender") |
-| The four store artifacts are read under a 16 MiB cap; one byte past it is refused | [read](tests/handlers_host/load_by_name_read_tests.rs#L32 "the_four_artifacts_are_read_as_the_installer_one_byte_past_max_artifact"), [artifacts](tests/parts_host/artifacts_tests.rs#L34 "read_takes_max_artifact_bytes_and_refuses_one_more") |
+| The four store artifacts are read under a 16 MiB cap for a launcher and one byte past the length vfs gave for any other sender; one byte past it is refused | [launcher](tests/handlers_host/load_by_name_read_tests.rs#L38 "a_launcher_has_the_four_artifacts_read_as_the_installer_one_byte_past_max_artifact"), [other](tests/handlers_host/load_by_name_read_tests.rs#L48 "any_other_sender_has_each_artifact_read_one_byte_past_the_length_vfs_gave"), [artifacts](tests/parts_host/artifacts_tests.rs#L34 "read_takes_max_artifact_bytes_and_refuses_one_more") |
 | A spawned capsule is attributed to the sender pid, never to a pid in the payload | [on behalf](tests/handlers_host/load_by_name_tests.rs#L25 "on_behalf_of_is_the_sender_pid_and_never_the_payload") |
-| A refused load is told to its sender with its reason, and to no one else | [outcome](tests/handlers_host/load_outcome_tests.rs#L39 "a_refused_load_is_told_to_its_sender_with_its_reason_and_to_no_one_else") |
+| A refused load is told to its sender with its reason, and to no one else | [outcome](tests/handlers_host/load_outcome_tests.rs#L42 "a_refused_load_is_told_to_its_sender_with_its_reason_and_to_no_one_else") |
+| ADR 0004 rules 1 to 3: a sender without SpawnWindow is refused EPERM with no read for a file over 16 MiB or a set of four costing more than the whole budget; a directory, a failed lookup or a file grown since its stat is EINVAL; with less in the shared bucket than any load costs a load is EAGAIN with no vfs call, and one whose lengths, each plus one byte, do not fit is EAGAIN with no read; 64 senders at one instant read at most 32 MiB; the bucket refills at 32 MiB a second and never on a clock going backward; a launcher is never charged | [EPERM](tests/handlers_host/load_gate_tests.rs#L31 "a_sender_without_spawn_window_asking_for_an_image_of_30_mib_is_eperm_with_no_read"), [never fits](tests/handlers_host/load_gate_tests.rs#L47 "a_set_that_costs_more_than_the_whole_budget_is_eperm_before_any_charge_or_read"), [launcher](tests/handlers_host/load_gate_tests.rs#L58 "a_launcher_is_never_charged_and_still_loads_with_the_budget_spent"), [grown](tests/handlers_host/load_gate_tests.rs#L72 "a_file_grown_between_stat_and_read_is_refused_never_read_past"), [dir](tests/handlers_host/load_gate_tests.rs#L82 "a_directory_or_a_failed_lookup_is_einval_with_no_read"), [spent](tests/handlers_host/load_share_tests.rs#L31 "with_the_budget_spent_a_load_is_eagain_with_no_vfs_call_at_all"), [least](tests/handlers_host/load_share_tests.rs#L43 "with_less_left_than_any_load_costs_a_load_is_eagain_before_any_lookup"), [fit](tests/handlers_host/load_share_tests.rs#L53 "a_load_whose_lengths_do_not_fit_the_rest_is_eagain_before_any_read"), [plus one](tests/handlers_host/load_share_tests.rs#L66 "a_load_is_charged_one_byte_past_each_length"), [64 senders](tests/handlers_host/load_share_tests.rs#L77 "loads_of_16_mib_from_64_senders_read_at_most_32_mib_at_once"), [12 MiB](tests/handlers_host/load_share_tests.rs#L90 "loads_of_12_mib_from_three_senders_at_once_serve_exactly_two"), [adds up](tests/handlers_host/load_budget_tests.rs#L34 "charges_add_up_and_one_that_does_not_fit_takes_nothing"), [refill](tests/handlers_host/load_budget_tests.rs#L44 "the_bucket_refills_at_the_budget_a_second_and_holds_no_more_than_the_budget"), [backward](tests/handlers_host/load_budget_tests.rs#L55 "a_clock_that_goes_backward_refills_nothing") |
 | A sender naming no capability set gets the manifest set; the installer reads the manifest head with the kernel layout | [own caps](tests/handlers_host/own_caps_tests.rs#L54 "a_sender_naming_no_set_gets_the_manifest_s_own"), [layout](tests/handlers_host/own_caps_glue_tests.rs#L33 "the_installer_reads_the_head_with_the_kernel_s_layout") |
 | `pkg_query` reads a 16 MiB package whole and verified; one byte more is refused unverified | [query](tests/handlers_host/pkg_query_tests.rs#L35 "a_package_of_max_package_bytes_is_read_whole_and_verified") |
 | `pkg_commit` installs a verified package whole, and refuses one whose digest is not the committed one | [commit](tests/handlers_host/pkg_commit_tests.rs#L29 "a_verified_package_of_max_package_bytes_is_installed_whole") |
@@ -39,7 +41,7 @@ and pins `blake3` 1.8.6. No other crate depends on it.
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/installer_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 36 tests passed, 0 failed.
+Run on 2026-12-21: 52 tests passed, 0 failed.
 
 ## Limits
 

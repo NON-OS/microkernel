@@ -16,10 +16,11 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from_at, ipc_send};
+use nonos_libc::{ipc_send, mk_ipc_recv_from_at};
 
 use super::dispatch::dispatch;
 use super::gate::Sender;
+use super::load_budget::LoadBudget;
 use super::outcomes::Outcomes;
 use crate::protocol::{decode_request, encode_response, EINVAL, KERNEL_REPLY_ENDPOINT};
 
@@ -28,6 +29,7 @@ const MAX_MSG: usize = 8 * 1024 * 1024;
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let mut kept = Outcomes::new();
+    let mut budget = LoadBudget::new();
     loop {
         let (mut pid, mut sent_ms) = (0u32, 0u64);
         let n = mk_ipc_recv_from_at(0, buf.as_mut_ptr(), MAX_MSG, 0, &mut pid, &mut sent_ms);
@@ -35,7 +37,7 @@ pub fn run() -> ! {
             continue;
         }
         let resp = match decode_request(buf.get(..n as usize).unwrap_or(&[])) {
-            Some(req) => dispatch(req, Sender { pid, sent_ms }, &mut kept),
+            Some(req) => dispatch(req, Sender { pid, sent_ms }, &mut kept, &mut budget),
             /*
              * Refused by the decode: answered under a zero sequence number.
              * The caller is blocked in its call until a reply comes, and the
