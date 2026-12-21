@@ -18,7 +18,9 @@
 //! mouse report. The walk never panics; in a layout it accepts, every bit,
 //! field and slot array it places ends inside the body of the longest
 //! report, a variable field is 1 to 32 bits and an array 1 to 6 slots of
-//! 1 to 16 bits; the boot mouse reader takes any report.
+//! 1 to 16 bits; the boot mouse reader takes any report. A field's logical
+//! range is the device's own and may run backwards: an absolute pointer is
+//! read only when both its ranges go upward.
 
 #![no_main]
 
@@ -35,7 +37,7 @@ fn inside(at: u16, bits: u32, body: u32) {
 
 fn field(f: Option<Field>, body: u32) {
     if let Some(f) = f {
-        assert!((1..=32).contains(&f.size) && f.min <= f.max);
+        assert!((1..=32).contains(&f.size));
         inside(f.at, u32::from(f.size), body);
     }
 }
@@ -60,6 +62,9 @@ fn check(l: &Layout) {
     if let Some(p) = l.pointer {
         p.buttons.iter().chain([&p.tip, &p.range]).for_each(|&b| inside(b, 1, body));
         [p.x, p.y, p.wheel].into_iter().for_each(|f| field(f, body));
+        if let (true, Some(x), Some(y)) = (p.usable(), p.x, p.y) {
+            assert!(x.relative || (x.min < x.max && y.min < y.max));
+        }
     }
 }
 

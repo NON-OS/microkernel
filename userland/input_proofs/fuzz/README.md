@@ -35,7 +35,7 @@ own, and `.gitignore` keeps the corpus out of the tree. The body the fields are 
 
 ## Limits
 
-- Run for 180 s on 2026-12-21, about 20 million inputs, no failure. With the longest report taken
-  one byte short as a planted fault, the run failed within 150 s.
+- Run for 600 s on 2026-12-21, about 70 million inputs, no failure. A planted fault, the longest
+  report taken one byte short, was not found from an empty corpus within 150 s.
 - The i2c-HID walk is fuzzed by [i2c_hid_proofs](../../i2c_hid_proofs/fuzz/README.md); the report
   decoders of the USB HID capsule itself are not fuzzed here.
