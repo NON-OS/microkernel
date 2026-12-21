@@ -16,7 +16,7 @@ their inboxes full. It also links `nonos_keymap`.
 
 Tests against hostile and edge-case bytes, with no device:
 PS/2 packets (`ps2_tests`), the HID touchpad report-descriptor parse and
-decode (`hid_touchpad_tests`), gestures and tap-to-click
+decode (`hid_touchpad_tests`, `hid_multitouch_tests`), gestures and tap-to-click
 (`gesture_tests`, `gesture_click_tests`), the keyboard layout tables spot
 checked against the national layouts (`layout_tests`), the router request
 parse and press frames (`router_parse_tests`, `press_frame_tests`), and
