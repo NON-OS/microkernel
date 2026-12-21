@@ -741,6 +741,10 @@
       "target": "launch_gate"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "held_bytes"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
