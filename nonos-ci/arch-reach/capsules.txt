@@ -101,6 +101,11 @@ userland/capsule_wasm riscv64-nonos-user
     The wasm runtime is a C program linked against the NONOS C library (userland/nonos_musl),
     whose system-call overlay carries x86_64 and aarch64. It waits on the riscv64 port of that
     overlay.
+userland/capsule_zig_std aarch64-nonos-user,riscv64-nonos-user
+    zig-std is the Zig std test suite built by userland/nonos_zig/std/build.sh, which links it
+    for x86_64-linux-musl on the x86_64 NONOS C library alone; its make rule names no target, so
+    on another target it is still an x86_64 program. aarch64 is a target argument to that script
+    over the aarch64 C library, and riscv64 also waits on the riscv64 port of that overlay.
 userland/capsule_zig_test riscv64-nonos-user
     The NONOS Zig toolchain (userland/nonos_zig) patches the Zig library for x86_64 and aarch64
     and links against the NONOS C library, which has no riscv64 overlay. A port is that overlay
