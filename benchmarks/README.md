@@ -26,3 +26,18 @@ The benchmark contract is:
 
 Boot latency claims must use parsed `[BENCH]` phase metrics from `boot-log.json`
 and `metrics.csv`, not test rig wall time alone.
+
+## What each directory measures
+
+| Directory | What it measures | Release row |
+|---|---|---|
+| [`autonomy`](autonomy/README.md) | the agents on fifty offline projects | CMP-AGT |
+| [`held-out-sh`](held-out-sh/README.md) | the agents on six shell projects kept out of the fifty | CMP-AGT |
+| [`nonos-builds-nonos`](nonos-builds-nonos/README.md) | the agents fixing real defects of this tree | CMP-AGT |
+| [`proofs`](proofs/README.md), [`proof-targets`](proof-targets/README.md) | the agents proving theorems about extracted code | CMP-FRM |
+| [`kernel-latency`](kernel-latency/README.md) | system call and IPC latency and boot to the first user process, against Linux on the same machine | CMP-KRN |
+| [`os-latency`](os-latency/README.md) | system call, IPC and context switch latency against Linux | O-K3 to O-K5 |
+| [`os-boot`](os-boot/README.md) | boot to the City and memory at the desktop | O-K1, O-K2, O-K6 |
+| [`terminal-throughput`](terminal-throughput/README.md) | the terminal emulation core on five fixed workloads | CMP-TRM |
+| [`terminal-latency`](terminal-latency/README.md) | key to frame in a booted terminal | CMP-TRM |
+| [`soak`](soak/README.md) | a booted image under a repeated load for a set number of hours | SOAK |
