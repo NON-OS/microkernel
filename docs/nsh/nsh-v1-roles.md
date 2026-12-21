@@ -5,7 +5,7 @@ table and a signed revocation list. Every time is a `u64` count of
 milliseconds that the host reads from its own clock and passes in. All
 integers are little-endian.
 
-Implemented in: `userland/nsh_roles/src/lib.rs`.
+Implemented in: [`userland/nsh_roles/src/lib.rs:19-24`](../../userland/nsh_roles/src/lib.rs#L19-L24 "nsh-policy"); the time is the `now_ms` the caller passes ([`check/host.rs:36`](../../userland/nsh_roles/src/check/host.rs#L36 "now_ms")).
 
 ## Pages
 

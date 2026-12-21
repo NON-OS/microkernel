@@ -7,7 +7,7 @@ session ([nsh-v1-wire-session.md](nsh-v1-wire-session.md)), and anyone
 holding it, the attestation document and the keys of the fleet can check it
 offline. All integers are little-endian.
 
-Implemented in: `userland/nsh_wire/src/record/mod.rs`, `userland/nsh_client/src/record/mod.rs`.
+Implemented in: [`userland/nsh_wire/src/record/mod.rs:18`](../../userland/nsh_wire/src/record/mod.rs#L18 "RECORD"), [`userland/nsh_client/src/record/mod.rs:17-21`](../../userland/nsh_client/src/record/mod.rs#L17-L21 "record"). The host signs the footer in [`userland/nsh_server/src/record/footer.rs:31`](../../userland/nsh_server/src/record/footer.rs#L31 "close") and sends the record in `RECORD` parts ([`userland/nsh_wire/src/record/part.rs:17-18`](../../userland/nsh_wire/src/record/part.rs#L17-L18 "RECORD")).
 
 ## Pages
 

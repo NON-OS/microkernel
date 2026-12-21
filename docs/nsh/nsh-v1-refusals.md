@@ -15,7 +15,7 @@ only when a key exists to seal it, except the plaintext `VERSION`, `BUSY`,
 | Server, table or list | The typed `PolicyError`. | Nothing. |
 | Offline checker | The typed `RecordRefusal` or `CkptRefusal`. | No peer. |
 
-Implemented in: `userland/nsh_client/src/error.rs`, `userland/nsh_roles/src/refusal.rs`, `userland/nsh_attest/src/refusal.rs`.
+Implemented in: [`userland/nsh_client/src/error.rs:20`](../../userland/nsh_client/src/error.rs#L20 "POLICY"), [`userland/nsh_roles/src/refusal.rs:20`](../../userland/nsh_roles/src/refusal.rs#L20 "USER_SIG"), [`userland/nsh_attest/src/refusal.rs:19-20`](../../userland/nsh_attest/src/refusal.rs#L19-L20 "POLICY"). The plaintext codes before keys are those of [`userland/nsh_wire/src/reason_sets.rs:29-30`](../../userland/nsh_wire/src/reason_sets.rs#L29-L30 "before_keys").
 
 ## Parts
 
