@@ -43,7 +43,7 @@ flowchart LR
 
 ## Limits
 
-- Nothing in `src/` fills the global `PCI_MANAGER`, so `scan_and_collect` walks every bus with `enumerate_all_buses` each time it is called, and that walk is what seeds the broker ([`src/drivers/pci/manager/global.rs:31-47`](../../src/drivers/pci/manager/global.rs#L31-L47 "enumerate_all_buses"), [`src/kernel_core/init/platform/hardware_broker.rs:24`](../../src/kernel_core/init/platform/hardware_broker.rs#L24 "scan_and_collect_safe")).
+- `scan_and_collect` walks every bus with `enumerate_all_buses` each time it is called, and that walk is what seeds the broker ([`src/drivers/pci/manager/global.rs:31-33`](../../src/drivers/pci/manager/global.rs#L31-L33 "enumerate_all_buses"), [`src/kernel_core/init/platform/hardware_broker.rs:24`](../../src/kernel_core/init/platform/hardware_broker.rs#L24 "scan_and_collect_safe")).
 - The edges here are call sites in the tree; a run on hardware is a separate matter, tracked by the open O-D rows ([OS rows](../release/0.9.4/os.md)).
 
 ## Check it yourself

@@ -50,8 +50,7 @@ pub use config::{
 };
 pub use error::{PciError, Result};
 pub use manager::{
-    find_device_by_id, get_pci_manager, is_initialized, scan_and_collect, scan_and_collect_safe,
-    with_manager, PciManager,
+    find_device_by_id, scan_and_collect, scan_and_collect_safe, with_manager, PciManager,
 };
 #[cfg(target_arch = "x86_64")]
 pub use msi::{

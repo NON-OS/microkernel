@@ -30,6 +30,10 @@ pub struct PciManager {
 }
 
 impl PciManager {
+    pub(super) fn scanned(devices: Vec<PciDevice>) -> Self {
+        Self { devices, initialized: true }
+    }
+
     pub fn is_ready(&self) -> bool {
         self.initialized
     }
