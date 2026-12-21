@@ -1,0 +1,335 @@
+[
+ {
+  "name": "e1000-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_e1000/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_e1000/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-tx-length-not-matched",
+  "file": "userland/capsule_driver_e1000/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-tx-full-one-slot-late",
+  "file": "userland/capsule_driver_e1000/src/queue/tx_reclaim.rs",
+  "old": "(self.tail + 1) % (TX_DESC_COUNT as u16) == self.clean",
+  "new": "(self.tail + 2) % (TX_DESC_COUNT as u16) == self.clean",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-tx-reclaim-past-the-tail",
+  "file": "userland/capsule_driver_e1000/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != (self.tail + 1) % (TX_DESC_COUNT as u16) && self.done(self.clean)",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-tx-reclaim-unfinished",
+  "file": "userland/capsule_driver_e1000/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != self.tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000e-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_e1000e/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_e1000e/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-tx-length-not-matched",
+  "file": "userland/capsule_driver_e1000e/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-tx-full-one-slot-late",
+  "file": "userland/capsule_driver_e1000e/src/queue/tx_post.rs",
+  "old": "(self.tail + 1) % (TX_DESC_COUNT as u16) == self.clean",
+  "new": "(self.tail + 2) % (TX_DESC_COUNT as u16) == self.clean",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-tx-reclaim-past-the-tail",
+  "file": "userland/capsule_driver_e1000e/src/queue/tx_post.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != (self.tail + 1) % (TX_DESC_COUNT as u16) && self.done(self.clean)",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-tx-reclaim-unfinished",
+  "file": "userland/capsule_driver_e1000e/src/queue/tx_post.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != self.tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "igb-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_igb/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_igb/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-length-not-matched",
+  "file": "userland/capsule_driver_igb/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-full-one-slot-late",
+  "file": "userland/capsule_driver_igb/src/queue/tx_reclaim.rs",
+  "old": "(self.tail + 1) % (TX_DESC_COUNT as u16) == self.clean",
+  "new": "(self.tail + 2) % (TX_DESC_COUNT as u16) == self.clean",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-reclaim-past-the-tail",
+  "file": "userland/capsule_driver_igb/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != (self.tail + 1) % (TX_DESC_COUNT as u16) && self.done(self.clean)",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-reclaim-unfinished",
+  "file": "userland/capsule_driver_igb/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != self.tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igc-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_igc/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_igc/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-tx-length-not-matched",
+  "file": "userland/capsule_driver_igc/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-tx-full-one-slot-late",
+  "file": "userland/capsule_driver_igc/src/queue/tx_reclaim.rs",
+  "old": "(self.tail + 1) % (TX_DESC_COUNT as u16) == self.clean",
+  "new": "(self.tail + 2) % (TX_DESC_COUNT as u16) == self.clean",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-tx-reclaim-past-the-tail",
+  "file": "userland/capsule_driver_igc/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != (self.tail + 1) % (TX_DESC_COUNT as u16) && self.done(self.clean)",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-tx-reclaim-unfinished",
+  "file": "userland/capsule_driver_igc/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != self.tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "ixgbe-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_ixgbe/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_ixgbe/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-tx-length-not-matched",
+  "file": "userland/capsule_driver_ixgbe/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-tx-full-one-slot-late",
+  "file": "userland/capsule_driver_ixgbe/src/queue/tx_reclaim.rs",
+  "old": "(self.tail + 1) % (TX_DESC_COUNT as u16) == self.clean",
+  "new": "(self.tail + 2) % (TX_DESC_COUNT as u16) == self.clean",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-tx-reclaim-past-the-tail",
+  "file": "userland/capsule_driver_ixgbe/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != (self.tail + 1) % (TX_DESC_COUNT as u16) && self.done(self.clean)",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-tx-reclaim-unfinished",
+  "file": "userland/capsule_driver_ixgbe/src/queue/tx_reclaim.rs",
+  "old": "self.clean != self.tail && self.done(self.clean)",
+  "new": "self.clean != self.tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "rtl8169-tx-runt-frame-sent",
+  "file": "userland/capsule_driver_rtl8169/src/server/handlers/tx_packet.rs",
+  "old": "body.len() < MIN_ETHERNET_FRAME",
+  "new": "body.len() < MIN_ETHERNET_FRAME - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-tx-giant-frame-sent",
+  "file": "userland/capsule_driver_rtl8169/src/server/handlers/tx_packet.rs",
+  "old": "|| body.len() > MAX_ETHERNET_FRAME\n        || body.len() as u32 > MAX_TX_PAYLOAD_BYTES",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-tx-length-not-matched",
+  "file": "userland/capsule_driver_rtl8169/src/server/handlers/tx_packet.rs",
+  "old": "req.payload_len as usize != body.len()",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "igb-tx-pad-short",
+  "file": "userland/capsule_driver_igb/src/queue/tx_pad.rs",
+  "old": "pub const MIN_WIRE_LEN: usize = 17;",
+  "new": "pub const MIN_WIRE_LEN: usize = 16;",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-tx-pad-left-dirty",
+  "file": "userland/capsule_driver_igb/src/queue/tx_pad.rs",
+  "old": "dst[frame.len()..].fill(0);",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "rtl8169-tx-pad-left-dirty",
+  "file": "userland/capsule_driver_rtl8169/src/tx/send.rs",
+  "old": "core::ptr::write_bytes(dst.add(frame.len()), 0, wire - frame.len());",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-tx-no-end-of-ring",
+  "file": "userland/capsule_driver_rtl8169/src/tx/send.rs",
+  "old": "let eor = if idx == TX_DESC_COUNT - 1 { DESC_EOR } else { 0 };",
+  "new": "let eor = 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ }
+]
