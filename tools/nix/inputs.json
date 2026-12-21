@@ -13043,7 +13043,9 @@
   "signed": []
  },
  "userland/piix_ide_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/piix_ide_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/device/flags.rs",

@@ -741,6 +741,10 @@
       "target": "gpt_table"
     },
     {
+      "crate": "userland/piix_ide_proofs",
+      "target": "ata_identify"
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "data_name"
     },
