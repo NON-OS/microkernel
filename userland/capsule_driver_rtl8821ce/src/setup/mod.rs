@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The broker half of a bring-up: claim, register mapping, the PCIe link
+//! settings, the rings, and Bus Master only once the MAC was seen off.
+
 pub mod claim_note;
 mod link_cfg;
 mod mapped;

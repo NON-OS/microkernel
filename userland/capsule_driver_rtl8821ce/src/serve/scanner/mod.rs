@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! The scan: the channels it visits, hopping between them, and draining
+//! what each one heard.
+
 mod channels;
 mod drain;
 mod hop;
