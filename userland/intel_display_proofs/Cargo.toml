@@ -25,3 +25,9 @@ nonos_modes = { path = "../nonos_modes" }
 # The display wire and its server core, for the engine as a wire device.
 nonos_gfx_serve = { path = "../nonos_gfx_serve" }
 nonos_gfx_wire = { path = "../nonos_gfx_wire" }
+
+# The death and restart sweeps replay the engine through every step of a
+# mode set and of a restart; unoptimised, each runs past ten minutes. One
+# level of optimisation keeps the overflow checks and debug assertions on.
+[profile.dev]
+opt-level = 1
