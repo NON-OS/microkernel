@@ -11066,6 +11066,7 @@
    "userland/capsule_net_dhcp/src/dhcp/constants.rs",
    "userland/capsule_net_dhcp/src/dhcp/message.rs",
    "userland/capsule_net_dhcp/src/dhcp/parse",
+   "userland/capsule_net_dhcp/src/dora/mask.rs",
    "userland/capsule_net_dhcp/src/frame",
    "userland/capsule_net_dhcp/src/server/lease_admin.rs",
    "userland/capsule_net_dns/src/dns",
