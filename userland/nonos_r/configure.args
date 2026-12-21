@@ -43,8 +43,8 @@
 # static-pkgs.sh links into the program.
 # A cross build runs no program it makes. These answers are the ones the
 # configure of the host R measures with the same flang: flang and nonos-cc
-# follow the one x86_64 calling convention of System V, as flang and the C
-# compiler of the build machine do.
+# follow the one calling convention of the machine, System V on x86_64 and
+# AAPCS64 on aarch64, as flang and the C compiler of the build machine do.
 cross r_cv_prog_fc_can_run=yes
 cross r_cv_prog_fc_cc_compat=yes
 cross r_cv_prog_fc_cc_compat_complex=yes

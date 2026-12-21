@@ -6,7 +6,8 @@ pinned flang 21 on its flang-rt built for NONOS, one static program with
 the base packages linked in. The program `r-test` is the same R with the
 runner of `suite` in place of its main, carried by the development tool
 capsule `userland/capsule_r_test`. Nothing here runs under the Linux
-personality. It builds for x86_64 alone. This page is for someone building
+personality. It builds for x86_64, and for aarch64 up to the program check
+(below). This page is for someone building
 R for NONOS or checking what was built and run.
 
 ## The route, and why
@@ -45,6 +46,15 @@ userland/nonos_musl/build.sh target/nonos_musl
 userland/nonos_libcxx/build.sh target/nonos_libcxx x86_64
 bash userland/nonos_r/build.sh target/nonos_r
 ```
+
+For aarch64, each of the three takes `aarch64` and writes a directory of
+its own (`target/nonos_musl-aarch64`, `target/nonos_libcxx-aarch64`,
+`target/nonos_r-aarch64`); the host R stays a program of the build machine.
+There every library, flang-rt and the archives of R pass
+`tools/nonos-native-check objects`, and R links, but `program` refuses it
+before it reads it: the check first refuses the development probe of the
+C library, which `-mbranch-protection=standard` gives a
+`.note.gnu.property` section, so it refuses every aarch64 program alike.
 
 From the development shell, which sets the flang variables. Every pin is
 fetched once into `NONOS_SRC_CACHE` and held to its sha256. Output:
