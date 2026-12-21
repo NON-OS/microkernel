@@ -26,7 +26,9 @@ and at teardown.
 A transmit watchdog runs on every send: frames in flight with the link up
 and none completed for 5 s is a hung transmitter. The part is quiesced and
 reset with Bus Master off, both rings restart from slot 0, and the part goes
-back on the air under the same station address, Bus Master on again.
+back on the air under the same station address, Bus Master on again. That
+is the resume half of the driver's suspend and resume pair
+(`src/init/suspend.rs`); release runs the suspend half.
 
 Teardown is stop (the I219 ring flush on the rings of the driver, then new
 master requests blocked and waited out, both units stopped, DMA in flight
