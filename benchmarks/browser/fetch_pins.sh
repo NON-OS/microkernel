@@ -23,6 +23,7 @@
 set -eu
 
 dir=${1:?usage: fetch_pins.sh <dir>}
+here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$dir"
 cd "$dir"
 
@@ -40,6 +41,7 @@ echo "$chrome_sha  $chrome" | sha256sum -c -
 
 # Unpacked only after the archives passed their checks above.
 [ -x firefox/firefox ] || tar xJf "$firefox"
-[ -x chrome-linux64/chrome ] || python3 -I -m zipfile -e "$chrome" .
-chmod +x chrome-linux64/chrome
+# With the mode bits the zip records: Chrome starts helpers of its own,
+# such as chrome_crashpad_handler, and refuses to run without them.
+[ -x chrome-linux64/chrome_crashpad_handler ] || python3 -I "$here/unzip.py" "$chrome" .
 echo "fetch_pins: $firefox and $chrome match their pins"

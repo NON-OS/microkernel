@@ -10,12 +10,15 @@ so the NONOS browser can be read against both.
 `fetch_pins.sh` fetches each browser and refuses any file whose sha256
 differs from its pin: Firefox 162.0.2, pinned to the sum Mozilla
 publishes beside it
-([`benchmarks/browser/fetch_pins.sh:30`](fetch_pins.sh#L30 "firefox_sha")),
+([`benchmarks/browser/fetch_pins.sh:31`](fetch_pins.sh#L31 "firefox_sha")),
 and Chrome for Testing 159.0.8154.112, which has no published sum, so its
 pin is the sha256 of the file as fetched
-([`benchmarks/browser/fetch_pins.sh:32`](fetch_pins.sh#L32 "chrome_sha")).
+([`benchmarks/browser/fetch_pins.sh:33`](fetch_pins.sh#L33 "chrome_sha")).
 Both were the newest stable release on 2026-12-21. Nothing fetched is
-committed.
+committed. The Chrome zip is unpacked with the mode bits it records, so its
+helper programs stay executable, and a member that would land outside the
+pins directory is refused
+([`benchmarks/browser/unzip.py:30`](unzip.py#L30 "extract")).
 
 Four pages, generated from a fixed seed, so every browser gets the same
 bytes
@@ -50,7 +53,7 @@ size and the loads.
 
 The tests serve the pages, send the server bad and good reports, and read
 the table, with no browser
-([`benchmarks/browser/test_browser.py:44`](test_browser.py#L44 "server")).
+([`benchmarks/browser/test_browser.py:57`](test_browser.py#L57 "server")).
 
 ## Limits
 
