@@ -126,3 +126,10 @@ path = "fuzz_targets/syscall_words.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "cap_rules"
+path = "fuzz_targets/cap_rules.rs"
+test = false
+doc = false
+bench = false
