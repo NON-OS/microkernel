@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT interrupt source override (type 2) and NMI source (type 3)
+//! structures: an ISA interrupt rerouted to a GSI, or a GSI wired as NMI,
+//! each with the polarity and trigger mode its flags give.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

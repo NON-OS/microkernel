@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT I/O APIC structure (type 1): an IO-APIC's id, its register
+//! address and the first GSI it serves.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

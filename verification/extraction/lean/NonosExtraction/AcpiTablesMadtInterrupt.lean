@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_madt_interrupt
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::header::MadtEntryHeader]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 51:0-54:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 55:0-58:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.MadtEntryHeader where
   entry_type : Std.U8
   length : Std.U8
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 25:0-31:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -32,7 +32,7 @@ structure arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride where
   flags : Std.U16
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::POLARITY_MASK]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 30:4-30:40
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 34:4-34:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.POLARITY_MASK
@@ -40,7 +40,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.POLARITY_MASK
   3#u16
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::TRIGGER_MASK]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 31:4-31:39
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 35:4-35:39
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.TRIGGER_MASK
@@ -48,7 +48,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.TRIGGER_MASK
   12#u16
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::TRIGGER_SHIFT]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 32:4-32:37
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 36:4-36:37
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.TRIGGER_SHIFT
@@ -56,7 +56,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.TRIGGER_SHIFT
   2#u16
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::polarity]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 34:4-36:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 38:4-40:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.polarity
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride) :
@@ -68,7 +68,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.polarity
   ok (UScalar.cast .U8 i)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::trigger_mode]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 38:4-40:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 42:4-44:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.trigger_mode
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride) :
@@ -83,7 +83,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.trigger_mode
   ok (UScalar.cast .U8 i1)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::is_active_low]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 42:4-44:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 46:4-48:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_active_low
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride) :
@@ -94,7 +94,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_active_low
   ok (i = 3#u8)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::is_level_triggered]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 46:4-48:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 50:4-52:5
     Visibility: public -/
 def
   arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_level_triggered
@@ -107,7 +107,7 @@ def
   ok (i = 3#u8)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::is_edge_triggered]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 50:4-52:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 54:4-56:5
     Visibility: public -/
 def
   arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_edge_triggered
@@ -120,7 +120,7 @@ def
   ok (i = 1#u8)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride}::is_active_high]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 54:4-56:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 58:4-60:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_active_high
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride) :
@@ -131,7 +131,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride.is_active_high
   ok (i = 1#u8)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtNmiSource]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 61:0-65:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 65:0-69:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -139,7 +139,7 @@ structure arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource where
   gsi : Std.U32
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtNmiSource}::polarity]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 68:4-70:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 72:4-74:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource.polarity
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource) :
@@ -149,7 +149,7 @@ def arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource.polarity
   ok (UScalar.cast .U8 i)
 
 /-- [nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::{nonos_x_acpi_tables_madt_interrupt::arch::x86_64::acpi::tables::madt::interrupt::MadtNmiSource}::trigger_mode]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 72:4-74:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 76:4-78:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource.trigger_mode
   (self : arch.x86_64.acpi.tables.madt.interrupt.MadtNmiSource) :

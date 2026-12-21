@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HPET table as firmware lays it out (ACPI's HPET table): the event
+//! timer block id, the block's base address and the minimum tick.
+
 use crate::arch::x86_64::acpi::tables::sdt::{GenericAddress, SdtHeader};
 
 #[repr(C, packed)]

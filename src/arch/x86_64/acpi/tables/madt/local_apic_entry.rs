@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT processor local APIC structure (type 0): a processor by its
+//! 8-bit APIC id and processor id, with its enabled and online-capable flags.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

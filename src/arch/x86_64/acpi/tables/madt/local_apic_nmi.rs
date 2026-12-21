@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT local APIC NMI structure (type 4): which LINT pin of which
+//! processor, by its 8-bit id, carries the NMI, and the pin's polarity and
+//! trigger.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

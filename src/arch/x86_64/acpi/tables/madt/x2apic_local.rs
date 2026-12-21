@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT processor local x2APIC structure (type 9): a processor by its
+//! 32-bit APIC id and UID, with its enabled and online-capable flags.
+
 use super::header::MadtEntryHeader;
 
 #[repr(C, packed)]

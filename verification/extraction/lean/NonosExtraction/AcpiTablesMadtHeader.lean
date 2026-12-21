@@ -25,7 +25,7 @@ namespace nonos_x_acpi_tables_madt_header
 axiom core.mem.size_of (T : Type) : Result Std.Usize
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::madt_flags::PCAT_COMPAT]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 20:4-20:40
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 24:4-24:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.madt.header.madt_flags.PCAT_COMPAT
@@ -47,7 +47,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::Madt]
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 25:0-29:1
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 29:0-33:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.Madt where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -55,7 +55,7 @@ structure arch.x86_64.acpi.tables.madt.header.Madt where
   flags : Std.U32
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::{nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::Madt}::has_legacy_pics]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 32:4-34:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 36:4-38:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.header.Madt.has_legacy_pics
   (self : arch.x86_64.acpi.tables.madt.header.Madt) : Result Bool := do
@@ -64,14 +64,14 @@ def arch.x86_64.acpi.tables.madt.header.Madt.has_legacy_pics
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::{nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::Madt}::entries_start]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 36:4-38:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 40:4-42:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.header.Madt.entries_start
   (self : arch.x86_64.acpi.tables.madt.header.Madt) : Result Std.Usize := do
   core.mem.size_of arch.x86_64.acpi.tables.madt.header.Madt
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::{nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::Madt}::entries_length]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 40:4-42:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 44:4-46:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.header.Madt.entries_length
   (self : arch.x86_64.acpi.tables.madt.header.Madt) : Result Std.U32 := do
@@ -80,7 +80,7 @@ def arch.x86_64.acpi.tables.madt.header.Madt.entries_length
   ok (core.num.U32.saturating_sub self.header.length i1)
 
 /-- [nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::{nonos_x_acpi_tables_madt_header::arch::x86_64::acpi::tables::madt::header::Madt}::local_apic_addr]:
-    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 44:4-46:5
+    Source: 'src/arch/x86_64/acpi/tables/madt/../../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 48:4-50:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.madt.header.Madt.local_apic_addr
   (self : arch.x86_64.acpi.tables.madt.header.Madt) : Result Std.U64 := do

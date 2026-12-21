@@ -187,14 +187,14 @@ structure arch.x86_64.acpi.parser.madt.entries.CpuContext where
 def arch.x86_64.acpi.parser.madt.entries.record_processor.closure := Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::madt::header::MadtEntryHeader]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 51:0-54:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/header.rs', lines 55:0-58:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.header.MadtEntryHeader where
   entry_type : Std.U8
   length : Std.U8
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::madt::local_apic_entry::MadtLocalApic]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_entry.rs', lines 21:0-26:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_entry.rs', lines 24:0-29:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.local_apic_entry.MadtLocalApic where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -208,7 +208,7 @@ structure arch.x86_64.acpi.parser.madt.record.Record (Self : Type) where
   coremarkerCopyInst : core.marker.Copy Self
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::madt::io_apic::MadtIoApic]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/io_apic.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -218,7 +218,7 @@ structure arch.x86_64.acpi.tables.madt.io_apic.MadtIoApic where
   gsi_base : Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::madt::interrupt::MadtInterruptOverride]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/interrupt.rs', lines 25:0-31:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
@@ -228,7 +228,7 @@ structure arch.x86_64.acpi.tables.madt.interrupt.MadtInterruptOverride where
   flags : Std.U16
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::madt::local_apic_nmi::MadtLocalApicNmi]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 21:0-26:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/madt/local_apic_nmi.rs', lines 25:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.madt.local_apic_nmi.MadtLocalApicNmi where
   header : arch.x86_64.acpi.tables.madt.header.MadtEntryHeader
