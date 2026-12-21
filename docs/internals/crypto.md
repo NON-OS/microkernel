@@ -54,13 +54,13 @@ When the seeded generator cannot answer it falls back to the hardware source, an
 
 ## Post-quantum scope
 
-ML-DSA-65 is always built; ML-KEM only with an `mlkem512`, `mlkem768` or `mlkem1024` feature; SPHINCS+, NTRU and Classic McEliece only under `pqc-unvetted`, and otherwise each call is refused by name with "algorithm not shipped" ([`src/crypto/pqc/mod.rs:22`](../../src/crypto/pqc/mod.rs#L22 "kyber"), [`src/crypto/pqc/unvetted_off.rs:17`](../../src/crypto/pqc/unvetted_off.rs#L17 "SPHINCS")).
+ML-DSA-65 is always built; ML-KEM only with an `mlkem512`, `mlkem768` or `mlkem1024` feature; SPHINCS+, NTRU and Classic McEliece only under `pqc-unvetted`, and otherwise not compiled at all ([`src/crypto/pqc/mod.rs:22`](../../src/crypto/pqc/mod.rs#L22 "kyber"), [`src/crypto/pqc/mod.rs:28`](../../src/crypto/pqc/mod.rs#L28 "pqc-unvetted")).
 
 ## Interfaces
 
 | Item | Where | What it does |
 |---|---|---|
-| `sign`, `verify` (Ed25519) | [`asymmetric/ed25519/signature.rs:92`](../../src/crypto/asymmetric/ed25519/signature.rs#L92 "sign") | Classical signatures; `KeyPair` at `:32`. |
+| `sign`, `verify` (Ed25519) | [`asymmetric/ed25519/signature.rs:87`](../../src/crypto/asymmetric/ed25519/signature.rs#L87 "sign") | Classical signatures; `KeyPair` at `:32`. |
 | `ml_dsa_65_verify` | [`pqc/ml_dsa_65/api.rs:28`](../../src/crypto/pqc/ml_dsa_65/api.rs#L28 "ml_dsa_65_verify") | ML-DSA-65 verify over FFI. |
 | `ml_dsa_65_sign` | [`pqc/ml_dsa_65/drawn.rs:42`](../../src/crypto/pqc/ml_dsa_65/drawn.rs#L42 "ml_dsa_65_sign") | ML-DSA-65 sign. |
 | `Aead`, `Chacha20Poly1305Aead` | [`core/aead.rs:46`](../../src/crypto/core/aead.rs#L46 "Chacha20Poly1305Aead") | Seal and open with a 96-bit nonce; the key is zeroed on drop. |

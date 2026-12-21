@@ -26,5 +26,16 @@ pub mod sym_exports;
 pub use asym_exports::*;
 pub use core_exports::*;
 pub use hash_exports::*;
+// Every post-quantum export is behind a build feature; with none on there
+// is nothing to re-export.
+#[cfg(any(
+    feature = "mlkem512",
+    feature = "mlkem768",
+    feature = "mlkem1024",
+    feature = "mldsa2",
+    feature = "mldsa3",
+    feature = "mldsa5",
+    feature = "pqc-unvetted"
+))]
 pub use pqc_exports::*;
 pub use sym_exports::*;

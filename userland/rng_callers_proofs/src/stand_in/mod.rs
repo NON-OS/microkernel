@@ -21,7 +21,6 @@ pub mod block_io;
 pub mod devices;
 pub mod kernel;
 pub mod keyring;
-pub mod pqc;
 pub mod ram;
 pub mod rng;
 pub mod selftest;

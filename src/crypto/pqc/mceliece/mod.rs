@@ -15,18 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Classic McEliece 348864 KEM (unvetted): parameters, GF(2^12), Goppa
-//! codes, key generation, encapsulation, decapsulation and key and
-//! ciphertext encoding.
+//! codes, key generation and encapsulation.
 
 extern crate alloc;
 
 mod constants;
-mod decaps;
 mod encaps;
 mod gf;
 mod goppa;
 mod keygen;
-mod serialize;
 mod types;
 mod util;
 
@@ -35,17 +32,9 @@ pub use constants::{
     MCELIECE_PUBLICKEY_BYTES, MCELIECE_SECRETKEY_BYTES, MCELIECE_SHARED_SECRET_BYTES, MCELIECE_T,
 };
 
-pub use decaps::mceliece_decaps;
-
 pub use encaps::mceliece_encaps;
 
 pub use keygen::mceliece_keygen;
-
-pub use serialize::{
-    mceliece_deserialize_ciphertext, mceliece_deserialize_public_key,
-    mceliece_deserialize_secret_key, mceliece_serialize_ciphertext, mceliece_serialize_public_key,
-    mceliece_serialize_secret_key,
-};
 
 pub use types::{McElieceCiphertext, McElieceKeyPair, McEliecePublicKey, McElieceSecretKey};
 

@@ -36,4 +36,4 @@ The test files record three defects in the kernel code, older than these proofs 
 - NTRU key generation never ends: each secret is zero at x = 1, so it has no inverse and the loop draws forever; only refusals are tested ([`ntru.rs:20`](src/tests/ntru.rs#L20 "never")).
 - McEliece `polynomial_gcd` indexes the degree of a zero polynomial, `usize::MAX`, and panics, so no whole key pair is tested ([`mceliece.rs:22`](src/tests/mceliece.rs#L22 "polynomial_gcd")).
 
-The three schemes are built only with the `pqc-unvetted` feature and are not shipped ([`mod.rs:26`](../../src/crypto/pqc/mod.rs#L26 "unvetted")). See [post-quantum limits](../../docs/security/post-quantum-limits.md).
+The three schemes are built only with the `pqc-unvetted` feature and are not shipped ([`mod.rs:28`](../../src/crypto/pqc/mod.rs#L28 "pqc-unvetted")). See [post-quantum limits](../../docs/security/post-quantum-limits.md).

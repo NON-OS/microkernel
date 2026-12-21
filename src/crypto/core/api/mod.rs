@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod entropy;
 mod hkdf;
 mod init;
 mod keygen;
@@ -23,14 +22,13 @@ mod random;
 mod types;
 mod verify;
 
-pub use entropy::estimate_entropy;
 pub use hkdf::hkdf_expand_labeled;
 pub use init::{feature_summary, init, init_crypto_subsystem};
 pub use keygen::{generate_keypair, sig};
-pub use memory::{secure_zero};
+pub use memory::secure_zero;
 pub use random::{
-    fill_random, generate_secure_key_checked, secure_random_u32,
-    secure_random_u64, secure_random_u8,
+    fill_random, generate_secure_key_checked, secure_random_u32, secure_random_u64,
+    secure_random_u8,
 };
 pub use types::SignatureAlgorithm;
 pub use verify::{ed25519_verify, verify_signature};

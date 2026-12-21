@@ -58,10 +58,6 @@ pub mod crypto {
     mod core_random;
     pub use core_random::{fill_random, secure_random_u32, secure_random_u64, secure_random_u8};
 
-    #[path = "core/api/entropy.rs"]
-    mod entropy_estimate;
-    pub use entropy_estimate::estimate_entropy;
-
     pub mod application {
         pub mod certification {
             pub mod kat;

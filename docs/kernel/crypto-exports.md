@@ -11,7 +11,7 @@ The flat re-export surface `crate::crypto::*` in `src/crypto/exports`, the Base6
 | `asym_exports.rs` | Ed25519 `sign`, `verify`, `KeyPair`, `Signature`, `verify` again as `verify_ed25519`, and the modules `curve25519`, `ed25519`, `p256`, `rsa` | [`src/crypto/exports/asym_exports.rs:20-23`](../../src/crypto/exports/asym_exports.rs#L20-L23 "verify_ed25519") |
 | `core_exports.rs` | the `certification` and `vault` modules, AEAD wrap and unwrap with the AES-256-GCM and ChaCha20-Poly1305 AEAD types, the crypto API functions, the sign and verify of the syscall layer, and the `Kem` and `Sig` traits | [`src/crypto/exports/core_exports.rs:17-33`](../../src/crypto/exports/core_exports.rs#L17-L33 "Ed25519Sig") |
 | `hash_exports.rs` | BLAKE3 with `Hasher` as `Blake3Hasher` and `blake3_hash` also as `hash_blake3_hash`, SHA-3, Keccak, SHAKE, SHA-256, HMAC, HKDF, `Hash256`, `Hash512` | [`src/crypto/exports/hash_exports.rs:20-26`](../../src/crypto/exports/hash_exports.rs#L20-L26 "Blake3Hasher") |
-| `pqc_exports.rs` | the post-quantum modules and the ML-KEM and ML-DSA-65 functions, types and sizes, by feature | [`src/crypto/exports/pqc_exports.rs:21-50`](../../src/crypto/exports/pqc_exports.rs#L21-L50 "pqc") |
+| `pqc_exports.rs` | the post-quantum modules and the ML-KEM and ML-DSA-65 functions, types and sizes, by feature | [`src/crypto/exports/pqc_exports.rs:21-45`](../../src/crypto/exports/pqc_exports.rs#L21-L45 "pqc") |
 | `sym_exports.rs` | `Aes128`, `Aes256`, and `BLOCK_SIZE` as `AES_BLOCK_SIZE` | [`src/crypto/exports/sym_exports.rs:20`](../../src/crypto/exports/sym_exports.rs#L20 "AES_BLOCK_SIZE") |
 
 ## Feature gates
@@ -20,10 +20,9 @@ The post-quantum names depend on the build features in `Cargo.toml` ([`Cargo.tom
 
 | Names | Present when | Where |
 |---|---|---|
-| `kyber` and its keygen, encapsulation, decapsulation and serialisation, with `CIPHERTEXT_BYTES`, `PUBLICKEY_BYTES`, `SECRETKEY_BYTES` as `KYBER_CT_BYTES`, `KYBER_PUB_BYTES`, `KYBER_SK_BYTES` | any of `mlkem512`, `mlkem768`, `mlkem1024` | [`src/crypto/exports/pqc_exports.rs:33-40`](../../src/crypto/exports/pqc_exports.rs#L33-L40 "KYBER_CT_BYTES") |
-| `ml_dsa_65` and its keypair, sign, verify and serialisation, with sizes as `MLDSA65_PUB_BYTES`, `MLDSA65_SK_BYTES`, `MLDSA65_SIG_BYTES` | any of `mldsa2`, `mldsa3`, `mldsa5` | [`src/crypto/exports/pqc_exports.rs:42-50`](../../src/crypto/exports/pqc_exports.rs#L42-L50 "MLDSA65_SIG_BYTES") |
-| `mceliece`, `ntru`, `sphincs` | `pqc-unvetted` | [`src/crypto/exports/pqc_exports.rs:23-31`](../../src/crypto/exports/pqc_exports.rs#L23-L31 "pqc-unvetted") |
-| `quantum` | always | [`src/crypto/exports/pqc_exports.rs:29`](../../src/crypto/exports/pqc_exports.rs#L29 "quantum") |
+| `kyber` and its keygen, encapsulation, decapsulation and serialisation, with `CIPHERTEXT_BYTES`, `PUBLICKEY_BYTES`, `SECRETKEY_BYTES` as `KYBER_CT_BYTES`, `KYBER_PUB_BYTES`, `KYBER_SK_BYTES` | any of `mlkem512`, `mlkem768`, `mlkem1024` | [`src/crypto/exports/pqc_exports.rs:32-38`](../../src/crypto/exports/pqc_exports.rs#L32-L38 "KYBER_CT_BYTES") |
+| `ml_dsa_65` and its keypair, sign, verify and serialisation, with sizes as `MLDSA65_PUB_BYTES`, `MLDSA65_SK_BYTES`, `MLDSA65_SIG_BYTES` | any of `mldsa2`, `mldsa3`, `mldsa5` | [`src/crypto/exports/pqc_exports.rs:40-45`](../../src/crypto/exports/pqc_exports.rs#L40-L45 "MLDSA65_SIG_BYTES") |
+| `mceliece`, `ntru`, `sphincs` | `pqc-unvetted` | [`src/crypto/exports/pqc_exports.rs:23-30`](../../src/crypto/exports/pqc_exports.rs#L23-L30 "pqc-unvetted") |
 | `KyberKem`, `MlDsa65Sig` traits | the ML-KEM and the ML-DSA features | [`src/crypto/exports/core_exports.rs:29-32`](../../src/crypto/exports/core_exports.rs#L29-L32 "MlDsa65Sig") |
 
 ## Who reaches crypto through it
@@ -37,7 +36,6 @@ Kernel code outside `src/crypto` names these items by the short path.
 | Data volume key switch | `secure_zero` | [`src/fs/blockfs_volume/keep_switch.rs:66`](../../src/fs/blockfs_volume/keep_switch.rs#L66 "secure_zero") |
 | Trusted keys | `verify_signature` | [`src/security/crypto/trusted_keys.rs:60`](../../src/security/crypto/trusted_keys.rs#L60 "verify_signature") |
 | Shutdown wipe | `vault` | [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:69`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L69 "vault") |
-| Post-quantum operations | `quantum` | [`src/security/quantum/pqc/pq_ops.rs:27`](../../src/security/quantum/pqc/pq_ops.rs#L27 "quantum") |
 | P-256 nonce | `hmac_sha256` | [`src/crypto/asymmetric/p256/ecdsa.rs:30`](../../src/crypto/asymmetric/p256/ecdsa.rs#L30 "hmac_sha256") |
 
 The hash functions behind these names are described on [Kernel hash functions](crypto-hashes.md).

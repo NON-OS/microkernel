@@ -15,14 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! NTRU-HPS-4096-821 KEM (unvetted): parameters, polynomial arithmetic,
-//! key generation, encapsulation, decapsulation and encodings.
+//! key generation, encapsulation and decapsulation.
 
 mod constants;
 mod decaps;
 mod encaps;
 mod keygen;
 mod poly;
-mod serialize;
 mod types;
 
 pub use constants::{
@@ -35,11 +34,6 @@ pub use decaps::ntru_decaps;
 pub use encaps::ntru_encaps;
 
 pub use keygen::ntru_keygen;
-
-pub use serialize::{
-    ntru_deserialize_ciphertext, ntru_deserialize_public_key, ntru_deserialize_secret_key,
-    ntru_serialize_ciphertext, ntru_serialize_public_key, ntru_serialize_secret_key,
-};
 
 pub use types::{NtruCiphertext, NtruKeyPair, NtruPublicKey, NtruSecretKey};
 
