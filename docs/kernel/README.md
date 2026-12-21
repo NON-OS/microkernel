@@ -57,7 +57,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [System calls](syscalls.md): the entry path, the dispatch and how many calls there are.
 - [Capabilities](capabilities.md): the bits, the token and the check on every NONOS system call.
 - [Object capabilities](object-capabilities.md): the capability table, endpoints and notifications of the new object model, and what is proved about them.
-- [IPC](ipc.md): inboxes, endpoints, limits and who may send to whom; [record figures](ipc-latency.md) for a call and reply and the syscall gate.
+- [IPC](ipc.md): inboxes, endpoints, limits and who may send to whom; [record figures](ipc-latency.md) for a call and reply and the syscall gate; the [in-kernel microbenchmarks](kernel-microbench.md).
 - [Processes and capsule spawn](processes-and-spawn.md): the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), the ELF loader, exit and reaping.
 - [SMP CPU descriptors](smp-cpu-descriptors.md), [the AP boot claim](smp-boot-claim.md) and [long waits](smp-long-wait-report.md): the descriptor table and bring-up stages, the word an AP races for, and the `[LOCK]` report.
 - [Process accounting](process-accounting.md), [stdio routes](process-stdio-routes.md) and [stand-ins and the process record](process-absent-calls-and-record.md): per-process counters, where output and input go, and the riscv64 stand-ins.
@@ -73,7 +73,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 ### Crypto and security support
 
 - [Kernel hash functions](crypto-hashes.md): SHA-256, SHA-384, SHA-512, RIPEMD-160 and the TPM SHA-1; [SHA-3 and BLAKE3](crypto-hashes-sha3-blake3.md); [HMAC and HKDF](crypto-hashes-hmac-hkdf.md).
-- [Crypto exports](crypto-exports.md): the flat `crate::crypto` names, the Base64 decoder and the acceleration flags.
+- [Crypto exports](crypto-exports.md): the flat `crate::crypto` names, the Base64 decoder and the acceleration flags; [the crypto error type and the attestation policy record](crypto-errors-and-attest-policy.md).
 
 ### When something goes wrong
 

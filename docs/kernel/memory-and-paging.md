@@ -106,6 +106,8 @@ This is also why SMAP is safe to turn on: the kernel reaches user memory only th
 ## See also
 
 - [Frame allocator](frame-allocator.md)
+- [Kernel MMIO mappings and memory usage counters](memory-mmio-and-stats.md)
+- [Page info records and frame reference counts](memory-page-info.md)
 - [Boot handoff](boot-handoff.md)
 - [Scheduler and SMP](scheduler-and-smp.md)
 - [Hardware broker](hardware-broker.md)
