@@ -65,3 +65,12 @@ fn terminfo_queries_are_answered() {
         "\x1bP1+r544E=787465726D2D323536636F6C6F72\x1b\\\x1bP0+r7A7A\x1b\\"
     );
 }
+
+#[test]
+fn the_132_column_modes_are_permanently_reset_and_change_nothing() {
+    assert_eq!(replies("\x1b[?3$p"), "\x1b[?3;4$y");
+    assert_eq!(replies("\x1b[?40$p"), "\x1b[?40;4$y");
+    let t = term(80, 24, "kept\x1b[?40h\x1b[?3h");
+    assert_eq!(t.cols(), 80);
+    assert_eq!(t.row_text(0), "kept");
+}
