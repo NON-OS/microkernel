@@ -62,7 +62,6 @@ userland/capsule_simplex_ui/src/link/mod.rs:38
 userland/capsule_socks5/src/conn/dest.rs:29
 userland/capsule_socks5/src/conn/event.rs:33
 userland/capsule_spawn_proof/src/overflow.rs:51
-userland/capsule_wm/src/window/table/insert.rs:25
 userland/clipboard_proofs/src/lib.rs:31
 userland/clipboard_proofs/src/server.rs:22
 userland/compositor_proofs/src/lib.rs:56
