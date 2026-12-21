@@ -577,6 +577,10 @@
       "target": "linux_names"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "linux_words"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
