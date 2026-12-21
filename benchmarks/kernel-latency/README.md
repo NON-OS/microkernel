@@ -105,8 +105,14 @@ median over boots with its range.
 - Each kernel reads its own clock: NONOS the TSC from its boot epoch,
   Linux its boot clock, which starts with its timekeeping a little after
   entry. The Linux figure is the shorter by that gap.
-- Memory footprint is not measured: NONOS has no call that reports the
-  memory in use. The formally verified microkernel is a later unit.
+- Memory footprint is the O-K6 figure of [`../os-boot`](../os-boot/README.md),
+  not measured here again ([`docs/release/0.9.4/os.md:16`](../../docs/release/0.9.4/os.md#L16 "O-K6")).
+- [`../os-latency`](../os-latency/README.md) times the same system call
+  and IPC paths for rows O-K3 and O-K4
+  ([`docs/release/0.9.4/os.md:13`](../../docs/release/0.9.4/os.md#L13 "O-K3")),
+  with the overhead of the counter subtracted and a p99. Until the two
+  share one probe, a figure from either names the harness it came from.
+- The formally verified microkernel is a later unit.
 
 ## Check it yourself
 
