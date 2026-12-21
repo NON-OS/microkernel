@@ -12,6 +12,7 @@ alongside calls the terminal's own `format_u64`, mounted the same way
 |---|---|---|
 | [`pull_reply`](fuzz_targets/pull_reply.rs#L58 "fuzz_target!(") | Nothing panics; a response head ends at its first blank line, a framed body lies inside the reply and is the length the head names, and a directory listing gives only names that stay inside the folder they are pulled to. | nightly ([list](../../../fuzz/targets.json)) |
 | [`url_ping`](fuzz_targets/url_ping.rs#L66 "fuzz_target!(") | Nothing panics; a URL the `http` command takes keeps a host with no slash or colon, a path that starts with a slash and a port that is not 0, and is sent over TLS unless it starts with `http://`; an echo request reads back as what was built, with a checksum that holds. | nightly ([list](../../../fuzz/targets.json)) |
+| [`shell_handed`](fuzz_targets/shell_handed.rs#L66 "fuzz_target!(") | Nothing panics; a line the desktop shell hands over runs, or waits on the prompt, only when it is UTF-8 with no control byte and no longer than `LINE_MAX`, and a policy string is only ever the answer to the field asked. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -38,6 +39,15 @@ command's [`build_echo`](../src/command/builtin/ping/icmp.rs#L21 "pub fn build_e
 ([`url_ping.rs:37`](fuzz_targets/url_ping.rs#L37 "assert_eq!(u.secure")), and every echo request
 sums, checksum included, to all ones
 ([`url_ping.rs:63`](fuzz_targets/url_ping.rs#L63 "assert_eq!(sum(")).
+
+`shell_handed` mounts the terminal's
+[`handed::parse`](../src/term/handed/parse.rs#L42 "pub fn parse"), with the terminal's sizes
+mounted beside it ([`term.rs`](fuzz_targets/shell_handed/term.rs#L19 "dimensions.rs")), and
+[`decode_str`](../src/term/identity/wire.rs#L30 "pub fn decode_str"). A handed line holds no
+byte below a space and no delete
+([`shell_handed.rs:46`](fuzz_targets/shell_handed.rs#L46 "assert!(l.iter().all")), and a policy
+string is the payload the reply's own header names
+([`shell_handed.rs:63`](fuzz_targets/shell_handed.rs#L63 "assert_eq!(s, &rx")).
 
 ## Limits
 

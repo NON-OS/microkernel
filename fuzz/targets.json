@@ -649,6 +649,10 @@
       "target": "url_ping"
     },
     {
+      "crate": "userland/capsule_terminal",
+      "target": "shell_handed"
+    },
+    {
       "crate": "userland/nonos_eventlog",
       "target": "log_read"
     },
