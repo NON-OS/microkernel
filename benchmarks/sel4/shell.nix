@@ -1,12 +1,18 @@
 # The shell the seL4 build runs in: what sel4bench needs on the build
 # machine, from the nixpkgs the repository's flake.lock pins, so this shell
 # moves only when the tree's own pin does and the top-level flake gains
-# nothing. builtins.getFlake reads the local tree, which nix-shell allows.
+# nothing. Only flake.lock is read: nixpkgs is fetched by the revision and
+# hash it records, never by copying the checkout, which holds build output.
 #
 #   nix-shell benchmarks/sel4/shell.nix --run 'python3 benchmarks/sel4/run.py --pins PINS'
 let
-  flake = builtins.getFlake (toString ../..);
-  pkgs = import flake.inputs.nixpkgs { system = builtins.currentSystem; };
+  lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+  locked = lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked;
+  nixpkgs = builtins.fetchTarball {
+    url = "https://github.com/${locked.owner}/${locked.repo}/archive/${locked.rev}.tar.gz";
+    sha256 = locked.narHash;
+  };
+  pkgs = import nixpkgs { system = builtins.currentSystem; };
 in
 pkgs.mkShell {
   packages = [
