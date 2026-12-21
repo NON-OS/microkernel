@@ -7,8 +7,11 @@ and make native NONOS programs over the NONOS C library
 str, runtime_events and the systhreads library built for NONOS, and
 `ocamlrun`, the bytecode interpreter, a NONOS program of its own. The
 OCaml source is compiled as released, with no patch. Nothing here runs
-under the Linux personality. It builds for x86_64 and aarch64. This page
-is for someone building OCaml for NONOS or checking what was built and run.
+under the Linux personality. It builds for x86_64 and aarch64.
+`native.sh` lays out the toolchain that runs on NONOS itself, the bytecode
+compiler and toplevel under `ocamlrun` ([`native.md`](native.md)). This
+page is for someone building OCaml for NONOS or checking what was built
+and run.
 
 ## Building
 
