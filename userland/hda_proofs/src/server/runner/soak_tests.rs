@@ -22,6 +22,7 @@
 use nonos_libc::logged;
 
 use super::refill::{refill, Refill};
+use super::refill_log::MINUTE_BYTES;
 use super::serving::{at, playing};
 use super::soak::{due, holds, SOAK_MINUTES};
 use crate::audio::PcmQueue;
@@ -45,7 +46,11 @@ fn a_fed_stream_ends_on_its_sixty_fifth_minute_with_no_underrun() {
     let p = playing();
     let (mut q, mut rf, from) = (PcmQueue::new(), Refill::new(true), logged().len());
     let mut k: u32 = 0;
+    // The hour fits in this many periods; a stream still short of it
+    // after them has stopped counting minutes, and the proof fails.
+    let periods = SOAK_MINUTES * MINUTE_BYTES / PERIOD_BYTES + 1;
     while !due(true, rf.minutes) {
+        assert!(u64::from(k) < periods, "no hour after {k} periods: {} min", rf.minutes);
         assert!(holds(true, rf.minutes), "a stop before the hour is held");
         q.push(&vec![1; PERIOD]);
         k += 1;
