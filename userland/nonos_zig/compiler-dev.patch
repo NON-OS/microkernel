@@ -1,0 +1,14 @@
+--- a/src/dev.zig
++++ b/src/dev.zig
+@@ -248,6 +248,11 @@
+                 else => Env.sema.supports(feature),
+             },
+             .@"x86_64-linux" => switch (feature) {
++                .version_command,
++                .env_command,
++                .help_command,
++                .fmt_command,
++                .zen_command,
+                 .stdio_listen,
+                 .incremental,
+                 .legalize,
