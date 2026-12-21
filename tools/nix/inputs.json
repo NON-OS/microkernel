@@ -12726,7 +12726,9 @@
   "signed": []
  },
  "userland/nym_topology_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nym_topology_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_net_nym/src/directory_sync/api/base58.rs",

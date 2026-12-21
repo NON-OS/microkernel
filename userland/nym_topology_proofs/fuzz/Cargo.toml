@@ -1,0 +1,21 @@
+[package]
+name = "nym_topology_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nym_topology_proofs = { path = ".." }
+
+[[bin]]
+name = "nym_directory"
+path = "fuzz_targets/nym_directory.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
