@@ -19,13 +19,16 @@
 //! click, then the activity bar, the explorer rows (left click opens, right
 //! click brings up the menu), the tab strip, and finally the active document.
 
-use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, KEY_ENTER, MOD_CTRL, MOD_SHIFT};
+use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, KEY_ENTER, MOD_CTRL};
 use nonos_libc::mk_getpid;
 
 use super::app::Editor;
 use super::event::on_event;
 use super::shell::pane_rect;
 use super::state::PromptOp;
+
+#[path = "event_shell_keys.rs"]
+mod shell_keys;
 
 impl Editor {
     pub(super) fn handle_editor_event(&mut self, event: InputEvent) -> EventOutcome {
@@ -66,55 +69,8 @@ impl Editor {
             return self.finish_open_prompt();
         }
 
-        // Shell-level shortcuts, taken before the document sees them because
-        // what they move belongs to the shell rather than to the text.
-        if event.is_key_down() && event.flags & MOD_CTRL != 0 {
-            // Ctrl+K is a chord prefix, as it is everywhere else: it commits to
-            // nothing on its own and the next key decides. Anything other than
-            // the keys it leads to clears it and is handled normally, so a
-            // mistyped chord costs a keystroke rather than an edit.
-            if self.chord_ctrl_k {
-                self.chord_ctrl_k = false;
-                if matches!(event.code, 0x54 | 0x74) {
-                    super::theme::cycle();
-                    return EventOutcome::Repaint;
-                }
-            } else if event.flags & MOD_SHIFT == 0 && matches!(event.code, 0x4B | 0x6B) {
-                self.chord_ctrl_k = true;
-                return EventOutcome::Repaint;
-            }
-
-            // Ctrl+B shows and hides the file tree. It is the shortcut people
-            // reach for without looking, and the panel it moves lives on the
-            // shell, while the document engine below only knows about text.
-            if event.flags & MOD_SHIFT == 0 && matches!(event.code, 0x42 | 0x62) {
-                self.sidebar_open = !self.sidebar_open;
-                return EventOutcome::Repaint;
-            }
-
-            // Ctrl+P finds a file by part of its name. It is caught here
-            // because resolving what was typed needs the file tree, which
-            // belongs to the shell; the document engine only knows its own
-            // text. Opening the prompt is all that happens now, and the Enter
-            // that finishes it is intercepted below for the same reason.
-            if event.flags & MOD_SHIFT == 0 && matches!(event.code, 0x50 | 0x70) {
-                return super::path_prompt::start(self.doc(), PromptOp::Quick);
-            }
-
-            // Ctrl+N opens an empty document and Ctrl+W closes the one in
-            // front. Both act on the tab strip, which is the shell's, not the
-            // document's. Ctrl+W is deliberately not bound with Shift, so it
-            // cannot be reached by a slip while selecting.
-            if event.flags & MOD_SHIFT == 0 && matches!(event.code, 0x4E | 0x6E) {
-                self.new_tab();
-                return EventOutcome::Repaint;
-            }
-            if event.flags & MOD_SHIFT == 0 && matches!(event.code, 0x57 | 0x77) {
-                let at = self.active;
-                self.request_close(at);
-                return EventOutcome::Repaint;
-            }
-            self.close_armed = None;
+        if let Some(out) = self.shell_ctrl(&event) {
+            return out;
         }
 
         if event.kind == InputKind::Wheel {
