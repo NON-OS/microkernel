@@ -28,8 +28,14 @@ mod inquiry_tests;
 mod lun_tests;
 #[path = "medium_tests.rs"]
 mod medium_tests;
+#[path = "msc_cbw_tests.rs"]
+mod msc_cbw_tests;
+#[path = "msc_csw_tests.rs"]
+mod msc_csw_tests;
 #[path = "msc_tests.rs"]
-mod msc_tests;
+pub(crate) mod msc_tests;
+#[path = "msc_wire_tests.rs"]
+mod msc_wire_tests;
 #[path = "reask_empty_tests.rs"]
 mod reask_empty_tests;
 #[path = "reask_tests.rs"]
@@ -54,11 +60,15 @@ mod sense_lost_tests;
 mod serial_tests;
 #[path = "slot_call_tests.rs"]
 mod slot_call_tests;
+#[path = "span_command_tests.rs"]
+mod span_command_tests;
+#[path = "span_disk_tests.rs"]
+mod span_disk_tests;
 #[path = "span_tests.rs"]
 mod span_tests;
-#[path = "transport_tests.rs"]
-mod transport_tests;
 #[path = "step_window_tests.rs"]
 mod step_window_tests;
+#[path = "transport_tests.rs"]
+mod transport_tests;
 #[path = "window_tests.rs"]
 mod window_tests;
