@@ -8,7 +8,7 @@ capsule_net_nym by [nym_topology_proofs](../README.md) ([`Cargo.toml:12`](Cargo.
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nym_directory`](fuzz_targets/nym_directory.rs#L75 "assert") | None panics. Each object split out is a braced piece of the answer, no more than asked; an admitted node has no special-purpose address (RFC 6890, written apart from the capsule's own test), ports in range and a layer fitting its role; a filter that refuses every exit admits none. | nightly ([list](../../../fuzz/targets.json)) |
+| [`nym_directory`](fuzz_targets/nym_directory.rs#L77 "assert") | None panics. Each object split out is a braced piece of the answer, no more than asked; an admitted node has no special-purpose address (RFC 6890, written apart from the capsule's own test), ports in range and a layer fitting its role; a filter that refuses every exit admits none; the HTTP reader gives a body shorter than its answer. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

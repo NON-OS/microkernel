@@ -18,7 +18,8 @@
 //! capsule by nym_topology_proofs. None of its readers panics. Every object
 //! it splits out is a braced piece of the text, no more of them than asked;
 //! every node it admits has a public address, ports in range and a layer
-//! fitting its role; and an exit filter that refuses all admits no exit.
+//! fitting its role; an exit filter that refuses all admits no exit; and
+//! the HTTP reader gives a body no longer than the answer it came in.
 
 #![no_main]
 
@@ -27,6 +28,7 @@ use nym_topology_proofs::directory_sync::api::node::parse_node;
 use nym_topology_proofs::directory_sync::api::{node_objects, objects};
 use nym_topology_proofs::directory_sync::described::parse_described;
 use nym_topology_proofs::directory_sync::exit_address::parse_address;
+use nym_topology_proofs::directory_sync::http::parse::body;
 use nym_topology_proofs::json::{find_key, read_bytes, read_string, read_u64};
 use nym_topology_proofs::topology::Role;
 
@@ -93,6 +95,9 @@ fuzz_target!(|data: &[u8]| {
     assert!(parse_described(data, |_| false).is_empty(), "an exit past a filter of none");
     let _ = parse_described(data, |_| true);
     let _ = parse_address(data);
+    if let Ok(b) = body(data) {
+        assert!(!b.is_empty() && b.len() < data.len(), "a body longer than its answer");
+    }
     if let Some(at) = find_key(data, "ip_addresses") {
         assert!(at <= data.len(), "a key found past the text");
     }

@@ -19,6 +19,8 @@ mod base58_tests;
 #[cfg(test)]
 mod draw_tests;
 #[cfg(test)]
+mod http_tests;
+#[cfg(test)]
 mod node_admit_tests;
 #[cfg(test)]
 mod refresh_tests;

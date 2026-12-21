@@ -8,6 +8,13 @@ pub mod api;
 pub mod described;
 #[path = "../../../capsule_net_nym/src/directory_sync/exit_address.rs"]
 pub mod exit_address;
+/// The reader of the directory's HTTP answer, as the capsule ships it.
+#[path = "../../../capsule_net_nym/src/directory_sync/http"]
+pub mod http {
+    pub mod chunked;
+    pub mod number;
+    pub mod parse;
+}
 pub mod https;
 pub mod live;
 #[path = "../../../capsule_net_nym/src/directory_sync/requesters.rs"]
