@@ -33,17 +33,17 @@ OUT/toolchain/sizes.txt              the bytes of each
 
 ## Size
 
-From a build of the pinned release for x86_64 on the build machine, in
-bytes:
+From builds of the pinned release on the build machine, in bytes:
 
-| Part | Bytes |
-|---|---|
-| `bin/erl`, stripped | 4 468 512 |
-| `lib` | 2 463 622 |
-| total | 6 939 499 |
+| Part | x86_64 | aarch64 |
+|---|---|---|
+| `bin/erl`, stripped | 4 468 512 | 4 215 192 |
+| `lib` | 2 463 622 | 2 463 622 |
+| total | 6 939 499 | 6 686 179 |
 
-266 files and no symbolic link; the longest path below the layout is
-`lib/compiler/ebin/beam_ssa_destructive_update.beam`, 50 bytes.
+266 files on either machine and no symbolic link; the longest path below
+the layout is `lib/compiler/ebin/beam_ssa_destructive_update.beam`, 50
+bytes. The beam files are the same bytes for both machines.
 
 ## Using it on NONOS
 
