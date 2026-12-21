@@ -53,9 +53,9 @@ def static_names(text):
 
 
 # A failing nix build ends in its own generic lines; the cause is a line the
-# check printed: an ::error:: annotation, a FAIL, an unreachable function or
-# a line of a diff of generated output.
-CAUSE = re.compile(r"::error::|\bFAIL\b|nothing calls|^[\w-]+> [-+] ")
+# check printed: an ::error:: annotation, a FAIL, a new entry a ratchet
+# refuses, an unreachable function or a line of a diff of generated output.
+CAUSE = re.compile(r"::error::|\bFAIL\b|: new |nothing calls|^[\w-]+> [-+] ")
 
 
 def causes(out, n=4):

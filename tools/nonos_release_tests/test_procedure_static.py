@@ -53,6 +53,12 @@ error: Cannot build '/nix/store/x-static-tree.drv'.
 
 
 class StaticChecks(unittest.TestCase):
+    def test_a_new_entry_a_ratchet_refuses_is_the_cause(self):
+        out = ("static-hygiene> stubs: 349 sites, 0 closed since the baseline, 0 new\n"
+               "static-hygiene> stubs: new admission of unsupported work at a/error.rs:28\n"
+               "error: Cannot build '/nix/store/x-static-hygiene.drv'.\n")
+        self.assertEqual(checks_tree.causes(out), ["static-hygiene> stubs: new admission of unsupported work at a/error.rs:28"])
+
     def test_a_failure_reports_the_cause_not_the_nix_tail(self):
         self.assertEqual(checks_tree.causes(NIX_FAIL), [
             "static-tree> ::error::tools/nonos_rustc: its suite fails",
