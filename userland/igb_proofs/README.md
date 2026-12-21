@@ -46,7 +46,7 @@ The fuzz targets `igb_rx`, `igb_rx_model`, `igb_rx_reply` and
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/igb_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 84 tests passed, 0 failed.
+Run on 2026-12-21: 85 tests passed, 0 failed.
 
 ## Limits
 

@@ -56,6 +56,7 @@ mod sequence_tests;
 mod start_8125_tests;
 mod start_tests;
 mod suspend_tests;
+mod tx_bound_tests;
 mod tx_handler_tests;
 mod tx_hang_fail_tests;
 mod tx_hang_mac_tests;

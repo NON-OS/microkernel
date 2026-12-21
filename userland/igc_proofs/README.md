@@ -47,7 +47,7 @@ The fuzz targets `igc_rx`, `igc_rx_model`, `igc_rx_reply` and
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/igc_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 89 tests passed, 0 failed. The
+Run on 2026-12-21: 92 tests passed, 0 failed. The
 [igc page](../../docs/drivers/ethernet/intel-igc.md) still gives 58.
 
 ## Limits

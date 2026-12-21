@@ -50,7 +50,7 @@ The four fuzz targets (`e1000e_rx`, `e1000e_rx_model`, `e1000e_rx_reply`,
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/e1000e_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 82 tests passed, 0 failed. The
+Run on 2026-12-21: 85 tests passed, 0 failed. The
 [driver page](../../docs/drivers/ethernet/intel-e1000e.md) records 80 on
 27 October 2026; tests were added since.
 

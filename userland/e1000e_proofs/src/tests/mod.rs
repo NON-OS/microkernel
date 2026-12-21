@@ -54,6 +54,7 @@ mod serve;
 mod suspend_tests;
 mod swflag_tests;
 mod teardown_flush_tests;
+mod tx_bound_tests;
 mod tx_handler_tests;
 mod tx_hang_fail_tests;
 mod tx_hang_mac_tests;
