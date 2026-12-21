@@ -70,7 +70,7 @@ The driver holds no Debug capability and writes nothing to the [serial console](
 
 ## How it was verified
 
-- `userland/usb_msc_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the descriptor walk, the BOT and SCSI codecs, the sector spans and the transport against a scripted device behind `driver.xhci0`. Its flake check fails on this commit: clippy, run with warnings as errors, rejects `State::new` without a `Default` ([`userland/capsule_driver_usb_msc/src/state/types.rs:49`](../../../userland/capsule_driver_usb_msc/src/state/types.rs#L49 "default"), `State::new`). The check recorded no test count.
+- `userland/usb_msc_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the descriptor walk, the BOT and SCSI codecs, the sector spans and the transport against a scripted device behind `driver.xhci0`. Its 136 tests and its clippy step, run with warnings as errors, passed on 2026-12-21.
 - The boot matrix, `make nonos-mk-boot-matrix`, has two cells with the NONOS store on a USB stick on a `qemu-xhci` controller, one of 512-byte and one of 4096-byte blocks ([`scripts/bootmatrix/cells.py:44-45`](../../../scripts/bootmatrix/cells.py#L44-L45 "usb_block"), `usb_block`; [`scripts/bootmatrix/usb.py:19-26`](../../../scripts/bootmatrix/usb.py#L19-L26 "usb_stick"), `usb_stick`). No run of the matrix is reported for this commit.
 - `tools/nonos_qemu` plugs the sealed stick into the xHCI controller as a `usb-storage` device ([`tools/nonos_qemu/machine.py:119-127`](../../../tools/nonos_qemu/machine.py#L119-L127 "usb_stick"), `usb_stick`). From a checkout with a sealed image:
 

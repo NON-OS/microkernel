@@ -50,9 +50,9 @@ firmware pin number into the place its level is read.
 with two words, whether a line is mapped and whether it is asserted now
 (`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:17-52`).
 Without a mapped layout, I2C-HID reads the pad on a timer. At this commit
-`pinctrl_proofs` passes 8 tests over the controller ids, pin resolution on a
-synthetic layout and the register arithmetic, `acpi_aml_proofs` 82 and
-`i2c_pci_proofs` 35. [I2C-HID
+On 2026-12-21 `pinctrl_proofs` passed 8 tests over the controller ids, pin resolution on a
+synthetic layout and the register arithmetic, `acpi_aml_proofs` 104 and
+`i2c_pci_proofs` 55. [I2C-HID
 touchpads](input/i2c-hid.md) covers the touchpad.
 
 ## What is not supported

@@ -4,7 +4,7 @@ The benchmark code, the security checks, and the boot tests that have no scripts
 
 ## Benchmarks
 
-The benchmark code lives outside `tools/`, in the `nonos_bench_core` crate under `nonos-bench`, which the kernel and the Terminal `bench` command share (`nonos_bench_core`, [`nonos-bench/Cargo.toml:10-17`](../../nonos-bench/Cargo.toml#L10-L17 "nonos_bench_core")). It reports a run as percentiles and a maximum in cycles, never a mean, with the cost of the counter itself subtracted (`Summary`, [`nonos-bench/src/summary.rs:30-52`](../../nonos-bench/src/summary.rs#L30-L52 "Summary")). Its proof crate, `userland/bench_core_proofs`, passed its 12 tests at this commit.
+The benchmark code lives outside `tools/`, in the `nonos_bench_core` crate under `nonos-bench`, which the kernel and the Terminal `bench` command share (`nonos_bench_core`, [`nonos-bench/Cargo.toml:10-17`](../../nonos-bench/Cargo.toml#L10-L17 "nonos_bench_core")). It reports a run as percentiles and a maximum in cycles, never a mean, with the cost of the counter itself subtracted (`Summary`, [`nonos-bench/src/summary.rs:30-52`](../../nonos-bench/src/summary.rs#L30-L52 "Summary")). Its proof crate, `userland/bench_core_proofs`, passed its 12 tests on 2026-12-21.
 
 | what | what it does | run by |
 |---|---|---|

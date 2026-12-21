@@ -12,7 +12,7 @@ with the system calls that source makes answered by a shim.
 [capsule](../overview/glossary-boot-root-record.md#capsule) source
 (`userland/ps2_input_proofs/src/lib.rs:32-40`) and replaces `nonos_libc` with a
 shim that models the controller ([`userland/ps2_input_proofs/Cargo.toml:22`](../../userland/ps2_input_proofs/Cargo.toml#L22 "nonos_libc")).
-Its 38 tests pass at this commit.
+Its 66 tests passed on the host on 2026-12-21.
 
 There are 260 crates under `userland/*_proofs` (2026-12-19), counted as `proof_crates`
 ([`verification/evidence/EVIDENCE.json:7437`](../../verification/evidence/EVIDENCE.json#L7437 "proof_crates")). The flake runs each one the same

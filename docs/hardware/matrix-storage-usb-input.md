@@ -12,14 +12,14 @@ Part of [Hardware support matrix](MATRIX.md).
 | Storage | Intel SD card and SDIO hosts, 14 ids such as 8086:31ca, 5aca | none | Not supported: no SD card driver in the image; these are never taken for the internal disk | none | 0.9.2 |
 | Storage | Intel VMD, 13 ids such as 8086:9a0b, 467f, a77f | kernel, then `capsule_driver_nvme` for the drives behind it | Partial: the kernel brings each VMD domain up and lists the drives behind it, but 8086:28c1 is left out, and the bring-up has never run on a machine with a VMD ([Intel VMD](../drivers/storage/vmd.md)) | proof crate `kernel_proofs` (388), against a simulated bus | 0.9.2 |
 | Storage | Realtek PCIe card reader 10ec:5227, 10ec:522a | `capsule_driver_rtsx` | Not supported: not in the image | proof crate `rtsx_proofs` (94, 2026-12-14) | 0.9.2 |
-| Storage | USB mass storage, class 08 subclass 06, bulk-only | `capsule_driver_usb_msc` | Works | proof crate `usb_msc_proofs`: the check fails at this commit on a clippy lint; QEMU `usb-storage` on `qemu-xhci`, booted from by the boot smoke of CI and by two `nonos-mk-boot-matrix` cells | 0.9.2 |
+| Storage | USB mass storage, class 08 subclass 06, bulk-only | `capsule_driver_usb_msc` | Works | proof crate `usb_msc_proofs` (136, 2026-12-21); QEMU `usb-storage` on `qemu-xhci`, booted from by the boot smoke of CI and by two `nonos-mk-boot-matrix` cells | 0.9.2 |
 | Storage | virtio-blk 1af4:1001, 1af4:1042 | `capsule_driver_virtio_blk` | Works | proof crate `virtio_blk_proofs` (13); QEMU | 0.9.2 |
 
 ## USB
 
 | Class | Chip and id | Driver capsule | State | How verified | Release |
 |---|---|---|---|---|---|
-| USB | xHCI host controller, class 0c/03 prog-if 30 | `capsule_driver_xhci` | Works | proof crate `xhci_proofs`: the check fails at this commit on clippy lints; QEMU `qemu-xhci` | 0.9.2 |
+| USB | xHCI host controller, class 0c/03 prog-if 30 | `capsule_driver_xhci` | Works | proof crate `xhci_proofs` (298, 2026-12-21); QEMU `qemu-xhci` | 0.9.2 |
 | USB | EHCI, OHCI and UHCI host controllers, class 0c/03 prog-if 20, 10 and 00 | `capsule_driver_ehci`, `capsule_driver_ohci`, `capsule_driver_uhci` | Partial: in the Standard image ([`Cargo.toml:1293-1295`](../../Cargo.toml#L1293-L1295 "nonos-capsule-driver-uhci")), EHCI handing full- and low-speed devices to its companions ([USB](../drivers/usb/README.md)); no boot on a controller recorded | proof crates `ehci_proofs`, `ohci_proofs`, `uhci_proofs` | 0.9.3 |
 | USB | Hubs, class 09 | `capsule_driver_usb_hub` over `nonos_usb_hub` | Partial: in the Standard image, hubs on every host through ops 0x20 to 0x22 (xHCI; EHCI with split transactions through the TT; UHCI and OHCI behind full-speed hubs), each child a virtual port every class driver claims ([USB hubs](../drivers/usb/hubs.md)) | proof crates `usb_hub_proofs` (24), hub lanes in `uhci_proofs`, `ohci_proofs`, `ehci_proofs`; not booted | 0.9.3 |
 

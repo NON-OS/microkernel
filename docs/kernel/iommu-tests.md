@@ -9,10 +9,10 @@ compiles the DMAR scope parser (`userland/kernel_proofs/src/dmar_scope/mod.rs`),
 the IVRS walk (`userland/kernel_proofs/src/firmware_iommu/mod.rs`), the
 confinement posture (`userland/kernel_proofs/src/confine_posture/mod.rs`) and
 several VT-d and AMD-Vi register, table and remapping encoders from the kernel
-sources. It passed, 493 tests, on the host at this commit. `userland/mechanism_proofs` holds
+sources. The whole crate passed, 3535 tests, on the host on 2026-12-21. `userland/mechanism_proofs` holds
 the VT-d page table entry and context entry encodings
-(`userland/mechanism_proofs/src/iommu/mod.rs`); it passed, 56 tests, in the same
-run.
+(`userland/mechanism_proofs/src/iommu/mod.rs`); it passed 79 tests, with 1 ignored,
+on 2026-12-21.
 
 ## See also
 
