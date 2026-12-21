@@ -53,6 +53,12 @@ fetched once into `NONOS_SRC_CACHE` and held to its sha256. Output:
 Nix build is `tools/nix/r-test.nix`; the make rule is in
 `userland/capsule_r_test/Capsule.mk`.
 
+Installed, R is `OUT/bin/R`, already stripped, 13 134 208 bytes on x86_64,
+and the R_HOME a program reads: 485 files of `library`, `etc` and `share`,
+21 117 948 bytes, leaving out the `html`, `doc`, `demo`, `po` and
+`translations` directories, as the pack does (`tools/nonos_r/pack.py`). The
+longest path, 67 bytes, is `library/grDevices/fonts/Montserrat/static/Montserrat-BoldItalic.ttf`.
+
 ## The suite
 
 [`suite/cases.txt`](suite/cases.txt) holds every test file of the sets of
