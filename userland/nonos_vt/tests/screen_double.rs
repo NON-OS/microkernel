@@ -66,3 +66,15 @@ fn a_doubled_line_keeps_its_size_as_the_screen_scrolls() {
     assert_eq!(t.visible_line(1).size, LineSize::Wide);
     assert_eq!(t.visible_line(2).size, LineSize::Single);
 }
+
+#[test]
+fn a_point_on_a_doubled_line_names_the_character_under_it() {
+    let (adv, cols) = (8, 10);
+    assert_eq!(LineSize::Single.column_at(17, adv, cols), 2);
+    for size in [LineSize::Wide, LineSize::TallTop, LineSize::TallBottom] {
+        assert_eq!(size.column_at(0, adv, cols), 0, "{size:?}");
+        assert_eq!(size.column_at(15, adv, cols), 0, "{size:?}: the second half of a pair");
+        assert_eq!(size.column_at(16, adv, cols), 1, "{size:?}");
+        assert_eq!(size.column_at(900, adv, cols), 4, "{size:?}: past the half it holds");
+    }
+}
