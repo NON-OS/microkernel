@@ -4,7 +4,7 @@ One Realtek PCI Ethernet driver [capsule](../../overview/glossary-boot-root-reco
 
 ## Identity
 
-The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a device id in `RTL8169_DEVICE_IDS` ([`userland/capsule_driver_rtl8169/src/discover/support.rs:19-28`](../../../userland/capsule_driver_rtl8169/src/discover/support.rs#L19-L28 "RTL8169_DEVICE_IDS"), `is_supported`). The ids and what the Linux r8169 driver names them ([`userland/capsule_driver_rtl8169/src/constants/pci.rs:30-31`](../../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L30-L31 "RTL8169_DEVICE_IDS"), `RTL8169_DEVICE_IDS`):
+The driver takes vendor 0x10EC, PCI class network, subclass Ethernet, with a device id in `RTL8169_DEVICE_IDS` ([`userland/capsule_driver_rtl8169/src/discover/support.rs:19-28`](../../../userland/capsule_driver_rtl8169/src/discover/support.rs#L19-L28 "RTL8169_DEVICE_IDS"), `is_supported`). The ids and what the Linux r8169 driver names them ([`userland/capsule_driver_rtl8169/src/constants/pci.rs:33-34`](../../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L33-L34 "RTL8169_DEVICE_IDS"), `RTL8169_DEVICE_IDS`):
 
 | Device id | Chip |
 |---|---|
@@ -22,7 +22,7 @@ Left out on purpose: 8126 (RTL8126A, 5 GbE) and 8127 (RTL8127A, 10 GbE), whose s
 The PCI id does not settle the chip. Before writing anything, `identify` reads the XID from TxConfig and looks it up in a copy of the Linux chip table ([`userland/capsule_driver_rtl8169/src/chip/detect.rs:36-55`](../../../userland/capsule_driver_rtl8169/src/chip/detect.rs#L36-L55 "identify"), `identify`). Then:
 
 - A chip of version 70 or later, the RTL8126A and RTL8127A families, is refused ([`userland/capsule_driver_rtl8169/src/chip/detect.rs:59-63`](../../../userland/capsule_driver_rtl8169/src/chip/detect.rs#L59-L63 "Unsupported"), `ChipError::Unsupported`).
-- An RTL8125 whose register window is too small for its queue register is refused ([`userland/capsule_driver_rtl8169/src/chip/detect.rs:62-64`](../../../userland/capsule_driver_rtl8169/src/chip/detect.rs#L62-L64 "BarTooSmall"), `BarTooSmall`).
+- An RTL8125 whose register window is too small for its queue register is refused ([`userland/capsule_driver_rtl8169/src/chip/detect.rs:65-67`](../../../userland/capsule_driver_rtl8169/src/chip/detect.rs#L65-L67 "BarTooSmall"), `BarTooSmall`).
 - The start sequence follows the family: RTL8169, RTL8125, or RTL8168 with the extra RTL8168G steps ([`userland/capsule_driver_rtl8169/src/hw/start.rs:40-58`](../../../userland/capsule_driver_rtl8169/src/hw/start.rs#L40-L58 "start_8125"), `start_8125`).
 - The RTL8125 moved its interrupt and transmit-poll registers; the driver uses the moved ones ([`userland/capsule_driver_rtl8169/src/regmap/layout.rs:24-29`](../../../userland/capsule_driver_rtl8169/src/regmap/layout.rs#L24-L29 "REG_TX_POLL_8125"), `REG_TX_POLL_8125`).
 

@@ -44,7 +44,7 @@ cargo test --manifest-path userland/ufs_proofs/Cargo.toml
 Run here on 2026-12-14 with `--offline` and a scratch `CARGO_TARGET_DIR`: 44 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
-The `ufs_volume` fuzz target is registered in [`fuzz/targets.json:309`](../../fuzz/targets.json#L309 "ufs_proofs") and runs with `cargo fuzz run ufs_volume` from `userland/ufs_proofs/fuzz` (not run here).
+The `ufs_volume` fuzz target is registered in [`fuzz/targets.json:354`](../../fuzz/targets.json#L354 "ufs_proofs") and runs with `cargo fuzz run ufs_volume` from `userland/ufs_proofs/fuzz` (not run here).
 
 ## Limits
 
