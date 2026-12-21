@@ -30,5 +30,8 @@ mod keys;
 #[path = "tests/moves.rs"]
 mod moves_tests;
 #[cfg(test)]
+#[path = "tests/removal.rs"]
+mod removal_tests;
+#[cfg(test)]
 #[path = "tests/confirm.rs"]
 mod tests;

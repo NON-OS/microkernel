@@ -15,20 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The two job calls the confirm screen makes, counted. A new plan is a
-//! good one; a start fails when the test says it does.
+//! good one; a start fails when the test says it does, and names the
+//! screen that follows as the installer does: Done after a removal, which
+//! runs at once, Writing otherwise.
 
-use super::state::State;
+use super::state::{Screen, State};
 
 pub fn replan(state: &mut State) {
     state.replans += 1;
     state.prepared = Some(Ok(()));
 }
 
-pub fn start(state: &mut State) -> Result<(), String> {
+pub fn start(state: &mut State) -> Result<Screen, String> {
     state.starts += 1;
     state.prepared = None;
+    let next = if state.removing() { Screen::Done } else { Screen::Writing };
     match state.start_refusal.take() {
         Some(why) => Err(why),
-        None => Ok(()),
+        None => Ok(next),
     }
 }

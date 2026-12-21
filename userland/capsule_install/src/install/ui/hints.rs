@@ -32,17 +32,18 @@ pub fn hints(state: &State) -> (&'static str, &'static str) {
         Screen::Welcome => (leave, "Enter see the proofs"),
         Screen::Proofs if state.image.is_some() => ("Esc back", "Enter choose a disk"),
         Screen::Proofs => ("Esc back", ""),
+        Screen::Disks if state.offers_removal() => {
+            ("Esc back", "R look again   X remove   ↑↓ select   Enter continue")
+        }
         Screen::Disks if state.disks.iter().any(|d| d.device.is_some()) => {
             ("Esc back", "R look again   ↑↓ select   Enter continue")
         }
         Screen::Disks => ("Esc back", "R look again"),
-        Screen::Confirm if state.offers_update() && matches!(state.prepared, Some(Ok(_))) => {
+        Screen::Confirm if state.offers_update() && state.ready() => {
             ("Esc back", "↑↓ choose   type the word, then Enter")
         }
         Screen::Confirm if state.offers_update() => ("Esc back", "↑↓ choose"),
-        Screen::Confirm if matches!(state.prepared, Some(Ok(_))) => {
-            ("Esc back", "type the word, then Enter")
-        }
+        Screen::Confirm if state.ready() => ("Esc back", "type the word, then Enter"),
         Screen::Confirm => ("Esc back", ""),
         Screen::Writing if stoppable(state) && state.updating() => {
             ("Esc stop, your data stays as it is", "do not power off")

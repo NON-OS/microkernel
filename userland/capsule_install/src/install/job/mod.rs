@@ -22,11 +22,13 @@ mod finish;
 mod plan;
 mod plan_keep;
 mod prepare;
+mod removal;
 mod start;
 mod tick;
 mod work;
 
 pub use prepare::{prepare, replan};
+pub use removal::prepare_removal;
 pub use start::start;
 pub use tick::tick;
 pub use work::{Job, Phase};

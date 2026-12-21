@@ -50,11 +50,13 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     let [_, ask_at, field_at, _] = confirm_stack(m, rows);
     // With no plan yet there is no card, and the line takes its place.
     let y = b.y + if rows == 0 { plan_at } else { ask_at };
-    if !matches!(state.prepared, Some(Ok(_))) {
+    if !state.ready() {
         text::line(fb, b.x, y, "Press Esc to choose another disk.", theme::MUTED, m.body_px);
         return;
     }
-    let ask = if state.updating() {
+    let ask = if state.removing() {
+        "Type the word below, then press Enter to remove NØNOS from this disk."
+    } else if state.updating() {
         "Type the word below, then press Enter to update NØNOS and keep your data."
     } else {
         "Type the word below, then press Enter to erase it and install."

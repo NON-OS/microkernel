@@ -24,7 +24,7 @@ use super::cancel::{cancel, stoppable};
 use super::confirm::on_confirm_key;
 use super::owner::on_owner_key;
 use super::start::on_start_key;
-use crate::install::job::prepare;
+use crate::install::job::{prepare, prepare_removal};
 use crate::install::state::{Screen, State};
 use crate::install::survey::look;
 use nonos_app_skeleton::{
@@ -34,6 +34,9 @@ use nonos_app_skeleton::{
 /* R on the disks screen looks at the disks again. */
 const KEY_LOOK_AGAIN: u32 = b'r' as u32;
 const KEY_LOOK_AGAIN_CAPS: u32 = b'R' as u32;
+/* X on a disk that holds NØNOS asks to remove it. */
+const KEY_REMOVE: u32 = b'x' as u32;
+const KEY_REMOVE_CAPS: u32 = b'X' as u32;
 
 pub fn on_event(state: &mut State, e: InputEvent) -> EventOutcome {
     if e.kind != InputKind::KeyDown {
@@ -58,6 +61,12 @@ pub fn on_event(state: &mut State, e: InputEvent) -> EventOutcome {
             KEY_ENTER if state.selected_disk().is_some_and(|d| d.device.is_some()) => {
                 state.typed.clear();
                 prepare(state);
+                state.screen = Screen::Confirm;
+                EventOutcome::Repaint
+            }
+            KEY_REMOVE | KEY_REMOVE_CAPS if state.offers_removal() => {
+                state.typed.clear();
+                prepare_removal(state);
                 state.screen = Screen::Confirm;
                 EventOutcome::Repaint
             }

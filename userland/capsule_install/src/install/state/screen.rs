@@ -58,6 +58,15 @@ impl Screen {
         }
     }
 
+    /// The title when NØNOS is removed rather than installed.
+    pub fn removal_title(self) -> &'static str {
+        match self {
+            Screen::Confirm => "Remove NØNOS from this disk",
+            Screen::Done => "Removed",
+            s => s.title(),
+        }
+    }
+
     /// One-based step for the header, of five that a person acts in.
     pub fn step(self) -> u8 {
         match self {
