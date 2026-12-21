@@ -23,7 +23,10 @@
 //! (`stop_device` in the family's CSR layout: the bus-master stop, its
 //! status, the software reset), and only right
 //! before the firmware is booted: after the part was judged runnable and its
-//! regions mapped, and again before each restart.
+//! regions mapped, and again before each restart. The register window is
+//! decoded first, Memory Space on with Bus Master still off: a sleep can
+//! leave the command word cleared, and a stop read from a window that does
+//! not decode reads all ones and never sees the device stop.
 
 use super::super::csr::CsrLayout;
 use super::super::region::Clock;
@@ -50,17 +53,21 @@ impl MasterError {
     }
 }
 
-/// Stop the device and see it stopped, then `enable` Bus Master.
+/// Decode the window, stop the device and see it stopped, then Bus Master
+/// on. `command(master)` writes the command word, Memory Space always.
 pub fn master_on<M: Mmio, C: Clock>(
     m: &M,
     c: &mut C,
     csr: CsrLayout,
-    enable: impl FnOnce() -> bool,
+    mut command: impl FnMut(bool) -> bool,
 ) -> Result<(), Failure> {
+    if !command(false) {
+        return Err(Failure::Master(MasterError::Refused));
+    }
     if !stop_device(m, c, csr) {
         return Err(Failure::Master(MasterError::NotStopped));
     }
-    if !enable() {
+    if !command(true) {
         return Err(Failure::Master(MasterError::Refused));
     }
     Ok(())

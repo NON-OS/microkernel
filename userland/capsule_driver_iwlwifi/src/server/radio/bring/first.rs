@@ -68,7 +68,7 @@ pub fn bring_up(d: &Driver, ids: &mut Seen) -> Result<Up, Failure> {
     let (hw_rev, rf_id, discrete) = (ids.hw_rev, ids.rf_id, !transport.integrated);
     let board = Board { hw_rev, imr_enabled: transport.imr_enabled, rf_id, pnvm, discrete };
     let rig: &'static Rig = Box::leak(Box::new(Rig { regs, mem, fw, ucode, board, transport }));
-    let bus_master = || command(d.device_id, d.claim_epoch, true);
+    let bus_master = |master| command(d.device_id, d.claim_epoch, master);
     master_on(rig.regs, &mut Uptime, rig.transport.csr, bus_master)?;
     let dev = boot_rig(rig)?;
     finish(dev, rig, station_addr(), Restarts::NEW)
