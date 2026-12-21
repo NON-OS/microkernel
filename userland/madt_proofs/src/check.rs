@@ -49,5 +49,12 @@ pub fn madt(table: &[u8]) -> AcpiData {
     assert!(d.nmis.len() <= count(4) + count(10));
     assert!(d.ioapics.iter().all(|i| i.address <= u64::from(u32::MAX)));
     assert!(d.overrides.iter().all(|o| o.polarity <= 3 && o.trigger_mode <= 3));
+    let header = u64::from(u32::from_le_bytes([buf[36], buf[37], buf[38], buf[39]]));
+    let lapic = structures(&buf)
+        .filter(|s| s[0] == 5 && s.len() >= 12)
+        .last()
+        .map_or(header, |s| u64::from_le_bytes(s[4..12].try_into().unwrap()));
+    assert_eq!(d.lapic_address, lapic, "a local APIC address from neither header nor override");
+    assert_eq!(d.has_legacy_pics, buf[40] & 1 != 0, "legacy PICs read from elsewhere");
     d
 }
