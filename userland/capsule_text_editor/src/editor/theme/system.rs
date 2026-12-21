@@ -44,7 +44,7 @@ pub(super) fn from_roles(r: &Roles) -> Theme {
         tab_inactive_bg: r.surface.argb(),
         folder: accent,
         gutter_bg: sunken,
-        gutter_fg: r.quiet.argb(),
+        gutter_fg: r.muted.argb(),
         gutter_cur: text,
         line: r.border.argb(),
         accent,
