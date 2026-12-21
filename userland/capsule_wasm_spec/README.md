@@ -11,10 +11,11 @@ LINUX_LOG NONOS_LOG`).
 
 One difference in how the REPL is read. wasm3 writes its prompt to stdout
 and its answers to stderr, and Python reads both merged into one pipe. A
-The stderr of NONOS child cannot be joined to its stdout pipe, so after each
-command the driver sends `:nonos-mark`, a command wasm3 does not know; its
-`Error: no such command` on stderr ends the answer of that command. What the
-driver judges is the same text.
+NONOS child writes its stderr to its stdout pipe, and a Linux child keeps the
+two apart, so after each command the driver sends `:nonos-mark`, a command
+wasm3 does not know; its `Error: no such command`, on whichever stream it
+comes, ends the answer of that command. What the driver judges is the same
+text.
 
 ## The suite
 

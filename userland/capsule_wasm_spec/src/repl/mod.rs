@@ -5,10 +5,10 @@
 //! the REPL of wasm3 (`wasm --repl`) as run-spec-test.py drives it: a command,
 //! then wait for the "wasm3> " prompt, a crash or a timeout. wasm3 writes its
 //! prompt to stdout and its answers to stderr; Python reads the two merged.
-//! The stderr of a NONOS child cannot be joined to its stdout pipe, so each command
-//! is followed by MARK, a command wasm3 does not know, whose "Error: no such
-//! command" ends the answer of that command on stderr: the two streams are read
-//! apart and the text of each command is cut where its own stream says.
+//! A Linux child keeps the two apart and a NONOS child writes both to its
+//! stdout, so each command is followed by MARK, a command wasm3 does not know,
+//! whose "Error: no such command", on either stream, ends the answer of that
+//! command (read.rs).
 
 use std::process::{Child, ChildStdin};
 use std::sync::mpsc::Receiver;
