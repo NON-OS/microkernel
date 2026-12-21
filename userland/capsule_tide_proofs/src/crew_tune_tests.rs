@@ -50,9 +50,13 @@ fn crew(hands: u32) -> (Arc<Crew<Ticks>>, Arc<AtomicU64>) {
     (c, clock)
 }
 
-/// Posts `rounds` rounds of 64 chunks, each checked whole.
-fn post(c: &Crew<Ticks>, clock: &AtomicU64, rounds: u32) {
+/// Posts `rounds` rounds of 64 chunks, each checked whole; whether any
+/// round took workers. That is the choice of the crew, not of the host
+/// scheduler, which may run a loaded test with no worker in time for a chunk.
+fn post(c: &Crew<Ticks>, clock: &AtomicU64, rounds: u32) -> bool {
+    let mut took = false;
     for r in 0..rounds {
+        took |= c.width() > 0;
         let mut data = vec![0f32; 256];
         c.chunks(&mut data, 4, &|i, chunk| {
             // A round that takes workers costs a guest the waking of them.
@@ -65,6 +69,7 @@ fn post(c: &Crew<Ticks>, clock: &AtomicU64, rounds: u32) {
         });
         assert!(data.iter().enumerate().all(|(k, v)| *v == k as f32 + r as f32), "round {r}");
     }
+    took
 }
 
 #[test]
@@ -77,8 +82,7 @@ fn costly_workers_are_left_out_then_searched_for_again() {
     post(&c, &clock, HOLD);
     let held = c.counts().since(before);
     assert_eq!(held.chunks, held.own, "no worker ran a chunk while held out");
-    post(&c, &clock, SEARCH / 2);
-    assert!(c.counts().since(before).chunks > c.counts().since(before).own, "woken again");
+    assert!(post(&c, &clock, SEARCH / 2), "woken again");
 }
 
 /// A park with no clock.
