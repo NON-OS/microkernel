@@ -67,7 +67,7 @@
   "file": "userland/capsule_driver_hda/src/controller/position.rs",
   "old": "if buffer != 0 {",
   "new": "if true {",
-  "test": "position",
+  "test": "",
   "args": [],
   "crate": "userland/hda_proofs"
  },
@@ -76,7 +76,7 @@
   "file": "userland/capsule_driver_hda/src/controller/position.rs",
   "old": "self.source = Source::Lpib;",
   "new": "self.source = Source::Buffer;",
-  "test": "position",
+  "test": "",
   "args": [],
   "crate": "userland/hda_proofs"
  }
