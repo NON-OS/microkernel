@@ -106,6 +106,8 @@ panic, no success the spec does not allow, no index out of range, and every
 branch reached in more than one round in a hundred. Named sets then pin 12
 ready wait edges, 12 completion entry edges on every ring size and 16 identify
 edges.
+The identify pages and the host memory buffer ask also have a cargo-fuzz
+target, coverage guided ([fuzz](fuzz/README.md)).
 
 ## Real hardware bring-up decisions (`bringup_tests.rs`)
 

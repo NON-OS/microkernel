@@ -1,0 +1,40 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Fuzz target for the identify pages, SMART log and host memory buffer ask
+# the NVMe driver reads from a controller, mounted by nvme_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+
+[package]
+name = "nvme_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nvme_proofs = { path = ".." }
+
+[[bin]]
+name = "nvme_identify"
+path = "fuzz_targets/nvme_identify.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

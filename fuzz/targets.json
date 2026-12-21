@@ -322,6 +322,10 @@
       "target": "edid"
     },
     {
+      "crate": "userland/nvme_proofs",
+      "target": "nvme_identify"
+    },
+    {
       "crate": "userland/ccid_proofs",
       "target": "ccid_reader"
     },
