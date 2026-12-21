@@ -9,7 +9,7 @@ read by the driver files [nvme_proofs](../README.md) mounts
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nvme_identify`](fuzz_targets/nvme_identify.rs#L85 "DATA_BYTES") | Any controller answers: a geometry accepted has a nonzero namespace and size, a 512- or 4096-byte block and a transfer that fits the 32 KiB data buffer; a host memory buffer offered is at most 128 MiB, at least the minimum asked, and cut into pieces one map and one descriptor page hold. | nightly ([list](../../../fuzz/targets.json#L330 "nvme_identify")) |
+| [`nvme_identify`](fuzz_targets/nvme_identify.rs#L85 "DATA_BYTES") | Any controller answers: a geometry accepted has a nonzero namespace and size, a 512- or 4096-byte block and a transfer that fits the 32 KiB data buffer; a host memory buffer offered is at most 128 MiB, at least the minimum asked, and cut into pieces one map and one descriptor page hold. | nightly ([list](../../../fuzz/targets.json#L334 "nvme_identify")) |
 
 ## Run it
 

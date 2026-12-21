@@ -8,7 +8,7 @@ mounted by [fido_proofs](../README.md) from the driver
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`fido_getinfo`](fuzz_targets/fido_getinfo.rs#L36 "assert") | Any bytes as a GetInfo answer: the reader never panics; the item length it finds lies inside the bytes; it reads only an answer whose status is success; it keeps at most `MAX_VERSIONS` names, each a slice of the input. | nightly ([list](../../../fuzz/targets.json#L294 "fido_getinfo")) |
+| [`fido_getinfo`](fuzz_targets/fido_getinfo.rs#L36 "assert") | Any bytes as a GetInfo answer: the reader never panics; the item length it finds lies inside the bytes; it reads only an answer whose status is success; it keeps at most `MAX_VERSIONS` names, each a slice of the input. | nightly ([list](../../../fuzz/targets.json#L351 "fido_getinfo")) |
 
 ## Run it
 
@@ -22,10 +22,10 @@ cargo +nightly-2026-01-16 fuzz run fido_getinfo
 ```
 
 CI names the target in `fuzz/targets.json` as crate `userland/fido_proofs` plus the target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L71 "does not name") fails when a `[[bin]]`
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
 here is missing from it. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
 runs it through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run"), 30 minutes
-unless the entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L82 "minutes").
+unless the entry sets [`minutes`](../../../nonos-ci/fuzz_targets.py#L108 "minutes").
 
 ## Seeds and corpus
 
