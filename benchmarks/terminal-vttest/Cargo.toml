@@ -1,0 +1,22 @@
+[package]
+name = "terminal_vttest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The NONOS terminal emulation core as the terminal a vttest run talks to"
+
+[package.metadata.nonos]
+test-lane = true
+
+[[bin]]
+name = "vt-session"
+path = "src/main.rs"
+
+[dependencies]
+nonos_vt = { path = "../../userland/nonos_vt" }
+
+[profile.release]
+overflow-checks = true
+
+[workspace]
