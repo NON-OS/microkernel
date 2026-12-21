@@ -1,0 +1,200 @@
+[
+ {
+  "name": "rtl8821ce-c2h-delivered",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "!self.is_c2h && !self.crc_err",
+  "new": "!self.crc_err",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-crc-error-delivered",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "&& !self.crc_err && !self.icv_err",
+  "new": "&& !self.icv_err",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-icv-error-delivered",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "&& !self.icv_err && self.pkt_len != 0",
+  "new": "&& self.pkt_len != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-empty-delivered",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "&& self.pkt_len != 0",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-software-decrypt-trusted",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "!self.swdec && self.enc_type != 0",
+  "new": "self.enc_type != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-frame-offset-without-shift",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/info.rs",
+  "old": "RX_PKT_DESC_SIZE + self.drv_info_size + self.shift",
+  "new": "RX_PKT_DESC_SIZE + self.drv_info_size",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-short-descriptor-read",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/parse.rs",
+  "old": "if buf.len() < RX_PKT_DESC_SIZE {",
+  "new": "if buf.len() < 12 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-phy-status-from-short-info",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/parse.rs",
+  "old": "drv_info_size >= 16",
+  "new": "drv_info_size >= 8",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-drv-info-in-bytes",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/desc/parse.rs",
+  "old": "W0_DRV_INFO_MASK) as usize * 8",
+  "new": "W0_DRV_INFO_MASK) as usize",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-past-the-slot",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/poll/info.rs",
+  "old": "i.deliverable() && i.total_len() <= bytes.len() && i.pkt_len <= out.len()",
+  "new": "i.deliverable() && i.pkt_len <= out.len()",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-past-the-out",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/poll/info.rs",
+  "old": "&& i.total_len() <= bytes.len() && i.pkt_len <= out.len()",
+  "new": "&& i.total_len() <= bytes.len()",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-error-drop-not-counted",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/poll/info.rs",
+  "old": "state.err_drops = state.err_drops.wrapping_add(1);",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-slot-left-dirty",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/poll/info.rs",
+  "old": "        buffers.clear(buf_off, RX_BUF_STRIDE);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-absent-device-read",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/poll/info.rs",
+  "old": "    if idx == u32::MAX {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-fcs-kept",
+  "file": "userland/capsule_driver_rtl8821ce/src/rx/fcs.rs",
+  "old": "n.checked_sub(FCS_LEN)",
+  "new": "Some(n)",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-fw-short-header",
+  "file": "userland/capsule_driver_rtl8821ce/src/fw/header.rs",
+  "old": "if fw.len() < FW_HDR_LEN {",
+  "new": "if fw.len() < 0x3C {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-fw-other-chip",
+  "file": "userland/capsule_driver_rtl8821ce/src/fw/header.rs",
+  "old": "self.signature == CHIP_SIGNATURE_8821C && self.h2c_fmt_ver != 0",
+  "new": "self.h2c_fmt_ver != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-fw-no-h2c-format",
+  "file": "userland/capsule_driver_rtl8821ce/src/fw/header.rs",
+  "old": "&& self.h2c_fmt_ver != 0",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-fw-imem-emem-swapped",
+  "file": "userland/capsule_driver_rtl8821ce/src/fw/header.rs",
+  "old": "emem_addr: le32(fw, 0x38),\n        imem_addr: le32(fw, 0x3C),",
+  "new": "emem_addr: le32(fw, 0x3C),\n        imem_addr: le32(fw, 0x38),",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-efuse-end-missed",
+  "file": "userland/capsule_driver_rtl8821ce/src/efuse/deshuffle.rs",
+  "old": "if hdr1 == 0xff || ((hdr1 & 0x1f) == 0x0f && hdr2 == 0xff) {",
+  "new": "if hdr1 == 0xff {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-efuse-word-enable-inverted",
+  "file": "userland/capsule_driver_rtl8821ce/src/efuse/deshuffle.rs",
+  "old": "            if word_en & (1 << w) != 0 {\n                continue;",
+  "new": "            if word_en & (1 << w) == 0 {\n                continue;",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ },
+ {
+  "name": "rtl8821ce-efuse-past-the-map",
+  "file": "userland/capsule_driver_rtl8821ce/src/efuse/deshuffle.rs",
+  "old": "if i + 1 >= EFUSE_SIZE || log_idx + 1 >= EFUSE_SIZE {",
+  "new": "if i + 1 >= EFUSE_SIZE {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8821ce_proofs"
+ }
+]
