@@ -18,5 +18,11 @@ void __nonos_enter(void);
 void __nonos_leave(void);
 int __nonos_signal_ends_wait(void);
 int __nonos_signal_fatal(int sig);
+void __nonos_end_if_exiting(void);
+
+/* The real interval timer (itimer.c). */
+int __nonos_alarm_expired(void);
+int __nonos_alarm_take(void);
+long __nonos_itimer_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 
 #endif

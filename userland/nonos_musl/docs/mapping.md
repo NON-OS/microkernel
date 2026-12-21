@@ -41,6 +41,7 @@ This page covers which C library calls map onto which NONOS calls and services, 
 | posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
 | wait for a child, kill a child | MWAT, MKIL |
 | popen, system | posix_spawn of `/bin/sh -c`, on a development image (`userland/capsule_sh`): the Terminal command language, its builtins and `read`, no other program; a signal it sends with `kill` reaches no process |
+| setitimer and getitimer of ITIMER_REAL, alarm, pause | a deadline kept here (`itimer.c`): SIGALRM is taken by the first thread whose mask lets it through, as its outermost library call begins or returns, ending a sleep or pause it is in with EINTR; a thread busy outside the library takes it at its next call; the resolution is 1 ms. ITIMER_VIRTUAL and ITIMER_PROF are ENOSYS |
 | a signal a thread raises at itself (raise, abort, kill of this process, tkill of this thread), or one another thread of the process sends it (tkill, tgkill, pthread_kill) | delivered here (`sig.c`): pending while masked, delivered before the call that unmasks it returns; one from another thread as the outermost library call of the target returns, ending a futex wait or sleep it is in with EINTR (`sig_taken.h`); the handler with its mask, SA_NODEFER, SA_RESETHAND, SA_SIGINFO and SA_ONSTACK on the sigaltstack; a default that ends the program exits 128 + the signal; no signal frame is built |
 
 ## Refused, with the errno and why

@@ -19,7 +19,7 @@ errno.
 | XS extensions | linked in (`ext.list`); `XSLoader::load` of any other module dies with `dynamic loading not available in this perl` |
 | `fork`, `system`, `qx`, `exec`, `open` with `-\|` | `fork` and `execve` are ENOSYS ([`sys.c:738`](../nonos_musl/overlay/src/nonos/sys.c#L738 "SYS_fork")): `fork` returns undef, `system` -1, `qx` undef, `open` and `exec` false, each with `$!` ENOSYS (`test/host.sh` runs each under the probe) |
 | `getppid` | 0 ([`sys.c:641`](../nonos_musl/overlay/src/nonos/sys.c#L641 "SYS_getppid")) |
-| `alarm` | `alarm` of the C library is `setitimer`, which has no case and answers ENOSYS ([`sys.c:743`](../nonos_musl/overlay/src/nonos/sys.c#L743 "default")): no alarm is delivered |
+| `alarm` | `alarm` of the C library is `setitimer` of `ITIMER_REAL`, a deadline the C library keeps ([`itimer.c:58`](../nonos_musl/overlay/src/nonos/itimer.c#L58 "set")): `SIGALRM` reaches Perl at its next call into the C library, so a loop that makes none is not stopped by it |
 | `times` | answered from the CPU time the kernel keeps, all of it as user time; the times of children are 0 ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_times")) |
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:736`](../nonos_musl/overlay/src/nonos/sys.c#L736 "SYS_prctl")); perl ignores it |
 | `$^X` | `readlink` of `/proc/self/exe` fails, there are no links ([`userland/nonos_musl/overlay/src/nonos/fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlink")); perl takes `argv[0]` |
@@ -53,6 +53,7 @@ of the program, which the probe lets through.
 
 Files of `op/`, `re/` and `uni/` outside the lists meet four calls with no
 case under the probe: `setitimer` (`alarm`, and the watchdog of `t/test.pl`),
+which the C library now answers ([`itimer.c:58`](../nonos_musl/overlay/src/nonos/itimer.c#L58 "set")),
 `times`, `getpriority` and `rt_sigreturn` (the signal return of the stock
 musl, in `op/signame_canonical.t`).
 

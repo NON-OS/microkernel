@@ -431,7 +431,7 @@ REVERTS = {
         (SYS, "__nonos_event_syscall, __nonos_hint_syscall, ", "__nonos_event_syscall, "),
     ]),
     "mem-dispatch": ("zig_calls_routed", "sys_tests", [
-        (SYS, " __nonos_mem_syscall,\n};", "\n};"),
+        (SYS, " __nonos_mem_syscall,", ""),
     ]),
     "sysinfo-dispatch": ("zig_calls_routed", "sys_tests", [
         (SYS, "\tcase SYS_sysinfo:     return __nonos_sysinfo((void *)a);\n", ""),
