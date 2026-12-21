@@ -11946,6 +11946,32 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.EdwardsGroup.add_assoc",
+  "file": "NonosExtraction/EdwardsGroup.lean",
+  "area": "Edwards",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.EdwardsGroup.instAddCommGroupPoint",
+  "file": "NonosExtraction/EdwardsGroup.lean",
+  "area": "Edwards",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ElfBounds.a_table_whose_end_wraps_is_refused",
   "file": "NonosExtraction/ElfBoundsRefinement.lean",
   "area": "Elf",
