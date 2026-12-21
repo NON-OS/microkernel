@@ -3,6 +3,9 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
+//! What the RTL8821CE's firmware failure codes mean: one line of text a
+//! step, for the panel; `None` for a code the driver does not send.
+
 /// What an RTL8821CE firmware failure code (the step byte its status reply
 /// carries after the data-path counters) means, for the panel line that says
 /// where the firmware load stopped. `None` for no failure or a code this build
