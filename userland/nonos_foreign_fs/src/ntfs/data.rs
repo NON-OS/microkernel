@@ -83,10 +83,10 @@ pub(super) fn read<S: Sectors>(
     out: &mut [u8],
 ) -> Result<usize, FsError> {
     if a.flags & COMPRESSED != 0 {
-        return Err(FsError::Refused("a compressed stream"));
+        return Err(FsError::Refused("a compressed NTFS file"));
     }
     if a.flags & ENCRYPTED != 0 {
-        return Err(FsError::Refused("an encrypted stream"));
+        return Err(FsError::Refused("an encrypted NTFS file"));
     }
     let total = size(a);
     if offset >= total || out.is_empty() {

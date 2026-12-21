@@ -60,19 +60,19 @@ pub(super) fn read<S: Sectors>(dev: &mut S) -> Result<Geometry, FsError> {
     let csum = super::csum::superblock(&sb)?;
     let incompat = u32_at(&sb, 96);
     if incompat & 0x10 != 0 {
-        return Err(FsError::Refused("meta_bg"));
+        return Err(FsError::Refused("an ext4 volume with meta_bg groups"));
     }
     if incompat & 0x8000 != 0 {
-        return Err(FsError::Refused("inline_data"));
+        return Err(FsError::Refused("an ext4 volume with inline data"));
     }
     if incompat & 0x1_0000 != 0 {
-        return Err(FsError::Refused("encrypt"));
+        return Err(FsError::Refused("an encrypted ext4 volume"));
     }
     if incompat & !INCOMPAT_KNOWN != 0 {
-        return Err(FsError::Refused("an incompatible feature"));
+        return Err(FsError::Refused("an ext4 feature NONOS does not know"));
     }
     if u32_at(&sb, 100) & RO_BIGALLOC != 0 {
-        return Err(FsError::Refused("bigalloc"));
+        return Err(FsError::Refused("an ext4 volume with bigalloc clusters"));
     }
     let log = u32_at(&sb, 24);
     if log > 6 {

@@ -72,7 +72,7 @@ impl<S: Sectors> Ext4<S> {
             return Err(FsError::IsDir);
         }
         if !node.is_file() {
-            return Err(FsError::Refused("a file that is not a regular file"));
+            return Err(FsError::Refused("an ext4 link, device or pipe"));
         }
         file::read(self, &node, offset, out)
     }

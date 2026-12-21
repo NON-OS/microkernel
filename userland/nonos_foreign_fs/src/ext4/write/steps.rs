@@ -46,7 +46,7 @@ pub(super) fn split<'a, S: SectorsMut>(
         return Err(FsError::NotDir);
     }
     if node.flags & INDEX_FL != 0 {
-        return Err(FsError::Refused("a change in an indexed directory"));
+        return Err(FsError::Refused("a write into an indexed ext4 directory"));
     }
     Ok((ino, node, name.as_bytes()))
 }
@@ -56,7 +56,7 @@ pub(super) fn held<S: SectorsMut>(v: &mut Ext4<S>, node: &Inode) -> Result<Vec<u
     let mut out = Vec::new();
     for r in extent_runs(v, &node.root, node.size, node.seed)? {
         if r.logical != out.len() as u64 {
-            return Err(FsError::Refused("a file with holes"));
+            return Err(FsError::Refused("a rewrite of an ext4 file with holes"));
         }
         out.extend(r.physical..r.physical + r.len);
     }

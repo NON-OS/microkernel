@@ -2,9 +2,8 @@
 
 The file systems of drives NONOS did not format: MBR and GPT tables, and
 FAT12, FAT16, FAT32, exFAT, ext4 and NTFS volumes, read as directories
-with their long names and file bytes at any offset. A pure library over
-a sector source the caller supplies (`Sectors`), with no capability and
-no device of its own.
+with long names and file bytes. A pure library over a sector source the
+caller supplies (`Sectors`), with no capability and no device of its own.
 
 ## How it works
 
@@ -95,20 +94,21 @@ test reads it is in [`testimages/README.md`](testimages/README.md).
 
 ## Limits
 
-- NTFS stays read only, as the release row asks. Compressed and
-  encrypted streams, and files that need an attribute list, are refused;
-  named streams are not read.
+- NTFS stays read only. Compressed or encrypted files and files that need
+  an attribute list are refused; named streams are not read.
 - exFAT: a new set of up to 16 slots is placed inside one sector and
   written whole. A longer one (a name past 210 units) can straddle two,
   and a cut between them leaves that file unreadable until a repair.
 - A write takes the whole file and keeps no clock: new FAT and exFAT
   entries carry 1980-01-01, new ext4 inodes the epoch. FAT makes no
   8.3-only names: every new name has long entries beside its alias.
-- ext4: the block map of ext2 and ext3 files, inline data and meta_bg are
-  refused. The checksums of htree index blocks are not checked, and a
-  journal left to replay is not replayed, so a drive pulled without
-  unmounting reads as its last checkpoint left it. Writes skip the
-  journal and refuse an indexed directory; a cut write can leave counts,
+- ext4 refuses by name files in the ext2 and ext3 block map, inline data,
+  meta_bg, encryption, bigalloc, any incompatible feature it does not
+  know, and links, devices and pipes. Htree index checksums are not
+  checked, and a journal is not replayed, so a drive pulled unmounted
+  reads as its last checkpoint left it. Writes skip the journal and refuse
+  an indexed directory, a rewrite of a file with holes and a file in more
+  pieces than one extent block holds; a cut write can leave counts,
   claimed blocks or a bitmap checksum for e2fsck to set right.
 - exFAT lookups fold names through the up-case table of the volume (in
   Unicode lower case when it fails its checksum, and nothing is written).

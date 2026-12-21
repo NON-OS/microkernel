@@ -30,9 +30,11 @@ use sparse::Image;
 
 #[test]
 fn a_feature_the_reader_does_not_follow_refuses_the_volume() {
-    for (byte, bit, what) in
-        [(97, 0x80, "inline_data"), (98, 0x01, "encrypt"), (96, 0x10, "meta_bg")]
-    {
+    for (byte, bit, what) in [
+        (97, 0x80, "an ext4 volume with inline data"),
+        (98, 0x01, "an encrypted ext4 volume"),
+        (96, 0x10, "an ext4 volume with meta_bg groups"),
+    ] {
         let mut img = Image::load("ext4_4k");
         img.bytes[1024 + byte] |= bit;
         reseal_superblock(&mut img);

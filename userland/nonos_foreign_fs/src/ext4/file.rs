@@ -30,7 +30,7 @@ pub(super) fn read<S: Sectors>(
     out: &mut [u8],
 ) -> Result<usize, FsError> {
     if !node.has_extents() {
-        return Err(FsError::Refused("a block-mapped file"));
+        return Err(FsError::Refused("an ext4 file in the block map of ext2 and ext3"));
     }
     if offset >= node.size || out.is_empty() {
         return Ok(0);
