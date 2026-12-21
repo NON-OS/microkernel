@@ -41,4 +41,12 @@ impl LineSize {
             cols
         }
     }
+
+    /// The character `off` pixels into a line of `cols` columns `adv`
+    /// pixels wide, at this size: a doubled line's characters each span two
+    /// columns, and a point past the last is the last.
+    pub fn column_at(self, off: u32, adv: u32, cols: usize) -> usize {
+        let step = if self.doubled() { 2 * adv } else { adv };
+        ((off / step.max(1)) as usize).min(self.columns(cols) - 1)
+    }
 }

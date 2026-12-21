@@ -23,20 +23,28 @@ use crate::paint::Rows;
 
 impl CellGeom {
     /// The cell under `(px, py)`, clamped to the screen, and the row it is.
+    /// On a doubled line each character spans two cells (paint/vt/doubled),
+    /// so the column is counted in pairs and held to the half it holds.
     pub fn cell_at(&self, vt: &Term, px: i32, py: i32) -> (usize, usize) {
-        let col = ((px - self.x as i32).max(0) as u32 / self.adv.max(1)) as usize;
         let row = ((py - self.y as i32).max(0) as u32 / self.lh.max(1)) as usize;
-        (col.min(vt.cols() - 1), row.min(self.body_rows(vt).saturating_sub(1)))
+        let row = row.min(self.body_rows(vt).saturating_sub(1));
+        let size = vt.line_at(self.line_of(vt, row)).map(|l| l.size).unwrap_or_default();
+        let off = (px - self.x as i32).max(0) as u32;
+        (size.column_at(off, self.adv, vt.cols()), row)
+    }
+
+    /// The line drawn at body row `row`.
+    fn line_of(&self, vt: &Term, row: usize) -> u64 {
+        let rows = self.rows(vt);
+        match rows {
+            Rows::Screen => vt.abs_of_row(row),
+            Rows::Shell { .. } => rows.first(vt) + row as u64,
+        }
     }
 
     pub fn pos_at(&self, vt: &Term, px: i32, py: i32) -> Pos {
         let (col, row) = self.cell_at(vt, px, py);
-        let rows = self.rows(vt);
-        let line = match rows {
-            Rows::Screen => vt.abs_of_row(row),
-            Rows::Shell { .. } => rows.first(vt) + row as u64,
-        };
-        Pos { line, col }
+        Pos { line: self.line_of(vt, row), col }
     }
 
     /*
