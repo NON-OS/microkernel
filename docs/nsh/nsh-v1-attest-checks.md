@@ -4,17 +4,22 @@ This page covers the host signature, the challenge, the order in which the clien
 
 ## The host signature
 
-Before step 1, the client verifies the host keys' signature over the
-transcript:
+Before step 1, the client verifies the signature of the host keys over the
+transcript
+([`userland/nsh_client/src/client/proof.rs:43`](../../userland/nsh_client/src/client/proof.rs#L43 "labelled")):
 
 ```
 SHA-512("nsh/1 host-sig\0" || TH(HOST_PROOF without its signatures))
 ```
 
-Both halves must verify under the host key carried in `HOST_PROOF`. No
-other check runs over parts the host keys have not been shown to sign.
-
-Implemented in: `userland/nsh_client/src/client/proof.rs`, `userland/nsh_attest/src/evidence_verify.rs`.
+The label is `nsh/1 host-sig\0`
+([`userland/nsh_crypto/src/labels.rs:41`](../../userland/nsh_crypto/src/labels.rs#L41 "HostSig")), hashed with SHA-512
+([`userland/nsh_crypto/src/labels.rs:55`](../../userland/nsh_crypto/src/labels.rs#L55 "labelled")). Both halves must verify
+under the host key carried in `HOST_PROOF`
+([`userland/nsh_attest/src/evidence_verify.rs:44`](../../userland/nsh_attest/src/evidence_verify.rs#L44 "ed")). No
+other check runs over parts the host keys have not been shown to sign: the
+client calls the host check only after the signature passes
+([`userland/nsh_client/src/client/proof.rs:44`](../../userland/nsh_client/src/client/proof.rs#L44 "hybrid")).
 
 ## The challenge
 
@@ -30,9 +35,14 @@ H(host keys) = SHA-512(host Ed25519 key || host ML-DSA-65 key)
 - `H(host keys)` names the host keys, so a document made for another key
   is refused.
 - The client reads the challenge from the document itself, at its fixed
-  place, and compares it in constant time.
+  place, and compares it in constant time
+  ([`userland/nsh_client/src/host_check.rs:46`](../../userland/nsh_client/src/host_check.rs#L46 "in_doc")).
 
-Implemented in: `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_attest/src/steps/challenge.rs`, `userland/nsh_client/src/host_check.rs`. Vector: `userland/nsh_crypto_proofs/vectors/schedule.txt` (`challenge`).
+The challenge is built in
+[`userland/nsh_crypto/src/challenge.rs:23`](../../userland/nsh_crypto/src/challenge.rs#L23 "attest_challenge") and `H(host keys)` in
+[`userland/nsh_crypto/src/challenge.rs:33`](../../userland/nsh_crypto/src/challenge.rs#L33 "key_digest"); `nsh_attest` checks it in
+[`userland/nsh_attest/src/steps/challenge.rs:26`](../../userland/nsh_attest/src/steps/challenge.rs#L26 "challenge"). Vector:
+[`userland/nsh_crypto_proofs/vectors/schedule.txt:15`](../../userland/nsh_crypto_proofs/vectors/schedule.txt#L15 "challenge").
 
 ## What the client checks, in order
 
@@ -47,9 +57,21 @@ Implemented in: `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_attest/src
 | 7 | The registry entries fold to the quoted root and give the quoted release set, the registry is complete, the count matches, every entry is vendor-admitted, and every entry holding Network belongs to the release: its `nsh.front`, exactly once, or one of its network stack. | `registry`, `registry-complete`, `capsule-count`, `not-vendor`, `network-capsule`, `front` |
 | 8 | The device proof, when the client policy asks for it. | |
 
+The names are those of
+[`userland/nsh_attest/src/refusal_name.rs:24`](../../userland/nsh_attest/src/refusal_name.rs#L24 "name"). Step 3 is
+[`userland/nsh_attest/src/steps/quote.rs:26`](../../userland/nsh_attest/src/steps/quote.rs#L26 "quote"), step 4
+[`userland/nsh_attest/src/steps/enrol.rs:29`](../../userland/nsh_attest/src/steps/enrol.rs#L29 "enrol"), step 5
+[`userland/nsh_attest/src/steps/release.rs:24`](../../userland/nsh_attest/src/steps/release.rs#L24 "release"),
+[`userland/nsh_attest/src/steps/log.rs:31`](../../userland/nsh_attest/src/steps/log.rs#L31 "log"),
+[`userland/nsh_attest/src/steps/capsules.rs:28`](../../userland/nsh_attest/src/steps/capsules.rs#L28 "capsules") and
+[`userland/nsh_attest/src/steps/firmware.rs:26`](../../userland/nsh_attest/src/steps/firmware.rs#L26 "firmware"), step 6
+[`userland/nsh_attest/src/steps/dma.rs:24`](../../userland/nsh_attest/src/steps/dma.rs#L24 "dma") and step 7
+[`userland/nsh_attest/src/steps/registry.rs:62`](../../userland/nsh_attest/src/steps/registry.rs#L62 "registry").
+
 Within step 5 the checks run in the order: PCR 9, PCR 8, the log and its
 replay, the applications of PCR 4, the loader, the capsules of PCR 14, then the
-firmware PCRs.
+firmware PCRs ([`userland/nsh_attest/src/steps/release.rs:26`](../../userland/nsh_attest/src/steps/release.rs#L26 "pcr9"),
+[`userland/nsh_attest/src/steps/log.rs:32`](../../userland/nsh_attest/src/steps/log.rs#L32 "replay")).
 
 The step numbers are fixed. The order in which the checks run differs
 between the two implementations. Either way, the first failure ends the
@@ -57,31 +79,39 @@ session with `ABORT(POLICY)`.
 
 | Implementation | Order |
 |---|---|
-| `nsh_attest::check` | 1, 2, 3, 4, 5 (release, log, PCR 14, firmware PCRs), 6, 7 |
-| `nsh_client` with `NonosAttester` | host signature, 1, 2, 3, 5 (release, log, PCR 14), 6, 7, the challenge read again, 4, 5 (firmware PCRs) |
+| `nsh_attest::check` ([check.rs:38](../../userland/nsh_attest/src/check.rs#L38 "parse")) | 1, 2, 3, 4, 5 (release, log, PCR 14, firmware PCRs), 6, 7 |
+| `nsh_client` with `NonosAttester` ([nonos.rs:43](../../userland/nsh_client/src/nonos.rs#L43 "parse"), [host_check.rs:44](../../userland/nsh_client/src/host_check.rs#L44 "quoted")) | host signature, 1, 2, 3, 5 (release, log, PCR 14), 6, 7, the challenge read again, 4, 5 (firmware PCRs) |
 
 > **Not settled by the code:** step 8, the device proof. The code names
-> the step and its refusal (`AttestRefusal::DeviceProof`), and no checker
+> the step and its refusal (`AttestRefusal::DeviceProof`,
+> [`userland/nsh_client/src/attest.rs:61`](../../userland/nsh_client/src/attest.rs#L61 "DeviceProof")), and no checker
 > implements it. Its content and the policy field that asks for it are not
 > defined.
-
-Implemented in: `userland/nsh_attest/src/check.rs`, `userland/nsh_attest/src/steps/`, `userland/nsh_attest/src/refusal_kind.rs`, `userland/nsh_attest/src/refusal_name.rs`.
 
 ### Step 1: the document
 
 The document is read exactly as [nonosatt-v6.md](nonosatt-v6.md) lays it
-out. These layout rules are part of step 1:
+out. These layout rules are part of step 1
+([`userland/nsh_attest/src/doc/parse.rs:28`](../../userland/nsh_attest/src/doc/parse.rs#L28 "parse")):
 
-- Big-endian. Every length is capped. Nothing may trail.
-- The whole document is at most 1 114 112 bytes.
-- Flags (`registry_complete`, `iommu_enforcing`) are 0 or 1.
-- `iommu_vendor` is at most 3.
-- `pcr_count` is exactly 8, with indices 0, 1, 2, 4, 7, 8, 9, 14 in that order.
-- `log` is 0 to 1 048 576 bytes. An empty log parses here and is refused
-  in step 5 as `log`.
-- `attest` is 1 to 1024 bytes. `signature` is 1 to 72 bytes.
-- `ak_public` is exactly 64 bytes.
-- The version is read before any field after it. A version other than 5
-  is refused as `version`.
-
-Implemented in: `userland/nsh_attest/src/doc/parse.rs`, `userland/nsh_attest/src/consts.rs`.
+- Big-endian. Every length is capped. Nothing may trail
+  ([`userland/nsh_attest/src/read.rs:44`](../../userland/nsh_attest/src/read.rs#L44 "finish")).
+- The whole document is at most 1 114 112 bytes
+  ([`userland/nsh_attest/src/consts.rs:27`](../../userland/nsh_attest/src/consts.rs#L27 "MAX_DOC")).
+- Flags (`registry_complete`, `iommu_enforcing`) are 0 or 1
+  ([`userland/nsh_attest/src/read_fields.rs:40`](../../userland/nsh_attest/src/read_fields.rs#L40 "flag")).
+- `iommu_vendor` is at most 4
+  ([`userland/nsh_attest/src/doc/parse.rs:50`](../../userland/nsh_attest/src/doc/parse.rs#L50 "IOMMU_APPLE_DART")).
+- `pcr_count` is exactly 8, with indices 0, 1, 2, 4, 7, 8, 9, 14 in that order
+  ([`userland/nsh_attest/src/consts.rs:30`](../../userland/nsh_attest/src/consts.rs#L30 "QUOTED_PCRS_V4")).
+- `log` is 0 to 1 048 576 bytes
+  ([`userland/nsh_attest/src/doc/parse.rs:66`](../../userland/nsh_attest/src/doc/parse.rs#L66 "MAX_LOG")). An empty log parses here and is refused
+  in step 5 as `log`, since it has no header event
+  ([`userland/nsh_attest/src/log/header.rs:29`](../../userland/nsh_attest/src/log/header.rs#L29 "header")).
+- `attest` is 1 to 1024 bytes. `signature` is 1 to 72 bytes
+  ([`userland/nsh_attest/src/consts.rs:45`](../../userland/nsh_attest/src/consts.rs#L45 "MAX_SIG")).
+- `ak_public` is exactly 64 bytes
+  ([`userland/nsh_attest/src/consts.rs:47`](../../userland/nsh_attest/src/consts.rs#L47 "AK_LEN")).
+- The version is read before any field after it. A version other than 6
+  is refused as `version`
+  ([`userland/nsh_attest/src/doc/parse.rs:37`](../../userland/nsh_attest/src/doc/parse.rs#L37 "DOC_VERSION")).

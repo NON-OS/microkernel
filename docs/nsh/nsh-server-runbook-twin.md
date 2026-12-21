@@ -58,7 +58,7 @@ The text comes from [`userland/nsh_client/src/connect/explain.rs:100`](../../use
 
 Each ends with the name of the refusal in brackets
 ([`userland/nsh_client/src/connect/explain.rs:67`](../../userland/nsh_client/src/connect/explain.rs#L67 "Refused")) and exit status 255
-([`userland/nsh_client/src/connect/mod.rs:71`](../../userland/nsh_client/src/connect/mod.rs#L71 "255")).
+([`userland/nsh_client/src/connect/mod.rs:70`](../../userland/nsh_client/src/connect/mod.rs#L70 "255")).
 
 ## 8. What has been run
 
