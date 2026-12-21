@@ -250,10 +250,6 @@ src/services/caps/check.rs:40 verify_caller_cap
 src/sys/apic/api.rs:37 setup_keyboard_irq
 src/sys/apic/api.rs:49 setup_mouse_irq
 src/sys/apic/vectors.rs:22 irq_to_vector
-src/sys/clock/format/date.rs:20 format_date_short
-src/sys/clock/format/date.rs:67 format_date_only
-src/sys/clock/format/time.rs:19 format_time
-src/sys/clock/format/time.rs:28 format_time_full
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/hardware.rs:25 can_hardware
