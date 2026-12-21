@@ -6,6 +6,10 @@ ac_cv_buggy_getaddrinfo=no
 # string with no file, and those are what configure tries. Its run test
 # cannot run when cross compiling and answers no, which drops time.tzset.
 ac_cv_working_tzset=yes
+# The compiler is clang, which takes the address of a label: the
+# interpreter dispatches through a table of them, as it does on Linux.
+# configure tries this by running a program, which a cross build cannot.
+ac_cv_computed_gotos=yes
 # No epoll: the C library has none (epoll_create is ENOSYS), so select.epoll
 # would exist and fail on first use, and selectors.DefaultSelector would
 # pick it. Without it, selectors uses poll, which the library implements.
