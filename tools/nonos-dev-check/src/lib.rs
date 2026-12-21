@@ -19,6 +19,10 @@
 //! the folder, in name order. Then nonos_dev::check_build, the code
 //! `nonos dev build` runs, so what this says is what the machine will say.
 
+mod import;
+
+pub use import::{check_import, key_id, Importable};
+
 use std::fs;
 use std::path::Path;
 

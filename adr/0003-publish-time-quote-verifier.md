@@ -116,4 +116,4 @@ The machine document has bytes no signature covers, the capsule count and some e
 
 ## What the refusals look like to the person (proposed)
 
-`nonos_dev_release_check::sentence` gives one plain sentence for each refusal ([`userland/nonos_dev_release_check/src/say.rs:27`](../userland/nonos_dev_release_check/src/say.rs#L27 "sentence")). The two new refusals get one each: "The trailer is not the one the receipt of the build names." and "The receipt was quoted for another publisher key than the one that signed this release." A refusal of step 7 is printed as today, with its link, field and reason.
+`nonos_dev_release_check::sentence` gives one plain sentence for each refusal ([`userland/nonos_dev_release_check/src/say.rs:32`](../userland/nonos_dev_release_check/src/say.rs#L32 "sentence")). The two new refusals get one each: "The trailer is not the one the receipt of the build names." and "The receipt was quoted for another publisher key than the one that signed this release." A refusal of step 7 is printed as today, with its link, field and reason.

@@ -21,3 +21,26 @@ path = "src/main.rs"
 
 [dependencies]
 nonos_dev = { path = "../../userland/nonos_dev" }
+nonos_dev_release_check = { path = "../../userland/nonos_dev_release_check" }
+nonos_dev_listing = { path = "../../userland/nonos_dev_listing" }
+
+# A sealed listing and its files, made in the tests by the fixtures of
+# nonos_dev_release_check (mounted by path), whose quoted receipt the
+# builders of nsh_attest_proofs sign.
+[dev-dependencies]
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+nonos_dev_root = { path = "../../userland/nonos_dev_root" }
+nonos_ed25519 = { path = "../../userland/nonos_ed25519" }
+nonos_hash = { path = "../../userland/nonos_hash" }
+nonos_marketplace_abi = { path = "../../userland/marketplace_abi" }
+nonos_receipt = { path = "../../userland/nonos_receipt" }
+nonos_receipt_check = { path = "../../userland/nonos_receipt_check" }
+nsh_attest = { path = "../../userland/nsh_attest" }
+nsh_crypto = { path = "../../userland/nsh_crypto" }
+nsh_wire = { path = "../../userland/nsh_wire" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+
+# The quote is signed and checked in every test; the arithmetic runs
+# optimised.
+[profile.dev]
+opt-level = 2

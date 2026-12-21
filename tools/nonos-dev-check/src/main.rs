@@ -15,21 +15,46 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `nonos-dev-check APP_DIR`: what `nonos dev build` will say of the app in
-//! APP_DIR, before it goes to the machine. Exit 0 with the digests a build
-//! records, or 1 with the line the Terminal would print.
+//! APP_DIR, before it goes to the machine. `nonos-dev-check --import
+//! APP_DIR`: what `nonos dev import` will say of a folder another machine
+//! published. Exit 0 when it would go ahead, or 1 with the line it would
+//! print instead.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use nonos_dev_check::{check_dir, hex};
+use nonos_dev_check::{check_dir, check_import, hex, key_id};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [dir] = args.as_slice() else {
-        eprintln!("usage: nonos-dev-check APP_DIR");
-        return ExitCode::from(2);
-    };
-    match check_dir(Path::new(dir)) {
+    match args.as_slice() {
+        [flag, dir] if flag == "--import" => import(Path::new(dir)),
+        [dir] => build(Path::new(dir)),
+        _ => {
+            eprintln!("usage: nonos-dev-check [--import] APP_DIR");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn import(dir: &Path) -> ExitCode {
+    match check_import(dir) {
+        Ok(i) => {
+            println!(
+                "imports under key {}...; the program, trailer and receipt pass",
+                key_id(&i.publisher)
+            );
+            ExitCode::SUCCESS
+        }
+        Err(line) => {
+            println!("nonos dev import: {line}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn build(dir: &Path) -> ExitCode {
+    match check_dir(dir) {
         Ok(c) => {
             println!("{}: builds here as a {} app", c.manifest.name, c.manifest.language.word());
             println!("recipe {}", hex(&c.recipe));

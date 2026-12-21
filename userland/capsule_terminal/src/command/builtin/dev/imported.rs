@@ -28,7 +28,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::{read_file, stat};
 use nonos_dev::layout;
-use nonos_dev_release_check::{check, listed, sentence, Checked};
+use nonos_dev_release_check::{check, listed, sentence, Checked, UNLISTED};
 
 use super::super::fs::pid;
 use super::app::PROGRAM_MAX;
@@ -70,11 +70,7 @@ pub(super) fn checked(owner: u32, dir: &[u8], name: &str) -> Result<Imported, St
         read_file(owner, &at(dir, rel), max).map_err(|_| format!("{name}/{rel} cannot be read."))
     };
     let index = read(&layout::listing(name), LISTING_MAX)?;
-    let Some(l) = listed(&index, name) else {
-        return Err(String::from(
-            "The listing does not read, or is not signed by the key it names. Nothing was enrolled.",
-        ));
-    };
+    let Some(l) = listed(&index, name) else { return Err(String::from(UNLISTED)) };
     let program = read(&layout::program(name), PROGRAM_MAX)?;
     let trailer = read(&layout::trailer(name), TRAILER_MAX)?;
     let receipt = read(&layout::receipt(name), RECEIPT_MAX)?;
