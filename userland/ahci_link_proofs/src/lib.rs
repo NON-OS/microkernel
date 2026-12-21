@@ -66,6 +66,8 @@ mod names_tests;
 #[cfg(test)]
 mod ports_tests;
 #[cfg(test)]
+mod prd_count_tests;
+#[cfg(test)]
 mod reason_tests;
 #[cfg(test)]
 mod remap_tests;

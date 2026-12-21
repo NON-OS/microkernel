@@ -17,7 +17,7 @@ command path and a port hand-back:
   hostile blocks (`identity_tests`, `identity_feature_tests`, `identity_sector_tests`,
   `identity_fuzz_tests` over `identity_hostile`);
 - the request parser, the span check and the PRD byte count a command may
-  carry (`request_tests`, `span_tests`); the failure reasons (`reason_tests`);
+  carry (`request_tests`, `span_tests`, `prd_count_tests`); the failure reasons (`reason_tests`);
 - the wait on a command against a port that answers honestly and against a
   hostile one, an ERR in PxTFD judged only once slot 0 is clear, and the
   wait before issue (`engine::completion_tests`);
