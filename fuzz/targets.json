@@ -733,6 +733,10 @@
       "target": "ipc_rules"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "space_claims"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
