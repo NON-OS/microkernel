@@ -55,6 +55,7 @@ pub(super) fn answer_get(
             }
             w
         }
+        0xf05 => codec.power,
         0xf1c => node.map_or(0, |n| n.pin_cfg),
         0xf20 => codec.subsystem,
         0xf09 => {

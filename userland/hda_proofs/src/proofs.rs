@@ -49,6 +49,7 @@ mod plan_path_tests;
 mod plan_tests;
 mod position_hostile_tests;
 mod position_tests;
+mod power_wait_tests;
 mod program_amp_tests;
 mod program_external_tests;
 mod program_mixer_tests;
