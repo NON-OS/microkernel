@@ -35,22 +35,21 @@ OUT/toolchain/sizes.txt      the bytes of each
 
 ## Size
 
-From a build of the pinned release for x86_64 on the build machine, in
-bytes:
+From builds of the pinned release on the build machine, in bytes:
 
-| Part | Bytes |
-|---|---|
-| `bin/ocamlrun`, stripped | 629 704 |
-| `bin/ocamlc` | 3 659 556 |
-| `bin/ocaml` | 3 827 673 |
-| `lib/ocaml` | 5 257 398 |
-| total | 13 374 331 |
+| Part | x86_64 | aarch64 |
+|---|---|---|
+| `bin/ocamlrun`, stripped | 629 704 | 713 448 |
+| `bin/ocamlc` | 3 659 556 | 3 659 606 |
+| `bin/ocaml` | 3 827 673 | 3 827 723 |
+| `lib/ocaml` | 5 257 398 | 5 353 582 |
+| total | 13 374 331 | 13 554 359 |
 
-79 files and no symbolic link; the longest path below the layout is
-`lib/ocaml/camlinternalFormatBasics.cmi`, 38 bytes.
+79 files on either machine and no symbolic link; the longest path below
+the layout is `lib/ocaml/camlinternalFormatBasics.cmi`, 38 bytes.
 
-`ocamlc`, `ocaml` and `lib/ocaml` are bytecode, the same bytes for both
-machines; only `ocamlrun` is built for each.
+`ocamlc`, `ocaml` and `lib/ocaml` are bytecode, but not the same bytes
+for both machines: each is compiled with the configuration of its own.
 
 ## Using it on NONOS
 
