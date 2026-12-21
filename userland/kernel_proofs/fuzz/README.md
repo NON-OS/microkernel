@@ -3,8 +3,8 @@
 cargo-fuzz targets for kernel source that [kernel_proofs](../README.md) mounts unchanged: the
 capsule ELF header reader, the syscall gate and allowlist, the peer layout and pin rules, the mmap
 allocator, the capability IPC core, the thread redirect decision, the FADT and MADT readers, the GPT
-reader, the MkData name checks, the launch word, feed piece and artifact bounds, and the
-capability grant, revoke and check rules ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"),
+reader, the MkData name checks, the launch word, feed piece and artifact bounds, the capability
+grant, revoke and check rules, and the futex waiter lists ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"),
 [`Cargo.toml:35`](Cargo.toml#L35 "kernel_proofs")).
 
 ## Targets
@@ -25,6 +25,7 @@ capability grant, revoke and check rules ([`Cargo.toml:17`](Cargo.toml#L17 "ELF"
 | [`data_name`](fuzz_targets/data_name.rs#L31 "fuzz_target!(") | Any bytes as the name an MkData call gives, through `data/name_shape.rs` and `data/kept_name.rs` mounted by path: a well-formed name is one flat name of 1 to 63 bytes under the root that does not start with a dot, and ForeignExec is asked about exactly the kept names ([`data_name.rs:46`](fuzz_targets/data_name.rs#L46 "asked, kept")), so a caller without it reaches none of them ([`data_name.rs:47`](fuzz_targets/data_name.rs#L47 "assert_eq!(reached")). | nightly ([list](../../../fuzz/targets.json)) |
 | [`syscall_words`](fuzz_targets/syscall_words.rs#L78 "fuzz_target!(") | Any numbers and bytes through `app_launch_word.rs`, `data/feed_piece.rs` and `capsule_load/bounds.rs` mounted by path: MkAppLaunch takes a word only from a window that owns its listing, under that capsule's prefix, plain and at most `MOST` bytes ([`syscall_words.rs:51`](fuzz_targets/syscall_words.rs#L51 "assert!(mine")); an MkData feed piece never wraps and never runs past its feed ([`syscall_words.rs:59`](fuzz_targets/syscall_words.rs#L59 "assert_eq!(n, (len - done)")); an artifact is admitted only within its bound and copied whole in pieces no longer than `PIECE` ([`syscall_words.rs:75`](fuzz_targets/syscall_words.rs#L75 "assert_eq!(at, len)")). | nightly ([list](../../../fuzz/targets.json)) |
 | [`cap_rules`](fuzz_targets/cap_rules.rs#L38 "fuzz_target!(") | Any words as the operands of sys_cap_grant, sys_cap_revoke and MkCapCheck, and any register as a narrowed argument, through `capability/grant_rule.rs`, `capability/check_gate.rs` and `narrow.rs` mounted by path: a grant never gives a bit the caller lacks ([`cap_rules.rs:19`](fuzz_targets/cap_rules.rs#L19 "the caller lacks")) or the target's envelope bars ([`cap_rules.rs:47`](fuzz_targets/cap_rules.rs#L47 "above its envelope")), only init revokes from a protected service ([`cap_rules.rs:53`](fuzz_targets/cap_rules.rs#L53 "assert!(adm")), and a register is never cut down to a field it does not fit. | nightly ([list](../../../fuzz/targets.json)) |
+| [`futex_queue`](fuzz_targets/futex_queue.rs#L81 "fuzz_target!(") | Any run of waits, leaves and wakes on `futex/waiters.rs` mounted by path: a wake takes the live waiters in the order they came and no more than asked ([`futex_queue.rs:70`](fuzz_targets/futex_queue.rs#L70 "assert_eq!(woken, live)")), a waiter that leaves early takes itself out or passes its wake on to the next live one ([`futex_queue.rs:57`](fuzz_targets/futex_queue.rs#L57 "assert!(!ended(n)")), and no list is kept empty ([`futex_queue.rs:21`](fuzz_targets/futex_queue.rs#L21 "no list is kept empty")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

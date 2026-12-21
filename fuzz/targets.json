@@ -721,6 +721,10 @@
       "target": "cap_rules"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "futex_queue"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
