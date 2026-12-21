@@ -5,12 +5,14 @@
 # the steps of userland/nonos_musl/test/libc-test.steps, with the same
 # throwaway passphrase that only this disposable image ever sees. The
 # console then runs `cc-test` once: the runner of userland/nonos_llvm/cc,
-# ten steps in one fresh run, which it makes at the root the kernel gives
-# the start and removes at its end. There is no resume: a step that ends
-# the process ends the run with no SUMMARY line, and the wait below fails.
-# The Linux reference runs the ten steps in about 17 s, most of it
-# compiling sqlite3.c; 900 s leave room for a slow machine. The results
-# are the RUN/PASS/FAIL/SUMMARY lines, on the Terminal and in serial.log.
+# thirteen steps in one fresh run, which it makes at the root the kernel
+# gives the start and removes at its end. There is no resume: a step that
+# ends the process ends the run with no SUMMARY line, and the wait below
+# fails. The Linux reference runs the thirteen steps in 169 s (2026-12-21),
+# 111 s of it the veryquick suite of SQLite in testfixture; 21600 s leave
+# room for a slow machine. The image carries the SQLite drive at
+# /pkg/sqlite. The results are the RUN/PASS/FAIL/SUMMARY lines, on the
+# Terminal and in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
@@ -68,4 +70,4 @@ key:ret
 wait:900
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
-until:SUMMARY total:1800
+until:SUMMARY total:21600

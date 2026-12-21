@@ -41,7 +41,7 @@ class Children(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         for step in ("hello.run", "sqlite3.memory", "sqlite3.file"):
             self.assertIn(f"PASS {step}\n", out)
-        self.assertIn("SUMMARY total 10 pass 10 fail 0", out)
+        self.assertIn("SUMMARY total 13 pass 13 fail 0", out)
 
     def test_a_child_already_there_fails_its_step(self):
         rc, out = self.run_in(self.exe, taken=1)

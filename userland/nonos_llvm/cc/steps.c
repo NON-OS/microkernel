@@ -4,7 +4,9 @@
  *
  * The steps of cc-test, run in the work directory runner.c unpacked: hello
  * world and the SQLite amalgamation compiled and linked by the carried
- * clang and ld.lld, each program checked as the loader takes it, then run.
+ * clang and ld.lld, each program checked as the loader takes it, then run;
+ * last, testfixture of SQLite built from the drive and its suite run in it
+ * (sqlite.c).
  * NONOS takes `--target=x86_64-nonos-user` (the driver config beside the
  * carried clang); the Linux reference (CC_TEST_HOST set, test/host.sh)
  * the host target, a static PIE of glibc and its libm.
@@ -41,6 +43,9 @@ static const struct step steps[] = {
 	{ "hello.run", 'r', { "work/hello.expected", "out/hello", END } },
 	{ "sqlite3.memory", 'r', { "work/memory.expected", "out/sqlite3", ":memory:", ".read work/test.sql", END } },
 	{ "sqlite3.file", 'r', { "work/file.expected", "out/sqlite3", "out/test.db", ".read work/test.sql", END } },
+	{ "testfixture.build", 'x', { END } },
+	{ "testfixture.elf", 'e', { "out/tf/testfixture", END } },
+	{ "sqlite.veryquick", 't', { END } },
 };
 
 const int cc_test_steps = sizeof steps / sizeof steps[0];
@@ -50,13 +55,20 @@ const char *cc_test_step_name(int i)
 	return steps[i].name;
 }
 
+/* The carried clang, under the working directory; 0, or 1 with why. */
+static int clang_path(char *clang, size_t cap, char *why, size_t len)
+{
+	if (!getcwd(clang, cap - 16)) return snprintf(why, len, "no working directory"), CC_FAIL;
+	strcat(clang, "/llvm/bin/clang");
+	return CC_PASS;
+}
+
 static int compile(const struct step *s, int host, char *why, size_t len)
 {
 	const char *args[24];
 	char clang[4096];
 	int n = 0, link = strstr(s->name, ".link") != 0;
-	if (!getcwd(clang, sizeof clang - 16)) return snprintf(why, len, "no working directory"), CC_FAIL;
-	strcat(clang, "/llvm/bin/clang");
+	if (clang_path(clang, sizeof clang, why, len)) return CC_FAIL;
 	args[n++] = host ? "-fPIE" : "--target=x86_64-nonos-user";
 	for (int k = 0; s->words[k]; k++) args[n++] = s->words[k];
 	if (host && link) { args[n++] = "-static-pie"; args[n++] = "-lm"; }
@@ -68,9 +80,14 @@ int cc_test_step(int i, char *why, size_t len)
 	const struct step *s = &steps[i];
 	int host = getenv("CC_TEST_HOST") != 0;
 	long relocs = 0;
+	char clang[4096];
 	switch (s->kind) {
 	case 'c':
 		return compile(s, host, why, len);
+	case 'x':
+		return clang_path(clang, sizeof clang, why, len) ? CC_FAIL : cc_test_sqlite_build(clang, host, why, len);
+	case 't':
+		return cc_test_sqlite_tests(i, why, len);
 	case 'e':
 		if (cc_test_elf(s->words[0], host, &relocs, why, len)) return CC_FAIL;
 		snprintf(why, len, host ? "static PIE, %ld relocations, relative or IRELATIVE"

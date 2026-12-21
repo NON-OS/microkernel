@@ -761,6 +761,17 @@ let
     url = "https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip";
     sha256 = "1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032";
   };
+  # The source tree of the same release and Tcl 8.6.16, for the test suite
+  # of SQLite in testfixture (userland/nonos_llvm/sqlite/build.sh); zlib is
+  # the tarball of PHP above, the same bytes.
+  sqliteSrcZip = pkgs.fetchurl {
+    url = "https://www.sqlite.org/2025/sqlite-src-3500400.zip";
+    sha256 = "b7b4dc060f36053902fb65b344bbbed592e64b2291a26ac06fe77eec097850e9";
+  };
+  tclTarball = pkgs.fetchurl {
+    url = "https://downloads.sourceforge.net/project/tcl/Tcl/8.6.16/tcl8.6.16-src.tar.gz";
+    sha256 = "91cb8fa61771c63c262efb553059b7c7ad6757afa5857af6265e4b0bdc2a14a5";
+  };
 
   # clang and ld.lld on NONOS and cc-test (userland/capsule_cc_test): the C
   # library, libc++ on it, then userland/nonos_llvm/build.sh, which builds
@@ -773,7 +784,7 @@ let
       "userland/nonos_ruby/suite/unpack.h" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl"
       "tools/nonos-native-check" "tools/nonos_native_check" "src/syscall/microkernel/capsule_load/bounds.rs" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake
-      pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python ];
+      pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python pkgs.unzip ];
     dontConfigure = true;
     dontFixup = true;
     buildPhase = ''
@@ -783,6 +794,9 @@ let
       mkdir -p $TMPDIR/dl
       ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
       ln -s ${sqliteAmalgamation} $TMPDIR/dl/sqlite-amalgamation-3500400.zip
+      ln -s ${sqliteSrcZip} $TMPDIR/dl/sqlite-src-3500400.zip
+      ln -s ${tclTarball} $TMPDIR/dl/tcl8.6.16-src.tar.gz
+      ln -s ${phpZlibTarball} $TMPDIR/dl/zlib-1.3.1.tar.gz
       LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
       HOST_CC=cc HOST_CXX=c++ NONOS_MUSL=$TMPDIR/musl NONOS_LIBCXX=$TMPDIR/cxx NONOS_SRC_CACHE=$TMPDIR/dl \
         JOBS=$NIX_BUILD_CORES bash userland/nonos_llvm/build.sh $TMPDIR/llvm

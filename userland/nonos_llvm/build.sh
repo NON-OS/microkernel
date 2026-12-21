@@ -58,7 +58,7 @@ if [ -n "${NONOS_LLVM_PROOF:-}" ]; then
 	nj LLVMSupport intrinsics_gen omp_gen acc_gen target_parser_gen vt_gen clang-tablegen-targets
 	OBJS=(tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/Driver.cpp.o
 		tools/clang/lib/Driver/CMakeFiles/obj.clangDriver.dir/ToolChain.cpp.o)
-	for f in runner.c mark.c steps.c steps_run.c child.c elf.c drive.cpp; do OBJS+=("tools/nonos_cc/CMakeFiles/cc-test.dir/$f.o"); done
+	for f in runner.c mark.c steps.c steps_run.c child.c elf.c sqlite.c drive.cpp; do OBJS+=("tools/nonos_cc/CMakeFiles/cc-test.dir/$f.o"); done
 	for o in "${OBJS[@]}"; do
 		(cd "$B" && mkdir -p "$(dirname "$o")" && eval "$(ninja -t commands "$o" | tail -n 1)") >> "$B/build.log" 2>&1 \
 			|| { tail -40 "$B/build.log"; fail "$o did not compile"; }
@@ -76,11 +76,15 @@ bash "$CHECK" program x86_64 "$B/bin/clang" "$MUSL" > "$OUT/clang.native" || fai
 bash "$CHECK" program x86_64 "$B/bin/lld" "$MUSL" > "$OUT/lld.native" || fail "lld is not native"
 bash "$HERE/carry.sh" "$B" "$MUSL" "$CXX" "$OUT/llvm"
 
-# cc-test: the pack of the carried layout, the amalgamation and the test
-# files, then the program itself, held as clang is, but for the two
-# functions of the development probe it links (--dev, the one in the tree).
+# cc-test: the pack of the carried layout, the amalgamation, the test files
+# and the libraries testfixture links (sqlite/build.sh, whose
+# OUT/sqlite-suite/drive is the drive of the SQLite suite), then the program
+# itself, held as clang is, but for the two functions of the development
+# probe it links (--dev, the one in the tree).
 py nonos_llvm sqlite "$CACHE" "$OUT/sqlite" > /dev/null
-py nonos_llvm.pack "$PACK" --carried "$OUT/llvm" --sources "$OUT/sqlite" --test "$HERE/test"
+NONOS_MUSL="$MUSL" NONOS_SRC_CACHE="$CACHE" bash "$HERE/sqlite/build.sh" "$OUT/sqlite-suite" nonos
+py nonos_llvm.pack "$PACK" --carried "$OUT/llvm" --sources "$OUT/sqlite" --test "$HERE/test" \
+	--sqlite "$OUT/sqlite-suite"
 nj cc-test
 bash "$CHECK" program x86_64 "$B/bin/cc-test" "$MUSL" --dev > "$OUT/cc-test.native" || fail "cc-test is not native"
 mkdir -p "$OUT/bin"

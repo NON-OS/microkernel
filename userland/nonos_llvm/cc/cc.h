@@ -39,6 +39,11 @@ int cc_test_elf(const char *path, int ifunc, long *relocs, char *why, size_t len
  * relative path (child.c); 0, or 1 with the reason in why. */
 int cc_test_child(int k, const char *const *in, char *dir, char *why, size_t len);
 
+/* testfixture of SQLite built by the clang at `clang` from the drive, and
+ * its veryquick suite run as run step k (sqlite.c); 0, or 1 with why. */
+int cc_test_sqlite_build(const char *clang, int host, char *why, size_t len);
+int cc_test_sqlite_tests(int k, char *why, size_t len);
+
 /* The steps: their count, the name of step i, and running step i. */
 extern const int cc_test_steps;
 const char *cc_test_step_name(int i);

@@ -43,3 +43,27 @@ SQLITE_SHA256 = "1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b03
 SQLITE_SHA3_256 = "f131b68e6ba5fb891cc13ebb5ff9555054c77294cb92d8d1268bad5dba4fa2a1"
 # The files of the zip cc-test compiles, and nothing else is taken from it.
 SQLITE_FILES = ("sqlite3.c", "sqlite3.h", "sqlite3ext.h", "shell.c")
+
+# The full source tree of the same release, for the test suite of SQLite
+# itself: its src/ and ext/, the test/ scripts and the tool/ that generates
+# the amalgamation testfixture is built from.
+SQLITE_SRC_NAME = f"sqlite-src-{SQLITE_VERSION}"
+SQLITE_SRC_ZIP = f"{SQLITE_SRC_NAME}.zip"
+SQLITE_SRC_URL = f"https://www.sqlite.org/2025/{SQLITE_SRC_ZIP}"
+SQLITE_SRC_SHA256 = "b7b4dc060f36053902fb65b344bbbed592e64b2291a26ac06fe77eec097850e9"
+SQLITE_SRC_SHA3_256 = "9795132ebaccbcf85d992fa9779699cba9807b3463707d0ad8853d3ac8392e7c"
+
+# Tcl, which testfixture is: the interpreter the SQLite test scripts are
+# written for, linked with SQLite and its test commands.
+TCL_VERSION = "8.6.16"
+TCL_NAME = f"tcl{TCL_VERSION}"
+TCL_TARBALL = f"{TCL_NAME}-src.tar.gz"
+TCL_URL = f"https://downloads.sourceforge.net/project/tcl/Tcl/{TCL_VERSION}/{TCL_TARBALL}"
+TCL_SHA256 = "91cb8fa61771c63c262efb553059b7c7ad6757afa5857af6265e4b0bdc2a14a5"
+
+# zlib, which the zipfile extension of testfixture links: the release and
+# bytes userland/nonos_cpython/build.sh builds for the same C library.
+ZLIB_VERSION = "1.3.1"
+ZLIB_TARBALL = f"zlib-{ZLIB_VERSION}.tar.gz"
+ZLIB_URL = f"https://github.com/madler/zlib/releases/download/v{ZLIB_VERSION}/{ZLIB_TARBALL}"
+ZLIB_SHA256 = "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"

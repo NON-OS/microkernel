@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """cc-test (userland/nonos_llvm/cc) with its own steps.c, steps_run.c and
 child.c, built on the build machine for test_child.py: a fake driver and
-ELF check stand in for clang, ld.lld and elf.c, and a mark that only
-refuses for mark.c, whose probes exist on NONOS alone. A link writes, in place of
+ELF check stand in for clang, ld.lld and elf.c, a mark that only
+refuses for mark.c, whose probes exist on NONOS alone, and two steps that
+pass for sqlite.c, which host.sh runs. A link writes, in place of
 the program, a shell script that prints where it runs (child/<k>), what
 that directory holds, and what the step hands it: a line appended to a
 database under out/ and counted, or the file of a .read. FAKE_TAKEN makes
@@ -53,6 +54,16 @@ int cc_test_mark(FILE *records, int argc, char **argv)
 {
 	(void)records, (void)argc, (void)argv;
 	return 2;
+}
+int cc_test_sqlite_build(const char *clang, int host, char *why, size_t len)
+{
+	(void)clang, (void)host, (void)why, (void)len;
+	return CC_PASS;
+}
+int cc_test_sqlite_tests(int k, char *why, size_t len)
+{
+	(void)k, (void)why, (void)len;
+	return CC_PASS;
 }
 """
 FILES = {
