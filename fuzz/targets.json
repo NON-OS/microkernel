@@ -154,6 +154,10 @@
       "target": "nym_inbound"
     },
     {
+      "crate": "userland/nym_topology_proofs",
+      "target": "nym_directory"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "boot_record"
     },
