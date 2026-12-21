@@ -507,7 +507,7 @@ cfg_not_sync! {
     #[cfg(any(feature = "rt", feature = "signal", all(unix, feature = "process")))]
     pub(crate) mod notify;
 
-    #[cfg(any(feature = "rt", all(windows, feature = "process")))]
+    #[cfg(any(feature = "rt", all(any(windows, target_vendor = "nonos"), feature = "process")))]
     pub(crate) mod oneshot;
 
     cfg_atomic_waker_impl! {

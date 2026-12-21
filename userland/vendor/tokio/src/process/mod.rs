@@ -235,10 +235,10 @@ pub(crate) mod unix {
     pub(crate) use super::imp::*;
 }
 
-#[path = "windows.rs"]
-#[cfg(windows)]
+#[cfg_attr(windows, path = "windows.rs")]
+#[cfg_attr(target_vendor = "nonos", path = "nonos/mod.rs")]
+#[cfg(any(windows, target_vendor = "nonos"))]
 mod imp;
-
 mod kill;
 
 use crate::io::{AsyncRead, AsyncWrite, ReadBuf};
@@ -1094,10 +1094,7 @@ impl Command {
 
 impl From<StdCommand> for Command {
     fn from(std: StdCommand) -> Command {
-        Command {
-            std,
-            kill_on_drop: false,
-        }
+        Command { std, kill_on_drop: false }
     }
 }
 
@@ -1466,11 +1463,7 @@ impl Child {
         drop(stdout_pipe);
         drop(stderr_pipe);
 
-        Ok(Output {
-            status,
-            stdout,
-            stderr,
-        })
+        Ok(Output { status, stdout, stderr })
     }
 }
 
@@ -1510,9 +1503,7 @@ impl ChildStdin {
     /// non-blocking mode, or when registering the pipe with the runtime's IO
     /// driver.
     pub fn from_std(inner: std::process::ChildStdin) -> io::Result<Self> {
-        Ok(Self {
-            inner: imp::stdio(inner)?,
-        })
+        Ok(Self { inner: imp::stdio(inner)? })
     }
 }
 
@@ -1525,9 +1516,7 @@ impl ChildStdout {
     /// non-blocking mode, or when registering the pipe with the runtime's IO
     /// driver.
     pub fn from_std(inner: std::process::ChildStdout) -> io::Result<Self> {
-        Ok(Self {
-            inner: imp::stdio(inner)?,
-        })
+        Ok(Self { inner: imp::stdio(inner)? })
     }
 }
 
@@ -1540,9 +1529,7 @@ impl ChildStderr {
     /// non-blocking mode, or when registering the pipe with the runtime's IO
     /// driver.
     pub fn from_std(inner: std::process::ChildStderr) -> io::Result<Self> {
-        Ok(Self {
-            inner: imp::stdio(inner)?,
-        })
+        Ok(Self { inner: imp::stdio(inner)? })
     }
 }
 
@@ -1740,11 +1727,7 @@ mod test {
         }
 
         fn with_result(result: Poll<Result<(), ()>>) -> Self {
-            Self {
-                num_kills: 0,
-                num_polls: 0,
-                poll_result: result,
-            }
+            Self { num_kills: 0, num_polls: 0, poll_result: result }
         }
     }
 
@@ -1770,10 +1753,7 @@ mod test {
         let mut mock = Mock::new();
 
         {
-            let guard = ChildDropGuard {
-                inner: &mut mock,
-                kill_on_drop: true,
-            };
+            let guard = ChildDropGuard { inner: &mut mock, kill_on_drop: true };
             drop(guard);
         }
 
@@ -1786,10 +1766,7 @@ mod test {
         let mut mock = Mock::new();
 
         {
-            let guard = ChildDropGuard {
-                inner: &mut mock,
-                kill_on_drop: false,
-            };
+            let guard = ChildDropGuard { inner: &mut mock, kill_on_drop: false };
             drop(guard);
         }
 
@@ -1802,10 +1779,7 @@ mod test {
         let mut mock = Mock::new();
 
         {
-            let mut guard = ChildDropGuard {
-                inner: &mut mock,
-                kill_on_drop: true,
-            };
+            let mut guard = ChildDropGuard { inner: &mut mock, kill_on_drop: true };
             let _ = guard.kill();
             drop(guard);
         }
@@ -1823,22 +1797,13 @@ mod test {
         let waker = futures::task::noop_waker();
         let mut context = Context::from_waker(&waker);
         {
-            let mut guard = ChildDropGuard {
-                inner: &mut mock_pending,
-                kill_on_drop: true,
-            };
+            let mut guard = ChildDropGuard { inner: &mut mock_pending, kill_on_drop: true };
             let _ = guard.poll_unpin(&mut context);
 
-            let mut guard = ChildDropGuard {
-                inner: &mut mock_reaped,
-                kill_on_drop: true,
-            };
+            let mut guard = ChildDropGuard { inner: &mut mock_reaped, kill_on_drop: true };
             let _ = guard.poll_unpin(&mut context);
 
-            let mut guard = ChildDropGuard {
-                inner: &mut mock_err,
-                kill_on_drop: true,
-            };
+            let mut guard = ChildDropGuard { inner: &mut mock_err, kill_on_drop: true };
             let _ = guard.poll_unpin(&mut context);
         }
 

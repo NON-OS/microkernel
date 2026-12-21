@@ -49,6 +49,8 @@ use std::task::{Context, Poll};
 mod ctrl_c;
 #[cfg(feature = "signal")]
 pub use ctrl_c::ctrl_c;
+#[cfg(all(feature = "signal", target_vendor = "nonos"))]
+mod nonos;
 
 #[cfg(unix)]
 pub(crate) mod registry;
@@ -71,9 +73,7 @@ async fn make_future(mut rx: Receiver<()>) -> Receiver<()> {
 
 impl RxFuture {
     fn new(rx: Receiver<()>) -> Self {
-        Self {
-            inner: ReusableBoxFuture::new(make_future(rx)),
-        }
+        Self { inner: ReusableBoxFuture::new(make_future(rx)) }
     }
 
     async fn recv(&mut self) {
@@ -82,8 +82,6 @@ impl RxFuture {
     }
 
     fn poll_recv(&mut self, cx: &mut Context<'_>) -> Poll<()> {
-        self.inner
-            .poll(cx)
-            .map(|rx| self.inner.set(make_future(rx)))
+        self.inner.poll(cx).map(|rx| self.inner.set(make_future(rx)))
     }
 }
