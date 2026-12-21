@@ -42,6 +42,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, HERE)
 
+import failures  # noqa: E402
 import initramfs  # noqa: E402
 import oslat  # noqa: E402
 from nonos_qemu import machine  # noqa: E402
@@ -170,16 +171,22 @@ def main():
         nonos_runs(a.reps, logs, facts)
     pairs = [f"{label}={path}" for label, path in logs]
     table = sh(program(static=False), "summarize", *pairs)
-    texts = []
+    texts, named = [], []
     for label, path in logs:
         with open(path, errors="replace") as f:
-            texts.append((label, f.read()))
+            text = f.read()
+        texts.append((label, text))
+        named.append((label, path, text))
     # sh() strips the last newline the summary printed; put it back.
     table += "\n\n" + oslat.table(texts)
+    failed, n_failed = failures.section(named)
+    table += "\n" + failed
     head = "".join(f"- {k}: {v}\n" for k, v in facts.items())
     with open(os.path.join(OUT, "summary.md"), "w") as f:
         f.write(f"# CMP-KRN latency run\n\n{head}\n{table}\n")
     print(head + "\n" + table)
+    if n_failed:
+        sys.exit(f"run.py: {n_failed} lines say FAIL; see summary.md")
 
 
 if __name__ == "__main__":

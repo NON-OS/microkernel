@@ -57,7 +57,7 @@ as a fast one.
 
 The two guests share the QEMU of the flake (`pkgs.qemu`), its accelerator
 and CPU model ([`tools/nonos_qemu/machine.py:26`](../../tools/nonos_qemu/machine.py#L26 "accel")), q35, 4 GB and 4 CPUs
-([`benchmarks/kernel-latency/run.py:108`](run.py#L108 "linux_runs")). The
+([`benchmarks/kernel-latency/run.py:109`](run.py#L109 "linux_runs")). The
 Linux kernel is `pkgs.linuxPackages.kernel` of the nixpkgs the flake
 locks, the kernel the llama.cpp guest boots
 ([`tools/nix/llama-guest.nix:22`](../../tools/nix/llama-guest.nix#L22 "kernel")).
@@ -67,7 +67,9 @@ and of the p90 of each boot, with the range of each, and counts a boot
 that failed a case or lost it
 ([`benchmarks/kernel-latency/src/summary.rs:60`](src/summary.rs#L60 "table")).
 `summary.md` heads it with the commit, the date, the CPU model, the host
-and guest kernels, the QEMU version and the NONOS image sha256.
+and guest kernels, the QEMU version and the NONOS image sha256, and ends
+with every line of any run that says FAIL, the run then ending non-zero
+([`benchmarks/kernel-latency/failures.py:33`](failures.py#L33 "section")).
 
 The boot figure is read on the clock of each kernel
 ([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
@@ -91,16 +93,15 @@ the worst p99
 
 ## Limits
 
-- The program is x86_64 only. Nil is x86_64, and a register convention
-  never run is a guess.
+- The program is x86_64 only: a register convention never run is a guess.
 - The cases beside NONOS leave thread placement to each scheduler, part of
   what each kernel costs. The two pinned futex cases split the cost of a
   wake across CPUs from that of the sleep and the switch
   ([`benchmarks/kernel-latency/src/futex.rs:100`](src/futex.rs#L100 "exchange")).
 - The NONOS call copies its message through the kernel, as the pipe case
   does; the futex case passes it through shared memory.
-- A guest figure carries the VM exits of KVM on both sides alike; the host
-  row shows their cost to Linux.
+- A guest figure carries the VM exits of KVM on both sides; the host row
+  shows their cost to Linux.
 - A run with a guest needs `/dev/kvm`; the host run alone does not.
 - The boot figure starts at kernel entry: UEFI and the NONOS loader come
   before it, and the Linux guest has no firmware stage, so a wall time
@@ -118,8 +119,7 @@ the worst p99
 
 ```sh
 cargo test --manifest-path benchmarks/kernel-latency/Cargo.toml
-python3 -m unittest benchmarks/kernel-latency/test_initramfs.py benchmarks/kernel-latency/test_run.py \
-    benchmarks/kernel-latency/test_oslat.py
+python3 -m unittest discover -s benchmarks/kernel-latency -p 'test_*.py'
 python3 benchmarks/kernel-latency/run.py --reps 5
 cat target/kernel-latency/summary.md
 ```
