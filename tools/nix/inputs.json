@@ -773,6 +773,18 @@
   "md": [],
   "signed": []
  },
+ "tools/nonos_toolchain": {
+  "exclude": [
+   "userland/nonos_toolchain_bundle/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "tools/nonos_toolchain",
+   "userland/nonos_toolchain_bundle"
+  ],
+  "md": [],
+  "signed": []
+ },
  "tools/nsh-enrol": {
   "exclude": [],
   "include": [

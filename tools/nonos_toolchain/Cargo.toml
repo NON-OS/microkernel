@@ -1,0 +1,28 @@
+# NONOS tools: nonos_toolchain
+#
+# The packer of adr/0024: a toolchain tree built for NONOS into one
+# nonos-tc/1 bundle, held to its budget, with the record the kernel bakes.
+
+[package]
+name = "nonos_toolchain"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Pack a toolchain tree into a nonos-tc/1 bundle"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+name = "nonos_toolchain"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nonos_toolchain"
+path = "src/main.rs"
+
+[dependencies]
+nonos_toolchain_bundle = { path = "../../userland/nonos_toolchain_bundle" }
+
+[workspace]

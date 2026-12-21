@@ -1,0 +1,76 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! `nonos_toolchain`: pack a toolchain tree, or show a bundle.
+//!
+//! ```text
+//! nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]...
+//! nonos_toolchain show BUNDLE
+//! ```
+//!
+//! Both print the record the kernel bakes, the entry count, the longest
+//! path and the size, one `key value` a line, for the build to keep.
+
+use std::path::Path;
+use std::process::ExitCode;
+
+use nonos_toolchain::{hex, pack, read, PackError, Packed, Part};
+use nonos_toolchain_bundle::{Index, Record};
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let run = match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["pack", name, tree, out, budget, rest @ ..] => pack_tree(name, tree, out, budget, rest),
+        ["show", bundle] => show(bundle),
+        _ => Err(
+            "usage: nonos_toolchain pack NAME TREE OUT BUDGET [--part NAME=ROOT]... | show BUNDLE"
+                .to_owned(),
+        ),
+    };
+    match run {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn pack_tree(name: &str, tree: &str, out: &str, budget: &str, rest: &[&str]) -> Result<(), String> {
+    let budget: u64 = budget.parse().map_err(|_| format!("pack: budget {budget}"))?;
+    let mut parts = Vec::new();
+    let mut flags = rest.iter();
+    while let Some(flag) = flags.next() {
+        match (*flag, flags.next()) {
+            ("--part", Some(arg)) => parts.push(Part::parse(arg).map_err(|e| e.to_string())?),
+            _ => return Err(format!("pack: argument {flag}")),
+        }
+    }
+    let leaves = read(Path::new(tree)).map_err(|e| e.to_string())?;
+    let packed = pack(name, &leaves, &parts, budget).map_err(|e| e.to_string())?;
+    std::fs::write(out, &packed.file)
+        .map_err(|e| PackError::Io(out.to_owned(), e.to_string()).to_string())?;
+    print_record(&packed);
+    Ok(())
+}
+
+fn show(bundle: &str) -> Result<(), String> {
+    let file = std::fs::read(bundle).map_err(|e| format!("show: {bundle}: {e}"))?;
+    let record = Record::of(&file).map_err(|e| format!("show: {bundle}: {e}"))?;
+    let index = Index::parse(&file, record.body_len).map_err(|e| format!("show: {e}"))?;
+    let longest = (0..index.len()).filter_map(|i| index.get(i)).map(|e| e.path.len()).max();
+    print_record(&Packed { entries: index.len(), longest: longest.unwrap_or(0), file, record });
+    Ok(())
+}
+
+fn print_record(p: &Packed) {
+    println!("name {}", p.record.name.as_str());
+    println!("root {}", hex(&p.record.root));
+    println!("body {}", p.record.body_len);
+    println!("table {}", p.record.table_len);
+    println!("chunks {}", p.record.chunk_count());
+    println!("entries {}", p.entries);
+    println!("longest {}", p.longest);
+    println!("size {}", p.file.len());
+}
