@@ -83,8 +83,11 @@ graphics or key authority.
 
 ## Not done yet
 
-- The booted run recorded on 2026-12-11 is partial: batches 1 to 3 of 22,
-  4,795 tests pass, 13 fail, 216 skip
-  ([row O-R4](../../docs/release/0.9.4/os-apps.md#runtimes-and-compilers)).
+- No booted run of `go-std` yet. The partial run of
+  [row O-R4](../../docs/release/0.9.4/os-apps.md#runtimes-and-compilers),
+  batches 1 to 3 of 22, is of the other suite,
+  [`capsule_go_tests`](../capsule_go_tests/README.md), which runs each test
+  binary as a child and has the network: its packages include `net/http`,
+  which `go-std` leaves out.
 - The aarch64 program is built and checked as a file, not run.
 - The Nix derivation is written but not built here.
