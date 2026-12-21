@@ -72,7 +72,10 @@ into the kernel (`syscall` on x86_64, `svc` on aarch64, read with
 [arch]]` checks the same again, that `bin/wasm` is `wasm.full` stripped, and
 that a C file which traps by itself is refused; it runs nothing, so it is
 the same check for both machines, and the build machine runs no aarch64
-program.
+program. Installed, `bin/wasm` is the whole runtime: 342 328 bytes for
+x86_64 and 440 896 for aarch64, stripped, built with clang 18; the aarch64
+`wasm.full` was stripped by hand, as there the native check refused its
+own development probe for its `.note.gnu.property` section.
 `test.sh` builds the same program for this host (`NONOS_CC=cc`) and runs
 two WASI programs rustc builds: `test/wasi_check.rs`, thirteen checks of
 the layer and of every way out of the preopened directory, and
