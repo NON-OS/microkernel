@@ -28,6 +28,8 @@ pub use devices::Devices;
 pub use types::HidEndpoint;
 
 #[cfg(test)]
+mod replug_tests;
+#[cfg(test)]
 mod unplug_pointer_tests;
 #[cfg(test)]
 mod unplug_release_tests;
