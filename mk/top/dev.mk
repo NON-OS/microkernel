@@ -21,3 +21,12 @@ dev-boot:
 # attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.
 selftest:
 	$(NIX) develop --command python3 tools/nonos-selftest $(SELFTEST_ARGS)
+
+# One lane of the self-test, judged for its own attacks alone, so each runs
+# in a runner slot of its own; the three pass on one commit for the whole.
+# Run each from a checkout of its own: the lanes share the copy under
+# target/dev, and two at once in one checkout would rebuild it under each other.
+SELFTEST_LANES = selftest-capsule selftest-attest selftest-linux
+.PHONY: $(SELFTEST_LANES)
+$(SELFTEST_LANES):
+	$(NIX) develop --command python3 tools/nonos-selftest --only $(@:selftest-%=%) $(SELFTEST_ARGS)
