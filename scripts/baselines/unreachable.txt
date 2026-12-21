@@ -161,7 +161,6 @@ src/memory/hardening/error/methods.rs:40 is_fatal
 src/memory/heap/manager/bootstrap.rs:46 is_using_bootstrap
 src/memory/layout/manager/kaslr_ops.rs:81 randomize_layout_from_kaslr
 src/memory/layout/manager/percpu.rs:50 get_percpu_region_for
-src/memory/mmio/error/methods.rs:39 is_fatal
 src/memory/mmio/manager/api.rs:63 is_mmio_region
 src/memory/mmu/error/methods.rs:36 is_fatal
 src/memory/mmu/mmu/api.rs:32 map_kernel_memory
@@ -176,7 +175,6 @@ src/memory/paging/manager/api/stats.rs:34 get_memory_usage
 src/memory/paging/tlb/invalidate.rs:41 invalidate_range
 src/memory/paging/tlb/write_protect.rs:48 with_write_protection_disabled
 src/memory/paging/types/mapping.rs:92 is_shared
-src/memory/phys/allocator/random.rs:28 mix64
 # The claim that keeps a reserve is proven in kernel_proofs and has no caller
 # (docs/kernel/frame-allocator.md).
 src/memory/phys/allocator/stretched.rs:62 phys_alloc_contiguous_keeping
