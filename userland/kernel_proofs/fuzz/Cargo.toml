@@ -18,6 +18,8 @@
 # by kernel_proofs. Run with: cargo +nightly-2026-01-16 fuzz run elf_header
 # cap_ipc drives the IPC of the capability core for threads (src/capabilities/core)
 # and checks its invariants after every step: cargo +nightly-2026-01-16 fuzz run cap_ipc
+# msg_wire holds the IPC message encoding of the core (src/capabilities/core/msg_wire.rs)
+# byte for byte: cargo +nightly-2026-01-16 fuzz run msg_wire
 # peer_rows holds the layout check of MkPeerReadRows, src/process/foreign/
 # peer_rows_shape.rs mounted unchanged: cargo +nightly-2026-01-16 fuzz run peer_rows
 
@@ -88,6 +90,13 @@ bench = false
 [[bin]]
 name = "cap_ipc"
 path = "fuzz_targets/cap_ipc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "msg_wire"
+path = "fuzz_targets/msg_wire.rs"
 test = false
 doc = false
 bench = false

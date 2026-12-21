@@ -782,6 +782,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "msg_wire"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "acpi_tables"
     },
     {
