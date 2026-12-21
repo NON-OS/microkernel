@@ -45,6 +45,27 @@ measured (283 MB); the others are the room each build is allowed until its
 first measured size replaces it. The ceiling holds every budget at once, and
 an installed region will be sized to it.
 
+## A development image with toolchains
+
+With the trees built by `userland/nonos_rustc/build.sh` and
+`userland/nonos_llvm/build.sh`, from the checkout:
+
+```sh
+tc() { cargo run -q --release --locked --manifest-path tools/nonos_toolchain/Cargo.toml -- "$@"; }
+mkdir -p target/toolchains
+tc pack llvm target/nonos_llvm/llvm target/toolchains/llvm.tc "$(tc budget llvm)"
+tc pack rust target/nonos_rustc/rust target/toolchains/rust.tc "$(tc budget rust)"
+tc records nonos-data/toolchains/records.bin target/toolchains/llvm.tc target/toolchains/rust.tc
+tools/nonos-dev-image --profile qemu \
+  --toolchain llvm=target/nonos_llvm/llvm --toolchain rust=target/nonos_rustc/rust
+```
+
+The records file is the one the kernel bakes, so it is written by hand and
+committed with the change that ships the toolchains; the seal packs the same
+trees again, and stops before any build when their records differ from it
+(`tools/nonos_seal/toolchains.py`). A sealed image takes the same
+`--toolchain` arguments: `nix run .#seal -- --toolchain ...`.
+
 ## What it refuses
 
 - A link, a device, a socket or a name that is not UTF-8 anywhere in the

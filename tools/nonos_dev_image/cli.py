@@ -47,6 +47,9 @@ def parser(description):
     ap.add_argument("--tide", action="store_true",
                     help="engine.tide, the Tide engine capsule, in the kernel: a development capsule "
                          "until its release artifacts are signed")
+    ap.add_argument("--toolchain", action="append", default=[], metavar="NAME=TREE[,PART...]",
+                    help="pack TREE as the toolchain NAME into the NONOS-TOOLS region of the image "
+                         "(repeatable; adr/0024); nonos-data/toolchains/records.bin must hold its record")
     ap.add_argument("--agentproof-job", metavar="DIR",
                     help="a Gauntlet image: the Terminal built headless, running the job in DIR")
     return ap

@@ -22,8 +22,9 @@ Not tested in this release.
 | `--release` | a release: refuses a dirty tree and a development loader, and, for a profile whose [loader policy](../overview/glossary-linux-personality.md#loader-policy) is `production`, a missing [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) db key |
 | `--out DIR` | where the sealed image goes, `target/release` by default |
 | `--mirror URL` | the NONOS model repository the model catalogue names |
+| `--toolchain NAME=TREE[,PART...]` | packs `TREE` as the toolchain `NAME` into the `NONOS-TOOLS` region of the stick; repeatable, none by default |
 
-The options are defined in `main` ([`tools/nonos_seal/__main__.py:30-37`](../../tools/nonos_seal/__main__.py#L30-L37 "main")).
+The options are defined in `main` ([`tools/nonos_seal/__main__.py:30-37`](../../tools/nonos_seal/__main__.py#L30-L37 "main")), and `--toolchain` in `option` ([`tools/nonos_seal/toolchains.py:35-39`](../../tools/nonos_seal/toolchains.py#L35-L39 "option")).
 
 ## Who runs it
 
@@ -51,6 +52,10 @@ The seal runs six phases in the order the trust chain needs them (`say`, [`tools
 4. bootloader: the loader, built against the kernel root and public keys, enrolled under its own root.
 5. image: the kernel signed with its [trailer](../overview/glossary-amnesic-boot.md#trailer) embedded, the boot records, Secure Boot signing of the loader when the db key is present, then the ESP, the package store, the USB image and the ISO. Without the device policy key there is no `kernel.approval`, and the [TPM](../overview/glossary-stark-proof.md#tpm) keeps the [device secret](../overview/glossary-claim-epoch.md#device-secret) sealed (`records`, [`tools/nonos_seal/chain.py:77-94`](../../tools/nonos_seal/chain.py#L77-L94 "records")).
 6. verify: every check the boot will make, run against what was written, then a fresh build of the tree compared with what was sealed.
+
+## Toolchains
+
+Each `--toolchain` tree is packed into a bundle before the first phase, held to the budget the packer keeps for its name, and the records of the bundles are compared, byte for byte, with the records file the kernel bakes ([`tools/nonos_seal/toolchains.py:29`](../../tools/nonos_seal/toolchains.py#L29 "RECORDS"), [`tools/nonos_seal/toolchains.py:69-94`](../../tools/nonos_seal/toolchains.py#L69-L94 "pack")). A difference stops the seal before anything is built, and the seal never writes that file: the message names the command that does. In phase 5 the packer lays the region past the ESP and the store, before the model tier, and adds its GPT entry ([`tools/nonos_toolchain/src/stick.rs:43`](../../tools/nonos_toolchain/src/stick.rs#L43 "stick")). With no `--toolchain` the image has no region, and a records file that names bundles stops the seal. The layout is [ADR 0024](../../adr/0024-toolchains-in-a-verified-region-region.md).
 
 Each phase writes only public files into `nonos-data/` and stages them with `git add` through `stage`, which first refuses to run if git would track a private key (`stage`, [`tools/nonos_seal/keys.py:87-89`](../../tools/nonos_seal/keys.py#L87-L89 "stage")). The next phase then asks the flake to build its artifact from the tree as it now stands.
 

@@ -22,7 +22,7 @@ import json
 import os
 import sys
 
-from . import capsules, chain, dev_scope, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, verify
+from . import capsules, chain, dev_scope, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, toolchains, verify
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -35,7 +35,7 @@ def main():
                     help="a release: refuse a dirty tree, a development loader and a missing Secure Boot key")
     ap.add_argument("--out", default="target/release", help="where the sealed image goes")
     ap.add_argument("--mirror", default="", help="the NONOS model repository the model catalogue names")
-    args = ap.parse_args()
+    args = toolchains.option(ap).parse_args()
 
     attr = args.profile or "default"
     preflight(args.release)
@@ -59,7 +59,7 @@ def main():
     if path_only:
         os.environ["NONOS_ENROLL_PATHS"] = "1"
         say("  a development image: path-only attestation, no STARK proofs, never a release")
-
+    bundles = toolchains.pack(step, tools, args.toolchain, work)
     say("[1/6] inputs")
     linux_out = nix_build(step, "linux-userland")
     market.seal(step, tools, linux_out, serial, args.mirror, cfg.get("linux_packages", ""),
@@ -96,7 +96,7 @@ def main():
     floor_gate.require(esp, cfg["release"])
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
                                   cfg["enabled"], out) + go_entries
-    img = media.usb(step, out, esp, entries)
+    img = media.usb(step, out, esp, entries, tools, bundles)
     iso = media.iso(step, out, esp)
 
     say("[6/6] verify")

@@ -22,6 +22,7 @@ and then stops at boot, so the copy is held to it before it is handed
 over. The kernel embeds the trust set of every capsule it ships, which the
 throwaway seal writes, so it can be built only once the seal has run."""
 
+import os
 import re
 import struct
 import sys
@@ -74,10 +75,17 @@ def refusal(elf, limit):
     return None
 
 
-def sealed(attr, signing_key):
+def sealed(attr, signing_key, toolchains=()):
     """Seal the copy for `attr` with its throwaway key, then hold the
-    kernel the seal built to the loader."""
-    paths.sh("nix", "run", ".#seal", "--", "--profile", attr, env={"SIGNING_KEY": signing_key})
+    kernel the seal built to the loader. Each toolchain tree is named from
+    where the command was given, since the seal runs in the copy."""
+    given = []
+    for spec in toolchains:
+        name, _, rest = spec.partition("=")
+        tree, *parts = rest.split(",")
+        tree = os.path.abspath(tree) if tree else tree
+        given.append("--toolchain=" + ",".join([f"{name}={tree}"] + parts))
+    paths.sh("nix", "run", ".#seal", "--", "--profile", attr, *given, env={"SIGNING_KEY": signing_key})
     check(attr)
 
 

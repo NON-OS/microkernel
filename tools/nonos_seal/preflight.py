@@ -35,6 +35,7 @@ class Tools:
         self.sign_kernel = os.path.join(bin_, "sign-kernel")
         self.embed = os.path.join(bin_, "embed-trailer")
         self.market_index = os.path.join(bin_, "marketplace-index")
+        self.toolchain = os.path.join(bin_, "nonos_toolchain")
 
 
 def preflight(release):

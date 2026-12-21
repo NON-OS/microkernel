@@ -91,7 +91,7 @@ def main():
         print(f"nonos-dev-image: {copy.relative_to(root)} and its throwaway keys are ready")
         return
     sources.linux_sources()
-    kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"))
+    kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"), a.toolchain)
     img = copy / "target/release" / attr / "nonos.img"
     if a.rust_drive:
         drive.rust_drive(img)
