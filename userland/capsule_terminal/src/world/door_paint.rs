@@ -16,7 +16,6 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::door::DOOR_MS;
 use super::World;
 
 const INK: u32 = 0xff0a_0b0d;
@@ -26,8 +25,8 @@ const CYAN: u32 = 0xff66_ffff;
 impl World {
     /// The door's frame over the world, `adv` by `lh` pixels a cell.
     pub(super) fn paint_door(&self, fb: &mut PaintBuffer, adv: u32, lh: u32, now_ms: i64) {
-        let Some(d) = self.door.as_ref() else { return };
-        let t = ((now_ms - d.start_ms) as f32 / DOOR_MS as f32).clamp(0.0, 1.0);
+        let Some(d) = self.door.as_ref().filter(|d| d.ms > 0) else { return };
+        let t = ((now_ms - d.start_ms) as f32 / d.ms as f32).clamp(0.0, 1.0);
         let e = 1.0 - (1.0 - t) * (1.0 - t);
         let f = if d.entering { e } else { 1.0 - e };
         // The console's cell on the street as drawn now, so a first step out

@@ -15,7 +15,7 @@ The Terminal first opens on a street, not a prompt: a neon city at dusk in pixel
 | `F1` | the card of keys |
 | `Esc` | close what is open, or skip the walkthrough |
 
-The switch at the left of the title bar, `WORLD` and `CONSOLE`, does what `` Ctrl+` `` does and always says which is in front.
+The switch at the left of the title bar, `WORLD` and `CONSOLE`, does what `` Ctrl+` `` does and always says which is in front. Stepping in, a frame grows from the console to the whole window in 280 ms, and stepping out it shrinks back; with motion turned off in Settings the step lands at once, without the frame.
 
 Six places can be used, each opening a real part of the system. An `[E]` with a word over a place says the runner is in reach and what it is for.
 
