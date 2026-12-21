@@ -15888,6 +15888,7 @@
  },
  "userland/usb_mic_proofs": {
   "exclude": [
+   "userland/usb_mic_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
