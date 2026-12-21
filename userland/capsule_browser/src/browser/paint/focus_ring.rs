@@ -22,9 +22,7 @@ use nonos_toolkit::theme::roles;
 use crate::browser::layout::boxmodel::device_px;
 use crate::browser::omnibox::Focus;
 use crate::browser::state::State;
-
-/* Room the ring keeps from the element it rings, in logical pixels. */
-const GAP: u32 = 2;
+use crate::browser::ui::focus_ring_geom::{frame_bars, ring_box};
 
 /* Where the keyboard is on the page: a ring round the element Tab reached,
  * two pixels of the accent inside one of white, so it shows on a light
@@ -45,20 +43,13 @@ pub(super) fn ring(state: &State) -> Option<[i32; 4]> {
     if state.ui.kbd != Focus::Page {
         return None;
     }
-    let [x, y, w, h] = state.page_dom.as_ref()?.focus_box(state.focus?)?.map(device_px);
-    let pad = (scale().px(GAP) + scale().px(2) + scale().hair()) as i32;
-    let y = y - state.scroll.min(i32::MAX as u32) as i32;
-    Some([x - pad, y - pad, w + 2 * pad, h + 2 * pad])
+    let b = state.page_dom.as_ref()?.focus_box(state.focus?)?.map(device_px);
+    Some(ring_box(b, state.scroll.min(i32::MAX as u32) as i32))
 }
 
 /* A frame `t` thick just inside the box `r`, clipped to the buffer. */
 fn outline(fb: &mut PaintBuffer, r: [i32; 4], t: i32, argb: u32) {
-    let [x, y, w, h] = r;
-    for [x, y, w, h] in [[x, y, w, t], [x, y + h - t, w, t], [x, y, t, h], [x + w - t, y, t, h]] {
-        let (x0, y0) = (x.max(0), y.max(0));
-        let (x1, y1) = ((x + w).min(fb.width as i32), (y + h).min(fb.height as i32));
-        if x1 > x0 && y1 > y0 {
-            fb.fill_rect(x0 as u32, y0 as u32, (x1 - x0) as u32, (y1 - y0) as u32, argb);
-        }
+    for [x, y, w, h] in frame_bars(r, t, fb.width, fb.height) {
+        fb.fill_rect(x, y, w, h, argb);
     }
 }
