@@ -17,6 +17,7 @@
 //! `nonos dev SUBCOMMAND ...`: which subcommand, or the usage when there is
 //! none this knows.
 
+use super::ask::ask;
 use super::confirm::confirm;
 use super::grant::grant;
 use super::import::import;
@@ -24,12 +25,14 @@ use super::new::new;
 use crate::command::output::Output;
 use crate::term::state::State;
 
-const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev build NAME   (compile it here, then tag it)\n       nonos dev run NAME [ARGS...]   (start what it built)\n       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)\n       nonos dev publish NAME [DESCRIPTION]   (list it in the Agora)\n       nonos dev import NAME   (list one published on another machine)";
+const USAGE: &[u8] = b"usage: nonos dev new NAME LANGUAGE   (rust, c, go or python)\n       nonos dev build NAME   (compile it here, then tag it)\n       nonos dev run NAME [ARGS...]   (start what it built)\n       nonos dev ask NAME PHRASE   (ask for it at the console, not from the start)
+       nonos dev grant NAME PHRASE   (one the manifest may ask for)\n       nonos dev confirm CODE   (the code the console shows)\n       nonos dev publish NAME [DESCRIPTION]   (list it in the Agora)\n       nonos dev import NAME   (list one published on another machine)";
 
 /// Run `nonos ...` as typed; false when it did not do what was asked.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     match args.get(1..3) {
         Some([b"dev", b"new"]) => new(state, &args[3..]),
+        Some([b"dev", b"ask"]) => ask(state, &args[3..]),
         Some([b"dev", b"grant"]) => grant(state, &args[3..]),
         Some([b"dev", b"confirm"]) => confirm(state, &args[3..]),
         Some([b"dev", b"import"]) => import(state, &args[3..]),

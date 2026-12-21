@@ -21,6 +21,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | [`lang`](src/lang.rs#L21 "Language") | the languages, each with its template and how its program is made |
 | [`local`](src/local.rs#L31 "LOCAL_CEILING") | what a build tagged by this machine alone may hold: the kernel `LOCAL_CEILING` |
 | [`build`](src/build.rs#L32 "SOURCES_MAX"), [`tar`](src/tar/mod.rs#L22 "fields") | the run `nonos dev build` starts in an `offline` Linux box, and the sources as a reproducible ustar stream |
+| [`ask`](src/ask.rs#L46 "ask") | the manifest `nonos dev ask` writes: one phrase asked for at the console, every other line kept |
 | [`check`](src/check.rs#L64 "check_build") | what `nonos dev build` decides before its run, from the bytes of the folder: the manifest, the ceiling, the language, the sources and the archive, each refusal the line the Terminal prints |
 | [`kept`](src/kept.rs#L26 "NO_LOCAL_SIGN"), [`layout`](src/layout.rs#L26 "OUT") | whether a build is kept (start and ceiling tags both made), and the three files under `out/` |
 | [`receipt`](src/receipt.rs#L31 "Made"), [`recipe`](src/recipe.rs#L34 "RECIPE_DOMAIN"), [`tree`](src/tree.rs#L25 "SEAL_DOMAIN") | the NRC v1 build receipt, the recipe digest, and the tree hashes it names |
@@ -43,6 +44,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | `tests/recipe_file.rs` | what build writes publish reads back to the same digest; a file changed by hand reads as nothing | [recipe_file](tests/recipe_file.rs#L24 "what_build_writes_publish_reads_back") |
 | `tests/built_here.rs` | `nonos dev new` says a language is not built here exactly when `nonos dev build` would refuse it; Rust alone today | [built_here](tests/built_here.rs#L26 "new_says_a_language_is_not_built_exactly_when_build_would") |
 | `tests/check.rs` | a template app passes with the archive, tree hash and recipe a build records; each refusal is its own line | [check](tests/check.rs#L51 "each_refusal_is_its_own_line") |
+| `tests/ask.rs` | a needed phrase moves to `may ask for` and the rest of the file is kept; run, an unknown phrase or one asked already is refused | [ask](tests/ask.rs#L35 "a_needed_phrase_moves_to_may_ask_for_and_the_rest_is_kept") |
 | `tests/tar.rs`, `tests/tar_system.rs` | ustar headers as a reader reads them; the system `tar`, when present, unpacks the same files | [tar](tests/tar.rs#L28 "headers_as_ustar_reads_them") |
 | `tests/start.rs` | the start blob is byte for byte what nonos-std writes | [start](tests/start.rs#L22 "the_blob_nonos_std_writes") |
 | `tests/templates.rs` | each template manifest reads and asks for nothing more | [templates](tests/templates.rs#L33 "each_template_manifest_reads_and_asks_for_nothing_more") |

@@ -18,7 +18,8 @@
 //! LANGUAGE` starts one from a template (new.rs); `nonos dev build NAME`
 //! compiles it here and tags it (build.rs, built.rs, run as a job by
 //! jobs/dev_build.rs); `nonos dev run NAME` starts what it built (start.rs,
-//! jobs/dev_run.rs); `nonos dev grant` and `nonos dev confirm` give it a
+//! jobs/dev_run.rs); `nonos dev ask` moves a phrase of its manifest to
+//! `may ask for` (ask.rs); `nonos dev grant` and `nonos dev confirm` give it a
 //! capability at the console (grant.rs, confirm.rs); `nonos dev publish`
 //! lists it in the Agora (publish.rs, devkey.rs, publish_job.rs, a job
 //! from jobs/classify_builtin.rs), and the Marketplace window starts one
@@ -28,6 +29,7 @@
 //! the release form (imported.rs, start_release.rs).
 
 mod app;
+mod ask;
 mod build;
 mod built;
 mod confirm;
