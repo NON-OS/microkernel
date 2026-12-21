@@ -80,8 +80,6 @@ pub const FLAG_HW_REDUCED_ACPI: u32 = 1 << 20;
 /// IA-PC boot architecture flag: an 8042 is present.
 pub const BOOT_ARCH_8042: u16 = 1 << 1;
 
-/// Smallest table that still carries the ACPI 1.0 fields through FLAGS.
-
 /// Everything the kernel takes from the FADT, decoded and with the 32/64-bit
 /// choice already made.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
