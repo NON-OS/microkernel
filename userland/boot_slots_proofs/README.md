@@ -12,11 +12,16 @@ anonymous device proof described in
 
 ## What the tests check
 
-12 `#[test]` functions under `src/slots/`: the footer the kernel reads is the
+13 `#[test]` functions under `src/slots/`: the footer the kernel reads is the
 one the bootloader parses, on signed files and on mutated ones
 (`footer_tests.rs`, `footer_mutation_tests.rs`); each slot matches the
 enrollment tree (`slot_tests.rs`); and libc reads the record of the kernel as the
 kernel wrote it (`record_tests.rs`).
+
+The kernel footer reader is mounted once, in `src/kernel_footer.rs`, which
+the tests and the `kernel_footer` fuzz target under `fuzz/` both read. The
+target holds the kernel reader to the bootloader parser on any file
+(`fuzz/README.md`).
 
 ## Running
 
@@ -25,5 +30,5 @@ cd userland/boot_slots_proofs
 cargo test --release
 ```
 
-CI runs the tests through `nix flake check` (`tools/nix/checks.nix`); the crate
-is in the `lintNone` list, so clippy is not run on it.
+CI runs the tests and `cargo clippy --all-targets -- -D warnings` through
+`nix flake check` (`tools/nix/checks.nix`).

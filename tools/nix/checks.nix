@@ -99,7 +99,7 @@ let
     "attest_doc_proofs" "capsule_browser_proofs" "crypto_proofs" "fs_proofs" "http_proofs"
     "nym_reply_proofs" "route_proof_proofs"
   ];
-  lintNone = [ "boot_slots_proofs" "editor_proofs" "input_proofs" ];
+  lintNone = [ "editor_proofs" "input_proofs" ];
   clippy =
     dir: features:
     let
