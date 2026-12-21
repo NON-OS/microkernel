@@ -46,3 +46,16 @@ fn no_more_devices_are_kept_than_the_cap() {
     let d = dbg2(&dbg2_table(&devices, 20)).unwrap();
     assert_eq!(d.len(), crate::arch::aarch64::acpi::dbg2::MAX_DEVICES);
 }
+
+#[test]
+fn each_register_keeps_its_address_and_size() {
+    let mut d = [vec![0], le(22 + 32, 2), vec![2], le(0, 2), le(0, 2), le(0, 4)].concat();
+    d.extend([le(0x8000, 2), le(3, 2), le(0, 2), le(22, 2), le(46, 2)].concat());
+    for at in [0x0900_0000u64, 0x0910_0000] {
+        d.extend([vec![0, 32, 0, 3], le(at, 8)].concat());
+    }
+    d.extend([le(0x1000, 4), le(0x40, 4)].concat());
+    let regs = &dbg2(&dbg2_table(&[d], 1)).unwrap()[0].registers;
+    let got: alloc::vec::Vec<_> = regs.iter().map(|(g, n)| (g.address, *n)).collect();
+    assert_eq!(got, [(0x0900_0000, 0x1000), (0x0910_0000, 0x40)]);
+}

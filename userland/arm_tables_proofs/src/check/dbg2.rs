@@ -16,7 +16,8 @@
 
 //! The DBG2 parser: a table it reads passed the header check, it keeps no
 //! more devices than the table counts or the cap allows, and every device
-//! lies inside the table with no more registers than its own count.
+//! lies inside the table with no more registers than its own count, each
+//! register's address and size at the offsets the device gives.
 
 use alloc::vec::Vec;
 
@@ -39,6 +40,17 @@ pub fn dbg2(t: &[u8]) -> Option<Vec<Dbg2Device>> {
         let s = &t[at..at + len];
         assert!(dev.registers.len() == usize::from(s[3]).min(MAX_REGISTERS), "a register lost");
         assert_eq!((dev.port_type, dev.subtype), (u16_at(s, 12) as u16, u16_at(s, 14) as u16));
+        let (regs, sizes) = (u16_at(s, 18), u16_at(s, 20));
+        for (i, (gas, size)) in dev.registers.iter().enumerate() {
+            let at = regs + 12 * i + 4;
+            assert_eq!(gas.address, u64::from_le_bytes(s[at..at + 8].try_into().unwrap()));
+            let at = sizes + 4 * i;
+            assert_eq!(
+                *size,
+                u32::from_le_bytes(s[at..at + 4].try_into().unwrap()),
+                "a size from elsewhere"
+            );
+        }
         assert!(!dev.namespace.contains(&0), "a path past its terminator");
         if u16_at(s, 4) == 0 {
             assert!(dev.namespace.is_empty(), "a path the device does not give");
