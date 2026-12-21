@@ -68,6 +68,8 @@ mod destination_tests;
 #[cfg(test)]
 mod frame_tests;
 #[cfg(test)]
+mod gcm_siv_tests;
+#[cfg(test)]
 mod ledger_tests;
 #[cfg(test)]
 mod listen_tests;
