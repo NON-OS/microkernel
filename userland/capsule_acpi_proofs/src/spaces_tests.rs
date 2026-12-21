@@ -73,3 +73,11 @@ fn each_refused_region_is_told_once_and_the_telling_stops() {
     assert_eq!(said, BOUND + 1, "the bound reached, then one last line");
     assert_eq!(tell(&mut told, (200, 1)), Tell::Quiet, "past the bound, even a new one");
 }
+
+#[test]
+fn the_line_at_the_bound_is_the_last_one() {
+    let mut told = vec![];
+    let said: Vec<Tell> = (0..=BOUND as u64 + 1).map(|k| tell(&mut told, (1, k))).collect();
+    assert!(said[..BOUND].iter().all(|t| *t == Tell::New));
+    assert_eq!(&said[BOUND..], &[Tell::Last, Tell::Quiet]);
+}
