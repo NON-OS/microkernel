@@ -35,6 +35,7 @@ decision, not a build.
 | [0021](0021-suspend-to-idle.md) | suspend to idle, ordered in ring 3 and parked in ring 0 | proposed, 2026-12-20 |
 | [0022](0022-capsule-spawn-table.md) | one table for the built-in capsule spawners | proposed, 2026-12-20 |
 | [0023](0023-debug-console-object.md) | the debug console as a capability object | accepted, 2026-12-20 |
+| [0024](0024-toolchains-in-a-verified-region.md) | the toolchains in a verified read-only region | proposed, 2026-12-21 |
 
 Two records carry the number 0007.
 
