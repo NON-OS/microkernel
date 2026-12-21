@@ -23,7 +23,7 @@ machine, from booted screenshots.
 | O-A9 | files: copy, move, search, previews, external drives | desktop | open |
 | O-A10 | settings: every setting the system has, searchable | desktop | open |
 | O-A11 | login and lock | desktop | open |
-| O-A12 | setup wizard: first boot to a working desktop in every step | desktop | open |
+| O-A12 | setup wizard: first boot to a working desktop in every step. Every screen setup draws keeps a golden at 1080p and 4K, with the review naming refused answers and on an install, and the Qwen step with its tier rows (`userland/setup_screen_proofs`). Open: a booted run through every step | desktop | built (goldens on the host; no booted run) |
 | O-A13 | editor with language servers for Rust, C, Python, Go and JavaScript | platform | open |
 | O-A14 | wallet: receive, send, history on a mainnet fork | desktop | open |
 | O-A15 | chat over SimpleX | desktop | open |
@@ -72,7 +72,7 @@ A booted measurement of seven of these suites, outside any gate, is in
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| O-I1 | install beside Windows and instead of Windows, encrypted, under 10 minutes | platform | open |
+| O-I1 | install beside Windows and instead of Windows, encrypted, under 10 minutes. Over a whole disk, Windows included, the install leaves the NONOS table alone in both copies and writes only its own regions; the data volume is keyed by the TPM on the first boot (`userland/nonos_disk/tests`). Open: beside Windows on one disk, which the fixed sectors of the store and plan rule out; a timed booted install | platform | partial (whole disk only; no booted run) |
 | O-I2 | install beside macOS on the M5 (see M5 rows) | apple | open |
 | O-I3 | a reproducible build: a second machine rebuilds the release image to the same digest | release | open: two builds of cb91f77aab on one machine (`tools/nonos-image-twice --profile city`) differ in 136 bytes (f3987f76…5976 and d9fb0ad8…7dac): the GPT disk and partition GUIDs and their CRCs, which `nonos-mk-usb-img` in mk/20-build.mk draws at random, and FAT entry timestamps from the build clock (STARTUP.NSH, two directories, one firmware file). Every other byte matches. The aarch64 ESP is byte-identical across two clean builds of fa813933f3 |
 | O-I4 | self-update fetched over Tor or Nym from any mirror or peer, verified by signature, installed to the spare slot (existing O-UPD) | platform | open |
@@ -80,9 +80,9 @@ A booted measurement of seven of these suites, outside any gate, is in
 | O-I6 | delta updates, verified as the full image digest | platform | open |
 | O-I7 | the rollback floor refuses an older signed image | platform | open |
 | O-I8 | data migration between versions, user data intact | platform | open |
-| O-I9 | uninstall leaves the other system booting and its data intact | platform | open |
-| O-I10 | recovery mode from the boot menu | platform | open |
-| O-I11 | restore from backup to a new machine | platform | open |
+| O-I9 | uninstall leaves the other system booting and its data intact. X on the disks screen of the installer, and `install-cli remove`, clear what makes a disk start and open as NONOS and refuse, unwritten, any disk whose table is not the four NONOS partitions alone (`userland/nonos_disk/src/remove`). Open: a booted run | platform | built (no booted run) |
+| O-I10 | recovery mode from the boot menu. Key 5 boots Recovery: no network driver or service, no setup, Files and the Editor of the optional apps (`userland/recovery_proofs`). Open: a booted run | platform | built (no booted run) |
+| O-I11 | restore from backup to a new machine. Open: no backup exists; the data volume is keyed by the TPM of the machine that made it, so a restore needs a way to carry that key | platform | open |
 
 ## Localisation and accessibility
 
