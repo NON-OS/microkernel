@@ -64,3 +64,10 @@ fn a_structure_shorter_than_its_record_is_skipped() {
     let t = madt(5, 1, &[lapic(0, 0, ENABLED), alloc::vec![0, 4, 1, 1]]);
     assert_eq!(ids(&t), [(0, true)]);
 }
+
+#[test]
+fn an_x2apic_processor_from_id_255_is_kept_beside_xapic_ones() {
+    let d = check::madt(&madt(4, 1, &[lapic(0, 0, 1), x2apic(254, 1, 1), x2apic(255, 2, 1)]));
+    let ids: alloc::vec::Vec<_> = d.processors.iter().map(|p| p.apic_id).collect();
+    assert_eq!(ids, [0, 255]);
+}

@@ -20,6 +20,7 @@
 //! reads only memory the buffer owns. Then each record is held to what its
 //! structure can say.
 
+mod processors;
 mod routing;
 
 use alloc::vec::Vec;
@@ -47,6 +48,7 @@ pub fn madt(table: &[u8]) -> AcpiData {
     ids.sort_unstable();
     assert!(ids.windows(2).all(|w| w[0] != w[1]), "an APIC id recorded twice");
     assert!(d.processors.len() <= count(0) + count(9));
+    processors::processors(&buf, &d);
     routing::routing(&buf, &d);
     let header = u64::from(u32::from_le_bytes([buf[36], buf[37], buf[38], buf[39]]));
     let lapic = structures(&buf)
