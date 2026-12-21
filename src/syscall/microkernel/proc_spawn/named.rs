@@ -78,6 +78,9 @@ pub(super) fn start(req: &ProcSpawnRequest, _: NamedForm) -> Result<i64, i64> {
     gate(ROUTE, &caller, w).map_err(|r| refusal(r, pid))?;
     let name = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
     let root = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
+    // Off the shelf now: a name, a root and the args below each fit one
+    // piece, so no copy of this arm yields.
+    let (name, root) = (name.take()?, root.take()?);
     let asked = Asked { root: &root, name: &name };
     let image = named(&caller, w, asked, PACKS).map_err(|r| refusal(r, pid))?.image;
     let stdio = Routes::from_request(req.reserved & !NAMED_FORM).ok_or(ERRNO_INVAL)?;
@@ -94,12 +97,12 @@ pub(super) fn start(req: &ProcSpawnRequest, _: NamedForm) -> Result<i64, i64> {
     if !caller.tree.zip(crate::process::tool_tree(pid)).is_some_and(|(a, b)| core::ptr::eq(a, b)) {
         return Err(refusal(Refusal::Perm, pid));
     }
-    let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
+    let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?.take()?;
     let errno = super::errno::errno;
     // A named form never takes the word of bit 11 (named_word.rs).
     let bytes = (image.bytes, Some(image.name), false);
     let child = spawn_tool_child(bytes, pid, &first, &place, &args, stdio, errno)?;
-    Ok(child as i64)
+    Ok(i64::from(child))
 }
 
 /// The named form on a release kernel: EPERM before anything is read.

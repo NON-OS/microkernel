@@ -18,7 +18,8 @@
 //! futex queue it waited on (L77e), any surface release fence, its thread
 //! redirect state, and what a spawn of it held across a yield: a thread
 //! killed while its spawn yields never runs the drop that gives those back
-//! (capsule_load/held_bytes.rs, from_vfs/load/child_pending.rs).
+//! (capsule_load/held_bytes.rs, capsule_load/copied.rs,
+//! from_vfs/load/child_pending.rs).
 
 use crate::process::core::Pid;
 
@@ -32,5 +33,6 @@ pub(super) fn forget(pid: Pid) {
     // After the zombie state, under no lock: a reserve that saw it alive
     // took its place before this runs, and one after it refuses.
     crate::syscall::microkernel::capsule_load::give_back(pid);
+    crate::syscall::microkernel::capsule_load::forget_copies(pid);
     crate::kernel_core::process_spawn::capsule_spawn::give_back_places(pid);
 }

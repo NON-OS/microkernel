@@ -11,7 +11,7 @@ A spawn holds a place in the table of children admitted and not yet
 installed, and a call that copies artifacts holds its bytes; each was
 given back by a drop alone. The tool form keeps both across the copies,
 which yield between pieces
-([`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now")).
+([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")).
 A thread killed while it yields never runs the drop: with several CPUs it
 is parked for good
 ([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead")),
@@ -32,7 +32,7 @@ the one before it.
   of a pid handed out again.
 - The teardown of a thread, once it is a zombie, gives back every place
   and every record of bytes the thread holds
-  ([`forget.rs:34`](../src/process/exit/forget.rs#L34 "give_back"),
+  ([`forget.rs:35`](../src/process/exit/forget.rs#L35 "give_back"),
   [`give_back`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L68 "give_back"),
   [`hold.rs:53`](../src/syscall/microkernel/capsule_load/hold.rs#L53 "give_back")).
   It runs on the kill of a thread on any CPU, parked or not.

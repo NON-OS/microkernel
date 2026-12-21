@@ -17,7 +17,7 @@ which parks a dead pid
 for good ([`park.rs:34`](../src/process/exit/park.rs#L34 "park")). The
 heap copy and the reservation of today leak the same way
 ([`held_bytes.rs:77`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop"),
-[`copy.rs:85`](../src/syscall/microkernel/capsule_load/copy.rs#L85 "yield_now")).
+[`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")).
 Response: the books own every resource of a call and finalize gives them
 back ([teardown](0004-spawn-image-staged-in-frames-teardown.md)). The
 review named teardown, the reaper and `park_dead` as release points; the

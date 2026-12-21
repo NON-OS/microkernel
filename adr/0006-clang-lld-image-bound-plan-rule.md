@@ -48,15 +48,15 @@ answered through `tool::refused` until unit 8; this unit admits none.
 
 **`MkCapsuleLoad`, the caller and the attributed parent.** The caller is
 tested in `starts_children`, after its caps
-([`handle.rs:89`](../src/syscall/microkernel/capsule_load/handle.rs#L89 "Form::Load")).
+([`handle.rs:93`](../src/syscall/microkernel/capsule_load/handle.rs#L93 "Form::Load")).
 The load is attributed to the parent the installer names
 ([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")),
 and the bound checks the caps of that parent alone
 ([`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")).
 So the parent is attested just after the request is read
-([`handle.rs:50`](../src/syscall/microkernel/capsule_load/handle.rs#L50 "before_copies")),
+([`handle.rs:51`](../src/syscall/microkernel/capsule_load/handle.rs#L51 "before_copies")),
 before the hold
-([`handle.rs:53`](../src/syscall/microkernel/capsule_load/handle.rs#L53 "hold")),
+([`handle.rs:54`](../src/syscall/microkernel/capsule_load/handle.rs#L54 "hold")),
 and `admits` is asked about the parent the load is attributed to: the
 attested pid, else the process of the caller
 ([`parent.rs:63`](../src/syscall/microkernel/capsule_load/parent.rs#L63 "current_process_id")).
@@ -68,7 +68,7 @@ reads no image.
 **Condition 4: the parent asked about is the parent passed.** Attesting
 before the copies widens the time between the check and the use of the
 pid. So after the last copy the parent is attested again
-([`handle.rs:70`](../src/syscall/microkernel/capsule_load/handle.rs#L70 "after_copies")):
+([`handle.rs:74`](../src/syscall/microkernel/capsule_load/handle.rs#L74 "after_copies")):
 [`after_copies`](../src/syscall/microkernel/capsule_load/parent.rs#L46 "after_copies")
 attests it once more
 ([`parent.rs:50`](../src/syscall/microkernel/capsule_load/parent.rs#L50 "attest")),
@@ -78,7 +78,7 @@ admitted before, none for one or one for none
 and asks `admits` again of the parent it returns
 ([`parent.rs:57`](../src/syscall/microkernel/capsule_load/parent.rs#L57 "admit")).
 That parent, and no other, is passed to the spawn
-([`handle.rs:71`](../src/syscall/microkernel/capsule_load/handle.rs#L71 "on_behalf_of")).
+([`handle.rs:75`](../src/syscall/microkernel/capsule_load/handle.rs#L75 "on_behalf_of")).
 
 **`sys_tool_run`**, beside its local check
 ([`tool_run.rs:51`](../src/syscall/microkernel/tool_run.rs#L51 "Form::ToolRun")).

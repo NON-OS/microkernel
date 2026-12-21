@@ -25,6 +25,8 @@ pub mod bounds;
 // The bytes each call holds, given back on drop or by the teardown of its
 // thread.
 #[cfg(test)]
+mod copied_glue_tests;
+#[cfg(test)]
 mod glue_tests;
 #[cfg(test)]
 #[path = "../../../../src/syscall/microkernel/capsule_load/held_bytes.rs"]
@@ -33,5 +35,14 @@ mod held_bytes;
 mod held_bytes_tests;
 #[cfg(test)]
 mod hold_tests;
+// The copies each call keeps off its stack, freed by the teardown of a
+// thread killed while its copy yields.
+#[cfg(test)]
+#[path = "../../../../src/syscall/microkernel/capsule_load/shelf.rs"]
+mod shelf;
+#[cfg(test)]
+mod shelf_glue_tests;
+#[cfg(test)]
+mod shelf_tests;
 #[cfg(test)]
 mod tests;

@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::bounds::Artifact;
+use super::copied::Copied;
 use super::copy::read_blob;
 use super::errno::load_errno;
 use super::hold::hold;
@@ -61,16 +62,19 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
     let trailer = read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?;
     let args = if req.args_len == 0 {
-        alloc::vec::Vec::new()
+        Copied::empty()
     } else {
         read_blob(Artifact::Args, req.args_ptr, req.args_len)?
     };
     let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    // Off the shelf only now: the copy of the image was the last yield.
+    let (cert, manifest, trailer) = (cert.take()?, manifest.take()?, trailer.take()?);
+    let (args, elf) = (args.take()?, elf.take()?);
     let artifacts = CapsuleArtifacts { elf, cert, manifest, trailer };
     let on_behalf_of = parent::after_copies(req.on_behalf_of, attested)?;
     let pid = load_capsule_from_vfs(artifacts, req.requested_caps, &args, on_behalf_of)
         .map_err(load_errno)?;
-    Ok(pid as i64)
+    Ok(i64::from(pid))
 }
 
 /*

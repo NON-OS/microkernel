@@ -17,7 +17,7 @@ forms only the requests of the tool tree, so two routes gave the bit on a
 release kernel:
 
 - `MkCapsuleLoad`: the request goes to
-  [`load_capsule_from_vfs`](../src/syscall/microkernel/capsule_load/handle.rs#L71 "load_capsule_from_vfs"),
+  [`load_capsule_from_vfs`](../src/syscall/microkernel/capsule_load/handle.rs#L75 "load_capsule_from_vfs"),
   held to the manifest
   ([`spawn.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L43 "within_manifest"))
   and asked as given
