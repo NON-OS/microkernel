@@ -61,7 +61,10 @@ impl Neon {
                 break;
             }
             bright.clear();
-            bright.extend((0..x_end - ox).map(|i| src[i / k]));
+            // Each picture pixel repeated k times, cut at the screen edge:
+            // the same row as indexing by i / k, without a division a pixel.
+            let wide = src.iter().flat_map(|&c| core::iter::repeat_n(c, k));
+            bright.extend(wide.take(x_end - ox));
             if odd < 256 {
                 dim.clear();
                 dim.extend(bright.iter().map(|&c| c >> 24 << 24 | darker(c, odd)));
