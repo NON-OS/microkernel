@@ -37,6 +37,8 @@ fn bodies_at_and_past_every_bound_and_short_ones_padded() {
     let bar = window();
     let mut mem = Memory::new();
     let mut d = mem.driver(&bar);
+    // Left dirty, as a slot is after the frames it carried before.
+    mem.tx_buf.fill(0xEE);
     for (len, want) in [(0, E_INVAL), (13, E_INVAL), (14, 0), (1514, 0)] {
         let got = serve(&mut d, &[ask(OP_TX_PACKET, &vec![0xA5; len])]);
         assert_eq!(status(&got[0].1), want, "{len}-byte body");

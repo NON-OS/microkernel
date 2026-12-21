@@ -59,6 +59,7 @@ mod semaphore_tests;
 mod suspend_tests;
 mod swfw_tests;
 mod timeout_text_tests;
+mod tx_bound_tests;
 mod tx_encode_tests;
 mod tx_handler_tests;
 mod tx_hang_fail_tests;
