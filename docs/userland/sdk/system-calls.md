@@ -41,7 +41,7 @@ Each row is a refusal of the C library, the errno it answers, and the code that 
 | a signal to a process group, or a signal other than INT, TERM or KILL to another process | ENOSYS | no signal reaches a native process from outside; INT, TERM and KILL end it through MkKill | [`sys.c:490-500`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L490-L500 "do_kill") |
 | SIGKILL or a real-time signal to another thread, but a cancel; SIGSTOP to one | ENOSYS; EPERM | one thread alone cannot be killed or stopped; any other signal is taken by the target as its outermost library call returns (`sig_taken.h`) | [`sys.c:528-529`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L528-L529 "SIGKILL") |
 | a wait but a futex wait or a sleep (pipe, eventfd, locks, poll, sockets, `waitpid`, a service call, the console), as a signal from another thread arrives | not ended | the signal is taken as the call returns; no EINTR | [`sig_taken.h:81`](../../../userland/nonos_musl/overlay/src/nonos/sig_taken.h#L81 "__nonos_signal_ends_wait") |
-| `setuid`, `setgid` and the calls like them | EPERM | there are no users to become; `getuid` is 1000 | [`sys.c:720-723`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L720-L723 "SYS_setuid") |
+| `setuid`, `setgid` and the calls like them, `chroot` | EPERM | there are no users to become and no root to change; `getuid` is 1000 | [`sys.c:720-723`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L720-L723 "SYS_setuid") |
 | `setpgid`, `setsid` | EPERM | no process groups or sessions | [`sys.c:726-727`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L726-L727 "SYS_setsid") |
 | `link`, `symlink` and their `at` forms | EPERM | the store has no links | [`fd.c:2128-2132`](../../../userland/nonos_musl/overlay/src/nonos/fd.c#L2128-L2132 "SYS_symlink") |
 | `chown` and its forms, to an owner or group other than the one every file has | EPERM | there are no owners to change to; the same owner, or -1, is taken | [`chown.c:41-42`](../../../userland/nonos_musl/overlay/src/nonos/chown.c#L41-L42 "EPERM") |
@@ -55,7 +55,7 @@ Each row is a refusal of the C library, the errno it answers, and the code that 
 | `setitimer`, `getitimer` of `ITIMER_VIRTUAL` or `ITIMER_PROF` | ENOSYS | timers of CPU time, which no wait of the library watches; `ITIMER_REAL` is served | [`itimer.c:35`](../../../userland/nonos_musl/overlay/src/nonos/itimer.c#L35 "ITIMER_PROF") |
 | `prctl` | EINVAL | every option but `PR_SET_NAME` and `PR_GET_NAME`, which keep the name of the calling thread | [`thread_name.c:51`](../../../userland/nonos_musl/overlay/src/nonos/thread_name.c#L51 "return -EINVAL") |
 | `RLIMIT_CPU` set to a limit | EINVAL | CPU time is counted, but no limit on it is enforced | [`sys.c:597`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L597 "RLIMIT_CPU") |
-| SysV IPC, POSIX message queues, `ptrace`, `mount`, `chroot`, `reboot` and every other number with no case | ENOSYS | no NONOS meaning | [`sys.c:7-13`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L7-L13 "ptrace") |
+| SysV IPC, POSIX message queues, `ptrace`, `mount`, `reboot` and every other number with no case | ENOSYS | no NONOS meaning | [`sys.c:7-13`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L7-L13 "ptrace") |
 
 [`userland/nonos_musl/README.md`](../../../userland/nonos_musl/README.md) holds the full table of what each call maps onto, the refusals of the file and socket layers in detail, and the limits that belong to services rather than to the library.
 

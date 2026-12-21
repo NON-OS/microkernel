@@ -6,10 +6,10 @@
  *
  * No NONOS meaning, refused:
  *   fork, vfork, clone without CLONE_VM, execve/execveat   ENOSYS (no fork, no exec in place)
- *   setuid/setgid and kin                                  EPERM  (no users to become)
+ *   setuid/setgid and kin, chroot                          EPERM  (no users to become, no root)
  *   signal delivery to another process, sigsuspend,        ENOSYS (no signals reach a native process;
  *     signalfd, timer_create                                      another thread, do_tkill below)
- *   ptrace, mount, chroot, pivot_root, reboot, init_module ENOSYS
+ *   ptrace, mount, pivot_root, reboot, init_module         ENOSYS
  *   SysV IPC, POSIX message queues                         ENOSYS
  * A signal a thread raises at itself (raise, abort, kill of this process,
  * tkill of this thread) the library delivers, as Linux would, with the
@@ -719,7 +719,7 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_getgroups:   return 0;
 	case SYS_setuid: case SYS_setgid: case SYS_setreuid: case SYS_setregid:
 	case SYS_setresuid: case SYS_setresgid: case SYS_setgroups:
-	case SYS_setfsuid: case SYS_setfsgid:
+	case SYS_setfsuid: case SYS_setfsgid: case SYS_chroot:
 		return -EPERM;
 	case SYS_getpgid: case SYS_getsid:
 		return a == 0 || (uint32_t)a == __nonos_pid ? (long)__nonos_pid : -ESRCH;

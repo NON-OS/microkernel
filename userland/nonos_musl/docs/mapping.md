@@ -56,7 +56,7 @@ This page covers which C library calls map onto which NONOS calls and services, 
 | a signal to another process, but 0; SIGKILL or a real-time signal to another thread, but pthread_cancel | ENOSYS | no signals reach a native process from outside it, and one thread alone cannot be killed; SIGSTOP to another thread is EPERM |
 | link, symlink | EPERM | the store has no links |
 | chown to an owner or group other than the one every file has (getuid, 1000); chmod to a mode the store does not keep | EPERM | the nine permission bits of a file or a directory are kept and read back; a file without owner read, a directory without owner read, write and search, and the set-ID and sticky bits are refused, as the store enforces only owner write on a file. A store that reports no mode keeps 0644 and 0444 alone. Native execution still requires the separate launch path |
-| setuid and kin | EPERM | there are no users to become; getuid is 1000 |
+| setuid and kin, chroot | EPERM | there are no users to become and no root to change, as for a Linux user; getuid is 1000 |
 | AF_INET6, SOCK_RAW | EAFNOSUPPORT, ESOCKTNOSUPPORT | the socket layer is IPv4 TCP/UDP |
 | bind, connect, listen, accept on AF_UNIX | EOPNOTSUPP | no Unix-domain namespace: socketpair only |
 | socketpair of AF_INET | EOPNOTSUPP | as Linux: IP sockets do not come in pairs |

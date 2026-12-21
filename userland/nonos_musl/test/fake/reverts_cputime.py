@@ -74,6 +74,8 @@ CPU_TIME = {
     "prio-which": ("priority_fixed", "sys_tests", [(PRIO, "default: return -EINVAL;", "default: self = __nonos_pid;")]),
     "prio-raise": ("priority_fixed", "sys_tests", [(PRIO, "prio < 0 ? -EACCES : prio", "prio")]),
     "prio-lower": ("priority_fixed", "sys_tests", [(PRIO, " : prio > 0 ? -EPERM : 0;", " : 0;")]),
+    # chroot was ENOSYS.
+    "chroot-refused": ("chroot_refused", "sys_tests", [(SYS, " case SYS_setfsgid: case SYS_chroot:\n", " case SYS_setfsgid:\n")]),
     "cpu-tid-id-other": (MADE, "sys_tests", [(TID_ID, "\tif (!pthread_equal(t, pthread_self())) return ESRCH;\n", "")]),
 }
 CPU_TIME |= ITIMER
