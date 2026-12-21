@@ -102,6 +102,7 @@ version = "0.0.0"
 dependencies = [
  "kernel_proofs",
  "libfuzzer-sys",
+ "spin",
 ]
 
 [[package]]

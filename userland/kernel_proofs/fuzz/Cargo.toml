@@ -33,6 +33,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 kernel_proofs = { path = "..", features = ["fuzz"] }
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 
 [[bin]]
 name = "elf_header"
@@ -165,6 +166,13 @@ bench = false
 [[bin]]
 name = "launch_gate"
 path = "fuzz_targets/launch_gate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "held_bytes"
+path = "fuzz_targets/held_bytes.rs"
 test = false
 doc = false
 bench = false
