@@ -1,0 +1,19 @@
+// NONOS: a segment past a gap is held and acknowledged as the gap;
+// once the gap fills, both are acknowledged together (RFC 9293,
+// segment arrival).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
+
+   +0 < P. 11:21(10) ack 1 win 65535
+   +0 > . 1:1(0) ack 1
+   +0 < P. 1:11(10) ack 1 win 65535
+   +0 > . 1:1(0) ack 21
+   +0 read(4, ..., 20) = 10
+   +0 read(4, ..., 20) = 10

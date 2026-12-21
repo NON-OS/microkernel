@@ -22,7 +22,8 @@ sent again to a listener, data on the final ACK of the handshake, an ACK left un
 or reset outside the window, a reset inside it, data with a FIN, the first
 retransmission timeout and its doubling, the fast retransmit on the third
 duplicate ACK, data held behind a zero window and the probe of it, and
-a local close through TIME-WAIT and a simultaneous close, and the
+a local close through TIME-WAIT, a passive one through LAST-ACK and a
+simultaneous close, data taken in FIN-WAIT-1, a gap held and filled, and the
 challenge ACK a SYN, open or closing, or an inexact reset draws and the ACK a segment
 acknowledging unsent bytes draws (RFC 5961). `drill/run.sh` runs packetdrill's own TCP
 suite as a report.
