@@ -6,46 +6,51 @@ What each of the last six panels of [Settings](settings.md) holds.
 
 | Row | What it shows |
 |---|---|
-| `Machine key` | Asked of the TPM each time the panel opens. Saved Wi-Fi passphrases are sealed with it. |
+| `Passphrase` | The lock screen passphrase, typed in the prompt of the system, never in this window; only a slow hash of it is kept, and a forgotten one cannot be recovered ([`security.rs:23-29`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L23-L29 "note")). |
+| `Auto-lock after idle (min)`, `Lock when the lid closes`, `A playing video holds back auto-lock` | When the screen locks by itself ([`field_label.rs:58-59`](../../userland/policy_proto/src/field_label.rs#L58-L59 "LockOnLid")). |
+| `Machine key` | Asked of the TPM each time the panel opens. Saved Wi-Fi passphrases are sealed with it ([`security.rs:38-43`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L38-L43 "Machine")). |
 
-The panel also notes that SMEP, SMAP, UMIP, NX and WP are set at boot when the CPU has them. Nothing here can switch them off. See [Protections and limits](../security/protections-and-limits.md).
+The panel also notes that SMEP, SMAP, UMIP, NX and WP are set at boot when the CPU has them. Nothing here can switch them off: that block has no rows ([`security.rs:46-49`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L46-L49 "Kernel")). See [Protections and limits](../security/protections-and-limits.md).
 
 ## Appearance
 
 | Row | What it changes |
 |---|---|
-| `Wallpaper` | The desktop wallpaper. |
+| `Color theme`, `High contrast mode`, `UI animations`, `Text size` | How every app draws; every app follows a change within about a second ([`appearance.rs:24-31`](../../userland/capsule_settings/src/settings/schema/blocks/appearance.rs#L24-L31 "Theme")). |
+| `Wallpaper` | The desktop wallpaper ([`appearance.rs:34`](../../userland/capsule_settings/src/settings/schema/blocks/appearance.rs#L34 "Wallpaper")). |
 | `Wallpapers kept` and the list under it | Which wallpapers are read from the disk at all. The wallpaper of the desktop itself is always kept. |
-| `Pointer speed` | How far the pointer moves. It scales mouse movement only. |
+| `Pointer speed` | How far the pointer moves. It scales mouse movement only ([`appearance.rs:45`](../../userland/capsule_settings/src/settings/schema/blocks/appearance.rs#L45 "MouseSensitivity")). |
+| `Arrangement`, `Display`, `Scale`, `Brightness` | The displays: Extended waits for a second display, each display has its own scale, and brightness follows the brightness keys ([`appearance.rs:48-49`](../../userland/capsule_settings/src/settings/schema/blocks/appearance.rs#L48-L49 "Displays"), [`access_knob.rs:54-57`](../../userland/capsule_settings/src/settings/schema/access_knob.rs#L54-L57 "Arrange")). |
 
-Four wallpapers ship, by the NØNOS team: `Canyon neon`, the default, then `Canyon real`, `Canyon real soft` and `Neon sign` (`nonos-data/wallpapers/catalog.txt`, `userland/policy_proto/src/wallpaper_labels.rs`). Each is served only if its bytes match its SHA-256 pin (`userland/nonos_wallpapers/src/pins.rs`). The 62 wallpapers of 0.9.2 and earlier stay in the source tree and are not in the build.
+Four wallpapers ship, by the NØNOS team: `Canyon neon`, the default, then `Canyon real`, `Canyon real soft` and `Neon sign` ([`nonos-data/wallpapers/catalog.txt:14-17`](../../nonos-data/wallpapers/catalog.txt#L14-L17 "nonos"), [`userland/policy_proto/src/wallpaper_labels.rs:23-24`](../../userland/policy_proto/src/wallpaper_labels.rs#L23-L24 "WALLPAPER_LABELS")). Each is served only if its bytes match its SHA-256 pin ([`userland/nonos_wallpapers/src/pins.rs:23`](../../userland/nonos_wallpapers/src/pins.rs#L23 "PINS")). The 62 wallpapers of 0.9.2 and earlier stay in the source tree and are not in the build.
 
-A wallpaper picked in 0.9.2 or earlier was kept by its place in the old list of 63, and that place now names another picture or none. So after an update, a kept choice reads as `Canyon neon` with all four kept, and everything else kept with it, such as the name, keyboard and network, is restored as it was. Pick again in `Wallpaper` to change it. The setup record says this with its version, 7 (`userland/policy_proto/src/setup_record/era.rs`); the settings record says it with an entry naming the era of the list (`userland/policy_proto/src/settings_record/era.rs`).
+A wallpaper picked in 0.9.2 or earlier was kept by its place in the old list of 63, and that place now names another picture or none. So after an update, a kept choice reads as `Canyon neon` with all four kept, and everything else kept with it, such as the name, keyboard and network, is restored as it was. Pick again in `Wallpaper` to change it. The setup record says this with its version, 7 ([`userland/policy_proto/src/setup_record/era.rs:33`](../../userland/policy_proto/src/setup_record/era.rs#L33 "version")); the settings record says it with an entry naming the era of the list ([`userland/policy_proto/src/settings_record/era.rs:38`](../../userland/policy_proto/src/settings_record/era.rs#L38 "ENTRY")).
 
 ## Privacy
 
 | Row | What it shows |
 |---|---|
-| `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk. |
+| `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk ([`read_only.rs:29`](../../userland/capsule_settings/src/settings/schema/read_only.rs#L29 "Persistent")). |
+| `Sent since boot` | Every destination this machine has sent to, counted as each frame leaves, held in memory only ([`privacy.rs:27-30`](../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L27-L30 "Sent")). |
 
-The note under the row says `Files and installed apps are kept between boots`. Only part of that holds. A Qwen model installed from the store is kept, but a Linux package is held in memory until restart, and files you make in Files or Editor are not kept. What is kept when the field is on, and what is not even then, is on [Files](files-persistence.md#what-is-kept-after-power-off).
+The note under the row says `Chosen once, during setup. Without it, nothing is written to disk.` ([`privacy.rs:23`](../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L23 "Chosen")). Even with it on, not everything is kept. A Qwen model installed from the store is kept, but a Linux package is held in memory until restart, and files you make in Files or Editor are not kept. What is kept when the field is on, and what is not even then, is on [Files](files-persistence.md#what-is-kept-after-power-off).
 
 ## Sound
 
 | Row | What it changes or shows |
 |---|---|
-| `Output device` | What the sound hardware reported when the panel opened, for example `Speakers and headphone jack` or `Headphones`, or the reason nothing plays. |
-| `System sound` | The tones of the desktop itself, on or off. |
-| `Volume` | How loud the desktop tones are. |
-| `Alert sounds` | A tone for warnings and errors. |
+| `Output device` | What the sound hardware reported when the panel opened, for example `Speakers and headphone jack` or `Headphones`, or the reason nothing plays. ([`audio_output.rs:57`](../../userland/capsule_settings/src/settings/state/audio_output.rs#L57 "Speakers")) |
+| `System sound` | The tones of the desktop itself, on or off. ([`field_label.rs:23`](../../userland/policy_proto/src/field_label.rs#L23 "SoundEnabled")) |
+| `Volume` | How loud the desktop tones are. ([`field_label.rs:50`](../../userland/policy_proto/src/field_label.rs#L50 "Volume")) |
+| `Alert sounds` | A tone for warnings and errors. ([`field_label.rs:52`](../../userland/policy_proto/src/field_label.rs#L52 "AlertSounds")) |
 
-`Volume` here is the tones' level only. The master volume, which every sound passes through, is set with the volume keys or the slider in Music. The notes under `System sound` and `Volume` still say Music has its own volume; in this release The Music slider is the master volume. See [Sound and media](audio.md).
+`Volume` here is the level of the tones only. The master volume, which every sound passes through, is set with the volume keys or the slider in Music. The Sound panel has no notes under its rows ([`sound.rs:23-24`](../../userland/capsule_settings/src/settings/schema/blocks/sound.rs#L23-L24 "note")). See [Sound and media](audio.md).
 
 ## Updates
 
 | Row | What it shows |
 |---|---|
-| `Version`, `Commit`, `Toolchain`, `Architecture` | What was recorded when this image was built. |
+| `Version`, `Commit`, `Toolchain`, `Architecture` | What was recorded when this image was built ([`updates.rs:23-29`](../../userland/capsule_settings/src/settings/schema/blocks/updates.rs#L23-L29 "Recorded")). |
 
 The panel shows no "signed" badge: Settings cannot check the image signature itself, so it does not claim one. To install a newer image, see [Update](../install/update.md).
 
@@ -53,4 +58,4 @@ The panel shows no "signed" badge: Settings cannot check the image signature its
 
 | Row | What it changes |
 |---|---|
-| `Preemptive scheduling` | Whether the timer ends the turn of a program, so none can hold the processor. The policy store passes the change to the kernel. |
+| `Preemptive scheduling` | Whether the timer ends the turn of a program, so none can hold the processor. The policy store passes the change to the kernel ([`developer.rs:25`](../../userland/capsule_settings/src/settings/schema/blocks/developer.rs#L25 "KernelPreempt")). |

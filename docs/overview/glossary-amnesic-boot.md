@@ -55,7 +55,7 @@ proofs](../contributing/tests-and-proofs-static-checks.md#static-checks). Code:
 
 ## Boot handoff
 
-<a id="handoff"></a>What the loader gives the kernel at the jump. On x86_64 it is `BootHandoffV1`, magic 0x4E4F4E4F, version 3, which carries the memory map, the framebuffer, the ACPI pointer, the flags, the measurements, the attestation policy and results, and a random seed; flag bit 11 asks for the installer and bits 12 to 15 carry the boot profile. The shared kernel reads it wrapped in a `KernelHandoff`, which on aarch64 is built from the device tree instead. Explained in [Boot handoff](../kernel/boot-handoff.md). Code: [`src/boot/handoff/types/handoff.rs:29`](../../src/boot/handoff/types/handoff.rs#L29 "BootHandoffV1"), [`src/boot/handoff/kernel_handoff/arch.rs:24`](../../src/boot/handoff/kernel_handoff/arch.rs#L24 "ArchSpecificHandoff").
+<a id="handoff"></a>What the loader gives the kernel at the jump. On x86_64 it is `BootHandoffV1`, magic 0x4E4F4E4F, version 2, which carries the memory map, the framebuffer, the ACPI pointer, the flags, the measurements, the attestation policy and results, and a random seed; flag bit 11 asks for the installer and bits 12 to 15 carry the boot profile. The shared kernel reads it wrapped in a `KernelHandoff`, which on aarch64 is built from the device tree instead. Explained in [Boot handoff](../kernel/boot-handoff.md). Code: [`src/boot/handoff/types/handoff.rs:29`](../../src/boot/handoff/types/handoff.rs#L29 "BootHandoffV1"), [`src/boot/handoff/kernel_handoff/arch.rs:24`](../../src/boot/handoff/kernel_handoff/arch.rs#L24 "ArchSpecificHandoff").
 
 ## Boot profile
 

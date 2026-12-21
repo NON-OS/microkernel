@@ -9,80 +9,79 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 ## The short version
 
-- Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory. At power off it is gone, unless it was written to the disk.
-- NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk. This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
-- Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal command `keep` is the one way to keep a file you made. See [What is kept after power off](files-persistence.md#what-is-kept-after-power-off).
+- Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory ([`seed.rs:27`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L27 "seed")). At power off it is gone, unless it was written to the disk.
+- NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk ([`mode.rs:18`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18 "Amnesic")). This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
+- Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal command `keep` is the one way to keep a file you made ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")). See [What is kept after power off](files-persistence.md#what-is-kept-after-power-off).
 
 ## What Files shows
 
-Files (`app.file_manager`) browses the file store and nothing else. Its sidebar has:
+Files (`app.file_manager`) browses the file store and nothing else ([`sidebar_model.rs:72`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L72 "Home")). Its sidebar has:
 
-- Home, Recents and Tags. Recents lists the files you opened, from the file store access journal.
-- Favourites, the entries you pinned with `f`.
-- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder. The Browser saves nothing, and Music keeps its downloads in `/home/nonos/music`.
-- At the foot, the drive card, labelled `NØNOS Drive`. Its bar counts file slots in use, not bytes, because the store states no byte ceiling to divide by.
+- Home, Recents and Tags. Recents lists the files you opened, from the file store access journal ([`journal.rs:43`](../../userland/capsule_vfs/src/store/fdtable/journal.rs#L43 "journal_list")).
+- Favourites, the entries you pinned with `f` ([`event_actions.rs:39`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L39 "toggle_favorite")).
+- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`) ([`sidebar_model.rs:36`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L36 "Root")). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder ([`sidebar_model.rs:31`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L31 "DOWNLOADS")). The Browser saves its downloads in `/home/Downloads` ([`save_dl.rs:27`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L27 "DIR")), and Music keeps its downloads in `/home/nonos/music` ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")).
+- At the foot, the drive card, labelled `NØNOS Drive` ([`sidebar_storage.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_storage.rs#L38 "DRIVE")). Its bar counts file slots in use, not bytes, because the store reports no byte ceiling to divide by ([`sidebar_usage.rs:27`](../../userland/capsule_file_manager/src/fm/sidebar_usage.rs#L27 "fill_pct")).
 
 What a fresh boot holds:
 
 | Path | What is there |
 |---|---|
-| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. |
-| `/home/nonos/music` | The Music library. Music creates it when it is missing. |
-| `/docs` | `about.txt` and `demo.txt`. |
-| `/images` | Four sample pictures. |
-| `/tmp` | Scratch space. |
-| `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. |
-| `/Movies` | Sample films, on an image built with them. |
+| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. ([`seed.rs:38-45`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L38-L45 "workspace")) |
+| `/home/nonos/music` | The Music library. Music creates it when it is missing. ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")) |
+| `/docs` | `about.txt` and `demo.txt`. ([`seed.rs:46-47`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L46-L47 "about")) |
+| `/images` | Four sample pictures. ([`seed.rs:48-51`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L48-L51 "images")) |
+| `/tmp` | Scratch space. ([`seed.rs:32`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "tmp")) |
+| `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. ([`store_rules.rs:29`](../../userland/capsule_vfs/src/blk/store_rules.rs#L29 "CAPSULE_TREE")) |
 
-A USB stick written by another system does not show up in Files. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems.
+A USB stick written by another system does not show up in Files. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems ([`container.rs:17`](../../userland/nonos_disk_map/src/container.rs#L17 "store")).
 
 ## Opening a file
 
-`Enter`, or a click, opens a folder in place and a file in the app that reads it:
+`Enter`, or a click, opens a folder in place and a file in the app that reads it ([`open_with_table.rs:42`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L42 "Extension")):
 
 | Extension | Opens in |
 |---|---|
-| `txt`, `md`, `log`, `rs`, `toml`, `json`, `html` | Editor |
-| `mp3`, `wav` | Music |
-| `avi` | Video |
-| `png`, `jpg`, `jpeg`, `bmp`, `gif` | Image Viewer, which no image in this release carries; see [Image Viewer and Clock](apps.md#image-viewer-and-clock) |
+| `txt`, `md`, `log`, `rs`, `toml`, `json`, `html` | Editor ([`open_with_table.rs:46-52`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L46-L52 "txt")) |
+| `mp3`, `wav` | Music ([`open_with_table.rs:53-54`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L53-L54 "wav")) |
+| `avi` | Video ([`open_with_table.rs:55`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L55 "avi")) |
+| `png`, `jpg`, `jpeg`, `bmp`, `gif` | Image Viewer, which no image in this release carries; see [Image Viewer and Clock](apps.md#image-viewer-and-clock) ([`Cargo.toml:261`](../../Cargo.toml#L261 "image")) |
 
-Any other file opens in the preview pane, as text or, for a binary file, as hex. So does a file whose app could not be started, and the status line says `that app could not be started; showing a preview`.
+Any other file opens in the preview pane, as text or, for a binary file, as hex. So does a file whose app could not be started, and the status line says `that app could not be started; showing a preview` ([`event_open.rs:48`](../../userland/capsule_file_manager/src/fm/event_open.rs#L48 "preview")).
 
 ## Working with files
 
-Files works with the mouse and with single keys. Press `?` for the key list; any key closes it.
+Files works with the mouse and with single keys. Press `?` for the key list; any key closes it ([`event_modes.rs:27`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L27 "code")).
 
 | Key | What it does |
 |---|---|
-| arrows, or `j`, `k`, `h`, `l` | Move, open, go up. |
+| arrows, or `j`, `k`, `h`, `l` | Move, open, go up. ([`event_browse.rs:39`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L39 "move_cursor")) |
 | `Enter`, `l` | Open a folder, or preview a file. |
-| `Backspace`, `h` | Up one folder. |
+| `Backspace`, `h` | Up one folder. ([`event_browse.rs:41`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L41 "open_parent")) |
 | `Space`, `a` | Check or uncheck an entry; select everything in view. |
-| `n`, `m` | New file; new folder. |
-| `r` | Rename. |
-| `d` | Delete the selection or the entry under the cursor. Type `y` and `Enter` to confirm. |
-| `c`, `x`, `p` | Copy, cut, paste into the current folder. |
-| `o` | Duplicate. |
-| `u` | Switch read-only on or off. |
-| `f` | Pin or unpin in Favourites. |
-| `t` | Tag or untag. |
-| `s` | Sort by name, size, date or type in turn. |
-| `/` | Filter; type to search. |
+| `n`, `m` | New file; new folder. ([`event_browse.rs:43-44`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L43-L44 "NewFile")) |
+| `r` | Rename. ([`event_browse.rs:45`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L45 "Rename")) |
+| `d` | Delete the selection or the entry under the cursor. Type `y` and `Enter` to confirm. ([`event_browse.rs:47`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L47 "code")) |
+| `c`, `x`, `p` | Copy, cut, paste into the current folder. ([`event_actions.rs:34-36`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L34-L36 "yank")) |
+| `o` | Duplicate. ([`event_actions.rs:37`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L37 "duplicate")) |
+| `u` | Switch read-only on or off. ([`event_actions.rs:38`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L38 "readonly")) |
+| `f` | Pin or unpin in Favourites. ([`event_actions.rs:39`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L39 "favorite")) |
+| `t` | Tag or untag. ([`event_browse.rs:46`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L46 "Tag")) |
+| `s` | Sort by name, size, date or type in turn. ([`event_actions.rs:42`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L42 "code")) |
+| `/` | Filter; type to search. ([`event_modes.rs:23`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L23 "code")) |
 | `Esc` | Close the window. |
 
-- Search finds files by name and by content. Content matching skips files over 1 MiB and binary files, which are still matched by name.
-- The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back.
-- A delete cannot be undone. There is no trash, so a delete also empties the undo list.
-- A folder whose listing failed shows `Files are not available` with the reason, never an empty folder.
+- Search finds files by name and by content. Content matching skips files over 1 MiB and binary files, which are still matched by name ([`search.rs:71`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L71 "SEARCH_MAX_FILE_BYTES")).
+- The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back ([`event_undo.rs:38`](../../userland/capsule_file_manager/src/fm/event_undo.rs#L38 "undo")).
+- A delete cannot be undone. There is no trash, so a delete also empties the undo list ([`prompt_run_op.rs:65`](../../userland/capsule_file_manager/src/fm/prompt_run_op.rs#L65 "trash")).
+- A folder whose listing failed shows `Files are not available` with the reason, never an empty folder ([`listing_state.rs:29`](../../userland/capsule_file_manager/src/fm/listing_state.rs#L29 "available")).
 
 ## Limits of the file store
 
-The file store refuses a write with "no room" (`ENOSPC`) past these limits, instead of failing as a whole:
+The file store refuses a write with "no room" (`ENOSPC`) past these limits, instead of failing as a whole ([`budget.rs:28`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L28 "ENOSPC")):
 
-- 2048 names in all, and one program may create at most a quarter of them.
-- 64 MiB for one file.
-- An eighth of the machine memory for all programs' files together, at least 160 MiB and at most 512 MiB. The packages NØNOS itself staged at boot do not count against it.
+- 8192 names in all, and one program may create at most a quarter of them ([`types.rs:20`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES"), [`budget.rs:40`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L40 "NAMES_PER_OWNER")).
+- 256 MiB for one file ([`types.rs:26`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L26 "MAX_FILE_BYTES")).
+- A quarter of the machine memory for all programs' files together, at least 160 MiB and at most 4 GiB ([`budget_size.rs:39-40`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L39-L40 "for_ram"), [`budget_size.rs:31`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L31 "DATA_BYTES_CEIL")). The packages NØNOS itself staged at boot do not count against it ([`budget.rs:29-31`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L29-L31 "Owner")).
 
 ## See also
 
