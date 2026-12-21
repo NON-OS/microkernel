@@ -12,8 +12,8 @@ functional and regression test with the NONOS compiler driver and links them int
 around `userland/nonos_musl/test/runner.c`, which runs each test in a thread of its own, in
 batches, and prints one `RUN`/`PASS`/`FAIL`/`CRASH`/`SKIP`/`TIMEOUT` line per test and a
 `SUMMARY` line at the end. A test known to fail on NONOS runs as the rest do and is listed
-first as `KNOWN` with why (`build-libc-test.sh`): `sem_open` and `sem_close-unmap`, for want of
-shared memory between processes. The result is `target/upstream-libc-test/bin/libc-test`, which
+first as `KNOWN` with why (`build-libc-test.sh`); none is listed now, as named semaphores work
+within one process. The result is `target/upstream-libc-test/bin/libc-test`, which
 `CAPSULE_PREBUILT_BIN` in `Capsule.mk` hands to `nonos-mk/capsule.mk`.
 
 A test that ends the process ends the run; `libc-test resume` starts after the last test that

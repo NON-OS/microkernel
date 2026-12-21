@@ -36,8 +36,6 @@ SKIPS
 # batch, as a test that fills memory does, so one that ends the process takes
 # the time of no other test with it.
 cat > "$OUT/known.txt" <<'KNOWN'
-functional/sem_open             no inter-process shared memory; the test dereferences SEM_FAILED
-regression/sem_close-unmap      no inter-process shared memory; the test dereferences SEM_FAILED
 KNOWN
 
 CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common"
