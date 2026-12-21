@@ -31,12 +31,14 @@ let
   image = import ./image.nix { inherit pkgs lib pins rustBuild src capsules self; };
   config = import ./config.nix { inherit lib; root = src.root; };
 
-  # Every lock file a build in this flake reads, for the bill of materials.
+  # Every lock file a build in this flake reads, for the bill of materials,
+  # and the lock of the DarkFi app: tools/nix/sources/darkfi-app-build.sh
+  # builds it outside the flake, but its crates ship as pinned market content.
   lockFiles =
     let
       k = src.root;
     in
-    [ (k + "/Cargo.lock") (k + "/nonos-bootloader/Cargo.lock") cargo.rustSrcLock ./locks/ripgrep-14.1.1.Cargo.lock ./locks/ripgrep-15.2.0.Cargo.lock ./locks/fd-find-10.5.0.Cargo.lock ]
+    [ (k + "/Cargo.lock") (k + "/nonos-bootloader/Cargo.lock") cargo.rustSrcLock ./locks/ripgrep-14.1.1.Cargo.lock ./locks/ripgrep-15.2.0.Cargo.lock ./locks/fd-find-10.5.0.Cargo.lock ./locks/darkfi-app-0.5.0.Cargo.lock ]
     ++ map (e: k + "/${e.dir}/Cargo.lock") (builtins.filter (e: e.prebuilt == "") capsules.catalogue)
     ++ map (t: k + "/userland/upstream-src/${t}/Cargo.lock") [ "sd-1.0.0" "tokio-smoke" "grex" "dotenv-linter" "pastel" "jsonxf" "tokei" "huniq" "csview" ]
     ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" "nonos-proof-verify" "nonos-proof-verify/wasm" "userland/nonos_receipt" "nonos-apple-stage1" ];
