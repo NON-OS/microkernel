@@ -15,7 +15,7 @@
     },
     "450d37dad132906335ec760cd51463a1ede359ee": {
       "url": "https://github.com/narodnik/rust-harfbuzz2",
-      "hash": "sha256-M8ie7YPZ1zqOXbwx9TBBqEch1HzDGWuC+X1zwgzBjhI="
+      "hash": "sha256-2Z+p6ZXVObeAL9doedT0GfZil5Rsd2o5fN6mA9PJkII="
     },
     "696f94184a1af5c0411c282045549264236ff881": {
       "url": "https://github.com/valadaptive/zeno",
@@ -31,11 +31,11 @@
     },
     "c3b382a8d4401fcce99d2e4a75357a47b0a47bd0": {
       "url": "https://github.com/narodnik/arti",
-      "hash": "sha256-+fAYSBRRaJZNKkJ8Dp0hAky5msDq520cmNjV7LwD6FI="
+      "hash": "sha256-t/OyJmzIVK6SFxUNj34OmQ3BUs9cdd7fA2WHmHqqcJQ="
     },
     "ed8af21a697670e06fc5f072c5b2276ebe7f76ec": {
       "url": "https://github.com/narodnik/freetype-sys2",
-      "hash": "sha256-z7FvVLijUSlfmnkDOyzNhsVo5o5GkfN0+KbRBNPF61E="
+      "hash": "sha256-yesniB8LR/URXgIetuuNMoVcppOlyQqIk/qM6UbH5wY="
     },
     "cbbec04daee65275134fdd8813657434346b0a62": {
       "url": "https://github.com/NON-OS/shielded-pool.git",

@@ -37,6 +37,7 @@ ignore = []
 allow = [
     "0BSD",                          # smoltcp 0.11.0, managed 0.8.0 (BSD Zero Clause; OSI-approved, public-domain-equivalent)
     "AGPL-3.0",                      # this crate
+    "AGPL-3.0-only",                 # darkfi-serial, darkfi-derive, sled-overlay (the DarkFi app)
     "AGPL-3.0-or-later",             # nonos-boot-measure, nonos-attest-path, STARKs nox_verify
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
@@ -48,6 +49,7 @@ allow = [
     "MIT",
     "MIT-0",
     "MPL-2.0",                       # uefi-raw, uefi-macros, ucs2, colored, fortanix-sgx-abi (file-level copyleft; GPL-compatible)
+    "NCSA",                          # libfuzzer-sys, with MIT or Apache-2.0 (LLVM's permissive licence)
     "OFL-1.1",                       # epaint_default_fonts (bundled fonts)
     "Ubuntu-font-1.0",               # epaint_default_fonts (bundled fonts)
     "Unicode-3.0",
