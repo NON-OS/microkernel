@@ -22,6 +22,7 @@ the flake names wins over the system copy.
 import os
 import struct
 import sys
+import tempfile
 import unittest
 import zlib
 
@@ -48,6 +49,26 @@ class Explore(unittest.TestCase):
         length = struct.unpack(">I", data[start - 8:start - 4])[0]
         raw = zlib.decompress(data[start:start + length])
         self.assertEqual(raw, b"\x00" + px[0:9] + b"\x00" + px[9:18])
+
+    def test_no_socket_is_left_behind(self):
+        # A stand-in QEMU that opens the QMP socket it is given and exits, as
+        # QEMU does when it fails: the socket must not outlive the run.
+        with tempfile.TemporaryDirectory() as d:
+            fake = os.path.join(d, "qemu")
+            with open(fake, "w") as f:
+                f.write("#!" + sys.executable + "\nimport socket, sys\n"
+                        "path = [a for a in sys.argv if a.startswith('unix:')][0][5:].split(',')[0]\n"
+                        "socket.socket(socket.AF_UNIX).bind(path)\n")
+            os.chmod(fake, 0o755)
+            os.environ["OVMF"], os.environ["OVMF_VARS"] = fake, fake
+            out = os.path.join(d, "out")
+            try:
+                explore.main(["--pins", d, "--minutes", "0.05", "--every", "0.5", "--out", out, "--qemu", fake])
+            except OSError:
+                pass
+            finally:
+                del os.environ["OVMF"], os.environ["OVMF_VARS"]
+            self.assertFalse(os.path.exists(os.path.join(out, "qmp.sock")))
 
     def test_the_flake_firmware_wins(self):
         saved = dict(os.environ)
