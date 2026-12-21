@@ -44,6 +44,14 @@ fn the_caller_is_whoever_holds_the_name_now() {
 }
 
 #[test]
+fn every_settings_window_is_settings() {
+    for name in [&b"app.settings"[..], b"app.settings.1", b"app.settings.2"] {
+        let holds = |n: &[u8]| (n == name).then_some(50);
+        assert_eq!(caller(50, holds), Settings, "{}", String::from_utf8_lossy(name));
+    }
+}
+
+#[test]
 fn the_shell_reads_the_link_and_battery_and_nothing_else() {
     let allowed: Vec<u16> = OPS.into_iter().filter(|&op| may(Shell, op)).collect();
     assert_eq!(allowed, [OP_HEALTH, OP_LINK, OP_BATTERY]);
