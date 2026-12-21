@@ -17,14 +17,15 @@
 //! The System theme: the terminal palette and the sixteen colours programs name,
 //! worked out from the OS theme's roles. Each program colour takes a status ink
 //! or a mix of inks, then steps towards the text until it clears 4.5:1 on the
-//! ground, measured in all nine schemes and high contrast. Black and bright
-//! black are for rules and dim text, so they only have to show.
+//! ground and on both command block grounds over it, in every scheme. Black
+//! and bright black are for rules and dim text, so they only have to show.
 
 use nonos_toolkit::theme::contrast::{at_least, BODY};
 use nonos_toolkit::theme::derive::mix;
 use nonos_toolkit::theme::Roles;
 
 use super::types::Theme;
+use crate::paint::shade::text_grounds;
 
 /// How far, of 255, black moves from the ground towards the text, and a
 /// bright colour from its base towards the text; and one step towards the
@@ -64,8 +65,10 @@ pub fn ansi(r: &Roles) -> [u32; 16] {
     out
 }
 
-/// `c`, or the first step from it towards `text` that reads on `bg`.
+/// `c`, or the first step from it towards `text` that reads on `bg` and on
+/// each command block's ground over it.
 fn legible(c: u32, bg: u32, text: u32) -> u32 {
+    let reads = |m: u32| text_grounds(bg).iter().all(|&g| at_least(m, g, BODY));
     let mut steps = (0..=u8::MAX).step_by(STEP as usize).map(|t| mix(c, text, t));
-    steps.find(|&m| at_least(m, bg, BODY)).unwrap_or(text)
+    steps.find(|&m| reads(m)).unwrap_or(text)
 }

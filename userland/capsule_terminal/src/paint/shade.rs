@@ -19,6 +19,16 @@
 //! staying a fixed dark. The nudge preserves the alpha channel, so translucent
 //! profiles keep letting the desktop show through.
 
+/// How far each command block's ground steps from the body's, alternating
+/// down the scrollback. Text a program writes sits on these as well as on
+/// the body, so a theme's inks are held on all three (term/theme/system.rs).
+pub const BLOCK_TINTS: [u8; 2] = [5, 13];
+
+/// The body's ground and the two block grounds over `bg`.
+pub fn text_grounds(bg: u32) -> [u32; 3] {
+    [bg, elevate(bg, BLOCK_TINTS[0]), elevate(bg, BLOCK_TINTS[1])]
+}
+
 /// Nudge `bg` toward readable contrast by `mag` per channel, keeping its alpha.
 /// A dark theme lifts (chrome sits just above the body); a light theme deepens.
 pub fn elevate(bg: u32, mag: u8) -> u32 {

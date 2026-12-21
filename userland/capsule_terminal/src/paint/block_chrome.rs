@@ -19,7 +19,7 @@ use nonos_toolkit::design::scale::scale;
 
 use super::block_meta::draw_meta;
 use super::metrics::Metrics;
-use super::shade::elevate;
+use super::shade::{elevate, BLOCK_TINTS};
 use super::vt::Area;
 use crate::term::block::Status;
 use crate::term::state::State;
@@ -53,7 +53,7 @@ pub fn draw_block_chrome(
         };
         // Alternating block shades derived from the theme background, so the
         // command zebra stays subtle on any profile instead of a fixed dark.
-        let tint = if idx % 2 == 0 { elevate(t.bg, 5) } else { elevate(t.bg, 13) };
+        let tint = elevate(t.bg, BLOCK_TINTS[idx % 2]);
         fb.fill_rect(ox, y, max_x.saturating_sub(ox), m.lh, tint);
         let stripe = match status {
             Status::Ok => t.ok,

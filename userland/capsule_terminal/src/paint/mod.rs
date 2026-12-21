@@ -54,7 +54,7 @@ pub mod rail_spot;
 mod rail_sys;
 mod rail_telemetry;
 mod rail_text;
-mod shade;
+pub(crate) mod shade;
 mod spark;
 pub mod strip;
 pub mod strip_ptr;
