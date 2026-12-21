@@ -33,14 +33,15 @@ impl<A: Copy + PartialEq> Controls<A> {
         self.pointer.position().and_then(|(x, y)| self.at(x, y))
     }
 
-    /// The hover and press the control for `action` draws, by the same test
-    /// as `at`, so it lights exactly where a click on it lands. A disabled
+    /// The hover, press and focus the control for `action` draws, by the same
+    /// test as `at`, so it lights exactly where a click on it lands. A disabled
     /// control reports `disabled` and is never hovered or pressed.
     pub fn state(&self, action: A) -> State {
         if self.targets.iter().any(|t| t.action == action && !t.live) {
             return State { disabled: true, ..State::default() };
         }
-        self.pointer.state(|x, y| self.at(x, y) == Some(action))
+        let focused = self.focused() == Some(action);
+        State { focused, ..self.pointer.state(|x, y| self.at(x, y) == Some(action)) }
     }
 
     /// Where the pointer is, if it is over the surface.

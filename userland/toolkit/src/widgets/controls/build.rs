@@ -30,13 +30,16 @@ pub struct Controls<A> {
     pub(super) targets: Vec<Target<A>>,
     pub(super) held: Option<A>,
     pub(super) on_press: bool,
+    /// The control the keyboard is on, which draws its focus ring.
+    pub(super) focus: Option<A>,
 }
 
 impl<A: Copy + PartialEq> Controls<A> {
     /// Controls that act on release over the control the press began on, so a
     /// press dragged off clicks nothing. This is the default.
     pub fn new() -> Self {
-        Controls { pointer: Pointer::new(), targets: Vec::new(), held: None, on_press: false }
+        let (targets, held, focus) = (Vec::new(), None, None);
+        Controls { pointer: Pointer::new(), targets, held, on_press: false, focus }
     }
 
     /// Controls that act the moment a press lands on a live control.

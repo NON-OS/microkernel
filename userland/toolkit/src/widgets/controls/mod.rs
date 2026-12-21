@@ -20,6 +20,7 @@
 //! `feed`, passes them in as `moved`, `pressed`, `released` and `left`.
 
 mod build;
+mod focus;
 mod input;
 mod look;
 mod place;
