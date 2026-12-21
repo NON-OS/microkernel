@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Input reports as the host reads them: the report map, keyboard and
+//! mouse decoding, the keys held, and the lock LEDs.
+
 mod held;
 mod input;
 mod keyboard;

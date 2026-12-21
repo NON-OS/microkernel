@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading a HID Report Map: its items parsed, global and local state
+//! kept, and the keyboard, pointer and LED fields each report carries
+//! laid out.
+
 mod bits;
 mod decode;
 mod error;
