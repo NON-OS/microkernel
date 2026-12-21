@@ -67,7 +67,7 @@ pub fn on_page_click(state: &mut State, event: InputEvent) -> EventOutcome {
 }
 
 /* What a click on one node came to. */
-enum Clicked {
+pub(super) enum Clicked {
     /* Its action is taken (a box checked, a form sent, a script went
      * elsewhere): nothing more of this click. */
     Done,
@@ -85,7 +85,7 @@ enum Clicked {
  * the same events as a click there, once: `outer` is false for that one.
  * `press` is where the click was, which the click carries and an image
  * submit button sends. */
-fn click_on(state: &mut State, node: usize, outer: bool, press: &Press) -> Clicked {
+pub(super) fn click_on(state: &mut State, node: usize, outer: bool, press: &Press) -> Clicked {
     let toggled = match state.page_dom.as_ref().map(|dom| field_at(dom, node)) {
         Some(Field::Toggle(id)) => super::toggle_field::before_click(state, id).map(|p| (id, p)),
         _ => None,

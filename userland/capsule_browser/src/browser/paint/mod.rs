@@ -31,6 +31,7 @@ mod fade;
 mod field_text;
 mod fill_page;
 mod fill_rounded;
+mod focus_ring;
 mod glyph;
 mod grad;
 mod mask;
