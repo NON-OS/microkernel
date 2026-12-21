@@ -28,7 +28,13 @@ mod query;
 mod random;
 mod reported;
 mod reserve;
+#[cfg(feature = "nonos-staged-load")]
+mod staged;
+#[cfg(feature = "nonos-staged-load")]
+mod staged_hold;
 mod stretched;
+#[cfg(all(feature = "nonos-bench-micro", feature = "nonos-staged-load"))]
+mod timed;
 mod zeroing;
 
 pub use alloc::{allocate_frame, deallocate_frame, deallocate_frame_zeroed};
@@ -40,5 +46,15 @@ pub use init::init_with_bitmap;
 pub use query::{get_zone_stats, largest_free_run, managed_range, total_memory};
 pub use random::{derive_seed, mix64};
 pub use reserve::{phys_keep_usable, phys_reserve, reserve_range};
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use staged::phys_zero_held;
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use staged::{phys_claim_promised, phys_free_zeroed_reported, phys_promise_run};
 pub(crate) use stretched::PhysPromise;
 pub use stretched::{phys_alloc_contiguous_keeping, phys_free_contiguous_reported};
+#[cfg(all(feature = "nonos-bench-micro", feature = "nonos-staged-load"))]
+pub(crate) use {
+    keeping::{RUN_MAX, SCAN_WORDS},
+    stretched::YIELD_EVERY,
+    timed::phys_claim_timed,
+};

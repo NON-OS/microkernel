@@ -58,6 +58,8 @@ pub mod capsule_attest {
     mod proved;
 
     pub use image::MeasuredImage;
+    #[cfg(feature = "nonos-staged-load")]
+    pub use image::Staging;
 
     /// The check of the spawn gate against one root, as `against_root` calls it.
     pub fn verify_against(

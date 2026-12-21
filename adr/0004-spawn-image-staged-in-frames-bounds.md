@@ -15,7 +15,7 @@ so `kernel_proofs` holds it.
 | open | a program that holds neither | `OPEN_BYTES_MAX`, 16 MiB, today `ELF_MAX` |
 
 The class is read from the caps of the program the call is charged to,
-as [`handle.rs:88`](../src/syscall/microkernel/capsule_load/handle.rs#L88 "starts_children")
+as [`handle.rs:97`](../src/syscall/microkernel/capsule_load/handle.rs#L97 "starts_children")
 reads caps today. In the first release only the installer stages, and a
 broker call is charged to the attested parent it names, only when the
 kernel finds that parent waiting on the request the installer took last,
@@ -89,7 +89,7 @@ in flight; a thread is in one system call at a time.
 | spawn | 52 | 8 |
 
 A call whose class or account has no entry left is refused ENOMEM before
-anything is copied, after its account has zeroed its own dying runs
+anything is copied, after its account has zeroed its own dying runs, the per class cap read as the [books](0004-spawn-image-staged-in-frames-books.md#the-charge-of-an-account) state it
 ([teardown](0004-spawn-image-staged-in-frames-teardown.md)). A thread that
 kills a sibling mid-stage frees no room: the dying run stays charged to
 the account until the drain frees it. Many groups together can fill the

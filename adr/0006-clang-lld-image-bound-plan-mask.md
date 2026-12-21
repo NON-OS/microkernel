@@ -56,7 +56,7 @@ before the record is written and the pid queued. It takes a
 [`MaskIn`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L33 "MaskIn"),
 built by each caller: `install.rs` from `params.start` (the holder as
 `Option<&LocalSignHolder>`, `ToolStart`) and `params.gate`, through
-[`InstallParams::mask`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L62 "mask"),
+[`InstallParams::mask`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L63 "mask"),
 since `install.rs` is 142 lines and may not grow; `copy.rs`
 ([`copy.rs:99`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L99 "MaskIn"))
 from its params, `tool_namespace` and `tree` each by name, with no

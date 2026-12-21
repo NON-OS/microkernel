@@ -23,7 +23,7 @@ flowchart TD
 
 - `spawn_verified` takes the capabilities to install from the verified
   manifest, never from the request
-  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:29`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L29 "spawn_verified")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27 "spawn_verified")).
 - The manifest must carry one signature per algorithm the production policy
   names, Ed25519 and ML-DSA-65
   ([`src/security/capsule_manifest/verify/publisher.rs:34`](../../src/security/capsule_manifest/verify/publisher.rs#L34 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).

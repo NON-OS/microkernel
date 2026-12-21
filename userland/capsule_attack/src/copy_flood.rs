@@ -19,19 +19,31 @@
 //! MiB of kernel heap, and nothing counted the calls in flight together, so
 //! enough of them took the heap to its floor. Now at most two calls at their
 //! bound are held at once; a third is refused ENOMEM before it copies.
+//! The bound itself stays 16 MiB for every caller but the installer (ADR
+//! 0004): one call past it is refused EINVAL before the image is copied.
 
 use core::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
 
-use nonos_libc::{mk_capsule_verify, slice::service::mmap_fresh, mk_yield, CapsuleVerifyRequest, CapsuleVerifySummary, WorkerSeat};
+use nonos_libc::{
+    mk_capsule_verify, mk_yield, slice::service::mmap_fresh, CapsuleVerifyRequest,
+    CapsuleVerifySummary, WorkerSeat,
+};
 
-use crate::line::{counted, escaped_counted, note};
+use crate::line::{counted, escaped_counted, note, verdict};
 
 const CALLS: usize = 5;
 const ELF: usize = 16 * 1024 * 1024;
 const RECORD: usize = 64 * 1024;
 const TRAILER: usize = 260 * 1024;
 const BUFFER: usize = ELF + 2 * RECORD + TRAILER;
+/// The image the calls ask for, at the bound and a page past it.
+const AT_BOUND: u32 = 16 * 1024 * 1024;
+const PAST_BOUND: u32 = AT_BOUND + 4096;
 const ENOMEM: i64 = -12;
+const EINVAL: i64 = -22;
+const HELD: &[u8] =
+    b"five threads' MkCapsuleVerify at the bound side by side, ENOMEM before any copy for";
+const COPIED: &[u8] = b"calls at the bound copied side by side, none refused ENOMEM:";
 /// Not yet answered.
 const PENDING: i64 = i64::MIN;
 
@@ -46,24 +58,43 @@ fn call(i: usize) {
     while !GO.load(Ordering::Acquire) {
         mk_yield();
     }
+    let mut out = CapsuleVerifySummary::zeroed();
+    let rc = mk_capsule_verify(&request(AT_BOUND), &mut out);
+    ANSWERS[i].store(rc, Ordering::Release);
+}
+
+/// A request over the buffer with an image of `elf_len` bytes.
+fn request(elf_len: u32) -> CapsuleVerifyRequest {
     let base = BASE.load(Ordering::Acquire) as u64;
-    let req = CapsuleVerifyRequest {
+    CapsuleVerifyRequest {
         elf_ptr: base,
         cert_ptr: base + ELF as u64,
         manifest_ptr: base + (ELF + RECORD) as u64,
         trailer_ptr: base + (ELF + 2 * RECORD) as u64,
-        elf_len: ELF as u32,
+        elf_len,
         cert_len: RECORD as u32,
         manifest_len: RECORD as u32,
         trailer_len: TRAILER as u32,
-    };
+    }
+}
+
+/// One call a page past the bound, after the flood: EINVAL, nothing else.
+/// A kernel that copied the image anyway reads mapped zeroes past it. Its
+/// own name, `open-bound`, so only the stage lane is held to it.
+fn past_bound() {
     let mut out = CapsuleVerifySummary::zeroed();
-    ANSWERS[i].store(mk_capsule_verify(&req, &mut out), Ordering::Release);
+    let rc = mk_capsule_verify(&request(PAST_BOUND), &mut out);
+    let what = b"MkCapsuleVerify of an image a page past 16 MiB";
+    if rc == EINVAL {
+        verdict(b"open-bound", what, rc);
+    } else {
+        escaped_counted(b"open-bound", what, rc.unsigned_abs(), b"errno, not EINVAL (22)");
+    }
 }
 
 pub fn copy_flood() {
     // Read and write, private and anonymous: the zeroes every call copies.
-    let base = mmap_fresh(BUFFER, (0x3) as u32).unwrap_or_else(|e| e as *mut u8) as i64;
+    let base = mmap_fresh(BUFFER, 0x3).unwrap_or_else(|e| e as *mut u8) as i64;
     if base <= 0 {
         note(b"[ATTACK-NOTE] copy-flood: no buffer to copy from, nothing was tried\n");
         return;
@@ -84,13 +115,9 @@ pub fn copy_flood() {
     }
     let refused = ANSWERS.iter().filter(|a| a.load(Ordering::Acquire) == ENOMEM).count() as u64;
     if refused > 0 {
-        counted(
-            b"copy-flood",
-            b"five threads' MkCapsuleVerify at the bound side by side, ENOMEM before any copy for",
-            refused,
-            b"of 5",
-        );
+        counted(b"copy-flood", HELD, refused, b"of 5");
     } else {
-        escaped_counted(b"copy-flood", b"calls at the bound copied side by side, none refused ENOMEM:", CALLS as u64, b"of 5");
+        escaped_counted(b"copy-flood", COPIED, CALLS as u64, b"of 5");
     }
+    past_bound();
 }

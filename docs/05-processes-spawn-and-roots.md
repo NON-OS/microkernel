@@ -60,16 +60,16 @@ setup token, and release roots from a sealed list.
 | `MkProcSpawn`, signed form | ELF, certificate, manifest, trailer | required plus granted optional, inside the caller; `SpawnWindow` waives nothing ([`child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L50 "strict_missing")) |
 | `MkProcSpawn`, local form | the tag of this machine over the image and the caps, under the local-build root while it is enrolled | the tagged caps plus console grants, inside `CoreExec`, `IPC`, `Memory`, `FileSystem` and the caller, who must hold `ProcessSpawn` ([`rules_admit.rs:64`](../src/security/local_build/rules_admit.rs#L64 "local_admit")) |
 | `MkProcSpawn`, release form | ELF and a v5 path at slot 0 that folds to a release root the person enrolled; the caps asked must be exactly the pinned ones | the pinned caps plus console grants, inside the pinned caps within `LOCAL_CEILING` and the caller, who must hold `ProcessSpawn` ([`rules_release.rs:34`](../src/security/local_build/rules_release.rs#L34 "release_admit")) |
-| `MkProcSpawn`, copy form | the ELF alone and no caps asked; its measurement must be the one the gate admitted for the caller this boot; refused to a caller holding `RegisterService` | what the program was installed with, inside the caller ([`copy_rule.rs:65`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy")) |
+| `MkProcSpawn`, copy form | the ELF alone and no caps asked; its measurement must be the one the gate admitted for the caller this boot; refused to a caller holding `RegisterService` | what the program was installed with, inside the caller ([`copy_rule.rs:78`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L78 "admit_copy")) |
 | a Linux guest, `MkForeignSpawn` or `MkForeignFork`, by a supervisor holding `ForeignExec` | a name; the supervisor maps the code | none ([`spawn_guest.rs:42`](../src/process/foreign/spawn_guest.rs#L42 "install_spawn")) |
 
 On `MkCapsuleLoad`, a caller with `SpawnBroker` may name as parent a live
 process whose call it is serving now
-([`attested_parent.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L49 "attest")).
+([`attested_parent.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L52 "attest")).
 A local build reaches the file service alone
 ([`peers.rs:36`](../src/services/registry/peers.rs#L36 "LOCAL_PEERS")),
 and its label `local.<prefix>.<n>` grants nothing
-([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L75 "label")).
+([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L85 "label")).
 
 ## 5.3 Bounds
 

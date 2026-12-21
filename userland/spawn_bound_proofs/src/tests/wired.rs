@@ -13,19 +13,19 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The bound is applied by the loader itself: both paths `MkCapsuleLoad`
+//! reaches, `load_capsule_from_vfs` from the heap and the staged start of a
+//! broker, check it through `named` before the spawn, with the same
+//! requested set the spawn is given.
 
-//! The bound is applied by the loader itself: `load_capsule_from_vfs`, the
-//! one path `MkCapsuleLoad` reaches, calls it before the verified spawn and
-//! with the same requested set the spawn is given.
-
-const SPAWN: &str = concat!(
+const LOAD: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs"
+    "/../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/"
 );
 
-/// The loader's code with every comment removed, line and block alike.
-fn code() -> String {
-    let src = std::fs::read_to_string(SPAWN).expect("the loader's source");
+/// The code of a loader file with every comment removed, line and block alike.
+fn code(file: &str) -> String {
+    let src = std::fs::read_to_string(format!("{LOAD}{file}")).expect("the loader source");
     let mut out = String::new();
     let mut rest = src.as_str();
     while let Some(at) = rest.find("/*") {
@@ -34,22 +34,50 @@ fn code() -> String {
         rest = &rest[at + end + 2..];
     }
     out.push_str(rest);
-    out.lines().map(|l| l.split("//").next().unwrap_or("")).collect()
+    out.lines()
+        .map(|l| l.split("//").next().unwrap_or(""))
+        .collect::<String>()
+        .split_whitespace()
+        .collect()
 }
 
 #[test]
 fn the_loader_checks_the_bound_before_it_spawns() {
-    let code: String = code().split_whitespace().collect();
-    let at = |s: &str| code.find(s).unwrap_or_else(|| panic!("the loader lost `{s}`"));
-    let names = at("super::names::check(service_name,reply_name,");
-    let asked = at("letrequested=super::asked::within_manifest(&manifest,requested_caps,service_name)?;");
-    let check = at("super::bound::check(&manifest,requested,on_behalf_of,service_name)?;");
-    let spawn = at("spawn_verified_as(");
-    assert!(names < asked && asked < check, "the manifest check sits between the names and the bound");
-    assert!(names < check, "the bound is checked after the names, so its line names a real one");
-    assert!(check < spawn, "the bound is checked before the spawn");
-    assert!(code.contains("requested_caps:requested,"), "the spawn gets the checked set");
-    assert_eq!(code.matches("spawn_verified_as(").count(), 1, "one spawn, after the check");
-    assert_eq!(code.matches("bound::check(").count(), 1, "one check");
-    assert_eq!(code.matches("requested_caps&").count(), 0, "no silent narrowing of the request");
+    let rule = code("named.rs");
+    let at = |s: &str| rule.find(s).unwrap_or_else(|| panic!("the loader lost `{s}`"));
+    let names = at("super::names::check(service.0,reply.0,");
+    let asked =
+        at("letrequested=super::asked::within_manifest(manifest,requested_caps,service.0)?;");
+    let check = at("super::bound::check(manifest,requested,on_behalf_of,service.0)?;");
+    assert!(
+        names < asked && asked < check,
+        "the manifest check sits between the names and the bound"
+    );
+    assert!(check < at("Ok(Named{service,reply,requested})"), "no set past the bound");
+    assert_eq!(rule.matches("bound::check(").count(), 1, "one check");
+    for (file, call, spawn, given) in [
+        (
+            "spawn.rs",
+            "super::named::named(&manifest,requested_caps,on_behalf_of)?;",
+            "spawn_verified_as(",
+            "requested_caps:requested,",
+        ),
+        (
+            "staged.rs",
+            "letnamed=named(&manifest,requested_caps,on_behalf_of)?;",
+            "spawn_staged(",
+            "requested_caps:named.requested,",
+        ),
+    ] {
+        let code = code(file);
+        let at = |s: &str| code.find(s).unwrap_or_else(|| panic!("{file} lost `{s}`"));
+        assert!(at(call) < at(spawn), "{file}: the bound is checked before the spawn");
+        assert!(at(given) < at(spawn), "{file}: the spawn gets the checked set");
+        assert_eq!(code.matches(spawn).count(), 1, "{file}: one spawn, after the check");
+        assert_eq!(
+            code.matches("requested_caps&").count(),
+            0,
+            "{file}: no silent narrowing of the request"
+        );
+    }
 }

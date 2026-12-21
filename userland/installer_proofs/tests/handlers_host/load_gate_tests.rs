@@ -43,6 +43,7 @@ fn a_sender_without_spawn_window_asking_for_an_image_of_30_mib_is_eperm_with_no_
 
 // Two files of 16 MiB each are within OPEN_BYTES_MAX, but together cost more
 // than the bucket ever holds, so no wait would serve them.
+#[cfg(not(feature = "nonos-staged-load"))]
 #[test]
 fn a_set_that_costs_more_than_the_whole_budget_is_eperm_before_any_charge_or_read() {
     put_elf(16 * MIB);
@@ -51,6 +52,20 @@ fn a_set_that_costs_more_than_the_whole_budget_is_eperm_before_any_charge_or_rea
     assert_eq!(load(open(77), &mut budget), reply(EPERM, &[]));
     assert_eq!(vfs::lookups().len(), 4, "the lengths, asked");
     assert!(vfs::reads().is_empty(), "read a set that can never fit");
+    assert_eq!(budget.left(0), LOAD_BUDGET, "charged for a refused set");
+}
+
+// A certificate of 16 MiB is within OPEN_BYTES_MAX but past the record bound
+// of the kernel, which would refuse it after the read: refused before it.
+#[cfg(feature = "nonos-staged-load")]
+#[test]
+fn a_record_past_its_kernel_bound_is_eperm_before_any_charge_or_read() {
+    put_elf(16 * MIB);
+    vfs_put(EXTS[1], 64 * 1024 + 1);
+    let mut budget = LoadBudget::new();
+    assert_eq!(load(open(77), &mut budget), reply(EPERM, &[]));
+    assert_eq!(vfs::lookups().len(), 2, "the lengths, asked up to the record");
+    assert!(vfs::reads().is_empty(), "read a record the kernel refuses");
     assert_eq!(budget.left(0), LOAD_BUDGET, "charged for a refused set");
 }
 

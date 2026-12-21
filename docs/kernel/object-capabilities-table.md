@@ -14,7 +14,7 @@ never changed; the type allows at most 4,096, and handle 0 is never valid
 Every process gets 64 slots today (`OPEN_SLOTS`,
 [`src/capabilities/held.rs:37`](../../src/capabilities/held.rs#L37 "OPEN_SLOTS")),
 so it holds at most 63 capabilities. The table opens when the process table
-takes the process ([`src/process/core/table/create.rs:123`](../../src/process/core/table/create.rs#L123 "open_process")).
+takes the process ([`src/process/core/table/create.rs:117`](../../src/process/core/table/create.rs#L117 "open_process")).
 A slot costs 40 bytes, and a revoke walks only real slots
 ([`src/capabilities/core/types.rs:65-72`](../../src/capabilities/core/types.rs#L65-L72 "40 bytes")).
 
@@ -79,4 +79,4 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:86-95`](../../src/sysca
 | `ENOSPC` | every object index is live |
 | `EFAULT` | the derivation index broke twice |
 
-From `cap` and `make` in [`src/syscall/microkernel/capability/refusal.rs:28-68`](../../src/syscall/microkernel/capability/refusal.rs#L28-L68 "ClassDenied").
+From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:31-77`](../../src/syscall/microkernel/capability/errno_of.rs#L31-L77 "ClassDenied").

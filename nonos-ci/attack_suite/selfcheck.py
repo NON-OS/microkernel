@@ -25,7 +25,7 @@ from . import report
 from .dropped import DROPPED
 from .judge import judge
 from .mutants import survivors
-from .rules import ATTACKS, REPORT_VERSION, ROWS
+from .rules import ATTACKS, BOOTS, REPORT_VERSION, ROWS
 from .sample import passing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,5 +57,6 @@ def self_test():
     if not unittest.TextTestRunner(verbosity=0).run(tests).wasSuccessful():
         return 1
     rc = mutant_run(passing(), "the synthetic sample logs")
+    rc |= mutant_run(passing(), "the same, the stage lane judged", sorted(BOOTS))
     print("attack suite check: self-test " + ("PASS" if rc == 0 else "FAIL"))
     return rc

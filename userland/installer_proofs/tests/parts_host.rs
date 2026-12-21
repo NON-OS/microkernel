@@ -25,8 +25,15 @@ extern crate alloc;
 extern crate self as nonos_app_skeleton;
 extern crate self as nonos_libc;
 
+#[cfg(feature = "nonos-staged-load")]
 #[path = "../../capsule_installer/src/server/handlers/load_by_name/artifacts.rs"]
 mod artifacts;
+#[cfg(not(feature = "nonos-staged-load"))]
+#[path = "../../capsule_installer/src/server/handlers/load_by_name/artifacts_unstaged.rs"]
+mod artifacts;
+#[cfg(feature = "nonos-staged-load")]
+#[path = "../../capsule_installer/src/server/handlers/load_by_name/mapped.rs"]
+mod mapped;
 
 #[path = "../../libc/src/capsule_load.rs"]
 mod capsule_load;
@@ -34,12 +41,23 @@ mod capsule_load;
 pub mod clients;
 #[path = "support/fixtures.rs"]
 mod fixtures;
+#[cfg(feature = "nonos-staged-load")]
+#[path = "support/maps.rs"]
+mod maps;
 #[path = "support/slice_spawn.rs"]
 pub mod slice;
+#[cfg(feature = "nonos-staged-load")]
+#[path = "support/stream.rs"]
+mod stream;
 #[path = "support/syscall.rs"]
 mod syscall;
 
+#[cfg(feature = "nonos-staged-load")]
+#[path = "parts_host/artifacts_staged_tests.rs"]
+mod artifacts_staged_tests;
 #[path = "parts_host/artifacts_tests.rs"]
 mod artifacts_tests;
 
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
+#[cfg(feature = "nonos-staged-load")]
+pub use maps::mk_munmap;

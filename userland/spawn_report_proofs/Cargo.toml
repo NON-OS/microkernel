@@ -14,3 +14,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+# The kernel feature spawn_error.rs reads, declared so its cfg is checked;
+# off, as in a release kernel.
+[features]
+nonos-staged-load = []

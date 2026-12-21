@@ -21,9 +21,9 @@ use super::{
 };
 use spin::Mutex;
 
-// The state and the frames promised to loads and not yet taken
-// (promised.rs), under one lock.
-static ALLOCATOR: Mutex<(AllocatorState, usize)> = Mutex::new((AllocatorState::new(), 0));
+// The state, the frames promised to loads and not yet taken (promised.rs),
+// and the least free count since boot (`Held`), under one lock.
+static ALLOCATOR: Mutex<Held> = Mutex::new((AllocatorState::new(), 0, usize::MAX));
 
 /// `f` on the state of the allocator under its lock, with interrupts off for as
 /// long as it is held: a handler on this cpu that allocated would spin on
@@ -35,11 +35,30 @@ pub(super) fn locked<R>(f: impl FnOnce(&mut AllocatorState) -> R) -> R {
 
 /// `locked`, with the count of frames promised beside the state.
 pub(super) fn locked_counted<R>(f: impl FnOnce(&mut AllocatorState, &mut usize) -> R) -> R {
-    crate::arch::run_without_interrupts(|| {
-        let mut held = ALLOCATOR.lock();
-        let (state, promised) = &mut *held;
-        f(state, promised)
+    held(|(state, promised, low)| {
+        let answer = f(state, promised);
+        lower(state, low);
+        answer
     })
+}
+
+// The low water of the idle line of the stage books (ADR 0004): every taker
+// comes through `locked_counted`, so no fall of the free count is missed.
+#[cfg(feature = "nonos-staged-load")]
+fn lower(state: &AllocatorState, low: &mut usize) {
+    if state.is_initialized() {
+        *low = (*low).min(state.free_frames());
+    }
+}
+
+// Without `nonos-staged-load` nothing reads the low water.
+#[cfg(not(feature = "nonos-staged-load"))]
+fn lower(_: &AllocatorState, _: &mut usize) {}
+
+/// The least count of free frames since the allocator was set up.
+#[must_use]
+pub fn phys_low_water() -> usize {
+    held(|(_, _, low)| *low)
 }
 
 pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {
@@ -88,4 +107,14 @@ pub fn phys_is_initialized() -> bool {
 
 pub fn phys_find_first_free(start_from: usize) -> Option<usize> {
     locked(|s| bitmap::find_first_free(&s.bits()?, start_from))
+}
+
+type Held = (AllocatorState, usize, usize);
+
+/// The one taker of the lock, with interrupts off while it is held.
+fn held<R>(f: impl FnOnce(&mut Held) -> R) -> R {
+    crate::arch::run_without_interrupts(|| {
+        let mut held = ALLOCATOR.lock();
+        f(&mut held)
+    })
 }

@@ -38,10 +38,13 @@ mod endpoint;
 mod local_child;
 mod local_proof;
 mod name_rule;
+mod named;
 mod names;
 mod release_child;
 mod slot;
 mod spawn;
+#[cfg(feature = "nonos-staged-load")]
+mod staged;
 #[cfg(feature = "nonos-dev-attest")]
 mod tool_child;
 pub(crate) mod tool_parent;
@@ -55,5 +58,9 @@ pub(crate) use copy_child::spawn_copy_child;
 pub(crate) use local_child::spawn_local_child;
 pub(crate) use release_child::spawn_release_child;
 pub(crate) use spawn::load_capsule_from_vfs;
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use staged::{refusals as staged_refusals, start as staged_start};
+#[cfg(feature = "nonos-staged-load")]
+pub(crate) use staged::{Cleared, StagedRecords};
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use tool_child::{spawn_tool_child, tool_step_one};

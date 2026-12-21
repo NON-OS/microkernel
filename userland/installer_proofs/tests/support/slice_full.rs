@@ -21,6 +21,8 @@
 pub mod spawn;
 
 pub mod service {
+    pub use crate::maps::mmap_fresh;
+
     pub fn service_lookup_into(name: &[u8], port: Option<&mut u32>, pid: Option<&mut u32>) -> i64 {
         let pp = port.map_or(core::ptr::null_mut(), |p| p as *mut u32);
         let dp = pid.map_or(core::ptr::null_mut(), |p| p as *mut u32);

@@ -20,8 +20,9 @@ use crate::memory::layout;
 use core::ptr;
 
 /// Zero `frame` through the directmap; a frame outside it is left alone.
-/// Only the allocator calls this, on a frame it holds: one it just took, or
-/// one being freed after its checks.
+/// Only the allocator calls this, on a frame it holds: one it just took, one
+/// being freed after its checks, or a frame of a run the stage books own
+/// (`phys_zero_held`, which refuses a range outside the directmap first).
 pub(super) fn zero_frame(frame: Frame) {
     let pa = frame.addr();
     let dm_base = layout::DIRECTMAP_BASE;
@@ -38,8 +39,10 @@ pub(super) fn zero_frame(frame: Frame) {
     }
     // SAFETY: the checks above put the whole page inside the directmap,
     // which maps all physical memory writable; the frame is the allocator
-    // own (just taken, or being freed after its checks, under the lock), so
-    // the data of no other owner is in it.
+    // own (just taken, or being freed after its checks, under the lock), or
+    // a frame of a run the stage books claimed and own (staged.rs): a unit
+    // its one worker owns under the lock of the books, never lent or mapped
+    // to a user, so the data of no other owner is in it.
     unsafe {
         ptr::write_bytes(va as *mut u8, 0, PAGE_SIZE);
     }

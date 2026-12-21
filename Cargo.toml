@@ -50,20 +50,22 @@ harness = false
 [features]
 default = ["microkernel-core"]
 
-# Capsule pieces (ELF, certificate, manifest, trailer, the enrolled set
-# root) linked into the kernel from .nonos.capsules instead of compiled in
-# with include_bytes!, so a capsule change relinks the kernel and does not
-# recompile it (kernel_core/capsule_blobs, linker_capsules.ld). Off by
-# default until a runner round shows the linked image boots and reads back.
+# Capsule pieces (ELF, certificate, manifest, trailer, enrolled set root) linked
+# into the kernel from .nonos.capsules, not with include_bytes!, so a capsule
+# change relinks the kernel without a recompile (kernel_core/capsule_blobs,
+# linker_capsules.ld); off until a runner round boots it and reads it back.
 nonos-capsule-blobs = []
+# MkCapsuleLoad stages each image in frames outside the kernel heap (ADR
+# 0004), off until a booted round; the reaper is the stage lane kill, dev only.
+nonos-staged-load = []
+nonos-capsule-stage-reaper = ["nonos-staged-load"]
 
 # Bring up a non-x86_64 arch tree: aarch64 boots under QEMU, riscv64 up to its
 # unported VM layer. Neither is a release target; see the guard of lib.rs.
 nonos-arch-preview = []
 
-# Run the in-kernel microbenchmarks at boot and print them on the serial
-# channel. Off by default: they cost real time on a path a shipped image has
-# no reason to spend it on, and the benchmark lane turns them on.
+# Run the in-kernel microbenchmarks at boot, printed on serial. Off by default:
+# they cost time a shipped image need not spend; the bench lane turns them on.
 nonos-bench-micro = []
 
 # One `[LAUNCH]` serial line per capsule launch: microseconds spent in cert
@@ -74,15 +76,13 @@ nonos-launch-trace = []
 
 # One `[BRINGUP]` serial line per device bring-up event (spawned, waiting on
 # what, ready, published, absent and why) with the time since boot, and a
-# summary line per stage. Off by default;
-# without it the hooks compile to nothing.
+# summary line per stage. Off by default; without it the hooks compile to nothing.
 nonos-bringup-trace = []
 
 # Check a process the MAC of token on every syscall as well. Without it the MAC is
 # checked once, when the token is installed (a token that fails it permits
 # nothing), and expiry, revocation, boot session, ASID and revocation epoch
-# are checked per call; the project signed that default off
-#.
+# are checked per call; the project signed that default off.
 nonos-syscall-token-mac-every-call = []
 
 # aarch64 boot lane only. Each compiles one deliberate exception into the boot

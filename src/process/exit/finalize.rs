@@ -52,6 +52,8 @@ pub(super) fn finalize_teardown(pid: Pid) {
 
     crate::syscall::microkernel::tty_table::forget(pid);
     crate::syscall::microkernel::ipc::forget_dead_server(pid);
+    // Before the pid is let go: a run this thread staged goes to the drain (ADR 0004).
+    crate::syscall::microkernel::capsule_load::stage::orphan(pid);
     crate::process::clear_interrupt_context(pid);
     crate::process::clear_fpu_state(pid);
     crate::process::core::init::reparent_orphans(&pcb);

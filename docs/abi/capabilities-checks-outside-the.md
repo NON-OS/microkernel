@@ -15,7 +15,7 @@ runs:
   (`src/services/registry/auth/caller_has_register_right.rs:20-23`).
 - `SpawnBroker`: `attest` honours the `on_behalf_of` pid of a capsule load only for a
   caller holding it
-  ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:40-49`](../../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L40-L49 "attest")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:44-53`](../../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L44-L53 "attest")).
 - `ProcessControl`: `sys_kill` lets a holder, or an `Admin` holder, end a
   process it does not parent or supervise
   ([`src/syscall/microkernel/procstat_redact.rs:30-39`](../../src/syscall/microkernel/procstat_redact.rs#L30-L39 "sees_all")), and `sees_all` shows it the full

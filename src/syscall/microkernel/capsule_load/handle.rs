@@ -46,6 +46,15 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     }
     let req: CapsuleLoadRequest =
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
+    // The installer stages in frames (ADR 0004, the first release, behind
+    // nonos-staged-load); every other caller keeps the copy to the heap.
+    #[cfg(feature = "nonos-staged-load")]
+    {
+        let caller = crate::process::current_pid().ok_or(ERRNO_PERM)?;
+        if crate::process::caps::has(caller, Capability::SpawnBroker.bit()) {
+            return super::staged::run(&req);
+        }
+    }
     // The parent the load is attributed to, under the start rule (parent.rs),
     // before anything is held or copied.
     let attested = parent::before_copies(req.on_behalf_of)?;

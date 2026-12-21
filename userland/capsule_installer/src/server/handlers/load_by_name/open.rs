@@ -20,6 +20,8 @@
 use nonos_app_skeleton::clients::vfs::lookup;
 use nonos_libc::mk_uptime_ms;
 
+#[cfg(feature = "nonos-staged-load")]
+use super::artifacts::RECORDS;
 use super::artifacts::{path, Artifacts, EXTS};
 use crate::protocol::{EAGAIN, EINVAL, EPERM};
 use crate::server::load_budget::{LoadBudget, LOAD_BUDGET};
@@ -57,6 +59,7 @@ pub(super) fn read_open(pid: u32, name: &[u8], budget: &mut LoadBudget) -> Resul
 
 /// The four lengths vfs gives: EINVAL for a file missing or a directory,
 /// EPERM for one past `OPEN_BYTES_MAX`, either before any file is read.
+#[cfg(not(feature = "nonos-staged-load"))]
 fn lengths(pid: u32, name: &[u8]) -> Result<[u32; 4], i32> {
     let mut lens = [0u32; 4];
     for (len, ext) in lens.iter_mut().zip(EXTS) {
@@ -64,6 +67,22 @@ fn lengths(pid: u32, name: &[u8]) -> Result<[u32; 4], i32> {
             return Err(EINVAL);
         };
         *len = u32::try_from(size).ok().filter(|&l| l <= OPEN_BYTES_MAX).ok_or(EPERM)?;
+    }
+    Ok(lens)
+}
+
+/// The four lengths vfs gives: EINVAL for a file missing or a directory,
+/// EPERM for an image past `OPEN_BYTES_MAX` or a record past its kernel
+/// bound, either before any file is read.
+#[cfg(feature = "nonos-staged-load")]
+fn lengths(pid: u32, name: &[u8]) -> Result<[u32; 4], i32> {
+    let mut lens = [0u32; 4];
+    let caps = [OPEN_BYTES_MAX, RECORDS[0], RECORDS[1], RECORDS[2]];
+    for ((len, ext), cap) in lens.iter_mut().zip(EXTS).zip(caps) {
+        let Ok(Some((size, false))) = lookup(pid, &path(name, ext)) else {
+            return Err(EINVAL);
+        };
+        *len = u32::try_from(size).ok().filter(|&l| l <= cap).ok_or(EPERM)?;
     }
     Ok(lens)
 }

@@ -23,7 +23,16 @@ use crate::security::nonos_trust_anchor::{
 };
 
 pub(super) fn trust_and_now() -> Result<(NonosTrustAnchorPolicy, Option<u64>), LoadError> {
-    let trust = decode_trust(BAKED_TRUST_ANCHOR_POLICY).map_err(|_| LoadError::TrustAnchor)?;
+    Ok((trust()?, now_ms()))
+}
+
+/// The baked trust anchor.
+pub(super) fn trust() -> Result<NonosTrustAnchorPolicy, LoadError> {
+    decode_trust(BAKED_TRUST_ANCHOR_POLICY).map_err(|_| LoadError::TrustAnchor)
+}
+
+/// The clock the validity window of a certificate is read against, now.
+pub(super) fn now_ms() -> Option<u64> {
     /*
      * Enforce the certificate validity window against the wall clock, not
      * uptime-since-boot: a real `valid_from_ms` is a wall-clock epoch, so
@@ -31,6 +40,5 @@ pub(super) fn trust_and_now() -> Result<(NonosTrustAnchorPolicy, Option<u64>), L
      * NotYetValid. Before the clock is set the gate returns None and the
      * signature and trust anchor still gate the load.
      */
-    let now_ms = super::super::validity_clock::validity_now_ms(crate::sys::unix_ms());
-    Ok((trust, now_ms))
+    super::super::validity_clock::validity_now_ms(crate::sys::unix_ms())
 }

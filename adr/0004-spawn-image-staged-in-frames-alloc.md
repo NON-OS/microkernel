@@ -10,7 +10,7 @@ Every taker of the frame allocator runs under one lock with interrupts
 off ([`api.rs:32`](../src/memory/phys/allocator/api.rs#L32 "locked")). The
 free count was a scan of every bit of the map under that lock, and is
 now a counter ([`view.rs:68`](../src/memory/phys/bitmap/view.rs#L68 "set"),
-read by [`phys_total_free_frames`](../src/memory/phys/allocator/api.rs#L73 "phys_total_free_frames")),
+read by [`phys_total_free_frames`](../src/memory/phys/allocator/api.rs#L92 "phys_total_free_frames")),
 and the run search tested one bit per frame, and now reads a word
 ([`word_scan.rs:68`](../src/memory/phys/bitmap/word_scan.rs#L68 "scan_high")).
 A count read and acted on later is a snapshot: three calls of 5 000 pages
@@ -22,7 +22,7 @@ takes its frames under a promise, so a stage claim cannot take them ([`map_image
 ## The allocator changes
 
 1. **A free counter.** `AllocatorState` gains `free`, changed by every
-   set and clear of a bit under the lock, and `low_water`, the least
+   set and clear of a bit under the lock, and `low_water`, the least ([kept beside `promised`](0004-spawn-image-staged-in-frames-books-run.md#the-low-water-and-the-idle-line))
    `free` since boot. `get_zone_stats` reads the counter: O(1). A Kani
    test rig holds `free == count_free_bits` after any sequence.
 2. **A promise.** `AllocatorState` gains `promised`, frames promised to
@@ -31,7 +31,7 @@ takes its frames under a promise, so a stage claim cannot take them ([`map_image
    most `free`; a sum that overflows refuses. No subtraction of `free`
    and `promised` is ever made, so no wrap admits anything. Each frame
    the loader takes under the promise comes off both counts; the rest is
-   given back at the end of the load, or, for a staged load, by `orphan`. A promised take
+   given back at the end of the load, or, for a staged load, at its claim ([when a staged call makes it](0004-spawn-image-staged-in-frames-books.md#the-promise-of-a-run)). A promised take
    that finds no frame is `MemoryAllocationFailed`, ENOEXEC as every load
    error, and the rest of the promise is given back. `elf_loader_proofs`,
    which mounts `map_image.rs`, gains a shim of the promise.
@@ -84,10 +84,10 @@ not fair: a searcher can take it again after a stretch ahead of a page
 fault spinning on another CPU. So a page fault waits at most 8 x 16 = 128
 microseconds per searching class, the window between two yields; in the
 first release the installer alone searches (C3, [fourth review](0004-spawn-image-staged-in-frames-review-4.md)).
-The boot benchmark `stage_masked`, beside the hash suite
-([`hashes.rs:47`](../src/sys/bench/suite/hashes.rs#L47 "measure")), times
-each row on the 64 GiB guest, and that wait with one searcher holding the
-gate over a map with no free run; it fails past the row or past 128.
+The boot benchmark `stage_masked` ([`hashes.rs:47`](../src/sys/bench/suite/hashes.rs#L47 "measure")) times each row on
+the 64 GiB guest, and that wait with one searcher holding the gate over a map
+with no free run; it fails past the row or past 128. A search of fewer than 8
+holds, a guest under 8 GiB, times less than a window: `uncalibrated`.
 
 ## The free result
 
@@ -96,7 +96,7 @@ gate over a map with no free run; it fails past the row or past 128.
 or refuse with `DoubleFree` ([`src/memory/phys/allocator/free_run.rs:67`](../src/memory/phys/allocator/free_run.rs#L67 "DoubleFree"))
 or `RangeBeyondManaged`
 ([`free_run.rs:59`](../src/memory/phys/allocator/free_run.rs#L59 "RangeBeyondManaged")).
-The books free through `phys_free_contiguous_reported`, which answers
+The books free through the reported free of a run they zeroed ([books](0004-spawn-image-staged-in-frames-books-run.md#the-free-of-a-run)), which answers
 `Freed`, `Kept` or `Refused(error)`.
 
 | Answer | Books | Serial line |
@@ -120,6 +120,6 @@ No `[STAGE]` line carries a physical address on an image without
 `capsule-serial-debug`: the standard image keeps its console in the tail
 `MkLogTail` hands to a holder of AttestRead
 ([`tail.rs:18`](../src/sys/serial/tail.rs#L18 "MkLogTail")). The line
-`[STAGE] idle free=F low=L entries=0` prints at most once a second, so
+`[STAGE] idle free=F low=L entries=0` ([with `lost=`](0004-spawn-image-staged-in-frames-books-run.md#the-low-water-and-the-idle-line)) prints at most once a second, so
 stages cannot push older lines out of the 64 KiB tail
 ([`tail.rs:30`](../src/sys/serial/tail.rs#L30 "CAPACITY")).

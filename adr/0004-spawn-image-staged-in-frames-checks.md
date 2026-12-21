@@ -57,7 +57,8 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
     first runnable it ends it, ENOEXEC, if the quarantine holds a frame
     of the run ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
     Every load error stays ENOEXEC
-    ([`errno.rs:40`](../src/syscall/microkernel/proc_spawn/errno.rs#L40 "ERRNO_NOEXEC")).
+    ([`src/syscall/microkernel/proc_spawn/errno.rs:27`](../src/syscall/microkernel/proc_spawn/errno.rs#L27 "ERRNO_NOEXEC")),
+    EACCES for `MkCapsuleLoad` ([books](0004-spawn-image-staged-in-frames-books.md)).
 13. On return, spawned or refused, `finish` gives the entry back
     ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
 
@@ -65,15 +66,15 @@ Today the image is copied before the limits of the parent are read
 ([`child.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L43 "child_limits"),
 [`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits"))
 and before the manifest is decoded
-([`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")).
+([`spawn.rs:38`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L38 "decode_manifest")).
 Under this order a call refused anyway costs the records, never the image.
 
 The parent can still die between step 11 and the link of the child.
-Today [`create_flagged`](../src/process/core/table/create.rs#L78 "create_flagged")
+Today [`create_flagged`](../src/process/core/table/create.rs#L67 "create_flagged")
 takes the pid of the override with no check that it is live
-([`create.rs:91`](../src/process/core/table/create.rs#L91 "parent_override")),
+([`create.rs:80`](../src/process/core/table/create.rs#L80 "parent_override")),
 and finalize reparents only the children that exist at that moment
-([`finalize.rs:57`](../src/process/exit/finalize.rs#L57 "reparent_orphans")).
+([`finalize.rs:59`](../src/process/exit/finalize.rs#L59 "reparent_orphans")).
 So `create_flagged` reads the state and the workbench of the parent and
 adds the child in one hold of the process table, and refuses a parent
 that is missing, a zombie or terminated: the load is EPERM. A child is
@@ -81,13 +82,13 @@ then either refused or present when finalize reparents (C2).
 
 ## Verdicts bound to the image
 
-[`MeasuredImage`](../src/security/capsule_attest/image.rs#L26 "MeasuredImage")
+[`MeasuredImage`](../src/security/capsule_attest/image/measured.rs#L31 "MeasuredImage")
 has private fields. The stage of step 9 makes it over the run, and
-[`MeasuredImage::of(bytes)`](../src/security/capsule_attest/image.rs#L35 "of")
+[`MeasuredImage::of(bytes)`](../src/security/capsule_attest/image/measured.rs#L39 "of")
 over a copy the kernel owns: the image linked in for `spawn_verified` and,
 in the first release, the heap copy of a call left on the path of today.
-[`measure`](../src/security/capsule_attest/image.rs#L72 "measure") is
-private to `image.rs`. Rust restricts a visibility only to an ancestor
+[`measure`](../src/security/capsule_attest/image/measured.rs#L72 "measure") is
+private to `image/measured.rs`. Rust restricts a visibility only to an ancestor
 module, so the pairing is held by types:
 
 | Entry | Before | Now |
@@ -111,7 +112,7 @@ Where the first release differs from this section is on the
 
 | Caller before | Now |
 |---|---|
-| `measure` in `preflight.rs`, `local_proof.rs`, `release_child.rs`, `copy_child.rs` | the image of the call: [`verified.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of") |
+| `measure` in `preflight.rs`, `local_proof.rs`, `release_child.rs`, `copy_child.rs` | the image of the call: [`verified.rs:83`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L83 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of") |
 | `verify_capsule_digest` in `attest_gate.rs` | `verify_measured` with the image ([`attest_gate.rs:38`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L38 "verify_measured")) |
 | `measure` in `identity.rs` | `MeasuredImage::of(elf).digest()` ([`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "MeasuredImage::of")) |
 | `verify_capsule_attestation` in `attack_line.rs` | `verify_measured(.., &MeasuredImage::of(elf), ..)` ([`attack_line.rs:47`](../src/userspace/attest_refusal/attack_line.rs#L47 "verify_measured")) |

@@ -37,7 +37,7 @@ fn the_store_load_refuses_an_empty_image_before_it_spawns() {
     ))
     .expect("the store load's source");
     let at = |s: &str| src.find(s).unwrap_or_else(|| panic!("the store load lost `{s}`"));
-    let bound = at("super::bound::check(");
+    let bound = at("super::named::named(");
     let refused = at("super::empty::refused(&artifacts.elf, service_name)?;");
     assert!(bound < refused && refused < at("spawn_verified_as("));
 }

@@ -54,6 +54,10 @@ pub enum SpawnError {
     /// A tool start whose first argument word, empty words dropped, begins
     /// with the start header byte 0x01 (tool_capsules/tool_argv.rs).
     StartHeader,
+    /// The attested parent of the spawn ended before its child entered the
+    /// process table (ADR 0004, C2 of the fourth review): EPERM.
+    #[cfg(feature = "nonos-staged-load")]
+    ParentEnded,
 }
 
 impl From<IdCertVerifyError> for SpawnError {

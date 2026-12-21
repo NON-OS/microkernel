@@ -26,10 +26,12 @@ mod cpu_charge;
 mod create;
 mod create_copy;
 mod current_pid;
+mod enter;
 mod inherit;
 mod ops;
 mod pid;
 mod pid_alloc;
+mod standing;
 mod thread_end;
 mod thread_room;
 mod thread_room_check;
@@ -40,8 +42,8 @@ mod workbench;
 
 pub(crate) use ambient::AMBIENT_CAPS;
 pub use claim::{claim_new, release_new};
-pub(crate) use create::create_installing;
-pub(crate) use create_copy::create_installing_copy;
+pub(crate) use create_copy::{create_installing, create_installing_copy};
+pub(crate) use enter::Refused;
 /* Its one caller outside this module is the foreign personality, hosted on
  * x86_64 and aarch64. */
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]

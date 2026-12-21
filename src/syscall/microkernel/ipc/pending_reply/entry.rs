@@ -34,10 +34,22 @@ pub(crate) struct Entry {
     pub(crate) taken: bool,
     /// Its call stopped waiting (given_up.rs): an answer reaches no one.
     pub(crate) given_up: bool,
+    /// When the call was queued (uptime ms): a process started after it is
+    /// not its caller (`attested_parent.rs`).
+    pub(crate) queued_ms: u64,
 }
 
 impl Entry {
     pub(crate) fn new(pid: u32, inbox: String, token: u64, request: u64) -> Self {
-        Entry { pid, inbox, token, request, served: false, taken: false, given_up: false }
+        Entry {
+            pid,
+            inbox,
+            token,
+            request,
+            served: false,
+            taken: false,
+            given_up: false,
+            queued_ms: 0,
+        }
     }
 }

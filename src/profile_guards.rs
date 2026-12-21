@@ -65,9 +65,10 @@ compile_error!(
 );
 
 // Test-only features never reach a release image (NKA-2026-146): each one
-// injects input, traces to the serial line, or runs a self-test from the
-// kernel. tools/nix/config.nix (testOnlyFeatures) refuses the same list for
-// every profile resolved with a release loader, before anything is built.
+// injects input, traces to the serial line, runs a self-test from the kernel
+// or stages loads before a booted round (ADR 0004). tools/nix/config.nix
+// (testOnlyFeatures) refuses the same list for every profile resolved with
+// a release loader, before anything is built.
 #[cfg(all(
     feature = "nonos-release",
     any(
@@ -76,13 +77,15 @@ compile_error!(
         feature = "heap-track",
         feature = "nonos-user-entry-proof",
         feature = "nonos-capsule-input-probe",
-        feature = "nonos-tool-selftest"
+        feature = "nonos-tool-selftest",
+        feature = "nonos-staged-load",
+        feature = "nonos-capsule-stage-reaper"
     )
 ))]
 compile_error!(
     "a test-only feature (input-probe-inject, dbg-ring, heap-track, \
-     nonos-user-entry-proof, nonos-capsule-input-probe, nonos-tool-selftest) \
-     is never part of a release build."
+     nonos-user-entry-proof, nonos-capsule-input-probe, nonos-tool-selftest, \
+     nonos-staged-load, nonos-capsule-stage-reaper) is never part of a release build."
 );
 
 #[cfg(not(any(feature = "crypto-ed25519-int", feature = "crypto-ed25519-dalek")))]

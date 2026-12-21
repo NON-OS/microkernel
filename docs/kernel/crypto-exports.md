@@ -16,7 +16,7 @@ The flat re-export surface `crate::crypto::*` in `src/crypto/exports`, the Base6
 
 ## Feature gates
 
-The post-quantum names depend on the build features in `Cargo.toml` ([`Cargo.toml:1578-1586`](../../Cargo.toml#L1578-L1586 "pqc-unvetted")).
+The post-quantum names depend on the build features in `Cargo.toml` ([`Cargo.toml:1584-1592`](../../Cargo.toml#L1584-L1592 "pqc-unvetted")).
 
 | Names | Present when | Where |
 |---|---|---|

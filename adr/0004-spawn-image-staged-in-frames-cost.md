@@ -21,13 +21,30 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 - After a kill, the run of the dead call stays claimed and charged to its
   class and its account until it is zeroed: at most 41 s for 256 MiB on
   one CPU ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).
+- The installer, built with its own `nonos-staged-load`, which only the
+  stage lane turns on until the flip of the kernel feature turns it on for
+  every build: a launcher image read into a mapping of its own, its
+  length rounded up to a page, at most `ELF_MAX`, 16 MiB, until that flip
+  raises it to 256 MiB, unmapped once the load returns
+  ([`mapped.rs:45`](../userland/capsule_installer/src/server/handlers/load_by_name/mapped.rs#L45 "pub(super) fn read"));
+  in its heap, the three records at their kernel bounds, at most 397 312
+  bytes, a 64 KiB chunk buffer, and for any other sender an image up to
+  16 MiB as today. Without that feature it reads as main did, the image of
+  a launcher in its heap. Its heap stays 64 MiB
+  ([`main.rs:32`](../userland/capsule_installer/src/main.rs#L32 "INSTALLER_HEAP")).
 
 ## CPU
 
 - The masked stretches and the time the allocator lock is held are in
   the table of the [alloc](0004-spawn-image-staged-in-frames-alloc.md)
-  page; none grows with the length of the image or the size of RAM past
-  its row, and at most one search per class holds the lock at a time.
+  page; none of the stage grows with the length of the image or the size
+  of RAM past its row, and at most one search per class holds the lock at
+  a time. Step 12 does: the loader maps the whole image with no yield,
+  about 0.3 s of one CPU for 256 MiB. Accepted behind `nonos-staged-load`
+  until a later record gives the loader a yield (below).
+- The wait of a page fault behind a searcher, at most 128 microseconds, is
+  timed by the boot benchmark once the other CPUs run: a second CPU takes
+  the lock of the allocator while the boot CPU searches (alloc page).
 - Trust checks: no hash of the image beyond the stage; records as today.
 - Loader: one shootdown serve per page
   ([`run.rs:61`](../src/elf/loader/core/load_segment/run.rs#L61 "serve_shootdowns")),
@@ -71,9 +88,15 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
   caller without SpawnBroker into the books, and raising the spawn class
   past 16 MiB: each a later record, after the booted SMP kill tests of
   conditions 1 to 4 of the [third review](0004-spawn-image-staged-in-frames-review-3.md).
-- New unsafe code: one slice over the directmap of the run, live while the
-  entry is owned, the run never lent, mapped to a user or freed before the
-  slice ends.
+- Unsafe code of the change: in the kernel, one new block, the slice over
+  the directmap of the run, live while the entry is `Live` and its ticket
+  borrowed
+  ([`run_view.rs:52`](../src/syscall/microkernel/capsule_load/stage/run_view.rs#L52 "unsafe")),
+  and the zero of a unit through the one write of the allocator, whose
+  proof now names a run of the books
+  ([`zeroing.rs:46`](../src/memory/phys/allocator/zeroing.rs#L46 "unsafe")); in the
+  installer, two slices over its image mapping
+  ([`mapped.rs:76`](../userland/capsule_installer/src/server/handlers/load_by_name/mapped.rs#L76 "unsafe")).
 - Splitting a frame shortage of the loader from a malformed image, ENOMEM
   against ENOEXEC: every such refusal is `MemoryAllocationFailed` today
   ([`map_image.rs:68`](../src/elf/loader/core/map_image.rs#L68 "MemoryAllocationFailed"))

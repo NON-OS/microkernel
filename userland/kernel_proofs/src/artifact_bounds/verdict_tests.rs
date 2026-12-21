@@ -83,7 +83,9 @@ fn every_start_loads_its_image_under_its_verdict() {
     assert!(
         verified.contains("let (image, spec) = (MeasuredImage::of(spec.elf), spec.imageless());")
     );
-    assert!(verified.contains("spawn_measured(&image, &preflighted.proved, &params)"));
+    assert!(verified.contains("super::image_start::spawn_image(launch, trust_anchor, now_ms,"));
+    let start = read(&format!("{SPAWN}runner/image_start.rs"));
+    assert!(start.contains("spawn_measured(image, &preflighted.proved, &params)"));
     let load = "load_elf_into_pid((image, verdict.measurement()), pid, ";
     for (route, verdict, loads) in [
         ("install/install.rs", "    verdict: &Proved,\n", load),

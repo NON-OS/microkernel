@@ -17,10 +17,10 @@
 //! Artifacts::read, and the request capsule_load builds from its files.
 
 use crate::artifacts::Artifacts;
-use crate::fixtures::{artifact, path, put_artifacts, EXTS, MAX_ARTIFACT, NAME};
-use crate::syscall::{self, N_MK_CAPSULE_LOAD};
 use crate::clients::vfs;
+use crate::fixtures::{artifact, path, put_artifacts, EXTS, MAX_ARTIFACT, NAME};
 use crate::slice::spawn::capsule_load;
+use crate::syscall::{self, N_MK_CAPSULE_LOAD};
 
 const INSTALLER_PID: u32 = 7;
 
@@ -76,4 +76,15 @@ fn request_names_the_four_blobs_read_for_the_load_syscall() {
         assert_eq!(loads[0].blobs[i], artifact(i), "artifact {i}");
     }
     assert_eq!(loads[0].blobs[4], args);
+}
+
+#[test]
+fn read_within_takes_each_file_at_its_most_and_refuses_one_more() {
+    for i in 0..4 {
+        put_artifacts(NAME, None);
+        let mut most = [4, 8, 12, 16];
+        assert!(Artifacts::read_within(INSTALLER_PID, NAME, most).is_some());
+        most[i] -= 1;
+        assert!(Artifacts::read_within(INSTALLER_PID, NAME, most).is_none(), "file {i}");
+    }
 }

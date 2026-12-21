@@ -44,7 +44,7 @@ sequenceDiagram
    capabilities into the attestation registry
    ([`src/security/attest_registry/record.rs:31`](../../src/security/attest_registry/record.rs#L31 "record_attested")). The measurement is the BLAKE3
    digest of the ELF (`measure` in
-   [`src/security/capsule_attest/image.rs:72-78`](../../src/security/capsule_attest/image.rs#L72-L78 "measure")).
+   [`src/security/capsule_attest/image/measured.rs:72-78`](../../src/security/capsule_attest/image/measured.rs#L72-L78 "measure")).
 
 The [Linux personality](glossary-linux-personality.md#linux-personality) holds Linux programs to
 the same rule. A program read from the store runs only if the trailer kept

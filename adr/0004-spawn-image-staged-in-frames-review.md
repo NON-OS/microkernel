@@ -27,7 +27,7 @@ other three cannot zero the run.
 
 **F2, major: the reserve was a snapshot.** Holds. The loader reads its
 count under the allocator lock
-([`api.rs:73`](../src/memory/phys/allocator/api.rs#L73 "phys_total_free_frames"))
+([`api.rs:92`](../src/memory/phys/allocator/api.rs#L92 "phys_total_free_frames"))
 but lets the lock go before it takes a frame
 ([`map_image.rs:66`](../src/elf/loader/core/map_image.rs#L66 "total_free_frames")),
 so it is a snapshot in substance, as the review says. Response: a claim
@@ -58,7 +58,7 @@ so the finding stands. Response: shares and entries carved out per class
 Holds, with two corrections. The first version did list
 [`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured")
 in its step 5 and in where the digest comes from; it hashes through
-[`image.rs:72`](../src/security/capsule_attest/image.rs#L72 "measure"),
+[`measured.rs:72`](../src/security/capsule_attest/image/measured.rs#L72 "measure"),
 not itself. It did miss
 [`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "MeasuredImage::of"),
 [`attack_line.rs:47`](../src/userspace/attest_refusal/attack_line.rs#L47 "verify_measured")
@@ -72,7 +72,7 @@ an ancestor module. Response: types, on the
 
 **F6, minor: the stage ran before the cheap refusals.** Holds
 ([`child.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L43 "child_limits"),
-[`spawn.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L39 "decode_manifest")),
+[`spawn.rs:38`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L38 "decode_manifest")),
 and on the local form too, which the review does not name
 ([`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits")).
 Response: steps 6 and 11 of the checks page.
@@ -113,7 +113,7 @@ to 4 pass is adopted as written (bounds page).
 handed out again once the process table and the capability tables let it
 go ([`pid.rs:31`](../src/process/core/table/pid.rs#L31 "pid_taken")), and
 finalize ends with that release
-([`src/process/exit/finalize.rs:62`](../src/process/exit/finalize.rs#L62 "terminate_process")),
+([`src/process/exit/finalize.rs:64`](../src/process/exit/finalize.rs#L64 "terminate_process")),
 while the drain may still be zeroing the run. The first response cleared
 the pid and tgid of a dying entry at `orphan`; the second security review
 showed the tgid can be reused while a member is still `Live` (N3 of the

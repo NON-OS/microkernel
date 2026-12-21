@@ -8,7 +8,7 @@ It cannot read the firmware record until the held table admits it to `acpi`, whi
 
 `driver.spi_hid0` is HID over SPI: a touchpad or keyboard on the bus the SPI host `driver.spi0` drives, as the firmware serial-bus record names it.
 It holds no hardware: spi0 moves its bytes ([`src/hardware/spi_hid_capsule/spawn.rs:54-58`](../../src/hardware/spi_hid_capsule/spawn.rs#L54-L58 "InputSource")).
-It fetches the device reports through spi0 and posts them to the kernel input ring with `MkInputEventPost`, decoded by the same code as HID over I2C: the report descriptor parser, gesture engine, feature reports and publish files of `capsule_driver_i2c_hid` are mounted by path ([`userland/capsule_driver_spi_hid/src/hid.rs:19-20`](src/hid.rs#L19-L20 "report_desc"), [`userland/capsule_driver_spi_hid/src/input/mod.rs:17-31`](src/input/mod.rs#L17-L31 "publish"), [`userland/capsule_driver_spi_hid/src/feature/mod.rs:17-28`](src/feature/mod.rs#L17-L28 "input_mode")). Only how a report is fetched is its own.
+It fetches the device reports through spi0 and posts them to the kernel input ring with `MkInputEventPost`, decoded by the same code as HID over I2C: the report descriptor parser, gesture engine, feature reports and publish files of `capsule_driver_i2c_hid` are mounted by path ([`userland/capsule_driver_spi_hid/src/hid.rs:23-24`](src/hid.rs#L23-L24 "report_desc"), [`userland/capsule_driver_spi_hid/src/input/mod.rs:17-31`](src/input/mod.rs#L17-L31 "publish"), [`userland/capsule_driver_spi_hid/src/feature/mod.rs:17-28`](src/feature/mod.rs#L17-L28 "input_mode")). Only how a report is fetched is its own.
 
 ```text
 driver.spi_hid0 -- MkInputEventPost --> kernel input ring --> input_router
@@ -64,8 +64,8 @@ Each answer is awaited for up to 50 reads 10 ms apart, about half a second ([`us
 |---|---|---|
 | Read one report; a reset report sends the device back through bring-up | one report per poll | [`userland/capsule_driver_spi_hid/src/input/poll/read_frame.rs:27-39`](src/input/poll/read_frame.rs#L27-L39 "IN_RESET") |
 | Shape it as a HID-over-I2C frame: length le16 counting itself, report id if any, report | 256-byte frame buffer | [`userland/capsule_driver_spi_hid/src/shape.rs:22-34`](src/shape.rs#L22-L34 "shape"), [`userland/capsule_driver_spi_hid/src/state/repeat.rs:33`](src/state/repeat.rs#L33 "FRAME_MAX") |
-| Drop verbatim repeats: every 4th passes, none past 12 | 4 and 12 polls | [`userland/capsule_driver_spi_hid/src/input/poll/repeat.rs:24-25`](src/input/poll/repeat.rs#L24-L25 "FRAME_REPEAT_MAX") |
-| Absolute touch through the field map and gesture engine, else the relative mouse layout, else the boot-mouse guess | 1024 quiet polls before the fallback reopens | [`userland/capsule_driver_spi_hid/src/input/poll/cycle.rs:36-58`](src/input/poll/cycle.rs#L36-L58 "touch_frame"), [`userland/capsule_driver_spi_hid/src/input/poll/touch_frame.rs:24`](src/input/poll/touch_frame.rs#L24 "TOUCH_GATE_POLLS") |
+| Drop verbatim repeats: every 4th passes, none past 12 | 4 and 12 polls | [`userland/capsule_driver_spi_hid/src/input/poll/repeat.rs:27-28`](src/input/poll/repeat.rs#L27-L28 "FRAME_REPEAT_MAX") |
+| Absolute touch through the field map and gesture engine, else the relative mouse layout, else the boot-mouse guess | 1024 quiet polls before the fallback reopens | [`userland/capsule_driver_spi_hid/src/input/poll/cycle.rs:36-58`](src/input/poll/cycle.rs#L36-L58 "touch_frame"), [`userland/capsule_driver_spi_hid/src/input/poll/touch_frame.rs:28`](src/input/poll/touch_frame.rs#L28 "TOUCH_GATE_POLLS") |
 
 ## Loop, retry and exit codes
 

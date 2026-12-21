@@ -23,7 +23,18 @@
 //! after the list would otherwise be given to pid 1 and run on.
 
 use super::super::super::spec::SpawnError;
-use crate::process::core::{ProcessState, PROCESS_TABLE};
+use crate::process::core::{ProcessState, Refused, PROCESS_TABLE};
+
+/// The error of a create refused: `ParentEnded` when the attested parent
+/// ended before the child entered the table (C2, EPERM), else
+/// `ProcessCreation`.
+pub(super) fn refused(why: Refused) -> SpawnError {
+    match why {
+        #[cfg(feature = "nonos-staged-load")]
+        Refused::ParentEnded => SpawnError::ParentEnded,
+        Refused::Create(_) => SpawnError::ProcessCreation,
+    }
+}
 
 /// Refuse, `Killed`, the child `pid` of `parent`, the parent it entered
 /// the table under, once that parent is ended or gone, or the child is no

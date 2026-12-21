@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The image and its verdicts, read over every kernel source as it stands:
-//! the digest is taken in capsule_attest/image.rs alone, a `MeasuredImage`
-//! is made there and by the listed callers of `of`, each over a copy the
-//! kernel owns, a verdict is made only by the checks over an image, and the
-//! answer of `MkLocalVerify` makes none.
+//! the digest is taken in `capsule_attest/image/measured.rs` alone, a
+//! `MeasuredImage` is made there and by the listed callers of `of`, each
+//! over a copy the kernel owns, a verdict is made only by the checks over
+//! an image, and the answer of `MkLocalVerify` makes none.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub(super) const IMAGE: &str = "security/capsule_attest/image.rs";
+pub(super) const IMAGE: &str = "security/capsule_attest/image/measured.rs";
 pub(super) const SPAWN: &str = "kernel_core/process_spawn/capsule_spawn/";
 
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -85,10 +85,13 @@ fn the_digest_is_taken_in_image_rs_alone() {
 
 #[test]
 fn an_image_is_made_in_image_rs_and_by_the_listed_callers_of_of() {
-    // Its fields are private: image.rs alone can fill them.
+    // Its fields are seen under image/ alone: measured.rs fills them here,
+    // staging.rs as staged_tests.rs reads it.
     only("MeasuredImage {", &[]);
     only("Self { bytes, digest", &[IMAGE]);
-    assert!(read(IMAGE).contains("    bytes: &'a [u8],\n    digest: [u8; 32],\n}"));
+    let fields = "    pub(super) bytes: &'a [u8],\n    pub(super) digest: [u8; 32],\n}";
+    assert!(read(IMAGE).contains(fields));
+    assert!(read("security/capsule_attest/image.rs").contains("\nmod measured;\n"));
     only(
         "MeasuredImage::of(",
         &[

@@ -68,7 +68,7 @@ The whole blob is checked where the words are joined. The errno of each is
   ([`child.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L85 "of_header"),
   [`start_header.rs:45`](../src/process/core/start_header.rs#L45 "of_header")),
   which refuses fail closed
-  ([`errno.rs:47`](../src/syscall/microkernel/proc_spawn/errno.rs#L47 "refused.errno")).
+  ([`src/syscall/microkernel/proc_spawn/errno.rs:47`](../src/syscall/microkernel/proc_spawn/errno.rs#L47 "refused.errno")).
   The rule reads the bytes the caller sent, before any word is turned
   into text, so the words pass as given once it holds. An argv with no
   header passes as it is; one whose first word is the magic word and that
@@ -80,7 +80,7 @@ The whole blob is checked where the words are joined. The errno of each is
   with no `cwd=` word, in the args of the load, and none with no environment
   ([`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"), [`start.rs:44`](../userland/nonos_dev/src/start.rs#L44 "is_empty")).
   The installer relays the args of its sender unchanged, the sender as the parent
-  ([`load_by_name.rs:57`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L57 "args"), [`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "sender.pid")),
+  ([`load_by_name.rs:66`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L66 "args"), [`load_by_name.rs:82`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L82 "sender.pid")),
   and the capsule load holds the header to the rule. The route trusts the
   installer to relay them unchanged: one that rewrote the args could give a
   child words its starter never gave, though never past the rule.

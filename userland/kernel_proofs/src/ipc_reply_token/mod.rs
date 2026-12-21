@@ -43,8 +43,12 @@ mod given_up_tests;
 mod meta_tests;
 mod model;
 mod model_answer;
+#[path = "../stage_books/parent_class_tests.rs"]
+mod parent_class_tests;
 mod redirect_tests;
 mod reply_to_tests;
 mod sequence_tests;
 mod served_alias_tests;
+#[path = "../../../../src/syscall/microkernel/capsule_load/stage_bounds.rs"]
+mod stage_bounds;
 mod tests;

@@ -36,12 +36,17 @@ pub mod frame;
 pub mod gate_load;
 #[path = "../../../libc/src/ipc/lookup.rs"]
 mod lookup;
+#[path = "../support/maps.rs"]
+pub mod maps;
 #[path = "../support/packages.rs"]
 pub mod packages;
 #[path = "pkg_frame.rs"]
 pub mod pkg_frame;
 #[path = "../support/process.rs"]
 pub mod process;
+#[cfg(feature = "nonos-staged-load")]
+#[path = "../support/stream.rs"]
+pub mod stream;
 #[path = "../../../capsule_installer/src/server"]
 pub mod server {
     pub mod gate;

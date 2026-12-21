@@ -10,7 +10,7 @@ The gate, the image ceiling, the development attestation path and the measured-b
 
 | Step | Where | What it decides |
 |---|---|---|
-| Built at all | [`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:80-83`](../../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L80-L83 "FeatureDisabled") | An image with no ELF, certificate and manifest is `FeatureDisabled` |
+| Built at all | [`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:76-79`](../../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L76-L79 "FeatureDisabled") | An image with no ELF, certificate and manifest is `FeatureDisabled` |
 | Boot profile | [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-40`](../../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L40 "check") | Air-gapped, safe and recovery profiles refuse named capsules |
 | Identity certificate | [`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:40-43`](../../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L40-L43 "NONOS_PRODUCTION_POLICY") | Signed by the baked trust anchor under `NONOS_PRODUCTION_POLICY`; carries the publisher ceiling |
 | Measurement | [`src/security/nonos_id_cert/policy.rs:28`](../../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY") | `D_file`, BLAKE3 of the ELF |

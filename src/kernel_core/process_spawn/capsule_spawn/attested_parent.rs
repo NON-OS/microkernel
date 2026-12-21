@@ -46,6 +46,9 @@ impl AttestedParent {
     // broker, `None` refuses the load (bound.rs, BeyondParent): it is no
     // fallback to the broker as parent. The broker must receive the call
     // and load on one thread, as the installer does.
+    // With `nonos-staged-load` the stamp and the owed reply bind the parent,
+    // not the pid: one torn down or started after the call was queued fails
+    // (parent_bind.rs).
     pub(crate) fn attest(raw: u32) -> Option<Self> {
         if raw == 0 {
             return None;
@@ -54,11 +57,8 @@ impl AttestedParent {
         if !crate::process::caps::has(caller, Capability::SpawnBroker.bit()) {
             return None;
         }
-        crate::process::get_process(raw)?;
-        if !crate::syscall::microkernel::ipc::serving_call_of(caller, raw) {
-            return None;
-        }
-        Some(Self(raw, None))
+        let queued = crate::syscall::microkernel::ipc::serving_call_of(caller, raw);
+        super::parent_bind::binds(raw, queued).then_some(Self(raw, None))
     }
 
     /// The process of the caller: the caller itself, or, for a thread, the

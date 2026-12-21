@@ -30,7 +30,8 @@ fn g10_purge_forgets_the_volume_rows_after_the_transport_holder() {
         " super::postmortem::purge_for_new_pid(pid); super::reap_log::purge_for_new_pid(pid);",
         " crate::services::lifecycle::forget_transport_holder(pid);",
         " crate::fs::blockfs_volume::state::forget_holder(pid);",
-        " crate::fs::toolchains::forget_reader(pid); }",
+        " crate::fs::toolchains::forget_reader(pid);",
+        " crate::syscall::microkernel::capsule_load::stage::check_reused(pid); }",
     );
     assert_eq!(tail(PURGE, "pub(crate) fn purge_for_new_pid("), code(purge));
 }

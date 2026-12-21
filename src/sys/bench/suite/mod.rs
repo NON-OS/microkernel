@@ -21,17 +21,34 @@
 //! `nonos-bench-micro` and the benchmark lane in CI turns it on.
 //!
 //! What is here so far measures the hashing that capsule attestation spends
-//! most of its time in. The costs still unmeasured, and worth more than this
-//! one, are the IPC round trip, the syscall entry and exit, the capability
+//! most of its time in, and with `nonos-staged-load` the masked stretches of
+//! a staged spawn (ADR 0004). The costs still unmeasured, and worth more than
+//! these, are the IPC round trip, the syscall entry and exit, the capability
 //! check, the signature verifications for both Ed25519 and ML-DSA-65, and the
 //! STARK verify. Each of those needs a harness of its own rather than a line
 //! added here.
 
 mod hashes;
+#[cfg(feature = "nonos-staged-load")]
+mod stage_fault_wait;
+#[cfg(feature = "nonos-staged-load")]
+mod stage_masked;
+#[cfg(feature = "nonos-staged-load")]
+mod stage_masked_map;
+#[cfg(feature = "nonos-staged-load")]
+mod stage_masked_search;
 
 /// Run every microbenchmark and print the results on the boot channel.
 pub fn run_all() {
     crate::sys::bench::mark(b"micro_suite_begin");
     hashes::run();
+    #[cfg(feature = "nonos-staged-load")]
+    stage_masked::run();
     crate::sys::bench::mark(b"micro_suite_end");
+}
+
+/// The rows that need the other CPUs running, once they are (ADR 0004, C3).
+#[cfg(feature = "nonos-staged-load")]
+pub fn run_after_smp() {
+    stage_fault_wait::run(crate::arch::time_counter_hz());
 }

@@ -72,14 +72,14 @@ which refuses one over
 the local and release forms
 ([`local.rs:57`](../src/syscall/microkernel/proc_spawn/local.rs#L57 "read_blob"))
 and `MkCapsuleLoad`
-([`handle.rs:69`](../src/syscall/microkernel/capsule_load/handle.rs#L69 "read_blob")).
+([`handle.rs:70`](../src/syscall/microkernel/capsule_load/handle.rs#L70 "read_blob")).
 The store read path is the installer: it reads the four files of
 `/capsules/<name>`
-([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "Artifacts::read")),
+([`load_by_name.rs:71`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L71 "Artifacts::read")),
 each held to
-[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT"),
+[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L32 "MAX_ARTIFACT"),
 16 MiB, and hands them to `MkCapsuleLoad` with the sender as parent
-([`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "capsule_load")).
+([`load_by_name.rs:82`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L82 "capsule_load")).
 
 A tool linked into a development kernel never passes `read_blob`
 ([`spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args"));

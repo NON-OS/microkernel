@@ -39,6 +39,8 @@ pub use admitted::Admitted;
 pub(crate) use bound::mapped;
 pub use error::AttestError;
 pub use image::MeasuredImage;
+#[cfg(feature = "nonos-staged-load")]
+pub use image::Staging;
 pub(crate) use policy_root::root as vendor_root;
 pub use proved::Proved;
 pub(crate) use published::published;

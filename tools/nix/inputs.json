@@ -633,7 +633,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "src/security/capsule_attest/against_root.rs",
-   "src/security/capsule_attest/image.rs",
+   "src/security/capsule_attest/image/measured.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/capsule_attest/path.rs",
    "src/security/dev_roots/release.rs",
@@ -6229,6 +6229,35 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_stage_pad": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_stage_pad"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/capsule_stage_page": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_stage_page"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/capsule_stage_reaper": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_stage_reaper",
+   "userland/libc"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_std_proof": {
   "exclude": [],
   "include": [
@@ -6294,7 +6323,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "src/security/capsule_attest/against_root.rs",
-   "src/security/capsule_attest/image.rs",
+   "src/security/capsule_attest/image/measured.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/capsule_attest/path.rs",
    "src/security/dev_roots/release.rs",
@@ -7279,7 +7308,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "src/security/capsule_attest/against_root.rs",
-   "src/security/capsule_attest/image.rs",
+   "src/security/capsule_attest/image/measured.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/capsule_attest/path.rs",
    "src/security/dev_roots/release.rs",
@@ -7494,6 +7523,9 @@
    "userland/capsule_socks5/src",
    "userland/capsule_socks5_proofs/src",
    "userland/capsule_spawn_proof/src",
+   "userland/capsule_stage_pad/src",
+   "userland/capsule_stage_page/src",
+   "userland/capsule_stage_reaper/src",
    "userland/capsule_std_proof/src",
    "userland/capsule_std_tests",
    "userland/capsule_terminal/src",
@@ -9157,6 +9189,7 @@
    ".cargo",
    "src/security/capsule_manifest/schema/constants.rs",
    "src/syscall/microkernel/caps_of/rule.rs",
+   "src/syscall/microkernel/capsule_load/bounds.rs",
    "tools/nonos-pack/core",
    "userland/capsule_installer/src/protocol",
    "userland/capsule_installer/src/server",
@@ -9803,6 +9836,12 @@
    "userland/capsule_socks5_proofs/src",
    "userland/capsule_spawn_proof/Capsule.mk",
    "userland/capsule_spawn_proof/src",
+   "userland/capsule_stage_pad/Capsule.mk",
+   "userland/capsule_stage_pad/src",
+   "userland/capsule_stage_page/Capsule.mk",
+   "userland/capsule_stage_page/src",
+   "userland/capsule_stage_reaper/Capsule.mk",
+   "userland/capsule_stage_reaper/src",
    "userland/capsule_std_proof/Capsule.mk",
    "userland/capsule_std_proof/src",
    "userland/capsule_std_tests",
@@ -10201,7 +10240,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "src/security/capsule_attest/against_root.rs",
-   "src/security/capsule_attest/image.rs",
+   "src/security/capsule_attest/image/measured.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/capsule_attest/path.rs",
    "src/security/dev_roots/release.rs",
@@ -10417,6 +10456,9 @@
    "userland/capsule_socks5/src",
    "userland/capsule_socks5_proofs/src",
    "userland/capsule_spawn_proof/src",
+   "userland/capsule_stage_pad/src",
+   "userland/capsule_stage_page/src",
+   "userland/capsule_stage_reaper/src",
    "userland/capsule_std_proof/src",
    "userland/capsule_std_tests",
    "userland/capsule_terminal/src",
@@ -11672,7 +11714,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "src/security/capsule_attest/against_root.rs",
-   "src/security/capsule_attest/image.rs",
+   "src/security/capsule_attest/image/measured.rs",
    "src/security/capsule_attest/layout.rs",
    "src/security/capsule_attest/path.rs",
    "src/security/dev_roots/release.rs",
@@ -14681,6 +14723,7 @@
    "nonos-verify/src/runtime.rs",
    "scripts/bootmatrix/verdict.py",
    "scripts/qemu_boot_evidence.sh",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs",
    "src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs",
    "src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs",
    "src/userspace/init/capsule_boot/failures.rs",

@@ -57,6 +57,9 @@ mod load_by_name_read_tests;
 mod load_by_name_tests;
 #[path = "handlers_host/load_gate_tests.rs"]
 mod load_gate_tests;
+#[cfg(feature = "nonos-staged-load")]
+#[path = "handlers_host/load_mapped_tests.rs"]
+mod load_mapped_tests;
 #[path = "handlers_host/load_share_tests.rs"]
 mod load_share_tests;
 #[path = "handlers_host/own_caps_glue_tests.rs"]
@@ -74,7 +77,10 @@ mod protocol_tests;
 #[path = "handlers_host/retired_tests.rs"]
 mod retired_tests;
 
-use mounts::{alloc_watch, clients, fixtures, frame, gate_load, packages, pkg_frame};
+pub use mounts::maps::mk_munmap;
+#[cfg(feature = "nonos-staged-load")]
+use mounts::stream;
+use mounts::{alloc_watch, clients, fixtures, frame, gate_load, maps, packages, pkg_frame};
 pub use mounts::{mk_capsule_load, mk_capsule_verify, mk_getpid, mk_service_lookup, mk_uptime_ms};
 #[path = "support/slice_full.rs"]
 pub mod slice;

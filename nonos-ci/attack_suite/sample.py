@@ -19,6 +19,7 @@ tests only. It is written here, line by line, as each printer formats its
 lines; it is not the log of a boot and no report may present it as one."""
 
 from .rules import BOOTS
+from .sample_stage import STAGE_BROKER, STAGE_LINES
 
 CAPSULE_LINES = """cap-escape refused: a socket through net.sockets without Network, MkIpcSend EPERM (1)
 cap-escape refused: a service off its signed peer list, by port with IPC alone, MkIpcSend EPERM (1)
@@ -95,7 +96,8 @@ FAULTED = """[ATTACK-FAULT] pid 41 writes address 0x0
 
 
 def passing():
-    """One log per boot, in rules.BOOTS order: attest, capsule, linux, lab."""
+    """One log per boot: attest, capsule, linux, lab. The stage lane is a
+    capsule boot, so its lines are in the capsule log (sample_stage.py)."""
     capsule = []
     for n, what in enumerate(GATES):
         pid, call = 20 + n, what.rsplit(", ", 1)[1]
@@ -116,4 +118,6 @@ def passing():
     for line, caps in zip(LAB_LINES.splitlines(), ("0x400000000000", "0x800000000000", "0xc00000000000")):
         lab.append(f"[CAP-DENY] pid=52 net.raw: OPEN needs caps={caps}\n")
         lab.append(f"[ATTACK] {line}\n")
+    capsule += [f"[ATTACK] {line}\n" for line in STAGE_LINES.splitlines()]
+    capsule += [f"{line}\n" for line in STAGE_BROKER.splitlines()]
     return ["".join(attest), "".join(capsule) + FAULTED, "".join(linux), "".join(lab)]

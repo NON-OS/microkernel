@@ -41,7 +41,7 @@ use super::promised::Promise;
 /// Holds of a search between two yields.
 pub(crate) const YIELD_EVERY: u32 = 8;
 
-struct Locked;
+pub(super) struct Locked;
 
 impl Hold for Locked {
     fn hold<R>(&mut self, f: impl FnOnce(&mut AllocatorState) -> R) -> R {

@@ -18,3 +18,8 @@
 
 #[path = "../../../libc/src/slice/spawn.rs"]
 pub mod spawn;
+
+#[cfg(feature = "nonos-staged-load")]
+pub mod service {
+    pub use crate::maps::mmap_fresh;
+}

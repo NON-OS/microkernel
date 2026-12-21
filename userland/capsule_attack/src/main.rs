@@ -39,6 +39,7 @@ mod errno;
 mod gate;
 mod life;
 mod line;
+mod load_flood;
 mod market;
 mod medium;
 mod network;
@@ -52,8 +53,18 @@ mod reply_take;
 mod reply_twice;
 mod reprotect;
 mod served_alias;
+mod served_alias_load;
 mod served_alias_threads;
 mod settle;
+mod stage_asker;
+mod stage_kill;
+mod stage_mem;
+mod stage_parent_kill;
+mod stage_rate;
+mod stage_selfkill;
+mod stage_tail;
+mod stage_victim;
+mod stage_wire;
 mod thread_churn;
 
 /// # Safety
@@ -92,6 +103,14 @@ pub unsafe extern "C" fn _start() -> ! {
     copy_flood::copy_flood();
     thread_churn::thread_churn();
     served_alias::served_alias();
+    // ADR 0004: each tries nothing, with a note, unless the store carries
+    // the stage test capsules (stage_wire.rs).
+    stage_rate::stage_rate();
+    stage_kill::stage_kill();
+    stage_selfkill::stage_selfkill();
+    stage_parent_kill::stage_parent_kill();
+    load_flood::load_flood();
+    stage_tail::stage_tail();
     line::note(b"[ATTACK-DONE] capsule\n");
     // Last, because the second half ends the capsule.
     containment::spin();

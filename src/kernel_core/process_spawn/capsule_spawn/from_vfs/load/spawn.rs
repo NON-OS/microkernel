@@ -16,11 +16,10 @@
 
 use super::super::artifacts::CapsuleArtifacts;
 use super::super::error::LoadError;
-use super::endpoint::endpoint;
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_verified_as, AttestedParent, CapsuleSpecVerified,
 };
-use crate::security::capsule_manifest::{decode as decode_manifest, EndpointKind};
+use crate::security::capsule_manifest::decode as decode_manifest;
 
 // Spawn a capsule whose four artifacts were read from the store by the
 // installer. The service name, endpoints, and target triple are taken from the
@@ -37,11 +36,9 @@ pub(crate) fn load_capsule_from_vfs(
     on_behalf_of: Option<AttestedParent>,
 ) -> Result<u32, LoadError> {
     let manifest = decode_manifest(&artifacts.manifest).map_err(|_| LoadError::Manifest)?;
-    let (service_name, service_port) = endpoint(&manifest, EndpointKind::Service)?;
-    let (reply_name, reply_port) = endpoint(&manifest, EndpointKind::Reply)?;
-    super::names::check(service_name, reply_name, manifest.namespace_str())?;
-    let requested = super::asked::within_manifest(&manifest, requested_caps, service_name)?;
-    super::bound::check(&manifest, requested, on_behalf_of, service_name)?;
+    let named = super::named::named(&manifest, requested_caps, on_behalf_of)?;
+    let ((service_name, service_port), (reply_name, reply_port)) = (named.service, named.reply);
+    let requested = named.requested;
     super::empty::refused(&artifacts.elf, service_name)?;
     /*
      * Borrowed from artifacts, which this function owns and drops on the way

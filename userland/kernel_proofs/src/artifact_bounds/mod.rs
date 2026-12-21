@@ -58,6 +58,8 @@ mod measured_tests;
 #[cfg(test)]
 mod source_code;
 #[cfg(test)]
+mod staged_tests;
+#[cfg(test)]
 mod start_refusal_tests;
 #[cfg(test)]
 mod tokens;

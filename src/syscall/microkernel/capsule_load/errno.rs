@@ -39,6 +39,9 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
         // A name the image reserves, or outside those of the publisher.
         LoadError::ReservedName => ERRNO_PERM,
+        // The attested parent ended before the child entered the table (C2).
+        #[cfg(feature = "nonos-staged-load")]
+        LoadError::Spawn(SpawnError::ParentEnded) => ERRNO_PERM,
         // More than its parent holds, from a parent that is no launcher.
         LoadError::BeyondParent => ERRNO_PERM,
         // Raised only by the strict load of MkProcSpawn, never by this one.

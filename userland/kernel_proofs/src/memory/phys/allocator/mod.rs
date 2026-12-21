@@ -33,12 +33,16 @@ mod promise_rule;
 mod promised;
 #[path = "../../../../../../src/memory/phys/allocator/reported.rs"]
 mod reported;
+#[path = "../../../../../../src/memory/phys/allocator/staged_hold.rs"]
+mod staged_hold;
 mod zeroing;
 
-pub(super) use free_run::{free_run, FreeReport};
-pub(super) use hold::Hold;
+pub(crate) use free_run::{free_run, FreeReport};
+pub(crate) use hold::Hold;
 pub(super) use keeping::{claim_keeping, RETRIES, RUN_MAX, SCAN_WORDS};
 pub(super) use promise_rule::admits;
 pub(super) use promised::Promise;
-pub(super) use reported::{free_reported, ZERO_UNIT};
+pub(crate) use reported::{free_reported, ZERO_UNIT};
+pub(super) use staged_hold::claim_promised;
+pub(crate) use staged_hold::free_zeroed_reported;
 pub(super) use zeroing::take_zeroed;

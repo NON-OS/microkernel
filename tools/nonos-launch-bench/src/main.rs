@@ -41,6 +41,8 @@ mod image;
 mod inputs;
 mod ipc;
 mod ring;
+#[cfg(all(test, feature = "nonos-staged-load"))]
+mod staging_tests;
 mod stark;
 mod stats;
 

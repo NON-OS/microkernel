@@ -17,11 +17,11 @@ forms only the requests of the tool tree, so two routes gave the bit on a
 release kernel:
 
 - `MkCapsuleLoad`: the request goes to
-  [`load_capsule_from_vfs`](../src/syscall/microkernel/capsule_load/handle.rs#L75 "load_capsule_from_vfs"),
+  [`load_capsule_from_vfs`](../src/syscall/microkernel/capsule_load/handle.rs#L84 "load_capsule_from_vfs"),
   held to the manifest
-  ([`spawn.rs:43`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L43 "within_manifest"))
+  ([`named.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/named.rs#L44 "within_manifest"))
   and asked as given
-  ([`spawn.rs:68`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L68 "requested_caps")),
+  ([`spawn.rs:65`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L65 "requested_caps")),
   never through `start_request`; the mask cleared only LocalSign from a
   tool namespace with no tool tree.
 - A start by a caller: the envelope is the required and optional caps under

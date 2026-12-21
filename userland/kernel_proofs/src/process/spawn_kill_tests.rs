@@ -23,6 +23,7 @@
 //! publish, takes back what came late, and clears the mark last.
 
 const CREATE: &str = include_str!("../../../../src/process/core/table/create.rs");
+const CREATE_COPY: &str = include_str!("../../../../src/process/core/table/create_copy.rs");
 const INSTALLING: &str = include_str!("../../../../src/process/core/installing.rs");
 const FINALIZE: &str = include_str!("../../../../src/process/exit/finalize.rs");
 const TEARDOWN: &str = include_str!("../../../../src/process/exit/teardown.rs");
@@ -44,11 +45,10 @@ fn at(src: &str, what: &str) -> usize {
 
 #[test]
 fn the_mark_is_on_the_pcb_before_the_table_holds_it() {
-    let make = body(CREATE, "pub(crate) fn create_installing(");
-    assert!(make.contains("installing::INSTALLING"), "the spawn's creation asks for the mark");
+    assert!(body(CREATE_COPY, "pub(crate) fn create_installing(").contains("::INSTALLING"));
     let flagged = body(CREATE, "fn create_flagged(");
     assert!(
-        at(flagged, "pcb.flags.fetch_or(flags") < at(flagged, "PROCESS_TABLE.add(pcb)"),
+        at(flagged, "pcb.flags.fetch_or(flags") < at(flagged, "super::enter::enter(pcb,"),
         "a kill can reach the pid only once it is in the table"
     );
     assert!(body(INSTALLING, "pub(crate) fn is_installing(").contains("& INSTALLING != 0"));

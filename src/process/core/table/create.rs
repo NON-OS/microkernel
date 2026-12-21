@@ -23,8 +23,10 @@ use core::sync::atomic::Ordering;
 use super::super::types::{Pid, Priority, ProcessState};
 use super::build_pcb::{build_pcb, Standing};
 use super::current_pid::CURRENT_PID;
+use super::enter::Refused;
 use super::inherit::compute_inherited_caps;
 use super::pid::allocate_tid;
+#[cfg(not(feature = "nonos-staged-load"))]
 use super::types::PROCESS_TABLE;
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
 use crate::security::workbench::rule::label::{spawn_label, SpawnLabel};
@@ -56,22 +58,9 @@ pub(crate) fn create_process_with_parent(
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
 ) -> Result<Pid, &'static str> {
-    create_flagged(name, state, prio, mem_kb, parent_override, 0).map(|(pid, _)| pid)
-}
-
-/// Same as `create_process_with_parent`, for a capsule spawn: the process
-/// enters the table already marked as installing, so a kill that reaches it
-/// before the spawn lets it go cannot free its pid (`core/installing.rs`).
-/// Gives the pid and the parent it entered under; a finalize may set 1 after.
-pub(crate) fn create_installing(
-    name: &str,
-    state: ProcessState,
-    prio: Priority,
-    mem_kb: u64,
-    parent_override: Option<AttestedParent>,
-) -> Result<(Pid, Pid), &'static str> {
-    let mark = super::super::installing::INSTALLING;
-    create_flagged(name, state, prio, mem_kb, parent_override, mark)
+    create_flagged(name, state, prio, mem_kb, parent_override, 0)
+        .map(|(pid, _)| pid)
+        .map_err(Refused::why)
 }
 
 /* `flags` are set on the PCB before it is visible in the table. */
@@ -82,9 +71,9 @@ pub(super) fn create_flagged(
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
     flags: u64,
-) -> Result<(Pid, Pid), &'static str> {
+) -> Result<(Pid, Pid), Refused> {
     if name.is_empty() {
-        return Err("empty name");
+        return Err("empty name".into());
     }
     super::super::copy_mark::label_admitted(name, flags)?;
     let pid = allocate_tid().ok_or("pid space exhausted")?;
@@ -101,7 +90,9 @@ pub(super) fn create_flagged(
     let caller = super::workbench::workbench_of(CURRENT_PID.load(Ordering::Relaxed));
     let behalf = parent_override.and_then(|p| super::workbench::workbench_of(p.pid()));
     let workbench = match spawn_label(caller, behalf, None, false) {
-        SpawnLabel::Refused => return Err("caller and beneficiary are in different workbenches"),
+        SpawnLabel::Refused => {
+            return Err("caller and beneficiary are in different workbenches".into())
+        }
         SpawnLabel::Unlabelled => None,
         SpawnLabel::Member(w) => Some(w),
     };
@@ -112,13 +103,16 @@ pub(super) fn create_flagged(
         state,
         prio,
         mem_kb / 4,
-        Standing { caps, workbench },
+        Standing::new(caps, workbench),
         None,
     )?;
     crate::process::address_space::lifecycle::allocate(&pcb)?;
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
     pcb.flags.fetch_or(flags, Ordering::Release);
     let key = crate::capabilities::held::key_of(&pcb);
+    #[cfg(feature = "nonos-staged-load")]
+    super::enter::enter(pcb, parent_override.map(|_| parent_pid))?;
+    #[cfg(not(feature = "nonos-staged-load"))]
     PROCESS_TABLE.add(pcb);
     crate::capabilities::held::open_process(pid, key, caps);
     Ok((pid, parent_pid))

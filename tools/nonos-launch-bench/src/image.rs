@@ -43,6 +43,20 @@ fn crate_blake3(bytes: &[u8]) -> [u8; 32] {
     *crate::security::capsule_attest::MeasuredImage::of(bytes).digest()
 }
 
+/// The digest of a load staged in frames: one 64 KiB unit at a time, each as
+/// it lies in the run, as step 9 takes it.
+#[cfg(feature = "nonos-staged-load")]
+fn staged_blake3(bytes: &[u8]) -> Option<[u8; 32]> {
+    use crate::security::capsule_attest::{MeasuredImage, Staging};
+    let mut staging = Staging::default();
+    let mut at = 0;
+    while at < bytes.len() {
+        at = (at + (64 << 10)).min(bytes.len());
+        staging.hash_to(bytes, at);
+    }
+    MeasuredImage::staged(bytes, staging).map(|i| *i.digest())
+}
+
 fn both(what: &str, bytes: &[u8]) {
     if kernel_blake3(bytes) != crate_blake3(bytes) {
         println!("{what}: the two BLAKE3 implementations disagree");
@@ -59,6 +73,13 @@ fn both(what: &str, bytes: &[u8]) {
     row(&format!("measure, blake3 pure {what} {mib:.2} MiB"), 1, &c);
     row(&format!("image hashing per spawn, before {what} {mib:.2} MiB"), 1, &sum(&k, &c));
     row(&format!("image hashing per spawn, after {what} {mib:.2} MiB"), 1, &c);
+    #[cfg(feature = "nonos-staged-load")]
+    if staged_blake3(bytes) == Some(crate_blake3(bytes)) {
+        let s = time(|| {
+            std::hint::black_box(staged_blake3(bytes));
+        });
+        row(&format!("stage, a unit at a time {what} {mib:.2} MiB"), 1, &s);
+    }
 }
 
 pub fn run(root: &Path) {

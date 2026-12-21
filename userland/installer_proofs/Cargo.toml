@@ -19,6 +19,15 @@ license = "AGPL-3.0-or-later"
 [lib]
 path = "src/lib.rs"
 
+# The read of the installer under its nonos-staged-load (a launcher image
+# into a mapping, the record caps), tested in a lane of its own; off, the
+# read of main (scripts/check_test_lanes.py).
+[features]
+nonos-staged-load = []
+
+[package.metadata.nonos]
+feature-lanes = ["nonos-staged-load"]
+
 [dev-dependencies]
 blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
 nonos_pack_core = { package = "nonos-pack-core", path = "../../tools/nonos-pack/core" }

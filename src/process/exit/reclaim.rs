@@ -57,5 +57,7 @@ pub(crate) fn reclaim_at_tick(from_user: bool) {
     // too, so one no claim or release asks after still finishes.
     if holds_no_lock {
         crate::hardware::broker::claim::step_wipes(false);
+        // And a unit of a staged run whose thread is gone (ADR 0004).
+        crate::syscall::microkernel::capsule_load::stage::step_dying();
     }
 }

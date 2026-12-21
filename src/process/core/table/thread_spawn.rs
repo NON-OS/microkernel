@@ -68,7 +68,7 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
     let va = Some(alloc::sync::Arc::clone(&parent.mmap_va));
     /* A thread is in the workbench of its process, as it holds its capabilities. */
     let workbench = (parent.workbench != 0).then_some(parent.workbench);
-    let standing = Standing { caps, workbench };
+    let standing = Standing::thread(caps, workbench, &parent);
     let pcb =
         build_pcb(tid, parent_pid, "thread", ProcessState::New, Priority::Normal, 0, standing, va)?;
     crate::process::address_space::lifecycle::inherit(&pcb, &parent);

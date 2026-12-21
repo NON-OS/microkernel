@@ -112,7 +112,7 @@ These three commands, as written, were not run for this release. The flake runs 
 
 The static checks hold virtio-rng, with the other smoke capsules and drivers on one list, to an import rule: no `use` of an item named `read`, `write`, `mmap` or `_exit`, while a path such as `read::x` is allowed ([`nonos-ci/run-static-checks.sh:4816-4835`](../../nonos-ci/run-static-checks.sh#L4816-L4835 "forbidden_import_hits")). On 2026-12-20 no crate on that list breaks it.
 
-Signing needs the private seed of the publisher. The committed trust directory, `NONOS_BAKED_TRUST_DIR`, holds publisher public keys, capsule certificates and manifests and the trust-anchor policy; the seeds stay in a directory git ignores ([`nonos-mk/capsule.mk:64-72`](../../nonos-mk/capsule.mk#L64-L72 "NONOS_BAKED_TRUST_DIR")), so `nonos-mk-<slug>-sign` runs only where the seed is. [Signing and publisher keys](../userland/signing-and-publisher-keys.md) covers publisher keys.
+Signing needs the private seed of the publisher. The committed trust directory, `NONOS_BAKED_TRUST_DIR`, holds publisher public keys, capsule certificates and manifests and the trust-anchor policy; the seeds stay in a directory git ignores ([`nonos-mk/capsule.mk:62-70`](../../nonos-mk/capsule.mk#L62-L70 "NONOS_BAKED_TRUST_DIR")), so `nonos-mk-<slug>-sign` runs only where the seed is. [Signing and publisher keys](../userland/signing-and-publisher-keys.md) covers publisher keys.
 
 ## See also
 

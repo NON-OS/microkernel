@@ -28,7 +28,7 @@ The table `COUNTS` is 256 slots of six `AtomicU64` columns, and `OWNERS` says wh
 | `claim(pid, taken)` | gives `pid` its slot from zero when the id is handed out ([`src/process/accounting/counters.rs:87-89`](../../src/process/accounting/counters.rs#L87-L89 "claim")) |
 | `clear(pid)` | frees and zeroes the slot at teardown, when `pid` holds it ([`src/process/accounting/counters.rs:92-94`](../../src/process/accounting/counters.rs#L92-L94 "clear")) |
 
-The pid allocator calls `claim` with `pid_taken` as it hands each id out, under its own lock ([`src/process/core/table/pid.rs:43`](../../src/process/core/table/pid.rs#L43 "claim")), and `finalize` calls `clear` ([`src/process/exit/finalize.rs:61`](../../src/process/exit/finalize.rs#L61 "clear")). `MkProcStat` fills each process row from `snapshot` ([`src/syscall/microkernel/procstat_fill.rs:29`](../../src/syscall/microkernel/procstat_fill.rs#L29 "snapshot")).
+The pid allocator calls `claim` with `pid_taken` as it hands each id out, under its own lock ([`src/process/core/table/pid.rs:43`](../../src/process/core/table/pid.rs#L43 "claim")), and `finalize` calls `clear` ([`src/process/exit/finalize.rs:62`](../../src/process/exit/finalize.rs#L62 "clear")). `MkProcStat` fills each process row from `snapshot` ([`src/syscall/microkernel/procstat_fill.rs:29`](../../src/syscall/microkernel/procstat_fill.rs#L29 "snapshot")).
 
 ## Slot owners
 

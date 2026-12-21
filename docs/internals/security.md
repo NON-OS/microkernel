@@ -31,7 +31,7 @@ flowchart LR
 
 ## The manifest and the capability word
 
-The spawn measures the image once; the manifest payload hash and the attestation digest are the same BLAKE3 of the same bytes ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:85`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "MeasuredImage::of")). `verify_with_publisher_measured` checks, in order, the certificate binding, the namespace, the ceiling from the publisher certificate, a publisher signature under every algorithm the policy requires, the payload digest, the target triple, the declared endpoints, and the grant ([`src/security/capsule_manifest/verify/publisher.rs:46-58`](../../src/security/capsule_manifest/verify/publisher.rs#L46-L58 "check_grant")). Revoked or unknown publisher keys are skipped, and the last error is returned when none verifies ([`src/security/capsule_manifest/verify/dispatch.rs:29-41`](../../src/security/capsule_manifest/verify/dispatch.rs#L29-L41 "publisher_key_id_revoked")).
+The spawn measures the image once; the manifest payload hash and the attestation digest are the same BLAKE3 of the same bytes ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:83`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L83 "MeasuredImage::of")). `verify_with_publisher_measured` checks, in order, the certificate binding, the namespace, the ceiling from the publisher certificate, a publisher signature under every algorithm the policy requires, the payload digest, the target triple, the declared endpoints, and the grant ([`src/security/capsule_manifest/verify/publisher.rs:46-58`](../../src/security/capsule_manifest/verify/publisher.rs#L46-L58 "check_grant")). Revoked or unknown publisher keys are skipped, and the last error is returned when none verifies ([`src/security/capsule_manifest/verify/dispatch.rs:29-41`](../../src/security/capsule_manifest/verify/dispatch.rs#L29-L41 "publisher_key_id_revoked")).
 
 The word the capsule installs with is the required bits plus the optional bits the grant names, and nothing else:
 
@@ -74,7 +74,7 @@ A v5 trailer is 266 bytes: the magic, a depth byte of 8, eight 32-byte siblings 
 | Item | Where | What it does |
 |---|---|---|
 | `verify_measured` / `answer_digest` | [`src/security/capsule_attest/verify.rs:39`](../../src/security/capsule_attest/verify.rs#L39 "verify_measured") / [`:54`](../../src/security/capsule_attest/verify.rs#L54 "answer_digest") | The admission gate over a measured image, returning the measurement and the authority; `answer_digest` answers for a bare digest and returns neither. |
-| `measure` | [`src/security/capsule_attest/image.rs:72`](../../src/security/capsule_attest/image.rs#L72 "measure") | `blake3::hash(elf)`, fed a serve unit at a time so shootdowns are answered. |
+| `measure` | [`src/security/capsule_attest/image/measured.rs:72`](../../src/security/capsule_attest/image/measured.rs#L72 "measure") | `blake3::hash(elf)`, fed a serve unit at a time so shootdowns are answered. |
 | `transact` | [`src/security/tpm/transport/dispatch.rs:38`](../../src/security/tpm/transport/dispatch.rs#L38 "transact") | One TPM command over FIFO or CRB, under one lock so two callers never share a doorbell. |
 | `ak_sign` | [`src/security/tpm/enroll/ak_calls.rs:40`](../../src/security/tpm/enroll/ak_calls.rs#L40 "ak_sign") | Sign with the attestation key. |
 | `parse_quote` | [`src/security/tpm/quote/response.rs:37`](../../src/security/tpm/quote/response.rs#L37 "parse_quote") | Parse a PCR quote. |

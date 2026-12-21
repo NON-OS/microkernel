@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The development proofs init spawns once at boot, each when its feature is
-//! on: spawn_proof (processes, files and sockets through std), go_proof
-//! (the Go port) and go_tests (the Go standard library's tests).
+//! on: `spawn_proof` (processes, files and sockets through std), `go_proof`
+//! (the Go port) and `go_tests` (the tests of the Go standard library);
+//! beside `spawn_proof`, the stage reaper of the stage lane.
 
 #[cfg(feature = "nonos-capsule-spawn-proof")]
 pub(super) fn run_spawn_proof() {
@@ -24,10 +25,26 @@ pub(super) fn run_spawn_proof() {
         Ok(()) => crate::sys::boot_log::ok("SPAWN-PROOF", "capsule spawned"),
         Err(_) => crate::sys::boot_log::error("SPAWN-PROOF capsule spawn failed"),
     }
+    run_stage_reaper();
 }
 
 #[cfg(not(feature = "nonos-capsule-spawn-proof"))]
-pub(super) fn run_spawn_proof() {}
+pub(super) fn run_spawn_proof() {
+    run_stage_reaper();
+}
+
+// Beside spawn_proof, whose stage checks it waits out before it kills the
+// installer (userland/capsule_stage_reaper).
+#[cfg(feature = "nonos-capsule-stage-reaper")]
+fn run_stage_reaper() {
+    match crate::userspace::capsule_stage_reaper::spawn_stage_reaper_capsule() {
+        Ok(_) => crate::sys::boot_log::ok("STAGE-REAPER", "capsule spawned"),
+        Err(_) => crate::sys::boot_log::error("STAGE-REAPER capsule spawn failed"),
+    }
+}
+
+#[cfg(not(feature = "nonos-capsule-stage-reaper"))]
+fn run_stage_reaper() {}
 
 #[cfg(feature = "nonos-capsule-go-proof")]
 pub(super) fn run_go_proof() {

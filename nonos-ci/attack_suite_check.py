@@ -21,6 +21,8 @@ none ESCAPED, every isolation matrix row with a refusal of its own.
   attack_suite_check.py --log capsule.log --log attest.log --log linux.log
   attack_suite_check.py --log ... --report report.txt --json report.json
   attack_suite_check.py --log capsule.log --boot capsule   one boot's attacks only
+  attack_suite_check.py --log stage.log --boot capsule --boot stage
+                                              the stage lane, judged only when named
   attack_suite_check.py --log ... --mutants   every mutant of these logs fails
   attack_suite_check.py --list                the attacks, rows and dropped rows
   attack_suite_check.py --self-test           the unit tests and mutants, no boot

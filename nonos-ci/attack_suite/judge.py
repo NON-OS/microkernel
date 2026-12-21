@@ -28,14 +28,15 @@ from .attempts import attempts, notes as note_lines, stray_escapes
 from .base import base_failures
 from .dropped import DROPPED
 from .life import life_failures
-from .rules import ATTACKS, BOOTS, ROWS
+from .rules import ATTACKS, BOOTS, DEFAULT_BOOTS, rows_of
+from .stage_lines import stage_failures
 
 Result = collections.namedtuple("Result", "attempts notes rows bad boots")
 
 
-def rows(seen, expected):
+def rows(seen, expected, boots):
     out = []
-    for row, name, needs in ROWS:
+    for row, name, needs in rows_of(boots):
         if name not in expected:
             continue
         hows = [a.how for a in seen.get(name, ()) if a.verdict == "refused"]
@@ -45,9 +46,9 @@ def rows(seen, expected):
 
 def judge(logs, boots=None):
     """The verdict on the boots' serial logs, one string each; `boots` names
-    which boots they are (rules.BOOTS), all of them by default."""
+    which boots they are (rules.BOOTS), all but the stage lane by default."""
     logs = [logs] if isinstance(logs, str) else list(logs)
-    boots = sorted(boots or BOOTS)
+    boots = sorted(boots or DEFAULT_BOOTS)
     expected = [a for a in ATTACKS if any(a in BOOTS[b] for b in boots)]
     found = [a for log in logs for a in attempts(log)]
     seen = collections.defaultdict(list)
@@ -63,7 +64,9 @@ def judge(logs, boots=None):
             bad.append(f"{name}: never attempted")
         elif not any(a.verdict == "refused" and a.how for a in seen[name]):
             bad.append(f"{name}: no refusal that says how")
-    checked = rows(seen, expected)
+    if "stage" in boots:
+        bad += stage_failures(logs)
+    checked = rows(seen, expected, boots)
     bad += [f"matrix row {row}: no refusal matching {n!r}" for row, missing in checked for n in missing]
     notes = [n for log in logs for n in note_lines(log)]
     notes += [f"{n}: not one of the suite's attacks" for n in sorted(seen) if n not in ATTACKS and n not in DROPPED]
