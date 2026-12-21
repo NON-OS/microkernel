@@ -15816,6 +15816,7 @@
  },
  "userland/usb_audio_proofs": {
   "exclude": [
+   "userland/usb_audio_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
