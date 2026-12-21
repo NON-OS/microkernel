@@ -78,14 +78,28 @@ let
       ++ lib.mapAttrsToList flakeInput (lib.filterAttrs (n: v: v ? locked) lock.nodes)
       ++ toolchain;
   };
+  # A darwin build writes every input path into one sandbox profile of at most
+  # 64 KiB, which the tarballs of every crate outgrow, so the licences are read
+  # a slice of crates at a time and merged (tools/nonos_sbom/merge.py).
+  size = 200;
+  slices = lib.genList (i: lib.sublist (i * size) size crates) ((builtins.length crates + size - 1) / size);
+  keyOf = p: "${p.name}@${p.version}";
+  licensed = i: part: let keys = map keyOf part; in pkgs.runCommand "nonos-sbom-licences-${toString i}" {
+    nativeBuildInputs = [ pins.python ];
+    bom = builtins.toJSON { components = map crate part; };
+    tarballs = builtins.toJSON (lib.getAttrs (builtins.filter (k: tarballs ? ${k}) keys) tarballs);
+    trees = builtins.toJSON (lib.getAttrs (builtins.filter (k: trees ? ${k}) keys) trees);
+    passAsFile = [ "bom" "tarballs" "trees" ];
+  } ''
+    mkdir -p py && cp -r ${reader} py/nonos_sbom
+    PYTHONPATH=py python3 -m nonos_sbom.licences "$bomPath" "$tarballsPath" "$treesPath" $out
+  '';
 in
 pkgs.runCommand "nonos.cdx.json" {
   nativeBuildInputs = [ pins.python ];
   bom = builtins.toJSON bom;
-  tarballs = builtins.toJSON tarballs;
-  trees = builtins.toJSON trees;
-  passAsFile = [ "bom" "tarballs" "trees" ];
+  passAsFile = [ "bom" ];
 } ''
   mkdir -p py && cp -r ${reader} py/nonos_sbom
-  PYTHONPATH=py python3 -m nonos_sbom.licences "$bomPath" "$tarballsPath" "$treesPath" $out
+  PYTHONPATH=py python3 -m nonos_sbom.merge "$bomPath" $out ${lib.concatStringsSep " " (lib.imap0 licensed slices)}
 ''
