@@ -247,6 +247,10 @@
       "target": "net_dhcp_frame"
     },
     {
+      "crate": "userland/rtl8153_proofs",
+      "target": "rtl8153_rx"
+    },
+    {
       "crate": "userland/net_proofs",
       "target": "net_udp"
     },

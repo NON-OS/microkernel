@@ -13559,6 +13559,7 @@
  },
  "userland/rtl8153_proofs": {
   "exclude": [
+   "userland/rtl8153_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
