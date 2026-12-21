@@ -54,17 +54,18 @@ impl Neon {
         }
         // Each picture row is widened once, and dimmed once when a row it
         // covers is odd; then copied to the k screen rows it covers.
-        let (mut bright, mut dim) = (Vec::with_capacity(x_end - ox), Vec::new());
+        let (mut bright, mut dim) = (alloc::vec![0; x_end - ox], Vec::new());
         for (row, src) in pic.chunks_exact(self.g.w).take(self.g.h).enumerate() {
             let top = oy + row * k;
             if top >= y_end {
                 break;
             }
-            bright.clear();
-            // Each picture pixel repeated k times, cut at the screen edge:
-            // the same row as indexing by i / k, without a division a pixel.
-            let wide = src.iter().flat_map(|&c| core::iter::repeat_n(c, k));
-            bright.extend(wide.take(x_end - ox));
+            match k {
+                2 => widen::<2>(&mut bright, src),
+                3 => widen::<3>(&mut bright, src),
+                4 => widen::<4>(&mut bright, src),
+                _ => bright.chunks_mut(k).zip(src).for_each(|(run, &c)| run.fill(c)),
+            }
             if odd < 256 {
                 dim.clear();
                 dim.extend(bright.iter().map(|&c| c >> 24 << 24 | darker(c, odd)));
@@ -75,6 +76,22 @@ impl Neon {
                 dst.copy_from_slice(line);
             }
         }
+    }
+}
+
+/// Each pixel of `src` over `K` pixels of `row`, the last run cut at the
+/// end of `row`: the row of indexing by i / K. A run of a size known when
+/// compiled is stored whole, where one known only when run is filled a
+/// pixel at a time.
+fn widen<const K: usize>(row: &mut [u32], src: &[u32]) {
+    let whole = row.len() / K;
+    let mut runs = row.chunks_exact_mut(K);
+    for (run, &c) in (&mut runs).zip(src) {
+        run.copy_from_slice(&[c; K]);
+    }
+    let cut = runs.into_remainder();
+    if let (false, Some(&c)) = (cut.is_empty(), src.get(whole)) {
+        cut.fill(c);
     }
 }
 

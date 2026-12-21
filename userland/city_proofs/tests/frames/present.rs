@@ -43,6 +43,7 @@ fn present_is_the_picture_scaled_pixel_for_pixel() {
         (7, 4, 3, (20, 11), (0, 1)),
         (4, 4, 2, (7, 7), (0, 0)),
         (3, 2, 1, (3, 2), (0, 0)),
+        (3, 2, 5, (14, 9), (0, 0)),
     ] {
         let mut n = Neon::new();
         n.g.w = pw;
