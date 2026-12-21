@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Panel brightness: the display adapters and their outputs found, the
+//! brightness levels set, and the firmware's notifications followed.
+
 mod adapter;
 mod engine;
 pub mod engine_rule;

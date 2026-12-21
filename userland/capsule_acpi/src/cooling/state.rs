@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule keeps for each fan and thermal zone: how a fan is
+//! driven, its levels, and a zone's trip points and readings.
+
 use alloc::vec::Vec;
 use nonos_aml::device_power::PowerPool;
 use nonos_aml::namespace::Id;

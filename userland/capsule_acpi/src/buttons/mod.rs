@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The power and sleep buttons and the lid: found in the namespace, their
+//! notifications read, and the lid's state told to the kernel.
+
 mod find;
 mod lid;
 mod notify;

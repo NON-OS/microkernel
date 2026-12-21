@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule keeps of the PCI firmware: each host bridge with its
+//! segment, the buses it decodes and its facts, and the labels firmware
+//! gives devices by their bus address.
+
 use alloc::vec::Vec;
 use nonos_aml::namespace::Id;
 use nonos_aml::pci_dsm::{HostFacts, Label};

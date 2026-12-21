@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Vendor hot keys: the WMI mappers found, and their events read and
+//! handed on.
+
 mod find;
 mod notify;
 mod state;

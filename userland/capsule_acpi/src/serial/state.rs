@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule keeps for each serial peripheral: its bus and
+//! address, its hardware ID, and the HID over I2C or SPI facts read for it.
+
 use alloc::vec::Vec;
 use nonos_aml::namespace::Id;
 use nonos_aml::serial::SerialDevice;

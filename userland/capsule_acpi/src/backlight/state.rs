@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule keeps for each backlit output: its identity on the
+//! brightness wire, its levels, and the level it was last set to.
+
 use alloc::vec::Vec;
 use nonos_aml::namespace::Id;
 use nonos_aml::video::Levels;

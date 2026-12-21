@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Preparing the firmware for a sleep or a power-off: _TTS and _PTS run,
+//! and the shutdown's own console line.
+
 mod prepare;
 pub mod shutdown_say;
 mod start;
