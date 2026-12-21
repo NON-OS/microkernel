@@ -78,8 +78,8 @@ the `cli` and `embed` SAPIs.
 How PHP meets the calls of NONOS, and which calls it makes, is in
 [`calls.md`](calls.md).
 
-Installed, PHP is one file, `bin/php`: 7 497 272 bytes on x86_64, stripped
-with `llvm-strip`. `build.sh` leaves it unstripped for the checks, 21 695 760
+Installed, PHP is one file, `bin/php`: 7 497 272 bytes on x86_64 and
+7 579 696 on aarch64, stripped with `llvm-strip`. `build.sh` leaves it unstripped for the checks, 21 695 760
 bytes with its debug sections, which is past the 16 MiB the kernel loads
 (`ELF_MAX`, [`bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")).
 
