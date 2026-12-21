@@ -10,7 +10,10 @@ crate includes the `topology/draw.rs` of the capsule, `topology/refresh.rs`,
   exit, and again within ten minutes of a fetched list expiring; an image or
   signed list is not replaced on a clock.
 - `requester_tests` and `base58_tests`: exit addresses read from the directory.
-- [`fuzz/`](fuzz/README.md): the directory readers over any bytes.
+- `handshake_tests`: the gateway handshake frames written and read back, and
+  the split of the reply of the gateway.
+- [`fuzz/`](fuzz/README.md): the directory readers and the handshake frames
+  over any bytes.
 
 Run: `cd userland/nym_topology_proofs && cargo test --release`. `nix flake check` runs it as
 `proofs-nym_topology_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow

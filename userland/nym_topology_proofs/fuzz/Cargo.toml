@@ -18,4 +18,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "nym_handshake"
+path = "fuzz_targets/nym_handshake.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

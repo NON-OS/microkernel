@@ -162,6 +162,10 @@
       "target": "nym_directory"
     },
     {
+      "crate": "userland/nym_topology_proofs",
+      "target": "nym_handshake"
+    },
+    {
       "crate": "userland/anon_link_proofs",
       "target": "anon_link_certs"
     },

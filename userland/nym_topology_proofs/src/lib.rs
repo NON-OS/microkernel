@@ -11,6 +11,7 @@ pub mod draw;
 pub mod refresh;
 
 pub mod directory_sync;
+pub mod handshake;
 pub mod json;
 pub mod topology;
 
@@ -18,6 +19,8 @@ pub mod topology;
 mod base58_tests;
 #[cfg(test)]
 mod draw_tests;
+#[cfg(test)]
+mod handshake_tests;
 #[cfg(test)]
 mod http_tests;
 #[cfg(test)]
