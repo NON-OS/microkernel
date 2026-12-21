@@ -1,0 +1,47 @@
+[
+ {
+  "name": "hda-soak-plays-a-minute-past-its-hour",
+  "file": "userland/capsule_driver_hda/src/server/runner/soak.rs",
+  "old": "running && minutes < SOAK_MINUTES",
+  "new": "running && minutes <= SOAK_MINUTES",
+  "test": "soak_tests::",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-power-up-tried-eleven-times",
+  "file": "userland/capsule_driver_hda/src/controller/codec/power.rs",
+  "old": "const TRIES: u32 = 10;",
+  "new": "const TRIES: u32 = 11;",
+  "test": "power_wait_tests::",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-power-up-d3-tried-again",
+  "file": "userland/capsule_driver_hda/src/controller/codec/power.rs",
+  "old": "Reached::NotYet if wait.expired() => return Err(HdaError::CodecPowerTimeout),",
+  "new": "Reached::NotYet if wait.expired() => break,",
+  "test": "power_wait_tests::",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-resume-masters-before-the-reset",
+  "file": "userland/capsule_driver_hda/src/setup/sleep.rs",
+  "old": "    enable_memory(id, epoch)?;",
+  "new": "    enable_bus_master(id, epoch)?;",
+  "test": "sleep_tests::",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-suspend-keeps-bus-master",
+  "file": "userland/capsule_driver_hda/src/setup/sleep.rs",
+  "old": "    d.handles.bus_master_off();\n",
+  "new": "",
+  "test": "sleep_tests::",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
