@@ -54,7 +54,7 @@ flowchart LR
 | boot to kernel_core | 1 | [`src/boot/main/core_init/init_core_systems.rs:72`](../../src/boot/main/core_init/init_core_systems.rs#L72 "init_platform_baseline") |
 | kernel_core to process | 104 | [`src/kernel_core/init/entry/microkernel_main.rs:54`](../../src/kernel_core/init/entry/microkernel_main.rs#L54 "create_process") |
 | kernel_core to userspace | 5 | [`src/kernel_core/init/entry/microkernel_main.rs:83`](../../src/kernel_core/init/entry/microkernel_main.rs#L83 "run_init") |
-| kernel_core to security | 70 | [`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:39`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") |
+| kernel_core to security | 70 | [`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:38`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L38 "verify_measured") |
 | userspace to kernel_core | 486 | [`src/userspace/capsule_lab_probe/spawn.rs:29`](../../src/userspace/capsule_lab_probe/spawn.rs#L29 "capsule_spawn") |
 | userspace to services | 75 | [`src/userspace/init/capsule_boot/run.rs:35`](../../src/userspace/init/capsule_boot/run.rs#L35 "register") |
 | arch to syscall | 9 | [`src/arch/x86_64/syscall/manager/entry.rs:73`](../../src/arch/x86_64/syscall/manager/entry.rs#L73 "contract_dispatch") |

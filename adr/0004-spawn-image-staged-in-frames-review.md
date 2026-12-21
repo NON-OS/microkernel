@@ -56,14 +56,14 @@ so the finding stands. Response: shares and entries carved out per class
 
 **F5, major: the pairing of digest and bytes was not held by types.**
 Holds, with two corrections. The first version did list
-[`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation")
+[`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured")
 in its step 5 and in where the digest comes from; it hashes through
-[`verify.rs:38`](../src/security/capsule_attest/verify.rs#L38 "measure"),
+[`image.rs:72`](../src/security/capsule_attest/image.rs#L72 "measure"),
 not itself. It did miss
-[`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "measure"),
-[`attack_line.rs:40`](../src/userspace/attest_refusal/attack_line.rs#L40 "verify_capsule_attestation")
+[`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "MeasuredImage::of"),
+[`attack_line.rs:47`](../src/userspace/attest_refusal/attack_line.rs#L47 "verify_measured")
 and a caller the review does not name,
-[`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest").
+[`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "answer_digest").
 The visibility the review offers,
 `pub(in crate::kernel_core::process_spawn)` on an item of
 `crate::security`, does not compile: Rust restricts a visibility only to

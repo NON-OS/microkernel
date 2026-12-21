@@ -29,4 +29,4 @@ mod pending;
 mod table;
 
 pub use consent::{confirm, request, GrantError};
-pub use table::granted;
+pub use table::{granted, granted_digest};

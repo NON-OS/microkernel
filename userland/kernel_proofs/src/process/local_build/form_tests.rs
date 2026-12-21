@@ -33,7 +33,7 @@ const RESERVED: &str = include_str!("../../../../../src/services/registry/reserv
 fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
     let proved = body(PROOF, "pub(super) fn proved(");
     let developer = body(PROOF, "pub(super) fn developer(");
-    assert!(proved.contains("let (root, authority) = developer().map_err(|_| denied(NO_ROOT))?;"));
+    assert!(proved.contains("let (root, _) = developer().map_err(|_| denied(NO_ROOT))?;"));
     let denied = body(PROOF, "fn denied(");
     assert!(
         denied.trim_end().ends_with("LoadError::NotLocalBuild"),
@@ -46,18 +46,18 @@ fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
         "a root not enrolled this session, or the vendor's, proves nothing"
     );
     assert!(
-        proved.contains("local_build::verify(trailer, &digest, requested_caps, &root)"),
+        proved.contains("local_build::verify(trailer, image, requested_caps, &root)"),
         "the tag is checked over exactly this image and these caps"
     );
     let spawn = body(LOADER, "pub(crate) fn spawn_local_child(");
-    let proof = at(spawn, "proved(elf, trailer, requested_caps)?");
+    let proof = at(spawn, "proved(&image, trailer, requested_caps)?");
     assert!(proof < at(spawn, "rules::local_admit(true,"));
-    assert!(at(spawn, "rules::local_admit(true,") < at(spawn, "start(parent, Admitted {"));
+    assert!(at(spawn, "rules::local_admit(true,") < at(spawn, "start(parent, Cleared {"));
     // The start the local and release forms share.
     let start = body(LOADER, "pub(super) fn start(");
     let start_at = body(LOADER, "pub(super) fn start_at(");
     assert!(start_at.contains("root: Some(root),"), "a local build is always held to a root");
-    assert!(start.contains("start_at(parent, a, elf, root, args, stdio)"));
+    assert!(start.contains("start_at(parent, a, root, args, stdio)"));
     assert!(
         start.contains("crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?"),
         "a parent with no live record is refused, never read as the whole store"

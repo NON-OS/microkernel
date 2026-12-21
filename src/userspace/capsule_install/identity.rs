@@ -38,7 +38,7 @@ use super::embed::INSTALL_ELF;
 use super::state::shared_state;
 use crate::process::core::PROCESS_TABLE;
 use crate::security::attest_registry::attested_of;
-use crate::security::capsule_attest::measure::measure;
+use crate::security::capsule_attest::MeasuredImage;
 
 /// The pid of the command-line installer the kernel spawned last; 0 for none.
 static CLI_PID: AtomicU32 = AtomicU32::new(0);
@@ -57,7 +57,7 @@ fn is(pid: u32, recorded: u32, elf: &'static [u8], cached: &Once<[u8; 32]>) -> O
     if elf.is_empty() || pid == 0 || pid != recorded || PROCESS_TABLE.find_by_pid(pid).is_none() {
         return None;
     }
-    let ours = *cached.call_once(|| measure(elf));
+    let ours = *cached.call_once(|| *MeasuredImage::of(elf).digest());
     let attested = attested_of(pid)?.measurement;
     (attested == ours).then_some(attested)
 }

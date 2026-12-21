@@ -28,13 +28,15 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use spin::Mutex;
 
+use crate::security::capsule_attest::MeasuredImage;
+
 pub(crate) use copy_rule::{admit_copy, label_admitted, Parent, Refused};
 pub(crate) use live::{live_copies, take, COPY_PREFIX};
 use table::{Recorded, Table};
 
 /// What a proved admission granted, kept for its copies.
 #[derive(Clone)]
-pub(crate) struct Admitted {
+pub(crate) struct Admission {
     /// The caps the program was installed with.
     pub installed: u64,
     /// The required caps of its manifest: a parent without one starts no copy.
@@ -49,11 +51,11 @@ pub(crate) struct Admitted {
     pub ipc_peers: Option<Arc<[String]>>,
 }
 
-static ADMITTED: Mutex<Table<Admitted>> = Mutex::new(Table::new());
+static ADMITTED: Mutex<Table<Admission>> = Mutex::new(Table::new());
 
 /// Kept under `measured`, the gate measurement of the whole ELF,
 /// unless the first admission of that measurement is already held.
-pub(crate) fn record(measured: [u8; 32], admitted: Admitted) {
+pub(crate) fn record(measured: [u8; 32], admitted: Admission) {
     let mut table = ADMITTED.lock();
     if table.record(measured, admitted) == Recorded::Full {
         let line =
@@ -62,7 +64,7 @@ pub(crate) fn record(measured: [u8; 32], admitted: Admitted) {
     }
 }
 
-/// The admission of the program whose whole ELF measures `measured`.
-pub(crate) fn find(measured: &[u8; 32]) -> Option<Admitted> {
-    ADMITTED.lock().find(measured).cloned()
+/// The admission of the program `image` is.
+pub(crate) fn find(image: &MeasuredImage<'_>) -> Option<Admission> {
+    ADMITTED.lock().find(image.digest()).cloned()
 }

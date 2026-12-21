@@ -43,13 +43,13 @@ The manifest field carries the asked root, as on the local form.
 3. The image copied and measured by the kernel.
 4. The admission, with no tag: the enrolled local root must name
    `Authority::Developer`, the test of the local form
-   ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L57 "authority_for")),
+   ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L56 "authority_for")),
    else `NotLocalBuild`, EACCES
    ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild")).
    The caps are those of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    with the console grants. The measurement is the one the kernel took in
-   step 3. No [`sign`](../src/security/local_build/sign.rs#L31 "sign") and
+   step 3. No [`sign`](../src/security/local_build/sign.rs#L33 "sign") and
    no `verify`: a tag minted and checked at once with the same key
    ([`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "verify"))
    proves nothing beyond the authority, and a tag would be a lasting
@@ -84,7 +84,7 @@ holds with no feature.
 
 `[TOOL-START] tool=cc-test pid=T measurement=M caps=C root=R`, the root last, where `M`
 is the first 8 bytes of the measurement, as the label of a local build
-([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:76`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L76 "label")),
+([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L75 "label")),
 printed after the admission and before the start.
 
 **Consent** to run what this machine builds is the enrolment of the

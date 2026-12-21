@@ -72,11 +72,9 @@ fn the_slot_epoch_and_measurement_are_the_kernel_start() {
     let start = include_str!(
         "../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs"
     );
-    assert!(
-        start.contains("let measurement = crate::security::capsule_attest::measure::measure(elf);")
-    );
-    assert!(start.contains("release_for(&measurement, requested_caps, trailer)"));
-    let measure = include_str!("../../../src/security/capsule_attest/measure.rs");
+    assert!(start.contains("let image = MeasuredImage::of(elf);"));
+    assert!(start.contains("release_for(&image, requested_caps, trailer)"));
+    let measure = include_str!("../../../src/security/capsule_attest/image.rs");
     assert!(measure.contains("let mut hasher = blake3::Hasher::new();"));
     assert!(measure.contains("hasher.update(piece);"));
 }

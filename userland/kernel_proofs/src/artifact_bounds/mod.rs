@@ -46,3 +46,24 @@ mod shelf_glue_tests;
 mod shelf_tests;
 #[cfg(test)]
 mod tests;
+// A verdict bound to the image it was made from (ADR 0004, the checks page):
+// the comparison of the kernel, and the callers of the image and its checks.
+#[cfg(test)]
+#[path = "../../../../src/security/capsule_attest/bound.rs"]
+mod bound;
+#[cfg(test)]
+mod measured_callers_tests;
+#[cfg(test)]
+mod measured_tests;
+#[cfg(test)]
+mod source_code;
+#[cfg(test)]
+mod start_refusal_tests;
+#[cfg(test)]
+mod tokens;
+#[cfg(test)]
+mod verdict_authority_tests;
+#[cfg(test)]
+mod verdict_makers_tests;
+#[cfg(test)]
+mod verdict_tests;

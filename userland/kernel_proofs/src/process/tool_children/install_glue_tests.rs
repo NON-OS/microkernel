@@ -38,7 +38,7 @@ const SITES: [(&str, &str, &str, &str); 3] = [
             "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/local.rs"
         ),
         "pub(crate) fn run(",
-        "local_finish::finish(params, pid)",
+        "local_finish::finish((image, verdict), params, pid)",
     ),
     (
         "copy.rs",
@@ -46,7 +46,7 @@ const SITES: [(&str, &str, &str, &str); 3] = [
             "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs"
         ),
         "pub(crate) fn run(",
-        "|()| finish(params, pid)",
+        "|()| finish((image, verdict), params, pid)",
     ),
 ];
 

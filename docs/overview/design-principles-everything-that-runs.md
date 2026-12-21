@@ -17,7 +17,7 @@ sequenceDiagram
     participant G as attest_gate
     participant R as record_attested
     S->>P: certificate, manifest and ELF
-    P->>P: verify_id_cert, then verify_with_publisher
+    P->>P: verify_id_cert, then verify_with_publisher_measured
     P->>G: the capsule and its trailer
     G-->>P: measurement and authority, or AttestationRejected
     P-->>S: install_caps from the manifest
@@ -29,22 +29,22 @@ sequenceDiagram
    anchor](glossary-stark-proof.md#trust-anchor) under `NONOS_PRODUCTION_POLICY`, which
    requires both Ed25519 and ML-DSA-65
    ([`src/security/nonos_id_cert/policy.rs:28-29`](../../src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY")).
-2. `verify_with_publisher` checks the manifest and the ELF image under the same
+2. `verify_with_publisher_measured` checks the manifest and the ELF image under the same
    policy and returns `install_caps`, the capabilities to install
-   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68-80`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68-L80 "install_caps")).
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:69-80`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L69-L80 "install_caps")).
 3. The capsule and its trailer then pass `attest_gate`: an empty [attestation
    trailer](glossary-amnesic-boot.md#attestation-trailer), or one whose proof does not
    verify, ends the spawn with `AttestationRejected`
-   ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:37-48`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L37-L48 "AttestationRejected")).
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:36-47`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L36-L47 "AttestationRejected")).
    A capsule in the `systems.nonos` namespace goes straight to it; any other is
    in the publisher tier and reaches the same gate through `publisher_gate`
-   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:84-89`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L84-L89 "publisher_gate"),
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:82-88`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82-L88 "publisher_gate"),
    [`src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:24-37`](../../src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs#L24-L37 "publisher_gate")).
 4. Once a pid exists, `record_attested` writes the capsule measurement and
    capabilities into the attestation registry
    ([`src/security/attest_registry/record.rs:31`](../../src/security/attest_registry/record.rs#L31 "record_attested")). The measurement is the BLAKE3
    digest of the ELF (`measure` in
-   [`src/security/capsule_attest/measure.rs:26-32`](../../src/security/capsule_attest/measure.rs#L26-L32 "measure")).
+   [`src/security/capsule_attest/image.rs:72-78`](../../src/security/capsule_attest/image.rs#L72-L78 "measure")).
 
 The [Linux personality](glossary-linux-personality.md#linux-personality) holds Linux programs to
 the same rule. A program read from the store runs only if the trailer kept

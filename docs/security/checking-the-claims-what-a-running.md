@@ -58,7 +58,7 @@ The `attest` service, `systems.nonos.attest`, listens on port 4444
 any capsule that holds `IPC`, the bit a service
 [endpoint](../overview/glossary-dma-pool.md#endpoint) asks of senders by default
 (`required_caps`,
-[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:123`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L123 "required_caps")).
+[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:121`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L121 "required_caps")).
 `OP_PROOF_INVARIANTS` returns seven invariants, each with a verdict
 (`INVARIANTS`, `userland/capsule_attest/src/state/invariants/table.rs`).
 Three are checked against the live process table: `SECRETS NOT LOGGED`,

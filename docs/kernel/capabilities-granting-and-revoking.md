@@ -8,7 +8,7 @@ Part of [Capabilities](capabilities.md).
   a second call is refused ([`src/process/caps/calls.rs:100-112`](../../src/process/caps/calls.rs#L100-L112 "install_spawn")). The mask never comes
   from the `requested_caps` of the spawn site, which is only an upper bound for
   optional bits
-  (`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:25-27`). The
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27-28`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27-L28 "requested_caps")). The
   word is every required bit plus the optional bits the spawn site asked for, as
   `install_caps` computes, and both sets must lie under the [capability
   ceiling](../overview/glossary-boot-root-record.md#capability-ceiling), the

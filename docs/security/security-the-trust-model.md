@@ -40,9 +40,9 @@ The kernel runs in ring 0 and is trusted. It admits a
 [capsule](../overview/glossary-boot-root-record.md#capsule) only after
 `verify_id_cert` has checked its [NONOS ID
 certificate](../overview/glossary-linux-personality.md#nonos-id-certificate) and
-`verify_with_publisher` has checked its
+`verify_with_publisher_measured` has checked its
 [manifest](../overview/glossary-linux-personality.md#manifest) and its image
-(`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:41-66`). The
+([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:43-67`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L43-L67 "DeclaredEndpoint")). The
 signature policy it passes, `NONOS_PRODUCTION_POLICY`, requires both an Ed25519
 and an ML-DSA-65 signature ([`src/security/nonos_id_cert/policy.rs:28-29`](../../src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY")). The
 [capabilities](../overview/glossary-boot-root-record.md#capability) a manifest

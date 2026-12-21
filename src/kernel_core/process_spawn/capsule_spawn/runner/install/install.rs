@@ -16,6 +16,7 @@
 
 use super::super::super::launch_trace::Phase;
 use super::super::super::spec::SpawnError;
+use super::load_elf_into_pid::load_elf_into_pid;
 use super::params::InstallParams;
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::{
@@ -23,18 +24,20 @@ use crate::kernel_core::process_spawn::{
 };
 use crate::process::core::inbox_name::InboxName;
 use crate::process::core::{create_installing, ProcessState};
+use crate::security::capsule_attest::{MeasuredImage, Proved};
 use crate::services::registry::{adopt_endpoint, register_endpoint, required_caps};
 
-pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
+pub(crate) fn spawn_measured(
+    image: &MeasuredImage<'_>,
+    verdict: &Proved,
+    params: &InstallParams<'_>,
+) -> Result<u32, SpawnError> {
     super::trace::trace(params.name, b"install enter");
-    if params.elf.is_empty() {
+    if super::measured_bytes::bound(image, verdict.measurement())?.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
-    /*
-     * The name is checked before anything is registered under it. Failing
-     * after the inbox and the endpoint exist would leave an unowned endpoint
-     * and a process nobody will schedule, with no path that takes them back.
-     */
+    // Checked before anything is registered under it: failing later leaves an
+    // unowned endpoint and an unscheduled process no path takes back.
     if InboxName::new(params.reply_inbox).is_none() {
         return Err(SpawnError::InboxName);
     }
@@ -61,32 +64,22 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
         let refused = named.map_or(SpawnError::ProcessCreation, |_| SpawnError::InboxName);
         return super::settle::settle(pid, Err(refused));
     }
-    /*
-     * From here the process exists and holds the reply inbox. A step that
-     * fails tears it down as an exit does, which gives back its address
-     * space, its endpoints and the reply slot; left standing, the next spawn
-     * under this name collides on the slot (a Settings window that could not
-     * get memory once could then never open again).
-     */
-    let outcome = match finish(params, pid, parent) {
+    // From here the process holds the reply inbox. A failed step tears it down
+    // as an exit does, giving back address space, endpoints and reply slot;
+    // left standing, the next spawn of the name collides on the slot (a Settings
+    // window that once lacked memory could then never open again).
+    let outcome = match finish((image, verdict), params, pid, parent) {
         Ok(()) => Ok(pid),
         Err(e) => {
-            /*
-             * A kill tears the process down under the spawn, and the step it
-             * broke then fails on its own terms (an endpoint already gone,
-             * an address space taken). Say what happened, read before this
-             * spawn teardown makes every process here look ended.
-             */
+            // A kill under the spawn fails the step it broke on other terms:
+            // say so, read before this teardown makes every process look ended.
             let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };
             crate::process::exit::teardown(pid, SPAWN_FAILED, false);
             Err(e)
         }
     };
-    /*
-     * The process may have been killed at any step above, and the steps
-     * after the kill published into a zombie. `settle` takes those back and
-     * only then lets finalize free the pid.
-     */
+    // A kill at any step above leaves what later steps published in a zombie:
+    // `settle` takes it back, and only then lets finalize free the pid.
     super::settle::settle(pid, outcome)
 }
 
@@ -98,7 +91,12 @@ fn forget_reply(reply_inbox: &str) {
     let _ = crate::services::registry::release_reply_name(reply_inbox, 0);
 }
 
-fn finish(params: &InstallParams<'_>, pid: u32, parent: u32) -> Result<(), SpawnError> {
+fn finish(
+    (image, verdict): (&MeasuredImage<'_>, &Proved),
+    params: &InstallParams<'_>,
+    pid: u32,
+    parent: u32,
+) -> Result<(), SpawnError> {
     /*
      * The reply inbox was registered unowned above, as its name is needed
      * before a pid exists. Claim it now: an unowned inbox any capsule may
@@ -109,7 +107,7 @@ fn finish(params: &InstallParams<'_>, pid: u32, parent: u32) -> Result<(), Spawn
         .map_err(|_| SpawnError::EndpointCollision)?;
     super::place::kept(params.on_behalf_of).and(super::parent_live::live(pid, parent))?;
     super::own_inboxes::register(pid, params.stdio)?;
-    let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, params.debug_tag)?;
+    let entry = load_elf_into_pid((image, verdict.measurement()), pid, params.debug_tag)?;
     params.trace.mark(Phase::ImageLoaded);
     let caps = params.caps_bits;
     let taken = super::install_caps::install_caps(pid, caps, params.caps_envelope, &params.mask())?;

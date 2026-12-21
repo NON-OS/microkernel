@@ -25,7 +25,7 @@ claim that it does.
 - The arm: on a development kernel
   [`tool.rs:44`](../src/syscall/microkernel/proc_spawn/tool.rs#L44 "start")
   runs step 1, the hold, one copy of the arguments and of the image, then
-  [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs:96`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L96 "spawn_tool_child").
+  [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs:95`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L95 "spawn_tool_child").
   A release kernel keeps
   [`refused`](../src/syscall/microkernel/proc_spawn/tool.rs#L83 "refused"),
   EPERM, and compiles nothing of the admission.
@@ -42,7 +42,7 @@ claim that it does.
   hold the run
   ([`tool_again.rs:91`](../src/security/local_build/tool_again.rs#L91 "live.tree()"),
   EPERM). The child starts at that root, by
-  [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L93 "start_at"),
+  [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L94 "start_at"),
   never at a root read a third time or held by `narrow_root`.
 - The place: step 1 counts the live children and the places held for the
   same parent and holds one more under one lock

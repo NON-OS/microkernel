@@ -29,7 +29,7 @@ use super::local_proof::{label, proved, refused};
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_local_install, AttestedParent, LocalParams,
 };
-use crate::security::dev_roots::Authority;
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 use crate::security::local_build::rules;
 
 pub(crate) fn spawn_local_child(
@@ -47,25 +47,27 @@ pub(crate) fn spawn_local_child(
     if elf.is_empty() {
         return Err(LoadError::EmptyImage);
     }
-    let (measurement, authority) = proved(elf, trailer, requested_caps)?;
+    let image = MeasuredImage::of(elf);
+    let verdict = proved(&image, trailer, requested_caps)?;
     let held = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
     // The tag proves what the program requires; what a person granted it at
     // the console (dev_grants, checked then against the tag of its ceiling) is
     // added, and the sum is held to the same ceiling and caller as ever.
-    let asked = requested_caps | crate::security::dev_grants::granted(&measurement);
+    let asked = requested_caps | crate::security::dev_grants::granted(&image);
     let caps = rules::local_admit(true, asked, held).map_err(|r| refused(caller, r))?;
-    let pid =
-        start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)?;
+    let pid = start(parent, Cleared { image: &image, verdict, caps }, asked_root, args, stdio)?;
     // The required set, which the release root pins, not the sum with grants.
     #[cfg(feature = "nonos-dev-attest")]
-    crate::security::local_build::admitted::record_admitted(measurement, requested_caps);
+    crate::security::local_build::admitted::record_admitted(*verdict.measurement(), requested_caps);
     Ok(pid)
 }
 
-/// What proved a cert-less program and the caps it was admitted with.
-pub(super) struct Admitted {
-    pub(super) measurement: [u8; 32],
-    pub(super) authority: Authority,
+/// A cert-less program cleared to start: its image, the verdict of the
+/// check that read that image, and the caps it is admitted with.
+#[derive(Clone, Copy)]
+pub(super) struct Cleared<'i> {
+    pub(super) image: &'i MeasuredImage<'i>,
+    pub(super) verdict: Admitted,
     pub(super) caps: u64,
 }
 
@@ -73,8 +75,7 @@ pub(super) struct Admitted {
 /// child of the caller, its file root held inside the root of the caller.
 pub(super) fn start(
     parent: AttestedParent,
-    a: Admitted,
-    elf: &[u8],
+    a: Cleared<'_>,
     asked_root: &str,
     args: &[u8],
     stdio: crate::process::stdio_route::Routes,
@@ -85,30 +86,27 @@ pub(super) fn start(
     let trees = crate::security::local_build::tool_trees::trees();
     let root =
         rules::narrow_root(parent_root.as_deref(), asked_root, trees).ok_or(LoadError::FileRoot)?;
-    start_at(parent, a, elf, root, args, stdio)
+    start_at(parent, a, root, args, stdio)
 }
 
 /// Start an admitted program as the child of the caller at `root`, a root
 /// already held: by `start`, or strictly by the tool form (tool_child.rs).
 pub(super) fn start_at(
     parent: AttestedParent,
-    a: Admitted,
-    elf: &[u8],
+    a: Cleared<'_>,
     root: alloc::string::String,
     args: &[u8],
     stdio: crate::process::stdio_route::Routes,
 ) -> Result<u32, LoadError> {
-    let name = label(&a.measurement);
+    let Cleared { image, verdict, caps } = a;
+    let name = label(verdict.measurement());
     let params = LocalParams {
         name: &name,
-        elf,
-        caps: a.caps,
-        measurement: a.measurement,
-        authority: a.authority,
+        caps,
         root: Some(root),
         argv: super::child::exact_argv(args),
         stdio,
         parent,
     };
-    spawn_local_install(&params).map_err(LoadError::Spawn)
+    spawn_local_install(image, &verdict, &params).map_err(LoadError::Spawn)
 }

@@ -51,7 +51,7 @@ the one before it.
   A place the teardown of a killed thread gave back was counted by no
   reserve since: the child is torn down unrun, `SpawnError::Killed`. The
   signed form asks once its child owns its reply endpoint
-  ([`install.rs:110`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L110 "kept")),
+  ([`install.rs:108`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L108 "kept")),
   so that teardown gives the reply name back. Each child form installs
   under its own process with its place
   ([`placed`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L81 "placed")),

@@ -16,7 +16,8 @@
 
 //! `CapsuleSpecVerified`: a capsule to spawn, borrowed for the call: names
 //! and ports, ELF, ID cert, manifest, attestation trailer, target triple,
-//! requested caps and debug tag.
+//! requested caps and debug tag; and `CapsuleSpecImageless`, the same
+//! without the ELF, which the checks and the start read beside its image.
 
 pub use super::spawn_error::SpawnError;
 
@@ -50,4 +51,40 @@ pub struct CapsuleSpecVerified<'a> {
     pub target_triple: &'a str,
     pub requested_caps: u64,
     pub debug_tag: &'static [u8],
+}
+
+/*
+ * The spec as the checks and the start read it, with no image: each reads
+ * the bytes of the `MeasuredImage` beside it, so no check can pass over one
+ * image while the start maps another.
+ */
+pub(crate) struct CapsuleSpecImageless<'a> {
+    pub name: &'a str,
+    pub service_port: u32,
+    pub reply_inbox: &'a str,
+    pub reply_port: u32,
+    pub nonos_id_cert_bytes: &'a [u8],
+    pub manifest_bytes: &'a [u8],
+    pub attestation_trailer: &'a [u8],
+    pub target_triple: &'a str,
+    pub requested_caps: u64,
+    pub debug_tag: &'static [u8],
+}
+
+impl<'a> CapsuleSpecVerified<'a> {
+    /// Every field but the image, which the spawn measures apart.
+    pub(crate) fn imageless(&self) -> CapsuleSpecImageless<'a> {
+        CapsuleSpecImageless {
+            name: self.name,
+            service_port: self.service_port,
+            reply_inbox: self.reply_inbox,
+            reply_port: self.reply_port,
+            nonos_id_cert_bytes: self.nonos_id_cert_bytes,
+            manifest_bytes: self.manifest_bytes,
+            attestation_trailer: self.attestation_trailer,
+            target_triple: self.target_triple,
+            requested_caps: self.requested_caps,
+            debug_tag: self.debug_tag,
+        }
+    }
 }

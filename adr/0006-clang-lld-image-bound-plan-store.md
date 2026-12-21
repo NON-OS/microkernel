@@ -30,7 +30,7 @@ and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
 3. The verified spawn checks the staged digest against the payload hash
    of that manifest
    ([`manifest.rs:41`](../src/security/capsule_manifest/schema/manifest.rs#L41 "payload_hash"),
-   [`payload.rs:26`](../src/security/capsule_manifest/verify/payload.rs#L26 "payload_hash")):
+   [`payload.rs:29`](../src/security/capsule_manifest/verify/payload.rs#L29 "payload_hash")):
    a mismatch is EACCES. A span over
    [`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")
    is EACCES as well: the map of `MkCapsuleLoad` answers every spawn

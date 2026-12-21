@@ -14,19 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The measurement a capsule is attested under: the BLAKE3 digest of its ELF.
-//!
-//! Taken once per spawn, before any root is tried, so a capsule that falls
-//! through to the enrolled roots is not hashed again for each of them. An
-//! image is megabytes and a spawn from a system call runs with interrupts
-//! masked, so the digest is taken a serve unit at a time, answering TLB
-//! shootdowns in between. The pieces are fed to one hasher in order, so the
-//! digest is exactly `blake3::hash(elf)`.
+//! The one comparison that lets a start map an image: the measurement its
+//! verdict names against the digest of the image in hand. Free of the kernel
+//! types, so `kernel_proofs` runs it (`artifact_bounds/verdict_tests.rs`).
 
-pub(crate) fn measure(elf: &[u8]) -> [u8; 32] {
-    let mut hasher = blake3::Hasher::new();
-    crate::smp::in_serve_units(elf, |piece| {
-        hasher.update(piece);
-    });
-    *hasher.finalize().as_bytes()
+/// `bytes`, the image measured as `digest`, when `measurement` is that
+/// digest; None for a verdict of any other image.
+pub(crate) fn mapped<'i>(
+    measurement: &[u8; 32],
+    digest: &[u8; 32],
+    bytes: &'i [u8],
+) -> Option<&'i [u8]> {
+    (measurement == digest).then_some(bytes)
 }

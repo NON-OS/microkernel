@@ -36,15 +36,15 @@ fn the_child_is_measured_once_asked_again_and_started_after_its_line() {
     let spawn = body(CHILD, "pub(crate) fn spawn_tool_child(");
     let steps = [
         "AttestedParent::own_process()",
-        "measure(elf)",
-        "dev_grants::granted(&measurement)",
+        "MeasuredImage::of(elf)",
+        "dev_grants::granted(&measured)",
         "step_two(&live, first, grants)",
-        "tool_line(tree, caller, &short(&measurement), caps, image, root)",
+        "tool_line(tree, caller, &short(measured.digest()), caps, image, root)",
         "println(",
-        "start_at(parent, admitted, elf, second.root, args, stdio)",
+        "start_at(parent, admitted, second.root, args, stdio)",
     ];
     in_order(spawn, &steps);
-    assert_eq!(spawn.matches("measure(").count(), 1);
+    assert_eq!(spawn.matches("MeasuredImage::of(").count(), 1);
     assert!(
         CHILD.contains("    (elf, image, no_grant): (&[u8], Option<&str>, bool),"),
         "the name beside the bytes"

@@ -24,7 +24,7 @@ main. All hold; one condition carries a correction.
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp"),
 [`root_ask.rs:45`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L45 "Some(None) => true"),
 [`Capsule.mk:26`](../userland/capsule_cc_test/Capsule.mk#L26 "/tmp/cc"),
-[`local_finish.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L50 "record_attested")).
+[`local_finish.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L56 "record_attested")).
 Response: an owned tree per tool, a root per run, and only a tool roots a
 process inside it (root page).
 
@@ -32,7 +32,7 @@ process inside it (root page).
 entry is built only with `nonos-capsule-cc-test`
 ([`lang_tests.rs:83`](../src/userspace/tool_capsules/lang_tests.rs#L83 "nonos-dev-attest")),
 and install takes its caps from the sealed manifest
-([`preflight.rs:68`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68 "install_caps")).
+([`preflight.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L69 "install_caps")).
 Response: the mask keys on the namespace in the seal, with no feature;
 LocalSign only for a registered tool or a holder on the built-in list;
 `MkLocalSign` refuses a tool namespace (routes page). Correction to the
@@ -57,7 +57,7 @@ Holds ([`run.rs:94`](../src/userspace/tool_capsules/run.rs#L94 "run_embedded_for
 Response: `started_by` in the mark; the tool form EPERM for a kernel start.
 
 **N7, minor: a machine tag minted for nothing.** Holds
-([`sign.rs:31`](../src/security/local_build/sign.rs#L31 "sign"),
+([`sign.rs:33`](../src/security/local_build/sign.rs#L33 "sign"),
 [`local_proof.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L37 "verify")).
 Response: no tag; the authority and `local_admit` directly (start page).
 

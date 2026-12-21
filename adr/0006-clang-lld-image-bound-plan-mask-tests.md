@@ -117,9 +117,9 @@ on it; each failed one to three tests, and the tree was restored:
   ([`decide.rs:49`](../src/syscall/microkernel/capability/decide.rs#L49 "grant_decision")).
 - The attestation record keeps the caps before the mask, as the gate
   admitted them, trimmed by the profile alone
-  ([`preflighted.rs:66`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L66 "record_attested");
+  ([`preflighted.rs:60`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L60 "record_attested");
   a copy,
-  [`copy.rs:107`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L107 "params.caps"));
+  [`copy.rs:113`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L113 "params.caps"));
   [`identity.rs:26`](../src/process/foreign/seal/identity.rs#L26 "e.caps")
   passes them on, so a receipt may name a bit the mask or the workbench
   rule took; carried to the unit that owns attestation.

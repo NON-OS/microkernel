@@ -45,7 +45,7 @@ The code behind each section, at the commit in the footer.
   - Ctrl+C stops only the waiting: `stop_waiting` in [`userland/capsule_terminal/src/command/builtin/nox/pkg/job_step.rs:48`](../../userland/capsule_terminal/src/command/builtin/nox/pkg/job_step.rs#L48 "stop_waiting").
 - What is checked
   - The 16 MiB limit: `MAX_PACKAGE` in [`userland/capsule_installer/src/server/handlers/pkg_query.rs:26`](../../userland/capsule_installer/src/server/handlers/pkg_query.rs#L26 "MAX_PACKAGE").
-  - The kernel checks: `run` in [`src/syscall/microkernel/capsule_verify/verify.rs:48-83`](../../src/syscall/microkernel/capsule_verify/verify.rs#L48-L83 "run"), with the trailer under `verify_capsule_attestation` in [`src/security/capsule_attest/verify.rs:33`](../../src/security/capsule_attest/verify.rs#L33 "verify_capsule_attestation").
+  - The kernel checks: `run` in [`src/syscall/microkernel/capsule_verify/verify.rs:49-86`](../../src/syscall/microkernel/capsule_verify/verify.rs#L49-L86 "run"), with the trailer under `verify_measured` in [`src/security/capsule_attest/verify.rs:39`](../../src/security/capsule_attest/verify.rs#L39 "verify_measured").
   - The digest checked again on approval: `pkg_commit` in [`userland/capsule_installer/src/server/handlers/pkg_commit.rs:39-51`](../../userland/capsule_installer/src/server/handlers/pkg_commit.rs#L39-L51 "pkg_commit").
 - Where it lands, and whether it stays
   - The four parts' names: `EXTS` in [`userland/capsule_installer/src/server/handlers/pkg_paths.rs:23`](../../userland/capsule_installer/src/server/handlers/pkg_paths.rs#L23 "EXTS").

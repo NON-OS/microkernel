@@ -20,9 +20,12 @@ use super::super::schema::CapsuleManifest;
 /*
  * The payload is the capsule's whole image, megabytes. Its BLAKE3 is the
  * measurement the attestation gate also checks, so the spawn path takes it
- * once (`capsule_attest::measure`) and both checks compare against it.
+ * once (`capsule_attest::MeasuredImage`) and both checks compare against it.
  */
-pub(super) fn check(manifest: &CapsuleManifest, digest: &[u8; 32]) -> Result<(), ManifestVerifyError> {
+pub(super) fn check(
+    manifest: &CapsuleManifest,
+    digest: &[u8; 32],
+) -> Result<(), ManifestVerifyError> {
     if *digest != manifest.payload_hash {
         return Err(ManifestVerifyError::PayloadHashMismatch);
     }

@@ -2,7 +2,7 @@
 
 **Status:** accepted with conditions after the third security review,
 2026-12-12, landing one condition set at a time with its tests; a trust
-path change (spawn). Built: alloc page items 2, 3, 5, 1 and 4 in part.
+path change (spawn). Built: rule 4, alloc items 2, 3, 5, 1 and 4 in part.
 
 | Page | What it holds |
 |---|---|
@@ -10,7 +10,7 @@ path change (spawn). Built: alloc page items 2, 3, 5, 1 and 4 in part.
 | [options](0004-spawn-image-staged-in-frames-options.md) | the options weighed and why each other one is rejected |
 | [bounds](0004-spawn-image-staged-in-frames-bounds.md) | the class of a call, the bounds, the shares, the account of a group, the entries, the rates and the search gate |
 | [installer](0004-spawn-image-staged-in-frames-installer.md) | the installer as a deputy: who may make it stage what, and the class a broker call is charged to |
-| [checks](0004-spawn-image-staged-in-frames-checks.md) | the checks in the order the kernel makes them, with the errno of each refusal, and the verdict types |
+| [checks](0004-spawn-image-staged-in-frames-checks.md) | the checks in the order the kernel makes them, with the errno of each refusal, and the verdict types, built in the first release as the [verdicts](0004-spawn-image-staged-in-frames-verdicts.md) page states |
 | [teardown](0004-spawn-image-staged-in-frames-teardown.md) | the entry, the records, how every path gives a run back, the drain across CPUs, a pid used again |
 | [alloc](0004-spawn-image-staged-in-frames-alloc.md) | the reserve taken with the claim, the promise, the bounded scan and its masked time, the free result and the quarantine |
 | [cost](0004-spawn-image-staged-in-frames-cost.md) | the memory and CPU a spawn commits, what a hostile caller can do, what is left open |
@@ -47,9 +47,9 @@ rustc, clang and lld, whose sizes are not measured yet.
 | 1. request | `read_user_value` in each handler | the request | EFAULT |
 | 2. reservation | [`hold.rs:39`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold") | the lengths of all five blobs against [`IN_FLIGHT_MAX`](../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX") and the heap floor, given back by [`Drop`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop") or by the teardown of its thread | ENOMEM |
 | 3. copy | [`copy.rs:82`](../src/syscall/microkernel/capsule_load/copy.rs#L82 "take_buffer") | each blob in the kernel heap, read in pieces of 256 KiB, yielding between pieces ([`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")) | EINVAL, EFAULT, ENOMEM |
-| 4. measure | [`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure") | BLAKE3 over the kernel copy, at each check site | none |
-| 5. check | [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L54 "measure"), [`copy_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L54 "measure"); for `MkCapsuleVerify` through [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure") and [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
-| 6. map | [`install.rs:112`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L112 "load_elf_into_pid") | a fresh frame per page of the span, filled from the kernel copy | ENOEXEC |
+| 4. measure | [`image.rs:72`](../src/security/capsule_attest/image.rs#L72 "measure") | BLAKE3 over the kernel copy, at each check site | none |
+| 5. check | [`verified.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of"); for `MkCapsuleVerify` through [`verify.rs:69`](../src/syscall/microkernel/capsule_verify/verify.rs#L69 "MeasuredImage::of") and [`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured") | certificate, manifest, attestation, local tag, release fold or admitted copy | EACCES, EPERM, EINVAL, EAGAIN |
+| 6. map | [`install.rs:110`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L110 "load_elf_into_pid") | a fresh frame per page of the span, filled from the kernel copy | ENOEXEC |
 | 7. return | `Held` dropped | nothing of the call | none |
 
 A thread killed while it yields in step 3 never comes back to the call:

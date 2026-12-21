@@ -81,41 +81,44 @@ then either refused or present when finalize reparents (C2).
 
 ## Verdicts bound to the image
 
-`MeasuredImage` lives in `security::capsule_attest`, in `image.rs`. Its
-fields are private. It is made by the stage of step 9, over the run, and
-by `MeasuredImage::of(bytes)` over a copy the kernel owns: the image
-linked into the kernel for `spawn_verified`, and, in the first release,
-the heap copy of a call left on the path of today. `measure`
-([`measure.rs:26`](../src/security/capsule_attest/measure.rs#L26 "measure"))
-becomes private to `image.rs`. Rust restricts a visibility only to an
-ancestor module, so the pairing is held by types:
+[`MeasuredImage`](../src/security/capsule_attest/image.rs#L26 "MeasuredImage")
+has private fields. The stage of step 9 makes it over the run, and
+[`MeasuredImage::of(bytes)`](../src/security/capsule_attest/image.rs#L35 "of")
+over a copy the kernel owns: the image linked in for `spawn_verified` and,
+in the first release, the heap copy of a call left on the path of today.
+[`measure`](../src/security/capsule_attest/image.rs#L72 "measure") is
+private to `image.rs`. Rust restricts a visibility only to an ancestor
+module, so the pairing is held by types:
 
-| Entry | Today | Revised |
+| Entry | Before | Now |
 |---|---|---|
-| attestation | [`verify_capsule_digest`](../src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest"), [`verify_capsule_attestation`](../src/security/capsule_attest/verify.rs#L33 "verify_capsule_attestation"), bare digest or bytes | `verify_measured(trailer, &MeasuredImage, caps)` returns `Proved` |
-| answer only | the same, from [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest(trailer, &digest, caps)`, no verdict |
-| publisher | [`verify_with_publisher_measured`](../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), bare digest | takes `&MeasuredImage`, returns `Proved` |
-| local tag | [`local_build::verify`](../src/security/local_build/sign.rs#L53 "verify"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
-| release fold | [`release_for`](../src/security/dev_roots/release.rs#L65 "release_for"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
-| admitted copy | [`copies::find`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L66 "find"), bare digest | takes `&MeasuredImage`, returns `Admitted` |
-| console grants | [`dev_grants::granted`](../src/security/dev_grants/table.rs#L31 "granted"), bare digest | takes `&MeasuredImage`; a count of caps, no verdict |
-| verdicts | [`Proved`](../src/security/capsule_attest/proved.rs#L26 "measurement") with `pub` fields; `Admitted` built by each handler ([`release_child.rs:64`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L64 "Admitted")) | private fields; made only by the checks above, from the image they read |
-| runner | `CapsuleSpecVerified` with `elf`, read at [`verified.rs:77`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L77 "spec.elf") and [`load_elf_into_pid.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L45 "elf") | `spawn_measured(&MeasuredImage, verdict, &CapsuleSpecImageless)`, no `elf` |
+| attestation | `verify_capsule_digest`, `verify_capsule_attestation`, bare digest or bytes | [`verify_measured(trailer, &MeasuredImage, caps)`](../src/security/capsule_attest/verify.rs#L39 "verify_measured") returns `Proved` |
+| answer only | the same, from `local_verify.rs` | [`answer_digest(trailer, &digest, caps)`](../src/security/capsule_attest/verify.rs#L54 "answer_digest"), no verdict |
+| publisher | `verify_with_publisher_measured`, bare digest | [takes `&MeasuredImage`](../src/security/capsule_manifest/verify/publisher.rs#L34 "verify_with_publisher_measured"); no verdict (differs, below) |
+| local tag | `local_build::verify`, bare digest | [takes `&MeasuredImage`](../src/security/local_build/sign.rs#L53 "verify"), returns `Admitted` of the developer slot of the root it checked |
+| release fold | `release_for`, bare digest | [takes `&MeasuredImage`](../src/security/dev_roots/release.rs#L67 "release_for"), returns `Admitted` |
+| admitted copy | `copies::find`, bare digest | a lookup over [`&MeasuredImage`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L68 "find"); the verdict is [`Admitted::of_parent`](../src/security/capsule_attest/admitted.rs#L49 "of_parent") (differs, below) |
+| console grants | `dev_grants::granted`, bare digest | [takes `&MeasuredImage`](../src/security/dev_grants/table.rs#L34 "granted"); a count of caps, no verdict |
+| verdicts | `Proved` with `pub` fields; `Admitted` built by each handler | fields closed to the callers ([`proved.rs:26`](../src/security/capsule_attest/proved.rs#L26 "measurement"), [`admitted.rs:29`](../src/security/capsule_attest/admitted.rs#L29 "measurement")); `of` is `pub(in crate::security)`, called only by the checks above, from the image they read |
+| runner | `CapsuleSpecVerified` with `elf`, read by the install and the loader | [`spawn_measured(&MeasuredImage, &Proved, ..)`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L30 "spawn_measured"), with no `elf` in what it reads |
 
 A handler can no longer build `Admitted { measurement }` apart from the
 bytes it passes on: the only `Admitted` it holds was made from the image
-`spawn_measured` maps, and a verdict of another image is refused there.
+the start maps, and a verdict of another image is refused there.
 
-| Caller today | Becomes |
+Where the first release differs from this section is on the
+[verdicts](0004-spawn-image-staged-in-frames-verdicts.md) page.
+
+| Caller before | Now |
 |---|---|
-| [`preflight.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L54 "measure"), [`local_proof.rs:36`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L36 "measure"), [`release_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L54 "measure"), [`copy_child.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L54 "measure") | the image of the call |
-| [`attest_gate.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L39 "verify_capsule_digest") | `verify_measured` with the image |
-| [`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "measure") | `MeasuredImage::of(elf).digest()` |
-| [`attack_line.rs:40`](../src/userspace/attest_refusal/attack_line.rs#L40 "verify_capsule_attestation") | `verify_measured(.., &MeasuredImage::of(elf), ..)` |
-| [`gate.rs:33`](../src/syscall/microkernel/capsule_verify/gate.rs#L33 "verify_capsule_attestation"), [`verify.rs:67`](../src/syscall/microkernel/capsule_verify/verify.rs#L67 "verify_with_publisher") | both with the image of `MkCapsuleVerify`, one hash |
-| [`publisher.rs:51`](../src/security/capsule_manifest/verify/publisher.rs#L51 "measure"), [`capsule_attest/verify.rs:38`](../src/security/capsule_attest/verify.rs#L38 "measure") | removed with the two forms they serve |
-| [`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "verify_capsule_digest") | `answer_digest`, over a digest of user memory ([`local_image.rs:29`](../src/syscall/microkernel/local_image.rs#L29 "digest_in")); it starts nothing |
+| `measure` in `preflight.rs`, `local_proof.rs`, `release_child.rs`, `copy_child.rs` | the image of the call: [`verified.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L85 "MeasuredImage::of"), [`local_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L50 "MeasuredImage::of"), [`release_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L55 "MeasuredImage::of"), [`copy_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L55 "MeasuredImage::of") |
+| `verify_capsule_digest` in `attest_gate.rs` | `verify_measured` with the image ([`attest_gate.rs:38`](../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L38 "verify_measured")) |
+| `measure` in `identity.rs` | `MeasuredImage::of(elf).digest()` ([`identity.rs:60`](../src/userspace/capsule_install/identity.rs#L60 "MeasuredImage::of")) |
+| `verify_capsule_attestation` in `attack_line.rs` | `verify_measured(.., &MeasuredImage::of(elf), ..)` ([`attack_line.rs:47`](../src/userspace/attest_refusal/attack_line.rs#L47 "verify_measured")) |
+| `verify_capsule_attestation` in `gate.rs`, `verify_with_publisher` in `capsule_verify/verify.rs` | both with the image of `MkCapsuleVerify`, one hash ([`verify.rs:69`](../src/syscall/microkernel/capsule_verify/verify.rs#L69 "MeasuredImage::of"), [`gate.rs:37`](../src/syscall/microkernel/capsule_verify/gate.rs#L37 "verify_measured")) |
+| `measure` in `publisher.rs` and in `capsule_attest/verify.rs` | removed with the two forms they served |
+| `verify_capsule_digest` in `local_verify.rs` | `answer_digest`, over a digest of user memory ([`local_image.rs:29`](../src/syscall/microkernel/local_image.rs#L29 "digest_in")); it starts nothing ([`local_verify.rs:51`](../src/syscall/microkernel/local_verify.rs#L51 "answer_digest")) |
 
-The callers of `MeasuredImage::of` are listed by a glue test: the stage,
-`spawn_verified`, `identity.rs`, `attack_line.rs` and the handlers left on
-the path of today, each over a copy the kernel owns.
+`measured_tests.rs` lists the callers of `MeasuredImage::of`, each over a
+copy the kernel owns; the stage joins them when built.
+`verdict_makers_tests.rs` lists who may make a verdict.

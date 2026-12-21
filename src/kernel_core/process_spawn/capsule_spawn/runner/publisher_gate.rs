@@ -18,15 +18,15 @@
 //! with a verifying attestation trailer; `takes_system_name` says whether
 //! a service or reply name belongs to the system.
 
-use super::super::spec::{CapsuleSpecVerified, SpawnError};
-use crate::security::capsule_attest::Proved;
+use super::super::spec::{CapsuleSpecImageless, SpawnError};
+use crate::security::capsule_attest::{MeasuredImage, Proved};
 
 pub(crate) fn publisher_gate(
-    spec: &CapsuleSpecVerified<'_>,
+    spec: &CapsuleSpecImageless<'_>,
     namespace: &str,
     attest_caps: u64,
-    measured: &[u8; 32],
-) -> Result<Option<Proved>, SpawnError> {
+    image: &MeasuredImage<'_>,
+) -> Result<Proved, SpawnError> {
     if !matches!(super::tier::classify(namespace), super::tier::Tier::Publisher) {
         return Err(SpawnError::AttestationRejected);
     }
@@ -38,7 +38,7 @@ pub(crate) fn publisher_gate(
      * vendor root or a root the person enrolled: a v5 path bound to its slot in
      * a release (path.rs). The same gate refuses a capsule that carries none.
      */
-    super::attest_gate::attest_gate(spec, attest_caps, measured)
+    super::attest_gate::attest_gate(spec, attest_caps, image)
 }
 
 /// Whether a publisher capsule names a service or reply endpoint the

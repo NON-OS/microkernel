@@ -19,15 +19,21 @@
 
 use super::super::super::spec::SpawnError;
 use super::install_caps::MaskIn;
+use super::load_elf_into_pid::load_elf_into_pid;
 use super::local::LocalParams;
 use crate::kernel_core::process_spawn::{
     allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
 };
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 
-pub(super) fn finish(params: &LocalParams<'_>, pid: u32) -> Result<(), SpawnError> {
+pub(super) fn finish(
+    (image, verdict): (&MeasuredImage<'_>, &Admitted),
+    params: &LocalParams<'_>,
+    pid: u32,
+) -> Result<(), SpawnError> {
     super::own_inboxes::register(pid, params.stdio)?;
     let tag = b"[LOCAL-BUILD] elf error:";
-    let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, tag)?;
+    let entry = load_elf_into_pid((image, verdict.measurement()), pid, tag)?;
     // The grant is the bound: nothing may be granted to it later, and a call
     // outside what it holds ends it, as one of a signed capsule does. It
     // holds no token, starts no tool and has no signed namespace.
@@ -46,7 +52,7 @@ pub(super) fn finish(params: &LocalParams<'_>, pid: u32) -> Result<(), SpawnErro
      * the mark and the root, then its arguments and routes, all before the
      * pid is queued.
      */
-    let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
+    let (measurement, caps, authority) = (*verdict.measurement(), params.caps, verdict.authority());
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
     crate::process::mark_local_build(pid, params.root.clone());
     crate::process::mark_tool_namespace(pid, false);

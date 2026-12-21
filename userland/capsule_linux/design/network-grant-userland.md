@@ -38,7 +38,7 @@ generation read before and after its facts (`decide.rs`).
     (`src/syscall/microkernel/local_image/digest.rs`, `in_chunks`) and records
     what the verify gives back (`local_verify.rs:52`), which for a local
     trailer is the first 32 bytes of its context, the digest itself
-    (`src/security/local_build/sign.rs:71-72`, `trailer.rs:37`), and for a vendor
+    (`src/security/local_build/sign.rs:106-107`, `trailer.rs:37`), and for a vendor
     or developer path the digest (`capsule_attest/path.rs:51,76`). Held by
     `kernel_proofs` `measured_plain_tests` and `crypto_proofs`
     `the_context_begins_with_the_digest_unchanged`.

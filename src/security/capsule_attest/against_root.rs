@@ -44,7 +44,7 @@ pub(super) fn enrolled(
     root: &[u8; 32],
 ) -> Result<[u8; 32], AttestError> {
     if trailer.starts_with(crate::security::local_build::MAGIC) {
-        return crate::security::local_build::verify(trailer, digest, granted_caps, root)
+        return crate::security::local_build::tag_admits(trailer, digest, granted_caps, root)
             .ok_or(AttestError::Rejected);
     }
     super::path::verify_against(trailer, digest, granted_caps, root)

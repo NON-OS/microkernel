@@ -29,8 +29,9 @@
 use crate::kernel_core::process_spawn::capsule_spawn::{
     classify_tier, takes_system_name, validity_now_ms, Tier,
 };
+use crate::security::capsule_attest::MeasuredImage;
 use crate::security::capsule_manifest::{
-    decode as decode_manifest, verify_with_publisher, CapsuleManifest, DeclaredEndpoint,
+    decode as decode_manifest, verify_with_publisher_measured, CapsuleManifest, DeclaredEndpoint,
     EndpointKind,
 };
 use crate::security::nonos_id_cert::{
@@ -64,14 +65,16 @@ pub(super) fn run(
         DeclaredEndpoint { kind: EndpointKind::Reply, port: reply.1, name: reply.0 },
     ];
     let granted = manifest.required_caps | manifest.optional_caps;
-    let verification = verify_with_publisher(
+    // One hash for both checks, of the copy this call holds.
+    let image = MeasuredImage::of(elf);
+    let verification = verify_with_publisher_measured(
         manifest_bytes,
         cert_bytes,
         &cert,
         &verified_id,
         &trust,
         &NONOS_PRODUCTION_POLICY,
-        elf,
+        &image,
         manifest.target_triple_str(),
         granted,
         &declared,
@@ -87,7 +90,7 @@ pub(super) fn run(
     if matches!(tier, Tier::Publisher) && takes_system_name(service.0, reply.0) {
         return Err(ERRNO_ACCES);
     }
-    super::gate::check(&manifest, elf, trailer)?;
+    super::gate::check(&manifest, &image, trailer)?;
     Ok(Verified { manifest, tier, install_caps })
 }
 

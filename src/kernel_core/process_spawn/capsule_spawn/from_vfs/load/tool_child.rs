@@ -28,17 +28,17 @@ use alloc::vec::Vec;
 
 use super::super::error::LoadError;
 use super::child_place::Hold;
-use super::local_child::{start_at, Admitted};
+use super::local_child::{start_at, Cleared};
 use super::local_proof::{developer, short};
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
 use crate::process::stdio_route::Routes;
 use crate::security::dev_roots::Authority;
-use crate::security::local_build::no_grant::taken;
 use crate::security::local_build::start_check::check;
 use crate::security::local_build::start_rule::Form;
 use crate::security::local_build::tool_admit::{step_one, First, EAGAIN, EPERM};
 use crate::security::local_build::tool_again::{step_two, tool_line, Live};
 use crate::security::local_build::tool_trees::ToolTree;
+use crate::security::local_build::{developer_verdict, no_grant::taken};
 
 /// Step 1 of the tool form, before the hold, over the process table as it
 /// reads now, and the place it holds for the child; one `[CAP-DENY]` line
@@ -89,10 +89,9 @@ impl Live for KernelLive<'_> {
     }
 }
 
-/// Start the child step 1 admitted, in the place it holds, from `elf`, the
-/// one copy of the image, named `image` on a named start, taking no console
-/// grant with `no_grant`. A refusal of the
-/// second step is its errno; one of the start is the errno `errno` gives it.
+/// Start the child step 1 admitted, in the place it holds, from `elf`, the one copy of the
+/// image, named `image` on a named start, taking no console grant with `no_grant`. A refusal
+/// of the second step is its errno; one of the start is the errno `errno` gives it.
 pub(crate) fn spawn_tool_child(
     (elf, image, no_grant): (&[u8], Option<&str>, bool),
     caller: u32,
@@ -103,19 +102,21 @@ pub(crate) fn spawn_tool_child(
     errno: fn(LoadError) -> i64,
 ) -> Result<u32, i64> {
     let live = KernelLive { caller, parent: AttestedParent::own_process(), place };
-    let measurement = crate::security::capsule_attest::measure::measure(elf);
-    let grants = taken(no_grant, crate::security::dev_grants::granted(&measurement));
+    let measured = crate::security::capsule_attest::MeasuredImage::of(elf);
+    let grants = taken(no_grant, crate::security::dev_grants::granted(&measured));
     let second =
         step_two(&live, first, grants).inspect_err(|e| deny(*e, caller, first.caps | grants))?;
     let parent = live.parent.ok_or(EPERM)?.placed(place.placed());
     let (tree, caps, root) = (second.tree, second.caps, &second.root);
-    let line = tool_line(tree, caller, &short(&measurement), caps, image, root);
-    crate::sys::serial::println(line.as_bytes());
-    let admitted = Admitted { measurement, authority: second.authority, caps: second.caps };
-    start_at(parent, admitted, elf, second.root, args, stdio).map_err(errno)
+    let verdict = developer_verdict(&measured, second.authority).ok_or(EPERM);
+    let verdict = verdict.inspect_err(|e| deny(*e, caller, caps))?;
+    let started = tool_line(tree, caller, &short(measured.digest()), caps, image, root);
+    crate::sys::serial::println(started.as_bytes());
+    let admitted = Cleared { image: &measured, verdict, caps: second.caps };
+    start_at(parent, admitted, second.root, args, stdio).map_err(errno)
 }
 
-/// The line of an EPERM of either step, naming the caller and the caps.
+/// The line of an EPERM of either step or the verdict, naming the caller and caps.
 fn deny(e: i64, caller: u32, caps: u64) {
     if e == EPERM {
         let line = alloc::format!("[CAP-DENY] tool spawn: pid={caller} caps={caps:#x} refused");

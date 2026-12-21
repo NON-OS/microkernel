@@ -12,8 +12,8 @@ prediction.
 writes, from `params.start`, the root `<tree>/<boot>.<n>`
 ([`run_root`](../src/security/local_build/tool_trees.rs#L82 "run_root")),
 `tool` and `started_by`, after the gate record
-([`install.rs:131`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L131 "record"))
-and before the pid is queued ([`install.rs:138`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L138 "add_to_run_queue")).
+([`install.rs:129`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L129 "record"))
+and before the pid is queued ([`install.rs:136`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L136 "add_to_run_queue")).
 The boot word is drawn once a boot, at its first tool start
 ([`tool_finish.rs:35`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L35 "BOOT")),
 and `n` is an atomic count ([`tool_finish.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L37 "RUNS")).
@@ -26,7 +26,7 @@ build: its peers are its signed `vfs_pool` (unit 1).
   refuses, EINVAL, a root in a tool tree to a caller not rooted in it
   ([`rules_path.rs:77`](../src/security/local_build/rules_path.rs#L77 "tool_trees")),
   the trees passed by the local and release forms
-  ([`local_child.rs:85`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L85 "trees")).
+  ([`local_child.rs:86`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L86 "trees")).
 - [`TOOL_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L25 "TOOL_CHILDREN") = 4 beside
   [`MAX_LIVE_CHILDREN`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L23 "MAX_LIVE_CHILDREN");
   [`refused`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_bounds.rs#L68 "refused")
@@ -35,9 +35,9 @@ build: its peers are its signed `vfs_pool` (unit 1).
   the attributed parent each caller passes: the process of the caller for the signed form
   ([`child.rs:42`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L42 "child_limits")),
   the attested parent for the copy, local and release forms
-  ([`copy_child.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L49 "child_limits"),
+  ([`copy_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L50 "child_limits"),
   [`local_child.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L45 "child_limits"),
-  [`release_child.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L49 "child_limits")).
+  [`release_child.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs#L50 "child_limits")).
   A fifth live child of a tool is EAGAIN. A load counts no child; unit 2
   refuses a load attributed to a rooted parent first.
 - Files: `pcb_hold.rs`, `tool_mark.rs` and the exports of `process`,

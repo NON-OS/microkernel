@@ -13,14 +13,14 @@ flowchart TD
     D --> E[commit_rollback]
     E --> F[check_bootloader]
     F --> G[verify_id_cert]
-    G --> H[verify_with_publisher]
+    G --> H[verify_with_publisher_measured]
     H --> I[attest_gate]
     I --> J[spawn_verified]
 ```
 
 The UEFI firmware starts the loader, `BOOTX64.EFI`. With Secure Boot on, the firmware first checks the loader signature against the keys enrolled in it. The loader `run_verified_boot` reads the kernel, runs `run_crypto_verification` for the signature and the [rollback index](../overview/glossary-rollback-index.md#rollback-index), then `attest_kernel` for the kernel STARK trailer, parses the ELF, runs `commit_rollback` to raise the [TPM](../overview/glossary-stark-proof.md#tpm) floor, and only then prepares the [handoff](../overview/glossary-amnesic-boot.md#handoff) ([`nonos-bootloader/src/entry/pipeline.rs:21-41`](../../nonos-bootloader/src/entry/pipeline.rs#L21-L41 "commit_rollback")).
 
-Early in `microkernel_main`, right after the installer check and before any userspace, the kernel runs `check_bootloader`, its own check of the loader that started it; no userspace starts when that check fails ([`src/kernel_core/init/entry/microkernel_main.rs:26-31`](../../src/kernel_core/init/entry/microkernel_main.rs#L26-L31 "microkernel_main")). Every capsule then passes `preflight::run`, which calls `verify_id_cert`, `verify_with_publisher` and `attest_gate` in that order ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:38-82`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L38-L82 "verify_id_cert")). `spawn_verified` asks `profile_gate::check` whether the boot mode lets the capsule start at all, and creates the process only after all three checks pass ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:51-81`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L51-L81 "check")).
+Early in `microkernel_main`, right after the installer check and before any userspace, the kernel runs `check_bootloader`, its own check of the loader that started it; no userspace starts when that check fails ([`src/kernel_core/init/entry/microkernel_main.rs:26-31`](../../src/kernel_core/init/entry/microkernel_main.rs#L26-L31 "microkernel_main")). Every capsule then passes `preflight::run`, which calls `verify_id_cert`, `verify_with_publisher` and `attest_gate` in that order ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:40-85`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L40-L85 "verify_id_cert")). `spawn_verified` asks `profile_gate::check` whether the boot mode lets the capsule start at all, and creates the process only after all three checks pass ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:52-82`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L52-L82 "check")).
 
 ## Parts
 

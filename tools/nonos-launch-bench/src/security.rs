@@ -41,14 +41,23 @@ pub mod nonos_id_cert;
 #[path = "../../../src/security/capsule_manifest/mod.rs"]
 pub mod capsule_manifest;
 
+pub mod dev_roots {
+    pub use super::capsule_attest::authority::Authority;
+}
+
 #[allow(dead_code)]
 #[path = "../../../src/security/capsule_attest"]
 pub mod capsule_attest {
+    #[path = "../dev_roots/authority.rs"]
+    pub mod authority;
     pub mod error;
     mod format;
+    mod image;
     mod layout;
-    pub(crate) mod measure;
     mod path;
+    mod proved;
+
+    pub use image::MeasuredImage;
 
     /// The check of the spawn gate against one root, as `against_root` calls it.
     pub fn verify_against(

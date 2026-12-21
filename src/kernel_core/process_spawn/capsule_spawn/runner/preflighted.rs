@@ -17,20 +17,17 @@
 //! What the spawn gate established, kept until a pid exists to record it
 //! against.
 
+use crate::kernel_core::process_spawn::capsule_spawn::admitted_copies as copies;
 use crate::security::attest_registry::{record_attested, record_namespace};
 use crate::security::capsule_attest::Proved;
-use crate::security::dev_roots::Authority;
 
 pub(crate) struct Preflighted {
     /// What the spawn gate proved and who proved it, recorded once a pid
-    /// exists. `None` when nothing was proved.
-    pub proved: Option<Proved>,
+    /// exists, and the verdict the start is bound by.
+    pub proved: Proved,
     pub install_caps: u64,
     /// `(required | optional) & image ceiling`: the most a grant may give.
     pub envelope: u64,
-    /// The publisher-signed identity of manifest and image, checked by
-    /// `verify_with_publisher`.
-    pub capsule_id: [u8; 32],
     /// BLAKE3 of the namespace of the verified manifest: whose bound machine keys
     /// the capsule may derive, if the vendor root proved it.
     pub namespace_hash: [u8; 32],
@@ -53,16 +50,13 @@ impl Preflighted {
     /*
      * Written by install before the pid can run, so its first call already
      * finds it. What goes in is the measurement the gate checked, never
-     * one recomputed from the image. A capsule that ran on a publisher
-     * signature alone is recorded under that authority rather than left out:
-     * the registry claims to be complete, and a receipt that omits a running
+     * one recomputed from the image. Every tier runs only on a trailer
+     * that verifies (attest_gate.rs), so every capsule is recorded: the
+     * registry claims to be complete, and a receipt that omits a running
      * program is the one lie a verifier cannot catch.
      */
     pub(super) fn record(&self, pid: u32) {
-        let (measurement, authority) = match self.proved {
-            Some(proved) => (proved.measurement, proved.authority),
-            None => (self.capsule_id, Authority::Publisher),
-        };
+        let (measurement, authority) = (*self.proved.measurement(), self.proved.authority());
         record_attested(pid, measurement, super::profile_gate::caps(self.install_caps), authority);
         record_namespace(pid, self.namespace_hash);
         crate::process::mark_tool_namespace(pid, self.tool_namespace);
@@ -73,19 +67,15 @@ impl Preflighted {
             crate::process::set_ipc_peers(pid, peers.clone());
         }
         // A proved program may start copies of itself, with what it was
-        // installed with now (admitted_copies); one on a publisher
-        // signature alone may not.
-        if self.proved.is_some() {
-            use crate::kernel_core::process_spawn::capsule_spawn::admitted_copies as copies;
-            let admitted = copies::Admitted {
-                installed: crate::process::caps::bits(pid).unwrap_or(0),
-                required: self.required,
-                namespace_hash: self.namespace_hash,
-                tool_namespace: self.tool_namespace,
-                tree: self.tree.is_some(),
-                ipc_peers: self.ipc_peers.clone(),
-            };
-            copies::record(self.measured, admitted);
-        }
+        // installed with now (admitted_copies).
+        let admitted = copies::Admission {
+            installed: crate::process::caps::bits(pid).unwrap_or(0),
+            required: self.required,
+            namespace_hash: self.namespace_hash,
+            tool_namespace: self.tool_namespace,
+            tree: self.tree.is_some(),
+            ipc_peers: self.ipc_peers.clone(),
+        };
+        copies::record(self.measured, admitted);
     }
 }

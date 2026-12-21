@@ -24,14 +24,14 @@ in this order:
    so a child image stays held to `ELF_MAX`;
 3. one measurement of the kernel copy;
 4. the enrolled local root names `Authority::Developer`, the test of
-   [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L57 "authority_for"),
+   [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L56 "authority_for"),
    else EACCES; the caps of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    over the asked caps with the console grants added, as
-   [`local_child.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L55 "dev_grants")
+   [`local_child.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L56 "dev_grants")
    adds them; no `sign` and no `verify`;
 5. `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the root last so a space or `=` in it forges no field, `M` as
-   [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:76`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L76 "label")
+   [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L75 "label")
    gives it, then the start, marked a local build with its root.
 
 The child is a local build: rooted, held to

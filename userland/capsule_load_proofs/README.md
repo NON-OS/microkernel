@@ -33,7 +33,7 @@ The kernel calls it in two places, each with `crate::sys::unix_ms()`:
 | Caller | Path | Source |
 |---|---|---|
 | runtime load of a capsule from the vfs | `trust_and_now` | [`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/trust.rs:25-36`](../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/trust.rs#L25-L36 "validity_now_ms") |
-| the capsule verify system call | `verify` | [`src/syscall/microkernel/capsule_verify/verify.rs:58-60`](../../src/syscall/microkernel/capsule_verify/verify.rs#L58-L60 "validity_now_ms") |
+| the capsule verify system call | `verify` | [`src/syscall/microkernel/capsule_verify/verify.rs:59-61`](../../src/syscall/microkernel/capsule_verify/verify.rs#L59-L61 "validity_now_ms") |
 
 The comment at the first caller records why the gate exists: comparing a wall-clock
 `valid_from_ms` with uptime rejected every runtime-loaded capsule as `NotYetValid`
@@ -59,7 +59,7 @@ nix build .#checks.x86_64-linux.proofs-capsule_load_proofs -L
 ([`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs"),
 [`tools/nix/checks.nix:118`](../../tools/nix/checks.nix#L118 "laneName")). Its Nix inputs are
 the crate and the one kernel file
-([`tools/nix/inputs.json:4996-5001`](../../tools/nix/inputs.json#L4996-L5001 "validity_clock.rs")).
+([`tools/nix/inputs.json:5010-5016`](../../tools/nix/inputs.json#L5010-L5016 "validity_clock.rs")).
 
 ## Not covered
 

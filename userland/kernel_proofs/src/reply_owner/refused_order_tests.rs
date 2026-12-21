@@ -55,11 +55,11 @@ fn marks(text: &str) -> Vec<(usize, Step)> {
 /// the unowned name back before its teardown.
 fn path() -> (Vec<Step>, bool) {
     let finish_at = INSTALL.find("\nfn finish(").expect("finish");
-    let run = &INSTALL[INSTALL.find("pub(crate) fn run(").expect("run")..finish_at];
+    let run = &INSTALL[INSTALL.find("pub(crate) fn spawn_measured(").expect("run")..finish_at];
     let outcome = run.find("let outcome = match ").expect("the outcome");
     let head_end = outcome + run[outcome..].find(" {\n").expect("the head");
     let head = &run[outcome..head_end];
-    let call = head.find("finish(params, pid, parent)").expect("finish called");
+    let call = head.find("finish((image, verdict), params, pid, parent)").expect("finish called");
     let mut steps: Vec<Step> = marks(&run[..outcome]).into_iter().map(|(_, s)| s).collect();
     let (before, after) = head.split_at(call);
     steps.extend(marks(before).into_iter().map(|(_, s)| s));

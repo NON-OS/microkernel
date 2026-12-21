@@ -22,19 +22,24 @@
 //! the same strength, and the result records which of them vouched, because a
 //! measurement without its authority does not say who verified it.
 
+mod admitted;
 mod against_root;
+mod bound;
 mod error;
 pub(crate) mod format;
+mod image;
 pub(crate) mod layout;
-pub(crate) mod measure;
 mod path;
 mod policy_root;
 mod proved;
 mod published;
 mod verify;
 
+pub use admitted::Admitted;
+pub(crate) use bound::mapped;
 pub use error::AttestError;
+pub use image::MeasuredImage;
 pub(crate) use policy_root::root as vendor_root;
 pub use proved::Proved;
 pub(crate) use published::published;
-pub use verify::{verify_capsule_attestation, verify_capsule_digest};
+pub use verify::{answer_digest, verify_measured};
