@@ -6762,6 +6762,7 @@
  },
  "userland/cdc_acm_proofs": {
   "exclude": [
+   "userland/cdc_acm_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
