@@ -17,7 +17,7 @@ that ships, not about a re-implementation of it.
 | ChaCha20-Poly1305 | RFC 8439 |
 | AES-128-GCM | NIST GCM test cases |
 | Ed25519 | RFC 8032 |
-| ECDSA P-256, P-384 | RFC 6979 |
+| ECDSA P-256 | RFC 6979 |
 | RSA PKCS#1 v1.5 (SHA-256) | an OpenSSL-produced 2048-bit signature |
 
 For the authenticated schemes the tests also check that verification rejects a
