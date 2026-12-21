@@ -9,6 +9,7 @@ mod crypt_tests;
 mod data_tests;
 mod efuse_tests;
 mod fallback_tests;
+mod fw_header_tests;
 mod fw_tests;
 mod give_back_tests;
 mod h2c_tests;
