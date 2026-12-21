@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What a bring-up holds from the broker once the register window is
+//! mapped: the claim, the window and the interrupt.
+
 use nonos_libc::MmioMapOut;
 
 /// What a bring-up holds from the broker from the moment the register window

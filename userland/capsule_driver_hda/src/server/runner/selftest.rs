@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The smoke-test build's feed: the queue kept topped up with the tone
+//! while a stream runs.
+
 use alloc::vec;
 
 use crate::audio::{fill, PcmQueue};

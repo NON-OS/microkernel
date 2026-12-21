@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver's fixed numbers: PCI identity, controller and stream
+//! registers, ring registers, codec verbs, capabilities and controls.
+
 pub mod caps;
 pub mod controls;
 pub mod pci;

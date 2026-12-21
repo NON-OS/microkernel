@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The DMA grants a bring-up maps: the CORB and RIRB verb rings, then
+//! the BDL page and the PCM ring.
+
 use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 
 use crate::controller::bdl::RING_BYTES;

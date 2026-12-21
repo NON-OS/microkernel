@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bus Master turned off by the masked form of the command write, so the
+//! other command bits stay as they were.
+
 use nonos_libc::{
     mk_pci_config_read, mk_pci_config_update, MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER,
 };

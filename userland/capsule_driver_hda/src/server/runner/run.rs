@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The serving loop: the jack and the interrupt seen to, then the
+//! requests already waiting served before the next pass.
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv;

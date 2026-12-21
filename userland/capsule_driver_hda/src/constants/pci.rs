@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI identity of an HD Audio controller: its class and subclasses,
+//! register BAR and minimum size, and the Intel PCH configuration
+//! registers Linux sets.
+
 pub const CLASS_AUDIO: u32 = 0x0050;
 pub const HDA_BAR_INDEX: u8 = 0;
 pub const HDA_BAR_MIN_SIZE: u64 = 0x1000;

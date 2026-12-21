@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The serving loop and the work it does between requests: the refill,
+//! the interrupt poll, the jack, the codec reset, and the test builds'
+//! feeds.
+
 mod codec_reset;
 mod jack_poll;
 mod jack_schedule;

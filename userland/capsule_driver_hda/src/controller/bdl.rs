@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The buffer descriptor list: the ring's period size and count, and one
+//! entry a period, each asking for an interrupt on completion.
+
 pub const PERIOD_BYTES: u64 = 0x2000;
 pub const N_PERIODS: usize = 4;
 pub const RING_BYTES: u64 = PERIOD_BYTES * N_PERIODS as u64;

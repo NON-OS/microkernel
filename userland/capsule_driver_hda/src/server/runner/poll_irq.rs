@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::bytes::debug_line, mk_irq_ack, slice::into::irq_wait_into};
+//! The stream interrupt: waited for briefly each pass, the periods the
+//! controller finished refilled, and the tone's end reported.
+
+use nonos_libc::{mk_irq_ack, slice::bytes::debug_line, slice::into::irq_wait_into};
 
 use super::refill::{refill, Refill};
 use crate::audio::PcmQueue;

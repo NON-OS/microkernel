@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A request header read from the bytes the audio server sent: refused
+//! when it is short or names another magic or version.
+
 use super::header::{Request, HDR_LEN, MAGIC, VERSION};
 
 pub fn decode_request(buf: &[u8]) -> Option<Request> {

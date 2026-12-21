@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bring-up tone: a square wave written as 48 kHz 16-bit stereo.
+
 const HALF_PERIOD: usize = 55;
 const AMPLITUDE: i16 = 0x2000;
 

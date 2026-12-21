@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_CODEC_LIST: each codec the reset found, with its identity.
+
 use nonos_libc::ipc_send;
 
 use crate::protocol::{

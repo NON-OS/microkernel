@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A controller out of reset with its verb link up and its codecs
+//! probed, carried into the step that readies it to play.
+
 use alloc::boxed::Box;
 
 use nonos_libc::DmaMapOut;

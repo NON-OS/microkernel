@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where each stream descriptor is: its kind, input, output or
+//! bidirectional, its index and its register offset, from GCAP.
+
 use crate::controller::ControllerInfo;
 
 pub const MAX_STREAMS: usize = 64;

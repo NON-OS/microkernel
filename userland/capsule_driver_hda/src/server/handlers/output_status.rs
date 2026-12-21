@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_OUTPUT_STATUS: whether the driver can play, and if not, why.
+
 use nonos_libc::ipc_send;
 
 use crate::protocol::{

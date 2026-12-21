@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sizes of each reply's body, and the largest PCM chunk a write may
+//! carry.
+
 pub const STATUS_LEN: usize = 4;
 pub const MAX_PCM_CHUNK: usize = 4096;
 pub const CONTROLLER_INFO_PAYLOAD_LEN: usize = 28;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Every way a bring-up or a request can fail, and the status code each
+//! one exits or answers with.
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum HdaError {
     BrokerCallFailed(i64),

@@ -13,6 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller: reset, the CORB and RIRB verb rings and their
+//! recovery, codecs probed and programmed, streams laid out and run, and
+//! the stop and quiesce before anything goes back.
+
 pub(crate) mod bdl;
 pub(crate) mod codec;
 mod codec_probe;

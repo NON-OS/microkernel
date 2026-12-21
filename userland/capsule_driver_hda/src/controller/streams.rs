@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The input, output and bidirectional stream counts GCAP gives, and the
+//! total the descriptors run to.
+
 pub fn input_streams(gcap: u16) -> u8 {
     ((gcap >> 8) & 0x0f) as u8
 }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NHDA protocol the audio server speaks to this driver: header,
+//! operations, status codes, limits and the output status.
+
 mod decode;
 mod encode;
 mod endpoint;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Claiming a controller from the broker, and the epoch every later
+//! configuration write names.
+
 use nonos_libc::mk_device_claim;
 
 use crate::error::{HdaError, HdaResult};

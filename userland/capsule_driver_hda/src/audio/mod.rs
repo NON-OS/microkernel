@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Audio the driver handles itself: the PCM queue between the player and
+//! the ring, the count of periods played, and the bring-up tone.
+
 mod periods;
 mod queue;
 mod tone;
