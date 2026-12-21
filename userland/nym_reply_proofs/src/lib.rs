@@ -25,6 +25,7 @@ extern crate alloc;
 
 pub mod cover_model;
 pub mod crypto;
+pub mod gateway_binary;
 pub mod message;
 pub mod mixnet;
 pub mod outbound;
@@ -69,6 +70,8 @@ mod delivery_tests;
 mod destination_tests;
 #[cfg(test)]
 mod frame_tests;
+#[cfg(test)]
+mod gateway_binary_tests;
 #[cfg(test)]
 mod gcm_siv_tests;
 #[cfg(test)]
