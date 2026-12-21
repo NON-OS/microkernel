@@ -28,11 +28,15 @@
 //! `RUN_MAX / 64` words and clears at most `RUN_MAX` bits, one at a time;
 //! it does not yield between its holds (reported.rs).
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use super::super::error::{PhysAllocError, PhysAllocResult};
-use super::super::types::{AllocFlags, AllocatorState};
-use super::api::locked;
+use super::super::types::{AllocFlags, AllocatorState, Frame};
+use super::alloc::allocate_frame;
+use super::api::{locked, locked_counted};
 use super::free_run::FreeReport;
 use super::hold::Hold;
+use super::promised::Promise;
 
 /// Holds of a search between two yields.
 pub(crate) const YIELD_EVERY: u32 = 8;
@@ -42,6 +46,10 @@ struct Locked;
 impl Hold for Locked {
     fn hold<R>(&mut self, f: impl FnOnce(&mut AllocatorState) -> R) -> R {
         locked(f)
+    }
+
+    fn hold_counted<R>(&mut self, f: impl FnOnce(&mut AllocatorState, &mut usize) -> R) -> R {
+        locked_counted(f)
     }
 
     fn between(&mut self, hold: u32) {
@@ -76,4 +84,42 @@ pub fn phys_alloc_contiguous_keeping(
 /// run when its hold ends and only then frees it; or `Refused`.
 pub fn phys_free_contiguous_reported(phys_addr: u64, frame_count: usize) -> FreeReport {
     super::reported::free_reported(&mut Locked, phys_addr, frame_count)
+}
+
+/// Frames promised to one load (promised.rs), given back on drop. The
+/// loader reaches it through frame_alloc, which counts each frame taken.
+#[must_use = "the promise is given back as soon as it is dropped"]
+pub(crate) struct PhysPromise(Promise);
+
+impl PhysPromise {
+    /// `pages` frames promised with `keep` left beyond every promise.
+    pub(in crate::memory) fn new(pages: usize, keep: usize) -> Option<Self> {
+        Promise::make(&mut Locked, pages, keep).map(Self)
+    }
+
+    /// One frame of the promise; None once all are taken or none is free.
+    pub(in crate::memory) fn frame(&mut self) -> Option<Frame> {
+        let (frame, broken) = self.0.take(&mut Locked, |s| allocate_frame(s, AllocFlags::EMPTY));
+        if broken {
+            broken_count();
+        }
+        frame
+    }
+}
+
+impl Drop for PhysPromise {
+    fn drop(&mut self) {
+        if self.0.give_back(&mut Locked) {
+            broken_count();
+        }
+    }
+}
+
+/// A count that went below the takes of a promise: a bug in this file or
+/// its callers, reported once and kept at 0 rather than wrapped.
+fn broken_count() {
+    static SAID: AtomicBool = AtomicBool::new(false);
+    if !SAID.swap(true, Ordering::Relaxed) {
+        crate::sys::serial::println(b"[PHYS] promised frames below the takes of a promise");
+    }
 }

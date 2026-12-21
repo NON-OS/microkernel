@@ -65,3 +65,7 @@ mod image_pages_tests;
 #[cfg(test)]
 #[path = "../../../type_tests.rs"]
 mod type_tests;
+
+#[cfg(test)]
+#[path = "../../../promise_tests.rs"]
+mod promise_tests;

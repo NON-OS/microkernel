@@ -78,7 +78,7 @@ flowchart TB
 ## 3.3 What the loader and the CPU add
 
 - The ELF loader refuses a segment that is both writable and executable
-  ([`src/elf/loader/core/load_segment/run.rs:30`](../src/elf/loader/core/load_segment/run.rs#L30 "load_segment")).
+  ([`src/elf/loader/core/load_segment/run.rs:31`](../src/elf/loader/core/load_segment/run.rs#L31 "load_segment")).
   After relocation, it removes write from the `PT_GNU_RELRO` span, so a
   capsule cannot rewrite its own GOT
   ([`src/elf/loader/core/relro.rs:45`](../src/elf/loader/core/relro.rs#L45 "enforce_relro")).

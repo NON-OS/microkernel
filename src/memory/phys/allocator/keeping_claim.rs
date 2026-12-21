@@ -16,15 +16,16 @@
 
 //! The hold that claims a candidate run of the search (keeping.rs): the
 //! run checked again, still free and met by no hold of the quarantine, and
-//! the reserve checked again, before any bit of it is set. A run off the map
-//! is refused by `set_bit_range` with no bit changed.
+//! the reserve beyond every promise checked again, before any bit of it is
+//! set. A run off the map is refused by `set_bit_range` with no bit
+//! changed.
 
 use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::error::PhysAllocError;
 use super::super::quarantine::held_top;
 use super::super::types::AllocatorState;
-use super::keeping::admits;
+use super::promise_rule::admits;
 
 pub(super) enum Claim {
     Taken(u64),
@@ -35,7 +36,13 @@ pub(super) enum Claim {
 }
 
 /// The candidate at `idx` checked again and claimed, in one hold.
-pub(super) fn claim(s: &mut AllocatorState, idx: usize, pages: usize, floor: usize) -> Claim {
+pub(super) fn claim(
+    s: &mut AllocatorState,
+    promised: usize,
+    idx: usize,
+    pages: usize,
+    floor: usize,
+) -> Claim {
     let start = s.frame_start;
     let Some(mut bits) = s.bits() else { return Claim::Refused(PhysAllocError::NotInitialized) };
     if let Some(top) = bitmap::top_used(&bits, idx, pages) {
@@ -47,7 +54,7 @@ pub(super) fn claim(s: &mut AllocatorState, idx: usize, pages: usize, floor: usi
         let off = byte.saturating_sub(addr) / PAGE_SIZE_U64;
         return Claim::Moved(idx.saturating_add(off as usize));
     }
-    if !admits(bits.free(), pages, floor) {
+    if !admits(bits.free(), promised, pages, floor) {
         return Claim::Refused(PhysAllocError::OutOfMemory);
     }
     if !bitmap::set_bit_range(&mut bits, idx, pages) {

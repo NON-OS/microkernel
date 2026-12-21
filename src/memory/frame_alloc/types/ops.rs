@@ -44,6 +44,12 @@ impl FrameAllocator {
         })
     }
 
+    /// A frame a promise took (manager/promise.rs), counted as `alloc`
+    /// counts one, so `dealloc` gives back a count it was given.
+    pub(in crate::memory) fn count_promised(&self) {
+        self.frames_allocated.fetch_add(1, Ordering::Relaxed);
+    }
+
     pub fn dealloc(&self, addr: PhysAddr) -> FrameResult<()> {
         if !self.initialized {
             return Err(FrameAllocError::NotInitialized);

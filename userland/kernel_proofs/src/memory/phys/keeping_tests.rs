@@ -42,18 +42,18 @@ fn the_sum_admits_exactly_what_leaves_the_floor_and_refuses_on_overflow() {
     for free in 0..=40usize {
         for pages in 0..=40 {
             for floor in 0..=40 {
-                assert_eq!(admits(free, pages, floor), pages + floor <= free);
+                assert_eq!(admits(free, 0, pages, floor), pages + floor <= free);
             }
         }
     }
     let max = usize::MAX;
-    assert!(admits(max, max, 0) && admits(max, 0, max));
-    assert!(!admits(max, max, 1) && !admits(max, 1, max) && !admits(max, max, max));
-    assert!(!admits(0, 0, 1));
+    assert!(admits(max, 0, max, 0) && admits(max, 0, 0, max));
+    assert!(!admits(max, 0, max, 1) && !admits(max, 0, 1, max) && !admits(max, 0, max, max));
+    assert!(!admits(0, 0, 0, 1));
     for (pages, free) in [(0, 0), (1, 4_096), (1, 4_097), (65_536, 69_632), (65_537, 1 << 40)] {
         let loader = image_pages::image_admitted(pages, free);
         let within = pages <= image_pages::IMAGE_PAGES_MAX;
-        assert_eq!(loader, within && admits(free as usize, pages as usize, RESERVE));
+        assert_eq!(loader, within && admits(free as usize, 0, pages as usize, RESERVE));
     }
 }
 

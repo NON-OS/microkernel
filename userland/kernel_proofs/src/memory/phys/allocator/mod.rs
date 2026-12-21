@@ -27,12 +27,18 @@ mod hold;
 mod keeping;
 #[path = "../../../../../../src/memory/phys/allocator/keeping_claim.rs"]
 mod keeping_claim;
+#[path = "../../../../../../src/memory/phys/allocator/promise_rule.rs"]
+mod promise_rule;
+#[path = "../../../../../../src/memory/phys/allocator/promised.rs"]
+mod promised;
 #[path = "../../../../../../src/memory/phys/allocator/reported.rs"]
 mod reported;
 mod zeroing;
 
 pub(super) use free_run::{free_run, FreeReport};
 pub(super) use hold::Hold;
-pub(super) use keeping::{admits, claim_keeping, RETRIES, RUN_MAX, SCAN_WORDS};
+pub(super) use keeping::{claim_keeping, RETRIES, RUN_MAX, SCAN_WORDS};
+pub(super) use promise_rule::admits;
+pub(super) use promised::Promise;
 pub(super) use reported::{free_reported, ZERO_UNIT};
 pub(super) use zeroing::take_zeroed;

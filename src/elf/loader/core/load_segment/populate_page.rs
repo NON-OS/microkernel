@@ -21,28 +21,30 @@
 use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;
 use crate::memory::asid_store::fill_frame;
-use crate::memory::frame_alloc;
+use crate::memory::frame_alloc::{self, FramePromise};
 use crate::memory::paging::manager::map_page_fresh_in_asid;
 use crate::memory::paging::types::PagePermissions;
 
 const PAGE: usize = 4096;
 
-/// Back `page_va` in `target_asid` with a fresh frame holding `src` at
-/// `dst_off` and zeros elsewhere. The frame is filled before it is mapped,
-/// through `fill_frame`, which refuses bytes that would leave it; the
-/// caller clamp to the page is no longer the only bound on the copy.
+/// Back `page_va` in `target_asid` with a fresh frame of the promise of
+/// the load, holding `src` at `dst_off` and zeros elsewhere. The frame is
+/// filled before it is mapped, through `fill_frame`, which refuses bytes
+/// that would leave it; the caller clamp to the page is no longer the only
+/// bound on the copy.
 pub(super) fn populate_page(
     target_asid: u32,
     page_va: VirtAddr,
     perms: PagePermissions,
     dst_off: usize,
     src: &[u8],
+    promise: &mut FramePromise,
 ) -> Result<(), ElfError> {
     if dst_off >= PAGE {
         return Err(ElfError::MemoryAllocationFailed);
     }
     let len = src.len().min(PAGE - dst_off);
-    let frame = frame_alloc::allocate_frame().ok_or(ElfError::MemoryAllocationFailed)?;
+    let frame = promise.frame().ok_or(ElfError::MemoryAllocationFailed)?;
     if fill_frame(frame, dst_off, &src[..len]).is_err()
         || map_page_fresh_in_asid(target_asid, page_va, frame, perms).is_err()
     {

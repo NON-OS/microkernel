@@ -67,7 +67,7 @@ reparented and unlabelled. Response: step 11 attests again, and
 
 **M3, minor: the 48 microsecond bound assumed a fair lock.** Holds:
 `ALLOCATOR` is a `spin::Mutex`
-([`api.rs:24`](../src/memory/phys/allocator/api.rs#L24 "ALLOCATOR")). A
+([`api.rs:26`](../src/memory/phys/allocator/api.rs#L26 "ALLOCATOR")). A
 searcher that takes the lock again after a stretch can win over a page
 fault waiting on another CPU, up to its window of eight stretches.
 Response: the bound is restated as 8 x 16 = 128 microseconds per

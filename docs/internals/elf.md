@@ -46,7 +46,7 @@ The whole load is one method; its order is the invariant ([`src/elf/loader/core/
         )?;
 ```
 
-`map_image` refuses PT_LOADs that share a page before mapping any: the mapper replaces a present leaf without freeing its frame, so a shared page used to orphan a frame on every spawn ([`src/elf/loader/core/map_image.rs:43`](../../src/elf/loader/core/map_image.rs#L43 "map_image")). Relocation is RELATIVE only, each place eight aligned bytes inside a writable segment ([`src/elf/loader/core/relocate.rs:54`](../../src/elf/loader/core/relocate.rs#L54 "apply_relative_relocations"), [`src/elf/loader/core/writable.rs:42`](../../src/elf/loader/core/writable.rs#L42 "covers")). The word is written into an address space that is not running, one page at a time ([`src/memory/asid_store/word.rs:28`](../../src/memory/asid_store/word.rs#L28 "store_word_in_asid")).
+`map_image` refuses PT_LOADs that share a page before mapping any: the mapper replaces a present leaf without freeing its frame, so a shared page used to orphan a frame on every spawn ([`src/elf/loader/core/map_image.rs:44`](../../src/elf/loader/core/map_image.rs#L44 "map_image")). Relocation is RELATIVE only, each place eight aligned bytes inside a writable segment ([`src/elf/loader/core/relocate.rs:54`](../../src/elf/loader/core/relocate.rs#L54 "apply_relative_relocations"), [`src/elf/loader/core/writable.rs:42`](../../src/elf/loader/core/writable.rs#L42 "covers")). The word is written into an address space that is not running, one page at a time ([`src/memory/asid_store/word.rs:28`](../../src/memory/asid_store/word.rs#L28 "store_word_in_asid")).
 
 ## Lock and failure
 

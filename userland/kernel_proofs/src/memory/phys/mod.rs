@@ -17,6 +17,8 @@
 /* Mirrors the kernel `crate::memory::phys` parent for the included span walk,
  * and for the tests, its allocator steps, bitmap, errors, quarantine and types. */
 #[cfg(test)]
+mod alloc_host;
+#[cfg(test)]
 mod alloc_support;
 #[cfg(test)]
 mod allocator;
@@ -33,11 +35,17 @@ mod keeping_hold_tests;
 #[cfg(test)]
 mod keeping_move_tests;
 #[cfg(test)]
+mod keeping_promised_tests;
+#[cfg(test)]
 mod keeping_tests;
 #[cfg(test)]
 mod phys_bitmap_scans_tests;
 #[cfg(test)]
 mod phys_word_scan_tests;
+#[cfg(test)]
+mod promise_glue_tests;
+#[cfg(test)]
+mod promised_tests;
 #[cfg(test)]
 mod quarantine;
 #[cfg(test)]

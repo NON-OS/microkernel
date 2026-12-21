@@ -25,13 +25,16 @@ fn data(va: u64, memsz: u64) -> ProgramHeader {
 
 fn load(va: u64, memsz: u64) -> Result<(), ElfError> {
     let bytes = program(0, &[], &[]);
-    load_segment(&bytes, &data(va, memsz), VirtAddr::new(0), ASID)
+    let mut promise = phys::FramePromise::new(16, 0).expect("frames");
+    load_segment(&bytes, &data(va, memsz), VirtAddr::new(0), ASID, &mut promise)
 }
 
 #[test]
 fn a_segment_with_a_page_in_either_window_is_refused_and_takes_nothing() {
     for &(lo, hi) in &WINDOWS {
-        for (va, memsz) in [(lo, 0x1000), (lo - 0x1000, 0x1001), (hi - 0x1000, 0x1000), (lo + 0x5000, 0x10)] {
+        for (va, memsz) in
+            [(lo, 0x1000), (lo - 0x1000, 0x1001), (hi - 0x1000, 0x1000), (lo + 0x5000, 0x10)]
+        {
             phys::boot(8);
             assert_eq!(load(va, memsz), Err(ElfError::InvalidAddress), "{va:#x}+{memsz:#x}");
             assert_eq!(phys::in_use(), 0, "{va:#x}: a frame was taken");

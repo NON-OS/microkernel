@@ -8065,6 +8065,7 @@
    "src/memory/paging/constants/permissions.rs",
    "src/memory/paging/constants/pte_flags.rs",
    "src/memory/paging/types/permissions",
+   "src/memory/phys/allocator/promise_rule.rs",
    "userland/elf_loader_proofs"
   ],
   "md": [],

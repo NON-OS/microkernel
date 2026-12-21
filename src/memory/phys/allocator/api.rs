@@ -16,19 +16,30 @@ use super::super::bitmap;
 use super::super::error::PhysAllocResult;
 use super::super::types::{AllocFlags, AllocatorState, Frame, ZoneStats};
 use super::{
-    allocate_contiguous, allocate_frame, deallocate_frame, deallocate_frame_zeroed, free_contiguous,
-    get_zone_stats, largest_free_run, managed_range, total_memory,
+    allocate_contiguous, allocate_frame, deallocate_frame, deallocate_frame_zeroed,
+    free_contiguous, get_zone_stats, largest_free_run, managed_range, total_memory,
 };
 use spin::Mutex;
 
-static ALLOCATOR: Mutex<AllocatorState> = Mutex::new(AllocatorState::new());
+// The state and the frames promised to loads and not yet taken
+// (promised.rs), under one lock.
+static ALLOCATOR: Mutex<(AllocatorState, usize)> = Mutex::new((AllocatorState::new(), 0));
 
 /// `f` on the state of the allocator under its lock, with interrupts off for as
 /// long as it is held: a handler on this cpu that allocated would spin on
 /// a lock its own cpu holds. Every taker goes through here; the lock is
 /// private to this file so none can go round it.
 pub(super) fn locked<R>(f: impl FnOnce(&mut AllocatorState) -> R) -> R {
-    crate::arch::run_without_interrupts(|| f(&mut ALLOCATOR.lock()))
+    locked_counted(|state, _| f(state))
+}
+
+/// `locked`, with the count of frames promised beside the state.
+pub(super) fn locked_counted<R>(f: impl FnOnce(&mut AllocatorState, &mut usize) -> R) -> R {
+    crate::arch::run_without_interrupts(|| {
+        let mut held = ALLOCATOR.lock();
+        let (state, promised) = &mut *held;
+        f(state, promised)
+    })
 }
 
 pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {

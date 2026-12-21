@@ -17,7 +17,9 @@
 //! A frame allocator state over a bitmap on the heap, a lock that is a plain
 //! borrow, and a seeded generator: what the allocator tests share.
 
-use super::{allocator::Hold, types::AllocatorState};
+use super::types::AllocatorState;
+
+pub(super) use super::alloc_host::Host;
 
 pub(super) const BASE: u64 = 0x10_0000;
 pub(super) const PAGE: u64 = 4096;
@@ -26,6 +28,8 @@ pub(super) const PAGE: u64 = 4096;
 pub(super) struct Map {
     _bytes: Vec<u8>,
     pub s: AllocatorState,
+    /// Frames promised beside the state, as the lock of the kernel holds it.
+    pub promised: usize,
 }
 
 impl Map {
@@ -40,7 +44,7 @@ impl Map {
         if let Some(mut b) = s.bits() {
             b.zero();
         }
-        Map { _bytes: bytes, s }
+        Map { _bytes: bytes, s, promised: 0 }
     }
 
     /// A map of `used.len()` frames, frame `i` in use when `used[i]`.
@@ -81,34 +85,6 @@ impl Map {
 
     pub fn addr(i: usize) -> u64 {
         BASE + i as u64 * PAGE
-    }
-}
-
-pub(super) type Meddle<'m> = Box<dyn FnMut(usize, &mut Map) + 'm>;
-/// The lock as a borrow of the map: `meddle` runs before every hold, as
-/// another CPU would between two holds, and each `between` is recorded.
-pub(super) struct Host<'m> {
-    pub m: &'m mut Map,
-    pub holds: usize,
-    pub betweens: Vec<u32>,
-    pub meddle: Meddle<'m>,
-}
-
-impl<'m> Host<'m> {
-    pub fn new(m: &'m mut Map) -> Self {
-        Host { m, holds: 0, betweens: Vec::new(), meddle: Box::new(|_, _| {}) }
-    }
-}
-
-impl Hold for Host<'_> {
-    fn hold<R>(&mut self, f: impl FnOnce(&mut AllocatorState) -> R) -> R {
-        self.holds += 1;
-        (self.meddle)(self.holds, self.m);
-        f(&mut self.m.s)
-    }
-
-    fn between(&mut self, stretch: u32) {
-        self.betweens.push(stretch);
     }
 }
 

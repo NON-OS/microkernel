@@ -54,7 +54,7 @@ Each crate is under `userland/`; the benchmark is a kernel file under `src/`.
 | 1 | `kernel_proofs/src/stage_books/own_tests.rs` | Kani: every interleaving of `finish`, `orphan` and `step_dying` over one entry zeroes and frees each run once and returns every count to 0 |
 | 1 | `capsule_spawn_proof/src/stage_kill.rs` | a test capsule holding SpawnBroker on a development image, two threads: A stages through `MkCapsuleLoad`, B ends the group while A yields; after the reap and the drain the `[STAGE] idle` line shows the free count of before and entries 0. 100 rounds on an SMP guest |
 | 1 | `capsule_attack/src/stage_kill.rs` | the later record: the same for an application staging 16 MiB through `MkCapsuleVerify` |
-| 2 | `kernel_proofs/src/stage_books/reserve_tests.rs` | Kani: no interleaving of keeping claims, promises, takes and frees drives `free` below `FRAME_RESERVE` |
+| 2 | `kernel_proofs/src/stage_books/reserve_tests.rs` | every sequence of claims, promises, takes, ordinary takes and frees over small counts, and a Kani proof of the rule (`reserve_kani.rs`): no claim and no promise is admitted unless `FRAME_RESERVE` stays free beyond every promise |
 | 2 | `capsule_spawn_proof/src/stage_reserve.rs` | with free brought to `FRAME_RESERVE` + 8 191 by anonymous memory of its own, three child groups stage 4 096 pages each: at most one admitted, the rest ENOMEM, and the `low_water` line never under `FRAME_RESERVE` |
 | 3 | `kernel_proofs/src/phys_word_scan_tests.rs` | the word scan finds the run the bit scan finds on every map of a generated set; the counter equals `count_free_bits` after every step |
 | 3 | kernel `sys/bench/suite/stage_masked.rs` | boot benchmark: each stretch of the table of the alloc page within its row on the 64 GiB guest |

@@ -21,6 +21,7 @@
 use crate::elf::errors::ElfError;
 use crate::elf::types::ProgramHeader;
 use crate::memory::addr::VirtAddr;
+use crate::memory::frame_alloc::FramePromise;
 
 use super::plan;
 use super::populate_page::populate_page;
@@ -32,6 +33,7 @@ pub(in crate::elf::loader::core) fn load_segment(
     header: &ProgramHeader,
     base_addr: VirtAddr,
     target_asid: u32,
+    promise: &mut FramePromise,
 ) -> Result<(), ElfError> {
     // A segment the capsule could both write and run would let it run what
     // it writes, past the attestation of the bytes it was loaded from. lld
@@ -58,7 +60,7 @@ pub(in crate::elf::loader::core) fn load_segment(
          */
         crate::smp::serve_shootdowns();
         let copy = source::page(file_bytes, &plan, page_index)?;
-        populate_page(target_asid, copy.page_va, perms, copy.dst_off, copy.src)?;
+        populate_page(target_asid, copy.page_va, perms, copy.dst_off, copy.src, promise)?;
     }
     Ok(())
 }

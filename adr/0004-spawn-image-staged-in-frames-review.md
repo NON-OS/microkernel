@@ -27,16 +27,16 @@ other three cannot zero the run.
 
 **F2, major: the reserve was a snapshot.** Holds. The loader reads its
 count under the allocator lock
-([`api.rs:62`](../src/memory/phys/allocator/api.rs#L62 "phys_total_free_frames"))
+([`api.rs:73`](../src/memory/phys/allocator/api.rs#L73 "phys_total_free_frames"))
 but lets the lock go before it takes a frame
-([`map_image.rs:65`](../src/elf/loader/core/map_image.rs#L65 "total_free_frames")),
+([`map_image.rs:66`](../src/elf/loader/core/map_image.rs#L66 "total_free_frames")),
 so it is a snapshot in substance, as the review says. Response: a claim
 with its reserve and a promise for the loader
 ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
 
 **F3, major: masked work grew with RAM.** Held: the free count and the
 run search read every bit under
-[`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked"); a counter
+[`api.rs:32`](../src/memory/phys/allocator/api.rs#L32 "locked"); a counter
 ([`view.rs:68`](../src/memory/phys/bitmap/view.rs#L68 "set")) and a word scan
 ([`word_scan.rs:68`](../src/memory/phys/bitmap/word_scan.rs#L68 "scan_high")) replace them.
 Response: a counter, a word scan in stretches, a table of microseconds and
