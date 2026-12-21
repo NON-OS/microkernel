@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which chip this is: its XID read from TxConfig, or from the 8125's
-//! extended register, looked up, and refused when unknown or unsupported.
+//! extended register, looked up, and refused when unknown or a 5G or 10G
+//! part this driver does not start.
 
 use super::extended::REG_TX_CONFIG_V2;
 use super::{lookup, lookup_extended, say, xid_of, Chip, ChipError, Lookup};
