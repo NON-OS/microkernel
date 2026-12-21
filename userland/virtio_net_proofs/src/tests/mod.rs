@@ -43,6 +43,7 @@ mod order_tests;
 mod rules_tests;
 mod rx_batch_tests;
 mod rx_bound_tests;
+mod rx_cap_tests;
 mod rx_copy_tests;
 mod rx_drop_tests;
 mod rx_edge_tests;
