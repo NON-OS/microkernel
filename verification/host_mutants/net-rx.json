@@ -1,0 +1,110 @@
+[
+ {
+  "name": "e1000-rx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_consume.rs",
+  "old": "|| len as usize > MAX_ETHERNET_FRAME",
+  "new": "|| len as usize > MAX_ETHERNET_FRAME + 64",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000e-rx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_consume.rs",
+  "old": "len as usize > MAX_ETHERNET_FRAME {",
+  "new": "len as usize > MAX_ETHERNET_FRAME + 64 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "igb-rx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_igb/src/queue/rx_wb.rs",
+  "old": "|| length as usize > MAX_ETHERNET_FRAME",
+  "new": "|| length as usize > MAX_ETHERNET_FRAME + 64",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igc-rx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_igc/src/queue/rx_wb.rs",
+  "old": "|| length as usize > MAX_ETHERNET_FRAME",
+  "new": "|| length as usize > MAX_ETHERNET_FRAME + 64",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "ixgbe-rx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_wb.rs",
+  "old": "|| length as usize > MAX_ETHERNET_FRAME",
+  "new": "|| length as usize > MAX_ETHERNET_FRAME + 64",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "e1000-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME > max_bytes",
+  "new": "body.len() + 4 > max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000e-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME > max_bytes",
+  "new": "body.len() + 4 > max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "igb-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_igb/src/queue/rx_batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME > max_bytes",
+  "new": "body.len() + 4 > max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igc-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_igc/src/queue/rx_batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME > max_bytes",
+  "new": "body.len() + 4 > max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "ixgbe-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME > max_bytes",
+  "new": "body.len() + 4 > max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "rtl8169-rx-batch-past-its-byte-bound",
+  "file": "userland/capsule_driver_rtl8169/src/rx/batch.rs",
+  "old": "body.len() + 4 + MAX_ETHERNET_FRAME <= max_bytes",
+  "new": "body.len() + 4 <= max_bytes",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "virtio-net-tx-frame-past-the-ethernet-bound",
+  "file": "userland/capsule_driver_virtio_net/src/queue/post_packet.rs",
+  "old": "frame.len() <= MAX_ETHERNET_FRAME",
+  "new": "frame.len() <= MAX_ETHERNET_FRAME + 64",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ }
+]
