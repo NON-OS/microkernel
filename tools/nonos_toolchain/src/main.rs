@@ -9,17 +9,19 @@
 //! nonos_toolchain show BUNDLE
 //! nonos_toolchain region OUT BUNDLE...
 //! nonos_toolchain records OUT BUNDLE...
+//! nonos_toolchain budget NAME
 //! ```
 //!
 //! `pack` and `show` print the record the kernel bakes, the entry count,
 //! the longest path and the size, one `key value` a line, for the build to
 //! keep. `region` writes the `NONOS-TOOLS` partition; `records` writes the
-//! records file the kernel is built with.
+//! records file the kernel is built with. `budget` prints the bytes a
+//! bundle may take.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use nonos_toolchain::{hex, pack, read, records, region, PackError, Packed, Part};
+use nonos_toolchain::{budget, hex, pack, read, records, region, PackError, Packed, Part};
 use nonos_toolchain_bundle::{Index, Record};
 
 fn main() -> ExitCode {
@@ -31,10 +33,8 @@ fn main() -> ExitCode {
         ["records", out, bundles @ ..] if !bundles.is_empty() => {
             from_bundles(out, bundles, records)
         }
-        _ => {
-            Err("usage: nonos_toolchain pack NAME TREE OUT BUDGET [--part BUNDLE]... | show BUNDLE"
-                .to_owned())
-        }
+        ["budget", name] => budget_of(name),
+        _ => Err("usage: nonos_toolchain pack|show|region|records|budget".to_owned()),
     };
     match run {
         Ok(()) => ExitCode::SUCCESS,
@@ -87,6 +87,12 @@ fn from_bundles(out: &str, paths: &[&str], build: Build) -> Result<(), String> {
         .collect::<Result<Vec<_>, _>>()?;
     let file = build(&bundles).map_err(|e| e.to_string())?;
     std::fs::write(out, &file).map_err(|e| format!("{out}: {e}"))
+}
+
+fn budget_of(name: &str) -> Result<(), String> {
+    let bytes = budget(name).ok_or_else(|| PackError::NoBudget(name.to_owned()).to_string())?;
+    println!("{bytes}");
+    Ok(())
 }
 
 fn print_record(p: &Packed) {

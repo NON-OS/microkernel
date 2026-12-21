@@ -26,6 +26,10 @@ pub enum PackError {
     Region(RegionError),
     /// A region longer than the host can hold in memory.
     TooLarge(u64),
+    /// A region past the ceiling: its size and the ceiling.
+    OverCeiling { size: u64, ceiling: u64 },
+    /// A toolchain name no image ships, so it has no budget.
+    NoBudget(String),
 }
 
 impl PackError {
@@ -69,6 +73,10 @@ impl fmt::Display for PackError {
             PackError::Meet(e) => write!(f, "pack: {e}"),
             PackError::Region(e) => write!(f, "pack: {e}"),
             PackError::TooLarge(n) => write!(f, "pack: region of {n} bytes"),
+            PackError::OverCeiling { size, ceiling } => {
+                write!(f, "pack: region of {size} bytes past the ceiling of {ceiling}")
+            }
+            PackError::NoBudget(name) => write!(f, "pack: {name}: no budget"),
         }
     }
 }

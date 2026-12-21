@@ -7,20 +7,34 @@
 
 use nonos_toolchain_bundle::{lay_out, records_file, Record};
 
+use crate::budget::CEILING;
 use crate::error::PackError;
 
 /// The partition holding `bundles`: the list, then each bundle on the
-/// boundary after it, sorted by name.
+/// boundary after it, sorted by name, no longer than the ceiling.
 ///
 /// # Errors
 ///
-/// `PackError::Bundle` for a file that is not a bundle, or
-/// `PackError::Region` for a set the list cannot hold.
+/// As `region_under`.
 pub fn region(bundles: &[Vec<u8>]) -> Result<Vec<u8>, PackError> {
+    region_under(bundles, CEILING)
+}
+
+/// The partition holding `bundles`, no longer than `ceiling`.
+///
+/// # Errors
+///
+/// `PackError::Bundle` for a file that is not a bundle,
+/// `PackError::Region` for a set the list cannot hold, or
+/// `PackError::OverCeiling` for a region past `ceiling`.
+pub fn region_under(bundles: &[Vec<u8>], ceiling: u64) -> Result<Vec<u8>, PackError> {
     let mut sorted = with_records(bundles)?;
     sorted.sort_by(|a, b| a.0.name.as_str().cmp(b.0.name.as_str()));
     let records: Vec<Record> = sorted.iter().map(|(r, _)| *r).collect();
     let (list, placed, len) = lay_out(&records)?;
+    if len > ceiling {
+        return Err(PackError::OverCeiling { size: len, ceiling });
+    }
     let mut out = list;
     for (p, (_, file)) in placed.iter().zip(&sorted) {
         out.resize(usize::try_from(p.start).map_err(|_| PackError::TooLarge(p.start))?, 0);
