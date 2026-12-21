@@ -28,6 +28,9 @@ use crate::player::{Clock, FrameDecoder, Source};
 use crate::ui::hover::Hover;
 use crate::ui::screen::Route;
 
+#[path = "state_open.rs"]
+mod open;
+
 pub const WINDOW_ID: u32 = 0x5649;
 pub const PATH: &str = "/video.avi";
 pub const HEADER_MAX: u32 = 2 * 1024 * 1024;
@@ -87,44 +90,5 @@ impl VideoApp {
 
     pub(crate) fn route(&self) -> Route {
         self.nav.current()
-    }
-
-    pub(super) fn ensure_open(&mut self) {
-        if self.opened {
-            return;
-        }
-        self.opened = true;
-        if let Err(e) = self.open() {
-            self.status = Some(e);
-            self.playing = false;
-        }
-    }
-
-    fn open(&mut self) -> Result<(), &'static str> {
-        let mut source = Source::open(mk_getpid(), self.path.as_bytes())?;
-        let head = source.read_header(HEADER_MAX)?;
-        // A film longer than the head keeps its index past it; read that
-        // apart rather than refuse the file (`nonos_avi::AviFile::parse_parts`).
-        let file = match AviFile::parse(&head) {
-            Ok(file) => file,
-            Err(_) => {
-                let idx1 = source.read_index(&head)?;
-                AviFile::parse_parts(&head, &idx1).map_err(|_| "not a playable avi")?
-            }
-        };
-        let upf = file.header.micro_sec_per_frame;
-        let start = self.start_frame(file.index.len() as u32, upf);
-        let pixels = (file.video.width as usize)
-            .checked_mul(file.video.height as usize)
-            .ok_or("frame dimensions overflow")?;
-        self.frame.try_reserve(pixels).map_err(|_| "frame too large")?;
-        self.frame.resize(pixels, 0xff00_0000);
-        // Opened where it was left in this window, if it was.
-        self.clock = Clock::new(mk_uptime_ms(), Clock::new(0, 0, upf).pts_ms(start), upf);
-        self.next = start;
-        self.force_decode = true;
-        self.source = Some(source);
-        self.file = Some(file);
-        Ok(())
     }
 }
