@@ -31,9 +31,8 @@ when a call, file operation or service the probe has no answer for was asked.
 
 The probe is not the kernel, and a run predicts a booted run and is not
 one. It checks no signature and reads no manifest. It starts its first
-program whatever its size, so `go version` runs here from a `go.elf` no
-kernel starts on amd64; the report notes it. It starts a child in one
-step, so it never refuses a spawn for the bytes in flight. Its store
+program whatever its size, and notes one over the kernel bound. It starts
+a child in one step, so it never refuses a spawn for the bytes in flight. Its store
 counts a file by its length where the service counts what it allocated.
 
 ## Known gaps
@@ -43,8 +42,8 @@ counts a file by its length where the service counts what it allocated.
   profile holds no samples, and `os/signal` delivers nothing; its tests are
   built for `unix` alone, and none run on nonos. Both need signal delivery
   in the kernel.
-- `go build` on a booted NONOS: `compile.elf` (and `go.elf` on amd64) is
-  over the 16 MiB an image may be to be started, and no seal puts the tools
+- `go build` on a booted NONOS: `compile.elf` is over the 16 MiB an image
+  may be to be started, and no seal puts the tools
   in a store with the three signed files each needs. No development image
   carries them, so there is no booted run and no steps file for one.
 - A program `go build` wrote cannot be started from Go: the port has no

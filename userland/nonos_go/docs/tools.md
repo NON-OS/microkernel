@@ -32,8 +32,8 @@ does not read the instructions of an amd64 image.
 
 | Image | nonos/amd64, bytes | nonos/arm64, bytes |
 |---|---|---|
-| `go.elf` | 17 465 636 | 16 056 612 |
-| `compile.elf` | 26 546 468 | 24 903 972 |
+| `go.elf` | 13 197 604 | 12 124 452 |
+| `compile.elf` | 26 550 564 | 24 903 972 |
 | `asm.elf` | 5 759 268 | 5 570 852 |
 | `link.elf` | 6 246 692 | 5 898 532 |
 
@@ -43,14 +43,16 @@ bytes, `link.elf` 7 549 220 and 7 012 644. What is left of the amd64
 compiler is mostly its own code and the tables the Go runtime reads: 11.9
 MB of text, 7.7 MB of function tables and 2.8 MB of relative relocations,
 24 bytes each, where before the patch they were 13.8, 8.8 and 3.0 MB. With the standard library sources the
-layout is 102 MiB for amd64 and 98 MiB for arm64. On arm64 each image holds 7 SVC words, the 7 the two
+layout is 98 MiB for amd64 and 95 MiB for arm64. On arm64 each image holds 7 SVC words, the 7 the two
 files of the port hold.
 
 `MkProcSpawn` takes no image over 16 MiB
 ([`bounds.rs:27`](../../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")).
 `compile.elf` is over it on both machines, by 9.3 MiB on amd64 with two
-back ends left, and `go.elf` on amd64, with no symbol table and no DWARF
-left to drop. No kernel at this commit starts the
+back ends left and no symbol table and no DWARF left to drop. `go.elf` is
+under it: `build-tools.sh` builds the go tool with `cmd_go_bootstrap`,
+without module download over HTTP, the checksum database and telemetry,
+which the go-test runner turns off. No kernel at this commit starts the
 Go compiler, so `go build` has not run on a booted NONOS;
 [the proposal](../../../docs/proposals/go-build-on-a-booted-image.md) lists
 what a booted run needs.

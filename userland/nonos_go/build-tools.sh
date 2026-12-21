@@ -53,11 +53,15 @@ for arch in amd64 arm64; do
 		export GOARCH=$arch
 		# -trimpath: the image names no directory of the build machine, and
 		# the go tool finds its tree by GOROOT. -s -w: no symbol table and no
-		# DWARF, which the kernel spawn bound has no room for.
+		# DWARF, which the kernel spawn bound has no room for. cmd_go_bootstrap:
+		# no module download over HTTP, checksum database or telemetry, which
+		# the go-test runner turns off (GOPROXY, GOSUMDB and GOTELEMETRY off),
+		# and without which go.elf for amd64 fits that bound.
 		# shellcheck disable=SC2086
-		"$GO" build ${NONOS_GO_JOBS:+-p "$NONOS_GO_JOBS"} -trimpath -ldflags='-s -w' -o "$stage/bin/" $CMDS
+		"$GO" build ${NONOS_GO_JOBS:+-p "$NONOS_GO_JOBS"} -trimpath -tags cmd_go_bootstrap -ldflags='-s -w' \
+			-o "$stage/bin/" $CMDS
 		# shellcheck disable=SC2086
-		"$GO" list -deps -f '{{$d := .Dir}}{{range .SFiles}}{{$d}}/{{.}}{{"\n"}}{{end}}' $CMDS |
+		"$GO" list -tags cmd_go_bootstrap -deps -f '{{$d := .Dir}}{{range .SFiles}}{{$d}}/{{.}}{{"\n"}}{{end}}' $CMDS |
 			grep . | sort -u > "$stage/assembly"
 	)
 	mv "$stage/bin/go" "$root/bin/go.elf"

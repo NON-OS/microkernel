@@ -15,16 +15,16 @@ every call answered, and it finds the four things below, each of which stops a b
 
 | Image | nonos/amd64, bytes | nonos/arm64, bytes |
 |---|---|---|
-| `go.elf` | 17 428 772 | 15 991 076 |
-| `compile.elf` | 26 534 180 | 24 903 972 |
+| `go.elf` | 13 197 604 | 12 124 452 |
+| `compile.elf` | 26 550 564 | 24 903 972 |
 | `asm.elf` | 5 759 268 | 5 570 852 |
-| `link.elf` | 6 234 404 | 5 898 532 |
+| `link.elf` | 6 246 692 | 5 898 532 |
 
 ## 1. The compiler is over the spawn bound
 
 The kernel copies the image of a child from the caller and takes at most 16 MiB
 ([`bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")). `compile.elf`
-is over it on both machines and `go.elf` on amd64, built with no symbol table and no DWARF. The
+is over it on both machines, built with no symbol table and no DWARF; `go.elf` is under it. The
 bound is not free to move: all spawns in flight together may hold two calls at their bound
 ([`bounds.rs:78`](../../src/syscall/microkernel/capsule_load/bounds.rs#L78 "IN_FLIGHT_MAX")), a limit
 that keeps spawns side by side from taking the kernel heap to its floor, and the same file is
@@ -40,9 +40,9 @@ Three ways, none measured on a booted kernel:
   the back ends of every machine but amd64 and arm64. The compiler went from 29 815 076 to
   26 534 180 bytes on amd64 and from 27 984 164 to 24 903 972 on arm64, still 9.3 MiB and 7.8 MiB
   over. What is left is the compiler itself and the tables the Go runtime reads, so no further
-  cut of this kind brings it under 16 MiB. `go.elf` on amd64 is 4 percent over; started as a
-  tool of a development kernel, as [ADR 0006](../../adr/0006-clang-lld-image-bound-go.md)
-  proposes, it is not held to this bound.
+  cut of this kind brings it under 16 MiB. The go tool is built without module download over
+  HTTP, the checksum database and telemetry (`cmd_go_bootstrap`), all of which the go-test runner
+  turns off: that took `go.elf` on amd64 from 17 465 636 to 13 197 604 bytes.
 
 The bound stays a decision of the trust path:
 [ADR 0006, Go](../../adr/0006-clang-lld-image-bound-go.md) writes how the go tool would start the
