@@ -27,6 +27,8 @@ from the reference crates.
   block for one changed bit.
 - `sphinx_oracle_tests`: packets of one to five hops, peeled by
   `sphinx-packet` 0.6.0, the release Nym mixes run.
+- `ack_oracle_tests`: the acknowledgement sent with each fragment, peeled
+  home by `sphinx-packet` 0.6.0 to the fragment id it seals.
 - `surb_oracle_tests`: a reply block of one to five hops, read and answered
   through by `sphinx-packet` 0.6.0, the answer peeled home unchanged.
 - `gateway_binary_tests`: a binary gateway frame is opened only whole, flagged

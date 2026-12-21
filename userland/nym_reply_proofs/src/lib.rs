@@ -43,6 +43,13 @@ pub mod ws_frame;
 /// they are sent with: both pure, compiled in from net.nym as they ship.
 #[path = "../../capsule_net_nym/src/ack/ledger/mod.rs"]
 pub mod ack_ledger;
+/// The acknowledgement net.nym sends along with each fragment, as it ships.
+#[path = "../../capsule_net_nym/src/ack"]
+pub mod ack {
+    pub mod build;
+    pub mod plaintext;
+    pub mod types;
+}
 #[allow(clippy::duplicate_mod)]
 #[path = "../../capsule_net_nym/src/mixnet/exp_delay.rs"]
 pub mod exp_delay;
@@ -52,6 +59,8 @@ pub mod exp_delay;
 #[path = "../../capsule_socks5/src/nym/batch.rs"]
 pub mod socks5_batch;
 
+#[cfg(test)]
+mod ack_oracle_tests;
 #[cfg(test)]
 mod aes_vector_tests;
 #[cfg(test)]
