@@ -52,5 +52,15 @@ fn connection_parameters_inside_and_outside_the_ranges() {
         assert!(!r.acceptable(), "{r:?}");
     }
     assert!(ConnParams { latency: 48, timeout: 500, ..p }.acceptable());
+    // Each edge where only its own range refuses: the timeout covers the gaps.
+    let fast = ConnParams { interval_min: 6, interval_max: 6, latency: 0, timeout: 0x0c80 };
+    let edges = [
+        (ConnParams { interval_max: 0x0c80, ..fast }, ConnParams { interval_max: 0x0c81, ..fast }),
+        (ConnParams { latency: 499, ..fast }, ConnParams { latency: 500, ..fast }),
+        (ConnParams { timeout: 10, ..fast }, ConnParams { timeout: 9, ..fast }),
+    ];
+    for (taken, refused) in edges {
+        assert!(taken.acceptable() && !refused.acceptable(), "{taken:?} / {refused:?}");
+    }
     assert_eq!(ConnParams::parse(&[0; 7]), Err(WireError::Short));
 }
