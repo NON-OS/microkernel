@@ -1093,5 +1093,16 @@
    "--release"
   ],
   "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-rxd-frame-under-ten-bytes",
+  "file": "userland/capsule_driver_mt7921/src/mac/rxd.rs",
+  "old": "let len = b.len().checked_sub(start).filter(|&l| l >= 10)?;",
+  "new": "let len = b.len().checked_sub(start)?;",
+  "test": "rxd_fuzz_tests::a_frame_comes_out_only_past_its_groups_and_ending_at_the_buffer_end",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/mt7921_proofs"
  }
 ]

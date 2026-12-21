@@ -768,5 +768,49 @@
    "--release"
   ],
   "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-rx-frame-past-what-was-written",
+  "file": "userland/capsule_driver_rtl8852be/src/rx/frame.rs",
+  "old": "if d.pkt_size < MIN_FRAME || d.data + d.pkt_size > written {",
+  "new": "if d.pkt_size < MIN_FRAME {",
+  "test": "rx_fuzz_tests::a_frame_comes_out_only_whole_good_in_bounds_and_byte_for_byte",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-rx-report-half-word",
+  "file": "userland/capsule_driver_rtl8852be/src/rx/rpp.rs",
+  "old": "while at + 4 <= len {",
+  "new": "while at < len {",
+  "test": "rx_fuzz_tests::the_report_reader_counts_whole_words_inside_what_was_written",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-suit-past-its-sections",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "if at.checked_add(sigs)? != suit.len() {",
+  "new": "if at.checked_add(sigs)? > suit.len() {",
+  "test": "fw_header_tests::the_real_suit_parses_and_no_truncation_or_overrun_of_it_does",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-mdio-wait-ten-times-long",
+  "file": "userland/capsule_driver_rtl8852be/src/pcie/mdio.rs",
+  "old": "until_us(2000, || r.read16(R_AX_MDIO_CFG) & flag == 0)",
+  "new": "until_us(20000, || r.read16(R_AX_MDIO_CFG) & flag == 0)",
+  "test": "wait_tests::an_mdio_access_the_phy_never_finishes_times_out",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/rtl8852_proofs"
  }
 ]
