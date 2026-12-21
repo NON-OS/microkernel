@@ -1,4 +1,4 @@
-# Ufs
+# UFS in QEMU: the installer lists the disk, booted
 
 Screenshots of this run, 2026-10-26.
 
