@@ -96,19 +96,40 @@ def settle(master, session, limit):
             return screen
 
 
+class Tee:
+    """Another terminal shown the same walk: what vttest writes goes to it
+    too, and its replies, not those of vt-session, go back to vttest, so
+    vttest talks to that terminal alone. vt-session still reads the screen,
+    only to decide the next key of the walk."""
+
+    def __init__(self, to_term, from_term):
+        self.to_term, self.from_term = to_term, from_term
+
+
+# Set by a walk shown to another terminal (xterm_walk.py); None otherwise.
+TEE = None
+
+
 def _quiet(master, session, end):
     last = time.monotonic()
     while time.monotonic() < end and time.monotonic() - last < QUIET_S:
-        ready, _, _ = select.select([master], [], [], 0.05)
-        if ready:
+        fds = [master] + ([TEE.from_term] if TEE else [])
+        ready, _, _ = select.select(fds, [], [], 0.05)
+        if TEE and TEE.from_term in ready:
+            answer = os.read(TEE.from_term, 65536)
+            if answer:
+                os.write(master, answer)
+        if master in ready:
             try:
                 data = os.read(master, 65536)
             except OSError:
                 break
             if not data:
                 break
+            if TEE:
+                os.write(TEE.to_term, data)
             reply = session.feed(data)
-            if reply:
+            if reply and not TEE:
                 os.write(master, reply)
             last = time.monotonic()
     return session.screen()
