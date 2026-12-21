@@ -14,22 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel log API over `LOGGER`: `log` and `log_critical`, panic mode
-//! entry and logger access.
+//! The kernel log API over `LOGGER`: `log` and `log_critical`, and logger
+//! access.
 
-use super::state::{LogManager, LOGGER, PANIC_MODE};
+use super::state::{LogManager, LOGGER};
 use crate::log::types::Severity;
 use crate::sys::sync::IrqMutex;
-use core::sync::atomic::Ordering;
 
 pub fn log(sev: Severity, msg: &str) {
     if let Some(mgr) = LOGGER.lock().as_mut() {
         mgr.log(sev, msg);
     }
-}
-
-pub fn enter_panic_mode() {
-    PANIC_MODE.store(true, Ordering::SeqCst);
 }
 
 pub fn log_critical(msg: &str) {

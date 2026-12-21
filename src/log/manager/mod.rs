@@ -21,6 +21,6 @@ mod api;
 mod lifecycle;
 mod state;
 
-pub use api::{enter_panic_mode, log, log_critical, try_get_logger};
+pub use api::{log, log_critical, try_get_logger};
 pub use lifecycle::{init, wipe_ram_log};
-pub use state::{LogManager, LOGGER, PANIC_MODE};
+pub use state::{LogManager, LOGGER};

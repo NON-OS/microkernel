@@ -147,8 +147,6 @@ src/interrupts/safety/context.rs:90 in_interrupt_context
 src/interrupts/stats/query.rs:41 get_stats_tuple
 src/interrupts/timer/hooks.rs:27 set_tick_hook
 src/interrupts/timer/hooks.rs:33 clear_tick_hook
-src/log/manager/api.rs:32 enter_panic_mode
-src/log/manager/state.rs:89 enter_panic_mode
 src/memory/api.rs:23 read_process_memory
 src/memory/buddy_alloc/allocator/api/dealloc.rs:30 free_aligned
 src/memory/buddy_alloc/allocator/api/dealloc.rs:39 deallocate_aligned
