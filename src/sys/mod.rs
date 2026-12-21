@@ -35,7 +35,7 @@ pub mod serial;
 pub mod sync;
 pub mod timer;
 
-pub use clock::{format_time, format_time_full, get_time, init as clock_init, unix_ms, Time};
+pub use clock::{get_time, init as clock_init, unix_ms, Time};
 #[cfg(target_arch = "x86_64")]
 pub use idt::setup as idt_setup;
 pub use io::{inb, inl, inw, io_wait, outb, outl, outw};

@@ -80,7 +80,7 @@ There is no screen backend. `init` adds the serial backend only on the attack-su
 
 ## Limits
 
-- `sys::clock::unix_timestamp` is uptime plus a fixed 2024-01-01 epoch, not the wall clock; use `unix_ms` for a date ([`src/sys/clock/mod.rs:36-38`](../../src/sys/clock/mod.rs#L36-L38 "unix_timestamp")).
+- `sys::clock::unix_timestamp` is uptime plus a fixed 2024-01-01 epoch, not the wall clock; use `unix_ms` for a date ([`src/sys/clock/mod.rs:33-35`](../../src/sys/clock/mod.rs#L33-L35 "unix_timestamp")).
 - Without a reported rate, x86_64 time runs at the assumed 2.5 GHz and so at the wrong speed ([`src/time/now.rs:21-29`](../../src/time/now.rs#L21-L29 "ASSUMED_HZ")).
 - O-N5 (time synchronised without clear NTP, error under 1 second after an hour) is open ([OS rows](../release/0.9.4/os.md)).
 
