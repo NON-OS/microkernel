@@ -25,6 +25,7 @@ use super::area::{Frame, Shade};
 use super::cell::text;
 use super::cursor::draw_cursor;
 use super::deco::decorations;
+use super::doubled::draw_doubled;
 use super::fill::{background, shaded};
 use super::rows::Rows;
 
@@ -42,6 +43,9 @@ pub fn draw_vt(f: &Frame, fb: &mut PaintBuffer, rows: Rows, shade: Shade) {
 }
 
 fn draw_row(f: &Frame, fb: &mut PaintBuffer, line: &Line, abs: u64, y: u32, shade: Shade) {
+    if line.size.doubled() {
+        return draw_doubled(f, fb, line, abs, y, shade);
+    }
     let m = f.m;
     for col in 0..f.vt.cols() {
         let x = f.area.x + col as u32 * m.adv;

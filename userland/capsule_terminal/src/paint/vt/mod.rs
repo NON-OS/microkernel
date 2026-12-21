@@ -24,6 +24,7 @@ mod box_draw;
 pub(crate) mod cell;
 mod cursor;
 mod deco;
+mod doubled;
 mod fill;
 mod find_bar;
 mod rows;
