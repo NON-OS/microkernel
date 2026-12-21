@@ -43,6 +43,7 @@ mod load;
 #[cfg(target_os = "macos")]
 mod macos;
 pub mod parts;
+mod parts_read;
 #[cfg(test)]
 mod parts_tests;
 #[cfg(target_arch = "x86_64")]

@@ -17,7 +17,7 @@
 //! across two parts gives the bytes of each part where the engine places them
 //! and zeros between; a span past the last part is refused.
 
-use crate::parts::{fill, paths, Part};
+use crate::parts::{fill, fill_in, paths, Part};
 use std::path::{Path, PathBuf};
 use tide_engine::gguf::Gguf;
 use tide_engine::tide::{IoError, SpanBuf};
@@ -53,17 +53,26 @@ fn spans_cross_parts() {
         })
         .collect();
     let (from, to) = (65_000, starts[1] + 4000);
-    let mut buf = SpanBuf::new();
-    fill(&parts, from, to, &mut buf).unwrap();
-    let at = |o: u64| buf.data()[(o - buf.base) as usize];
-    for o in from..to {
-        let want = match o {
-            o if o < lens[0] => bytes[0][o as usize],
-            o if o < starts[1] => 0,
-            o => bytes[1][(o - starts[1]) as usize],
-        };
-        assert_eq!(at(o), want, "offset {o}");
+    // Whole spans, and pieces of one to three blocks read at once, into a
+    // buffer left full of other bytes, so a gap not zeroed shows.
+    for piece in [0, 4096, 8192, 12_288] {
+        let mut buf = SpanBuf::new();
+        buf.bytes = vec![0xaa; 1 << 20];
+        match piece {
+            0 => fill(&parts, from, to, &mut buf).unwrap(),
+            n => fill_in(&parts, from, to, &mut buf, n).unwrap(),
+        }
+        let at = |o: u64| buf.data()[(o - buf.base) as usize];
+        for o in from..to {
+            let want = match o {
+                o if o < lens[0] => bytes[0][o as usize],
+                o if o < starts[1] => 0,
+                o => bytes[1][(o - starts[1]) as usize],
+            };
+            assert_eq!(at(o), want, "offset {o}, pieces of {piece}");
+        }
     }
+    let mut buf = SpanBuf::new();
     assert_eq!(fill(&parts, starts[1], starts[1] + 5001, &mut buf).err(), Some(IoError::Range));
     std::fs::remove_dir_all(&dir).unwrap();
 }
