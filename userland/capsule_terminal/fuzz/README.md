@@ -1,8 +1,8 @@
 # capsule_terminal fuzz
 
-A cargo-fuzz target for what a web server sends the terminal's `pull` command, read by the
-pull module of [capsule_terminal](../README.md) mounted by path
-([`pull.rs`](fuzz_targets/pull_reply/pull.rs#L25 "scan.rs")). The request writer it mounts
+Cargo-fuzz targets for the readers in [capsule_terminal](../README.md) that take bytes from outside.
+`pull_reply` reads what a web server sends the `pull` command, through the pull module mounted by
+path ([`pull.rs`](fuzz_targets/pull_reply/pull.rs#L25 "scan.rs")). The request writer it mounts
 alongside calls the terminal's own `format_u64`, mounted the same way
 ([`term.rs`](fuzz_targets/pull_reply/term.rs#L19 "format_u64.rs")).
 
@@ -11,6 +11,7 @@ alongside calls the terminal's own `format_u64`, mounted the same way
 | Target | Property checked | CI list |
 |---|---|---|
 | [`pull_reply`](fuzz_targets/pull_reply.rs#L58 "fuzz_target!(") | Nothing panics; a response head ends at its first blank line, a framed body lies inside the reply and is the length the head names, and a directory listing gives only names that stay inside the folder they are pulled to. | nightly ([list](../../../fuzz/targets.json)) |
+| [`url_ping`](fuzz_targets/url_ping.rs#L66 "fuzz_target!(") | Nothing panics; a URL the `http` command takes keeps a host with no slash or colon, a path that starts with a slash and a port that is not 0, and is sent over TLS unless it starts with `http://`; an echo request reads back as what was built, with a checksum that holds. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -28,6 +29,15 @@ The first input byte picks what the rest is:
   gives is quoted in the listing, and, with one trailing slash taken off, is not empty, `.`,
   `..` or a query, and holds no slash or backslash
   ([`pull_reply.rs:49`](fuzz_targets/pull_reply.rs#L49 "assert!(!core.contains")).
+
+`url_ping` mounts the `http` command's
+[`parse_url`](../src/command/builtin/nox/http/url.rs#L32 "pub fn parse_url") and the `ping`
+command's [`build_echo`](../src/command/builtin/ping/icmp.rs#L21 "pub fn build_echo") and
+[`parse_reply`](../src/command/builtin/ping/icmp.rs#L38 "pub fn parse_reply"). A URL with no
+`http://` in front goes over TLS whatever port it names
+([`url_ping.rs:37`](fuzz_targets/url_ping.rs#L37 "assert_eq!(u.secure")), and every echo request
+sums, checksum included, to all ones
+([`url_ping.rs:63`](fuzz_targets/url_ping.rs#L63 "assert_eq!(sum(")).
 
 ## Limits
 
