@@ -120,6 +120,6 @@ pub(crate) fn spawn_tool_child(
 fn deny(e: i64, caller: u32, caps: u64) {
     if e == EPERM {
         let line = alloc::format!("[CAP-DENY] tool spawn: pid={caller} caps={caps:#x} refused");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
     }
 }

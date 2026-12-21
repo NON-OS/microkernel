@@ -6,9 +6,10 @@ with the answer of the kernel. It is test only.
 
 It runs in development images only. The `selftest` profile (`tools/nix/config.nix`) turns on
 the kernel feature `nonos-capsule-attack`, which embeds it (`src/userspace/capsule_attack`) and
-spawns it last, after every service it attacks owns its name. The same feature echoes the
-the warnings of kernel to the serial line as `[KLOG WARN] ...`, so the report can set each refusal
-beside the `[CAP-DENY]` line of the kernel. The kernel refuses to compile it beside
+spawns it last, after every service it attacks owns its name. The kernel writes each `[CAP-DENY]`
+line to the serial line on every image, cleaned and budgeted per tag (`src/sys/serial/cap_deny.rs`),
+and the same feature echoes its other warnings as `[KLOG WARN] ...`, so the report can set each
+refusal beside the line of the kernel. The kernel refuses to compile it beside
 `nonos-release`, the flake refuses it beside any loader but `dev-qemu`, and `CAPSULE_DEV_ONLY`
 keeps it out of every make the signing of the lane and every release seal.
 

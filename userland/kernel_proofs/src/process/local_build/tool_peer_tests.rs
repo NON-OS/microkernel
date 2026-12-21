@@ -78,6 +78,6 @@ fn the_gate_asks_decide_first_and_nothing_else() {
     assert_eq!(peers.matches("ipc_peers").count(), 1, "a second test of the signed list");
     assert_eq!(peers.matches("listless_admitted").count(), 1, "a second listless test");
     assert!(
-        peers.contains("Peers::Tool => {\n            crate::log::warn!(\"[CAP-DENY] tool peers")
+        peers.contains("Peers::Tool => {\n            let line =\n                alloc::format!(\"[CAP-DENY] tool peers")
     );
 }

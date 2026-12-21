@@ -37,6 +37,6 @@ pub fn check(form: Form, pid: Option<u32>) -> Result<(), Deny> {
     admits(form, rooted, tool, started_by, caps).inspect_err(|_| {
         let pid = pid.unwrap_or(0);
         let line = alloc::format!("[CAP-DENY] start: pid={pid} form={}", form.name());
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
     })
 }

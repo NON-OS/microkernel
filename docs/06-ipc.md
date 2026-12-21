@@ -89,7 +89,7 @@ card and security key from no capsule ([`held_table.rs:30`](../src/services/regi
 Storage controller drivers such as `driver.nvme0` are on no held list.
 The kernel peer list holds `shield_prover` to `shield.core` alone ([`peers.rs:27`](../src/services/registry/peers.rs#L27 "PEERS")),
 and a capsule whose manifest carries a signed peer list is held to it
-([`peers_signed.rs:66`](../src/services/registry/peers_signed.rs#L66 "admits_send")).
+([`src/services/registry/peers_signed.rs:67`](../src/services/registry/peers_signed.rs#L67 "admits_send")).
 
 A process receives only from its own `proc.<pid>` or an endpoint it owns,
 and every owned service endpoint is read from `proc.<pid>`. An unknown

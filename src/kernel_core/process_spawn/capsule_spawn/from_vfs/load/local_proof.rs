@@ -46,7 +46,7 @@ const NO_TAG: &str = "the start tag does not verify for this program and caps";
 
 fn denied(why: &str) -> LoadError {
     let line = alloc::format!("[CAP-DENY] local spawn: {why}");
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     LoadError::NotLocalBuild
 }
 
@@ -63,7 +63,7 @@ pub(super) fn developer() -> Result<([u8; 32], Authority), LoadError> {
 
 pub(super) fn refused(caller: u32, why: Refusal) -> LoadError {
     let line = alloc::format!("[CAP-DENY] local spawn: parent pid={caller} refused: {why:?}");
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     match why {
         Refusal::NotLocalBuild => LoadError::NotLocalBuild,
         Refusal::BeyondCeiling => LoadError::BeyondCeiling,
@@ -75,7 +75,7 @@ pub(super) fn refused(caller: u32, why: Refusal) -> LoadError {
 /// local form names its own; the errno is the one the step always answered.
 #[cfg(feature = "nonos-dev-attest")]
 pub(super) fn tool_refused(why: Why, caller: u32, caps: u64) -> i64 {
-    crate::sys::serial::println(why.line(caller, caps).as_bytes());
+    crate::sys::serial::cap_deny(&why.line(caller, caps));
     why.errno()
 }
 

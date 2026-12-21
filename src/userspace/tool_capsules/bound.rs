@@ -36,6 +36,6 @@ pub(super) fn check(manifest: &[u8], requested: u64, name: &[u8]) -> Result<(), 
     let name = core::str::from_utf8(name).unwrap_or("?");
     let line =
         alloc::format!("[CAP-DENY] tool: caller pid={caller} tool={name} missing caps {gap:#x}");
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     Err(ERRNO_PERM)
 }

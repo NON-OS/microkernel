@@ -17,6 +17,8 @@
 //! The serial console: port setup, column tracking, whole-line writes,
 //! fatal output, the kept tail and the print helpers.
 
+mod cap_deny;
+mod cap_deny_line;
 pub mod column;
 pub mod core;
 pub mod fatal;
@@ -28,6 +30,7 @@ pub mod print;
 pub mod tail;
 mod who;
 
+pub use cap_deny::cap_deny;
 pub use core::init;
 pub use line::Line;
 pub use print::{line, line_unkept, passthrough, print, println};

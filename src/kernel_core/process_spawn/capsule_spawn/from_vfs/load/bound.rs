@@ -63,7 +63,7 @@ pub(crate) fn check(
     let caller = crate::process::current_pid().ok_or(LoadError::BeyondParent)?;
     let broker = crate::process::caps::has(caller, Capability::SpawnBroker.bit());
     if broker && on_behalf_of.is_none_or(|p| p.pid() == caller) {
-        crate::sys::serial::println(b"[CAP-DENY] load: a broker named no attested parent");
+        crate::sys::serial::cap_deny("[CAP-DENY] load: a broker named no attested parent");
         return Err(LoadError::BeyondParent);
     }
     let parent = on_behalf_of.map(AttestedParent::pid).unwrap_or(caller);
@@ -76,6 +76,6 @@ pub(crate) fn check(
         "[CAP-DENY] load: caller pid={caller} parent pid={parent} child={name} \
          missing caps {gap:#x}"
     );
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     Err(LoadError::BeyondParent)
 }

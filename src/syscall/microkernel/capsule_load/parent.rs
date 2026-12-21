@@ -51,7 +51,7 @@ pub(super) fn after_copies(
     let (was, now) = (before.map(AttestedParent::pid), parent.map(AttestedParent::pid));
     if was != now {
         let line = alloc::format!("[CAP-DENY] load: the parent was pid {was:?}, now {now:?}");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
         return Err(ERRNO_PERM);
     }
     admit(parent)?;

@@ -49,6 +49,10 @@ pub mod sys {
             let t = String::from_utf8_lossy(b);
             super::super::super::SERIAL.with(|s| s.borrow_mut().push_str(&format!("{t}\n")));
         }
+        /// The kernel's refusal line, cleaned and budgeted there; one line here.
+        pub fn cap_deny(line: &str) {
+            println(line.as_bytes());
+        }
     }
 }
 

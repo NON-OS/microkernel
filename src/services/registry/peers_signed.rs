@@ -53,12 +53,13 @@ pub(crate) fn admits_lookup(target: &str) -> bool {
     }
     let pid = crate::process::current_pid().unwrap_or(0);
     let who = named(pid);
-    crate::log::warn!(
+    let line = alloc::format!(
         "[CAP-DENY] pid={} ({}) lookup {}: not on its signed peer list",
         pid,
         who,
         target
     );
+    crate::sys::serial::cap_deny(&line);
     false
 }
 
@@ -69,12 +70,13 @@ pub(crate) fn admits_send(target: &str) -> bool {
     }
     let pid = crate::process::current_pid().unwrap_or(0);
     let who = named(pid);
-    crate::log::warn!(
+    let line = alloc::format!(
         "[CAP-DENY] pid={} ({}) ipc to {}: not on its signed peer list",
         pid,
         who,
         target
     );
+    crate::sys::serial::cap_deny(&line);
     false
 }
 
@@ -90,12 +92,13 @@ pub(crate) fn admits_pid(dest: u32) -> bool {
         return true;
     }
     let pid = crate::process::current_pid().unwrap_or(0);
-    crate::log::warn!(
+    let line = alloc::format!(
         "[CAP-DENY] pid={} ({}) ipc to pid {} ({}): serves nothing on its signed peer list",
         pid,
         named(pid),
         dest,
         named(dest)
     );
+    crate::sys::serial::cap_deny(&line);
     false
 }

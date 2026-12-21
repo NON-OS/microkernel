@@ -41,6 +41,6 @@ pub(crate) fn within_manifest(
     let line = alloc::format!(
         "[CAP-DENY] load: caller pid={caller} child={name} asked beyond its manifest {extra:#x}"
     );
-    crate::sys::serial::println(line.as_bytes());
+    crate::sys::serial::cap_deny(&line);
     Err(LoadError::BeyondParent)
 }

@@ -115,7 +115,7 @@ pub(super) fn start(_: &ProcSpawnRequest, _: NamedForm) -> Result<i64, i64> {
 fn refusal(r: Refusal, pid: u32) -> i64 {
     if r == Refusal::Perm {
         let line = alloc::format!("[CAP-DENY] proc spawn: pid={pid} named form refused");
-        crate::sys::serial::println(line.as_bytes());
+        crate::sys::serial::cap_deny(&line);
     }
     r as i64
 }
