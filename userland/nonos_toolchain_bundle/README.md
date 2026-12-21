@@ -52,6 +52,12 @@ over the bundle before it
 ([`region.rs:50`](src/region.rs#L50 "parse_list")). `lay_out` builds the
 list and reads it back through the same parser.
 
+`meet` holds a bundle and its parts to one tree before they are served
+together: every part the bundle names given once, by its name and the root
+the reader holds for it; no part naming a part; and no path of one tree a
+path of another unless both are directories. A part entry is no path of
+the tree ([`meet.rs:29`](src/meet.rs#L29 "meet")).
+
 `write` sorts the items, lays the payloads out, appends the chunk hashes
 and reads the result back through `Record::of`, so it cannot make a bundle
 a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
@@ -63,5 +69,6 @@ a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
   (`tests/round_trip.rs`, `tests/refusals.rs`, `tests/payload_refusals.rs`,
   `tests/parts.rs`, `tests/record.rs`); the records file and the region
   list, each refusal of a hostile list among them (`tests/records.rs`,
-  `tests/region.rs`).
+  `tests/region.rs`); a bundle and its parts merged or refused
+  (`tests/meet.rs`).
 - [`fuzz`](fuzz/README.md): any bytes, as a bundle file.
