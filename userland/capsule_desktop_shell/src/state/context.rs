@@ -83,4 +83,6 @@ pub struct Context {
     /// The colours the shell paints with, worked out from the theme at the
     /// start of every paint (render/chrome/frame.rs paint_chrome_in).
     pub palette: crate::render::palette::ShellPalette,
+    /// The logo scaled to the sizes it is drawn at (`ctx/logo_kept.rs`).
+    pub logo: core::cell::RefCell<crate::state::ctx::logo_kept::LogoKept>,
 }
