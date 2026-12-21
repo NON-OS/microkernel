@@ -23,6 +23,8 @@ mod bounds_tests;
 #[path = "../../../../src/capabilities/core/mod.rs"]
 pub mod core_rule;
 #[cfg(test)]
+mod deadline_tests;
+#[cfg(test)]
 mod index_inv;
 #[cfg(test)]
 mod invariants;
