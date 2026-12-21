@@ -39,3 +39,16 @@ fn section_sizes_are_consistent_with_the_image() {
 fn a_truncated_image_has_no_header() {
     assert!(parse(&FW[..FW_HDR_LEN - 1]).is_none(), "a short image is rejected");
 }
+
+#[test]
+fn only_an_8821c_image_with_an_h2c_format_is_taken() {
+    let image = |sig: u16, h2c: u16| {
+        let mut h = FW[..FW_HDR_LEN].to_vec();
+        h[0..2].copy_from_slice(&sig.to_le_bytes());
+        h[0x1C..0x1E].copy_from_slice(&h2c.to_le_bytes());
+        parse(&h).unwrap().is_for_8821c()
+    };
+    assert!(image(0x8821, 12));
+    assert!(!image(0x8822, 12), "another chip's firmware");
+    assert!(!image(0x8821, 0), "no H2C format");
+}

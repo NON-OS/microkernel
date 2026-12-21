@@ -8,7 +8,7 @@ driver.rtl8821ce0 -> nonos_wifi_core -> net.core -> net.ip -> apps
 
 ## Release evidence
 
-- `rtl8821ce_proofs`: 268 tests, host only, all passing. The crate
+- `rtl8821ce_proofs`: 273 tests, host only, all passing. The crate
   includes `firmware/rtw8821c_fw.bin` with `include_bytes!`; without that
   file the crate does not compile.
 - `nonos_wifi_core_proofs`: 415 tests, host only, including SAE and CCMP
