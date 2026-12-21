@@ -1,0 +1,101 @@
+[
+ {
+  "name": "acpi-write-levels-past",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "let fits = level < MAX_LEVELS &&",
+  "new": "let fits = level <= MAX_LEVELS &&",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-props-past",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "&& t.props.len() <= MAX &&",
+  "new": "&&",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-children-past",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "&& t.children.len() <= MAX;",
+  "new": ";",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-pkg-too-deep",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "Val::Pkg(e) if depth < MAX_DEPTH && e.len() <= MAX =>",
+  "new": "Val::Pkg(e) if depth <= MAX_DEPTH && e.len() <= MAX =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-pkg-too-long",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "if depth < MAX_DEPTH && e.len() <= MAX =>",
+  "new": "if depth < MAX_DEPTH =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-past-the-wire",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "    (out.len() <= MAX_WIRE).then_some(out)\n}",
+  "new": "    Some(out)\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-write-long-name",
+  "file": "userland/capsule_acpi/src/props/wire_write.rs",
+  "old": "out.push(u8::try_from(n.len()).ok()?);",
+  "new": "out.push(n.len() as u8);",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-say-faulted-as-ran",
+  "file": "userland/capsule_acpi/src/sleep/shutdown_say.rs",
+  "old": "Went::Faulted(at) => {\n            out(Part::Str(b\"(5) faulted at \"));",
+  "new": "Went::Faulted(at) => {\n            out(Part::Str(b\"(5) ran \"));",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-say-refusal-no-stands",
+  "file": "userland/capsule_acpi/src/sleep/shutdown_say.rs",
+  "old": "            out(Part::Dec(e));\n            out(Part::Str(STANDS));\n",
+  "new": "            out(Part::Dec(e));\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-say-unusable-no-stands",
+  "file": "userland/capsule_acpi/src/sleep/shutdown_say.rs",
+  "old": "        out(Part::Str(b\"\\\\_S5 unusable at shutdown\"));\n        return out(Part::Str(STANDS));",
+  "new": "        return out(Part::Str(b\"\\\\_S5 unusable at shutdown\"));",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-say-types-swapped",
+  "file": "userland/capsule_acpi/src/sleep/shutdown_say.rs",
+  "old": "    out(Part::Dec(u64::from(a)));\n    out(Part::Str(b\"/\"));\n    out(Part::Dec(u64::from(b)));",
+  "new": "    out(Part::Dec(u64::from(b)));\n    out(Part::Str(b\"/\"));\n    out(Part::Dec(u64::from(a)));",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
