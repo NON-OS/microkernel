@@ -8,7 +8,7 @@ cargo-fuzz target for the readers and writers of external drives in
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`volumes`](fuzz_targets/volumes.rs#L42 "fuzz_target") | A test image with any bytes changed is read through its partition table and each partition, and mounted as each file system; its tree is walked and its files read, never a panic and never a read past its buffer. A run with the top bit of its first byte set also writes a file and makes and removes a directory ([`rounds.rs:93`](fuzz_targets/rounds.rs#L93 "write_all")); on an image left unchanged, the file must read back as written. | nightly ([list](../../../fuzz/targets.json#L786 "userland/nonos_foreign_fs")) |
+| [`volumes`](fuzz_targets/volumes.rs#L42 "fuzz_target") | A test image with any bytes changed is read through its partition table and each partition, and mounted as each file system; its tree is walked and its files read, never a panic and never a read past its buffer. A run with the top bit of its first byte set also writes a file and makes and removes a directory ([`rounds.rs:93`](fuzz_targets/rounds.rs#L93 "write_all")); on an image left unchanged, the file must read back as written. | nightly ([list](../../../fuzz/targets.json)) |
 
 The low seven bits of the first input byte pick one of nine images, the
 same ones the host tests read; each five bytes after it set one byte of
