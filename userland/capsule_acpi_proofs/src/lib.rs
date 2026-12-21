@@ -52,6 +52,8 @@ mod off_tests;
 #[cfg(test)]
 mod pass_tests;
 #[cfg(test)]
+mod policy_group_tests;
+#[cfg(test)]
 mod policy_table_tests;
 #[cfg(test)]
 mod policy_tests;
