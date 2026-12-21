@@ -27,6 +27,7 @@
 
 extern crate alloc;
 
+mod ask;
 mod build;
 mod check;
 pub mod grant;
@@ -46,6 +47,7 @@ mod template;
 mod tree;
 mod words;
 
+pub use ask::{ask, NotAsked};
 pub use build::{
     built_here, is_source, not_built_here, script, SOURCES_MAX, TARGET, TOOLCHAIN_BIN, WORK,
 };
