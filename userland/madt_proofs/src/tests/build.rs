@@ -79,3 +79,15 @@ pub(super) fn lapic_override(address: u64) -> Vec<u8> {
     f.extend_from_slice(&address.to_le_bytes());
     structure(5, &f)
 }
+
+pub(super) fn x2apic_nmi(uid: u32, flags: u16, lint: u8) -> Vec<u8> {
+    let mut f = Vec::from(flags.to_le_bytes());
+    f.extend_from_slice(&uid.to_le_bytes());
+    f.extend_from_slice(&[lint, 0, 0, 0]);
+    structure(10, &f)
+}
+
+/// A structure of `kind` that is `len` bytes, all of it past the header zero.
+pub(super) fn other(kind: u8, len: u8) -> Vec<u8> {
+    structure(kind, &alloc::vec![0; usize::from(len) - 2])
+}
