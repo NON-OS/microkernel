@@ -47,9 +47,10 @@ jobs:
     uses: ./.github/workflows/ci-evidence.yml
     secrets: inherit
 
-  # The static release checks (nonos-ci/run-static-checks.sh), as the flake
-  # check static-tree runs them: a release is not cut past a red one
-  # (NKA-2026-066).
+  # Every static check of the flake: static-tree runs
+  # nonos-ci/run-static-checks.sh, and the unreachable ratchet, the ABI, the
+  # sealed trust sets and the evidence manifest each have a check of their
+  # own. A release is not cut past a red one (NKA-2026-066).
   static:
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -61,7 +62,13 @@ jobs:
         with:
           cache: ${{ vars.NONOS_CACHIX }}
       - name: Static release checks
-        run: nix build -L .#checks.x86_64-linux.static-tree
+        run: >-
+          nix build -L
+          .#checks.x86_64-linux.static-tree
+          .#checks.x86_64-linux.static-hygiene
+          .#checks.x86_64-linux.static-abi
+          .#checks.x86_64-linux.static-release-trust
+          .#checks.x86_64-linux.static-evidence
 
   reproducible:
     uses: ./.github/workflows/ci-reproducible.yml
