@@ -112,3 +112,10 @@ path = "fuzz_targets/gpt_table.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "data_name"
+path = "fuzz_targets/data_name.rs"
+test = false
+doc = false
+bench = false
