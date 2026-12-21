@@ -4,7 +4,7 @@ This page covers the proofs of namespace acceptance, the hostile controller
 fuzz, the bring-up decisions on real hardware and the mapping of 512-byte
 sectors, and what the host cannot prove.
 
-## Namespace acceptance and the transfer ceiling (`geometry_tests.rs`)
+## Namespace acceptance and the transfer ceiling (`geometry_tests.rs`, `geometry_format_tests.rs`, `geometry_mdts_tests.rs`)
 
 Identify pages are built byte by byte and run through the real parsers and
 `NamespaceGeometry::check`. NN 0 (absent namespace), NSID 0 and NSZE 0 are
