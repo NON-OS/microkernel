@@ -34,6 +34,8 @@ ends with its holder; and Ctrl+Alt+Delete and Ctrl+Alt+Esc reach the shell
 alone even over a grab. Gamepads (`router_pad_tests`, `router_pad_hold_tests`):
 an unfocused subscriber sees no pad event, a release follows its press per
 pad, and under a prompt the pad is that of the holder.
+The report descriptor walk of hid_decode also has a cargo-fuzz target
+([fuzz](fuzz/README.md)).
 
 ## What it does not prove
 
