@@ -12,6 +12,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[package.metadata.nonos]
+test-lane = true
+
 [lib]
 crate-type = ["staticlib"]
 path = "src/lib.rs"
