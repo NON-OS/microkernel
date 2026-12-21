@@ -20,7 +20,8 @@
 
 use alloc::vec::Vec;
 
-use crate::browser::css::Clear;
+#[path = "float_clear.rs"]
+mod clear;
 
 struct FloatRect {
     left: i32,
@@ -102,27 +103,5 @@ impl FloatCtx {
     pub(super) fn record(&mut self, is_left: bool, x: i32, w: i32, top: i32, bottom: i32) {
         self.floor = self.floor.max(top);
         self.rects.push(FloatRect { left: x, right: x + w, bottom, is_left });
-    }
-
-    // The row a box with `clear` must start at to sit below the floats it clears.
-    pub(super) fn clear_row(&self, clear: Clear, y: i32) -> i32 {
-        let mut row = y;
-        for r in &self.rects {
-            let clears = match clear {
-                Clear::Both => true,
-                Clear::Left => r.is_left,
-                Clear::Right => !r.is_left,
-                Clear::None => false,
-            };
-            if clears {
-                row = row.max(r.bottom);
-            }
-        }
-        row
-    }
-
-    // The lowest bottom of any float, so the container grows to contain them.
-    pub(super) fn max_bottom(&self) -> i32 {
-        self.rects.iter().map(|r| r.bottom).max().unwrap_or(i32::MIN)
     }
 }
