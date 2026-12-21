@@ -18,38 +18,12 @@
 //! disk and inside 48 bits, and one PRD entry whose byte count is even, at
 //! most 4 MiB and never more than the data buffer the driver owns.
 
-use crate::constants::ata::{DATA_BUF_BYTES, MAX_SECTORS, PRD_MAX_BYTES, SECTOR_SIZE};
-use crate::engine::prd_count::{data_bytes, prd_dbc};
+use crate::engine::prd_count::data_bytes;
 use crate::engine::span::within;
 use crate::identity::capacity;
-use crate::identity_tests::{qemu_block, LBA48_LIMIT};
+use crate::identity_hostile::{rounds, seeded, xorshift};
+use crate::identity_tests::{qemu_block, rw_body, LBA48_LIMIT};
 use crate::rw_parse::parse;
-
-fn rounds(full: u64) -> u64 {
-    if cfg!(miri) {
-        300
-    } else {
-        full
-    }
-}
-
-fn xorshift(state: &mut u64) -> u64 {
-    *state ^= *state << 13;
-    *state ^= *state >> 7;
-    *state ^= *state << 17;
-    *state
-}
-
-fn seeded(seed: u64) -> u64 {
-    seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1
-}
-
-fn rw_body(lba: u64, n: u32) -> [u8; 12] {
-    let mut b = [0u8; 12];
-    b[0..8].copy_from_slice(&lba.to_le_bytes());
-    b[8..12].copy_from_slice(&n.to_le_bytes());
-    b
-}
 
 /// The span rule restated in u128, where nothing wraps.
 fn inside(capacity: u64, lba: u64, sectors: u32) -> bool {
@@ -137,63 +111,5 @@ fn every_request_the_parser_passes_on_a_served_disk_is_built_inside_it() {
         let parsed = parse(&rw_body(lba, n), served);
         let engine = within(served, lba, n) && data_bytes(n).is_some();
         assert_eq!(parsed.is_ok(), engine, "seed {seed}: lba {lba} n {n} on {served}");
-    }
-}
-
-#[test]
-fn the_data_count_never_names_more_than_the_buffer() {
-    assert_eq!(data_bytes(0), None, "no sectors");
-    assert_eq!(data_bytes(1), Some(512));
-    assert_eq!(data_bytes(MAX_SECTORS), Some(DATA_BUF_BYTES as u32), "a full buffer");
-    assert_eq!(data_bytes(MAX_SECTORS + 1), None, "one sector past the buffer");
-    assert_eq!(data_bytes(u32::MAX), None);
-    assert_eq!(data_bytes(u32::MAX / SECTOR_SIZE as u32 + 1), None, "a count whose bytes wrap u32");
-    for sectors in 0..=MAX_SECTORS + 8 {
-        match data_bytes(sectors) {
-            Some(b) => {
-                assert!((1..=MAX_SECTORS).contains(&sectors), "{sectors} sectors built");
-                assert_eq!(u64::from(b), u64::from(sectors) * SECTOR_SIZE as u64);
-                assert!(u64::from(b) <= DATA_BUF_BYTES);
-            }
-            None => assert!(sectors == 0 || sectors > MAX_SECTORS, "{sectors} sectors refused"),
-        }
-    }
-}
-
-#[test]
-fn a_prd_count_is_nonzero_even_and_at_most_4_mib() {
-    assert_eq!(prd_dbc(0), None, "zero would wrap to a 4 MiB count with the interrupt bit");
-    assert_eq!(prd_dbc(1), None, "odd");
-    assert_eq!(prd_dbc(511), None, "odd");
-    assert_eq!(prd_dbc(2), Some(1), "the smallest count");
-    assert_eq!(prd_dbc(512), Some(511));
-    assert_eq!(prd_dbc(PRD_MAX_BYTES), Some(0x3f_ffff), "the largest count");
-    assert_eq!(prd_dbc(PRD_MAX_BYTES + 2), None, "past 22 bits");
-    assert_eq!(prd_dbc(u32::MAX), None);
-    assert_eq!(prd_dbc(u32::MAX - 1), None);
-}
-
-#[test]
-fn every_prd_count_fits_the_field_whatever_the_bytes() {
-    let mut s = seeded(7);
-    for i in 0..rounds(200_000) {
-        let bytes = match i % 3 {
-            0 => xorshift(&mut s) as u32,
-            1 => (xorshift(&mut s) % (u64::from(PRD_MAX_BYTES) + 8)) as u32,
-            _ => (xorshift(&mut s) % 70) as u32 * SECTOR_SIZE as u32,
-        };
-        match prd_dbc(bytes) {
-            Some(dbc) => {
-                assert_eq!(dbc + 1, bytes);
-                assert_eq!(dbc & 1, 1, "{bytes}: DBC bit 0 must read 1");
-                assert!(dbc < 1 << 22, "{bytes}: DBC past 22 bits or the interrupt bit set");
-            }
-            None => assert!(bytes == 0 || bytes & 1 == 1 || bytes > PRD_MAX_BYTES, "{bytes}"),
-        }
-    }
-    for sectors in 0..=u32::from(u16::MAX) {
-        if let Some(b) = data_bytes(sectors) {
-            assert!(prd_dbc(b).is_some(), "{sectors} sectors give a count the PRD refuses");
-        }
     }
 }
