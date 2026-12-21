@@ -19,10 +19,12 @@
 
 mod alloc;
 mod global;
+mod promise;
 mod stats;
 mod zero;
 
 pub use alloc::{add_memory_region, allocate_frame, allocate_zeroed_frame, deallocate_frame};
 pub use global::{get_allocator, init, is_initialized};
+pub use promise::FramePromise;
 pub use stats::{get_stats, total_free_frames};
 pub use zero::zero_frame;

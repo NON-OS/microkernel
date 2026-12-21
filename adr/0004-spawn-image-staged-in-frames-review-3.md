@@ -63,7 +63,7 @@ Response: each record copied with no yield into the entry; `Held` and
 `STAGE_ENTRIES` x 401 408 bytes (teardown page).
 
 **N6, minor: the promise arithmetic.** Holds
-([`populate_page.rs:45`](../src/elf/loader/core/load_segment/populate_page.rs#L45 "allocate_frame")).
+(`populate_page.rs:45` as reviewed).
 Response: checked sums with no subtraction, and the scope of the reserve
 stated (alloc page).
 
@@ -80,7 +80,7 @@ are named at [`tail.rs:18`](../src/sys/serial/tail.rs#L18 "MkLogTail").
 Response: no address off a debug image, the idle line once a second.
 
 **N11, minor: the lock duty is unbounded.** Holds
-([`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked")).
+([`api.rs:32`](../src/memory/phys/allocator/api.rs#L32 "locked")).
 Response: a rate for every class and a search gate per class.
 
 **N13, minor: `Kept` treated as benign.** Holds

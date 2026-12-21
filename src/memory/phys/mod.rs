@@ -25,6 +25,7 @@ mod usable_span;
 mod usage;
 
 pub use allocator::FreeReport;
+pub(crate) use allocator::PhysPromise;
 pub use allocator::{
     phys_alloc as alloc, phys_alloc_contiguous as alloc_contiguous,
     phys_alloc_contiguous_keeping as alloc_contiguous_keeping,

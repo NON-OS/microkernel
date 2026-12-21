@@ -1,8 +1,8 @@
 # ADR 0004: the spawn image staged in frames, outside the kernel heap
 
 **Status:** accepted with conditions after the third security review,
-2026-12-12; implementation lands one condition set at a time, each with
-its tests. A change to the trust path (spawn). Nothing here is built.
+2026-12-12, landing one condition set at a time with its tests; a trust
+path change (spawn). Built: alloc page items 2, 3, 5, 1 and 4 in part.
 
 | Page | What it holds |
 |---|---|

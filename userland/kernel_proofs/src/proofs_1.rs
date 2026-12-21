@@ -73,3 +73,6 @@ pub mod iommu_start;
 pub mod prove_job;
 #[path = "../../../src/hardware/broker/quota.rs"]
 pub mod quota;
+/// The books of a staged spawn and the reserve they keep (ADR 0004).
+#[path = "stage_books/mod.rs"]
+pub mod stage_books;

@@ -38,9 +38,10 @@ fn a_second_segment_over_a_mapped_page_is_refused_and_orphans_nothing() {
     let bytes = program(0, &[], &[]);
     let text = phdr(load(0x10_0000, 0x1800, PF_R | PF_X));
     let data = phdr(load(0x10_1800, 0x800, PF_R | PF_W));
-    load_segment(&bytes, &text, VirtAddr::new(BASE), ASID).unwrap();
+    let mut promise = phys::FramePromise::new(8, 0).expect("frames");
+    load_segment(&bytes, &text, VirtAddr::new(BASE), ASID, &mut promise).unwrap();
     assert_eq!(
-        load_segment(&bytes, &data, VirtAddr::new(BASE), ASID),
+        load_segment(&bytes, &data, VirtAddr::new(BASE), ASID, &mut promise),
         Err(ElfError::MemoryAllocationFailed)
     );
     assert_eq!(phys::in_use(), 2);

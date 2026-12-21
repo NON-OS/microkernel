@@ -30,7 +30,7 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
   its row, and at most one search per class holds the lock at a time.
 - Trust checks: no hash of the image beyond the stage; records as today.
 - Loader: one shootdown serve per page
-  ([`run.rs:59`](../src/elf/loader/core/load_segment/run.rs#L59 "serve_shootdowns")),
+  ([`run.rs:61`](../src/elf/loader/core/load_segment/run.rs#L61 "serve_shootdowns")),
   no yield, as today; each page zeroed whole and then filled
   ([`frame_fill.rs:36`](../src/memory/asid_store/frame_fill.rs#L36 "write_bytes")).
 
@@ -76,7 +76,7 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
   slice ends.
 - Splitting a frame shortage of the loader from a malformed image, ENOMEM
   against ENOEXEC: every such refusal is `MemoryAllocationFailed` today
-  ([`map_image.rs:67`](../src/elf/loader/core/map_image.rs#L67 "MemoryAllocationFailed"))
+  ([`map_image.rs:68`](../src/elf/loader/core/map_image.rs#L68 "MemoryAllocationFailed"))
   and every load error `ElfLoad`
   ([`load_elf_into_pid.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L37 "ElfLoad")).
 - A yield every `PIECE` of file bytes in the loader, a run of single

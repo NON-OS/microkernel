@@ -23,6 +23,7 @@ use alloc::vec::Vec;
 use crate::elf::errors::ElfError;
 use crate::elf::types::{phdr_type, ElfHeader};
 use crate::memory::addr::VirtAddr;
+use crate::memory::frame_alloc::FramePromise;
 
 use super::load_segment::load_segment;
 use super::parse_header::parse_program_header_at;
@@ -66,10 +67,20 @@ pub(in crate::elf::loader::core) fn map_image(
     if !super::image_pages::image_admitted(pages, free) {
         return Err(ElfError::MemoryAllocationFailed);
     }
+    /*
+     * The count read above is a snapshot: a stage claim, which takes its
+     * run in holds of its own, could pass on the same frames. The promise
+     * sets them aside in the hold that checks them, and every page frame
+     * comes off it; what the load leaves is given back on every path.
+     */
+    let pages = usize::try_from(pages).map_err(|_| ElfError::MemoryAllocationFailed)?;
+    let reserve = usize::try_from(super::image_pages::FRAME_RESERVE)
+        .map_err(|_| ElfError::MemoryAllocationFailed)?;
+    let mut promise = FramePromise::new(pages, reserve).ok_or(ElfError::MemoryAllocationFailed)?;
     for index in 0..ph_count {
         let ph = parse_program_header_at(elf_data, header, index)?;
         if ph.p_type == phdr_type::PT_LOAD {
-            load_segment(elf_data, &ph, base_addr, target_asid)?;
+            load_segment(elf_data, &ph, base_addr, target_asid, &mut promise)?;
         }
     }
     Ok(())

@@ -31,10 +31,14 @@ fn flat(s: &str) -> String {
 #[test]
 fn a_running_allocator_is_not_initialized_again() {
     let init = flat(INIT);
-    let refuse = init.find("ifstate.is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}").expect("init refuses");
+    let refuse = init
+        .find("ifstate.is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}")
+        .expect("init refuses");
     assert!(refuse < init.find("state.frame_start=").expect("before any field is set"));
     let heap = flat(HEAP_INIT);
-    assert!(heap.contains("iflocked(|s|s.is_initialized()){returnErr(PhysAllocError::AlreadyInitialized);}"));
+    assert!(heap.contains(
+        "iflocked(|s|s.is_initialized()){returnErr(PhysAllocError::AlreadyInitialized);}"
+    ));
 }
 
 /// Init and the reservation of its own frames are one hold of the lock.
@@ -43,11 +47,15 @@ fn its_own_frames_are_found_first_and_reserved_under_the_init_lock() {
     let heap = flat(HEAP_INIT);
     let found = heap.find("own_frames::own_frames(bitmap,bytes)").expect("found");
     let one = heap.find("locked(|state|{").expect("one hold");
-    let init = heap.find("init_with_bitmap(state,managed_start,managed_end,bitmap,bytes)?").expect("init");
-    let kept = heap.find("forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}").expect("kept");
+    let init =
+        heap.find("init_with_bitmap(state,managed_start,managed_end,bitmap,bytes)?").expect("init");
+    let kept =
+        heap.find("forframeinown{reserve_range(state,frame,frame+PAGE_SIZEasu64);}").expect("kept");
     assert!(found < one && one < init && init < kept);
     assert_eq!(heap.matches("locked(").count(), 2, "the early check and the one hold");
-    assert!(heap.contains("Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"));
+    assert!(heap.contains(
+        "Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"
+    ));
 }
 
 const API: &str = include_str!("../../../src/memory/phys/allocator/api.rs");
@@ -58,9 +66,13 @@ const API: &str = include_str!("../../../src/memory/phys/allocator/api.rs");
 #[test]
 fn the_allocator_lock_is_held_only_with_interrupts_off() {
     let api = flat(API);
-    assert!(api.contains("staticALLOCATOR:Mutex<AllocatorState>") && !api.contains("pub(super)staticALLOCATOR"));
+    assert!(api.contains("staticALLOCATOR:Mutex<(AllocatorState,usize)>"));
+    assert!(!api.contains("pub(super)staticALLOCATOR"));
     assert_eq!(api.matches("ALLOCATOR.lock()").count(), 1, "one taker");
-    assert!(api.contains("crate::arch::run_without_interrupts(||f(&mutALLOCATOR.lock()))"));
+    assert!(api.contains("crate::arch::run_without_interrupts(||{letmutheld=ALLOCATOR.lock();"));
+    assert!(api.contains(
+        "fnlocked<R>(f:implFnOnce(&mutAllocatorState)->R)->R{locked_counted(|state,_|f(state))}"
+    ));
 }
 
 const SETUP: &str = include_str!("../../../src/kernel_core/init/memory/setup.rs");
@@ -75,6 +87,8 @@ fn the_maps_holes_are_reserved_in_the_init_hold() {
     let end = hold + heap[hold..].find("Ok(())})").expect("its end");
     let keep = heap.find("ifletSome(sorted)=usable{keep_usable_in(state,sorted);}").expect("holes");
     assert!(hold < keep && keep < end);
-    assert!(flat(SETUP).contains("crate::memory::phys::init_keeping(PhysAddr::new(start),PhysAddr::new(end),Some(&raw))"));
+    assert!(flat(SETUP).contains(
+        "crate::memory::phys::init_keeping(PhysAddr::new(start),PhysAddr::new(end),Some(&raw))"
+    ));
     assert!(!flat(SETUP).contains("keep_usable("), "no second hold for the holes");
 }

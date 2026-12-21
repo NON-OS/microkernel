@@ -35,7 +35,7 @@ so a touch from the program faults.
   ([`reprotect_in_asid.rs:37`](../../src/memory/paging/manager/mapping/reprotect_in_asid.rs#L37 "reprotect_in_asid")),
   with one TLB round at the end. `PROT_NONE` keeps the frame and clears the
   user bit, so a touch faults. Image pages are private copies made at load
-  ([`run.rs:61`](../../src/elf/loader/core/load_segment/run.rs#L61 "populate_page")),
+  ([`run.rs:63`](../../src/elf/loader/core/load_segment/run.rs#L63 "populate_page")),
   so a writable cookie page changes no other process.
 - **One change at a time.** The check and the change run under a lock of
   the address space, which MkMunmap takes too, and MkMmap from the check of

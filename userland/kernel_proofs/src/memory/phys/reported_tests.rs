@@ -47,6 +47,13 @@ impl Hold for Watch<'_> {
         r
     }
 
+    fn hold_counted<R>(&mut self, f: impl FnOnce(&mut AllocatorState, &mut usize) -> R) -> R {
+        let mut promised = self.h.m.promised;
+        let r = self.hold(|s| f(s, &mut promised));
+        self.h.m.promised = promised;
+        r
+    }
+
     fn between(&mut self, _: u32) {}
 }
 

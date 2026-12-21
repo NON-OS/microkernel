@@ -7,17 +7,17 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 ## What is wrong with a snapshot
 
 Every taker of the frame allocator runs under one lock with interrupts
-off ([`api.rs:30`](../src/memory/phys/allocator/api.rs#L30 "locked")). The
+off ([`api.rs:32`](../src/memory/phys/allocator/api.rs#L32 "locked")). The
 free count was a scan of every bit of the map under that lock, and is
 now a counter ([`view.rs:68`](../src/memory/phys/bitmap/view.rs#L68 "set"),
-read by [`phys_total_free_frames`](../src/memory/phys/allocator/api.rs#L62 "phys_total_free_frames")),
+read by [`phys_total_free_frames`](../src/memory/phys/allocator/api.rs#L73 "phys_total_free_frames")),
 and the run search tested one bit per frame, and now reads a word
 ([`word_scan.rs:68`](../src/memory/phys/bitmap/word_scan.rs#L68 "scan_high")).
 A count read and acted on later is a snapshot: three calls of 5 000 pages
 each pass `free >= pages + FRAME_RESERVE` with 10 000 frames free. The
-loader reads the same snapshot before it takes its frames one by one
-([`map_image.rs:65`](../src/elf/loader/core/map_image.rs#L65 "total_free_frames"),
-[`populate_page.rs:45`](../src/elf/loader/core/load_segment/populate_page.rs#L45 "allocate_frame")).
+loader reads the same snapshot, one load at a time under its lock, and
+takes its frames under a promise, so a stage claim cannot take them ([`map_image.rs:66`](../src/elf/loader/core/map_image.rs#L66 "total_free_frames"),
+[`populate_page.rs:47`](../src/elf/loader/core/load_segment/populate_page.rs#L47 "promise.frame")).
 
 ## The allocator changes
 
@@ -31,7 +31,7 @@ loader reads the same snapshot before it takes its frames one by one
    most `free`; a sum that overflows refuses. No subtraction of `free`
    and `promised` is ever made, so no wrap admits anything. Each frame
    the loader takes under the promise comes off both counts; the rest is
-   given back at the end of the load, or by `orphan`. A promised take
+   given back at the end of the load, or, for a staged load, by `orphan`. A promised take
    that finds no frame is `MemoryAllocationFailed`, ENOEXEC as every load
    error, and the rest of the promise is given back. `elf_loader_proofs`,
    which mounts `map_image.rs`, gains a shim of the promise.
@@ -57,7 +57,7 @@ loader reads the same snapshot before it takes its frames one by one
 **The scope of the reserve.** Ordinary allocations do not honour
 promises: a page fault, and every frame taken outside a promise, take
 from `free` as today, so `free` can fall below `promised` and below
-`FRAME_RESERVE`. What holds, as the Kani proof of `reserve_tests.rs`
+`FRAME_RESERVE`. What holds, as `reserve_tests.rs` and `reserve_kani.rs`
 states: no stage claim and no promise is admitted unless it leaves
 `FRAME_RESERVE` free beyond every promise outstanding at that moment.
 
@@ -79,7 +79,7 @@ for BLAKE3.
 | free | clear at most 1 024 words | 4 | 4 |
 
 The lock, a `spin::Mutex`
-([`api.rs:24`](../src/memory/phys/allocator/api.rs#L24 "ALLOCATOR")), is
+([`api.rs:26`](../src/memory/phys/allocator/api.rs#L26 "ALLOCATOR")), is
 not fair: a searcher can take it again after a stretch ahead of a page
 fault spinning on another CPU. So a page fault waits at most 8 x 16 = 128
 microseconds per searching class, the window between two yields; in the

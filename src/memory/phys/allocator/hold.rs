@@ -23,6 +23,9 @@ use super::super::types::AllocatorState;
 pub(crate) trait Hold {
     /// `f` on the state, in one hold of the lock.
     fn hold<R>(&mut self, f: impl FnOnce(&mut AllocatorState) -> R) -> R;
+    /// `hold`, with the count of frames promised to loads and not yet taken
+    /// (promised.rs) beside the state.
+    fn hold_counted<R>(&mut self, f: impl FnOnce(&mut AllocatorState, &mut usize) -> R) -> R;
     /// After hold number `stretch` of a search, with the lock let go.
     fn between(&mut self, stretch: u32);
 }
