@@ -399,7 +399,8 @@
     },
     {
       "crate": "userland/input_proofs",
-      "target": "hid_layout"
+      "target": "hid_layout",
+      "seed": true
     },
     {
       "crate": "userland/nvme_proofs",
