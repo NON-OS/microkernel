@@ -28,3 +28,18 @@ fn every_case_runs_and_is_ordered() {
         assert!(p90 > 0, "{what}: a zero p90 means the clock did not move");
     }
 }
+
+#[test]
+fn pinning_takes_a_real_cpu_and_refuses_one_past_the_mask() {
+    // On a thread of its own, so the pin never reaches another test.
+    let r = std::thread::spawn(|| {
+        (
+            kernel_latency_linux::pin_to(0),
+            kernel_latency_linux::pin_to(1024),
+            kernel_latency_linux::pin_to(usize::MAX),
+        )
+    })
+    .join()
+    .unwrap();
+    assert_eq!(r, (Ok(()), Err(-22), Err(-22)));
+}
