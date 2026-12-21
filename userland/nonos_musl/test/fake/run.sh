@@ -53,6 +53,7 @@ build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "$1/src/thread/x86_64/__unmapself.s" "$1/src/thread/x86_64/__nonos_clone_raw.s" \
 		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/exit_stack_tests.c" -Wl,-z,noexecstack -o "$2/exit_tests"
 	"$CC" "${CF[@]}" -Dgetrandom=fake_getrandom "$1/src/nonos/arc4random.c" "$here/rand_tests.c" -o "$2/rand_tests"
+	"$CC" "${CF[@]}" -I"$1/src/nonos" "$1/src/nonos/map_table.c" "$here/map_table_tests.c" -o "$2/map_table_tests"
 }
 
 fails=0

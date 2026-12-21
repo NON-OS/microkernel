@@ -46,8 +46,33 @@ hidden int __nonos_map_touches(uintptr_t base, size_t len)
 	return 0;
 }
 
+/* Join [base, base + len) to the kept ranges of origin and prot that meet
+ * it end to end, one below, one above or both: 1 when it joined. A JVM
+ * commits its heap a piece at a time inside one reservation, and a piece
+ * kept alone each time would fill the table. */
+static int join(uintptr_t base, size_t len, int prot, uint64_t origin)
+{
+	int below = -1, above = -1;
+	for (int i = 0; i < MAP_TABLE_MAX; i++) {
+		if (!maps[i].len || maps[i].origin != origin || maps[i].prot != prot) continue;
+		if (maps[i].base + maps[i].len == base) below = i;
+		else if (maps[i].base == base + len) above = i;
+	}
+	if (below >= 0 && above >= 0) {
+		maps[below].len += len + maps[above].len;
+		maps[above].len = 0;
+	} else if (below >= 0) {
+		maps[below].len += len;
+	} else if (above >= 0) {
+		maps[above].base = base;
+		maps[above].len += len;
+	}
+	return below >= 0 || above >= 0;
+}
+
 hidden void __nonos_map_add(uintptr_t base, size_t len, int prot, uint64_t origin)
 {
+	if (origin && join(base, len, prot, origin)) return;
 	for (int i = 0; i < MAP_TABLE_MAX; i++) {
 		if (maps[i].len) continue;
 		maps[i].base = base;

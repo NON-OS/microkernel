@@ -20,14 +20,14 @@ Missing, and worked around or degraded:
 - `fork`, `vfork`, `clone` by number and `execve`: ENOSYS (`sys.c:728`).
   `ProcessBuilder`, jtreg and every tool that starts a second VM need them.
 - The ranges the C library keeps, and so serves a fixed mapping over: at
-  most 1024 of every protection (`MAP_TABLE_MAX`, `map_table.h:21`), and
-  two side by side are not merged. Once the table is full a new
-  reservation is mapped but not recorded (`__nonos_map_add`,
-  `map_table.c:49`): the commit of patch 0004 is still served, since its
-  `mprotect` goes to the kernel whatever the table holds, and a fixed
-  mapping over the reservation is refused. A commit in the middle of a
-  range adds ranges for the parts on either side, so the table fills
-  faster than reservations are made.
+  most 1024 of every protection (`MAP_TABLE_MAX`, `map_table.h:23`). A
+  piece that meets a kept range of its reservation and protection end to
+  end joins it (`join`, `map_table.c:53`), so the commits of patch 0004,
+  upwards or downwards through one reservation, keep it in two or three
+  ranges. Once the table is full a new reservation is mapped but not
+  recorded (`__nonos_map_add`, `map_table.c:73`): the commit is still
+  served, since its `mprotect` goes to the kernel whatever the table
+  holds, and a fixed mapping over the reservation is refused.
 
 ## Stages after this one
 
