@@ -4,9 +4,9 @@ This page lists every kernel feature in `Cargo.toml` that the default image leav
 
 ## How the default image is decided
 
-`nonos.toml` names `profile = "standard"`. The flake turns the profile into kernel features in one place (`resolve`, `tools/nix/config.nix`). It starts from the profile `kernel` list, `microkernel-full-gui`, then adds `nonos-smp` when `smp = true` and `nonos-release` because the `standard` loader is not `dev-qemu`. The image carries the closure of those three over `Cargo.toml`.
+`nonos.toml` names `profile = "standard"` ([nonos.toml](../../nonos.toml#L20 "profile")). The flake turns the profile into kernel features in one place (`resolve`, [tools/nix/config.nix](../../tools/nix/config.nix#L270 "resolve")). It starts from the profile `kernel` list, `microkernel-full-gui` and `nonos-server` ([standard](../../tools/nix/config.nix#L114 "kernel")), then adds `nonos-smp` when `smp = true` and `nonos-release` because the `standard` loader is not `dev-qemu` ([listed](../../tools/nix/config.nix#L284 "listed"), [nonos-release](../../tools/nix/config.nix#L287 "nonos-release")), and takes out the features of the profile `drop` list. The image carries the closure of those over `Cargo.toml`, less what is dropped.
 
-To list what it leaves out yourself, run this from the repository root:
+The script below is the one the 2026-10-24 count used, with the three features the profile then listed; for the current list add `nonos-server` to `todo`. Run it from the repository root:
 
 ```sh
 python3 - <<'EOF'

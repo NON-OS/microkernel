@@ -35,7 +35,7 @@ flowchart LR
 
 For step 4, `tools/nonos-unit-check` holds the commits you are about to push:
 rustfmt, the line limit, no new `#[allow]`, no key material, and
-`tools/nix/inputs.json` current (`python3 tools/nix/inputs.py --check`). A
+`tools/nix/inputs.json` current (`python3 tools/nix/inputs.py --check`), as its header lists ([FMT](../../tools/nonos-unit-check#L28 "FMT") to [INPUTS](../../tools/nonos-unit-check#L34 "INPUTS")). A
 change that adds a file a crate reads, or a crate, carries the regenerated
 `inputs.json` in the same commit; run `python3 tools/nix/inputs.py` and commit
 what it writes.
@@ -47,7 +47,7 @@ prints the proof crates that read a given file:
 python3 -c "import json,sys; f=sys.argv[1]; d=json.load(open('tools/nix/inputs.json')); print(' '.join(k for k,v in d.items() if k.endswith('_proofs') and any(f==p or f.startswith(p+'/') for p in v['include'])))" src/ipc/nonos_inbox/budget/
 ```
 
-For that file it prints `userland/kernel_proofs`; an empty line means no proof
-crate reads the file. [Tests and proofs](tests-and-proofs-proof-crates.md#proof-crates) gives
+For that file it prints every proof crate that mounts it, `userland/kernel_proofs`
+among them; an empty line means no proof crate reads the file. [Tests and proofs](tests-and-proofs-proof-crates.md#proof-crates) gives
 the command that runs one crate, and [Static
 checks](tests-and-proofs-static-checks.md#static-checks) the commands for step 3.

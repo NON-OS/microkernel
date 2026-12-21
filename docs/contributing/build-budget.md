@@ -2,7 +2,7 @@
 
 How long NØNOS takes to build, and how much memory and disk, on a laptop:
 8 cores, 8 GiB and 30 GB of disk. NØNOS builds on such a machine and needs
-no larger one. The limits (`tools/nonos_build_budget/budget.json`):
+no larger one. The limits (`tools/nonos_build_budget/budget.json`, [limits](../../tools/nonos_build_budget/budget.json#L45 "limits")):
 
 | Phase | Wall time | Peak memory | Disk |
 |---|---:|---:|---:|
@@ -17,10 +17,12 @@ itself, so any build shows where it stands:
 [BUDGET] wall=412.3s peak=5.81GiB disk=12.40GB
 ```
 
+The line is printed by [line.py](../../tools/nonos_build_budget/line.py#L52 "BUDGET"); the figures above are the example its docstring gives.
+
 Peak memory sums every process of the tree of the build and every nix build
 user process, so builds a nix daemon runs count too; disk is how far the
 filesystems holding the checkout and the nix store grew
-(`tools/nonos_build_budget/tree.py`, `line.py`).
+(`tools/nonos_build_budget/tree.py`, [tree.py](../../tools/nonos_build_budget/tree.py#L28 "nixbld"), `line.py`).
 
 ## Measure it
 
@@ -37,13 +39,13 @@ tools/build-budget.py table before.json after.json
 |---|---|
 | clean | the image into an empty nix store of its own |
 | warm | the same again, every input already in that store |
-| incremental | the same after a one-line change to one capsule source, put back afterwards |
+| incremental | the same after a one-line change to one capsule source, put back afterwards ([budget.json](../../tools/nonos_build_budget/budget.json#L31 "touch")) |
 
-Each build runs on 8 CPUs only (`--cores`), and is stopped once its
-processes together hold more than 8 GiB (`--mem-gib`), as the laptop would
+Each build runs on 8 CPUs only (`--cores`, [__main__.py](../../tools/nonos_build_budget/__main__.py#L49 "--cores")), and is stopped once its
+processes together hold more than 8 GiB (`--mem-gib`, [--mem-gib](../../tools/nonos_build_budget/__main__.py#L50 "--mem-gib")), as the laptop would
 run out. The record keeps the wall time of each phase, the peak memory of all its
 processes together, its disk growth, and how it ended. The nightly CI run
-measures all three phases (`.github/workflows/ci-build-budget.yml`) and
+measures all three phases (`.github/workflows/ci-build-budget.yml`, called from [nightly.yml](../../.github/workflows/nightly.yml#L50 "ci-build-budget")) and
 keeps the record as an artifact. `check` exits 1 when a phase
 passes its limit in `budget.json`, failed, or was not measured.
 
@@ -58,17 +60,9 @@ clean phase starts empty. An old store files are read-only:
 
 ## Where the time goes
 
-Every capsule is a nix derivation of its own (`tools/nix/capsules.nix`),
-182 of them, and each one compiles `core` and `alloc` (and `std`, for ten)
-with `-Zbuild-std`, sharing nothing with the others. For `capsule_vfs` on 4
-CPUs, the clean build takes 22.1 s, and 22.8 of its 36.2 CPU-seconds are
-the standard library (core alone 15 s). Built against a sysroot made once
-from those same libraries, the capsule takes 4.6 s. Its bytes are then the
-same on every build of that sysroot, but not the bytes of the
-`-Zbuild-std` build: one more 24-byte entry in `.data.rel.ro`.
-
-121 capsules build with one release profile (core and alloc, opt-level 2,
-no LTO, 16 codegen units, panic abort).
+Every capsule is a nix derivation of its own (`tools/nix/capsules.nix`), and
+each one compiles `core` and `alloc` (and `std`, for some) with `-Zbuild-std`
+([capsules.nix](../../tools/nix/capsules.nix#L270 "build-std")), sharing nothing with the others.
 
 ## One standard library per profile
 
@@ -77,10 +71,10 @@ release profile, the build-std crates and features, the toolchain and the
 flags std is built with. A crate with nothing in it and the same profile gets
 the same `core`, `alloc` and `compiler_builtins`, byte for byte. So
 `tools/nix/capsules.nix` can build each such combination once, as a sysroot
-(12 for the 148 capsules compiled from source), and have each capsule link
+(a sysroot per combination, [sysrootOf](../../tools/nix/capsules.nix#L205 "sysrootOf")), and have each capsule link
 against its own with `--sysroot` instead of compiling the library again.
 
-That is off (`sharedStd`) until the receipts are regenerated with it. On, a
+That is off (`sharedStd`, [capsules.nix](../../tools/nix/capsules.nix#L156 "sharedStd")) until the receipts are regenerated with it. On, a
 capsule no longer lists `core` as a dependency of its own crates, so their
 identity, and the bytes of the capsule, differ from those of the `-Zbuild-std` build;
 they are the same on every build of a commit. Every capsule hash then

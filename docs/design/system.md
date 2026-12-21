@@ -1,7 +1,7 @@
 # The NØNOS design system
 
 One system for every screen NØNOS draws: the desktop, its apps, the
-installer, the City. It lives in the toolkit (`userland/toolkit`),
+installer, the City. It lives in the toolkit (`userland/toolkit`, its tokens in [design/mod.rs](../../userland/toolkit/src/design/mod.rs#L1 "mod")),
 linked into every app; an app draws with its widgets and tokens and
 names no colour, size or duration of its own. This page and its two
 parts are the one specification of the system. Every value in them is

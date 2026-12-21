@@ -8,7 +8,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
 - A debug build of the merged main, sealed with a throwaway operator key
   made for the run, never the production key, so that the
   baseline index of the market carries the 17 listings (mk/21 and the seal pass
-  `--catalogue` now). The log says which key it was. Re-signing with the
+  `--catalogue` now: [21-market.mk](../../mk/21-market.mk#L28 "--catalogue")). The log says which key it was. Re-signing with the
   real key belongs to the project, offline.
 - QEMU with the IOMMU on, Tor up (installs leave through it),
   and the serial log kept. Then the test-matrix hardware where it can run.
@@ -16,11 +16,11 @@ catalogue ships, and how its logs become the apps' measured boxes.
 ## For each app: one boot, one log
 
 1. In the Linux tab of the App Store, install `linux.<app>`. The log must show
-   `[LINUX-INSTALL] started, in its release box linux.<app>` and no
-   `[LINUX] refused the market policy` (I-C5 at work).
+   `[LINUX-INSTALL] started, in its release box linux.<app>` ([install.rs](../../src/userspace/init/linux_jobs/install.rs#L54 "LINUX-INSTALL")) and no
+   `[LINUX] refused the market policy` ([market/run.rs](../../userland/capsule_linux/src/linux/install/market/run.rs#L55 "say"); I-C5 at work).
 2. In the Terminal, run its workload below, as the person would use it.
 3. Quit it; let the family seal; say yes to the proof; keep the log, which
-   ends with `[PROVE] syscall buckets ok=<130 hex>`.
+   ends with `[PROVE] syscall buckets ok=<130 hex>` ([buckets.rs](../../userland/capsule_prove/src/market/buckets.rs#L24 "PREFIX")).
 
 | App | Workload (home is /home/<app>) |
 |---|---|
@@ -49,10 +49,10 @@ catalogue ships, and how its logs become the apps' measured boxes.
 - Install a listing whose release carries a policy naming another program;
   the install must end with the refusal of the market, not a default-box install.
 - Install `linux.vim`: the log must show vim installed, never gvim (the
-  provider fix in install/index_find.rs).
+  provider fix in [install/index_find.rs](../../userland/capsule_linux/src/linux/install/index_find.rs#L61 "provider")).
 - With `linux.age` installed, run `/usr/bin/age-keygen`: it must be refused, not run
   in the default box. A program of a market package that its policy does
-  not name stays held (install/market/minted.rs). Then do the same with an install
+  not name stays held ([install/market/minted.rs](../../userland/capsule_linux/src/linux/install/market/minted.rs#L49 "held")). Then do the same with an install
   cut off part way: power off during `linux.flac` install, boot again, run
   `/usr/bin/flac`. It must be refused, or not found if the cut came before
   it landed, and uninstall then reinstall must work.
@@ -62,7 +62,8 @@ catalogue ships, and how its logs become the apps' measured boxes.
     PYTHONPATH=tools python3 -m nonos_market_catalogue.verdict --write \
         helix=helix.log micro=micro.log ... geth=geth.log
 
-Every app must PASS. --write puts each app measured set into its recipe.
+Every app must PASS. --write puts each app measured set into its recipe
+([verdict.py](../../tools/nonos_market_catalogue/verdict.py#L34 "RECIPES"), [write](../../tools/nonos_market_catalogue/verdict.py#L48 "write")).
 The next seal lists it with that set, and the catalogue documents are
 regenerated. Repeat the runs on the hardware matrix, adding each log to its
 app (`helix=qemu.log helix=t480.log`): the sets unite. An app that fails

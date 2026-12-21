@@ -19,12 +19,12 @@ is, its parameters and the evidence behind them are in the
    `CONFIG.json`, with the keys the dossier lists under "Inputs the
    deployment needs": the deployer and its next nonce, `token`, `team`,
    `genesis_images` and the fee, bond and cap values. A
-   configuration that names a treasury is refused.
+   configuration that names a treasury is refused ([deploy_plan.py](../../nox/vyper/tools/deploy_plan.py#L154 "treasury")).
 3. The deployer is a fresh account: it sends nothing but these thirteen
    transactions, in order, so its nonces give the addresses.
 4. The tree is the commit that passed the chain gate, built with the
    pinned compiler: `pip install --require-hashes -r nox/vyper/compiler.lock`
-   (vyper 0.4.3).
+   (vyper 0.4.3, [compiler.lock](../../nox/vyper/compiler.lock#L161 "vyper==0.4.3")).
 
 ## The plan
 
@@ -36,14 +36,14 @@ python3 -I tools/mainnet_dossier.py CONFIG.json 1 > DOSSIER.txt
 python3 -I tools/deploy_commands.py PLAN.json send/ > send/COMMANDS.sh
 ```
 
-`plan` reads $NOX on the chain and refuses unless it runs its final
-implementation with the upgrade path closed, then deploys the thirteen
+`plan` ([deploy_plan.plan](../../nox/vyper/tools/deploy_plan.py#L146 "plan")) reads $NOX on the chain and refuses unless it runs its final
+implementation with the upgrade path closed ([token_ok](../../nox/vyper/tools/deploy_plan.py#L223 "token_ok")), then deploys the thirteen
 contracts in a local fork only and checks every pairing and parameter.
 `PLAN.json` holds, per nonce, the contract, its predicted address and the
 initcode to send. `DOSSIER.txt` holds the hashes anyone can recompute from
 the tree. `send/` holds one initcode file per transaction, `SHA3SUMS` with
 the keccak-256 of each, and one `cast send --create` line per transaction,
-in nonce order, each pinned to its nonce.
+in nonce order, each pinned to its nonce ([deploy_commands.py](../../nox/vyper/tools/deploy_commands.py#L31 "lines"), [SHA3SUMS](../../nox/vyper/tools/deploy_commands.py#L34 "SHA3SUMS")).
 
 ## Right before sending
 
@@ -51,7 +51,7 @@ in nonce order, each pinned to its nonce.
 python3 -I tools/verify_deployment.py before PLAN.json "$RPC_URL"
 ```
 
-It refuses unless the deployer has sent exactly the nonces before the
+It refuses ([before](../../nox/vyper/tools/verify_deployment.py#L34 "before")) unless the deployer has sent exactly the nonces before the
 plan, every planned address is empty and $NOX still passes its final
 checks.
 
@@ -70,14 +70,14 @@ OS reads logs from.
 python3 -I tools/verify_deployment.py after PLAN.json "$RPC_URL" > AFTER.json
 ```
 
-It refuses unless every planned address holds the planned runtime and its
+It refuses ([after](../../nox/vyper/tools/verify_deployment.py#L49 "after")) unless every planned address holds the planned runtime and its
 immutables and every one of the 45 checks of `deploy_plan.self_check`
-passes: each contract names the others it pairs with, every fee, stake,
+passes ([self_check](../../nox/vyper/tools/deploy_plan.py#L278 "self_check"), [the list](../../nox/vyper/tools/deploy_plan.py#L299 "checks")): each contract names the others it pairs with, every fee, stake,
 cap and team address is the configured one, the jury serves only the
 release registry, the proof bounty and the TPM challenge, the bond names
 that challenge and makes it no client, and the listing registry signs
 under the OS domain. None of the thirteen has an owner, admin, pause, setter
-or upgrade path (`nox/vyper/tools/check_no_privilege.py`), so there is nothing to
+or upgrade path ([check_no_privilege.py](../../nox/vyper/tools/check_no_privilege.py#L5 "privileged")), so there is nothing to
 hand over or renounce. `AFTER.json` gives, per contract, the keccak-256 of
 its deployed code.
 

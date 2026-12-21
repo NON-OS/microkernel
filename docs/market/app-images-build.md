@@ -11,15 +11,15 @@ The measurement moves when any input moves:
   or a package rebuilt under the same version, whose signed index then
   names a new checksum;
 - the pack tool cuts a package at other places, because the size a pack
-  takes changed (`tools/nonos_market_catalogue/pack_size.py`, which follows
+  takes changed ([pack_size.py](../../tools/nonos_market_catalogue/pack_size.py#L28 "MAX_PACK"), which follows
   the device pack format);
 - the files the image ships, or the GTK caches, change;
 - a file the NONOS image itself carries in its Linux tree (the "linux"
-  group of `tools/nix/store.json`) is in the closure, or stops being one:
+  group of [store.json](../../tools/nix/store.json#L207 "linux")) is in the closure, or stops being one:
   the device refuses any package that would replace one of those files
-  (`install/place/check.rs`) and fails the whole install, so the image is
+  ([install/place/check.rs](../../userland/capsule_linux/src/linux/install/place/check.rs#L52 "member_refused")) and fails the whole install, so the image is
   built without that entry, said by name as `<package>: <path> left out:
-  the NONOS image carries it` (`tools/nonos_linux_pack/image_carried.py`).
+  the NONOS image carries it` ([image_build.py](../../tools/nonos_linux_pack/image_build.py#L68 "print"), [image_carried.py](../../tools/nonos_linux_pack/image_carried.py#L73 "tar")).
 
 The build is still reproducible: the same signed indexes, the same tools,
 the same command and the same shipped files give the same bytes on any
@@ -28,7 +28,7 @@ host. Re-pinning is building it again and committing the new entry.
 ## The build
 
 Run it in the dev shell, so `b3sum` is on the PATH; without it the hash
-falls back to `tools/nonos_linux_pack/blake3.py`, which is correct and takes
+falls back to `tools/nonos_linux_pack/blake3.py` ([image_hash.py](../../tools/nonos_linux_pack/image_hash.py#L28 "b3sum")), which is correct and takes
 hours on an image this size.
 
 ```
@@ -41,6 +41,7 @@ python3 -m nonos_linux_pack image --package libreoffice \
   --out OUT --cache CACHE
 ```
 
+The flags are those of [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L36 "add_argument").
 Nothing in the closure of LibreOffice depends on a font, so the two `--with`
 lines are part of the recipe: without them the image has no fonts and
 draws no text. The shipped files are the LibreOffice Work path,
@@ -58,30 +59,30 @@ nonos_market_catalogue.test_image_listing` in `tools`.
 
 ## The size
 
-The device takes an image up to 1 GiB (`nonos_app_image` MAX_IMAGE) and
-fetches it in 4 MiB chunks. An image is kept no larger than the one the
+The device takes an image up to 1 GiB ([nonos_app_image](../../userland/nonos_app_image/src/format.rs#L38 "MAX_IMAGE")) and
+fetches it in 4 MiB chunks ([image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L31 "CHUNK")). An image is kept no larger than the one the
 mirror already serves for it, so a re-pin never asks more of the content
 host.
 
 ## Files larger than a pack
 
 A package is placed as packs, one store object each, and a store object
-holds 64 MiB. A package larger than that is cut between its files into
+holds 64 MiB ([format.rs](../../userland/nonos_linux_pack/src/format.rs#L47 "MAX_PACK")). A package larger than that is cut between its files into
 several members (`<package>.p2`, `<package>.p3`...), and a single file no
 member can hold, such as the LLVM library, is cut into pieces:
 
 - each piece is a tar entry of the path of the file, after a pax record
   `NONOS.piece=<number> <count> <at> <whole> <digest>`, the digest the first
-  16 bytes of the BLAKE3 of the whole file (`tools/nonos_linux_pack/image_pieces.py`);
+  16 bytes of the BLAKE3 of the whole file ([image_pieces.py](../../tools/nonos_linux_pack/image_pieces.py#L77 "whole"));
 - every piece but the last is whole 4 KiB pages, sized so a member holding
   it alone is one pack, and two pieces of one file never share a member;
 - the device packs each piece as a file of a version 3 pack, which records
-  where it sits in the whole (`nonos_linux_pack` piece.rs), serves the whole
+  where it sits in the whole ([piece.rs](../../userland/nonos_linux_pack/src/piece.rs#L63 "read")), serves the whole
   from every pack that holds a piece of it once they make one whole, and
   vouches for the whole once its last piece is in.
 
-An image with a piece is version 2 (`nonos_app_image` VERSION_PIECES), and
-its entry is `nonos.app-image-entry.v2` with `"image_version": 2`. A device
+An image with a piece is version 2 ([nonos_app_image](../../userland/nonos_app_image/src/format.rs#L28 "VERSION_PIECES")), and
+its entry is `nonos.app-image-entry.v2` ([image_entry.py](../../tools/nonos_linux_pack/image_entry.py#L26 "FORMAT_PIECES")) with `"image_version": 2`. A device
 that does not place pieces refuses such an image whole, and the device
 places a piece only from such an image: an apk or a version 1 image
 member carrying the record is refused. An image with no piece is version 1,

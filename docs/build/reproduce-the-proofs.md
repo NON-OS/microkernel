@@ -6,10 +6,10 @@ Every proof NØNOS claims can be run again on your own machine, from the tree, w
 
 | Layer | Where | Tool and pin | What a pass means |
 |---|---|---|---|
-| Lean specification | `verification/lean` | Lean 4.15.0, no mathlib | The theorems about capabilities, isolation, the spawn path, page-table permissions, attestation and the power-off wipe check, and none uses `sorry` or an axiom beyond the standard three. |
-| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02`, Aeneas `nightly-2026.07.06-45061fa`, Rust `nightly-2026-06-01`, Lean `v4.30.0-rc2` with mathlib | The Lean in the tree is exactly what the extraction tools produce from the source of the kernel itself, and the refinement theorems about it check. |
-| Verus | `verification/verus` | Verus `0.2026.06.28.1847ab3`, Rust 1.96.0 | The theorems about capability bits, page-table permission bits and IPC length gates, as restated in that crate, verify. |
-| Kani | `userland/*_proofs`, `nonos-attest-path`, `nonos-bootloader/boot_proofs` | Kani 0.67.0 | The model-checking harnesses hold. |
+| Lean specification | `verification/lean` | Lean 4.15.0 ([lean-toolchain](../../verification/lean/lean-toolchain#L1 "v4.15.0")), no mathlib | The theorems about capabilities, isolation, the spawn path, page-table permissions, attestation and the power-off wipe check, and none uses `sorry` or an axiom beyond the standard three. |
+| Rust to Lean extraction | `verification/extraction` | Charon `nightly-2026.07.02` ([verify.yml](../../.github/workflows/verify.yml#L258 "nightly-2026.07.02")), Aeneas `nightly-2026.07.06-45061fa` ([verify.yml](../../.github/workflows/verify.yml#L261 "nightly-2026.07.06-45061fa")), Rust `nightly-2026-06-01` ([verify.yml](../../.github/workflows/verify.yml#L250 "nightly-2026-06-01")), Lean `v4.30.0-rc2` ([lean-toolchain](../../verification/extraction/lean/lean-toolchain#L1 "v4.30.0-rc2")) with mathlib | The Lean in the tree is exactly what the extraction tools produce from the source of the kernel itself, and the refinement theorems about it check. |
+| Verus | `verification/verus` | Verus `0.2026.06.28.1847ab3` ([verify.yml](../../.github/workflows/verify.yml#L131 "VERUS_VERSION")), Rust 1.96.0 ([verify.yml](../../.github/workflows/verify.yml#L132 "1.96.0")) | The theorems about capability bits, page-table permission bits and IPC length gates, as restated in that crate, verify. |
+| Kani | `userland/*_proofs`, `nonos-attest-path`, `nonos-bootloader/boot_proofs` | Kani 0.67.0 ([verify.yml](../../.github/workflows/verify.yml#L118 "kani-version")) | The model-checking harnesses hold. |
 | Host proof crates | `userland/*_proofs` | the pinned Rust nightly | Each crate runs the shipped source through `#[path]` and its tests pass. |
 
 `verification/ASSUMPTIONS.md` and `verification/extraction/ASSUMPTIONS.md` say what these checks take on trust, and [Proving the kernel](../overview/proving-the-kernel.md) says what is and is not proved. A pass on this page is a pass on that scope and no wider.
@@ -17,7 +17,7 @@ Every proof NØNOS claims can be run again on your own machine, from the tree, w
 ## What you need
 
 - An x86_64 Linux machine. The workflows use `ubuntu-latest`; the extraction tools are fetched as `linux-x86_64` builds. macOS on Apple silicon can run `nix flake check` (CI does) but not the extraction or Verus jobs described below.
-- `git`, `curl`, `python3` (3.10 or newer), `rustup`, `gcc`/`clang` and a few GB of free disk. The extraction job has a 45-minute limit in CI.
+- `git`, `curl`, `python3` (3.10 or newer), `rustup`, `gcc`/`clang` and a few GB of free disk. The extraction job has a 150-minute limit in CI ([verify.yml](../../.github/workflows/verify.yml#L238 "timeout-minutes")).
 - No release keys, and no network after the downloads.
 
 Clone the tree and stay in it:
@@ -33,7 +33,7 @@ cd microkernel
 nix flake check -L --keep-going
 ```
 
-This builds and runs every proof crate and static check that does not need its own toolchain. It is the first job of the `verify` workflow. Kani, Verus, the Lean specification and the extraction pin their own toolchains and run separately, below.
+This builds and runs every proof crate and static check that does not need its own toolchain. It is the first job of the `verify` workflow ([verify.yml](../../.github/workflows/verify.yml#L43 "flake-check")). Kani, Verus, the Lean specification and the extraction pin their own toolchains and run separately, below.
 
 ## Parts
 

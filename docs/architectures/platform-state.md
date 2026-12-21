@@ -25,8 +25,8 @@ Nothing on these pages is booted yet. The SMP soak runs in [the plan](#plan) are
 In the order the project set. Each step names its proof.
 
 1. **x86_64 SMP at high core counts.**
-   - Done: shootdown targets `Starting` CPUs; an AP past its online deadline is parked cooperatively and only then reset; `shootdown_proofs` with its mutants; boots at `-smp 1`, 2, 4, 16 and 64 with every AP online and no FATAL (above).
-   - Done: CR4.PGE set on every CPU and checked equal to that of the boot CPU; the full flush toggles it ([TLB shootdown](platform-state-x86_64.md#tlb-shootdown)). Open: a booted full-flush round.
+   - Done: shootdown targets `Starting` CPUs ([select.rs](../../src/memory/paging/manager/shootdown/select.rs#L27 "select")); an AP past its online deadline is parked cooperatively and only then reset ([park.rs](../../src/smp/init/ap_unit/park.rs#L26 "Starting")); `shootdown_proofs` ([Cargo.toml](../../userland/shootdown_proofs/Cargo.toml#L8 "shootdown_proofs")) with its mutants; boots at `-smp 1`, 2, 4, 16 and 64 with every AP online and no FATAL (above).
+   - Done: CR4.PGE set on every CPU ([pge.rs](../../src/memory/mmu/mmu/protect/cr4/pge.rs#L40 "CR4_PGE")) and checked equal to that of the boot CPU; the full flush toggles it ([TLB shootdown](platform-state-x86_64.md#tlb-shootdown)). Open: a booted full-flush round.
    - Give each AP its own trampoline slot. Log every AP setup failure, and put a guard page between AP stacks.
    - Make `cpu_id()` O(1).
    - State the fairness property of the scheduler, then test it.

@@ -4,7 +4,7 @@ The script that sums the lines of `src/` by outcome class.
 
 ## Script 2: classification totals (`classify.py`)
 
-The classification of [04-classification.md](04-classification.md) is a table of path prefixes under `src/`, each with an outcome class and a destination. The table is [classes.tsv](classes.tsv), beside that document. Each file takes the row of its longest matching prefix.
+The classification of [04-classification.md](04-classification.md) is a table of path prefixes under `src/`, each with an outcome class and a destination. The table is [classes.tsv](classes.tsv), beside that document ([its column header](classes.tsv#L1 "prefix")). Each file takes the row of its longest matching prefix.
 
 ```python
 #!/usr/bin/env python3

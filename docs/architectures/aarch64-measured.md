@@ -8,7 +8,7 @@ holds the port itself.
 
 The `esp-capsules` cell, built and booted from the repository root with
 throwaway keys (`nonos-ci/setup-signing-key.sh`, then
-`nonos-ci/scratch-trust-bootstrap.sh`):
+`nonos-ci/scratch-trust-bootstrap.sh`), with the capsule list in `ARM_CAPSULES` ([mk/20-build.mk](../../mk/20-build.mk#L1241 "ARM_CAPSULES")) and the cell in [check_aarch64_boot.py](../../scripts/check_aarch64_boot.py#L61 "esp-capsules"):
 
 ```
 make nonos-mk-arm-esp SIGNING_KEY=.keys/signing_key_v1.bin \
@@ -19,7 +19,7 @@ python3 scripts/check_aarch64_boot.py --cell esp-capsules \
     --firmware /usr/share/AAVMF/AAVMF_CODE.fd --vars /usr/share/AAVMF/AAVMF_VARS.fd
 ```
 
-Under QEMU 8.2 TCG on an x86_64 host, the line proof_io printed read:
+Under QEMU 8.2 TCG on an x86_64 host, the line proof_io printed ([el0_bench.rs](../../userland/capsule_proof_io/src/el0_bench.rs#L61 "BENCH-EL0"), [2000 calls](../../userland/capsule_proof_io/src/el0_bench.rs#L26 "N")) read:
 
 ```
 [BENCH-EL0] syscall 23872 ns, yield 69414 ns, 2000 calls each, counter 62500000 Hz
@@ -31,7 +31,7 @@ bound nothing on hardware.
 ## The cost of proving
 
 The same build proves the six capsules, the kernel and the loader with
-`nonos-stark-enroll`, which prints a line for each proof and its totals.
+`nonos-stark-enroll`, which prints a line for each proof and its totals ([batch.rs](../../nonos-stark-enroll/src/stark/batch.rs#L69 "total")).
 Measured on an x86_64 host with 4 vCPUs and 15 GB of RAM, from a clean
 checkout, with format 8 proofs at commit 5360fa7449:
 
@@ -51,12 +51,12 @@ proofs: 1 total, 0 from the cache, 1 proved, 1 workers, 0.7 s wall, peak RSS 315
 The format 7 column came from `getrusage(RUSAGE_CHILDREN)` after each call,
 before the tool reported its own. Run again with nothing changed, the
 build proves nothing: the records of the capsules and the loader are
-current, and the proof of the kernel comes from `target/proof-cache` in 3 ms
+current, and the proof of the kernel comes from `target/proof-cache` ([mk/00-config.mk](../../mk/00-config.mk#L53 "NONOS_PROOF_CACHE")) in 3 ms
 (`proof: slot 0 kind Kernel format 8 3 ms peak 7512 KiB cache`).
 
 ## The proofs a machine makes
 
-`tools/nonos-proving-bench` times, on the machine it runs on, the T1
+`tools/nonos-proving-bench` ([its usage](../../tools/nonos-proving-bench#L18 "starks")) times, on the machine it runs on, the T1
 transfer (stark8, in a STARKs checkout), the anonymous device proof
 (`nonos-device-attest`), each at 1 and 4 threads, and capsule slots as a
 comparison: N distinct 4 KiB inputs cost what N capsules cost, since a

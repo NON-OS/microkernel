@@ -9,7 +9,7 @@ Two counts are given everywhere a size matters.
 - **phys**: physical lines, what `wc -l` prints. This is the number most project documents use.
 - **code**: physical lines minus blank lines, lines that hold only a `//` comment, and `/* ... */` comment blocks. Every source file in `src/` opens with the same fifteen-line AGPL header, so across 7,676 files about 115,000 of the 396,916 phys lines are licence text. code lines are the fairer measure of what a reviewer or a prover has to read.
 
-Only `*.rs` and `*.S` files under `src/` are counted. The 9 `.inc` assembler includes, 9 `.h` headers and 2 `.c` files under `src/` are left out. Seven of the includes belong to `src/arch/x86_64/asm/`; the C files and three headers are the PQClean support in `src/crypto/pqclean_support/`, and `build.rs:42-43` also compiles ML-KEM and ML-DSA from `third_party/pqclean/` into the kernel. That C code is part of the current ring 0 and is counted separately in [13-migration-plan.md](13-migration-plan.md).
+Only `*.rs` and `*.S` files under `src/` are counted. The 9 `.inc` assembler includes, 9 `.h` headers and 2 `.c` files under `src/` are left out. Seven of the includes belong to `src/arch/x86_64/asm/`; the C files and three headers are the PQClean support in `src/crypto/pqclean_support/`, which [build.rs](../../build.rs#L172 "pqclean_support") adds to the C include path, and [compile_pqclean_mlkem](../../build.rs#L118 "compile_pqclean_mlkem") and [compile_pqclean_mldsa](../../build.rs#L199 "compile_pqclean_mldsa") also compile ML-KEM and ML-DSA from `third_party/pqclean/` into the kernel. That C code is part of the current ring 0 and is counted separately in [13-migration-plan.md](13-migration-plan.md).
 
 ### Script 1: per-subtree totals (`measure.sh`)
 

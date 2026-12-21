@@ -22,9 +22,9 @@ Find the last thing the machine showed, then read its section.
 
 Before you change anything, keep what the machine told you:
 
-- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts. Write down its title and the text under `THE LOADER'S REASON`.
-- The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines, `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
-- The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log`.
+- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([hold.rs](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31 "HOLD_S")). Write down its title and the text under `REASON FROM THE LOADER` ([draw.rs](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L48 "section")).
+- The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines ([log.rs](../../userland/capsule_terminal/src/command/builtin/log.rs#L30 "NEWEST")), `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
+- The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log` ([options.py](../../tools/nonos_qemu/options.py#L79 "add_argument")).
 
 ```
 log
@@ -34,7 +34,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`. If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
+The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches` ([log.rs](../../userland/capsule_terminal/src/command/builtin/log.rs#L51 "writeln")). If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
 
 To report a machine, follow [Reporting a machine](../hardware/report.md).
 
@@ -48,7 +48,7 @@ If no NONOS screen appears at all, either the firmware did not start the loader,
 
 ## The boot menu says REFUSED HERE
 
-Under each entry the menu says whether this machine meets what that entry needs. After `REFUSED HERE: NO` it names what is missing:
+Under each entry the menu says whether this machine meets what that entry needs. After `REFUSED HERE: NO` it names what is missing ([about.rs](../../nonos-bootloader/src/bootmenu/about.rs#L106 "REFUSED"), [ready.rs](../../nonos-bootloader/src/bootmenu/ready.rs#L55 "missing")):
 
 | Name | What to do |
 |---|---|
@@ -62,7 +62,7 @@ Air-Gapped also needs a TPM, though the menu does not list it there ([Boot modes
 
 ## The loader stops
 
-A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT HAPPENED`, `WHAT TO DO` and `THE LOADER'S REASON`. The title comes from the start of the reason. The titles this release shows:
+A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT HAPPENED`, `WHAT TO DO` and `REASON FROM THE LOADER` ([draw.rs](../../nonos-bootloader/src/display/boot/refusal/draw.rs#L43 "BOOT")). The title comes from the start of the reason. The titles this release shows ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L24 "title"), [platform.rs](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21 "PLATFORM")):
 
 | Title | Meaning | What to do |
 |---|---|---|
@@ -81,7 +81,7 @@ Three reasons, as the screen gives them:
 
 - `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory`, under `Boot stopped`. The processor lacks a feature NONOS needs. If the firmware can turn NX off, check that it is on.
 - `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`, under `Boot stopped`, and the same for Hardened. Turn the TPM on, or pick another entry.
-- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped. The TPM did not take the new floor. Because the reason starts with `Rollback`, the screen title reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
+- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped ([raise.rs](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L42 "msg")). The TPM did not take the new floor. Because the reason starts with `Rollback`, the screen title reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
 
 The loader also has titles for each missing Secure Boot key, the TPM and the random source, but in this release every policy refusal reaches the screen as `Security policy enforcement failed`, so those titles are not shown.
 
@@ -91,10 +91,10 @@ The kernel draws a notice band when it cannot go on, and halts:
 
 | On screen | Meaning | What to do |
 |---|---|---|
-| `NONOS BOOT STOPPED`, with a step and a detail | an early kernel step failed | keep the step and detail and report them |
+| `NONOS BOOT STOPPED`, with a step and a detail ([stop.rs](../../src/boot/stop.rs#L25 "TITLE")) | an early kernel step failed | keep the step and detail and report them |
 | `The bootloader failed the kernel check` | the measurement of the loader, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
-| `The bootloader could not be checked` | the boot carried no boot-root record or no loader trailer | boot a sealed image |
-| `Install NONOS: this image has no installer` | the image was built without setup or the installer | restart and pick another entry; nothing was written |
+| `The bootloader could not be checked` ([loader_refusal.rs](../../src/kernel_core/init/entry/loader_refusal.rs#L42 "b")) | the boot carried no boot-root record or no loader trailer | boot a sealed image |
+| `Install NONOS: this image has no installer` ([install_refusal.rs](../../src/kernel_core/init/entry/install_refusal.rs#L43 "b")) | the image was built without setup or the installer | restart and pick another entry; nothing was written |
 
 Some stops draw nothing new and leave the last screen up: a CPU exception in the kernel, and a stop before the kernel can write to the framebuffer. Only a serial port shows why. Restart and try Safe Mode, which starts no network driver, no audio and no optional app; if it boots, report which entry worked. [Panic and boot stop](../kernel/panic-and-boot-stop.md) explains the kernel side.
 

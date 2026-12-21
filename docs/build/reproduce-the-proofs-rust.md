@@ -16,7 +16,7 @@ cd verification/verus
 verus --crate-type=lib src/lib.rs
 ```
 
-The Verus crate mounts no kernel file. It restates the bit operations in its own specifications, so a kernel change does not reach it; `verification/README.md` says so.
+The Verus crate mounts no kernel file. It restates the bit operations in its own specifications, so a kernel change does not reach it; `verification/README.md` says so ([verification/README.md](../../verification/README.md#L52 "kernel file")). The pins are those of the workflow ([verify.yml](../../.github/workflows/verify.yml#L131 "VERUS_VERSION")).
 
 ## 5. Kani
 
@@ -24,15 +24,18 @@ The Verus crate mounts no kernel file. It restates the bit operations in its own
 cargo install --locked kani-verifier --version 0.67.0
 cargo kani setup
 
-for crate in kernel_proofs net_proofs driver_proofs usb_proofs nvme_proofs \
-    usb_msc_proofs virtio_blk_proofs virtio_net_proofs e1000_proofs \
-    rtl8139_proofs xhci_proofs sync_proofs mechanism_proofs wallet_proofs \
-    arch_paging_proofs; do
+for crate in kernel_proofs driver_proofs nvme_proofs usb_msc_proofs \
+    virtio_blk_proofs virtio_net_proofs e1000_proofs rtl8139_proofs \
+    xhci_proofs sync_proofs mechanism_proofs wallet_proofs arch_paging_proofs \
+    crypto_proofs nonos_mac nonos_nox_broker nonos_nox_license \
+    nonos_nox_receipt bt_usb_proofs shield_core; do
   ( cd "userland/$crate" && cargo kani --output-format terse )
 done
 ( cd nonos-attest-path && cargo kani --output-format terse )
 ( cd nonos-bootloader/boot_proofs && cargo kani --output-format terse )
 ```
+
+The crate list is the matrix of the `proof-crates-kani` job ([verify.yml](../../.github/workflows/verify.yml#L141 "proof-crates-kani")), and the Kani version its install step ([verify.yml](../../.github/workflows/verify.yml#L188 "kani-verifier")).
 
 ## 6. Host proof crates
 

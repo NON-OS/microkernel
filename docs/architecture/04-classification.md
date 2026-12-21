@@ -25,4 +25,4 @@ The phys figures for K and R are the current sizes of the code that stays. The t
 
 ## The classification table
 
-The full table is [classes.tsv](classes.tsv), tab-separated: path prefix under `src/`, class, destination. Each file takes the row of its longest matching prefix. Under `src/hardware`, a `*_capsule` directory without a row is `U init`, and its `client/` and `protocol/` are `D` unless the capsule is nvme, ahci, virtio_blk or usb_msc, whose clients go to storage. `classify.py` in [method.md](method.md) reads it as it is.
+The full table is [classes.tsv](classes.tsv), tab-separated: path prefix under `src/`, class, destination, as [its header row](classes.tsv#L1 "prefix") names the columns. Each file takes the row of its longest matching prefix. Under `src/hardware`, a `*_capsule` directory without a row is `U init`, and its `client/` and `protocol/` are `D` unless the capsule is nvme, ahci, virtio_blk or usb_msc, whose clients go to storage. `classify.py` in [method.md](method.md) reads it as it is.

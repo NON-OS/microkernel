@@ -8,7 +8,7 @@ The dossier and its test make no network call. Every step that sends to
 mainnet waits for the explicit decision of row E-10 taken at that time.
 
 The fork dry run reads mainnet state and sends nothing:
-`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26601144` ran at block
+`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26601144` ([fork_dry_run.py](../../nox/vyper/tools/fork_dry_run.py#L5 "deployment")) ran at block
 26,601,144, reading through a local anvil fork of that block into a
 local titanoboa EVM, with the stand-in configuration (devnet values, a fresh
 deployer, no treasury): the final checks of $NOX passed against the live
@@ -40,7 +40,7 @@ configuration. Each runtime is at most the EIP-170 limit of
 23,592, a margin of 984) and each creation is under the Osaka per-transaction gas cap of 2^24 =
 16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,140,871);
 `nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
-contract and prints each margin.
+contract and prints each margin ([test_every_contract_fits_eip_170_and_every_creation_the_osaka_cap](../../nox/vyper/tests/test_mainnet_dossier.py#L58 "test_every_contract_fits_eip_170_and_every_creation_the_osaka_cap")).
 
 The storage of a deployment is fixed at its first deploy: the challenge
 counters of reviews R2 and S1 add a mapping that moves later slots (in
@@ -54,4 +54,4 @@ contract upgrades.
   configuration.
 - The four `after deploy` pins, read once deployed.
 - The eligible machine minimum and the draw weight cap in the contracts
-  (owner decision: fully autonomous, 25 by constant; unit J2).
+  (owner decision: fully autonomous, 25 by constant, [MIN_JURY_MACHINES](../../nox/vyper/src/NoxJury.vy#L60 "MIN_JURY_MACHINES"); unit J2).

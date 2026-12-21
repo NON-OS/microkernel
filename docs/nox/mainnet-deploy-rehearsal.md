@@ -5,11 +5,11 @@ How the steps of [Deploying the NOX set on mainnet](mainnet-deploy.md) are rehea
 ## Rehearsed
 
 `nox/vyper/tools/deploy_rehearsal.py` runs [the deployment page](mainnet-deploy.md) whole against a
-local anvil fork: the commands of that page as written, the thirteen lines of
+local anvil fork ([its docstring](../../nox/vyper/tools/deploy_rehearsal.py#L6 "anvil")): the commands of that page as written, the thirteen lines of
 `send/COMMANDS.sh` with the deployer impersonated on the node
 (`--unlocked` in place of `SIGNER`, so no key and no signed transaction
 exists), and the checks on each side. It refuses any node that is not
-anvil at 127.0.0.1.
+anvil at 127.0.0.1 ([deploy_rehearsal.py](../../nox/vyper/tools/deploy_rehearsal.py#L13 "127.0.0.1")).
 
 ```sh
 anvil --port 8547 --chain-id 31337 --fork-url "$RPC_URL"
