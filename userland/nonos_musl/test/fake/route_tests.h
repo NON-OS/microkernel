@@ -19,7 +19,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	thread_name_kept(void), shm_named(void), shm_names_refused(void),
 	sem_named_open(void), sem_named_kept(void), sem_named_other(void), sem_named_refused(void),
 	exit_ends_others(void), itimer_runs(void), itimer_other_thread(void), itimer_ends_waits(void), itimer_refusals(void),
-	priority_fixed(void);
+	priority_fixed(void), chroot_refused(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
@@ -43,7 +43,7 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "exit_ends_others", exit_ends_others }, \
 	{ "itimer_runs", itimer_runs }, { "itimer_other_thread", itimer_other_thread }, \
 	{ "itimer_ends_waits", itimer_ends_waits }, { "itimer_refusals", itimer_refusals }, \
-	{ "priority_fixed", priority_fixed }, \
+	{ "priority_fixed", priority_fixed }, { "chroot_refused", chroot_refused }, \
 	MAP_TESTS
 
 #endif

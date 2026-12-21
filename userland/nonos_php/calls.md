@@ -47,7 +47,7 @@ the start of the program, which the probe lets through.
 
 Tests outside the list meet three calls with no case under the probe:
 `getpriority` and `setpriority` (`proc_nice`), which the C library now
-answers as nice 0 (`prio.c`), and `chroot`, which
+answers as nice 0 (`prio.c`), and `chroot`, now EPERM, which
 `Zend/tests/arginfo_zpp_mismatch.inc` calls with every other function.
 
 What the probe cannot show:

@@ -1,8 +1,8 @@
 /*
- * The calls of prio.c a process makes about its own standing: getpriority
- * answers the nice value 0 for this process, its group and its user and
- * ESRCH for anyone else, and setpriority keeps 0 and refuses a change as
- * Linux refuses it to a user.
+ * The calls of prio.c and sys.c a process makes about its own standing:
+ * getpriority answers the nice value 0 for this process, its group and its
+ * user and ESRCH for anyone else, setpriority keeps 0 and refuses a change
+ * as Linux refuses it to a user, and chroot is EPERM.
  */
 #include <errno.h>
 #include <stdio.h>
@@ -30,5 +30,13 @@ int priority_fixed(void)
 	CHECK(sc(SYS_setpriority, PRIO_USER, 1000, 5) == -EPERM, "a lower priority");
 	CHECK(sc(SYS_setpriority, PRIO_PROCESS, 101, 0) == -ESRCH, "the priority of another process");
 	CHECK(sc(SYS_setpriority, 3, 0, 0) == -EINVAL, "setpriority of an unknown which");
+	return 0;
+}
+
+/* As Linux answers a process without CAP_SYS_CHROOT. */
+int chroot_refused(void)
+{
+	long r = sc(SYS_chroot, (long)"/", 0, 0);
+	CHECK(r == -EPERM, "chroot gave %ld", r);
 	return 0;
 }
