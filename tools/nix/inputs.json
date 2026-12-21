@@ -14854,7 +14854,8 @@
  },
  "userland/storvsc_proofs": {
   "exclude": [
-   "userland/nonos_scsi/fuzz"
+   "userland/nonos_scsi/fuzz",
+   "userland/storvsc_proofs/fuzz"
   ],
   "include": [
    ".cargo",

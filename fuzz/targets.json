@@ -425,6 +425,10 @@
       "target": "blk_wire"
     },
     {
+      "crate": "userland/storvsc_proofs",
+      "target": "storvsc_reply"
+    },
+    {
       "crate": "userland/hid_decode",
       "target": "hid_report"
     },
