@@ -4,7 +4,8 @@ Part of [the pin cost](pin-cost.md), row PF-4 of [proofs.md](proofs.md). Each fi
 was measured on and the command that measured it.
 
 
-NON-OS/shielded-pool `cbbec04`, the pool on mainnet: the T2 set, its DEEP
+NON-OS/shielded-pool `cbbec04`, the pool on mainnet
+([`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL")): the T2 set, its DEEP
 step drawing a coefficient for each column at z and another at gz. From
 `contracts/test`, `python3 anvil_gas.py --anvil <anvil>` sends the state
 titanoboa built for each call set to a fresh anvil chain (Osaka), the same

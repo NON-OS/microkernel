@@ -22,14 +22,16 @@ development image from `tools/nonos-dev-image` is built in
 
 - **The release directory is untrusted.** That covers everything in it: the
   record (`nonos-release.json`), the receipt, the kernel, the ESP and the
-  images. Nothing in it signs the record.
+  images. Every file there is opened as a regular file, without following a
+  link ([`nonos-harden/src/release/read.rs:29`](../../nonos-harden/src/release/read.rs#L29 "open_regular")). Nothing in it signs the record.
 - **The tree is a checkout the operator owns.** Its git store (`.git`) is
   trusted to hold the commits it holds. `tree.source` then shows the files on
   disk are those of that commit, except where the seal stages what it writes.
 - **The tree is never taken from inside the release.** A tree at or inside
   the release directory is refused (exit 2), whether it was given with
-  `--tree` or found from where the command runs. A release cannot bring the
-  verifiers that judge it.
+  `--tree` or found from where the command runs
+  ([`nonos-harden/src/tree/mod.rs:53`](../../nonos-harden/src/tree/mod.rs#L53 "choose")). A release cannot
+  bring the verifiers that judge it.
 
 ## Parts
 

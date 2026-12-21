@@ -5,7 +5,8 @@ was measured on and the command that measured it. A figure is redone
 when the pin changes; a figure without its command does not count.
 
 Pin: NON-OS/STARKs `d3997a706a49f8dddbea4369460d07e9b16ab4f5`, the
-`starks` input of `flake.lock`. Between the pin before, f07d003, and this
+`starks` input of `flake.lock`
+([`flake.lock:53`](../../../flake.lock#L53 "rev")). Between the pin before, f07d003, and this
 one no source file changes (`git diff --stat f07d003 d3997a7` names
 `CHANGELOG.md` and `nox_prove_wasm/README.md` only): the one-thread
 browser module is now built with SIMD128. The gas, the native times and

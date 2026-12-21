@@ -31,7 +31,7 @@ public series are pushed only after the release decision.
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| DOC-1 | every code citation under docs/ resolves (`python3 tools/doc_cite/doc_cite.py --report`, 0 broken) | release | open |
+| DOC-1 | every code citation under docs/ resolves (`python3 tools/doc_cite/doc_cite.py --report`, [`tools/doc_cite/doc_cite.py:91`](../../../tools/doc_cite/doc_cite.py#L91 "report"), 0 broken) | release | open |
 | DOC-2 | the generated reference covers every system call, capsule and shell command | release | open |
 | DOC-3 | the install guides tested on QEMU, VirtualBox, VMware, Hyper-V and UTM | release | open |
 | DOC-4 | the Docs app ships in the image | release | open |

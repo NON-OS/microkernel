@@ -5,7 +5,7 @@ Changes on `main` since 0.9.3.5 that the next trust seal has to take in.
 ## Capsules whose grant changed
 
 A release image ships the committed manifest, and the kernel build refuses one
-that grants other caps than its `Capsule.mk` (`scripts/check_sealed_caps.py`),
+that grants other caps than its `Capsule.mk` ([`scripts/check_sealed_caps.py`](../../scripts/check_sealed_caps.py)),
 so the next seal signs these again (release row REL-9). `tools/nonos-preflight`
 says each on every run (`PENDING`, which pins the exact sealed and wanted caps
 it excuses) and fails on any other drift.
@@ -24,7 +24,7 @@ writes their trust sets.
 
 ## The proof corpus root changes
 
-The corpus root is the hash `verification/lean/proof-corpus-root.sh` prints, the one the kernel attestation binds to. It changes twice in this work, so the next seal enrols the new root, and an attestation checked against the old one fails.
+The corpus root is the hash [`verification/lean/proof-corpus-root.sh`](../../verification/lean/proof-corpus-root.sh) prints, the one the kernel attestation binds to. It changes twice in this work, so the next seal enrols the new root, and an attestation checked against the old one fails.
 
 | | root | Nonos modules | theorems | extraction and formal files |
 |---|---|---|---|---|
@@ -35,11 +35,11 @@ The corpus root is the hash `verification/lean/proof-corpus-root.sh` prints, the
 
 **What changed under the corpus.** The dead ELF trees were deleted, among them `src/elf/reloc`, which `Nonos.ElfReloc` and `Nonos.Bounds` described.
 
-- `Nonos/ElfReloc.lean` now models the relocation gate the loader runs (`src/elf/loader/core/relocate.rs`): RELATIVE only, eight aligned bytes inside a writable segment. It also models the page split of `src/memory/asid_store/pieces.rs`, with nine theorems in place of three.
-- `Nonos/Bounds.lean` keeps its theorems, and its header now names `covers` in `src/elf/loader/core/writable.rs`.
+- `Nonos/ElfReloc.lean` now models the relocation gate the loader runs ([`src/elf/loader/core/relocate.rs`](../../src/elf/loader/core/relocate.rs)): RELATIVE only, eight aligned bytes inside a writable segment. It also models the page split of [`src/memory/asid_store/pieces.rs`](../../src/memory/asid_store/pieces.rs), with nine theorems in place of three.
+- `Nonos/Bounds.lean` keeps its theorems, and its header now names `covers` in [`src/elf/loader/core/writable.rs:42`](../../src/elf/loader/core/writable.rs#L42 "covers").
 - `AxiomProfile.lean` names the new ElfReloc theorems.
 - The extraction retired seven crates bound to deleted code, and the elf crate now extracts `covers`.
-- The new system call `MkTpmOwner` adds a row to `formal/Formal/Data/Syscalls.lean`, which `formal/scripts/gen_tables.py` writes. The cap_table extraction and its refinement rows were regenerated with it (`tools/extraction/regen.py --only cap_table`, `tools/extraction/cap_table_rows.py`).
+- The new system call `MkTpmOwner` adds a row to [`formal/Formal/Data/Syscalls.lean`](../../formal/Formal/Data/Syscalls.lean), which [`formal/scripts/gen_tables.py`](../../formal/scripts/gen_tables.py) writes. The cap_table extraction and its refinement rows were regenerated with it (`tools/extraction/regen.py --only cap_table`, [`tools/extraction/cap_table_rows.py`](../../tools/extraction/cap_table_rows.py)).
 - The whole-file module extraction came in with the proofs work: 466 kernel files, each a crate under `verification/extraction/module` and a Lean module under `NonosExtraction/Mod*`, with the never-fails theorems proved on them, and the formal models of the capability, IPC and memory objects, the workbench, job control, faults, raw networking and DMA consent. The file count under the two trees goes from 2595 on main to 6914, after the extraction crates the kernel work retired.
 - The kernel work deleted the code four Nonos models described (the delegation chain, the fd allocator, the reader-writer lock and the semaphore), and their modules went with it: 201 modules to 197.
 - The capability table was regenerated again for the bits and system calls the kernel gained since (ProcessSpawn, Workbench, RawNetInject, RawNetCapture; MkProcSpawn, MkJob, MkTpmOwner, MkWorkbenchOf, MkWorkbenchConsent), and its refinement rows with it.
