@@ -59,7 +59,7 @@ The page fault handler first refuses a kernel guard page and a process guard pag
 
 ## Vectors and locks
 
-`allocate_vector` takes the first free vector from `RESERVED_VECTORS_END` (32) to 255 under the `REGISTRY` write lock; `free_vector` refuses a reserved vector or one never allocated ([`src/interrupts/allocation/allocator.rs:24`](../../src/interrupts/allocation/allocator.rs#L24 "allocate_vector"), [`src/interrupts/allocation/registry.rs:35`](../../src/interrupts/allocation/registry.rs#L35 "REGISTRY")). `InterruptGuard` masks interrupts if they were on and restores them on drop, through the arch backend ([`src/interrupts/safety/guard.rs:32`](../../src/interrupts/safety/guard.rs#L32 "InterruptGuard")).
+No function hands out a vector from this registry; `free_vector` refuses a vector below `RESERVED_VECTORS_END` (32) or one never allocated, under the `REGISTRY` write lock ([`src/interrupts/allocation/allocator.rs:23-25`](../../src/interrupts/allocation/allocator.rs#L23-L25 "free_vector"), [`src/interrupts/allocation/registry.rs:35`](../../src/interrupts/allocation/registry.rs#L35 "REGISTRY")). `InterruptGuard` masks interrupts if they were on and restores them on drop, through the arch backend ([`src/interrupts/safety/guard.rs:32`](../../src/interrupts/safety/guard.rs#L32 "InterruptGuard")).
 
 | Constant | Value | Where |
 |---|---|---|

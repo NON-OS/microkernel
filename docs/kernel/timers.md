@@ -87,7 +87,7 @@ The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-t
 ## Present but not used
 
 - The HPET code in `detect_hpet` maps the block the ACPI HPET table names and checks that it answers like one ([`src/arch/x86_64/time/hpet.rs:49-74`](../../src/arch/x86_64/time/hpet.rs#L49-L74 "detect_hpet")). The timer setups that would use it, such as `init_with_hpet` ([`src/arch/x86_64/time/api_init.rs:71-80`](../../src/arch/x86_64/time/api_init.rs#L71-L80 "init_with_hpet")) and the timer module `init` ([`src/arch/x86_64/time/timer/init.rs:37-44`](../../src/arch/x86_64/time/timer/init.rs#L37-L44 "detect_hpet")), are not called on the boot path.
-- The local APIC timer runs in periodic mode. The TSC-deadline mode in `timer_enable` is not what `setup_timer` uses ([`src/arch/x86_64/interrupt/apic/timer_ops.rs:27-36`](../../src/arch/x86_64/interrupt/apic/timer_ops.rs#L27-L36 "timer_enable")).
+- The local APIC timer runs in periodic mode. `setup_timer` sets `TIMER_MODE_PERIODIC` ([`src/sys/apic/local/timer.rs:49`](../../src/sys/apic/local/timer.rs#L49 "TIMER_MODE_PERIODIC")). The APIC start records whether the CPU has TSC-deadline mode and prints it as `tsc_deadline=`, but no code programs that mode ([`src/arch/x86_64/interrupt/apic/init.rs:60-68`](../../src/arch/x86_64/interrupt/apic/init.rs#L60-L68 "tsc_deadline")).
 
 ## Limits
 
