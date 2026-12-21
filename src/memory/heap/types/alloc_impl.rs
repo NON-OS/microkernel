@@ -16,7 +16,7 @@
 
 //! `alloc_impl`, the allocation path behind `GlobalAlloc::alloc`: pads the
 //! layout for an `AllocationHeader` and a trailing canary, aligns the data
-//! pointer, and writes the header and canary around the returned block.
+//! pointer, writes the header and canary around the block and zeroes it.
 
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
@@ -25,6 +25,7 @@ use super::header::{data_offset, AllocationHeader};
 use core::alloc::Layout;
 use core::mem;
 use core::ptr::{self, null_mut};
+#[cfg(feature = "heap-track")]
 use core::sync::atomic::Ordering;
 
 /// The data pointer is aligned to `layout.align().max(MIN_ALIGNMENT)` ≥ 8,
@@ -82,9 +83,7 @@ pub(super) unsafe fn alloc_impl(allocator: &SecureHeapAllocator, layout: Layout)
             }
         });
 
-        if super::super::manager::HEAP_ZERO_ON_ALLOC.load(Ordering::Relaxed) {
-            ptr::write_bytes(data_ptr, 0, layout.size());
-        }
+        ptr::write_bytes(data_ptr, 0, layout.size());
 
         data_ptr
     }

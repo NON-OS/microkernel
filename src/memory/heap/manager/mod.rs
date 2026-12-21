@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kernel heap manager: bootstrap and full init, sizing, the global
-//! allocator statics, statistics, zeroing controls and the integrity walk.
+//! allocator statics, statistics and the integrity walk.
 
 mod api;
 mod bootstrap;
@@ -25,8 +25,8 @@ pub(crate) mod sizing;
 mod verify;
 
 pub use api::get_allocator;
-pub use api::{get_heap_stats, heap_total_size, set_heap_zero_on_alloc, set_heap_zero_on_free};
+pub use api::{get_heap_stats, heap_total_size};
 pub use bootstrap::{init_bootstrap, is_using_bootstrap};
-pub use globals::{get_timestamp, HEAP_STATS, HEAP_ZERO_ON_ALLOC, HEAP_ZERO_ON_FREE};
+pub use globals::{get_timestamp, HEAP_STATS};
 pub use init::init;
 pub use verify::verify_heap_integrity;

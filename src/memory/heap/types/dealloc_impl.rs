@@ -16,7 +16,7 @@
 
 //! `dealloc_impl`, the free path behind `GlobalAlloc::dealloc`: checks the
 //! `AllocationHeader` and canary, reports double frees or corruption instead
-//! of freeing, and returns the padded block to its region.
+//! of freeing, zeroes the block, and returns the padded block to its region.
 
 use super::super::constants::MIN_ALIGNMENT;
 use super::allocator::SecureHeapAllocator;
@@ -25,7 +25,6 @@ use super::header::{data_offset, AllocationHeader};
 use core::alloc::Layout;
 use core::mem;
 use core::ptr;
-use core::sync::atomic::Ordering;
 
 /// Counterpart of `alloc_impl`.
 ///
@@ -79,9 +78,7 @@ pub(super) unsafe fn dealloc_impl(allocator: &SecureHeapAllocator, ptr: *mut u8,
             allocator.allocated_ptrs.lock().remove(&(ptr as usize));
         });
 
-        if super::super::manager::HEAP_ZERO_ON_FREE.load(Ordering::Relaxed) {
-            ptr::write_bytes(ptr, 0, layout.size());
-        }
+        ptr::write_bytes(ptr, 0, layout.size());
 
         let total_size = offset + layout.size() + mem::size_of::<u64>();
         if let Ok(adjusted_layout) = Layout::from_size_align(total_size, align) {
