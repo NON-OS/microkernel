@@ -28,6 +28,10 @@ use block_mark::status_mark;
 mod meta_ink;
 use meta_ink::duration_ink;
 
+#[path = "meta_room.rs"]
+mod meta_room;
+use meta_room::pieces_clear;
+
 /// Size the meta is drawn at. Below the body, because it annotates a command
 /// rather than being part of what the command said.
 const META_PX: f32 = 11.0;
@@ -43,29 +47,38 @@ const MARK: u32 = 9;
 ///
 /// Drawn right to left from the edge, so the columns line up down the
 /// scrollback whatever each command was called. A reader scanning for the one
-/// that failed is looking down a column, not reading each line.
+/// that failed is looking down a column, not reading each line. `text_end` is
+/// where the command's own text stops; nothing is drawn left of it.
 pub(super) fn draw_meta(
     fb: &mut PaintBuffer,
     b: &Block,
     stripe: u32,
     y: u32,
-    max_x: u32,
+    (text_end, max_x): (u32, u32),
     t: &Theme,
 ) {
-    let (baseline, px) = ((y + scale().hair()) as i32, scale().font(META_PX));
-    let mut right = status_mark(fb, b.status, max_x as i32, baseline, t);
+    let (top, px) = ((y + scale().hair()) as i32, scale().font(META_PX));
+    let ts = core::str::from_utf8(&b.ts).unwrap_or("");
+    let (dbuf, dlen) = crate::term::dur::fmt_dur(b.dur_ms);
+    let dur = core::str::from_utf8(&dbuf[..dlen]).unwrap_or("");
+    let running = b.status == Status::Running;
+    let mark = if running { 0 } else { scale().px(MARK) as i32 };
+    let widths = [mark, fb.measure_ttf(ts, px), fb.measure_ttf(dur, px)];
+    let floor = text_end as i32 + gap();
+    let n = pieces_clear(&widths, max_x as i32, gap(), floor);
 
-    if let Ok(ts) = core::str::from_utf8(&b.ts) {
-        right -= fb.measure_ttf(ts, px);
-        let _ = fb.text_ttf(right, baseline, ts, t.dim, px);
+    let mut right = max_x as i32;
+    if n > 0 {
+        right = status_mark(fb, b.status, right, top, t);
+    }
+    if n > 1 && widths[1] > 0 {
+        right -= widths[1];
+        let _ = fb.text_ttf(right, top, ts, t.dim, px);
         right -= gap();
     }
-
-    let (dbuf, dlen) = crate::term::dur::fmt_dur(b.dur_ms);
-    if let Ok(dur) = core::str::from_utf8(&dbuf[..dlen]) {
-        let x = right - fb.measure_ttf(dur, px);
-        let ink = duration_ink(stripe, b.status == Status::Running, t.dim);
-        let _ = fb.text_ttf(x, baseline, dur, ink, px);
+    if n > 2 {
+        let ink = duration_ink(stripe, running, t.dim);
+        let _ = fb.text_ttf(right - widths[2], top, dur, ink, px);
     }
 }
 
