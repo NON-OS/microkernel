@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One LE Secure Connections pairing, step by step: the request and
+//! response, the public keys, the user's part, the two stages of checks,
+//! the keys handed out, and the failures that end it.
+
 mod dispatch;
 mod draw;
 mod fail;

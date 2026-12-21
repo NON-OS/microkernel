@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Choosing how two devices pair: each side's IO capability, and the
+//! method, Just Works or a passkey, the pair of them allows.
+
 mod iocap;
 mod select;
 
