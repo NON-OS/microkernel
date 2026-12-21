@@ -43,5 +43,77 @@
   "test": "",
   "args": [],
   "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-any-length",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "req.len() == HEADER\n",
+  "new": "req.len() >= HEADER\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-other-magic",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "        && is_poff(req)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-other-version",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "&& u16_at(req, 4) == VERSION",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-other-op",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "&& u16_at(req, 6) == OP_OFF",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-flags-kept",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "&& u16_at(req, 8) == 0",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-reserved-kept",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "&& u16_at(req, 10) == 0",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-payload-length-kept",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "&& req[16..20] == [0; 4]",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-wire-refusal-status-lost",
+  "file": "userland/capsule_power/src/off/wire.rs",
+  "old": "out[HEADER..].copy_from_slice(&status.to_le_bytes());",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
  }
 ]
