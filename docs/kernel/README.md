@@ -44,6 +44,10 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [Boot handoff](boot-handoff.md): what the bootloader passes, what the kernel checks, and the order it starts in.
 - [Memory and paging](memory-and-paging.md): address spaces, page tables, hardware protections and copies to and from user memory.
 - [Frame allocator](frame-allocator.md): which physical memory the kernel uses and how it hands out frames.
+- [Memory safety checks](memory-safety.md): the access validator, canary scan, access patterns and stack guard check.
+- [User copies: typed values, strings and the page walk](usercopy-values-and-walk.md): the `Plain` rule and the walk behind every copy.
+- [Interrupts: legacy PIC, APIC front and early IDT](interrupts-pic-apic-early-idt.md) and [kernel entry helpers and module roots](kernel-entry-module-roots.md): the boot order of interrupt setup, and the boot, entry, elf, syscall, sched and log roots.
+- [Architecture helpers](arch-helpers.md): the per-architecture helper calls; parts: [boot and platform](arch-boot-and-platform.md), [power and ACPI](arch-power-and-acpi.md).
 
 ### Running processes
 
@@ -55,6 +59,9 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [Object capabilities](object-capabilities.md): the capability table, endpoints and notifications of the new object model, and what is proved about them.
 - [IPC](ipc.md): inboxes, endpoints, limits and who may send to whom; [record figures](ipc-latency.md) for a call and reply and the syscall gate.
 - [Processes and capsule spawn](processes-and-spawn.md): the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), the ELF loader, exit and reaping.
+- [SMP CPU descriptors](smp-cpu-descriptors.md), [the AP boot claim](smp-boot-claim.md) and [long waits](smp-long-wait-report.md): the descriptor table and bring-up stages, the word an AP races for, and the `[LOCK]` report.
+- [Process accounting](process-accounting.md), [stdio routes](process-stdio-routes.md) and [stand-ins and the process record](process-absent-calls-and-record.md): per-process counters, where output and input go, and the riscv64 stand-ins.
+- [Capsule mirrors](capsule-mirrors.md): how the kernel embeds a capsule image and starts it; parts: [drivers](capsule-mirrors-drivers.md), [services](capsule-mirrors-services.md), [virtio-net](capsule-mirrors-virtio-net.md); and the [capsule blobs](capsule-blobs.md) linked into the kernel.
 
 ### Devices
 
@@ -62,6 +69,11 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [Hardware broker](hardware-broker.md): claims, MMIO, DMA, port I/O, PCI configuration and interrupts.
 - [IOMMU](iommu.md): VT-d, AMD-Vi and what DMA is confined.
 - [Tide direct reads](tide-direct-read.md): model weights from the drive by DMA into engine.tide, through the IOMMU path of the broker (design).
+
+### Crypto and security support
+
+- [Kernel hash functions](crypto-hashes.md): SHA-256, SHA-384, SHA-512, RIPEMD-160 and the TPM SHA-1; [SHA-3 and BLAKE3](crypto-hashes-sha3-blake3.md); [HMAC and HKDF](crypto-hashes-hmac-hkdf.md).
+- [Crypto exports](crypto-exports.md): the flat `crate::crypto` names, the Base64 decoder and the acceleration flags.
 
 ### When something goes wrong
 
