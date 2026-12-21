@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+"""Boot the installed disk once and search its data volume for a name the
+boot wrote, in the clear.
+
+    tools/nonos-at-rest-boot [--image IMG] [--out DIR] [--reinstall]
+                             [--timeout 1200]
+
+It makes the installed disk from the records image as tools/nonos-records
+--installed does, or keeps the one an earlier run made, and boots it until
+the probe of capsule_records has streamed, read and removed its file
+/records-probe.bin. The span of the disk the kernel says the volume holds
+is then searched for that name (nonos_cut_boot/at_rest.py). DIR/at_rest.json
+holds the span, how many of its bytes are not zero, any name found with
+its offset, the commit, and the image and disk sha256. Exit 1 when a name
+is found, the volume never opened on disk, or the probe did not finish."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_cut_boot import at_rest, judge  # noqa: E402
+from nonos_records import host, installed  # noqa: E402
+from nonos_records.boot import INSTALLED, boot  # noqa: E402
+
+IMAGE = "target/dev/tree/target/release/records-dev/nonos.img"
+# The path the probe writes (userland/capsule_records/src/disk.rs), as
+# bytes: BlockFS keeps a name as the bytes it was given.
+NEEDLES = [b"records-probe"]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--image", default=IMAGE)
+    ap.add_argument("--out", default="target/at-rest-boot")
+    ap.add_argument("--reinstall", action="store_true", help="make the installed disk new")
+    ap.add_argument("--timeout", type=int, default=1200, help="seconds a boot may take to say done")
+    a = ap.parse_args(argv)
+    image = (ROOT / a.image).resolve()
+    if not image.is_file():
+        sys.exit(f"nonos-at-rest-boot: no records image at {image}: make dev-image PROFILE=records")
+    out = ROOT / a.out
+    out.mkdir(parents=True, exist_ok=True)
+    said = installed.made(image, out, a.timeout, a.reinstall)
+    if said is not None and not said["done"]:
+        sys.exit(f"nonos-at-rest-boot: the install did not finish: {said['line']}")
+    text = boot(INSTALLED, out / "at_rest.serial.log", a.timeout)
+    why, span = judge.why_not_whole(text), at_rest.volume_span(text)
+    found, nonzero = ({}, 0) if span is None else at_rest.search(installed.DISK, span, NEEDLES)
+    result = {
+        "commit": host.commit(ROOT), "host_cpu": host.cpu_model(), "accel": host.accel(),
+        "image": {"path": str(image), "sha256": host.sha256(image)},
+        "disk_sha256": host.sha256(installed.DISK), "install": said,
+        "span": span, "nonzero_bytes": nonzero, "why_not_whole": why,
+        "found": {n.decode(): at for n, at in found.items()},
+    }
+    (out / "at_rest.json").write_text(json.dumps(result, indent=1) + "\n")
+    bad = why or ("the volume span holds only zeros" if span and nonzero == 0 else None)
+    for n, at in found.items():
+        print(f"nonos-at-rest-boot: {n.decode()} in the clear at disk byte {at}", flush=True)
+    if bad:
+        print(f"nonos-at-rest-boot: {bad}", flush=True)
+    ok = not found and not bad
+    print(f"nonos-at-rest-boot: {'no' if ok else 'a'} name in the clear; {out / 'at_rest.json'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
