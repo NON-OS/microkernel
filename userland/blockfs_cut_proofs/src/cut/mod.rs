@@ -25,6 +25,8 @@ pub mod tree;
 pub mod volume;
 
 #[cfg(test)]
+mod at_rest;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod torn;

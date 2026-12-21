@@ -51,6 +51,11 @@ The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
   written at each. Every one still mounts from the header ring. 1,239 of
   the 11,442 then read back short of a sector (measured 2026-12-20), and
   the test holds that count as a ceiling that may only come down.
+- `no_name_or_byte_written_reaches_the_disk_in_plaintext` and
+  `the_disk_under_another_key_opens_nothing` (`src/cut/at_rest.rs`):
+  marked names and contents, one file then removed, never appear as any
+  16-byte run on the disk the volume wrote, and the disk will not mount
+  under another key.
 
 Four orderings were broken by hand in the kernel source to check the judge.
 Each made cuts fail, and each was put back: no flush in a cryptoblock write,
