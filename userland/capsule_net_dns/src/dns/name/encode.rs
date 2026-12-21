@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `encode`: writes a dotted name as length-prefixed labels ending in the root;
-//! a label over 63 bytes or a name over 255 is refused.
+//! an empty label, a label over 63 bytes or a name over 255 is refused.
 
 use super::error::NameError;
 use crate::dns::{LABEL_MAX, NAME_MAX};
@@ -25,7 +25,9 @@ pub fn encode(name: &str, out: &mut [u8]) -> Result<usize, NameError> {
     if name.is_empty() || name == "." {
         return write_root(out);
     }
-    for label in name.trim_end_matches('.').split('.') {
+    // One trailing dot is the root; a second would be an empty label.
+    let name = name.strip_suffix('.').unwrap_or(name);
+    for label in name.split('.') {
         let bytes = label.as_bytes();
         if bytes.is_empty() || bytes.len() > LABEL_MAX {
             return Err(NameError::LabelTooLong);
