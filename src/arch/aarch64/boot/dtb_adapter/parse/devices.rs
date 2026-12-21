@@ -37,6 +37,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     // than a boot with none.
     if let Some(uart) = find_uart(fdt).map_err(describe)? {
         info.uart = uart;
+        info.uart_named = true;
     }
     super::gic::populate(fdt, info)?;
     let timer = find_timer(fdt).map_err(describe)?;

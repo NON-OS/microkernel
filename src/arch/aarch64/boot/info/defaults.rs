@@ -34,6 +34,7 @@ impl Default for BootInfo {
             dtb_base: 0,
             dtb_size: 0,
             uart: VIRT_UART,
+            uart_named: false,
             // virt puts the distributor at the same place for either GIC, the
             // GICv3 redistributors at 0x080a_0000 and the GICv2 CPU interface
             // at 0x0801_0000. Which one is there is the CPU to say.
