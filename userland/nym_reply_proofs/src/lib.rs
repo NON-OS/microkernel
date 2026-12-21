@@ -52,6 +52,8 @@ pub mod exp_delay;
 pub mod socks5_batch;
 
 #[cfg(test)]
+mod aes_vector_tests;
+#[cfg(test)]
 mod blocks_tests;
 #[cfg(test)]
 mod busy_gap_tests;
