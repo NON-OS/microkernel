@@ -16,10 +16,11 @@
 
 //! The Linux system calls the cases make and std does not offer as a
 //! bare call: getpid with no libc cache in front of it, futex wait and
-//! wake, the boot clock, pinning a thread to a CPU, and the power-off the program asks for when it is the init of a
-//! guest. Raw, so the timed call is the trap and nothing a libc adds.
-//! x86_64 only: the comparison runs on Nil, and an untested register
-//! convention for another architecture would be a guess.
+//! wake, the boot clock, pinning a thread to a CPU, and the power-off the
+//! program asks for when it is the init of a guest. Raw, so the timed call
+//! is the trap and nothing a libc adds. x86_64 only: the comparison machine
+//! is x86_64, and an untested register convention for another
+//! architecture would be a guess.
 
 use core::arch::asm;
 use core::sync::atomic::AtomicU32;
