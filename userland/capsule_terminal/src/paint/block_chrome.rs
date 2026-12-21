@@ -64,7 +64,9 @@ pub fn draw_block_chrome(
         fb.fill_rect(ox.saturating_sub(s.px(STRIPE_GAP)), y, s.px(STRIPE_W), m.lh, stripe);
         if let Some(b) = state.block_at(abs) {
             if b.start_abs == abs {
-                draw_meta(fb, b, stripe, y, max_x, t);
+                let vt = &state.scrollback.vt;
+                let cells = vt.line_at(abs).map_or(0, |l| l.content_len() as u32);
+                draw_meta(fb, b, stripe, y, (ox + cells * m.adv, max_x), t);
             }
         }
     }
