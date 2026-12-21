@@ -86,5 +86,22 @@ authority.
 - Booted on 2026-12-15: total 4250, pass 2178, fail 57, skip 2015,
   against pass 2197, fail 37, skip 2016 on Linux
   ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
+- Booted again on 2026-12-21, commit `5a0233214c`, image sha256
+  `7edb54fa241cab77db6335e488abc9dfa7e7793ae3e5203832246dffef867708`,
+  KVM, 8 cores, 8 GB, serial log sha256
+  `cb165f79bce8748134ecb0af09f9820ae685be38682f7e7962a206d0cf57524c`:
+  pass 2195 of 4250, against 2197 on Linux. Both pass 2187; 10 pass on
+  Linux alone, 8 on NONOS alone, and every case was reached.
+- Of those 10, seven need a symbolic link: `filelib_SUITE`
+  `ensure_dir_symlink`, `ensure_path_symlink`, `file_props_symlink`,
+  `is_file_symlink`, `safe_relative_path_links` and `wildcard_symlink`,
+  and `tar_SUITE` `symlinks`. The file store holds no links: the C
+  library refuses `symlink` and `link` with EPERM
+  ([`mapping.md`](../nonos_musl/docs/mapping.md)) and answers `readlink`
+  of a path that exists with EINVAL, as for one that is not a link
+  ([`fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlinkat")),
+  a stated refusal. The other three, `ets_SUITE` `test_throughput_benchmark`,
+  `file_sorter_SUITE` `badarg` (`enoent` where Linux gives `badarg`) and
+  `filename_SUITE` `t_basedir_xdg`, have no known cause yet.
 - The aarch64 program is built and checked as a file, not run.
 - The Nix derivation is written but not built here.
