@@ -65,6 +65,9 @@ dependencies = [
 [[package]]
 name = "igb_proofs_libc_shim"
 version = "0.1.0"
+dependencies = [
+ "nonos_devmodel",
+]
 
 [[package]]
 name = "jobserver"

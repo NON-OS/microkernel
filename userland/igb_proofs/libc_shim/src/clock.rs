@@ -29,8 +29,25 @@ impl Deadline {
         Self { end: Instant::now() + Duration::from_millis(timeout_ms) }
     }
 
+    /// Past the deadline, and, while a device model is running
+    /// (nonos_devmodel::run), only after that model has taken two more
+    /// turns, as the igc and rtl8169 proofs' clocks do: on a loaded
+    /// builder the model thread can go unscheduled past a whole bound,
+    /// and a reset it would have completed reads as a timeout. A part
+    /// that never answers still times out. Five seconds bound the wait
+    /// for a model that has stopped.
     pub fn expired(&self) -> bool {
-        Instant::now() >= self.end
+        if Instant::now() < self.end {
+            return false;
+        }
+        if let Some(seen) = nonos_devmodel::turns() {
+            let give_up = Instant::now() + Duration::from_secs(5);
+            while nonos_devmodel::turns().is_some_and(|t| t < seen + 2) && Instant::now() < give_up
+            {
+                std::thread::yield_now();
+            }
+        }
+        true
     }
 }
 
