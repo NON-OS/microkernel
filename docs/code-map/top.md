@@ -41,7 +41,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `nonos-verify/` | The verification engine CI workflows call [`nonos-verify/README.md:3`](../../nonos-verify/README.md#L3 "verification") | 34 | 4,702 | [README](../../nonos-verify/README.md) |
 | `nox/` | The NOX contracts: the Vyper set, not deployed and not audited, and a Solidity reference never deployed [`nox/vyper/README.md:8`](../../nox/vyper/README.md#L8 "deployed") | 570 | 64,481 | [vyper](../../nox/vyper/README.md), [package](../../nox/package/README.md) |
 | `paper/` | LaTeX source and figures of the 0.9.3 whitepaper [`paper/Makefile:1`](../../paper/Makefile#L1 "whitepaper") | 76 | 33,296 | none |
-| `screenshots/` | Two desktop screenshots [desktop.png](../../screenshots/desktop.png) | 2 | 10,251 | none |
+| `screenshots/` | Two desktop screenshots, `desktop.png` among them | 2 | 10,251 | none |
 | `scripts/` | Python and shell checks the make and CI targets call [`mk/50-ci.mk:8`](../../mk/50-ci.mk#L8 "audit_release_profile") | 285 | 26,013 | none |
 | `security/` | Offensive and defensive tooling for the attestation [`security/README.md:3`](../../security/README.md#L3 "This") | 20 | 1,210 | [README](../../security/README.md) |
 | `src/` | The kernel crate: 26 modules declared in `lib.rs`; see [kernel](kernel.md) [`src/lib.rs:80`](../../src/lib.rs#L80 "arch") | 7,579 | 413,538 | none |
@@ -51,7 +51,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `tools/` | The host programs that build, seal, boot, measure and check [`tools/README.md:3`](../../tools/README.md#L3 "host") | 1,780 | 182,503 | [README](../../tools/README.md) |
 | `userland/` | Everything that runs in ring 3; see [userland](userland.md) [`userland/README.md:3`](../../userland/README.md#L3 "Everything") | 50,397 | 3,833,783 | [README](../../userland/README.md) |
 | `verification/` | Runnable proofs, Kani, Verus and Lean checks of the code [`verification/README.md:3`](../../verification/README.md#L3 "What") | 8,186 | 454,381 | [README](../../verification/README.md) |
-| `wallpapers/` | The desktop wallpapers and their catalogue [`wallpapers/README.md:3`](../../wallpapers/README.md#L3 "wallpapers") | 78 | 101,531 | [README](../../wallpapers/README.md) |
+| `wallpapers/` | The desktop wallpapers and their catalogue, `wallpapers/README.md` | 78 | 101,531 | `wallpapers/README.md` |
 | All directories | | 77,884 | 7,041,782 | |
 | Files at the root | `Cargo.toml`, `Makefile`, `build*.rs`, linker scripts, target specs, changelogs | 40 | 6,418 | [README](../../README.md) |
 
