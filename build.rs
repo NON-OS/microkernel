@@ -348,13 +348,10 @@ fn generate_manifest_content() -> Vec<u8> {
     let version: u32 = 1;
     manifest.insert("version".to_string(), version.to_le_bytes().to_vec());
 
-    let epoch = match std::env::var("SOURCE_DATE_EPOCH") {
-        Ok(val) => val.parse::<u64>().unwrap_or(0) * 1_000_000_000,
-        Err(_) => {
-            use std::time::{SystemTime, UNIX_EPOCH};
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos() as u64
-        }
-    };
+    // The commit time make and nix pass, never the clock, so two builds of a
+    // commit embed one manifest; unset reads as 0, as build_info.rs does.
+    let epoch = env::var("SOURCE_DATE_EPOCH").ok().and_then(|v| v.trim().parse::<u64>().ok());
+    let epoch = epoch.unwrap_or(0).saturating_mul(1_000_000_000);
     manifest.insert("build_epoch_ns".to_string(), epoch.to_le_bytes().to_vec());
 
     serialize_manifest(manifest)
