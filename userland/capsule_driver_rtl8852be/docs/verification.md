@@ -3,7 +3,7 @@
 - Capsule: `(cd userland/capsule_driver_rtl8852be && cargo build --release
   --target ../x86_64-nonos-user.json -Zbuild-std=core,alloc
   -Zbuild-std-features=compiler-builtins-mem)`, no warnings.
-- Proofs: `(cd userland/rtl8852_proofs && cargo test --release)`, 55 tests
+- Proofs: `(cd userland/rtl8852_proofs && cargo test --release)`, 81 tests
   on the modelled chip (`userland/rtl8852_proofs/README.md`).
 - Host mutants: `tools/nonos-host-mutants
   verification/host_mutants/rtl8852be.json`. Each of the 46 takes one rule
