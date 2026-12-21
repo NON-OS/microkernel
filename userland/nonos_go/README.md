@@ -19,6 +19,17 @@ files, time and randomness go to the NONOS services, sockets and names to
 - [The Go tools as NONOS programs, and what go build asks of the system](docs/tools.md)
 - [Tests, known gaps and figures](docs/tests.md)
 
+## Installed size
+
+The GOROOT a NONOS store would carry for one machine, as
+`build-tools.sh` lays it out from `build.sh` at patch 0025: 106 699 684
+bytes for amd64 and 103 111 588 for arm64, in 3981 files. Of that, the
+four images (`go`, `compile`, `asm`, `link`, linked with `-s -w`, no
+symbol table and no DWARF) are 56 018 064 and 52 429 968 bytes, and the
+standard library sources `go build` reads, without tests and `cmd`, are
+50 674 310 bytes, the same for both machines. Each image per machine is
+in [the tools page](docs/tools.md).
+
 ## License
 
 AGPL-3.0, like the rest of NONOS. The Go source the patches change keeps

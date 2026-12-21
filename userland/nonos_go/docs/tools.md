@@ -32,10 +32,10 @@ does not read the instructions of an amd64 image.
 
 | Image | nonos/amd64, bytes | nonos/arm64, bytes |
 |---|---|---|
-| `go.elf` | 17 428 772 | 15 991 076 |
-| `compile.elf` | 26 534 180 | 24 903 972 |
+| `go.elf` | 17 465 636 | 16 056 612 |
+| `compile.elf` | 26 546 468 | 24 903 972 |
 | `asm.elf` | 5 759 268 | 5 570 852 |
-| `link.elf` | 6 234 404 | 5 898 532 |
+| `link.elf` | 6 246 692 | 5 898 532 |
 
 Patch 0023 takes the back ends of the other machines out of the compiler
 and the linker: before it `compile.elf` was 29 815 076 and 27 984 164
