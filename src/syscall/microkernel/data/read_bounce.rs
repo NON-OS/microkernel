@@ -16,8 +16,8 @@
 
 //! `MkDataRead` into the caller's own buffer, through a bounce buffer on
 //! the kernel heap taken without panicking: a heap that cannot spare it
-//! refuses the call with ENOMEM. The heap wipes it as it frees it
-//! (HEAP_ZERO_ON_FREE), so no plaintext outlives the call there.
+//! refuses the call with ENOMEM. The heap wipes every block as it
+//! frees it, so no plaintext outlives the call there.
 
 use alloc::vec::Vec;
 

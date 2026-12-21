@@ -158,8 +158,6 @@ src/memory/encryption/detect.rs:69 get_encryption_mask
 src/memory/encryption/tme.rs:58 get_tme_keyid_bits
 src/memory/frame_alloc/error/methods.rs:38 is_recoverable
 src/memory/hardening/error/methods.rs:40 is_fatal
-src/memory/heap/manager/api.rs:25 set_heap_zero_on_alloc
-src/memory/heap/manager/api.rs:28 set_heap_zero_on_free
 src/memory/heap/manager/bootstrap.rs:46 is_using_bootstrap
 src/memory/layout/manager/kaslr_ops.rs:81 randomize_layout_from_kaslr
 src/memory/layout/manager/percpu.rs:50 get_percpu_region_for
