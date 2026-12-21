@@ -25,8 +25,8 @@ use super::say::Line;
 use super::state::{Radio, State};
 
 impl Radio {
-    /// Once the rest ends: the device stopped and seen stopped, then Bus
-    /// Master on, then the firmware booted and set up in the same regions.
+    /// Once the rest ends: the window decoded, the device stopped and seen
+    /// stopped, then Bus Master on, then the firmware booted and set up in the same regions.
     /// A step that fails stopped the device (the boot and set-up stop it),
     /// so Bus Master goes off before the next rest.
     pub(super) fn restart_due(&mut self, now: u64) {
@@ -36,10 +36,10 @@ impl Radio {
         }
         let r = *r;
         let (id, epoch) = self.pci;
-        let up =
-            master_on(r.rig.regs, &mut Uptime, r.rig.transport.csr, || command(id, epoch, true))
-                .and_then(|()| boot_rig(r.rig))
-                .and_then(|dev| finish(dev, r.rig, r.addr, r.restarts));
+        let bus_master = |master| command(id, epoch, master);
+        let up = master_on(r.rig.regs, &mut Uptime, r.rig.transport.csr, bus_master)
+            .and_then(|()| boot_rig(r.rig))
+            .and_then(|dev| finish(dev, r.rig, r.addr, r.restarts));
         match up {
             Ok(up) => {
                 Line::new().text(b"radio up again; passive scanning").send();
