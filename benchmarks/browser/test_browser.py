@@ -20,8 +20,11 @@ a page it serves, and the table counts a load that never reported.
     python3 -m unittest benchmarks/browser/test_browser.py"""
 
 import os
+import stat
 import sys
+import tempfile
 import unittest
+import zipfile
 import urllib.error
 import urllib.request
 
@@ -29,7 +32,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import pages  # noqa: E402
 import run  # noqa: E402
+import unzip  # noqa: E402
 from server import Server  # noqa: E402
+
+
+def archive(path, members):
+    """A zip of (name, mode) members, the mode recorded as a Unix zip does."""
+    with zipfile.ZipFile(path, "w") as z:
+        for name, mode in members:
+            info = zipfile.ZipInfo(name)
+            info.external_attr = (stat.S_IFREG | mode) << 16
+            z.writestr(info, b"x")
 
 
 class Browser(unittest.TestCase):
@@ -61,6 +74,26 @@ class Browser(unittest.TestCase):
                  "BRW firefox text load_ms=200.0 fcp_ms=210.0", "BRW firefox text FAIL no report within 60 s"]
         t = run.table(lines)
         self.assertIn("| firefox | text | 3 | 200 (100-300) | 310 (210-310) | 1 |", t)
+
+    def test_unzip_keeps_the_mode_of_every_helper(self):
+        with tempfile.TemporaryDirectory() as d:
+            zp = os.path.join(d, "c.zip")
+            archive(zp, [("chrome-linux64/chrome", 0o755), ("chrome-linux64/chrome_crashpad_handler", 0o755),
+                         ("chrome-linux64/resources.pak", 0o644)])
+            unzip.extract(zp, os.path.join(d, "out"))
+            mode = lambda n: stat.S_IMODE(os.stat(os.path.join(d, "out", "chrome-linux64", n)).st_mode)
+            self.assertEqual(mode("chrome_crashpad_handler"), 0o755)
+            self.assertEqual(mode("chrome"), 0o755)
+            self.assertEqual(mode("resources.pak"), 0o644)
+
+    def test_unzip_refuses_a_path_outside_its_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            zp = os.path.join(d, "bad.zip")
+            archive(zp, [("ok", 0o644), ("../escaped", 0o644)])
+            with self.assertRaises(ValueError):
+                unzip.extract(zp, os.path.join(d, "out"))
+            self.assertFalse(os.path.exists(os.path.join(d, "escaped")))
+            self.assertFalse(os.path.exists(os.path.join(d, "out", "ok")))
 
     def test_chromium_drops_its_sandbox_only_as_root(self):
         argv = run.browsers.command("chromium", "/pins", "/p", "http://x")
