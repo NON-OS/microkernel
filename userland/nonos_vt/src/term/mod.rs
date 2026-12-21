@@ -46,6 +46,7 @@ mod osc;
 mod pick;
 mod present;
 mod print;
+mod rect;
 mod reflow;
 mod reset;
 mod resize;

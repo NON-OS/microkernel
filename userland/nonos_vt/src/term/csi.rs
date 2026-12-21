@@ -65,6 +65,9 @@ impl Term {
             (b'>', [], b'q') if p.get(0) == 0 => self.reply_version(),
             (0 | b'?', [b'$'], b'p') => self.reply_mode(p.get(0), seq.private == b'?'),
             (0, [b' '], b'q') => self.set_cursor_style(p.get(0)),
+            (0, [b'$'], b'v') => self.copy_rect(p),
+            (0, [b'$'], b'x') => self.fill_rect(p),
+            (0, [b'$'], b'z') => self.erase_rect(p),
             (0, [b'!'], b'p') => self.soft_reset(),
             _ => {}
         }
