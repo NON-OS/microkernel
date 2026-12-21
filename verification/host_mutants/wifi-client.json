@@ -1,0 +1,110 @@
+[
+ {
+  "name": "wifi-client-pin-sae-ext-key-missed",
+  "file": "userland/nonos_wifi_client/src/join_wire/pin.rs",
+  "old": "self.akm == AKM_SAE || self.akm == AKM_SAE_EXT_KEY",
+  "new": "self.akm == AKM_SAE",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-pin-transition-disable-ignored",
+  "file": "userland/nonos_wifi_client/src/join_wire/pin.rs",
+  "old": "(sae || self.transition_disable & TD_WPA3_PERSONAL != 0)",
+  "new": "(sae)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-pin-while-not-associated",
+  "file": "userland/nonos_wifi_client/src/join_wire/pin.rs",
+  "old": "self.associated && (sae ||",
+  "new": "(sae ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-pin-other-network",
+  "file": "userland/nonos_wifi_client/src/join_wire/pin.rs",
+  "old": "self.ssid() == ssid && self.pins_wpa3()",
+  "new": "self.pins_wpa3()",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-link-cut-ssid-trusted",
+  "file": "userland/nonos_wifi_client/src/join_wire/link.rs",
+  "old": "if len == fixed[7] as usize {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-link-sae-other-network",
+  "file": "userland/nonos_wifi_client/src/join_wire/link.rs",
+  "old": "self.associated && self.ssid() == ssid && self.akm == AKM_SAE",
+  "new": "self.associated && self.akm == AKM_SAE",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-tail-unknown-end-not-lost",
+  "file": "userland/nonos_wifi_client/src/join_wire/tail.rs",
+  "old": "        _ => LinkEnded::Lost,\n    };",
+  "new": "        _ => LinkEnded::No,\n    };",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-tail-zero-seq-a-join",
+  "file": "userland/nonos_wifi_client/src/join_wire/tail.rs",
+  "old": "(t[1] != 0).then_some(",
+  "new": "Some(",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-tail-short-history-read",
+  "file": "userland/nonos_wifi_client/src/join_wire/tail.rs",
+  "old": "at.checked_add(HISTORY_LEN).and_then(|end| body.get(at..end))",
+  "new": "body.get(at..)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-join-pass-past-64",
+  "file": "userland/nonos_wifi_client/src/join_wire/join_body.rs",
+  "old": "pass.len().min(JOIN_PASS_MAX)",
+  "new": "pass.len().min(JOIN_PASS_MAX + 1)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-join-flags-lost",
+  "file": "userland/nonos_wifi_client/src/join_wire/join_body.rs",
+  "old": "out[2 + sl + pl] = flags.octet();",
+  "new": "out[2 + sl + pl] = 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "wifi-client-reply-short-read-whole",
+  "file": "userland/nonos_wifi_client/src/join_wire/connect.rs",
+  "old": "if body.len() < 33 {",
+  "new": "if body.len() < 32 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ }
+]
