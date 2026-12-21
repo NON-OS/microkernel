@@ -307,8 +307,10 @@ fn generate_manifest_and_signature() {
     fs::write(&manifest_data_path, &manifest_content).expect("Failed to write manifest");
 
     let profile = env::var("PROFILE").unwrap_or_default();
+    println!("cargo:rerun-if-env-changed=NONOS_SIGNING_KEY");
     let sig = match env::var("NONOS_SIGNING_KEY") {
         Ok(p) => {
+            println!("cargo:rerun-if-changed={p}");
             let key_path = PathBuf::from(&p);
             if key_path.exists() {
                 sign_manifest_ed25519(&manifest_content, key_path).expect("Ed25519 signing failed")
@@ -319,11 +321,9 @@ fn generate_manifest_and_signature() {
             }
         }
         Err(_) if profile == "release" => {
-            panic!("NONOS_SIGNING_KEY not set (required for release builds)");
+            panic!("NONOS_SIGNING_KEY not set (required for release builds)")
         }
-        Err(_) => {
-            vec![0u8; 64]
-        }
+        Err(_) => vec![0u8; 64],
     };
 
     let signature_data_path = format!("{}/signature.bin", out_dir);
