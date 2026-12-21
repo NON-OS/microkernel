@@ -17,11 +17,9 @@
 //! the parts gguf-split names PREFIX-00001-of-0000N.gguf, each placed where
 //! `Gguf::part_starts` says, the gaps between them zero.
 
-use crate::direct::ALIGN;
+pub use crate::parts_read::{fill, fill_in};
 use std::fs::File;
-use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
-use tide_engine::tide::{IoError, SpanBuf};
 
 /// The files of the model whose first (or only) file is `first`.
 pub fn paths(first: &Path) -> Vec<PathBuf> {
@@ -45,41 +43,4 @@ pub struct Part {
     pub start: u64,
     pub len: u64,
     pub file: File,
-}
-
-/// Reads `start..end` of the span into `buf`, widened to whole aligned
-/// blocks (O_DIRECT reads nothing else); bytes past the end of a part are zero.
-pub fn fill(parts: &[Part], start: u64, end: u64, buf: &mut SpanBuf) -> Result<(), IoError> {
-    let base = start / ALIGN * ALIGN;
-    let len = (end - base).div_ceil(ALIGN) * ALIGN;
-    buf.bytes.resize(len as usize + ALIGN as usize, 0);
-    buf.start = (ALIGN as usize - buf.bytes.as_ptr() as usize % ALIGN as usize) % ALIGN as usize;
-    buf.base = base;
-    buf.len = len as usize;
-    let window = &mut buf.bytes[buf.start..buf.start + buf.len];
-    window.fill(0);
-    for p in parts {
-        let (from, to) = (base.max(p.start), (base + len).min(p.start + p.len));
-        if from >= to {
-            continue;
-        }
-        // Both ends of the read are aligned in the part, as O_DIRECT needs;
-        // its last block may run past the end of the file, where reads stop.
-        let ask = (to - from).div_ceil(ALIGN) * ALIGN;
-        let at0 = (from - base) as usize;
-        let mut got = 0usize;
-        while (got as u64) < to - from {
-            let into = &mut window[at0 + got..at0 + ask as usize];
-            match p.file.read_at(into, from - p.start + got as u64) {
-                Ok(0) => return Err(IoError::Range),
-                Ok(n) => got += n,
-                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                Err(_) => return Err(IoError::Device),
-            }
-        }
-    }
-    if parts.last().is_none_or(|p| end > p.start + p.len) {
-        return Err(IoError::Range);
-    }
-    Ok(())
 }
