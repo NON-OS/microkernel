@@ -18,8 +18,9 @@ hostile input; and the reply a refused frame gets.
 The packetdrill-format runner (`src/drill/`) plays the scripts in
 `drill/nonos`, every one of which must pass: a SYN to a closed port, a
 connect reset, a passive open and close, an ACK left unanswered, a segment
-or reset outside the window, a reset inside it, data with a FIN, and the
-first retransmission timeout. `drill/run.sh` runs packetdrill's own TCP
+or reset outside the window, a reset inside it, data with a FIN, the first
+retransmission timeout and its doubling, the fast retransmit on the third
+duplicate ACK, and data held behind a zero window. `drill/run.sh` runs packetdrill's own TCP
 suite as a report.
 
 Run: `cd userland/tcp_proofs && cargo test --release`. `nix flake check` runs it as

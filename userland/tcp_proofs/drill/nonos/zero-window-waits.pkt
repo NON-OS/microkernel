@@ -1,0 +1,14 @@
+// NONOS: data waiting on a zero window is not sent until the window
+// opens, and goes out once it does.
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 0 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 0
+   +0 accept(3, ..., ...) = 4
+   +0 write(4, ..., 100) = 100
+ +.1 < . 1:1(0) ack 1 win 65535
+   +0 > P. 1:101(100) ack 1
