@@ -12385,7 +12385,9 @@
   "signed": []
  },
  "userland/nvme_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nvme_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/nvme_capsule/client/lba_map.rs",
