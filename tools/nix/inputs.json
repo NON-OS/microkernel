@@ -1646,6 +1646,7 @@
  },
  "userland/apps_proofs": {
   "exclude": [
+   "userland/audio_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -1972,7 +1973,9 @@
   "signed": []
  },
  "userland/audio_proto_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/audio_proto/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/audio_proto",
@@ -2743,7 +2746,9 @@
   "signed": []
  },
  "userland/capsule_audio": {
-  "exclude": [],
+  "exclude": [
+   "userland/audio_proto/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -2756,6 +2761,7 @@
  },
  "userland/capsule_audio_player": {
   "exclude": [
+   "userland/audio_proto/fuzz",
    "userland/capsule_audio_player/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -3264,6 +3270,7 @@
  },
  "userland/capsule_desktop_shell": {
   "exclude": [
+   "userland/audio_proto/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/nonos_review/fuzz",
@@ -5787,6 +5794,7 @@
  },
  "userland/capsule_settings": {
   "exclude": [
+   "userland/audio_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -7068,6 +7076,7 @@
  "userland/demo_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/audio_proto/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
@@ -7520,6 +7529,7 @@
  },
  "userland/desktop_proofs": {
   "exclude": [
+   "userland/audio_proto/fuzz",
    "userland/launch_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -9961,6 +9971,7 @@
  "userland/lock_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/audio_proto/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
