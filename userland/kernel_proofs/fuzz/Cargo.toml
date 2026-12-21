@@ -161,3 +161,10 @@ path = "fuzz_targets/space_claims.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "launch_gate"
+path = "fuzz_targets/launch_gate.rs"
+test = false
+doc = false
+bench = false
