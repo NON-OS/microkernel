@@ -1,0 +1,63 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The explorer without a machine: keys are parsed or refused, a screendump
+becomes a PNG whose header and pixels survive the trip, and the firmware
+the flake names wins over the system copy.
+
+    python3 -m unittest benchmarks/app-start/test_explore.py"""
+
+import os
+import struct
+import sys
+import unittest
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import explore  # noqa: E402
+
+
+class Explore(unittest.TestCase):
+    def test_keys_are_parsed_or_refused(self):
+        self.assertEqual(explore.parse_key("300:ret"), (300.0, ["ret"]))
+        self.assertEqual(explore.parse_key("12.5:ctrl+alt+t"), (12.5, ["ctrl", "alt", "t"]))
+        for bad in ("ret", "10:", "10:a b", "x:ret"):
+            with self.assertRaises(ValueError):
+                explore.parse_key(bad)
+
+    def test_a_screendump_becomes_the_same_pixels_as_png(self):
+        px = bytes(range(2 * 3 * 3)) * 1
+        data = explore.png(b"P6\n3 2\n255\n" + px[: 3 * 2 * 3])
+        self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+        w, h = struct.unpack(">II", data[16:24])
+        self.assertEqual((w, h), (3, 2))
+        start = data.index(b"IDAT") + 4
+        length = struct.unpack(">I", data[start - 8:start - 4])[0]
+        raw = zlib.decompress(data[start:start + length])
+        self.assertEqual(raw, b"\x00" + px[0:9] + b"\x00" + px[9:18])
+
+    def test_the_flake_firmware_wins(self):
+        saved = dict(os.environ)
+        try:
+            os.environ["OVMF"], os.environ["OVMF_VARS"] = "/flake/code.fd", "/flake/vars.fd"
+            self.assertEqual(explore.firmware(), ("/flake/code.fd", "/flake/vars.fd"))
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
+
+if __name__ == "__main__":
+    unittest.main()
