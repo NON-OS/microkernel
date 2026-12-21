@@ -9,7 +9,7 @@ check that binds the TLS certificate to the relay identity, and VERSIONS
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`anon_link_certs`](fuzz_targets/anon_link_certs.rs#L40 "assert") | Every reader runs without a panic, and no CERTS cell binds the captured TLS certificate (or the input itself) to an identity it was not signed for; that would be a forged relay. | nightly ([list](../../../fuzz/targets.json)) |
+| [`anon_link_certs`](fuzz_targets/anon_link_certs.rs#L40 "assert") | Every reader runs without a panic; a CERTS cell splits into exactly the entries it counts, each the bytes its length names; VERSIONS agrees only on the highest version both ends list; and no CERTS cell binds the captured TLS certificate (or the input itself) to an identity it was not signed for; that would be a forged relay. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
