@@ -14436,6 +14436,7 @@
  },
  "userland/simplex_ui_proofs": {
   "exclude": [
+   "userland/simplex_ui_proofs/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [

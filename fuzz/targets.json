@@ -401,6 +401,10 @@
       "target": "vt_url"
     },
     {
+      "crate": "userland/simplex_ui_proofs",
+      "target": "simplex_wire"
+    },
+    {
       "crate": "userland/launch_proto",
       "target": "launch_wire"
     },
