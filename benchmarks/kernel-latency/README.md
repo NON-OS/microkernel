@@ -18,12 +18,14 @@ and MkGetPid through the whole system call gate
 ([`userland/capsule_spawn_proof/src/latency/gate.rs:26`](../../userland/capsule_spawn_proof/src/latency/gate.rs#L26 "getpid")).
 
 This crate is the Linux side, one case beside each NONOS case
-([`benchmarks/kernel-latency/src/lib.rs:48`](src/lib.rs#L48 "CASES")):
+([`benchmarks/kernel-latency/src/lib.rs:50`](src/lib.rs#L50 "CASES")):
 
 | Linux case | Beside the NONOS case | What one round is |
 |---|---|---|
 | syscall gate (getpid) | syscall gate (MkGetPid) | one raw getpid, no libc in front of it |
 | futex call and reply | ipc call and reply | the client hands a message over and sleeps on a futex, the server wakes, echoes it and sleeps |
+| futex call and reply, one CPU | none | the same, both threads pinned to CPU 0 |
+| futex call and reply, two CPUs | none | the same, the client on CPU 0 and the server on CPU 1 |
 | pipe call and reply | ipc call and reply | 8 bytes written down one pipe and echoed back up another |
 
 The futex case is the fair one against the endpoint call: each side sleeps
@@ -84,8 +86,12 @@ median over boots with its range.
 
 - The program is x86_64 only. Nil is x86_64, and a register convention
   never run is a guess.
-- Neither side pins its threads. Whether the two threads of a call share a
-  CPU is left to each scheduler, which is part of what each kernel costs.
+- The cases beside NONOS do not pin their threads: whether the two threads
+  of a call share a CPU is left to each scheduler, which is part of what
+  each kernel costs. The two pinned futex cases have no NONOS case beside
+  them; they split the cost of a wake across CPUs from the cost of the
+  sleep and the switch
+  ([`benchmarks/kernel-latency/src/futex.rs:100`](src/futex.rs#L100 "exchange")).
 - The NONOS call copies its message through the kernel; the futex case
   passes it through shared memory and the kernel only sleeps and wakes.
   The pipe case copies, as NONOS does.
