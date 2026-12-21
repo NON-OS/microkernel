@@ -46,6 +46,6 @@ fn every_line_runs_as_named() {
 fn the_spawn_runs_the_service_chosen_here() {
     let spawn = include_str!("../../../capsule_terminal/src/command/builtin/tool_spawn.rs");
     assert!(spawn.contains("let service = super::tool_service::service(handle);"));
-    assert_eq!(spawn.matches("mk_tool_run(&service, &argv)").count(), 2);
+    assert_eq!(spawn.matches("mk_tool_run_env(&service, &argv, &env)").count(), 2);
     assert!(!spawn.contains("b\"tool.\"") && !spawn.contains("net_ask"));
 }

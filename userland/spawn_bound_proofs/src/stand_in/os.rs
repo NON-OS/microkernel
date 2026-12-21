@@ -19,6 +19,7 @@
 pub mod process {
     pub mod core {
         pub(crate) use crate::ambient::AMBIENT_CAPS;
+        pub(crate) use crate::start_env;
     }
     pub fn current_pid() -> Option<u32> {
         super::super::CALLER.get()
@@ -61,8 +62,12 @@ pub mod security {
         pub struct Short;
         /// Stands in for the decoder: required then optional, big-endian.
         pub fn decode(m: &[u8]) -> Result<CapsuleManifest, Short> {
-            let word = |at: usize| m.get(at..at + 8).map(|b| u64::from_be_bytes(b.try_into().unwrap()));
-            Ok(CapsuleManifest { required_caps: word(0).ok_or(Short)?, optional_caps: word(8).ok_or(Short)? })
+            let word =
+                |at: usize| m.get(at..at + 8).map(|b| u64::from_be_bytes(b.try_into().unwrap()));
+            Ok(CapsuleManifest {
+                required_caps: word(0).ok_or(Short)?,
+                optional_caps: word(8).ok_or(Short)?,
+            })
         }
     }
 }

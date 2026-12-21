@@ -17,5 +17,5 @@
 mod split;
 mod types;
 
-pub use split::parse;
+pub use split::{ends_word, operator, parse, quoted};
 pub use types::{Argv, TOO_MANY};

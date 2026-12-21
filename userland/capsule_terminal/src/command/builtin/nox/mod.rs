@@ -29,6 +29,7 @@ mod echo;
 mod ensure_pid;
 mod enter;
 mod exec;
+mod export;
 mod find;
 mod help;
 mod history;

@@ -69,6 +69,14 @@ pub(crate) fn load_capsule_from_vfs(
         debug_tag: b"[RUNTIME-LOAD] elf error:",
     };
     let (trust, now_ms) = super::trust::trust_and_now()?;
-    let argv = super::args::argv_of(args);
-    spawn_verified_as(&spec, &trust, now_ms, on_behalf_of, argv, crate::process::stdio_route::Routes::DEFAULT).map_err(LoadError::Spawn)
+    let argv = super::args::argv_of(args)?;
+    spawn_verified_as(
+        &spec,
+        &trust,
+        now_ms,
+        on_behalf_of,
+        argv,
+        crate::process::stdio_route::Routes::DEFAULT,
+    )
+    .map_err(LoadError::Spawn)
 }

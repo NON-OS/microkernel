@@ -16,16 +16,19 @@
 
 use alloc::vec::Vec;
 
+use crate::util::is_space;
+
 // Replace the first word of a statement with its alias expansion, keeping
-// the remaining arguments. Expansion is single-level (an alias body is
+// the remaining arguments; a word ends at a blank as `parse` reads one
+// (`util::is_space`). Expansion is single-level (an alias body is
 // not itself re-aliased), which keeps it simple and loop-free.
 pub fn alias_expand(stmt: &[u8], aliases: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
     let mut s = 0;
-    while s < stmt.len() && stmt[s] == b' ' {
+    while s < stmt.len() && is_space(stmt[s]) {
         s += 1;
     }
     let mut e = s;
-    while e < stmt.len() && stmt[e] != b' ' {
+    while e < stmt.len() && !is_space(stmt[e]) {
         e += 1;
     }
     match aliases.iter().find(|(k, _)| k.as_slice() == &stmt[s..e]) {

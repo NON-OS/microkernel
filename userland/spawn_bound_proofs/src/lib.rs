@@ -18,7 +18,9 @@
 //! their module paths over the capability table of the kernel, beside the
 //! the capability arithmetic of verified spawn. What they reach beyond that
 //! stands in (`stand_in`). The argument words of a tool start
-//! (`tool_capsules/tool_argv.rs`) are mounted beside them.
+//! (`tool_capsules/tool_argv.rs`) and the environment rule of a start and
+//! its header (`process/core/start_env.rs`, `start_header.rs`) are mounted
+//! beside them.
 
 #![cfg(test)]
 
@@ -44,6 +46,10 @@ mod ambient;
 mod argv_bound;
 #[path = "../../../src/security/capsule_manifest/verify/caps_bits.rs"]
 mod spawn_caps;
+#[path = "../../../src/process/core/start_env.rs"]
+mod start_env;
+#[path = "../../../src/process/core/start_header.rs"]
+mod start_header;
 
 #[path = "../../../src/kernel_core"]
 pub mod kernel_core {

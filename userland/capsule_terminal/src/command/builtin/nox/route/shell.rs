@@ -18,6 +18,7 @@
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Shell {
     Env,
+    Export,
     Set,
     Unset,
     Alias,
@@ -32,6 +33,7 @@ pub(crate) enum Shell {
 
 pub(crate) const NAMES: &[(&[u8], Shell)] = &[
     (b"env", Shell::Env),
+    (b"export", Shell::Export),
     (b"set", Shell::Set),
     (b"unset", Shell::Unset),
     (b"alias", Shell::Alias),

@@ -34,6 +34,8 @@ mod pcb_ops;
 mod pcb_reserve_unmapped;
 mod pcb_vmas;
 pub(crate) mod spawn_tier;
+pub mod start_env;
+mod start_header;
 pub mod suspend;
 pub mod table;
 pub mod thread_group;

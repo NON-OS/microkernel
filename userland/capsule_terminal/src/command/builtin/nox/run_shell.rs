@@ -13,23 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Run a nox shell command; every one of them succeeds.
+//! Run a nox shell command; each but `set`, `export` and `env` succeeds.
 
 use super::route::shell::Shell;
-use super::{alias, clear, display, echo, help, history, motd, set, unalias, unset};
+use super::{alias, clear, display, echo, export, help, history, motd, set, unalias, unset};
 use crate::command::output::Output;
 use crate::term::state::State;
 
 pub(super) fn run(state: &mut State, cmd: Shell, args: &[&[u8]], rest: &[&[u8]]) -> bool {
     match cmd {
-        Shell::Env => {
-            set::run(state, &[]);
-            true
-        }
-        Shell::Set => {
-            set::run(state, rest);
-            true
-        }
+        Shell::Env => export::list(state),
+        Shell::Export => export::run(state, rest),
+        Shell::Set => set::run(state, rest),
         Shell::Unset => {
             unset::run(state, rest);
             true

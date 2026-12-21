@@ -20,7 +20,7 @@ the assert at
 keeps LocalSign and ProcessSpawn out of it,
 [`sign`](../src/security/local_build/sign.rs#L43 "ScarceCapability")
 refuses a tag beyond it, and a local build cannot call `MkToolRun`
-([`src/syscall/microkernel/tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
+([`src/syscall/microkernel/tool_run.rs:59`](../src/syscall/microkernel/tool_run.rs#L59 "current_is_local_build")).
 Response: the rustc part is redesigned with cargo in the process of
 rustc-test ([rustc](0006-clang-lld-image-bound-rustc.md)).
 
@@ -36,7 +36,7 @@ Response: form (a), no tag leaves the kernel, and `MkLocalSign` refuses a
 tool ([start](0006-clang-lld-image-bound-start.md)).
 
 **F3, major: the file root was held in the C library alone.** Holds
-([`src/userspace/tool_capsules/spec.rs:121`](../src/userspace/tool_capsules/spec.rs#L121 "spawn_verified"),
+([`src/userspace/tool_capsules/spec.rs:122`](../src/userspace/tool_capsules/spec.rs#L122 "spawn_verified"),
 [`local_build.rs:43`](../src/process/core/local_build.rs#L43 "file_root"),
 [`rules_path.rs:83`](../src/security/local_build/rules_path.rs#L83 "asked")).
 Response: a root per tool, narrowed and set by the kernel, with the tool

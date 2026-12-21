@@ -30,6 +30,9 @@ const ESRCH: i64 = -3;
 pub fn mk_tool_run(_name: &[u8], _argv: &[u8]) -> i64 {
     ENOSYS
 }
+pub fn mk_tool_run_env(_name: &[u8], _argv: &[u8], _env: &[u8]) -> i64 {
+    ENOSYS
+}
 pub fn mk_kill(_pid: u64, _sig: u64) -> i64 {
     ESRCH
 }

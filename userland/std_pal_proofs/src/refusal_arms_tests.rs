@@ -6,7 +6,7 @@
 //! spawn of std returns that line (start_tests.rs runs it).
 
 use crate::refusal::reason;
-use crate::refusal_tests::value;
+use crate::refusal_tests::{rule_errnos, value};
 
 const TABLE: &str = include_str!("../../../src/syscall/microkernel/errnos.rs");
 const ERRNOS: &str = include_str!("../../../src/syscall/microkernel/proc_spawn/errno.rs");
@@ -54,5 +54,17 @@ fn a_line_covers_every_load_error_its_errno_stands_for() {
     for ((pattern, name), (_, says)) in arms.iter().zip(SAYS) {
         let line = reason(value(name, &[ERRNOS, TABLE]));
         assert!(line.contains(says), "{pattern} answers {name}: {line}");
+    }
+}
+
+/// The environment rule answers through `refused.errno()`, its own errnos
+/// (`rule_errnos`): each line names the environment.
+#[test]
+fn a_line_names_the_environment_for_each_errno_of_its_rule() {
+    assert!(ERRNOS.contains("LoadError::StartEnv(refused) => refused.errno(),"));
+    let rule = rule_errnos();
+    assert_eq!(rule.iter().map(|(_, rc)| *rc).collect::<Vec<_>>(), [-22, -7]);
+    for (variant, rc) in rule {
+        assert!(reason(rc).contains("environment"), "{variant}: {}", reason(rc));
     }
 }

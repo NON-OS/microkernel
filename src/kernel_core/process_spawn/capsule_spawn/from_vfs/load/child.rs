@@ -28,6 +28,7 @@ use super::super::error::LoadError;
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_verified_as, AttestedParent, CapsuleSpecVerified,
 };
+use crate::process::core::start_env::StartEnv;
 use crate::security::capsule_manifest::decode as decode_manifest;
 
 pub(crate) fn spawn_child(
@@ -70,14 +71,17 @@ pub(crate) fn spawn_child(
         debug_tag: b"[PROC-SPAWN] elf error:",
     };
     let (trust, now_ms) = super::trust::trust_and_now()?;
-    spawn_verified_as(&spec, &trust, now_ms, Some(parent), Some(exact_argv(args)), stdio)
+    spawn_verified_as(&spec, &trust, now_ms, Some(parent), Some(exact_argv(args)?), stdio)
         .map_err(LoadError::Spawn)
 }
 
 /// The argument vector exactly as sent: NUL separates, and an empty argument
-/// stays one, so `prog -c ""` reaches the child as three arguments.
-pub(super) fn exact_argv(args: &[u8]) -> alloc::vec::Vec<alloc::string::String> {
-    args.split(|&b| b == 0)
-        .map(|s| alloc::string::String::from_utf8_lossy(s).into_owned())
-        .collect()
+/// stays one, so `prog -c ""` reaches the child as three arguments. Refused
+/// when its start header breaks the environment rule (`start_header.rs`).
+pub(super) fn exact_argv(args: &[u8]) -> Result<alloc::vec::Vec<alloc::string::String>, LoadError> {
+    let raw: alloc::vec::Vec<&[u8]> = args.split(|&b| b == 0).collect();
+    // The caller made this header: it holds to the rule the kernel one does,
+    // on the bytes as sent, so a header word passes as given or not at all.
+    StartEnv::of_header(&raw).map_err(LoadError::StartEnv)?;
+    Ok(raw.iter().map(|s| alloc::string::String::from_utf8_lossy(s).into_owned()).collect())
 }

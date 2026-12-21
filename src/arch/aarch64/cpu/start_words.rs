@@ -19,8 +19,9 @@
 //! lowercase hex with no prefix, put right after the magic word of the header.
 //! The hwcap of a parent or hwcap2 word is dropped, so the words a program
 //! reads are the kernel, never the claim of its parent. An argv without the
-//! header, or whose header has no end word (which nonos-std and crt1 read
-//! as plain arguments), is left as it is. Pure over the words and the two values.
+//! header is left as it is, and so is one whose header has no end word,
+//! which no start reaches: every route refuses it first
+//! (process/core/start_header.rs). Pure over the words and the two values.
 
 use alloc::format;
 use alloc::string::String;

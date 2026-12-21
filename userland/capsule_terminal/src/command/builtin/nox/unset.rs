@@ -23,4 +23,5 @@ pub fn run(state: &mut State, args: &[&[u8]]) {
     }
     let name = args[0];
     state.vars.retain(|(k, _)| k.as_slice() != name);
+    state.exported.retain(|k| k.as_slice() != name);
 }

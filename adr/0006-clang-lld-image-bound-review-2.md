@@ -36,7 +36,7 @@ which both matches reach.
 
 **S3, major: a thread of a tool carried no mark.** Holds
 ([`inherit`](../src/process/core/local_build.rs#L65 "inherit"),
-[`child.rs:39`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L39 "current_pid")).
+[`child.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L40 "current_pid")).
 Response: `inherit` copies the tool mark, and the rule keys on the root,
 which `inherit` already copies (routes page). Test: a second thread in the
 step `run.routes`.
@@ -62,7 +62,7 @@ in the build. Tests: as S4.
 `kernel_proofs/src/stage_books/reuse_tests.rs`.
 
 **S7, minor: a tool starts without `MkToolRun` too.** Holds
-([`run.rs:94`](../src/userspace/tool_capsules/run.rs#L94 "run_embedded_for_kernel")).
+([`run.rs:99`](../src/userspace/tool_capsules/run.rs#L99 "run_embedded_for_kernel")).
 Response: the mark and the root are written by install from the spec
 `spawn_with_args` builds, which both paths take, and the two bits are
 masked out of a tool program started any other way (routes page). Test:

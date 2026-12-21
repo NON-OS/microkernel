@@ -14,7 +14,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Hold every argv to one bound (src/process/core/argv_bound.rs).
+"""Hold every argv to one bound (src/process/core/argv_bound.rs), and the
+environment of a start to the bounds of start_env.rs.
 
 MkArgs hands a process its argv joined with NULs; userland reads it into a
 buffer, and an argv longer than the buffer comes back as nothing. Since I-C5
@@ -25,7 +26,9 @@ install ran in the run heap. This check fails when:
   - anything under src/ writes the argv of a process but set_argv (argv.rs), or
     set_argv stops refusing an argv that does not fit;
   the heap.rs of - capsule_linux reads its args into anything but
-    nonos_libc::ARGV_BYTES_MAX.
+    nonos_libc::ARGV_BYTES_MAX;
+  - an ENV_* bound of a start (src/process/core/start_env.rs) and its mirror
+    in nonos_shell (userland/nonos_shell/src/start_env.rs) differ.
 --self-test proves each rule bites on a decoy. A decoy is laid over the file
 in memory; nothing is copied, so the check needs no scratch space.
 """
@@ -40,7 +43,10 @@ LIBC = "userland/libc/src/process.rs"
 TOOL = "src/syscall/microkernel/tool_run.rs"
 SETTER = "src/process/core/argv.rs"
 HEAP = "userland/capsule_linux/src/linux/heap.rs"
-CONST = re.compile(r"(?:pub )?const (ARGV_BYTES_MAX|MAX_ARGV): usize = (\d+);")
+ENV_KERNEL = "src/process/core/start_env.rs"
+ENV_SHELL = "userland/nonos_shell/src/start_env.rs"
+ENV_NAMES = ("ENV_NAME_MAX", "ENV_VALUE_MAX", "ENV_VARS_MAX", "ENV_BYTES_MAX")
+CONST = re.compile(r"(?:pub )?const (ARGV_BYTES_MAX|MAX_ARGV|ENV_\w+_MAX): usize = (\d+);")
 WRITE = re.compile(r"\.argv\.lock\(\)\s*=")
 
 
@@ -73,6 +79,10 @@ def faults(over=None) -> list:
         out.append(f"{SETTER}: set_argv no longer refuses an argv that does not fit")
     if "[0u8; nonos_libc::ARGV_BYTES_MAX]" not in text(HEAP):
         out.append(f"{HEAP} reads its args into a buffer not ARGV_BYTES_MAX long")
+    for name in ENV_NAMES:
+        k, u = value(text(ENV_KERNEL), name), value(text(ENV_SHELL), name)
+        if k is None or k != u:
+            out.append(f"{name}: the kernel says {k}, nonos_shell {u}")
     return out
 
 
@@ -84,6 +94,8 @@ DECOYS = [
      "crate::process::with_process(pid, |pcb| *pcb.argv.lock() = argv.clone());"),
     (HEAP, "[0u8; nonos_libc::ARGV_BYTES_MAX]", "[0u8; 256]"),
     (SETTER, "    if !fits(&words) {", "    if false {"),
+    (ENV_SHELL, "pub const ENV_VARS_MAX: usize = 64;", "pub const ENV_VARS_MAX: usize = 65;"),
+    (ENV_KERNEL, "pub const ENV_BYTES_MAX: usize = 2048;", "pub const ENV_BYTES_MAX: usize = 4096;"),
 ]
 
 

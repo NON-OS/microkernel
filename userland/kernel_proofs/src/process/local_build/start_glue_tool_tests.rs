@@ -77,9 +77,13 @@ fn the_kernel_starts_a_tool_in_the_self_test_alone() {
     let gate = "#[cfg(feature = \"nonos-tool-selftest\")]\npub fn run_embedded_for_kernel(";
     assert!(RUN.contains(gate), "the kernel start exists only in a self-test build");
     let selftest = body(RUN, "pub fn run_embedded_for_kernel(");
-    assert!(selftest.contains("spawn(&embedded(name)?, argv, StartedBy::Kernel)"));
+    assert!(
+        selftest.contains("spawn(&embedded(name)?, argv, StartEnv::default(), StartedBy::Kernel)")
+    );
     let named = body(RUN, "pub fn run_named(");
-    assert!(named.contains("spawn(&tool, argv, StartedBy::Caller)") && !named.contains("Kernel"));
+    assert!(
+        named.contains("spawn(&tool, argv, env, StartedBy::Caller)") && !named.contains("Kernel")
+    );
     let made = lines_with("ToolStart {");
     let made: Vec<_> = made.iter().filter(|(_, l)| !l.contains("struct ToolStart")).collect();
     assert_eq!(made.len(), 1, "{made:?}");

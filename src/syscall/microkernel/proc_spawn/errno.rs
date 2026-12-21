@@ -43,5 +43,7 @@ pub(super) fn errno(e: LoadError) -> i64 {
         | LoadError::NotLocalBuild
         | LoadError::NotAdmittedCopy
         | LoadError::Spawn(_) => ERRNO_ACCES,
+        // EINVAL or E2BIG, from the one rule (process/core/start_env.rs).
+        LoadError::StartEnv(refused) => refused.errno(),
     }
 }

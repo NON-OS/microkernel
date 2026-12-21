@@ -41,7 +41,7 @@ same kind brings it under the bound.
 
 1. **go-test, a tool of a development kernel.** The go tool is linked
    into a development kernel as cc-test is and started by `MkToolRun`
-   ([`spec.rs:100`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args")),
+   ([`spec.rs:98`](../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args")),
    so `ELF_MAX` does not bound it. Dev-only, under `nonos-dev-attest`;
    no release image carries it.
 2. **A tree of its own.** `/tmp/go` joins `TOOL_TREES` in the kernel

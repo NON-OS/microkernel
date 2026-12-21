@@ -33,6 +33,9 @@ impl State {
             owner_pid: mk_getpid(),
             fresh: true,
             vars: alloc::vec![(alloc::vec::Vec::from(&b"HOME"[..]), alloc::vec::Vec::from(HOME))],
+            // HOME alone, so no other variable leaves this Terminal unasked.
+            exported: alloc::vec![alloc::vec::Vec::from(&b"HOME"[..])],
+            start_env: alloc::vec::Vec::new(),
             last_status: 0,
             aliases: alloc::vec::Vec::new(),
             hist_prefix: alloc::vec::Vec::new(),

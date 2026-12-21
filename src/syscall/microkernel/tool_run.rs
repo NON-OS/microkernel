@@ -19,6 +19,7 @@
 //! `tool.qwen` run the Linux personality instead.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use crate::process::core::start_env::{EnvRefused, StartEnv, ENV_BYTES_MAX};
 use crate::security::local_build::start_check::check;
 use crate::security::local_build::start_rule::Form;
 use crate::usercopy::{read_user_bytes, validate_user_read};
@@ -26,7 +27,7 @@ use crate::usercopy::{read_user_bytes, validate_user_read};
 const MAX_NAME: usize = 48;
 const MAX_ARGV: usize = 4096;
 
-/// `MkToolRun(name_ptr, name_len, argv_ptr, argv_len)`. Run one of the baked,
+/// `MkToolRun(name_ptr, name_len, argv_ptr, argv_len, env_ptr, env_len)`. Run one of the baked,
 /// attested command-line tools by its service name (for example `tool.tokei`),
 /// parented to the caller so the caller feeds its stdin and drains its stdout
 /// through the existing `MkProcInput`/`MkProcOutput` path. `argv` is the tool
@@ -41,7 +42,17 @@ const MAX_ARGV: usize = 4096;
 /// is EINVAL, all terminal-run slots held is EBUSY. `window\0<tier>` checks
 /// the tier word against the same allowlist and queues that tier in its own
 /// desktop window, returning 0 (init starts it, so there is no pid yet).
-pub fn sys_tool_run(name_ptr: u64, name_len: u64, argv_ptr: u64, argv_len: u64) -> i64 {
+/// `env` is the environment of the tool as `NAME=VALUE\0` words, 0/0 for
+/// none; the kernel puts it in the start header (`process/core/start_header.rs`).
+#[must_use]
+pub fn sys_tool_run(
+    name_ptr: u64,
+    name_len: u64,
+    argv_ptr: u64,
+    argv_len: u64,
+    env_ptr: u64,
+    env_len: u64,
+) -> i64 {
     // A local build starts nothing: no ProcessSpawn, and no tool either. Nor
     // does a rooted process, by the start rule asked of the process of the
     // caller (start_check.rs).
@@ -74,8 +85,31 @@ pub fn sys_tool_run(name_ptr: u64, name_len: u64, argv_ptr: u64, argv_len: u64) 
             Err(_) => return ERRNO_FAULT,
         }
     };
-    match crate::userspace::tool_capsules::run_named(&name, &argv) {
+    let env = match start_env(env_ptr, env_len) {
+        Ok(env) => env,
+        Err(errno) => return errno,
+    };
+    if !env.fits_beside(alen) {
+        return EnvRefused::TooBig.errno();
+    }
+    match crate::userspace::tool_capsules::run_named(&name, &argv, env) {
         Ok(pid) => pid as i64,
         Err(errno) => errno,
     }
+}
+
+// One copy, parsed as copied: what the tool is given is what was checked.
+fn start_env(env_ptr: u64, env_len: u64) -> Result<StartEnv, i64> {
+    let len = usize::try_from(env_len).map_err(|_| EnvRefused::TooBig.errno())?;
+    if len == 0 {
+        return Ok(StartEnv::default());
+    }
+    if len > ENV_BYTES_MAX {
+        return Err(EnvRefused::TooBig.errno());
+    }
+    if validate_user_read(env_ptr, len).is_err() {
+        return Err(ERRNO_INVAL);
+    }
+    let blob = read_user_bytes(env_ptr, len).map_err(|_| ERRNO_FAULT)?;
+    StartEnv::parse(&blob).map_err(EnvRefused::errno)
 }

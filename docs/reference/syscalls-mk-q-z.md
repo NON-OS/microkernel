@@ -48,7 +48,7 @@ Part of the [generated reference](README.md).
 | `MTOW` | `0x574F544D` | `MkTpmOwner` | `valid_token` | `op: u64` in, `consent: u64` in, `state_ptr: u64*` out | `i64` |
 | `MTPV` | `0x5650544D` | `MkTpmVendor` | `AttestRead` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MTRD` | `0x4452544D` | `MkThreadRedirect` | `ThreadRedirect` | `op: u64` in, `arg: u64` in, `unused: u64` in | `i64` |
-| `MTRN` | `0x4E52544D` | `MkToolRun` | `IPC` | `name_ptr: u64` in, `name_len: u64` in, `argv_ptr: u64` in, `argv_len: u64` in | `i64` |
+| `MTRN` | `0x4E52544D` | `MkToolRun` | `IPC` | `name_ptr: u64` in, `name_len: u64` in, `argv_ptr: u64` in, `argv_len: u64` in, `env_ptr: u64` in, `env_len: u64` in | `i64` |
 | `MTRT` | `0x5452544D` | `MkTimeRtc` | `valid_token` | `out_ptr: u64` out | `i64` |
 | `MTSP` | `0x5053544D` | `MkThreadSpawn` | `IPC` | `entry: u64` in, `stack: u64` in | `i64` |
 | `MTTQ` | `0x5154544D` | `MkTtyQuery` | `valid_token` | `fd: u64` in | `i64` |

@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod accept_suggestion;
+mod assignments;
 mod bool_to_outcome;
 mod clip;
 pub(crate) mod complete;

@@ -71,7 +71,6 @@ pub(super) fn build_pcb(
         }),
         thread_group: None,
         argv: spin::Mutex::new(Vec::new()),
-        envp: spin::Mutex::new(Vec::new()),
         syscall_allowlist: spin::RwLock::new(crate::syscall::contract::allowlist::for_token(
             &token,
         )),

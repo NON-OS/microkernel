@@ -16,15 +16,17 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::start_env::{assign, is_var_name, NOT_A_NAME};
+
 use crate::term::state::State;
 
 // `set` with no args lists variables; `set NAME VALUE...` defines or
 // updates one. Values may contain spaces (join the remaining args) or
-// be quoted. Expanded later as $NAME.
-pub fn run(state: &mut State, args: &[&[u8]]) {
+// be quoted. Expanded later as $NAME. False when the variable was refused.
+pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     if args.is_empty() {
         if state.vars.is_empty() {
-            return state.scrollback.push_line(b"(no variables)");
+            state.scrollback.push_line(b"(no variables)");
         }
         for (k, v) in &state.vars {
             let mut row = Vec::with_capacity(k.len() + v.len() + 1);
@@ -33,10 +35,11 @@ pub fn run(state: &mut State, args: &[&[u8]]) {
             row.extend_from_slice(v);
             state.scrollback.push_line(&row);
         }
-        return;
+        return true;
     }
     if args.len() < 2 {
-        return state.scrollback.push_error(b"usage: set <name> <value>");
+        state.scrollback.push_error(b"usage: set <name> <value>");
+        return false;
     }
     let name = args[0];
     let mut value = Vec::new();
@@ -46,9 +49,8 @@ pub fn run(state: &mut State, args: &[&[u8]]) {
         }
         value.extend_from_slice(word);
     }
-    if let Some(slot) = state.vars.iter_mut().find(|(k, _)| k.as_slice() == name) {
-        slot.1 = value;
-    } else {
-        state.vars.push((name.to_vec(), value));
-    }
+    // The name and bounds of every variable, so one set here can be exported.
+    let held =
+        if is_var_name(name) { assign(&mut state.vars, name, &value) } else { Err(NOT_A_NAME) };
+    held.map_err(|why| state.scrollback.push_error(why)).is_ok()
 }

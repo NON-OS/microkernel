@@ -6,7 +6,8 @@
 
 use super::linux_terminal::spawn_errno;
 use super::registry::{embedded_tools, LINUX_TOOL};
-use crate::kernel_core::process_spawn::capsule_spawn::tool_parent;
+use crate::kernel_core::process_spawn::capsule_spawn::{tool_parent, SpawnError};
+use crate::process::core::start_env::StartEnv;
 use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::tree_of_name;
 use crate::sys::boot_log;
@@ -30,8 +31,12 @@ const QWEN_TOOL: &[u8] = b"tool.qwen";
 /// `window` and the tier word, and is refused with whatever
 /// `capsule_linux::run_qwen_for_caller` refused with; a queued window run is
 /// `Ok(0)`, since init starts it later and there is no pid to give.
-/// `tool.model-fetch` is the first-party model fetcher.
-pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
+/// `tool.model-fetch` is the first-party model fetcher. `env` reaches an
+/// embedded tool alone: the three are no program that reads a start header.
+///
+/// # Errors
+/// The negative errno of why the tool was not started, as above.
+pub fn run_named(name: &[u8], argv: &[u8], env: StartEnv) -> Result<u32, i64> {
     /* Each of the three needs the Linux personality, which setup may turn off. */
     if crate::userspace::init::app_tool_off(name) {
         return Err(ERRNO_ACCES);
@@ -58,7 +63,7 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     }
     let tool = embedded(name)?;
     super::bound::check(tool.manifest, super::release_strip::start_request(tool.caps), name)?;
-    let pid = spawn(&tool, argv, StartedBy::Caller).inspect_err(|&e| {
+    let pid = spawn(&tool, argv, env, StartedBy::Caller).inspect_err(|&e| {
         if e == ERRNO_EXIST {
             super::runs::note_busy(name);
         }
@@ -92,15 +97,22 @@ pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
 /// start. Never reached from `MkToolRun`, which takes `run_named`.
 #[cfg(feature = "nonos-tool-selftest")]
 pub fn run_embedded_for_kernel(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
-    spawn(&embedded(name)?, argv, StartedBy::Kernel)
+    spawn(&embedded(name)?, argv, StartEnv::default(), StartedBy::Kernel)
 }
 
 fn embedded(name: &[u8]) -> Result<super::spec::ToolCapsule, i64> {
     embedded_tools().into_iter().find(|t| t.name.as_bytes() == name).ok_or(ERRNO_NOENT)
 }
 
-fn spawn(tool: &super::spec::ToolCapsule, argv: &[u8], by: StartedBy) -> Result<u32, i64> {
-    tool.spawn_with_args(argv, by).map_err(|e| {
+fn spawn(
+    tool: &super::spec::ToolCapsule,
+    argv: &[u8],
+    env: StartEnv,
+    by: StartedBy,
+) -> Result<u32, i64> {
+    // The header is the kernel alone: a caller blob in its form is refused.
+    let words = super::tool_argv::tool_words(argv).map_err(|_| SpawnError::StartHeader);
+    words.and_then(|w| tool.spawn_with_args(env.start_words(w), by)).map_err(|e| {
         boot_log::error("tool capsule spawn failed");
         spawn_errno(&e)
     })

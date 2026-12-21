@@ -160,7 +160,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DEV_ROOT_REQUEST => sys_dev_root_request(a.a0),
         SYS_DEV_ROOT_CONFIRM => sys_dev_root_confirm(a.a0),
         SYS_SPAWN_INSTANCE => sys_spawn_instance(a.a0, a.a1),
-        SYS_TOOL_RUN => sys_tool_run(a.a0, a.a1, a.a2, a.a3),
+        SYS_TOOL_RUN => sys_tool_run(a.a0, a.a1, a.a2, a.a3, a.a4, a.a5),
         SYS_CAPS_OF => sys_caps_of(a.a0, a.a1, a.a2),
         SYS_TTY_SET => sys_tty_set(a.a0, a.a1, a.a2, a.a3),
         SYS_TTY_QUERY => sys_tty_query(a.a0),

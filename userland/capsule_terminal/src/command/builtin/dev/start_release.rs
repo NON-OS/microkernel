@@ -24,12 +24,12 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_dev::{run_refused, start_blob};
+use nonos_dev::run_refused;
 use nonos_libc::slice::spawn_release::{release_spawn, Release};
 
 use super::super::fs::{abspath, pid};
 use super::imported::checked;
-use super::start::holds_spawn;
+use super::start::{blob, holds_spawn};
 use crate::term::state::State;
 
 const EACCES: i64 = -13;
@@ -39,11 +39,7 @@ pub fn start(state: &mut State, name: &str, rest: &[&[u8]], route: u32) -> Resul
     let dir = abspath(state, name.as_bytes());
     let i = checked(pid(state), &dir, name).map_err(|s| alloc::format!("nonos dev run: {s}"))?;
     let words: Vec<&[u8]> = core::iter::once(name.as_bytes()).chain(rest.iter().copied()).collect();
-    let Some(blob) = start_blob(&dir, &words) else {
-        return Err(String::from(
-            "nonos dev run: the arguments pass what a program is given (4096 bytes)",
-        ));
-    };
+    let blob = blob(state, &dir, &words)?;
     let program = Release { elf: &i.program, root: &dir, trailer: &i.checked.trailer };
     if !holds_spawn() {
         return Err(run_refused(name, -1));

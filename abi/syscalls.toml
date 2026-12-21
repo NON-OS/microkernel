@@ -1345,7 +1345,7 @@ ret  = {type="i64"}
 [desc.MTRN]
 nr   = 0x4E52544D
 caps = ["IPC"]
-args = [{name="name_ptr",type="u64",dir="in"},{name="name_len",type="u64",dir="in"},{name="argv_ptr",type="u64",dir="in"},{name="argv_len",type="u64",dir="in"}]
+args = [{name="name_ptr",type="u64",dir="in"},{name="name_len",type="u64",dir="in"},{name="argv_ptr",type="u64",dir="in"},{name="argv_len",type="u64",dir="in"},{name="env_ptr",type="u64",dir="in"},{name="env_len",type="u64",dir="in"}]
 ret  = {type="i64"}
 [desc.MTRT]
 nr   = 0x5452544D

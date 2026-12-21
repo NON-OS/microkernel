@@ -69,7 +69,7 @@ fn a_tool_start_of_another_namespace_is_eperm_to_mk_tool_run() {
     assert!(ERRNOS.contains("pub const ERRNO_PERM: i64 = -1;"));
     let spawn = body(RUN, "fn spawn(");
     assert!(
-        spawn.contains("tool.spawn_with_args(argv, by).map_err(")
+        spawn.contains("tool.spawn_with_args(env.start_words(w), by)).map_err(")
             && spawn.contains("spawn_errno(&e)")
     );
 }

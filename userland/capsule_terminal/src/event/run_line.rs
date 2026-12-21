@@ -16,6 +16,7 @@
 
 use nonos_libc::mk_time_millis;
 
+use super::assignments::{self, Lead};
 use super::print_started::print_started;
 use crate::command;
 use crate::jobs;
@@ -34,13 +35,26 @@ pub(super) fn run_line(state: &mut State, line: &[u8]) -> command::Outcome {
         if !go {
             continue;
         }
-        let aliased = command::alias_expand(body, &state.aliases);
+        let (lead, rest) = match nonos_shell::start_lead::split(body) {
+            Ok(split) => split,
+            Err(why) => {
+                state.scrollback.push_error(why);
+                (state.last_status, prev_status) = (1, 1);
+                continue;
+            }
+        };
+        let aliased = command::alias_expand(rest, &state.aliases);
         let expanded = command::expand(&aliased, &state.vars, prev_status);
         state.last_status = 0;
         let argv = command::parse(&expanded);
         if argv.cut {
             state.scrollback.push_error(command::parse::TOO_MANY);
             (state.last_status, prev_status) = (1, 1);
+            continue;
+        }
+        if let Lead::Done(held) = assignments::take(state, &lead, argv.argc == 0, prev_status) {
+            let status = i32::from(!held);
+            (state.last_status, prev_status) = (status, status);
             continue;
         }
         let args = &argv.argv[..argv.argc];
@@ -71,5 +85,7 @@ pub(super) fn run_line(state: &mut State, line: &[u8]) -> command::Outcome {
         }
         prev_status = state.last_status;
     }
+    // A job already started with them; no later start may take them.
+    state.start_env.clear();
     outcome
 }

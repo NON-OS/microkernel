@@ -10,7 +10,9 @@
 //! what it is given, so a blob whose first word reaching the tool begins with
 //! 0x01 is refused. The test runs on the words after empty ones are dropped,
 //! the words the tool receives, so a leading empty word cannot carry a header
-//! past it (ADR 0006, the plan side run page).
+//! past it (ADR 0006, the plan side run page). The environment a caller
+//! gives `MkToolRun` goes in a header the kernel makes in front of these
+//! words (`run.rs`, `process/core/start_header.rs`).
 
 extern crate alloc;
 
