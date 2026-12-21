@@ -18,6 +18,7 @@
 //! are read without a panic, and what comes back stays inside what the table
 //! may say. Each function asserts for one table; `all` runs them on one input.
 
+mod hmat;
 mod lpit;
 mod srat;
 mod wdat;
@@ -90,12 +91,13 @@ pub fn slit(t: &[u8]) {
     }
 }
 
-/// SRAT, LPIT and WDAT keep what an independent walk finds; HMAT reads at
-/// most what it keeps, and an HMAT
+/// SRAT, LPIT, WDAT and HMAT keep what an independent walk finds, and read
+/// at most what each keeps, and an HMAT
 /// matrix has one entry for each initiator and target pair.
 pub fn bounded(t: &[u8]) {
     srat::srat(t);
     lpit::lpit(t);
+    hmat::hmat(t);
     let h = hmat_entry::structures(t);
     assert!(h.attributes.len() + h.matrices.len() <= HMAT_MAX);
     for m in &h.matrices {
