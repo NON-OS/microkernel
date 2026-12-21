@@ -49,4 +49,4 @@ pub use super::pcct_load::parse_pcct;
 pub use super::sdev_load::{parse_sdev, sdev_entries};
 pub use super::serial_console_load::parse_serial_console;
 pub use super::srat::parse_srat;
-pub use super::wdat_load::{parse_wdat, wdat_action, wdat_table};
+pub use super::wdat_load::{parse_wdat, wdat_action};

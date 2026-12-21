@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! WDAT read once at boot through the one decoder (`wdat_entry`) and kept
-//! for the kernel's watchdog (`arch::x86_64::watchdog::wdat`), which runs
-//! its actions through `wdat_run` on the kernel's ports and MMIO.
+//! for `wdat_action`, which runs its actions through `wdat_run` on the
+//! kernel's ports and MMIO.
 
 use super::super::state::TableRegistry;
 use super::wdat_decode::Reg;
@@ -45,10 +45,6 @@ pub fn parse_wdat(registry: &mut TableRegistry) {
         core::slice::from_raw_parts(addr as *const u8, len)
     };
     *WDAT.write() = wdat(table);
-}
-
-pub fn wdat_table() -> Option<Wdat> {
-    WDAT.read().clone()
 }
 
 /// The register from bit 0 up to its field's top; `wdat_run` shifts.
