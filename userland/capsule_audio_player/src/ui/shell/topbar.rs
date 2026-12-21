@@ -59,7 +59,8 @@ pub fn topbar(fb: &mut PaintBuffer, icons: &Icons, r: Rect, query: &str, focused
     /* A pasted address runs far past the field: its end, the file's name,
      * is what shows. */
     let shown = text::tail(query, text_w.max(0) as u32, m.item);
-    let (label, ink) = if query.is_empty() { ("Search the library", t.quiet) } else { (shown.as_str(), t.text) };
+    let (label, ink) =
+        if query.is_empty() { ("Search the library", t.muted) } else { (shown.as_str(), t.text) };
     text::left(fb, tx.max(0) as u32, mid(f, m.item), label, ink, m.item);
     if !query.is_empty() {
         glyph_on(fb, icons, clear(r), (Glyph::Close, px(14), text_2), lit.of(Target::Clear));

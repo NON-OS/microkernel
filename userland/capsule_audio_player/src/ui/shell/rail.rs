@@ -122,6 +122,6 @@ pub fn rail(
     }
     if shown == 0 {
         let empty = Rect::new(b.x, queue_row(r, 0).y, b.w, qrow_h());
-        text::centre(fb, empty.tk(), mid(empty, m.item), "Queue is empty", th.quiet, m.item);
+        text::centre(fb, empty.tk(), mid(empty, m.item), "Queue is empty", th.muted, m.item);
     }
 }
