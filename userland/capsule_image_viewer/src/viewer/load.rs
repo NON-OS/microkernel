@@ -3,10 +3,14 @@ use crate::viewer::budget::{refuse_bytes, READ_LIMIT};
 use crate::viewer::says::{decode_reason, read_again};
 use crate::viewer::state::ViewerState;
 use crate::viewer::viewport::View;
-use crate::viewer::{decode, ext, flip, rotate};
-use alloc::string::{String, ToString};
+use crate::viewer::{decode, flip, rotate};
+use alloc::string::String;
 use alloc::vec::Vec;
-use nonos_app_skeleton::clients::vfs::{list_paths, read_file};
+use nonos_app_skeleton::clients::vfs::read_file;
+
+#[path = "load_folder.rs"]
+mod folder;
+use folder::build_dir;
 
 /// Read and decode `path` into the single view, leaving the list that prev and
 /// next walk as it is: the gallery's when opened from there, the folder's
@@ -98,53 +102,6 @@ pub fn flip_h(st: &mut ViewerState) {
 pub fn flip_v(st: &mut ViewerState) {
     if let Some(img) = st.img.as_mut() {
         img.px = flip::flip_v(&img.px, img.w, img.h);
-    }
-}
-
-fn build_dir(st: &mut ViewerState, path: &str) {
-    let (dir, _file) = split_parent(path);
-    let paths = match list_paths(st.owner_pid, dir.as_bytes()) {
-        Ok(paths) => paths,
-        Err(e) => {
-            // The image is still shown and still counted; only stepping is
-            // lost, and the window says why rather than hiding the buttons.
-            st.dir = alloc::vec![String::from(path)];
-            st.idx = 0;
-            if st.status.is_empty() {
-                st.status = String::from("Previous and next are not available: ");
-                st.status.push_str(decode_reason(e));
-            }
-            return;
-        }
-    };
-    let mut imgs: Vec<String> = Vec::new();
-    for p in paths {
-        let Some(rest) = p.strip_prefix(dir.as_str()) else { continue };
-        if rest.is_empty() || rest.contains('/') {
-            continue;
-        }
-        if ext::is_codec_image(p.as_bytes()) {
-            imgs.push(p);
-        }
-    }
-    imgs.sort();
-    // The listing can miss the file that was just opened (a name the filter
-    // does not take as an image); it is still the one on screen.
-    let idx = match imgs.iter().position(|p| p == path) {
-        Some(i) => i,
-        None => {
-            imgs.push(String::from(path));
-            imgs.len() - 1
-        }
-    };
-    st.idx = idx;
-    st.dir = imgs;
-}
-
-fn split_parent(path: &str) -> (String, String) {
-    match path.rfind('/') {
-        Some(i) => (path[..=i].to_string(), path[i + 1..].to_string()),
-        None => ("/".to_string(), path.to_string()),
     }
 }
 
