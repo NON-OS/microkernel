@@ -117,7 +117,7 @@ That parent, and no other, is passed to the spawn
   attestation dropped, the same pid not required, and `admits` not asked
   again.
 - What changes: a rooted process is a local build
-  ([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "mark_local_build")),
+  ([`local_finish.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L57 "mark_local_build")),
   with neither ProcessSpawn nor SpawnBroker, refused these calls already;
   only a subject whose record has ended is refused where main went on.
 - Review: does any form reach `read_blob` before `admits`; is a thread of

@@ -25,6 +25,8 @@ use alloc::vec::Vec;
 use super::error::LocalBuildError;
 use super::identity::with_identity;
 use super::trailer::{context, decode, encode, tag};
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
+use crate::security::dev_roots::{authority_for, Authority};
 
 /// Tag the image measured as `digest` so this machine may run it holding
 /// `granted_caps`.
@@ -44,13 +46,46 @@ pub fn sign(digest: &[u8; 32], granted_caps: u64) -> Result<Vec<u8>, LocalBuildE
     with_identity(|id| encode(&id.root, &tag(&id.key, &ctx))).ok_or(LocalBuildError::NoIdentity)
 }
 
+/// The verdict over `image` of the developer slot that enrolled `root`, when
+/// `trailer` is the tag of this machine for that image, holding
+/// `granted_caps`, under `root`.
+#[must_use]
+pub fn verify(
+    trailer: &[u8],
+    image: &MeasuredImage<'_>,
+    granted_caps: u64,
+    root: &[u8; 32],
+) -> Option<Admitted> {
+    let authority = developer(root)?;
+    tag_admits(trailer, image.digest(), granted_caps, root)?;
+    Some(Admitted::of(image, authority))
+}
+
+/// The verdict over `image` of `checked`, the developer slot the second
+/// step of the tool form admitted, while the local root enrolled now is
+/// still that slot: no tag, the start rule admitted the caller.
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) fn developer_verdict(image: &MeasuredImage<'_>, checked: Authority) -> Option<Admitted> {
+    let live = developer(&super::identity::root()?)?;
+    (live == checked).then(|| Admitted::of(image, checked))
+}
+
+/// The authority of `root` when a developer slot enrolled it: never the
+/// vendor, a release or a root this machine does not hold.
+fn developer(root: &[u8; 32]) -> Option<Authority> {
+    match authority_for(root) {
+        Some(a @ Authority::Developer(_)) => Some(a),
+        _ => None,
+    }
+}
+
 /// Whether `trailer` is the tag of this machine for the image measured as `digest`,
 /// holding `granted_caps`, under `root`. Returns the measurement when it is.
 ///
 /// Refused unless `root` is this machine: a root enrolled from
 /// elsewhere names a key this kernel does not hold, so no tag here can be
 /// checked against it.
-pub fn verify(
+pub(crate) fn tag_admits(
     trailer: &[u8],
     digest: &[u8; 32],
     granted_caps: u64,

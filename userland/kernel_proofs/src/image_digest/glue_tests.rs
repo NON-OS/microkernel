@@ -29,7 +29,7 @@ fn both_calls_hash_the_image_where_it_lies() {
         assert!(!text.contains("copy_in(elf_ptr"), "{call} still copies the image whole");
     }
     assert!(SIGN.contains("sign(&digest, caps)"));
-    assert!(VERIFY.contains("verify_capsule_digest(&trailer, &digest, caps)"));
+    assert!(VERIFY.contains("answer_digest(&trailer, &digest, caps)"));
 }
 
 #[test]

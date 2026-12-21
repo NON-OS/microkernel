@@ -22,13 +22,22 @@ use alloc::vec::Vec;
 
 use spin::Mutex;
 
+use crate::security::capsule_attest::MeasuredImage;
+
 /// The most apps that hold grants at once.
 const MAX_APPS: usize = 64;
 
 static TABLE: Mutex<Vec<([u8; 32], u64)>> = Mutex::new(Vec::new());
 
-/// What the app with `digest` has been granted; 0 when nothing.
-pub fn granted(digest: &[u8; 32]) -> u64 {
+/// What the app `image` is has been granted; 0 when nothing.
+#[must_use]
+pub fn granted(image: &MeasuredImage<'_>) -> u64 {
+    granted_digest(image.digest())
+}
+
+/// What the app measured as `digest` has been granted, for an answer or a
+/// grant that starts nothing; a start asks `granted` over its image.
+pub fn granted_digest(digest: &[u8; 32]) -> u64 {
     TABLE.lock().iter().find(|(d, _)| d == digest).map_or(0, |(_, g)| *g)
 }
 

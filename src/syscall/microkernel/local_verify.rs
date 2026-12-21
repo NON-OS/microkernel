@@ -17,7 +17,7 @@
 //! `MkLocalVerify`: is this image one the machine agreed to run?
 
 use crate::process::foreign::seal::kind::LOCAL;
-use crate::security::capsule_attest::verify_capsule_digest;
+use crate::security::capsule_attest::answer_digest;
 use crate::syscall::microkernel::errnos::ERRNO_PERM;
 
 use super::local_image::{copy_in, digest_in, within_own_authority};
@@ -48,9 +48,9 @@ pub fn sys_local_verify(
     if !within_own_authority(caps) {
         return ERRNO_PERM;
     }
-    match verify_capsule_digest(&trailer, &digest, caps) {
-        Ok(p) => {
-            crate::process::foreign::seal::measured(&p.measurement, LOCAL);
+    match answer_digest(&trailer, &digest, caps) {
+        Ok(()) => {
+            crate::process::foreign::seal::measured(&digest, LOCAL);
             0
         }
         Err(_) => ERRNO_PERM,

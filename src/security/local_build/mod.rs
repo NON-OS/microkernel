@@ -54,5 +54,8 @@ mod trailer;
 pub use consent::token as consent_token;
 pub use error::LocalBuildError;
 pub use identity::root;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use sign::developer_verdict;
+pub(crate) use sign::tag_admits;
 pub use sign::{sign, verify};
 pub use trailer::MAGIC;

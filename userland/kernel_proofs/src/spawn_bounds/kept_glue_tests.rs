@@ -59,7 +59,7 @@ fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
     ] {
         let ask = at(text, &format!("match {ask}"));
         assert!(at(text, create) < ask, "{create}");
-        let steps = text[ask..].find("finish(params, pid)").expect("the steps");
+        let steps = text[ask..].find("finish((image, verdict), params, pid)").expect("the steps");
         let between = &text[ask..ask + steps];
         assert!(between.contains(".and_then(|()| ") && !between.contains(';'), "{between}");
         assert!(!text[..ask].contains("add_to_run_queue"), "nothing is queued before the ask");
@@ -72,7 +72,7 @@ fn every_install_asks_the_place_after_the_create_and_before_its_steps() {
     let ask = at(SIGNED, &format!("{adopt}    {kept}\n"));
     assert!(at(SIGNED, "create_installing(") < ask && ask < at(SIGNED, "own_inboxes::register("));
     assert!(
-        at(SIGNED, "let outcome = match finish(params, pid, parent) {")
+        at(SIGNED, "let outcome = match finish((image, verdict), params, pid, parent) {")
             < at(SIGNED, "\nfn finish(")
     );
     assert!(!SIGNED[..ask].contains("add_to_run_queue"), "nothing is queued before the ask");

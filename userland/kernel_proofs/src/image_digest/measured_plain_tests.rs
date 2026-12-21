@@ -50,9 +50,9 @@ fn the_kernels_image_digest_is_the_grants_hash_of_the_same_bytes() {
 #[test]
 fn the_measurement_recorded_is_that_digest_unchanged() {
     // MkLocalVerify hashes the image (digest_in, the file above) and records
-    // what the verify gives back.
+    // that digest once the answer admits it.
     assert!(LOCAL_VERIFY.contains("let digest = match digest_in(elf_ptr, elf_len) {"));
-    assert!(LOCAL_VERIFY.contains("crate::process::foreign::seal::measured(&p.measurement, LOCAL);"));
+    assert!(LOCAL_VERIFY.contains("crate::process::foreign::seal::measured(&digest, LOCAL);"));
     // A local trailer gives back the first 32 bytes of its context, which are
     // the digest as given.
     assert!(SIGN.contains("measurement.copy_from_slice(&ctx[..32]);"));
@@ -65,8 +65,10 @@ fn the_measurement_recorded_is_that_digest_unchanged() {
 fn each_measurement_is_kept_under_the_call_that_verified_it() {
     assert!(LOCAL_VERIFY.contains("use crate::process::foreign::seal::kind::LOCAL;"));
     assert!(GATE.contains("use crate::process::foreign::seal::kind::PUBLISHER;"));
-    assert!(GATE.contains("crate::process::foreign::seal::measured(&p.measurement, PUBLISHER);"));
+    assert!(GATE.contains("crate::process::foreign::seal::measured(p.measurement(), PUBLISHER);"));
     assert!(FACT.contains("let Some(kinds) = asked_kinds(len) else { return ERRNO_INVAL };"));
     assert!(FACT.contains("Some(m) => i64::from(seal::holds(pid, &m, kinds)),"));
-    assert!(FACT.contains("u8::try_from(len).ok().filter(|k| *k != 0 && *k & !seal::kind::ALL == 0)"));
+    assert!(
+        FACT.contains("u8::try_from(len).ok().filter(|k| *k != 0 && *k & !seal::kind::ALL == 0)")
+    );
 }

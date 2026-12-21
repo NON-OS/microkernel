@@ -78,7 +78,7 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
   against ENOEXEC: every such refusal is `MemoryAllocationFailed` today
   ([`map_image.rs:68`](../src/elf/loader/core/map_image.rs#L68 "MemoryAllocationFailed"))
   and every load error `ElfLoad`
-  ([`load_elf_into_pid.rs:37`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L37 "ElfLoad")).
+  ([`load_elf_into_pid.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L41 "ElfLoad")).
 - A yield every `PIECE` of file bytes in the loader, a run of single
   frames where no contiguous run is free, and handing staged frames of
   whole read-only pages to the child: each changes files

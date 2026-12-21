@@ -44,24 +44,24 @@ the bits taken. Each bit taken writes one line,
 `[CAP-DENY] install: pid=P loses LocalSign`, by
 [`deny_lines`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L74 "deny_lines"), which each caller
 calls after its last fallible step, just before the queue
-([`install.rs:137`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L137 "deny_lines"),
-[`copy.rs:116`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L116 "deny_lines"),
-[`local_finish.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L55 "deny_lines")),
+([`install.rs:135`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L135 "deny_lines"),
+[`copy.rs:122`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L122 "deny_lines"),
+[`local_finish.rs:61`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L61 "deny_lines")),
 so a spawn refused at any step writes none. It runs with no feature.
 
 **Where the mask learns its inputs.** Not from the process record:
 `install_caps` runs at
-[`install.rs:115`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L115 "install_caps"),
+[`install.rs:113`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L113 "install_caps"),
 before the record is written and the pid queued. It takes a
 [`MaskIn`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs#L33 "MaskIn"),
 built by each caller: `install.rs` from `params.start` (the holder as
 `Option<&LocalSignHolder>`, `ToolStart`) and `params.gate`, through
-[`InstallParams::mask`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L63 "mask"),
+[`InstallParams::mask`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L62 "mask"),
 since `install.rs` is 142 lines and may not grow; `copy.rs`
-([`copy.rs:93`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L93 "MaskIn"))
+([`copy.rs:99`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L99 "MaskIn"))
 from its params, `tool_namespace` and `tree` each by name, with no
 holder and no tool; `local_finish.rs`
-([`local_finish.rs:34`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L34 "MaskIn"))
+([`local_finish.rs:40`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L40 "MaskIn"))
 with none of the four. The holder field takes the token, not its kind, so
 a caller with no token can pass only `None` (sign page); `install_caps`
 alone reads the kind off it for `cleared`
@@ -81,21 +81,21 @@ which each install path reaches through
   registry entry and every baked capsule: `preflight` reads the namespace
   ([`preflight.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L79 "namespace_str"))
   and sets `tool_namespace` in `Preflighted`, beside the tree of unit 3
-  ([`preflight.rs:101`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L101 "is_tool_namespace"));
-  [`record`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L68 "mark_tool_namespace")
+  ([`preflight.rs:99`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L99 "is_tool_namespace"));
+  [`record`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L62 "mark_tool_namespace")
   writes it into `LocalHold` before the queue, and into the
-  [`Admitted`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L45 "tool_namespace")
+  [`Admitted`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/mod.rs#L47 "tool_namespace")
   record of the program, with whether its namespace has a tool tree, so a
   copy is masked as its program is.
 - A copy, the program re-running itself: `CopyParams` takes both from
   that `Admitted` record
-  ([`copy_child.rs:80`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L80 "tool_namespace")),
+  ([`copy_child.rs:79`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L79 "tool_namespace")),
   and `copy.rs` writes it before the queue
-  ([`copy.rs:110`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L110 "mark_tool_namespace")).
+  ([`copy.rs:116`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs#L116 "mark_tool_namespace")).
 - A local build has no signed namespace
-  ([`local_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L45 "no namespace")):
+  ([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "no namespace")):
   `local_finish.rs` writes false before the queue
-  ([`local_finish.rs:52`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L52 "mark_tool_namespace")),
+  ([`local_finish.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L58 "mark_tool_namespace")),
   and the child is rooted, which `sys_local_sign` refuses on its own.
 
 [`sys_local_sign`](../src/syscall/microkernel/local_sign.rs#L27 "sys_local_sign")

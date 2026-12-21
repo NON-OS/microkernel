@@ -50,7 +50,7 @@ The whole load is one method; its order is the invariant ([`src/elf/loader/core/
 
 ## Lock and failure
 
-`ELF_LOADER` is a spin mutex held for a whole load, which can take milliseconds; it is taken with `lock_responsive`, so a CPU waiting its turn with interrupts masked still answers TLB shootdowns ([`src/elf/loader/global.rs:33`](../../src/elf/loader/global.rs#L33 "ELF_LOADER")). A load before `init_elf_loader` fails with `NotInitialized` ([`src/elf/loader/global.rs:47`](../../src/elf/loader/global.rs#L47 "load_elf_entry_into")). Any `ElfError` ([`src/elf/errors/types/state.rs:20`](../../src/elf/errors/types/state.rs#L20 "ElfError")) is logged and becomes `SpawnError::ElfLoad` at the spawn site ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L34 "load_elf_entry_into")).
+`ELF_LOADER` is a spin mutex held for a whole load, which can take milliseconds; it is taken with `lock_responsive`, so a CPU waiting its turn with interrupts masked still answers TLB shootdowns ([`src/elf/loader/global.rs:33`](../../src/elf/loader/global.rs#L33 "ELF_LOADER")). A load before `init_elf_loader` fails with `NotInitialized` ([`src/elf/loader/global.rs:47`](../../src/elf/loader/global.rs#L47 "load_elf_entry_into")). Any `ElfError` ([`src/elf/errors/types/state.rs:20`](../../src/elf/errors/types/state.rs#L20 "ElfError")) is logged and becomes `SpawnError::ElfLoad` at the spawn site ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:38`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L38 "load_elf_entry_into")).
 
 ## Interfaces
 

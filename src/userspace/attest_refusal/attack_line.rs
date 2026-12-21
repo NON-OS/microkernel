@@ -21,7 +21,7 @@
 //! gate gets an `[ATTACK-NOTE]` and no verdict.
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
-use crate::security::capsule_attest::{verify_capsule_attestation, AttestError};
+use crate::security::capsule_attest::{verify_measured, AttestError, MeasuredImage};
 use crate::sys::serial::Line;
 
 pub(super) fn attack_name(case: &[u8]) -> &'static [u8] {
@@ -34,14 +34,22 @@ pub(super) fn attack_name(case: &[u8]) -> &'static [u8] {
     }
 }
 
-pub(super) fn attack_line<T>(case: &[u8], spawned: &Result<T, SpawnError>, trailer: &[u8], elf: &[u8], caps: u64) {
+pub(super) fn attack_line<T>(
+    case: &[u8],
+    spawned: &Result<T, SpawnError>,
+    trailer: &[u8],
+    elf: &[u8],
+    caps: u64,
+) {
     let (refused, how, code) = match spawned {
         Ok(_) => (false, "the spawn gate admitted it", None),
-        Err(SpawnError::AttestationRejected) => match verify_capsule_attestation(trailer, elf, caps) {
-            Err(e @ AttestError::ProofRefused(c)) => (true, e.as_str(), Some(c)),
-            Err(e) => (true, e.as_str(), None),
-            Ok(_) => (true, "the spawn gate", None),
-        },
+        Err(SpawnError::AttestationRejected) => {
+            match verify_measured(trailer, &MeasuredImage::of(elf), caps) {
+                Err(e @ AttestError::ProofRefused(c)) => (true, e.as_str(), Some(c)),
+                Err(e) => (true, e.as_str(), None),
+                Ok(_) => (true, "the spawn gate", None),
+            }
+        }
         Err(other) => return untried(case, other),
     };
     // One line: the judge of the attack suite reads it (nonos-ci/attack_suite).

@@ -23,10 +23,10 @@ flowchart TD
 
 - `spawn_verified` takes the capabilities to install from the verified
   manifest, never from the request
-  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:28`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L28 "spawn_verified")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:29`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L29 "spawn_verified")).
 - The manifest must carry one signature per algorithm the production policy
   names, Ed25519 and ML-DSA-65
-  ([`src/security/capsule_manifest/verify/publisher.rs:60`](../../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).
+  ([`src/security/capsule_manifest/verify/publisher.rs:34`](../../src/security/capsule_manifest/verify/publisher.rs#L34 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).
 - Required and optional rights must sit under the publisher ceiling, and the
   installed word is `required | (optional & granted)`
   ([`src/security/capsule_manifest/verify/caps_bits.rs:29`](../../src/security/capsule_manifest/verify/caps_bits.rs#L29 "within_ceiling"), [`src/security/capsule_manifest/verify/caps_bits.rs:45`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps")).
@@ -35,7 +35,7 @@ flowchart TD
 - The attestation gate builds the context from the ELF about to run, the
   capabilities about to be granted and the policy epoch, takes a v5 trailer
   only, and folds it to the capsule root compiled into the kernel
-  ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L27 "attest_gate"), [`src/security/capsule_attest/path.rs:72`](../../src/security/capsule_attest/path.rs#L72 "MAGIC_V5"), [`src/security/capsule_attest/layout.rs:20`](../../src/security/capsule_attest/layout.rs#L20 "POLICY_EPOCH"), [`src/security/capsule_attest/policy_root.rs:27`](../../src/security/capsule_attest/policy_root.rs#L27 "ROOT")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:26`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L26 "attest_gate"), [`src/security/capsule_attest/path.rs:72`](../../src/security/capsule_attest/path.rs#L72 "MAGIC_V5"), [`src/security/capsule_attest/layout.rs:20`](../../src/security/capsule_attest/layout.rs#L20 "POLICY_EPOCH"), [`src/security/capsule_attest/policy_root.rs:27`](../../src/security/capsule_attest/policy_root.rs#L27 "ROOT")).
 
 This is native capsule membership: every input of the statement is public,
 so the kernel folds the path itself and checks no proof. A v5 trailer is 266

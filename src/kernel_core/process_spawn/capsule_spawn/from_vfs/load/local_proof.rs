@@ -22,21 +22,20 @@ use alloc::string::String;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::super::error::LoadError;
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 use crate::security::dev_roots::{authority_for, Authority};
 use crate::security::local_build::rules::Refusal;
 
-/// The measurement, and the enrolled slot that proved it: this machine's tag
-/// over `(measure(elf), requested_caps)`, under its own root, enrolled now.
+/// The verdict over `image` of the enrolled slot that proved it: the tag of
+/// this machine over `(digest, requested_caps)`, under its own root, enrolled now.
 pub(super) fn proved(
-    elf: &[u8],
+    image: &MeasuredImage<'_>,
     trailer: &[u8],
     requested_caps: u64,
-) -> Result<([u8; 32], Authority), LoadError> {
-    let (root, authority) = developer().map_err(|_| denied(NO_ROOT))?;
-    let digest = crate::security::capsule_attest::measure::measure(elf);
-    let measurement = crate::security::local_build::verify(trailer, &digest, requested_caps, &root)
-        .ok_or_else(|| denied(NO_TAG))?;
-    Ok((measurement, authority))
+) -> Result<Admitted, LoadError> {
+    let (root, _) = developer().map_err(|_| denied(NO_ROOT))?;
+    crate::security::local_build::verify(trailer, image, requested_caps, &root)
+        .ok_or_else(|| denied(NO_TAG))
 }
 
 // The Terminal sees one EACCES for both; the log tells the person which.

@@ -30,10 +30,11 @@
 //! caller.
 
 use super::super::error::LoadError;
-use super::local_child::{start, Admitted};
+use super::local_child::{start, Cleared};
 use super::local_proof::refused;
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
-use crate::security::dev_roots::{release_for, Authority};
+use crate::security::capsule_attest::MeasuredImage;
+use crate::security::dev_roots::release_for;
 use crate::security::local_build::rules;
 
 pub(crate) fn spawn_release_child(
@@ -51,15 +52,14 @@ pub(crate) fn spawn_release_child(
     if elf.is_empty() {
         return Err(LoadError::EmptyImage);
     }
-    let measurement = crate::security::capsule_attest::measure::measure(elf);
-    let pinned = release_for(&measurement, requested_caps, trailer);
+    let image = MeasuredImage::of(elf);
+    let pinned = release_for(&image, requested_caps, trailer);
     let held = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
-    let granted = crate::security::dev_grants::granted(&measurement);
+    let granted = crate::security::dev_grants::granted(&image);
     let caps = rules::release_admit(pinned.map(|(_, c)| c), requested_caps, granted, held)
         .map_err(|r| refused(caller, r))?;
-    let Some((slot, _)) = pinned else {
+    let Some((verdict, _)) = pinned else {
         return Err(LoadError::NotLocalBuild);
     };
-    let authority = Authority::Developer(slot);
-    start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)
+    start(parent, Cleared { image: &image, verdict, caps }, asked_root, args, stdio)
 }

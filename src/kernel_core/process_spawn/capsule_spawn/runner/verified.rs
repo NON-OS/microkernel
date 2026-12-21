@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::security::capsule_attest::MeasuredImage;
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
 use super::super::attested_parent::AttestedParent;
 use super::super::launch_trace::Trace;
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
-use super::install::{install, InstallParams};
+use super::install::{spawn_measured, InstallParams};
 use super::preflight;
 use super::start::{agrees, Start};
 
@@ -80,7 +81,9 @@ pub(crate) fn spawn_verified_start(
     }
     super::profile_gate::check(spec.name)?;
     let trace = Trace::begin(spec.name);
-    let preflighted = match preflight::run(spec, trust_anchor, now_ms, &trace) {
+    // Shadowed so no check reads `spec.elf`: only the image carries bytes.
+    let (image, spec) = (MeasuredImage::of(spec.elf), spec.imageless());
+    let preflighted = match preflight::run(&image, &spec, trust_anchor, now_ms, &trace) {
         Ok(preflighted) => preflighted,
         Err(err) => {
             crate::sys::bench::mark_named(b"capsule_verify_fail", spec.name.as_bytes());
@@ -98,12 +101,11 @@ pub(crate) fn spawn_verified_start(
      * written inside install, before the pid can run, so its first call
      * already finds them.
      */
-    install(&InstallParams {
+    let params = InstallParams {
         name: spec.name,
         service_port: spec.service_port,
         reply_inbox: spec.reply_inbox,
         reply_port: spec.reply_port,
-        elf: spec.elf,
         caps_bits: preflighted.install_caps,
         caps_envelope: preflighted.envelope,
         debug_tag: spec.debug_tag,
@@ -113,5 +115,6 @@ pub(crate) fn spawn_verified_start(
         stdio,
         trace: &trace,
         start,
-    })
+    };
+    spawn_measured(&image, &preflighted.proved, &params)
 }

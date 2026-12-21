@@ -18,7 +18,7 @@ A local child is held to
 the assert at
 [`rules_admit.rs:43`](../src/security/local_build/rules_admit.rs#L43 "assert")
 keeps LocalSign and ProcessSpawn out of it,
-[`sign`](../src/security/local_build/sign.rs#L41 "ScarceCapability")
+[`sign`](../src/security/local_build/sign.rs#L43 "ScarceCapability")
 refuses a tag beyond it, and a local build cannot call `MkToolRun`
 ([`src/syscall/microkernel/tool_run.rs:48`](../src/syscall/microkernel/tool_run.rs#L48 "current_is_local_build")).
 Response: the rustc part is redesigned with cargo in the process of
@@ -56,7 +56,7 @@ alone (routes page). Response: the registry constant gated by
 
 **F5, minor: consent is broader than the first version said.** Holds
 ([`local.rs:34`](../src/security/dev_roots/local.rs#L34 "grant_local_root"),
-[`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L58 "Developer")).
+[`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L57 "Developer")).
 Correction: the review expects `NotLocalBuild` as EPERM; it is EACCES
 ([`errno.rs:43`](../src/syscall/microkernel/proc_spawn/errno.rs#L43 "NotLocalBuild"),
 [`errno.rs:45`](../src/syscall/microkernel/proc_spawn/errno.rs#L45 "ERRNO_ACCES")),

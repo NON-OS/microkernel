@@ -40,14 +40,13 @@ fn the_release_form_is_one_bit_past_the_routes_and_takes_no_certificate() {
 
 #[test]
 fn the_program_is_proved_before_any_of_it_is_mapped() {
-    let fold =
-        CHILD.find("let pinned = release_for(&measurement, requested_caps, trailer);").unwrap();
+    let fold = CHILD.find("let pinned = release_for(&image, requested_caps, trailer);").unwrap();
     let admit =
         CHILD.find("rules::release_admit(pinned.map(|(_, c)| c), requested_caps, granted, held)");
-    let start = CHILD.find("start(parent, Admitted { measurement, authority, caps }").unwrap();
+    let start = CHILD.find("start(parent, Cleared { image: &image, verdict, caps }").unwrap();
     assert!(fold < admit.unwrap() && admit.unwrap() < start);
     assert!(!CHILD.contains("spawn_local_install"), "the release form maps on its own path");
-    assert!(CHILD.contains("let granted = crate::security::dev_grants::granted(&measurement);"));
+    assert!(CHILD.contains("let granted = crate::security::dev_grants::granted(&image);"));
 }
 
 #[test]

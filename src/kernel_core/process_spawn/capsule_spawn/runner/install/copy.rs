@@ -32,18 +32,13 @@ use crate::kernel_core::process_spawn::{
 };
 use crate::process::core::{create_installing_copy, ProcessState};
 use crate::process::stdio_route::Routes;
-use crate::security::dev_roots::Authority;
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 
 pub(crate) struct CopyParams<'a> {
     /// `copy.<measurement prefix>.<n>`: a label only.
     pub name: &'a str,
-    pub elf: &'a [u8],
     /// admit_copy caps: the install of the program inside the holding of the parent.
     pub caps: u64,
-    /// The measurement of the copy, the same as those of its parent.
-    pub measurement: [u8; 32],
-    /// The authority that proved the parent.
-    pub authority: Authority,
     pub namespace_hash: [u8; 32],
     /// The program is of a tool namespace, and of one with a tool tree, as
     /// its admission recorded (admitted_copies).
@@ -56,8 +51,14 @@ pub(crate) struct CopyParams<'a> {
     pub parent: AttestedParent,
 }
 
-pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
-    if params.elf.is_empty() {
+/// Start a copy from `image`, mapped only under `verdict`, the admission
+/// found for that image with the authority that proved the parent.
+pub(crate) fn run(
+    image: &MeasuredImage<'_>,
+    verdict: &Admitted,
+    params: &CopyParams<'_>,
+) -> Result<u32, SpawnError> {
+    if super::measured_bytes::bound(image, verdict.measurement())?.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
     let (pid, parent) = create_installing_copy(
@@ -70,7 +71,7 @@ pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
     .map_err(|_| SpawnError::ProcessCreation)?;
     let outcome = match super::place::kept(params.parent)
         .and_then(|()| super::parent_live::live(pid, parent))
-        .and_then(|()| finish(params, pid))
+        .and_then(|()| finish((image, verdict), params, pid))
     {
         Ok(()) => Ok(pid),
         Err(e) => {
@@ -85,9 +86,14 @@ pub(crate) fn run(params: &CopyParams<'_>) -> Result<u32, SpawnError> {
 /// The exit status a spawn that failed half way is torn down with.
 const SPAWN_FAILED: i32 = -1;
 
-fn finish(params: &CopyParams<'_>, pid: u32) -> Result<(), SpawnError> {
+fn finish(
+    (image, verdict): (&MeasuredImage<'_>, &Admitted),
+    params: &CopyParams<'_>,
+    pid: u32,
+) -> Result<(), SpawnError> {
     super::own_inboxes::register(pid, params.stdio)?;
-    let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, b"[COPY] elf error:")?;
+    let measured = (image, verdict.measurement());
+    let entry = super::load_elf_into_pid::load_elf_into_pid(measured, pid, b"[COPY] elf error:")?;
     // The grant is the bound: nothing may be granted to it later. A copy
     // holds no token and starts no tool; it is masked as its program was.
     let mask = MaskIn {
@@ -104,7 +110,7 @@ fn finish(params: &CopyParams<'_>, pid: u32) -> Result<(), SpawnError> {
     }
     setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
     // Nothing below can fail; all of it before the pid is queued.
-    let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
+    let (measurement, caps, authority) = (*verdict.measurement(), params.caps, verdict.authority());
     crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
     crate::security::attest_registry::record_namespace(pid, params.namespace_hash);
     crate::process::mark_tool_namespace(pid, params.tool_namespace);

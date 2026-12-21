@@ -37,7 +37,7 @@ those of its optional bits the spawning code allows, and nothing else
 (`install_caps` in [`src/security/capsule_manifest/verify/caps_bits.rs:45-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45-L47 "install_caps")).
 The kernel installs the word at spawn from the verified manifest
 (`spawn_verified` in
-[`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27-35`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27-L35 "spawn_verified")). On an
+[`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:28-36`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L28-L36 "spawn_verified")). On an
 Air-Gapped, Safe Mode or Recovery boot, the [spawn gate](glossary-rollback-index.md#spawn-gate)
 starts no network driver or service and takes Network from every other capsule
 (`check` and `caps` in

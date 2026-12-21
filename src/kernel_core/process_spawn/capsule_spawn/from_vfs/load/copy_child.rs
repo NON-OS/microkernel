@@ -20,9 +20,9 @@
 //! The kernel measures the ELF as the spawn gate measures one, finds the
 //! admission the gate proved for that measurement this boot
 //! (admitted_copies), and admits the copy only when it is the caller
-//! program: the attested measurement of the caller is that same one. A program
-//! admitted on the signature of a publisher alone is attested under its capsule
-//! id, never the measurement of its ELF, so it starts no copy. The copy holds
+//! program: the attested measurement of the caller is that same one, read
+//! once from the registry by the maker of its verdict (`Admitted::of_parent`),
+//! which runs the copy under the authority of the caller. The copy holds
 //! what its program was installed with inside what the caller holds, as its
 //! own bound, and is recorded under the namespace of the caller, IPC peers and
 //! authority. A caller that registers its service is refused: a copy that
@@ -38,6 +38,7 @@ use crate::kernel_core::process_spawn::capsule_spawn::admitted_copies as copies;
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_copy_install, AttestedParent, CopyParams,
 };
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 
 pub(crate) fn spawn_copy_child(
     elf: &[u8],
@@ -51,9 +52,10 @@ pub(crate) fn spawn_copy_child(
     if elf.is_empty() {
         return Err(LoadError::EmptyImage);
     }
-    let measured = crate::security::capsule_attest::measure::measure(elf);
-    let attested = crate::security::attest_registry::attested_of(parent.pid())
-        .ok_or(LoadError::NotAdmittedCopy)?;
+    let image = MeasuredImage::of(elf);
+    let measured = *image.digest();
+    let (attested, verdict) =
+        Admitted::of_parent(&image, parent.pid()).ok_or(LoadError::NotAdmittedCopy)?;
     let holds = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
     let facts = copies::Parent {
         measured: attested.measurement,
@@ -61,21 +63,18 @@ pub(crate) fn spawn_copy_child(
         registers_service: holds & Capability::RegisterService.bit() != 0,
         copies_alive: copies::live_copies(&measured),
     };
-    let admitted = copies::find(&measured);
-    let grant =
-        copies::admit_copy(&facts, &measured, admitted.as_ref().map(|a| (a.installed, a.required)))
-            .map_err(|r| refused(caller, r))?;
+    let found = copies::find(&image);
+    let admission = found.as_ref().map(|a| (a.installed, a.required));
+    let grant = copies::admit_copy(&facts, &measured, admission).map_err(|r| refused(caller, r))?;
     if grant.endpoint {
         return Err(LoadError::CopyEndpoint);
     }
-    let admitted = admitted.ok_or(LoadError::NotAdmittedCopy)?;
+    let admitted = found.ok_or(LoadError::NotAdmittedCopy)?;
+    let verdict = verdict.ok_or(LoadError::NotAdmittedCopy)?;
     let name = label(&measured);
     let params = CopyParams {
         name: &name,
-        elf,
         caps: grant.caps,
-        measurement: measured,
-        authority: attested.authority,
         namespace_hash: admitted.namespace_hash,
         tool_namespace: admitted.tool_namespace,
         tree: admitted.tree,
@@ -87,7 +86,7 @@ pub(crate) fn spawn_copy_child(
     // The authoritative count: a slot taken under the same lock as the count,
     // held until the spawn returns, so concurrent copies cannot overrun it.
     let _slot = copies::take(&measured).ok_or(LoadError::Limit)?;
-    spawn_copy_install(&params).map_err(LoadError::Spawn)
+    spawn_copy_install(&image, &verdict, &params).map_err(LoadError::Spawn)
 }
 
 fn refused(caller: u32, r: copies::Refused) -> LoadError {

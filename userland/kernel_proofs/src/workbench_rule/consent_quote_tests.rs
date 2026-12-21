@@ -74,8 +74,10 @@ fn one_bucket_paces_documents_and_publish_quotes() {
 #[test]
 fn a_local_start_records_its_required_caps_after_it_started() {
     let l = code(LOCAL);
-    let start = l.find("start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)?;").unwrap();
-    let record = l.find("record_admitted(measurement, requested_caps);").unwrap();
+    let start = l
+        .find("start(parent, Cleared { image: &image, verdict, caps }, asked_root, args, stdio)?;")
+        .unwrap();
+    let record = l.find("record_admitted(*verdict.measurement(), requested_caps);").unwrap();
     assert!(start < record, "recorded before the start succeeded");
     assert!(l.contains(&format!("{DEV}\n    crate::security::local_build::admitted")));
 }

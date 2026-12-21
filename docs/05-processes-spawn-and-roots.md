@@ -13,7 +13,7 @@ another proof, or none, and the capability word each one gets.
 flowchart TB
     s["signed start<br/>ELF, certificate, manifest, trailer"]:::ring3
     m["preflight<br/>certificate, manifest signature, caps within the manifest and the parent, image ceiling"]:::ring0
-    g["verify_capsule_digest<br/>BLAKE3 of the ELF, required caps, epoch"]:::ring0
+    g["verify_measured<br/>BLAKE3 of the ELF, required caps, epoch"]:::ring0
     v["vendor root<br/>built into the kernel"]:::trusted
     e["enrolled roots<br/>release roots are not tried"]:::trusted
     i["install_caps<br/>the word, then run"]:::ring0
@@ -40,7 +40,7 @@ result with the root of the kernel, never with a root the trailer names
 ([`src/security/capsule_attest/path.rs:17`](../src/security/capsule_attest/path.rs#L17 "spawn gate")).
 It tries the vendor root first, then each enrolled root, and records which
 one admitted the capsule
-([`src/security/capsule_attest/verify.rs:44`](../src/security/capsule_attest/verify.rs#L44 "verify_capsule_digest")).
+([`src/security/capsule_attest/verify.rs:39`](../src/security/capsule_attest/verify.rs#L39 "verify_measured")).
 The vendor root is 32 bytes kept whole in `.rodata`
 ([`policy_root.rs:27`](../src/security/capsule_attest/policy_root.rs#L27 "ROOT")).
 The table holds at most 16 roots
@@ -69,7 +69,7 @@ process whose call it is serving now
 A local build reaches the file service alone
 ([`peers.rs:36`](../src/services/registry/peers.rs#L36 "LOCAL_PEERS")),
 and its label `local.<prefix>.<n>` grants nothing
-([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:76`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L76 "label")).
+([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L75 "label")).
 
 ## 5.3 Bounds
 

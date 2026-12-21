@@ -22,7 +22,7 @@
 //! waits when the answer is that code, and returns the grants of the app. Op 2,
 //! `(elf_ptr, elf_len)`, returns what the app has been granted.
 
-use crate::security::dev_grants::{confirm, granted, request, GrantError};
+use crate::security::dev_grants::{confirm, granted_digest, request, GrantError};
 use crate::syscall::microkernel::errnos::{
     ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOSPC, ERRNO_PERM,
 };
@@ -49,7 +49,7 @@ pub fn sys_dev_grant(op: u64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64) -> i6
             Err(_) => ERRNO_INVAL,
         },
         QUERY => match digest_in(a1, a2) {
-            Ok(digest) => granted(&digest) as i64,
+            Ok(digest) => granted_digest(&digest).cast_signed(),
             Err(e) => e,
         },
         _ => ERRNO_INVAL,

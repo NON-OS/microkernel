@@ -16,11 +16,15 @@
 
 //! The chain through the kernel: the trust anchor policy decoded as the
 //! kernel bakes it, the certificate as `preflight` checks it, and the
-//! manifest as the spawn gate checks it. The measured digest, the triple,
-//! the endpoints and the grant are the ones the manifest declares, so only
-//! the signed chain decides.
+//! manifest as the spawn gate checks it up to its payload step. The ELF is
+//! not committed, so an image of no bytes stops the check there, after the
+//! binding, the namespace, the ceiling and every signature; the triple, the
+//! endpoints and the grant after it are not checked here.
 
-use crate::security::capsule_manifest::{decode, verify_with_publisher_measured, DeclaredEndpoint};
+use crate::security::capsule_attest::MeasuredImage;
+use crate::security::capsule_manifest::{
+    decode, verify_with_publisher_measured, DeclaredEndpoint, ManifestVerifyError,
+};
 use crate::security::nonos_id_cert::{decode as decode_cert, verify, NONOS_PRODUCTION_POLICY};
 use crate::security::nonos_trust_anchor::decode as decode_policy;
 
@@ -47,11 +51,16 @@ pub fn run(chain: &Chain, now_ms: Option<u64>) -> Result<(), Rule> {
         &id,
         &policy,
         sig_policy,
-        &declared.payload_hash,
+        &MeasuredImage::of(&[]),
         declared.target_triple_str(),
         declared.required_caps,
         &endpoints,
     )
-    .map(|_| ())
-    .map_err(of_kernel_manifest)
+    .map_or_else(
+        |e| match e {
+            ManifestVerifyError::PayloadHashMismatch => Ok(()),
+            refused => Err(of_kernel_manifest(refused)),
+        },
+        |_| Ok(()),
+    )
 }

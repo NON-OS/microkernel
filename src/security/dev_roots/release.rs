@@ -23,7 +23,9 @@ use nonos_attest_path::{capsule_context, root_of_v5, slot_of, Kind};
 use super::release_record::record;
 use super::release_rule::{may_enrol, Pin, Refusal, APP_SLOT, RELEASE_EPOCH};
 use super::table::TABLE;
+use super::Authority;
 use crate::security::attest_registry::registry_complete;
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 use crate::security::local_build::rules::LOCAL_CEILING;
 use crate::security::workbench::consent::Consent;
 
@@ -58,13 +60,18 @@ fn release_root(digest: &[u8; 32], caps: u64, trailer: &[u8]) -> Option<[u8; 32]
     }
 }
 
-/// The slot and pinned caps of the enrolled release root `trailer` folds
-/// to at the app slot, for the image measured as `digest` holding `caps`.
-/// None when it opens another slot, does not fold, or folds to no release
-/// root: one answer for each, so the start form tells none of them apart.
-pub fn release_for(digest: &[u8; 32], caps: u64, trailer: &[u8]) -> Option<(u8, u64)> {
-    let root = release_root(digest, caps, trailer)?;
-    TABLE.lock().pinned(&root).map(|(slot, pin)| (slot, pin.caps))
+/// The verdict over `image` of the enrolled release root `trailer` folds to
+/// at the app slot, holding `caps`, and the caps pinned there. None when it
+/// opens another slot, does not fold, or folds to no release root: one
+/// answer for each, so the start form tells none of them apart.
+pub fn release_for(
+    image: &MeasuredImage<'_>,
+    caps: u64,
+    trailer: &[u8],
+) -> Option<(Admitted, u64)> {
+    let root = release_root(image.digest(), caps, trailer)?;
+    let (slot, pinned) = TABLE.lock().pinned(&root).map(|(slot, pin)| (slot, pin.caps))?;
+    Some((Admitted::of(image, Authority::Developer(slot)), pinned))
 }
 
 /// Whether the vendor or this machine owns `root`, which no release takes.

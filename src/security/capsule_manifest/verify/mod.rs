@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `verify_with_publisher`: decodes a manifest and checks certificate
+//! `verify_with_publisher_measured`: decodes a manifest and checks certificate
 //! binding, namespace, cap ceiling, publisher signatures, payload hash,
 //! target triple, endpoints and grant, then derives the capsule id.
 
@@ -30,4 +30,4 @@ mod publisher;
 mod target_triple;
 
 pub use endpoint_drift::DeclaredEndpoint;
-pub use publisher::{verify_with_publisher, verify_with_publisher_measured};
+pub use publisher::verify_with_publisher_measured;

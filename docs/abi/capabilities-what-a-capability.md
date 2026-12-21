@@ -14,7 +14,7 @@ capabilities it holds as `permissions`
 ([`src/capabilities/token/types/defs.rs:25-28`](../../src/capabilities/token/types/defs.rs#L25-L28 "permissions")), and the syscall gates ask the
 token. The kernel installs a capsule mask when it starts it, with
 `install_caps`
-([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:115-116`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L115-L116 "install_caps")).
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:113-114`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L113-L114 "install_caps")).
 On a [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) that runs no network,
 `caps` removes `Network` from the mask of every capsule
 ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:52-59`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52-L59 "caps")).

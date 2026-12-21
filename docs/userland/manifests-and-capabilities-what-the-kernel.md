@@ -4,9 +4,9 @@ Part of [Manifests and capabilities](manifests-and-capabilities.md).
 
 ## What the kernel checks
 
-`verify_with_publisher` runs these checks in this order, and the first failure
-refuses the capsule ([`src/security/capsule_manifest/verify/publisher.rs:32-84`](../../src/security/capsule_manifest/verify/publisher.rs#L32-L84 "verify_with_publisher"),
-`verify_with_publisher`):
+`verify_with_publisher_measured` runs these checks in this order, and the first failure
+refuses the capsule ([`src/security/capsule_manifest/verify/publisher.rs:32-58`](../../src/security/capsule_manifest/verify/publisher.rs#L32-L58 "verify_with_publisher_measured"),
+`verify_with_publisher_measured`):
 
 1. The manifest decodes.
 2. Its certificate id equals the BLAKE3 of the certificate presented with it.

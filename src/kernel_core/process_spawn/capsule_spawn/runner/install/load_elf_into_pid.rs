@@ -19,12 +19,16 @@ use core::sync::atomic::Ordering;
 use super::super::super::spec::SpawnError;
 use crate::elf::loader::load_elf_entry_into;
 use crate::memory::paging::manager::lookup_asid_for_process;
+use crate::security::capsule_attest::MeasuredImage;
 
+/// Map `image` into `pid` when `measurement`, that of the verdict of the
+/// start, is its digest: a verdict of other bytes maps nothing, ENOEXEC.
 pub(super) fn load_elf_into_pid(
-    elf: &[u8],
+    (image, measurement): (&MeasuredImage<'_>, &[u8; 32]),
     pid: u32,
     debug_tag: &'static [u8],
 ) -> Result<u64, SpawnError> {
+    let elf = super::measured_bytes::bound(image, measurement)?;
     let asid = lookup_asid_for_process(pid).ok_or(SpawnError::AddressSpace)?;
     /*
      * load_elf_entry_into maps the segments AND applies relative relocations and

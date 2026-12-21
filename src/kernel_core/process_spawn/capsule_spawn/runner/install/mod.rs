@@ -26,6 +26,7 @@ mod install_caps;
 mod load_elf_into_pid;
 pub(crate) mod local;
 mod local_finish;
+mod measured_bytes;
 mod own_inboxes;
 mod params;
 mod parent_live;
@@ -37,5 +38,5 @@ mod spawn_log;
 mod tool_finish;
 mod trace;
 
-pub(crate) use install::run as install;
+pub(crate) use install::spawn_measured;
 pub(super) use params::InstallParams;

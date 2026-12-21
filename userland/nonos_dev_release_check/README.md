@@ -49,7 +49,7 @@ first `Refused`:
 The ELF digest the receipt is admitted for and the measurement the trailer
 folds under are the same value: BLAKE3-256 of the whole package, which is
 how `nonos_dev_root::app_proof_of` measured it at build and how the spawn
-gate measures the image (src/security/capsule_attest/measure.rs).
+gate measures the image (src/security/capsule_attest/image.rs).
 
 `Checked` carries what the enrol op needs: the measurement, the capability
 word, the root and the trailer, and the id (L7) of the admitted receipt

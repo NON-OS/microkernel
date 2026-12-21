@@ -27,19 +27,13 @@ use super::super::super::spec::SpawnError;
 use super::super::super::AttestedParent;
 use crate::process::core::{create_installing, ProcessState};
 use crate::process::stdio_route::Routes;
-use crate::security::dev_roots::Authority;
+use crate::security::capsule_attest::{Admitted, MeasuredImage};
 
 pub(crate) struct LocalParams<'a> {
     /// `local.<measurement prefix>.<n>`: a label only (local_build::rules).
     pub name: &'a str,
-    pub elf: &'a [u8],
     /// What local_build::rules::local_admit granted, exactly.
     pub caps: u64,
-    /// The image's measurement, as the attestation proved it.
-    pub measurement: [u8; 32],
-    /// The enrolled slot of this machine's own local-build root, which
-    /// proved it: never the vendor's.
-    pub authority: Authority,
     /// The one tree the file service lets it reach.
     pub root: Option<String>,
     pub argv: Vec<String>,
@@ -48,8 +42,15 @@ pub(crate) struct LocalParams<'a> {
     pub parent: AttestedParent,
 }
 
-pub(crate) fn run(params: &LocalParams<'_>) -> Result<u32, SpawnError> {
-    if params.elf.is_empty() {
+/// Start the program `params` names from `image`, mapped only under
+/// `verdict`, the check that admitted that image: a tag of this machine or
+/// a release root, whose authority is never that of the vendor.
+pub(crate) fn run(
+    image: &MeasuredImage<'_>,
+    verdict: &Admitted,
+    params: &LocalParams<'_>,
+) -> Result<u32, SpawnError> {
+    if super::measured_bytes::bound(image, verdict.measurement())?.is_empty() {
         return Err(SpawnError::FeatureDisabled);
     }
     let (pid, parent) = create_installing(
@@ -62,7 +63,7 @@ pub(crate) fn run(params: &LocalParams<'_>) -> Result<u32, SpawnError> {
     .map_err(|_| SpawnError::ProcessCreation)?;
     let outcome = match super::place::kept(params.parent)
         .and_then(|()| super::parent_live::live(pid, parent))
-        .and_then(|()| super::local_finish::finish(params, pid))
+        .and_then(|()| super::local_finish::finish((image, verdict), params, pid))
     {
         Ok(()) => Ok(pid),
         Err(e) => {

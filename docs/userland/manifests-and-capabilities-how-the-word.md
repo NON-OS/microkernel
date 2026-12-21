@@ -46,7 +46,7 @@ its required capabilities, its ELF and the path of its [attestation
 trailer](../overview/glossary-amnesic-boot.md#attestation-trailer)
 (`mk/20-build.mk:604-605`, `NONOS_STARK_ENROLL`). At spawn the gate checks the
 trailer against the ELF and the manifest required set
-(`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:67-77`,
+([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68-77`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68-L77 "image_ceiling"),
 `required_caps`), so a capsule whose required set changes needs a new
 enrollment. The [STARK attestation](../security/stark-attestation.md) page
 covers the proof.

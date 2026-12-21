@@ -39,7 +39,7 @@ the Terminal is then held as the Terminal, a thread of a tool as the tool.
   [`import_read.rs:38`](../src/syscall/microkernel/data/import_read.rs#L38 "current_is_local_build"),
   [`stat.rs:27`](../src/syscall/microkernel/data/stat.rs#L27 "current_is_local_build")).
   Today every rooted process is a local build
-  ([`local_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L51 "mark_local_build")),
+  ([`local_finish.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs#L57 "mark_local_build")),
   so one answer alone changes: a caller whose own record has ended, which
   `rooted` reads as rooted, gets EPERM.
 
@@ -58,7 +58,7 @@ only `vfs_pool` today because their signed manifests say so
 ([`userland/capsule_cc_test/Capsule.mk:43`](../userland/capsule_cc_test/Capsule.mk#L43 "CAPSULE_IPC_PEERS"),
 [`userland/capsule_rustc_test/Capsule.mk:43`](../userland/capsule_rustc_test/Capsule.mk#L43 "CAPSULE_IPC_PEERS")),
 and the verified spawn installs that list
-([`preflight.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L75 "peers_gate")).
+([`preflight.rs:76`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L76 "peers_gate")).
 On a `nonos-dev-attest` kernel a manifest with no list passes
 ([`peers_gate.rs:41`](../src/kernel_core/process_spawn/capsule_spawn/runner/peers_gate.rs#L41 "listless_admitted")),
 and that is the kernel the tools run on. So a new pure
@@ -78,7 +78,7 @@ only maps its answer to the return and the log line. With no feature it
 binds every verified spawn: the signed form, `MkCapsuleLoad` through the
 installer, the registry entry, the store manifests of unit 9. A copy
 takes the list recorded for its program
-([`copy_child.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L82 "ipc_peers")),
+([`copy_child.rs:81`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/copy_child.rs#L81 "ipc_peers")),
 which this check already passed. With that list a tool program cannot
 send to the installer, so it cannot ask a `MkCapsuleLoad` in its own
 name; unit 2 refuses that load to a rooted parent as well.

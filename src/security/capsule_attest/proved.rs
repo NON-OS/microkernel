@@ -23,8 +23,8 @@ use crate::security::dev_roots::Authority;
 /// reporting locally built software as vendor-signed, so they are one value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Proved {
-    pub measurement: [u8; 32],
-    pub authority: Authority,
+    pub(super) measurement: [u8; 32],
+    pub(super) authority: Authority,
 }
 
 impl Proved {
@@ -33,5 +33,17 @@ impl Proved {
     /// inspecting the authority themselves.
     pub const fn is_vendor(&self) -> bool {
         self.authority.is_vendor()
+    }
+
+    /// The measurement of the image this verdict proved.
+    #[must_use]
+    pub fn measurement(&self) -> &[u8; 32] {
+        &self.measurement
+    }
+
+    /// Whose word proved it.
+    #[must_use]
+    pub fn authority(&self) -> Authority {
+        self.authority
     }
 }

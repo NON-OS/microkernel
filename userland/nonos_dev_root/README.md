@@ -7,7 +7,7 @@
 - Slot 0 holds the leaf of the capsule context (BLAKE3 measurement, caps, [`EPOCH`](src/tree.rs#L35 "EPOCH") 1); every other slot is padding drawn from a seed derived from the measurement and caps ([`pad_seed`](src/tree.rs#L47 "pad_seed")), so the root is a function of the program and its caps alone ([`tree.rs:16`](src/tree.rs#L16 "tree")).
 - The trailer is checked with `verify_v5`, the same fold the gate runs, before it is returned ([`tree.rs:66`](src/tree.rs#L66 "verify_v5")).
 - [`app_proof_of`](src/tree.rs#L71 "app_proof_of") measures an image as the spawn gate does, BLAKE3-256 of the bytes.
-- The kernel folds a release trailer with the same context in [`fold`](../../src/security/dev_roots/release.rs#L47 "fold").
+- The kernel folds a release trailer with the same context in [`fold`](../../src/security/dev_roots/release.rs#L49 "fold").
 
 The start of the tree, from [`src/tree.rs:57`](src/tree.rs#L57 "app_proof"):
 
@@ -39,5 +39,5 @@ Run here on 2026-12-14: 9 tests passed, 0 failed.
 
 ## Limits
 
-- It builds the tree and trailer only; enrolling the root on a machine is the kernel ([`enrol_release`](../../src/security/dev_roots/release.rs#L94 "enrol_release")).
+- It builds the tree and trailer only; enrolling the root on a machine is the kernel ([`enrol_release`](../../src/security/dev_roots/release.rs#L101 "enrol_release")).
 - `nonos dev` end to end on a booted image is row O-R15, open ([os-apps](../../docs/release/0.9.4/os-apps.md)).

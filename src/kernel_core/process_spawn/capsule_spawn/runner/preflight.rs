@@ -23,11 +23,13 @@ use crate::security::nonos_id_cert::{
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
 use super::super::launch_trace::{Phase, Trace};
-use super::super::spec::{CapsuleSpecVerified, SpawnError};
+use super::super::spec::{CapsuleSpecImageless, SpawnError};
 use super::{attest_gate::attest_gate, preflighted::Preflighted};
+use crate::security::capsule_attest::MeasuredImage;
 
 pub(crate) fn run(
-    spec: &CapsuleSpecVerified,
+    image: &MeasuredImage<'_>,
+    spec: &CapsuleSpecImageless<'_>,
     trust_anchor: &NonosTrustAnchorPolicy,
     now_ms: Option<u64>,
     trace: &Trace,
@@ -48,10 +50,9 @@ pub(crate) fn run(
     ];
 
     /*
-     * The image is measured once: the manifest payload hash and the
+     * One image for both checks: the manifest payload hash and the
      * attestation digest are the same BLAKE3 of the same bytes.
      */
-    let measured = crate::security::capsule_attest::measure::measure(spec.elf);
     let verification = verify_with_publisher_measured(
         spec.manifest_bytes,
         spec.nonos_id_cert_bytes,
@@ -59,7 +60,7 @@ pub(crate) fn run(
         &verified_id,
         trust_anchor,
         &NONOS_PRODUCTION_POLICY,
-        &measured,
+        image,
         spec.target_triple,
         spec.requested_caps,
         &declared,
@@ -73,17 +74,15 @@ pub(crate) fn run(
         return Err(SpawnError::ImageCeiling);
     }
     let ipc_peers = super::peers_gate::peers(&verification.0.manifest, spec.name)?;
-    let capsule_id = verification.0.capsule_id;
     let required_caps = verification.0.manifest.required_caps;
     let envelope = (required_caps | verification.0.manifest.optional_caps) & ceiling;
     let namespace = verification.0.manifest.namespace_str();
     let namespace_hash = *blake3::hash(namespace.as_bytes()).as_bytes();
     let (proved, system) = match super::tier::classify(namespace) {
-        super::tier::Tier::Enrolled => (attest_gate(spec, required_caps, &measured)?, true),
-        super::tier::Tier::Publisher => (
-            super::publisher_gate::publisher_gate(spec, namespace, required_caps, &measured)?,
-            false,
-        ),
+        super::tier::Tier::Enrolled => (attest_gate(spec, required_caps, image)?, true),
+        super::tier::Tier::Publisher => {
+            (super::publisher_gate::publisher_gate(spec, namespace, required_caps, image)?, false)
+        }
     };
     trace.mark(Phase::Attested);
     let required = required_caps;
@@ -91,11 +90,10 @@ pub(crate) fn run(
         install_caps,
         envelope,
         proved,
-        capsule_id,
         namespace_hash,
         system,
         ipc_peers,
-        measured,
+        measured: *image.digest(),
         required,
         tree: crate::security::local_build::tool_trees::tree_of(namespace),
         tool_namespace: crate::security::local_build::sign_mask::is_tool_namespace(namespace),

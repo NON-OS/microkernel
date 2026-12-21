@@ -67,7 +67,7 @@ fn finalize_leaves_a_process_still_being_installed() {
 
 #[test]
 fn the_spawn_creates_the_process_marked_and_ends_through_settle() {
-    let run = body(INSTALL, "pub(crate) fn run(");
+    let run = body(INSTALL, "pub(crate) fn spawn_measured(");
     assert!(run.contains("create_installing("), "the process is created marked");
     assert!(!run.contains("create_process_with_parent("));
     let after = &run[at(run, "Phase::ProcessCreated")..];
@@ -114,8 +114,8 @@ fn a_spawn_whose_child_exits_before_settle_succeeds_and_a_broken_step_is_killed(
         "a child that ran and exited before the read is not a failed spawn"
     );
     assert!(!settle.contains("SpawnError::"), "settle names no failure of its own");
-    let run = body(INSTALL, "pub(crate) fn run(");
-    let failed = &run[at(run, "Err(e) => {\n            /*")..];
+    let run = body(INSTALL, "pub(crate) fn spawn_measured(");
+    let failed = &run[at(run, "Err(e) => {\n            // ")..];
     let read = at(failed, "super::settle::ended(pid) { SpawnError::Killed } else { e }");
     assert!(
         read < at(failed, "crate::process::exit::teardown(pid, SPAWN_FAILED, false)"),

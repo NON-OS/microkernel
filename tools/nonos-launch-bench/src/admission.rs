@@ -23,10 +23,13 @@
 //! an image after boot) and warm (the same image spawned again).
 
 use crate::inputs::Inputs;
-use crate::security::capsule_manifest::{verify_with_publisher, ManifestVerifyError};
-use crate::security::nonos_id_cert::{decode as decode_cert, verify as verify_cert, NONOS_PRODUCTION_POLICY};
-use crate::security::nonos_trust_anchor::decode as decode_policy;
 use crate::security::admission_cache::forget_all;
+use crate::security::capsule_attest::MeasuredImage;
+use crate::security::capsule_manifest::{verify_with_publisher_measured, ManifestVerifyError};
+use crate::security::nonos_id_cert::{
+    decode as decode_cert, verify as verify_cert, NONOS_PRODUCTION_POLICY,
+};
+use crate::security::nonos_trust_anchor::decode as decode_policy;
 use crate::stats::{row, time, Spread};
 
 pub fn run(inputs: &Inputs) {
@@ -54,21 +57,23 @@ pub fn run(inputs: &Inputs) {
         };
         cert.push(time(|| {
             forget_all();
-            let _ = std::hint::black_box(verify_cert(&c.cert, &policy, &NONOS_PRODUCTION_POLICY, None));
+            let _ =
+                std::hint::black_box(verify_cert(&c.cert, &policy, &NONOS_PRODUCTION_POLICY, None));
         }));
         cert_warm.push(time(|| {
-            let _ = std::hint::black_box(verify_cert(&c.cert, &policy, &NONOS_PRODUCTION_POLICY, None));
+            let _ =
+                std::hint::black_box(verify_cert(&c.cert, &policy, &NONOS_PRODUCTION_POLICY, None));
         }));
         let Ok(parsed) = decode_cert(&c.cert) else { continue };
         let check = || {
-            verify_with_publisher(
+            verify_with_publisher_measured(
                 &c.manifest,
                 &c.cert,
                 &parsed,
                 &id,
                 &policy,
                 &NONOS_PRODUCTION_POLICY,
-                &[],
+                &MeasuredImage::of(&[]),
                 "",
                 0,
                 &[],

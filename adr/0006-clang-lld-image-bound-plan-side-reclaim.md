@@ -63,7 +63,7 @@ persisted before this unit (the built page, Open).
 - **One live run per tree.** Each tree has one tool and one service name
   ([`tool_trees.rs:36`](../src/security/local_build/tool_trees.rs#L36 "tool.cc-test")).
   Install registers that name
-  ([`install.rs:124`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L124 "register_endpoint")),
+  ([`install.rs:122`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L122 "register_endpoint")),
   a name held is `EndpointCollision`
   ([`trace.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/trace.rs#L55 "collided")),
   and a start sees EEXIST

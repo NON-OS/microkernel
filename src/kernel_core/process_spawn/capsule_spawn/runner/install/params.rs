@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `InstallParams`: what an install needs: names and ports, the ELF, caps
-//! and envelope, an attested parent, the gate proof, argv, stdio routes,
+//! `InstallParams`: what an install needs beside its image and verdict:
+//! names and ports, caps and envelope, an attested parent, the gate proof, argv, stdio routes,
 //! the launch trace and the start beside the spec.
 
 use super::super::super::attested_parent::AttestedParent;
@@ -32,7 +32,6 @@ pub(crate) struct InstallParams<'a> {
     pub service_port: u32,
     pub reply_inbox: &'a str,
     pub reply_port: u32,
-    pub elf: &'a [u8],
     pub caps_bits: u64,
     /// What a later grant may give this process (`process::caps_envelope`).
     pub caps_envelope: u64,

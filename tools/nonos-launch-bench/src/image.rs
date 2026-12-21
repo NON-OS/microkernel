@@ -17,7 +17,7 @@
 //! The whole-image hashes a spawn takes. Before this change there were two: the
 //! manifest's payload hash in the kernel's own BLAKE3, and the attestation
 //! measurement in the blake3 crate built `pure`. Now the measurement is
-//! taken once (`capsule_attest::measure`) and both checks compare against
+//! taken once (`capsule_attest::MeasuredImage`) and both checks compare against
 //! it. Timed on the in-tree BusyBox guest and on buffers of the sizes
 //! catalogue capsules reach.
 
@@ -40,7 +40,7 @@ fn kernel_blake3(bytes: &[u8]) -> [u8; 32] {
 }
 
 fn crate_blake3(bytes: &[u8]) -> [u8; 32] {
-    crate::security::capsule_attest::measure::measure(bytes)
+    *crate::security::capsule_attest::MeasuredImage::of(bytes).digest()
 }
 
 fn both(what: &str, bytes: &[u8]) {
@@ -68,7 +68,8 @@ pub fn run(root: &Path) {
         Err(e) => println!("{}: {e}", busybox.display()),
     }
     for mib in [1usize, 4, 16] {
-        let buf: Vec<u8> = (0..mib << 20).map(|i| (i as u32).wrapping_mul(2_654_435_761) as u8).collect();
+        let buf: Vec<u8> =
+            (0..mib << 20).map(|i| (i as u32).wrapping_mul(2_654_435_761) as u8).collect();
         both("synthetic", &buf);
     }
 }

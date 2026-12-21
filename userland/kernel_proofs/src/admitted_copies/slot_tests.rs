@@ -32,7 +32,7 @@ const INSTALL: &str =
 fn the_slot_is_held_over_the_whole_install() {
     let take =
         CHILD.find("let _slot = copies::take(&measured)").expect("the slot taken under a name");
-    let install = CHILD.find("spawn_copy_install(&params)").expect("the install");
+    let install = CHILD.find("spawn_copy_install(&image, &verdict, &params)").expect("the install");
     assert!(take < install, "the slot is taken before the install");
     assert!(!CHILD.contains("let _ = copies::take"), "a slot bound to _ is given back at once");
     assert!(
@@ -44,7 +44,9 @@ fn the_slot_is_held_over_the_whole_install() {
 #[test]
 fn the_install_marks_and_records_the_copy_before_it_returns() {
     let create = INSTALL.find("create_installing_copy(").expect("the marked table entry");
-    let finish = INSTALL.find(".and_then(|()| finish(params, pid))").expect("the install's steps");
+    let finish = INSTALL
+        .find(".and_then(|()| finish((image, verdict), params, pid))")
+        .expect("the install's steps");
     let record = INSTALL
         .find("record_attested(pid, measurement, caps, authority)")
         .expect("the attestation");

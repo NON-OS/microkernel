@@ -47,7 +47,7 @@ with are inputs, none trusted.
 2. **The line.** A named start prints `image=<name>` before the root,
    which stays the last field
    ([`tool_again.rs:108`](../src/security/local_build/tool_again.rs#L108 "image"),
-   [`tool_child.rs:97`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L97 "image")).
+   [`tool_child.rs:96`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L96 "image")).
 3. **The rooted start of the Go library** (patch 0024). `StartProcess` asks
    `MkFileRoot` of its own pid, with IPC alone
    ([`0024:1532`](../userland/nonos_go/patches/0024-syscall-cmd-go-tool-and-named-starts-and-the-go-test-runner.patch "FileRoot")).

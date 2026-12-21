@@ -17,7 +17,7 @@ route of a tool, beyond the tool form of the [start](0006-clang-lld-image-bound-
   ([`Capsule.mk:22`](../userland/capsule_cc_test/Capsule.mk#L22 "CAPSULE_NAMESPACE")),
   proved ([`preflight.rs:82`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L82 "Enrolled"))
   and its copies recorded
-  ([`preflighted.rs:75`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L75 "proved")).
+  ([`preflighted.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L69 "proved")).
 - The local and release forms
   ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local"),
   [`local.rs:37`](../src/syscall/microkernel/proc_spawn/local.rs#L37 "release")).
