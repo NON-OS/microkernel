@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Ethernet frame bounds, and the virtio-net header that comes before
+//! every frame in both its forms.
+
 /// The shortest frame that still carries a whole Ethernet header.
 pub const ETH_HEADER_LEN: usize = 14;
 /// What a shorter frame is padded to on the wire.

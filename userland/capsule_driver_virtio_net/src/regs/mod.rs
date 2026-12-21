@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The legacy registers: 8-, 16- and 32-bit reads and writes, through a
+//! memory window or I/O ports, whichever the device's BAR is.
+
 mod io;
 mod mmio;
 mod pio;

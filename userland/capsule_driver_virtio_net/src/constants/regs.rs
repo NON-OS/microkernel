@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The legacy transport's registers: features, queue address, size,
+//! select and notify, status, and the device's own configuration.
+
 pub const LEG_HOST_FEATURES: usize = 0x00;
 pub const LEG_GUEST_FEATURES: usize = 0x04;
 pub const LEG_QUEUE_PFN: usize = 0x08;

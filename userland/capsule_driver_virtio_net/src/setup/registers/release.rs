@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Giving a register grant back to the broker.
+
 use nonos_libc::{mk_mmio_unmap, mk_pio_release};
 
 use super::register_grant::RegisterGrant;

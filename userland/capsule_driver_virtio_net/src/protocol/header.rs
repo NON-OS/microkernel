@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NIC protocol's request header: its magic, version and length, and
+//! the fields a request carries.
+
 pub const MAGIC: u32 = 0x4E4E_4554;
 pub const VERSION: u16 = 1;
 

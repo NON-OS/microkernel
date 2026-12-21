@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-net driver capsule: find the device, bring it up over the
+//! legacy or modern transport, then serve the NIC protocol for as long as
+//! the capsule runs.
+
 #![no_std]
 #![no_main]
 

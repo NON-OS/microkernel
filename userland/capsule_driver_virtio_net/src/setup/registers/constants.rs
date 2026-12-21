@@ -14,4 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The page rounding the register mapping uses.
+
 pub(super) const PAGE_MASK: u64 = 0xFFF;

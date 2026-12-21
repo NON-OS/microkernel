@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NIC protocol the stack speaks to this driver: headers, operations,
+//! error numbers and the payload bounds.
+
 mod decode;
 mod encode;
 mod errno;

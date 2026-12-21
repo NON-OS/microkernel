@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The two virtqueues: their indices, sizes and buffer lengths, and the
+//! checks that the buffers fit one DMA grant.
+
 pub const Q_RX: u16 = 0;
 pub const Q_TX: u16 = 1;
 

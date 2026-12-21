@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding a virtio-net device: the first, or the nth, among the broker's
+//! device records, with its register BAR.
+
 use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::bars::bars;

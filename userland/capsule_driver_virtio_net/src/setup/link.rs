@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether the link is up: always, unless the device reports a status.
+
 use crate::constants::VIRTIO_NET_S_LINK_UP;
 use crate::setup::Driver;
 

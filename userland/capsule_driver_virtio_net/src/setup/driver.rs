@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver a bring-up ends in: the device, its transport, both
+//! queues, the station address and what the link reports.
+
 use nonos_libc::mk_device_release;
 
 use crate::constants::MAC_LEN;

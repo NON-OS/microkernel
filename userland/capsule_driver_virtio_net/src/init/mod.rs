@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bringing the device up over the legacy transport: features
+//! negotiated, the queues programmed, and DRIVER_OK.
+
 mod driver_ok;
 mod negotiate;
 mod program_queue;

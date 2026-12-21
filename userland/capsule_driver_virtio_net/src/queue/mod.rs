@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtqueues: their rings, posting buffers, the used ring read back,
+//! and the receive and transmit queues built on them.
+
 mod clear;
 mod post;
 mod post_packet;

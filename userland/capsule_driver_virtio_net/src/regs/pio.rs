@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Registers reached through an I/O port grant.
+
 use super::io::RegIo;
 use super::regs_type::Regs;
 

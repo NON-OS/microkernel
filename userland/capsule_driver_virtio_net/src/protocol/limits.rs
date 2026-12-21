@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The payload bounds: link status, MAC address, receive, batch, and the
+//! largest request and reply.
+
 use super::header::{HDR_LEN, RESP_HDR_LEN};
 use crate::constants::{MAC_LEN, MAX_ETHERNET_FRAME};
 

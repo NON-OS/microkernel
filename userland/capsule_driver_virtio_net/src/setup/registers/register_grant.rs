@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A register grant: a memory mapping or a port grant.
+
 use nonos_libc::{MmioMapOut, PioGrantOut};
 
 /// The legacy register window's grant, in a memory or an I/O BAR.

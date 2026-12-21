@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A device as discovery found it: its ID, the BAR its registers sit
+//! behind with that BAR's kind and size, and every BAR it has.
+
 use nonos_virtio::Bars;
 
 #[derive(Clone, Copy)]

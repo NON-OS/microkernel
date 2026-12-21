@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The two virtio transports a device can offer: the legacy registers, or
+//! the modern capability regions.
+
 use nonos_virtio::Mmio;
 
 use crate::regs::Regs;

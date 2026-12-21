@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bring-up: the device claimed, its registers mapped, the legacy or
+//! modern transport set up, the queues given DMA, and the station address
+//! set.
+
 mod claim;
 mod config;
 mod dma;

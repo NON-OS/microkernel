@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver's fixed numbers: PCI identity, legacy registers, status
+//! bits, queue sizes, timing, and the frame and header lengths.
+
 mod frame;
 mod pci;
 mod queue;

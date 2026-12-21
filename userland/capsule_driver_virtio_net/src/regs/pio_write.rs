@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One port write through the broker.
+
 use nonos_libc::mk_pio_write;
 
 pub(super) fn pio_write(grant: u64, offset: usize, width: u8, value: u32) {
