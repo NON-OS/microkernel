@@ -22,7 +22,6 @@ mod core_api;
 mod kat;
 mod keys;
 mod keys_rotate;
-mod quantum;
 mod sanitize;
 mod seal;
 mod session_account;

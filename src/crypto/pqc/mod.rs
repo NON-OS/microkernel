@@ -15,26 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Post-quantum schemes: ML-KEM (Kyber) by feature, ML-DSA-65, and
-//! McEliece, NTRU and SPHINCS+ only under `pqc-unvetted`, refused by name
-//! otherwise.
+//! McEliece, NTRU and SPHINCS+ only under `pqc-unvetted`, which no shipped
+//! profile turns on.
 
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]
 pub mod kyber;
 
 pub mod ml_dsa_65;
 
-// Not shipped: see `unvetted`. With the feature off, `unvetted_off` refuses
-// every call to these three by name.
+// Not shipped: none of the three has passed its published vectors, and
+// without the feature none is compiled.
 #[cfg(feature = "pqc-unvetted")]
 pub mod mceliece;
 #[cfg(feature = "pqc-unvetted")]
 pub mod ntru;
 #[cfg(feature = "pqc-unvetted")]
 pub mod sphincs;
-#[cfg(feature = "pqc-unvetted")]
-mod unvetted;
-#[cfg(not(feature = "pqc-unvetted"))]
-#[path = "unvetted_off.rs"]
-mod unvetted;
-
-pub mod quantum;

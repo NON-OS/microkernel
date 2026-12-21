@@ -129,33 +129,9 @@ pub fn kyber_decaps(
 pub fn kyber_serialize_public_key(pk: &KyberPublicKey) -> Vec<u8> {
     pk.bytes.to_vec()
 }
-pub fn kyber_deserialize_public_key(data: &[u8]) -> Result<KyberPublicKey, KyberError> {
-    if data.len() != PUBLICKEY_BYTES {
-        return Err(KyberError::InvalidLength);
-    }
-    let mut bytes = [0u8; PUBLICKEY_BYTES];
-    bytes.copy_from_slice(data);
-    Ok(KyberPublicKey { bytes })
-}
 pub fn kyber_serialize_secret_key(sk: &KyberSecretKey) -> Vec<u8> {
     sk.bytes.to_vec()
 }
-pub fn kyber_deserialize_secret_key(data: &[u8]) -> Result<KyberSecretKey, KyberError> {
-    if data.len() != SECRETKEY_BYTES {
-        return Err(KyberError::InvalidLength);
-    }
-    let mut bytes = [0u8; SECRETKEY_BYTES];
-    bytes.copy_from_slice(data);
-    Ok(KyberSecretKey { bytes })
-}
 pub fn kyber_serialize_ciphertext(ct: &KyberCiphertext) -> Vec<u8> {
     ct.bytes.to_vec()
-}
-pub fn kyber_deserialize_ciphertext(data: &[u8]) -> Result<KyberCiphertext, KyberError> {
-    if data.len() != CIPHERTEXT_BYTES {
-        return Err(KyberError::InvalidLength);
-    }
-    let mut bytes = [0u8; CIPHERTEXT_BYTES];
-    bytes.copy_from_slice(data);
-    Ok(KyberCiphertext { bytes })
 }

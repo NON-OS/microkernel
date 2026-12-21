@@ -21,9 +21,9 @@ pub use super::super::core::aead::{
     aead_unwrap, aead_wrap, Aead, Aes256GcmAead, Chacha20Poly1305Aead,
 };
 pub use super::super::core::api::{
-    ed25519_verify, estimate_entropy, feature_summary, fill_random, generate_keypair,
-    hkdf_expand_labeled, init, init_crypto_subsystem, secure_random_u32, secure_random_u64,
-    secure_random_u8, secure_zero, sig, verify_signature, SignatureAlgorithm,
+    ed25519_verify, feature_summary, fill_random, generate_keypair, hkdf_expand_labeled, init,
+    init_crypto_subsystem, secure_random_u32, secure_random_u64, secure_random_u8, secure_zero,
+    sig, verify_signature, SignatureAlgorithm,
 };
 pub use super::super::core::syscall::{sign_message, verify_signature_syscall, SyscallCryptoError};
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]

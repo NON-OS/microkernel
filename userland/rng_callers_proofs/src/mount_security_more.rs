@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The rest of `security`, included into it: the key store, the memory
-// sanitizer canary and erase passes (the scrub routine stands in), and
-// the quantum engine generator and key vault, whose proofs sit inside
-// it. Its key generation stands in.
+// The rest of `security`, included into it: the key store, and the memory
+// sanitizer canary and erase passes (the scrub routine stands in).
 
 #[path = "../../../src/security/crypto"]
 pub mod crypto {
@@ -34,21 +32,5 @@ pub mod hardening {
         pub mod types;
         pub mod zero;
         pub use crate::stand_in::scrub_asm;
-    }
-}
-
-#[path = "../../../src/security/quantum"]
-pub mod quantum {
-    pub mod pqc {
-        pub mod rng;
-        pub mod types;
-        pub use crate::stand_in::pqc::pq_ops;
-        pub mod vault {
-            include!("../../../src/security/quantum/pqc/vault.rs");
-            #[warn(clippy::all)]
-            mod tests {
-                include!("vault_tests.rs");
-            }
-        }
     }
 }

@@ -15,15 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! SPHINCS+-128s-simple signatures (unvetted): addresses, hashing, WOTS,
-//! FORS, the hypertree, key generation, signing, verification and
-//! encodings.
+//! FORS, the hypertree, key generation, signing and verification.
 
 mod address;
 mod constants;
 mod fors;
 mod hash;
 mod hypertree;
-mod serialize;
 mod sign;
 mod types;
 mod verify;
@@ -35,11 +33,6 @@ pub use constants::{
     SPHINCS_PK_SEED_BYTES, SPHINCS_SIG_BYTES, SPHINCS_SK_BYTES, SPHINCS_SK_PRF_BYTES,
     SPHINCS_SK_SEED_BYTES, SPHINCS_W, SPHINCS_WOTS_LEN, SPHINCS_WOTS_LEN1, SPHINCS_WOTS_LEN2,
     SPHINCS_WOTS_SIG_BYTES,
-};
-
-pub use serialize::{
-    sphincs_deserialize_public_key, sphincs_deserialize_secret_key, sphincs_deserialize_signature,
-    sphincs_serialize_public_key, sphincs_serialize_secret_key, sphincs_serialize_signature,
 };
 
 pub use sign::{sphincs_keygen, sphincs_sign};
