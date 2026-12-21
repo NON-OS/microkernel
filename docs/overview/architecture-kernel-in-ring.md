@@ -17,8 +17,8 @@ boundary (`src/syscall/`), process creation and capsule spawn
 (`src/kernel_core/process_spawn/`) and init, which starts the capsules
 (`src/userspace/init/`). In this release it also keeps the TPM driver
 (`src/security/tpm/`) and the encrypted [data volume](glossary-claim-epoch.md#data-volume)
-(`src/fs/`). For its own boot it keeps PCI enumeration (`init_pci` in
-[`src/drivers/mod.rs:29-38`](../../src/drivers/mod.rs#L29-L38 "init_pci")), and it drives no RNG device.
+(`src/fs/`). For its own boot it keeps PCI enumeration (`scan_and_collect_safe` in
+[`src/drivers/pci/manager/global.rs:49`](../../src/drivers/pci/manager/global.rs#L49 "scan_and_collect_safe")), and it drives no RNG device.
 
 Every syscall number the kernel knows goes through `dispatch`, which resolves
 the capability of the caller for that call and refuses with EPERM when it does not

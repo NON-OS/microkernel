@@ -35,8 +35,8 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 |---|---|---|
 | `init` | [`src/bus/pci/init.rs:26`](../../src/bus/pci/init.rs#L26 "init") | Scan every function once and log the valid ones to serial. |
 | `pci_read32` / `pci_write32` | [`src/bus/pci/config.rs:23`](../../src/bus/pci/config.rs#L23 "pci_read32") / [`:37`](../../src/bus/pci/config.rs#L37 "pci_write32") | Dword config access; the 8 and 16 bit reads take the dword and shift. |
-| `find_device_by_id` | [`src/bus/pci/find.rs:25`](../../src/bus/pci/find.rs#L25 "find_device_by_id") | The first device with a vendor and device id. |
-| `enumerate_devices` | [`src/bus/pci/find.rs:67`](../../src/bus/pci/find.rs#L67 "enumerate_devices") | Every scanned device as a `PciDeviceExt`. |
+| `find_devices` | [`src/bus/pci/find.rs:24`](../../src/bus/pci/find.rs#L24 "find_devices") | Every scanned device of a class and subclass. |
+| `enumerate_devices` | [`src/bus/pci/find.rs:38`](../../src/bus/pci/find.rs#L38 "enumerate_devices") | Every scanned device as a `PciDeviceExt`. |
 | `struct PciDevice` | [`src/bus/pci/types.rs:58`](../../src/bus/pci/types.rs#L58 "PciDevice") | One scanned function: address, ids, class, BARs. |
 | `assign_unassigned` / `set_windows` | [`src/bus/pci/mod.rs:32`](../../src/bus/pci/mod.rs#L32 "assign_unassigned") | Give BARs the firmware left empty an address inside the bridge windows. |
 
@@ -46,8 +46,8 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 
 | Item | Where | What it does |
 |---|---|---|
-| `scan_and_collect_safe` | [`src/drivers/pci/manager/global.rs:73`](../../src/drivers/pci/manager/global.rs#L73 "scan_and_collect_safe") | The device list the broker table is built from. |
-| `init_pci` | [`src/drivers/pci/manager/global.rs:34`](../../src/drivers/pci/manager/global.rs#L34 "init_pci") | Fill the global `PCI_MANAGER`; re-exported, with no caller in `src/`. |
+| `scan_and_collect_safe` | [`src/drivers/pci/manager/global.rs:49`](../../src/drivers/pci/manager/global.rs#L49 "scan_and_collect_safe") | The device list the broker table is built from. |
+| `scan_and_collect` | [`src/drivers/pci/manager/global.rs:41-47`](../../src/drivers/pci/manager/global.rs#L41-L47 "enumerate_all_buses") | The devices of the global `PCI_MANAGER`, which nothing in `src/` fills, so in practice a walk of every bus. |
 | `read32_unchecked` / `write32_unchecked` | [`src/drivers/pci/config/unchecked.rs:32`](../../src/drivers/pci/config/unchecked.rs#L32 "read32_unchecked") | The scan accessor: the offset rounded to its dword, an unreachable write dropped. |
 
 ## Three PCI paths

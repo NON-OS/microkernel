@@ -71,8 +71,8 @@ There is no screen backend. `init` adds the serial backend only on the attack-su
 | Item | Where | What it does |
 |---|---|---|
 | `init` / `wipe_ram_log` | [`src/log/manager/lifecycle.rs:28`](../../src/log/manager/lifecycle.rs#L28 "init") / [`:38`](../../src/log/manager/lifecycle.rs#L38 "wipe_ram_log") | Start the backends once; overwrite the RAM log. |
-| `log` / `log_critical` | [`src/log/manager/api.rs:26`](../../src/log/manager/api.rs#L26 "log") / [`:36`](../../src/log/manager/api.rs#L36 "log_critical") | Record an entry; the panic-path entry. |
-| `get_log_entries` / `get_recent_logs` | [`src/log/manager/api.rs:44`](../../src/log/manager/api.rs#L44 "get_log_entries") / [`:52`](../../src/log/manager/api.rs#L52 "get_recent_logs") | Read the ring back. |
+| `log` / `log_critical` | [`src/log/manager/api.rs:25`](../../src/log/manager/api.rs#L25 "log") / [`:35`](../../src/log/manager/api.rs#L35 "log_critical") | Record an entry; the panic-path entry. |
+| `try_get_logger` | [`src/log/manager/api.rs:39`](../../src/log/manager/api.rs#L39 "try_get_logger") | A handle on the global log manager, `LOGGER`. |
 | `RAM_BUF_SIZE` | [`src/log/backend/ram_buffer.rs:20`](../../src/log/backend/ram_buffer.rs#L20 "RAM_BUF_SIZE") | 1,024 entries; the oldest is overwritten. |
 | `enum Severity` | [`src/log/types/severity.rs:18`](../../src/log/types/severity.rs#L18 "Severity") | `Debug`, `Info`, `Warn`, `Err`, `Fatal`. |
 | the macros | [`src/log/macros.rs:22`](../../src/log/macros.rs#L22 "info") | `info!`, `warn!`, `error!`, `debug!`, `log_*!`, `security_log!`. |
