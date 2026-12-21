@@ -17,6 +17,7 @@
 mod fdtable;
 pub(crate) mod guarded;
 pub(crate) mod owned;
+pub(crate) mod toolchains;
 
 pub(crate) use fdtable::budget_size;
 pub use fdtable::{Lock, OpenMode, SeekWhence, Store, StoreError};

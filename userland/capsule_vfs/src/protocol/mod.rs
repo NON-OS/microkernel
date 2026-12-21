@@ -23,7 +23,7 @@ pub use decode::decode_request;
 pub use encode::encode_response;
 pub use errno::{
     EACCES, EAGAIN, EBADF, EBUSY, EEXIST, EINVAL, EIO, EISDIR, EMSGSIZE, ENODEV, ENOENT, ENOSPC,
-    ENOTDIR, ENOTEMPTY, EUCLEAN,
+    ENOTDIR, ENOTEMPTY, EROFS, EUCLEAN,
 };
 pub use types::{
     Request, KERNEL_REPLY_ENDPOINT, LOCK_EX, LOCK_SH, LOCK_UN, MAX_DATA_BYTES, MAX_LIST_BYTES,

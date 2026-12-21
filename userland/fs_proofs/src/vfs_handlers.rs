@@ -75,6 +75,12 @@ mod owned_tests;
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]
 pub mod reach;
+// /toolchains, served read only.
+#[path = "../../capsule_vfs/src/server/fs_gate/read_only.rs"]
+pub mod read_only;
+#[cfg(test)]
+#[path = "vfs_read_only_tests.rs"]
+mod read_only_tests;
 #[cfg(test)]
 #[path = "vfs_usage_seen_tests.rs"]
 mod usage_seen_tests;

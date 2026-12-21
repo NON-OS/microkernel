@@ -28,6 +28,7 @@ pub(super) mod guard;
 mod owned;
 mod paths;
 mod reach;
+mod read_only;
 mod root_ask;
 mod rooted;
 mod rule;
@@ -42,7 +43,7 @@ use alloc::vec::Vec;
 use nonos_libc::{mk_cap_check, slice::service::service_lookup_into};
 
 use super::handlers::path::normalize;
-use crate::protocol::{encode_response, Request, EACCES, ENOENT};
+use crate::protocol::{encode_response, Request, EACCES, ENOENT, EROFS};
 
 /// FileSystem, as abi/caps.toml numbers it.
 pub const CAP_FILE_SYSTEM: u64 = 1 << 6;
@@ -104,6 +105,13 @@ pub fn tool_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
         return None;
     }
     Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))
+}
+
+/// EROFS for a request that writes under `/toolchains` (read_only.rs).
+pub fn read_only_refusal(req: &Request<'_>) -> Option<Vec<u8>> {
+    let rest = req.payload.get(4..).unwrap_or(&[]);
+    read_only::writes(req.op, rest, normalize)
+        .then(|| encode_response(req.op, req.flags, req.request_id, EROFS, &[]))
 }
 
 /// The pid and port the registry holds `name` under, asked now and kept
