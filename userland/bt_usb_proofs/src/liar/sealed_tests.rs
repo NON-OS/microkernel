@@ -41,6 +41,8 @@ fn encryption_turned_off_or_a_failed_refresh_ends_the_link() {
     ends(encryption_change(0x3d, HANDLE, 1));
     let [h0, h1] = HANDLE.to_le_bytes();
     ends(vec![0x30, 3, 0x3d, h0, h1]);
+    // The handle is the low 12 bits; the four above it are not its own.
+    ends(vec![0x30, 3, 0x3d, h0, h1 | 0x10]);
 }
 
 /// The peer's request arrives in the turn that learns encryption is gone:
