@@ -54,6 +54,13 @@ someone building GHC for NONOS or checking what was built and run.
   loader of the kernel applies (`hadrian.settings`).
 - The runtime features off on NONOS, and why: [`calls.md`](calls.md).
 
+## Installed size
+
+Nothing is installed on NONOS for Haskell: the compiler is a cross
+compiler that runs on the build machine, and a program carries the
+runtime and the libraries it reaches, linked into its one static PIE.
+No GHC that runs on NONOS is built (see Not built, below).
+
 ## Building
 
 ```
