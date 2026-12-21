@@ -42,3 +42,10 @@ path = "fuzz_targets/pull_reply.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "url_ping"
+path = "fuzz_targets/url_ping.rs"
+test = false
+doc = false
+bench = false
