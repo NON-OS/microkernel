@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The two lists of unsealed release capsules: the baseline the check reads,
-and the one docs/build/feature-inventory.md gives between its unsealed
+and the one docs/build/feature-inventory-carried.md gives between its unsealed
 markers. They must name the same slugs, so the doc cannot drift."""
 
 import re
