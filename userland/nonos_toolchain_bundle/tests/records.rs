@@ -5,7 +5,9 @@
 //! The 80-byte record and the records file the kernel bakes: each field
 //! read back, and each one a bundle cannot have refused.
 
-use nonos_toolchain_bundle::{parse_records, records_file, write, BundleError, Record, RECORD_LEN};
+use nonos_toolchain_bundle::{
+    hash_bytes, parse_records, records_file, write, BundleError, Record, CHUNK, RECORD_LEN,
+};
 
 fn record(name: &str) -> Record {
     write(name, &[]).expect("write").1
@@ -57,4 +59,27 @@ fn records_file_refusals() {
     let many = records_file(&many[..64]).expect("64 fit");
     let over = [&many[..], &file[RECORD_LEN..]].concat();
     assert_eq!(parse_records(&over), Err(BundleError::Count(65)));
+}
+
+#[test]
+fn the_hash_bytes_are_32_a_chunk_summed_over_the_records() {
+    let mut a = record("lua");
+    let mut b = record("zig");
+    a.body_len = 1;
+    b.body_len = 2 * CHUNK + 1;
+    assert_eq!(hash_bytes(&[]), Some(0));
+    assert_eq!(hash_bytes(&[a, b]), Some(32 * 4));
+    b.body_len = u64::MAX;
+    assert_eq!(hash_bytes(&[b, b]), Some(2 * 32 * u64::MAX.div_ceil(CHUNK)));
+    assert_eq!(hash_bytes(&vec![b; 70_000]), None, "a sum past u64 answered");
+}
+
+#[test]
+fn the_last_chunk_of_a_body_near_u64_ends_at_the_body() {
+    let mut r = record("lua");
+    r.body_len = u64::MAX;
+    let last = u64::MAX / CHUNK;
+    assert_eq!(r.chunk_span(last), Some(last * CHUNK..u64::MAX));
+    assert_eq!(r.chunk_span(last - 1), Some((last - 1) * CHUNK..last * CHUNK));
+    assert_eq!(r.chunk_span(last + 1), None);
 }

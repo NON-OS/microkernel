@@ -39,27 +39,38 @@ ENOENT past the last. vfs compares the root a part names with the root the
 kernel gives for it.
 
 `MkToolchainRead(bundle, offset, len, buf)` reads at most 1 MiB of the body
-of a bundle from `offset`:
+of a bundle from `offset`, and answers `len`:
 
-1. The caller holds a mark; the bundle is one `MkToolchainList` names, and
-   the range lies inside its body. Otherwise EPERM, ENOENT or EINVAL.
+1. The caller holds a mark; `bundle` is an index `MkToolchainList` answers,
+   and the range lies inside its body. Otherwise EPERM, ENOENT or EINVAL:
+   a range past the body is refused whole, never read short. The whole of
+   `buf` is checked writable before anything is read (EFAULT).
 2. On the first read of a bundle the kernel reads its chunk hashes, as many
    as its baked body length makes. It hashes them as a stream with the
    baked fields and compares the root. It allocates nothing before the
    sizes are known from the record, and holds the hashes for the boot
-   after they match. A mismatch refuses the bundle for the boot.
+   after they match. A mismatch refuses the bundle for the boot. One
+   thread reads them at a time; another gets EAGAIN, so the buffer is
+   allocated once. The claim of a thread that dies is given back at its
+   death, and a caller finding the claimant gone takes it over.
 3. Each 64 KiB chunk the range touches comes from a bounded kernel cache
    of checked chunks, or is read from the disk. The driver lands it in a
    bounce buffer, and the kernel copies it into a buffer that no driver
    reaches: no IOMMU mapping, no lend. It hashes the chunk there,
    compares it with its hash, and copies out of that same buffer, so
-   nothing changes the bytes between the check and the copy. A mismatch is
-   EIO.
+   nothing changes the bytes between the check and the copy. The hash runs
+   before the lock of the cache is taken. A mismatch refuses the bundle.
 4. Shootdowns are served between chunks, as the data feed serves them
    ([`feed.rs:51`](../src/syscall/microkernel/data/feed.rs#L51 "serve_shootdowns")).
 
-The cache is kernel memory, sized to a budget T4 measures. Chunk hashes
-stay for the boot; the build sums them and fails past their budget.
+A refused bundle answers EBADMSG for the rest of the boot; the other
+bundles are still served. A failed read of the disk answers EIO and may be
+tried again.
+
+The cache is kernel memory: 16 checked chunks, 1 MiB, the oldest dropped
+first. A refused bundle loses every chunk it had. Chunk hashes stay for the
+boot; the build sums them and fails past 4 MiB, a region at the ceiling
+holding 3 MiB of them.
 
 vfs keeps its capabilities: no FileSystem, StoreWrite, import or record.
 

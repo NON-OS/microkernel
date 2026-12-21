@@ -16,7 +16,7 @@ The ring-0 code of the x86_64 `microkernel-core` kernel is 170,294 lines in 6,22
 4. **The reply is read and judged in ring 0.** `judge` parses the response ([`src/security/attest_doc/produce_judge.rs:39`](../src/security/attest_doc/produce_judge.rs#L39 "parse_quote")), checks that it answers the qualifying data ([`:42`](../src/security/attest_doc/produce_judge.rs#L42 "check_attest")), and returns no quote when the PCRs moved between the read and the quote, so the caller asks again ([`:50`](../src/security/attest_doc/produce_judge.rs#L50 "None")).
 5. **The document is encoded in ring 0** and copied to the caller ([`src/syscall/microkernel/attest_doc.rs:64`](../src/syscall/microkernel/attest_doc.rs#L64 "encode")). A refusal names its reason on the console only ([`:59`](../src/syscall/microkernel/attest_doc.rs#L59 "ATTEST")).
 6. **Enrolment already formats in ring 3.** `MkEnroll` runs five fixed TPM operations for the capsule that proves ([`src/syscall/microkernel/device_proof/enroll/call.rs:33`](../src/syscall/microkernel/device_proof/enroll/call.rs#L33 "sys_enroll")); its request reader bounds what reaches the TPM before the TPM is asked anything ([`request.rs:69`](../src/syscall/microkernel/device_proof/enroll/request.rs#L69 "activate_credential")).
-7. **The owner seal is interim.** `MTOW` is removed once the TPM service exists ([`abi/syscalls.toml:1623`](../abi/syscalls.toml#L1623 "Interim")).
+7. **The owner seal is interim.** `MTOW` is removed once the TPM service exists ([`abi/syscalls.toml:1638`](../abi/syscalls.toml#L1638 "Interim")).
 
 ## Decision
 

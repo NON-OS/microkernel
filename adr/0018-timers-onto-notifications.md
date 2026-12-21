@@ -12,7 +12,7 @@ The target surface gives time as a read-only clock page and a one-shot timer tha
 
 1. **A signal ORs bits into a notification word** and lists the threads to wake ([`src/capabilities/core/ipc/notify.rs:71`](../src/capabilities/core/ipc/notify.rs#L71 "signal"), [`src/capabilities/core/notice.rs:39`](../src/capabilities/core/notice.rs#L39 "signal")), all under one lock, with the wakes after it ([`src/capabilities/held.rs:105-110`](../src/capabilities/held.rs#L105-L110 "HELD")).
 2. **The kernel keeps no timer list for user code.** Its timer interrupt advances the clock and wakes sleepers past their deadline ([`src/interrupts/timer/tick.rs:21`](../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt"), [`:103`](../src/interrupts/timer/tick.rs#L103 "wake_due")).
-3. **The clock is in nanoseconds** ([`src/time/now.rs:37`](../src/time/now.rs#L37 "now_ns")), and the landed target calls take their timeouts in nanoseconds ([`src/syscall/microkernel/capability/message.rs:105-107`](../src/syscall/microkernel/capability/message.rs#L105-L107 "deadline")).
+3. **The clock is in nanoseconds** ([`src/time/now.rs:37`](../src/time/now.rs#L37 "now_ns")), and the landed target calls take their timeouts in nanoseconds ([`src/syscall/microkernel/capability/message.rs:95-97`](../src/syscall/microkernel/capability/message.rs#L95-L97 "deadline")).
 
 ## Decision (proposed)
 

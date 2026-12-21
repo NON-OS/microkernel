@@ -66,7 +66,12 @@ fn the_build_refuses_before_it_reads_the_records() {
 fn the_build_refuses_records_the_parser_refuses() {
     let src = std::fs::read_to_string("../../build_toolchain_records.rs").unwrap();
     let flat: String = src.split_whitespace().collect();
-    let check = "ifletErr(e)=nonos_toolchain_bundle::parse_records(&bytes){panic!(";
+    let check =
+        "matchnonos_toolchain_bundle::parse_records(&bytes){Ok(records)=>records,Err(e)=>panic!(";
+    let budget =
+        "matchnonos_toolchain_bundle::hash_bytes(&records){Some(sum)ifsum<=budget=>{}sum=>panic!(";
     let at = |s: &str| flat.find(s).unwrap_or_else(|| panic!("no {s}"));
-    assert!(at(check) < at("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE"));
+    assert!(at(check) < at(budget));
+    assert!(at(budget) < at("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE"));
+    assert!(flat.contains("letbudget=nonos_toolchain_bundle::HASH_BUDGET;"));
 }

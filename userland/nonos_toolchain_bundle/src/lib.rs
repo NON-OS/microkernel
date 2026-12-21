@@ -13,6 +13,7 @@ extern crate alloc;
 mod check;
 mod entry;
 mod error;
+mod hash_budget;
 mod header;
 mod index;
 mod layout;
@@ -29,6 +30,7 @@ mod write;
 
 pub use entry::Entry;
 pub use error::BundleError;
+pub use hash_budget::{hash_bytes, HASH_BUDGET};
 pub use header::table_len;
 pub use index::Index;
 pub use layout::{

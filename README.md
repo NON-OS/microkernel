@@ -27,7 +27,7 @@ On hardware the person owns. A capability microkernel in Rust, post-quantum sign
 | | Figure | Source |
 |---|---:|---|
 | Capability bits, each checked on every NØNOS system call | **52** | [`abi/caps.toml`](abi/caps.toml) |
-| Native system calls, 37 more than 0.9.3.5 | **233** | [`abi/syscalls.toml`](abi/syscalls.toml) |
+| Native system calls, 38 more than 0.9.3.5 | **234** | [`abi/syscalls.toml`](abi/syscalls.toml) |
 | Capsules in the tree: drivers, services, apps and test suites, each in its own box | **191** | `Capsule.mk` files on main |
 | Linux calls served, of 373; the rest refused by name, none unserved | **256** | [Linux personality](docs/release/0.9.4-what-is-new/linux-personality.md) |
 | Languages ported to the NØNOS C library or Rust std | **20** | [Runtimes](docs/release/0.9.4-what-is-new/runtimes-and-compilers.md) |

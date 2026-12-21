@@ -69,7 +69,7 @@ handler or a producer that must not wait on its consumer.
 
 A timeout of 0 does not wait, `u64::MAX` waits until the call ends, and any
 other value is rounded up to whole milliseconds
-([`src/syscall/microkernel/capability/message.rs:105-113`](../../src/syscall/microkernel/capability/message.rs#L105-L113 "deadline")).
+([`src/syscall/microkernel/capability/message.rs:95-102`](../../src/syscall/microkernel/capability/message.rs#L95-L102 "deadline")).
 No wake is lost: the sleeper reads its wake count in the same locked step
 that finds its call pending, and a delivery changes the state before it
 wakes ([`src/capabilities/calls.rs:21-24`](../../src/capabilities/calls.rs#L21-L24 "No wake is lost")).
@@ -93,4 +93,4 @@ nothing it held or waited on outlives it
 | `ESRCH` | the caller or the other side has ended |
 
 From `ipc` and `fail` in [`src/syscall/microkernel/capability/refusal.rs:40-80`](../../src/syscall/microkernel/capability/refusal.rs#L40-L80 "OwesReply"),
-and the length check of `take` in [`src/syscall/microkernel/capability/message.rs:36-37`](../../src/syscall/microkernel/capability/message.rs#L36-L37 "ERRNO_INVAL").
+and the length check of `take` in [`src/syscall/microkernel/capability/message.rs:35-36`](../../src/syscall/microkernel/capability/message.rs#L35-L36 "ERRNO_INVAL").

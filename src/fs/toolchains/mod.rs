@@ -15,15 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The toolchain bundles of the tools partition (adr/0024): the records
-//! the kernel bakes, the list the partition carries, who may read them, and
-//! `MkToolchainList`.
+//! the kernel bakes, the list the partition carries, who may read them,
+//! `MkToolchainList` and `MkToolchainRead`.
 
+mod book;
+mod cache;
 mod call;
+mod checked;
+mod claim;
+mod fetch;
 mod list;
 mod list_rule;
 mod marks;
+mod read_call;
+mod read_rule;
 mod records;
 pub(crate) mod rule;
+mod serve;
+mod shelf;
 
 pub use call::sys_toolchain_list;
+pub(crate) use claim::forget_claims;
 pub(crate) use marks::{forget_reader, mark_vfs};
+pub use read_call::sys_toolchain_read;

@@ -51,7 +51,7 @@ fn naming(dir: &Path, needle: &str, out: &mut Vec<String>) {
     }
 }
 
-fn files(needle: &str) -> Vec<String> {
+pub(super) fn files(needle: &str) -> Vec<String> {
     let mut out = Vec::new();
     naming(Path::new("../../src"), needle, &mut out);
     out.sort();

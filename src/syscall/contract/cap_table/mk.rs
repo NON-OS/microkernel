@@ -32,6 +32,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkTimeMonotonic
         | SyscallNumber::MkCpuTime
         | SyscallNumber::MkToolchainList
+        | SyscallNumber::MkToolchainRead
         | SyscallNumber::MkClockPage
         | SyscallNumber::MkTimeRtc
         | SyscallNumber::MkBatteryStatus

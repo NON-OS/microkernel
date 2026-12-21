@@ -14,7 +14,7 @@ The target surface keeps a futex and a yield beside the object calls ([`docs/arc
 2. **Its timeout is in milliseconds, and 0 means untimed.** An untimed wait sleeps at most `SAFETY_MS`, a timed one at most `MAX_TIMED_MS`, and the caller rechecks the word after every return ([`src/syscall/microkernel/futex/wait.rs:70`](../src/syscall/microkernel/futex/wait.rs#L70 "SAFETY_MS"), [`src/syscall/microkernel/futex/queue.rs:23-25`](../src/syscall/microkernel/futex/queue.rs#L23-L25 "MAX_TIMED_MS")).
 3. **Wake returns the number woken, and a count of 0 wakes all** ([`src/syscall/microkernel/futex/wake.rs:30`](../src/syscall/microkernel/futex/wake.rs#L30 "sys_futex_wake")).
 4. **Yield names nobody** ([`src/syscall/microkernel/process.rs:58`](../src/syscall/microkernel/process.rs#L58 "sys_yield")).
-5. **The landed target calls share a timeout convention.** A timeout in nanoseconds: 0 does not wait, `u64::MAX` waits until the call ends, any other value is rounded up to whole milliseconds ([`src/syscall/microkernel/capability/message.rs:105-113`](../src/syscall/microkernel/capability/message.rs#L105-L113 "deadline")).
+5. **The landed target calls share a timeout convention.** A timeout in nanoseconds: 0 does not wait, `u64::MAX` waits until the call ends, any other value is rounded up to whole milliseconds ([`src/syscall/microkernel/capability/message.rs:95-102`](../src/syscall/microkernel/capability/message.rs#L95-L102 "deadline")).
 
 ## Decision (proposed)
 

@@ -7,7 +7,9 @@
 //! a region past the ceiling is refused.
 
 use nonos_toolchain::{budget, pack, region_under, Leaf, PackError, BUDGETS, CEILING};
-use nonos_toolchain_bundle::{bundle_len, write, Item, Kind, Mode, Name, Record, LIST_LEN};
+use nonos_toolchain_bundle::{
+    bundle_len, write, Item, Kind, Mode, Name, Record, CHUNK, HASH_BUDGET, HASH_LEN, LIST_LEN,
+};
 
 #[test]
 fn every_budget_names_a_bundle_and_all_fit_the_ceiling_at_once() {
@@ -19,6 +21,8 @@ fn every_budget_names_a_bundle_and_all_fit_the_ceiling_at_once() {
     }
     assert!(sum <= CEILING, "{sum} past {CEILING}");
     assert!(BUDGETS.windows(2).all(|w| w[0].0 < w[1].0), "sorted, none twice");
+    let hashes = CEILING.div_ceil(CHUNK) * HASH_LEN as u64;
+    assert!(hashes <= HASH_BUDGET, "the hashes of a full region pass what the kernel holds");
 }
 
 #[test]

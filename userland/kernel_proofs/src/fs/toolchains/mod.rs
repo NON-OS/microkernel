@@ -16,7 +16,8 @@
 
 //! The toolchain bundles of the kernel (src/fs/toolchains): the answer of
 //! `MkToolchainList`, who may read the bundles, what the list read comes
-//! to, and where the kernel sets and clears the vfs mark.
+//! to, where the kernel sets and clears the vfs mark, and what
+//! `MkToolchainRead` serves.
 
 #[cfg(test)]
 #[path = "../../../../../src/fs/toolchains/rule.rs"]
@@ -27,10 +28,44 @@ mod rule;
 mod list_rule;
 
 #[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/read_rule.rs"]
+mod read_rule;
+
+#[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/book.rs"]
+mod book;
+
+#[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/cache.rs"]
+mod cache;
+
+#[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/checked.rs"]
+mod checked;
+
+#[cfg(test)]
+#[path = "../../../../../src/fs/toolchains/shelf.rs"]
+mod shelf;
+
+#[cfg(test)]
+mod book_tests;
+#[cfg(test)]
+mod claim_sites_tests;
+#[cfg(test)]
 mod extent_tests;
+#[cfg(test)]
+mod flow_tests;
+#[cfg(test)]
+mod flow_world;
 #[cfg(test)]
 mod list_rule_tests;
 #[cfg(test)]
+mod read_rule_tests;
+#[cfg(test)]
+mod read_sites_tests;
+#[cfg(test)]
 mod rule_tests;
+#[cfg(test)]
+mod shelf_tests;
 #[cfg(test)]
 mod sites_tests;

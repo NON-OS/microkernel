@@ -58,6 +58,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MTAD", SyscallNumber::MkTimeAdjust, "MkTimeAdjust"),
     e(b"MCPU", SyscallNumber::MkCpuTime, "MkCpuTime"),
     e(b"MTCL", SyscallNumber::MkToolchainList, "MkToolchainList"),
+    e(b"MTCR", SyscallNumber::MkToolchainRead, "MkToolchainRead"),
     e(b"MBAT", SyscallNumber::MkBatteryStatus, "MkBatteryStatus"),
     e(b"MPST", SyscallNumber::MkProcStat, "MkProcStat"),
     e(b"MOUT", SyscallNumber::MkProcOutput, "MkProcOutput"),
