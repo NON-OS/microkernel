@@ -345,6 +345,10 @@
       "target": "rx_frame"
     },
     {
+      "crate": "userland/rndis_proofs",
+      "target": "rndis_rx"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

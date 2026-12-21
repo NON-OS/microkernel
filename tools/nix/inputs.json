@@ -13402,6 +13402,7 @@
  },
  "userland/rndis_proofs": {
   "exclude": [
+   "userland/rndis_proofs/fuzz",
    "userland/usbnet_proofs/fuzz"
   ],
   "include": [
