@@ -333,6 +333,10 @@
       "target": "dot11_mgmt"
     },
     {
+      "crate": "userland/rtl8852_proofs",
+      "target": "rx_frame"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

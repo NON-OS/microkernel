@@ -13764,7 +13764,8 @@
  },
  "userland/rtl8852_proofs": {
   "exclude": [
-   "userland/nonos_wifi_core/fuzz"
+   "userland/nonos_wifi_core/fuzz",
+   "userland/rtl8852_proofs/fuzz"
   ],
   "include": [
    ".cargo",
