@@ -353,6 +353,10 @@
       "target": "http_response"
     },
     {
+      "crate": "userland/browser_http_proofs",
+      "target": "charsets"
+    },
+    {
       "crate": "userland/nonos_bt_wire_proofs",
       "target": "bt_wire"
     },

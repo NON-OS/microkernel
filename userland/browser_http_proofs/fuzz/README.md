@@ -1,6 +1,6 @@
 # browser_http_proofs fuzz
 
-cargo-fuzz target for the HTTP response path of the browser, mounted by
+cargo-fuzz targets for the HTTP response path of the browser and its charset decoders, mounted by
 [browser_http_proofs](../README.md) from capsule_browser
 ([`Cargo.toml:17`](Cargo.toml#L17 "browser"),
 [`Cargo.toml:31`](Cargo.toml#L31 "browser_http_proofs")).
@@ -10,6 +10,7 @@ cargo-fuzz target for the HTTP response path of the browser, mounted by
 | Target | Property checked | CI list |
 |---|---|---|
 | [`http_response`](fuzz_targets/http_response.rs#L36 "assert") | Any bytes as a server response through the head scan, keep-alive framing, chunked bodies, inflate and Brotli codings and text transcoding: nothing panics or runs on, framing never claims more bytes than arrived, and a response called complete frames where it says. | nightly ([list](../../../fuzz/targets.json)) |
+| [`charsets`](fuzz_targets/charsets.rs#L74 "fuzz_target!(") | Any bytes in every encoding the browser reads, through `http/response/charset` as it ships: ASCII reads as itself in every ASCII-compatible encoding ([`charsets.rs:60`](fuzz_targets/charsets.rs#L60 "assert_eq!(out.as_bytes(), b)")), no decoder makes more characters than it was given bytes ([`charsets.rs:58`](fuzz_targets/charsets.rs#L58 "assert!(chars <= b.len())")), a label names the same encoding however it is cased or spaced, and a response body always comes out UTF-8 ([`charsets.rs:83`](fuzz_targets/charsets.rs#L83 "assert!(core::str::from_utf8")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
