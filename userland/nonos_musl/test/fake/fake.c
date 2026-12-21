@@ -735,10 +735,10 @@ static long con_read(char *buf, size_t want)
 
 static long con_write(const char *buf, size_t n)
 {
+	if (fake_con_full) return fake_con_full < 0 ? -EPIPE : (fake_con_full--, -EAGAIN);
 	pthread_mutex_lock(&con_m);
-	size_t room = sizeof fake_stdout - fake_stdout_len;
-	memcpy(fake_stdout + fake_stdout_len, buf, n < room ? n : room);
-	fake_stdout_len += n < room ? n : room;
+	size_t room = sizeof fake_stdout - fake_stdout_len, kept = n < room ? n : room;
+	memcpy(fake_stdout + fake_stdout_len, buf, kept), fake_stdout_len += kept;
 	pthread_mutex_unlock(&con_m);
 	return 0;
 }
@@ -749,7 +749,7 @@ long fake_list_calls;
 
 struct fake_child fake_child;
 int fake_spawn_cap;
-int fake_spawn_routes;
+int fake_spawn_routes, fake_con_full;
 int fake_store_replaces;
 unsigned long fake_max_file;
 long fake_renames, fake_unlinks;

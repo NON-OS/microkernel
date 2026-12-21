@@ -71,7 +71,10 @@ This page lists the first half of the known limits that are not the library to f
   inherits this process stdout writes where this process does, as it
   writes; one that inherits stdin shares it, as a Unix child shares its
   those of parent; a pipe for stdout makes a child that gets ahead of its reader
-  wait instead of losing output; /dev/null or a closed stdout goes nowhere.
+  wait instead of losing output (a C child waits in its write, or is answered
+  EAGAIN on a non-blocking stdout, and EPIPE once its parent has gone:
+  [`console.c`](../overlay/src/nonos/console.c "__nonos_console_write"));
+  /dev/null or a closed stdout goes nowhere.
   It has one output stream for stdout and stderr both: a separate pipe for
   stderr reads end of file, and stderr text arrives with stdout
   (proc-spawn/stderr-routes, not merged, would separate them). On a kernel

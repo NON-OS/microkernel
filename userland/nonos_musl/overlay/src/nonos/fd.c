@@ -44,8 +44,6 @@ enum { OP_OPEN = 1, OP_CLOSE, OP_READ, OP_WRITE, OP_STAT, OP_LIST,
 #define VFS_TIME_OMIT UINT64_MAX
 enum { VO_CREATE = 1, VO_TRUNC = 2, VO_APPEND = 4, VO_WRITE = 16 };
 
-#define MSOW_CHUNK 240
-
 static volatile int table_lock[1];
 static struct nonos_ofd *table[NONOS_FD_MAX];
 static unsigned char cloexec[NONOS_FD_MAX];
@@ -1035,8 +1033,6 @@ static int is_tty(const struct nonos_ofd *o, int fd)
 	return 0;
 }
 
-static long console_write(const void *buf, size_t len);
-
 static long tty_get(void *arg)
 {
 	LOCK(tty_lock);
@@ -1081,7 +1077,7 @@ static long tty_set(unsigned long req, const void *arg)
 	/* The Terminal reads a switch from the output of the program, so one with
 	 * its stdout elsewhere (`> f`) cannot change the editing or the echo:
 	 * that is an error, not a setting that silently does nothing. */
-	if (n && (!stream_is_tty(1) || console_write(seq, n) != (long)n)) {
+	if (n && (!stream_is_tty(1) || __nonos_console_write(seq, n, 0) != (long)n)) {
 		UNLOCK(tty_lock);
 		return -EIO;
 	}
@@ -1183,19 +1179,6 @@ static long console_read(struct nonos_ofd *o, void *buf, size_t len)
 		if (ofd_flags(o) & O_NONBLOCK) return -EAGAIN;
 		__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);
 	}
-}
-
-static long console_write(const void *buf, size_t len)
-{
-	const unsigned char *p = buf;
-	size_t done = 0;
-	while (done < len) {
-		size_t n = len - done > MSOW_CHUNK ? MSOW_CHUNK : len - done;
-		long r = __nonos_trap(MK_STDOUT_WRITE, (long)(p + done), n, 0, 0, 0, 0);
-		if (r < 0) return done ? (long)done : -EIO;
-		done += n;
-	}
-	return done;
 }
 
 /* A read of a regular file returns what was asked for unless the file ends
@@ -1330,7 +1313,7 @@ static long ofd_write(struct nonos_ofd *o, const void *buf, size_t len)
 {
 	if ((ofd_flags(o) & O_ACCMODE) == O_RDONLY) return -EBADF;
 	switch (o->kind) {
-	case K_STDOUT: case K_TTY: return console_write(buf, len);
+	case K_STDOUT: case K_TTY: return __nonos_console_write(buf, len, ofd_flags(o) & O_NONBLOCK);
 	case K_FILE: return file_write(o, buf, len);
 	case K_SOCKET: return __nonos_sock_send(o, buf, len, 0);
 	case K_PIPE_W: return __nonos_pipe_put(o->pipe, ofd_flags(o) & O_NONBLOCK, buf, len);

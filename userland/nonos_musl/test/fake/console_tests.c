@@ -1,0 +1,47 @@
+/*
+ * A write to stdout (overlay/src/nonos/console.c) when the parent of this
+ * process reads its output (route Pipe): a full output is waited out and
+ * the write goes through whole, a non-blocking descriptor is answered
+ * EAGAIN instead, and a parent that has gone is a broken pipe. Before, the
+ * first write to a full output failed with EIO and its bytes were lost.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/syscall.h>
+#include "fake.h"
+
+#define CHECK(c, ...) do { if (!(c)) { printf("  " __VA_ARGS__); printf("\n"); return 1; } } while (0)
+
+int console_full_waits(void)
+{
+	fake_console(0, "", 0);
+	fake_con_full = 3;
+	long r = fs(SYS_write, 1, (long)"hello", 5, 0);
+	CHECK(r == 5, "a write to a full output gave %ld, not 5", r);
+	CHECK(fake_con_full == 0, "%d EAGAIN answers left unasked", fake_con_full);
+	CHECK(fake_stdout_len == 5 && !memcmp(fake_stdout, "hello", 5), "stdout holds %zu bytes", fake_stdout_len);
+	return 0;
+}
+
+int console_nonblock(void)
+{
+	fake_console(0, "", 0);
+	CHECK(fs(SYS_fcntl, 1, F_SETFL, O_NONBLOCK, 0) == 0, "F_SETFL O_NONBLOCK on stdout failed");
+	fake_con_full = 1;
+	long r = fs(SYS_write, 1, (long)"hello", 5, 0);
+	CHECK(r == -EAGAIN, "a non-blocking write to a full output gave %ld, not EAGAIN", r);
+	r = fs(SYS_write, 1, (long)"hello", 5, 0);
+	CHECK(r == 5, "the write once there is room gave %ld, not 5", r);
+	return 0;
+}
+
+int console_broken(void)
+{
+	fake_console(0, "", 0);
+	fake_con_full = -1;
+	long r = fs(SYS_write, 1, (long)"hello", 5, 0);
+	CHECK(r == -EPIPE, "a write once the parent has gone gave %ld, not EPIPE", r);
+	return 0;
+}

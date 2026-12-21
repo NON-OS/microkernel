@@ -161,21 +161,21 @@ long __nonos_event_syscall(long n, long a, long b, long c, long d, long e, long 
 long __nonos_hint_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_vec_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_mem_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
-struct sysinfo;
-long __nonos_sysinfo(struct sysinfo *si);
+struct sysinfo; long __nonos_sysinfo(struct sysinfo *si);
 
 /* timer.c: for read and poll. */
 long __nonos_timer_read(struct nonos_ofd *o, void *buf, size_t len);
 long __nonos_timer_due(struct nonos_ofd *o);
 
-/* sock.c, unix.c and fd.c: the transfers of a socket, and the readiness of a
- * socket and of the console, for read, write and poll. */
+/* sock.c, unix.c, fd.c and console.c: the transfers of a socket and of
+ * stdout, and the readiness of a socket and of the console. */
 long __nonos_sock_recv(struct nonos_ofd *o, void *buf, size_t len, int flags);
 long __nonos_sock_send(struct nonos_ofd *o, const void *buf, size_t len, int flags);
 long __nonos_unix_recv(struct nonos_ofd *o, void *buf, size_t len, int flags, size_t *whole);
 long __nonos_unix_send(struct nonos_ofd *o, const void *buf, size_t len, int flags);
 int __nonos_sock_ready(struct nonos_ofd *o);
 int __nonos_console_ready(void);
+long __nonos_console_write(const void *buf, size_t len, int nonblock);
 
 /* eventfd.c: for read, write and poll. */
 long __nonos_event_read(struct nonos_ofd *o, void *buf, size_t len);
