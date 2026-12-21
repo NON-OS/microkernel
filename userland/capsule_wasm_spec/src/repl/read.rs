@@ -2,9 +2,12 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Reading the answer of a command: stdout up to its prompts and stderr up to
-//! The answer of MARK, within the timeout; the end of either stream first is a
-//! crash. Either way out, a REPL that did not answer is stopped.
+//! Reading the answer of a command: stdout up to its prompts and the answer
+//! of MARK, within the timeout. MARK is answered on stderr on Linux and on
+//! stdout on NONOS, where a child writes its stderr to its stdout and a stderr
+//! pipe of its own ends at once (posix_spawn, nonos_musl spawn.c). So only the
+//! end of stdout is a crash. Either way out, a REPL that did not answer is
+//! stopped.
 
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::{Duration, Instant};
@@ -18,7 +21,8 @@ impl Repl {
         let deadline = Instant::now() + self.timeout;
         let (mut out, mut err) = (String::new(), String::new());
         let why = loop {
-            if out.matches(PROMPT).count() >= prompts && (!marked || err.contains(MARK_ANSWER)) {
+            let mark_seen = err.contains(MARK_ANSWER) || out.contains(MARK_ANSWER);
+            if out.matches(PROMPT).count() >= prompts && (!marked || mark_seen) {
                 let said = out.split(PROMPT).next().unwrap_or("");
                 let answered = err.split(MARK_ANSWER).next().unwrap_or("");
                 return Ok(format!("{said}\n{answered}").trim().to_string());
@@ -34,7 +38,8 @@ impl Repl {
                         out.push_str(&text)
                     }
                 }
-                Ok((_, None)) | Err(RecvTimeoutError::Disconnected) => break "Crashed",
+                Ok((false, None)) | Err(RecvTimeoutError::Disconnected) => break "Crashed",
+                Ok((true, None)) => {}
                 Err(RecvTimeoutError::Timeout) if Instant::now() >= deadline => break "Timeout",
                 Err(RecvTimeoutError::Timeout) => {}
             }
