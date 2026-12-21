@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive ring's state: where its descriptors and buffers are mapped,
+//! the head the driver reads next, and a frame longer than one buffer
+//! being let go piece by piece.
+
 use crate::sizes::ring::RX_BUFFER_LEN;
 
 use super::layout::RxDesc;
