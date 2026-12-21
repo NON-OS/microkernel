@@ -21,7 +21,7 @@ set(LLVM_LINK_COMPONENTS ${LLVM_TARGETS_TO_BUILD} Analysis CodeGen Core IPO
   Support TargetParser TransformUtils Vectorize)
 
 add_llvm_executable(cc-test
-  runner.c mark.c steps.c steps_run.c child.c elf.c pack.c drive.cpp
+  runner.c mark.c steps.c steps_run.c child.c elf.c pack.c sqlite.c drive.cpp
   ${CLANG_SRC}/tools/driver/cc1_main.cpp
   DEPENDS clang-tablegen-targets)
 target_include_directories(cc-test PRIVATE

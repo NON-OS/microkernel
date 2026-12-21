@@ -19,12 +19,31 @@ cc-test is a job of the build runner.
 | `carry.sh` | the layout carried on NONOS |
 | `x86_64-nonos-user.cfg` | the driver config of `clang --target=x86_64-nonos-user` |
 | `patches/0001-driver-nonos-user-target.patch` | the two changes to the clang driver |
+| `sqlite/build.sh` | Tcl, zlib and the SQLite test suite for cc-test, and its drive |
 | `cc/` | cc-test: runner, steps, ELF check, in-process driver, CMake project |
 | `test/` | the Linux reference, the inputs and expected outputs, the steps file |
 
 The tarball is held to its sha256 in `tools/nonos_llvm/pins.py`, the same
 bytes `userland/nonos_libcxx/build.sh` checks; the SQLite amalgamation
-3.50.4 is pinned there too, by sha256 and the SHA3-256 sqlite.org lists.
+3.50.4 is pinned there too, by sha256 and the SHA3-256 sqlite.org lists,
+and so are the source tree of the same release, Tcl 8.6.16 and zlib 1.3.1,
+which the test suite of SQLite needs.
+
+## The test suite of SQLite
+
+`sqlite/build.sh OUT [nonos|host]` builds Tcl and zlib for the target and
+testfixture with the makefile of SQLite, then lays out
+`OUT/drive/sqlite`: `src/`, `ext/` and `test/` of the release, `gen/` (what
+the build generated), the Tcl library `tcl8.6/`, and `cc-args.txt`, the
+compile line of testfixture with each path of the drive written `@D`
+(`tools/nonos_llvm/sqlite_args.py`). cc-test carries `libtcl8.6.a`,
+`libz.a` and their headers (`tools/nonos_llvm/pack.py --sqlite`), and
+reads the rest from the drive: `/pkg/sqlite` on NONOS, `CC_TEST_SQLITE` for
+the Linux reference. On NONOS `OUT/drive` rides a packages drive, packed
+and signed for a development image as `userland/nonos_js/test262/drive.sh`
+packs the test262 tree. The suite ends the whole run when a file it gave
+mode 0000 is still writable, as it is to root (`test/attach.test:768` of
+the release), so the Linux reference runs as another user.
 
 ## The target
 
@@ -93,8 +112,8 @@ route open to cc-test: the C library serves `posix_spawn` only of signed
 programs and only for a caller holding ProcessSpawn
 (`userland/nonos_musl/overlay/src/nonos/spawn.c`), fork and exec are
 ENOSYS, and cc-test holds the capabilities of a sandbox test tool. For the
-same reason the three run steps record the errno of `posix_spawn` on NONOS
-until the proposal of ADR 0006 is reviewed. Each run step starts its
+same reason the three run steps and `sqlite.veryquick` record the errno of
+`posix_spawn` on NONOS until the proposal of ADR 0006 is reviewed. Each run step starts its
 program in `<run>/child/<k>`, with an empty `out/` and the files it names
 (`cc/child.c`), never in the tool.
 
@@ -109,13 +128,22 @@ program in `<run>/child/<k>`, with an empty `out/` and the files it names
 | `hello.run` | `out/hello`, its output against `hello.expected` |
 | `sqlite3.memory` | `test.sql` on `:memory:`, against `memory.expected` |
 | `sqlite3.file` | the same on `out/test.db`, then the file opened again, against `file.expected` |
+| `testfixture.build` | testfixture from the drive with `cc-args.txt`, to `out/tf/testfixture` (`cc/sqlite.c`) |
+| `testfixture.elf` | the same check |
+| `sqlite.veryquick` | `test/veryquick.test` of the drive in testfixture, its last `N errors out of M tests` |
+
+testfixture has a directory of its own: the suite runs its shell tests
+with a `sqlite3` it finds beside testfixture, and `out/sqlite3` of the
+earlier steps is another build. `sqlite.veryquick` starts testfixture as
+the run steps start their programs, in `<run>/child/<k>`.
 
 ## How it is checked
 
 | What | Command |
 |---|---|
 | the recipe, cheaply | `NONOS_LLVM_PROOF=1 userland/nonos_llvm/build.sh OUT` |
-| the Linux reference | `userland/nonos_llvm/test/host.sh OUT`, records in `test/cc-test.expected` |
+| the SQLite suite, for the Linux reference | `userland/nonos_llvm/sqlite/build.sh SQ host` |
+| the Linux reference | `CC_TEST_SQLITE_BUILD=SQ userland/nonos_llvm/test/host.sh OUT`, records in `test/cc-test.expected` |
 | the ELF check | `userland/nonos_llvm/test/check.sh NONOS_MUSL OUT` |
 | pins, sizes, unpacking, the pack, the child directories | `python3 -m unittest discover -s tools/nonos_llvm -t tools` |
 | a NONOS run against Linux | `python3 -m nonos_libc_compare LINUX_LOG SERIAL_LOG --suite cc` |

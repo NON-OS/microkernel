@@ -18,4 +18,10 @@ RUN 8 sqlite3.memory
 PASS sqlite3.memory
 RUN 9 sqlite3.file
 PASS sqlite3.file
-SUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0
+RUN 10 testfixture.build
+PASS testfixture.build
+RUN 11 testfixture.elf
+PASS testfixture.elf: static PIE, 8960 relocations, relative or IRELATIVE
+RUN 12 sqlite.veryquick
+PASS sqlite.veryquick: 0 errors out of 330910 tests
+SUMMARY total 13 pass 13 fail 0 crash 0 timeout 0 skip 0

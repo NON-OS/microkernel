@@ -13,10 +13,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The pinned LLVM tarball and SQLite amalgamation, fetched into a cache and
-refused unless each sha256 is the pinned one; the trees of the tarball the
-build reads unpacked once, and the amalgamation files taken out of the zip
-by name, nothing else."""
+"""The pinned LLVM tarball, SQLite amalgamation, SQLite source, Tcl and
+zlib, fetched into a cache and refused unless each sha256 is the pinned
+one; the trees of the tarball the build reads unpacked once, and the
+amalgamation files taken out of the zip by name, nothing else."""
 
 import shutil
 import tarfile
@@ -36,6 +36,24 @@ def llvm(cache):
 def sqlite_zip(cache):
     """The path of the pinned amalgamation zip in `cache`."""
     return fetch(cache, pins.SQLITE_ZIP, pins.SQLITE_URL, pins.SQLITE_SHA256)
+
+
+def sqlite_src(cache):
+    """The path of the pinned SQLite source zip in `cache`."""
+    return fetch(cache, pins.SQLITE_SRC_ZIP, pins.SQLITE_SRC_URL, pins.SQLITE_SRC_SHA256)
+
+
+def tcl(cache):
+    """The path of the pinned Tcl tarball in `cache`."""
+    return fetch(cache, pins.TCL_TARBALL, pins.TCL_URL, pins.TCL_SHA256)
+
+
+def zlib(cache):
+    """The path of the pinned zlib tarball in `cache`."""
+    return fetch(cache, pins.ZLIB_TARBALL, pins.ZLIB_URL, pins.ZLIB_SHA256)
+
+
+FETCHED = {"sqlite-src": sqlite_src, "tcl": tcl, "zlib": zlib}
 
 
 def amalgamation(archive, out):

@@ -18,10 +18,10 @@ extern char **environ;
 
 int cc_test_drive(const char *clang, int argc, const char *const *args, char *why, size_t len)
 {
-	const char *argv[32];
+	static const char *argv[514];
 	const char *host = getenv("CC_TEST_CLANG");
 	(void)clang;
-	if (argc > 30) return snprintf(why, len, "too many words"), CC_FAIL;
+	if (argc > 512) return snprintf(why, len, "too many words"), CC_FAIL;
 	argv[0] = host ? host : "clang";
 	memcpy(argv + 1, args, (size_t)argc * sizeof *args);
 	argv[argc + 1] = 0;

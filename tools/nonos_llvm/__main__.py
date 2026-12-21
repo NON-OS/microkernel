@@ -17,6 +17,9 @@
 
     python3 -m nonos_llvm llvm CACHE OUT      the checked tarball unpacked, OUT/src
     python3 -m nonos_llvm sqlite CACHE OUT    the amalgamation files in OUT
+    python3 -m nonos_llvm fetch NAME CACHE    the checked path of sqlite-src, tcl or zlib
+    python3 -m nonos_llvm sqlite-args LOG RELEASE BUILD
+                                              the arguments of testfixture on the drive
     python3 -m nonos_llvm size ROOT [--tool NAME=FILE]... [NAME=FILE]...
                                               each stripped FILE against ELF_MAX,
                                               a tool against the bounds of span.py
@@ -27,7 +30,7 @@ import argparse
 import os
 import sys
 
-from . import size, source, span
+from . import size, source, span, sqlite_args
 
 
 def named(ap, arg):
@@ -47,6 +50,13 @@ def main(argv=None):
     s = sub.add_parser("sqlite")
     s.add_argument("cache")
     s.add_argument("out")
+    f = sub.add_parser("fetch")
+    f.add_argument("name", choices=sorted(source.FETCHED))
+    f.add_argument("cache")
+    g = sub.add_parser("sqlite-args")
+    g.add_argument("log")
+    g.add_argument("release")
+    g.add_argument("build")
     z = sub.add_parser("size")
     z.add_argument("root")
     z.add_argument("--tool", action="append", default=[])
@@ -54,6 +64,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "llvm":
         print(os.path.abspath(source.unpack(source.llvm(a.cache), a.out)))
+        return 0
+    if a.cmd == "fetch":
+        print(os.path.abspath(source.FETCHED[a.name](a.cache)))
+        return 0
+    if a.cmd == "sqlite-args":
+        sys.stdout.write(sqlite_args.text(a.log, a.release, a.build))
         return 0
     if a.cmd == "sqlite":
         source.amalgamation(source.sqlite_zip(a.cache), a.out)

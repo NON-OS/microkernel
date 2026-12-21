@@ -35,10 +35,16 @@ class Pins(unittest.TestCase):
 
     def test_nix_fetches_the_pinned_files(self):
         text = (ROOT / "tools/nix/capsules.nix").read_text()
-        for url, sha in ((pins.LLVM_URL, pins.LLVM_SHA256), (pins.SQLITE_URL, pins.SQLITE_SHA256)):
+        for url, sha in ((pins.LLVM_URL, pins.LLVM_SHA256), (pins.SQLITE_URL, pins.SQLITE_SHA256),
+                         (pins.SQLITE_SRC_URL, pins.SQLITE_SRC_SHA256), (pins.TCL_URL, pins.TCL_SHA256)):
             m = re.search(re.escape(f'url = "{url}";') + r'\s*sha256 = "([0-9a-f]{64})";', text)
             self.assertIsNotNone(m, url)
             self.assertEqual(m.group(1), sha)
+
+    def test_zlib_is_the_release_the_cpython_build_checks(self):
+        text = (ROOT / "userland/nonos_cpython/build.sh").read_text()
+        self.assertIn(f"ZLIB={pins.ZLIB_VERSION}\n", text)
+        self.assertIn(f"ZLIB_SHA={pins.ZLIB_SHA256}\n", text)
 
     def test_the_release_is_the_major_of_the_flake_toolchain(self):
         text = (ROOT / "tools/nix/pins.nix").read_text()
@@ -46,7 +52,8 @@ class Pins(unittest.TestCase):
         self.assertRegex(text, rf"llvm = pkgs\.llvmPackages_{major};")
 
     def test_digests_are_lowercase_sha256(self):
-        for d in (pins.LLVM_SHA256, pins.SQLITE_SHA256, pins.SQLITE_SHA3_256):
+        for d in (pins.LLVM_SHA256, pins.SQLITE_SHA256, pins.SQLITE_SHA3_256, pins.SQLITE_SRC_SHA256,
+                  pins.SQLITE_SRC_SHA3_256, pins.TCL_SHA256, pins.ZLIB_SHA256):
             self.assertRegex(d, r"^[0-9a-f]{64}$")
 
     def test_the_patches_name_files_of_the_kept_trees(self):

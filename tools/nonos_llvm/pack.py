@@ -16,14 +16,17 @@
 """The files cc-test carries, as one pack in the format of nonos_ruby.pack
 (the runner writes it out with userland/nonos_ruby/suite/unpack.h):
 
-    python3 -m nonos_llvm.pack OUT [--carried DIR] --sources DIR --test DIR
+    python3 -m nonos_llvm.pack OUT [--carried DIR] --sources DIR --test DIR [--sqlite DIR]
 
 DIR of --carried is the layout userland/nonos_llvm/carry.sh made, without
 its programs: the driver config of bin/, the resource headers of lib/clang
 and the NONOS sysroot of nonos/. They go under llvm/ in the pack. The
 amalgamation of --sources and the inputs and expected outputs of --test go
-under work/. The Linux reference (test/host.sh) carries no toolchain and
-gives no --carried. Names are sorted, so the same inputs give the same pack."""
+under work/. --sqlite names the OUT of userland/nonos_llvm/sqlite/build.sh,
+for NONOS or for the Linux reference: its lib/libtcl8.6.a, lib/libz.a and
+include/ go under sqlite/, for testfixture (cc/sqlite.c). The
+Linux reference (test/host.sh) carries no toolchain and gives no --carried.
+Names are sorted, so the same inputs give the same pack."""
 
 import argparse
 import os
@@ -35,6 +38,7 @@ from nonos_ruby.pack import pack, safe
 # cc-test is itself.
 CARRIED = ("bin/x86_64-nonos-user.cfg", "lib/clang", "nonos")
 TEST = ("hello.c", "hello.expected", "test.sql", "memory.expected", "file.expected")
+SQLITE = ("lib/libtcl8.6.a", "lib/libz.a", "include")
 
 
 def walk(root, top):
@@ -53,11 +57,13 @@ def walk(root, top):
     return out
 
 
-def files(carried, sources, test):
+def files(carried, sources, test, sqlite=None):
     """The (name, path) pairs of the pack, in order."""
     out = []
     for top in CARRIED if carried else ():
         out += [(f"llvm/{n}", p) for n, p in walk(carried, top)]
+    for top in SQLITE if sqlite else ():
+        out += [(f"sqlite/{n}", p) for n, p in walk(sqlite, top)]
     for d, names in ((sources, ("sqlite3.c", "sqlite3.h", "sqlite3ext.h", "shell.c")), (test, TEST)):
         out += [(f"work/{n}", os.path.join(d, n)) for n in names]
     for name, path in out:
@@ -72,8 +78,9 @@ def main(argv=None):
     ap.add_argument("--carried")
     ap.add_argument("--sources", required=True)
     ap.add_argument("--test", required=True)
+    ap.add_argument("--sqlite")
     a = ap.parse_args(argv)
-    chosen = files(a.carried, a.sources, a.test)
+    chosen = files(a.carried, a.sources, a.test, a.sqlite)
     with open(a.out, "wb") as f:
         f.write(pack(chosen))
     print(f"{a.out}: {len(chosen)} files")

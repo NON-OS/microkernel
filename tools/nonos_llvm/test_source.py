@@ -16,7 +16,7 @@
 """source.py and pack.py: the members of the LLVM tarball the build reads
 and no others, a member that leaves the tree refused; the amalgamation
 taken by name from the zip, a zip missing a file refused; and the pack of
-cc-test in its names and its order."""
+cc-test in its names and its order, with what testfixture links."""
 
 import io
 import tarfile
@@ -90,6 +90,24 @@ class Source(unittest.TestCase):
             with mock.patch.object(pack, "CARRIED", ("bin/x86_64-nonos-user.cfg",)):
                 with self.assertRaises(SystemExit):
                     pack.files(d, src, ROOT / "userland/nonos_llvm/test")
+
+    def test_the_pack_carries_what_testfixture_links_under_sqlite(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, sq = Path(d) / "s", Path(d) / "q"
+            src.mkdir()
+            for f in pins.SQLITE_FILES:
+                (src / f).write_text(f)
+            for f in ("lib/libtcl8.6.a", "lib/libz.a", "lib/tclConfig.sh", "include/tcl.h", "include/zlib.h"):
+                (sq / f).parent.mkdir(parents=True, exist_ok=True)
+                (sq / f).write_text(f)
+            names = [n for n, _ in pack.files(None, src, ROOT / "userland/nonos_llvm/test", sq)]
+            self.assertEqual(names, sorted(names))
+            self.assertEqual([n for n in names if n.startswith("sqlite/")],
+                             ["sqlite/include/tcl.h", "sqlite/include/zlib.h",
+                              "sqlite/lib/libtcl8.6.a", "sqlite/lib/libz.a"])
+            (sq / "lib/libz.a").unlink()
+            with self.assertRaises(SystemExit):
+                pack.files(None, src, ROOT / "userland/nonos_llvm/test", sq)
 
 
 if __name__ == "__main__":
