@@ -8839,7 +8839,9 @@
   "signed": []
  },
  "userland/i2c_pci_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/i2c_pci_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/driver_broker_abi_record.md",
