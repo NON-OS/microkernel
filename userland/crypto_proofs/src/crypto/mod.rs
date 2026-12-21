@@ -59,5 +59,3 @@ pub mod memory;
 // Big integers (RSA) and an entropy shim (RSA/ECDSA keygen, unused by KATs).
 pub mod entropy;
 pub mod util;
-
-pub use asymmetric::curve25519;

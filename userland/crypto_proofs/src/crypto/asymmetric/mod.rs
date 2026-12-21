@@ -31,18 +31,9 @@ pub mod ed25519;
 #[path = "../../../../../src/crypto/asymmetric/p256/mod.rs"]
 pub mod p256;
 
-// NIST P-384 ECDSA (self-contained; reference-shape arithmetic).
-#[path = "../../../../../src/crypto/asymmetric/p384/mod.rs"]
-pub mod p384;
-
 // secp256k1 is no longer here: the curve moved to userland as nonos_secp256k1,
 // which carries its own vectors. It had no in-kernel caller and existed only to
 // answer syscalls for the wallet.
-
-// Curve25519 (Edwards point arithmetic) used by the kernel ZK verifier.
-// (The module self-allows `needless_range_loop`.)
-#[path = "../../../../../src/crypto/asymmetric/curve25519/mod.rs"]
-pub mod curve25519;
 
 // RSA (PKCS#1 v1.5 / PSS). Uses the bigint, entropy, error and hash modules
 // provided above.

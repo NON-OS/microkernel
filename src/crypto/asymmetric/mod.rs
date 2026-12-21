@@ -15,11 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Public-key cryptography: algorithm ids and dispatching verify,
-//! Curve25519 and Ed25519, the P-256 and P-384 curves and RSA.
+//! Ed25519, the P-256 curve and RSA.
 
 pub mod alg_id;
-pub mod curve25519;
 pub mod ed25519;
 pub mod p256;
-pub mod p384;
 pub mod rsa;

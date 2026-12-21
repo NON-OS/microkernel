@@ -65,7 +65,6 @@ mod p256_low_s_tests;
 #[cfg(test)]
 mod p256_tests;
 #[cfg(test)]
-mod p384_tests;
 #[cfg(test)]
 #[path = "../../../src/crypto/util/rng/global/mix.rs"]
 mod rng_seed_mix;
