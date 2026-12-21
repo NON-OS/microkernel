@@ -22,7 +22,7 @@
 
 const SHEET: &str = include_str!("../../capsule_text_editor/src/editor/info_text.rs");
 const ON_CTRL: &str = include_str!("../../capsule_text_editor/src/editor/on_ctrl.rs");
-const SHELL: &str = include_str!("../../capsule_text_editor/src/editor/event_editor.rs");
+const SHELL: &str = include_str!("../../capsule_text_editor/src/editor/event_shell_keys.rs");
 const NAV: &str = include_str!("../../capsule_text_editor/src/editor/on_ctrl_nav.rs");
 
 /// The shortcut sheet's text, between its constant and the About sheet.
