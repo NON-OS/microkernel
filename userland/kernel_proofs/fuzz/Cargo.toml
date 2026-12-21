@@ -154,3 +154,10 @@ path = "fuzz_targets/ipc_rules.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "space_claims"
+path = "fuzz_targets/space_claims.rs"
+test = false
+doc = false
+bench = false
