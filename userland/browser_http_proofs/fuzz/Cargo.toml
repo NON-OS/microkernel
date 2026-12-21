@@ -37,4 +37,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "charsets"
+path = "fuzz_targets/charsets.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
