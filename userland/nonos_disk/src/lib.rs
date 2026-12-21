@@ -31,7 +31,9 @@
 //! the key header is cleared so the first boot keys the volume with the
 //! TPM, and the volume's header ring is zeroed so that boot formats it.
 //! An [`update`] writes the ESP and the store alone over an installed disk
-//! whose data a new release opens, and keeps the rest (`keep`).
+//! whose data a new release opens, and keeps the rest (`keep`). [`remove`]
+//! clears what makes an installed disk boot and open as NØNOS, and refuses
+//! any other disk (`remove`).
 //!
 //! A [`BlockSink`] takes `(lba, bytes)`: a block driver in the installers,
 //! memory in the host tests, so the disk the tests read is the one written.
@@ -51,6 +53,7 @@ mod image;
 mod keep;
 mod layout;
 mod plan_sector;
+mod remove;
 mod session;
 mod sink;
 mod store;
@@ -69,6 +72,7 @@ pub use image::{NonosImage, STARTUP_NSH};
 pub use keep::{names_a_volume, read_installed, DiskAnswers, Installed, Keep, NotKept};
 pub use layout::{Extent, Layout, Region, DATA_MIN_SECTORS, ESP_SECTORS, MIN_DISK_SECTORS};
 pub use plan_sector::plan_sector;
+pub use remove::{removal, remove, Removal, RemoveError, Removed};
 pub use session::{Attempt, Ids, Plan, Progress, Session, Verifier, ENTROPY_BYTES};
 pub use sink::{BlockSink, SinkError, SECTOR_SIZE};
 pub use store::{StoreBuilder, StoreError, StoreImage};

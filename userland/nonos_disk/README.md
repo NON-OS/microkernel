@@ -35,6 +35,7 @@ smaller than `MIN_DISK_SECTORS` is refused.
 | `keep` | `read_installed`: whether an update keeps the data of an installed disk, from its table, plan and key header; `DiskAnswers`: setup answers out of the store of that disk |
 | `boot_media` | `is_boot_media`: whether a disk is the medium this machine booted from, by its ESP GUID, an MBR signature, or the loader file |
 | `describe` | the rows the installer shows for what will be written, or kept and written |
+| `remove` | `remove`: clear both tables, the head of the ESP, the store header, the plan and key header and the data volume header ring of a disk whose table holds the four installer partitions and nothing else, primary table last; any other disk is refused unwritten |
 
 A `BlockSink` takes `(lba, bytes)` in whole 512-byte sectors: a block driver in
 the installers (`nonos_blk_client::DeviceSink`), memory in the host tests, so
@@ -42,15 +43,17 @@ the disk the tests read is the disk that gets written.
 
 ## Tests
 
-`tests/` holds 70 `#[test]` functions, one property per file: the GPT is valid
+`tests/` holds 96 `#[test]` functions on 2026-12-21, one property per file: the GPT is valid
 for firmware, the ESP reads back by the FAT specification and through
 `mtools`, every write is whole sectors, the layout fits every disk size, the
 kernel takes what is written, vfs loads the store, verify catches corruption,
 and boot-media detection answers any disk without a panic. The `an_update_*`
 files hold an update to the key header, the layout, the plan and the table it
 leaves, and show it writes nothing outside the ESP and the store, can be
-stopped and run again, and carries the answers of the disk. Run `cargo test`
-in this directory.
+stopped and run again, and carries the answers of the disk. The `a_removal_*`
+files show a removal clears only its runs and leaves a disk that installs
+again, refuses a Windows, blank, shared or damaged disk unwritten, and can be
+stopped at any write and run again. Run `cargo test` in this directory.
 
 See [storage](../../docs/drivers/storage/README.md) and
 [installer](../../docs/install/install-to-disk.md).
