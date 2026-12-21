@@ -1,0 +1,65 @@
+[
+ {
+  "name": "wifi-eapol-replay-counter-may-repeat",
+  "file": "userland/nonos_wifi_core/src/wpa/supplicant/step/dispatch.rs",
+  "old": "Some(last) => u64::from_be_bytes(*rc) > u64::from_be_bytes(*last),",
+  "new": "Some(last) => u64::from_be_bytes(*rc) >= u64::from_be_bytes(*last),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-message3-mic-not-checked",
+  "file": "userland/nonos_wifi_core/src/wpa/supplicant/message3/first.rs",
+  "old": "if !derived || !verify_mic_kind(self.akm.mic_kind(), &ptk[..16], frame) {",
+  "new": "if !derived {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rekey-mic-not-checked",
+  "file": "userland/nonos_wifi_core/src/wpa/supplicant/rekey.rs",
+  "old": "if !is_message3(key) || !verify_mic_kind(self.akm.mic_kind(), &r.ptk[..16], frame) {",
+  "new": "if !is_message3(key) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-sae-confirm-not-checked",
+  "file": "userland/nonos_wifi_core/src/sae/station/confirm.rs",
+  "old": "if diff != 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bip-replay-may-repeat",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/verify.rs",
+  "old": "if e.ipn <= last_ipn {",
+  "new": "if e.ipn < last_ipn {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-bip-mic-not-checked",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/verify.rs",
+  "old": "if diff != 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-ap-without-ccmp-joined",
+  "file": "userland/nonos_wifi_core/src/rsn/select/ciphers.rs",
+  "old": "} else if ap.pairwise_ccmp {",
+  "new": "} else if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
