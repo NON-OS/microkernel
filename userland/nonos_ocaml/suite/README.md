@@ -43,7 +43,10 @@ carries or reading its records.
 - `case.h` runs a case as ocamltest runs a test program: the standard
   input an empty file, the standard output and error both in
   `/tmp/ocaml-test/ocaml-test.out`, read back after it. It passes when it
-  ends with 0 and that output is its reference byte for byte.
+  ends with 0 and that output is its reference byte for byte. The `FAIL`
+  record of a case that ends with a code carries the last line of its
+  output, where the runtime writes the exception of an exit with 2
+  (`tail.h`).
 - `ocaml_test.ml` applies the functor of the case. `exit` raises, so the
   case ends there with its code after the `at_exit` functions it
   registered, last first; an exception the case leaves prints as the

@@ -65,6 +65,8 @@ static int read_all(const char *path, char **data, size_t *size)
 	return -1;
 }
 
+#include "tail.h"
+
 /* The verdict of output OUT against reference REF, the reason in WHY. */
 static enum verdict compare(const char *out, size_t n_out, const char *ref, size_t n_ref,
 	char *why, size_t size)
@@ -94,8 +96,12 @@ static enum verdict run_case(int i, const char *name, char *why, size_t size)
 	close(fd);
 	int code = ocaml_case(i);
 	put_back_std();
-	if (code != 0) {
-		snprintf(why, size, code < 0 ? "the run raised past the runner" : "exit %d", code);
+	if (code < 0) {
+		snprintf(why, size, "the run raised past the runner");
+		return V_FAIL;
+	}
+	if (code > 0) {
+		exit_why(code, why, size);
 		return V_FAIL;
 	}
 	if (reference_of(name, ref_path, sizeof ref_path) || read_all(ref_path, &ref, &n_ref)) {

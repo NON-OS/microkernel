@@ -65,7 +65,7 @@ grep -qx 'SUMMARY already complete in this boot' "$WORK/again" || fail "a resume
 
 OCAML_TEST_BATCH=0 "$P" 3 > "$WORK/one" 2>&1 || true
 [ "$(records "$WORK/one")" = "SKIP basic/z_left.ml: a skip of the list, said on the first run
-FAIL basic/d_raise.ml (exit 2)
+FAIL basic/d_raise.ml (exit 2: Fatal error: exception T_basic_d_raise.F(_).Mine(4))
 BATCH stops before 4 basic/e_at_exit.ml: run ocaml-test resume" ] || fail "a start from 3 with a batch of 0: $(paste -sd'|' "$WORK/one")"
 printf 'Fatal error: exception T_basic_d_raise.F(_).Mine(4)\n' | cmp -s - "$WORK/place/ocaml-test/ocaml-test.out" ||
 	fail "an exception is written as: $(cat "$WORK/place/ocaml-test/ocaml-test.out")"
