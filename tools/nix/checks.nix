@@ -5,7 +5,7 @@
 # What stays in its own workflow, because it needs a network or a toolchain no
 # lock can pin yet: Kani (cargo kani setup downloads CBMC), Verus, the
 # Charon/Aeneas extraction, cargo-fuzz runs and the advisory feed of cargo-audit.
-{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic, artifacts }:
+{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic, artifacts, sbom }:
 let
   # The static and drift checks read the tree as a reviewer does, docs and
   # all; every cargo check reads only its own crate (tools/nix/inputs.py).
@@ -378,6 +378,13 @@ let
       "-m unittest discover -s tools/nonos_check_report_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
+    # Every licence in the bill of materials is one deny.toml allows; cargo deny
+    # reads the root lock alone (tools/nonos_sbom/allowed.py).
+    sbom-licences = pkgs.runCommand "sbom-licences" { nativeBuildInputs = [ pins.python ]; } ''
+      mkdir -p py && cp -r ${builtins.path { path = self + "/tools/nonos_sbom"; name = "nonos_sbom"; }} py/nonos_sbom
+      PYTHONPATH=py python3 -m nonos_sbom.allowed ${sbom} ${builtins.path { path = self + "/deny.toml"; name = "deny.toml"; }}
+      touch $out
+    '';
     # Each tree under userland/upstream-src against the .crate its record pins:
     # every file not recorded as a NONOS change is the crate's own.
     upstream-src = let
