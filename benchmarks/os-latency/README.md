@@ -58,12 +58,17 @@ The `switch` row of the terminal `bench` builtin
 
 ## Comparison kernels
 
-Proposed, to run once the owner allows the commands on the runner: Linux
-6.12 LTS, the latest point release on the day of the run, recorded; seL4
-13.0.0 with sel4bench of the same release, booted as a KVM guest on the same
-host and pinning. Each seL4 figure is taken as the sel4bench app reports it:
-`hardware` for the null call (O-K3), `ipc` for the call and reply round trip
-(O-K4), `scheduler` for the switch (O-K5).
+Pinned on 2026-12-21; each is fetched offline-first and checked before a run:
+
+| Kernel | Release | Pin |
+|---|---|---|
+| Linux | 6.12.123 | `linux-6.12.123.tar.xz` sha256 `392e4f76ff9c70efabf4dc6d35ed340934b8b8c58e1c02fe8e19c53d842d37d5` (cdn.kernel.org `sha256sums.asc`, 2026-12-21) |
+| seL4 with sel4bench | 13.0.0 | `seL4/sel4bench-manifest` commit `f62d3758981a0ce77887b5821458472de4f20984`; its `default.xml` pins every project by commit, the kernel at `2249143c73b04c3a0d6d9ecf4055e0c6245772ab` |
+
+Both boot as KVM guests on the same host with the same pinning. Each seL4
+figure is taken as the sel4bench app reports it: `hardware` for the null
+call (O-K3), `ipc` for the call and reply round trip (O-K4), `scheduler` for
+the switch (O-K5).
 
 ## Method
 
@@ -88,8 +93,8 @@ host and pinning. Each seL4 figure is taken as the sel4bench app reports it:
 - A NONOS run prints only its percentiles, so the O-K3 median and p99 of
   NONOS are the medians of 489 per-run figures, not the percentiles of one
   pool of 10^6 samples. The table says so beside the figures.
-- The comparison kernels are a proposal: neither seL4 nor Linux 6.12 runs on
-  the runner before the owner allows it.
+- The seL4 figures come from sel4bench, not from this harness, so they share
+  the hardware and pinning but not the timing code.
 - Under KVM, exits and host interrupts land in the tail; the bare host Linux
   run shows how much.
 
