@@ -20,6 +20,7 @@
 mod drop;
 mod hit;
 mod items;
+mod keys;
 mod metrics;
 mod paint;
 mod tables;
@@ -27,5 +28,6 @@ mod tables;
 pub(in crate::editor) use drop::{dropdown_lit, paint_dropdown};
 pub(in crate::editor) use hit::{menubar_hit, MenuHit};
 pub(in crate::editor) use items::{rows, MenuCmd};
+pub(in crate::editor) use keys::{menu_key, Keyed};
 pub(in crate::editor) use metrics::TitleSpan;
 pub(in crate::editor) use paint::paint_menubar;

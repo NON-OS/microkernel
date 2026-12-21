@@ -93,7 +93,7 @@ impl Editor {
             paint_ribbon_drop(fb, &self.rb_layout, pill, &rb, bounds, ptr);
         }
         if let Some(open) = self.mb_open {
-            paint_dropdown(fb, &self.mb_layout, open, bounds, ptr);
+            paint_dropdown(fb, &self.mb_layout, (open, self.kb_row), bounds, ptr);
         }
         if let Some(panel) = self.panel {
             self.paint_panel(fb, panel);

@@ -18,21 +18,24 @@
 //! above the pane and the status bar.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::widgets::{Pointer, Rect};
+use nonos_toolkit::widgets::{Menu, Pointer, Rect};
 
 use super::items::items;
 use super::metrics::{panel_at, TitleSpan};
-use crate::editor::menu_view::{draw, lit};
+use crate::editor::menu_view::lit;
 
+/// The open title's drop-down, with the row the keys hold lit, or else the
+/// row under the pointer.
 pub(in crate::editor) fn paint_dropdown(
     fb: &mut PaintBuffer,
     spans: &[TitleSpan],
-    open: usize,
+    (open, held): (usize, Option<usize>),
     bounds: Rect,
     pointer: &Pointer,
 ) {
     let rows = items(open);
-    draw(fb, &rows, panel_at(spans, open, &rows, bounds), pointer);
+    let at = panel_at(spans, open, &rows, bounds);
+    Menu::new(&rows).hovered(held.or(lit(&rows, at, pointer))).draw(fb, at);
 }
 
 /// The row of the open title's drop-down the pointer lights.

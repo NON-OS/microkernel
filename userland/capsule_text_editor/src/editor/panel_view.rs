@@ -22,7 +22,7 @@ use nonos_toolkit::design::size::{CARD_RADIUS, SPACE};
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::paint::PaintBuffer;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::{draw, text, Card, Controls, Rect, Row};
+use nonos_toolkit::widgets::{draw, text, Card, Controls, Rect, Row, State};
 
 /// One frame's panel: its head, a label and value per row, and whether a
 /// press on a row picks it.
@@ -61,15 +61,24 @@ impl PanelView<'_> {
     }
 
     /// Lays the rows out in `c` when the panel picks, then paints the shadow,
-    /// the card and each row in the state `c` gives it.
-    pub fn paint(&self, fb: &mut PaintBuffer, at: Rect, c: &mut Controls<usize>) {
+    /// the card and each row in the state `c` gives it, the one the keys hold
+    /// lit as if the pointer were on it.
+    pub fn paint(
+        &self,
+        fb: &mut PaintBuffer,
+        at: Rect,
+        c: &mut Controls<usize>,
+        held: Option<usize>,
+    ) {
         c.set(self.rows_at(at).filter(|_| self.picks).map(|(i, r)| (r, i)));
         let (radius, drop) = (scale().px(CARD_RADIUS), scale().hair() * 2);
         draw::round(fb, Rect { y: at.y + drop, ..at }, radius, roles().shadow);
         self.card().draw(fb, at);
         for (i, r) in self.rows_at(at) {
             let (label, value) = self.rows[i];
-            Row::new(label).value(value).state(c.state(i)).draw(fb, r);
+            let s = c.state(i);
+            let state = State { hovered: s.hovered || held == Some(i), ..s };
+            Row::new(label).value(value).state(state).draw(fb, r);
         }
     }
 }
