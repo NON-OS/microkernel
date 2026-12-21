@@ -42,6 +42,18 @@ fn a_command_goes_out_as_the_header_and_two_buffers_and_rings_the_doorbell() {
 }
 
 #[test]
+fn a_command_header_lays_out_cmd_group_sequence_length_and_version() {
+    let (ctrl, rbs) = regions();
+    let model = Model::new(ctrl.clone(), rbs.clone());
+    let mut q = CmdQueue::new();
+    assert!(q.init(ctrl.as_ref()));
+    q.send(&model, ctrl.as_ref(), 0x0C, 0x02, 3, &[9; 4]).unwrap();
+    let mut h = [0u8; 8];
+    ctrl.read(CMD_BUFFER, &mut h);
+    assert_eq!(h, [0x02, 0x0C, 0, 0, 4, 0, 0, 3]);
+}
+
+#[test]
 fn the_command_ring_slot_wraps_at_128_and_the_write_pointer_at_16_bits() {
     let (ctrl, rbs) = regions();
     let model = Model::new(ctrl.clone(), rbs.clone());

@@ -55,6 +55,8 @@ mod prph_scratch_tests;
 #[cfg(test)]
 mod restart_policy_tests;
 #[cfg(test)]
+mod rx_clear_tests;
+#[cfg(test)]
 mod station_cmd_tests;
 #[cfg(test)]
 mod tx_path_tests;
