@@ -41,6 +41,8 @@ fn every_amp_on_the_path_is_left_muted_at_its_zero_db_step_until_a_stream_plays(
     assert!(!sent.contains(&amp(0x02, AMP_OUT_UNMUTE | 0x7f)), "a gain past the amp's steps");
     assert_eq!(zero_db(0x0005_7057), 0x57);
     assert_eq!(zero_db(0x0000_0060), 0, "an offset past the step count is held to it");
+    // NumSteps is bits 14:8; bit 15 is reserved and widens nothing.
+    assert_eq!(zero_db(0x0000_907f), 0x10, "held to 16 steps, not 144");
 }
 
 #[test]
