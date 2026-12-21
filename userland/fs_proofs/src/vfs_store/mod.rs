@@ -24,6 +24,12 @@ mod budget;
 mod budget_size;
 #[cfg(test)]
 mod budget_start_tests;
+#[path = "../../../capsule_vfs/src/store/fdtable/children.rs"]
+mod children;
+#[cfg(test)]
+mod children_pkg_tests;
+#[cfg(test)]
+pub(crate) mod children_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/chmod.rs"]
 mod chmod;
 #[path = "../../../capsule_vfs/src/store/fdtable/close.rs"]

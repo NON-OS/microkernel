@@ -498,12 +498,6 @@ fn listings_and_the_journal_leave_the_trees_out() {
     assert!(root.iter().any(|n| n == "/docs/a.txt"));
     // A listing inside the tree, which only its owner reaches, shows it.
     assert!(names(&s.list("/nonos/lock", 4096, CALLER)).contains(&"/nonos/lock/record".into()));
-    // The pass of the handler over a listing (list.rs) drops them as well.
-    let body: Vec<u8> = ["/data/wallet.vault", "/data/notes.txt", "/data/shell/git-cred/0"]
-        .iter()
-        .flat_map(|n| pair(n))
-        .collect();
-    assert_eq!(super::guard::strip_listing(&body), pair("/data/notes.txt"));
     // The recent-files cap counts only what it shows.
     s.journal_touch("/docs/a.txt");
     s.journal_touch("/data/wallet.words");

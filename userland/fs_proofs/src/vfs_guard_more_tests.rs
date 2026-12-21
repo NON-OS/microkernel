@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The guard on requests that name two paths or act on a subtree, and on
-//! listings (capsule_vfs/src/server/fs_gate/guard.rs).
+//! The guard on requests that name two paths or act on a subtree
+//! (capsule_vfs/src/server/fs_gate/guard.rs).
 
-use super::guard::{strip_listing, touches};
+use super::guard::touches;
 use super::guard_tests::{asks, pair};
 use crate::protocol::{OP_COPY, OP_LIST, OP_RENAME, OP_RMDIR};
 
@@ -41,15 +41,4 @@ fn a_subtree_op_on_the_root_is_held_off_the_trees() {
     assert!(!asks(OP_COPY, &[root.as_slice(), &[1]].concat(), false).0);
     assert!(!asks(OP_RMDIR, &pair("/"), false).0);
     assert!(asks(OP_LIST, &pair("/"), false).0, "a listing is filtered instead");
-}
-
-#[test]
-fn a_listing_leaves_the_trees_out() {
-    let body: Vec<u8> = ["/linux-home/", "/notes.txt", "/linux-private/9/x", "/linux-homes"]
-        .iter()
-        .flat_map(|n| pair(n))
-        .collect();
-    let want: Vec<u8> = ["/notes.txt", "/linux-homes"].iter().flat_map(|n| pair(n)).collect();
-    assert_eq!(strip_listing(&body), want);
-    assert_eq!(strip_listing(&body[..3]), Vec::<u8>::new(), "a torn tail is dropped");
 }

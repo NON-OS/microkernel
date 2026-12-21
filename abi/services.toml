@@ -52,18 +52,15 @@ STAT = 5           # pid u32, path                       -> size u64, flags u32 
                    # A reader that knows fewer fields stops where it knows; a
                    # reply cut by a short rx buffer is cut the same way. Access
                    # is kept relatime; birth is set once, by nothing after.
-LIST = 6           # pid u32, path                       -> repeated (len u8, name; a trailing '/' marks a directory)
-                   # The names are whole stored paths, not entries: every path
-                   # that begins with the prefix, at every depth, the directory
-                   # itself and siblings that only share the prefix included.
-                   # A runtime keeps those under "<dir>/" ("/" for the root),
-                   # cuts each to its first component, and takes each once; it
-                   # is a directory if marked or if anything is beneath it.
-                   # Names over 255 bytes, whatever passes MAX_LIST_BYTES
-                   # (65536), and paths the caller may not see (another
-                   # the private scratch of the process, a guarded tree) are left out
-                   # with no error, so a large directory reads short: there is
-                   # no continuation.
+LIST = 6           # pid u32, path, [flags u8 (vfs.list_flags), [len u8, after]] -> repeated (len u8, name; '/' after a directory)
+                   # The path is a directory; one through ".." is refused, EACCES to a
+                   # rooted caller. Without flags: every stored path below it, at
+                   # every depth, which a runtime cuts to the first component under
+                   # "<dir>/", once each. CHILDREN: the children alone, "<dir>/<name>",
+                   # in byte order, after `after` (one component); the reply stops
+                   # before the first that does not fit, so a runtime asks again after
+                   # the last. Names over 255 bytes, what passes MAX_LIST_BYTES (65536)
+                   # and paths the caller may not see (another process scratch, a guarded tree) are left out.
 HEALTHCHECK = 7
 MKDIR = 8          # pid u32, path, [flags u8 (vfs.mkdir_flags)]
                    # ENOENT when the parent is missing, ENOTDIR when it is a
@@ -113,6 +110,9 @@ WRITE = 0x10
 
 [vfs.mkdir_flags]
 PARENTS = 0x1
+
+[vfs.list_flags]
+CHILDREN = 0x1
 
 [vfs.seek]
 SET = 0

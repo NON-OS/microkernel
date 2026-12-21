@@ -20,7 +20,7 @@ use super::dirstat::in_subtree;
 use super::types::{Store, StoreError};
 
 /// Where the Linux personality keeps the private directories of each family.
-const PRIVATE: &str = "/linux-private";
+pub(super) const PRIVATE: &str = "/linux-private";
 
 impl Store {
     pub fn stat(&self, path: &str) -> Result<(u64, bool, u64, u16), StoreError> {

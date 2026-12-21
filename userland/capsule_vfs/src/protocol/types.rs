@@ -83,6 +83,9 @@ pub const O_WRITE: u32 = 1 << 4;
 /// In the optional flags byte of an OP_MKDIR payload: make every missing directory
 /// above the path too (mkdir -p). Without it the parent must be there.
 pub const MKDIR_PARENTS: u8 = 1 << 0;
+/// In the optional flags byte of an `OP_LIST` payload: the children of the
+/// directory alone, one entry each, from after an optional name.
+pub const LIST_CHILDREN: u8 = 1 << 0;
 
 pub const MAX_PATH_BYTES: u32 = 256;
 
