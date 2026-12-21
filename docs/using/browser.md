@@ -42,6 +42,14 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | Key | Where | What it does |
 |---|---|---|
 | `Ctrl+L`, `Alt+D`, `F6` | anywhere | puts the caret in the address bar |
+| `Alt+Left`, `Alt+Right` | anywhere | Back and Forward |
+| `F5`, `Ctrl+R` | anywhere | Reload, or Stop while a page loads |
+| `Alt+Home` | anywhere | Home |
+| `Ctrl+D` | anywhere | stars the page, or takes the star off |
+| `F9` | anywhere | Reader |
+| `Ctrl+B` | anywhere | shows, narrows or hides the sidebar, as its button does |
+| `Ctrl+Shift+A` | anywhere | the Tabs page |
+| `Ctrl+,` | anywhere | the Settings panel of the Browser, as the network name in the address bar does |
 | `Enter` | address bar | opens the address or searches |
 | `Esc` | address bar | puts back the address of the page on screen and hands the keyboard to the page |
 | `Ctrl+A`, `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | address bar | select all, copy, cut and paste, through the desktop clipboard |
@@ -51,7 +59,7 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | `Enter`, `Space` | page | clicks the link, button, check box or list `Tab` reached, as a press on it would; `Space` scrolls past a link |
 | `Esc` | page | leaves what `Tab` reached or a form field, or stops a page that is loading |
 
-While the page has the keyboard, its scripts hear each key first, and a script that cancels a key keeps it. The wheel scrolls the page. There are no keys for Back, Forward, Reload, zoom or find in page: in the address bar, `Ctrl` with any letter but `A`, `C`, `X`, `V` and `L` does nothing.
+While the page has the keyboard, its scripts hear each key first, and a script that cancels a key keeps it. The wheel scrolls the page. The toolbar keys work wherever the keyboard is, and the page does not hear them. There are no keys for zoom or find in page: in the address bar, `Ctrl` with any letter but `A`, `C`, `X`, `V`, `L` and the toolbar's does nothing.
 
 ## Links, forms and windows
 

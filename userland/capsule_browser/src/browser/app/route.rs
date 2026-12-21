@@ -18,12 +18,12 @@ use nonos_app_skeleton::{EventOutcome, InputEvent};
 
 use super::browser::Browser;
 use super::cards;
-use crate::browser::event::{on_event, on_pages, tab_key};
+use crate::browser::event::{on_event, on_pages, tab_key, toolbar_key};
 use crate::browser::tab_groups::inherit;
 
 impl Browser {
-    /* One input event to whatever takes it: the tab keys, a page the
-     * window draws itself, then the tab in view. The pointer on the window
+    /* One input event to whatever takes it: the tab keys, the toolbar's
+     * keys, a page the window draws itself, then the tab in view. The pointer on the window
      * has left the tab strip, which its next paint shows. */
     pub(super) fn route(&mut self, event: InputEvent) -> EventOutcome {
         if event.is_pointer() {
@@ -32,6 +32,9 @@ impl Browser {
         self.shell.cards = cards::cards(&self.tabs);
         if let Some(out) = tab_key(&mut self.tabs, &event, inherit(&self.shell)) {
             return self.shown_tab(out);
+        }
+        if let Some(out) = toolbar_key(self.tabs.active_mut(), &mut self.shell, &event) {
+            return out;
         }
         if let Some(out) = on_pages(&mut self.tabs, &mut self.shell, &event) {
             return out;

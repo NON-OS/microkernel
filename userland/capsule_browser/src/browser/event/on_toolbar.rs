@@ -61,32 +61,40 @@ pub fn on_toolbar(state: &mut State, shell: &mut Shell, event: InputEvent) -> Ev
         (Focus::Page, _, _) => state.focus_page(field),
     }
     match btn {
-        Some(Part::Home) => {
+        Some(part) => toolbar_act(state, shell, part),
+        None => EventOutcome::Idle,
+    }
+}
+
+/* What toolbar button `part` does, pressed or keyed (toolbar_keys). */
+pub(crate) fn toolbar_act(state: &mut State, shell: &mut Shell, part: Part) -> EventOutcome {
+    match part {
+        Part::Home => {
             shell.show(Page::Web);
             navigate::go_home(state)
         }
-        Some(Part::Reload) if state.loading() => {
+        Part::Reload if state.loading() => {
             super::stop::stop(state);
             EventOutcome::Repaint
         }
-        Some(Part::Reload) => navigate::reload(state),
-        Some(Part::Back) if shell.page != Page::Web && state.view == View::Page => {
+        Part::Reload => navigate::reload(state),
+        Part::Back if shell.page != Page::Web && state.view == View::Page => {
             super::window_buttons::leave_start(state, shell)
         }
-        Some(Part::Back) => nav_history::nav_history(state, -1),
-        Some(Part::Fwd) => nav_history::nav_history(state, 1),
-        Some(Part::Star) => super::window_buttons::toggle_star(state, shell),
-        Some(Part::Reader) => super::reader_toggle::toggle(state, shell),
-        Some(Part::Tabs) => {
+        Part::Back => nav_history::nav_history(state, -1),
+        Part::Fwd => nav_history::nav_history(state, 1),
+        Part::Star => super::window_buttons::toggle_star(state, shell),
+        Part::Reader => super::reader_toggle::toggle(state, shell),
+        Part::Tabs => {
             tab_groups::show(shell, None);
             EventOutcome::Repaint
         }
-        Some(Part::Sidebar) => super::window_buttons::cycle_sidebar(state, shell),
-        Some(Part::Route) => {
+        Part::Sidebar => super::window_buttons::cycle_sidebar(state, shell),
+        Part::Route => {
             crate::browser::settings::open(state, shell);
             state.mark(Change::Full);
             EventOutcome::Repaint
         }
-        Some(Part::Pill) | None => EventOutcome::Idle,
+        Part::Pill => EventOutcome::Idle,
     }
 }

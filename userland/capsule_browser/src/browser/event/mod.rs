@@ -73,6 +73,7 @@ mod tab_click;
 mod tab_focus;
 mod timer_gate;
 mod toggle_field;
+mod toolbar_keys;
 mod toolbar_pointer;
 mod window_buttons;
 
@@ -86,3 +87,4 @@ pub use relayout::relayout;
 pub use script_nav::take_script_nav;
 pub use script_stop::script_stop;
 pub use select_open::placed as select_placed;
+pub use toolbar_keys::toolbar_key;
