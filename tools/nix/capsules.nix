@@ -5,7 +5,7 @@
 # --release for x86_64-nonos-user with -Zbuild-std, from the capsule
 # directory and its own lock. The prebuilt capsules (the crates.io tools and
 # the Linux userland) take their binary from the rule that makes it.
-{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "", goStdBatch ? 1 }:
+{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "", goStdBatch ? 1, libcxxTestPart ? "std/containers" }:
 let
   catalogue = lib.importJSON ./capsules.json;
   userTarget = "x86_64-nonos-user";
@@ -510,8 +510,14 @@ let
     sha256 = "4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142";
   };
 
-  # The libc++ std/containers tests as one program (userland/capsule_libcxx_test):
-  # the C library, libc++ on it, then build-libcxx-test.sh with ONLY.
+  # One std/ part of the libc++ tests as one program (userland/capsule_libcxx_test):
+  # the C library, libc++ on it, then build-libcxx-test.sh with ONLY. All of std/
+  # makes about 250 MB of programs, std/containers alone 77 MB, so an image
+  # carries one part: [store] libcxx_test in nonos.toml, std/containers unless
+  # set. Only a plain directory name is taken, as it lands in the build script.
+  libcxxPart =
+    if builtins.match "std/[A-Za-z0-9._]+" libcxxTestPart != null then libcxxTestPart
+    else throw "nonos.toml: [store] libcxx_test = \"${libcxxTestPart}\" is not one std/ directory of the libc++ tests";
   # binutils gives the nm and objcopy that prepare-case-object.sh isolates
   # each case with; stdenvNoCC has neither.
   libcxxTest = pkgs.stdenvNoCC.mkDerivation {
@@ -526,7 +532,7 @@ let
       export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
       mkdir -p $TMPDIR/dl && ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
       LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
-      TEST_CXX=$TMPDIR/cxx/nonos-c++ TEST_CC=$TMPDIR/musl/nonos-cc ONLY=std/containers \
+      TEST_CXX=$TMPDIR/cxx/nonos-c++ TEST_CC=$TMPDIR/musl/nonos-cc ONLY=${libcxxPart} \
         bash userland/nonos_libcxx/test/build-libcxx-test.sh $TMPDIR/cxx/src/libcxx $TMPDIR/lt
     '';
     installPhase = "install -D -m 0755 $TMPDIR/lt/libcxx-test $out/bin/libcxx-test";
