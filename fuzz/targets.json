@@ -725,6 +725,10 @@
       "target": "futex_queue"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "wait_rules"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },

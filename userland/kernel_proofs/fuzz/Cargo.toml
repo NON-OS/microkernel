@@ -140,3 +140,10 @@ path = "fuzz_targets/futex_queue.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "wait_rules"
+path = "fuzz_targets/wait_rules.rs"
+test = false
+doc = false
+bench = false
