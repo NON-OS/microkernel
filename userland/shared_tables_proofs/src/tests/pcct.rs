@@ -53,3 +53,18 @@ fn no_more_subspaces_are_read_than_there_are_identifiers() {
     let subs: Vec<_> = (0..300).map(|_| subspace(9, 2)).collect();
     assert_eq!(pcct(&table(0, &subs)).unwrap().subspaces.len(), 256);
 }
+
+#[test]
+fn each_subspace_window_comes_from_the_offsets_of_its_type() {
+    let mut subs = alloc::vec![subspace(0, 62), subspace(3, 164), subspace(5, 96)];
+    for s in &mut subs {
+        (2..s.len()).for_each(|i| s[i] = i as u8);
+    }
+    let p = pcct(&table(0, &subs)).unwrap();
+    let windows: Vec<_> = p.subspaces.iter().flatten().map(|s| (s.base, s.length)).collect();
+    let le = |b: core::ops::Range<u8>| b.rev().fold(0u64, |v, x| v << 8 | u64::from(x));
+    assert_eq!(
+        windows,
+        [(le(8..16), le(16..24)), (le(8..16), le(16..20)), (le(4..12), le(12..20))]
+    );
+}
