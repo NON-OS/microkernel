@@ -12,8 +12,8 @@
 # machine with no loader and only relative relocations, whose every trap
 # into the kernel is in a function of the NONOS C library; bin/cpython is
 # that program stripped with its pin table added (adr/0008) and nothing else; the libraries its modules link
-# (deps/lib) hold no trap of their own; and a C file that traps by itself
-# is refused. Running the interpreter needs a booted image.
+# (deps/lib) hold no trap of their own; time.tzset is built in; and a C
+# file that traps by itself is refused. Running the interpreter needs a booted image.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -43,6 +43,9 @@ for lib in libz libsqlite3 libffi liblzma libbz2 libzstd libssl libcrypto; do
 	LIBS+=("$OUT/deps/lib/$lib.a")
 done
 bash "$CHECK" objects "$ARCH" "${LIBS[@]}" > "$WORK/libs.log" || fail "a library traps by itself"
+
+# An answer of config.site that a cross build would otherwise get wrong.
+grep -qx '#define HAVE_WORKING_TZSET 1' "$OUT/build/pyconfig.h" || fail "time.tzset is left out (config.site)"
 
 bash "$CHECK" refuses "$ARCH" "$MUSL" > "$WORK/refuses.log" || fail "a trapping file was not refused"
 echo "nonos_cpython test $ARCH: $(sed 's/^[^:]*: [^:]*: //' "$WORK/python.log");" \
