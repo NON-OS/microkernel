@@ -5,6 +5,7 @@ sig_taken.h, the refusals and waits of sys.c and the exit of a thread, as
 the exact text each changed."""
 
 from reverts_pipe_sig import PIPE_SIG
+from reverts_rt import RT_REVERTS, RT_TSAN
 
 SYS = "src/nonos/sys.c"
 SIG = "src/nonos/sig.c"
@@ -41,7 +42,7 @@ THREAD_SIG = {
         (SYS, "(void)__nonos_cancel_async((uint32_t)tid);\n", "(void)0;\n"),
     ]),
     "thread-send": (*case("signal_in_target"), [
-        (TABLE, "\tif (i >= 0) __atomic_fetch_or(&threads[i].incoming, 1ULL << (sig - 1), __ATOMIC_RELEASE);\n", ""),
+        (TABLE, "\tif (!r) __atomic_fetch_or(&threads[i].incoming, 1ULL << (sig - 1), __ATOMIC_RELEASE);\n", ""),
     ]),
     "thread-take": (*case("signal_in_target"), [
         (TAKEN, "\t\tpending |= __nonos_thread_take(slot);\n", ""),
@@ -61,7 +62,7 @@ THREAD_SIG = {
     ]),
     "thread-handler-depth": (*case("signal_handler_waits"), [(SIG, "\tdepth = 0;\n", "")]),
     "thread-refuse-kill": (*case("signal_refusals"), [
-        (SYS, "\tif (sig >= 32 || sig == SIGKILL) return -ENOSYS;\n", ""),
+        (SYS, "\tif ((sig >= 32 && sig < RT_FIRST) || sig == SIGKILL) return -ENOSYS;\n", ""),
     ]),
     "thread-refuse-stop": (*case("signal_refusals"), [(SYS, "\tif (sig == SIGSTOP) return -EPERM;\n", "")]),
     "thread-probe-gone": (*case("signal_refusals"), [
@@ -106,6 +107,7 @@ THREAD_SIG = {
         (UNMAP, "\tcall __nonos_thread_ended\n", ""),
     ]),
 }
+THREAD_SIG |= RT_REVERTS
 
 # The races ThreadSanitizer reports once a fix is out: a send the target
 # takes outside the lock.
@@ -116,3 +118,4 @@ THREAD_SIG_TSAN = {
     ]),
 }
 THREAD_SIG |= PIPE_SIG
+THREAD_SIG_TSAN |= RT_TSAN

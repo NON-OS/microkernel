@@ -3,19 +3,17 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The threads of this process by exact id, and the signals sent to each and
- * not yet taken (adr/0007-thread-signals.md). __clone reserves an entry before
- * the thread runs and names it with the id the kernel gives; the thread frees
- * it as it ends. Entry 0 is the main thread. The lock always locks, unlike
- * the LOCK of musl once one thread is left (map_lock.c).
+ * The threads of this process by exact id, and the signals sent to each and not
+ * yet taken (adr/0007-thread-signals.md). __clone reserves an entry before the
+ * thread runs and names it with the id the kernel gives; the thread frees it as
+ * it ends. Entry 0 is the main thread. The lock always locks (map_lock.c).
  */
 #include <errno.h>
-#include <signal.h>
 #include <stdint.h>
 #include "atomic.h"
 #include "nonos.h"
+#include "threads.h"
 
-#define THREADS_MAX 4096
 enum { FREE, RESERVED, LIVE };
 
 static struct {
@@ -58,6 +56,7 @@ hidden int __nonos_thread_reserve(unsigned *gen)
 			threads[i].state = RESERVED;
 			*gen = ++threads[i].gen;
 			__atomic_store_n(&threads[i].incoming, 0, __ATOMIC_RELAXED);
+			__nonos_rt_clear(i);
 			found = i;
 		}
 	give_lock();
@@ -103,9 +102,10 @@ hidden long __nonos_thread_send(uint32_t tid, int sig)
 {
 	take_lock();
 	int i = live(tid);
-	if (i >= 0) __atomic_fetch_or(&threads[i].incoming, 1ULL << (sig - 1), __ATOMIC_RELEASE);
+	long r = i < 0 ? -ESRCH : sig >= RT_FIRST ? __nonos_rt_queue(i, sig) : 0;
+	if (!r) __atomic_fetch_or(&threads[i].incoming, 1ULL << (sig - 1), __ATOMIC_RELEASE);
 	give_lock();
-	return i >= 0 ? 0 : -ESRCH;
+	return r;
 }
 
 /* Only the thread of entry i takes, while alive, so the entry stays its own. */

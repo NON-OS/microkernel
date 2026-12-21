@@ -22,6 +22,7 @@
 #include "lock.h"
 #include "nonos.h"
 #include "sig_sme.h"
+#include "threads.h"
 
 struct k_sigaction { void *handler; unsigned long flags; void *restorer; unsigned mask[2]; };
 typedef void (*plain_fn)(int);
@@ -102,14 +103,17 @@ static void deliver(int sig)
 	mask = saved;
 }
 
-/* Each pending signal the mask lets through, lowest first, as Linux does. */
+#include "sig_queue.h"
+
+/* Each pending signal the mask lets through, lowest first, as Linux does:
+ * the standard ones, then the real-time ones by number. */
 static void deliver_pending(void)
 {
 	uint64_t due;
 	while ((due = pending & ~mask)) {
 		int sig = __builtin_ctzll(due) + 1;
 		pending &= ~BIT(sig);
-		deliver(sig);
+		if (sig < RT_FIRST || rt_take(sig)) deliver(sig);
 	}
 }
 

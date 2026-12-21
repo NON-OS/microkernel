@@ -35,6 +35,7 @@ hidden long __nonos_raise_self(int sig)
 {
 	if (sig < 1 || sig >= _NSIG) return -EINVAL;
 	if (sig == SIGKILL) __nonos_exit_group(128 + SIGKILL);
+	if (sig >= RT_FIRST && rt_raise(sig)) return -EAGAIN;
 	pending |= BIT(sig);
 	deliver_pending();
 	return 0;

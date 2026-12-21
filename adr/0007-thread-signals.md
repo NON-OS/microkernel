@@ -10,16 +10,16 @@ named below and stays as it is today.
 
 `pthread_kill`, `tgkill` and `tkill` to another thread of the process answered
 ENOSYS. The library delivered only what a thread raises at itself, with the
-action, mask and alternate stack it keeps ([`sig.c:68`](../userland/nonos_musl/overlay/src/nonos/sig.c#L68 "deliver")).
+action, mask and alternate stack it keeps ([`sig.c:69`](../userland/nonos_musl/overlay/src/nonos/sig.c#L69 "deliver")).
 libc-test `regression/raise-race` sends to a second thread in a loop and times
 out on NONOS. The mask and pending set are thread locals
-([`sig.c:32`](../userland/nonos_musl/overlay/src/nonos/sig.c#L32 "mask, pending")).
+([`sig.c:33`](../userland/nonos_musl/overlay/src/nonos/sig.c#L33 "mask, pending")).
 
 ## Decision
 
 **One word per thread, by exact id.** The thread table moves out of `sys.c`
 and gains `incoming`, the signals sent to that thread and not yet taken
-([`threads.c:25`](../userland/nonos_musl/overlay/src/nonos/threads.c#L25 "incoming")).
+([`threads.c:23`](../userland/nonos_musl/overlay/src/nonos/threads.c#L23 "incoming")).
 Its lock is one that always locks, as the map lock does, since the LOCK of musl stops
 locking once the last but one thread leaves
 ([`map_lock.c:4`](../userland/nonos_musl/overlay/src/nonos/map_lock.c#L4 "need_locks")).
@@ -92,7 +92,7 @@ socket calls, `waitpid`, a vfs or service IPC call
 ([`svc.c:21`](../userland/nonos_musl/overlay/src/nonos/svc.c#L21 "MK_IPC_CALL"))
 and a console read. Their signal is taken when they return. A pipe or Unix socketpair read or write, `poll` and `select` have since been served: their wait looks each slice and ends with EINTR (`sig_wait.c`), a pipe read or write going on when the handler has SA_RESTART, as on Linux. `rt_sigtimedwait`,
 `rt_sigsuspend` and the masks of `ppoll`, `pselect6` and `epoll_pwait` stay as
-now. Real-time signals other than SIGCANCEL stay ENOSYS, SIGSYNCCALL with them,
+now. Real-time signals queue ([amendment](0007-thread-signals-realtime.md)); SIGSYNCCALL stays ENOSYS,
 so `membarrier` with `PRIVATE_EXPEDITED` is not served. The SDK system call
 table lists each.
 

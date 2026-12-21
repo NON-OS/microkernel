@@ -509,7 +509,7 @@ static long do_kill(int pid, int sig)
  * entry returns, and a futex wait or sleep at that entry ends with EINTR
  * (adr/0007-thread-signals.md). One whose action ends the process goes to
  * the main thread, the one whose exit ends the threads it started. SIGKILL
- * of one thread and the real-time signals have no NONOS meaning; SIGSTOP
+ * of one thread and the signals musl keeps have no NONOS meaning; SIGSTOP
  * stops no thread. */
 hidden long __nonos_cancel_async(uint32_t tid);
 
@@ -524,7 +524,7 @@ static long do_tkill(int tgid, int tid, int sig)
 	if (sig == SIGCANCEL && (uint32_t)tid != self) (void)__nonos_cancel_async((uint32_t)tid);
 	if (sig == 0 || sig == SIGCANCEL) return 0;
 	if ((uint32_t)tid == self) return __nonos_raise_self(sig);
-	if (sig >= 32 || sig == SIGKILL) return -ENOSYS;
+	if ((sig >= 32 && sig < RT_FIRST) || sig == SIGKILL) return -ENOSYS;
 	if (sig == SIGSTOP) return -EPERM;
 	if (__nonos_thread_slot(tid) < 0) return -ESRCH;
 	if (__nonos_signal_fatal(sig)) tid = __nonos_pid;
