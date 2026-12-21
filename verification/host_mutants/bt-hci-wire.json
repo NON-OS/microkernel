@@ -1,0 +1,236 @@
+[
+ {
+  "name": "hci-acl-send-with-no-buffers",
+  "file": "userland/nonos_bt_hci/src/host/acl.rs",
+  "old": "if self.acl_len == 0 {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-acl-empty-pdu-sent",
+  "file": "userland/nonos_bt_hci/src/host/acl.rs",
+  "old": "if pdu.is_empty() {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-acl-one-part-past-the-credit",
+  "file": "userland/nonos_bt_hci/src/host/acl.rs",
+  "old": "parts.len() > usize::from(self.acl_free)",
+  "new": "parts.len() > usize::from(self.acl_free) + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-acl-every-part-first",
+  "file": "userland/nonos_bt_hci/src/host/acl.rs",
+  "old": "boundary = Boundary::Continuing;",
+  "new": "boundary = Boundary::FirstNonFlushable;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-events-queue-past-its-cap",
+  "file": "userland/nonos_bt_hci/src/host/events.rs",
+  "old": "self.queue.len() == QUEUE_MAX",
+  "new": "self.queue.len() == QUEUE_MAX + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-events-drop-not-counted",
+  "file": "userland/nonos_bt_hci/src/host/events.rs",
+  "old": "self.dropped = self.dropped.saturating_add(1);",
+  "new": "self.dropped = self.dropped;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-events-newest-dropped",
+  "file": "userland/nonos_bt_hci/src/host/events.rs",
+  "old": "self.queue.pop_front();\n",
+  "new": "self.queue.pop_back();\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-pending-complete-taken",
+  "file": "userland/nonos_bt_hci/src/host/pending.rs",
+  "old": "Answer::Complete(_) => Err(HciError::Status(op, 0)),",
+  "new": "Answer::Complete(_) => Ok(()),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-lost-reader-reads-on",
+  "file": "userland/nonos_bt_hci/src/uart/h4/reader.rs",
+  "old": "if self.lost {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-unknown-indicator-skipped",
+  "file": "userland/nonos_bt_hci/src/uart/h4/reader.rs",
+  "old": "return self.lose(WireError::Reserved);\n        };",
+  "new": "return Ok(None);\n        };",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-one-past-the-max",
+  "file": "userland/nonos_bt_hci/src/uart/h4/reader.rs",
+  "old": "if total > max {",
+  "new": "if total > max + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-acl-past-its-max",
+  "file": "userland/nonos_bt_hci/src/uart/h4/kind.rs",
+  "old": "ACL => Some((4, 4 + usize::from(acl_max))),",
+  "new": "ACL => Some((4, 4 + 0xffff)),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-event-length-misread",
+  "file": "userland/nonos_bt_hci/src/uart/h4/kind.rs",
+  "old": "EVENT => usize::from(head[1]),",
+  "new": "EVENT => usize::from(head[0]),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h4-iso-flags-in-length",
+  "file": "userland/nonos_bt_hci/src/uart/h4/kind.rs",
+  "old": "& 0x3fff),\n        _ =>",
+  "new": "),\n        _ =>",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-frame-past-the-max",
+  "file": "userland/nonos_bt_hci/src/uart/h5/deslip.rs",
+  "old": "Some(o) if self.buf.len() < FRAME_MAX",
+  "new": "Some(o) if self.buf.len() <= FRAME_MAX",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-frame-ending-in-escape-kept",
+  "file": "userland/nonos_bt_hci/src/uart/h5/deslip.rs",
+  "old": "&& !self.broken && !self.escaped &&",
+  "new": "&& !self.broken &&",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-broken-drop-not-counted",
+  "file": "userland/nonos_bt_hci/src/uart/h5/deslip.rs",
+  "old": "self.dropped = self.dropped.saturating_add(1);",
+  "new": "self.dropped = self.dropped;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-bad-escape-kept",
+  "file": "userland/nonos_bt_hci/src/uart/h5/slip.rs",
+  "old": "        _ => None,\n    }\n}",
+  "new": "        _ => Some(code),\n    }\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-xon-unescaped-without-oof",
+  "file": "userland/nonos_bt_hci/src/uart/h5/slip.rs",
+  "old": "0xde if oof => Some(XON),",
+  "new": "0xde => Some(XON),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-crc-polynomial",
+  "file": "userland/nonos_bt_hci/src/uart/h5/crc.rs",
+  "old": "c >> 1 ^ 0x8408",
+  "new": "c >> 1 ^ 0x1021",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-crc-not-reflected",
+  "file": "userland/nonos_bt_hci/src/uart/h5/crc.rs",
+  "old": "c.reverse_bits()",
+  "new": "c",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-packets-before-active",
+  "file": "userland/nonos_bt_hci/src/uart/h5/engine.rs",
+  "old": "if !self.active() {\n            return;",
+  "new": "if false {\n            return;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-unreliable-data-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/engine.rs",
+  "old": "if h.reliable && self.rel.received(h.seq)",
+  "new": "if self.rel.received(h.seq)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-out-of-order-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/engine.rs",
+  "old": "h.reliable && self.rel.received(h.seq) &&",
+  "new": "h.reliable && { self.rel.received(h.seq); true } &&",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-other-kinds-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/engine.rs",
+  "old": "&& (COMMAND..=EVENT).contains(&h.kind)",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "hci-h5-reliable-control-parsed",
+  "file": "userland/nonos_bt_hci/src/uart/h5/engine.rs",
+  "old": "h.kind == LINK_CONTROL && !h.reliable",
+  "new": "h.kind == LINK_CONTROL",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ }
+]
