@@ -1,0 +1,288 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 21 Dec 2026 16:30:00 +0000
+Subject: [PATCH] syscall: a child writes on route Pipe, and ENOMEM spawns
+ retry
+
+A child StartProcess starts asks route Pipe for its output
+(process::stdio_route): its parent drains that output with MkProcOutput
+already, and on the default route a write to a full output was dropped
+while the child was told it went through. On route Pipe the kernel
+answers that write EAGAIN, and EPIPE once the parent has gone.
+
+A write to standard output answered EAGAIN waits with MkYield and
+writes again, as a write to a full pipe blocks, unless the descriptor
+is non-blocking, which gets EAGAIN. EPIPE ends the write.
+
+The kernel refuses a spawn ENOMEM while the spawns in flight hold more
+bytes than it allows, which they give back once they return. Such a
+spawn is asked again, up to eight times, pausing 1 ms and doubling to
+64 ms between two.
+---
+ src/syscall/exec_nonos.go        |  2 +-
+ src/syscall/exec_tool_nonos.go   |  2 +-
+ src/syscall/export_nonos_test.go | 19 +++++++
+ src/syscall/fs_nonos.go          | 17 ++----
+ src/syscall/stdio_nonos.go       | 64 +++++++++++++++++++++
+ src/syscall/stdio_nonos_test.go  | 97 ++++++++++++++++++++++++++++++++
+ 6 files changed, 186 insertions(+), 15 deletions(-)
+ create mode 100644 src/syscall/stdio_nonos.go
+ create mode 100644 src/syscall/stdio_nonos_test.go
+
+diff --git a/src/syscall/exec_nonos.go b/src/syscall/exec_nonos.go
+index 715bcd7..2b85c88 100644
+--- a/src/syscall/exec_nonos.go
++++ b/src/syscall/exec_nonos.go
+@@ -353,7 +353,7 @@ func spawnSigned(base string, args []byte) (int, error) {
+ 		trailerLen:  uint32(len(files[3])),
+ 		argsLen:     uint32(len(args)),
+ 	}
+-	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
++	r, e := spawnCall(&req, mkProcSpawn, sleepMs)
+ 	runtime.KeepAlive(files)
+ 	runtime.KeepAlive(args)
+ 	if e != 0 {
+diff --git a/src/syscall/exec_tool_nonos.go b/src/syscall/exec_tool_nonos.go
+index 5ad9a9e..f623f62 100644
+--- a/src/syscall/exec_tool_nonos.go
++++ b/src/syscall/exec_tool_nonos.go
+@@ -100,7 +100,7 @@ func spawnProgram(base, dir string, env []string, args []byte) (int, error) {
+ 	req.manifestPtr = uint64(uintptr(unsafe.Pointer(&at[0])))
+ 	req.argsPtr = uint64(uintptr(unsafe.Pointer(&args[0])))
+ 	req.requestedCaps = localCaps()
+-	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
++	r, e := spawnCall(&req, mkProcSpawn, sleepMs)
+ 	runtime.KeepAlive(image)
+ 	runtime.KeepAlive(at)
+ 	runtime.KeepAlive(args)
+diff --git a/src/syscall/export_nonos_test.go b/src/syscall/export_nonos_test.go
+index 2305c1b..a7b245b 100644
+--- a/src/syscall/export_nonos_test.go
++++ b/src/syscall/export_nonos_test.go
+@@ -10,6 +10,25 @@ var SpawnProgram = spawnProgram
+ 
+ var ReadTreeNames = treeNames
+ 
++var WriteStdout = writeStdout
++
++// SpawnWords makes spawnCall of a request with word, answered from errs
++// in turn (the last kept), and gives the word of each call and its end.
++func SpawnWords(word uint32, errs []Errno, pause func(ms int64)) (words []uint32, e Errno) {
++	req := spawnRequest{reserved: word}
++	_, e = spawnCall(&req, func(r *spawnRequest) (uintptr, Errno) {
++		words = append(words, r.reserved)
++		return 0, errs[min(len(words), len(errs))-1]
++	}, pause)
++	return words, e
++}
++
++const (
++	SpawnTries = spawnTries
++	ToolForm   = toolForm
++	MsowMax    = msowMax
++)
++
+ // HoldNamedOnly sets the hold of NamedStartsOnly, until undone.
+ func HoldNamedOnly() (undo func()) {
+ 	NamedStartsOnly()
+diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
+index f64a003..37967fd 100644
+--- a/src/syscall/fs_nonos.go
++++ b/src/syscall/fs_nonos.go
+@@ -738,19 +738,10 @@ func writeOpen(f *openFile, b []byte) (int, error) {
+ 	}
+ 	switch f.kind {
+ 	case kindStdout:
+-		done := 0
+-		for done < len(b) {
+-			chunk := len(b) - done
+-			if chunk > msowMax {
+-				chunk = msowMax
+-			}
+-			n, _, e := Syscall(sysMSOW, uintptr(unsafe.Pointer(&b[done])), uintptr(chunk), 0)
+-			if e != 0 {
+-				return done, e
+-			}
+-			done += int(n)
+-		}
+-		return done, nil
++		return writeStdout(b, f.flags&FDFLAG_NONBLOCK != 0, func(p []byte) (uintptr, Errno) {
++			n, _, e := Syscall(sysMSOW, uintptr(unsafe.Pointer(&p[0])), uintptr(len(p)), 0)
++			return n, e
++		}, func() { Syscall(sysMYLD, 0, 0, 0) })
+ 	case kindPipe:
+ 		return f.pipe.write(b)
+ 	case kindNull:
+diff --git a/src/syscall/stdio_nonos.go b/src/syscall/stdio_nonos.go
+new file mode 100644
+index 0000000..662b831
+--- /dev/null
++++ b/src/syscall/stdio_nonos.go
+@@ -0,0 +1,64 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++import "unsafe"
++
++// A child started here asks route Pipe for its output
++// (process::stdio_route): its parent drains the output with MkProcOutput,
++// and a write to a full one is answered EAGAIN, not dropped as on the
++// default route, and EPIPE once the parent has gone.
++const routeOutPipe = 1
++
++// A spawn refused ENOMEM is asked again: the kernel refuses one while the
++// spawns in flight hold too many bytes, which those spawns give back once
++// they return. spawnTries bounds the asks, spawnPauseMax the pause
++// between two, which doubles from 1 ms.
++const (
++	spawnTries    = 8
++	spawnPauseMax = 64
++)
++
++// spawnCall makes the MkProcSpawn call of req with trap, on route Pipe
++// for the output of the child, until it is not refused ENOMEM, or
++// spawnTries times, pausing with pause between two.
++func spawnCall(req *spawnRequest, trap func(*spawnRequest) (uintptr, Errno), pause func(ms int64)) (uintptr, Errno) {
++	req.reserved |= routeOutPipe
++	wait := int64(1)
++	for try := 1; ; try++ {
++		r, e := trap(req)
++		if e != ENOMEM || try == spawnTries {
++			return r, e
++		}
++		pause(wait)
++		wait = min(wait*2, spawnPauseMax)
++	}
++}
++
++func mkProcSpawn(req *spawnRequest) (uintptr, Errno) {
++	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(req)), 0, 0)
++	return r, e
++}
++
++// writeStdout writes b to standard output in the chunks put takes. A full
++// output that a parent reads (EAGAIN) is waited out with yield, as a
++// write to a full pipe blocks, unless nonblock; any other refusal ends
++// the write with what went before it.
++func writeStdout(b []byte, nonblock bool, put func(p []byte) (uintptr, Errno), yield func()) (int, error) {
++	done := 0
++	for done < len(b) {
++		chunk := min(len(b)-done, msowMax)
++		n, e := put(b[done : done+chunk])
++		if e == EAGAIN && !nonblock {
++			yield()
++			continue
++		}
++		if e != 0 {
++			return done, e
++		}
++		done += int(n)
++	}
++	return done, nil
++}
+diff --git a/src/syscall/stdio_nonos_test.go b/src/syscall/stdio_nonos_test.go
+new file mode 100644
+index 0000000..6032b1b
+--- /dev/null
++++ b/src/syscall/stdio_nonos_test.go
+@@ -0,0 +1,97 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	"slices"
++	. "syscall"
++	"testing"
++)
++
++// answers serves the calls of a test from a list, the last answer kept
++// once the list runs out.
++type answers struct {
++	errs  []Errno
++	calls int
++}
++
++func (a *answers) next() Errno {
++	a.calls++
++	e := a.errs[min(a.calls, len(a.errs))-1]
++	return e
++}
++
++func TestSpawnAsksRoutePipe(t *testing.T) {
++	words, e := SpawnWords(ToolForm, []Errno{0}, func(int64) { t.Error("paused") })
++	if e != 0 || !slices.Equal(words, []uint32{ToolForm | 1}) {
++		t.Fatalf("spawned with words %#x, %v; want the tool form and route Pipe once", words, e)
++	}
++}
++
++func TestSpawnRetryAfterENOMEM(t *testing.T) {
++	var pauses []int64
++	words, e := SpawnWords(0, []Errno{ENOMEM, ENOMEM, ENOMEM, 0}, func(ms int64) { pauses = append(pauses, ms) })
++	if e != 0 || len(words) != 4 {
++		t.Fatalf("got %v after %d calls; want success after 4", e, len(words))
++	}
++	if !slices.Equal(pauses, []int64{1, 2, 4}) {
++		t.Errorf("paused %v, want [1 2 4]", pauses)
++	}
++}
++
++func TestSpawnRetryBounded(t *testing.T) {
++	var pauses []int64
++	words, e := SpawnWords(0, []Errno{ENOMEM}, func(ms int64) { pauses = append(pauses, ms) })
++	if e != ENOMEM || len(words) != SpawnTries {
++		t.Fatalf("got %v after %d calls, want ENOMEM after %d", e, len(words), SpawnTries)
++	}
++	if want := []int64{1, 2, 4, 8, 16, 32, 64}; !slices.Equal(pauses, want) {
++		t.Errorf("paused %v, want %v", pauses, want)
++	}
++}
++
++func TestSpawnRetryOtherRefusal(t *testing.T) {
++	words, e := SpawnWords(0, []Errno{EPERM, 0}, func(int64) { t.Error("paused") })
++	if e != EPERM || len(words) != 1 {
++		t.Fatalf("got %v after %d calls, want EPERM after 1", e, len(words))
++	}
++}
++
++// stdout writes b through WriteStdout over the answers of a, and gives
++// what it wrote, the chunks it put and how often it yielded.
++func stdout(b []byte, nonblock bool, a *answers) (n int, err error, puts []int, yields int) {
++	n, err = WriteStdout(b, nonblock, func(p []byte) (uintptr, Errno) {
++		e := a.next()
++		if e == 0 {
++			puts = append(puts, len(p))
++		}
++		return uintptr(len(p)), e
++	}, func() { yields++ })
++	return n, err, puts, yields
++}
++
++func TestStdoutWriteWaitsOnFull(t *testing.T) {
++	n, err, puts, yields := stdout(make([]byte, 600), false, &answers{errs: []Errno{EAGAIN, EAGAIN, 0}})
++	if n != 600 || err != nil || yields != 2 {
++		t.Fatalf("wrote %d, %v, after %d yields; want 600 after 2", n, err, yields)
++	}
++	if !slices.Equal(puts, []int{MsowMax, MsowMax, 600 - 2*MsowMax}) {
++		t.Errorf("put %v", puts)
++	}
++}
++
++func TestStdoutWriteNonblock(t *testing.T) {
++	n, err, _, yields := stdout(make([]byte, 10), true, &answers{errs: []Errno{EAGAIN, 0}})
++	if n != 0 || err != EAGAIN || yields != 0 {
++		t.Fatalf("wrote %d, %v, after %d yields; want 0, EAGAIN, none", n, err, yields)
++	}
++}
++
++func TestStdoutWriteBrokenPipe(t *testing.T) {
++	n, err, _, _ := stdout(make([]byte, 600), false, &answers{errs: []Errno{0, EPIPE}})
++	if n != MsowMax || err != EPIPE {
++		t.Fatalf("wrote %d, %v; want %d, EPIPE", n, err, MsowMax)
++	}
++}

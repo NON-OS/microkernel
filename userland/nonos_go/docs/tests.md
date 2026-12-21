@@ -50,12 +50,13 @@ counts a file by its length where the service counts what it allocated.
 - A program `go build` wrote cannot be started from Go: the port has no
   local form of `MkProcSpawn`, so `go run` and `go test` build and then
   fail to start.
-- A child is started on the default output route, which drops a write to a
-  full inbox; the port does not ask for the route that makes the writer
-  wait.
-- A spawn refused ENOMEM is not tried again. The kernel refuses one when
-  the spawns in flight would hold more than two calls at their bound, or
-  when its heap is at the floor.
+- A spawn refused ENOMEM eight times in a row fails ENOMEM: the kernel
+  refuses one when the spawns in flight would hold more than two calls at
+  their bound, or when its heap is at the floor, and the port asks again
+  with pauses of 1 to 64 ms (patch 0025).
+- The writes of the runtime itself (a panic, `print`) are not waited out
+  on a full output, as `syscall.Write` waits since patch 0025: answered
+  EAGAIN, they end with what went before.
 
 ## Figures
 
