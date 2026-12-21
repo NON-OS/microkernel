@@ -14,11 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_toolkit::design::scale::scale;
-
 use crate::browser::css::style_facts::facts_of;
 use crate::browser::css::{collect_css, CssCache};
-use crate::browser::layout::boxmodel::{build, doc_to_device, layout};
+use crate::browser::layout::boxmodel::{build, doc_to_device, layout, page_q};
 use crate::browser::state::State;
 
 /* One relayout. QuickJS is on when the page has an engine; whether its
@@ -26,7 +24,7 @@ use crate::browser::state::State;
  * and a result alike as text, so the <noscript> policy gets None and
  * judges a failed page by what it left: no body text outside it. */
 pub(super) fn run(state: &mut State) -> bool {
-    let (viewport, q) = (state.css_viewport(), scale().quarters());
+    let (viewport, q) = (state.css_viewport(), page_q());
     /* A page shown with no display list (a reload of the same document
      * while its sheets load) lays out whatever the fingerprint says. */
     let force = state.box_doc.is_none();
@@ -80,8 +78,9 @@ pub(super) fn run(state: &mut State) -> bool {
     true
 }
 
-/* The relayout key: the page's fingerprint and the display scale it was
- * carried into device px at, so a scale change lays out again. */
+/* The relayout key: the page's fingerprint and the scale it was carried
+ * into device px at, so a display scale or text size change lays out
+ * again. */
 fn laid_key(print: u64, q: u32) -> u64 {
     print ^ (q as u64).rotate_right(8)
 }
