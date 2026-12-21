@@ -56,14 +56,23 @@ controller in turn until one plays:
 The serving loop ([`src/server/runner/run.rs`](../src/server/runner/run.rs)) reads the headphone jack every
 500 ms and switches the speakers with it; while the codec does not answer
 the wait doubles, and after six reads in a row unanswered (half a minute)
-the codec is lost, logged once, and its jack not read again
-(`jack_schedule.rs`). It waits up to 50 ms for the interrupt, then 5 ms for
+the codec is lost. The controller is then reset and the codec programmed
+again, a playing stream started again from the top of its ring
+(`codec_reset.rs`), up to three times with no answer between; after that
+the loss is logged once and the jack is not read again
+(`jack_schedule.rs`, `jack_poll.rs`). It waits up to 50 ms for the interrupt, then 5 ms for
 a request. On each buffer completion it either marks `[HDA] play-complete`
 once (tone mode) or, while a stream started with `OP_STREAM_START` is
 running, copies queued PCM into each period the controller has finished, as
 read from the DMA position buffer on Intel or LPIB elsewhere
 ([`src/controller/position.rs`](../src/controller/position.rs)), and fills a period the queue cannot cover
-with silence ([`src/server/runner/refill.rs`](../src/server/runner/refill.rs)).
+with silence ([`src/server/runner/refill.rs`](../src/server/runner/refill.rs)). A dry spell is one
+underrun: the first is marked `[HDA] underrun`, and every period is
+counted, said as `[HDA] playing: N min, P periods played, U underruns` once
+a minute of stream time and as `[HDA] stream stop: ...` when the stream
+stops ([`src/server/runner/refill_log.rs`](../src/server/runner/refill_log.rs)). The `nonos-driver-hda-soak`
+build keeps one stream playing past its client's stop for 65 minutes, so a
+boot log alone shows an hour of those lines ([`src/server/runner/soak.rs`](../src/server/runner/soak.rs)).
 
 Teardown is the handles' Drop ([`src/handles/`](../src/handles)), and every way out of an
 attempt after BAR0 is mapped goes through it, the silent verdict included,

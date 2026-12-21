@@ -29,8 +29,8 @@ numbered `[HDA] setup-fail` mark, and exits `EXIT_GAVE_UP` (6).
 ## Current implemented surface
 
 - Controller discovery, claim, BAR0 map, bus mastering.
-- INTx when firmware routed a line, else MSI-X, else polling. A line left at
-  0xFF does not hide the controller.
+- MSI-X, else MSI, else INTx when firmware routed a line, else polling. A
+  line left at 0xFF does not hide the controller.
 - Full controller reset and codec discovery at every address.
 - CORB/RIRB verb transport with its own RIRB read pointer; unsolicited
   responses are set aside.

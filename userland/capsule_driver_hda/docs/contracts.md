@@ -17,8 +17,8 @@ The capsule uses only Mk and broker calls:
   once the controller is reset, and `MkPciConfigRead` reads the command word
   and Intel TCSEL, DEVC and CGCTL for the boot log.
 - `MkMmioMap` maps the BAR0 register window.
-- `MkIrqBind` binds the legacy line when firmware routed one, else one MSI-X
-  vector, else the driver runs polled ([`src/setup/irq.rs`](../src/setup/irq.rs),
+- `MkIrqBind` binds one MSI-X vector, else MSI, else the legacy line when
+  firmware routed one, else the driver runs polled ([`src/setup/irq.rs`](../src/setup/irq.rs),
   [`src/setup/irq_plan.rs`](../src/setup/irq_plan.rs)). `MkIrqWait` and `MkIrqAck` serve it.
 - `MkDmaMap` takes four grants: the CORB (1 KiB), the RIRB (2 KiB), the BDL
   (one page) and the 32 KiB PCM ring ([`src/setup/dma.rs`](../src/setup/dma.rs)).
