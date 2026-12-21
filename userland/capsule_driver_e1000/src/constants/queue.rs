@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive and transmit rings: descriptor size and count, ring and
+//! buffer pool bytes, and the checks that the pool fits one DMA grant.
+
 pub const DESC_BYTES: usize = 16;
 
 /*

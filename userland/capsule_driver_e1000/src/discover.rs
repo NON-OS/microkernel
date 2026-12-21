@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding the part: the first PCI Ethernet function among the broker's
+//! device records whose IDs this driver claims and whose BAR0 is large
+//! enough for its registers.
+
 use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::constants::pci::{E1000_DEVICE_IDS, INTEL_VENDOR_ID};

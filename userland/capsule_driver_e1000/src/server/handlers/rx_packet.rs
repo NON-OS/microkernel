@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_RX_PACKET: one received frame handed to the caller, its slot given
+//! back to the part, or E_AGAIN when none has arrived.
+
 use crate::constants::regs::REG_RDT;
 use crate::protocol::{
     encode_response_header, write_status, Request, E_AGAIN, E_IO, RESP_HDR_LEN,

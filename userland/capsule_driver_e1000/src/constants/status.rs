@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bits in the control, status, receive and transmit control registers,
+//! and the descriptor status bits the rings read.
+
 pub const CTRL_LRST: u32 = 1 << 3;
 pub const CTRL_ASDE: u32 = 1 << 5;
 pub const CTRL_SLU: u32 = 1 << 6;
