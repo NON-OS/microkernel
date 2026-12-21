@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NIC protocol's wire: the NNET magic and the request parse.
+
 mod magic_nnet;
 mod parse_request;
 pub use magic_nnet::*;

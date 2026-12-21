@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MLME's state for one join: the request, the keys and entropy it
+//! holds, its status, and wiping it when the join ends.
+
 mod accessors;
 mod entropy;
 mod internal;

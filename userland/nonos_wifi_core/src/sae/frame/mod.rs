@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SAE authentication frames: the commit body, and an access point's
+//! anti-clogging token request.
+
 mod auth_alg_sae;
 mod commit_body;
 mod parse_token_request;

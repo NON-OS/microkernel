@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Management frames the station sends: probe requests, authentication,
+//! and association and reassociation requests with their elements.
+
 mod assoc_request_elements;
 mod associes;
 mod ie_ssid;

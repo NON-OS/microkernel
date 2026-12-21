@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One step of the four-way handshake: each EAPOL-Key frame sent to its
+//! message's handler, and what the step answers.
+
 mod dispatch;
 mod message1;
 mod stepoutput;

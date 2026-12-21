@@ -6,6 +6,8 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! SHA-1, for the HMAC, PRF and PBKDF2 that WPA2's keys are derived with.
+
 mod compress;
 mod hasher;
 mod oneshot;

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The softmac engine: the radio driven, connections joined, roamed and
+//! ended, and the control port served.
+
 mod connect;
 mod control;
 mod dead;

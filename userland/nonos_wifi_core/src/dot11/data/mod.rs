@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 802.11 data frames: built and parsed, the LLC/SNAP header, and
+//! protected or unprotected with CCMP.
+
 mod build_data;
 mod ccmp_header;
 mod llc_snap;

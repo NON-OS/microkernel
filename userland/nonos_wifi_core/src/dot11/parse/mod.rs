@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Management frames the station reads: beacons and probe responses, and
+//! association and reassociation responses.
+
 mod fixed_fields_len;
 mod parse_assoc_response;
 mod parse_beacon;

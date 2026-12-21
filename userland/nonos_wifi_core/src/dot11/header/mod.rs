@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 802.11 MAC header: its length for each frame type, MAC addresses,
+//! and writing one.
+
 mod header_len;
 mod macaddr;
 mod write_header;

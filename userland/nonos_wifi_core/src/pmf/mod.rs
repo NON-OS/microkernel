@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Protected management frames: BIP on beacons and group frames, the MME,
+//! and the SA Query procedure.
+
 mod beacon;
 mod bip;
 mod mmie;

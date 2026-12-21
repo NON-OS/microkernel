@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CCMP on 802.11 frames: the AAD and nonce built from the header, the
+//! CCMP header, encrypting, and a view of a protected frame's parts.
+
 mod aad_nonce;
 mod ccmp_hdr_len;
 mod encrypt;

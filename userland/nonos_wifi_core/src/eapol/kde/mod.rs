@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Key data in an EAPOL-Key frame: the RSN element and the vendor KDEs
+//! that carry the group keys.
+
 mod eid_rsn;
 mod parse_key_data;
 mod vendor;

@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The MIC on an EAPOL-Key frame: its kind for the AKM in use, and
+//! checking it.
+
 mod mickind;
 mod verify_mic_kind;
 use super::parse::{HEADER_LEN, MIC_LEN, MIC_OFFSET};

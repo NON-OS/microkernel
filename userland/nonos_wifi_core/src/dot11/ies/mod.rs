@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Information elements: finding one in a frame's body, and the rates an
+//! access point supports.
+
 mod ap_rates;
 mod eid_supported_rates;
 mod find_element;

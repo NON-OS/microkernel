@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AKM suites, and deriving the PTK from the PMK for each.
+
 mod derive;
 mod ptk;
 mod suite;

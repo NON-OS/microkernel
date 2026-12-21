@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The softmac station a Wi-Fi driver runs on: scanning, joining,
+//! roaming, the session, the control port, and its counts.
+
 pub mod assoc;
 pub mod control;
 pub mod engine;

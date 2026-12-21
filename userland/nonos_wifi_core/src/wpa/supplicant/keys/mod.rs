@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The keys the supplicant holds: pairwise and group, their integrity
+//! keys, the largest key data unwrapped, and wiping them.
+
 mod group_keys;
 mod integrity;
 mod store;

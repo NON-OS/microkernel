@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Serving the NIC protocol over a Wi-Fi link: link status, the MAC
+//! address, and frames received and sent.
+
 mod linkport;
 mod mac_response;
 mod rx_response;

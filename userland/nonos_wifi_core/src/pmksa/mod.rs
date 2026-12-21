@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PMKSA cache: one entry for each access point of a network, held
+//! in memory for this boot only, looked up for a fast rejoin, and
+//! forgotten.
+
 mod cache;
 mod entry;
 mod forget;
