@@ -1,0 +1,47 @@
+[
+ {
+  "name": "bt-usb-shell-may-ask-anything",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/who.rs",
+  "old": "Caller::Shell => matches!(op, OP_HEALTH | OP_LINK | OP_BATTERY),",
+  "new": "Caller::Shell => true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-anyone-may-ask",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/who.rs",
+  "old": "Caller::Other => false,",
+  "new": "Caller::Other => true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-pid-zero-holds-a-name",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/who.rs",
+  "old": "let holds = |name: &[u8]| sender != 0 && owner_of(name) == Some(sender);",
+  "new": "let holds = |name: &[u8]| owner_of(name) == Some(sender);",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-third-settings-window-lost",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/who.rs",
+  "old": "b\"app.settings.2\"]",
+  "new": "b\"app.settings.1\"]",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-usb-shell-taken-for-settings",
+  "file": "userland/capsule_driver_bt_usb/src/nbtc/who.rs",
+  "old": "if SETTINGS.iter().any(|name| holds(name)) {",
+  "new": "if SETTINGS.iter().any(|name| holds(name)) || holds(SHELL) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/bt_usb_proofs"
+ }
+]
