@@ -25,4 +25,5 @@ mod scan_tests;
 mod stage_tests;
 pub mod station;
 mod tune_tests;
+mod wait_tests;
 mod wpa3_tests;
