@@ -1,0 +1,137 @@
+[
+ {
+  "name": "acpi-hotplug-probe-before-ready",
+  "file": "userland/capsule_acpi/src/hotplug/native/step_timed.rs",
+  "old": "now.saturating_sub(s) >= READY_MS",
+  "new": "now.saturating_sub(s) + 1 >= READY_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-steady-kept-when-gone",
+  "file": "userland/capsule_acpi/src/hotplug/native/step_timed.rs",
+  "old": "let steady = if r.here() { steady.or(Some(now)) } else { None };",
+  "new": "let steady = steady.or(if r.here() { Some(now) } else { None });",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-no-link-kept-powered",
+  "file": "userland/capsule_acpi/src/hotplug/native/step_timed.rs",
+  "old": "None if now.saturating_sub(since) >= LINK_UP_MS => (Phase::Off, Act::PowerOff),",
+  "new": "None if now.saturating_sub(since) >= LINK_UP_MS => (Phase::Off, Act::Nothing),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-pulled-card-waited-on",
+  "file": "userland/capsule_acpi/src/hotplug/native/step_timed.rs",
+  "old": "        None if !r.card() => (Phase::Empty, Act::Nothing),\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-fault-ignored",
+  "file": "userland/capsule_acpi/src/hotplug/native/fault.rs",
+  "old": "if !r.faulted() || s.phase == Phase::Off {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-fault-repeated-when-off",
+  "file": "userland/capsule_acpi/src/hotplug/native/fault.rs",
+  "old": "if !r.faulted() || s.phase == Phase::Off {",
+  "new": "if !r.faulted() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-fault-probed-unreported",
+  "file": "userland/capsule_acpi/src/hotplug/native/fault.rs",
+  "old": "(true, _) => Act::Fault,",
+  "new": "(true, _) => Act::PowerOff,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-fault-unpowered-left-on",
+  "file": "userland/capsule_acpi/src/hotplug/native/fault.rs",
+  "old": "(false, true) => Act::PowerOff,",
+  "new": "(false, true) => Act::Nothing,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-fault-coming-as-probed",
+  "file": "userland/capsule_acpi/src/hotplug/native/fault.rs",
+  "old": "!matches!(s.phase, Phase::Empty | Phase::Coming { .. })",
+  "new": "!matches!(s.phase, Phase::Empty)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-latch-without-sensor",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "slot_cap & MRL_SENSOR != 0 && status & MRL_OPEN != 0",
+  "new": "status & MRL_OPEN != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-latch-never-open",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "slot_cap & MRL_SENSOR != 0 && status & MRL_OPEN != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-power-without-controller-off",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "slot_cap & POWER_CONTROLLER == 0 || ctrl & POWER_OFF == 0",
+  "new": "ctrl & POWER_OFF == 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-here-with-latch-open",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "self.status & PRESENT != 0 && !self.latch_open && self.link != Some(false)",
+  "new": "self.status & PRESENT != 0 && self.link != Some(false)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-here-with-link-down",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "&& !self.latch_open && self.link != Some(false)",
+  "new": "&& !self.latch_open",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-hotplug-here-only-with-link",
+  "file": "userland/capsule_acpi/src/hotplug/native/read.rs",
+  "old": "self.link != Some(false)",
+  "new": "self.link == Some(true)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
