@@ -74,6 +74,8 @@ mod gcm_siv_tests;
 #[cfg(test)]
 mod ledger_tests;
 #[cfg(test)]
+mod lioness_tests;
+#[cfg(test)]
 mod listen_tests;
 #[cfg(test)]
 mod owner_sets_tests;
