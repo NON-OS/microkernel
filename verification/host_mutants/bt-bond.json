@@ -1,0 +1,47 @@
+[
+ {
+  "name": "bt-bond-any-version",
+  "file": "userland/nonos_bt_bond/src/record/decode.rs",
+  "old": "if b[0] != VERSION {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-unknown-flags",
+  "file": "userland/nonos_bt_bond/src/record/decode.rs",
+  "old": "if flags & !KNOWN_FLAGS != 0 || flags & SECURE_CONNECTIONS == 0 {",
+  "new": "if flags & SECURE_CONNECTIONS == 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-without-secure-connections",
+  "file": "userland/nonos_bt_bond/src/record/decode.rs",
+  "old": "if flags & !KNOWN_FLAGS != 0 || flags & SECURE_CONNECTIONS == 0 {",
+  "new": "if flags & !KNOWN_FLAGS != 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-reserved-not-zero",
+  "file": "userland/nonos_bt_bond/src/record/decode.rs",
+  "old": "if b[RESERVED..].iter().any(|&x| x != 0) {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-irk-without-its-flag",
+  "file": "userland/nonos_bt_bond/src/record/decode.rs",
+  "old": "if !has_irk && irk != [0; 16] {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ }
+]
