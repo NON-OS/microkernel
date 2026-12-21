@@ -22,12 +22,12 @@ This page lists the first half of the known limits that are not the library to f
 - pread and pwrite are a seek, the transfer and a seek back, under a lock
   the library holds for that description: vfs_pool has no positioned READ
   or WRITE. Another process sharing the file is not held by that lock.
-the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
-  with no continuation. A listing that comes back near that is asked again
-  narrower, by its prefix and each next character, until every reply is
-  whole (fd.c, load_listing): more calls for a large directory, but all of
-  it. Names whose next character is outside ASCII are found only if a
-  wider reply had them, and names over 255 bytes are never listed.
+- A directory is read a page of children at a time (fd.c, list_dir): LIST
+  with `LIST_CHILDREN`, then again after the last child a page gave, until
+  one comes back with room to spare. A full page with no new child, from
+  a store without pages, is EIO rather than a short read. A directory path
+  of 255 bytes is ENAMETOOLONG, as `<dir>/` needs 256. Names over 255 bytes
+  are never listed.
 - A TCP read sees end of file only through POLL: RECV answers "nothing yet"
   after the FIN of the peer as before it. net.core (the standard image) serves
   POLL and reports the FIN; the legacy split stack does not serve it, and

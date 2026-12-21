@@ -99,7 +99,7 @@ authority.
   library refuses `symlink` and `link` with EPERM
   ([`mapping.md`](../nonos_musl/docs/mapping.md)) and answers `readlink`
   of a path that exists with EINVAL, as for one that is not a link
-  ([`fd.c:2124`](../nonos_musl/overlay/src/nonos/fd.c#L2124 "SYS_readlinkat")),
+  ([`fd.c:2110`](../nonos_musl/overlay/src/nonos/fd.c#L2110 "SYS_readlinkat")),
   a stated refusal. The other three, `ets_SUITE` `test_throughput_benchmark`,
   `file_sorter_SUITE` `badarg` (`enoent` where Linux gives `badarg`) and
   `filename_SUITE` `t_basedir_xdg`, have no known cause yet.

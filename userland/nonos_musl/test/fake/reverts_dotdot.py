@@ -1,5 +1,7 @@
 """The reverts of dotdot.c and of the lines of fd.c normalise that ask it,
-in the form of reverts.py: name -> (test, binary, [(file, fixed, before)])."""
+in the form of reverts.py: name -> (test, binary, [(file, fixed, before)]),
+with those of list_dir of fd.c, which never asks LIST for a "<dir>/.."."""
+from reverts_list import LIST_REVERTS
 
 FD = "src/nonos/fd.c"
 DOTDOT = "src/nonos/dotdot.c"
@@ -17,4 +19,4 @@ DOTDOT_REVERTS = {
     "dotdot-not-dir": ("dotdot_looked_up", "sys_tests", [
         (DOTDOT, "S_ISDIR(k.st_mode) ? 0 : -ENOTDIR", "0"),
     ]),
-}
+} | LIST_REVERTS

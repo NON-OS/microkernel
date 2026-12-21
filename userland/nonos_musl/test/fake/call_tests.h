@@ -1,8 +1,8 @@
 /* The tests of the calls answered in files of their own (epoll_tests.c,
  * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c, opath_tests.c,
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
- * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c),
- * for the table of tests.c. */
+ * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c,
+ * list_tests.c), for the table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
 
@@ -10,7 +10,8 @@ int epoll_timer(void), epoll_level_turns(void), epoll_closed_dropped(void), epol
 int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), mempolicy_cases(void), sysinfo_cases(void);
 int sysinfo_kernel_layout(void), memfd_cases(void);
 int eventfd_counts(void), eventfd_semaphore(void), eventfd_wakes(void);
-int opath_tmpdir(void), opath_flags(void), chmod_dir_mode(void);
+int opath_tmpdir(void), opath_flags(void), chmod_dir_mode(void), wide_listing(void), wide_listing_no_pages(void);
+int wide_listing_stuck(void), long_dir_listing(void);
 int vectored_at(void), vectored_v2(void), vectored_refusals(void);
 int main_stack_bounds(void), thread_stack_kept(void);
 int tool_form_rooted(void), tool_form_refusals(void), tool_form_unrooted(void), tool_form_root_error(void);
@@ -26,7 +27,9 @@ int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_
 	{ "sysinfo_cases", sysinfo_cases }, { "sysinfo_kernel_layout", sysinfo_kernel_layout }, \
 	{ "eventfd_counts", eventfd_counts }, { "eventfd_semaphore", eventfd_semaphore }, \
 	{ "eventfd_wakes", eventfd_wakes }, { "opath_tmpdir", opath_tmpdir }, { "opath_flags", opath_flags }, \
-	{ "chmod_dir_mode", chmod_dir_mode }, \
+	{ "chmod_dir_mode", chmod_dir_mode }, { "wide_listing", wide_listing }, \
+	{ "wide_listing_no_pages", wide_listing_no_pages }, { "wide_listing_stuck", wide_listing_stuck }, \
+	{ "long_dir_listing", long_dir_listing }, \
 	{ "vectored_at", vectored_at }, { "vectored_v2", vectored_v2 }, { "vectored_refusals", vectored_refusals }, \
 	{ "main_stack_bounds", main_stack_bounds }, { "thread_stack_kept", thread_stack_kept }, \
 	{ "tool_form_rooted", tool_form_rooted }, { "tool_form_refusals", tool_form_refusals }, \

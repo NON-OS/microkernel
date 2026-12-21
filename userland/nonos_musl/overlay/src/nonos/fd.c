@@ -776,18 +776,16 @@ static size_t children(const char *dir, unsigned char *buf, size_t len)
 	return out;
 }
 
-/* The whole listing of a directory. One LIST carries at most VFS_MAX_DATA bytes,
- * and the store leaves out with no error whatever does not fit (abi
- * services.toml, LIST), so a large directory, or a small one with much
- * stored beneath it, reads short from one call: a program would not see
- * some of its entries (the importer of Python misses whole packages). The
- * store prefix is a plain string prefix, so a reply that came back near
- * the cap is asked again narrower, the prefix with each next character, and
- * so on down, until each reply is whole. A prefix that is a whole child
- * name followed by '/' is not narrowed: everything under it belongs to that
- * one child, already known. Names whose next character is outside ASCII
- * are found only if the wider reply had them. */
+/* The whole listing of a directory: its children, asked with CHILDREN
+ * (capsule_vfs store/fdtable/children.rs) in name order, a page a LIST. A
+ * page stops before the first child that does not fit, so one that came
+ * back near VFS_MAX_DATA is followed by a LIST of the children after its
+ * last. LIST takes a directory, so a prefix is never narrowed: one
+ * character at a time it named "<dir>/.." after "<dir>/.", which the store
+ * refuses a rooted process (EACCES). A page with no new child ends the
+ * listing if it had room to spare; full, it left children out, so EIO. */
 #define LIST_FULL (VFS_MAX_DATA - 1 - 255)
+#define LIST_CHILDREN 1
 
 struct listing {
 	unsigned char *buf;
@@ -827,48 +825,36 @@ static int listing_add(struct listing *k, const unsigned char *name, size_t nl, 
 	return 0;
 }
 
-static long list_prefix(struct listing *k, const char *dir, char *prefix, size_t pl,
-                        size_t children_from, unsigned char *scratch)
-{
-	unsigned char body[1 + NONOS_PATH_MAX];
-	long n = vfs_call(current_pid(), OP_LIST, body, put_path(body, prefix), scratch, VFS_MAX_DATA);
-	if (n < 0) return n;
-	int full = n > LIST_FULL;
-	size_t m = children(dir, scratch, n);
-	for (size_t at = 0; at < m;) {
-		size_t el = scratch[at];
-		int d = el && scratch[at + el] == '/';
-		long rc = listing_add(k, scratch + at + 1, el - d, d);
-		if (rc) return rc;
-		at += 1 + el;
-	}
-	if (!full || pl >= NONOS_PATH_MAX) return 0;
-	if (pl > children_from && prefix[pl - 1] == '/') return 0;   /* "<dir>/<child>/" */
-	for (int c = 0x20; c < 0x7f; c++) {
-		prefix[pl] = c;
-		prefix[pl + 1] = 0;
-		long rc = list_prefix(k, dir, prefix, pl + 1, children_from, scratch);
-		if (rc) { prefix[pl] = 0; return rc; }
-	}
-	prefix[pl] = 0;
-	return 0;
-}
-
 /* The children of directory `dir` into k, which the caller frees. */
 static long list_dir(const char *dir, struct listing *k)
 {
-	char prefix[NONOS_PATH_MAX + 2];
+	unsigned char body[1 + NONOS_PATH_MAX + 2 + 256];
+	char prefix[NONOS_PATH_MAX + 2], after[256] = "";
+	/* "<dir>/", where its children begin ("/" for the root), its length one byte. */
+	size_t pl = strlen(dir);
+	if (pl >= NONOS_PATH_MAX) return -ENAMETOOLONG;     /* 256 would go as a length of 0 */
 	k->buf = malloc(4096);
-	k->len = 0;
-	k->cap = 4096;
+	k->len = 0, k->cap = 4096;
 	unsigned char *scratch = malloc(VFS_MAX_DATA);
 	if (!k->buf || !scratch) { free(k->buf); free(scratch); k->buf = 0; return -ENOMEM; }
-	/* "<dir>/", where the names of its children begin ("/" for the root): no
-	 * sibling that only shares the name of the directory comes back with it. */
-	size_t pl = strlen(dir);
 	memcpy(prefix, dir, pl + 1);
 	if (pl > 1) { prefix[pl++] = '/'; prefix[pl] = 0; }
-	long rc = list_prefix(k, dir, prefix, pl, pl, scratch);
+	long n, rc = 0;
+	do {
+		size_t bl = put_path(body, prefix), al = strlen(after), had = k->len, m, el;
+		body[bl++] = LIST_CHILDREN;
+		if (al) { body[bl++] = al; memcpy(body + bl, after, al); bl += al; }
+		if ((n = vfs_call(current_pid(), OP_LIST, body, bl, scratch, VFS_MAX_DATA)) < 0) { rc = n; break; }
+		m = children(dir, scratch, n);
+		for (size_t at = 0; at < m && !rc; at += 1 + el) {
+			el = scratch[at];
+			int d = el && scratch[at + el] == '/';
+			rc = listing_add(k, scratch + at + 1, el - d, d);
+			memcpy(after, scratch + at + 1, el - d);
+			after[el - d] = 0;
+		}
+		if (k->len == had) { rc = n > LIST_FULL ? -EIO : 0; break; }
+	} while (!rc && n > LIST_FULL);
 	free(scratch);
 	if (rc) { free(k->buf); k->buf = 0; }
 	return rc;

@@ -101,7 +101,7 @@ void fake_reset(void)
 	memset(&fake_child, 0, sizeof fake_child);
 	fake_names = 0;
 	fake_nnames = 0;
-	fake_list_calls = 0;
+	fake_list_calls = fake_list_no_pages = fake_list_stuck = 0;
 	fake_spawn_cap = fake_spawn_routes = fake_store_replaces = 0;
 	fake_max_file = 0;
 	fake_renames = fake_unlinks = 0;
@@ -183,7 +183,6 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 	if (who) return who;
 	/* A handle belongs to whoever opened it. */
 	if ((op == 2 || op == 3 || op == 4 || op == 16) && !owns(get32(a))) return -9;
-	(void)plen;
 	switch (op) {
 	case 1: { /* OPEN path, flags */
 		getpath(a, path);
@@ -258,22 +257,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		if (list_len != (size_t)-1 && !strcmp(path, list_prefix)) {
 			memcpy(body, list_body, list_len); *blen = list_len; return 0;
 		}
-		if (fake_names) {
-			/* As the store answers (capsule_vfs store/fdtable/query.rs):
-			 * every name that begins with the prefix, in the order stored,
-			 * leaving out whatever no longer fits in 64 KiB. */
-			size_t at = 0, pl = strlen(path);
-			for (size_t i = 0; i < fake_nnames; i++) {
-				size_t l = strlen(fake_names[i]);
-				if (strncmp(fake_names[i], path, pl) || l > 255 || at + 1 + l > 65536) continue;
-				body[at] = l;
-				memcpy(body + at + 1, fake_names[i], l);
-				at += 1 + l;
-			}
-			fake_list_calls++;
-			*blen = at;
-			return 0;
-		}
+		if (fake_names) return fake_list_names(a, plen - 4, body, blen);   /* fake_list.c */
 		{
 			/* The files themselves, by full name, as the store lists. */
 			size_t at = 0, pl = strlen(path);
