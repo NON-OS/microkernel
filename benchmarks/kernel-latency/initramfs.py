@@ -15,8 +15,11 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The initramfs of the Linux guest: /init, the latency program, and the
 /dev/console it writes to (the kernel opens that node for init, so without
-it the lines would go nowhere). Written here in the newc form the kernel
-reads, every time and owner zero, so the same program gives the same bytes."""
+it the lines would go nowhere). A program linked against shared libraries
+brings its loader and libraries, each at the path it names, since a build
+machine may have no static C library to link with. Written here in the newc
+form the kernel reads, every time and owner zero, so the same program gives
+the same bytes."""
 
 import os
 
@@ -31,14 +34,48 @@ def _entry(ino, name, mode, data=b"", rdev=(0, 0)):
     return head + data + b"\0" * (-len(data) % 4)
 
 
-def build(program, out):
-    """Write the initramfs holding `program` as /init to `out`."""
+def shared_libs(ldd_output):
+    """The absolute paths a program loads, from what `ldd` printed for it:
+    each `name => /path (addr)` and the bare `/path (addr)` of the loader.
+    The vDSO the kernel maps has no file and is left out."""
+    paths = []
+    for line in ldd_output.splitlines():
+        word = line.split("=>")[-1].strip().split(" (")[0].strip()
+        if word.startswith("/") and word not in paths:
+            paths.append(word)
+    return paths
+
+
+def _dirs(paths):
+    """Every directory above `paths`, parents first, each once: the kernel
+    unpacks an entry only into a directory an earlier entry made."""
+    out = []
+    for p in paths:
+        parts = p.strip("/").split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            d = "/".join(parts[:i])
+            if d not in out:
+                out.append(d)
+    return out
+
+
+def build(program, out, libs=()):
+    """Write the initramfs holding `program` as /init, and each of `libs`
+    at its own path, to `out`."""
     with open(program, "rb") as f:
         init = f.read()
-    blob = (_entry(1, "dev", 0o040755)
-            + _entry(2, "dev/console", 0o020600, rdev=CONSOLE)
-            + _entry(3, "init", 0o100755, init)
-            + _entry(0, "TRAILER!!!", 0))
+    entries = [_entry(1, "dev", 0o040755),
+               _entry(2, "dev/console", 0o020600, rdev=CONSOLE),
+               _entry(3, "init", 0o100755, init)]
+    ino = 4
+    for d in _dirs(libs):
+        entries.append(_entry(ino, d, 0o040755))
+        ino += 1
+    for lib in libs:
+        with open(os.path.realpath(lib), "rb") as f:
+            entries.append(_entry(ino, lib.lstrip("/"), 0o100755, f.read()))
+        ino += 1
+    blob = b"".join(entries) + _entry(0, "TRAILER!!!", 0)
     with open(out, "wb") as f:
         f.write(blob)
     return os.path.getsize(out)

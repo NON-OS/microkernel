@@ -65,6 +65,22 @@ def program(static):
     return os.path.join(OUT, f"cargo-{kind}", "x86_64-unknown-linux-gnu", "release", "linux-latency")
 
 
+def guest_program(facts):
+    """The program for the guest and the libraries it needs: linked static
+    where the machine has a static C library, else as the host builds it,
+    with its loader and libraries carried into the initramfs. Only the
+    start of the program differs; the timed calls are raw system calls or
+    the same libc calls either way."""
+    try:
+        facts["linux guest program"] = "static"
+        return program(static=True), []
+    except subprocess.CalledProcessError:
+        prog = program(static=False)
+        libs = initramfs.shared_libs(sh("ldd", prog))
+        facts["linux guest program"] = f"dynamic, loader and {len(libs)} libraries in the initramfs"
+        return prog, libs
+
+
 def host_runs(reps, logs):
     prog = program(static=False)
     for i in range(reps):
@@ -77,7 +93,8 @@ def host_runs(reps, logs):
 def linux_runs(reps, logs, facts):
     kernel, qemu = nix("nixpkgs#linuxPackages.kernel"), nix("nixpkgs#qemu")
     initrd = os.path.join(OUT, "init.cpio")
-    initramfs.build(program(static=True), initrd)
+    prog, libs = guest_program(facts)
+    initramfs.build(prog, initrd, libs)
     facts["linux guest kernel"] = os.path.basename(kernel)
     facts["qemu"] = sh(os.path.join(qemu, "bin", "qemu-system-x86_64"), "--version").splitlines()[0]
     for i in range(reps):
