@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_HEALTHCHECK: answered with status 0.
+
 use crate::protocol::Request;
 use crate::server::respond;
 

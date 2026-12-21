@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_REBOOT: the request's time kept, the caller answered, and the
+//! kernel's reboot called.
+
 use nonos_libc::{mk_admin_reboot, mk_time_millis};
 
 use crate::protocol::Request;

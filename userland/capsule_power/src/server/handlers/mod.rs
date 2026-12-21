@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One handler for each operation, the router that checks a sender may
+//! ask it, and the firmware's preparation before a shutdown.
+
 mod acpi_prepare;
 mod health;
 mod reboot;

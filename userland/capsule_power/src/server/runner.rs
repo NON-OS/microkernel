@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The serving loop on the power port: each request read with its
+//! sender, routed, and answered.
+
 use alloc::vec;
 
 use nonos_libc::{ipc_recv_from, ipc_reply};
@@ -33,7 +36,8 @@ pub fn run() -> ! {
     let mut state = PowerState::new();
     loop {
         let mut sender_pid = 0u32;
-        let received = ipc_recv_from(SERVICE_PORT, &mut in_buf[..], RECV_TIMEOUT_MS, &mut sender_pid, None);
+        let received =
+            ipc_recv_from(SERVICE_PORT, &mut in_buf[..], RECV_TIMEOUT_MS, &mut sender_pid, None);
         if !nonos_libc::recv_ready(received) || sender_pid == 0 {
             continue;
         }

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The power capsule: reboot and shutdown served to the desktop shell and
+//! the installers, through the kernel's admin calls.
+
 #![no_std]
 #![no_main]
 

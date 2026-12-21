@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The power protocol's operations: healthcheck, reboot and shutdown.
+
 pub const OP_HEALTHCHECK: u16 = 0x0001;
 pub const OP_REBOOT: u16 = 0x0002;
 pub const OP_SHUTDOWN: u16 = 0x0003;
