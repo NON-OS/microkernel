@@ -6179,6 +6179,7 @@
  "userland/capsule_terminal": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "userland/capsule_terminal/fuzz",
    "userland/launch_proto/fuzz",
    "userland/market_proto/fuzz",
    "userland/marketplace_abi/fuzz",
