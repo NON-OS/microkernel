@@ -1,0 +1,146 @@
+[
+ {
+  "name": "iwl-fw-record-past-the-end",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/image.rs",
+  "old": "if end > self.blob.len() {\n            return None;",
+  "new": "if end > self.blob.len() + 4 {\n            return None;",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-record-unaligned",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/image.rs",
+  "old": "self.off = body + ((len + 3) & !3);",
+  "new": "self.off = body + len;",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-section-without-offset",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/image.rs",
+  "old": "ty == TLV_SEC_RT && payload.len() >= 4",
+  "new": "ty == TLV_SEC_RT && payload.len() >= 3",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-iml-never-found",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/image.rs",
+  "old": "if ty == TLV_IML {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-value-past-the-end",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "start.checked_add(len).and_then(|end| data.get(start..end)).ok_or(())?",
+  "new": "data.get(start..start.saturating_add(len).min(data.len())).ok_or(())?",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-unaligned",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "start.checked_add(l & !3)",
+  "new": "start.checked_add(l - 3)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-other-sku",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "if ids == sku {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-chunks-past-the-cap",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "if chunks.len() == MAX_CHUNKS {",
+  "new": "if chunks.len() == MAX_CHUNKS + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-separator-kept",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "if le32(value, 0)? != SEC_RT_SEPARATOR {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-other-hardware",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "hw_match = m == mac && r == rf;",
+  "new": "hw_match = m == mac;",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-no-hardware-type",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "(hw_match && !chunks.is_empty())",
+  "new": "(!chunks.is_empty())",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-empty-taken",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "(hw_match && !chunks.is_empty())",
+  "new": "(hw_match)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-pnvm-next-sku-read-on",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/pnvm/parse.rs",
+  "old": "TLV_PNVM_SKU => break,",
+  "new": "TLV_PNVM_SKU => {}",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-nvm-any-length",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/nvm/parse.rs",
+  "old": "if payload.len() != len {",
+  "new": "if payload.len() < len {",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-nvm-invalid-channel-kept",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/nvm/parse.rs",
+  "old": "(lar || flags & CHANNEL_VALID != 0)",
+  "new": "(true)",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ },
+ {
+  "name": "iwl-fw-nvm-unknown-channel-kept",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/nvm/parse.rs",
+  "old": "&& world(ch).is_some()",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ }
+]
