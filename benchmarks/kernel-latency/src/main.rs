@@ -34,6 +34,11 @@ fn main() {
     }
     kernel_latency_linux::run();
     if init {
+        kernel_latency_linux::guest_oslat::run();
+    }
+    // Last, so a log that holds it holds every line before it.
+    println!("LINUX LATENCY DONE");
+    if init {
         let _ = std::io::stdout().flush();
         let r = kernel_latency_linux::power_off();
         println!("LINUX latency: power off refused ({r})");

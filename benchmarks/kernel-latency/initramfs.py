@@ -59,9 +59,9 @@ def _dirs(paths):
     return out
 
 
-def build(program, out, libs=()):
-    """Write the initramfs holding `program` as /init, and each of `libs`
-    at its own path, to `out`."""
+def build(program, out, libs=(), extra=()):
+    """Write the initramfs holding `program` as /init, each of `libs` at its
+    own path, and each (name, path) of `extra` at /name, to `out`."""
     with open(program, "rb") as f:
         init = f.read()
     entries = [_entry(1, "dev", 0o040755),
@@ -71,9 +71,10 @@ def build(program, out, libs=()):
     for d in _dirs(libs):
         entries.append(_entry(ino, d, 0o040755))
         ino += 1
-    for lib in libs:
-        with open(os.path.realpath(lib), "rb") as f:
-            entries.append(_entry(ino, lib.lstrip("/"), 0o100755, f.read()))
+    files = [(lib.lstrip("/"), lib) for lib in libs] + list(extra)
+    for name, path in files:
+        with open(os.path.realpath(path), "rb") as f:
+            entries.append(_entry(ino, name, 0o100755, f.read()))
         ino += 1
     blob = b"".join(entries) + _entry(0, "TRAILER!!!", 0)
     with open(out, "wb") as f:

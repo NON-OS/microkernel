@@ -18,7 +18,7 @@ and MkGetPid through the whole system call gate
 ([`userland/capsule_spawn_proof/src/latency/gate.rs:26`](../../userland/capsule_spawn_proof/src/latency/gate.rs#L26 "getpid")).
 
 This crate is the Linux side, one case beside each NONOS case
-([`benchmarks/kernel-latency/src/lib.rs:50`](src/lib.rs#L50 "CASES")):
+([`benchmarks/kernel-latency/src/lib.rs:51`](src/lib.rs#L51 "CASES")):
 
 | Linux case | Beside the NONOS case | What one round is |
 |---|---|---|
@@ -31,8 +31,7 @@ This crate is the Linux side, one case beside each NONOS case
 The futex case is the fair one against the endpoint call: each side sleeps
 in the kernel until the other wakes it, as a NONOS server waits in KRCV
 ([`benchmarks/kernel-latency/src/futex.rs:58`](src/futex.rs#L58 "serve")).
-The pipe case is the figure other Linux comparisons publish, kept so this
-one can be read against them.
+The pipe case is the figure other Linux comparisons publish.
 
 Both sides time each round alone with the same code. The clock is the
 NONOS file itself, mounted by path
@@ -53,14 +52,12 @@ as a fast one.
   ([`benchmarks/kernel-latency/initramfs.py:62`](initramfs.py#L62 "build")),
   linked static where the machine has a static C library, else carrying
   its loader and shared libraries at the paths `ldd` names
-  ([`benchmarks/kernel-latency/run.py:68`](run.py#L68 "guest_program"));
+  ([`benchmarks/kernel-latency/run.py:71`](run.py#L71 "guest_program"));
 - NONOS in a KVM guest, through `latency.sh`.
 
 The two guests share the QEMU of the flake (`pkgs.qemu`), its accelerator
-and CPU model
-([`tools/nonos_qemu/machine.py:26`](../../tools/nonos_qemu/machine.py#L26 "accel")),
-q35, 4 GB and 4 CPUs
-([`benchmarks/kernel-latency/run.py:93`](run.py#L93 "linux_runs")). The
+and CPU model ([`tools/nonos_qemu/machine.py:26`](../../tools/nonos_qemu/machine.py#L26 "accel")), q35, 4 GB and 4 CPUs
+([`benchmarks/kernel-latency/run.py:108`](run.py#L108 "linux_runs")). The
 Linux kernel is `pkgs.linuxPackages.kernel` of the nixpkgs the flake
 locks, the kernel the llama.cpp guest boots
 ([`tools/nix/llama-guest.nix:22`](../../tools/nix/llama-guest.nix#L22 "kernel")).
@@ -70,7 +67,7 @@ and of the p90 of each boot, with the range of each, and counts a boot
 that failed a case or lost it
 ([`benchmarks/kernel-latency/src/summary.rs:60`](src/summary.rs#L60 "table")).
 `summary.md` heads it with the commit, the date, the CPU model, the host
-kernel, the guest kernel, the QEMU version and the NONOS image sha256.
+and guest kernels, the QEMU version and the NONOS image sha256.
 
 The boot figure is read on the clock of each kernel
 ([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
@@ -79,46 +76,50 @@ the `init_enter_userspace` mark
 ([`src/kernel_core/init/entry/microkernel_main.rs:76`](../../src/kernel_core/init/entry/microkernel_main.rs#L76 "init_enter_userspace"))
 less the `kernel_entry` mark
 ([`src/boot/main/core_init/init_core_systems.rs:36`](../../src/boot/main/core_init/init_core_systems.rs#L36 "kernel_entry")),
-so the origin of its uptime counter drops out. `summary.md` gives the
-median over boots with its range.
+so the origin of its uptime counter drops out.
+
+Each run also takes the probes of rows O-K3 to O-K5, those of
+[`../os-latency`](../os-latency/README.md) built and run unchanged, with
+the samples and CPUs its method sets
+([`benchmarks/kernel-latency/oslat.py:33`](oslat.py#L33 "PROBES")): on the
+host, and in the guest as `/oslat` after the cases
+([`benchmarks/kernel-latency/src/guest_oslat.rs:33`](src/guest_oslat.rs#L33 "run")).
+Its own `reduce.py` makes a second table, per system, in cycles: counter
+overhead subtracted, nearest-rank p50 and p99, the median across runs and
+the worst p99
+([`benchmarks/kernel-latency/oslat.py:63`](oslat.py#L63 "table")).
 
 ## Limits
 
 - The program is x86_64 only. Nil is x86_64, and a register convention
   never run is a guess.
-- The cases beside NONOS do not pin their threads: whether the two threads
-  of a call share a CPU is left to each scheduler, which is part of what
-  each kernel costs. The two pinned futex cases have no NONOS case beside
-  them; they split the cost of a wake across CPUs from the cost of the
-  sleep and the switch
+- The cases beside NONOS leave thread placement to each scheduler, part of
+  what each kernel costs. The two pinned futex cases split the cost of a
+  wake across CPUs from that of the sleep and the switch
   ([`benchmarks/kernel-latency/src/futex.rs:100`](src/futex.rs#L100 "exchange")).
-- The NONOS call copies its message through the kernel; the futex case
-  passes it through shared memory and the kernel only sleeps and wakes.
-  The pipe case copies, as NONOS does.
-- A guest figure carries the VM exits of KVM on both sides alike. The host
-  row shows what they cost Linux.
-- Figures from a run without `/dev/kvm` are not kept: `run.py` stops.
-- The boot figure starts at kernel entry. UEFI and the NONOS loader come
-  before it, and the Linux guest boots its kernel directly with no
-  firmware stage, so a wall time from power on would not compare like
-  with like.
-- Each kernel reads its own clock: NONOS the TSC from its boot epoch,
-  Linux its boot clock, which starts with its timekeeping a little after
-  entry. The Linux figure is the shorter by that gap.
+- The NONOS call copies its message through the kernel, as the pipe case
+  does; the futex case passes it through shared memory.
+- A guest figure carries the VM exits of KVM on both sides alike; the host
+  row shows their cost to Linux.
+- A run with a guest needs `/dev/kvm`; the host run alone does not.
+- The boot figure starts at kernel entry: UEFI and the NONOS loader come
+  before it, and the Linux guest has no firmware stage, so a wall time
+  from power on would not compare like with like.
+- Each kernel reads its own clock; the Linux boot clock starts a little
+  after entry, so its figure is the shorter by that gap.
 - Memory footprint is the O-K6 figure of [`../os-boot`](../os-boot/README.md),
   not measured here again ([`docs/release/0.9.4/os.md:16`](../../docs/release/0.9.4/os.md#L16 "O-K6")).
-- [`../os-latency`](../os-latency/README.md) times the same system call
-  and IPC paths for rows O-K3 and O-K4
+- The NONOS figures of O-K3 to O-K5 come from the terminal `bench` table
   ([`docs/release/0.9.4/os.md:13`](../../docs/release/0.9.4/os.md#L13 "O-K3")),
-  with the overhead of the counter subtracted and a p99. Until the two
-  share one probe, a figure from either names the harness it came from.
-- The formally verified microkernel is a later unit.
+  read from its screen; this run does not take them. The formally verified
+  microkernel is a later unit.
 
 ## Check it yourself
 
 ```sh
 cargo test --manifest-path benchmarks/kernel-latency/Cargo.toml
-python3 -m unittest benchmarks/kernel-latency/test_initramfs.py benchmarks/kernel-latency/test_run.py
+python3 -m unittest benchmarks/kernel-latency/test_initramfs.py benchmarks/kernel-latency/test_run.py \
+    benchmarks/kernel-latency/test_oslat.py
 python3 benchmarks/kernel-latency/run.py --reps 5
 cat target/kernel-latency/summary.md
 ```
