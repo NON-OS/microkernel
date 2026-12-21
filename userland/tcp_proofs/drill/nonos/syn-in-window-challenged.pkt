@@ -1,0 +1,16 @@
+// NONOS: a SYN on an established connection is answered with an ACK of
+// what was taken, a challenge, and the connection stays (RFC 5961 4.2).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+   +0 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
+
+   +0 < S 500:500(0) win 65535 <mss 1000>
+   +0 > . 1:1(0) ack 1
+   +0 < P. 1:11(10) ack 1 win 65535
+   +0 > . 1:1(0) ack 11
