@@ -25,13 +25,16 @@
 use nonos_app_skeleton::{
     EventOutcome, InputEvent, KEY_ENTER, MOD_ALT, MOD_CTRL, MOD_META, MOD_SHIFT,
 };
-use nonos_qjs::{Key, Press};
+use nonos_qjs::Key;
 
-use crate::browser::dom::node::NodeKind;
 use crate::browser::omnibox::{text_char, Focus};
 use crate::browser::state::{State, View};
 
 use super::key_names::key_names;
+
+#[path = "page_press.rs"]
+mod press;
+pub(super) use press::{body, page_press, press_at};
 
 /* The window's modifier flags as an event's MOD_* bits. */
 fn mods(flags: u16) -> u8 {
@@ -103,41 +106,4 @@ pub(super) fn on_keyup(state: &mut State, event: InputEvent) -> EventOutcome {
     }
     super::script_nav::take_script_nav(state);
     EventOutcome::Idle
-}
-
-/// A press at page-area point (`x`, `y`) from window event `event`, as
-/// the page's events carry it. `button` follows the window's codes: 2 is
-/// the second button, 3 or 4 the middle one, anything else the main one.
-pub(super) fn press_at(event: &InputEvent, x: i32, y: i32) -> Press {
-    let (button, held) = match event.code {
-        2 => (2, 2),
-        3 | 4 => (1, 4),
-        _ => (0, 1),
-    };
-    Press { x, y, button, buttons: held, mods: mods(event.flags) }
-}
-
-/* The page hears a press on `node` before its click: pointerdown and
- * mousedown with the button held, then pointerup and mouseup. The whole
- * press is sent when the button goes down, as the click is: a touch
- * delivers no release, and a click that waited for one would never come.
- * So mouseup comes before click, as in other browsers, but at once; no
- * mousemove is sent between them, and a drag is not seen. */
-pub(super) fn page_press(state: &mut State, node: usize, press: &Press) {
-    let Some(engine) = state.engine.as_ref() else { return };
-    let up = Press { buttons: 0, ..*press };
-    let mut ran = 0;
-    ran += engine.dispatch_press(node as i32, "pointerdown", press);
-    ran += engine.dispatch_press(node as i32, "mousedown", press);
-    ran += engine.dispatch_press(node as i32, "pointerup", &up);
-    ran += engine.dispatch_press(node as i32, "mouseup", &up);
-    if ran > 0 {
-        state.track.js_dirty = true;
-    }
-}
-
-/// The body, where a press on no element lands.
-pub(super) fn body(state: &State) -> Option<usize> {
-    let dom = state.page_dom.as_ref()?;
-    dom.nodes.iter().position(|n| n.kind == NodeKind::Element && n.tag == "body")
 }
