@@ -12,9 +12,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Allocator randomness: `derive_seed` from the KASLR boot nonce or a
-//! fallback, and the SplitMix64 `mix64` finalizer.
+//! fallback.
 
-use super::super::constants::{FALLBACK_SEED, SPLITMIX64_GOLDEN, SPLITMIX64_MIX1, SPLITMIX64_MIX2};
+use super::super::constants::{FALLBACK_SEED, SPLITMIX64_GOLDEN};
 
 pub fn derive_seed() -> u64 {
     if let Ok(nonce) = crate::memory::kaslr::boot_nonce() {
@@ -22,11 +22,4 @@ pub fn derive_seed() -> u64 {
     } else {
         FALLBACK_SEED
     }
-}
-
-#[inline]
-pub fn mix64(mut z: u64) -> u64 {
-    z = (z ^ (z >> 30)).wrapping_mul(SPLITMIX64_MIX1);
-    z = (z ^ (z >> 27)).wrapping_mul(SPLITMIX64_MIX2);
-    z ^ (z >> 31)
 }

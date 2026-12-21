@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MmioError::as_str` gives the message of each MMIO error, and `is_fatal`
-//! marks exhausted address space and map or unmap failures.
+//! `MmioError::as_str` gives the message of each MMIO error.
 
 use super::types::MmioError;
 
@@ -34,9 +33,5 @@ impl MmioError {
             Self::Overflow => "Integer overflow in MMIO operation",
             Self::Misaligned => "MMIO access not aligned to its width",
         }
-    }
-
-    pub fn is_fatal(&self) -> bool {
-        matches!(self, Self::AddressSpaceExhausted | Self::MappingFailed | Self::UnmapFailed)
     }
 }

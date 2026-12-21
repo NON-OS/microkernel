@@ -44,7 +44,7 @@ pub use free_run::FreeReport;
 pub use heap_init::{phys_init, phys_init_keeping};
 pub use init::init_with_bitmap;
 pub use query::{get_zone_stats, largest_free_run, managed_range, total_memory};
-pub use random::{derive_seed, mix64};
+pub use random::derive_seed;
 pub use reserve::{phys_keep_usable, phys_reserve, reserve_range};
 #[cfg(feature = "nonos-staged-load")]
 pub(crate) use staged::phys_zero_held;
