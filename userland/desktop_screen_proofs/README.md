@@ -30,6 +30,24 @@ cargo test --manifest-path userland/desktop_screen_proofs/Cargo.toml
 
 Run on 2026-12-21 on x86_64 Linux: 1 passed, 0 failed, in 89 s. `SETUP_GOLDEN=update` refreshes the frames, since the golden check is the one `setup_screen_proofs` uses ([`main.rs:24`](tests/screens/main.rs#L24 "golden")).
 
+## Measure the repaint after a click
+
+```sh
+cargo run --release --example repaint --manifest-path userland/desktop_screen_proofs/Cargo.toml
+```
+
+The shell's part of the time from a click to the frame that shows it: the chrome painted again after a menubar menu opens and after it closes, 200 times at each size after 200 to warm up ([`repaint.rs:41`](examples/repaint.rs#L41 "paint_chrome")). The compositor's copy to the screen and the wait for the display are not in it.
+
+Run on 2026-12-21 on a 4-core Xeon at 2.30 GHz, shared with a gate run:
+
+| Canvas | Mean | p99 |
+|---|---|---|
+| 1920x1080 | 2.35 ms | 2.56 ms |
+| 2560x1440 | 3.57 ms | 3.84 ms |
+| 3840x2160 | 7.40 ms | 7.79 ms |
+
+Means at 3840x2160 ranged from 6.7 to 8.0 ms between runs on that machine. Under callgrind, a quarter of the instructions went to the NØNOS logo in the menubar, scaled again from its 512x556 source on every paint. Most of the rest goes to clearing, comparing and copying whole surfaces, and the time follows that memory traffic more than the instruction count.
+
 ## Limits
 
 - The frames prove layout and rendering of fixed states only. No item is chosen and nothing is powered off: each state is set on the context in the test ([`desktop.rs:32`](tests/screens/desktop.rs#L32 "first_menu")).
