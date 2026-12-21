@@ -1,0 +1,30 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Fuzz target for the nonos-tc/1 toolchain bundle parser: any bytes, as a
+# whole bundle, are read without a panic, and a table it admits never names
+# a byte outside the bundle or two files over one byte.
+# Run it with: cargo +nightly-2026-01-16 fuzz run bundle
+
+[package]
+name = "nonos_toolchain_bundle-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_toolchain_bundle = { path = ".." }
+
+[[bin]]
+name = "bundle"
+path = "fuzz_targets/bundle.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

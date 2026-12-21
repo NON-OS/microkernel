@@ -106,6 +106,7 @@
  "userland/nonos_secp256k1": "",
  "userland/nonos_serve_wire": "",
  "userland/nonos_terminal_start": "",
+ "userland/nonos_toolchain_bundle": "",
  "userland/nonos_user_files": "",
  "userland/nonos_vault": "",
  "userland/nonos_vmbus": "",

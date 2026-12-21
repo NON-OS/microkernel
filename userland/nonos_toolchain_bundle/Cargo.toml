@@ -1,0 +1,21 @@
+# NONOS userland: nonos_toolchain_bundle
+#
+# The nonos-tc/1 bundle a toolchain ships in (adr/0024): one file, a table of
+# paths, the bytes of each, and a hash of every 64 KiB. One parser, for the
+# packer on the build host, the kernel and vfs.
+
+[package]
+name = "nonos_toolchain_bundle"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The nonos-tc/1 toolchain bundle: its parser and writer"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+
+[dependencies]
+blake3 = { version = "1", default-features = false, features = ["pure"] }

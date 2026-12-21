@@ -85,6 +85,10 @@
       "target": "acpi_tables"
     },
     {
+      "crate": "userland/nonos_toolchain_bundle",
+      "target": "bundle"
+    },
+    {
       "crate": "userland/madt_proofs",
       "target": "madt"
     },
