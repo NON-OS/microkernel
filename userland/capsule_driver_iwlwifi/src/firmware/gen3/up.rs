@@ -33,6 +33,9 @@ use super::region::{Clock, Region};
 use super::select::Transport;
 use super::ucode::Ucode;
 use crate::regs::Mmio;
+use seq::Seq;
+
+mod seq;
 
 /// The address the interface is created with when the kernel gave no
 /// randomness for a station address. Only a passive scan runs then, which
@@ -60,32 +63,6 @@ pub struct UpInfo {
     pub nvm: NvmInfo,
     /// The regulatory domain the firmware chose, when LAR is on.
     pub mcc: Option<u16>,
-}
-
-type Reply<'r> = &'r mut dyn FnMut(&[u8]);
-
-// One command after another; INIT_COMPLETE arriving meanwhile is remembered.
-struct Seq<'d, 'a, M: Mmio, R: Region + ?Sized, C: Clock> {
-    dev: &'d mut Dev<'a, M, R>,
-    c: &'d mut C,
-    done: bool,
-}
-
-impl<M: Mmio, R: Region + ?Sized, C: Clock> Seq<'_, '_, M, R, C> {
-    fn with(&mut self, id: (u8, u8), payload: &[u8], reply: Reply<'_>) -> Result<(), UpError> {
-        let done = &mut self.done;
-        let mut other = |p: &Packet<'_>| {
-            if is_legacy(p, INIT_COMPLETE_NOTIF) && !p.is_reply() {
-                *done = true;
-            }
-        };
-        let e = |e| UpError::Command(id.0, id.1, e);
-        self.dev.command(self.c, id, payload, reply, &mut other).map_err(e)
-    }
-
-    fn send(&mut self, id: (u8, u8), payload: &[u8]) -> Result<(), UpError> {
-        self.with(id, payload, &mut |_| {})
-    }
 }
 
 /// Bring the firmware up to the point a scan can run, with the interface at

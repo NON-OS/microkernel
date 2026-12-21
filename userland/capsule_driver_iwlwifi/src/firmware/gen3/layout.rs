@@ -25,21 +25,17 @@
 use alloc::vec::Vec;
 
 use super::cmdq::CmdQueue;
-use super::plan::{
-    plan_firmware, CMD_RING, CMD_TFDS, CTXT_INFO, IML, PAGE, PRPH_INFO, PRPH_SCRATCH, RB_STTS,
-    RX_FREE, RX_RING, RX_USED,
-};
+use super::plan::{plan_firmware, CTXT_INFO, IML, PAGE, PRPH_SCRATCH, RB_STTS, RX_FREE};
 use super::prph_scratch::flags::{CTRL_IMR_DEBUG_EN, CTRL_MTR_FORMAT, CTRL_MTR_MODE};
-use super::prph_scratch::PRPH_SCRATCH_REPORTED;
 use super::region::{zero, Region};
 use super::rxq::RxQueue;
-use super::{
-    CtxtInfoGen3, DramImage, FwLayout, PrphScratch, CTXT_INFO_GEN3_SIZE, PRPH_SCRATCH_SIZE,
-};
+use super::{DramImage, FwLayout, PrphScratch, CTXT_INFO_GEN3_SIZE, PRPH_SCRATCH_SIZE};
+pub use context::*;
 pub use parts::{Board, Memory};
 pub use sections::place;
 use sections::section_lens;
 
+mod context;
 mod parts;
 mod sections;
 
@@ -59,11 +55,6 @@ pub enum LayoutError {
 pub fn firmware_region_sizes(fw: &FwLayout<'_>) -> Option<Vec<usize>> {
     plan_firmware(&section_lens(fw)).map(|p| p.regions)
 }
-
-/// `TFD_QUEUE_CB_SIZE` and `RX_QUEUE_CB_SIZE`: ring sizes as the log2 the
-/// context info carries.
-pub const MTR_SIZE: u16 = CMD_RING.trailing_zeros() as u16 - 3;
-pub const MCR_SIZE: u16 = RX_RING.trailing_zeros() as u16;
 
 /// Write everything into `mem` and initialise both queues.
 pub fn lay_out<R: Region + ?Sized>(
@@ -109,21 +100,7 @@ pub fn lay_out<R: Region + ?Sized>(
         return Err(LayoutError::Write);
     }
 
-    let base = ctrl.dev();
-    let info = CtxtInfoGen3 {
-        prph_info_base: base + PRPH_INFO as u64,
-        prph_scratch_base: base + PRPH_SCRATCH as u64,
-        prph_scratch_size: PRPH_SCRATCH_REPORTED as u32,
-        cr_head_idx_arr_base: base + RB_STTS as u64,
-        tr_tail_idx_arr_base: base + (PRPH_INFO + PAGE / 2) as u64,
-        cr_tail_idx_arr_base: base + (PRPH_INFO + 3 * PAGE / 4) as u64,
-        tr_idx_arr_size: 0,
-        cr_idx_arr_size: 0,
-        mtr_base: base + CMD_TFDS as u64,
-        mcr_base: base + RX_USED as u64,
-        mtr_size: MTR_SIZE,
-        mcr_size: MCR_SIZE,
-    };
+    let info = context_info(ctrl.dev());
     let mut ci = [0u8; CTXT_INFO_GEN3_SIZE];
     if !info.write(&mut ci) || !ctrl.write(CTXT_INFO, &ci) {
         return Err(LayoutError::Write);
