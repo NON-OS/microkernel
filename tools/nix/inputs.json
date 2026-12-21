@@ -7074,6 +7074,55 @@
   "md": [],
   "signed": []
  },
+ "userland/city_screen_proofs": {
+  "exclude": [
+   "userland/nonos_eventlog/fuzz",
+   "userland/toolkit/image_tests"
+  ],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/services/registry/system_names.txt",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/app_skeleton",
+   "userland/assets/icons",
+   "userland/boot_screen_proofs/tests/screens/deflate.rs",
+   "userland/capsule_city",
+   "userland/capsule_install/brand/src/scale_rule.rs",
+   "userland/capsule_terminal/src/world/click.rs",
+   "userland/capsule_terminal/src/world/held.rs",
+   "userland/capsule_terminal/src/world/taps.rs",
+   "userland/city_neon",
+   "userland/city_proofs",
+   "userland/city_scene",
+   "userland/city_screen_proofs",
+   "userland/demo_screen_proofs/tests/screens/png.rs",
+   "userland/inflate",
+   "userland/libc",
+   "userland/mechanism_proofs/vectors",
+   "userland/nonos_agentfeed",
+   "userland/nonos_city",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash",
+   "userland/nonos_scene",
+   "userland/nonos_surface/src/present.rs",
+   "userland/nonos_surface/src/swap_driver.rs",
+   "userland/nonos_surface/src/swap_present.rs",
+   "userland/nonos_surface/src/swapchain.rs",
+   "userland/nonos_surface/src/swapchain_damage.rs",
+   "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/policy_client",
+   "userland/policy_proto",
+   "userland/setup_screen_proofs/tests/screens/golden.rs",
+   "userland/setup_screen_proofs/tests/screens/png.rs",
+   "userland/setup_screen_proofs/tests/screens/shot.rs",
+   "userland/theme_proofs/src/wcag.rs",
+   "userland/toolkit"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/city_sense": {
   "exclude": [
    "userland/nonos_eventlog/fuzz"

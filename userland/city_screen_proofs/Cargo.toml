@@ -1,0 +1,47 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The proof panel of the City drawn on the host by the capsule's HUD over the
+# City's own renderer, at the canvas of a 1080p, 1440p and 2160p panel, so it
+# is pinned in tests before a boot shows it.
+[package]
+name = "city_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+city_proofs = { path = "../city_proofs" }
+
+[dev-dependencies]
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+city_scene = { path = "../city_scene" }
+nonos_city = { path = "../nonos_city" }
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_inflate = { path = "../inflate" }
+nonos_toolkit = { path = "../toolkit", default-features = false }
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"
+
+[workspace]
