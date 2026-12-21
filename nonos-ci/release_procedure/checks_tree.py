@@ -47,8 +47,9 @@ CHECKS = "tools/nix/checks.nix"
 
 
 def static_names(text):
-    """The static checks the flake defines, by their attribute names."""
-    return re.findall(r"^\s*(static-[\w-]+) = static ", text, re.M)
+    """The static checks the flake defines, by their attribute names, whatever
+    form the definition takes: a call of `static`, or a `let` block first."""
+    return re.findall(r"^\s*(static-[\w-]+)\s*=", text, re.M)
 
 
 # A failing nix build ends in its own generic lines; the cause is a line the
