@@ -18,12 +18,10 @@
 //! deadline every endpoint call takes.
 
 use crate::capabilities::calls::Caller;
-use crate::capabilities::core::ipc::{Msg, MSG_WORDS};
+use crate::capabilities::core::ipc::Msg;
+use crate::capabilities::core::msg_wire::{decode, encode, MSG_BYTES};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_SRCH};
 use crate::usercopy::{copy_from_user, copy_to_user, validate_user_write};
-
-/// Bytes a message carries.
-pub(super) const MSG_BYTES: usize = MSG_WORDS * 8;
 
 /// The calling thread, its process table pid and the key of the process.
 pub(super) fn who() -> Result<Caller, i64> {
@@ -39,13 +37,7 @@ pub(super) fn take(ptr: u64, len: u64) -> Result<Msg, i64> {
     if n > 0 {
         copy_from_user(ptr, &mut bytes[..n]).map_err(|_| ERRNO_FAULT)?;
     }
-    let mut msg = Msg { words: [0; MSG_WORDS], len: n as u8 };
-    for (w, c) in msg.words.iter_mut().zip(bytes.chunks_exact(8)) {
-        let mut b = [0u8; 8];
-        b.copy_from_slice(c);
-        *w = u64::from_le_bytes(b);
-    }
-    Ok(msg)
+    decode(&bytes[..n]).ok_or(ERRNO_INVAL)
 }
 
 /// Checked before a call that may block, so what it receives is not lost
@@ -61,11 +53,7 @@ pub(super) fn writable(ptr: u64, len: u64) -> Result<(), i64> {
 
 /// `msg` into the `cap` bytes at `ptr`, as much as fits; its full length.
 pub(super) fn give(msg: &Msg, ptr: u64, cap: u64) -> Result<i64, i64> {
-    let len = (msg.len as usize).min(MSG_BYTES);
-    let mut bytes = [0u8; MSG_BYTES];
-    for (c, w) in bytes.chunks_exact_mut(8).zip(msg.words.iter()) {
-        c.copy_from_slice(&w.to_le_bytes());
-    }
+    let (bytes, len) = encode(msg);
     let n = len.min(usize::try_from(cap).unwrap_or(usize::MAX));
     if ptr != 0 && n > 0 {
         copy_to_user(ptr, &bytes[..n]).map_err(|_| ERRNO_FAULT)?;
