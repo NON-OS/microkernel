@@ -95,3 +95,22 @@ fn hmat_reads_one_entry_for_each_initiator_and_target_pair() {
     assert_eq!(h.matrices[0].entries, [10, 20, 20, 10]);
     check::bounded(&t);
 }
+
+#[test]
+fn hmat_keeps_the_initiator_of_an_attribute_only_when_it_is_valid() {
+    let attribute = |flags: u16, initiator: u32, memory: u32| {
+        [le16(0).as_slice(), &[0, 0], &le32(40), &le16(flags), &[0, 0]]
+            .concat()
+            .into_iter()
+            .chain(le32(initiator))
+            .chain(le32(memory))
+            .chain([0u8; 20])
+            .collect::<alloc::vec::Vec<u8>>()
+    };
+    let body = [[0u8; 4].as_slice(), &attribute(1, 1, 3), &attribute(0, 2, 4)].concat();
+    let t = table(b"HMAT", &body);
+    check::bounded(&t);
+    let got: alloc::vec::Vec<_> =
+        structures(&t).attributes.iter().map(|a| (a.memory, a.initiator)).collect();
+    assert_eq!(got, [(3, Some(1)), (4, None)]);
+}
