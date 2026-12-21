@@ -14455,7 +14455,9 @@
   "signed": []
  },
  "userland/smbus_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/smbus_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_hda/src/protocol/decode.rs",

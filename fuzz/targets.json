@@ -993,6 +993,10 @@
       "target": "receipt_read"
     },
     {
+      "crate": "userland/smbus_proofs",
+      "target": "smbus_request"
+    },
+    {
       "crate": "userland/city_agora",
       "target": "ncty"
     },
