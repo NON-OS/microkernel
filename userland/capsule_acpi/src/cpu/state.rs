@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule keeps for each processor: its MADT id, and the
+//! firmware's answer to the processor _OSC.
+
 use alloc::vec::Vec;
 use nonos_aml::cpu::{CpuTables, ProcessorOsc};
 use nonos_aml::namespace::Id;

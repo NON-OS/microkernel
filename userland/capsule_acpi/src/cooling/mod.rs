@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Cooling: fans and thermal zones found, temperatures read against their
+//! trip points, and fans and passive limits driven to match, each tick.
+
 mod apply;
 mod ceilings;
 mod drive;

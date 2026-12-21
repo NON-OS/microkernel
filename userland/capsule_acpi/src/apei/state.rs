@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The hardware error sources the capsule watches: each GHES entry, and
+//! when a polled one is looked at next.
+
 use super::phys::Phys;
 use alloc::vec::Vec;
 use nonos_aml::apei::Ghes;
