@@ -15,14 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The APIC entry points: `init` brings up the local APIC and IOAPIC, and
-//! `setup_keyboard_irq` and `setup_mouse_irq` route those legacy IRQs and
-//! register the mouse handler.
+//! `is_init` reports whether both are up.
 
-use super::ioapic::{enable_irq, init_ioapic, IOAPIC_INIT};
+use super::ioapic::{init_ioapic, IOAPIC_INIT};
 use super::local::{init_local_apic, LAPIC_INIT};
-use super::vectors::{IRQ_KEYBOARD, IRQ_MOUSE, VECTOR_KEYBOARD, VECTOR_MOUSE};
-use crate::arch::x86_64::idt::register_irq_handler;
-use crate::sys::serial;
 use core::sync::atomic::Ordering;
 
 pub fn init() {
@@ -32,25 +28,4 @@ pub fn init() {
 
 pub fn is_init() -> bool {
     LAPIC_INIT.load(Ordering::Relaxed) && IOAPIC_INIT.load(Ordering::Relaxed)
-}
-
-pub fn setup_keyboard_irq() {
-    if !is_init() {
-        init();
-    }
-    enable_irq(IRQ_KEYBOARD, VECTOR_KEYBOARD);
-    serial::println(b"[APIC] Keyboard IRQ enabled");
-}
-
-fn mouse_irq_handler(_irq: u8) {
-    crate::interrupts::handlers::irq::mouse();
-}
-
-pub fn setup_mouse_irq() {
-    if !is_init() {
-        init();
-    }
-    let _ = register_irq_handler(IRQ_MOUSE, mouse_irq_handler);
-    enable_irq(IRQ_MOUSE, VECTOR_MOUSE);
-    serial::println(b"[APIC] Mouse IRQ enabled");
 }
