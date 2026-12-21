@@ -1,12 +1,14 @@
 /* The tests of the calls answered in files of their own (epoll_tests.c,
  * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c, opath_tests.c,
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
- * spawn_form_tests.c, dir_mode_tests.c), for the table of tests.c. */
+ * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c), for the table
+ * of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
 
 int epoll_timer(void), epoll_level_turns(void), epoll_closed_dropped(void), epoll_refusals(void);
 int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), mempolicy_cases(void), sysinfo_cases(void);
+int sysinfo_kernel_layout(void);
 int eventfd_counts(void), eventfd_semaphore(void), eventfd_wakes(void);
 int opath_tmpdir(void), opath_flags(void), chmod_dir_mode(void);
 int vectored_at(void), vectored_v2(void), vectored_refusals(void);
@@ -20,7 +22,7 @@ int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_
 	{ "epoll_closed_dropped", epoll_closed_dropped }, { "epoll_refusals", epoll_refusals }, \
 	{ "fadvise_cases", fadvise_cases }, { "fallocate_cases", fallocate_cases }, \
 	{ "memlock_cases", memlock_cases }, { "mempolicy_cases", mempolicy_cases }, \
-	{ "sysinfo_cases", sysinfo_cases }, \
+	{ "sysinfo_cases", sysinfo_cases }, { "sysinfo_kernel_layout", sysinfo_kernel_layout }, \
 	{ "eventfd_counts", eventfd_counts }, { "eventfd_semaphore", eventfd_semaphore }, \
 	{ "eventfd_wakes", eventfd_wakes }, { "opath_tmpdir", opath_tmpdir }, { "opath_flags", opath_flags }, \
 	{ "chmod_dir_mode", chmod_dir_mode }, \
