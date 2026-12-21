@@ -17,13 +17,15 @@
 //! endpoint, and vfs takes /capsules writes from this installer alone, so
 //! the package ops are gated on their sender here, by what the kernel says
 //! that sender holds (`mk_caps_of`), never by its name:
-//! - PKG_QUERY, PKG_COMMIT and PKG_REMOVE: a launcher (SpawnWindow, Admin
-//!   standing in), as the shell's consent flow and the Terminal's `nox pkg`
-//!   are; a query makes this installer read a file the sender names.
+//! - `PKG_QUERY`, `PKG_COMMIT` and `PKG_REMOVE`: a launcher (`SpawnWindow`), as
+//!   the consent flow of the shell and `nox pkg` of the Terminal are; a query
+//!   makes this installer read a file the sender names.
 //! - INSTALL, a paid install's charge: AppInstall or a launcher.
 //!
 //! The rest need nothing more: a load is bounded by the kernel (S-13), and
-//! health and the installed list say nothing a launcher could not.
+//! for a sender that is not a launcher by length and one shared read budget
+//! (`handlers/load_by_name`); health and the installed list say nothing a
+//! launcher could not.
 
 use nonos_libc::{mk_caps_of, CAPS_OF_APP_INSTALL, CAPS_OF_SPAWN_WINDOW};
 
@@ -52,4 +54,11 @@ pub fn admits(op: u16, sender: Sender) -> bool {
         None => true,
         Some(any) => any.iter().any(|&bit| mk_caps_of(sender.pid, bit, sender.sent_ms) == 1),
     }
+}
+
+/// Whether the kernel says `sender` holds `SpawnWindow`, the right of a
+/// launcher: its loads are read under the broker bound and charged to no
+/// budget of this installer.
+pub fn launcher(sender: Sender) -> bool {
+    mk_caps_of(sender.pid, CAPS_OF_SPAWN_WINDOW, sender.sent_ms) == 1
 }

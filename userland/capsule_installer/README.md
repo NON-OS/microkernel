@@ -45,7 +45,7 @@ same sequence word and a status.
 | 1 | `OP_HEALTHCHECK` | liveness |
 | 2 | `OP_INSTALL` | the body is a payment_proto PAY v2 request for exactly one unit of "install"; the installer refuses anything else with `EINVAL`, relays it to the meter and answers with the meter signed voucher (265 bytes), or the status of the meter. A free listing needs no call |
 | 3 | `OP_LOAD_FROM_STORE` | retired (S-13): answers EINVAL and loads nothing; the number stays taken (`protocol/retired.rs`) |
-| 4 | `OP_LOAD_BY_NAME` | read `/capsules/<name>` (four files, up to 16 MiB each) and load it as the child of the caller |
+| 4 | `OP_LOAD_BY_NAME` | read `/capsules/<name>` (four files, up to 16 MiB each) and load it as the child of the caller. For a caller without SpawnWindow the four lengths are asked first, each file is read to one byte past its length, a file over 16 MiB, or four files costing more than 32 MiB together, is EPERM, and all such callers share one bucket of 32 MiB refilled at 32 MiB a second, EAGAIN past it (`server/load_budget.rs`, ADR 0004) |
 | 5 | `OP_LIST_INSTALLED` | names under `/capsules/` that have all four files, at most 64 |
 | 6 | `OP_PKG_QUERY` | verify a `.nonos` package with the kernel and return its BLAKE3 digest, capability word, tier, name and namespace |
 | 7 | `OP_PKG_COMMIT` | re-read and re-verify the package, refuse it unless the digest is the one consented to, then write its four files to the store |

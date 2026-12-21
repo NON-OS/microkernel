@@ -15,7 +15,7 @@ are amended, the amendment carries every item of the list below, and the
 amendment is reviewed. It also needs the first release of
 [ADR 0004](0004-spawn-image-staged-in-frames.md), units C0 to C4: until
 it lands the installer refuses the image at 16 MiB
-([`artifacts.rs:26`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L26 "MAX_ARTIFACT")),
+([`artifacts.rs:28`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT")),
 and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
 
 1. The dev Terminal asks the installer `load_by_name` for `cc-test`. The

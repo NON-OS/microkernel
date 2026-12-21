@@ -22,12 +22,15 @@ use crate::fixtures::{put_artifacts, NAME};
 use crate::frame::{by_name_payload, frame, reply};
 use crate::handlers::load_outcome::{load_noted, load_outcome};
 use crate::protocol::{decode_request, EINVAL, ENOENT, OP_LOAD_BY_NAME, OP_LOAD_OUTCOME};
+use crate::server::gate::Sender;
+use crate::server::load_budget::LoadBudget;
 use crate::server::outcomes::{Outcomes, KEPT};
 use crate::syscall;
 
 fn load(kept: &mut Outcomes, sender: u32) -> Vec<u8> {
     let f = frame(OP_LOAD_BY_NAME, &by_name_payload(0x18, &[]));
-    load_noted(decode_request(&f).expect("decodes"), sender, kept)
+    let from = Sender { pid: sender, sent_ms: 0 };
+    load_noted(decode_request(&f).expect("decodes"), from, kept, &mut LoadBudget::new())
 }
 
 fn asked(kept: &Outcomes, sender: u32, payload: &[u8]) -> Vec<u8> {
@@ -68,6 +71,6 @@ fn the_dispatcher_notes_every_load_and_answers_the_outcome_op() {
     let d: String = include_str!("../../../capsule_installer/src/server/dispatch.rs")
         .split_whitespace()
         .collect();
-    assert!(d.contains("OP_LOAD_BY_NAME=>handlers::load_noted(req,sender.pid,kept),"));
+    assert!(d.contains("OP_LOAD_BY_NAME=>handlers::load_noted(req,sender,kept,budget),"));
     assert!(d.contains("OP_LOAD_OUTCOME=>handlers::load_outcome(req,sender.pid,kept),"));
 }

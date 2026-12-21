@@ -74,11 +74,11 @@ and `MkCapsuleLoad`
 ([`handle.rs:69`](../src/syscall/microkernel/capsule_load/handle.rs#L69 "read_blob")).
 The store read path is the installer: it reads the four files of
 `/capsules/<name>`
-([`load_by_name.rs:56`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L56 "Artifacts::read")),
+([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "Artifacts::read")),
 each held to
-[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L26 "MAX_ARTIFACT"),
+[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT"),
 16 MiB, and hands them to `MkCapsuleLoad` with the sender as parent
-([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")).
+([`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "capsule_load")).
 
 A tool linked into a development kernel never passes `read_blob`
 ([`spec.rs:100`](../src/userspace/tool_capsules/spec.rs#L100 "spawn_with_args"));

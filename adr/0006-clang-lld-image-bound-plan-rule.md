@@ -50,7 +50,7 @@ answered through `tool::refused` until unit 8; this unit admits none.
 tested in `starts_children`, after its caps
 ([`handle.rs:93`](../src/syscall/microkernel/capsule_load/handle.rs#L93 "Form::Load")).
 The load is attributed to the parent the installer names
-([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "capsule_load")),
+([`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "capsule_load")),
 and the bound checks the caps of that parent alone
 ([`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")).
 So the parent is attested just after the request is read

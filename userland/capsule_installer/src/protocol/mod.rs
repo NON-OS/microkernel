@@ -23,7 +23,7 @@ pub use decode::decode_request;
 pub use encode::encode_response;
 pub use retired::retired;
 pub use types::{
-    Request, EINVAL, ENOENT, EPERM, KERNEL_REPLY_ENDPOINT, OP_HEALTHCHECK, OP_INSTALL,
+    Request, EAGAIN, EINVAL, ENOENT, EPERM, KERNEL_REPLY_ENDPOINT, OP_HEALTHCHECK, OP_INSTALL,
     OP_LIST_INSTALLED, OP_LOAD_BY_NAME, OP_LOAD_OUTCOME, OP_PKG_COMMIT, OP_PKG_QUERY,
     OP_PKG_REMOVE,
 };

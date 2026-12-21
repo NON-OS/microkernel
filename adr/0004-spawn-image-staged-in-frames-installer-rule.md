@@ -2,22 +2,22 @@
 
 Part of
 [the installer as a deputy](0004-spawn-image-staged-in-frames-installer.md) in
-ADR 0004: what any program can make the installer do today, and the rule that
-bounds it.
+ADR 0004: what any program could make the installer do before rules 1 to 3,
+and the rule that bounds it.
 
-## What any program can make the installer do today
+## What any program could make the installer do before rules 1 to 3
 
 The installer gates its package ops on the rights of the sender and
 leaves the rest open: "Any IPC holder reaches this endpoint"
 ([`gate.rs:16`](../userland/capsule_installer/src/server/gate.rs#L16 "Any IPC holder")),
 and `OP_LOAD_BY_NAME` needs no right
-([`gate.rs:41`](../userland/capsule_installer/src/server/gate.rs#L41 "needs"),
-[`gate.rs:45`](../userland/capsule_installer/src/server/gate.rs#L45 "None")).
+([`gate.rs:43`](../userland/capsule_installer/src/server/gate.rs#L43 "needs"),
+[`gate.rs:47`](../userland/capsule_installer/src/server/gate.rs#L47 "None")).
 It is one thread serving one request at a time
-([`runner.rs:28`](../userland/capsule_installer/src/server/runner.rs#L28 "run")),
+([`runner.rs:29`](../userland/capsule_installer/src/server/runner.rs#L29 "run")),
 and a load reads the four files in full into its own heap
-([`load_by_name.rs:56`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L56 "read"),
-[`artifacts.rs:37`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L37 "read"))
+([`load_by_name.rs:62`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L62 "read"),
+[`artifacts.rs:43`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L43 "read"))
 before any refusal of the kernel. The child is charged to the sender as
 its attested parent
 ([`bound.rs:69`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L69 "on_behalf_of")),
@@ -31,15 +31,16 @@ request, out of the broker share and unrated, ahead of every install and launch.
    over `OPEN_BYTES_MAX` is served only for a sender that holds
    SpawnWindow, the right of a launcher: the shell, through which the
    person starts an app, and the Terminal, through what the person types
-   (`gate.rs` names both, Admin standing in). The installer asks it with
+   (`gate.rs` names both). The installer asks it with
    `mk_caps_of` as it does today; any other sender gets EPERM before any
    file is read.
 2. **Length before bytes.** For a sender that is not a launcher the
    installer asks vfs for the length of the four files first
-   ([`stat.rs:24`](../userland/app_skeleton/src/clients/vfs/stat.rs#L24 "stat")),
+   ([`stat.rs:31`](../userland/app_skeleton/src/clients/vfs/stat.rs#L31 "lookup"),
+   [`open.rs:41`](../userland/capsule_installer/src/server/handlers/load_by_name/open.rs#L41 "lengths")),
    and reads each with a cap of its length plus one byte, so a file grown
    since is refused, never read past
-   ([`artifacts.rs:58`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L58 "MAX_ARTIFACT")).
+   ([`artifacts.rs:77`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L77 "checked_add(1)")).
    The installer weighs no installed caps before the read: `MkCapsOf`
    answers one of two rights and never a mask
    ([`rule.rs:17`](../src/syscall/microkernel/caps_of/rule.rs#L17 "one right"),
@@ -49,11 +50,14 @@ request, out of the broker share and unrated, ahead of every install and launch.
    ([`bound.rs:71`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs#L71 "missing")),
    and rule 3 holds the read before it.
 3. **One budget for every sender that is not a launcher.** The installer
-   keeps one count, (second, bytes), for all of them together, keyed on
-   no pid: at most `LOAD_BUDGET` = 32 MiB of the four files read in any
-   second. With the budget of the second spent, a load is EAGAIN before
-   any vfs call; one whose four lengths do not fit the rest of it is
-   EAGAIN before any read. A launcher is not charged, and no table of
+   keeps one bucket for all of them together, keyed on no pid: it holds at
+   most `LOAD_BUDGET` = 32 MiB of reads of the four files and refills at
+   `LOAD_BUDGET` a second, so loads admitted over any T ms cost at most
+   `LOAD_BUDGET` times (1 + T / 1000), each charged when it starts. With less left than the 4 bytes any load costs, a
+   load is EAGAIN before any vfs call; one whose four lengths, each plus one
+   byte, do not fit what is left is EAGAIN before any read; one whose four
+   lengths cost more than `LOAD_BUDGET`, which no wait would serve, is EPERM
+   before any read. A launcher is not charged, and no table of
    senders fills. The limit: senders that are not launchers share the one
    budget, so one can make another wait (EAGAIN); none makes a launcher
    wait on more than that budget.
@@ -88,5 +92,5 @@ request, out of the broker share and unrated, ahead of every install and launch.
    is kept, the consent of a launcher whose own call the installer serves,
    trusted under SpawnBroker. Rule 4 holds when rules 1 to 3 are skipped.
 
-[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L26 "MAX_ARTIFACT")
+[`MAX_ARTIFACT`](../userland/capsule_installer/src/server/handlers/load_by_name/artifacts.rs#L28 "MAX_ARTIFACT")
 becomes the broker bound for a launcher, `OPEN_BYTES_MAX` for any other.

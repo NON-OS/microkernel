@@ -39,6 +39,8 @@ pub const EINVAL: i32 = -22;
 pub const ENOENT: i32 = -2;
 /// A sender without the right an op needs (`server/gate.rs`).
 pub const EPERM: i32 = -1;
+/// A load past the read budget of this second (`server/load_budget.rs`).
+pub const EAGAIN: i32 = -11;
 
 pub struct Request<'a> {
     pub seq: u32,
