@@ -50,7 +50,7 @@ fn the_help_says_what_the_keys_do() {
     let row = |keys: &str| KEYMAP.iter().find(|(k, _)| *k == keys).map(|(_, what)| *what);
     assert_eq!(row("[ / ]"), Some("slideshow faster/slower"));
     assert_eq!(row("Esc/Bksp"), Some("back to gallery"));
-    let source = include_str!("../../capsule_image_viewer/src/viewer/app.rs");
+    let source = include_str!("../../capsule_image_viewer/src/viewer/keys.rs");
     assert!(source.contains("b'[' => st.interval_ms = st.interval_ms.saturating_sub(500)"));
 }
 
