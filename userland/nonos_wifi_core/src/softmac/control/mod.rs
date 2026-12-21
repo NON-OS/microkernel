@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The control port's replies: results, and the roam codes that say why
+//! a roam went as it did.
+
 mod reply;
 pub mod result;
 pub mod roam_code;

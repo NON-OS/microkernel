@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SAE hunting-and-pecking: the password element found by tries, never
+//! fewer than the minimum rounds.
+
 mod derive_pwe;
 mod min_rounds;
 use super::group::{curve_rhs, fe_bytes, fe_from_bytes_ct, point_from_xy, LEN, PRIME};

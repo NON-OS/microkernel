@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BIP-GMAC-256, the integrity check on protected group management
+//! frames: the key, the MIC, the MME element, protecting a frame and
+//! verifying one.
+
 pub mod error;
 pub mod key;
 pub mod mic;

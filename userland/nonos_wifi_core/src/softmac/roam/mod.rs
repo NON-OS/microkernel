@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Roaming: when the signal says to look, the access points compared, the
+//! better one picked, and the move made with the keys kept.
+
 mod kit;
 mod kit_join;
 mod listen;

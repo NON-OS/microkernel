@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GCMP-256: AES-256, GHASH, GCM, and the frame parts they run over.
+
 pub mod aes256;
 pub mod gcm;
 pub mod ghash;

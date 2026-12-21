@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SAE hash-to-element: the password element derived from the password
+//! and SSID on the curve.
+
 mod derive_pt;
 mod pwd_value_len;
 use super::group::{

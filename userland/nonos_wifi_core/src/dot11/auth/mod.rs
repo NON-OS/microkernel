@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 802.11 authentication frames, and reading the deauthentication or
+//! disassociation that ends a link.
+
 mod parse_leave;
 mod subtype_disassoc;
 use super::header::{

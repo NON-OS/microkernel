@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The supplicant's state: ciphers, keys, status, the transitions
+//! between steps, and wiping it.
+
 mod ciphers;
 mod integrity;
 mod keys;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The station's side of an SAE exchange: commit, confirm, the token
+//! asked for again, and the state between them, wiped at the end.
+
 mod accessors;
 mod again;
 mod commit;

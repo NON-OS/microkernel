@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The scan list: networks heard, aged by sweep, built into the report
+//! the panel shows, bounded at its largest.
+
 mod build;
 mod flags;
 mod max_results;

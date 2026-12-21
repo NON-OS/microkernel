@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Received frames: checked, unprotected, and delivered, with EAPOL
+//! frames sent to the supplicant.
+
 mod check;
 mod checked;
 mod deliver;

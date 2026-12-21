@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! AES-CCM as CCMP uses it: the counter-mode keystream, and decryption
+//! with its MIC checked.
+
 mod apply_ctr;
 mod ccm_decrypt;
 mod m;

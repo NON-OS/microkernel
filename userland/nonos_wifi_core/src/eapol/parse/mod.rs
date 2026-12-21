@@ -6,6 +6,8 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! EAPOL frames read from the wire, and the EAPOL-Key body inside them.
+
 mod eapol_type_key;
 mod frame;
 pub use eapol_type_key::*;

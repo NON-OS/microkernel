@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Message 3 of the four-way handshake: recognized, accepted the first
+//! time, and answered again when the access point sends it again.
+
 mod accept;
 mod again;
 mod first;
