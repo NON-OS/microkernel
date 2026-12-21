@@ -72,6 +72,7 @@ macro_rules! syscall_numbers_last {
             MkSendConsentTake = crate::syscall::abi::tag4(b"MSCT"),
             MkCpuTime = crate::syscall::abi::tag4(b"MCPU"),
             MkToolchainList = crate::syscall::abi::tag4(b"MTCL"),
+            MkToolchainRead = crate::syscall::abi::tag4(b"MTCR"),
             MkConsentBand = crate::syscall::abi::tag4(b"MCBD"),
         }
     };

@@ -138,6 +138,7 @@ MCPG = 0x4750434D
 MMON = 0x4E4F4D4D
 MCPU = 0x5550434D
 MTCL = 0x4C43544D
+MTCR = 0x5243544D
 MOUT = 0x54554F4D
 MERR = 0x5252454D
 MPCP = 0x5043504D
@@ -907,6 +908,20 @@ ret  = {type="i64"}
 nr   = 0x4C43544D
 caps = ["valid_token"]
 args = [{name="index",type="u64",dir="in"},{name="out",type="u8*",dir="out"}]
+ret  = {type="i64"}
+
+# len bytes of the body of the toolchain bundle at index bundle, from offset,
+# into buf; answers len. Each 64 KiB chunk the range touches is checked
+# against the chunk hashes the baked root holds, read from the kept disk;
+# a failed check refuses the bundle for the boot (EBADMSG from then on). EIO
+# for a failed disk read, which may be retried; EAGAIN while another caller
+# reads the hashes of the bundle. EPERM to a caller MTCL refuses; ENOENT
+# past the last; EINVAL for len 0, over 1 MiB, or a range past the body;
+# EFAULT for a buffer not wholly writable (adr/0024).
+[desc.MTCR]
+nr   = 0x5243544D
+caps = ["valid_token"]
+args = [{name="bundle",type="u64",dir="in"},{name="offset",type="u64",dir="in"},{name="len",type="u64",dir="in"},{name="buf",type="u8*",dir="out"}]
 ret  = {type="i64"}
 
 # The CPU time of the caller in nanoseconds: which 0 is the calling thread,

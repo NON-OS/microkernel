@@ -15,7 +15,7 @@ Two kinds of process may read the region:
   ([`tool_finish.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L49 "start.toolchains")),
   so its first call finds it. A respawn moves it to the new pid. It is
   cleared when that pid dies, at reap
-  ([`forget.rs:39`](../src/process/exit/forget.rs#L39 "forget_reader")),
+  ([`src/process/exit/forget.rs:40`](../src/process/exit/forget.rs#L40 "forget_reader")),
   and again when the pid is handed out anew
   ([`purge.rs:26`](../src/process/exit/purge.rs#L26 "forget_reader")),
   so a recycled pid never carries it. It is not taken from a namespace

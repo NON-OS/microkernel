@@ -82,7 +82,7 @@ impl Record {
     /// The bytes of the body chunk `i` covers, None past the last.
     pub fn chunk_span(&self, i: u64) -> Option<Range<u64>> {
         let start = i.checked_mul(CHUNK).filter(|&s| s < self.body_len)?;
-        Some(start..self.body_len.min(start + CHUNK))
+        Some(start..start.checked_add(CHUNK).map_or(self.body_len, |e| e.min(self.body_len)))
     }
 
     #[must_use]

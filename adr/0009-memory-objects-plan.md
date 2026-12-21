@@ -7,7 +7,7 @@ Part of [ADR 0009](0009-memory-objects.md), status accepted. Everything on this 
 Every unit is one call or one rule, and lands alone with:
 
 - its core change under `src/capabilities/core/`, pure and host-testable, and its handler under `src/syscall/microkernel/capability/`;
-- its ABI entry: a FourCC in `abi/syscalls.toml`, a `[desc.*]` gate and a bound in `[limits]`, the way `KNEW` is published ([`abi/syscalls.toml:205`](../abi/syscalls.toml#L205 "KNEW"));
+- its ABI entry: a FourCC in `abi/syscalls.toml`, a `[desc.*]` gate and a bound in `[limits]`, the way `KNEW` is published ([`abi/syscalls.toml:206`](../abi/syscalls.toml#L206 "KNEW"));
 - host tests in the capability core proof crate, which mounts the core whole ([`userland/kernel_proofs/src/cap_core/mod.rs:23-24`](../userland/kernel_proofs/src/cap_core/mod.rs#L23-L24 "core_rule")), one test per refusal of the [rules](0009-memory-objects-rules.md) table and one per invariant;
 - the extraction kept current: a new module `capabilities_core_memory` beside `capabilities_core_quota` and `capabilities_core_step` ([`verification/extraction/module/README.md:43-44`](../verification/extraction/module/README.md#L43-L44 "capabilities_core_step")), with its refinement theorem, written with the formal session;
 - one ring-3 user: a case of the `life` test of the attack capsule, which already makes endpoints and notifications through the C library wrapper ([`userland/capsule_attack/src/life.rs:99`](../userland/capsule_attack/src/life.rs#L99 "object_new"), [`userland/libc/src/caps/endpoint.rs:34`](../userland/libc/src/caps/endpoint.rs#L34 "object_new")). Those two paths are outside the capability lane and go through the coordinator.

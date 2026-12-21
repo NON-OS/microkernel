@@ -16,9 +16,9 @@
 
 //! What a torn-down thread is forgotten by once it is a zombie: every
 //! futex queue it waited on (L77e), any surface release fence, its thread
-//! redirect state, its toolchain reader mark, and what a spawn of it held
-//! across a yield: a thread killed while its spawn yields never runs the
-//! drop that gives those back (capsule_load/held_bytes.rs,
+//! redirect state, its toolchain reader mark and hash claim, and what a
+//! spawn of it held across a yield: a thread killed while its spawn yields
+//! never runs the drop that gives those back (capsule_load/held_bytes.rs,
 //! capsule_load/copied.rs, from_vfs/load/child_pending.rs).
 
 use crate::process::core::Pid;
@@ -35,6 +35,8 @@ pub(super) fn forget(pid: Pid) {
     crate::syscall::microkernel::capsule_load::give_back(pid);
     crate::syscall::microkernel::capsule_load::forget_copies(pid);
     crate::kernel_core::process_spawn::capsule_spawn::give_back_places(pid);
-    // The toolchain reader mark of a vfs capsule that died.
+    // The toolchain reader mark of a vfs capsule that died, and the claim
+    // of a thread killed while it read the hashes of a bundle.
     crate::fs::toolchains::forget_reader(pid);
+    crate::fs::toolchains::forget_claims(pid);
 }

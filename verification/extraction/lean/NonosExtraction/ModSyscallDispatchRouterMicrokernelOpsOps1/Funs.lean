@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_dispatch_router_microkernel_ops_ops1
 
 /-- [nonos_m_syscall_dispatch_router_microkernel_ops_ops1::syscall::dispatch::router::microkernel_ops::ops1::matches]:
-    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-80:1 -/
+    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-81:1 -/
 def syscall.dispatch.router.microkernel_ops.ops1.matches
   (nr : syscall.numbers.defs.SyscallNumber) : Result Bool := do
   match nr with
@@ -252,6 +252,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok true
   | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok true
   | syscall.numbers.defs.SyscallNumber.MkToolchainList => ok true
+  | syscall.numbers.defs.SyscallNumber.MkToolchainRead => ok true
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok false
 
 end nonos_m_syscall_dispatch_router_microkernel_ops_ops1

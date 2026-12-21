@@ -35,8 +35,16 @@ pub(super) fn declare_toolchain_records() {
     println!("cargo:rerun-if-changed={}", file.display());
     let bytes = std::fs::read(&file)
         .unwrap_or_else(|e| panic!("toolchain records {}: {e}", file.display()));
-    if let Err(e) = nonos_toolchain_bundle::parse_records(&bytes) {
-        panic!("toolchain records {} refused: {e:?}", file.display());
+    let records = match nonos_toolchain_bundle::parse_records(&bytes) {
+        Ok(records) => records,
+        Err(e) => panic!("toolchain records {} refused: {e:?}", file.display()),
+    };
+    // The kernel holds the chunk hashes of a bundle for the boot from its
+    // first read (src/fs/toolchains/serve.rs); their sum is held to a budget.
+    let budget = nonos_toolchain_bundle::HASH_BUDGET;
+    match nonos_toolchain_bundle::hash_bytes(&records) {
+        Some(sum) if sum <= budget => {}
+        sum => panic!("toolchain records {}: hashes {sum:?} past {budget}", file.display()),
     }
     println!("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE={}", file.display());
 }

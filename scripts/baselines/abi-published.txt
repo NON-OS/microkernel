@@ -288,6 +288,7 @@ syscalls.numbers MSWR 1381454669
 syscalls.numbers MTAD 1145132109
 syscalls.numbers MTBL 1279415373
 syscalls.numbers MTCL 1279480909
+syscalls.numbers MTCR 1380144205
 syscalls.numbers MTGR 1380406349
 syscalls.numbers MTMS 1397576781
 syscalls.numbers MTNM 1296979021
