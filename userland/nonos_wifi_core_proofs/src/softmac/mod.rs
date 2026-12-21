@@ -20,4 +20,5 @@ mod deadline_tests;
 mod find_tests;
 mod join_tests;
 mod link_tests;
+mod request_tests;
 mod serve_tests;
