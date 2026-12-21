@@ -13,8 +13,8 @@
 # tree RB that build.sh of userland/nonos_r built for NONOS, linked by
 # nonos-cc (NONOS_MUSL) with the archives RB/r-test.link names
 # (static-pkgs.sh), the program held to tools/nonos-native-check program
-# x86_64 and refused over the 16 MiB the kernel loads (ELF_MAX in
-# src/syscall/microkernel/capsule_load/bounds.rs). Output: OUT and, for
+# for NONOS_R_ARCH (default x86_64) and refused over the 16 MiB the kernel
+# loads (ELF_MAX in src/syscall/microkernel/capsule_load/bounds.rs). Output: OUT and, for
 # nonos, OUT.native, what the check printed. probe: the same objects and
 # archives linked by PROBE_CC, the host-cc of
 # userland/nonos_lua/test/host-musl.sh, over the stock musl, with the
@@ -45,12 +45,12 @@ case "$KIND" in
 		mapfile -t link < "$RT/r-test.link"
 		"$MUSL/nonos-cc" "${FLAGS[@]}" "${INC[@]}" -o "$OUT.full" "${SRCS[@]}" "${link[@]}" ||
 			fail "r-test did not link"
-		bash "$ROOT/tools/nonos-native-check" program x86_64 "$OUT.full" "$MUSL" > "$OUT.native" ||
+		bash "$ROOT/tools/nonos-native-check" program "${NONOS_R_ARCH:-x86_64}" "$OUT.full" "$MUSL" > "$OUT.native" ||
 			fail "r-test is refused: it is not a program of the NONOS C library alone"
 		llvm-strip -o "$OUT" "$OUT.full"
 		size="$(wc -c < "$OUT")"
 		[ "$size" -le "$MAX_BYTES" ] || fail "r-test is $size bytes, over the 16 MiB the kernel loads"
-		echo "nonos_r suite: $OUT for x86_64, $size bytes; $(cat "$OUT.native")" ;;
+		echo "nonos_r suite: $OUT for ${NONOS_R_ARCH:-x86_64}, $size bytes; $(cat "$OUT.native")" ;;
 	probe)
 		[ -x "${PROBE_CC:-}" ] && [ -f "${NONOS_RT:-}" ] || fail "probe needs PROBE_CC and NONOS_RT"
 		# libm is in the libc.a of musl; -lm would find the one of the build machine.

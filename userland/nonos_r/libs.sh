@@ -20,6 +20,7 @@ mkdir -p "$2/lib" "$2/include" "$2/build"
 OUT="$(cd "$2" && pwd)"
 KIND="$3"
 JOBS="${JOBS:-2}"
+A="${NONOS_R_ARCH:-x86_64}"
 fail() { echo "nonos_r libs: $*" >&2; exit 1; }
 step() { # LOG COMMAND...
 	local log="$1"; shift
@@ -28,11 +29,13 @@ step() { # LOG COMMAND...
 case "$KIND" in
 	nonos)
 		[ -x "${CC:-}" ] || fail "CC must name the nonos-cc of userland/nonos_musl"
-		HOST=(--host=x86_64-linux-musl)
+		HOST=(--host="$A-linux-musl")
+		OSSL="linux-$A"
 		AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm ;;
 	host)
 		CC="${CC:-cc}"
 		HOST=()
+		OSSL="linux-$(uname -m)"
 		AR=ar RANLIB=ranlib NM=nm
 		# The modules of the host R are shared objects that link these.
 		export CFLAGS="-O2 -fPIC" ;;
@@ -72,7 +75,7 @@ autolib pcre2-10.46 libpcre2-8.a --disable-jit --enable-pcre2-8 --disable-pcre2-
 	--disable-pcre2-32 --disable-pcre2grep-libz --disable-pcre2grep-libbz2
 if [ ! -f "$OUT/lib/libssl.a" ]; then
 	fresh openssl-3.5.4
-	step configure.log perl ./Configure linux-x86_64 \
+	step configure.log perl ./Configure "$OSSL" \
 		no-shared no-dso no-async no-engine no-afalgeng no-tests no-docs no-apps \
 		no-secure-memory --prefix="$OUT" --openssldir=/etc/ssl --libdir=lib -fPIC
 	step make.log make -j"$JOBS" build_libs
@@ -81,7 +84,7 @@ fi
 if [ ! -f "$OUT/lib/libcurl.a" ]; then
 	fresh curl-8.14.1
 	cross=()
-	[ "$KIND" = host ] || cross=(-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=x86_64)
+	[ "$KIND" = host ] || cross=(-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR="$A")
 	# http, https and file alone: no LDAP, SSH, IDN, PSL, HTTP/2 or
 	# compression library past zlib, none of which R asks for. A native
 	# build off Debian would install into lib64.
@@ -105,6 +108,6 @@ for l in "${libs[@]}"; do [ -f "$OUT/lib/$l" ] || fail "no $OUT/lib/$l"; done
 # The build trees, about 270 MB, are of no use once the archives are whole.
 rm -rf "${OUT:?}/build"
 if [ "$KIND" = nonos ]; then
-	(cd "$OUT/lib" && bash "$ROOT/tools/nonos-native-check" objects x86_64 "${libs[@]}") > "$OUT/native"
+	(cd "$OUT/lib" && bash "$ROOT/tools/nonos-native-check" objects "$A" "${libs[@]}") > "$OUT/native"
 fi
 echo "nonos_r libs: ${libs[*]} for $KIND in $OUT/lib"
