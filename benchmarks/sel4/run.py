@@ -21,7 +21,8 @@ QEMU, accelerator, CPU model, memory and CPUs of the NONOS and Linux
 guests, its JSON results taken from the serial line.
 
     bash benchmarks/sel4/fetch_pins.sh PINS
-    python3 benchmarks/sel4/run.py --pins PINS [--reps 5] [--build-only]"""
+    nix-shell benchmarks/sel4/shell.nix --run \
+        'python3 benchmarks/sel4/run.py --pins PINS [--reps 5] [--jobs 8] [--build-only]'"""
 
 import argparse
 import importlib.util
@@ -49,7 +50,7 @@ DONE = "All is well in the universe"
 # What the x86_64 build ran with on 2026-12-21: host programs, and the
 # Python modules the seL4 build scripts import.
 TOOLS = ("cmake", "ninja", "gcc", "xmllint", "protoc", "cpio")
-MODULES = ("jinja2", "ply", "elftools", "lxml", "six", "yaml", "jsonschema", "guardonce",
+MODULES = ("jinja2", "ply", "elftools", "lxml", "six", "yaml", "jsonschema",
            "libarchive", "google.protobuf")
 
 
@@ -66,7 +67,7 @@ def missing():
     return tools + [f"python3 module {m}" for m in mods]
 
 
-def build(pins, out):
+def build(pins, out, jobs):
     """The kernel and the sel4bench image, built into OUT/build; the build
     prints to OUT/build.log."""
     b = os.path.join(out, "build")
@@ -75,7 +76,7 @@ def build(pins, out):
     flags = ["-DPLATFORM=x86_64", "-DRELEASE=TRUE", "-DFASTPATH=TRUE", "-DHARDWARE=ON", "-DIPC=ON",
              *(f"-D{a}=OFF" for a in APPS_OFF)]
     with open(os.path.join(out, "build.log"), "w") as log:
-        for argv in ([os.path.join(pins, "init-build.sh"), *flags], ["ninja"]):
+        for argv in ([os.path.join(pins, "init-build.sh"), *flags], ["ninja", "-j", str(jobs)]):
             subprocess.run(argv, cwd=b, check=True, stdout=log, stderr=subprocess.STDOUT)
     images = os.path.join(b, "images")
     kernel = [f for f in os.listdir(images) if f.startswith("kernel-")]
@@ -107,6 +108,7 @@ def main():
     ap.add_argument("--pins", required=True)
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--build-only", action="store_true")
+    ap.add_argument("--jobs", type=int, default=8, help="build jobs at once")
     ap.add_argument("--qemu", default="qemu-system-x86_64")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
@@ -115,7 +117,7 @@ def main():
     lack = missing()
     if lack:
         print(f"sel4: this machine lacks {', '.join(lack)}; the build may stop on it", flush=True)
-    kernel, app = build(os.path.abspath(a.pins), out)
+    kernel, app = build(os.path.abspath(a.pins), out, a.jobs)
     print(f"sel4: built {os.path.basename(kernel)} and {os.path.basename(app)}")
     if a.build_only:
         return
