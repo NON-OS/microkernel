@@ -24,9 +24,10 @@ use alloc::vec::Vec;
 
 use super::super::dev::{Dev, Flow, WaitError};
 use super::super::region::{Clock, Region};
-use super::super::station::session::Session;
 use super::inbox::{Inbox, Queues};
 use crate::regs::Mmio;
+
+mod wait;
 
 /// Which of the access point's queues a frame goes on.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -54,7 +55,12 @@ pub struct Fw<'a, 'd, M: Mmio, R: Region + ?Sized, C: Clock> {
 
 impl<M: Mmio, R: Region + ?Sized, C: Clock> Fw<'_, '_, M, R, C> {
     /// Run a command to its reply and return the reply's payload.
-    pub fn command(&mut self, group: u8, cmd: u8, payload: &[u8]) -> Result<Vec<u8>, CommandFailed> {
+    pub fn command(
+        &mut self,
+        group: u8,
+        cmd: u8,
+        payload: &[u8],
+    ) -> Result<Vec<u8>, CommandFailed> {
         let mut out = Vec::new();
         let (q, inbox) = (&mut *self.q, &mut *self.inbox);
         self.dev
@@ -82,56 +88,5 @@ impl<M: Mmio, R: Region + ?Sized, C: Clock> Fw<'_, '_, M, R, C> {
             inbox.route(p, q);
             Flow::Continue
         });
-    }
-
-    /// Wait up to `ms` for a received frame or a session event. `Ok(false)`
-    /// when none came; an error when the firmware raised its error cause.
-    pub fn wait(&mut self, ms: u32) -> Result<bool, WaitError> {
-        if !self.inbox.frames.is_empty() || self.inbox.session.is_some() {
-            return Ok(true);
-        }
-        let (q, inbox) = (&mut *self.q, &mut *self.inbox);
-        match self.dev.wait(self.clock, ms, &mut |p| if inbox.route(p, q) { Flow::Done } else { Flow::Continue }) {
-            Ok(()) => Ok(true),
-            Err(WaitError::TimedOut) => Ok(false),
-            Err(e) => Err(e),
-        }
-    }
-
-    /// Wait up to `ms` for the firmware to answer every queued management
-    /// frame (a leaving station's deauthentication before its queues go).
-    pub fn settle(&mut self, ms: u32) {
-        if self.q.mgmt.in_flight() == 0 {
-            return;
-        }
-        let (q, inbox) = (&mut *self.q, &mut *self.inbox);
-        let _ = self.dev.wait(self.clock, ms, &mut |p| {
-            inbox.route(p, q);
-            if q.mgmt.in_flight() == 0 {
-                Flow::Done
-            } else {
-                Flow::Continue
-            }
-        });
-    }
-
-    /// Wait up to `ms` for a session event and take it.
-    pub fn wait_session(&mut self, ms: u32) -> Result<Option<Session>, WaitError> {
-        if self.inbox.session.is_none() {
-            let (q, inbox) = (&mut *self.q, &mut *self.inbox);
-            let got = self.dev.wait(self.clock, ms, &mut |p| {
-                inbox.route(p, q);
-                if inbox.session.is_some() {
-                    Flow::Done
-                } else {
-                    Flow::Continue
-                }
-            });
-            match got {
-                Ok(()) | Err(WaitError::TimedOut) => {}
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(self.inbox.session.take())
     }
 }

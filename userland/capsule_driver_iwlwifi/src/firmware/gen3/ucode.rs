@@ -27,8 +27,9 @@
 
 use super::csr::CsrLayout;
 use super::find_iml;
-use words::{le32, set_word, test, BITMAP_WORDS};
+use words::{le32, set_word, BITMAP_WORDS};
 
+mod query;
 mod words;
 
 const HEADER_LEN: usize = 88;
@@ -38,10 +39,6 @@ const TLV_API_CHANGES_SET: u32 = 29;
 const TLV_ENABLED_CAPABILITIES: u32 = 30;
 const TLV_N_SCAN_CHANNELS: u32 = 31;
 const TLV_CMD_VERSIONS: u32 = 48;
-/// A version the table marks as not reported (`IWL_FW_CMD_VER_UNKNOWN`).
-const VER_UNKNOWN: u8 = 99;
-/// Legacy commands sent with the wide header are listed under `LONG_GROUP`.
-const LONG_GROUP: u8 = 1;
 
 /// The parsed firmware description. The sections themselves are classified
 /// separately (`dram_map::classify`).
@@ -106,45 +103,5 @@ impl<'a> Ucode<'a> {
         // The image loader, found by the same walk the section split uses.
         u.iml = find_iml(blob).unwrap_or(&[]);
         Some(u)
-    }
-
-    /// Whether capability `bit` (`IWL_UCODE_TLV_CAPA_*`) is set.
-    pub fn capa(&self, bit: u32) -> bool {
-        test(&self.capa, bit)
-    }
-
-    /// Whether API flag `bit` (`IWL_UCODE_TLV_API_*`) is set.
-    pub fn api(&self, bit: u32) -> bool {
-        test(&self.api, bit)
-    }
-
-    /// The command version the firmware reports for `cmd` in `group`, or
-    /// `None` when it does not say (Linux then uses the caller's default).
-    /// Legacy commands (group 0) are listed under `LONG_GROUP`, as
-    /// `iwl_fw_lookup_cmd_ver` maps them.
-    pub fn cmd_version(&self, group: u8, cmd: u8) -> Option<u8> {
-        let group = if group == 0 { LONG_GROUP } else { group };
-        self.lookup(group, cmd).map(|e| e[2]).filter(|&v| v != VER_UNKNOWN)
-    }
-
-    /// The notification version for `cmd` in `group`, looked up in exactly
-    /// that group (`iwl_fw_lookup_notif_ver` does not remap).
-    pub fn notif_version(&self, group: u8, cmd: u8) -> Option<u8> {
-        self.lookup(group, cmd).map(|e| e[3]).filter(|&v| v != VER_UNKNOWN)
-    }
-
-    /// Valid transmit antennas (`FW_PHY_CFG_TX_CHAIN`, bits 16-19).
-    pub fn valid_tx_ant(&self) -> u8 {
-        ((self.phy_config >> 16) & 0xF) as u8
-    }
-
-    /// Valid receive antennas (`FW_PHY_CFG_RX_CHAIN`, bits 20-23).
-    pub fn valid_rx_ant(&self) -> u8 {
-        ((self.phy_config >> 20) & 0xF) as u8
-    }
-
-    // The table entry `[cmd][group][cmd_ver][notif_ver]`.
-    fn lookup(&self, group: u8, cmd: u8) -> Option<&'a [u8]> {
-        self.cmd_versions.chunks_exact(4).find(|e| e[0] == cmd && e[1] == group)
     }
 }

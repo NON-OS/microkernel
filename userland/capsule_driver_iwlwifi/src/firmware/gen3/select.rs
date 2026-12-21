@@ -34,6 +34,7 @@ use super::csr::CsrLayout;
 pub mod bz_step;
 pub mod crf;
 mod ids;
+mod image;
 pub mod probe;
 mod qu;
 mod refusal;
@@ -41,34 +42,9 @@ mod transports;
 
 use ids::*;
 pub use ids::{mac_step, mac_type, rf_step, rf_type, MAC_BZ, MAC_GL};
+pub use image::Image;
 pub use refusal::Refusal;
 pub use transports::transport;
-
-/// A gen3 firmware image; the status detail carries its number.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[repr(u8)]
-pub enum Image {
-    /// iwlwifi-so-a0-gf-a0-86.ucode (AX211), 6 GHz capable.
-    SoGf,
-    /// iwlwifi-so-a0-hr-b0-84.ucode (AX201 module on an SO platform).
-    SoHr,
-    /// iwlwifi-ty-a0-gf-a0-86.ucode (the discrete AX210).
-    TyGf,
-    /// iwlwifi-ma-b0-gf-a0-86.ucode (Meteor Lake with a GF radio).
-    MaGf,
-    /// iwlwifi-gl-c0-fm-c0-92.ucode (BE200).
-    GlFm,
-    /// iwlwifi-bz-b0-fm-c0-92.ucode (BE201).
-    BzFm,
-    /// iwlwifi-ma-b0-gf4-a0-86.ucode (Meteor Lake with a dual-radio GF4).
-    MaGf4,
-    /// iwlwifi-Qu-b0-hr-b0-77.ucode, -Qu-c0-hr-b0-77, -QuZ-a0-hr-b0-77 (the
-    /// AX201 CNVi of Ice, Comet, Tiger and Jasper Lake) and -cc-a0-77 (AX200).
-    QuB0Hr,
-    QuC0Hr,
-    QuZHr,
-    CcHr,
-}
 
 /// The transport values for one PCI device.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
