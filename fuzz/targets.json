@@ -922,6 +922,11 @@
     {
       "crate": "userland/nonos_foreign_fs",
       "target": "volumes"
+    },
+    {
+      "crate": "userland/nonos_dev_listing",
+      "target": "proposal",
+      "seed": true
     }
   ],
   "not_in_ci": [
