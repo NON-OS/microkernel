@@ -17,7 +17,8 @@
 //! LE Connection Complete while the link is up, which this host never asked
 //! for. Naming the link's own handle, the controller has given it to
 //! another link and the link ends, its key let go; naming another handle,
-//! that link is ended with Disconnect and this one goes on.
+//! that link is ended with Disconnect and this one goes on. One that
+//! failed made no link, and nothing is ended for it.
 
 use super::{opened, A_DOWN, KEYS};
 use crate::air::{Act, HANDLE};
@@ -56,4 +57,15 @@ fn a_link_no_one_asked_for_is_ended_and_this_one_goes_on() {
     let o = op::DISCONNECT.0.to_le_bytes();
     let cmds = &air(&mut host).commands;
     assert!(cmds.iter().any(|c| c[..2] == o && c[3..5] == [0x41, 0x00]), "the stray ended");
+}
+
+#[test]
+fn a_failed_connection_complete_ends_nothing() {
+    let (mut host, us, mut env) = keyboard();
+    let failed = |h| [&opened(h)[..3], &[0x3e], &opened(h)[4..]].concat();
+    let script = [Act::Event(failed(HANDLE)), Act::Event(failed(0x0041)), Act::Drop(0x13)];
+    air(&mut host).script.extend(script);
+    assert_eq!(link(&mut host, &us, &mut env).unwrap().0, End::Lost(0x13));
+    let o = op::DISCONNECT.0.to_le_bytes();
+    assert!(!air(&mut host).commands.iter().any(|c| c[..2] == o), "a failed link is hung up");
 }
