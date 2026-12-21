@@ -11,7 +11,7 @@ Host tests for `nonos_bt_hogp`. The crate depends on `nonos_bt_hogp` and
   length as fit, keeps every write, and can be told to misbehave.
 - `Run`, which passes PDUs between the host and the peripheral.
 
-106 tests. The table below covers the 24 on the bearer, the server and
+107 tests. The table below covers the 24 on the bearer, the server and
 the lock LEDs; the groups after it hold the rest.
 
 | File | Tests | What it checks |
@@ -25,11 +25,11 @@ the lock LEDs; the groups after it hold the rest.
 | `server_refuse_tests.rs` | 3 | a start of 0 or past the end is Invalid Handle; only services group, and nothing is written; Exchange MTU answered with 23, malformed requests are Invalid PDU, Read Blob and Prepare Write are not supported |
 | `led_tests.rs` | 2 | Caps Lock and Num Lock toggle the LED octet, written by Write Command, and nothing is written on a release or another key; no write without an output report that takes Write Without Response, though the lock is still kept |
 | `led_set_tests.rs` | 2 | locks set before discovery ends are written when it ends; set when ready, written on a change only, padding bits cleared |
-| `report_tests.rs` | 3 | keys and modifiers down and up, releases first; rollover and wrong lengths change nothing; mouse motion, three buttons, extra bits and octets ignored |
+| `report_tests.rs` | 3 | keys and modifiers down and up, releases first; rollover, POSTFail, ErrorUndefined and wrong lengths change nothing; mouse motion, three buttons, extra bits and octets ignored |
 
 | Group | Tests | What it checks |
 |---|---|---|
-| `map/` | 51 | the Report Map: parsing within its bounds, refusing a map out of shape, boot mode kept when a map does not lay out keys or a pointer, reports decoded into keys, pointer motion and LEDs |
+| `map/` | 52 | the Report Map: parsing within its bounds, refusing a map out of shape, boot mode kept when a map does not lay out keys or a pointer, reports decoded into keys, pointer motion and LEDs |
 | `battery_*_tests.rs` | 11 | the Battery Service client: levels read and notified, devices with none or many, and a battery that fails never ending HID |
 | `mtu/` | 8 | the MTU exchange: an answer from 23 to the offer taken, every other answer ignored |
 | `second/` | 8 | more than one HID service: two boot keyboards or mice kept apart, report-only services, and services past the bound left unread |

@@ -34,6 +34,9 @@ fn rollover_and_wrong_lengths_change_nothing() {
     let mut k = Keyboard::default();
     k.report(&[0, 0, 0x04, 0, 0, 0, 0, 0]);
     assert_eq!(k.report(&[0, 0, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01]), []);
+    // POSTFail and ErrorUndefined (HUT 1.4, 10) are no report either.
+    assert_eq!(k.report(&[0, 0, 0x02, 0x05, 0, 0, 0, 0]), []);
+    assert_eq!(k.report(&[0, 0, 0x03, 0x05, 0, 0, 0, 0]), []);
     assert_eq!(k.report(&[0, 0, 0, 0, 0, 0, 0]), []);
     assert_eq!(k.report(&[0; 9]), []);
     // The key is still held: only a real report releases it.
