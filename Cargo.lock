@@ -440,6 +440,7 @@ dependencies = [
  "nonos_bench_core",
  "nonos_pkg_drive",
  "nonos_receipt",
+ "nonos_toolchain_bundle",
  "nox_verify",
  "sha2 0.10.9",
  "sha3",
@@ -460,6 +461,13 @@ dependencies = [
 
 [[package]]
 name = "nonos_receipt"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
+name = "nonos_toolchain_bundle"
 version = "0.1.0"
 dependencies = [
  "blake3",

@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The VFS pool capsule: declares `embed`, `spawn` and `state` and
-//! re-exports `spawn_vfs_capsule` and `shared_state`.
+//! The VFS pool capsule: declares `embed`, `reader`, `spawn` and `state`
+//! and re-exports `spawn_vfs_capsule`, `shared_state` and the token that
+//! asks for the toolchain reader mark.
 
 mod embed;
+mod reader;
 mod spawn;
 mod state;
 
+pub(crate) use reader::ToolchainReader;
 pub use spawn::{spawn_vfs_capsule, SpawnError};
 pub use state::shared_state;

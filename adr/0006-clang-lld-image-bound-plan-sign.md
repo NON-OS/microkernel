@@ -47,9 +47,9 @@ page is the guard against `unsafe` code, which can forge a token from a
 byte; those are tests, not rules of the type, and are put to the review.
 
 **How it travels.** By value, as an argument, then inside the
-[`Start`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L31 "Start")
+[`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:33`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L33 "Start")
 of unit 3, as its field
-[`holder`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L33 "holder");
+[`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:35`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L35 "holder");
 never in a spec, a `static`, a manifest or a process record:
 
 - the install role: [`spawn_role`](../src/userspace/capsule_linux/role_spawn.rs#L41 "spawn_role")
@@ -76,7 +76,7 @@ never in a spec, a `static`, a manifest or a process record:
   calls it with `None`, so the 12 files other than the Terminal that
   build an `InstanceSpawn` do not change and pass none;
 - `spawn_spawn_proof_capsule`
-  ([`spawn.rs:69`](../src/userspace/capsule_spawn_proof/spawn.rs#L69 "LocalSignHolder")).
+  ([`src/userspace/capsule_spawn_proof/spawn.rs:70`](../src/userspace/capsule_spawn_proof/spawn.rs#L70 "LocalSignHolder")).
 
 Three constructors, four call sites (amendment A2). `spawn_verified_start`
 owns the `Start`; `InstallParams` holds it for the length of the install,

@@ -58,7 +58,7 @@ pub(super) fn spawn_role(
         requested_caps: LINUX_CAPS | role.extra_caps,
         debug_tag: role.tag,
     };
-    let start = Start { tool: None, holder };
+    let start = Start { tool: None, holder, toolchains: None };
     let stdio = crate::process::stdio_route::Routes::DEFAULT;
     capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, argv, stdio, start)
 }

@@ -19,32 +19,17 @@ Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
    policy root is; the build checks it with the parser of the packer. A
    development build may name another file in `NONOS_TOOLCHAIN_RECORDS`; a
    release refuses that as it refuses trust named at build time
-   ([`build_baked_trust_rule.rs:21`](../build_baked_trust_rule.rs#L21 "TEST_TRUST"))
+   ([`build_baked_trust_rule.rs:22`](../build_baked_trust_rule.rs#L22 "TEST_TRUST"))
    and publishes the file with its roots
-   ([`release.rs:23`](../nonos-verify/src/release.rs#L23 "ROOTS")).
+   ([`nonos-verify/src/release.rs:22`](../nonos-verify/src/release.rs#L22 "ROOTS")).
 
 The order is bundles, records, seal and enrollment, kernel; there is no
 cycle. A change of toolchain is a new kernel, updated as any other.
 
 ## The marks
 
-Two kinds of process may read the region:
-
-- vfs, by a mark the kernel sets in its process record in
-  `spawn_vfs_capsule`, for the pid the verified spawn returns
-  ([`spawn.rs:76`](../src/fs/vfs_capsule/spawn.rs#L76 "spawn_verified")),
-  and clears when it dies, so a recycled pid never carries it. It is not
-  taken from a namespace record, which any later capsule of the same
-  namespace would share;
-- the two installers that write a disk, the window and the command line,
-  by the check the kernel already makes for them: the pid it recorded at
-  their embedded spawn, still alive, whose measurement is its own BLAKE3
-  of that embedded image
-  ([`identity.rs:67`](../src/userspace/capsule_install/identity.rs#L67 "installer_measurement")).
-  The right lasts the life of that process.
-
-No `MkCapsuleLoad` gives either, whatever its manifest or name. Any other
-caller is EPERM.
+Who may read the region, and how the kernel marks and clears them, is
+[marks](0024-toolchains-in-a-verified-region-marks.md).
 
 ## The calls
 

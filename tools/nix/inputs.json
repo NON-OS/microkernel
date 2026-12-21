@@ -4,7 +4,8 @@
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
    "userland/nonos_pkg_drive/fuzz",
-   "userland/nonos_receipt/fuzz"
+   "userland/nonos_receipt/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz"
   ],
   "include": [
    ".cargo",
@@ -25,6 +26,7 @@
    "build_lab_nic.rs",
    "build_lab_nic_rule.rs",
    "build_lab_setting.rs",
+   "build_toolchain_records.rs",
    "build_trust_stage.rs",
    "linker.ld",
    "linker_aarch64.ld",
@@ -32,6 +34,7 @@
    "nonos-attest-path",
    "nonos-bench",
    "nonos-boot-measure",
+   "nonos-data/toolchains/records.bin",
    "nonos-data/trust/capsules",
    "nonos-data/trust/keys",
    "nonos-data/trust/policy",
@@ -41,7 +44,8 @@
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_pkg_drive",
-   "userland/nonos_receipt"
+   "userland/nonos_receipt",
+   "userland/nonos_toolchain_bundle"
   ],
   "md": [],
   "signed": []
@@ -2076,6 +2080,8 @@
    "build_baked_trust.rs",
    "build_baked_trust_rule.rs",
    "build_ceiling_rule.rs",
+   "build_toolchain_records.rs",
+   "nonos-data/toolchains/records.bin",
    "nonos-data/trust/policy",
    "userland/baked_trust_proofs"
   ],
@@ -8041,10 +8047,12 @@
    "build_lab_nic.rs",
    "build_lab_nic_rule.rs",
    "build_lab_setting.rs",
+   "build_toolchain_records.rs",
    "build_trust_stage.rs",
    "linker.ld",
    "linker_aarch64.ld",
    "linker_riscv64.ld",
+   "nonos-data/toolchains/records.bin",
    "nonos-data/trust/capsules",
    "nonos-data/trust/keys",
    "nonos-data/trust/policy",
@@ -12911,6 +12919,7 @@
    "src/hardware/block_device/gpt/mbr.rs",
    "src/hardware/block_device/gpt/places.rs",
    "src/hardware/block_device/gpt/table.rs",
+   "src/hardware/block_device/gpt/tools.rs",
    "src/hardware/block_device/gpt/which.rs",
    "userland/partition_table_proofs"
   ],

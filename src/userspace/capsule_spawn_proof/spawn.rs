@@ -66,7 +66,8 @@ pub fn spawn_spawn_proof_capsule() -> Result<(), SpawnError> {
     };
     // Its holder of LocalSign names this spawn site, which starts no tool
     // (tool_parent.rs).
-    let start = Start { tool: None, holder: Some(LocalSignHolder::spawn_proof()) };
+    let start =
+        Start { tool: None, holder: Some(LocalSignHolder::spawn_proof()), toolchains: None };
     let stdio = crate::process::stdio_route::Routes::DEFAULT;
     spawn_verified_start(&spec, &trust_anchor, None, None, None, stdio, start)?;
     Ok(())

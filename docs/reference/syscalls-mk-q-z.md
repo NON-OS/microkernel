@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-53 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
+54 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `abi/syscalls.toml` and `src/syscall/abi/registry/`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -40,6 +40,7 @@ Part of the [generated reference](README.md).
 | `MSWR` | `0x5257534D` | `MkStoreWrite` | `StoreWrite` | `lba: u64` in, `user_ptr: u64` in, `len: u64` in | `i64` |
 | `MTAD` | `0x4441544D` | `MkTimeAdjust` | `TimeSet` | `correct_ms: u64` in | `i64` |
 | `MTBL` | `0x4C42544D` | `MkAcpiTable` | `AcpiOwner` | `signature: u64` in, `instance: u64` in, `out_ptr: u8*` out, `out_len: u64` in | `i64` |
+| `MTCL` | `0x4C43544D` | `MkToolchainList` | `valid_token` | `index: u64` in, `out: u8*` out | `i64` |
 | `MTGR` | `0x5247544D` | `MkThreadGroup` | `IPC` | `pid: u64` in | `i64` |
 | `MTMS` | `0x534D544D` | `MkTimeMillis` | `valid_token` | none | `i64` |
 | `MTNM` | `0x4D4E544D` | `MkThreadName` | `valid_token` | `op: u64` in, `pid: u32` in, `buf_ptr: u64` inout, `buf_len: usize` in | `i64` |

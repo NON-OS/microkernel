@@ -40,6 +40,13 @@ pub fn read(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
     read_on(selected()?, lba, out)
 }
 
+/// A read from the disk already kept, never from the loader copy and never
+/// a probe: `Dead` while no disk is kept. The tools partition is checked
+/// against the roots of the kernel, not the copy.
+pub fn read_kept(lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
+    read_on(super::kept::chosen().ok_or(BlockDeviceError::Dead)?, lba, out)
+}
+
 /// A read from one named backend, for the probe that picks the backend.
 pub(super) fn read_on(b: Backend, lba: u64, out: &mut [u8]) -> Result<(), BlockDeviceError> {
     (b.disk.read)(b.key, lba, out)

@@ -116,7 +116,7 @@ impl ToolCapsule {
         let vec = super::tool_argv::tool_words(argv).map_err(|_| SpawnError::StartHeader)?;
         let argv = (!vec.is_empty()).then_some(vec);
         let tool = tree_of_name(self.name).map(|tree| ToolStart { tree, started_by: by });
-        let start = Start { tool, holder: None };
+        let start = Start { tool, holder: None, toolchains: None };
         let stdio = crate::process::stdio_route::Routes::DEFAULT;
         capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, argv, stdio, start)
     }

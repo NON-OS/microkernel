@@ -21,7 +21,7 @@
 
 const ROLE: &str = "userspace/capsule_linux/role_spawn.rs";
 const SPEC: &str = "userspace/tool_capsules/spec.rs";
-const START: &str = "let start = Start { tool, holder: None };";
+const START: &str = "let start = Start { tool, holder: None, toolchains: None };";
 const MARK: &str = "process/core/tool_mark.rs";
 
 pub(super) const PLANTS: [(&str, &str, &str, &str); 13] = [
@@ -90,13 +90,13 @@ fn forge() -> LocalSignHolder { mk!(LocalSignHolder, terminal) }",
         "a holder set after the start",
         SPEC,
         START,
-        "let mut start = Start { tool, holder: None };\n        start.holder = forged();",
+        "let mut start = Start { tool, holder: None, toolchains: None };\n        start.holder = forged();",
     ),
     (
         "a holder field on a line of its own",
         SPEC,
         START,
-        "let start = Start {\n            tool,\n            holder: forged(),\n        };",
+        "let start = Start {\n            tool,\n            holder: forged(),\n            toolchains: None,\n        };",
     ),
     (
         "a third holder given to spawn_role",

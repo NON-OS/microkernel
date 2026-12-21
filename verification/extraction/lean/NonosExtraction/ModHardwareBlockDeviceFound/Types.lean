@@ -50,11 +50,12 @@ structure hardware.block_device.gpt.places.Places where
   data : Option hardware.block_device.gpt.places.Extent
 
 /-- [nonos_m_hardware_block_device_found::hardware::block_device::found::Found]
-    Source: 'src/hardware/block_device/../../../../../../../src/hardware/block_device/found.rs', lines 22:0-30:1 -/
+    Source: 'src/hardware/block_device/../../../../../../../src/hardware/block_device/found.rs', lines 23:0-32:1 -/
 @[discriminant isize]
 inductive hardware.block_device.found.Found where
 | Layout :
   hardware.block_device.gpt.places.Places →
+  Option hardware.block_device.gpt.places.Extent →
   Bool →
   hardware.block_device.found.Found
 | Absent : hardware.block_device.found.Found

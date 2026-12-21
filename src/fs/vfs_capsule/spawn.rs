@@ -19,9 +19,10 @@
 //! and StoreWrite.
 
 use super::embed::{VFS_ATTESTATION_BYTES, VFS_ELF, VFS_MANIFEST_BYTES, VFS_NONOS_ID_CERT_BYTES};
+use super::reader::ToolchainReader;
 use super::state;
 use crate::capabilities::Capability;
-use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified};
+use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, Start};
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
     decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
@@ -73,7 +74,12 @@ pub fn spawn_vfs_capsule() -> Result<(), SpawnError> {
             | dev_drive_packages(),
         debug_tag: b"[VFS-DEBUG] load_elf_executable error:",
     };
-    let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
+    // The toolchain reader mark is written in the install, before the pid
+    // first runs, so its first MkToolchainList already finds it.
+    let start = Start { tool: None, holder: None, toolchains: Some(ToolchainReader::vfs()) };
+    let routes = crate::process::stdio_route::Routes::DEFAULT;
+    let pid =
+        capsule_spawn::spawn_verified_start(&spec, &trust_anchor, None, None, None, routes, start)?;
     state::set_alive(pid);
     Ok(())
 }

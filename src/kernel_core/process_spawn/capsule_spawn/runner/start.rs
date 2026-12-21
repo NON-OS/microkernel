@@ -19,9 +19,11 @@
 //! registered service it was chosen by and who asked for it; install writes
 //! the tool mark from it (install/tool_finish.rs). A `LocalSignHolder`
 //! names the spawn site that installs the process with LocalSign; install
-//! records its kind (the hold page). Neither type is `Clone` or `Copy`, so
-//! one start marks one process.
+//! records its kind (the hold page). `toolchains` marks the vfs capsule the
+//! kernel spawns as the reader of the toolchain bundles (adr/0024). Neither
+//! type is `Clone` or `Copy`, so one start marks one process.
 
+use crate::fs::vfs_capsule::ToolchainReader;
 use crate::security::local_build::start_rule::StartedBy;
 use crate::security::local_build::tool_trees::ToolTree;
 use crate::userspace::sign_holder::LocalSignHolder;
@@ -31,6 +33,10 @@ use crate::userspace::sign_holder::LocalSignHolder;
 pub(crate) struct Start {
     pub tool: Option<ToolStart>,
     pub holder: Option<LocalSignHolder>,
+    /// The process reads the toolchain bundles: a token only
+    /// `spawn_vfs_capsule` can make, the mark written before the pid first
+    /// runs.
+    pub toolchains: Option<ToolchainReader>,
 }
 
 /// A start of a registered tool: the tree of its service name, and who

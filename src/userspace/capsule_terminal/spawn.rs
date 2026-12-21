@@ -99,7 +99,7 @@ pub fn spawn_terminal_capsule() -> Result<(), SpawnError> {
         requested_caps: terminal_caps(),
         debug_tag: b"",
     };
-    let start = Start { tool: None, holder: Some(LocalSignHolder::terminal()) };
+    let start = Start { tool: None, holder: Some(LocalSignHolder::terminal()), toolchains: None };
     let stdio = crate::process::stdio_route::Routes::DEFAULT;
     let pid = spawn_verified_start(&spec, &trust_anchor, None, None, None, stdio, start)?;
     state::set_alive(pid);

@@ -15,8 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The kernel's filesystem types that the proofs need, by path: only the
- * disk plan's, which hold no state.
+ * The filesystem types of the kernel that the proofs need, by path: those
+ * of the disk plan, the rule of the toolchain bundles and the token of the
+ * vfs spawn, which hold no state.
  */
 
 pub mod blockfs_volume;
+mod toolchains;
+#[cfg(test)]
+pub mod vfs_capsule;

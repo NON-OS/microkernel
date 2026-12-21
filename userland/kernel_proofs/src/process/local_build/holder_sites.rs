@@ -42,9 +42,9 @@ pub(super) const ALLOWED: [(&str, [usize; 3]); 10] = [
 ];
 
 /// Every line of src/ that hands a holder on, or a kind of one, by file.
-pub(super) const SITES: [(&str, &str); 30] = [
+pub(super) const SITES: [(&str, &str); 31] = [
     ("kernel_core/process_spawn/capsule_spawn/instance/mod.rs", "pub(crate) use spawn::spawn_next_held;"),
-    (INSTANCE, "(Start { tool: None, holder }, crate::process::stdio_route::Routes::DEFAULT);"),
+    (INSTANCE, "Start { tool: None, holder, toolchains: None },"),
     (INSTANCE, "holder: Option<LocalSignHolder>,"),
     (INSTANCE, "pub(crate) fn spawn_next_held("),
     (INSTANCE, "spawn_next_held(app, None)"),
@@ -54,7 +54,7 @@ pub(super) const SITES: [(&str, &str); 30] = [
     (CAPS, "let kind = mask.holder.map(|h| h.kind());"),
     ("kernel_core/process_spawn/capsule_spawn/runner/install/copy.rs", "holder: None,"),
     ("kernel_core/process_spawn/capsule_spawn/runner/install/params.rs", "holder: self.start.holder.as_ref(),"),
-    ("kernel_core/process_spawn/capsule_spawn/runner/verified.rs", "Start { tool: None, holder: None },"),
+    ("kernel_core/process_spawn/capsule_spawn/runner/verified.rs", "Start { tool: None, holder: None, toolchains: None },"),
     (HOLD, "*self.sign_holder.lock() = Some(HeldSign { kind: holder.kind() });"),
     (HOLD, "pub(crate) fn record_holder(&self, holder: &LocalSignHolder) {"),
     (HOLD, "self.sign_holder.lock().as_ref().map(|h| h.kind)"),
@@ -64,13 +64,14 @@ pub(super) const SITES: [(&str, &str); 30] = [
     (INSTALL, "spawn_role(role, Some(argv), None)"),
     (INSTALL, "use super::role_spawn::spawn_role;"),
     (ROLE, "holder: Option<LocalSignHolder>,"),
-    (ROLE, "let start = Start { tool: None, holder };"),
+    (ROLE, "let start = Start { tool: None, holder, toolchains: None };"),
     (ROLE, "pub(super) fn spawn_role("),
     ("userspace/capsule_linux/terminal/run.rs", "match spawn_role(&TERMINAL[slot], None, None) {"),
     ("userspace/capsule_linux/terminal/run.rs", "use super::super::role_spawn::spawn_role;"),
-    (PROOF, "let start = Start { tool: None, holder: Some(LocalSignHolder::spawn_proof()) };"),
-    (TERMINAL, "let start = Start { tool: None, holder: Some(LocalSignHolder::terminal()) };"),
+    (PROOF, "Start { tool: None, holder: Some(LocalSignHolder::spawn_proof()), toolchains: None };"),
+    (TERMINAL, "let start = Start { tool: None, holder: Some(LocalSignHolder::terminal()), toolchains: None };"),
     (TERMINAL, "spawn_next_held(&app, Some(LocalSignHolder::terminal()))"),
     (TERMINAL, "spawn_next_held, spawn_verified_start, CapsuleSpecVerified, InstanceSpawn, SpawnError, Start,"),
-    ("userspace/tool_capsules/spec.rs", "let start = Start { tool, holder: None };"),
+    ("userspace/tool_capsules/spec.rs", "let start = Start { tool, holder: None, toolchains: None };"),
+    ("fs/vfs_capsule/spawn.rs", "let start = Start { tool: None, holder: None, toolchains: Some(ToolchainReader::vfs()) };"),
 ];

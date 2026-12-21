@@ -100,8 +100,10 @@ pub(crate) fn spawn_next_held(
     // The ephemeral tag is held from the first instruction, set inside the
     // spawn, so a closed tab leaves no resident capsule.
     let argv = alloc::vec![alloc::string::String::from(INSTANCE_ARG)];
-    let (start, stdio) =
-        (Start { tool: None, holder }, crate::process::stdio_route::Routes::DEFAULT);
+    let (start, stdio) = (
+        Start { tool: None, holder, toolchains: None },
+        crate::process::stdio_route::Routes::DEFAULT,
+    );
     spawn_verified_start(&spec, &trust, None, None, Some(argv), stdio, start)
 }
 

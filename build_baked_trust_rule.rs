@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rule the trust declaration applies, pure, so baked_trust_proofs
+//! The rule the trust declaration applies, pure, so `baked_trust_proofs`
 //! mounts it alone.
 
-/// What may stand in for the release's trust: a test set and a test policy key.
-pub(super) const TEST_TRUST: [&str; 2] = ["NONOS_BAKED_TRUST_DIR", "NONOS_DEVICE_POLICY_PUBKEY"];
+/// What may stand in for the trust of a release: a test set, a test policy key
+/// and a toolchain records file.
+pub(super) const TEST_TRUST: [&str; 3] =
+    ["NONOS_BAKED_TRUST_DIR", "NONOS_DEVICE_POLICY_PUBKEY", "NONOS_TOOLCHAIN_RECORDS"];
 
 /// Why a build may not go on: a kernel the seal may seal for release
 /// (nonos-release) embeds only the tree's trust, never a set or key named at

@@ -12,9 +12,9 @@ every answer below is a host test or a prediction.
 writes the kind of the holder, if the start carries one, into
 `LocalHold` before the queue, through `record_holder`, the one writer of
 its private `sign_holder`
-([`tool_finish.rs:46`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L46 "record_holder")).
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs:47`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L47 "record_holder")).
 A pid gone from the table is `SpawnError::Killed`
-([`tool_finish.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L44 "Killed")),
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L45 "Killed")),
 which install meets as a failed step and tears the pid down
 ([`install.rs:132`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L132 "tool_finish")),
 where unit 3 returned quietly and queued it unmarked; `settle` already

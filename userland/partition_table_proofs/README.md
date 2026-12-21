@@ -1,6 +1,6 @@
 # partition_table_proofs
 
-Host proofs for the GPT reader of the kernel block layer: which table a disk names, from its first two sectors, its last and the arrays they point at ([`choose.rs:33`](../../src/hardware/block_device/gpt/choose.rs#L33 "choose")), and where NONOS keeps its store, plan and data on it ([`layout.rs:49`](../../src/hardware/block_device/gpt/layout.rs#L49 "layout")). Every file of `src/hardware/block_device/gpt` is mounted by `#[path]` as shipped, but the one that reads the disk ([`read.rs:37`](../../src/hardware/block_device/gpt/read.rs#L37 "table")) and two lookups the reader does not use. The disk is an image in memory, and one check holds every result to the same properties ([`check.rs:38`](src/check.rs#L38 "table")): a believed table names partitions inside the disk that share no sector ([`check.rs:53`](src/check.rs#L53 "assert")), and the NONOS places it gives lie on the disk ([`check.rs:60`](src/check.rs#L60 "assert")). The fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
+Host proofs for the GPT reader of the kernel block layer: which table a disk names, from its first two sectors, its last and the arrays they point at ([`choose.rs:33`](../../src/hardware/block_device/gpt/choose.rs#L33 "choose")), where NONOS keeps its store, plan and data on it ([`layout.rs:49`](../../src/hardware/block_device/gpt/layout.rs#L49 "layout")), and where its tools partition lies ([`src/hardware/block_device/gpt/tools.rs:31`](../../src/hardware/block_device/gpt/tools.rs#L31 "tools")). Every file of `src/hardware/block_device/gpt` is mounted by `#[path]` as shipped, but the one that reads the disk ([`read.rs:37`](../../src/hardware/block_device/gpt/read.rs#L37 "table")) and two lookups the reader does not use. The disk is an image in memory, and one check holds every result to the same properties ([`check.rs:38`](src/check.rs#L38 "table")): a believed table names partitions inside the disk that share no sector ([`check.rs:53`](src/check.rs#L53 "assert")), and the NONOS places it gives lie on the disk ([`check.rs:60`](src/check.rs#L60 "assert")). The fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
 
 ## What it proves
 
@@ -18,6 +18,10 @@ Host proofs for the GPT reader of the kernel block layer: which table a disk nam
 | Two stores, or a plan of one sector, place nothing from the table | [`layout.rs:45`](src/tests/layout.rs#L45 "two_stores_or_a_one_sector_plan_place_nothing_from_the_table") |
 | Another system over the fixed sectors crosses them | [`layout.rs:53`](src/tests/layout.rs#L53 "another_system_over_the_fixed_sectors_crosses") |
 | The table holds a partition by its unique id | [`layout.rs:58`](src/tests/layout.rs#L58 "the_table_holds_a_partition_by_its_unique_id") |
+| The one tools partition gives its extent | [`tools.rs:33`](src/tests/tools.rs#L33 "the_one_tools_partition_gives_its_extent") |
+| A table without a tools partition, or with two, gives none | [`tools.rs:44`](src/tests/tools.rs#L44 "two_tools_partitions_give_none") |
+| The tools type is a version 4 GUID apart from the store and plan | [`tools.rs:55`](src/tests/tools.rs#L55 "the_tools_type_is_its_own") |
+| A tools partition over the fixed sectors, with no store or plan of its own, crosses them | [`tools.rs:63`](src/tests/tools.rs#L63 "a_tools_partition_over_the_fixed_sectors_crosses_them") |
 | Random disks of 0 to 63 sectors, raw and resealed, never break the reader | [`random.rs:27`](src/tests/random.rs#L27 "random_disks_never_break_the_reader") |
 
 ## Limits

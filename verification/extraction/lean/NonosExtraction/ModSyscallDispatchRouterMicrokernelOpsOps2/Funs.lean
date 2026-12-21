@@ -251,6 +251,7 @@ def syscall.dispatch.router.microkernel_ops.ops2.matches
   | syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem => ok false
   | syscall.numbers.defs.SyscallNumber.MkSendConsentTake => ok false
   | syscall.numbers.defs.SyscallNumber.MkCpuTime => ok false
+  | syscall.numbers.defs.SyscallNumber.MkToolchainList => ok false
   | syscall.numbers.defs.SyscallNumber.MkConsentBand => ok true
 
 end nonos_m_syscall_dispatch_router_microkernel_ops_ops2

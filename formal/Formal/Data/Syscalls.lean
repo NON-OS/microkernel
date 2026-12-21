@@ -251,6 +251,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1380143949, "MSCR", "MkSendConsentRedeem"),
   (1413698381, "MSCT", "MkSendConsentTake"),
   (1431323469, "MCPU", "MkCpuTime"),
+  (1279480909, "MTCL", "MkToolchainList"),
   (1145193293, "MCBD", "MkConsentBand")
 ]
 
@@ -489,6 +490,7 @@ def capTable : List (Nat × Req) := [
   (1380143949, (.and (.has 31) .valid)), -- MkSendConsentRedeem (mk)
   (1413698381, (.and (.has 2) .valid)), -- MkSendConsentTake (mk)
   (1431323469, .valid), -- MkCpuTime (mk)
+  (1279480909, .valid), -- MkToolchainList (mk)
   (1145193293, (.has 17)) -- MkConsentBand (mk_platform)
 ]
 
@@ -724,10 +726,11 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 def sysMkCpuTime : Nat := 1431323469 -- MCPU
+def sysMkToolchainList : Nat := 1279480909 -- MTCL
 def sysMkConsentBand : Nat := 1145193293 -- MCBD
 
-/-- Syscalls in the ABI: 232; claimed by the table: 232. -/
-def abiCount : Nat := 232
-def claimedCount : Nat := 232
+/-- Syscalls in the ABI: 233; claimed by the table: 233. -/
+def abiCount : Nat := 233
+def claimedCount : Nat := 233
 
 end Formal.Data

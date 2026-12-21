@@ -32,6 +32,7 @@ mod mmio;
 mod pio;
 mod process;
 mod route;
+mod toolchain;
 mod unpack;
 
 pub use route::dispatch_microkernel_syscall;

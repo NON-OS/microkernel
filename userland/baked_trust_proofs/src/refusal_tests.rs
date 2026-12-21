@@ -1,40 +1,46 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! A release kernel refuses a trust set or a policy key named at build time;
-//! any other build may take either.
+//! A release kernel refuses a trust set, a policy key or a toolchain records
+//! file named at build time; any other build may take each.
 
 use crate::rule::{refusal, TEST_TRUST};
 
 const DIR: &str = "NONOS_BAKED_TRUST_DIR";
 const KEY: &str = "NONOS_DEVICE_POLICY_PUBKEY";
+const RECORDS: &str = "NONOS_TOOLCHAIN_RECORDS";
 
-fn named(dir: bool, key: bool) -> [(&'static str, bool); 2] {
-    [(DIR, dir), (KEY, key)]
+fn named(set: [bool; 3]) -> [(&'static str, bool); 3] {
+    [(DIR, set[0]), (KEY, set[1]), (RECORDS, set[2])]
+}
+
+/// Every choice of the three overrides.
+fn every_choice() -> impl Iterator<Item = [bool; 3]> {
+    (0u8..8).map(|m| [m & 1 != 0, m & 2 != 0, m & 4 != 0])
 }
 
 #[test]
-fn both_overrides_are_the_ones_held() {
-    assert_eq!(TEST_TRUST, [DIR, KEY]);
+fn the_three_overrides_are_the_ones_held() {
+    assert_eq!(TEST_TRUST, [DIR, KEY, RECORDS]);
 }
 
 #[test]
-fn a_release_build_refuses_each_override_and_names_it() {
-    let dir = refusal(true, &named(true, false)).expect("a test set in a release build");
-    assert!(dir.contains(DIR) && !dir.contains(KEY), "{dir}");
-    let key = refusal(true, &named(false, true)).expect("a test key in a release build");
-    assert!(key.contains(KEY) && !key.contains(DIR), "{key}");
-    let both = refusal(true, &named(true, true)).expect("both in a release build");
-    assert!(both.contains(DIR) && both.contains(KEY), "{both}");
+fn a_release_build_refuses_each_override_and_names_only_those_set() {
+    for set in every_choice().filter(|s| s.contains(&true)) {
+        let why = refusal(true, &named(set)).expect("an override in a release build");
+        for (name, on) in named(set) {
+            assert_eq!(why.contains(name), on, "{why}");
+        }
+    }
 }
 
 #[test]
 fn a_release_build_with_the_trees_trust_goes_on() {
-    assert_eq!(refusal(true, &named(false, false)), None);
+    assert_eq!(refusal(true, &named([false; 3])), None);
 }
 
 #[test]
 fn a_build_that_is_not_for_release_may_take_a_test_set() {
-    for (d, k) in [(false, false), (true, false), (false, true), (true, true)] {
-        assert_eq!(refusal(false, &named(d, k)), None);
+    for set in every_choice() {
+        assert_eq!(refusal(false, &named(set)), None);
     }
 }
 
@@ -46,4 +52,21 @@ fn the_build_asks_before_it_reads_the_set() {
     assert!(at("CARGO_FEATURE_NONOS_RELEASE") < at("refusal(release, &named)"));
     assert!(at("refusal(release, &named)") < at("panic!(\"{why}\")"));
     assert!(at("panic!(\"{why}\")") < at("let manifest ="));
+}
+
+#[test]
+fn the_build_refuses_before_it_reads_the_records() {
+    let src = std::fs::read_to_string("../../build_baked_trust.rs").unwrap();
+    let decl = &src[src.find("fn declare_baked_trust()").expect("declare")..];
+    let at = |s: &str| decl.find(s).unwrap_or_else(|| panic!("no {s}"));
+    assert!(at("panic!(\"{why}\")") < at("records::declare_toolchain_records()"));
+}
+
+#[test]
+fn the_build_refuses_records_the_parser_refuses() {
+    let src = std::fs::read_to_string("../../build_toolchain_records.rs").unwrap();
+    let flat: String = src.split_whitespace().collect();
+    let check = "ifletErr(e)=nonos_toolchain_bundle::parse_records(&bytes){panic!(";
+    let at = |s: &str| flat.find(s).unwrap_or_else(|| panic!("no {s}"));
+    assert!(at(check) < at("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE"));
 }
