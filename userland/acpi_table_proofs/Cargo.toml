@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Host proofs for the ACPI table decoders of the kernel, the code that reads
-# firmware tables (MADT, MCFG, HPET, SLIT, SRAT, LPIT, HMAT, WDAT) from their
+# firmware tables (MADT, MCFG, HPET, SLIT, SRAT, LPIT, HMAT, WDAT, FADT) from their
 # bytes, mounted by #[path] from the shipping source.
 [package]
 name = "acpi_table_proofs"

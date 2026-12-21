@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Any bytes as an ACPI table, handed to every decoder at once: the MADT
-//! walk and the MCFG, HPET, SLIT, SRAT, LPIT, HMAT and WDAT readers never
+//! walk and the MCFG, HPET, SLIT, SRAT, LPIT, HMAT, WDAT and FADT readers never
 //! panic, and what each returns holds to `check`.
 
 #![no_main]

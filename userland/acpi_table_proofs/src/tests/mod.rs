@@ -18,6 +18,7 @@
 //! no firmware wrote.
 
 mod build;
+mod fadt;
 mod madt_mcfg;
 mod numa;
 mod power;
