@@ -89,4 +89,5 @@ their own. It holds no device, graphics or key authority.
   Linux on 2026-12-20, gives total 1716, pass 1532, fail 46, skip 138
   ([`ruby-test.expected`](../nonos_ruby/test/ruby-test.expected)). No
   booted run has reached the end to compare with it.
-- The aarch64 program has not been built.
+- The aarch64 program is built, 15 263 336 bytes, and checked as a file;
+  it was not run.
