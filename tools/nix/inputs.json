@@ -588,6 +588,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_receipt/fuzz"
   ],
@@ -4749,6 +4750,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_devkey/fuzz",
    "userland/nonos_receipt/fuzz"
   ],
@@ -6178,6 +6180,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_devkey/fuzz",
    "userland/nonos_git/fuzz",
@@ -7099,6 +7102,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_devkey/fuzz",
    "userland/nonos_git/fuzz",
@@ -7630,6 +7634,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_devkey/fuzz",
    "userland/nonos_receipt/fuzz"
   ],
@@ -10000,6 +10005,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_devkey/fuzz",
    "userland/nonos_git/fuzz",
@@ -11456,6 +11462,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_receipt/fuzz"
   ],
   "include": [
@@ -11525,6 +11532,7 @@
    "userland/marketplace_abi/fuzz",
    "userland/nonos_dev/fuzz",
    "userland/nonos_dev/templates/rust",
+   "userland/nonos_dev_listing/fuzz",
    "userland/nonos_dev_release_check/fuzz",
    "userland/nonos_receipt/fuzz"
   ],
