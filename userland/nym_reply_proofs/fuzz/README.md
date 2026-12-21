@@ -1,6 +1,6 @@
 # nym_reply_proofs fuzz
 
-cargo-fuzz target for what net.nym reads from the gateway before any key opens it, compiled from
+cargo-fuzz targets for what net.nym reads from the gateway before any key opens it, compiled from
 capsule_net_nym by [nym_reply_proofs](../README.md) ([`Cargo.toml:17`](Cargo.toml#L17 "net.nym"),
 [`lib.rs:43`](../src/lib.rs#L43 "capsule_net_nym")).
 
@@ -9,6 +9,7 @@ capsule_net_nym by [nym_reply_proofs](../README.md) ([`Cargo.toml:17`](Cargo.tom
 | Target | Property checked | CI list |
 |---|---|---|
 | [`nym_inbound`](fuzz_targets/nym_inbound.rs#L40 "assert") | None panics. A fragment header reads back to its bytes; unpadding returns a prefix; a WebSocket frame never claims more than the buffer; a request decode returns exactly the declared payload; reply reassembly stays inside its set and byte bounds for fragments in any order. | nightly ([list](../../../fuzz/targets.json)) |
+| [`nym_aead`](fuzz_targets/nym_aead.rs#L48 "assert") | AES-256-GCM-SIV `open` never panics; what `seal` makes opens back; one changed byte of the frame, of the AAD or of the nonce is refused. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
