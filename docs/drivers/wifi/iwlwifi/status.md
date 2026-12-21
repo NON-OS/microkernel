@@ -36,7 +36,7 @@ The capsule links two files from `nonos-bootloader/firmware/intel/` with `includ
 
 ## Tests
 
-`iwlwifi_proofs` compiles the driver source with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. The flake check `proofs-iwlwifi_proofs` passed with 205 tests on this commit. These tests do not show that a real card firmware accepts the commands.
+`iwlwifi_proofs` compiles the driver source with `#[path]` and runs the SO boot to ALIVE, the passive scan, and WPA2 and WPA3-SAE joins with data both ways against `gen3_model` and a scripted access point. `iwlwifi_proofs` passed 257 host tests on 2026-12-21. These tests do not show that a real card firmware accepts the commands.
 
 ```sh
 cd userland/iwlwifi_proofs && cargo test --release --config profile.release.overflow-checks=true

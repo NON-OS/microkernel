@@ -6,7 +6,7 @@ Read the parent page first; each part below goes deeper into one section of it.
 
 | Page | What it covers |
 |---|---|
-| [images.md](images.md) | Which images carry them; firmware and its licence, tests on this commit |
+| [images.md](images.md) | Which images carry them; firmware and its licence, tests on 2026-12-21 |
 | [security.md](security.md) | Security a join accepts; which access point a join takes, what a join answers |
 | [stages.md](stages.md) | Bring-up stages; saved networks, autojoin and losing the link |
 | [travel.md](travel.md) | How a scan and a join travel; the control protocol |

@@ -57,15 +57,15 @@ ok pqclean tree hash matches pin (0fd27931b0d2587e95c0715c2d9065a07dcc7304)
 
 ## Host tests
 
-Each [proof crate](../overview/glossary-peer-list.md#proof-crate) below passed in `nix flake check` on this commit.
+Each [proof crate](../overview/glossary-peer-list.md#proof-crate) below passed host `cargo test` on 2026-12-21; for `nonos-sign` that is the test set the flake check runs.
 
-| Check | What it covers | Tests |
+| Crate | What it covers | Tests |
 |---|---|---|
-| `proofs-crypto_proofs` | the SHA-256 of the kernel, SHA-512, SHA-3, BLAKE3, HMAC, HKDF, ChaCha20-Poly1305, AES-128-GCM, Ed25519, P-256, P-384 and RSA PKCS#1 v1.5 code, mounted by `#[path]` and run against RFC, NIST and BLAKE3 team vectors, RSA against a signature made with OpenSSL | 64 |
-| `proofs-capsule_crypto_proofs` | `crypto_pool` RSA scheme choice, including SHA-1 and a real Tor directory authority certificate (those of gabelmoo) | 13 |
-| `proofs-nonos-sign` | the host signer, built from the same PQClean ML-DSA-65 sources, with a hybrid sign and verify round trip | 21 |
-| `proofs-service_header_proofs` | the request header decode of `entropy_pool` and seven other services | 16 |
-| `proofs-virtio_rng_proofs` | the virtio-rng driver capsule queue and registers | 12 |
+| `crypto_proofs` | the SHA-256 of the kernel, SHA-512, SHA-3, BLAKE3, HMAC, HKDF, ChaCha20-Poly1305, AES-128-GCM, Ed25519, P-256, P-384 and RSA PKCS#1 v1.5 code, mounted by `#[path]` and run against RFC, NIST and BLAKE3 team vectors, RSA against a signature made with OpenSSL | 96 |
+| `capsule_crypto_proofs` | `crypto_pool` RSA scheme choice, including SHA-1 and a real Tor directory authority certificate (those of gabelmoo) | 19 |
+| `nonos-sign` | the host signer, built from the same PQClean ML-DSA-65 sources, with a hybrid sign and verify round trip | 40 |
+| `service_header_proofs` | the request header decode of `entropy_pool` and seven other services | 16 |
+| `virtio_rng_proofs` | the virtio-rng driver capsule queue and registers | 38 |
 
 The `kernel-features-*` checks type-check the kernel with `mldsa3,mlkem768`, `mldsa2,mlkem512` and `mldsa5,mlkem1024` (`kernelFeatureSets`, [`tools/nix/checks.nix:15`](../../tools/nix/checks.nix#L15 "kernelFeatureSets")), and they passed too. No host test covers the two generators, the entropy capsule sources, the kernel ML-DSA-65 wrapper or the in-tree SPHINCS+, NTRU and McEliece code.
 

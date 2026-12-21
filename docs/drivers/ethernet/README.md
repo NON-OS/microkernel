@@ -63,7 +63,7 @@ make nonos-mk-run QEMU_NET_MODE=nat
 
 Not tested in this release.
 
-The flake check `proofs-virtio_net_proofs` passed with 20 tests on this commit.
+`virtio_net_proofs` passed 88 host tests on 2026-12-21.
 
 ## See also
 

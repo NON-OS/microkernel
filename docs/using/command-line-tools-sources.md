@@ -4,7 +4,7 @@ How far the [command-line tools](command-line-tools.md) are tested, and the code
 
 ## How far this is tested
 
-- The tool table of the Terminal, its refusals of `<` and `|` for tools, and the command line the shell keeps for each tool (`tool_command`) are covered by the `terminal_line_proofs` and `desktop_proofs` [proof crates](../overview/glossary-peer-list.md#proof-crate), which pass on this commit.
+- The tool table of the Terminal, its refusals of `<` and `|` for tools, and the command line the shell keeps for each tool (`tool_command`) are covered by the `terminal_line_proofs` and `desktop_proofs` [proof crates](../overview/glossary-peer-list.md#proof-crate), which passed on 2026-12-21, 421 and 570 tests (1 ignored).
 - The kernel can run each tool once at boot with `--version`, or `-h` for `jsonxf`, under the `nonos-tool-selftest` feature. No build in this tree turns that feature on.
 - No test runs the examples of [Each tool, with an example](command-line-tools-examples.md). They follow the code and the options of each tool, and are not tested in this release.
 

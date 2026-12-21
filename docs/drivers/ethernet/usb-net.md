@@ -65,17 +65,17 @@ Like the PCI drivers, these capsules never use the station address of the adapte
 
 All four ask for the capability mask 0x18: IPC and Memory, with Debug (0x100) optional (`userland/capsule_driver_cdc_ecm/Capsule.mk`, `CAPSULE_REQUIRED_CAPS`). No Crypto: every capsule may call `CryptoRandom` (`src/syscall/contract/cap_table/crypto.rs`). Their loop drops the messages it sent itself by its own pid, which it reads back with `MkServiceLookup` under its service name rather than `MkGetPid`, so no CoreExec is needed (`userland/nonos_usbnet/src/run/me.rs`, `own_pid`). The kernel admits `MkDebug` only with Debug (`src/syscall/contract/cap_table/mk_device.rs`, `can_debug`), so the `[usbnet ...]` lines reach the log only in a build that compiles `capsule-serial-debug`.
 
-## Tests on this commit
+## Tests on 2026-12-21
 
-Each capsule has a [proof crate](../../overview/glossary-peer-list.md#proof-crate) that runs its binding and framing on the host against scripted devices, some of them built from the QEMU `usb-net` descriptors. No QEMU run and no hardware boot exists for any of them. The counts below are host `cargo test` runs on this commit; the flake checks have not been run on it.
+Each capsule has a [proof crate](../../overview/glossary-peer-list.md#proof-crate) that runs its binding and framing on the host against scripted devices, some of them built from the QEMU `usb-net` descriptors. No QEMU run and no hardware boot exists for any of them. The counts below are host `cargo test` runs on 2026-12-21.
 
 | Crate | Result |
 |---|---|
-| `usbnet_proofs` | 53 tests pass |
+| `usbnet_proofs` | 57 tests pass |
 | `cdc_ecm_proofs` | 24 tests pass |
-| `cdc_ncm_proofs` | 46 tests pass |
+| `cdc_ncm_proofs` | 47 tests pass |
 | `rndis_proofs` | 30 tests pass |
-| `ax88179_proofs` | 32 tests pass; 17 mutants, one per bound, each caught |
+| `ax88179_proofs` | 33 tests pass; 17 mutants, one per bound, each caught |
 | `rtl8153_proofs` | 55 tests pass, on a modelled chip; a mutant for every bound is caught |
 
 ```sh

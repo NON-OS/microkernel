@@ -32,7 +32,7 @@ The kernel starts it on every boot of the full image; on a machine without one o
 
 ### Tests
 
-`e1000_proofs` drives the real receive and transmit rings with hostile descriptor values and checks that no copy leaves its slot, and runs the reset and bring-up steps against a modelled part. The flake check `proofs-e1000_proofs` passed with 20 tests on this commit. Kani harnesses sit in `userland/e1000_proofs/src/kani_proofs.rs`; the flake check does not run them.
+`e1000_proofs` drives the real receive and transmit rings with hostile descriptor values and checks that no copy leaves its slot, and runs the reset and bring-up steps against a modelled part. `e1000_proofs` passed 52 host tests on 2026-12-21. Kani harnesses sit in `userland/e1000_proofs/src/kani_proofs.rs`; the flake check does not run them.
 
 The make target `nonos-mk-ethernet-prod` builds the desktop with this driver, but no QEMU run target attaches an e1000 device, so this release has no QEMU run for it.
 
