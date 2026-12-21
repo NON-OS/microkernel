@@ -23,6 +23,7 @@ import os
 import stat
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 import urllib.error
@@ -94,6 +95,15 @@ class Browser(unittest.TestCase):
                 unzip.extract(zp, os.path.join(d, "out"))
             self.assertFalse(os.path.exists(os.path.join(d, "escaped")))
             self.assertFalse(os.path.exists(os.path.join(d, "out", "ok")))
+
+    def test_a_dead_browser_fails_its_load_at_once(self):
+        srv = Server()
+        try:
+            t0 = time.monotonic()
+            self.assertIsNone(srv.wait("grid", 30, alive=lambda: False))
+            self.assertLess(time.monotonic() - t0, 1)
+        finally:
+            srv.close()
 
     def test_chromium_drops_its_sandbox_only_as_root(self):
         argv = run.browsers.command("chromium", "/pins", "/p", "http://x")
