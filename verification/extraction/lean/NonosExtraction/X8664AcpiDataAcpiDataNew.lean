@@ -73,7 +73,7 @@ structure arch.x86_64.acpi.hw.gas.Gas where
   address : Std.U64
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::hw::fadt_decode::FadtInfo]
-    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 88:0-119:1
+    Source: 'src/arch/x86_64/acpi/hw/../../../../../../../../../src/arch/x86_64/acpi/hw/fadt_decode.rs', lines 86:0-117:1
     Visibility: public -/
 structure arch.x86_64.acpi.hw.fadt_decode.FadtInfo where
   length : Std.U32
