@@ -35,6 +35,7 @@ mod report_tests;
 mod ring_tests;
 mod roc_filter_tests;
 mod rx_ring_tests;
+mod rxd_fuzz_tests;
 mod rxd_tests;
 mod sem_tests;
 mod serve_tests;
