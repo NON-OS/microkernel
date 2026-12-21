@@ -42,8 +42,10 @@ pub fn step_entry(
     }
     // A SYN on a synchronized connection, whatever its sequence number, draws
     // a challenge ACK and changes nothing (RFC 9293 and RFC 5961 4.2): a
-    // real peer that restarted answers it with a reset at RCV.NXT.
-    if hdr.has_flag(FLAG_SYN) && (e.tcb.state == State::CloseWait || e.tcb.state.accepts_data()) {
+    // real peer that restarted answers it with a reset at RCV.NXT. A closing
+    // connection, TIME-WAIT among them, keeps its timers: none is reopened.
+    let synchronized = !matches!(e.tcb.state, State::Listen | State::SynSent | State::SynReceived);
+    if hdr.has_flag(FLAG_SYN) && synchronized {
         return RxAction::Reply(e.tcb, FLAG_ACK, alloc::vec::Vec::new());
     }
     if e.tcb.state.is_closing() {
