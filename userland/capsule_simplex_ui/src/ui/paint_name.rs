@@ -39,6 +39,6 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused }, &model.name, "name", m, c);
     y += m.px(COMPOSE_H) + m.px(14);
     if !model.notice.is_empty() {
-        fb.text_ttf(x as i32, y as i32, &model.notice, c.quiet, SMALL_PX);
+        fb.text_ttf(x as i32, y as i32, &model.notice, c.muted, SMALL_PX);
     }
 }

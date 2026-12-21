@@ -51,7 +51,7 @@ pub fn row(fb: &mut PaintBuffer, r: &Row, chat: &Chat, m: Metrics, c: &Colors) {
         right.saturating_sub(time_w) as i32,
         (r.y + m.px(12)) as i32,
         time,
-        c.quiet,
+        c.muted,
         SMALL_PX,
     );
     let name_w = r.w.saturating_sub(3 * pad + time_w);

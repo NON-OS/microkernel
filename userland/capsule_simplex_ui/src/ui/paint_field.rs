@@ -47,7 +47,7 @@ pub fn field(fb: &mut PaintBuffer, f: &Field, text: &str, hint: &str, m: Metrics
     let inset = m.px(12);
     let ty = (f.y + f.h / 2) as i32 - m.px(9) as i32;
     if text.is_empty() {
-        fb.text_ttf((f.x + inset) as i32, ty, hint, c.quiet, BODY_PX);
+        fb.text_ttf((f.x + inset) as i32, ty, hint, c.muted, BODY_PX);
     }
     let shown = tail(text, f.w.saturating_sub(2 * inset + 2));
     let end = fb.text_ttf((f.x + inset) as i32, ty, shown, c.text, BODY_PX);
