@@ -112,7 +112,7 @@ median over boots with its range.
 
 ```sh
 cargo test --manifest-path benchmarks/kernel-latency/Cargo.toml
-python3 -m unittest benchmarks/kernel-latency/test_initramfs.py
+python3 -m unittest benchmarks/kernel-latency/test_initramfs.py benchmarks/kernel-latency/test_run.py
 python3 benchmarks/kernel-latency/run.py --reps 5
 cat target/kernel-latency/summary.md
 ```
