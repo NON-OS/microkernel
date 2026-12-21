@@ -27,6 +27,8 @@ from the reference crates.
   block for one changed bit.
 - `sphinx_oracle_tests`: packets of one to five hops, peeled by
   `sphinx-packet` 0.6.0, the release Nym mixes run.
+- `surb_oracle_tests`: a reply block of one to five hops, read and answered
+  through by `sphinx-packet` 0.6.0, the answer peeled home unchanged.
 - [`fuzz/`](fuzz/README.md): the gateway readers and the AEAD over any bytes.
 
 Run: `cd userland/nym_reply_proofs && cargo test --release`. `nix flake check` runs it as

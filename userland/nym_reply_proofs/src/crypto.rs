@@ -22,11 +22,10 @@
 pub type Key = [u8; 32];
 
 pub mod random {
-    /// The source failed; never, here.
-    pub struct Unavailable;
+    use super::types::CryptoError;
 
     /// Fill `out`; the kernel's source on the device, a fixed byte here.
-    pub fn fill_random(out: &mut [u8]) -> Result<(), Unavailable> {
+    pub fn fill_random(out: &mut [u8]) -> Result<(), CryptoError> {
         out.fill(0x5A);
         Ok(())
     }

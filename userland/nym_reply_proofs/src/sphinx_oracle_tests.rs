@@ -30,11 +30,11 @@ use crate::sphinx::constants::PACKET_VERSION;
 use crate::sphinx::node::{Destination, Node};
 use crate::sphinx::packet::build_packet;
 
-fn secret(hop: usize) -> [u8; 32] {
+pub(crate) fn secret(hop: usize) -> [u8; 32] {
     core::array::from_fn(|i| (hop * 31 + i * 7 + 1) as u8)
 }
 
-fn route(hops: usize) -> Vec<Node> {
+pub(crate) fn route(hops: usize) -> Vec<Node> {
     (0..hops)
         .map(|h| {
             let mut address = [0u8; 32];
@@ -45,13 +45,17 @@ fn route(hops: usize) -> Vec<Node> {
         .collect()
 }
 
-fn delays(hops: usize) -> Vec<[u8; 8]> {
+pub(crate) fn delays(hops: usize) -> Vec<[u8; 8]> {
     (0..hops).map(|h| (50u64 * (h as u64 + 1)).to_be_bytes()).collect()
 }
 
 /// Peel `bytes` hop by hop; the destination, identifier and message the
 /// last hop finds.
-fn peel(mut bytes: Vec<u8>, route: &[Node], delays: &[[u8; 8]]) -> ([u8; 32], [u8; 16], Vec<u8>) {
+pub(crate) fn peel(
+    mut bytes: Vec<u8>,
+    route: &[Node],
+    delays: &[[u8; 8]],
+) -> ([u8; 32], [u8; 16], Vec<u8>) {
     for h in 0..route.len() {
         let packet = Reference::from_bytes(&bytes).expect("a packet the reference reads");
         let out = packet.process(&PrivateKey::from(secret(h))).expect("hop opens it");
