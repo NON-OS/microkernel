@@ -21,9 +21,11 @@ import contextlib
 import io
 import os
 import re
+import shlex
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -38,6 +40,17 @@ from nonos_selftest.__main__ import main  # noqa: E402
 # The lines run.py prints for each step it starts: a build, or a boot.
 BUILD = re.compile(r"^selftest: (?:\w+ )?build: ", re.M)
 STARTED = re.compile(r"^selftest: (\w+): \(in [^)]*\) (.*)$", re.M)
+
+
+def program(cmd):
+    """What a started step runs: the module after `-m` of a Python, or the
+    file name of its first word. Never a path: a nix sandbox puts every
+    interpreter under /nix/store and every tree under /build."""
+    argv = shlex.split(cmd)
+    name = os.path.basename(argv[0])
+    if name.startswith("python") and "-m" in argv[:-1]:
+        return argv[argv.index("-m") + 1]
+    return name
 
 
 class Replay(unittest.TestCase):
@@ -70,19 +83,33 @@ class Replay(unittest.TestCase):
     def test_the_sample_logs_pass_with_nothing_built_or_booted(self):
         # A tree under /build, as the nix sandbox puts it, prints that word
         # in every path; only the steps the run started say what it ran.
-        for base in (self.base, os.path.join(self.base, "build", "tree")):
-            with self.subTest(base=base):
+        # The sandbox shape in full: the tree under /build and the
+        # interpreter under /nix/store, as a link to this one.
+        store = os.path.join(self.base, "nix", "store", "0a1b-python3-env", "bin", "python3")
+        os.makedirs(os.path.dirname(store))
+        os.symlink(sys.executable, store)
+        for base, python in ((self.base, sys.executable), (os.path.join(self.base, "build", "tree"), store)):
+            with self.subTest(base=base, python=python), mock.patch.object(sys, "executable", python):
                 self.src, self.out = os.path.join(base, "src"), os.path.join(base, "out")
                 os.makedirs(self.src, exist_ok=True)
                 rc, said, report = self.run_with()
+                self.assertIn(python, said)
                 self.assertEqual(rc, 0, said + report)
                 self.assertEqual(BUILD.findall(said), [])
                 ran = STARTED.findall(said)
                 self.assertEqual(sorted(name for name, _ in ran), ["attest", "capsule", "linux"])
-                for name, cmd in ran:
-                    self.assertIn("-m nonos_selftest.replay", cmd, name)
-                    self.assertFalse(re.search(r"\b(make|nix|qemu-system-\w+)\b", cmd), cmd)
+                self.assertEqual({program(cmd) for _, cmd in ran}, {"nonos_selftest.replay"}, said)
                 self.assertIn("attack suite: PASS", report)
+
+    def test_a_step_is_known_by_its_program_not_its_paths(self):
+        store = "/nix/store/0a1b-python3-3.12.14-env/bin/python3"
+        replay = f"{store} -m nonos_selftest.replay /build/tree/src/linux.log /build/tree/out/linux.log hold"
+        self.assertEqual(program(replay), "nonos_selftest.replay")
+        self.assertEqual(program("make --no-print-directory nonos-mk-run-serial-log-boot QEMU_SERIAL_LOG=/build/x"),
+                         "make")
+        self.assertEqual(program("/nix/store/9z-nix-2.24/bin/nix run .#qemu -- --image /build/tree/nonos.img"),
+                         "nix")
+        self.assertEqual(program(f"{store} tools/nonos-dev-image --profile selftest"), "python3")
 
     def test_a_linux_escape_never_shown_fails_by_name(self):
         linux = "".join(l for l in self.logs["linux"].splitlines(True) if "linux-raw-syscall" not in l)
