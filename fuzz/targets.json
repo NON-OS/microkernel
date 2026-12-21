@@ -729,6 +729,10 @@
       "target": "wait_rules"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "ipc_rules"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },
