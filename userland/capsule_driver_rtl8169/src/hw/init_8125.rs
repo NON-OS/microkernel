@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8125's one-time initialization through its MAC OCP registers.
+
 use super::init_shared::{init_shared, wait_ll_share_fifo_ready};
 use super::ocp::mac_ocp_write;
 use crate::chip::MacVersion;

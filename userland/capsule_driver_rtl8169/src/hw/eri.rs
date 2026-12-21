@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ERI window onto the chip's extended registers: read and written
+//! through a data register and a flag waited on.
+
 use super::wait_for;
 use crate::log::Line;
 use crate::regs::Regs;

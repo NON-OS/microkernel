@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether the function has a gigabit PHY: every device but the RTL810x.
+
 /// RTL810x boards, the 10/100 parts, answer PCI id 0x8136. Linux marks that
 /// id `RTL_CFG_NO_GBIT` (rtl8169_pci_tbl), and the XID lookup needs it: an
 /// 8168gu or 8168h XID on such a board is the RTL8106eus or the RTL8107e.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Writing the PCI command word: Memory Space always, Bus Master only
+//! when asked, by the masked form of the write.
+
 use nonos_libc::{mk_pci_config_update, MK_PCI_CFG_COMMAND};
 use nonos_libc::{MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_MEMORY_SPACE};
 

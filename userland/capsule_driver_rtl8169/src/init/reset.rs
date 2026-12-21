@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Resetting the chip: the command register's reset bit set, and waited
+//! on to clear.
+
 use crate::chip::MacVersion;
 use crate::constants::regs::{CMD_RESET, CMD_RX_ENABLE, CMD_TX_ENABLE, REG_CMD};
 use crate::hw::{quiesce, wait_for};

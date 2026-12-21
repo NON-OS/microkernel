@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Register offsets and bits: station address, descriptor bases, command,
+//! configuration, PHY access and the interrupt registers.
+
 pub const REG_MAC0: usize = 0x00;
 pub const REG_TXDESC_ADDR_LO: usize = 0x20;
 pub const REG_TXDESC_ADDR_HI: usize = 0x24;

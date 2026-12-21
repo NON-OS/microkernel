@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The transmit configuration for each family: DMA burst, interframe gap
+//! and the auto FIFO bit.
+
 use crate::chip::MacVersion;
 use crate::constants::regs::{TX_CONFIG_DMA, TX_CONFIG_IFG};
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive and transmit rings and the descriptor they share.
+
 pub mod desc;
 mod rx_ring;
 mod tx_ring;

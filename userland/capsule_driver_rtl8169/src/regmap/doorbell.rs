@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Telling the chip a frame is posted: the transmit poll register, at the
+//! offset and width its family uses.
+
 use super::doorbell_of;
 use crate::chip::MacVersion;
 use crate::regs::Regs;

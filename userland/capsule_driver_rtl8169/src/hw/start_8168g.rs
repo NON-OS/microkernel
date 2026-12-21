@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8168g and later's start: FIFO thresholds and the ERI and OCP
+//! steps in Linux's order.
+
 use super::disable_rxdvgate;
 use super::eri::{eri_modify, eri_write, ERIAR_MASK_0001, ERIAR_MASK_0011, ERIAR_MASK_1111};
 use crate::chip::MacVersion;

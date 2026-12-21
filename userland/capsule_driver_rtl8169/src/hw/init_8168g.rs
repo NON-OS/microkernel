@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8168g and later's one-time initialization through their MAC OCP
+//! registers.
+
 use super::init_shared::{init_shared, wait_ll_share_fifo_ready};
 use super::ocp::mac_ocp_modify;
 use crate::chip::MacVersion;

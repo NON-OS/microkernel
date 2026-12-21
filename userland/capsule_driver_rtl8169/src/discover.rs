@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding the part: the first PCI Ethernet function among the broker's
+//! device records that this driver takes, with its memory BAR.
+
 mod bar_mmio;
 mod support;
 

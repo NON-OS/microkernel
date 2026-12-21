@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The descriptor both rings use: its two option words and buffer
+//! address, read and written volatile.
+
 use core::ptr::{self, addr_of_mut};
 
 #[repr(C)]

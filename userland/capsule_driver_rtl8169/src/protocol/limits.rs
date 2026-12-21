@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The payload bounds: transmit, receive, batch, link status, MAC address
+//! and stats.
+
 use crate::constants::queue::RX_DESC_COUNT;
 use crate::constants::{MAC_LEN, MAX_ETHERNET_FRAME};
 

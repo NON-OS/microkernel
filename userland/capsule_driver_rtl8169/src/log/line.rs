@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One console line built in a fixed buffer: text and numbers, then sent.
+
 use nonos_libc::slice::bytes::debug_line;
 
 const ROOM: usize = 160;

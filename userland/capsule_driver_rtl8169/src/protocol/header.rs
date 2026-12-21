@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NIC protocol's request header: its magic, version and length, and
+//! the fields a request carries.
+
 /// "NNET", the NIC protocol net_core and net_l2 speak (virtio-net's too).
 /// The per-driver tag this replaced made every request from the stack
 /// undecodable, so the wired NICs never served it.

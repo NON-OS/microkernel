@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Transmitting frames on the ring.
+
 mod send;
 
 pub use send::{busy, send};

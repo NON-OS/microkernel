@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The start of the 8168 parts before the 8168g: early transmit size and
+//! the largest transmit packet.
+
 use super::regs::REG_MAX_TX_PACKET_SIZE;
 use crate::chip::MacVersion;
 use crate::regs::Regs;

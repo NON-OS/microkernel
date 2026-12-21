@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Waiting for the transmit and receive FIFOs to drain before the
+//! receiver is gated, bounded.
+
 use super::conds::{mcu_rxtx_empty, mitigate_rxtx_empty, tx_fifo_empty};
 use super::{request_stop, wait_for};
 use crate::chip::MacVersion;

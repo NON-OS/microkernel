@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The extended XID the newer 8125-family parts carry, looked up when
+//! the ordinary one says to.
+
 use super::Chip;
 
 /// TX_CONFIG_V2, where a chip whose XID is the extended marker keeps its id.

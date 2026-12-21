@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One row of the XID table: the mask and value an XID is matched with,
+//! and the MAC version and name it names.
+
 /// The version a row of `rtl_chip_infos` gives when the XID only says "read
 /// the extended id" (`RTL_GIGA_MAC_VER_EXTENDED`). No real version uses it.
 pub const VER_EXTENDED: u8 = 0xFF;

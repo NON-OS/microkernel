@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MAC version number, RTL_GIGA_MAC_VER_ as Linux numbers it, and
+//! the families each bring-up step tells apart by it.
+
 /// `RTL_GIGA_MAC_VER_<nn>`, by its number. Linux declares the enum in the
 /// same ascending order, so a range here is the same range as in a Linux
 /// `case RTL_GIGA_MAC_VER_40 ... RTL_GIGA_MAC_VER_52:`.

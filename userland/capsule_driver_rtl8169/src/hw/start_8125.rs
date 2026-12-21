@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 8125's start: its MAC OCP and configuration writes in Linux's
+//! order.
+
 use super::ocp::{mac_ocp_modify, mac_ocp_modify_all as modify_all, mac_ocp_read, mac_ocp_write};
 use super::ocp_8125::{by_version, BEFORE_FORMAT, FORMAT, TAIL};
 use super::{disable_rxdvgate, hold_ms, wait_for};

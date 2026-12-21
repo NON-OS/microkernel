@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One bring-up attempt: claim, PCI command with Bus Master off, mapping
+//! and DMA, each undone if a later step fails.
+
 use nonos_libc::{mk_device_release, Deadline};
 
 use crate::chip::{detect, has_gmii};

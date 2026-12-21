@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive configuration for each family: DMA burst, early
+//! threshold, and the frames accepted.
+
 use crate::chip::MacVersion;
 use crate::constants::regs::{
     RX_CONFIG_ACCEPT_BCAST, RX_CONFIG_ACCEPT_MULTI, RX_CONFIG_ACCEPT_PHYS, RX_CONFIG_DMA,

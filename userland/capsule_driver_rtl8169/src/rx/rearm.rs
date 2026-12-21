@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handing a receive slot back to the chip: its buffer named again and
+//! ownership set, the last slot marked end of ring.
+
 use crate::constants::queue::{BUFFER_SIZE, RX_DESC_COUNT};
 use crate::constants::regs::{DESC_EOR, DESC_OWN};
 use crate::queue::desc::{publish, Descriptor};

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Making the chip still before a reset: interrupts masked and
+//! acknowledged, no frame accepted, and DMA let stop the way each MAC
+//! version needs.
+
 use super::conds::{npq_busy, tx_fifo_empty};
 use super::regs::RX_CONFIG_ACCEPT_MASK;
 use super::{enable_rxdvgate, hold_ms, request_stop, wait_for};

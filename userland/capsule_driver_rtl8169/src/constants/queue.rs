@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive and transmit rings: descriptor count and size, buffer
+//! size, and the checks that the pool fits one DMA grant.
+
 /*
  * The stack polls a busy driver every 2 ms. At 1 Gb/s of full frames, 1538
  * bytes each on the wire, 16 descriptors fill in 0.2 ms and the rest of the

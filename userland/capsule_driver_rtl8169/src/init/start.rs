@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Starting a reset chip: the station address, then the family's start
+//! with both rings named.
+
 use crate::constants::regs::{CMD_RX_ENABLE, CMD_TX_ENABLE, REG_CMD};
 use crate::hw::start;
 use crate::regmap::mask_and_ack;

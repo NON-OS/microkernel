@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading the link: the PHY status from the family's register, decoded,
+//! and logged when it changes.
+
 use super::{decode, LinkState};
 use crate::constants::regs::REG_PHY_STATUS;
 use crate::log::Line;

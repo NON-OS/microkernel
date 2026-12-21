@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The receive ring programmed: every descriptor owned by the chip with
+//! its buffer, the last marked end of ring, and the ring's address named.
+
 use crate::chip::MacVersion;
 use crate::constants::queue::{BUFFER_SIZE, RX_DESC_COUNT};
 use crate::constants::regs::{
