@@ -26,7 +26,7 @@ tbuild "$overlay" "$work/tsan-now" sys_tests
 for test in l3_pwrite_race sock_state_race std_from_threads flags_race port_race tty_race pipe_threads poll_pipe socketpair_stream \
 		path_race poll_doorbell poll_doorbell_lost poll_doorbell_local poll_doorbell_shared lock_wait eventfd_wakes \
 		sys_tests:futex_waitv_woken sys_tests:futex_waitv_shared_count sys_tests:futex_waitv_gap_wake \
-		sys_tests:futex_waitv_exit_wake sys_tests:futex_waitv_races sys_tests:futex_waitv_count_first sys_tests:futex_waitv_other_wake \
+		sys_tests:futex_waitv_exit_wake sys_tests:futex_waitv_races sys_tests:futex_waitv_count_first sys_tests:futex_waitv_other_wake sys_tests:futex_wake_op_wakes \
 		sys_tests:futex_waitv_async_cancel sys_tests:map_fixed_hole_held \
 		sys_tests:map_lock_last_thread sys_tests:map_forget_while_mapping \
 		sys_tests:map_protect_while_mapping sys_tests:thread_signal_senders sys_tests:itimer_other_thread; do
