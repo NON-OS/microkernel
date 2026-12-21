@@ -2,28 +2,32 @@
 
 Tide decode and prefill on each x86-64 CPU class against llama.cpp, the
 model held in memory, at commit 52d4ef64f0; the avx2 and avx512 figures
-at 128 tokens are at 307c2f5e76, the mean of six interleaved pairs. The method and the machine are in
+at 128 tokens are at 307c2f5e76, the mean of six interleaved pairs
+([`0.9.4/ai.md:23`](../../release/0.9.4/ai.md#L23 "B-2")). The method and the machine are in
 [operations.md](operations.md); every class gives the same bits
 ([design.md](design.md)), so the figures differ by speed alone.
 
 Machine: an x86-64 KVM guest, Xeon at 2.1 GHz with AVX-512, VNNI and AMX,
 4 vCPUs, 4 threads. Model: `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf`
-(SHA-256 `cc324af0...`). llama.cpp: commit `00af635`, each class against
+(SHA-256 `cc324af0...`,
+[`tide_engine/MODELS.md:40`](../../../userland/tide_engine/MODELS.md#L40 "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf")). llama.cpp: commit `00af635`, each class against
 the build for its instructions: AVX2 alone for `avx2`, AVX-512 without
 VNNI for `avx512`, AVX-512 with VNNI and no AMX for `vnni`, native with AMX
 for `amx`. Each
-figure is the mean of three interleaved pairs.
+figure is the mean of three interleaved pairs ([`0.9.4/ai.md:22`](../../release/0.9.4/ai.md#L22 "B-1")).
 
 | Command | |
 |---|---|
-| Tide decode | `tide-run MODEL 100,200,300,400 129 4 CLASS` |
-| Tide prefill, N tokens | `tide-run MODEL IDS 2 4 CLASS`, IDS N comma-separated ids |
+| Tide decode | `tide-run MODEL 100,200,300,400 129 4 CLASS` ([`bin/tide_run.rs:68`](../../../userland/tide_bench/src/bin/tide_run.rs#L68 "usage")) |
+| Tide prefill, N tokens | `tide-run MODEL IDS 2 4 CLASS`, IDS N comma-separated ids ([`bin/tide_run.rs:54`](../../../userland/tide_bench/src/bin/tide_run.rs#L54 "prefill")) |
 | llama.cpp decode | `llama-bench -m MODEL -p 0 -n 128 -t 4 -r 1` |
 | llama.cpp prefill | `llama-bench -m MODEL -p N -n 0 -t 4 -r 1` |
 
 ## Tokens per second
 
-Tide / llama.cpp, tokens per second, and the ratio of Tide:
+Tide / llama.cpp, tokens per second, and the ratio of Tide
+([`0.9.4-what-is-new/tide.md:86`](../../release/0.9.4-what-is-new/tide.md#L86 "21.7"),
+[`0.9.4-what-is-new/tide.md:89`](../../release/0.9.4-what-is-new/tide.md#L89 "28.3")):
 
 | Class | llama.cpp build | Decode | Prefill 128 | Prefill 512 | Prefill 2048 |
 |---|---|---|---|---|---|
@@ -36,9 +40,10 @@ Tide / llama.cpp, tokens per second, and the ratio of Tide:
 
 Seconds from the submission of a prompt to its first greedy token: Tide
 prefill time against the prompt pass of llama.cpp, which computes the last
-row logits alone.
+row logits alone ([`0.9.4/ai.md:24`](../../release/0.9.4/ai.md#L24 "B-3")).
 
-Seconds, Tide / llama.cpp:
+Seconds, Tide / llama.cpp (the amx row at 2048 tokens is also in
+[`0.9.4-what-is-new/tide.md:91`](../../release/0.9.4-what-is-new/tide.md#L91 "10.721")):
 
 | Class | 128 tokens | 512 tokens | 2048 tokens |
 |---|---|---|---|
