@@ -49,8 +49,8 @@ From a build of the pinned release on an x86_64 build machine, in bytes:
 |---|---|
 | `bin/zig`, stripped | 11 140 440 |
 | `lib/zig` | 18 186 965 |
-| `libc` | 3 262 757 |
-| total | 32 590 162 |
+| `libc` | 3 257 733 |
+| total | 32 585 138 |
 
 The same source with dev environment `full`, every backend and linker in,
 is 16 023 848 bytes stripped, within 754 KiB of the bound.
