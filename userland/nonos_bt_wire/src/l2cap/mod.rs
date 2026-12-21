@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! L2CAP on an LE link: basic frames, channel IDs, reassembly of frames
+//! split across ACL packets, and the LE signaling channel.
+
 pub mod basic;
 pub mod central;
 pub mod cid;

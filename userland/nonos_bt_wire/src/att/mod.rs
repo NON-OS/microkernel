@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ATT, the attribute protocol: opcodes, requests and responses, errors,
+//! UUIDs, the MTU exchange and long values read in blobs.
+
 mod blob;
 pub mod error;
 mod mtu;
