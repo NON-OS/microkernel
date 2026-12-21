@@ -1,34 +1,34 @@
 # Remember networks
 
-Turn on `Remember networks I join` with `R`. A network you then join is saved, with its passphrase, and joined again at the next boot when it is in range.
+Turn on `Remember networks I join` with `R` ([`wifi_key.rs:57`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L57 "b'r'")). A network you then join is saved, with its passphrase, and joined again at the next boot when it is in range ([`saved.rs:17`](../../../userland/capsule_net_core/src/autojoin/saved.rs#L17 "saved networks")).
 
-- At most four networks are kept. Saving a fifth drops the oldest one not pinned to WPA3, or the oldest of all when all four are, so a pin is lost only when nothing else can go. The panel names the one dropped, on screen only: Settings says `Remembered; forgot <name> to make room`, and the setup review says `Forgot <name> to make room for this network` before it goes on.
-- The list is saved only on a boot that keeps data: a boot of a disk NONOS was installed to, or a stick boot whose setup chose Install on its Mode step. Settings shows it as the read-only `Keep data across reboots` row under `Privacy`. On any other boot the row reads `Off: this boot keeps nothing`.
-- It is saved only with a TPM. The list is sealed with ChaCha20-Poly1305 under a [machine key](../../overview/glossary-linux-personality.md#machine-key) the TPM derives for the label `wifi/saved-networks`. That key is bound to PCRs 0, 4, 7 and 9, so after a firmware or kernel change the saved list no longer opens and you join again by hand.
-- The sealed record is the file `/nonos/wifi/saved` in the NONOS store.
+- At most four networks are kept. Saving a fifth drops the oldest one not pinned to WPA3, or the oldest of all when all four are, so a pin is lost only when nothing else can go ([`list.rs:18-20`](../../../userland/nonos_wifi_client/src/saved/list.rs#L18-L20 "oldest not pinned")). The panel names the one dropped, on screen only: Settings says `Remembered; forgot <name> to make room` ([`live_notice.rs:19-22`](../../../userland/capsule_settings/src/settings/ui/live_notice.rs#L19-L22 "Remembered; forgot")), and the setup review says `Forgot <name> to make room for this network` before it goes on ([`draw.rs:76`](../../../userland/capsule_setup_wizard/src/render/screens/review/draw.rs#L76 "to make room for this network")).
+- The list is saved only on a boot that keeps data: a boot of a disk NONOS was installed to, or a stick boot whose setup chose Install on its Mode step ([`write.rs:48-51`](../../../userland/nonos_wifi_client/src/saved/write.rs#L48-L51 "keeps state")). Settings shows it as the read-only `Keep data across reboots` row under `Privacy` ([`privacy.rs:25`](../../../userland/capsule_settings/src/settings/schema/blocks/privacy.rs#L25 "Persistent"), [`field_label.rs:54`](../../../userland/policy_proto/src/field_label.rs#L54 "Keep data across reboots")). On any other boot the `Remember networks I join` row reads `Off: this boot keeps nothing` ([`live_wifi.rs:69`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L69 "this boot keeps nothing")).
+- It is saved only with a TPM ([`key.rs:23`](../../../userland/nonos_wifi_client/src/saved/key.rs#L23 "NoTpm")). The list is sealed with ChaCha20-Poly1305 under a [machine key](../../overview/glossary-linux-personality.md#machine-key) the TPM derives for the label `wifi/saved-networks` ([`lib.rs:11`](../../../userland/nonos_wifi_client/src/lib.rs#L11 "ChaCha20-Poly1305"), [`key.rs:18`](../../../userland/nonos_wifi_client/src/saved/key.rs#L18 "wifi/saved-networks")). That key is bound to PCRs 0, 4, 7 and 9 ([`pcrs.rs:24`](../../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS")), so after a firmware or kernel change the saved list no longer opens and you join again by hand.
+- The sealed record is the file `/nonos/wifi/saved` in the NONOS store ([`file.rs:21`](../../../userland/nonos_wifi_client/src/saved/file.rs#L21 "/nonos/wifi/saved")).
 
-At boot, `net.core` scans and joins the first saved network in range. A network whose join fails is tried again in later rounds, at most eight, each after a longer wait (from 4 seconds up to a minute), so someone sending forged refusals costs time, not the network; a wrong passphrase is sent at most that many times per boot. After eight scans with none in range it stops and logs `no saved Wi-Fi network in range; join one from Settings`.
+At boot, `net.core` scans and joins the first saved network in range. A network whose join fails is tried again in later rounds, at most eight, each after a longer wait (from 4 seconds up to a minute) ([`machine.rs:26-29`](../../../userland/capsule_net_core/src/autojoin/machine.rs#L26-L29 "A round tries"), [`after.rs:43`](../../../userland/capsule_net_core/src/autojoin/machine/after.rs#L43 "REJOIN_FIRST_MS"), [`consts.rs:39`](../../../userland/capsule_net_core/src/autojoin/machine/consts.rs#L39 "REJOIN_ATTEMPTS")), so someone sending forged refusals costs time, not the network; a wrong passphrase is sent at most that many times per boot. After eight scans with none in range it stops and logs `no saved Wi-Fi network in range; join one from Settings` ([`consts.rs:29`](../../../userland/capsule_net_core/src/autojoin/machine/consts.rs#L29 "EMPTY_PASSES_MAX"), [`tick.rs:34`](../../../userland/capsule_net_core/src/autojoin/tick.rs#L34 "no saved Wi-Fi network in range")).
 
 ## What the status shows
 
-The `Status` row on the Wi-Fi page reads:
+The `Status` row on the Wi-Fi page [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Status") reads:
 
 | Line | Meaning |
 |---|---|
-| `Connected to <name>` | The card is associated with that network. |
-| `Not connected` | The driver is ready and no network is joined. |
-| `<adapter>: <stage>` | The driver is still bringing the card up, or stopped at a step, for example `The card firmware did not load`. |
-| `Firmware stopped: <step> (0x....)` | The RTL8821CE firmware load stopped at the named step, with the bits of the control register. |
-| `Card not claimed: <step> refused, <reason> (-N)` | The kernel refused the RTL8821CE driver the card: `claim`, `memory enable` (the PCI command register) or `register map`, with the error number, for example `claim refused, busy (-16)`. Send this line with a report: it says which check refused. |
-| `No Wi-Fi hardware found` | No wireless chip is on the bus. |
-| `Wi-Fi driver did not start for vvvv:dddd` | This build has a driver for the chip, and the driver is not running. |
-| `Wi-Fi chip vvvv:dddd has no NONOS driver; use Ethernet or USB Wi-Fi` | No driver for this chip. NONOS has no USB Wi-Fi driver, so a cable is the only other way; the wired drivers get a lease on QEMU and have no report from real hardware yet (see [Ethernet](wired.md#ethernet)). |
+| `Connected to <name>` | The card is associated with that network. [`live_link.rs:23`](../../../userland/capsule_settings/src/settings/ui/live_link.rs#L23 "Connected to") |
+| `Not connected` | The driver is ready and no network is joined. [`live_link.rs:28`](../../../userland/capsule_settings/src/settings/ui/live_link.rs#L28 "Not connected") |
+| `<adapter>: <stage>` | The driver is still bringing the card up, or stopped at a step, for example `The card firmware did not load`. [`live_link.rs:70-72`](../../../userland/capsule_settings/src/settings/ui/live_link.rs#L70-L72 "label"), [`stage_kind.rs:62`](../../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L62 "firmware did not load") |
+| `Firmware stopped: <step> (0x....)` | The RTL8821CE firmware load stopped at the named step, with the bits of the control register. [`live_link.rs:50-54`](../../../userland/capsule_settings/src/settings/ui/live_link.rs#L50-L54 "Firmware stopped") |
+| `Card not claimed: <step> refused, <reason> (-N)` | The kernel refused the RTL8821CE driver the card: `claim`, `memory enable` (the PCI command register) or `register map`, with the error number, for example `claim refused, busy (-16)`. Send this line with a report: it says which check refused. [`stop_words.rs:11-13`](../../../userland/nonos_wifi_client/src/driver/stop_words.rs#L11-L13 "claim refused"), [`stop_words.rs:25`](../../../userland/nonos_wifi_client/src/driver/stop_words.rs#L25 "busy") |
+| `No Wi-Fi hardware found` | No wireless chip is on the bus. [`live_no_driver.rs:23`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L23 "No Wi-Fi hardware found") |
+| `Wi-Fi driver did not start for vvvv:dddd` | This build has a driver for the chip, and the driver is not running. [`live_no_driver.rs:28`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L28 "did not start for") |
+| `Wi-Fi chip vvvv:dddd has no NONOS driver; use Ethernet or USB Wi-Fi` | No driver for this chip. NONOS has no USB Wi-Fi driver, so a cable is the only other way; the wired drivers get a lease on QEMU and have no report from real hardware yet (see [Ethernet](wired.md#ethernet)). [`live_no_driver.rs:33`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L33 "has no NONOS driver") |
 
-On an Intel card the driver takes but cannot use, the stage reads `card not supported yet; use Ethernet or USB Wi-Fi`. The same note about USB Wi-Fi applies. [Not supported](../../drivers/wifi/not-supported.md) lists the cards with no driver.
+On an Intel card the driver takes but cannot use, the stage reads `card not supported yet; use Ethernet or USB Wi-Fi` ([`stage_kind.rs:66`](../../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L66 "card not supported yet")). The same note about USB Wi-Fi applies. [Not supported](../../drivers/wifi/not-supported.md) lists the cards with no driver.
 
-Settings' `Network` page shows where the machine stands with DHCP. Its `Network status` card has `Connection` (`Connected`, `No address`, `Not responding` or `Offline`), `IP address`, `Gateway` and `DNS`. Its `Interfaces` card shows the `Wireless adapter`, or `None detected`.
+Settings' `Network` page shows where the machine stands with DHCP ([`network.rs:36`](../../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L36 "DHCP client")). Its `Network status` card has `Connection` (`Connected`, `No address`, `Not responding` or `Offline`), `IP address`, `Gateway` and `DNS` ([`live_net.rs:27`](../../../userland/capsule_settings/src/settings/ui/live_net.rs#L27 "Connected"), [`live_net.rs:39`](../../../userland/capsule_settings/src/settings/ui/live_net.rs#L39 "Offline"), [`network.rs:39-42`](../../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L39-L42 "Connection")). Its `Interfaces` card shows the `Wireless adapter`, or `None detected` ([`network.rs:50`](../../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L50 "Wireless adapter"), [`live_net.rs:56`](../../../userland/capsule_settings/src/settings/ui/live_net.rs#L56 "None detected")).
 
-In the Terminal, `ifconfig` (or `ip`) asks the DHCP client and prints one line:
+In the Terminal, `ifconfig` (or `ip`) asks the DHCP client and prints one line ([`ifconfig.rs:44`](../../../userland/capsule_terminal/src/command/builtin/nox/ifconfig.rs#L44 "OP_LEASE_STATUS")):
 
 ```
 ifconfig
@@ -36,4 +36,4 @@ ifconfig
 
 Not tested in this release.
 
-With a lease the line has the form `net0: inet <address>/<prefix> gw <gateway> dns <server>`; without one it is `net0: down`.
+With a lease the line has the form `net0: inet <address>/<prefix> gw <gateway> dns <server>`; without one it is `net0: down` ([`ifconfig_line.rs:26-33`](../../../userland/capsule_terminal/src/command/builtin/nox/ifconfig_line.rs#L26-L33 "net0: inet"), [`ifconfig.rs:38`](../../../userland/capsule_terminal/src/command/builtin/nox/ifconfig.rs#L38 "net0: down")).

@@ -13,34 +13,35 @@ flowchart LR
     models["Qwen models"] --> volume["data volume"]
 ```
 
-The file store is memory. A file reaches the disk only when the program that created it asks the store to keep it, and the store agrees only when the `Keep data across reboots` field of the policy store is on. That field is on when the Mode step of setup chose `Install to this computer`, and on every boot of a disk NONOS was installed to, since the installer carries the answers of setup there. Settings shows it without letting you change it.
+The file store is memory. A file reaches the disk only when the program that created it asks the store to keep it, and the store agrees only when the `Keep data across reboots` field of the policy store is on ([`persist_gate.rs:44`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L44 "refused")). That field is on when the Mode step of setup chose `Install to this computer` ([`mode.rs:18`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18 "Install")), and on every boot of a disk NONOS was installed to, since the installer carries the answers of setup there ([`mod.rs:17-18`](../../userland/nonos_disk/src/carry/mod.rs#L17-L18 "carries")). Settings shows it without letting you change it ([`read_only.rs:29`](../../userland/capsule_settings/src/settings/schema/read_only.rs#L29 "Persistent")).
 
 On an amnesic boot, the default, nothing is kept:
 
-- Every request to keep a file is refused, and the store logs `[VFS] refused persist: amnesic boot`.
-- On a live stick, the [data volume](../overview/glossary-claim-epoch.md#data-volume) that holds Qwen models is held in memory, and nothing of this machine is written to the stick.
-- Setup asks its questions again at the next boot. If you install NONOS from this boot, the installer carries your answers to the new disk.
+- Every request to keep a file is refused, and the store logs `[VFS] refused persist: amnesic boot` ([`persist_gate.rs:36`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L36 "amnesic")).
+- On a live stick, the [data volume](../overview/glossary-claim-epoch.md#data-volume) that holds Qwen models is held in memory, and nothing of this machine is written to the stick ([`keep_switch.rs:17`](../../src/fs/blockfs_volume/keep_switch.rs#L17 "RAM")).
+- Setup asks its questions again at the next boot. If you install NONOS from this boot, the installer carries your answers to the new disk ([`gather.rs:17`](../../userland/nonos_disk/src/carry/gather.rs#L17 "setup")).
 
 On a machine where `Keep data across reboots` is on, as on a NONOS installed to a disk, these are kept:
 
-- The answers of setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the name of the computer and the network route.
-- Every value you change in [Settings](settings.md) that the policy store keeps.
-- Saved Wi-Fi networks, sealed with the TPM machine key.
-- The theme of the Terminal, font size and side rail, and Files' tags, favourites and view settings.
-- The wallet files under `/data`, a folder of the file store, not the data volume: its account key and recovery words, which the keyring seals, and three small files that are not secret. See [Wallet](wallet.md).
-- Qwen models installed from the store, in the data volume.
-- The data volume, on the disk, keyed by a key the TPM derives for this machine.
-- Files you created in the Terminal and kept with `keep`.
-- NONOS packages installed with the `pkg install` of the Terminal, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace-install-a-package-file.md).
+- The answers of setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the name of the computer and the network route ([`commit.rs:40-50`](../../userland/capsule_setup_wizard/src/render/screens/commit.rs#L40-L50 "Username")).
+- Every value you change in [Settings](settings.md) that the policy store keeps ([`live.rs:3`](../../userland/capsule_policy/src/keep/live.rs#L3 "settings")).
+- Saved Wi-Fi networks, sealed with the TPM machine key ([`key.rs:6-7`](../../userland/nonos_wifi_client/src/saved/key.rs#L6-L7 "TPM")).
+- The theme of the Terminal, font size and side rail ([`types.rs:25-30`](../../userland/capsule_terminal/src/term/prefs/types.rs#L25-L30 "theme")), and Files' tags, favourites and view settings ([`persist_meta.rs:38`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L38 "persist_meta")).
+- The wallet files under `/data`, a folder of the file store, not the data volume: its account key and recovery words, which the keyring seals, and three small files that are not secret ([`path.rs:23`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L23 "VAULT_PATH")). See [Wallet](wallet.md).
+- Files the Browser downloads into `/home/Downloads` ([`save_dl.rs:53`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L53 "persist")).
+- Qwen models installed from the store, in the data volume ([`model_dep.rs:22`](../../userland/capsule_linux/src/linux/install/model_dep.rs#L22 "volume")).
+- The data volume, on the disk, under a random key wrapped by a key the TPM of this machine gives an approved kernel ([`key_pick.rs:18-20`](../../src/fs/blockfs_volume/key_pick.rs#L18-L20 "random")).
+- Files you created in the Terminal and kept with `keep` ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")).
+- NONOS packages installed with the `pkg install` of the Terminal, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace-install-a-package-file.md). ([`classify_package.rs:17`](../../userland/capsule_terminal/src/jobs/classify_package.rs#L17 "install"))
 
 Everything in this list but the Qwen models and the data volume that holds them is kept in the package [store](../overview/glossary-linux-personality.md#store) on the disk, which is not encrypted. Anyone who holds the disk can read a kept file there, unless the program that kept it sealed it first, as the Wi-Fi list and the wallet key and recovery words are.
 
 These are not kept, even on an installed disk:
 
-- Files you create or change in Files or in Editor. Neither app asks for a file to be kept.
-- Music downloads in `/home/nonos/music`.
-- Terminal history, scrollback, variables and aliases.
-- Linux packages installed from the store. Each is held in memory until restart.
+- Files you create or change in Files or in Editor. Neither app asks for a file to be kept ([`persist_meta.rs:38`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L38 "persist_meta")).
+- Music downloads in `/home/nonos/music` ([`downloads.rs:58`](../../userland/capsule_audio_player/src/ui/screen/downloads.rs#L58 "music")).
+- Terminal history, scrollback, variables and aliases ([`types.rs:23`](../../userland/capsule_terminal/src/term/prefs/types.rs#L23 "Prefs")).
+- Linux packages installed from the store. Each is held in memory until restart ([`mod.rs:17`](../../userland/capsule_linux/src/linux/install/place/mod.rs#L17 "Placing")).
 - The home of a Linux app. See [The home of a Linux app](#the-home-of-a-linux-app).
 
 To keep a file, make it in the Terminal and keep it there:
@@ -52,18 +53,18 @@ keep /home/nonos/notes.txt
 
 Not tested in this release.
 
-`keep` prints `persisted` when the file reached the disk. Three rules hold it:
+`keep` prints `persisted` when the file reached the disk ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")). Three rules hold it:
 
-- Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one.
-- Once a path is kept, `keep` can replace its copy on disk only with contents of exactly the same length. Any other change is refused, and removing a kept file frees no disk space.
-- The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included. A kept path is at most 96 printable ASCII characters.
+- Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one ([`userland/capsule_vfs/src/store/fdtable/persist.rs:33`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L33 "owner")).
+- Once a path is kept, `keep` can replace its copy on disk only with contents of exactly the same length. Any other change is refused ([`store_rules.rs:31-32`](../../userland/capsule_vfs/src/blk/store_rules.rs#L31-L32 "record")), and removing a kept file frees no disk space.
+- The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included ([`container.rs:41`](../../userland/nonos_disk_map/src/container.rs#L41 "MAX_ENTRIES")). A kept path is at most 96 printable ASCII characters ([`container.rs:88`](../../userland/nonos_disk_map/src/container.rs#L88 "printable")).
 
 ## The home of a Linux app
 
-A Linux app whose box grants FILES_HOME gets a home: its `/root`, which is its `HOME`, and its `/home`. What it writes there is still there the next time it runs, until you restart. Its `/tmp` and other scratch folders are emptied after every run.
+A Linux app whose box grants FILES_HOME gets a home: its `/root`, which is its `HOME`, and its `/home` ([`home.rs:17`](../../userland/capsule_linux/src/linux/file/private/home.rs#L17 "FILES_HOME")). What it writes there is still there the next time it runs, until you restart. Its `/tmp` and other scratch folders are emptied after every run ([`life.rs:17`](../../userland/capsule_linux/src/linux/file/private/life.rs#L17 "private")).
 
-- Each listing has its own home. A new release of an app keeps the home, and two apps never see the home of each other, even if two publishers use the same listing name.
-- A home lives in memory and never reaches the disk. It is gone after a restart, on every kind of boot.
-- Uninstalling an app erases its home, so if you install it again it starts with an empty one.
-- A home holds at most 16 MiB and 128 files and folders, and all homes together hold at most 128 MiB. The Monero wallet home holds 64 MiB, because its wallet saves a cache of more than 16 MiB beside the last one (`userland/capsule_linux/src/linux/app/home_listings.rs`, `MONERO_HOME`). A write past any limit fails with "No space left on device", and the Terminal says once per run that the app home is full, with its size. Removing files always works.
+- Each listing has its own home. A new release of an app keeps the home, and two apps never see the home of each other, even if two publishers use the same listing name ([`home_key.rs:24`](../../userland/capsule_linux/src/linux/app/home_key.rs#L24 "publishers")).
+- A home lives in memory and never reaches the disk. It is gone after a restart, on every kind of boot ([`home.rs:20-21`](../../userland/capsule_linux/src/linux/file/private/home.rs#L20-L21 "memory")).
+- Uninstalling an app erases its home, so if you install it again it starts with an empty one ([`home.rs:17-19`](../../userland/capsule_linux/src/linux/install/remove/home.rs#L17-L19 "uninstall")).
+- A home holds at most 16 MiB and 128 files and folders, and all homes together hold at most 128 MiB ([`home.rs:32-35`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L35 "HOME")). The Monero wallet home holds 64 MiB, because its wallet saves a cache of more than 16 MiB beside the last one ([`userland/capsule_linux/src/linux/app/home_listings.rs:40`](../../userland/capsule_linux/src/linux/app/home_listings.rs#L40 "MONERO_HOME"), `MONERO_HOME`). A write past any limit fails with "No space left on device", and the Terminal says once per run that the app home is full, with its size ([`home_room.rs:47`](../../userland/capsule_linux/src/linux/file/system/space/home_room.rs#L47 "full")). Removing files always works.
 - Moving a file into or out of the home is a copy, as moving between two disks is.

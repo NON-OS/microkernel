@@ -8,11 +8,13 @@ The README in `formal/` lists every gap. The main ones are these.
 
 The model covers capsules. Kernel-created processes, threads and the Linux
 peers the foreign personality supervises are outside it. Threads and
-kernel-created processes have an empty grant envelope in the code, which is
+kernel-created processes have an empty grant envelope in the code
+([caps_envelope.rs:42](../../src/process/caps_envelope.rs#L42-L47 "envelope")), which is
 the safe value, but the model does not describe how they run.
 
-The order in which `preflight::run` composes its checks, and the signature
-loop in `verify/dispatch.rs`, are transcribed from the source into the model
+The order in which `preflight::run` composes its checks
+([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:30`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L30 "run")), and the signature
+loop in `verify/dispatch.rs` ([dispatch.rs:29](../../src/security/capsule_manifest/verify/dispatch.rs#L29 "run")), are transcribed from the source into the model
 and not executed on the host. The bit rules they compose are executed by the
 tests.
 
@@ -24,7 +26,8 @@ checks of the resolver. The same is true of the handlers.
 Tokens are modelled by subject, epoch, word and allowlist. Signature, boot
 session, ASID and expiry checks are taken to pass for a capsule using its own token.
 The MAC of the token is checked once, when its allowlist is derived at install,
-and a token that fails the check gets an empty list and permits nothing. The
+and a token that fails the check gets an empty list and permits nothing
+([derive.rs:53](../../src/syscall/contract/allowlist/derive.rs#L53 "for_token")). The
 per-call check is opt-in. The model mints every token itself and takes the
 MAC check to pass.
 
@@ -36,7 +39,8 @@ Steps are atomic. Locks, atomics and interleavings across cores are not
 modelled.
 
 Capability words are unbounded natural numbers in Lean and `u64` in Rust. The
-generator refuses a capability bit at 64 or above, so the two agree on every
+generator refuses a capability bit at 64 or above
+([gen_tables.py:75](../../formal/scripts/gen_tables.py#L75 "bit")), so the two agree on every
 bit that exists.
 
 The signature primitive is a parameter. The theorems say that the check ran
@@ -61,11 +65,13 @@ cd verification/extraction/lean
 lake build NonosExtraction.CapTableRefinement NonosExtraction.AllowlistRefinement
 ```
 
-The `formal` job in `.github/workflows/lean.yml` runs the first three on every
+The `formal` job in `.github/workflows/lean.yml` ([lean.yml:141](../../.github/workflows/lean.yml#L141 "formal")) runs the first three on every
 pull request and publishes the axiom profile. The `extraction` job in
-`.github/workflows/verify.yml` runs the rest.
+`.github/workflows/verify.yml` ([verify.yml:232](../../.github/workflows/verify.yml#L232 "extraction")) runs the rest.
 
 ## The work in numbers
+
+The counts as the account recorded them on 2 November 2026.
 
 | Item | Count |
 |---|---|

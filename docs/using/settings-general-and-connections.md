@@ -6,47 +6,49 @@ What each of the first four panels of [Settings](settings.md) holds.
 
 | Row | What it changes |
 |---|---|
-| `Your name` | The name the Terminal shows in its prompt and in `whoami`. Never sent on a network. |
-| `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. |
-| `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). |
-| `Timezone (hours from UTC)` | The offset the menu bar clock uses. |
-| `24-hour clock` | The format of the menu bar clock. |
-| `Notifications` | Notices from apps. Warnings and errors always show. |
+| `Your name` | The name the Terminal shows in its prompt and in `whoami`. Never sent on a network. | ([`field_label.rs:75`](../../userland/policy_proto/src/field_label.rs#L75 "Username"))
+| `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. ([`field_label.rs:73`](../../userland/policy_proto/src/field_label.rs#L73 "Hostname")) |
+| `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). ([`field_label.rs:76`](../../userland/policy_proto/src/field_label.rs#L76 "QwenTier")) |
+| `Timezone (hours from UTC)` | The offset the menu bar clock uses. ([`field_label.rs:30`](../../userland/policy_proto/src/field_label.rs#L30 "Timezone")) |
+| `24-hour clock` | The format of the menu bar clock. ([`field_label.rs:44`](../../userland/policy_proto/src/field_label.rs#L44 "ClockFormat24")) |
+| `Notifications` | Notices from apps. Warnings and errors always show. ([`general.rs:42`](../../userland/capsule_settings/src/settings/schema/blocks/general.rs#L42 "NotificationsEnabled")) |
 
 ## Network
 
 | Row | What it changes or shows |
 |---|---|
-| `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the `curl` of the Terminal and `git` take: `Nym mixnet`, `Tor` or `Direct`. A route never falls back to another. |
-| `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. |
-| `Network address` | Where the address of the wired card came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: `Hyper-V drops a chosen address unless MAC spoofing is on for this VM adapter.` Empty for a card that always uses the address it drew for the boot. |
-| `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. |
+| `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the `curl` of the Terminal and `git` take: `Nym mixnet`, `Tor` or `Direct`. A route never falls back to another. ([`network.rs:24`](../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L24 "falls")) |
+| `Nym cover` | The cover profile `net.nym` reports, and the most it lets a client send and receive, in KiB a second ([`nym_cover.rs:17-19`](../../userland/capsule_settings/src/settings/state/nym_cover.rs#L17-L19 "Nym")). |
+| `Network for each app` | The network each app leaves through. An app set to Nym or Tor leaves through it whatever the default; `Enter` on the first row puts every app back on the default ([`network.rs:28-30`](../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L28-L30 "title")). |
+| `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. ([`network.rs:36`](../../userland/capsule_settings/src/settings/schema/blocks/network.rs#L36 "DHCP")) |
+| `Network address` | Where the address of the wired card came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: `Hyper-V drops a chosen address unless MAC spoofing is on for this VM adapter.` ([`station_words.rs:24-25`](../../userland/capsule_settings/src/wifi/station_words.rs#L24-L25 "Private")) Empty for a card that always uses the address it drew for the boot. |
+| `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. ([`live_net.rs:56`](../../userland/capsule_settings/src/settings/ui/live_net.rs#L56 "None")) |
 
-The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take Tor whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Tor. See [Privacy networks](privacy-network.md) for what each route hides and costs.
+The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take Tor whatever this row says ([`offer.rs:33`](../../userland/capsule_model_fetch/src/get/offer.rs#L33 "NOT_NYM")), unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Tor ([`wallet_route.rs:17`](../../userland/capsule_wallet_nonos/src/wallet/net/wallet_route.rs#L17 "Direct")). See [Privacy networks](privacy-network.md) for what each route hides and costs.
 
 ## Wi-Fi
 
 | Row | What it changes or shows |
 |---|---|
-| `Wi-Fi` | The radio. Off leaves the network and stops every scan and join. |
-| `Status`, `Last join` | The link, and how the last join went. |
-| Networks | The networks found by the last scan. |
-| `Remember networks I join` | Whether a network you join is saved. It is saved only on a machine where `Keep data across reboots` is on. |
-| Saved networks | The saved networks, sealed with the TPM machine key. |
+| `Wi-Fi` | The radio. Off leaves the network and stops every scan and join. ([`wifi.rs:24`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off")) |
+| `Status`, `Last join` | The link, and how the last join went. ([`wifi.rs:32`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Status")) |
+| Networks | The networks found by the last scan. ([`wifi.rs:38`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L38 "Networks")) |
+| `Remember networks I join` | Whether a network you join is saved. It is saved only on a machine where `Keep data across reboots` is on. ([`wifi.rs:44`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L44 "Remember")) |
+| Saved networks | The saved networks, sealed with the TPM machine key. ([`key.rs:6-7`](../../userland/nonos_wifi_client/src/saved/key.rs#L6-L7 "TPM")) |
 
-WPA2-Personal and WPA3-Personal (SAE) networks can be joined. Open networks cannot: the join engine refuses a network with no RSN element. The panel note `WPA2-Personal or open. WPA3 (SAE) cannot be joined.` is older than this code and says the reverse. The panel keys: `Enter` or `Space` scans, `C` or a click joins the highlighted network, `D` leaves, `R` switches remembering, `F` forgets the highlighted saved network, and `W` switches the radio. While you type a passphrase, `Tab` shows or hides it, so a symbol the keyboard layout moved can be checked before joining. See [Wi-Fi and networking](wifi-and-networking.md).
+WPA2-Personal and WPA3-Personal (SAE) networks can be joined. Open networks cannot: the join engine refuses a network with no RSN element ([`failure.rs:28-30`](../../userland/nonos_wifi_core/src/mlme/failure.rs#L28-L30 "RSN")). The panel note `WPA2-Personal or open. WPA3 (SAE) cannot be joined.` is older than this code and says the reverse ([`wifi.rs:30`](../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L30 "WPA2")). The panel keys: `Enter` or `Space` scans, `C` or a click joins the highlighted network, `D` leaves, `R` switches remembering, `F` forgets the highlighted saved network, and `W` switches the radio ([`wifi_key.rs:55-59`](../../userland/capsule_settings/src/settings/event/wifi_key.rs#L55-L59 "Join")). While you type a passphrase, `Tab` shows or hides it, so a symbol the keyboard layout moved can be checked before joining ([`on_wifi_passphrase.rs:28-29`](../../userland/capsule_settings/src/settings/event/on_wifi_passphrase.rs#L28-L29 "KEY_TAB")). See [Wi-Fi and networking](wifi-and-networking.md).
 
 ## Bluetooth
 
 | Row | What it shows |
 |---|---|
-| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the built-in one of the laptop (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. |
-| `Status` | The link: `Off: not looking for devices`, `Looking for devices`, `Connecting`, `Securing the link`, or which device is connected. |
-| `Scanning` | Whether the driver is looking for keyboards and mice. |
-| `Pairing` | Whether a new device may pair now, and for how many seconds more. Otherwise only paired devices connect. |
-| `Asks` | What pairing needs from you: digits to type on the device, the digits the device shows, or a number to check. |
-| Paired devices | Each paired device by its address, whether it was paired with a check, whether it is connected, and its battery. |
+| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the built-in one of the laptop (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. ([`said.rs:34-35`](../../userland/capsule_settings/src/bluetooth/panel/said.rs#L34-L35 "Controller")) |
+| `Status` | The link: `Off: not looking for devices`, `Looking for devices`, `Connecting`, `Securing the link`, or which device is connected. ([`said.rs:46`](../../userland/capsule_settings/src/bluetooth/panel/said.rs#L46 "IDLE")) |
+| `Scanning` | Whether the driver is looking for keyboards and mice. ([`bluetooth.rs:27`](../../userland/capsule_settings/src/settings/schema/blocks/bluetooth.rs#L27 "Scanning")) |
+| `Pairing` | Whether a new device may pair now, and for how many seconds more. Otherwise only paired devices connect. ([`bluetooth.rs:35`](../../userland/capsule_settings/src/settings/schema/blocks/bluetooth.rs#L35 "Pairing")) |
+| `Asks` | What pairing needs from you: digits to type on the device, the digits the device shows, or a number to check. ([`bluetooth.rs:36`](../../userland/capsule_settings/src/settings/schema/blocks/bluetooth.rs#L36 "Asks")) |
+| Paired devices | Each paired device by its address, whether it was paired with a check, whether it is connected, and its battery. ([`bluetooth.rs:43`](../../userland/capsule_settings/src/settings/schema/blocks/bluetooth.rs#L43 "BtDevices")) |
 
-The panel keys: `S` starts or stops scanning, `P` lets one new device pair within the next minute, `Up` and `Down` choose a device, and `F` forgets it. When a device shows six digits, type them and press `Enter`. When both sides show a number, `Y` says they match and `N` says they do not. `N` also declines a passkey. A device you pair is kept only until the machine switches off.
+The panel keys: `S` starts or stops scanning, `P` lets one new device pair within the next minute, `Up` and `Down` choose a device, and `F` forgets it ([`key.rs:58-59`](../../userland/capsule_settings/src/bluetooth/panel/key.rs#L58-L59 "Scan")). When a device shows six digits, type them and press `Enter`. When both sides show a number, `Y` says they match and `N` says they do not. `N` also declines a passkey. A device you pair is kept only until the machine switches off. ([`bluetooth.rs:41`](../../userland/capsule_settings/src/settings/schema/blocks/bluetooth.rs#L41 "Kept"))
 
-The Bluetooth driver is in the Standard image and starts wherever the machine has an xHCI USB host; on an RTL8821CE laptop it first loads the Realtek patch into the card Bluetooth controller. Hardened and Air-Gapped images carry no Bluetooth, so there the panel says `Bluetooth is not running` and its keys ask nothing. To pair a keyboard: press `P`, put the keyboard in pairing mode, and type on it the six digits `Asks` shows, then its `Enter`. A mouse pairs with nothing to type, and is marked `Paired without a check: Just Works`; a keyboard paired that way does not type. See [the Bluetooth driver](../../userland/capsule_driver_bt_usb/README.md).
+The Bluetooth driver is in the Standard image and starts wherever the machine has an xHCI USB host; on an RTL8821CE laptop it first loads the Realtek patch into the card Bluetooth controller. Hardened and Air-Gapped images carry no Bluetooth, so there the panel says `Bluetooth is not running` and its keys ask nothing ([`notice.rs:51`](../../userland/capsule_settings/src/bluetooth/panel/notice.rs#L51 "Bluetooth")). To pair a keyboard: press `P`, put the keyboard in pairing mode, and type on it the six digits `Asks` shows, then its `Enter`. A mouse pairs with nothing to type, and is marked `Paired without a check: Just Works`; a keyboard paired that way does not type ([`addr.rs:42`](../../userland/capsule_settings/src/bluetooth/panel/addr.rs#L42 "Just")). See [the Bluetooth driver](../../userland/capsule_driver_bt_usb/README.md).

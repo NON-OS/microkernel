@@ -1,30 +1,30 @@
 # Join a Wi-Fi network
 
-Open Settings and pick `Wi-Fi` in the sidebar. The page has four cards: `Wi-Fi` (the switch), `Connection`, `Networks` and `Saved networks`.
+Open Settings and pick `Wi-Fi` in the sidebar. The page has four cards: `Wi-Fi` (the switch), `Connection`, `Networks` and `Saved networks` ([`wifi.rs:21`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L21 "WIFI")).
 
-1. Check that the `Wi-Fi` switch is on. `W` flips it.
-2. Press Enter to scan. The `Last join` row reads `Scanning...` until the driver answers. Networks are listed strongest first.
-3. Move to a network with the arrow keys and press `C`, or click it.
-4. A secured network opens a passphrase line. Type the passphrase, press Tab to show or hide what you typed, Enter to join, or Esc to cancel. Esc wipes what was typed.
-5. The row reads `Joining <name>...`, then `Joined` or one of the errors listed below.
-6. `D` leaves the network.
+1. Check that the `Wi-Fi` switch is on. `W` flips it ([`wifi_key.rs:59`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L59 "b'w'")).
+2. Press Enter to scan ([`wifi_key.rs:48`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L48 "Enter")). The `Last join` row reads `Scanning...` until the driver answers ([`live_wifi.rs:40`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L40 "Scanning...")). Networks are listed strongest first ([`apply.rs:17`](../../../userland/capsule_settings/src/settings/state/wifi/apply.rs#L17 "strongest first")).
+3. Move to a network with the arrow keys and press `C`, or click it ([`wifi.rs:36`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L36 "A click or C")).
+4. A secured network opens a passphrase line. Type the passphrase, press Tab to show or hide what you typed, Enter to join, or Esc to cancel ([`on_wifi_passphrase.rs:24-29`](../../../userland/capsule_settings/src/settings/event/on_wifi_passphrase.rs#L24-L29 "KEY_ESC")). Esc wipes what was typed ([`pass.rs:39`](../../../userland/capsule_settings/src/settings/state/wifi/pass.rs#L39 "wipe what was typed")).
+5. The row reads `Joining <name>...`, then `Joined` or one of the [join errors](errors.md) ([`live_wifi.rs:44`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L44 "Joining")).
+6. `D` leaves the network ([`wifi_key.rs:56`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L56 "b'd'")).
 
 The page keeps its own keys:
 
 | Key | What it does |
 |---|---|
-| `W` | Wi-Fi on or off. Off leaves the network and stops every scan and join. |
-| Enter or Space | Scan. |
-| `C` or a click | Join the highlighted network. |
-| `D` | Leave the network. |
-| `R` | Turn `Remember networks I join` on or off. |
-| `F` | Forget the highlighted saved network. |
-| Up and Down | Move through the scanned and saved networks. |
-| Tab, `[` and `]` | Tab and `]` go to the next section, `[` to the previous one. |
-| Esc | Close Settings, or cancel the passphrase. |
+| `W` | Wi-Fi on or off. Off leaves the network and stops every scan and join [`wifi.rs:24`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L24 "Off leaves the network") |
+| Enter or Space | Scan [`wifi_key.rs:49`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L49 "KEY_SPACE") |
+| `C` or a click | Join the highlighted network [`wifi_key.rs:55`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L55 "b'c'") |
+| `D` | Leave the network [`wifi_key.rs:56`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L56 "b'd'") |
+| `R` | Turn `Remember networks I join` on or off [`wifi_key.rs:57`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L57 "b'r'") |
+| `F` | Forget the highlighted saved network [`wifi_key.rs:58`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L58 "b'f'") |
+| Up and Down | Move through the scanned and saved networks [`wifi_key.rs:46-47`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L46-L47 "KEY_UP") |
+| Tab, `[` and `]` | Tab and `]` go to the next section, `[` to the previous one [`wifi_key.rs:51-52`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L51-L52 "b']'") |
+| Esc | Close Settings, or cancel the passphrase [`wifi_key.rs:44`](../../../userland/capsule_settings/src/settings/event/wifi_key.rs#L44 "Close") |
 
-Each network sees its own hardware (MAC) address, made up for this machine and new on every boot. The address depends on the network name and its security (open, WPA2 or WPA3), so two networks cannot tell they met the same machine. A network sees the same address on every join within one boot. After a restart it sees a new device. So a router that reserves a lease or filters by MAC address cannot recognise this machine from one boot to the next. This release changed how the address is made, but that adds nothing to the change each restart already brings.
+Each network sees its own hardware (MAC) address, made up for this machine and new on every boot. The address depends on the network name and its security (open, WPA2 or WPA3), so two networks cannot tell they met the same machine ([`mod.rs:17-22`](../../../userland/nonos_wifi_core/src/address/mod.rs#L17-L22 "locally administered"), [`bits.rs:45-49`](../../../userland/nonos_wifi_core/src/address/bits.rs#L45-L49 "security_of")). A network sees the same address on every join within one boot. After a restart it sees a new device ([`mod.rs:23`](../../../userland/nonos_wifi_core/src/address/mod.rs#L23 "outlives the boot")). So a router that reserves a lease or filters by MAC address cannot recognise this machine from one boot to the next.
 
-There is no Terminal command to scan or join Wi-Fi in this release. The network commands of the Terminal are `ping`, `ifconfig`, `nslookup`, `curl` and `nym`.
+There is no Terminal command to scan or join Wi-Fi in this release. The network commands of the Terminal are `ping`, `ifconfig` (or `ip`), `nslookup` (or `host`), `http` (or `curl`, `get`, `fetch`) and `nym` ([`net.rs:27-38`](../../../userland/capsule_terminal/src/command/builtin/nox/route/net.rs#L27-L38 "NAMES")).
 
-First-boot setup has its own Network step. It starts on `No network (default, private)`, so setup joins no Wi-Fi network unless you pick one. A plugged-in cable is used without asking, and setup says so when it sees a wired card. Setup says it for the e1000, RTL8139 and RTL8169 drivers too, which get no address in this release (see [Ethernet](wired.md#ethernet)).
+First-boot setup has its own Network step. It starts on `No network (default, private)` ([`network.rs:10`](../../../userland/capsule_setup_wizard/src/render/screens/network.rs#L10 "No network (default")), so setup joins no Wi-Fi network unless you pick one. A plugged-in cable is used without asking, and setup says so when a wired driver is running ([`network_lines.rs:43-44`](../../../userland/capsule_setup_wizard/src/render/screens/network_lines.rs#L43-L44 "wired_present"), [`wired.rs:16-17`](../../../userland/capsule_setup_wizard/src/network/wired.rs#L16-L17 "wired_present")). No wired card has a report from real hardware yet (see [Ethernet](wired.md#ethernet)).
