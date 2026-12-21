@@ -251,6 +251,10 @@
       "target": "net_udp"
     },
     {
+      "crate": "userland/netvsc_proofs",
+      "target": "netvsc_rx"
+    },
+    {
       "crate": "userland/nonos_raw_wire",
       "target": "raw_wire"
     },

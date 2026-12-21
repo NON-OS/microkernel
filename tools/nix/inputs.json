@@ -11185,7 +11185,9 @@
   "signed": []
  },
  "userland/netvsc_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/netvsc_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_netvsc/src/constants",
