@@ -47,7 +47,7 @@ cargo test --manifest-path userland/world_record/Cargo.toml --features testing -
 
 The tests need feature `testing` ([`Cargo.toml`](Cargo.toml#L37 "required-features")); without it `cargo test` runs none. Run here on 2026-12-14 with `--offline`: in release, 11 tests passed. In the debug profile 10 passed and `two_stores_that_reconcile_end_with_the_same_set` failed with `attempt to multiply with overflow` at [`userland/world_record/tests/converge.rs:53`](tests/converge.rs#L53 "two_stores_that_reconcile_end_with_the_same_set"), where the seed is multiplied without wrapping.
 
-The three fuzz targets are registered in [`fuzz/targets.json:674`](../../fuzz/targets.json#L674 "world_record") and run with `cargo fuzz run <target>` from `userland/world_record/fuzz` (not run here).
+The three fuzz targets are registered in [`fuzz/targets.json:719`](../../fuzz/targets.json#L719 "world_record") and run with `cargo fuzz run <target>` from `userland/world_record/fuzz` (not run here).
 
 ## Limits
 
