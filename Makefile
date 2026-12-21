@@ -25,6 +25,7 @@
 #              make selftest         three boots that each try what an attacker
 #                                    would, and the verdict on every attempt
 #                                    (docs/security/self-test.md)
+#              make selftest-linux   one of them alone (capsule, attest, linux)
 #
 #   A boot keeps its data disk, and the encrypted volume on it, from one boot
 #   to the next. FRESH=1 starts it again; MODEL=auto lays the Qwen tier setup
