@@ -16,6 +16,8 @@ mod error;
 mod header;
 mod index;
 mod layout;
+mod meet;
+mod meet_error;
 mod name;
 mod path;
 mod record;
@@ -33,6 +35,8 @@ pub use layout::{
     Kind, Mode, ALIGN, CHUNK, ENTRY_LEN, HASH_LEN, HEADER_LEN, MAGIC, MAX_CHUNKS, MAX_ENTRIES,
     VERSION,
 };
+pub use meet::{meet, Given};
+pub use meet_error::MeetError;
 pub use name::Name;
 pub use record::Record;
 pub use record_bytes::{parse_records, records_file, MAX_BUNDLES, RECORD_LEN};
