@@ -17,21 +17,26 @@
 //! Stepping into the console and back out. Stepping in, a frame grows from
 //! the console's screen until it is the whole window, and then the shell
 //! is there; stepping out, it shrinks back into the console. It eases to
-//! rest in 280 ms and does not bounce: a state change, not a show.
+//! rest in 280 ms and does not bounce: a state change, not a show. With
+//! reduced motion asked for it takes no time at all (door_time).
 
 use super::World;
 
-pub(super) const DOOR_MS: i64 = 280;
+#[path = "door_time.rs"]
+mod door_time;
+use door_time::door_ms;
 
 pub struct Door {
     pub(super) start_ms: i64,
+    /// How long this step takes, fixed when it starts.
+    pub(super) ms: i64,
     pub(super) entering: bool,
 }
 
 impl World {
     /// Start stepping into the console (`entering`) or back out to it.
     pub(super) fn open_door(&mut self, entering: bool, now_ms: i64) {
-        self.door = Some(Door { start_ms: now_ms, entering });
+        self.door = Some(Door { start_ms: now_ms, ms: door_ms(), entering });
         self.on = true;
         self.held.clear();
         self.cells.clear();
@@ -45,7 +50,7 @@ impl World {
     /// (stepping in) or the world is (stepping out). None with no door.
     pub(super) fn door_tick(&mut self, now_ms: i64) -> Option<bool> {
         let d = self.door.as_ref()?;
-        if now_ms - d.start_ms < DOOR_MS {
+        if now_ms - d.start_ms < d.ms {
             return Some(true);
         }
         super::work::note::door_done(d.entering);
