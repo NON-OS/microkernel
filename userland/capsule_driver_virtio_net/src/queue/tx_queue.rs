@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The transmit queue's state: its ring and buffers, the next slot, the
+//! buffers the device still holds, and how long it has been full.
+
 use nonos_virtio::Mmio;
 
-use crate::constants::{TX_BUFFER_LEN, TX_QUEUE_SIZE, VIRTIO_NET_HDR_LEN};
+use crate::constants::TX_QUEUE_SIZE;
 
 // One bit per buffer in `in_flight`.
 const _: () = assert!(TX_QUEUE_SIZE as u32 <= u32::BITS);
@@ -44,32 +47,4 @@ pub struct TxQueue {
     /// Bytes of struct virtio_net_hdr written ahead of each frame: the
     /// legacy 10 unless the transport negotiated VERSION_1.
     pub hdr_len: usize,
-}
-
-impl TxQueue {
-    /// At most TX_QUEUE_SIZE buffers, whatever the count asked for.
-    pub fn new(ring: Mmio, bufs: Mmio, buf_phys: u64, buf_count: u16) -> Self {
-        Self {
-            ring,
-            bufs,
-            buf_phys,
-            buf_len: TX_BUFFER_LEN,
-            buf_count: core::cmp::min(buf_count, TX_QUEUE_SIZE),
-            next_avail: 0,
-            last_used: 0,
-            in_flight: 0,
-            full_since: None,
-            completed: false,
-            hdr_len: VIRTIO_NET_HDR_LEN,
-        }
-    }
-
-    /// The same queue, for a transport whose header is `hdr_len` bytes.
-    pub fn with_hdr_len(self, hdr_len: usize) -> Self {
-        Self { hdr_len, ..self }
-    }
-
-    pub const fn queue_size() -> u16 {
-        TX_QUEUE_SIZE
-    }
 }
