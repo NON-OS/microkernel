@@ -47,10 +47,9 @@ another file is named), and what follows for a Ruby program.
   `test/lib` and `tool/lib` of the tree, and the runner. The kernel loads
   no program image over 16 MiB (`ELF_MAX` in
   `src/syscall/microkernel/capsule_load/bounds.rs`), and `suite/build.sh`
-  refuses a larger `ruby-test`. A pack of the same files, made on the
-  build machine with the Ruby files of a Linux build of this release, is
-  6,074,258 bytes; with the 9,149,640 bytes of the stripped x86_64 `ruby`
-  the program is predicted near 15.3 MB.
+  refuses a larger `ruby-test`. Built, it is 15,231,848 bytes on x86_64
+  and 15,263,336 on aarch64, of which the pack is 6,077,155 and 6,077,195:
+  under the limit by about 1.5 MB.
 - On NONOS `suite/runner.c` writes the pack under `/tmp/ruby-test` and
   starts the interpreter on `suite/driver.rb` there. The runner runs every
   case in that one interpreter, since NONOS has no fork and a Ruby program
