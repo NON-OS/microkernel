@@ -14,36 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The global `PCI_MANAGER`: its accessors, a scan that collects every
-//! device from it or from the buses, a lookup by vendor and device id, and
-//! closures run under its lock.
+//! The PCI device view the kernel serves from a fresh walk of the buses:
+//! every device, a lookup by vendor and device id, and a `PciManager` built
+//! for one closure. A fresh walk, not a cached table, so a caller that asks
+//! again sees a device that came up since, and nothing stale can be served.
 
 extern crate alloc;
 
 use alloc::vec::Vec;
-use spin::{Mutex, Once};
 
 use super::super::error::Result;
 use super::super::types::PciDevice;
 use super::device::PciManager;
 use super::probe::enumerate_all_buses;
 
-static PCI_MANAGER: Once<Mutex<PciManager>> = Once::new();
-
-pub fn get_pci_manager() -> Option<&'static Mutex<PciManager>> {
-    PCI_MANAGER.get()
-}
-
-pub fn is_initialized() -> bool {
-    PCI_MANAGER.is_completed()
-}
-
 pub fn scan_and_collect() -> Vec<PciDevice> {
-    if let Some(mgr) = get_pci_manager() {
-        mgr.lock().devices.clone()
-    } else {
-        enumerate_all_buses()
-    }
+    enumerate_all_buses()
 }
 
 pub fn scan_and_collect_safe() -> Result<Vec<PciDevice>> {
@@ -56,9 +42,11 @@ pub fn find_device_by_id(vendor_id: u16, device_id: u16) -> Option<PciDevice> {
         .find(|d| d.vendor_id() == vendor_id && d.device_id_value() == device_id)
 }
 
+/// Run `f` over a manager holding the devices of a walk made for this call.
+/// Always `Some`: the walk cannot fail, it only finds what is there.
 pub fn with_manager<F, R>(f: F) -> Option<R>
 where
     F: FnOnce(&PciManager) -> R,
 {
-    get_pci_manager().map(|m| f(&m.lock()))
+    Some(f(&PciManager::scanned(scan_and_collect())))
 }

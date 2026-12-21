@@ -46,8 +46,8 @@ The scan runs once. `init` wraps it in a `Once`, so a later or racing caller wai
 
 | Item | Where | What it does |
 |---|---|---|
-| `scan_and_collect_safe` | [`src/drivers/pci/manager/global.rs:49`](../../src/drivers/pci/manager/global.rs#L49 "scan_and_collect_safe") | The device list the broker table is built from. |
-| `scan_and_collect` | [`src/drivers/pci/manager/global.rs:41-47`](../../src/drivers/pci/manager/global.rs#L41-L47 "enumerate_all_buses") | The devices of the global `PCI_MANAGER`, which nothing in `src/` fills, so in practice a walk of every bus. |
+| `scan_and_collect_safe` | [`src/drivers/pci/manager/global.rs:35`](../../src/drivers/pci/manager/global.rs#L35 "scan_and_collect_safe") | The device list the broker table is built from. |
+| `scan_and_collect` | [`src/drivers/pci/manager/global.rs:31-33`](../../src/drivers/pci/manager/global.rs#L31-L33 "enumerate_all_buses") | A fresh walk of every bus, each time it is called. |
 | `read32_unchecked` / `write32_unchecked` | [`src/drivers/pci/config/unchecked.rs:32`](../../src/drivers/pci/config/unchecked.rs#L32 "read32_unchecked") | The scan accessor: the offset rounded to its dword, an unreachable write dropped. |
 
 ## Three PCI paths
