@@ -83,7 +83,7 @@ Typing in an application with a Bluetooth keyboard, after pairing once.
 
 ## Release evidence
 
-Build and host-proof evidence (bt_usb_proofs, 202 tests, among them the
+Build and host-proof evidence (bt_usb_proofs, 203 tests, among them the
 RTL8821C bring-up and a keyboard and a mouse end to end with Settings'
 panel; nonos_bt_rtl_proofs, 37; the HCI, SMP and HOGP proofs underneath).
 Runtime evidence still needs a QEMU boot of an image that carries it and
