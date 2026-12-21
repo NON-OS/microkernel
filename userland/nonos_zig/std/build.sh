@@ -33,22 +33,12 @@ nonos)
 	MUSL="${NONOS_MUSL:-$ROOT/target/nonos_musl}"
 	SYSROOT="$MUSL/sysroot"
 	[ -e "$SYSROOT/lib/libc.a" ] || { echo "nonos_zig std: build userland/nonos_musl first" >&2; exit 1; }
-	rm -rf "$OUT/lib" "$OUT/crt" "$OUT/gcc"
+	rm -rf "$OUT/lib"
 	cp -R "$SRC" "$OUT/lib"
 	for p in std-syscall.patch std-syscall-aarch64.patch; do
 		patch -d "$OUT" -p1 -f -F 0 < "$HERE/../$p" >/dev/null
 	done
-	# Zig links a static PIE with rcrt1.o; the NONOS start file is crt1.o,
-	# which nonos-cc links. The objects a GCC install would add hold nothing
-	# the NONOS link has, so they are empty here.
-	mkdir -p "$OUT/crt" "$OUT/gcc"
-	for f in "$SYSROOT"/lib/*.a "$SYSROOT"/lib/crt[1in].o; do ln -s "$f" "$OUT/crt/"; done
-	ln -s "$SYSROOT/lib/crt1.o" "$OUT/crt/rcrt1.o"
-	for o in crtbeginS crtendS; do
-		clang --target=x86_64-unknown-linux-musl -x c -c /dev/null -o "$OUT/gcc/$o.o"
-	done
-	printf '%s\n' "include_dir=$SYSROOT/include" "sys_include_dir=$SYSROOT/include" \
-		"crt_dir=$OUT/crt" msvc_lib_dir= kernel32_lib_dir= "gcc_dir=$OUT/gcc" darwin_sdk_dir= > "$OUT/libc.txt"
+	bash "$HERE/../libc-layout.sh" "$OUT" "$SYSROOT"
 	rm -f "$OUT/zig-std"
 	build "$OUT/lib" "$OUT/zig-std.unchecked" --libc "$OUT/libc.txt" -fPIE -fcompiler-rt -z max-page-size=4096
 	bash "$HERE/check-built.sh" "$OUT/zig-std.unchecked" "$SYSROOT"
