@@ -43,7 +43,7 @@ library like any C object.
 |---|---|
 | What runs | structs, enums, classes with reference counting, generics, closures, `String` with Unicode (the data tables of the standard library are linked as an archive), integer and floating point, arrays and dictionaries |
 | What does not | Foundation, `Codable`, `Mirror`, existentials of non-class protocols, concurrency (experimental in Embedded Swift and left out) |
-| Gaps of NONOS met | `arc4random_buf`, which `Dictionary` and `Set` seed their hashing from and the C library does not have; nothing else: no threads, no signals, no `dlopen`, no code written at run time |
+| Gaps of NONOS met | `arc4random_buf`, which `Dictionary` and `Set` seed their hashing from, now in the C library ([`arc4random.c`](../../userland/nonos_musl/overlay/src/nonos/arc4random.c "arc4random_buf")); nothing else: no threads, no signals, no `dlopen`, no code written at run time |
 | Target | `x86_64-unknown-linux-gnu` with `-enable-experimental-feature Embedded -wmo`, then `nonos-cc`; the native check holds every object |
 | Suite | the executable tests of `test/embedded` of the pinned `swift` source: each compiled on the build machine as a module of one program, one case each build lit runs of a test (`-Onone`, `-O`, `-Osize` where it runs all three), the `CHECK` lines of each test matched as FileCheck matches them ([`userland/nonos_swift`](../../userland/nonos_swift/README.md)) |
 | Linux reference | the same objects linked with the stock musl: `SUMMARY total 141 pass 75 fail 0 crash 0 timeout 0 skip 66` |
@@ -79,5 +79,4 @@ of either route.
 S1 is built and checked on the host: `swift-hello` and
 `swift-embedded-test` pass `tools/nonos-native-check`, and the Linux
 reference above passes. No booted run has been recorded. `Dictionary` and
-`Set` need `arc4random_buf`, which the C library does not have; S2 or a
-change of the C library answers that.
+`Set` needed `arc4random_buf`, which the C library has since added.

@@ -41,9 +41,10 @@ starts no thread and takes no signal.
   Unicode, floating point. Its output on Linux is
   [`hello.expected`](hello.expected) ([`test/hello.sh`](test/hello.sh)).
 - `Dictionary` and `Set` seed their hashing from `arc4random_buf`, which
-  neither the NONOS C library nor musl 1.2.6 has, so a program that uses
-  them does not link. The dictionary and set tests of `test/embedded` ask
-  for macOS and are skips of the list for that reason as well.
+  musl 1.2.6 does not have and the NONOS C library adds over `getrandom`
+  ([`arc4random.c`](../nonos_musl/overlay/src/nonos/arc4random.c "arc4random_buf")).
+  The dictionary and set tests of `test/embedded` ask for macOS, and stay
+  skips of the list for that reason.
 
 ## swift-embedded-test
 

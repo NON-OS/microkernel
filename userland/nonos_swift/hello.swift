@@ -7,7 +7,7 @@
 // closures, String with Unicode, an enum with payloads, floating point),
 // built by build.sh for NONOS; its output is hello.expected. Dictionary and
 // Set are left out: their hashing seeds itself from arc4random_buf, which
-// the NONOS C library does not have (README.md).
+// the stock musl of the Linux reference (test/hello.sh) does not have.
 
 final class Counter {
   var count = 0
