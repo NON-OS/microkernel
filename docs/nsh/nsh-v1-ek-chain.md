@@ -33,11 +33,6 @@ The refusals are [`userland/nsh_ek/src/chain.rs:46`](../../userland/nsh_ek/src/c
 - The intermediates come with the request, read from the AIA URL in the
   EK certificate. They are trusted only once a pinned root has signed them
   ([`userland/nsh_ek/src/chain.rs:20`](../../userland/nsh_ek/src/chain.rs#L20 "AIA")).
-- Validity periods are not read: the `notBefore` and `notAfter` of the
-  EK certificate, an intermediate or a root are not compared with any
-  clock ([`userland/nsh_ek/src/chain.rs:79`](../../userland/nsh_ek/src/chain.rs#L79 "check_ek")).
-  An EK certificate is issued for the life of its TPM, and vendors leave
-  TPMs in service past the dates they wrote into it.
 
 ### The pinned roots
 

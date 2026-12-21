@@ -69,8 +69,8 @@ with placeholders for the key, fleet, authority and releases.
 | honest development twin | exit 255 with `[Host(Attest(PathOnly))]`: every check up to PCR 14 passed, and PCR 14 is refused by design for a development image; or `[Aborted(Unenrolled)]` before enrolment. |
 | tampered (a changed loader or kernel) | exit 255 refused at a check before PCR 14: `Loader`, `ReleasePcrs`, `Log`, `Replay`, `BootApplication`, `Quote`, `Challenge`, `Parse`, `Version` or `HostSig`. |
 
-The verdict is [`tools/nonos_nsh_lane/check.py:86`](../../tools/nonos_nsh_lane/check.py#L86 "verdict"), with the names in
-[`tools/nonos_nsh_lane/check.py:81`](../../tools/nonos_nsh_lane/check.py#L81 "HONEST") and [`tools/nonos_nsh_lane/check.py:82`](../../tools/nonos_nsh_lane/check.py#L82 "EARLIER").
+The verdict is [`tools/nonos_nsh_lane/check.py:85`](../../tools/nonos_nsh_lane/check.py#L85 "verdict"), with the names in
+[`tools/nonos_nsh_lane/check.py:80`](../../tools/nonos_nsh_lane/check.py#L80 "HONEST") and [`tools/nonos_nsh_lane/check.py:81`](../../tools/nonos_nsh_lane/check.py#L81 "EARLIER").
 
 ## What has been run
 

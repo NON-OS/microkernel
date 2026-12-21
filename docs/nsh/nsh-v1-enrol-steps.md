@@ -43,19 +43,16 @@ machine of the operator itself. The commands are listed in
    `SHA-256("nsh-enrol challenge\0" || nonce || H(host keys))`.
    The machine is asked for a `NONOSATT` version 6 document over it
    ([`tools/nsh-enrol/src/challenge.rs:26`](../../tools/nsh-enrol/src/challenge.rs#L26 "LABEL"), [`tools/nsh-enrol/src/cli/challenge.rs:29`](../../tools/nsh-enrol/src/cli/challenge.rs#L29 "nonce")).
-3. **body.** From the document, the nonce, the credential expect file and
-   the answer of the machine, the host keys, the host name, the fleet id, the release loader digests, the expected boot
+3. **body.** From the document, the nonce, the AK, the host keys, the host
+   name, the fleet id, the release loader digests, the expected boot
    applications, a validity of 1 to 3650 days
-   ([`tools/nsh-enrol/src/cli/make.rs:42`](../../tools/nsh-enrol/src/cli/make.rs#L42 "days")) and the public key of the
+   ([`tools/nsh-enrol/src/cli/make.rs:36`](../../tools/nsh-enrol/src/cli/make.rs#L36 "days")) and the public key of the
    authority, the tool makes every field of the certificate before `sig`
    ([`tools/nsh-enrol/src/body.rs:26`](../../tools/nsh-enrol/src/body.rs#L26 "body")). It refuses unless:
    - the document parses as version 6, answers the enrolment challenge,
      its quote passes step 3, and its log replays to PCRs 0, 1, 2, 4, 7
      and 14 ([`tools/nsh-enrol/src/check.rs:29`](../../tools/nsh-enrol/src/check.rs#L29 "checked"));
-   - the answer of the machine is the credential the expect file was made
-     with (`nsh-enrol credential`, answered by nsh.attest;
-     [`tools/nsh-enrol/src/cli/make.rs:33`](../../tools/nsh-enrol/src/cli/make.rs#L33 "activated")), and the AK of
-     the document is the AK that file names
+   - the AK of the document is the one given, the AK the registrar activated
      ([`tools/nsh-enrol/src/body.rs:29`](../../tools/nsh-enrol/src/body.rs#L29 "Ak"));
    - exactly one of the given release loaders is in PCR 4
      ([`tools/nsh-enrol/src/boot.rs:35`](../../tools/nsh-enrol/src/boot.rs#L35 "seen"));
@@ -67,7 +64,7 @@ machine of the operator itself. The commands are listed in
 
    PCRs 0, 1, 2 and 7 are taken from the document ([`tools/nsh-enrol/src/body.rs:40`](../../tools/nsh-enrol/src/body.rs#L40 "ENROLLED_PCRS")). `authority` is the key
    id of the public key of the authority. The body is shown with its SHA-256
-   ([`tools/nsh-enrol/src/cli/make.rs:63`](../../tools/nsh-enrol/src/cli/make.rs#L63 "println")).
+   ([`tools/nsh-enrol/src/cli/make.rs:57`](../../tools/nsh-enrol/src/cli/make.rs#L57 "println")).
 4. **sign.** Only the body whose SHA-256 is given as `--expect`, only
    while it has not run out, and only if its `authority` is the id of this key
    ([`tools/nsh-enrol/src/cli/sign.rs:28`](../../tools/nsh-enrol/src/cli/sign.rs#L28 "expect"), [`tools/nsh-enrol/src/sign.rs:29`](../../tools/nsh-enrol/src/sign.rs#L29 "sign")).

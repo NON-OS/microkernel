@@ -59,24 +59,19 @@ random bytes from the system, runs MakeCredential, and writes into a new
 directory `credential.blob` and `credential.secret` for the machine, and
 `credential.expect` (mode 0600) for the operator ([`tools/nsh-enrol/src/cli/credential.rs:37`](../../tools/nsh-enrol/src/cli/credential.rs#L37 "make")): `NSHX`, version 1, the
 AK point, and SHA-256 of the credential ([`tools/nsh-enrol/src/credential.rs:31`](../../tools/nsh-enrol/src/credential.rs#L31 "MAGIC")). The credential itself is wiped
-and never written ([`tools/nsh-enrol/src/cli/credential.rs:47`](../../tools/nsh-enrol/src/cli/credential.rs#L47 "wipe")).
+and never written ([`tools/nsh-enrol/src/cli/credential.rs:46`](../../tools/nsh-enrol/src/cli/credential.rs#L46 "wipe")).
 
-`activated` prints the AK point, x then y in hex, only when the answer of
-the machine hashes to the digest in the expect file; any other answer, of
-any length, is refused
-([`tools/nsh-enrol/src/credential.rs:76`](../../tools/nsh-enrol/src/credential.rs#L76 "activated"), [`tools/nsh-enrol/src/cli/credential.rs:59`](../../tools/nsh-enrol/src/cli/credential.rs#L59 "activated")). `body` takes the same
-expect file and answer and makes the same judgement before it reads the
-document ([`tools/nsh-enrol/src/cli/make.rs:33`](../../tools/nsh-enrol/src/cli/make.rs#L33 "activated")):
-it has no flag for an AK given any other way
-([`tools/nsh-enrol/src/cli/make.rs:28`](../../tools/nsh-enrol/src/cli/make.rs#L28 "ak")).
+`activated` prints the AK point, x then y in hex, the value `body --ak`
+takes, only when the answer of the machine hashes to the digest in the
+expect file; any other answer, of any length, is refused
+([`tools/nsh-enrol/src/credential.rs:76`](../../tools/nsh-enrol/src/credential.rs#L76 "activated"), [`tools/nsh-enrol/src/cli/credential.rs:59`](../../tools/nsh-enrol/src/cli/credential.rs#L59 "activated")).
 
 Tests: [credential.rs](../../tools/nsh-enrol/tests/credential.rs#L44 "the_credential_is_made_and_only_it_is_accepted_back") (a
 credential made under the software TPM local CA as root, only that
 credential accepted back), [an EK under the vendor roots](../../tools/nsh-enrol/tests/credential.rs#L60 "an_ek_under_no_root_held_or_another_ek_is_refused") refused as
 `Chain`, another EK as `Key`, [every byte of the AK shape](../../tools/nsh-enrol/tests/credential.rs#L72 "an_ak_outside_the_kernel_template_is_refused") and every cut
 refused; [cli_credential.rs](../../tools/nsh-enrol/tests/cli_credential.rs#L27 "an_ek_under_no_vendor_root_gets_nothing") (nothing written for a refused EK;
-[only the credential prints the AK](../../tools/nsh-enrol/tests/cli_credential.rs#L57 "only_the_credential_prints_the_ak");
-[`body` with `--ak`, or with another answer](../../tools/nsh-enrol/tests/cli_credential.rs#L72 "body_takes_the_ak_only_from_the_activation") refused).
+[only the credential prints the AK](../../tools/nsh-enrol/tests/cli_credential.rs#L57 "only_the_credential_prints_the_ak")).
 
 ## State of the system
 
@@ -89,11 +84,5 @@ refused; [cli_credential.rs](../../tools/nsh-enrol/tests/cli_credential.rs#L27 "
   (`userland/capsule_nsh_attest/src/tpm_keys.rs`), through `MkEnroll`
   under the `Enrol` capability: every operation but `AkSign`
   (`src/syscall/microkernel/device_proof/enroll/request.rs`, `permitted`).
-  It activates the `credential.blob` and `credential.secret` the operator
-  puts there and writes `credential.answer`, once a boot for each pair
-  ([`userland/capsule_nsh_attest/src/credential.rs:76`](../../userland/capsule_nsh_attest/src/credential.rs#L76 "step"), [`userland/capsule_nsh_attest/src/activation.rs:32`](../../userland/capsule_nsh_attest/src/activation.rs#L32 "tend")),
-  proved against `credential` and `activated` with a stand-in TPM
-  ([`userland/nsh_front_proofs/src/tests/credential.rs:42`](../../userland/nsh_front_proofs/src/tests/credential.rs#L42 "the_pair_the_registrar_made_is_answered_once_and_accepted_back")).
-  The kernel activation is proved on a software TPM; the whole step on a
-  booted machine is not yet recorded. `body` takes the AK only from that
-  answer, judged as `activated` judges it.
+  It does not yet activate a credential the operator returns, and `body`
+  takes the AK as `--ak` without requiring the `activated` step.
