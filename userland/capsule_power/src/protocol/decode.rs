@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A request header read from the bytes sent, or the status that refuses
+//! it: too short, another magic or version.
+
 use super::{Request, E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, HDR_LEN, MAGIC, VERSION};
 
 pub fn parse(buf: &[u8]) -> Result<(Request, &[u8]), (Request, i32)> {

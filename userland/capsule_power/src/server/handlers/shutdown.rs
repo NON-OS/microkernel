@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_SHUTDOWN: the request's time kept, the firmware prepared, the
+//! caller answered, and the kernel's shutdown called.
+
 use nonos_libc::{mk_admin_shutdown, mk_time_millis};
 
 use super::acpi_prepare::prepare_soft_off;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Each request decoded, checked against who sent it, and handed to its
+//! operation's handler; a sender not allowed the operation gets EPERM.
+
 use super::{health, reboot, shutdown};
 use crate::off::rule::{op_allowed, Caller, EPERM};
 use crate::protocol::{parse, E_BAD_OP, OP_HEALTHCHECK, OP_REBOOT, OP_SHUTDOWN};

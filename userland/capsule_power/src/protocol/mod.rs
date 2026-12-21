@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The power protocol: header, operations, status codes, and the
+//! largest message the port takes.
+
 mod decode;
 mod encode;
 mod errno;

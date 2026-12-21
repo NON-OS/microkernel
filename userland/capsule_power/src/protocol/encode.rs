@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply's header and its status word, written into the reply buffer.
+
 use super::{Request, HDR_LEN, MAGIC, VERSION};
 
 pub fn response_header(out: &mut [u8], req: &Request, payload_len: u32) {

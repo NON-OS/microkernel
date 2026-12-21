@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply that carries only a status word.
+
 use crate::protocol::{response_header, write_status, Request, HDR_LEN, STATUS_LEN};
 
 pub fn status(out: &mut [u8], req: &Request, status_code: i32) -> usize {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the capsule remembers between requests: when reboot and shutdown
+//! were last asked for, and capsule_acpi's last answer to the preparation.
+
 pub struct PowerState {
     pub last_reboot_request_unix: u64,
     pub last_shutdown_request_unix: u64,
