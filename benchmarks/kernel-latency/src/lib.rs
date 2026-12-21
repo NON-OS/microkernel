@@ -32,7 +32,7 @@ pub mod stats;
 pub mod summary;
 
 use clock::Clock;
-pub use raw::{boot_ms, getpid, power_off};
+pub use raw::{boot_ms, getpid, pin_to, power_off};
 
 /// Rounds timed, after as many again run untimed to warm the caches, as
 /// on NONOS (userland/capsule_spawn_proof/src/latency/mod.rs).
