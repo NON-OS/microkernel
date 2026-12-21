@@ -36,7 +36,7 @@ static WRITE_LOCK: Mutex<()> = Mutex::new(());
 /// Write `data` at 512-byte sector `sector`. The request is mapped onto the
 /// namespace LBAs and cut into commands the capsule takes; a part of an
 /// LBA at either end is read, patched and written back whole.
-pub fn write_blocks(sector: u64, data: &[u8]) -> Result<(), DriverNvmeError> {
+pub(in crate::hardware) fn write_blocks(sector: u64, data: &[u8]) -> Result<(), DriverNvmeError> {
     let _caller = gate_call()?;
     if data.is_empty() || !data.len().is_multiple_of(SECTOR) {
         return Err(DriverNvmeError::InvalidArgument);

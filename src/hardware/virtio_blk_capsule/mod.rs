@@ -30,7 +30,8 @@ mod spawn;
 mod state;
 
 pub(crate) use client::leave_leg;
-pub use client::{capacity, flush, healthcheck, read_blocks, serial, write_blocks};
+pub(in crate::hardware) use client::write_blocks;
+pub use client::{capacity, flush, healthcheck, read_blocks, serial};
 pub use error::DriverBlkError;
 pub use spawn::{spawn_driver_virtio_blk_capsule, SpawnError, SPAWNS};
 pub use state::{shared_state, started, STATE_FNS};

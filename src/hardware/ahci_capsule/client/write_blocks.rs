@@ -26,7 +26,7 @@ use super::seq::next_request_id;
 use super::status_map::lift;
 use super::transport::round_trip;
 
-pub fn write_blocks(lba: u64, data: &[u8]) -> Result<(), DriverAhciError> {
+pub(in crate::hardware) fn write_blocks(lba: u64, data: &[u8]) -> Result<(), DriverAhciError> {
     let _caller = gate_call()?;
     if data.is_empty() || data.len() % SECTOR_SIZE != 0 {
         return Err(DriverAhciError::InvalidArgument);

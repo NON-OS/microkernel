@@ -1,4 +1,4 @@
-# ADR 0024, marks: who may read the region
+# ADR 0024, marks: who may read the region, and who may write it
 
 Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
 The calls these marks admit are in
@@ -36,3 +36,16 @@ Two kinds of process may read the region:
 
 No `MkCapsuleLoad` gives either, whatever its manifest or name. Any other
 caller is EPERM.
+
+## The write refusal
+
+The one kernel call that writes a disk refuses, with AccessDenied and
+before the driver sees it, every write that touches the tools partition
+of the kept disk ([`write.rs:34`](../src/hardware/block_device/write.rs#L34 "touches")).
+No installer path writes the region yet (T6), so no caller is let
+through; T6 adds its path here under its own review. The driver write
+calls are visible only inside the hardware module. The guard keeps the
+region available; the integrity of what is served is the chunk check. A
+driver capsule owns its device and is not held by the guard: its writes
+fail the chunk check. A disk with no single tools partition has no guard,
+and nothing is served from it.

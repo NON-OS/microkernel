@@ -62,7 +62,7 @@ pub fn read_blocks(lba: u64, out: &mut [u8]) -> Result<(), E> {
 }
 
 /// Write `data`, whole sectors, at `lba`.
-pub fn write_blocks(lba: u64, data: &[u8]) -> Result<(), E> {
+pub(in crate::hardware) fn write_blocks(lba: u64, data: &[u8]) -> Result<(), E> {
     let mut body = header(lba, data.len())?;
     body.extend_from_slice(data);
     round_trip(OP_BLK_WRITE, &body).map(|_| ())

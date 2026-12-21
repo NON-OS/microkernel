@@ -29,11 +29,12 @@ mod protocol;
 mod spawn;
 mod state;
 
-pub use client::{
-    capacity, controller_info, flush, healthcheck, port_list, read_blocks, write_blocks,
-    AhciControllerInfo, AhciPortInfo,
-};
 pub(crate) use client::leave_leg;
+pub(in crate::hardware) use client::write_blocks;
+pub use client::{
+    capacity, controller_info, flush, healthcheck, port_list, read_blocks, AhciControllerInfo,
+    AhciPortInfo,
+};
 pub use error::DriverAhciError;
 pub use spawn::{spawn_driver_ahci_capsule, SpawnError};
 pub use state::shared_state;

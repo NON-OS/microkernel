@@ -39,4 +39,4 @@ pub use healthcheck::healthcheck;
 pub(crate) use leave::leave_leg;
 pub use port_list::{port_list, AhciPortInfo};
 pub use read_blocks::read_blocks;
-pub use write_blocks::write_blocks;
+pub(in crate::hardware) use write_blocks::write_blocks;

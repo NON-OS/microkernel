@@ -50,6 +50,7 @@ mod select;
 mod settle;
 mod settle_said;
 pub mod store_copy;
+pub(crate) mod tools_write;
 mod types;
 mod volume_rule;
 mod volume_scope;
