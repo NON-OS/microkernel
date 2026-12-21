@@ -5,8 +5,9 @@ the NONOS C library (`userland/nonos_musl`): a static `miniruby` and a
 static `ruby` with its extension libraries and encodings linked in, each
 the same static PIE a C program is. Nothing here runs under the Linux
 personality. This page is for someone building or changing the port; it
-states what was built and what was run on the build machine. Neither
-program has run on a booted NONOS.
+states what was built and what was run on the build machine. On a booted
+NONOS, `ruby` runs the upstream tests in the development capsule
+`userland/capsule_ruby_test`.
 
 ## Parts
 

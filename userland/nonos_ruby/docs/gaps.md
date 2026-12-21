@@ -80,8 +80,9 @@ another file is named), and what follows for a Ruby program.
 
 ## Not done here
 
-- No run on a booted NONOS. `ruby-test` has not been built, and the Linux
-  reference (`suite/host.sh`) has not been written.
+- The booted run of 2026-12-15 stopped at case 149 of 1716 with no
+  `SUMMARY` ([runtime suites booted](../../../docs/release/0.9.4/runtimes-booted.md#results));
+  the Linux reference is [`test/ruby-test.expected`](../test/ruby-test.expected).
 - Starting a command from Ruby is not claimed (the table of what is
   configured out says what the probe showed). A `Process.spawn` made on
   `posix_spawn` of the C library, with a real pid and status, is not
