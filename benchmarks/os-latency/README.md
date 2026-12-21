@@ -65,6 +65,8 @@ Pinned on 2026-12-21; each is fetched offline-first and checked before a run:
 | Linux | 6.12.123 | `linux-6.12.123.tar.xz` sha256 `392e4f76ff9c70efabf4dc6d35ed340934b8b8c58e1c02fe8e19c53d842d37d5` (cdn.kernel.org `sha256sums.asc`, 2026-12-21) |
 | seL4 with sel4bench | 13.0.0 | `seL4/sel4bench-manifest` commit `f62d3758981a0ce77887b5821458472de4f20984`; its `default.xml` pins every project by commit, the kernel at `2249143c73b04c3a0d6d9ecf4055e0c6245772ab` |
 
+`fetch_pins.sh` fetches both and refuses any byte or project that differs
+([`fetch_pins.sh:32`](fetch_pins.sh#L32 "sha256sum")).
 Both boot as KVM guests on the same host with the same pinning. Each seL4
 figure is taken as the sel4bench app reports it: `hardware` for the null
 call (O-K3), `ipc` for the call and reply round trip (O-K4), `scheduler` for
@@ -101,6 +103,7 @@ the switch (O-K5).
 ## Check it yourself
 
 ```sh
+sh benchmarks/os-latency/fetch_pins.sh <pins-dir>
 sh benchmarks/os-latency/run_linux.sh <out-dir> 10 2 3
 python3 benchmarks/os-latency/reduce.py <out-dir>/linux.txt <nonos-capture>
 python3 benchmarks/os-latency/test_reduce.py
