@@ -97,4 +97,5 @@ fn boot_reads_both_systems_and_skips_the_host() {
     let t = table(&logs);
     assert!(t.contains("| NONOS, KVM guest | 2 | 1250 (1250-1250) | 1 |"), "{t}");
     assert!(!t.contains("Linux, host"), "{t}");
+    assert_eq!(table(&logs[2..]), "", "a host run alone has no boot table");
 }
