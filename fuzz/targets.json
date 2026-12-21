@@ -641,6 +641,10 @@
       "target": "url"
     },
     {
+      "crate": "userland/capsule_terminal",
+      "target": "pull_reply"
+    },
+    {
       "crate": "userland/nonos_eventlog",
       "target": "log_read"
     },
