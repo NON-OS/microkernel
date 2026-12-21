@@ -30,8 +30,13 @@ Every wait is bounded by the uptime clock and by a count of sleeps, so a
 stopped clock cannot hang it. A failure after the kick reads the secure-boot
 CPU status, stops bus mastering and resets the device, and keeps the grants
 mapped so nothing the device may still write to is handed back. A firmware
-that fails while running is stopped the same way and the radio stays down;
-there is no restart.
+that fails while running is stopped the same way, the joined link noted
+lost, and restarted after a rest of 1 s, 10 s and then 60 s
+(`src/server/radio/restarts.rs`): the register window decoded, the device
+seen stopped, Bus Master on only then, and the firmware booted again in the
+same grants under the same station address. The count starts again once the
+radio has run ten minutes without a failure; a radio whose three tries are
+spent stays down.
 
 ## Current implemented surface
 
