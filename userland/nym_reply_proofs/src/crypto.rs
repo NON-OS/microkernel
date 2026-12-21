@@ -62,3 +62,13 @@ pub mod ed25519 {
         32
     }
 }
+
+/// The ciphers and hashes net.nym runs in-capsule, as they ship: ChaCha20 and
+/// keyed BLAKE2b under LIONESS, POLYVAL under AES-GCM-SIV, with its own
+/// RFC 8452 vectors.
+#[path = "../../capsule_net_nym/src/crypto/blake2b/mod.rs"]
+pub mod blake2b;
+#[path = "../../capsule_net_nym/src/crypto/chacha20/mod.rs"]
+pub mod chacha20;
+#[path = "../../capsule_net_nym/src/crypto/polyval/mod.rs"]
+pub mod polyval;
