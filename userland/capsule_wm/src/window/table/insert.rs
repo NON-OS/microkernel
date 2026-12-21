@@ -14,21 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Placing a window in the table: refused when its owner already has one of
+//! that id, holds its share, or the table is full.
+
 use crate::window::Window;
 
 use super::types::PER_OWNER;
 use super::WindowTable;
 
+/// A window the table would not take. Window open answers every refusal
+/// (a duplicate, past the owner's share, a full table) with E_NOMEM, so
+/// the reason is not kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Refused;
+
 impl WindowTable {
-    // Window open answers every refusal (duplicate, past the project's share,
-    // full) with E_NOMEM, so () says all.
-    #[allow(clippy::result_unit_err)]
-    pub fn insert(&mut self, window: Window) -> Result<(), ()> {
+    pub fn insert(&mut self, window: Window) -> Result<(), Refused> {
         if self.find(window.owner_pid, window.window_id).is_some() {
-            return Err(());
+            return Err(Refused);
         }
         if self.held_by(window.owner_pid) >= PER_OWNER {
-            return Err(());
+            return Err(Refused);
         }
         for slot in self.entries.iter_mut() {
             if !slot.in_use {
@@ -36,6 +42,6 @@ impl WindowTable {
                 return Ok(());
             }
         }
-        Err(())
+        Err(Refused)
     }
 }
