@@ -11051,6 +11051,7 @@
  },
  "userland/mt7921_proofs": {
   "exclude": [
+   "userland/mt7921_proofs/fuzz",
    "userland/nonos_wifi_core/fuzz"
   ],
   "include": [
