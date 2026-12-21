@@ -64,4 +64,7 @@ fn the_latch_counts_only_with_a_sensor_and_power_only_with_a_controller() {
     assert!(!Read::from_regs(PRESENT, POWER_CONTROLLER, None, POWER_OFF).powered);
     assert_eq!(Read::from_regs(PRESENT, 0, Some(1 << 13), 0).link, Some(true));
     assert_eq!(Read::from_regs(PRESENT, 0, Some(0), 0).link, Some(false));
+    // A port that reports no link state leaves presence alone to say it.
+    assert!(Read::from_regs(PRESENT, 0, None, 0).here());
+    assert!(!Read::from_regs(PRESENT, 0, Some(0), 0).here(), "a link down is no card");
 }
