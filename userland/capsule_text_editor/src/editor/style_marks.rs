@@ -30,53 +30,14 @@
 //! word processor. Save writes the text alone, so formatting lives with the
 //! open document and leaves it through Export.
 
-use alloc::vec::Vec;
-
 use super::state::State;
 use crate::doc::align::Align;
-use crate::doc::restyle::set_style;
-use crate::doc::style::{Family, RunStyle, INK_ACCENT, INK_TEXT};
 
-/// The formatting of one character as the ribbon set it; `None` is "as the block".
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub struct Mark {
-    pub bold: Option<bool>,
-    pub italic: Option<bool>,
-    pub underline: Option<bool>,
-    pub strike: Option<bool>,
-    /// The colour toggle of the ribbon: the theme accent, or back to body ink.
-    pub accent: Option<bool>,
-    pub family: Option<Family>,
-    /// Point size in px, as the size list of the ribbon offers it.
-    pub size: Option<u8>,
-}
-
-impl Mark {
-    /// `style` with this mark laid over it.
-    pub fn apply(&self, style: &mut RunStyle) {
-        if let Some(on) = self.bold {
-            style.bold = on;
-        }
-        if let Some(on) = self.italic {
-            style.italic = on;
-        }
-        if let Some(on) = self.underline {
-            style.underline = on;
-        }
-        if let Some(on) = self.strike {
-            style.strike = on;
-        }
-        if let Some(on) = self.accent {
-            style.color = if on { INK_ACCENT } else { INK_TEXT };
-        }
-        if let Some(family) = self.family {
-            style.family = family;
-        }
-        if let Some(px) = self.size {
-            style.size_px = px as f32;
-        }
-    }
-}
+#[path = "style_apply.rs"]
+mod apply;
+#[path = "style_mark.rs"]
+mod mark;
+pub use mark::Mark;
 
 fn lines_in(bytes: &[u8]) -> usize {
     bytes.iter().filter(|&&b| b == b'\n').count()
@@ -156,42 +117,5 @@ impl State {
     pub fn has_formatting(&self) -> bool {
         self.marks.iter().any(|m| *m != Mark::default())
             || self.aligns.iter().any(|a| *a != Align::Left)
-    }
-
-    /// Lay the marks and alignments over a model fresh from `doc_from_text`.
-    /// Line `i` of the buffer is block `i`; a heading `#` prefix is not in
-    /// the text of the block, so its marks start past it.
-    pub(super) fn apply_styles(&mut self) {
-        let text = &self.buf[..self.len];
-        let mut base = 0usize;
-        let starts: Vec<(usize, usize)> = text
-            .split(|&b| b == b'\n')
-            .map(|line| {
-                let at = base;
-                base += line.len() + 1;
-                (at, line.len())
-            })
-            .collect();
-        for (i, block) in self.doc.blocks.iter_mut().enumerate() {
-            if let Some(a) = self.aligns.get(i) {
-                block.align = *a;
-            }
-            let Some(&(line_at, line_len)) = starts.get(i) else { continue };
-            let skip = line_len.saturating_sub(block.text.len());
-            let from = line_at + skip;
-            let to = (from + block.text.len()).min(self.marks.len());
-            let mut run = from;
-            while run < to {
-                let mark = self.marks[run];
-                let mut next = run + 1;
-                while next < to && self.marks[next] == mark {
-                    next += 1;
-                }
-                if mark != Mark::default() {
-                    set_style(block, run - from, next - run, &|s| mark.apply(s));
-                }
-                run = next;
-            }
-        }
     }
 }
