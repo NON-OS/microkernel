@@ -5,8 +5,8 @@ The battery, AC and lid checks on the reference laptop, the clock page, and the 
 ## Battery, AC and lid: reference laptop (Gemini Lake)
 
 capsule_acpi runs the AML of the laptop and reads the battery through the
-embedded controller; it is built power-only (`userland/capsule_acpi/README.md`,
-"Release build"), so it changes nothing else on the machine. It has never
+embedded controller; every image runs its power-only build ([`Capsule.mk:22-23`](../../userland/capsule_acpi/Capsule.mk#L22-L23 "power-only")), so it changes
+nothing else on the machine. It has never
 run on this laptop: QEMU has no battery. The `[ACPI]` lines of the capsule
 print on a development image only (`standard-dev`, `Debug` granted to the
 capsule); on Standard, the bar and About are the test.
@@ -31,25 +31,25 @@ capsule); on Standard, the bar and About are the test.
 - [ ] Press the power button once, briefly: the desktop power choice
       appears, as it did before this capsule. Nothing powers off by itself.
 - [ ] In the Terminal: `log acpi > acpi.txt`. It should hold, in order:
-      `[ACPI] build: power only`, `[ACPI] EC data=...`
-      (ports and GPE), the `_REG failed in 0 scopes` and `_INI` lines, `inventory: N devices`,
-      `GPEs armed ...`, `[ACPI] sci irq=...`, `first publish pass done`,
-      and `power battery=yes charge=57 ac=offline` (again on each change),
+      `[ACPI] build: power only` ([`release/mod.rs:38`](../../userland/capsule_acpi/src/release/mod.rs#L38 "Line")), `[ACPI] EC data=...` ([`say.rs:26`](../../userland/capsule_acpi/src/boot/say.rs#L26 "Line"))
+      (ports and GPE), the `_REG failed in 0 scopes` ([`bringup_say.rs:29`](../../userland/capsule_acpi/src/boot/bringup_say.rs#L29 "Str")) and `_INI` lines, `inventory: N devices` ([`report.rs:53`](../../userland/capsule_acpi/src/boot/report.rs#L53 "Line")),
+      `GPEs armed ...` ([`sci.rs:86`](../../userland/capsule_acpi/src/boot/sci.rs#L86 "Line")), `[ACPI] sci irq=...` ([`broker/acpi/sci.rs:71`](../../src/hardware/broker/acpi/sci.rs#L71 "Line")), `first publish pass done` ([`first.rs:51`](../../userland/capsule_acpi/src/boot/first.rs#L51 "Line")),
+      and `power battery=yes charge=57 ac=offline` ([`power/say.rs:23`](../../userland/capsule_acpi/src/power/say.rs#L23 "Line"); again on each change),
       plus the kernel `[ACPI] region ...` grants and its posture line.
       Then `log driver- exit > drivers.txt` as usual.
 - [ ] Send back: `acpi.txt`, `drivers.txt`, photos of the bar on battery
       and on AC, and the About Power card. Say if any line reads `faulted`,
-      `refused`, `SCI not bound` or `no usable`, and quote it. The lines
+      `refused`, `SCI not bound` ([`sci.rs:97`](../../userland/capsule_acpi/src/boot/sci.rs#L97 "Line")) or `no usable`, and quote it. The lines
       carry no serial number: the serial string of the battery is never logged.
 
 ## The clock page
 
 Capsules read the monotonic clock from a read-only page the kernel maps
-into each of them (`src/sys/clock/page/`), not by syscall. Any image from
+into each of them ([`clock/page/mapping.rs:25`](../../src/sys/clock/page/mapping.rs#L25 "VA")), not by syscall. Any image from
 the same commit.
 
 - [ ] In the Terminal: `log CLOCK`. One line, early in the boot:
-      `[CLOCK] page at 0x7fff00000000 hz=<rate> user-counter=yes`, with the
+      `[CLOCK] page at 0x7fff00000000 hz=<rate> user-counter=yes` ([`place.rs:89`](../../src/sys/clock/page/place.rs#L89 "CLOCK")), with the
       rate within a percent of the base clock of the CPU. `user-counter=no`, or
       `no clock page`, means every capsule reads the clock by syscall: say so.
 - [ ] The clock of the bar advances one minute per minute against a phone for
@@ -69,13 +69,13 @@ Any image from the same commit.
 - [ ] A thread leaving while its sibling runs: close the browser tab, then
       the browser. Where the first thread to leave held the address space,
       `log CAPS` shows `[CAPS] pid=<n> holds asid <a> after pid=<m> left`.
-      `holds asid ... unbound` is a failure: send it.
+      `holds asid ... unbound` is a failure: send it ([`src/process/address_space/lifecycle/holder.rs:57-58`](../../src/process/address_space/lifecycle/holder.rs#L57-L58 "CAPS")).
 - [ ] A revoke reaching every thread: no shipped program calls
       `MkCapRevoke` yet, so a boot cannot drive one; the host model
-      (kernel_proofs `gate_race_tests`) is its proof until one does. If a
-      `[CAPS] pid=<n> revoked <mask>: <k> thread(s) reissued` line appears
+      (kernel_proofs `gate_race_tests`, [`contract/mod.rs:53`](../../userland/kernel_proofs/src/syscall/contract/mod.rs#L53 "gate_race_tests")) is its proof until one does. If a
+      `[CAPS] pid=<n> revoked <mask>: <k> thread(s) reissued` line ([`caps/calls.rs:59`](../../src/process/caps/calls.rs#L59 "revoked")) appears
       anyway, send it with what was running.
 - [ ] No capsule is killed for a call outside its manifest in normal use:
       after the session above, `log CAP-KILL` is empty. Any line names the
-      capsule and the call: send it.
+      capsule and the call ([`deny/line.rs:36`](../../src/syscall/contract/deny/line.rs#L36 "CAP-KILL")): send it.
 - [ ] Send back: the `CAPS` and `CAP-KILL` lines.

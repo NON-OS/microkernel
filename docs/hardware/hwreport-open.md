@@ -9,7 +9,7 @@ The parts that need a decision of the maintainers before they can be built.
    `MkSendConsentAsk` arms a six-digit code for the digest of one receipt and the
    kernel writes it to the console alone, with the first eight of the digest
    bytes; `MkSendConsentRedeem` is one try at it, and a match approves that
-   digest once (`src/security/send_consent`). Asks are throttled, which
+   digest once ([`send_consent/console.rs:49-74`](../../src/security/send_consent/console.rs#L49-L74 "ask")). Asks are throttled, which
    bounds a capsule guesses at the code: after a wrong code the next ask waits
    1 s, doubling each time to an hour, until an approval clears it, and a
    boot allows 64 asks that did not end in an approval (`src/security/consent_throttle.rs`;
@@ -22,18 +22,18 @@ The parts that need a decision of the maintainers before they can be built.
    so no receipt can be approved there; the send fails closed. Showing it
    on the screen needs a kernel-drawn line that no capsule can read back,
    which does not exist yet. The approval is the send
-   path to take (`take`), those of never the caller. Built: the carrier takes it
+   path to take (`take`, [`src/security/send_consent/console.rs:94`](../../src/security/send_consent/console.rs#L94 "take")), those of never the caller. Built: the carrier takes it
    (see the sending path above). Open for the maintainers: where receipts are
-   sent. `capsule_prove_fetch` `RELAY` is `None`, so nothing leaves.
+   sent. `capsule_prove_fetch` `RELAY` is `None` ([`desk/relay.rs:23`](../../userland/capsule_prove_fetch/src/desk/relay.rs#L23 "RELAY")), so nothing leaves.
 2. **NVMe sequential read.** A benchmark of the disk needs raw reads from
    its driver. The disk drivers serve their medium only to the kernel and
-   the installer (`userland/nonos_blk_wire` `medium_rule`). Adding a reader
+   the installer ([`nonos_blk_wire medium_rule`](../../userland/nonos_blk_wire/src/lib.rs#L37 "medium_rule")). Adding a reader
    widens who can read the raw disk. Until it is decided, no `nvme-seq-read`
    line is written.
 3. **TPM vendor.** Settled as a read-only TPM2_GetCapability, and
-   nothing else. Built: `MkTpmVendor` (`MTPV`, AttestRead) answers the
+   nothing else. Built: `MkTpmVendor` (`MTPV`, [`mk4.rs:71`](../../src/syscall/abi/registry/mk4.rs#L71 "MTPV"); AttestRead) answers the
    manufacturer, the four vendor-string words, the vendor TPM type and the
-   two firmware-version words (`src/security/tpm/vendor.rs`). The report
+   two firmware-version words ([`src/security/tpm/vendor.rs:36`](../../src/security/tpm/vendor.rs#L36 "vendor")). The report
    carries them as one `tpm` line, and a machine with no TPM has none.
 4. **The path through Tor or Nym.** Built: a gated upload
    through `nonos.prove.fetch` over `nonos_route_link`, the kernel taking
@@ -43,9 +43,9 @@ The parts that need a decision of the maintainers before they can be built.
    it needs IPC to reach the carrier and AttestRead to quote and ask. The
    relay destination is the maintainers'.
 5. **The digest of the booted image.** The kernel hashes its own file with
-   BLAKE3 (`src/security/boot/slots/read.rs` `kernel_slot`), but hands it
+   BLAKE3 ([`slots/read.rs:60-63`](../../src/security/boot/slots/read.rs#L60-L63 "kernel_slot")), but hands it
    out only in `MkBootSlots`, which needs DeviceSecret from a capsule the
-   vendor root proved (`src/syscall/microkernel/device_proof/gate.rs`), so
+   vendor root proved ([`src/syscall/microkernel/device_proof/gate.rs:28`](../../src/syscall/microkernel/device_proof/gate.rs#L28 "device_secret_caller")), so
    that only nonos.prove reads it. The attestation document carries PCR 9,
    the admitted kernel as the TPM extended it, not the BLAKE3 digest, and
    MkProcStat has no such field. No call gives hwreport the digest without

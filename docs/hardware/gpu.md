@@ -5,33 +5,37 @@ would rest on. Nothing on this page has been booted on real hardware.
 
 ## What happens on any GPU today
 
-`make` builds `microkernel-full-gui` (`mk/20-build.mk`, `nonos-mk-zerostate`). That
+The standard image builds `microkernel-full-gui` ([`tools/nix/config.nix:114`](../../tools/nix/config.nix#L114 "kernel")), and so does the make target
+`nonos-mk-zerostate` ([`mk/20-build.mk:1666`](../../mk/20-build.mk#L1666 "zerostate")). That
 image carries no native driver for a real GPU: `nonos-capsule-driver-intel-display`
-is held out of it (`scripts/baselines/display_profiles.txt`), `capsule_driver_bootfb`
-is in no image, and `nonos-capsule-driver-bga`, which it does carry since 27 October
-2026, drives only the Bochs and QEMU virtual display (1234:1111).
+is held out of it ([`scripts/baselines/display_profiles.txt:1`](../../scripts/baselines/display_profiles.txt#L1 "nonos-capsule-driver-intel-display")), `capsule_driver_bootfb`
+has no feature in Cargo.toml and so is in no image, and `nonos-capsule-driver-bga`
+([`Cargo.toml:1291`](../../Cargo.toml#L1291 "nonos-capsule-driver-bga")), which it does carry since 27 October
+2026, drives only the Bochs and QEMU virtual display (1234:1111, [`userland/capsule_driver_bga/src/constants.rs:25`](../../userland/capsule_driver_bga/src/constants.rs#L25 "DEVICE_BGA")).
 So on every real machine the desktop takes one of two paths:
 
 1. **Firmware framebuffer.** The loader picks a linear 32-bit mode from the UEFI GOP,
    the kernel maps it, and the compositor presents through `MkSurfacePresent`
+   ([`src/syscall/contract/cap_table/mk_surface.rs:31`](../../src/syscall/contract/cap_table/mk_surface.rs#L31 "MkSurfacePresent"))
    ([Display](../drivers/display-paths.md#the-gop-framebuffer)). Every GPU whose UEFI
    firmware offers such a mode gets a desktop at that one mode. There is no mode change
    after boot, no second monitor, no hardware cursor, no vblank and no acceleration.
 2. **No picture.** A GPU whose option ROM carries no UEFI GOP driver, or whose GOP
-   offers only PixelBltOnly or 16, 24 or 30-bit modes, leaves no framebuffer. The kernel
-   logs `[FB] not mapped:` and the desktop has no display. NONOS has no legacy BIOS
+   offers only PixelBltOnly or modes that are not 32 bits a pixel, leaves no framebuffer
+   ([`nonos-bootloader/src/display/gop/mode.rs:23`](../../nonos-bootloader/src/display/gop/mode.rs#L23 "linear_bgr")). The kernel
+   logs `[FB] not mapped:` and the desktop has no display ([`src/kernel_core/init/framebuffer/report.rs:23`](../../src/kernel_core/init/framebuffer/report.rs#L23 "Line")). NONOS has no legacy BIOS
    path ([Requirements](../install/requirements.md)), so a VBIOS-only card cannot help.
 
-The inventory sorts display functions by vendor (`src/hardware/inventory/classify_display.rs`).
-Intel go to `driver_intel_display` where the image has it; AMD and NVIDIA are
-enumerate-only, with a `native modeset and scanout driver` missing
-(`src/hardware/inventory/support.rs`).
+The inventory sorts display functions by vendor ([`src/hardware/inventory/classify_display.rs:24`](../../src/hardware/inventory/classify_display.rs#L24 "classify_display")).
+Intel go to `driver_intel_display` where the image has it ([`src/hardware/inventory/driver.rs:59`](../../src/hardware/inventory/driver.rs#L59 "driver_intel_display")); AMD and NVIDIA are
+enumerate-only ([`src/hardware/inventory/support.rs:46`](../../src/hardware/inventory/support.rs#L46 "DisplayNativeAmd")), and the missing part is named `native display driver: firmware
+framebuffer only` ([`src/hardware/inventory/missing.rs:28`](../../src/hardware/inventory/missing.rs#L28 "native")).
 
 ## Summary by family
 
 "Takeover": the native driver serves the mode of the firmware with flips, a hardware cursor and
 hot plug; "mode set": it can change the mode too. The Intel profile is
-`microkernel-driver-intel-display`, which no release ships yet.
+`microkernel-driver-intel-display` ([`Cargo.toml:820`](../../Cargo.toml#L820 "microkernel-driver-intel-display")), which no release ships yet.
 
 | Family | Shipped image | Intel profile | Vendor display documents | Page |
 |---|---|---|---|---|
@@ -54,14 +58,14 @@ and NONOS shows nothing on those; [Reporting a machine](report.md) says how to r
 
 A laptop with an Intel iGPU and an AMD or NVIDIA dGPU usually wires the panel to the
 iGPU, and its GOP is then that of the iGPU. The loader takes the GOP on the handle that carries
-the firmware console first (`nonos-bootloader/src/display/gop/order.rs`), so the
+the firmware console first ([`nonos-bootloader/src/display/gop/order.rs:27`](../../nonos-bootloader/src/display/gop/order.rs#L27 "console_order")), so the
 desktop appears where the firmware drew its own screen. The Intel capsule takes the
 first Intel function its id files list
-(`userland/capsule_driver_intel_display/src/discover.rs`). Outputs wired only to the
+([`userland/capsule_driver_intel_display/src/discover.rs:47`](../../userland/capsule_driver_intel_display/src/discover.rs#L47 "find_map")). Outputs wired only to the
 dGPU (often HDMI on gaming laptops) stay dark.
 
 On aarch64 the kernel takes a device-tree `simple-framebuffer` node
-(`src/arch/fdt/find/framebuffer/find.rs`); no Arm SoC GPU has a native driver.
+([`src/arch/fdt/find/framebuffer/find.rs:27`](../../src/arch/fdt/find/framebuffer/find.rs#L27 "NEEDLES")); no Arm SoC GPU has a native driver.
 
 ## Where this goes next
 

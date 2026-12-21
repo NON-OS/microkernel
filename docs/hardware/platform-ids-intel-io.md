@@ -4,6 +4,8 @@ The Intel I2C, SMBus and VMD functions, platform by platform.
 
 ## I2C (Intel LPSS DesignWare, bound by intel-lpss-pci)
 
+The NONOS I2C driver names each family and its clock by id ([`device_info.rs:61`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L61 "0x7E78")).
+
 | Platform | I2C function ids (I2C0..I2C5 or more) | Source |
 |---|---|---|
 | CNL-H (300 series) | 8086:a368, a369, a36a, a36b | [lpss][lpss] "CNL-H" |
@@ -27,6 +29,8 @@ The Intel I2C, SMBus and VMD functions, platform by platform.
 
 ## SMBus (i2c-i801)
 
+NONOS claims Intel class 0c/05 for its SMBus driver ([`scope_table.rs:51`](../../src/hardware/broker/scope_table.rs#L51 "driver.smbus0")).
+
 | Platform | vendor:device | Source |
 |---|---|---|
 | Cannon Lake-H (300) | 8086:a323 | [i2c-i801.c][i801] header table |
@@ -44,6 +48,8 @@ The Intel I2C, SMBus and VMD functions, platform by platform.
 | AMD FCH (Raven…Strix, AM5) | 1022:790b | `i2c-piix4`, `PCI_DEVICE_ID_AMD_KERNCZ_SMBUS` ([pci_ids.h][pciidsh]; [i2c-piix4.c][piix4]). That every listed AMD platform uses 790b is UNVERIFIED. |
 
 ## VMD (Intel Volume Management Device, bound by `vmd`)
+
+The kernel table holds 201d, 28c0 and every client id below; 28c1 is left out and 09ab is no VMD ([`vmd/domain/ids.rs:26-29`](../../src/drivers/pci/vmd/domain/ids.rs#L26-L29 "VMD_DEVICE_IDS")).
 
 | vendor:device | Platform | Source |
 |---|---|---|

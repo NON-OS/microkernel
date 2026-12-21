@@ -4,14 +4,14 @@ Every machine without a native display driver in the image (all AMD and
 NVIDIA graphics, and Intel until intel_display is sealed) shows NONOS on the
 framebuffer the UEFI firmware set up. Booted only under OVMF in QEMU; no
 hardware report names it. A firmware with no 32-bit linear mode is named
-(step 5), and a mode over 64 MiB is taken up to 128 MiB.
+(step 5), and a mode over 64 MiB is taken up to 128 MiB ([`cap.rs:28`](../../src/syscall/dispatch/router/surface_handlers/cap.rs#L28 "CEILING")).
 
 ## What the image needs
 
-A development image (`make dev-image`: the `dev` profile, or `<profile>-dev`),
+A development image (`make dev-image`, [`Makefile:21`](../../Makefile#L21 "dev-image"): the `dev` profile, or `<profile>-dev`),
 built from main and signed with throwaway dev keys, commit recorded. Development
-images keep `capsule-serial-debug`, which K6 (not yet on main) takes out of
-Standard; without it no driver prints its own lines and no `log` copy of the
+images keep `capsule-serial-debug` ([`config.nix:76`](../../tools/nix/config.nix#L76 "debugFeatures")), which the Standard profile drops
+([`config.nix:116`](../../tools/nix/config.nix#L116 "drop")); without it no driver prints its own lines and no `log` copy of the
 console exists. The machine boots UEFI with CSM (legacy BIOS) off: NONOS
 has no legacy boot path.
 
@@ -40,10 +40,10 @@ has no legacy boot path.
   red and blue is a finding).
 - `display` agrees with what step 1 says the panel is, or the line in
   `gop-1.txt` says why not.
-- Step 5: the loader `[GOP] no linear framebuffer: <why>`, the kernel
-  `[GOP] no framebuffer handed over: <why>`, the compositor `[DISPLAY] no
+- Step 5: the loader `[GOP] no linear framebuffer: <why>` ([`report.rs:38`](../../nonos-bootloader/src/display/gop/report.rs#L38 "log_error")), the kernel
+  `[GOP] no framebuffer handed over: <why>` ([`no_fb.rs:37`](../../src/kernel_core/init/framebuffer/no_fb.rs#L37 "str")), the compositor `[DISPLAY] no
   display yet (no framebuffer: <why>)` once, and 10 s on `[DISPLAY] still no
-  display 10 s on (...)` once. The three name the same reason. That is the
+  display 10 s on (...)` once ([`waiting_line.rs:40-42`](../../userland/compositor/src/waiting_line.rs#L40-L42 "format"), [`refusal_note.rs:24`](../../userland/compositor/src/refusal_note.rs#L24 "LOG_AFTER_MS")). The three name the same reason. That is the
   named failure working, not a pass for the display: the machine still has
   no desktop until a display driver takes it.
 

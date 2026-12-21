@@ -4,9 +4,9 @@ Part of [GPUs](gpu.md).
 
 ## Today
 
-Every AMD display function (vendor 1002, class 03) is enumerate-only
-(`src/hardware/inventory/support.rs`). There is no AMD display capsule, and wire kind 8
-(`AMD`, `userland/nonos_gfx_wire/src/kind.rs`) is reserved for one. The desktop runs on
+Every AMD display function (vendor 1002, class 03, [`src/hardware/inventory/classify_display.rs:32-33`](../../src/hardware/inventory/classify_display.rs#L32-L33 "DisplayNativeAmd")) is enumerate-only
+([`src/hardware/inventory/support.rs:46`](../../src/hardware/inventory/support.rs#L46 "DisplayNativeAmd")). There is no AMD display capsule, and wire kind 8
+(`AMD`, [`userland/nonos_gfx_wire/src/kind.rs:30`](../../userland/nonos_gfx_wire/src/kind.rs#L30 "AMD")) is reserved for one. The desktop runs on
 the UEFI GOP framebuffer at the mode of the firmware. A card whose option ROM has no GOP driver
 shows nothing.
 

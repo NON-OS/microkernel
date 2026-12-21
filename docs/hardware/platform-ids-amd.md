@@ -6,6 +6,8 @@ The controller functions of every AMD platform from Raven Ridge to Strix Point.
 
 ### xHCI
 
+NONOS claims every one of these by class 0c/03/30 ([`scope_hosts.rs:36`](../../src/hardware/broker/scope_hosts.rs#L36 "Class")).
+
 | Platform | Function | vendor:device | Class | Source |
 |---|---|---|---|---|
 | Raven Ridge / Picasso (Ryzen 2000/3000 mobile, APU desktop) | SoC xHCI ×2 | 1022:15e0, 1022:15e1 | 0c/03/30 | [xhci-pci.c][xhci] `RAVEN_15E0/15E1`; [coreboot pci_ids.h][cb] `FAM17H_MODEL18H_XHCI0/1` |
@@ -26,6 +28,8 @@ The controller functions of every AMD platform from Raven Ridge to Strix Point.
 
 ### HD Audio (plain HDA; AMD has no DSP-mode HDA)
 
+NONOS claims these by class 04/03 ([`scope_rows.rs:53-55`](../../src/hardware/broker/scope_rows.rs#L53-L55 "HDA")).
+
 | Platform | Function | vendor:device | Class | Source |
 |---|---|---|---|---|
 | Raven → Strix Point, Raphael (all Zen APUs since Raven) | "Ryzen HD Audio Controller" (analog codec link) | 1022:15e3 | 04/03/00 | [hda intel.c][hda] `/* AMD Raven */ PCI_VDEVICE(AMD, 0x15e3)`. AM5 is shown by the X870E quirk on 15e3 in the same file. Strix is UNVERIFIED. |
@@ -36,7 +40,7 @@ The controller functions of every AMD platform from Raven Ridge to Strix Point.
 
 ### ACP (Audio Co-Processor): 1022:15e2, told apart by PCI revision
 
-All ACP generations use device id 1022:15e2 ([mach-config.h][machcfg] `ACP_PCI_DEV_ID 0x15E2`). The driver chosen depends on the revision byte.
+NONOS drives no ACP; the HDA scope refuses 1022:15e2 ([`hostile.rs:56`](../../userland/kernel_proofs/src/driver_scope/hostile.rs#L56 "admits")). All ACP generations use device id 1022:15e2 ([mach-config.h][machcfg] `ACP_PCI_DEV_ID 0x15E2`). The driver chosen depends on the revision byte.
 
 | Platform | ACP rev | Linux driver (non-SOF) | SOF variant (only on DMI-listed machines) | Source |
 |---|---|---|---|---|
@@ -49,6 +53,8 @@ All ACP generations use device id 1022:15e2 ([mach-config.h][machcfg] `ACP_PCI_D
 | Strix Point / Krackan / Strix Halo (ACP 7.0/7.1/7.2) | 0x70, 0x71, 0x72 | `snd-pci-ps` | `sof-acp_7_0.ri` | [pci-ps.c][ps]; [acp-config.c][acpcfg] (comments "Strix Point, ACP 7.0" and "Strix Point, ACP 7.2"); [pci-acp70.c][sofacp70] |
 
 ### SATA, SMBus, I2C, VMD on AMD
+
+NONOS claims AHCI by class ([`scope_rows.rs:30`](../../src/hardware/broker/scope_rows.rs#L30 "AHCI")) and SMBus only from Intel ([`scope_table.rs:51`](../../src/hardware/broker/scope_table.rs#L51 "driver.smbus0")), so 1022:790b is not claimed; the kernel names AMDI0010 ([`hid_id.rs:40`](../../src/arch/x86_64/acpi/hid_id.rs#L40 "AMDI0010")).
 
 | Platform | Class | vendor:device | Source |
 |---|---|---|---|

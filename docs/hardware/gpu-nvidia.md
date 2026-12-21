@@ -4,12 +4,13 @@ Part of [GPUs](gpu.md).
 
 ## Today
 
-Every NVIDIA display function (vendor 10de, class 03) is enumerate-only
-(`src/hardware/inventory/support.rs`). The desktop runs on the UEFI GOP framebuffer
-that the option ROM of the card sets up. The loader chooses the mode in order: the panel
-EDID native timing, then the mode of the firmware if it has at least 720 lines, then the largest
-offered mode (`choose`, `nonos-bootloader/src/display/gop/pick.rs`). The kernel maps it
-write-combining (`src/arch/x86_64/pat/program.rs`). A card whose option ROM has no GOP
+Every NVIDIA display function (vendor 10de, class 03, [`src/hardware/inventory/classify_display.rs:32-33`](../../src/hardware/inventory/classify_display.rs#L32-L33 "DisplayNativeAmd")) is enumerate-only
+([`src/hardware/inventory/support.rs:46`](../../src/hardware/inventory/support.rs#L46 "DisplayNativeAmd")). The desktop runs on the UEFI GOP framebuffer
+that the option ROM of the card sets up. The loader chooses the mode in order: a development
+pin, then the panel EDID native timing, then the mode of the firmware if it has at least 720
+lines, then the largest offered mode within the native size or a fixed pixel ceiling
+(`choose`, [`nonos-bootloader/src/display/gop/pick.rs:168`](../../nonos-bootloader/src/display/gop/pick.rs#L168 "choose")). The kernel maps it
+write-combining where the CPU has PAT ([`src/arch/x86_64/pat/program.rs:36`](../../src/arch/x86_64/pat/program.rs#L36 "program_boot")). A card whose option ROM has no GOP
 driver shows nothing. On a laptop whose panel is wired to an iGPU, the desktop is on the
 iGPU and the NVIDIA GPU is unused.
 

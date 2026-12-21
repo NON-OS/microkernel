@@ -1,6 +1,6 @@
 # Desktop board: ASRock B650M Pro RS WiFi (or ROG STRIX B760-F)
 
-ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125), an 802.11ax module in the M.2 Key-E slot (often MT7922), HD Audio 1022:15e3 with a Realtek ALC897, three M.2 NVMe and four SATA ports on the PROM21 chipset (1022:43f6), USB on the CPU and PROM21 xHCIs. ROG STRIX B760-F (LGA1700): Intel 2.5 GbE (I226-V, unverified), ALC4080 (possibly a USB codec), RST SATA. Parts: [ASRock manual][asrock], [ROG specifications][rog]. Build and stick: [common steps](README.md#common-to-every-plan).
+ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125, in the rtl8169 table: [`userland/capsule_driver_rtl8169/src/constants/pci.rs:34`](../../../userland/capsule_driver_rtl8169/src/constants/pci.rs#L34 "0x8168")), an 802.11ax module in the M.2 Key-E slot (often MT7922), HD Audio 1022:15e3 with a Realtek ALC897, three M.2 NVMe and four SATA ports on the PROM21 chipset (1022:43f6), USB on the CPU and PROM21 xHCIs. ROG STRIX B760-F (LGA1700): Intel 2.5 GbE (I226-V, unverified), ALC4080 (possibly a USB codec), RST SATA. Parts: [ASRock manual][asrock], [ROG specifications][rog]. Build and stick: [common steps](README.md#common-to-every-plan).
 
 ## Firmware setup
 
@@ -20,8 +20,8 @@ ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125), an 802.11
 
 ## What passes
 
-- `net.txt`: on the B650M, `[DRIVER-RTL8169] capsule spawned`, the RTL8125 version line, the bind line and a `[DHCP] lease`; on the B760-F, the same from `igc` (`igc: up 125c link=up`). The pages load.
-- `disks.txt`: `[DRIVER-NVME]` and `[DRIVER-AHCI]` each serve a disk; both are in the installer list.
+- `net.txt`: on the B650M, `[DRIVER-RTL8169] capsule spawned` ([`src/userspace/init/capsule_boot/run.rs:33`](../../../src/userspace/init/capsule_boot/run.rs#L33 "capsule spawned")), the RTL8125 version line ([`userland/capsule_driver_rtl8169/src/chip/say.rs:23`](../../../userland/capsule_driver_rtl8169/src/chip/say.rs#L23 "found")), the bind line ([`userland/capsule_net_core/src/setup/log.rs:62`](../../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")) and a `[DHCP] lease` ([`userland/capsule_net_dhcp/src/dora/lease_line.rs:65`](../../../userland/capsule_net_dhcp/src/dora/lease_line.rs#L65 "push")); on the B760-F, the same from `igc` (`igc: up 125c link=up`, [`userland/capsule_driver_igc/src/init/announce.rs:34`](../../../userland/capsule_driver_igc/src/init/announce.rs#L34 "text"); the I226-V is 125c, [`userland/capsule_driver_igc/src/constants/pci.rs:36`](../../../userland/capsule_driver_igc/src/constants/pci.rs#L36 "0x125C")). The pages load.
+- `disks.txt`: `[DRIVER-NVME]` ([`src/userspace/init/spawn_plan/drivers_storage.rs:67`](../../../src/userspace/init/spawn_plan/drivers_storage.rs#L67 "DRIVER-NVME")) and `[DRIVER-AHCI]` ([`src/userspace/init/spawn_plan/drivers_storage.rs:41`](../../../src/userspace/init/spawn_plan/drivers_storage.rs#L41 "DRIVER-AHCI")) each serve a disk; both are in the installer list.
 - A sound heard from the rear jack. On the B760-F, if the ALC4080 is a USB device, `usb-audio` claims it instead.
 - `usb.txt`: every xHCI the board has is bound (the CPU 15b6/15b7/15b8 and PROM21 43f7 on the B650M).
 

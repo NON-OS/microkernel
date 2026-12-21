@@ -17,14 +17,14 @@ refusal is named. It holds on this corpus. This is the refusal:
 
 | Machine (linuxhw path) | Table | Refusal | What it is |
 |---|---|---|---|
-| All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
+| All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` ([`aml.rs:93`](../../userland/acpi_replay_proofs/src/aml.rs#L93 "Checksum")) | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
 
 A refused SSDT adds nothing to the namespace, and the rest still load
-(`capsule_acpi` `load_rule`). The six Skylake processor-power SSDTs of
+([`capsule_acpi load_rule.rs:36`](../../userland/capsule_acpi/src/boot/load_rule.rs#L36 "after_refusal")). The six Skylake processor-power SSDTs of
 HW-T2-001, refused before, now load: their over-long `LPSS` package ends
 after its 16 declared entries, and the `TPSS` after it is read whole. The
 ASRock H170 Pro4S table is the regression fixture
-(`acpi_replay_proofs/tests/skylake_lpss.rs`).
+([`skylake_lpss.rs:31`](../../userland/acpi_replay_proofs/tests/skylake_lpss.rs#L31 "the_over_long_lpss_loads_and_the_tpss_after_it_too")).
 
 Three more SSDTs were refused before the fix: SSDTs 9 and 23 of the ASUS TUF
 Gaming A16 FA607PV, and SSDT 11 of the ROG Strix G713PV. They define
@@ -39,11 +39,11 @@ SSDTs left under HW-T2-001 are firmware outside the grammar.
 
 Each PCI function class, subclass, programming interface and vendor and
 device ids go to the kernel matcher: `classify_family`
-(`src/hardware/inventory/classify.rs`), then `family_driver` (`driver.rs`),
-each mounted by `#[path]`. A function no driver claims is named by why it is
+([`src/hardware/inventory/classify.rs:25`](../../src/hardware/inventory/classify.rs#L25 "classify_family")), then `family_driver` ([`src/hardware/inventory/driver.rs:22`](../../src/hardware/inventory/driver.rs#L22 "family_driver")),
+each mounted by `#[path]` ([`pci.rs:53-54`](../../userland/acpi_replay_proofs/src/pci.rs#L53-L54 "classify_family")). A function no driver claims is named by why it is
 unclaimed. Either the classifier knows no family for it (`no-family`), or its
 family has no driver (`family-without-driver`, which covers bridges, for
-example). Only ids are taken from a report. `classify_device`, which also
+example) ([`pci.rs:58-59`](../../userland/acpi_replay_proofs/src/pci.rs#L58-L59 "Refused")). Only ids are taken from a report. `classify_device` ([`src/hardware/inventory/classify_device.rs:35`](../../src/hardware/inventory/classify_device.rs#L35 "classify_device")), which also
 reads BARs, is not replayed.
 
 This says which driver the kernel would start for a machine ids. It does
@@ -54,7 +54,7 @@ panicked**. 5,631 functions matched a driver. 10,610 were
 `family-without-driver` and 3,226 were `no-family`. lspci itself lost the ids
 of 30 functions in these reports: 24 names cut short with "...", and 6 lines
 with a pcilib error spliced in. Those functions are set aside by name in
-`pci-refused.tsv`.
+`pci-refused.tsv` ([`tools/acpi_corpus/pci.py:64`](../../tools/acpi_corpus/pci.py#L64 "refused")).
 
 | Controller | Machines with one | Machines where at least one matched a driver |
 |---|---|---|
@@ -67,9 +67,9 @@ controllers (394 functions of class 0300 under `family-without-driver`). The
 most common functions with no family are Ethernet controllers the classifier
 does not know (129 functions of class 0200).
 
-`tests/matcher.rs` runs the committed machines' 491 functions. It also runs
+`tests/matcher.rs` runs the 491 functions of the committed machines, one per row of [`corpus/pci.tsv`](../../userland/acpi_replay_proofs/corpus/pci.tsv) ([`matcher.rs:21`](../../userland/acpi_replay_proofs/tests/matcher.rs#L21 "the_committed_machines")). It also runs
 every class, subclass and interface byte for each vendor those machines
-carry, more than 100 million inputs, with no panic.
+carry, and asserts more than 100 million inputs ran with no panic ([`matcher.rs:56`](../../userland/acpi_replay_proofs/tests/matcher.rs#L56 "cases")).
 
 ## Not covered yet
 
