@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bounded reading and writing of wire bytes: a reader that refuses to
+//! run past its end and a writer that refuses to overfill.
+
 pub mod read;
 pub mod write;
 

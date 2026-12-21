@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HCI wire formats: commands and their opcodes, events and LE meta
+//! events, ACL data, and the controller reports a host reads.
+
 pub mod acl;
 pub mod boundary;
 pub mod command;
