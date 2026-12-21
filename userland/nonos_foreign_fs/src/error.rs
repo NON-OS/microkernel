@@ -24,8 +24,10 @@ pub enum FsError {
     NotThisFs,
     /// A structure on the volume does not add up; the name says which.
     Corrupt(&'static str),
-    /// A feature of the volume this reader does not follow; the name says which.
-    Unsupported(&'static str),
+    /// A volume feature or file layout refused by name rather than read
+    /// wrong (a compressed stream, a block-mapped file); the caller can say
+    /// which to the person who brought the drive.
+    Refused(&'static str),
     /// No room left for what was asked: clusters, or entries in a fixed root.
     NoSpace,
     /// A name the volume cannot hold, or one already taken.

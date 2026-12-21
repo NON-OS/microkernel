@@ -60,19 +60,19 @@ pub(super) fn read<S: Sectors>(dev: &mut S) -> Result<Geometry, FsError> {
     let csum = super::csum::superblock(&sb)?;
     let incompat = u32_at(&sb, 96);
     if incompat & 0x10 != 0 {
-        return Err(FsError::Unsupported("meta_bg"));
+        return Err(FsError::Refused("meta_bg"));
     }
     if incompat & 0x8000 != 0 {
-        return Err(FsError::Unsupported("inline_data"));
+        return Err(FsError::Refused("inline_data"));
     }
     if incompat & 0x1_0000 != 0 {
-        return Err(FsError::Unsupported("encrypt"));
+        return Err(FsError::Refused("encrypt"));
     }
     if incompat & !INCOMPAT_KNOWN != 0 {
-        return Err(FsError::Unsupported("an incompatible feature"));
+        return Err(FsError::Refused("an incompatible feature"));
     }
     if u32_at(&sb, 100) & RO_BIGALLOC != 0 {
-        return Err(FsError::Unsupported("bigalloc"));
+        return Err(FsError::Refused("bigalloc"));
     }
     let log = u32_at(&sb, 24);
     if log > 6 {

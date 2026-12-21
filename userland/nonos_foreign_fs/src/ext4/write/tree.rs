@@ -80,7 +80,7 @@ pub(super) fn build(
     };
     let max = (block_bytes - 12) / 12;
     if runs.len() > max {
-        return Err(crate::FsError::Unsupported("a file of more runs than one extent block holds"));
+        return Err(crate::FsError::Refused("a file of more runs than one extent block holds"));
     }
     let mut block = vec![0u8; block_bytes];
     block[..12].copy_from_slice(&header(runs.len(), max, 0));

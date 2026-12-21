@@ -36,7 +36,7 @@ fn a_feature_the_reader_does_not_follow_refuses_the_volume() {
         let mut img = Image::load("ext4_4k");
         img.bytes[1024 + byte] |= bit;
         reseal_superblock(&mut img);
-        assert_eq!(Ext4::mount(img).err(), Some(FsError::Unsupported(what)));
+        assert_eq!(Ext4::mount(img).err(), Some(FsError::Refused(what)));
     }
 }
 
