@@ -353,6 +353,10 @@
       "target": "scsi_probe"
     },
     {
+      "crate": "userland/nonos_blk_wire",
+      "target": "blk_wire"
+    },
+    {
       "crate": "userland/hid_decode",
       "target": "hid_report"
     },
