@@ -5,8 +5,9 @@ its RTKit asks for is given.
 
 ## The boot handshake
 
-`rtkit_boot.rs` follows the order of the Linux `apple_rtkit_wake` and
-`apple_rtkit_boot`:
+[`rtkit_boot.rs`](../../src/arch/aarch64/apple/rtkit_boot.rs#L83 "step") follows the order of the Linux `apple_rtkit_wake` and
+`apple_rtkit_boot` ([`rtkit_boot.rs:19`](../../src/arch/aarch64/apple/rtkit_boot.rs#L19 "apple_rtkit_wake"); the endpoints started are
+[`STARTED`](../../src/arch/aarch64/apple/rtkit_boot.rs#L33 "STARTED")):
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -24,44 +25,52 @@ sequenceDiagram
     IOP->>AP: AP power ON
 ```
 
-A power report is recorded whenever it comes. An IOP power ON before the
-last map page sends AP power ON right after the reply of that page. A second
+A power report is recorded whenever it comes ([`rtkit_boot.rs:102`](../../src/arch/aarch64/apple/rtkit_boot.rs#L102 "Power")). An IOP power ON
+before the last map page sends AP power ON right after the reply of that page
+([`rtkit_boot.rs:112`](../../src/arch/aarch64/apple/rtkit_boot.rs#L112 "on")). A second
 HELLO, a map page out of turn, or a version neither side speaks is a
-`Fault`, and the coprocessor is not used. `running()` holds only once AP
+[`Fault`](../../src/arch/aarch64/apple/rtkit_boot.rs#L45 "Fault"), and the coprocessor is not used. [`running()`](../../src/arch/aarch64/apple/rtkit_boot.rs#L120 "running") holds only once AP
 power ON was sent and both power states read ON.
 
 ## A session
 
-`Session` runs one coprocessor. `wake` posts IOP power INIT; each `poll`
-posts what is held, then reads one message and answers it:
+[`Session`](../../src/arch/aarch64/apple/rtkit_session.rs#L31 "Session") runs one coprocessor. [`wake`](../../src/arch/aarch64/apple/rtkit_session.rs#L45 "wake") posts IOP power INIT; each
+[`poll`](../../src/arch/aarch64/apple/rtkit_session.rs#L104 "poll_once") posts what is held, then reads one message and answers it:
 
 - management goes to the handshake, and its replies are posted;
 - a buffer request (crash log, syslog, I/O report, OS log) is answered
   with memory from the `Buffers` of the caller, which maps it through the
   coprocessor IOMMU at the address the coprocessor chose, or anywhere
   when it chose none. The buffer of each endpoint is given once. The crash log
-  asking again means the coprocessor crashed, as Linux reads it;
+  asking again means the coprocessor crashed, as Linux reads it
+  ([`rtkit_session_system.rs:41`](../../src/arch/aarch64/apple/rtkit_session_system.rs#L41 "given"));
 - an I/O report of type 0x8 or 0xc is sent back as it came;
 - a syslog entry is handed to the caller and acknowledged on the next
-  poll, so the caller may read it before the coprocessor reuses it;
+  poll, so the caller may read it before the coprocessor reuses it
+  ([`rtkit_session.rs:105`](../../src/arch/aarch64/apple/rtkit_session.rs#L105 "ack"));
 - a message for one of the endpoints of the coprocessor goes to its
-  driver, and before the handshake finishes it stops the session.
+  driver, and before the handshake finishes it stops the session
+  ([`rtkit_session.rs:121`](../../src/arch/aarch64/apple/rtkit_session.rs#L121 "system")).
 
-Messages the FIFO has no room for are held, up to 16, and posted in order.
-A session that fails stops and posts nothing more. The buffer of an endpoint
-bit is taken with a checked shift, and the endpoints of only RTKit (below
-0x20) reach the buffer service.
+Messages the FIFO has no room for are held, up to 16
+([`HELD_MAX`](../../src/arch/aarch64/apple/rtkit_session_types.rs#L24 "HELD_MAX")), and posted in order. A session that fails stops and
+posts nothing more ([`rtkit_session.rs:95`](../../src/arch/aarch64/apple/rtkit_session.rs#L95 "poll")). The buffer of an endpoint bit is
+taken with a checked shift ([`rtkit_session_system.rs:38`](../../src/arch/aarch64/apple/rtkit_session_system.rs#L38 "checked_shl")), and the endpoints of
+only RTKit (below 0x20) reach the buffer service ([`rtkit_system.rs:72`](../../src/arch/aarch64/apple/rtkit_system.rs#L72 "APP_FIRST")).
 
 ## A coprocessor memory
 
-`CoprocMemory` (`coproc_memory.rs`) is the `Buffers` a session is given.
+[`CoprocMemory`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory") is the [`Buffers`](../../src/arch/aarch64/apple/rtkit_session_types.rs#L30 "Buffers") a session is given
+([`coproc_memory.rs:102`](../../src/arch/aarch64/apple/coproc_memory.rs#L102 "give")).
 The address of the coprocessor is not trusted: one it asks for is used only if
 it is 16 KiB aligned, its whole run lies in the window of the coprocessor and
 clear of every run already given. Otherwise the run goes at the lowest
-free address of the window, never at 0, which RTKit reads as "the
-application processor chooses". Sizes round up to 16 KiB, the page of the DART.
-Memory comes zeroed from the frame allocator (`coproc_memory_kernel.rs`)
-and is mapped in the IOMMU domain the stream of the coprocessor is attached to.
-At stop every run is unmapped, then scrubbed and freed. A run whose unmap
+free address of the window ([`lowest`](../../src/arch/aarch64/apple/coproc_memory.rs#L72 "lowest")), never at 0, which RTKit reads as
+"the application processor chooses" ([`coproc_memory.rs:44`](../../src/arch/aarch64/apple/coproc_memory.rs#L44 "Address")). Sizes round up to
+16 KiB, the page of the DART ([`RUN`](../../src/arch/aarch64/apple/coproc_memory_types.rs#L20 "RUN")).
+Memory comes zeroed from the frame allocator ([`coproc_memory_kernel.rs:62`](../../src/arch/aarch64/apple/coproc_memory_kernel.rs#L62 "take"))
+and is mapped in the IOMMU domain the stream of the coprocessor is attached to
+([`coproc_memory_kernel.rs:35`](../../src/arch/aarch64/apple/coproc_memory_kernel.rs#L35 "map")). At stop every run is unmapped, then scrubbed and freed
+([`stop`](../../src/arch/aarch64/apple/coproc_memory.rs#L86 "stop")). A run whose unmap
 fails is kept, and so is one whose map failed partway: its address is
 never given again and its memory is freed only once an unmap succeeds.

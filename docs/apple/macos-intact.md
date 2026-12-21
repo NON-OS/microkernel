@@ -44,9 +44,9 @@ Not yet shown: the after record, taken at the A1 run
 
 ## What the output says about the installer checks
 
-`recovery.sh` (`tools/nonos-install-mac/src/recovery.rs`) runs in
-recoveryOS and goes on only if `bputil -d` holds `: Paired` and
-`one true recoveryOS`, the two matches the Asahi installer `step2.sh`
+`recovery.sh` ([`recovery.rs:88`](../../tools/nonos-install-mac/src/recovery.rs#L88 "bputil")) runs in recoveryOS and goes on
+only if `bputil -d -v` for the NONOS group holds `: Paired` and
+`one true recoveryOS` ([`recovery.rs:89-90`](../../tools/nonos-install-mac/src/recovery.rs#L89-L90 "Paired")), the two matches the Asahi installer `step2.sh`
 makes (AsahiLinux/asahi-installer at 0259acb983e7, lines 30 and 67). In
 macOS the M5 prints `OS Type : macOS` and `OS Pairing Status : Not
 Paired`, so neither match holds there, as it should not.

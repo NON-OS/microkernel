@@ -19,14 +19,18 @@ File: `bootpolicy-before.txt`.
 ## 2. The first stage on the panel (A1)
 
 The install is the steps of [install-a1-dev.md](install-a1-dev.md); its
-two commands that change the disk, from `tools/nonos-install-mac`:
+two commands that change the disk, from `tools/nonos-install-mac`
+([`main.rs:5`](../../tools/nonos-install-mac/src/main.rs#L5 "prepare"), `--dev-trust` in a development build,
+[`cli.rs:40`](../../tools/nonos-install-mac/src/cli.rs#L40 "dev")):
 
     sudo target/release/nonos-install-mac prepare
     sudo target/release/nonos-install-mac stage --from "$A1" \
         --sha256 <boot.bin SHA-256> --dev-trust "$A1"
 
 then the recovery script in the recoveryOS of NONOS (step 6 there), and a
-boot of `NONOS` from the startup options. Passes, on the panel, top left:
+boot of `NONOS` from the startup options. Passes, on the panel, top left
+([`stage/boot.rs:66`](../../nonos-apple-stage1/src/stage/boot.rs#L66 "NONOS"), [`survey.rs:30`](../../nonos-apple-stage1/src/survey.rs#L30 "panel"), [`stage/memory.rs:116`](../../nonos-apple-stage1/src/stage/memory.rs#L116 "arena"),
+[`stage/tree.rs:54`](../../nonos-apple-stage1/src/stage/tree.rs#L54 "kernel"), [`stage/stop.rs:35`](../../nonos-apple-stage1/src/stage/stop.rs#L35 "NoKernel")):
 
     NONOS first stage for Apple silicon
     SoC t0x8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
@@ -56,17 +60,17 @@ image hash, which change whenever macOS updates. File: both files.
 A boot of the stage carrying a kernel built with the
 `nonos-apple-smc-probe` feature. The kernel is built, signed and carried
 by the three steps of [release-signing.md](release-signing.md) under the
-The scratch keys of A1 run, with the build of step 1 as
+scratch keys of the A1 run, with the build of step 1 as ([`mk/20-build.mk:1242`](../../mk/20-build.mk#L1242 "ARM_KERNEL_EXTRA_FEATURES"))
 
     make nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-apple-smc-probe
 
 and the `boot.bin` of step 3 is installed as in run 2. Passes, on the
-serial port and the panel:
+serial port and the panel ([`smc_window.rs:57`](../../src/arch/aarch64/apple/smc_window.rs#L57 "shared")):
 
     [SMC] shared buffer at 0x<16 hex digits>
     [SMC] RTKit buffer at 0x<16 hex digits> bytes=0x<16 hex digits>
 
-`[SMC] no answer to INITIALIZE` is a result too, and is filed. File: the
+`[SMC] no answer to INITIALIZE` is a result too, and is filed ([`smc_window.rs:62`](../../src/arch/aarch64/apple/smc_window.rs#L62 "INITIALIZE")). File: the
 lines as text. The address of the shared buffer places power off.
 
 ## 5. Decode and prompt beside llama.cpp (A-11)
@@ -86,7 +90,7 @@ In macOS, from the same checkout:
       --bin tide-sme-check
     userland/tide_bench/target/release/tide-sme-check; echo "exit $?"
 
-Passes: nine lines of `0 of <n> differ`, then
+Passes: nine lines of `0 of <n> differ`, then ([`tide_sme_check.rs:65`](../../userland/tide_bench/src/bin/tide_sme_check.rs#L65 "differ"))
 
     sme against dot: bit-identical
     exit 0
@@ -117,5 +121,5 @@ IDENTICAL`, `neon IDENTICAL` and `scalar IDENTICAL`; a `machine:` line
 naming Darwin arm64; six lines `transfer, N threads, simd L: median ... s`;
 two lines `device, N threads: [DEVICE-PROOF] prove ... ms, verify ... ms`;
 then `capsules: proofs: 170 total ... 170 proved` and `capsules: root
-verifies`. File: every output. The 4-core x86_64 figures they are read
+verifies` ([`__main__.py:54`](../../tools/nonos_proving_bench/__main__.py#L54 "machine"), [`capsules.py:64`](../../tools/nonos_proving_bench/capsules.py#L64 "capsules")). File: every output. The 4-core x86_64 figures they are read
 against are in [aarch64: measured](../architectures/aarch64-measured.md).

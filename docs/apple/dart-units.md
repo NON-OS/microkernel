@@ -5,9 +5,9 @@ the domains a device is confined to.
 
 ## One unit
 
-`Dart::reset` reads the geometry, then the PROTECT register. If firmware
-locked the TTBRs and TCRs (bit 0), it refuses and writes nothing.
-Otherwise, as Linux does, it:
+[`Dart::reset`](../../src/arch/aarch64/iommu/dart/unit.rs#L46 "reset") reads the geometry, then the PROTECT register. If firmware
+locked the TTBRs and TCRs (bit 0, [`regs.rs:50`](../../src/arch/aarch64/iommu/dart/regs.rs#L50 "PROTECT_TTBR_TCR")), it refuses and writes
+nothing. Otherwise, as Linux does, it ([`unit.rs:53-64`](../../src/arch/aarch64/iommu/dart/unit.rs#L53-L64 "sid")):
 
 1. writes every stream TCR and TTBR to 0;
 2. enables every stream word;
@@ -27,12 +27,13 @@ sequenceDiagram
     D-->>K: TLB_CMD busy bit clears
 ```
 
-A stream is either translated or off; none is ever in bypass. `detach`
-writes its TCR and TTBR to 0 and flushes it. A flush waits on the busy bit
-for at most 100,000 reads (`FLUSH_READS`), then reports `FlushStuck`. Linux
+The diagram is [`Dart::attach`](../../src/arch/aarch64/iommu/dart/unit.rs#L85 "attach") and [`flush`](../../src/arch/aarch64/iommu/dart/unit.rs#L73 "flush"). A stream is either
+translated or off; none is ever in bypass. [`detach`](../../src/arch/aarch64/iommu/dart/unit.rs#L104 "detach") writes its TCR and TTBR
+to 0 and flushes it. A flush waits on the busy bit for at most 100,000
+reads ([`FLUSH_READS`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L34 "FLUSH_READS")), then reports [`FlushStuck`](../../src/arch/aarch64/iommu/dart/unit_types.rs#L46 "FlushStuck"). Linux
 allows 100 µs, polling each microsecond, and a register read is shorter.
 
-`retire(stale)` is the only way an unmapped page comes back. It flushes
+[`retire(stale)`](../../src/arch/aarch64/iommu/dart/unit.rs#L117 "retire") is the only way an unmapped page comes back. It flushes
 every stream the unit attached to the space of the token, then returns the
 physical address. A flush that sticks returns the token instead, and the
 page stays out of use. A stream detached since was flushed by its detach.
@@ -40,27 +41,30 @@ page stays out of use. A stream detached since was flushed by its detach.
 ## From the ADT
 
 The first stage reads each `dart,t8110` node under `/arm-io`
-(`nonos-apple-stage1/src/adt_dart.rs`) and writes the DARTs it keeps into
-the kernel tree. Every DART on the M5 has three to eight register
-windows, named by its `instance` property: 16 bytes a window, a fourcc
+([`adt_dart.rs:64`](../../nonos-apple-stage1/src/adt_dart.rs#L64 "is_compatible")) and writes the DARTs it keeps into
+the kernel tree ([`kernel_tree_dart.rs:34`](../../nonos-apple-stage1/src/kernel_tree_dart.rs#L34 "write")). Each of the 29 DARTs in the M5 dump
+has three or more register windows (for one,
+[`apple-m5-j813-adt.tsv:158`](../hardware/apple-m5-j813-adt.tsv#L158 "dart")), named by its `instance` property
+([`dart_windows`](../../nonos-apple-stage1/src/adt_dart.rs#L114 "dart_windows")): 16 bytes a window, a fourcc
 stored byte-reversed, an index and an 8-byte name. Beside the DART window
 are power-state windows (`PSWR`) and on some a DMA address filter
 (`DAPF`) or an `SMMU` window. The stage uses the DART windows: a node
 with several (`dart-usb0` and `-usb1`, `dart-ave`, `dart-isp`,
-`dart-ane`) has each described as a DART of its own, 36 instances on the
-M5, but none of its mappers is taken until a device class says which
-instance a stream is on. A node of several windows and no `instance` is
+`dart-ane`) has each described as a DART of its own, but none of its
+mappers is taken until a device class says which instance a stream is on
+([`adt_dart.rs:105`](../../nonos-apple-stage1/src/adt_dart.rs#L105 "mapper")). A node of several windows and no `instance` is
 left out. A window whose end runs past the address space refuses every
-DART, as the kernel finder refuses it. An `instance` not 16 bytes a window, or naming no DART window,
-refuses every DART.
+DART ([`adt_dart.rs:93`](../../nonos-apple-stage1/src/adt_dart.rs#L93 "checked_add")), as the kernel finder refuses it. An `instance` not 16 bytes a window, or naming no DART window,
+refuses every DART ([`adt_dart.rs:118`](../../nonos-apple-stage1/src/adt_dart.rs#L118 "inst")).
 
 ### DARTs of several DART windows (row A-9a)
 
-USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows:
-`DART` 0 (named `LLT`) at +0x0 and `DART` 1 (named `BLK`) at +0x80000,
-each 0xc000 long, then two `PSWR`. Its one mapper, `mapper-usb0`, is
-stream 1, and the `sid` of the node is `<1, 14>`. The two sources agree on the
-second window and differ on the first:
+USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows
+([`apple-m5-j813-adt.tsv:158`](../hardware/apple-m5-j813-adt.tsv#L158 "dart")): two at +0x0 and +0x80000, each
+0xc000 long, then two 0x4000 long. The stage reads them as `DART` 0
+(`LLT`), `DART` 1 (`BLK`) and two `PSWR`
+([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_instance_tests.rs#L40 "several_dart_windows_are_each_described_and_no_mapper_taken")). The two sources agree on the second window
+and differ on the first:
 
 - m1n1 (its `usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
   with the stream of the mapper;
@@ -70,33 +74,36 @@ second window and differ on the first:
 
 The stage describes each DART window of such a node as its own DART in
 the kernel tree, with its own phandle. The kernel `iommus` reader
-takes one unit and refuses a list of several, so a device behind such a
-DART gets no DMA (below).
+takes one unit and refuses a list of several
+([`read.rs:56`](../../src/arch/fdt/find/iommus/read.rs#L56 "Unreadable")), so a device behind such a DART gets no DMA (below).
 
 ## Domains
 
-`DartSet` (`set.rs`, `set_domains.rs`, `set_map.rs`) is what the kernel
+[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L83 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L61 "attach"), [`set_map.rs`](../../src/arch/aarch64/iommu/dart/set_map.rs#L58 "map")) is what the kernel
 IOMMU contract drives. A DART is probed at boot without a write, and a
-firmware-locked one is refused. It is reset, every stream off, only when its
+firmware-locked one is refused ([`Unit::probe`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L35 "probe")). It is reset, every stream off, only when its
 first device attaches, so a DART firmware still uses keeps its streams
-until then.
+until then ([`set.rs:24`](../../src/arch/aarch64/iommu/dart/set.rs#L24 "DART")).
 
 A domain takes the walk of the first DART a device of it attaches to and
 serves that DART alone; a device behind another DART is refused, and a
 stream another domain holds is refused. A map before that first attach has
-no tables to go in and is refused. Maps are whole 16 KiB pages, device
+no tables to go in and is refused ([`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_domain_serves_one_dart")). Maps are whole 16 KiB pages, device
 address, physical address and length alike: a smaller grant would hand the
 device the rest of the page around it. A map is all or none, and one whose
-rollback cannot be flushed is `Stranded`. An unmap returns only once every
-stream on the space is flushed. Freeing a domain turns its streams off
+rollback cannot be flushed is [`Stranded`](../../src/arch/aarch64/iommu/dart/set_map.rs#L57 "Stranded"). An unmap returns only once every
+stream on the space is flushed ([`dart_set_tests.rs:86`](../../userland/apple_proofs/src/dart_set_tests.rs#L86 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
 before its tables go; a stream that does not go off keeps both. A stream
-whose attach flush stuck is that of the domain, so it goes off with the domain.
+whose attach flush stuck is that of the domain, so it goes off with the domain
+([`dart_set_tests.rs:103`](../../userland/apple_proofs/src/dart_set_tests.rs#L103 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:122`](../../userland/apple_proofs/src/dart_set_tests.rs#L122 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
 
-The set stands behind `memory::iommu` (`backend/`). On aarch64 the backend
-is the SMMUv3 when the tree SMMU comes into service, else the DARTs when
-any does; the choice is made once, at bring-up, before any domain exists.
-Tables are 16 KiB runs taken from the frame allocator, aligned, zeroed and
-scrubbed when they go back. The broker names a DART device by the DART
-phandle and its stream (`DeviceAddress::Dart`), since each DART numbers its
-streams from zero, and refuses a device whose DART is not in service. The
-capabilities say 16 KiB pages and the reach of the narrowest DART.
+The set stands behind `memory::iommu` ([`backend/state.rs:45`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L45 "bring_up")). On aarch64 the
+backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs
+when any does ([`report_dma_posture.rs:33`](../../src/arch/report_dma_posture.rs#L33 "bring_up")); the choice is made once, at
+bring-up, before any domain exists. Tables are 16 KiB runs taken from the
+frame allocator, aligned, zeroed and scrubbed when they go back
+([`frames.rs:17`](../../src/arch/aarch64/iommu/dart/backend/frames.rs#L17 "DART")). The broker names a DART device by the DART phandle
+and its stream ([`DeviceAddress::Dart`](../../src/memory/iommu/device.rs#L31 "Dart")), since each DART numbers its
+streams from zero, and refuses a device whose DART is not in service
+([`iommu_unit.rs:22`](../../src/arch/iommu_unit.rs#L22 "iommu_unit_in_service")). The capabilities say 16 KiB pages and the reach
+of the narrowest DART ([`capabilities`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L35 "capabilities")).

@@ -24,12 +24,13 @@ the rest may be skipped. Then shut down and start the default macOS again
 expands `$A1` before `sudo` runs. In a new terminal, set `A1` again first.
 
 It checks `boot.bin` against that SHA-256 and both signatures before it
-writes anything (`tools/nonos-install-mac/src/verify.rs`). It finds the NONOS volume group,
+writes anything ([`verify.rs:80`](../../tools/nonos-install-mac/src/verify.rs#L80 "check"), [`flow_stage.rs:35`](../../tools/nonos-install-mac/src/flow_stage.rs#L35 "check")). It finds the NONOS volume group,
 refusing the macOS, and records it. If FileVault is on for NONOS, it asks for
-the password of the NONOS account to unlock the data volume. It writes
+the password of the NONOS account to unlock the data volume
+([`flow_stage.rs:71`](../../tools/nonos-install-mac/src/flow_stage.rs#L71 "unlockVolume")). It writes
 `boot.bin`, `recovery.sh` and a copy of the record to `NONOS -
-Data/nonos-install/`, onto that volume only (`write_on` in `tools/nonos-install-mac/src/files.rs`
-checks the device of the folder). It prints the recoveryOS command and the
+Data/nonos-install/`, onto that volume only ([`write_on`](../../tools/nonos-install-mac/src/files.rs#L45 "write_on") checks the device
+of the folder). It prints the recoveryOS command and the
 SHA-256 of `recovery.sh`: write that SHA-256 down.
 
 ## 6. The recoveryOS step
@@ -52,7 +53,7 @@ version of `Macintosh HD`, this is the wrong recoveryOS: stop. If `ls
     diskutil apfs unlockVolume <the NONOS group UUID that stage printed>
 
 Then check the script. The 26.x recoveryOS on the M5 has neither `shasum`
-nor `openssl`; it has `sha256sum`:
+nor `openssl`; it has `sha256sum` ([`recovery.rs:115`](../../tools/nonos-install-mac/src/recovery.rs#L115 "sha256sum")):
 
     sha256sum "/Volumes/NONOS - Data/nonos-install/recovery.sh"
 
@@ -62,17 +63,17 @@ It must print the SHA-256 from step 5; if it does not, stop here. Then run:
 
 The script checks that this is NONOS paired one true recoveryOS, that
 each volume it names is in the group of NONOS, and that `boot.bin` is still the
-verified one (`tools/nonos-install-mac/src/recovery.rs`). `bputil` then warns that it is lowering
+verified one ([`recovery.rs:89`](../../tools/nonos-install-mac/src/recovery.rs#L89 "Paired"), [`recovery.rs:127`](../../tools/nonos-install-mac/src/recovery.rs#L127 "digest")). `bputil` then warns that it is lowering
 the security of this one installation and asks for an administrator
 user name and password; `kmutil configure-boot` asks for a password again.
-It ends with "done". Its log is kept beside
-`boot.bin` as `recovery.log` however it ends.
+It ends with "done" ([`recovery.rs:138`](../../tools/nonos-install-mac/src/recovery.rs#L138 "done")). Its log is kept beside
+`boot.bin` as `recovery.log` however it ends ([`recovery.rs:82`](../../tools/nonos-install-mac/src/recovery.rs#L82 "LOG")).
 
 On an M4-class or later Mac, where iBoot refuses a raw boot object with
 "the version of macOS on the selected disk needs to be reinstalled",
 `stage` also writes `stage1.macho`, the verified `boot.bin` wrapped as the
-Mach-O those SoCs enter (`tools/nonos-install-mac/src/macho.rs`), and the
-script registers it with `kmutil configure-boot --compress`, which takes
+Mach-O those SoCs enter ([`macho.rs:4`](../../tools/nonos-install-mac/src/macho.rs#L4 "selected")), and the script registers it
+with `kmutil configure-boot --compress` ([`recovery.rs:145`](../../tools/nonos-install-mac/src/recovery.rs#L145 "macho")), which takes
 minutes. On the M5 the stage ran this way on 10 Dec 2026.
 
 ## 7. The run

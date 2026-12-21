@@ -14,7 +14,7 @@ installation data volume after checking it, and writes the script that
 registers the stage as the boot object of that installation from recoveryOS.
 It also removes all of it again. The macOS own installation stays the
 default and is never named by a command the installer runs
-(`tools/nonos-install-mac/src/guard.rs`).
+([`nonos_group`](../../../tools/nonos-install-mac/src/guard.rs#L101 "nonos_group"), [`plan_remove`](../../../tools/nonos-install-mac/src/guard.rs#L130 "plan_remove")).
 
 The Apple boot policy is per installation: lowering it, and registering a
 custom boot object, are done in the recoveryOS of that installation, entered
@@ -38,23 +38,23 @@ flowchart LR
 
 | Command | What it does |
 |---|---|
-| `prepare` | Adds the `NONOS` APFS volume to the macOS container and records it |
-| `verify` | Checks a release `boot.bin` against its SHA-256 and both signatures; writes nothing |
-| `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` |
-| `uninstall` | Removes exactly what the record names |
+| `prepare` | Adds the `NONOS` APFS volume to the macOS container and records it ([`flow_prepare.rs:14`](../../../tools/nonos-install-mac/src/flow_prepare.rs#L14 "prepare")) |
+| `verify` | Checks a release `boot.bin` against its SHA-256 and both signatures; writes nothing ([`verify.rs:80`](../../../tools/nonos-install-mac/src/verify.rs#L80 "check")) |
+| `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` ([`flow_stage.rs:105`](../../../tools/nonos-install-mac/src/flow_stage.rs#L105 "install")) |
+| `uninstall` | Removes exactly what the record names ([`flow_uninstall.rs:15`](../../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall")) |
 | `partition` | Adds raw GPT partitions beside the macOS container; only in a build with the `partition` feature, which needs a sign-off flag to build (see [design.md](design.md)) |
 
 ## Builds
 
 - **Release**: checks `boot.bin` against the release keys compiled in
-  (`build.rs`); a build without them stops.
+  ([`build.rs:44`](../../../tools/nonos-install-mac/build.rs#L44 "ed")); a build without them stops.
 - **Development** (`--features dev-trust`): also accepts `--dev-trust
   <dir>`, scratch keys from a directory, and prints a red banner on every
-  run (`tools/nonos-install-mac/src/dev_trust.rs`).
+  run ([`BANNER`](../../../tools/nonos-install-mac/src/dev_trust.rs#L11 "BANNER")).
 - **Partition** (`--features partition`): adds `partition` and the
   partition half of `uninstall`. A build of it, debug or release, stops at
   compile time unless `RUSTFLAGS="--cfg release_partition_reviewed"` is
-  given (`tools/nonos-install-mac/src/main.rs`). A build without the feature carries no code that
+  given ([`main.rs:56`](../../../tools/nonos-install-mac/src/main.rs#L56 "release_partition_reviewed")). A build without the feature carries no code that
   resizes a container or erases a partition.
 
 ## Where it sits

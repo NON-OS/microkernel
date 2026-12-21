@@ -13,16 +13,18 @@ under `tools/nonos-install-mac/src/`.
     sudo nonos-install-mac uninstall [--adopt-user-record]
     sudo nonos-install-mac partition
 
+The usage is [`main.rs:5-9`](../../../tools/nonos-install-mac/src/main.rs#L5-L9 "prepare").
+
 `partition` exists only in the partition build. `--dev-trust <dir>`
 exists only in the development build. `--from` names a directory, or an
 `https://` URL fetched with `curl --proto =https`; any other scheme is
-refused (`cli.rs`).
+refused ([`cli.rs:17-25`](../../../tools/nonos-install-mac/src/cli.rs#L17-L25 "https")).
 
 | Exit status | Meaning |
 |---|---|
 | 0 | Done |
-| 1 | Stopped: the last lines of the log say `stopped: <reason>`, and nothing after that step was done |
-| 2 | Not started: usage, the log or the folder of the record could not be opened, or the trust given could not be read |
+| 1 | Stopped: the last lines of the log say `stopped: <reason>`, and nothing after that step was done ([`main.rs:161`](../../../tools/nonos-install-mac/src/main.rs#L161 "stopped")) |
+| 2 | Not started: usage, the log or the folder of the record could not be opened, or the trust given could not be read ([`main.rs:108`](../../../tools/nonos-install-mac/src/main.rs#L108 "exit")) |
 
 ## What it runs
 
@@ -31,12 +33,12 @@ refused (`cli.rs`).
 | `diskutil` | `info -plist`, `list -plist`, `apfs list -plist`, `apfs listVolumeGroups -plist` | every command |
 | `diskutil` | `apfs addVolume <container> APFS NONOS` | prepare |
 | `diskutil` | `apfs unlockVolume <device>` (asks the person) | stage, for a FileVault data volume |
-| `diskutil` | `apfs deleteVolumeGroup <group>`, `apfs deleteVolume <uuid>` | uninstall |
+| `diskutil` | `apfs deleteVolumeGroup <group>`, `apfs deleteVolume <uuid>` ([`flow_uninstall.rs:38`](../../../tools/nonos-install-mac/src/flow_uninstall.rs#L38 "deleteVolumeGroup")) | uninstall |
 | `diskutil` | `apfs resizeContainer <store> <n>B`, `addPartition <after> %<type>% %noformat% <n>B`, `eraseVolume free free`; every size in bytes with its `B`, or `0` to grow back | partition, and uninstall in the partition build |
 | `tmutil` | `latestbackup` | prepare, partition |
 | `curl` | `--fail --silent --show-error --location --proto =https <url>` | stage, verify given a URL |
 
-Every run is written to the log before its output is read (`mac.rs`).
+Every run is written to the log before its output is read ([`mac.rs:58`](../../../tools/nonos-install-mac/src/mac.rs#L58 "log")).
 `recovery.sh` runs `bputil -d -v`, `bputil -nc -v`, `kmutil configure-boot
 -c <boot.bin> --raw --entry-point 2048 --lowest-virtual-address 0 -v
 <volume>`, `diskutil info`, `diskutil mount` and `diskutil apfs
@@ -54,13 +56,13 @@ unlockVolume` in recoveryOS.
 | `NONOS - Data/nonos-install/install-record.txt` | 0644 | A copy of the record beside the stage |
 | `NONOS - Data/nonos-install/recovery.log` | written by `recovery.sh` | the log of the recoveryOS step |
 
-`~` is `/Users/$SUDO_USER` under sudo (`main.rs`). Folders the installer
+`~` is `/Users/$SUDO_USER` under sudo ([`main.rs:91`](../../../tools/nonos-install-mac/src/main.rs#L91 "SUDO_USER")). Folders the installer
 makes in it are mode 0700 and those of the person.
 
 ## The install record
 
 One line per entry, `key value`; any other line makes the record
-unreadable (`record.rs`):
+unreadable ([`record.rs:33`](../../../tools/nonos-install-mac/src/record.rs#L33 "parse")):
 
 | Key | Value | Written by |
 |---|---|---|
@@ -72,7 +74,7 @@ unreadable (`record.rs`):
 
 ## boot.bin.sig
 
-The hybrid signature bundle the kernel uses (`verify.rs`; made by
+The hybrid signature bundle the kernel uses ([`verify.rs:19`](../../../tools/nonos-install-mac/src/verify.rs#L19 "BUNDLE_MAGIC"); made by
 `sign-kernel --boot-object`):
 
 | Bytes | Field |
@@ -80,17 +82,17 @@ The hybrid signature bundle the kernel uses (`verify.rs`; made by
 | 0..8 | `NKRSIG2\0` |
 | 8..40 | Ed25519 key id (BLAKE3 derive-key `NONOS:KEYID:ED25519:v1`) |
 | 40..104 | Ed25519 signature |
-| 104..136 | ML-DSA-65 key id (`NONOS:KEYID:MLDSA65:v1`) |
+| 104..136 | ML-DSA-65 key id (`NONOS:KEYID:MLDSA65:v1`, [`verify.rs:40`](../../../tools/nonos-install-mac/src/verify.rs#L40 "MLDSA65")) |
 | 136.. | ML-DSA-65 signature |
 
 Both sign `NONOS:APPLE:BOOT-OBJECT:v1\0`, then `boot.bin` length as a
-little-endian u64, then its SHA-256 (`boot_object.rs`). A kernel
+little-endian u64, then its SHA-256 ([`boot_object.rs:13`](../../../tools/nonos-install-mac/src/boot_object.rs#L13 "message")). A kernel
 signature message is a different message, so it never admits a boot
-object (`verify_tests.rs`).
+object ([`verify_tests.rs:114`](../../../tools/nonos-install-mac/src/tests/verify_tests.rs#L114 "a_kernel_signature_message_is_not_a_boot_object_message")).
 
 ## GPT partition types
 
 | Type GUID | Partition |
 |---|---|
-| `E50AD0D6-B66B-4852-8A35-3EA49017E627` | NONOS boot area |
-| `183E2CB4-0EF3-4FDC-81E1-328AE5BFE722` | NONOS data area |
+| `E50AD0D6-B66B-4852-8A35-3EA49017E627` | NONOS boot area ([`BOOT_TYPE`](../../../tools/nonos-install-mac/src/disks.rs#L17 "BOOT_TYPE")) |
+| `183E2CB4-0EF3-4FDC-81E1-328AE5BFE722` | NONOS data area ([`DATA_TYPE`](../../../tools/nonos-install-mac/src/disks.rs#L18 "DATA_TYPE")) |

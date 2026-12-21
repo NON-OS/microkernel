@@ -15,16 +15,16 @@ translates them through arm-io `ranges`, which the dump does not include.
 
 | | |
 |---|---|
-| Model | MacBook Air, Mac17,3, board J813, board-id 0x24 |
-| SoC | t8142 (M5), arm-io compatible `arm-io,t8142` |
+| Model | MacBook Air, Mac17,3, board J813, board-id 0x24 ([`adt.tsv:2`](../hardware/apple-m5-j813-adt.tsv#L2 "J813AP")) |
+| SoC | t8142 (M5), arm-io compatible `arm-io,t8142` ([`adt.tsv:18`](../hardware/apple-m5-j813-adt.tsv#L18 "arm")) |
 | Firmware | system firmware and OS loader 18000.161.9; macOS 26.6 (25G72) |
-| Memory | 24 GB (hw.memsize 25769803776), 16 KiB pages, 128-byte cache lines |
-| Timer | 24 MHz timebase |
-| CPUs | cpu0-5 `apple,sawtooth` efficiency cores, MPIDR aff1 0, 6 MiB L2; cpu6-9 `apple,everest` performance cores, MPIDR 0x100-0x103, 16 MiB L2 |
-| ISA | SME, SME2, SME2p1 (SVL 512 bits), BF16, I8MM, PAuth2 with FPAC, BTI, MTE2 and MTE4, LSE2, ECV, WFxT; no SSBS, no SPECRES |
+| Memory | 24 GB (hw.memsize 25769803776), 16 KiB pages, 128-byte cache lines ([`sysctl.txt:3`](../hardware/apple-m5-j813-sysctl.txt#L3 "memsize"), [`:121`](../hardware/apple-m5-j813-sysctl.txt#L121 "pagesize"), [`:123`](../hardware/apple-m5-j813-sysctl.txt#L123 "cachelinesize")) |
+| Timer | 24 MHz timebase ([`sysctl.txt:127`](../hardware/apple-m5-j813-sysctl.txt#L127 "tbfrequency")) |
+| CPUs | cpu0-5 `apple,sawtooth` efficiency cores, MPIDR aff1 0, 6 MiB L2; cpu6-9 `apple,everest` performance cores, MPIDR 0x100-0x103, 16 MiB L2 ([`adt.tsv:4`](../hardware/apple-m5-j813-adt.tsv#L4 "sawtooth"), [`:13`](../hardware/apple-m5-j813-adt.tsv#L13 "everest"), [`sysctl.txt:11`](../hardware/apple-m5-j813-sysctl.txt#L11 "l2cachesize")) |
+| ISA | SME, SME2, SME2p1 (SVL 512 bits), BF16, I8MM, PAuth2 with FPAC, BTI, MTE2 and MTE4, LSE2, ECV, WFxT; no SSBS, no SPECRES ([`sysctl.txt:46-93`](../hardware/apple-m5-j813-sysctl.txt#L46-L93 "FEAT_PAuth2")) |
 | Storage | APPLE SSD AP1024Z, 1 TB |
-| Panel | 2560x1664, Parade DP855 timing controller on `spi4@95110000` |
-| Wireless | Apple N1 (`centauri`), PCIe 106b:1901/1902/1903 behind `apcie@B0000000` |
+| Panel | 2560x1664, Parade DP855 timing controller on `spi4@95110000` ([`adt.tsv:22`](../hardware/apple-m5-j813-adt.tsv#L22 "DP855")) |
+| Wireless | Apple N1 (`centauri`), PCIe 106b:1901/1902/1903 behind `apcie@B0000000` ([`adt.tsv:45`](../hardware/apple-m5-j813-adt.tsv#L45 "centauri")) |
 
 ## Rows
 

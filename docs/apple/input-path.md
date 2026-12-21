@@ -5,39 +5,40 @@ through the transport, to the HID capsule.
 
 ## From the ADT to the kernel
 
-The first stage reads MTP and its DockChannel (`adt_mtp.rs`) and writes
-them into the kernel tree (`kernel_tree_mtp.rs`):
+The first stage reads MTP and its DockChannel ([`adt_mtp.rs:72`](../../nonos-apple-stage1/src/adt_mtp.rs#L72 "find")) and writes
+them into the kernel tree ([`kernel_tree_mtp.rs:32`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L32 "write")):
 
 | Node written | From | Holds |
 |---|---|---|
-| `mailbox@…`, `apple,asc-mailbox-v4` | the first window of `mtp` | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it |
-| `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` |
+| `mailbox@…`, `apple,asc-mailbox-v4` | the first window of `mtp` | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it ([`MAILBOX_AT`](../../nonos-apple-stage1/src/adt_mtp.rs#L34 "MAILBOX_AT")) |
+| `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` ([`adt_mtp.rs:38`](../../nonos-apple-stage1/src/adt_mtp.rs#L38 "CONFIG")) |
 
-`dockchannel-mtp` has six windows on the M5. They lie at the offsets
+`dockchannel-mtp` has six windows on the M5
+([`adt.tsv:138`](../hardware/apple-m5-j813-adt.tsv#L138 "dockchannel")). They lie at the offsets
 Asahi the Linux t8112 tree (at 201be96) gives the same block: 0 (not named
 there), 0x14000 the interrupt registers, 0x30000 config, 0x34000 data,
-0x28000 and 0x2c000 the side of the coprocessor. A node whose windows lie
-elsewhere is refused, not guessed at. Both nodes carry the `iommus` of MTP
-mapper (`mapper-mtp`, stream 0 on the M5, where the M2 tree of Asahi uses 1),
-and neither is written unless the DART of that mapper is one the stage kept, or
-when MTP and the transport name different mappers.
+0x28000 and 0x2c000 the side of the coprocessor ([`WINDOWS`](../../nonos-apple-stage1/src/adt_mtp.rs#L37 "WINDOWS")). A node whose
+windows lie elsewhere is refused, not guessed at. Both nodes carry the
+`iommus` of the mapper of MTP, and neither is written unless the DART of
+that mapper is one the stage kept ([`kernel_tree_mtp.rs:37`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L37 "iommus")), or when MTP and
+the transport name different mappers ([`adt_mtp.rs:60`](../../nonos-apple-stage1/src/adt_mtp.rs#L60 "iommu")).
 
-The kernel reads them back with `arch::fdt::find::mtp`: one node of each,
+The kernel reads them back with [`arch::fdt::find::mtp`](../../src/arch/fdt/find/mtp.rs#L76 "find"): one node of each,
 windows large enough for the registers the drivers reach, a FIFO of 1 to
-0x10000 bytes, and one `iommus` entry, the same DART and stream on both;
-anything else is refused.
+0x10000 bytes ([`mtp.rs:86`](../../src/arch/fdt/find/mtp.rs#L86 "FIFO_MAX")), and one `iommus` entry, the same DART and stream
+on both; anything else is refused.
 
 ## Running the transport
 
-`Pump::step` (`dchid_pump.rs`) runs one round. It sends what the start has
+[`Pump::step`](../../src/arch/aarch64/apple/dchid_pump.rs#L75 "step") runs one round. It sends what the start has
 queued, a packet at a time, resumed where the FIFO filled. It takes in
 what the FIFO holds, a header and then the rest that header says, into a
 buffer of the largest packet a header can describe (8 + 0xfffc + 4
-bytes). A whole packet is decoded: a reply closes the command it answers,
+bytes, [`PACKET_MAX`](../../src/arch/aarch64/apple/dchid_pump.rs#L37 "PACKET_MAX")). A whole packet is decoded: a reply closes the command it answers,
 an event goes to the start, a device report to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
-reading goes on from the next byte. A command unanswered for a second,
-The Linux `COMMAND_TIMEOUT_MS`, fails.
+reading goes on from the next byte ([`dchid_pump.rs:103`](../../src/arch/aarch64/apple/dchid_pump.rs#L103 "refused")). A command unanswered
+for a second, the Linux `COMMAND_TIMEOUT_MS`, fails ([`COMMAND_NS`](../../src/arch/aarch64/apple/dchid_pump.rs#L38 "COMMAND_NS")).
 
 ## To the HID capsule
 
@@ -48,22 +49,24 @@ reports to the HID capsule, which decodes them with the same keyboard and
 touchpad decoders it uses for USB and posts key and pointer events to the
 the input ring of kernel as it does today.
 
-The hand-over is `hid_relay.rs`: one producer, one reader, 128 KiB. A
-record is the kind (1 descriptor, 2 report), the interface, the length
-le16, a sequence le32, then the bytes. A record that does not fit what is
+The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L42 "Relay"): one producer, one reader, 128 KiB
+([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L37 "CAPACITY")). A record is the kind (1 descriptor, 2 report), the
+interface, the length le16, a sequence le32, then the bytes
+([`hid_relay.rs:24`](../../src/arch/aarch64/apple/hid_relay.rs#L24 "record")). A record that does not fit what is
 free is refused whole and counted, never cut short and never written over
 one unread; the sequence counts every record offered, so the reader sees
-the gap.
+the gap ([`push`](../../src/arch/aarch64/apple/hid_relay.rs#L57 "push")).
 
-`mtp::Running` (`mtp/run.rs`) holds MTP once it is up. Each poll serves
+[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L45 "Running") holds MTP once it is up. Each poll serves
 its RTKit session and runs the HID transport; every interface
-descriptor and report goes into `mtp::RELAY`, which is made when MTP
-comes up and closed when it goes down. Messages MTP sends on its own
-RTKit endpoints carry nothing the kernel uses and are dropped. Taking MTP
-down closes the relay, unmaps its runs, frees them, then drops its
-domain.
+descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L34 "RELAY"), which is made when MTP
+comes up and closed when it goes down ([`run.rs:53`](../../src/arch/aarch64/apple/mtp/run.rs#L53 "RELAY"), [`run.rs:82`](../../src/arch/aarch64/apple/mtp/run.rs#L82 "RELAY")). Messages MTP sends on its own
+RTKit endpoints carry nothing the kernel uses and are dropped
+([`run.rs:61`](../../src/arch/aarch64/apple/mtp/run.rs#L61 "App")). Taking MTP down closes the relay, unmaps its runs, frees
+them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L81 "stop")).
 
-The decoders are split from the USB transport (`userland/hid_decode`).
+The decoders are split from the USB transport
+([`userland/hid_decode`](../../userland/capsule_driver_usb_hid/Cargo.toml#L24 "nonos_hid_decode")).
 Not yet built: the capability and call that give the HID capsule the
 reading end and its manifest entry, the capsule MTP front end, and a
 decoder for the Apple multitouch reports of the trackpad, which are not a
