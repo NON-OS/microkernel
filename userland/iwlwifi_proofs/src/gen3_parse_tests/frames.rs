@@ -34,6 +34,9 @@ fn received_management_frames_are_cleaned_and_checked() {
     let f = parse_frame(&mpdu(&b, 0, 0, 3)).expect("good beacon");
     assert_eq!(f.frame, b);
     assert_eq!((f.channel, f.signal), (11, -50), "the stronger chain");
+    let mut one = mpdu(&b, 0, 0, 3);
+    one[40] = 0;
+    assert_eq!(parse_frame(&one).unwrap().signal, -60, "a silent chain is not counted");
     assert!(parse_frame(&mpdu(&b, 0, 0, 2)).is_none(), "bad CRC");
     assert!(parse_frame(&mpdu(&b, 0, 0, 1)).is_none(), "FIFO overrun");
     // Pad after the header, and four bytes of MIC/CRC at the end.
