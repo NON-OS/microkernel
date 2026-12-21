@@ -59,4 +59,5 @@ mod tx_reset_tests;
 mod tx_ring_tests;
 mod tx_room_tests;
 mod tx_stall_tests;
+mod tx_stray_tests;
 mod wire_tests;
