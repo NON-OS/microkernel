@@ -182,6 +182,10 @@
       "target": "anon_tls12"
     },
     {
+      "crate": "userland/net_anon_proofs",
+      "target": "anon_socks"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "boot_record"
     },

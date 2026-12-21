@@ -49,9 +49,14 @@ pub mod window_rule;
 #[path = "../../capsule_net_anon/src/manager/spread_rule.rs"]
 pub mod spread_rule;
 
-// The SOCKS greeting, and the install mark it may carry.
+// The SOCKS greeting and the install mark it may carry, the username and
+// password, and the CONNECT request and its reply codes.
 #[path = "../../capsule_net_anon/src/server/socks/auth_wire.rs"]
 pub mod auth_wire;
+#[path = "../../capsule_net_anon/src/server/socks/rep.rs"]
+pub mod rep;
+#[path = "../../capsule_net_anon/src/server/socks/request.rs"]
+pub mod request;
 #[path = "../../capsule_net_anon/src/server/socks/wire.rs"]
 pub mod wire;
 
