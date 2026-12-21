@@ -40,7 +40,7 @@ fn a_label_of_64_octets_or_an_empty_label_is_refused() {
     let label = "a".repeat(63);
     assert!(query(&format!("{label}.com")).is_some(), "63 is the most");
     assert!(query(&format!("a{label}.com")).is_none(), "64");
-    for name in ["a..com", ".com"] {
+    for name in ["a..com", ".com", "a.com.."] {
         assert!(query(name).is_none(), "{name}");
     }
 }
