@@ -1,0 +1,11 @@
+[
+ {
+  "name": "iwlwifi-master-on-without-decoding-first",
+  "file": "userland/capsule_driver_iwlwifi/src/firmware/gen3/outcome/master.rs",
+  "old": "    if !command(false) {\n        return Err(Failure::Master(MasterError::Refused));\n    }\n",
+  "new": "",
+  "test": "gen3_master_tests::",
+  "args": [],
+  "crate": "userland/iwlwifi_proofs"
+ }
+]
