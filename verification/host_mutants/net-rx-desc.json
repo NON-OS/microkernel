@@ -1,0 +1,236 @@
+[
+ {
+  "name": "e1000-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_consume.rs",
+  "old": "            || errors != 0\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-rx-last-piece-taken",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_consume.rs",
+  "old": "            || tail\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-rx-piece-taken",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_consume.rs",
+  "old": "if status & RX_STATUS_EOP == 0\n            || tail",
+  "new": "if tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-rx-status-left-done",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_consume.rs",
+  "old": "write_volatile(addr_of_mut!((*desc).status), 0);",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000e-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_consume.rs",
+  "old": "&& !tail && errors == 0;",
+  "new": "&& !tail;",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-rx-last-piece-taken",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_consume.rs",
+  "old": "&& !tail && errors == 0;",
+  "new": "&& errors == 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-rx-piece-taken",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_consume.rs",
+  "old": "let whole = status & RX_STATUS_EOP != 0 && !tail",
+  "new": "let whole = !tail",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-rx-status-left-done",
+  "file": "userland/capsule_driver_e1000e/src/queue/rx_consume.rs",
+  "old": "write_volatile(addr_of_mut!((*desc).status), 0);",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000-rx-batch-past-its-frames",
+  "file": "userland/capsule_driver_e1000/src/queue/rx_batch.rs",
+  "old": "count as usize >= max_frames ||",
+  "new": "count as usize > max_frames ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "igb-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_igb/src/queue/rx_wb.rs",
+  "old": "if staterr & RXDEXT_ERR_FRAME_ERR_MASK != 0\n        || length == 0",
+  "new": "if length == 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-rx-piece-as-frame",
+  "file": "userland/capsule_driver_igb/src/queue/rx_wb.rs",
+  "old": "        return Rx::Piece;",
+  "new": "        return Rx::Frame(length);",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-rx-empty-frame-taken",
+  "file": "userland/capsule_driver_igb/src/queue/rx_wb.rs",
+  "old": "        || length == 0\n",
+  "new": "\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-rx-undone-read",
+  "file": "userland/capsule_driver_igb/src/queue/rx_wb.rs",
+  "old": "        return Rx::NotDone;",
+  "new": "        return Rx::Drop;",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igc-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_igc/src/queue/rx_wb.rs",
+  "old": "        || staterr & RXDEXT_STATERR_RXE != 0\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-rx-piece-as-frame",
+  "file": "userland/capsule_driver_igc/src/queue/rx_wb.rs",
+  "old": "if staterr & RXD_STAT_EOP == 0\n        || staterr",
+  "new": "if staterr",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-rx-empty-frame-taken",
+  "file": "userland/capsule_driver_igc/src/queue/rx_wb.rs",
+  "old": "        || length == 0\n",
+  "new": "\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-rx-undone-read",
+  "file": "userland/capsule_driver_igc/src/queue/rx_wb.rs",
+  "old": "        return Rx::NotDone;",
+  "new": "        return Rx::Drop;",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "ixgbe-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_wb.rs",
+  "old": "if staterr & RXDEXT_ERR_FRAME_ERR_MASK != 0\n        || length == 0",
+  "new": "if length == 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-rx-piece-as-frame",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_wb.rs",
+  "old": "        return Rx::Piece;",
+  "new": "        return Rx::Frame(length);",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-rx-empty-frame-taken",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_wb.rs",
+  "old": "        || length == 0\n",
+  "new": "\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-rx-undone-read",
+  "file": "userland/capsule_driver_ixgbe/src/queue/rx_wb.rs",
+  "old": "        return Rx::NotDone;",
+  "new": "        return Rx::Drop;",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "rtl8169-rx-piece-taken",
+  "file": "userland/capsule_driver_rtl8169/src/rx/recv_one.rs",
+  "old": "(d.opts1 & (DESC_FS | DESC_LS)) != (DESC_FS | DESC_LS)",
+  "new": "(d.opts1 & DESC_LS) != DESC_LS",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-rx-errored-frame-taken",
+  "file": "userland/capsule_driver_rtl8169/src/rx/recv_one.rs",
+  "old": "        || d.opts1 & DESC_RX_RES != 0\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-rx-crc-only-frame-taken",
+  "file": "userland/capsule_driver_rtl8169/src/rx/recv_one.rs",
+  "old": "        || len <= 4\n",
+  "new": "        || len < 4\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-rx-frame-past-ethernet",
+  "file": "userland/capsule_driver_rtl8169/src/rx/recv_one.rs",
+  "old": "|| len - 4 > MAX_ETHERNET_FRAME",
+  "new": "|| len - 4 > MAX_ETHERNET_FRAME + 4",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-rx-owned-slot-read",
+  "file": "userland/capsule_driver_rtl8169/src/rx/recv_one.rs",
+  "old": "    if (d.opts1 & DESC_OWN) != 0 {\n        return Ok(None);",
+  "new": "    if false {\n        return Ok(None);",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ }
+]
