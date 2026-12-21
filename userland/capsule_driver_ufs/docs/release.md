@@ -54,4 +54,6 @@ installer listing the unit, and a write read back; then one UFS machine.
 - Build: `cargo build --release --target ../x86_64-nonos-user.json
   -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem`
 - Proofs: `cd userland/ufs_proofs && cargo test`
-- Not verified under QEMU or on any hardware yet.
+- Booted in QEMU on 2026-10-26 (`ufs`, `ufs-lu`): the installer listed the UFS
+  disk ([screenshot](../../../docs/hardware/evidence/2026-10-26/reruns/ufs/06-disks.png)).
+  Not run on any physical UFS host.

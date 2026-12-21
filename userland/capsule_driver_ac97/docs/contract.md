@@ -9,7 +9,10 @@ and operating rules.
 
 - `MkDeviceList` finds the controller: 8086:2415 with I/O BARs 0 (mixer,
   at least 0x80 ports) and 1 (bus master, at least 0x38 ports).
-- `MkDeviceClaim`; `MkPciConfigWrite` sets Bus Master and Interrupt Disable.
+- `MkDeviceClaim`; one config update of the command register sets Bus Master
+  and Interrupt Disable and clears Memory Space
+  (`COMMAND_MASK`, [`userland/capsule_driver_ac97/src/setup/claim.rs:37`](../src/setup/claim.rs#L37 "COMMAND_MASK"),
+  [`userland/capsule_driver_ac97/src/setup/claim.rs:52`](../src/setup/claim.rs#L52 "mk_pci_config_update")).
 - `MkPioGrant` on BAR0 and BAR1: every register access is a kernel `in` or
   `out` through the grant.
 - `MkDmaMap` once, coherent and below 4 GiB: the descriptor list in the
