@@ -12769,6 +12769,7 @@
    "userland/capsule_net_nym/src/directory_sync/api/objects.rs",
    "userland/capsule_net_nym/src/directory_sync/described.rs",
    "userland/capsule_net_nym/src/directory_sync/exit_address.rs",
+   "userland/capsule_net_nym/src/directory_sync/http",
    "userland/capsule_net_nym/src/directory_sync/requesters.rs",
    "userland/capsule_net_nym/src/json/find_key.rs",
    "userland/capsule_net_nym/src/json/read_number.rs",

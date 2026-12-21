@@ -17,6 +17,7 @@
 //! `fetch`: a plain HTTP GET to a directory source over net.tcp, waiting for the
 //! connection to be established before the request is written.
 
+mod chunked;
 mod number;
 pub(super) mod parse;
 mod read;
