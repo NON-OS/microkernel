@@ -22,6 +22,7 @@ Sweeps run fewer rounds under Miri ([`rng.rs:28`](src/exchange_sweep/rng.rs#L28 
 | [`exchange_cut_tests.rs`](src/exchange_cut_tests.rs), [`exchange_halt_tests.rs`](src/exchange_halt_tests.rs) | a cut answer never takes the next message as its data; a halted pipe is cleared and an overlong answer refused ([`exchange_cut_tests.rs:28`](src/exchange_cut_tests.rs#L28 "a_cut_answer_never_takes_the_next_message_as_its_data")) |
 | [`exchange_sweep_tests.rs`](src/exchange_sweep_tests.rs) | every sound exchange ends in its own answer; after any lie the exchange ends as the lie leaves it ([`exchange_sweep_tests.rs:47`](src/exchange_sweep_tests.rs#L47 "after_any_lie_the_exchange_ends_as_the_lie_leaves_it")) |
 | [`slots_tests.rs`](src/slots_tests.rs), [`notice_sweep_tests.rs`](src/notice_sweep_tests.rs) | a slot change is kept until asked once; only slots the reader has are served; a slot changes only on a whole notice of its own ([`notice_sweep_tests.rs:27`](src/notice_sweep_tests.rs#L27 "every_slot_changes_only_as_a_whole_notice_of_its_own_says")) |
+| [`fuzz`](fuzz/README.md) | any reader descriptors and transfers: the lookup never panics or keeps a message size past 4 KiB; the data of a reply is the length it names; a notice marks no slot the reader lacks |
 
 ## Run it
 
