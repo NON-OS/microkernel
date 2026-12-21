@@ -30,6 +30,8 @@ python3 -m nonos_linux_pack image --package clang17 --with lld --with musl-dev \
 
 | Listing | Release | Image | Packages |
 |---|---|---|---|
+The sizes are the `image_size` of each entry under `nonos-data/market/images/` ([gcc](../../nonos-data/market/images/linux.nonos-image-gcc.json#L11 "image_size")).
+
 | `linux.nonos-image-gcc` | 13.2.1_git20240309-r1 | 38904643 bytes | 18 |
 | `linux.nonos-image-python3` | 3.12.13-r0 | 18175691 bytes | 29 |
 | `linux.nonos-image-nodejs` | 20.15.1-r0 | 18112733 bytes | 16 |
@@ -42,6 +44,6 @@ one carrying `go` first. The Rust and Clang images carry the LLVM library
 (`libLLVM-17.so`, 150047768 bytes, three pieces), and the Clang one also
 `libclang-cpp.so.17` (82443488 bytes, two pieces), in pieces (see "Files
 larger than a pack"), so they are version 2 and only a device that places
-pieces installs them; both are inside the 256 MiB a run maps executable. The Clang
+pieces installs them; both are inside the 256 MiB a run maps executable ([program_max.rs](../../userland/capsule_linux/src/linux/program_max.rs#L26 "PROGRAM_MAX")). The Clang
 box names `clang++`: `clang-17` is the same bytes, and the device binds the
 first path carrying them.

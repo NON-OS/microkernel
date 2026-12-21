@@ -7,13 +7,13 @@ of 2026-10-25, and what the catalogue ships.
 
 - geth: the go-ethereum README says the binaries ("all code inside of the
   `cmd` directory") are GPL-3.0, and only the library is LGPL-3.0. The
-  recipe says LGPL-3.0-or-later (read from the code:
-  userland/capsule_market/linux-catalogue.json:34), which is the Alpine
-  field, and catalogue.py:43 checks the recipe against that field. So the
-  licence of the listing names the licence of the library, not that of the binary.
+  recipe now says GPL-3.0-or-later and keeps the Alpine field,
+  LGPL-3.0-or-later, as its `index_licence` ([linux-catalogue.json](../../userland/capsule_market/linux-catalogue.json#L44 "index_licence")),
+  which catalogue.py checks against the index ([catalogue.py](../../tools/nonos_market_catalogue/catalogue.py#L43 "index_licence")). So the
+  licence of the listing names the licence of the binary.
 - eza: upstream main is now EUPL-1.2 (README, REUSE.toml). The pinned
   0.18.16 is MIT, as the recipe says. A version bump would need the
-  allowlist (tools/nonos_market_catalogue/licences.py) to accept EUPL-1.2.
+  allowlist ([licences.py](../../tools/nonos_market_catalogue/licences.py#L26 "ALLOWED")) to accept EUPL-1.2.
 
 ## Release decisions, 2026-10-25
 
@@ -42,10 +42,10 @@ How the catalogue carries out the first decision:
 
 ## What the catalogue ships, 2026-10-25 (catalogue/logos)
 
-The Verdict cell is what tools/nonos_market_catalogue/logos.py reads: a
+The Verdict cell is what tools/nonos_market_catalogue/logos.py reads ([verdicts](../../tools/nonos_market_catalogue/logos.py#L45 "verdicts")): a
 recipe may name a logo only when the verdict of its row starts with CLEAR, or
 starts with UNCLEAR and carries the first decision as logos.py spells it
-(`release decision 2026-10-25: "Use them anyway"`). Each vendored file is the upstream
+(`release decision 2026-10-25: "Use them anyway"`, [RULING](../../tools/nonos_market_catalogue/logos.py#L40 "RULING")). Each vendored file is the upstream
 file byte for byte, under userland/capsule_market/logos/, fetched from:
 
 | App | File | Fetched from | Shown as |
@@ -71,5 +71,5 @@ file byte for byte, under userland/capsule_market/logos/, fetched from:
 - No logo (eza, ncdu, tig, lazygit, minisign, geth) and age: the store
   draws a NONOS icon from the toolkit mask set, tinted, by kind.
 - The credit of git ("Git Logo by Jason Long, CC BY 3.0"), the ™ and the vim
-  licence text are recorded in userland/capsule_market/logos/README.md;
+  licence text are recorded in [userland/capsule_market/logos/README.md](../../userland/capsule_market/logos/README.md#L17 "Jason");
   logos-design.md section 3 says where the store shows them.

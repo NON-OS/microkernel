@@ -18,7 +18,8 @@ a particular operating system distribution, or the inclusion of bug-fix
 patches. 2. To identify the Git software as a distinct component of a
 software offering." Conditions that bind the project:
 - Credit "Git Logo by Jason Long, CC BY 3.0" somewhere the listing reaches,
-  such as the detail pane or an About/credits page.
+  such as the detail pane or an About/credits page. The credit is recorded in
+  [logos/README.md](../../userland/capsule_market/logos/README.md#L17 "Jason").
 - s2.1: "The first prominent mention of a Mark should be immediately
   followed by a symbol for ... an unregistered trademark (™)". This is
   waived only "where such marks are not required to protect the
@@ -31,7 +32,7 @@ software offering." Conditions that bind the project:
 - s2.5: no merchandise.
 The policy has no clause on app stores or on altering the logo files, but
 s2.2 permits the use and CC BY permits the change. The git package is the Alpine
-build in a box that refuses its remote helpers, unmodified as software, so
+build in a box that refuses its remote helpers ([linux-catalogue.json](../../userland/capsule_market/linux-catalogue.json#L29 "text")), unmodified as software, so
 it is "substantially unmodified".
 
 **helix (UNCLEAR).** MPL-2.0 s2.3 (the licence text): "This License does

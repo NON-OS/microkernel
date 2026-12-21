@@ -9,7 +9,7 @@ and what changed each time.
 `Q13CgsPJoBlpw31hVP96ZL64r/7u8=`, 158896374 bytes, 342937600 installed). What
 changed is the pack format: since the per-page digest change a NONOSPK2 pack carries a 16-byte
 digest for each 4 KiB page and starts each file of a page or more on a page,
-and `pack_size.py` counts that. libreoffice-common is cut into six members,
+and `pack_size.py` counts that ([pack_size.py](../../tools/nonos_market_catalogue/pack_size.py#L36 "PAGE")). libreoffice-common is cut into six members,
 each the most its 64 MiB pack holds, so the larger count moves the cuts
 after its second member. Cutting the package of today with `pack_size.py` as it
 was before that change gives exactly the six cuts of the old entry; with it
@@ -40,7 +40,7 @@ its closure holds none of the image files.
 
 | | before | after |
 |---|---|---|
-| measurement | `0030b1a5…1ed258` | `21c53553…b68538` |
+| measurement | `0030b1a5…1ed258` | `21c53553…b68538` ([entry](../../nonos-data/market/images/linux.nonos-image-libreoffice.json#L7 "measurement")) |
 | image | 225047900 bytes | 225048892 bytes |
 | members | 252 | 252 |
 | chunk list | 1760 bytes | 1760 bytes |

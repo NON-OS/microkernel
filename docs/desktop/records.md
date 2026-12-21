@@ -16,7 +16,7 @@ platform figures (boot, install, network, storage) are in
   carries it prints them.
 - A run under TCG, or one whose line does not come, is not a record.
 - The City figures run over the 16-agent recorded log, after `--warm`
-  seconds (120), so every look draws the same city.
+  seconds (120, [__main__.py](../../tools/nonos_city_gate/__main__.py#L57 "--warm")), so every look draws the same city.
 
 ## Records
 
@@ -35,8 +35,8 @@ platform figures (boot, install, network, storage) are in
 ## Where each figure comes from
 
 **Input to flip.** The latency gate turns on the frame trace of the
-compositor (Ctrl+Alt+Shift+F) and moves the pointer 240 times through QMP.
-For each frame that shows a move the compositor prints
+compositor (Ctrl+Alt+Shift+F) and moves the pointer 240 times through QMP ([MOVES](../../tools/nonos_city_gate/latency.py#L29 "MOVES")).
+For each frame that shows a move the compositor prints ([line.rs](../../userland/compositor/src/frame_pacer/trace/line.rs#L74 "posted_to_flip_ms"))
 
 ```
 [FTRACE] # input frame=7 posted_to_flip_ms=12 posted_to_flip_ns=11500000
@@ -62,10 +62,10 @@ paints,
 [CITY-FRAMES] last 60 paints: p50_ms=4 p99_ms=11 max_ms=13 at 1920x1080
 ```
 
-(`userland/capsule_city/src/city/frametime.rs`). The direction gate reaches
+([frametime.rs](../../userland/capsule_city/src/city/frametime.rs#L20 "CITY-FRAMES")). The direction gate reaches
 each look with D and keeps the spread of the last paints with each shot, so
 one run gives the ASCII, neon and model looks and the street frame. The
-slowest paint of each 60 also prints, split by part:
+slowest paint of each 60 also prints, split by part ([frame_slow.rs](../../userland/capsule_city/src/city/frame_slow.rs#L64 "CITY-SLOW")):
 
 ```
 [CITY-SLOW] slowest of the last 60: ms=19 look_ms=12 grade_ms=5 rest_ms=2 heap_mapped_kb=98304 at 3840x2160
@@ -74,22 +74,22 @@ slowest paint of each 60 also prints, split by part:
 so a p99 past its target names whether the look, the grade, or the rest of
 the paint (the HUD, the display, time descheduled) took it.
 
-**The City at 4K 60.** The frame rate gate takes two `[CITY-FT]` lines
-`--window` seconds (300) apart and gives paints per second by the clock of
+**The City at 4K 60.** The frame rate gate takes two `[CITY-FT]` lines ([frametime.rs](../../userland/capsule_city/src/city/frametime.rs#L78 "CITY-FT"))
+`--window` seconds (300, [__main__.py](../../tools/nonos_city_gate/__main__.py#L58 "--window")) apart and gives paints per second by the clock of
 the City and shown per second by the wall; the record is shown per second.
 The heap figure is the largest `heap_mapped_kb` any `[CITY-SLOW]` line of
-the run gives. The host test `heap_4k` (`userland/city_proofs`) holds the
+the run gives. The host test `heap_4k` ([city_proofs](../../userland/city_proofs/tests/frames/main.rs#L42 "heap_4k")) holds the
 same bound on every look at 3840x2160 without a boot; a refused heap growth
 says itself on the log as `[HEAP] refused` with the largest free block.
 
 **App start.** Under `nonos-launch-trace` the kernel writes one line for
-each launch that reaches its first frame, its phases in microseconds:
+each launch that reaches its first frame, its phases in microseconds ([launch_trace/line.rs](../../src/kernel_core/process_spawn/capsule_spawn/launch_trace/line.rs#L26 "LAUNCH")):
 
 ```
 [LAUNCH] app.terminal pid=12 cert=410 manifest=388 ... frame=8120 total=41500 end=frame
 ```
 
 `tools/nonos-records` reads each name as `first_frame.<name>` in
-`records.json`: the spread of `total` over the boot, then the median over
+`records.json` ([launch.py](../../tools/nonos_records/launch.py#L37 "FIRST")): the spread of `total` over the boot, then the median over
 the boots. The Terminal opens once a boot, on the walk to `linux true`, so
 `--runs 5` gives five starts.

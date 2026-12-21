@@ -4,7 +4,7 @@ The features the default image carries, the drivers this change adds, what was t
 
 ## What the default image carries
 
-`microkernel-full-gui` (`Cargo.toml`) is the desktop and every real program and driver:
+`microkernel-full-gui` ([Cargo.toml](../../Cargo.toml#L1274 "microkernel-full-gui")) is the desktop and every real program and driver:
 
 - the desktop: the compositor, window manager, shell, login, settings, the apps, the terminal, the Linux personality, the browser, the wallet and the market;
 - the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Tor (`net.anon`);
@@ -24,7 +24,7 @@ The features the default image carries, the drivers this change adds, what was t
   - the I2C bus;
   - VirtualBox and Hyper-V guest support.
 
-`standard` takes `capsule-serial-debug` out of that set, so no capsule writes to the serial console (`drop`, `tools/nix/config.nix`). The `hardened` and `airgapped` profiles start from the same set and take out the same feature, and `airgapped` also takes out every network feature (`networkFeatures`, `tools/nix/config.nix`). Both take out Bluetooth, a radio (`radioFeatures`).
+`standard` takes `capsule-serial-debug` out of that set, so no capsule writes to the serial console (`drop`, [tools/nix/config.nix](../../tools/nix/config.nix#L116 "drop")). The `hardened` and `airgapped` profiles start from the same set and take out the same feature, and `airgapped` also takes out every network feature (`networkFeatures`, [tools/nix/config.nix](../../tools/nix/config.nix#L50 "networkFeatures")). Both take out Bluetooth, a radio (`radioFeatures`, [radioFeatures](../../tools/nix/config.nix#L72 "radioFeatures")).
 
 ## The drivers this change adds, and what booted
 
@@ -38,13 +38,13 @@ The rule of the project: a driver QEMU can exercise goes in once a boot shows it
 | uhci | C: `uhci` | up beside AHCI, with no refusal in the run (egress PASS, 2278 frames), on a tree before the port-only rule; under the port-only rule its Command write was refused until the fix that follows, then booted on: `8086:7020 started, serving driver.uhci0` | booted, up |
 | | A | as the companion of the EHCI, refused: `00:1d.7 reaches it through 00:1d.0 without ACS; driver.ehci0 holds it`, then status 6. The group is not split across capsules (the port-only rule), so this is the rule working | booted, refused as designed |
 | ohci | E: `nic=usb-net bochs-display usb-ccid ohci` | up, with AHCI up beside it and no refusal in the run | booted, up |
-| | B, before the fix | status 6: it asked for its 256-byte BAR rounded up to a page, which the broker refuses as past the BAR (`[MMIO] err` EINVAL). Its retries took AHCI down with it. Fixed in the driver (`register_grant`, `facts/pci.rs`); EHCI had the same rounding, which the 4 KiB QEMU BAR hid and an Intel 1 KiB BAR would not. `ohci_proofs` and `ehci_proofs` check the grant against the window rule of the broker itself, and the old rounding is caught | host-tested |
+| | B, before the fix | status 6: it asked for its 256-byte BAR rounded up to a page, which the broker refuses as past the BAR (`[MMIO] err` EINVAL). Its retries took AHCI down with it. Fixed in the driver ([register_grant](../../userland/capsule_driver_ohci/src/facts/pci.rs#L32 "register_grant")); EHCI had the same rounding, which the 4 KiB QEMU BAR hid and an Intel 1 KiB BAR would not. `ohci_proofs` and `ehci_proofs` check the grant against the window rule of the broker itself, and the old rounding is caught | host-tested |
 | ufs | A | up, its UFS device present | booted, up |
 | usb-hub, usb-audio | A, B | up | booted, up |
 | ccid | E | up with a card reader present (`usb-ccid`, no card) | booted, up |
 | uvc, fido | every lane | up and idle with no device; QEMU has no UVC camera, and a FIDO key needs one from the host | booted, idle |
 | prove-fetch | every lane | up; it sent no frame the capture failed | booted, up |
-| nox-settle | none | not reached: the boot of every lane waits at first-boot setup (`app.setup_wizard`), and nox-settle comes up with the desktop services after it (`desktop_services.rs`) | host-tested |
+| nox-settle | none | not reached: the boot of every lane waits at first-boot setup (`app.setup_wizard`), and nox-settle comes up with the desktop services after it ([desktop_services.rs](../../src/userspace/init/spawn_plan/desktop_services.rs#L31 "nox_settle")) | host-tested |
 
 ## Taken back out, after the lanes
 
@@ -52,11 +52,11 @@ These were in the first draft of this change and are out of the default image ag
 
 - ixgbe, igc, cdc-ncm, cdc-acm and usb-mic: QEMU has no device for them (no 82599 or I225, no NCM function, its `usb-serial` is FTDI, its `usb-audio` plays only), so no lane can show them working.
 - cdc-ecm and rndis: lane E put the QEMU `usb-net` in place of the NIC, and the capture held no frame from the guest (`EMPTY`), so neither carried traffic. The net.core calls to both went unanswered (`[DIAG] ipc.call unanswered driver.rndis0`, `driver.cdc_ecm0`, ETIMEDOUT).
-- bga: lane E, status 6. Its framebuffer map asks for write-combining (`MK_MMIO_MAP_WC`, L17), and the broker knows no MMIO flag (`FLAGS_KNOWN = 0`, `src/hardware/broker/mmio/map.rs`), so it answers EOPNOTSUPP.
+- bga: lane E, status 6. Its framebuffer map asks for write-combining (`MK_MMIO_MAP_WC`, L17), and the broker of that tree knew no MMIO flag (`FLAGS_KNOWN = 0`), so it answered EOPNOTSUPP. The broker now knows `MAP_WC` ([cache.rs](../../src/hardware/broker/mmio/cache.rs#L25 "FLAGS_KNOWN")).
 
 ## The ACPI capsule, power only
 
-`nonos-capsule-acpi` is in `microkernel-full-gui`, so Standard, Hardened and Air-Gapped carry it. It is built with `release-power-only` (`userland/capsule_acpi/Capsule.mk`), which keeps what the battery, AC, lid and buttons need and leaves out every part that acts on the machine beyond them (`userland/capsule_acpi/src/release/rule.rs`, proved in `capsule_acpi_proofs`; the capsule README, "Release build", gives each reason). Hardened and Air-Gapped keep it: it reaches no network, claims no PCI function and does no DMA, and its tables are measured into the attestation registry.
+`nonos-capsule-acpi` is in `microkernel-full-gui`, so Standard, Hardened and Air-Gapped carry it. It is built with `release-power-only` ([Capsule.mk](../../userland/capsule_acpi/Capsule.mk#L24 "release-power-only")), which keeps what the battery, AC, lid and buttons need and leaves out every part that acts on the machine beyond them ([rule.rs](../../userland/capsule_acpi/src/release/rule.rs#L48 "runs"), proved in `capsule_acpi_proofs`; the capsule README, "Release build", gives each reason). Hardened and Air-Gapped keep it: it reaches no network, claims no PCI function and does no DMA, and its tables are measured into the attestation registry.
 
 - Runs: the tables loaded, the EC found, the regions connected with their _REG, `_INI`, ACPI mode with the runtime GPEs and the SCI, the GPE and _Qxx of the EC, batteries and AC adapters (`_STA`, `_BIX`/`_BIF`, `_BST`, `_PSR`) reported through `MkAcpiPower`, lids and control-method buttons, and what only reads (inventory, `_PRT`, SMBIOS, serial and legacy devices, proximity, the PCI `_DSM` facts, hotkey names).
 - Left out: `\_PIC(1)`, every `_OSC`, `\_S5` to the kernel and the PREPARE_SLEEP `\_TTS`/`\_PTS`, the reserved ranges, hidden functions' `_PS0`, hot plug, platform device records, `_BTP`, the wiped power-off of the capsule itself, the hand-over of the fixed power button, cooling, processor records, backlight, hardware-error acknowledgement, port facts, Type-C, device power and the ops that act (SET_BRIGHTNESS, PREPARE_SLEEP, DEVICE_POWER, GPIO_EVENT, SET_POWER_CAP answer EPERM).
@@ -67,7 +67,7 @@ Still open from before: a `Firmware` capability bit in place of Admin, and the s
 
 ## A capsule that is in the image but not yet sealed
 
-The kernel embeds each capsule certificate, manifest and attestation trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, `tools/nix/image.nix`). That gate applies before and after this change:
+The kernel embeds each capsule certificate, manifest and attestation trailer from `nonos-data/trust/capsules/`. The release seal writes those files with the release keys, and the maintainers commit them. `nix build` refuses a kernel that ships a capsule with no trust set (`unsealed`, [tools/nix/image.nix](../../tools/nix/image.nix#L143 "unsealed")). That gate applies before and after this change:
 
 - On 2026-10-24, before this change, 15 capsules that the default image already carried had no trust set: pcnet, vmxnet3, tulip, virtio-input, vmware-svga, ac97, vmmdev, vmmouse, vmbus, piix-ide, virtio-scsi, pvscsi, buslogic, mpt and sdhci. Host-tested: the condition of the gate itself, run over `tools/nix/capsules.json`.
 - The 13 capsules this change adds have no trust set either: the 11 drivers, plus nox-settle and prove-fetch.
@@ -84,11 +84,11 @@ The kernel embeds each capsule certificate, manifest and attestation trailer fro
 - The seal wrote `driver-vmware-svga`, `driver-vmxnet3`, `nox-settle` and `prove-fetch`, and they left the baseline.
 - `user-files` is in `microkernel-full-gui`; it has no trust set either, and its publisher keys are made at the release seal.
 - The 0.9.3.5 seal wrote the trust sets of all 34, and they left the baseline.
-- A trust set that exists can still be stale. `nix build` also refuses a kernel when the sealed manifest of a shipped capsule grants other caps than its `Capsule.mk` now says (`scripts/check_sealed_caps.py`, called from `tools/nix/image.nix`). On 2026-10-24, nine sealed manifests were stale this way. Five follow from the narrowing of this change: keyring, login, payment, wallet-nonos and virtio-gpu. Four come from changes on main since the last seal: input-router, linux, boot-splash and i2c-pci. The next seal rewrites all nine. Host-tested: the `--self-test` of the script, run by the flake `static-abi` check.
+- A trust set that exists can still be stale. `nix build` also refuses a kernel when the sealed manifest of a shipped capsule grants other caps than its `Capsule.mk` now says (`scripts/check_sealed_caps.py`, called from [tools/nix/image.nix](../../tools/nix/image.nix#L17 "check_sealed_caps")). On 2026-10-24, nine sealed manifests were stale this way. Five follow from the narrowing of this change: keyring, login, payment, wallet-nonos and virtio-gpu. Four come from changes on main since the last seal: input-router, linux, boot-splash and i2c-pci. The next seal rewrites all nine. Host-tested: the `--self-test` of the script, run by the flake `static-abi` check.
 
 Two registry tools in the release profiles, CPython and the libc-test suite, have no trust set and wait on the next seal. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
 
-The unsealed list, as `scripts/baselines/unsealed.txt` holds it. The flake `static-release-trust` check fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
+The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:456`](../../tools/nix/checks.nix#L456 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
 
 <!-- unsealed: begin -->
 - `cpython`

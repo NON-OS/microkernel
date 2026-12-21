@@ -31,7 +31,7 @@ The last row is what removes the class of NKA-2026-026 from the kernel: no admis
 
 ### The measured-boot verdict
 
-Moves to the attest service, which reads the handed-over TCG log and asks tpm for PCR 4 and the floor. The fix is the nsh rule the audit names (every application event before the last must be an enrolled boot application or boot manager), applied in `nonos-boot-measure`, which the attest service links. Init refuses to start the boot set and powers off on `Refused` or `NoEvidence`.
+Moves to the attest service, which reads the handed-over TCG log and asks tpm for PCR 4 and the floor. The fix is the nsh rule the audit names (every application event before the last must be an enrolled boot application or boot manager), applied in `nonos-boot-measure` ([nonos-boot-measure/src/lib.rs](../../../nonos-boot-measure/src/lib.rs#L34 "gate")), which the attest service links. Init refuses to start the boot set and powers off on `Refused` or `NoEvidence`.
 
 ## Interface specification
 
@@ -53,6 +53,8 @@ pub struct VerdictFields {
     pub namespace_hash: [u8; 32],// BLAKE3 of the manifest namespace, as the current record_namespace
 }
 ```
+
+`namespace_hash` follows the current [`src/security/attest_registry/namespace.rs:39`](../../../src/security/attest_registry/namespace.rs#L39 "record_namespace").
 
 System calls (target numbering, [08-target-syscall-surface.md](../08-target-syscall-surface.md)):
 
@@ -79,13 +81,15 @@ enum VerifyRequest {
     GuestProgram { image: CapHandle, trailer: Bytes, cert: Option<Bytes>, manifest: Option<Bytes>,
                    policy: Bytes },
     LocalSign { image: CapHandle },        // the current MkLocalSign
-    EnrolRoot { root: [u8; 32], kind: u8 },// the current MkEnrolDevRoot and MkEnrolLocalRoot, behind consent
+    EnrolRoot { root: [u8; 32], kind: u8 },// the current MkDevRootRequest, MkDevRootConfirm and MkDevRootLocal, behind consent
 }
 enum VerifyReply {
     Verdict { verdict: CapHandle },
     Refused { reason: AdmitError },        // the current SpawnError and AttestError codes
 }
 ```
+
+The current calls and codes named there: [MkLocalSign](../../../src/syscall/abi/registry/mk3.rs#L54 "MkLocalSign"), [sys_dev_root_request](../../../src/syscall/microkernel/enrol_dev_root.rs#L36 "sys_dev_root_request"), [sys_dev_root_confirm](../../../src/syscall/microkernel/enrol_dev_root.rs#L58 "sys_dev_root_confirm"), [MkDevRootLocal](../../../src/syscall/microkernel/enrol_local_root.rs#L17 "MkDevRootLocal"), [`src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs:25`](../../../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L25 "SpawnError") and [`src/security/capsule_attest/error.rs:21`](../../../src/security/capsule_attest/error.rs#L21 "AttestError").
 
 ### The pinned table and the ceiling in the kernel image
 

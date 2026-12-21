@@ -9,12 +9,14 @@ agentproof-receipt verify [--release] <receipt> <trust>
 agentproof-receipt pin <receipt>
 ```
 
+That is its usage text ([USAGE](../../userland/agentproof_receipt/src/cli.rs#L26 "USAGE")).
+
 It builds on the host: `cargo build --release` in `userland/agentproof_receipt`. It exits 0
 when the receipt verifies, 1 when it is refused, naming the check (`agentproof-receipt:
-refused: <name>`), and 2 when a file cannot be used. It checks, in order:
+refused: <name>`), and 2 when a file cannot be used ([answer_in](../../userland/agentproof_receipt/src/cli.rs#L43 "answer_in")). The names are those of [refusal.rs](../../userland/agentproof_receipt/src/verify/refusal.rs#L57 "format"). It checks, in order ([verify](../../userland/agentproof_receipt/src/verify/mod.rs#L41 "verify"), [doc.rs](../../userland/agentproof_receipt/src/verify/doc.rs#L40 "doc"), [run.rs](../../userland/agentproof_receipt/src/verify/run.rs#L40 "run")):
 
 1. `format`: the receipt is one NAPR v0 receipt.
-2. `doc`: the document is one v5 document (the reader of nsh_attest itself).
+2. `doc`: the document is one v6 document (the reader of nsh_attest itself; [DOC_VERSION](../../src/security/attest_doc/document_consts.rs#L25 "DOC_VERSION")).
 3. `challenge`: the document answers the challenge of this receipt.
 4. `unsigned`: the document carries no part its quote does not sign.
 5. `doc`: its TPM quote verifies under the AK it carries (the check of nsh_attest itself).
@@ -55,12 +57,12 @@ supervisor <measurement> <caps>
 ak <attestation key>
 ```
 
-All values are hex, and `#` starts a comment. Name at least one release and one
+All values are hex, and `#` starts a comment ([trust_file.rs](../../userland/agentproof_receipt/src/trust_file.rs#L26 "read")). Name at least one release and one
 supervisor, and one AK. v0 pins the AK on first use and checks no EK certificate chain, so
 a receipt never says the TPM maker vouched for the key.
 
 `pin` writes the trust file a receipt verifies under, taken from that receipt: its AK, its
-PCR 8 and 9 as release `first-use`, and the supervisor that sealed its record. It writes
+PCR 8 and 9 as release `first-use` ([pin.rs](../../userland/agentproof_receipt/src/verify/pin.rs#L36 "FIRST_USE")), and the supervisor that sealed its record. It writes
 the file only when the receipt verifies under it, so every check has passed except the one
 the pin makes: that you trust this AK, this release and this supervisor. The file says so
 in its comments. Pin once, keep the file, and verify later receipts against it.
@@ -82,8 +84,8 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
 - The format and the verifier: `userland/agentproof_receipt`.
 - The proofs: `userland/agentproof_receipt_proofs`, with receipts signed by the
   `nsh_attest_proofs` builders. They cover each refusal, a flip of every byte, and 20,000
-  mutated receipts. The fuzz target `napr` is in `userland/agentproof_receipt/fuzz`, and the
-  mutants are in `verification/host_mutants/receipt.json` (67 of 67 killed).
+  mutated receipts. The fuzz target `napr` is in `userland/agentproof_receipt/fuzz` ([napr.rs](../../userland/agentproof_receipt/fuzz/fuzz_targets/napr.rs#L27 "fuzz_target")), and the
+  mutants are in `verification/host_mutants/receipt.json` (67 mutants).
 - The fuzz run, 26 October 2026: 541 s, 1,704,331 inputs grown from one fixture receipt,
   201 new units, no crash, peak RSS 28 MB. Built without cargo-fuzz, with the flags it
   passes: in `userland/agentproof_receipt/fuzz`, `RUSTFLAGS="-Cpasses=sancov-module
@@ -91,7 +93,7 @@ in its comments. Pin once, keep the file, and verify later receipts against it.
   -Cllvm-args=-sanitizer-coverage-pc-table -Cllvm-args=-sanitizer-coverage-trace-compares
   --cfg fuzzing -Cdebug-assertions -Coverflow-checks" cargo build --release --target
   x86_64-unknown-linux-gnu --bin napr`, then `napr -max_total_time=540 -max_len=8192 corpus/`.
-- The slot-0 rule: `userland/capsule_linux/src/linux/seal_slot.rs`.
+- The slot-0 rule: `userland/capsule_linux/src/linux/seal_slot.rs` ([slot0](../../userland/capsule_linux/src/linux/seal_slot.rs#L31 "slot0")).
 - The job: `userland/capsule_prove/src/job/receipt*.rs`. The side of the Terminal:
   `userland/capsule_terminal/src/term/terminal/agentproof/receipt*.rs`. That of the Gauntlet:
   `tools/agentproof_gauntlet/receipt.py`.

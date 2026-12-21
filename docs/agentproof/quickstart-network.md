@@ -39,7 +39,7 @@ BOX REPORT v1
 - A name is answered inside NONOS and never looked up outside: `api.example.com` resolves to
   an address that stands for the name, and a connection to it is held to the list by name.
 
-The serial log adds one line before `[BOX]`:
+The serial log adds one line before `[BOX]` ([net_report.rs](../../userland/capsule_linux/src/linux/boxed/net_report.rs#L18 "BOX-NET")):
 
 ```
 [BOX-NET] v=1 allowed=10.0.2.2:80,api.example.com:443 connected=none
@@ -48,7 +48,7 @@ The serial log adds one line before `[BOX]`:
 ## 7. Learn the box
 
 `linux --box learn` runs the agent once to learn the box it needs. It is held as `offline` with
-no network, and records what it wrote and where it tried to connect. The agent from section 1,
+no network ([learn_report.rs](../../userland/capsule_linux/src/linux/boxed/learn_report.rs#L17 "LEARN")), and records what it wrote and where it tried to connect ([learned_text.rs](../../userland/capsule_linux/src/linux/boxed/learned_text.rs#L36 "learned from one run")). The agent from section 1,
 with a name lookup and a connection to `api.example.com:443` added, booted under the Gauntlet:
 
 ```
@@ -73,7 +73,7 @@ BOX REPORT v1
     connect api.example.com:443
 ```
 
-Its `[BOX]` line says `preset=learn enforced=no`, and the Gauntlet fails a learn run: it is
+Its `[BOX]` line says `preset=learn enforced=no`, and the Gauntlet fails a learn run ([verdict.py](../../tools/agentproof_gauntlet/verdict.py#L63 "learn")): it is
 not a policy. Save the file and check it:
 
 ```

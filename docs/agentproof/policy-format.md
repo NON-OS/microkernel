@@ -27,28 +27,28 @@ Run the program in it with `linux --box allow:/home/work,/tmp/out python3 build.
 ## The lines
 
 - The first line that is not blank or a comment is `nonos-box 1`, the version of the format.
-  A reader refuses any other version.
+  A reader refuses any other version ([line.rs](../../userland/agentproof_policy/src/format/line.rs#L54 "nonos-box")).
 - `base strict`: the `/tmp` of the run itself only. The same box as `linux --box strict`.
-- `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
+- `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm` ([OWN](../../userland/capsule_linux/src/linux/boxed/preset.rs#L52 "OWN")).
   The same box as `linux --box offline`.
 - `base folders`: only the folders the `write` lines name; at least one is needed.
 - `write <folder>`: a folder from `/`, inside one of the folders of the run itself above, in printable
-  ASCII, with no `.`, `..` or empty part and no `/` at its end. At most 16, each named once.
+  ASCII, with no `.`, `..` or empty part and no `/` at its end. At most 16, each named once ([MAX_WRITES](../../userland/agentproof_policy/src/format/words.rs#L25 "MAX_WRITES")).
   Only with `base folders`.
 - `network none`: no network. A file has either this line or `connect` lines.
   `network` with anything but `none` is refused: `network is \`none\`; name each destination
-  on a connect line`.
+  on a connect line` ([line.rs](../../userland/agentproof_policy/src/format/line.rs#L70 "network")).
 - `connect <address or name>:<port>`: a destination the program may open a TCP connection
-  to: an IPv4 address whole, or a name, and one port from 1 to 65535. At most 64, each named
+  to: an IPv4 address whole, or a name, and one port from 1 to 65535. At most 64 ([MAX_CONNECTS](../../userland/agentproof_policy/src/format/words.rs#L27 "MAX_CONNECTS")), each named
   once (`API.example.com:443` and `api.example.com:443` are one), with no comma. Only with
   `base folders`, and never with `network none`. Each becomes a `net:` item of the box word.
 - A line whose first word starts with `#` is a comment. Blank lines are skipped.
 
 Words are separated by spaces. Lines may come in any order after the header. `base` and
 `network` are each named once; a file names `network none` or at least one `connect` line. A
-file is printable ASCII, spaces and newlines, at most 16384 bytes; a tab or carriage return
-is refused. Any other line is refused, never skipped. The box word a file makes is at most
-255 bytes.
+file is printable ASCII, spaces and newlines, at most 16384 bytes ([MAX_FILE](../../userland/agentproof_policy/src/format/mod.rs#L30 "MAX_FILE")); a tab or carriage return
+is refused ([line.rs](../../userland/agentproof_policy/src/format/line.rs#L41 "printable")). Any other line is refused, never skipped. The box word a file makes is at most
+255 bytes ([MAX_WORD](../../userland/agentproof_policy/src/compile.rs#L32 "MAX_WORD")).
 
 ## A box with destinations
 
@@ -119,7 +119,7 @@ A policy file is not signed and is not carried in any receipt in this release.
 
 ## Where this comes from
 
-- The format: `userland/agentproof_policy/src/format/`.
+- The format: `userland/agentproof_policy/src/format/` ([format/mod.rs](../../userland/agentproof_policy/src/format/mod.rs#L17 "nonos-box 1")).
 - The box, its rules and its hash, mounted from `userland/capsule_linux/src/linux/boxed/`.
 - The proofs: `userland/agentproof_proofs`, its mutants (`mutants.py`) and fuzz target
-  `policy_file`.
+  `policy_file` ([policy_file.rs](../../userland/agentproof_proofs/fuzz/fuzz_targets/policy_file.rs#L25 "fuzz_target")).

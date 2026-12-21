@@ -37,7 +37,7 @@ linux --box strict python3 - < agent.py
 ```
 
 `< agent.py` hands the file to `python3` as its input; `-` tells Python to run what it reads.
-The Terminal keeps eight words of a line, so give a long command as a script.
+The Terminal keeps eight words of a line, so give a long command as a script ([job.rs](../../userland/capsule_terminal/src/term/terminal/agentproof/job.rs#L36 "eight")).
 
 What the agent printed, under `strict`:
 
@@ -55,7 +55,7 @@ child
 TRY spawn sh refused: Command '[...]' returned non-zero exit status 1.
 ```
 
-Then the report, after the output of the program itself:
+Then the report, after the output of the program itself ([report.rs](../../userland/capsule_linux/src/linux/boxed/report.rs#L49 "BOX REPORT")):
 
 ```
 BOX REPORT v1
@@ -80,12 +80,12 @@ The same agent, run in the three kinds of box:
 
 - `strict`: it could write `/tmp`. Refused 5: write 3 (`/home/c`, `/etc/d`, `/home/e`),
   network 2.
-- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run itself. Refused 3:
+- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run itself ([OWN](../../userland/capsule_linux/src/linux/boxed/preset.rs#L52 "OWN")). Refused 3:
   write 1 (`/etc/d`), network 2.
 - `allow:/tmp/out`: it could write `/tmp/out` only. Refused 6: write 4 (`/tmp/a`, `/home/c`,
   `/etc/d`, `/home/e`), network 2.
 
-A report lists the first three examples of each kind; the count is every refusal. Only an
+A report lists the first three examples of each kind ([EXAMPLES](../../userland/capsule_linux/src/linux/boxed/tally.rs#L26 "EXAMPLES")); the count is every refusal. Only an
 `allow:` box that names destinations has a network (section 6). The folders of the run are new
 when it starts and wiped when it ends.
 [Run a program in a box](../using/linux-box.md) has every rule.

@@ -12,7 +12,7 @@ SHA-256 of the image: `<screen>_<W>x<H>-<image sha256>.png`.
 | Image SHA-256 | `a4a3cff801af…` | `71c08cec0106…` |
 
 Both images are `tools/nonos-dev-image --profile city`
-(`target/dev/tree/target/release/city-dev/nonos.img`). The 4K set needed
+(`target/dev/tree/target/release/city-dev/nonos.img`; the profile is [config.nix](../../../../tools/nix/config.nix#L190 "city")). The 4K set needed
 a later change: before it the City crashed opening a window that large (its
 heap held no 4K layer). Each boot was
 `nix run .#qemu -- --image <image> --fresh --headless --smp 1 --net isolated --size <W>x<H> --serial <log>`,
@@ -50,7 +50,7 @@ receipt panel says so; no recording kept, as a live session keeps nothing.
 ## Frame rate in the same runs
 
 The image is built with `city-frametime`, so the City wrote `[CITY-FT]`
-lines to the serial line through each run; they are kept beside the
+lines ([frametime.rs](../../../../userland/capsule_city/src/city/frametime.rs#L78 "CITY-FT")) to the serial line through each run; they are kept beside the
 pictures (1920x1080).
 These runs press keys, change screens and take pictures, and the 1080p one
 shared the host with the static checks, so their figures are not the

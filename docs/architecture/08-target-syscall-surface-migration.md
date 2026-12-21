@@ -24,8 +24,8 @@ How the 196 calls of today map onto the target, how a call is checked, and how b
 
 ## How a call is checked
 
-The resolver chain of today (`src/syscall/contract/resolver/resolve.rs:40-44`) becomes one lookup: the handle indexes the table of the caller, the kind of the slot must match the call, the right of the call must be in the rights of the slot. There is no allowlist, no token and no per-call predicate table. For transfers (`KCPY`, `KMOV`, IPC with capabilities) the kernel also checks the receiver class mask, which is where the image ceiling is enforced.
+The resolver chain of today ([resolve.rs](../../src/syscall/contract/resolver/resolve.rs#L40 "check_token") to [check_syscall_allowed](../../src/syscall/contract/resolver/resolve.rs#L44 "check_syscall_allowed")) becomes one lookup: the handle indexes the table of the caller, the kind of the slot must match the call, the right of the call must be in the rights of the slot. There is no allowlist, no token and no per-call predicate table. For transfers (`KCPY`, `KMOV`, IPC with capabilities) the kernel also checks the receiver class mask, which is where the image ceiling is enforced.
 
 ## Compatibility during the migration
 
-The 196 old calls and the new ones coexist during the migration ([13-migration-plan.md](13-migration-plan.md)): new numbers are new FourCC tags, and each old family is removed in the phase that moves its service out. The ABI checker scripts (`scripts/check_syscall_abi.py` and its siblings) apply unchanged, since the five-layer structure stays until the old families are gone.
+The 196 old calls and the new ones coexist during the migration ([13-migration-plan.md](13-migration-plan.md)): new numbers are new FourCC tags, and each old family is removed in the phase that moves its service out. The ABI checker scripts ([check_syscall_abi.py](../../scripts/check_syscall_abi.py#L23 "five") and its siblings, which walk the five layers) apply unchanged, since the five-layer structure stays until the old families are gone.

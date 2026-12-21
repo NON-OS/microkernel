@@ -2,7 +2,8 @@
 
 Date checked: 2026-10-25. The record that the checks of logos-design.md read. One
 row per app in userland/capsule_market/linux-catalogue.json (18 recipes:
-the 17 in the 0.9.3 set plus profanity).
+the 17 in the 0.9.3 set plus profanity). The verdicts are read by
+[logos.py](../../tools/nonos_market_catalogue/logos.py#L37 "RECORD").
 
 The rule, verbatim: "Real logo where licence allows". A row is
 CLEAR only when the licence of the logo itself AND the trademark terms of the project
