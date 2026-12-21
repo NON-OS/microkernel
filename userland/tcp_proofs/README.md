@@ -17,7 +17,8 @@ hostile input; and the reply a refused frame gets.
 
 The packetdrill-format runner (`src/drill/`) plays the scripts in
 `drill/nonos`, every one of which must pass: a SYN to a closed port, a
-connect reset, a passive open and close, an ACK left unanswered, a segment
+connect reset, a passive open and close, a reset in SYN-RECEIVED, a SYN
+sent again to a listener, data on the final ACK of the handshake, an ACK left unanswered, a segment
 or reset outside the window, a reset inside it, data with a FIN, the first
 retransmission timeout and its doubling, the fast retransmit on the third
 duplicate ACK, data held behind a zero window and the probe of it, and

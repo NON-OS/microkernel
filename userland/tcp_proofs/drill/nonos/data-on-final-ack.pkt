@@ -1,0 +1,13 @@
+// NONOS: data on the ACK that completes the handshake is taken and
+// acknowledged with it (RFC 9293, SYN-RECEIVED).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+ +.01 < P. 1:11(10) ack 1 win 65535
+   +0 > . 1:1(0) ack 11
+   +0 accept(3, ..., ...) = 4
+   +0 read(4, ..., 10) = 10
