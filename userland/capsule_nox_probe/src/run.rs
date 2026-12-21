@@ -18,8 +18,8 @@
 
 use alloc::format;
 
-use nonos_nox_config::DEVNET;
-use nonos_settle_proto::{parse_read_reply, Read, OP_HEALTHCHECK, OP_READ};
+use nonos_nox_config::{deployed, DEVNET};
+use nonos_settle_proto::{parse_read_reply, view, Read, ENOENT, OP_HEALTHCHECK, OP_READ};
 
 use crate::call::call;
 use crate::io::{pause, say};
@@ -28,6 +28,13 @@ use crate::plan::PROBES;
 /// nox_settle starts with the desktop services: up to ten minutes.
 const WAIT_TRIES: u32 = 120;
 const WAIT_MS: u64 = 5_000;
+
+/// Whether the local chain deploys the contract `view_id` reads. The shield
+/// pool and the amount policy have no Vyper contract there (devnet.rs), so
+/// settle must answer them ENOENT, and that answer is no failure.
+fn deployed_here(view_id: u16) -> bool {
+    view(view_id).is_some_and(|v| deployed(DEVNET, v.contract).is_ok())
+}
 
 fn wait_for_settle() -> bool {
     for _ in 0..WAIT_TRIES {
@@ -46,6 +53,7 @@ pub(crate) fn run() -> i32 {
         return 2;
     }
     let mut read = 0usize;
+    let mut absent = 0usize;
     for probe in PROBES.iter() {
         let body = Read { chain_id: DEVNET, view: probe.view, args: probe.words() }.encode();
         let answer = match body {
@@ -65,9 +73,14 @@ pub(crate) fn run() -> i32 {
             Ok(None) => {
                 say(&format!("refused: {} (view {}): reply not words", probe.name, probe.view))
             }
+            Err(&ENOENT) if !deployed_here(probe.view) => {
+                absent += 1;
+                say(&format!("absent: {} (view {}): not deployed here", probe.name, probe.view));
+            }
             Err(s) => say(&format!("refused: {} (view {}): status {s}", probe.name, probe.view)),
         }
     }
-    say(&format!("done: {read} of {} read with their pins held", PROBES.len()));
+    let expected = PROBES.len().saturating_sub(absent);
+    say(&format!("done: {read} of {expected} read with their pins held, {absent} not deployed"));
     0
 }

@@ -23,7 +23,12 @@ Each line starts with `[NOX-PROBE]`:
 - `start: chain 31337, 14 contracts`.
 - `pin held: <contract> (view <id>, <n> words)` for each READ answered.
 - `refused: <contract> (view <id>): status <s>` for each READ refused.
-- `done: <k> of 14 read with their pins held`, then it exits 0.
+- `absent: <contract> (view <id>): not deployed here` for a READ refused
+  ENOENT of a contract the local chain does not deploy: the shield pool and
+  the amount policy, whose slots `userland/nonos_nox_config/src/deploy/devnet.rs`
+  leaves empty. Any other status for them is still `refused`.
+- `done: <k> of <n> read with their pins held, <a> not deployed`, where `n`
+  is 14 less the `a` absent, then it exits 0.
 
 It says `done: nox_settle did not answer` and exits 2 when `nox_settle` does
 not answer HEALTHCHECK within ten minutes.
