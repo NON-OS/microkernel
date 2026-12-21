@@ -41,6 +41,8 @@ pub(crate) mod mbr;
 pub(crate) mod places;
 #[path = "../../../../../../src/hardware/block_device/gpt/table.rs"]
 pub(crate) mod table;
+#[path = "../../../../../../src/hardware/block_device/gpt/tools.rs"]
+pub(crate) mod tools;
 #[path = "../../../../../../src/hardware/block_device/gpt/which.rs"]
 pub(crate) mod which;
 

@@ -23,4 +23,5 @@ pub(crate) fn purge_for_new_pid(pid: crate::process::core::Pid) {
     super::reap_log::purge_for_new_pid(pid);
     crate::services::lifecycle::forget_transport_holder(pid);
     crate::fs::blockfs_volume::state::forget_holder(pid);
+    crate::fs::toolchains::forget_reader(pid);
 }

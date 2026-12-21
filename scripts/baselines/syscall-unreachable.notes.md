@@ -35,6 +35,9 @@ Current set, and why each is still here:
   initiator and a target domain. Published under F-46 on the
   DeviceEnum gate, as MNDS. F-46 keeps the attached initiator for the
   allocator, unused yet; nothing in userland asks yet.
+- `SYS_TOOLCHAIN_LIST` (MTCL): the toolchain bundles of the tools
+  partition (adr/0024). Its reader is the vfs mount of `/toolchains`,
+  the next unit of that ADR; nothing in userland asks yet.
 
 To lower the baseline, wire a syscall and reduce the number in
 `syscall-unreachable-count.txt` in the same commit. To add one, say why

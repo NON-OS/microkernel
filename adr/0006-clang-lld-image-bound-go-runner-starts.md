@@ -33,7 +33,7 @@ or any byte the request names. The decision is pure
 the tree has a pack among `PACKS`, by the compare the named lookup makes
 (`:30`). The tree is the one of the signed namespace of the caller, which
 the kernel sets at its install
-([`tool_finish.rs:53`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L53 "tool_tree"));
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs:57`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L57 "tool_tree"));
 the library does not choose it. The rule reads no root, no order of
 starts and no record, so it answers the three objections an earlier
 draft of this page raised against a rule on roots. It stays out of

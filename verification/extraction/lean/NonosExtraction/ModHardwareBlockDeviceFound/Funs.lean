@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_hardware_block_device_found
 
 /-- [nonos_m_hardware_block_device_found::hardware::block_device::found::{nonos_m_hardware_block_device_found::hardware::block_device::found::Found}::of]:
-    Source: 'src/hardware/block_device/../../../../../../../src/hardware/block_device/found.rs', lines 35:4-45:5 -/
+    Source: 'src/hardware/block_device/../../../../../../../src/hardware/block_device/found.rs', lines 37:4-47:5 -/
 def hardware.block_device.found.Found.of
   (e : hardware.block_device.error.BlockDeviceError) :
   Result hardware.block_device.found.Found

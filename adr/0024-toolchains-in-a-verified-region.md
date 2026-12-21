@@ -12,6 +12,7 @@ kernel calls). Nothing here is built.
 | [format](0024-toolchains-in-a-verified-region-format.md) | the bundle, its chunk hashes and its root |
 | [region](0024-toolchains-in-a-verified-region-region.md) | where the bundles sit on a stick and an installed disk, and how they get there |
 | [trust](0024-toolchains-in-a-verified-region-trust.md) | what is checked, where, against what; the kernel call; the start route |
+| [marks](0024-toolchains-in-a-verified-region-marks.md) | who may read the region, and how the kernel marks and clears them |
 | [plan](0024-toolchains-in-a-verified-region-plan.md) | the units in order, the tests of each, what belongs to the owner |
 | [review](0024-toolchains-in-a-verified-region-review.md) | each finding of both reviews and where it is met |
 
@@ -55,7 +56,7 @@ place, every chunk checked by the kernel against roots built into it.
    FileSystem and no StoreWrite.
 4. **Served read only.** vfs serves `/toolchains/<name>` from that call,
    `/toolchains` a read-only root beside `/capsules`
-   ([`is_read_only.rs:20`](../userland/capsule_vfs/src/server/handlers/path/is_read_only.rs#L20 "READ_ONLY_ROOTS")).
+   ([`is_read_only.rs:21`](../userland/capsule_vfs/src/server/handlers/path/is_read_only.rs#L21 "READ_ONLY_ROOTS")).
 5. **The same region live and installed.** The image carries the partition;
    the installer copies it to the disk it installs, block for block, and the
    kernel checks it there the same way

@@ -10,7 +10,7 @@ in the plan of ADR 0006: why the runner drops `resume`, condition 2 of the
 Every start of a tool gets a fresh root: the boot word, drawn once
 ([`tool_finish.rs:35`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L35 "BOOT")),
 and a count that only grows
-([`tool_finish.rs:50`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L50 "fetch_add")).
+([`src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs:54`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L54 "fetch_add")).
 A resume reads a place file an earlier process wrote, which a fresh root
 exists to forbid.
 

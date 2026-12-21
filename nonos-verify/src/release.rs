@@ -1,9 +1,8 @@
-//! The release bundle: what CI may publish for a tag. It is the flake's
-//! reproducible build, unsigned, exactly as `nix build` leaves it in
-//! `result/` (or `NONOS_RESULT`), with the public trust roots the tree holds
-//! and checksums over all of it. The sealed image is not here: enrollment and
-//! signing are the release step with the release keys (`nix run .#seal`), and anyone can
-//! check that the sealed kernel and loader are these bytes by rebuilding.
+//! The release bundle: what CI may publish for a tag. It is the reproducible build of the flake,
+//! unsigned, as `nix build` leaves it in `result/` (or `NONOS_RESULT`), with the public roots
+//! and toolchain records the tree holds and checksums over all of it. The sealed image is not
+//! here: enrollment and signing are the release step with the release keys (`nix run .#seal`),
+//! and anyone can check that the sealed kernel and loader are these bytes by rebuilding.
 
 use crate::report::{Report, Status};
 use crate::sh::capture_stdout;
@@ -25,6 +24,7 @@ const ROOTS: &[&str] = &[
     "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
     "nonos-data/trust/policy/zk_capsule_policy_root.bin",
     "nonos-data/trust/policy/kernel_attest_root.bin",
+    "nonos-data/toolchains/records.bin",
 ];
 
 /// The whole committed enrollment: every capsule v5 path trailer, manifest

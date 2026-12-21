@@ -23,9 +23,9 @@ and [`tree_of_name`](../src/security/local_build/tool_trees.rs#L61 "tree_of_name
 joins `tool_trees.rs`.
 
 **How a start travels.** A new `runner/start.rs` holds
-[`Start`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L31 "Start")
+[`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:33`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L33 "Start")
 `{ tool: Option<ToolStart> }` and
-[`ToolStart`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L38 "ToolStart")
+[`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L44 "ToolStart")
 `{ tree, started_by }`, `tree` an entry of `TOOL_TREES` (unit 1).
 [`spawn_verified_start`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L66 "spawn_verified_start")
 takes the arguments of
@@ -59,7 +59,7 @@ service name, the peer rule and the mask by signed namespace. So
 in [`Preflighted`](../src/kernel_core/process_spawn/capsule_spawn/runner/preflighted.rs#L47 "tree"),
 and `spawn_verified_start` refuses, before install, a `ToolStart` whose
 tree is not that one, by the pure
-[`agrees`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L45 "agrees")
+[`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L49 "agrees")
 ([`verified.rs:92`](../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L92 "agrees")):
 [`SpawnError::ToolNamespace`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L45 "ToolNamespace"),
 with an arm beside `NoPeerList` in each exhaustive match

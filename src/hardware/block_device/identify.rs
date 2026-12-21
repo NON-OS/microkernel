@@ -47,7 +47,8 @@ pub(super) fn identify(backend: Backend, boot: Option<&[u8; 16]>) -> (Found, See
         return (Found::Absent, Seen::Crossed(sectors));
     };
     let boot = boot.is_some_and(|g| holds(&entries, g));
-    let kept = || Found::Layout { places, boot };
+    let tools = gpt::tools(&entries);
+    let kept = || Found::Layout { places, tools, boot };
     let store = head(backend, places.store.first);
     let at = (sectors, places.store.first);
     let seen = |plan| Seen::At { at, got: store, plan, gpt: named, boot, shown };

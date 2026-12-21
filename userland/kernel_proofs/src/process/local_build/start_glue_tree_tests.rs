@@ -43,7 +43,7 @@ fn the_tree_of_the_signed_namespace_is_compared_before_install() {
     assert!(checked < at(start, "return Err(SpawnError::ToolNamespace);"));
     assert!(at(start, "return Err(SpawnError::ToolNamespace);") < at(start, "install(&"));
     let plain = body(VERIFIED, "pub(crate) fn spawn_verified_as(");
-    let none = "Start { tool: None, holder: None }";
+    let none = "Start { tool: None, holder: None, toolchains: None }";
     assert!(plain.contains(none), "the verified spawn carries no tool and no holder");
 }
 

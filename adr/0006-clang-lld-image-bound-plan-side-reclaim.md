@@ -82,7 +82,7 @@ persisted before this unit (the built page, Open).
   run removes it.
 - **Who is rooted directly under a tree.** Only the mark of a tool start
   writes such a root
-  ([`tool_finish.rs:51`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L51 "run_root")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs:55`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L55 "run_root")).
   The path rule alone does not keep a child out: it admits a child root
   equal to the root of the parent
   ([`rules_path.rs:84`](../src/security/local_build/rules_path.rs#L84 "inside_root")),

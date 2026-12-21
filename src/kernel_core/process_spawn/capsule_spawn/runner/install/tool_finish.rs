@@ -36,7 +36,8 @@ static BOOT: Once<u64> = Once::new();
 /// The tool starts of this boot, so no two runs share a root.
 static RUNS: AtomicU64 = AtomicU64::new(0);
 
-/// Write the holder of `start` into the record of `pid`, and for a tool
+/// Write the holder of `start` into the record of `pid`, the toolchain
+/// reader mark when it asks for one, and for a tool
 /// root it at a fresh run of its tree and mark it started by whom the start
 /// names. A pid gone from the table is `SpawnError::Killed`: install then
 /// tears it down rather than queue it unmarked.
@@ -44,6 +45,9 @@ pub(super) fn mark(start: &Start, pid: u32) -> Result<(), SpawnError> {
     let p = crate::process::PROCESS_TABLE.find_by_pid(pid).ok_or(SpawnError::Killed)?;
     if let Some(holder) = &start.holder {
         p.hold.record_holder(holder);
+    }
+    if start.toolchains.is_some() {
+        crate::fs::toolchains::mark_vfs(pid);
     }
     let Some(tool) = &start.tool else { return Ok(()) };
     let boot = *BOOT.call_once(|| crate::crypto::rng::random_u64());

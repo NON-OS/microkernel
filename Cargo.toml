@@ -1602,6 +1602,9 @@ nonos_pkg_drive = { path = "userland/nonos_pkg_drive", default-features = false 
 # The receipt chain, for the publish quote of a development kernel alone
 # (ADR 0003): the frame, the build shape and the head of a receipt.
 nonos_receipt = { path = "userland/nonos_receipt", optional = true }
+# The toolchain records and the tools list, read by the one parser the packer
+# writes them with (adr/0024).
+nonos_toolchain_bundle = { path = "userland/nonos_toolchain_bundle" }
 # The gate verifier of the STARK project, no_std: the proof of the kernel slot,
 # and the v4 capsule trailers a development image still takes. Cargo.lock pins it.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
@@ -1646,6 +1649,7 @@ cc            = "1.1"
 glob          = "0.3"
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 sha2          = { version = "0.10", default-features = false }
+nonos_toolchain_bundle = { path = "userland/nonos_toolchain_bundle" }
 
 [dev-dependencies]
 hex-literal = "0.4"

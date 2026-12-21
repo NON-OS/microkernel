@@ -16,13 +16,15 @@
 
 //! What asking one disk came to.
 
+use super::gpt::Extent;
 use super::gpt::Places;
 use super::BlockDeviceError;
 
 pub(super) enum Found {
-    /// The store header or the disk plan is where `places` puts it; `boot`
-    /// when the disk's table holds the partition the loader came from.
-    Layout { places: Places, boot: bool },
+    /// The store header or the disk plan is where `places` puts it; `tools`
+    /// when the table names one tools partition; `boot` when the table of
+    /// the disk holds the partition the loader came from.
+    Layout { places: Places, tools: Option<Extent>, boot: bool },
     /// No driver, no disk, or a disk without either structure.
     Absent,
     /// The backend could not be asked now; the answer may differ later.

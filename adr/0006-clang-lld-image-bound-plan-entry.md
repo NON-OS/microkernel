@@ -55,7 +55,7 @@ is not booted: every answer below is a host test or a prediction.
   `nonos-ci/run-static-checks.sh`
   ([`nonos-ci/run-static-checks.sh:5297`](../nonos-ci/run-static-checks.sh#L5297 "check_tool_start_caps"))
   and in the flake check `static-abi`
-  ([`tools/nix/checks.nix:426`](../tools/nix/checks.nix#L426 "check_tool_start_caps")).
+  ([`tools/nix/checks.nix:434`](../tools/nix/checks.nix#L434 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit

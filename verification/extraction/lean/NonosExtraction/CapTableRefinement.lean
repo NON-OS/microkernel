@@ -284,6 +284,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkSendConsentRedeem => row_MkSendConsentRedeem t h l
   | .MkSendConsentTake => row_MkSendConsentTake t h l
   | .MkCpuTime => row_MkCpuTime t h l
+  | .MkToolchainList => row_MkToolchainList t h l
   | .MkConsentBand => row_MkConsentBand t h l
 
 end NonosExtraction.CapTable

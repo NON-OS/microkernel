@@ -51,10 +51,12 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
         let (found, seen) = identify(backend, boot.as_ref());
         say(backend, &line(backend, &seen));
         match found {
-            Found::Layout { places, boot: true } => return Ok(keep(backend, places)),
-            Found::Layout { places, .. } if boot.is_none() => return Ok(keep(backend, places)),
-            Found::Layout { places, .. } => {
-                other.get_or_insert((backend, places));
+            Found::Layout { places, tools, boot: true } => return Ok(keep(backend, places, tools)),
+            Found::Layout { places, tools, .. } if boot.is_none() => {
+                return Ok(keep(backend, places, tools))
+            }
+            Found::Layout { places, tools, .. } => {
+                other.get_or_insert((backend, places, tools));
             }
             Found::Absent => {}
             /*

@@ -49,8 +49,8 @@ The `switch` row of the terminal `bench` builtin
   vCPU (`--smp 1`), and the published row says so.
 - Thread 1 times one round: `KSIG` on B, then `KWAI` on A. Thread 2 loops
   `KWAI` on B, then `KSIG` on A
-  ([`syscalls.toml:519`](../../abi/syscalls.toml#L519 "KSIG"),
-  [`syscalls.toml:525`](../../abi/syscalls.toml#L525 "KWAI")).
+  ([`abi/syscalls.toml:210`](../../abi/syscalls.toml#L210 "KSIG"),
+  [`abi/syscalls.toml:211`](../../abi/syscalls.toml#L211 "KWAI")).
 - One round is two switches; the row prints the round halved, as the Linux
   probe does, named `switch` so `reduce.py` pairs it.
 - 1000 rounds of warm-up, then 2048 timed rounds, through `nonos_bench_core`

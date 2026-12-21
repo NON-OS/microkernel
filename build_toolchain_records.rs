@@ -1,0 +1,42 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Which toolchain records the kernel build embeds (adr/0024).
+
+use std::env;
+use std::path::PathBuf;
+
+// The records are nonos-data/toolchains/records.bin, or the file
+// NONOS_TOOLCHAIN_RECORDS names in a development build; a release refuses
+// that name in declare_baked_trust before it calls this. The file is checked
+// with the parser the packer writes it with, so a kernel never bakes
+// records its own reader would refuse. The kernel reads it as
+// NONOS_TOOLCHAIN_RECORDS_FILE (src/fs/toolchains/records.rs).
+pub(super) fn declare_toolchain_records() {
+    println!("cargo:rerun-if-env-changed=NONOS_TOOLCHAIN_RECORDS");
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let file = match env::var_os("NONOS_TOOLCHAIN_RECORDS") {
+        Some(f) => manifest.join(f),
+        None => manifest.join("nonos-data/toolchains/records.bin"),
+    };
+    println!("cargo:rerun-if-changed={}", file.display());
+    let bytes = std::fs::read(&file)
+        .unwrap_or_else(|e| panic!("toolchain records {}: {e}", file.display()));
+    if let Err(e) = nonos_toolchain_bundle::parse_records(&bytes) {
+        panic!("toolchain records {} refused: {e:?}", file.display());
+    }
+    println!("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE={}", file.display());
+}

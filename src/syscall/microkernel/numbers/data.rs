@@ -40,6 +40,8 @@ pub const SYS_DATA_IMPORT_READ: u64 = tag4(b"MDIR");
 pub const SYS_DRIVE_READ: u64 = tag4(b"MDVR");
 /// A file of the packages drive walked, every chunk checked, and proved to be the image of the caller.
 pub const SYS_DRIVE_PROOF: u64 = tag4(b"MDVP");
+/// A toolchain bundle of the tools partition, by index (fs/toolchains).
+pub const SYS_TOOLCHAIN_LIST: u64 = tag4(b"MTCL");
 pub const SYS_DATA_PASSPHRASE: u64 = tag4(b"MDPW");
 /// The data volume key sealed once more for the first boot of the next release.
 pub const SYS_DATA_HANDOVER: u64 = tag4(b"MDHO");

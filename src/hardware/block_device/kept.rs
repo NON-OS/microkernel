@@ -23,10 +23,10 @@ use spin::Once;
 
 use super::announce::announce;
 use super::backend::Backend;
-use super::gpt::Places;
+use super::gpt::{Extent, Places};
 use super::BlockDeviceError;
 
-static SELECTED: Once<(Backend, Places)> = Once::new();
+static SELECTED: Once<(Backend, Places, Option<Extent>)> = Once::new();
 static TOLD_NONE: AtomicBool = AtomicBool::new(false);
 
 /// The disk already kept for this boot, without asking any disk.
@@ -39,8 +39,13 @@ pub fn places() -> Option<Places> {
     SELECTED.get().map(|k| k.1)
 }
 
-pub(super) fn keep(b: Backend, p: Places) -> Backend {
-    SELECTED.call_once(|| (announce(b, &p), p)).0
+/// The tools partition of the kept disk, when its table names one.
+pub fn tools() -> Option<Extent> {
+    SELECTED.get().and_then(|k| k.2)
+}
+
+pub(super) fn keep(b: Backend, p: Places, t: Option<Extent>) -> Backend {
+    SELECTED.call_once(|| (announce(b, &p), p, t)).0
 }
 
 pub(super) fn none() -> BlockDeviceError {

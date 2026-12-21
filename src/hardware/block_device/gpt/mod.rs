@@ -31,6 +31,7 @@ mod mbr;
 mod places;
 mod read;
 mod table;
+mod tools;
 mod which;
 mod window;
 
@@ -41,4 +42,5 @@ pub(crate) use layout::{layout, Layout, Shown};
 pub(crate) use places::holds;
 pub use places::{Extent, Places};
 pub(crate) use read::table;
+pub(crate) use tools::tools;
 pub(crate) use window::{plan_at, store_at};

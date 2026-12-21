@@ -137,6 +137,7 @@ MFAF = 0x4641464D
 MCPG = 0x4750434D
 MMON = 0x4E4F4D4D
 MCPU = 0x5550434D
+MTCL = 0x4C43544D
 MOUT = 0x54554F4D
 MERR = 0x5252454D
 MPCP = 0x5043504D
@@ -894,6 +895,18 @@ ret  = {type="i64"}
 nr   = 0x4E4F4D4D
 caps = ["valid_token"]
 args = []
+ret  = {type="i64"}
+
+# A toolchain bundle of the tools partition by index: its name, zero padded
+# to 32 bytes, its root and its body length, 72 bytes at out. ENOENT past the
+# last; EPERM to any caller but the vfs capsule the kernel spawned last (its
+# one pid, marked at that spawn, never by MkCapsuleLoad) and the disk
+# installers; EIO while no disk is kept or the list cannot be read
+# (adr/0024).
+[desc.MTCL]
+nr   = 0x4C43544D
+caps = ["valid_token"]
+args = [{name="index",type="u64",dir="in"},{name="out",type="u8*",dir="out"}]
 ret  = {type="i64"}
 
 # The CPU time of the caller in nanoseconds: which 0 is the calling thread,

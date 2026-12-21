@@ -19,6 +19,8 @@
 use std::env;
 use std::path::PathBuf;
 
+#[path = "build_toolchain_records.rs"]
+mod records;
 #[path = "build_baked_trust_rule.rs"]
 mod rule;
 use rule::{refusal, TEST_TRUST};
@@ -34,6 +36,7 @@ pub(crate) fn declare_baked_trust() -> PathBuf {
     if let Some(why) = refusal(release, &named) {
         panic!("{why}");
     }
+    records::declare_toolchain_records();
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let dir = match env::var_os("NONOS_BAKED_TRUST_DIR") {
         Some(d) => manifest.join(d),
