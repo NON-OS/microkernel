@@ -1,0 +1,73 @@
+# Browser page loads
+
+The method and the Linux side of the CMP-BRW row of the 0.9.4 release
+table: Firefox and Chromium, each from a pinned upstream release, loading
+the same fixed pages from a local server on the machine that runs NONOS,
+so the NONOS browser can be read against both.
+
+## How it works
+
+`fetch_pins.sh` fetches each browser and refuses any file whose sha256
+differs from its pin: Firefox 162.0.2, pinned to the sum Mozilla
+publishes beside it
+([`benchmarks/browser/fetch_pins.sh:30`](fetch_pins.sh#L30 "firefox_sha")),
+and Chrome for Testing 159.0.8154.112, which has no published sum, so its
+pin is the sha256 of the file as fetched
+([`benchmarks/browser/fetch_pins.sh:32`](fetch_pins.sh#L32 "chrome_sha")).
+Both were the newest stable release on 2026-12-21. Nothing fetched is
+committed.
+
+Four pages, generated from a fixed seed, so every browser gets the same
+bytes
+([`benchmarks/browser/pages.py:72`](pages.py#L72 "PAGES")):
+
+| Page | What it asks of the browser |
+|---|---|
+| text | 400 paragraphs of 120 words to wrap |
+| grid | a CSS grid of 3000 coloured cells |
+| table | a table of 2000 rows |
+| svg | an inline SVG of 4000 circles |
+
+Each page ends with a script that, after the load event, reports to the
+page server the Navigation Timing load end the browser measured and its first
+contentful paint, waiting up to 2 s for the paint entry
+([`benchmarks/browser/pages.py:28`](pages.py#L28 "REPORT")). The figure is
+the one the browser measured, with no automation framework in between. The
+server takes only a report that names a page it serves and carries numbers
+([`benchmarks/browser/server.py:60`](server.py#L60 "take")).
+
+A load
+([`benchmarks/browser/run.py:69`](run.py#L69 "one")) starts the browser
+headless at 1920 by 1080 with a profile of its own, removed after, so every
+load is cold
+([`benchmarks/browser/browsers.py:28`](browsers.py#L28 "command")). The
+browsers take turns, page by page, 10 loads each by default. The table
+gives per browser and page the load end and the first paint, median and
+range, and counts every load that never reported
+([`benchmarks/browser/run.py:49`](run.py#L49 "table")). `summary.md` heads
+it with the date, the commit, the version each browser printed, the screen
+size and the loads.
+
+The tests serve the pages, send the server bad and good reports, and read
+the table, with no browser
+([`benchmarks/browser/test_browser.py:44`](test_browser.py#L44 "server")).
+
+## Limits
+
+- The browsers run headless on the host, not in a Linux guest: headless
+  mode paints offscreen, so a figure ranks the two browsers on these pages,
+  not the frame a person sees.
+- Chrome for Testing has no published sum. Its pin holds the file to what
+  was fetched on the pin date; it cannot show that file was the one
+  released.
+- The NONOS browser is booted under QEMU and loads the same pages from the
+  host; that side is a later unit.
+
+## Check it yourself
+
+```sh
+python3 -m unittest benchmarks/browser/test_browser.py
+bash benchmarks/browser/fetch_pins.sh <pins>
+python3 benchmarks/browser/run.py --pins <pins> --loads 10
+cat target/browser/summary.md
+```
