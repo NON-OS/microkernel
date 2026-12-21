@@ -31,6 +31,9 @@ from nonos_libc_compare import __main__ as cli, parse, rounds
 from nonos_libc_compare.suites import ROOT, SUITES
 
 LINUX = (ROOT / "userland/nonos_llvm/test/cc-test.expected").read_text()
+CASES = parse.report(LINUX)[1].total
+UNTIL = [l for l in (ROOT / "userland/nonos_llvm/test/cc-test.steps").read_text().splitlines()
+         if l.startswith("until:")][-1]
 
 NONOS = """[serial] [cc-test] RUN 0 hello.compile
 [serial] [cc-test] PASS hello.compile
@@ -48,7 +51,7 @@ class Cc(unittest.TestCase):
     def test_the_linux_records_are_whole(self):
         verdicts, summary = parse.report(LINUX)
         self.assertEqual(summary.total, len(verdicts))
-        self.assertEqual(summary.counts, {"pass": 10, "fail": 0, "crash": 0, "timeout": 0, "skip": 0})
+        self.assertEqual(summary.counts, {"pass": CASES, "fail": 0, "crash": 0, "timeout": 0, "skip": 0})
         self.assertEqual(verdicts["sqlite3.file"], "pass")
         self.assertNotIn("unfinished", verdicts.values())
 
@@ -70,9 +73,9 @@ class Cc(unittest.TestCase):
             with redirect_stdout(out):
                 self.assertEqual(cli.main([str(lin), str(non), "--suite", "cc"]), 0)
             first = out.getvalue().splitlines()[0]
-            self.assertTrue(first.startswith("cc: NONOS 3 pass of 10, Linux 10; both pass 3; "), first)
+            self.assertTrue(first.startswith(f"cc: NONOS 3 pass of {CASES}, Linux {CASES}; both pass 3; "), first)
             self.assertIn("  lost hello.run: fail", out.getvalue())
-            lin.write_text(LINUX.replace("pass 10 fail 0", "pass 11 fail 0"))
+            lin.write_text(LINUX.replace(f"pass {CASES} fail 0", f"pass {CASES + 1} fail 0"))
             err = io.StringIO()
             with redirect_stdout(io.StringIO()), redirect_stderr(err):
                 self.assertEqual(cli.main([str(lin), str(non), "--suite", "cc"]), 1)
@@ -86,7 +89,7 @@ class Cc(unittest.TestCase):
         out = rounds.steps(cc, 5, 1)
         commands = [l for l in out if l.startswith("type:cc-test")]
         self.assertEqual(commands, ["type:cc-test 5"])
-        self.assertEqual(out[-1], "until:SUMMARY total:1800")
+        self.assertEqual(out[-1], UNTIL)
         with self.assertRaises(ValueError):
             rounds.steps(cc, 5, 2)
 
