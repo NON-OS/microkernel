@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The XID taken from TxConfig, and its lookup in the table.
+
 use super::entry::VER_EXTENDED;
 use super::table_fast::FAST;
 use super::table_giga::GIGA;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The original RTL8169's start: early transmit off and the PCI clock.
+
 use super::regs::{REG_CONFIG2, REG_EARLY_TX_THRES};
 use crate::chip::MacVersion;
 use crate::regs::Regs;

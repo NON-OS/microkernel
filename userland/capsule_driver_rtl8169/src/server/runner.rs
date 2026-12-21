@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The request loop: each message decoded, sent to its operation's
+//! handler, and answered; anything that does not decode is refused.
+
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;

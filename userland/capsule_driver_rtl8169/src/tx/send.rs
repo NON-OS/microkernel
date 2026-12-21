@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Posting a frame: copied into the next slot's buffer, the slot given to
+//! the chip, and the doorbell rung; and whether the ring is full.
+
 use crate::constants::queue::TX_DESC_COUNT;
 use crate::constants::regs::{DESC_EOR, DESC_FS, DESC_LS, DESC_OWN};
 use crate::constants::MIN_WIRE_FRAME;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The DMA grants a bring-up maps: both descriptor rings and both buffer
+//! pools, each rounded to whole pages.
+
 use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MmioMapOut, MK_DMA_MAP_DMA32};
 
 use crate::chip::MacVersion;

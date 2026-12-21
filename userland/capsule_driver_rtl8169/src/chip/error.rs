@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Why a chip is not run: its ID could not be read, is not in the table,
+//! or names a part whose bring-up this driver does not have.
+
 use super::Chip;
 
 #[derive(Debug, PartialEq, Eq)]

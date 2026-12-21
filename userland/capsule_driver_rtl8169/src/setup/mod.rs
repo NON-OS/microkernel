@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The broker half of a bring-up: claim, PCI command, register mapping,
+//! DMA grants, and giving them back when an attempt fails.
+
 mod claim;
 mod command_word;
 mod dma;

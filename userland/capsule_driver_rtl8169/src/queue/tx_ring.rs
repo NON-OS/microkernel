@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The transmit ring's state: where its descriptors and buffers are
+//! mapped, and the next slot the driver fills.
+
 use crate::constants::queue::{BUFFER_SIZE, TX_DESC_COUNT};
 
 #[derive(Clone, Copy)]

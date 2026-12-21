@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Receiving: one frame at a time, a batch for OP_RX_BATCH, and each slot
+//! handed back to the chip.
+
 pub mod batch;
 mod rearm;
 mod recv_one;

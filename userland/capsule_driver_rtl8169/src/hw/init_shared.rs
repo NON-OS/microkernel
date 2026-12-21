@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The steps the 8168g and later and the 8125 initialize alike: the link
+//! list FIFO waited for, then the shared OCP writes.
+
 use super::conds::link_list_ready;
 use super::ocp::mac_ocp_modify;
 use super::regs::{MCU_NOW_IS_OOB, REG_MCU};

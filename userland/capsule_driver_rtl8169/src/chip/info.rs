@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A chip as found: its MAC version, name and XID.
+
 use super::MacVersion;
 
 /// The chip found, with what identified it.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI identity of the parts this driver claims: Realtek's vendor ID
+//! and the RTL8169, 8168, 8125 and kin device IDs.
+
 pub const REALTEK_VENDOR_ID: u16 = 0x10EC;
 
 /*

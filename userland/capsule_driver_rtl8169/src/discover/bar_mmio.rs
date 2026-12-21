@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The first memory BAR a device record names.
+
 use nonos_libc::{DeviceRecord, BAR_KIND_MMIO};
 
 pub fn first_mmio_bar(r: &DeviceRecord) -> Option<(u8, u64)> {

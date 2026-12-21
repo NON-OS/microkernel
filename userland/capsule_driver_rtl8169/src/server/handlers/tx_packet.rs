@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_TX_PACKET: one frame checked against the Ethernet bounds and
+//! posted, or refused when the ring is full.
+
 use crate::constants::{MAX_ETHERNET_FRAME, MIN_ETHERNET_FRAME};
 use crate::protocol::{Request, E_AGAIN, E_INVAL, E_MSGSIZE, MAX_TX_PAYLOAD_BYTES};
 use crate::server::error::reply_with_status;

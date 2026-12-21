@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The interrupt status read and acknowledged, at the offset and width the
+//! chip's family uses.
+
 use super::events_of;
 use crate::chip::MacVersion;
 use crate::constants::regs::REG_CMD;

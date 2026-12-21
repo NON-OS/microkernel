@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The transmit ring programmed: every descriptor empty, the last marked
+//! end of ring, and the ring's address named.
+
 use crate::chip::MacVersion;
 use crate::constants::queue::TX_DESC_COUNT;
 use crate::constants::regs::{DESC_EOR, REG_TXDESC_ADDR_HI, REG_TXDESC_ADDR_LO, REG_TX_CONFIG};

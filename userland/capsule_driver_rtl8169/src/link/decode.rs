@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PHY status register read as link up or down, speed and duplex.
+
 use crate::chip::MacVersion;
 
 // PHYstatus (0x6C) bits, Linux enum rtl_register_content "rtl8169_PHYstatus";

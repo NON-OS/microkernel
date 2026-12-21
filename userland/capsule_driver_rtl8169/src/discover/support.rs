@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Which device record is a part this driver takes: a Realtek PCI
+//! Ethernet function whose device ID is in the table.
+
 use nonos_libc::{DeviceRecord, BUS_KIND_PCI};
 
 use crate::constants::pci::{REALTEK_VENDOR_ID, RTL8169_DEVICE_IDS};

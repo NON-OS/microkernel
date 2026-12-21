@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Gating the receiver's data path before a reset, with the FIFOs waited
+//! for around it.
+
 use super::regs::{MISC_RXDV_GATED_EN, REG_MISC};
 use super::{hold_ms, wait_txrx_fifo_empty};
 use crate::chip::MacVersion;

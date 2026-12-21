@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Programming a claimed part: reset, station address, receive and
+//! transmit rings, start, and the suspend and resume pair.
+
 mod finish;
 mod mac;
 mod reset;

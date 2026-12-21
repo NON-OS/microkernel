@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mapped register window: 8-, 16- and 32-bit reads and writes at an
+//! offset from its base.
+
 /// The register window, by base address.
 ///
 /// Every accessor is unsafe under one contract: `offset` must lie inside the

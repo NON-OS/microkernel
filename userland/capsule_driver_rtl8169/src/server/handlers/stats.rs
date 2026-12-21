@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_STATS: the live ring indices and registers, for diagnosing a part
+//! that stopped moving frames.
+
 use crate::constants::queue::{RX_DESC_COUNT, TX_DESC_COUNT};
 use crate::constants::regs::{REG_CMD, REG_PHY_STATUS, REG_RMS, REG_RX_CONFIG, REG_TX_CONFIG};
 use crate::protocol::{

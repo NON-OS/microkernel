@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The rtl8169 driver capsule: find a Realtek part, identify the chip,
+//! claim and program it, then serve the NIC protocol for as long as the
+//! capsule runs.
+
 #![no_std]
 #![no_main]
 

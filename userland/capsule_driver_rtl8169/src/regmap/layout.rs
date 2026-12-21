@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where the interrupt and transmit poll registers are, and how wide, on
+//! the 8125 and on the older families.
+
 use crate::chip::MacVersion;
 use crate::constants::regs::{REG_IMR, REG_ISR, REG_TX_POLL, TX_POLL_NPQ};
 

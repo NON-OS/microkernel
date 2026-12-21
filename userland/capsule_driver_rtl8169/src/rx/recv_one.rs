@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One received frame: interrupt errors seen first, then the next slot
+//! the chip let go of, copied out within the Ethernet bound, and handed
+//! back.
+
 use super::rearm::rearm;
 use crate::constants::queue::{BUFFER_SIZE, RX_DESC_COUNT};
 use crate::constants::regs::{DESC_FS, DESC_LEN_MASK, DESC_LS, DESC_OWN, DESC_RX_RES};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MAC OCP window onto the chip's internal registers: read, written
+//! and modified, with addresses checked.
+
 use crate::log::Line;
 use crate::regs::Regs;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Putting the chip on the air: configuration unlocked, the family's
+//! start, the rings named, the engines on and configuration locked again.
+
 use super::regs::{REG_CPLUS_CMD, REG_INTR_MITIGATE};
 use super::{cplus_cmd, start_8125, start_8168, start_8168g, start_8169};
 use crate::chip::MacVersion;

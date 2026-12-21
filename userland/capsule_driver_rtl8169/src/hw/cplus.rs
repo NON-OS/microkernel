@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The C+ command word: normal mode and the interrupt timer kept from
+//! what the part held, receive offloads off, and PCI multiple read and
+//! write with the analog PLL on the first RTL8169s.
+
 use crate::chip::MacVersion;
 
 /// CPlusCmd bits Linux keeps from what the part holds at probe (CPCMD_MASK
