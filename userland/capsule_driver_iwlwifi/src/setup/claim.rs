@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! Claiming the adapter from the broker, and the epoch every later
+//! configuration write names.
+
 use nonos_libc::{mk_device_claim, mk_device_release};
 
 use super::command::command;

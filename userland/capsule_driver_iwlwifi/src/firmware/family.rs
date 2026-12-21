@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The adapter families this driver tells apart, 7265 to AX210 and on,
+//! by the number the status reply carries for each.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
 pub enum Family {

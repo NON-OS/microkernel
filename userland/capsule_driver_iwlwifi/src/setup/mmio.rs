@@ -6,6 +6,8 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! Mapping the register BAR, rounded up to whole pages.
+
 use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use crate::constants::{BAR_INDEX, BAR_OFFSET, PAGE_MASK};

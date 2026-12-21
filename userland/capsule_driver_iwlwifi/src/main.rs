@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The iwlwifi driver capsule: find an Intel Wi-Fi adapter, claim and
+//! bring it up, then serve the radio and net.core for as long as the
+//! capsule runs.
+
 #![no_std]
 #![no_main]
 
@@ -33,7 +37,7 @@ mod setup;
 // What discovery leads to, and the line for a card that is not run.
 mod verdict;
 
-use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, start_driver, EXIT_GAVE_UP};
+use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line, start_driver, EXIT_GAVE_UP};
 
 const DRIVER: &[u8] = b"driver.iwlwifi";
 

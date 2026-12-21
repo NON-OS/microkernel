@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The register access the firmware code is written against: 32-bit
+//! reads and writes, over the mapped BAR in the capsule and a model in
+//! the proofs.
+
 use crate::regs::Regs;
 
 /// Minimal 32-bit MMIO interface. The firmware-load path is written against

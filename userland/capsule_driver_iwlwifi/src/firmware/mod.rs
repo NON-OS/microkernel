@@ -6,9 +6,13 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The firmware side: which generation and family a device is, which
+//! adapters the tree carries an image for, the image blobs, and the gen3
+//! boot path.
+
 pub mod blob;
-pub mod family;
 pub mod carried;
+pub mod family;
 pub mod gen3;
 pub mod generation;
 

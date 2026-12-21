@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The serving loop: the radio brought up once before the first request,
+//! then requests answered and the scan ticked between them.
+
 use alloc::vec;
 
 use nonos_libc::{ipc_recv_from, ipc_reply};

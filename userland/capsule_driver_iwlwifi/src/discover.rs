@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding the adapter: every Intel Wi-Fi function among the broker's
+//! device records named, and the one to bring up, or the device ID of one
+//! that is there but not run, returned.
+
 use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::pci_match::{is_intel_wifi, Candidate};

@@ -6,6 +6,10 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! One bring-up attempt: the family and CSR layout found, then claim,
+//! mapping and the first register steps, each undone if a later one
+//! fails.
+
 use nonos_libc::mk_irq_ack;
 
 use super::grants::{init_or_release, Grants};
