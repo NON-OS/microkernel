@@ -11,7 +11,7 @@ a whole handshake driven by whatever the server sends, and each message reader o
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`anon_tls12`](fuzz_targets/anon_tls12.rs#L54 "fuzz_target") | No panic: the handshake runs with the replay seed, so a recorded OpenSSL flight completes and its mutations reach every later step; `take`, `server_hello`, `certificate`, `certificate_request`, `key_exchange` and `spki` are also driven alone. | not fuzzed in CI ([list](../../../fuzz/targets.json#L769 "anon_tls12")) |
+| [`anon_tls12`](fuzz_targets/anon_tls12.rs#L54 "fuzz_target") | No panic: the handshake runs with the replay seed, so a recorded OpenSSL flight completes and its mutations reach every later step; `take`, `server_hello`, `certificate`, `certificate_request`, `key_exchange` and `spki` are also driven alone. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
