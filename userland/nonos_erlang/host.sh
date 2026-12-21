@@ -26,9 +26,8 @@ B="$HOST/build"
 STAMP="$(cat "$PRISTINE/.nonos-unpacked" "$HERE/host.sh" "$HERE/prepare.sh" "$HERE/forker.patch" \
 	"$HERE/configure.args" "$HERE/apps.txt" | sha256sum)"
 if [ "$(cat "$B/.nonos-built" 2>/dev/null)" != "$STAMP" ]; then
-	# The emulator divides 128-bit numbers and converts to half floats:
-	# the compiler-rt builtins of NONOS_RT, or those of the clang here.
-	RT="${NONOS_RT:-$(clang --rtlib=compiler-rt -print-libgcc-file-name)}"
+	source "$HERE/host_rt.sh"
+	RT="$(host_rt "$HOST")"
 	[ -f "$RT" ] || { echo "nonos_erlang: no compiler-rt builtins at $RT: set NONOS_RT" >&2; exit 1; }
 	bash "$HERE/prepare.sh" "$PRISTINE" "$B"
 	mapfile -t args < <(grep -v '^#' "$HERE/configure.args")
