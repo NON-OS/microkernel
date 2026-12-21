@@ -325,6 +325,10 @@
       "target": "vt_input"
     },
     {
+      "crate": "userland/nonos_vt",
+      "target": "vt_url"
+    },
+    {
       "crate": "userland/nonos_smbios_proofs",
       "target": "smbios"
     },

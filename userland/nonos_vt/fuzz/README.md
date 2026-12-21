@@ -1,7 +1,7 @@
 # nonos_vt fuzz
 
-Cargo-fuzz targets for the terminal in [nonos_vt](../README.md): what a program writes to it and
-what the user types ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
+Cargo-fuzz targets for the terminal in [nonos_vt](../README.md): what a program writes to it, what
+the user types and the links found in its text ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
 
 ## Targets
 
@@ -9,6 +9,7 @@ what the user types ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_vt")).
 |---|---|---|
 | [`vt_feed`](fuzz_targets/vt_feed.rs#L48 "fuzz_target!(") | Nothing panics; the screen keeps its size, the cursor stays on it, the history holds no more than its scrollback, and replies never pass `MAX_REPLY`. | nightly ([list](../../../fuzz/targets.json)) |
 | [`vt_input`](fuzz_targets/vt_input.rs#L102 "fuzz_target!(") | Nothing panics; a paste holds no control byte but CR and tab inside its brackets, every key the encoder takes sends bytes, and every mouse report reads back to its cell. | nightly ([list](../../../fuzz/targets.json)) |
+| [`vt_url`](fuzz_targets/vt_url.rs#L31 "fuzz_target!(") | Nothing panics; each link the finder returns lies inside the text after the one before, starts with a scheme it knows, holds only link characters and never ends on a stop or a comma. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
