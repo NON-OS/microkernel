@@ -30,6 +30,7 @@ pub mod cirrus;
 pub mod cirrus_verbs;
 pub mod conn;
 pub mod deepen;
+mod described;
 pub mod external;
 pub mod format;
 pub mod hop;
