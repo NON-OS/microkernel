@@ -72,6 +72,7 @@ proofs. Each chapter cites the code it describes.
 | x86-64, aarch64, riscv64 and the Apple M5 | [Architectures](README-architectures.md) · [Apple silicon](apple/README.md) |
 | Nym, Tor, the route each app takes | [Privacy network](using/privacy-network.md) · [Privacy guarantees](security/privacy-guarantees.md) |
 | The desktop and every app | [Using NØNOS](README-using-nonos.md) |
+| The one design system, the figures the desktop is held to, platform records | [Design](design/README.md) · [Desktop figures](desktop/README.md) · [Platform](platform/README.md) |
 
 ## The machine for AI
 
@@ -82,6 +83,7 @@ proofs. Each chapter cites the code it describes.
 | The City: the desktop folded from the event log | [The City](userland/city/README.md) |
 | Memory and the Vault: records sealed to this machine, recall by word, amnesic sessions | [Memory](userland/memory/README.md) |
 | A local model in the Terminal | [Local model](using/local-ai.md) |
+| An untrusted program, such as an AI agent, in a box NØNOS enforces, which can hand back a receipt | [AgentProof](agentproof/README.md) |
 
 ## The economy
 
@@ -98,6 +100,8 @@ proofs. Each chapter cites the code it describes.
 | Lean 4 models, the extraction tier and every theorem with its assumptions | [Formal](../formal/README.md) |
 | STARK attestation of the kernel and the loader, capsule enrolment | [Boot chain and signatures](security/boot-chain-and-signatures.md) |
 | Where every guarantee stops | [Security](security/README.md) |
+| The review of the kernel toward a small trusted base, dated 2026-11-09 | [Architecture review](architecture/README.md) |
+| Changes not yet made, and the questions to decide first | [Proposals](proposals/README.md) |
 
 ## Release 0.9.4
 
