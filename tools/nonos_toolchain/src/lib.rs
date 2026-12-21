@@ -7,8 +7,10 @@
 
 mod error;
 mod pack;
+mod region;
 mod tree;
 
 pub use error::PackError;
 pub use pack::{hex, pack, Packed, Part};
+pub use region::{records, region};
 pub use tree::{read, Leaf};

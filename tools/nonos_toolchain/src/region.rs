@@ -1,0 +1,46 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The `NONOS-TOOLS` partition and the records file built from a set of
+//! bundle files, each checked whole before it is placed.
+
+use nonos_toolchain_bundle::{lay_out, records_file, Record};
+
+use crate::error::PackError;
+
+/// The partition holding `bundles`: the list, then each bundle on the
+/// boundary after it, sorted by name.
+///
+/// # Errors
+///
+/// `PackError::Bundle` for a file that is not a bundle, or
+/// `PackError::Region` for a set the list cannot hold.
+pub fn region(bundles: &[Vec<u8>]) -> Result<Vec<u8>, PackError> {
+    let mut sorted = with_records(bundles)?;
+    sorted.sort_by(|a, b| a.0.name.as_str().cmp(b.0.name.as_str()));
+    let records: Vec<Record> = sorted.iter().map(|(r, _)| *r).collect();
+    let (list, placed, len) = lay_out(&records)?;
+    let mut out = list;
+    for (p, (_, file)) in placed.iter().zip(&sorted) {
+        out.resize(usize::try_from(p.start).map_err(|_| PackError::TooLarge(p.start))?, 0);
+        out.extend_from_slice(file);
+    }
+    out.resize(usize::try_from(len).map_err(|_| PackError::TooLarge(len))?, 0);
+    Ok(out)
+}
+
+/// The records file of `bundles`, which the kernel bakes.
+///
+/// # Errors
+///
+/// `PackError::Bundle` for a file that is not a bundle, two of one name,
+/// or more than a kernel holds records for.
+pub fn records(bundles: &[Vec<u8>]) -> Result<Vec<u8>, PackError> {
+    let records: Vec<Record> = with_records(bundles)?.into_iter().map(|(r, _)| r).collect();
+    Ok(records_file(&records)?)
+}
+
+fn with_records(bundles: &[Vec<u8>]) -> Result<Vec<(Record, &[u8])>, PackError> {
+    bundles.iter().map(|b| Ok((Record::of(b)?, b.as_slice()))).collect()
+}
