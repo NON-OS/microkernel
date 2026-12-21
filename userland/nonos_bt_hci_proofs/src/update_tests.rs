@@ -18,7 +18,7 @@
 //! request for new timing is accepted.
 
 use crate::sim::config::Config;
-use crate::sim::events::status;
+use crate::sim::events::{complete, status};
 use crate::sim::stack::stack;
 use nonos_bt_hci::host::{connection_update_params, DEFAULT_LINK};
 use nonos_bt_hci::HciError;
@@ -41,6 +41,13 @@ fn a_refused_update_is_its_status() {
     let mut s = stack(Config::scripted(vec![(UPDATE, vec![status(0x02, 1, UPDATE)])]));
     let e = s.update_link(0x40, &DEFAULT_LINK);
     assert_eq!(e, Err(HciError::Status(op::LE_CONNECTION_UPDATE, 0x02)));
+}
+
+#[test]
+fn a_command_complete_for_the_update_is_no_command_status() {
+    let mut s = stack(Config::scripted(vec![(UPDATE, vec![complete(1, UPDATE, 0, &[])])]));
+    let e = s.update_link(0x40, &DEFAULT_LINK);
+    assert_eq!(e, Err(HciError::Status(op::LE_CONNECTION_UPDATE, 0)));
 }
 
 #[test]
