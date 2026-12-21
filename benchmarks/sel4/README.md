@@ -14,15 +14,20 @@ manifest pins each of its 11 projects, the seL4 kernel included, by commit.
 Each one is fetched at that commit and refused if it is anything else
 ([`benchmarks/sel4/fetch_pins.sh:31`](fetch_pins.sh#L31 "at")).
 
-`run.py` names any build tool or Python module the machine lacks
-([`benchmarks/sel4/run.py:51`](run.py#L51 "TOOLS")), then builds release
-mode with the fast path on and only the two apps the rows read: `hardware`
+The build runs in `shell.nix`: the compilers, `xmllint`, `protoc`, `cpio`,
+QEMU and the Python modules the seL4 build scripts import, all from the
+nixpkgs the repository flake.lock pins, so the top-level flake gains
+nothing ([`benchmarks/sel4/shell.nix:7`](shell.nix#L7 "let")). `run.py`
+names any build tool or Python module the machine still lacks
+([`benchmarks/sel4/run.py:52`](run.py#L52 "TOOLS")), then builds, 8
+jobs at once unless `--jobs` says otherwise, release mode with the fast
+path on and only the two apps the rows read: `hardware`
 and `ipc`
-([`benchmarks/sel4/run.py:69`](run.py#L69 "build")). It boots the kernel
+([`benchmarks/sel4/run.py:70`](run.py#L70 "build")). It boots the kernel
 and the app image with the q35 machine, accelerator, CPU model, 4 GB and 4
 CPUs of the other guests, 5 times by default, each until sel4bench prints
 its last line
-([`benchmarks/sel4/run.py:88`](run.py#L88 "boot")).
+([`benchmarks/sel4/run.py:89`](run.py#L89 "boot")).
 
 sel4bench prints its results as JSON on the serial line. The parser takes
 the median of each row, a row being named by its fields that are not
@@ -54,6 +59,6 @@ block is cut or missing gives no rows, and the table counts it
 ```sh
 python3 -m unittest benchmarks/sel4/test_sel4.py
 bash benchmarks/sel4/fetch_pins.sh <pins>
-python3 benchmarks/sel4/run.py --pins <pins> --reps 5
+nix-shell benchmarks/sel4/shell.nix --run 'python3 benchmarks/sel4/run.py --pins <pins> --reps 5'
 cat target/sel4/summary.md
 ```

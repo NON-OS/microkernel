@@ -1,0 +1,33 @@
+# The shell the seL4 build runs in: what sel4bench needs on the build
+# machine, from the nixpkgs the repository's flake.lock pins, so this shell
+# moves only when the tree's own pin does and the top-level flake gains
+# nothing. builtins.getFlake reads the local tree, which nix-shell allows.
+#
+#   nix-shell benchmarks/sel4/shell.nix --run 'python3 benchmarks/sel4/run.py --pins PINS'
+let
+  flake = builtins.getFlake (toString ../..);
+  pkgs = import flake.inputs.nixpkgs { system = builtins.currentSystem; };
+in
+pkgs.mkShell {
+  packages = [
+    pkgs.cmake
+    pkgs.ninja
+    pkgs.gcc
+    pkgs.cpio
+    pkgs.libxml2 # xmllint
+    pkgs.protobuf # protoc, for nanopb
+    pkgs.qemu
+    (pkgs.python3.withPackages (p: [
+      p.jinja2
+      p.ply
+      p.pyelftools
+      p.lxml
+      p.six
+      p.future
+      p.pyyaml
+      p.jsonschema
+      p.libarchive-c
+      p.protobuf
+    ]))
+  ];
+}
