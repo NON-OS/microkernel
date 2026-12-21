@@ -8,14 +8,14 @@ This page holds section 7, the boots that back the network and amnesic rows, and
 
 Every run boots one image: the `standard` profile development twin (`tools/nonos-dev-image --profile standard`, throwaway keys, sha256 `b1a79ab1…0e3cd4e`) built with the privacy and power-off changes together. QEMU 11.1.1 with OVMF, q35 with an Intel IOMMU (`--lane iommu=intel`): a release image refuses device DMA no IOMMU confines. No KVM, so the CPU was emulated (TCG). Each run lasted 25 minutes and nobody answered first-boot setup. The evidence is in [`privacy-evidence/2026-10-25/merge/`](privacy-evidence/2026-10-25/merge/).
 
-**Network** (`scripts/no_telemetry_qemu_capture.sh`, the current judge): PASS, exit 0.
+**Network** ([`scripts/no_telemetry_qemu_capture.sh`](../../scripts/no_telemetry_qemu_capture.sh#L134 "nonos-pcap-egress"), the current judge): PASS, exit 0.
 
 - The egress capture holds 2287 frames: 2284 from the guest, under one random locally administered MAC, and 3 from the firmware before NONOS ran; the ingress is a capture of its own (`egress.pcap`, `ingress.pcap`).
 - 0 failures. Every peer the guest reached is pinned in the image: the five Nym bootstrap gateways on :9000, the Nym directory API at 92.39.63.14:443, and the seven Anyone directory authorities on :9230. No relay was learned.
 - No DNS, NTP, discovery packet or IPv6. DHCP carried only the allowed options, went to broadcast or the server the network named, and the firmware DHCP passed the same rules. The parameter request list was Windows' (`egress-report.json`).
 - `python3 tools/nonos-pcap-egress egress.pcap --ingress ingress.pcap` on the committed files gives the same PASS.
 
-**Amnesic** (`scripts/amnesic_boot_check.sh`, the current check): PASS, exit 0.
+**Amnesic** ([`scripts/amnesic_boot_check.sh`](../../scripts/amnesic_boot_check.sh#L143-L145 "judge"), the current check): PASS, exit 0.
 
 - Two boots on one machine: 25 minutes, then 120 s on the disk, system partition and variable store the first left (`--keep-machine`). Each serial log shows `driver.virtio_blk0` up and the store answered from the loader copy.
 - After each boot, the sha256 of the data disk was `c88497c3…46670088`, as it went in, with no sector changed; the digest of the system partition was `4398ba31…6cef9d1`, as it went in, with no file changed; and no EFI variable but the firmware changed (`amnesic-report.json`, `amnesic-efi-vars-main.txt`, `amnesic-efi-vars-settle.txt`).

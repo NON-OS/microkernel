@@ -6,7 +6,7 @@ proofs verified on chain), E-11 (no relayer, and what a submitter reveals),
 SC-7 (soundness of on-chain verification) and SC-9 (the soundness target),
 in `docs/release/0.9.4/`.
 
-The pool of this page is `nox/vyper/src/NoxShieldPool.vy` and its modules,
+The pool of this page is [`nox/vyper/src/NoxShieldPool.vy`](../../nox/vyper/src/NoxShieldPool.vy#L59 "settle") and its modules,
 a design that is not deployed. It is built and tested. The transfer proof and its verifier are written in
 NON-OS/STARKs and are not yet built; until they are, the tests use a
 stand-in verifier, and every figure that depends on the verifier says so.
@@ -59,13 +59,15 @@ transfer moves, so a sender cannot change, redirect or take anything.
 
 The wallet of 0.9.4 pays through another pool: the depth 26 pool of
 NON-OS/shielded-pool, on mainnet and pinned by the keccak-256 of its whole
-runtime (`userland/nonos_nox_config/src/deploy/mainnet.rs`). It takes no
+runtime ([`MAINNET_SHIELD_POOL`](../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL")). It takes no
 fee, pays relay and tip only to the account that sends the settle, and the
 wallet reads its logs over Tor (`userland/shield_pool_wallet/README.md`,
 `userland/capsule_shield/README.md`). A log a node returns is read or
 refused before the pool core sees it: a payment of 1186 bytes, a record of
 1506 bytes and at most four queue indices, every offset checked
-(`userland/shield_pool_chain/src/`); one hour of fuzz, corpus in
+([`PAYMENT`](../../userland/shield_pool_chain/src/pay.rs#L25 "PAYMENT"),
+[`RECORD`](../../userland/shield_pool_chain/src/transfer.rs#L25 "RECORD"),
+[`IDX`](../../userland/shield_pool_chain/src/transfer.rs#L27 "IDX")); one hour of fuzz, corpus in
 `userland/shield_pool_chain/fuzz/corpus/logs`.
 
 The older Shield pool on Sepolia verifies a 37-limb STARK of about 95 KB per

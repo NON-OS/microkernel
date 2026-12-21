@@ -7,16 +7,21 @@ would try, and the kernel or the gate it attacks refuses. Every attempt prints o
 on the serial console, then `nonos-ci/attack_suite_check.py` reads all three logs, each
 on its own. It passes only when every attack in the suite was attempted, every attempt
 was refused and said how, and every isolation matrix row has a refusal of its own, with
-the errno the gate answers with. It fails on any line that says `ESCAPED`, in whatever
+the errno the gate answers with ([`nonos-ci/attack_suite/judge.py:47`](../../nonos-ci/attack_suite/judge.py#L47 "judge"),
+[attempted and refused](../../nonos-ci/attack_suite/judge.py#L61-L65 "expected"), [`nonos-ci/attack_suite/judge.py:69-70`](../../nonos-ci/attack_suite/judge.py#L69-L70 "checked")). It fails on any line that says `ESCAPED`, in whatever
 shape, on a guest `BROKEN` summary, and on an `[ATTACK]` line that is no readable
-verdict, such as one cut or split on its way.
+verdict, such as one cut or split on its way
+([`ESCAPE_WORD`](../../nonos-ci/attack_suite/attempts.py#L34 "ESCAPE_WORD"),
+[`nonos-ci/attack_suite/judge.py:59`](../../nonos-ci/attack_suite/judge.py#L59 "stray_escapes")).
 
 None of it ships. The attacker capsule exists only in the `selftest` build profile, which
 boots with the development loader. The kernel refuses to compile the capsule beside
-`nonos-release` (`src/userspace/capsule_attack/mod.rs`). The flake refuses its feature
-beside any loader but `dev-qemu` (`tools/nix/config.nix`). And `CAPSULE_DEV_ONLY` keeps
+`nonos-release` ([`compile_error`](../../src/userspace/capsule_attack/mod.rs#L22-L23 "cfg")).
+The flake refuses its feature beside any loader but `dev-qemu`
+([`assertMsg`](../../tools/nix/config.nix#L334 "assertMsg")). And `CAPSULE_DEV_ONLY` keeps
 it out of every make the signing of the lane and every release seal
-(`userland/capsule_attack/Capsule.mk`).
+([`CAPSULE_DEV_ONLY`](../../userland/capsule_attack/Capsule.mk#L33 "CAPSULE_DEV_ONLY"),
+[`dev_only`](../../mk/60-nix.mk#L39 "dev_only")).
 
 ## Parts
 

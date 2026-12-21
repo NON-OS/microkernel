@@ -5,9 +5,11 @@ This page covers where the gates stand today, what v2 changes, and what the chan
 ## Where the gates are today
 
 The kernel capsule and self-attestation gates and the bootloader check
-verify with `nox_verify` from NON-OS/STARKs, pinned at commit
-`a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` in `Cargo.lock`. Figures in this
-section are from the `PARAMS.md` of that commit (section 3),
+verify with `nox_verify` from NON-OS/STARKs, which `Cargo.lock` now pins at
+commit `d3997a706a49f8dddbea4369460d07e9b16ab4f5`
+([`nox_verify`](../../Cargo.lock#L469-L471 "nox_verify")). Figures in this
+section are from commit `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b`, the pin
+when they were taken: the `PARAMS.md` of that commit (section 3),
 `12-soundness.md` in its `docs` directory (sections 1 and 2) and its `spec/attest/` proofs.
 
 | | attestation point |
@@ -34,7 +36,7 @@ coefficients, the out-of-domain point, the DEEP coefficients and every fold
 challenge) is drawn from `Fp4 = Fp2[Y]/(Y^2 - u)`, `u^2 = 7`, about 2^255
 elements. `Y^2 - u` is irreducible because `N(u) = -7` is a non-residue
 modulo `p`. A reference implementation with that check in its tests is
-`stark-attest/crates/stark-core/src/field/fp4.rs` (frozen).
+[`stark-attest/crates/stark-core/src/field/fp4.rs`](../../stark-attest/crates/stark-core/src/field/fp4.rs#L25-L27 "irreducible") (frozen).
 
 **The rounds, recomputed.** The published Johnson term at rate 2^-6 over 2^23
 is `(m + 1/2)^7 N^2 / (3 rho^(3/2) |F|)` with `m = 3`: 61.9 bits on one line
@@ -74,7 +76,8 @@ comes from the v2 prover, not from this page.
 | calldata at the EIP-7623 floor, 40 per byte | 4.60M gas | 5.6M to 6.6M gas |
 
 On-chain verification of v1 is measured. `nox/vyper` verifies the three
-attestation proofs v4 pins: `NoxV4Verifier` with `NoxV4Openings`, 19,732 and
+attestation proofs v4 pins: [`NoxV4Verifier`](../../nox/vyper/src/NoxV4Verifier.vy#L54 "verify") with
+[`NoxV4Openings`](../../nox/vyper/src/NoxV4Openings.vy#L28 "check"), 19,732 and
 10,644 bytes. It costs 14,304,961 gas for the 115,024-byte proof with
 calldata excluded, measured with empty access sets (review G1). Of that, about 4.0M is the Merkle openings, 4.3M the FRI
 folds, 2.5M DEEP, 1.4M the composition and 1.8M decoding. Fp4 adds field

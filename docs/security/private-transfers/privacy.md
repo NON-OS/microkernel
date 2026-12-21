@@ -31,7 +31,9 @@ either holds.
 | Any other account: a wallet service, a friend | nothing of the user on chain; the sender learns the record, which becomes public anyway, and when the user asked |
 
 No sender can change the transfer: the 66 public words bind every field,
-the ciphertext and the payee of the fee.
+the ciphertext and the payee of the fee
+([`words`](../../../nox/vyper/src/shield_statement.vy#L26 "words"),
+[`c`](../../../nox/vyper/src/NoxShieldPool.vy#L113-L114 "keccak256")).
 
 ## Mitigations the wallet applies
 

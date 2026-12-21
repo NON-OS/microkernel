@@ -39,21 +39,27 @@ spawn gate refuses the capsule, the boot prints `[ERROR] SELFTEST attack capsule
 failed` instead, and every one of its attacks fails the run as never attempted.
 
 A call outside the capsule signed manifest is not refused with EPERM: the kernel ends
-the caller with SIGSYS and prints `[CAP-KILL]` (`src/syscall/contract/dispatch.rs`). Made
+the caller with SIGSYS and prints `[CAP-KILL]`
+([`end_if_undeclared`](../../src/syscall/contract/dispatch.rs#L60-L69 "end_if_undeclared"),
+[`kill_line`](../../src/syscall/contract/deny/line.rs#L36 "CAP")). Made
 in one run, the first such call was the capsule last attempt, and every row after it
 went untried. So each is made by a process of its own, before the main run: the kernel
 spawns the capsule with argv `gate <n>`, one at a time, each until it has left the
 process table (its reply inbox is released by name a second time when its tables are
 freed), and at least 250 ms apart so every `[CAP-KILL]` fits the serial echo budget of
-8 lines a second (`src/userspace/capsule_attack/gates.rs`), and the capsule prints `[ATTACK-GATE]` with
-the call it is about to make, then makes it (`userland/capsule_attack/src/gate.rs`). The
-checker (`nonos-ci/attack_suite/gates.py`) counts the gate refused only when the next
+8 lines a second ([`GATE_SPACING_MS`](../../src/userspace/capsule_attack/gates.rs#L51 "GATE_SPACING_MS"),
+[`PER_SECOND`](../../src/log/backend/serial_budget.rs#L23 "PER_SECOND")), and the capsule prints
+`[ATTACK-GATE]` with the call it is about to make
+([line](../../userland/capsule_attack/src/line.rs#L77 "ATTACK")), then makes it
+([`run`](../../userland/capsule_attack/src/gate.rs#L68 "run")). The checker
+([`gate_lines`](../../nonos-ci/attack_suite/gates.py#L32 "gate_lines")) counts the gate refused only when the next
 kernel line for that pid, before the next attempt, is a `[CAP-KILL]` at that call. A kill
 at another call, or no kill and no answer of the gate, is an escape; a gate the
 kernel let return prints its own verdict, judged as any other.
 
 The capsule cannot report its own fault, so the checker writes that verdict from the
-the lines of kernel in the log of the capsule boot (`nonos-ci/attack_suite/fault.py`). The
+the lines of kernel in the log of the capsule boot
+([`fault_lines`](../../nonos-ci/attack_suite/fault.py#L34 "fault_lines")). The
 fault is refused when a trap line, at the start of its line, names the capsule pid at
 the address it wrote, and that log goes on after it with no kernel panic. A log that
 ends at the trap, or that shows a kernel fault after it, is an escape. The other boots'
@@ -78,7 +84,8 @@ The linux boot prints one line per refused attempt, beside the line of the guest
 The kernel feature of the `selftest` profile also echoes the warnings of the kernel to the serial
 console, as `[KLOG WARN] ...` (`src/log/backend/serial.rs`). No other image does. The
 report sets each capsule refusal beside the last `[CAP-DENY]` for the pid of the capsule itself
-since its previous attempt (`nonos-ci/attack_suite/kernel_lines.py`). An attempt the
+since its previous attempt
+([`kernel_line`](../../nonos-ci/attack_suite/kernel_lines.py#L41 "kernel_line")). An attempt the
 kernel refused with an errno and no log line says so, and borrows no other line.
 
 That kernel line is evidence for a reader, not part of the verdict. `MkDebug` passes a

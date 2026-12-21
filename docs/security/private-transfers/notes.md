@@ -21,14 +21,14 @@ otherwise the token address), holder tag, random blinding `rho`.
 pool token, which the AIR derives from the public asset), written on
 chain as 32 bytes in canonical encoding. The id names one token because a
 pool has one: `settle` refuses any asset but zero and its fixed `TOKEN`
-(tested in `test_refusals`), each pool has its own tree, and the pool, the
+(tested in [`test_refusals`](../../../nox/vyper/tests/test_shield_pool.py#L98 "test_refusals")), each pool has its own tree, and the pool, the
 chain and the asset words all enter the proof transcript. Every hash is a
 tagged Poseidon2 sponge, lane 6 the tag and lane 7 the input length, exactly
 as NON-OS/STARKs' transfer AIR computes it; the wallet hashes
-(`tests/shield_notes.py`) are held to its vectors (`tests/vectors/shield`).
+([`tests/shield_notes.py`](../../../nox/vyper/tests/shield_notes.py#L16 "sponge")) are held to its vectors (`tests/vectors/shield`).
 
 **Values.** Every value, fee, tip and public amount is range-checked below
-2^61 in the AIR and the pool. The longest side of any balance equation has
+2^61 in the AIR and the pool ([`value_ok`](../../../nox/vyper/src/shield_record.vy#L46 "value_ok")). The longest side of any balance equation has
 six terms, below 6 · 2^61 = 0.75 · 2^64, under the field modulus, so
 conservation in the field is conservation in the integers. Amounts are
 counted in a unit fixed per pool at deployment: 10^9 base units for ETH and
@@ -37,7 +37,7 @@ gwei of ETH. Deposits and withdrawals are exact multiples of the unit. A
 deposit that is not a multiple is refused, not rounded. The wallet offers
 only multiples and shows the remainder staying public before the user signs
 (`nox/vyper/docs/specification-shield.md`, "Amounts in the shielded pool"). $NOX
-supply is below `2^61 * 10^9` base units, which `nox/vyper/tools/deploy_plan.py`
+supply is below `2^61 * 10^9` base units, which [`nox/vyper/tools/deploy_plan.py`](../../../nox/vyper/tools/deploy_plan.py#L91 "SUPPLY_BOUND")
 checks, and since the token final upgrade it can only fall.
 So the whole supply is below 2^61 units, and one note can hold all of it.
 
@@ -76,7 +76,7 @@ as a zero note. The payment ciphertext is a 1,186-byte X-Wing blob
 (ML-KEM-768 with X25519; `userland/shield_core/src/notes/README.md`).
 
 **Change and the outgoing seal.** The change notes are not sealed; the
-sender derives their secrets (`tests/shield_change.py`):
+sender derives their secrets ([`tests/shield_change.py`](../../../nox/vyper/tests/shield_change.py#L8-L11 "HKDF")):
 
 - `ovk = HKDF-SHA256(nk)`; per transfer, `HKDF-SHA256(ovk, salt nf0 || nf1
   || cm0)` gives the two change blindings.
@@ -97,22 +97,22 @@ sender derives their secrets (`tests/shield_change.py`):
 - Two records that differ in any output or any public field have
   different seal keys, so no keystream is ever used for two plaintexts.
 
-`tests/test_shield_change.py` shows each point, and `tests/test_shield_fork.py`
+[`tests/test_shield_change.py`](../../../nox/vyper/tests/test_shield_change.py#L41 "test_a_sender_recovers_its_change_from_settled_records_alone") shows each point, and `tests/test_shield_fork.py`
 recovers the change from the calldata of a local node alone.
 
 **The tree.** Poseidon2, height 32, of 4-leaf subtrees, so 2^30 transfers.
-The pool keeps the last 8,192 roots in a ring and computes no hash; each
+The pool keeps the last 8,192 roots in a ring ([`RING`](../../../nox/vyper/src/shield_ring.vy#L18 "RING")) and computes no hash; each
 transfer proves its own insert ([specification](spec.md)).
 
 **Double spend and front-running.**
 
 - A nullifier is accepted once: unspent, then marked, in one step; a record
-  naming one nullifier twice is refused.
+  naming one nullifier twice is refused ([`spend`](../../../nox/vyper/src/shield_spend.vy#L16-L18 "spend")).
 - The 66 words bind every field of the record, the ciphertext, the chain,
   the pool and the payee. A copied proof can only make the same transfer,
   paying the same payee.
 - A transfer proved against the current root loses to any transfer that
-  lands first, and reverts as "stale" before any costly step; the wallet
+  lands first, and reverts as "stale" before any costly step ([`stale`](../../../nox/vyper/src/NoxShieldPool.vy#L95 "stale")); the wallet
   re-proves against the new root.
 
 What Lean proves about this scheme and the pool is on its own page,
