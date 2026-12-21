@@ -14,7 +14,8 @@ command path and a port hand-back:
   (`choose_tests`);
 - the rules an IDENTIFY block is held to: 48-bit addressing supported and
   enabled, a 512-byte logical sector, a count below 2^48, with a fuzz over
-  hostile blocks (`identity_tests`, `identity_fuzz_tests`);
+  hostile blocks (`identity_tests`, `identity_feature_tests`, `identity_sector_tests`,
+  `identity_fuzz_tests` over `identity_hostile`);
 - the request parser, the span check and the PRD byte count a command may
   carry (`request_tests`, `span_tests`); the failure reasons (`reason_tests`);
 - the wait on a command against a port that answers honestly and against a
