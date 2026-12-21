@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! Serving requests: the control port, the radio and its join, the link
+//! and net.core, the status view, and the loop that runs them.
+
 mod control;
 mod join_serve;
 mod join_wire;

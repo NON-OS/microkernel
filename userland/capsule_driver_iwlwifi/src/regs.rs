@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mapped register window: bounds-checked 32-bit reads and writes,
+//! and the set-bits and poll helpers the bring-up uses.
+
 use nonos_libc::Deadline;
 
 pub use crate::mmio::Mmio;

@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The first register steps after the claim: the card prepared, the MAC
+//! clock waited for, interrupts coalesced, cleared and masked.
+
 use crate::constants::{
     ALL_INTS_MASK, CLOCK_READY_MS, CSR_FH_INT_STATUS, CSR_GP_CNTRL, CSR_INT, CSR_INT_COALESCING,
     CSR_INT_MASK, INT_COALESCING_TIMEOUT, INT_MASK_DISABLED,

@@ -6,6 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+//! The broker half of a bring-up: claim, PCI command, register mapping,
+//! interrupt, DMA grants, and giving them back when an attempt fails.
+
 mod announce;
 mod claim;
 pub mod command;
