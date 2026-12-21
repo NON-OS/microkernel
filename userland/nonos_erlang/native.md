@@ -42,6 +42,9 @@ bytes:
 | `lib` | 2 463 622 |
 | total | 6 939 499 |
 
+266 files and no symbolic link; the longest path below the layout is
+`lib/compiler/ebin/beam_ssa_destructive_update.beam`, 50 bytes.
+
 ## Using it on NONOS
 
 ```
