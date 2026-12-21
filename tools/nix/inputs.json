@@ -1942,6 +1942,27 @@
   "md": [],
   "signed": []
  },
+ "userland/arm_tables_proofs": {
+  "exclude": [
+   "userland/arm_tables_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/aarch64/acpi/dbg2.rs",
+   "src/arch/aarch64/acpi/dbg2_device.rs",
+   "src/arch/aarch64/acpi/gtdt",
+   "src/arch/aarch64/acpi/le.rs",
+   "src/arch/aarch64/acpi/madt",
+   "src/arch/aarch64/acpi/pptt",
+   "src/arch/aarch64/acpi/sdt.rs",
+   "src/arch/aarch64/acpi/spcr.rs",
+   "src/arch/aarch64/acpi/spcr_fields.rs",
+   "src/arch/aarch64/acpi/spcr_tail.rs",
+   "userland/arm_tables_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/asid_proofs": {
   "exclude": [],
   "include": [

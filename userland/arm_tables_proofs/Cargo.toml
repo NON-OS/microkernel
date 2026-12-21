@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the Arm table parsers of the kernel (DBG2, GTDT, PPTT,
+# the GIC MADT), mounted by #[path] from the shipping source.
+[package]
+name = "arm_tables_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints.rust]
+# cargo-fuzz builds with --cfg fuzzing; the fuzz target reaches `check` and the
+# mounted parsers through it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+[workspace]
