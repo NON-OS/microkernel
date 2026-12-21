@@ -12280,6 +12280,17 @@
   ],
   "signed": []
  },
+ "userland/nonos_toolchain_bundle": {
+  "exclude": [
+   "userland/nonos_toolchain_bundle/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/nonos_toolchain_bundle"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_ucsi_proofs": {
   "exclude": [],
   "include": [
