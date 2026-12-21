@@ -31,6 +31,10 @@ mod doorbell_tests;
 #[cfg(test)]
 mod foreign_tests;
 #[cfg(test)]
+mod geometry_format_tests;
+#[cfg(test)]
+mod geometry_mdts_tests;
+#[cfg(test)]
 mod geometry_tests;
 #[cfg(test)]
 mod hmb_layout_tests;
