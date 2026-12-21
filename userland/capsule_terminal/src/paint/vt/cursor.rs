@@ -31,7 +31,10 @@ pub fn draw_cursor(f: &Frame, fb: &mut PaintBuffer, rows: Rows, abs: u64, y: u32
     if !matches!(rows, Rows::Screen) || !c.visible || f.vt.abs_of_row(c.y) != abs {
         return;
     }
-    let (m, x) = (f.m, f.area.x + c.x as u32 * f.m.adv);
+    // On a doubled line each character takes two cells (doubled.rs).
+    let wide = if f.vt.visible_line(c.y).size.doubled() { 2 } else { 1 };
+    let (mut m, x) = (f.m, f.area.x + c.x as u32 * wide * f.m.adv);
+    m.adv *= wide;
     if x + m.adv > f.area.max_x {
         return;
     }
