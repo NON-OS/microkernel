@@ -1,6 +1,6 @@
 # nonos-sysroot
 
-An empty binary crate whose build compiles `std` for `x86_64-nonos-user` from the `std` of this tree ([`toolchain/nonos-std`](../nonos-std)); the standard library rlibs are kept as the sysroot that `nonos dev build` compiles against on the machine, where there is no `-Zbuild-std` ([`Cargo.toml:1`](Cargo.toml#L1 "x86_64-nonos-user"), [`src/main.rs:17`](src/main.rs#L17 "std")). Its user is the Nix output `nonos-sysroot` ([`tools/nix/default.nix:139`](../../tools/nix/default.nix#L139 "nonos-sysroot")). The design is in [developer builds](../../docs/architecture/developer-builds.md).
+An empty binary crate whose build compiles `std` for `x86_64-nonos-user` from the `std` of this tree ([`toolchain/nonos-std`](../nonos-std)); the standard library rlibs are kept as the sysroot that `nonos dev build` compiles against on the machine, where there is no `-Zbuild-std` ([`Cargo.toml:1`](Cargo.toml#L1 "x86_64-nonos-user"), [`src/main.rs:17`](src/main.rs#L17 "std")). Its user is the Nix output `nonos-sysroot` ([`tools/nix/default.nix:141`](../../tools/nix/default.nix#L141 "nonos-sysroot")). The design is in [developer builds](../../docs/architecture/developer-builds.md).
 
 ## How it works
 
