@@ -47,6 +47,7 @@ mod motion_heap;
 mod motion_off;
 mod neon;
 mod neon_grade;
+mod neon_hash;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod present;

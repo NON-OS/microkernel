@@ -19,6 +19,8 @@ The city drawn on the host through the shipping code (`nonos_city`).
   - Seals, forks and unknown kinds change nothing.
 - `tests/frames/bounds.rs`: frames down to 1x1 and padded strides draw
   without touching the padding. A frame that does not fit is refused.
+- `tests/frames/neon_hash.rs`: the neon and ASCII looks of the fixture,
+  three frames each on a 1920x1080 screen, held to one SHA-256 per look.
 - `tests/frames/motion_off.rs`: with the Motion setting off, frames of
   every look 60 apart are the same; with it on, the neon city changes.
 - `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
