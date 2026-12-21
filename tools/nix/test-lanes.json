@@ -86,6 +86,7 @@
  "userland/nonos_linux_policy": "",
  "userland/nonos_mac": "",
  "userland/nonos_memory": "",
+ "userland/nonos_musl/rt": "",
  "userland/nonos_nox_broker": "",
  "userland/nonos_nox_chunks": "",
  "userland/nonos_nox_config": "",
