@@ -1,0 +1,56 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Why a tree was not packed.
+
+use std::fmt;
+use std::path::Path;
+
+use nonos_toolchain_bundle::BundleError;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum PackError {
+    /// A path the bundle cannot hold, and what it is.
+    Unpackable(String, &'static str),
+    /// A read or write of the host that failed, and its path.
+    Io(String, String),
+    /// The bundle the tree makes breaks a rule of the format.
+    Bundle(BundleError),
+    /// The bundle passed its budget: its size, the budget, and its largest
+    /// entries with their sizes.
+    OverBudget { size: u64, budget: u64, largest: Vec<(String, u64)> },
+    /// A part given on the command line that is not NAME=ROOT.
+    Part(String),
+}
+
+impl PackError {
+    pub(crate) fn io(path: &Path, e: &std::io::Error) -> PackError {
+        PackError::Io(path.display().to_string(), e.to_string())
+    }
+
+    pub(crate) fn unpackable(path: &Path, what: &'static str) -> PackError {
+        PackError::Unpackable(path.display().to_string(), what)
+    }
+}
+
+impl From<BundleError> for PackError {
+    fn from(e: BundleError) -> PackError {
+        PackError::Bundle(e)
+    }
+}
+
+impl fmt::Display for PackError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PackError::Unpackable(path, what) => write!(f, "pack: {path}: {what}"),
+            PackError::Io(path, e) => write!(f, "pack: {path}: {e}"),
+            PackError::Bundle(e) => write!(f, "pack: {e}"),
+            PackError::OverBudget { size, budget, largest } => {
+                write!(f, "pack: bundle of {size} bytes past its budget of {budget}; largest:")?;
+                largest.iter().try_for_each(|(p, n)| write!(f, "\n  {n} {p}"))
+            }
+            PackError::Part(arg) => write!(f, "pack: part {arg}: not NAME=ROOT"),
+        }
+    }
+}
