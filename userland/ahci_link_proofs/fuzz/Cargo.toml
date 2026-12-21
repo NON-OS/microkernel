@@ -1,0 +1,40 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Fuzz target for what the AHCI driver takes from the IDENTIFY DEVICE
+# block of a drive, mounted by ahci_link_proofs. Run it with: cargo +nightly-2026-01-16 fuzz run <target>
+
+[package]
+name = "ahci_link_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ahci_link_proofs = { path = ".." }
+
+[[bin]]
+name = "ahci_identify"
+path = "fuzz_targets/ahci_identify.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
