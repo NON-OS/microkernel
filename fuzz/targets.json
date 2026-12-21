@@ -318,6 +318,10 @@
       "target": "edid"
     },
     {
+      "crate": "userland/uvc_proofs",
+      "target": "uvc_stream"
+    },
+    {
       "crate": "userland/i2c_hid_proofs",
       "target": "hid_report_desc",
       "seed": true
