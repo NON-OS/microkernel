@@ -1,0 +1,59 @@
+# seL4 beside NONOS and Linux
+
+The formally verified microkernel of the CMP-KRN row and of rows O-K3 and
+O-K4 of the 0.9.4 release table: seL4 and its benchmark suite, sel4bench,
+built for x86_64 and booted under KVM with the same QEMU settings as the
+NONOS and Linux guests of [`../kernel-latency`](../kernel-latency/README.md).
+
+## How it works
+
+`fetch_pins.sh` fetches sel4bench-manifest at the commit of release 17.0.0,
+the newest on 2026-12-21
+([`benchmarks/sel4/fetch_pins.sh:29`](fetch_pins.sh#L29 "manifest")). The
+manifest pins each of its 11 projects, the seL4 kernel included, by commit.
+Each one is fetched at that commit and refused if it is anything else
+([`benchmarks/sel4/fetch_pins.sh:31`](fetch_pins.sh#L31 "at")).
+
+`run.py` names any build tool or Python module the machine lacks
+([`benchmarks/sel4/run.py:51`](run.py#L51 "TOOLS")), then builds release
+mode with the fast path on and only the two apps the rows read: `hardware`
+and `ipc`
+([`benchmarks/sel4/run.py:69`](run.py#L69 "build")). It boots the kernel
+and the app image with the q35 machine, accelerator, CPU model, 4 GB and 4
+CPUs of the other guests, 5 times by default, each until sel4bench prints
+its last line
+([`benchmarks/sel4/run.py:88`](run.py#L88 "boot")).
+
+sel4bench prints its results as JSON on the serial line. The parser takes
+the median of each row, a row being named by its fields that are not
+statistics
+([`benchmarks/sel4/parse.py:30`](parse.py#L30 "results")). The table gives,
+per row, the median of the per-boot medians in cycles with their range
+([`benchmarks/sel4/parse.py:49`](parse.py#L49 "table")). A boot whose JSON
+block is cut or missing gives no rows, and the table counts it
+([`benchmarks/sel4/test_sel4.py:48`](test_sel4.py#L48 "cut")).
+
+| Row | sel4bench benchmark and row |
+|---|---|
+| O-K3, the null call | `Hardware null_syscall thread` |
+| O-K4, the call and reply | `One way IPC microbenchmarks`, `Function seL4_Call` plus `Function seL4_ReplyRecv` |
+
+## Limits
+
+- sel4bench times IPC one way. The O-K4 round trip is the sum of the call
+  and the reply-receive medians, not a round trip timed whole.
+- Figures are cycles of the TSC, as sel4bench reports them. The kernel
+  latency tables give nanoseconds, so a reading needs the TSC rate of the
+  machine, which `os-latency` also records.
+- seL4 on x86_64 needs PCID, which QEMU emulation lacks, so it boots only
+  under KVM. The build was proved on 2026-12-21; no boot has run yet.
+- Only the `hardware` and `ipc` apps are built.
+
+## Check it yourself
+
+```sh
+python3 -m unittest benchmarks/sel4/test_sel4.py
+bash benchmarks/sel4/fetch_pins.sh <pins>
+python3 benchmarks/sel4/run.py --pins <pins> --reps 5
+cat target/sel4/summary.md
+```

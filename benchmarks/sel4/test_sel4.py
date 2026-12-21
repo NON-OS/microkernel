@@ -1,0 +1,61 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The sel4bench parser against serial text in the shape sel4bench prints:
+rows named by their non-statistic fields, a boot with a cut or missing
+JSON block giving nothing, and the table taking the median of medians.
+
+    python3 -m unittest benchmarks/sel4/test_sel4.py"""
+
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import parse  # noqa: E402
+
+
+def serial(null_median, call_median):
+    sets = [{"Benchmark": "Hardware null_syscall thread", "Results": [{"Min": 1, "Median": null_median}]},
+            {"Benchmark": "One way IPC microbenchmarks", "Results": [
+                {"Function": "seL4_Call", "Direction": "client->server", "Median": call_median, "Samples": 16},
+                {"Function": "seL4_ReplyRecv", "Direction": "server->client", "Median": call_median + 10}]}]
+    return ("seL4 Benchmark\r\nHardware Benchmarks (iteration 0)\r\n" + parse.START + "\n"
+            + json.dumps(sets, indent=1).replace("\n", "\r\n") + "\r\n" + parse.END + "\r\nAll is well in the universe.\r\n")
+
+
+class Sel4(unittest.TestCase):
+    def test_rows_are_named_by_their_fields(self):
+        r = parse.results(serial(120, 300))
+        self.assertEqual(r[("Hardware null_syscall thread", "")], 120)
+        self.assertEqual(r[("One way IPC microbenchmarks", "Function seL4_Call, Direction client->server")], 300)
+        self.assertEqual(len(r), 3)
+
+    def test_a_cut_or_missing_block_gives_nothing(self):
+        whole = serial(120, 300)
+        self.assertEqual(parse.results(whole[: whole.index(parse.END)]), {})
+        self.assertEqual(parse.results("seL4 booted, then nothing"), {})
+        self.assertEqual(parse.results(parse.START + "\n{not json\n" + parse.END), {})
+
+    def test_table_takes_the_median_of_medians_and_counts_boots(self):
+        boots = [parse.results(serial(n, 300)) for n in (130, 110, 120)] + [{}]
+        t = parse.table(boots)
+        self.assertIn("| Hardware null_syscall thread | all | 3 of 4 | 120 (110-130) |", t)
+
+
+if __name__ == "__main__":
+    unittest.main()
