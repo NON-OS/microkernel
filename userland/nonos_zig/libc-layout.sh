@@ -3,7 +3,8 @@
 #   userland/nonos_zig/libc-layout.sh DIR SYSROOT
 # writes DIR/include, DIR/crt, DIR/gcc and DIR/libc.txt naming them, as copies,
 # so DIR is whole on its own. Zig links a static PIE with rcrt1.o; the NONOS
-# start file is crt1.o, which nonos-cc links, so rcrt1.o is that file. The
+# start file is crt1.o, which nonos-cc links, so rcrt1.o is that file, and
+# crt1.o itself, which Zig never links for a PIE, is not carried twice. The
 # objects a GCC install would add hold nothing the NONOS link has, so they
 # are empty. x86_64, the one machine std/build.sh and compiler.sh build for.
 set -euo pipefail
@@ -14,7 +15,7 @@ DIR="$(cd "$DIR" && pwd)"
 rm -rf "$DIR/include" "$DIR/crt" "$DIR/gcc"
 mkdir -p "$DIR/crt" "$DIR/gcc"
 cp -R "$SYSROOT/include" "$DIR/include"
-cp "$SYSROOT"/lib/*.a "$SYSROOT"/lib/crt[1in].o "$DIR/crt/"
+cp "$SYSROOT"/lib/*.a "$SYSROOT"/lib/crt[in].o "$DIR/crt/"
 cp "$SYSROOT/lib/crt1.o" "$DIR/crt/rcrt1.o"
 for o in crtbeginS crtendS; do
 	clang --target=x86_64-unknown-linux-musl -x c -c /dev/null -o "$DIR/gcc/$o.o"
