@@ -117,23 +117,12 @@ src/crypto/util/rng/global/seed.rs:66 seed_direct
 src/drivers/pci/bar/info.rs:45 enumerate_bars
 src/drivers/pci/bar/info.rs:77 calculate_bar_alignment
 src/drivers/pci/bar/info.rs:89 is_bar_address_valid
-src/drivers/pci/capabilities/helpers.rs:100 has_acs_capability
-src/drivers/pci/capabilities/helpers.rs:104 has_sriov_capability
-src/drivers/pci/capabilities/helpers.rs:110 has_pasid_capability
-src/drivers/pci/capabilities/helpers.rs:116 has_ats_capability
-src/drivers/pci/capabilities/helpers.rs:96 has_aer_capability
 # The PciError kind tests are extracted and proven never to fail in Lean
 # (ModDriversPciError); no PCI path calls them.
 src/drivers/pci/error.rs:69 is_fatal
 src/drivers/pci/error.rs:79 is_security_related
 src/drivers/pci/error.rs:92 is_recoverable
 src/drivers/pci/manager/global.rs:81 find_device_by_id
-src/drivers/pci/msi/controller.rs:23 disable_legacy_interrupt
-src/drivers/pci/msi/controller.rs:27 enable_legacy_interrupt
-src/drivers/pci/msi/controller.rs:31 get_interrupt_line
-src/drivers/pci/msi/controller.rs:35 get_interrupt_pin
-src/drivers/pci/msi/core.rs:40 mask_msi_vector
-src/drivers/pci/msi/core.rs:54 unmask_msi_vector
 src/drivers/pci/types/bridge.rs:47 memory_window
 src/drivers/pci/types/class_code.rs:36 is_storage
 src/drivers/pci/types/power.rs:34 state_name

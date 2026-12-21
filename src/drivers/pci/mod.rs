@@ -54,9 +54,8 @@ pub use manager::{
 };
 #[cfg(target_arch = "x86_64")]
 pub use msi::{
-    disable_legacy_interrupt, disable_msi, disable_msix, enable_legacy_interrupt, enable_msix,
-    is_msi_enabled, is_msix_enabled, mask_all_msix, mask_msi_vector, mask_msix_vector,
-    unmask_all_msix, unmask_msi_vector, unmask_msix_vector,
+    disable_msi, disable_msix, enable_msix, is_msi_enabled, is_msix_enabled, mask_all_msix,
+    mask_msix_vector, unmask_all_msix, unmask_msix_vector,
 };
 pub use security::is_dma_capable;
 pub use stats::PciStats;
