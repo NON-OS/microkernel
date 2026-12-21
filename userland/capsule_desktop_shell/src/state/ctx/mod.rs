@@ -23,6 +23,7 @@ pub mod launch_list;
 #[cfg(feature = "desktop-dock")]
 pub mod launchpad_ui;
 pub mod links;
+pub mod logo_kept;
 pub mod pending;
 pub mod pointer_shape;
 pub mod ports;

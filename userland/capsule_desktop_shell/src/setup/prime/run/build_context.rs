@@ -68,5 +68,6 @@ pub fn build_context(
         lock: Default::default(),
         roots: Default::default(),
         palette: crate::render::palette::current(),
+        logo: Default::default(),
     }
 }
