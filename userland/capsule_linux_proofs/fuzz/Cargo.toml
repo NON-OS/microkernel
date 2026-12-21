@@ -45,6 +45,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "linux_names"
+path = "fuzz_targets/linux_names.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "box_word"
 path = "fuzz_targets/box_word.rs"
 test = false
