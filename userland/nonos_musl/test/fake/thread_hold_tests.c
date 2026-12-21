@@ -77,13 +77,13 @@ int thread_signal_refusals(void)
 {
 	pthread_t th = busy_start(0, 0, 0);
 	long kill = tsys(SYS_tkill, busy.tid, SIGKILL, 0);
-	long rt = tsys(SYS_tkill, busy.tid, SIGRTMIN + 2, 0);
+	long rt = tsys(SYS_tkill, busy.tid, 34, 0);    /* SIGSYNCCALL of musl */
 	long stop = tsys(SYS_tkill, busy.tid, SIGSTOP, 0);
 	long other = tsys(SYS_tgkill, 7, busy.tid, SIGUSR1);
 	busy_rounds(10);
 	busy_stop(th);
 	long gone = tsys(SYS_tkill, busy.tid, SIGUSR1, 0), probe = tsys(SYS_tkill, busy.tid, 0, 0);
-	CHECK(kill == -ENOSYS && rt == -ENOSYS, "SIGKILL gave %ld, a real-time signal %ld", kill, rt);
+	CHECK(kill == -ENOSYS && rt == -ENOSYS, "SIGKILL gave %ld, a signal musl keeps %ld", kill, rt);
 	CHECK(stop == -EPERM, "SIGSTOP gave %ld", stop);
 	CHECK(other == -ESRCH, "a thread of another process gave %ld", other);
 	CHECK(gone == -ESRCH && probe == -ESRCH, "an ended thread gave %ld, probed %ld", gone, probe);

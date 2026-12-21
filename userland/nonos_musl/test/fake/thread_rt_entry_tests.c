@@ -1,0 +1,48 @@
+/*
+ * Real-time signals and the entries of the thread table: a thread that ends
+ * with sends still queued leaves none to the next thread given its entry,
+ * and four senders adding to one queue as its thread takes from it lose
+ * none (ThreadSanitizer).
+ */
+#include <errno.h>
+#include <pthread.h>
+#include "thread_sig_tests.h"
+
+#define RT 35
+
+int thread_rt_entry_fresh(void)
+{
+	pthread_t th = busy_start(SIGBIT(RT), 0, 0);
+	handle(RT, count_run);
+	for (int i = 0; i < 3; i++) tsys(SYS_tkill, busy.tid, RT, 0);
+	busy_stop(th);
+	busy = (struct busy){ 0 };
+	th = busy_start(0, 0, 0);
+	handle(RT, count_run);
+	long r = tsys(SYS_tkill, busy.tid, RT, 0);
+	for (long spins = 0; !runs && spins < 2000000; spins++) sched_yield();
+	busy_rounds(20);
+	CHECK(r == 0 && busy_stop(th) == 1, "one send to a new thread gave %ld and %d runs", r, runs);
+	return 0;
+}
+
+static void *fill(void *arg)
+{
+	(void)arg;
+	for (int i = 0; i < 8; i++)
+		if (tsys(SYS_tkill, busy.tid, RT, 0)) __atomic_fetch_add(&busy.loops, 1000000000L, __ATOMIC_SEQ_CST);
+	return 0;
+}
+
+int thread_rt_senders(void)
+{
+	pthread_t th = busy_start(0, 0, 0), s[4];
+	handle(RT, count_run);
+	for (int i = 0; i < 4; i++) pthread_create(&s[i], 0, fill, 0);
+	for (int i = 0; i < 4; i++) pthread_join(s[i], 0);
+	int refused = __atomic_load_n(&busy.loops, __ATOMIC_SEQ_CST) >= 1000000000L;
+	for (long spins = 0; __atomic_load_n(&runs, __ATOMIC_SEQ_CST) < 32 && spins < 2000000; spins++) sched_yield();
+	busy_rounds(10);
+	CHECK(!refused && busy_stop(th) == 32, "four senders of eight gave %d runs, refused %d", runs, refused);
+	return 0;
+}

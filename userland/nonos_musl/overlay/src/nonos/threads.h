@@ -4,7 +4,16 @@
 #define NONOS_THREADS_H
 
 #include <pthread.h>
+#include <signal.h>
 #include <stdint.h>
+
+#define THREADS_MAX 4096
+/* The real-time signals a program may send another thread: musl keeps 32
+ * to 34 for itself, so SIGRTMIN is 35. Each send queues, up to RT_QUEUE_MAX
+ * of one signal (adr/0007-thread-signals-realtime.md). */
+#define RT_FIRST 35
+#define RT_COUNT (_NSIG - RT_FIRST)
+#define RT_QUEUE_MAX 32
 
 int __nonos_thread_reserve(unsigned *gen);
 void __nonos_thread_named(int i, unsigned gen, uint32_t tid, uint32_t spawner);
@@ -14,6 +23,9 @@ long __nonos_thread_send(uint32_t tid, int sig);
 uint64_t __nonos_thread_take(int i);
 uint64_t __nonos_thread_sent(int i);
 void __nonos_thread_end_started(uint32_t spawner);
+long __nonos_rt_queue(int i, int sig);
+int __nonos_rt_dequeue(int i, int sig);
+void __nonos_rt_clear(int i);
 
 void __nonos_enter(void);
 void __nonos_leave(void);

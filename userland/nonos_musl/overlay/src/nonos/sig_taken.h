@@ -8,13 +8,9 @@
  * TLS block too big for builtin_tls first, so no call takes one before.
  */
 #include "libc.h"
-#include "threads.h"
 
-/* The entry of this thread in the table, -1 until known. The main thread
- * has entry 0. Any other takes its own only after its first change of mask,
- * by which musl gives it the mask of its creator, so a new thread takes
- * nothing with the empty mask it starts with. */
-static __thread int slot = -1;
+/* Set by the first change of mask: slot (sig_queue.h) is taken only after
+ * it, by which musl gives a new thread the mask of its creator. */
 static __thread int masked;
 static __thread uint32_t self;
 

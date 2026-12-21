@@ -78,7 +78,9 @@ int thread_signal_in_target(void), thread_signal_to_main(void), thread_signal_bl
 	thread_signal_new_waits(void), thread_signal_nested(void), thread_signal_refusals(void),
 	thread_signal_ends_futex(void), thread_signal_ends_sleep(void), thread_signal_ignored(void),
 	thread_table_bounds(void), thread_signal_senders(void), thread_signal_handler_waits(void),
-	thread_signal_fatal_to_main(void), thread_signal_taken_on_entry(void), thread_signal_none_before_tls(void);
+	thread_signal_fatal_to_main(void), thread_signal_taken_on_entry(void), thread_signal_none_before_tls(void),
+	thread_rt_each_queued(void), thread_rt_bounded(void), thread_rt_order(void), thread_rt_raised_and_sent(void),
+	thread_rt_entry_fresh(void), thread_rt_senders(void);
 
 #define THREAD_SIG_TESTS \
 	{ "thread_signal_in_target", thread_signal_in_target }, \
@@ -95,6 +97,12 @@ int thread_signal_in_target(void), thread_signal_to_main(void), thread_signal_bl
 	{ "thread_table_bounds", thread_table_bounds }, \
 	{ "thread_signal_senders", thread_signal_senders }, \
 	{ "thread_signal_taken_on_entry", thread_signal_taken_on_entry }, \
-	{ "thread_signal_none_before_tls", thread_signal_none_before_tls },
+	{ "thread_signal_none_before_tls", thread_signal_none_before_tls }, \
+	{ "thread_rt_each_queued", thread_rt_each_queued }, \
+	{ "thread_rt_bounded", thread_rt_bounded }, \
+	{ "thread_rt_order", thread_rt_order }, \
+	{ "thread_rt_raised_and_sent", thread_rt_raised_and_sent }, \
+	{ "thread_rt_entry_fresh", thread_rt_entry_fresh }, \
+	{ "thread_rt_senders", thread_rt_senders },
 
 #endif

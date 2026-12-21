@@ -36,18 +36,18 @@ pthread_t busy_start(uint64_t mask, int no_mask, int nested)
 	busy.mask = mask, busy.no_mask = no_mask, busy.nested = nested;
 	pthread_t th;
 	pthread_create(&th, 0, busy_loop, 0);
-	while (!busy.ready) sched_yield();
+	while (!__atomic_load_n(&busy.ready, __ATOMIC_SEQ_CST)) sched_yield();
 	return th;
 }
 
 /* Let the target go round its loop n more times. */
 void busy_rounds(long n)
 {
-	long end = busy.loops + n;
-	while (busy.loops < end) sched_yield();
+	long end = __atomic_load_n(&busy.loops, __ATOMIC_SEQ_CST) + n;
+	while (__atomic_load_n(&busy.loops, __ATOMIC_SEQ_CST) < end) sched_yield();
 }
 
-int busy_stop(pthread_t th) { busy.stop = 1; pthread_join(th, 0); return runs; }
+int busy_stop(pthread_t th) { __atomic_store_n(&busy.stop, 1, __ATOMIC_SEQ_CST); pthread_join(th, 0); return runs; }
 
 int thread_signal_in_target(void)
 {
