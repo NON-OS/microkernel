@@ -1,0 +1,20 @@
+[
+ {
+  "name": "virtio-net-tx-reclaim-id-past-the-buffers",
+  "file": "userland/capsule_driver_virtio_net/src/queue/reclaim.rs",
+  "old": "let Some(slot) = u16::try_from(id).ok().filter(|&s| s < self.buf_count) else {",
+  "new": "let Some(slot) = u16::try_from(id).ok().filter(|&s| s < 64) else {",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ },
+ {
+  "name": "virtio-net-tx-reclaim-a-buffer-not-in-flight",
+  "file": "userland/capsule_driver_virtio_net/src/queue/reclaim.rs",
+  "old": "if self.in_flight & (1 << slot) != 0 {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/virtio_net_proofs"
+ }
+]
