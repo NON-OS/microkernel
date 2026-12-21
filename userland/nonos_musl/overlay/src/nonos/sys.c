@@ -371,7 +371,6 @@ static long futex_unlock_pi(volatile int *uaddr)
 hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct timespec *to,
                      int *uaddr2, int val3)
 {
-	(void)uaddr2;
 	switch (op & FUTEX_CMD_MASK) {
 	case FUTEX_WAIT:
 	case FUTEX_WAIT_BITSET: {
@@ -416,9 +415,9 @@ hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct 
 		return futex_lock_pi(uaddr, to);
 	case FUTEX_UNLOCK_PI:
 		return futex_unlock_pi(uaddr);
-	default:
-		/* FUTEX_WAKE_OP, FUTEX_WAIT_REQUEUE_PI and the like: unused by
-		 * musl, and not made here. */
+	case FUTEX_WAKE_OP:
+		return __nonos_futex_wake_op(uaddr, val, (int)(long)to, uaddr2, val3);
+	default:   /* FUTEX_WAIT_REQUEUE_PI and the like: unused by musl */
 		return -ENOSYS;
 	}
 }

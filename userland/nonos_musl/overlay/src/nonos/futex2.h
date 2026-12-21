@@ -37,6 +37,8 @@ struct nonos_waitv { uint64_t val, uaddr; uint32_t flags, reserved; };
  * (-ETIMEDOUT, -1 for none) or a cancel (-EINTR); and the futex call. */
 hidden unsigned *__nonos_wake_slot(volatile int *uaddr);
 hidden long __nonos_futex_wake(volatile int *uaddr, int n);
+/* futex_wake_op.c: FUTEX_WAKE_OP, with the arguments of the futex call. */
+hidden long __nonos_futex_wake_op(volatile int *uaddr, int nr, int nr2, volatile int *uaddr2, int encoded);
 hidden long __nonos_futex_wait_until(unsigned *slot, unsigned seen, long deadline, int cancellable);
 hidden long __nonos_do_futex(volatile int *uaddr, int op, int val, const struct timespec *to,
                              int *uaddr2, int val3);

@@ -1,8 +1,10 @@
 """The futex2 fixes of reverts.py: futex_wake, futex_wait and futex_requeue
-(futex2.c) and their dispatch (sys.c), as the exact text each changed."""
+(futex2.c), FUTEX_WAKE_OP (futex_wake_op.c) and their dispatch (sys.c), as
+the exact text each changed."""
 
 SYS = "src/nonos/sys.c"
 FUTEX2_C = "src/nonos/futex2.c"
+WAKE_OP = "src/nonos/futex_wake_op.c"
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 FUTEX2 = {
@@ -65,5 +67,20 @@ FUTEX2 = {
     ]),
     "futex2-requeue-cap": ("futex2_requeue_capped", "sys_tests", [
         (FUTEX2_C, "\treturn r < most ? r : most;\n}", "\treturn r;\n}"),
+    ]),
+    "futex-wake-op-dispatch": ("futex_wake_op_values", "sys_tests", [
+        (SYS, "\tcase FUTEX_WAKE_OP:\n\t\treturn __nonos_futex_wake_op(uaddr, val, (int)(long)to, uaddr2, val3);\n", ""),
+    ]),
+    "futex-wake-op-cmp-known": ("futex_wake_op_values", "sys_tests", [
+        (WAKE_OP, "\tif (cmp > CMP_GE || !apply(", "\tif (!apply("),
+    ]),
+    "futex-wake-op-aligned": ("futex_wake_op_values", "sys_tests", [
+        (WAKE_OP, "\tif ((uintptr_t)uaddr2 % sizeof(int)) return -EINVAL;\n", ""),
+    ]),
+    "futex-wake-op-shift": ("futex_wake_op_values", "sys_tests", [
+        (WAKE_OP, "\tif (op & OPARG_SHIFT) arg = (int)(1u << (arg & 31));\n", ""),
+    ]),
+    "futex-wake-op-compared": ("futex_wake_op_wakes", "sys_tests", [
+        (WAKE_OP, "\tif (passes(cmp, old, cmparg) && nr2 > 0)", "\tif (nr2 > 0)"),
     ]),
 }
