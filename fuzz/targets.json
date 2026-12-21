@@ -385,6 +385,10 @@
       "target": "report_map"
     },
     {
+      "crate": "userland/usb_audio_proofs",
+      "target": "uac_config"
+    },
+    {
       "crate": "userland/nonos_vt",
       "target": "vt_feed"
     },
