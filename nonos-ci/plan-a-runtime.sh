@@ -52,17 +52,20 @@ if [ ! -f "$QEMU_BLK_IMG" ]; then
   truncate -s 128M "$QEMU_BLK_IMG"
 fi
 
+# The kernel stops a boot no IOMMU confines (memory/iommu/no_iommu.rs), so
+# the machine is the iommu=intel lane of tools/nonos_qemu/iommu.py.
 "$QEMU_BIN" \
-  -accel tcg -machine q35 -cpu max -m 4G -smp 2 \
+  -accel tcg -machine q35,kernel-irqchip=split -device intel-iommu,intremap=on,caching-mode=on \
+  -cpu max -m 4G -smp 2 \
   -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE" \
   -drive "if=pflash,format=raw,unit=1,file=$OVMF_VARS_RW" \
   -drive "format=raw,file=fat:rw:$ESP_DIR" \
   -drive "file=$QEMU_BLK_IMG,if=none,id=vd0,format=raw" \
-  -device virtio-blk-pci,drive=vd0 \
-  -device virtio-gpu-pci,vectors=0 \
+  -device virtio-blk-pci,disable-legacy=on,iommu_platform=on,drive=vd0 \
+  -device virtio-gpu-pci,disable-legacy=on,iommu_platform=on,vectors=0 \
   -device qemu-xhci,id=xhci \
   -device usb-tablet,bus=xhci.0 \
-  -device virtio-rng-pci \
+  -device virtio-rng-pci,disable-legacy=on,iommu_platform=on \
   -serial "file:$SER" -display none -monitor none -no-reboot &
 QPID=$!
 
