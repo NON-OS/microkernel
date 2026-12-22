@@ -1,0 +1,130 @@
+[
+ {
+  "name": "scanout-content-any-corner",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "c.handle == 0 || c.at != (0, 0) || !c.opaque",
+  "new": "c.handle == 0 || !c.opaque",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-content-blended",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "|| !c.opaque || !c.whole {",
+  "new": "|| !c.whole {",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-content-in-part",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "|| !c.opaque || !c.whole {",
+  "new": "|| !c.opaque {",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-top-off-corner",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "let covers = t.at == (0, 0) && t.size",
+  "new": "let covers = t.size",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-buffer-another-size",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "&& t.buffer == f.screen;",
+  "new": "&& true;",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-short-rows",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "(t.stride as u64) >= (t.buffer.0 as u64) * 4",
+  "new": "(t.stride as u64) > (t.buffer.0 as u64) * 4",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-driver-not-able",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "let ok = f.able && f.plain",
+  "new": "let ok = f.plain",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-with-a-look",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "f.plain && f.cursor_plane",
+  "new": "f.cursor_plane",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-software-cursor",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "f.cursor_plane && covers",
+  "new": "covers",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-not-opaque",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "rows && t.opaque && !t.refused",
+  "new": "rows && !t.refused",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-refused-buffer",
+  "file": "userland/compositor/src/state/direct_rule.rs",
+  "old": "t.opaque && !t.refused;",
+  "new": "t.opaque;",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-enosys-asked-again",
+  "file": "userland/compositor/src/state/direct_rule/way.rs",
+  "old": "ENODEV | ENOSYS => Refusal::Driver",
+  "new": "ENODEV => Refusal::Driver",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-einval-asked-again",
+  "file": "userland/compositor/src/state/direct_rule/way.rs",
+  "old": "EPERM | EINVAL => Refusal::Buffer",
+  "new": "EPERM => Refusal::Buffer",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-damage-idles",
+  "file": "userland/compositor/src/state/direct_rule/way.rs",
+  "old": "if w == p && !damaged",
+  "new": "if w == p",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "scanout-back-to-primary-in-part",
+  "file": "userland/compositor/src/state/direct_rule/way.rs",
+  "old": "(None, p) => Way::Compose { whole: p.is_some() }",
+  "new": "(None, _) => Way::Compose { whole: false }",
+  "crate": "userland/compositor_proofs",
+  "test": "direct"
+ },
+ {
+  "name": "content-flat-layer-repaints",
+  "file": "userland/compositor/src/state/content_rule.rs",
+  "old": "(on.width != 0 && on.height != 0).then_some(on)",
+  "new": "(on.width != 0 || on.height != 0).then_some(on)",
+  "crate": "userland/compositor_proofs",
+  "test": "flat"
+ }
+]
