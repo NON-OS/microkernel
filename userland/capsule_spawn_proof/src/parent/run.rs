@@ -42,6 +42,16 @@ pub(super) fn report(name: &str, r: Result<String, String>) {
     }
 }
 
+/// A check that may meet a refusal by design says SKIP and why.
+fn report_checked(name: &str, r: Result<crate::datagram_refusal::Checked, String>) {
+    use crate::datagram_refusal::Checked;
+    match r {
+        Ok(Checked::Skip(why)) => println!("NONOS spawn proof SKIP {name}: {why}"),
+        Ok(Checked::Pass(detail)) => report(name, Ok(detail)),
+        Err(detail) => report(name, Err(detail)),
+    }
+}
+
 /// Init starts this capsule before the file service; a program launched
 /// from the terminal never sees that, so wait up to 120 s for the image of
 /// this program to answer (store.rs).
@@ -99,8 +109,8 @@ fn checks() {
     report("rename and modified time", rename_and_mtime());
     report("create_new is exclusive", create_new_exclusive());
     report("udp timeouts and options", crate::net_udp::udp_options());
-    report("udp datagrams", crate::net_udp::udp_datagrams());
-    report("socket2 datagrams and timeouts", socket2_datagrams());
+    report_checked("udp datagrams", crate::net_udp::udp_datagrams());
+    report_checked("socket2 datagrams and timeouts", socket2_datagrams());
     tcp_stream_intact();
     tcp_across_threads();
     crate::local_build::run(report);

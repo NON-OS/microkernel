@@ -17,6 +17,8 @@
 //! UDP through std on NONOS: timeouts, nonblocking reads and options, and
 //! datagrams to and from the host echo.
 
+use crate::datagram_refusal::{sent, Checked};
+
 /// A UDP receive honours its timeout and nonblocking mode, and each option
 /// either does what the stack does or says Unsupported.
 pub fn udp_options() -> Result<String, String> {
@@ -60,8 +62,10 @@ pub fn udp_options() -> Result<String, String> {
 /// the UDP service puts ahead of it, and recv_from must name the echo as its
 /// sender. A datagram longer than the buffer is cut, and none of it is left
 /// for the next read. A connected socket sends and receives without
-/// addresses; an unconnected one refuses send.
-pub fn udp_datagrams() -> Result<String, String> {
+/// addresses; an unconnected one refuses send. Off Direct the first send_to
+/// is refused at once, by design, and the check says SKIP
+/// (datagram_refusal.rs).
+pub fn udp_datagrams() -> Result<Checked, String> {
     use std::io::ErrorKind::{NotConnected, TimedOut, WouldBlock};
     use std::net::{SocketAddr, UdpSocket};
     let echo: SocketAddr = "10.0.2.2:4591".parse().expect("address");
@@ -71,7 +75,9 @@ pub fn udp_datagrams() -> Result<String, String> {
         Err(e) if e.kind() == NotConnected => {}
         other => return Err(format!("send unconnected: {other:?}, not NotConnected")),
     }
-    s.send_to(b"hello-nonos", echo).map_err(|e| format!("send_to: {e:?}"))?;
+    if let Err(found) = sent(echo, || s.send_to(b"hello-nonos", echo)) {
+        return found;
+    }
     let mut buf = [0u8; 64];
     let (n, from) = s.recv_from(&mut buf).map_err(|e| format!("recv_from: {e:?}"))?;
     if &buf[..n] != b"hello-nonos" {
@@ -100,5 +106,5 @@ pub fn udp_datagrams() -> Result<String, String> {
     if &buf[..n] != b"connected" {
         return Err(format!("connected echo came back as {:?}", &buf[..n]));
     }
-    Ok(format!("payload whole and from {echo}; 100 bytes cut to 10 with nothing left over; connected send and recv; unconnected send refused"))
+    Ok(Checked::Pass(format!("payload whole and from {echo}; 100 bytes cut to 10 with nothing left over; connected send and recv; unconnected send refused")))
 }

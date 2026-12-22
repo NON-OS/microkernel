@@ -36,8 +36,12 @@ from (`src/parent/store.rs`, `enter`). With the image there, it checks:
 - memory: remapping part of a mapping, mmap flags, write-and-execute refused,
   detached threads, the stack guard page;
 - stdout under a slow reader;
-- a UDP socket timeouts and options, and two TCP streams from a peer on
-  The host of QEMU (`10.0.2.2:4590`), each a SKIP when no peer answers.
+- a UDP socket timeouts and options; datagrams to the echo on the host of
+  QEMU (`10.0.2.2:4591`), through std and through socket2, each a SKIP
+  off Direct, where net.sockets refuses a datagram at once with ENOTCONN,
+  since neither Tor nor Nym carries UDP (`src/datagram_refusal.rs`); and
+  two TCP streams from a peer on the host (`10.0.2.2:4590`), each a SKIP
+  when no peer answers.
 
 When `capsule_std_tests` is in the store it then starts it with
 `--test-threads=1`; the summary line of libtest is that result.
