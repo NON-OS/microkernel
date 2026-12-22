@@ -29,7 +29,6 @@ pkgs.mkShell {
       p.pyelftools
       p.lxml
       p.six
-      p.future
       p.pyyaml
       p.jsonschema
       p.libarchive-c
