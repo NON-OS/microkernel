@@ -44,4 +44,8 @@ path = "tests/screens/main.rs"
 name = "frames"
 path = "tests/frames.rs"
 
+[[test]]
+name = "monitor"
+path = "tests/monitor.rs"
+
 [workspace]
