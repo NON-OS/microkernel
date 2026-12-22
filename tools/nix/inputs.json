@@ -5241,6 +5241,7 @@
  "userland/capsule_net_core": {
   "exclude": [
    "userland/capsule_net_core/tests/ipc_framing",
+   "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -5877,6 +5878,7 @@
  "userland/capsule_settings": {
   "exclude": [
    "userland/audio_proto/fuzz",
+   "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -6024,6 +6026,7 @@
  },
  "userland/capsule_setup_wizard": {
   "exclude": [
+   "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -14152,6 +14155,7 @@
  },
  "userland/setup_screen_proofs": {
   "exclude": [
+   "userland/nonos_wifi_client/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
