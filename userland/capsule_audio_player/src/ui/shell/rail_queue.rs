@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The rail's up-next queue: a heading, then a row per queued track with its
 //! cover, title and artist, the one playing selected (rail).
 
