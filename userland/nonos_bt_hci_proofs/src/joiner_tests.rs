@@ -54,3 +54,12 @@ fn acl_joins_by_its_two_octet_length_and_refuses_past_the_bound() {
     assert_eq!(j.take(), Err(HciError::Wire(WireError::TooLong)));
     assert_eq!(j.held(), 0);
 }
+
+#[test]
+fn an_event_of_255_parameter_octets_is_taken_whole() {
+    let mut event = vec![0x0e, 255];
+    event.extend((0..255).map(|i| i as u8));
+    let mut j = Joiner::events();
+    j.push(&event);
+    assert_eq!(j.take(), Ok(Some(event)));
+}

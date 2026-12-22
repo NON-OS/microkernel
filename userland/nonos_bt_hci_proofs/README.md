@@ -11,13 +11,13 @@ test scripts for an opcode. It cuts each event into
 every command and bulk transfer the host makes. So each test runs the host,
 the USB transport and the joiner together.
 
-90 tests. The first table covers the 40 over USB; the second the groups
+91 tests. The first table covers the 41 over USB; the second the groups
 added since, and `src/uart/`.
 
 | File | Tests | What it checks |
 |---|---|---|
 | `descriptor_tests.rs` | 3 | the Bluetooth interface and its three endpoints found, the voice interface ignored; another class skipped, only alternate setting 0 used; missing endpoints and broken descriptor lengths refused |
-| `joiner_tests.rs` | 3 | an event over three transfers; two events in one transfer; ACL joined by its two-octet length, a packet past the bound refused and the buffer cleared |
+| `joiner_tests.rs` | 4 | an event over three transfers; two events in one transfer; an event of 255 parameter octets taken whole; ACL joined by its two-octet length, a packet past the bound refused and the buffer cleared |
 | `transport_tests.rs` | 3 | a command is class request 0x20/0 with the packet as data; ACL out on bulk, a partial take refused; ACL in joined across bulk transfers |
 | `bringup_tests.rs` | 3 | the seven commands in order, what is read back, both event masks byte by byte; shared buffers read with Read Buffer Size, no buffers refused; no LE, a failed Reset, and a silent controller (exactly the budget of pauses) each stop bring-up |
 | `flow_tests.rs` | 4 | no command sent while the controller takes none; Command Status for a pending command, and for one that should complete; events met while waiting kept in order; a flood keeps only the newest `QUEUE_MAX` |
