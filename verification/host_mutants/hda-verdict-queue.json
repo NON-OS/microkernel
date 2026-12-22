@@ -1,0 +1,218 @@
+[
+ {
+  "name": "hda-verdict-analog-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "    if f.analog {\n",
+  "new": "    if false && f.analog {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-no-codec-on-dsp-not-sof",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "if dsp_capable { Verdict::NeedsSof } else { Verdict::NoCodec }",
+  "new": "if dsp_capable { Verdict::NoCodec } else { Verdict::NoCodec }",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-no-codec-check-gone",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "    if f.codec_mask == 0 {\n",
+  "new": "    if f.codec_mask == 1 {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-hdmi-on-dsp-not-sof",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "if dsp_capable { Verdict::NeedsSof } else { Verdict::HdmiOnly }",
+  "new": "if false { Verdict::NeedsSof } else { Verdict::HdmiOnly }",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-digital-only-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "    if f.digital_only {\n",
+  "new": "    if false && f.digital_only {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-ready-low",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::Ready => 6,",
+  "new": "Verdict::Ready => 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-sof-low",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::NeedsSof => 5,",
+  "new": "Verdict::NeedsSof => 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-acp-low",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::AmdAcp => 4,",
+  "new": "Verdict::AmdAcp => 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-acp-high",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::AmdAcp => 4,",
+  "new": "Verdict::AmdAcp => 7,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-path-low",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::NoOutputPath => 3,",
+  "new": "Verdict::NoOutputPath => 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-path-high",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::NoOutputPath => 3,",
+  "new": "Verdict::NoOutputPath => 7,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-hdmi-low",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::HdmiOnly => 2,",
+  "new": "Verdict::HdmiOnly => 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-hdmi-high",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::HdmiOnly => 2,",
+  "new": "Verdict::HdmiOnly => 7,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-weight-nocodec-high",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "Verdict::NoCodec => 1,",
+  "new": "Verdict::NoCodec => 7,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-verdict-combine-takes-second",
+  "file": "userland/capsule_driver_hda/src/controller/verdict.rs",
+  "old": "    if weight(a) >= weight(b) {\n",
+  "new": "    if weight(a) <= weight(b) {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-push-no-wrap",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "            tail = (tail + 1) % QUEUE_BYTES;\n",
+  "new": "            tail = (tail + 1) % (QUEUE_BYTES - 1);\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-push-tail-at-head",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "let mut tail = (self.head + self.len) % QUEUE_BYTES;",
+  "new": "let mut tail = self.len % QUEUE_BYTES;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-push-past-space",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "let n = core::cmp::min(space, data.len());",
+  "new": "let n = core::cmp::min(space + 1, data.len());",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-push-len-not-counted",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "        self.len += n;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-pop-no-wrap",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "            self.head = (self.head + 1) % QUEUE_BYTES;\n",
+  "new": "            self.head = (self.head + 1) % (QUEUE_BYTES - 1);\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-pop-len-kept",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "        self.len -= n;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-pop-tail-not-zeroed",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "            *slot = 0;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-pop-more-than-held",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "let n = core::cmp::min(self.len, out.len());",
+  "new": "let n = out.len();",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-queue-clear-keeps-len",
+  "file": "userland/capsule_driver_hda/src/audio/queue.rs",
+  "old": "        self.len = 0;\n    }\n",
+  "new": "    }\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
