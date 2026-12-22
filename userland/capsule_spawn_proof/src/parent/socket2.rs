@@ -16,13 +16,16 @@
 
 //! UDP datagrams through socket2.
 
+use crate::datagram_refusal::{sent, Checked};
+
 /// The UDP echo on the host through socket2, as tokio and other crates reach
 /// sockets. The socket says it is DGRAM; recv_from returns the payload as
 /// sent, without the six-byte sender the service puts ahead of it, and names
 /// the echo; and a read timeout set on the socket holds, on the socket
 /// itself rather than on a borrowed std socket, so a read never waits
-/// forever.
-pub(super) fn socket2_datagrams() -> Result<String, String> {
+/// forever. Off Direct send_to is refused at once, by design, and the check
+/// says SKIP (datagram_refusal.rs).
+pub(super) fn socket2_datagrams() -> Result<Checked, String> {
     use socket2::{Domain, Protocol, SockAddr, Socket, Type};
     use std::mem::MaybeUninit;
     use std::time::{Duration, Instant};
@@ -35,7 +38,9 @@ pub(super) fn socket2_datagrams() -> Result<String, String> {
     let any: std::net::SocketAddr = "0.0.0.0:0".parse().expect("address");
     s.bind(&SockAddr::from(any)).map_err(|e| format!("bind: {e:?}"))?;
     s.set_read_timeout(Some(Duration::from_secs(5))).map_err(|e| format!("{e:?}"))?;
-    s.send_to(b"socket2-nonos", &SockAddr::from(echo)).map_err(|e| format!("send_to: {e:?}"))?;
+    if let Err(found) = sent(echo, || s.send_to(b"socket2-nonos", &SockAddr::from(echo))) {
+        return found;
+    }
     let mut buf = [MaybeUninit::<u8>::uninit(); 64];
     let (n, from) = s.recv_from(&mut buf).map_err(|e| format!("recv_from: {e:?}"))?;
     // SAFETY: recv_from wrote the first n bytes.
@@ -63,8 +68,8 @@ pub(super) fn socket2_datagrams() -> Result<String, String> {
     if waited > Duration::from_secs(5) {
         return Err(format!("the 300 ms timeout took {waited:?}"));
     }
-    Ok(format!(
+    Ok(Checked::Pass(format!(
         "DGRAM; payload whole from {echo}; an idle read timed out after {} ms",
         waited.as_millis()
-    ))
+    )))
 }

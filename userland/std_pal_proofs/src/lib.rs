@@ -46,6 +46,11 @@ mod copy_verdict;
 #[cfg(test)]
 mod copy_verdict_tests;
 #[cfg(test)]
+#[path = "../../capsule_spawn_proof/src/datagram_refusal.rs"]
+mod datagram_refusal;
+#[cfg(test)]
+mod datagram_refusal_tests;
+#[cfg(test)]
 #[path = "../../capsule_spawn_proof/src/overflow_verdict.rs"]
 mod overflow_verdict;
 #[cfg(test)]
