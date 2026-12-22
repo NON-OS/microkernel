@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-nym-fragment-short-header-read",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    if bytes.len() < UNLINKED_HEADER_LEN {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-fragment-without-marker-read",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    if raw & SET_ID_MARKER == 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-fragment-linked-set-read",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    if bytes[6] != 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-fragment-zero-position-read",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    if total == 0 || current == 0 || current > total {\n",
+  "new": "    if total == 0 || current > total {\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-fragment-past-total-read",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    if total == 0 || current == 0 || current > total {\n",
+  "new": "    if total == 0 || current == 0 {\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-fragment-marker-kept-in-id",
+  "file": "userland/capsule_net_nym/src/message/fragment_parse.rs",
+  "old": "    let set_id = raw & !SET_ID_MARKER;\n",
+  "new": "    let set_id = raw;\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
