@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Any bytes as a line the SimpleX backend sends the chat window, read as
 //! the window reads it: the JSON first, then the envelope that says which
 //! reply or event it is. Nothing panics and every read ends, at any depth
