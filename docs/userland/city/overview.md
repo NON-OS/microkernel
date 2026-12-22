@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|
 | `capsule_city` | the window: the look at the machine, modes and keys, HUD panels, the art direction grade, the time slider, saving to `/home/.city`, the Agora line, the serial lines | [`act.rs:27`](../../../userland/capsule_city/src/city/act.rs#L27 "on_key") |
 | `nonos_city` | the world (`City`, the fold, the layout), the model and Blueprint renderers, the flight recorder (`Tape`, `Playhead`, `fork`) | [`lib.rs:29`](../../../userland/nonos_city/src/lib.rs#L29 "Tape") |
-| `city_neon` | the neon megacity: isometric, G-buffers, bloom, integers only; the ASCII look over it | [`render.rs:30`](../../../userland/city_neon/src/render.rs#L30 "Neon") |
+| `city_neon` | the neon megacity: isometric, G-buffers, bloom, integers only; the ASCII look over it | [`render.rs:27`](../../../userland/city_neon/src/render.rs#L27 "Neon") |
 | `city_scene` | Street: the city in pixel art, the user on foot among the agents | [`scene.rs:52`](../../../userland/city_scene/src/scene.rs#L52 "Scene") |
 | `city_sense` | machine records from the bytes the kernel returns: starts, exits, load, refusals, box reports | [`sense.rs:33`](../../../userland/city_sense/src/sense.rs#L33 "Sense") |
 | `city_feed` | a host tool writing sealed logs from git history, a source tree or `cargo test` output | [`main.rs:28`](../../../userland/city_feed/src/main.rs#L28 "main") |
