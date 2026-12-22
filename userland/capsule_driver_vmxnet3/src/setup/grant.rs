@@ -20,12 +20,10 @@
 use nonos_libc::{slice::into::dma_map_into, DmaMapOut};
 
 /// The direction bits the broker learns with each grant: the device only
-/// reads a transmit buffer and only writes a receive one. A broker without
-/// them refuses unknown bits with ENOTSUP, and the same grant is then asked
-/// for without them; it is no wider than before, only not yet narrowed.
+/// reads a transmit buffer and only writes a receive one. A grant the
+/// broker refuses with its direction is not asked for again without it.
 pub const TO_DEVICE: u32 = 0x10;
 pub const FROM_DEVICE: u32 = 0x20;
-const ENOTSUP: i64 = -95;
 const PAGE_MASK: u64 = 0xFFF;
 
 fn map(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Result<DmaMapOut, i64> {
@@ -40,8 +38,5 @@ fn map(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Result<DmaMapOut, 
 
 /// The grant, or `None` with nothing held.
 pub fn take(device_id: u64, epoch: u64, bytes: u64, flags: u32, dir: u32) -> Option<DmaMapOut> {
-    match map(device_id, epoch, bytes, flags | dir) {
-        Err(ENOTSUP) if dir != 0 => map(device_id, epoch, bytes, flags).ok(),
-        r => r.ok(),
-    }
+    map(device_id, epoch, bytes, flags | dir).ok()
 }
