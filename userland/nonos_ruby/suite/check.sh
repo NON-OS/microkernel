@@ -35,7 +35,7 @@ pack "$WORK/tmp/ruby-test" --lay
 
 records() { grep -E '^(RUN|PASS|FAIL|CRASH|TIMEOUT|SKIP|BATCH|SUMMARY|ruby-test:)' "$WORK/log"; }
 run() { # ARGS...: one start of the runner, its records added to the log
-	(cd "$WORK/tmp/ruby-test" && RUBY_TEST_ROOT="${PLACE:-$WORK/tmp}" timeout -s KILL 60 "$RUBY" --disable-gems -EUTF-8 \
+	(cd "$WORK/tmp/ruby-test" && RUBY_TEST_ROOT="${PLACE:-$WORK/tmp}" env -u PATH timeout -s KILL 60 "$RUBY" --disable-gems -EUTF-8 \
 		-Itool/lib -Itest/lib suite/driver.rb "$@") >> "$WORK/log" 2>> "$WORK/err" || true
 }
 export RUBY_TEST_BATCH=1000 RUBY_TEST_UNIT_SECONDS=2 RUBY_TEST_GRACE_SECONDS=1

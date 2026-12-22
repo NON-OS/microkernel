@@ -19,6 +19,10 @@ module RubyTest
   module Unit
     # The limit of one file, the one a bootstrap assertion has.
     LIMIT = 180
+    # The search path of execvp in the C library when there is no PATH, as
+    # the terminal of NONOS exports none: the helpers that look for a program
+    # (EnvUtil.find_executable) split PATH and fail on its absence.
+    DEFAULT_PATH = "/usr/local/bin:/bin:/usr/bin"
     class TimedOut < Interrupt; end
     @seen = []
     class << self
@@ -37,6 +41,7 @@ module RubyTest
 
     def setup
       return if defined?(@ready)
+      ENV["PATH"] ||= DEFAULT_PATH
       require "test/unit"
       Test::Unit::Runner.class_variable_set(:@@stop_auto_run, true)
       require_relative "no_process"

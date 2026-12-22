@@ -44,7 +44,7 @@ BATCH stops before 23 test/ruby/test_b.rb: run ruby-test resume
 RUN 23 test/ruby/test_b.rb
 FAIL test/ruby/test_b.rb (1 of 4 tests failed, first TestRunnerCheckB#test_fail: <3> expected but was)
 RUN 24 test/ruby/test_c.rb
-PASS test/ruby/test_c.rb (1 passed, 1 skipped)
+PASS test/ruby/test_c.rb (2 passed, 1 skipped)
 RUN 25 test/ruby/test_d.rb
 TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
 RUN 26 test/ruby/test_e.rb
@@ -52,7 +52,7 @@ TIMEOUT test/ruby/test_e.rb (still running 3 seconds after it began)
 SUMMARY total 27 pass 17 fail 2 crash 1 timeout 3 skip 4
 SUMMARY already complete in this boot
 RUN 24 test/ruby/test_c.rb
-PASS test/ruby/test_c.rb (1 passed, 1 skipped)
+PASS test/ruby/test_c.rb (2 passed, 1 skipped)
 BATCH stops before 25 test/ruby/test_d.rb: run ruby-test resume
 RUN 25 test/ruby/test_d.rb
 TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
