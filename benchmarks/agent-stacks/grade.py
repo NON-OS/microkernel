@@ -19,6 +19,7 @@ suite, the tree the stack wrote laid out as that project's reference, and
 `forge bench-check` run over it. A project counts when its reference
 passes every sealed test in the box; nothing the stack says is taken."""
 
+import json
 import os
 import re
 import shutil
@@ -85,3 +86,9 @@ def table(stack, grades, passed, seconds):
     s = sorted(seconds.values())
     tail = f"\nMedian seconds a project: {s[len(s) // 2]:.0f} over {len(s)} projects.\n" if s else "\n"
     return "\n".join(out) + "\n" + tail
+
+
+def save(out, facts, grades, passed, seconds):
+    """OUT/verdicts.json: what a run measured, for merge.py to join runs."""
+    with open(os.path.join(out, "verdicts.json"), "w") as f:
+        json.dump({"facts": facts, "grades": grades, "passed": passed, "seconds": seconds}, f, indent=1)
