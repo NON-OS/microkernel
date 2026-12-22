@@ -27,6 +27,7 @@ pub mod client_auth;
 pub mod desc;
 pub mod fetch;
 pub mod hs_ntor;
+pub mod introduce1;
 pub mod lookup;
 pub mod period;
 pub mod pow;
