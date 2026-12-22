@@ -22,6 +22,9 @@ use alloc::vec::Vec;
 use super::matching::{domain_match, path_match};
 use super::types::Cookie;
 
+#[path = "jar_bound.rs"]
+mod bound;
+
 /// Cookies kept at once. A page that sets more loses its oldest first.
 pub const MAX_COOKIES: usize = 300;
 /// Cookies kept for one domain, so one site cannot push every other out.
@@ -86,7 +89,14 @@ impl Jar {
 
     /// The `Cookie` header value for a request to `host` at `path`, or what
     /// `document.cookie` reads when `for_script`.
-    pub fn header(&self, host: &str, path: &str, secure: bool, for_script: bool, now: i64) -> String {
+    pub fn header(
+        &self,
+        host: &str,
+        path: &str,
+        secure: bool,
+        for_script: bool,
+        now: i64,
+    ) -> String {
         let host = host.to_ascii_lowercase();
         let mut sent: Vec<&Cookie> = self
             .cookies
@@ -109,28 +119,5 @@ impl Jar {
             out.push_str(&c.value);
         }
         out
-    }
-
-    fn evict(&mut self, domain: &str, now: i64) {
-        self.cookies.retain(|c| !c.expired(now));
-        while self.cookies.iter().filter(|c| c.domain == domain).count() > MAX_PER_DOMAIN {
-            self.drop_oldest(|c| c.domain == domain);
-        }
-        while self.cookies.len() > MAX_COOKIES {
-            self.drop_oldest(|_| true);
-        }
-    }
-
-    fn drop_oldest(&mut self, pick: impl Fn(&Cookie) -> bool) {
-        let oldest = self
-            .cookies
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| pick(c))
-            .min_by_key(|(_, c)| c.seq)
-            .map(|(i, _)| i);
-        if let Some(i) = oldest {
-            self.cookies.remove(i);
-        }
     }
 }
