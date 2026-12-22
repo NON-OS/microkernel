@@ -39,7 +39,8 @@ class Test262IsDevelopmentOnly(unittest.TestCase):
     def test_the_registry_entry_is_gated_on_both_features(self):
         text = (ROOT / "src/userspace/tool_capsules/dev_tools.rs").read_text()
         self.assertEqual(gate_before(text, text.index('"tool.test262"')), GATE)
-        self.assertEqual(text.count('"tool.test262"'), 1, "one entry, the gated one")
+        entries = re.findall(r'tool_capsule!\(\s*"tool\.test262"', text)
+        self.assertEqual(len(entries), 1, "one entry, the gated one")
 
     def test_baked_apps_names_it_only_under_the_same_gate(self):
         text = APPS.read_text()

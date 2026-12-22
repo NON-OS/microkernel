@@ -21,6 +21,11 @@ CAPSULE_REPLY_ENDPOINT     := reply:5221:endpoint.tool.test262.reply
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x159
+# ProcessSpawn, for a development seal alone: the suite of QuickJS-ng runs
+# std.popen and os.exec, as js may with its own optional ProcessSpawn. The
+# kernel grants it on a development kernel (tool_capsules/dev_tools.rs,
+# configure_embedded); never in a release catalogue.
+CAPSULE_DEV_OPTIONAL_CAPS  := 0x100000000000
 T262_ARCH                  := $(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
 T262_SUFFIX                := $(if $(filter x86_64,$(T262_ARCH)),,-$(T262_ARCH))
 T262_OUT                   := target/upstream-test262$(T262_SUFFIX)

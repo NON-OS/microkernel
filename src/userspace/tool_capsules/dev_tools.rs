@@ -84,6 +84,14 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             super::spec::SANDBOX_CAPS | crate::capabilities::serial_debug_cap()
         ),
     ]);
+    // ProcessSpawn for the std.popen and os.exec of the suite of QuickJS-ng,
+    // which a development seal alone offers in the manifest of test262.
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"))]
+    {
+        if let Some(test262) = tools.iter_mut().find(|tool| tool.name == "tool.test262") {
+            test262.caps |= crate::capabilities::Capability::ProcessSpawn.bit();
+        }
+    }
     super::lang_tests::push(tools);
     super::beam_tests::push(tools);
     super::compiled_tests::push(tools);
