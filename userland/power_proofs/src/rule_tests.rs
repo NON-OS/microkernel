@@ -25,6 +25,7 @@ use crate::wire;
 #[test]
 fn only_a_well_formed_request_from_the_shell_powers_off() {
     assert_eq!(verdict(true, true), Verdict::Off);
+    assert_eq!((EPERM, EINVAL), (-1, -22), "the numbers a refusal carries");
     assert_eq!(verdict(true, false), Verdict::Refuse(EPERM));
     assert_eq!(verdict(false, true), Verdict::Refuse(EINVAL));
     assert_eq!(verdict(false, false), Verdict::Refuse(EINVAL));
