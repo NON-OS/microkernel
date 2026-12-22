@@ -35,7 +35,6 @@ use crate::state::Context;
 use crate::sw_blitter::Surface;
 
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 
 /// Make the buffer `ctx` presents from its screen, and give clients a canvas
 /// for it; one that cannot be mapped leaves the screen as the canvas.

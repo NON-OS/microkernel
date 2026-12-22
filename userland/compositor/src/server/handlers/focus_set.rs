@@ -26,7 +26,7 @@ const WM_SERVICE: &[u8] = b"wm";
 /// window manager is recognised at once.
 pub(super) fn wm_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(WM_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(WM_SERVICE, Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
 

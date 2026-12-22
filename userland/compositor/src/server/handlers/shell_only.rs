@@ -23,6 +23,6 @@ const SHELL: &[u8] = b"desktop_shell";
 
 pub fn from_shell(sender: u32) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(SHELL.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(SHELL, Some(&mut port), Some(&mut pid));
     sender != 0 && rc >= 0 && pid == sender
 }

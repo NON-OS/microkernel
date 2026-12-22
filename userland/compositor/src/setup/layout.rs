@@ -30,7 +30,6 @@ use crate::display::scale_rule::chosen;
 use crate::state::Context;
 
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 
 /// Lay the canvas out again from the screens as they are now.
 pub fn relayout(ctx: &mut Context) {
