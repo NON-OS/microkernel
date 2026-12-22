@@ -27,6 +27,9 @@ def parser(description):
     ap.add_argument("--keys-only", action="store_true",
                     help="bring the copy and its throwaway keys up to date, and seal nothing: for a make "
                          "lane run inside target/dev/tree, as tools/nonos-selftest does")
+    ap.add_argument("--stage", action="store_true",
+                    help="with --profile selftest, the stage lane of ADR 0004: the stage features in the "
+                         "kernel, the installer built with its own, sealed into target/stage")
     ap.add_argument("--bringup-trace", action="store_true",
                     help="the bring-up trace: [BRINGUP] and the ACPI capsule's trace lines on serial")
     ap.add_argument("--scene", action="store_true",

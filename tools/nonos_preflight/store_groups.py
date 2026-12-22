@@ -24,6 +24,9 @@ JAVA_TEST_FEATURE, JAVA_TEST_GROUP = "nonos-capsule-java-test", "java_test"
 # The capsule whose R home and test files are one pack in the store
 # (userland/capsule_r_test), as the seal names it.
 R_TEST_FEATURE, R_TEST_GROUP = "nonos-capsule-r-test", "r_test"
+# stage_pad and stage_page, where the kernel starts the stage reaper, as the
+# seal names them.
+STAGE_FEATURE, STAGE_GROUP = "nonos-capsule-stage-reaper", "stage"
 
 
 def launcher(enabled):
@@ -43,5 +46,6 @@ def packed(img, enabled):
     groups += launcher(enabled) if dev else []
     groups += [JAVA_TEST_GROUP] if JAVA_TEST_FEATURE in enabled and dev else []
     groups += [R_TEST_GROUP] if R_TEST_FEATURE in enabled and dev else []
+    groups += [STAGE_GROUP] if STAGE_FEATURE in enabled and dev else []
     groups += ["wallpapers"] if "nonos-capsule-wallpaper-catalog" in enabled else []
     return groups

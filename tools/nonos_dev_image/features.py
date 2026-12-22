@@ -54,6 +54,27 @@ def bringup_trace():
     catalogue_add(lambda entries: with_cargo_feature(entries, ("acpi",), "bringup-trace"))
 
 
+# The kernel of the stage lane (ADR 0004): the staged route, the stage
+# reaper it starts, and spawn_proof beside the attack capsule of the
+# selftest profile. The reaper feature also packs stage_pad and stage_page
+# in the store (tools/nonos_seal/store.py).
+STAGE_FEATURES = ["nonos-staged-load", "nonos-capsule-stage-reaper", "nonos-capsule-spawn-proof"]
+
+
+def stage_lane():
+    """The stage lane, in the copy only. No kernel feature reaches a capsule,
+    so the installer of the copy is built with its own nonos-staged-load, as
+    NONOS_STAGE_TESTS=1 builds it in a make lane (mk/43-store-stage.mk);
+    scripts/check_copy_only_features.py keeps it out of every committed build."""
+    extra_features(STAGE_FEATURES)
+    catalogue_add(lambda entries: with_cargo_feature(entries, ("installer",), "nonos-staged-load"))
+
+
+# The seal of the stage lane writes here, never to target/release: the
+# selftest image of the capsule boot stays as it was, whatever seals after it.
+STAGE_OUT = "target/stage"
+
+
 def cargo_features():
     """The feature names of the kernel, from the Cargo.toml of the checkout."""
     with open(paths.ROOT / "Cargo.toml", "rb") as f:

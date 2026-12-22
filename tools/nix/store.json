@@ -1076,5 +1076,39 @@
    "file": "nonos-data/trust/capsules/sh.zk_trailer.bin"
   }
  ],
+ "stage": [
+  {
+   "path": "/capsules/stage_pad.elf",
+   "file": "userland/capsule_stage_pad/target/x86_64-nonos-user/release/stage_pad"
+  },
+  {
+   "path": "/capsules/stage_pad.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/stage_pad.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/stage_pad.manifest.bin",
+   "file": "nonos-data/trust/capsules/stage_pad.manifest.bin"
+  },
+  {
+   "path": "/capsules/stage_pad.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/stage_pad.zk_trailer.bin"
+  },
+  {
+   "path": "/capsules/stage_page.elf",
+   "file": "userland/capsule_stage_page/target/x86_64-nonos-user/release/stage_page"
+  },
+  {
+   "path": "/capsules/stage_page.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/stage_page.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/stage_page.manifest.bin",
+   "file": "nonos-data/trust/capsules/stage_page.manifest.bin"
+  },
+  {
+   "path": "/capsules/stage_page.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/stage_page.zk_trailer.bin"
+  }
+ ],
  "packages": {}
 }

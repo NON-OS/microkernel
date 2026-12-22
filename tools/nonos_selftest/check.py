@@ -23,12 +23,21 @@ import subprocess
 import sys
 
 CHECK = "nonos-ci/attack_suite_check.py"
+# The stage lane is a capsule boot of a kernel with the stage features: its
+# log carries the attacks of both (nonos-ci/attack_suite/rules.py).
+JUDGED_AS = {"stage": ("capsule", "stage")}
+
+
+def args(boots):
+    """Each log, then each boot it is judged as, every boot once."""
+    named = list(dict.fromkeys(n for b in boots for n in JUDGED_AS.get(b.name, (b.name,))))
+    return [a for b in boots for a in ("--log", b.log)] + [a for n in named for a in ("--boot", n)]
 
 
 def judge(boots, out, dry):
     """The checker over every boot's log, writing the report beside them."""
     # Judged for the attacks of the boots that ran, and the report says which.
-    cmd = [sys.executable, CHECK, *[a for b in boots for a in ("--log", b.log, "--boot", b.name)],
+    cmd = [sys.executable, CHECK, *args(boots),
            "--report", os.path.join(out, "report.txt"), "--json", os.path.join(out, "report.json")]
     print(f"selftest: check: {shlex.join(cmd)}", flush=True)
     if dry:

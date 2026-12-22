@@ -110,13 +110,13 @@ class LauncherInStore(unittest.TestCase):
         cargo = set(tomllib.loads((ROOT / "Cargo.toml").read_text())["features"])
         images = dict(profiles.images(profiles.load(ROOT)))
         starting = [l for l in lanes.LANES if FEATURE in l[3]]
-        self.assertEqual([l[0] for l in starting], ["std", "wasm-spec"])
+        self.assertEqual([l[0] for l in starting], ["std", "stage", "wasm-spec"])
         for lane in starting:
             self.assertEqual([p for p in lanes.LAUNCHER if p not in lane[6]], [], lane[0])
         self.assertEqual(lanes.lanes(images, cargo, catalogue, store_json, starting), [])
         without = {g: e for g, e in store_json.items() if g != groups.LAUNCHER_GROUP}
         got = lanes.lanes(images, cargo, catalogue, without, starting)
-        self.assertEqual(len(got), 2 * len(lanes.LAUNCHER))
+        self.assertEqual(len(got), 3 * len(lanes.LAUNCHER))
         self.assertIn("lane std (userland/capsule_std_tests/run.sh): the store carries no "
                       "/capsules/spawn_proof.elf", got)
 
