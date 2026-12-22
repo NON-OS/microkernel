@@ -14,20 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
+use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, MOD_ALT, MOD_CTRL};
 
 use super::action::Action;
 use super::hit::click;
-use super::key::{from_key, from_library_key};
+use super::key::{from_key, from_library_chord, from_library_key};
 use crate::app::state::VideoApp;
 use crate::ui::view::page_geom::has_tools;
 
 fn action_for(app: &VideoApp, event: InputEvent) -> Action {
     let chrome = app.route().chrome();
+    let (ctrl, alt) = (event.flags & MOD_CTRL != 0, event.flags & MOD_ALT != 0);
     match event.kind {
+        InputKind::KeyDown if chrome && (ctrl || alt) => from_library_chord(event.code, ctrl, alt),
         InputKind::KeyDown if chrome => match from_library_key(event.code) {
             // Typing goes to the search field, which only the list pages show.
-            Action::Type(_) | Action::Erase if !has_tools(app.route()) => Action::None,
+            // On the one page without it, Backspace goes back, as its button does.
+            Action::Erase if !has_tools(app.route()) => Action::Back,
+            Action::Type(_) if !has_tools(app.route()) => Action::None,
             action => action,
         },
         InputKind::KeyDown => from_key(event.code),

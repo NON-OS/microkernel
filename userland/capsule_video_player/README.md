@@ -58,9 +58,11 @@ Details (`src/ui/screen.rs`).
 - Media Details shows the video the player has open, a handed-over file included, not the
   the selected row of the library.
 - Keys (`src/event/key.rs`): on the list pages Up and Down move, Enter opens, a printable key
-  types into the search and Backspace erases, Esc closes; the wheel moves the page. In the
-  player, space plays and pauses, Left and Right seek 10 seconds, `l` shows the library, `0`
-  restarts and Esc closes. Clicks: the back arrow and the info button in the header of the player,
+  types into the search and Backspace erases, Esc closes; the wheel moves the page. Ctrl+1 and
+  Ctrl+2 reach the two pages, Ctrl+G turns the grid or the list, Alt+0 shows every folder and
+  Alt+1 on one each, and Backspace on Media Details goes back. In the player, space plays and
+  pauses, Left and Right seek 10 seconds, `l` shows the library, `i` the details, `0` restarts
+  and Esc closes. Clicks: the back arrow and the info button in the header of the player,
   play, the 10-second skips, the scrub bar, and the picture itself to play or pause.
 
 ## State and privacy

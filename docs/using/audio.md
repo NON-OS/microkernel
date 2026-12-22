@@ -94,7 +94,7 @@ The source behind the facts above, at the commit in the footer.
   - No sound: `NO_SOUND` in [`userland/capsule_video_player/src/ui/player/paint.rs:33`](../../userland/capsule_video_player/src/ui/player/paint.rs#L33 "NO_SOUND").
   - The folders listed: `ROOTS` in [`userland/capsule_video_player/src/catalog/folders.rs:23`](../../userland/capsule_video_player/src/catalog/folders.rs#L23 "ROOTS").
   - The sample films: `NONOS_STORE_MEDIA_ENTRIES` in `mk/40-run.mk:39-45`.
-  - The keys: `from_key` in [`userland/capsule_video_player/src/event/key.rs:43`](../../userland/capsule_video_player/src/event/key.rs#L43 "from_key").
+  - The keys: `from_key` in [`userland/capsule_video_player/src/event/key.rs:60`](../../userland/capsule_video_player/src/event/key.rs#L60 "from_key"), and on the library pages `from_library_chord` in [`userland/capsule_video_player/src/event/key.rs:49`](../../userland/capsule_video_player/src/event/key.rs#L49 "from_library_chord").
 - Pictures
   - Image Viewer is in `userland/capsule_image_viewer`, and no profile in `tools/nix/config.nix` turns on its `nonos-capsule-image-viewer` feature from `Cargo.toml`.
 
