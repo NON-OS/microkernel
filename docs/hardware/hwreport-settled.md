@@ -90,7 +90,7 @@ The questions the hardware plan and the ABI already answer.
   receipt to `nonos.prove.fetch` as RECEIPT chunks. The carrier keeps only
   a sealed receipt, names it by the same digest, and, once the pinned relay
   and a Nym or Tor route are known good, asks the kernel for the approval
-  itself (`MkSendConsentTake`, which needs Network, [`src/syscall/contract/cap_table/mk.rs:81`](../../src/syscall/contract/cap_table/mk.rs#L81 "MkSendConsentTake"), which hwreport does not
+  itself (`MkSendConsentTake`, which needs Network, [`src/syscall/contract/cap_table/mk.rs:82`](../../src/syscall/contract/cap_table/mk.rs#L82 "MkSendConsentTake"), which hwreport does not
   hold). Without it the transfer fails `NOT_APPROVED`. It sends to
   `PUT /v1/receipt/<digest hex>` ([`desk/http.rs:35`](../../userland/capsule_prove_fetch/src/desk/http.rs#L35 "format")) over `nonos_route_link` and refuses
   `Direct` ([`userland/capsule_prove_fetch/src/carry.rs:57`](../../userland/capsule_prove_fetch/src/carry.rs#L57 "Direct")). No relay is pinned, so today it answers `NO_RELAY` ([`userland/capsule_prove_fetch/src/carry.rs:52`](../../userland/capsule_prove_fetch/src/carry.rs#L52 "NO_RELAY")), hwreport

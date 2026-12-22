@@ -53,7 +53,7 @@ Endpoint IPC (`send`, `receive`, `reply`, `signal`, `wait`) is pure as well: eac
 
 ## Locks and lifetime
 
-- `HELD` is one spin lock around every table, every thread IPC state, every notification word and the step clock. Nothing else is locked under it, so it is a leaf and orders after every other lock ([`src/capabilities/held.rs:39`](../../src/capabilities/held.rs#L39 "HELD")). `set_class_mask` is taken under the `MUTATE` lock of `process::caps` ([`src/capabilities/held.rs:63`](../../src/capabilities/held.rs#L63 "set_class_mask"), [`src/process/caps/locked.rs:43`](../../src/process/caps/locked.rs#L43 "MUTATE")). A host test fails when a new call site into `held` is added without review ([`userland/kernel_proofs/src/held_lock_order_tests.rs:26`](../../userland/kernel_proofs/src/held_lock_order_tests.rs#L26 "ENTRIES")).
+- `HELD` is one spin lock around every table, every thread IPC state, every notification word and the step clock. Nothing else is locked under it, so it is a leaf and orders after every other lock ([`src/capabilities/held.rs:39`](../../src/capabilities/held.rs#L39 "HELD")). `set_class_mask` is taken under the `MUTATE` lock of `process::caps` ([`src/capabilities/held.rs:74`](../../src/capabilities/held.rs#L74 "set_class_mask"), [`src/process/caps/locked.rs:43`](../../src/process/caps/locked.rs#L43 "MUTATE")). A host test fails when a new call site into `held` is added without review ([`userland/kernel_proofs/src/held_lock_order_tests.rs:26`](../../userland/kernel_proofs/src/held_lock_order_tests.rs#L26 "ENTRIES")).
 - The undelivered shelf has its own leaf lock, never taken with `HELD`: the slot object is read first, then the shelf is taken ([`src/capabilities/undelivered/mod.rs:33`](../../src/capabilities/undelivered/mod.rs#L33 "SHELF")).
 - A table opens with `OPEN_SLOTS` (64 slots, so 63 capabilities) when the process table creates the process, and closes when the last pid of the process ends ([`src/capabilities/held.rs:37`](../../src/capabilities/held.rs#L37 "OPEN_SLOTS"), [`src/process/core/table/create.rs:117`](../../src/process/core/table/create.rs#L117 "open_process"), [`src/process/exit/finalize.rs:103`](../../src/process/exit/finalize.rs#L103 "leave_process")).
 - A blocked call wakes threads only after the lock is dropped, and rechecks at least every `RECHECK_MS` (1,000 ms); it ends `Cancelled`, `TimedOut` or `Ended` ([`src/capabilities/calls.rs:36`](../../src/capabilities/calls.rs#L36 "RECHECK_MS"), [`src/capabilities/calls.rs:40`](../../src/capabilities/calls.rs#L40 "Fail")).
@@ -63,9 +63,9 @@ Endpoint IPC (`send`, `receive`, `reply`, `signal`, `wait`) is pure as well: eac
 | Item | Where |
 |---|---|
 | `caps_to_bits`, `has_capability` | [`bits.rs:43`](../../src/capabilities/bits.rs#L43 "caps_to_bits"), [`bits.rs:61`](../../src/capabilities/bits.rs#L61 "has_capability") |
-| `open_process`, `join_thread`, `leave_process` | [`held.rs:52`](../../src/capabilities/held.rs#L52 "open_process"), [`held.rs:72`](../../src/capabilities/held.rs#L72 "join_thread"), [`held.rs:83`](../../src/capabilities/held.rs#L83 "leave_process") |
+| `open_process`, `join_thread`, `leave_process` | [`src/capabilities/held.rs:55`](../../src/capabilities/held.rs#L55 "open_process"), [`src/capabilities/held.rs:90`](../../src/capabilities/held.rs#L90 "join_thread"), [`src/capabilities/held.rs:109`](../../src/capabilities/held.rs#L109 "leave_process") |
 | object and endpoint syscalls (`sys_obj_new`, `sys_ep_call`, `sys_ntf_signal` and the rest) | [`syscall/microkernel/dispatch/capability.rs:35`](../../src/syscall/microkernel/dispatch/capability.rs#L35 "sys_obj_new") |
-| word syscalls `MkCapGrant`, `MkCapRevoke`, `MkCapCheck` | [`syscall/numbers/defs.rs:109`](../../src/syscall/numbers/defs.rs#L109 "MkCapGrant") |
+| word syscalls `MkCapGrant`, `MkCapRevoke`, `MkCapCheck` | [`src/syscall/numbers/defs.rs:110`](../../src/syscall/numbers/defs.rs#L110 "MkCapGrant") |
 
 ## Limits
 

@@ -24,6 +24,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
         nr,
         MkAttestPolicy
             | MkBootAttest
+            | MkBootAggregate
             | MkDeviceSecret
             | MkBootSlots
             | MkEnroll

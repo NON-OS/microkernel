@@ -81,6 +81,7 @@ MAUN = 0x4E55414D
 MAPL = 0x4C50414D
 MAPY = 0x5950414D
 MAST = 0x5453414D
+MBAG = 0x4741424D
 MBAT = 0x5441424D
 MBSL = 0x4C53424D
 MBTA = 0x4154424D
@@ -818,6 +819,11 @@ args = [{name="form",type="u64",dir="in"}]
 ret  = {type="i64"}
 [desc.MBTA]
 nr   = 0x4154424D
+caps = ["valid_token"]
+args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
+ret  = {type="i64"}
+[desc.MBAG]
+nr   = 0x4741424D
 caps = ["valid_token"]
 args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
 ret  = {type="i64"}

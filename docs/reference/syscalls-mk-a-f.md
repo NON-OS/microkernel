@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-86 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
+87 calls, in tag order. The number is the four ASCII letters of the tag packed little-endian. The gate is the capability check the kernel applies before the call runs; `valid_token` admits any valid token.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `abi/syscalls.toml` and `src/syscall/abi/registry/`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -35,6 +35,7 @@ Part of the [generated reference](README.md).
 | `MAUN` | `0x4E55414D` | `MkAppUninstall` | `AppInstall` | `listing_ptr: u64` in, `listing_len: u64` in | `i64` |
 | `MAUP` | `0x5055414D` | `MkAcpiUsbPorts` | `AcpiOwner` | `segment: u64` in, `bus_devfn: u64` in, `facts: u8*` in, `len: u64` in | `i64` |
 | `MAXP` | `0x5058414D` | `MkAcpiExternalPort` | `AcpiOwner` | `segment: u64` in, `bus_devfn: u64` in, `flags: u64` in | `i64` |
+| `MBAG` | `0x4741424D` | `MkBootAggregate` | `valid_token` | `out_ptr: u64` out, `out_len: u64` in | `i64` |
 | `MBAT` | `0x5441424D` | `MkBatteryStatus` | `valid_token` | `form: u64` in | `i64` |
 | `MBFB` | `0x4246424D` | `MkBootFramebuffer` | `Mmio` | `device_id: u64` in, `out: u8*` out, `out_len: usize` in | `i64` |
 | `MBGL` | `0x4C47424D` | `MkBootLogo` | `valid_token` | `which: u64` in, `out: u8*` out, `len: usize` in | `i64` |

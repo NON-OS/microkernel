@@ -12,7 +12,7 @@ The kernel feature `nonos-boot-aggregate`, which `nonos-dev-twin` turns on, link
 - the kernel was built with the feature and carries no aggregate: refused the same way. A build that names `NONOS_BOOT_AGGREGATE_DIR` stops when the aggregate or the root there is absent or malformed, so such a kernel is one built without that directory;
 - a kernel built without the feature, as every release kernel is: unproven, never reported as passed. It starts as before and writes no boot line about it; the spawn gates check each capsule as they always do. A capsule-blobs kernel is unproven too and says so at boot: its capsule pieces are linked after the compile, so no proof over them can be built into it.
 
-The verdict, the proof format, the conjectured bits and the two timings are kept in a 20-byte versioned record ([`src/security/boot_aggregate/record.rs`](../../src/security/boot_aggregate/record.rs "encode")).
+The verdict, the proof format, the conjectured bits and the two timings are kept for the read-only syscall `MkBootAggregate` (`MBAG`), a 20-byte versioned record ([`src/security/boot_aggregate/record.rs`](../../src/security/boot_aggregate/record.rs "encode")). It needs a valid token and nothing else: nothing in it identifies the machine.
 
 ## What it binds, and what it does not
 
@@ -51,8 +51,8 @@ Over the 167 manifests of the trust set, on a 4-core host, release build:
 | blob | 747,655 bytes |
 | kernel text without an aggregate | unchanged, the check compiles out |
 
-The booted figures are the two timings of the record; no booted figure is given here.
+The booted figures are the two timings `MkBootAggregate` returns; no booted figure is given here.
 
 ## Tests
 
-`proofs-nonos-stark-enroll` proves an aggregate over five manifests and checks it the way the kernel does: accepted as made; refused for a flipped byte anywhere in the blob, for each manifest that was not proved, for a set of another size, for another root and when none was built in; the timed check passes, times each step and refuses without an aggregate or root; the record says each verdict apart; a kept proof answers only for its own manifests and prover ([`nonos-stark-enroll/src/aggregate_tests.rs`](../../nonos-stark-enroll/src/aggregate_tests.rs "the_aggregate_as_made_passes"), [`nonos-stark-enroll/src/aggregate_timed_tests.rs`](../../nonos-stark-enroll/src/aggregate_timed_tests.rs "run_with")). `kernel_proofs` holds the wiring: the check runs once before init is created, the build stages its table with the trust set, and the build stops on an aggregate or root that is absent or malformed ([`userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs`](../../userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs "named")).
+`proofs-nonos-stark-enroll` proves an aggregate over five manifests and checks it the way the kernel does: accepted as made; refused for a flipped byte anywhere in the blob, for each manifest that was not proved, for a set of another size, for another root and when none was built in; the timed check passes, times each step and refuses without an aggregate or root; the record says each verdict apart; a kept proof answers only for its own manifests and prover ([`nonos-stark-enroll/src/aggregate_tests.rs`](../../nonos-stark-enroll/src/aggregate_tests.rs "the_aggregate_as_made_passes"), [`nonos-stark-enroll/src/aggregate_timed_tests.rs`](../../nonos-stark-enroll/src/aggregate_timed_tests.rs "run_with"), [`nonos-stark-enroll/src/aggregate_record_tests.rs`](../../nonos-stark-enroll/src/aggregate_record_tests.rs "the_record_says_each_verdict_apart")). `kernel_proofs` holds the wiring: the check runs once before init is created, the build stages its table with the trust set, and the build stops on an aggregate or root that is absent or malformed ([`userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs`](../../userland/kernel_proofs/src/boot_aggregate_wiring/mod.rs "named")).

@@ -61,6 +61,8 @@ pub const SYS_ATTEST_STATUS: u64 = tag4(b"MAST");
 pub const SYS_ATTEST_POLICY: u64 = tag4(b"MAPY");
 /// The verdict of the kernel on the bootloader that started it, as a versioned record.
 pub const SYS_BOOT_ATTEST: u64 = tag4(b"MBTA");
+/// The verdict of the boot aggregate over the capsule manifests, as a versioned record.
+pub const SYS_BOOT_AGGREGATE: u64 = tag4(b"MBAG");
 /// A signed attestation document; then the entries its registry root folds, to recompute it.
 pub const SYS_ATTEST_DOC: u64 = tag4(b"MADC");
 pub const SYS_ATTEST_ENTRIES: u64 = tag4(b"MAEN");
