@@ -27,6 +27,9 @@ impl Store {
         if let Some(rel) = crate::pkg::rel(path) {
             return self.pkg.stat(rel);
         }
+        if crate::store::toolchains::under(path) {
+            return self.bundles.stat(path);
+        }
         match self.find(path) {
             Some(i) => {
                 let f = &self.files[i];
