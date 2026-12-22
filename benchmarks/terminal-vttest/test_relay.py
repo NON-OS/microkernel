@@ -47,7 +47,7 @@ for line in iter(i.readline, b""):
 
 
 class Relay(unittest.TestCase):
-    def test_session_frames_data_and_screens(self):
+    def test_frames_carry_data_and_screens(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "vt-session")
             with open(path, "w") as f:
