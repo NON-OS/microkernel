@@ -24,53 +24,14 @@
 #![no_main]
 
 use kernel_proofs::capabilities::bits::{bits_to_caps, caps_to_bits};
-use kernel_proofs::capabilities::{Capability, CapabilityToken};
-use kernel_proofs::syscall::abi::REGISTRY;
 use kernel_proofs::syscall::contract::{is_allowed, is_allowed_as_shell};
 use kernel_proofs::syscall::numbers::SyscallNumber;
 use kernel_proofs::usercopy::{check, MAX_COPY_SIZE, USER_SPACE_END};
 use libfuzzer_sys::fuzz_target;
 
-fn token(bits: u64) -> CapabilityToken {
-    CapabilityToken {
-        owner_module: 0,
-        permissions: bits_to_caps(bits),
-        expires_at_ms: None,
-        nonce: 0,
-        signature: [0u8; 64],
-        token_id: 0,
-        subject_capsule_id: 0,
-        subject_asid: 0,
-        subject_measurement: [0u8; 32],
-        boot_session_nonce: [0u8; 16],
-        revocation_epoch: 0,
-        delegation_depth: 0,
-    }
-}
-
-fn network() -> u64 {
-    caps_to_bits(&[Capability::Network])
-}
-
-fn word(b: &[u8]) -> u64 {
-    let mut w = [0u8; 8];
-    w.copy_from_slice(&b[..8]);
-    u64::from_le_bytes(w)
-}
-
-fn decode(id: u64) -> Option<SyscallNumber> {
-    let found = SyscallNumber::from_u64(id);
-    let mut named = REGISTRY.iter().flat_map(|d| d.iter()).filter(|e| e.id == id);
-    match (found, named.next()) {
-        (None, None) => None,
-        (Some(v), Some(first)) => {
-            assert!(v == first.variant, "decode of {id:#x} is not the registry's entry");
-            assert!(named.all(|e| e.variant == v), "two registry entries share {id:#x}");
-            Some(v)
-        }
-        _ => panic!("decode and the registry disagree on {id:#x}"),
-    }
-}
+#[path = "syscall_gate_words.rs"]
+mod words;
+use words::{decode, network, token, word};
 
 fn gate(number: SyscallNumber, bits: u64, extra: u64) {
     let caps = caps_to_bits(&bits_to_caps(bits));
