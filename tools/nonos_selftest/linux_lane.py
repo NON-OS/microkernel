@@ -47,8 +47,11 @@ def build_cmd():
 def boot_cmd(log):
     """The image build_cmd made, booted and not built again: the run target
     re-enters the ESP pack, which rebuilds the loader and attests the kernel
-    again inside the bound of the boot."""
-    return ["make", "--no-print-directory", "nonos-mk-run-serial-log-boot", f"QEMU_SERIAL_LOG={log}", *VARS]
+    again inside the bound of the boot. The network is isolated, as that of
+    the capsule boot: on nat the desktop fetched the anonymity directory
+    through an uplink beside the suite, which needs no peer past the host."""
+    return ["make", "--no-print-directory", "nonos-mk-run-serial-log-boot", f"QEMU_SERIAL_LOG={log}",
+            "QEMU_NET_MODE=isolated", *VARS]
 
 
 def until():
