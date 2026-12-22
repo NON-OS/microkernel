@@ -18,7 +18,7 @@
 //! algorithm the same inside and outside the TBS, and nothing trailing at
 //! any level.
 
-use super::{ext, key, Cert};
+use super::{ext, key, time, Cert};
 use crate::der::{Der, INTEGER, SEQUENCE};
 
 /// The largest certificate read: a vendor certificate is under 2 KiB.
@@ -50,7 +50,11 @@ pub fn parse(der: &[u8]) -> Option<Cert<'_>> {
         return None;
     }
     let issuer = t.take(SEQUENCE)?.whole;
-    t.take(SEQUENCE)?;
+    let mut validity = t.inner(SEQUENCE)?;
+    let (not_before, not_after) = (time::read(&mut validity)?, time::read(&mut validity)?);
+    if !validity.is_empty() || not_after < not_before {
+        return None;
+    }
     let subject = t.take(SEQUENCE)?.whole;
     let key = key::read(t.take(SEQUENCE)?.body)?;
     // Issuer and subject unique ids (tags 0x81, 0x82) are not used by the
@@ -62,5 +66,16 @@ pub fn parse(der: &[u8]) -> Option<Cert<'_>> {
     if !t.is_empty() {
         return None;
     }
-    Some(Cert { tbs: tbs.whole, serial, alg, sig, issuer, subject, key, ext })
+    Some(Cert {
+        tbs: tbs.whole,
+        serial,
+        alg,
+        sig,
+        issuer,
+        subject,
+        not_before,
+        not_after,
+        key,
+        ext,
+    })
 }
