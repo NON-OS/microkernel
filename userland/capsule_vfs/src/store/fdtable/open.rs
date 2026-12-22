@@ -30,7 +30,8 @@ impl Store {
             return self.pkg.open(rel, owner_pid);
         }
         if crate::store::toolchains::under(path) {
-            return self.bundles.open(path, owner_pid, create || truncate || append || demand);
+            let writes = create || exclusive || truncate || append || writable || demand;
+            return self.bundles.open(path, owner_pid, writes);
         }
         // Refused before anything is created or truncated, so an owner at its
         // share changes nothing by asking.

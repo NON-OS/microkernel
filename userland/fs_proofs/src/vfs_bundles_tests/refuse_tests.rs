@@ -35,7 +35,8 @@ fn every_open_that_would_write_is_erofs_and_a_handle_writes_nothing() {
         OpenMode::new(false, false, true, false, false),
         OpenMode::new(false, false, false, true, false),
         OpenMode::new(false, false, false, false, false).demanding(),
-        OpenMode::new(true, true, false, false, true),
+        OpenMode::WRITE,
+        OpenMode::CREATE_NEW,
     ] {
         let refused = s.open(path, OWNER, mode).err();
         assert_eq!(refused.map(map_store_err), Some(EROFS), "{mode:?}");
