@@ -49,3 +49,21 @@ fn an_unreadable_key_is_passed_over_and_a_refused_store_is_an_error() {
     s.keys().store = None;
     assert_eq!(s.local_irk(|| KEY).unwrap().key(), &KEY);
 }
+
+#[test]
+fn a_keyring_that_cannot_be_read_draws_no_second_key() {
+    // A fresh key would leave peers bonded under the kept one unable to
+    // resolve this host.
+    for fault in ["list", "retrieve"] {
+        let mut keys = Faulty::default();
+        keys.inner.store(KIND_LOCAL_IRK, &LocalIrk::new(KEY).unwrap().encode()).unwrap();
+        let mut s = Store::open(keys).unwrap();
+        match fault {
+            "list" => s.keys().list = Some(KeysError::Unavailable),
+            _ => s.keys().retrieve = Some(KeysError::Unavailable),
+        }
+        let got = s.local_irk(|| panic!("drawn while the keyring was unreadable"));
+        assert_eq!(got, Err(BondError::Keys(KeysError::Unavailable)), "{fault}");
+        assert_eq!(s.keys().stores, 0, "{fault}");
+    }
+}

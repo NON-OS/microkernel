@@ -27,6 +27,7 @@ pub struct Faulty {
     /// Refuses the next delete only, so a rollback after it goes through.
     pub delete_next: Option<KeysError>,
     pub list: Option<KeysError>,
+    pub retrieve: Option<KeysError>,
     pub stores: usize,
 }
 
@@ -37,7 +38,7 @@ impl Keys for Faulty {
     }
 
     fn retrieve(&mut self, id: u32) -> Result<Vec<u8>, KeysError> {
-        self.inner.retrieve(id)
+        self.retrieve.map_or_else(|| self.inner.retrieve(id), Err)
     }
 
     fn delete(&mut self, id: u32) -> Result<(), KeysError> {
