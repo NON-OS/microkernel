@@ -57,12 +57,3 @@ pub mod sha256 {
 }
 pub use exports::*;
 pub use rng::{fill_random_bytes, get_random_bytes, random_u32};
-
-pub fn fnv1a_u32(value: u32) -> u32 {
-    let mut hash: u32 = 0x811c9dc5;
-    for byte in value.to_le_bytes() {
-        hash ^= byte as u32;
-        hash = hash.wrapping_mul(0x01000193);
-    }
-    hash
-}
