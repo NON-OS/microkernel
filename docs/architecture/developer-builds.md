@@ -11,7 +11,7 @@ machine with MkLocalSign twice: a start tag over what it requires, and a
 ceiling tag over what it requires and may ask for. The tags go under the
 app `out/`, as `userland/nonos_dev/src/layout.rs` names them ([`userland/nonos_dev/src/layout.rs:35`](../../userland/nonos_dev/src/layout.rs#L35 "start_tag"), [`userland/nonos_dev/src/layout.rs:41`](../../userland/nonos_dev/src/layout.rs#L41 "ceiling_tag")). The kernel
 starts the app from the start tag, adding what a person granted at the console
-(`nonos dev grant`, [src/security/dev_grants](../../src/security/mod.rs#L31 "dev_grants")), all within LOCAL_CEILING ([`src/security/local_build/rules_admit.rs:39`](../../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")).
+(`nonos dev grant`, [`src/security/mod.rs:32`](../../src/security/mod.rs#L32 "dev_grants")), all within LOCAL_CEILING ([`src/security/local_build/rules_admit.rs:39`](../../src/security/local_build/rules_admit.rs#L39 "LOCAL_CEILING")).
 The recipe digest the build link carries is `nonos_dev::Recipe` ([`userland/nonos_dev/src/recipe.rs:39`](../../userland/nonos_dev/src/recipe.rs#L39 "Recipe")), laid out in
 `abi/receipt_chain.md`. The toolchain images of the market build Linux programs,
 which the Linux personality runs. A personality app holds no kernel
@@ -34,7 +34,7 @@ capsule started, and copies the signed programs the stick carries, but calls
 no MkCapsuleVerify itself. [installer_cover_tests.rs](../../userland/arch_reach_proofs/src/lib.rs#L19 "installer_cover_tests")
 holds this and fails once `capsule_install` checks each capsule. When it fails,
 the older installer goes, one commit each for its arch-reach row, its entry in
-[apps.rs](../../src/userspace/init/spawn_plan/apps.rs#L67 "capsule_nonos_install"), its line in [mk/20-build.mk](../../mk/20-build.mk#L732 "capsule_nonos_install") and the
+[apps.rs](../../src/userspace/init/spawn_plan/apps.rs#L67 "capsule_nonos_install"), its line in [`mk/20-build.mk:736`](../../mk/20-build.mk#L736 "capsule_nonos_install") and the
 docs. Its aarch64 and riscv64 row stays meanwhile, as a port is a rewrite of
 its x86_64 assembly.
 

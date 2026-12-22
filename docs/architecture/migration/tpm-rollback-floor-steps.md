@@ -12,7 +12,7 @@ The order of the move, whether the in-place fix still matters, and what can go w
    *Invariant*: every key derived is the same bytes as before (same label, same PCR policy). *Test*: derive each key both ways in a test build and compare; open an existing data volume.
 4. **Boot verdict to userland, PCR 14 at locality 1.** The attest service computes the boot verdict through the tpm service; init gates the boot set on it. The kernel PCR 14 extend moves from the full driver to the minimal locality-1 command path, fed from the append-only measurement log.
    *Invariant*: the same PCR 14 value for the same boot set, in the same order. *Test*: quote PCR 14 before and after for a fixed boot set.
-5. **Remove the rest of the kernel TPM code.** Delete [`src/security/mod.rs:45`](../../../src/security/mod.rs#L45 "tpm") apart from the extend path, [src/security/boot](../../../src/security/mod.rs#L23 "boot"), [src/security/capsule_measure](../../../src/security/mod.rs#L27 "capsule_measure") and [src/security/attest_doc](../../../src/security/mod.rs#L20 "attest_doc"); the kernel maps only the locality-1 page.
+5. **Remove the rest of the kernel TPM code.** Delete [`src/security/mod.rs:46`](../../../src/security/mod.rs#L46 "tpm") apart from the extend path, [src/security/boot](../../../src/security/mod.rs#L23 "boot"), [`src/security/mod.rs:28`](../../../src/security/mod.rs#L28 "capsule_measure") and [src/security/attest_doc](../../../src/security/mod.rs#L20 "attest_doc"); the kernel maps only the locality-1 page.
    *Invariant*: the only TPM command ring 0 sends is `PCR_Extend` of PCR 14. *Test*: a kernel build contains one TPM command code, `0x182`; boot, receipts and nsh attestation verify through the service.
 
 ## Does the in-place fix stay necessary?

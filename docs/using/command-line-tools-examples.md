@@ -32,7 +32,7 @@ dotenv-linter check /home/nonos/workspace/.env
 
 Not tested in this release beyond the `dotenv-linter --version` run of the boot self-test ([`tool_runs.rs:39`](../../src/userspace/init/tool_runs.rs#L39 "dotenv-linter")).
 
-`fix` rewrites the files and makes a backup first unless you add `--no-backup` ([`cli.rs:80`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L80 "no_backup")). `fix --dry-run` prints the fixed text and saves nothing ([`cli.rs:84`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L84 "dry_run")). `diff` compares the keys of the files you name, and `--plain` turns colours off ([`cli.rs:36`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L36 "plain")). The upstream check for newer versions is not built in, since the tools are built without their default features ([`20-build.mk:567`](../../mk/20-build.mk#L567 "NONOS_TOOL_FEATURES_DEFAULT")).
+`fix` rewrites the files and makes a backup first unless you add `--no-backup` ([`cli.rs:80`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L80 "no_backup")). `fix --dry-run` prints the fixed text and saves nothing ([`cli.rs:84`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L84 "dry_run")). `diff` compares the keys of the files you name, and `--plain` turns colours off ([`cli.rs:36`](../../userland/upstream-src/dotenv-linter/src/cli.rs#L36 "plain")). The upstream check for newer versions is not built in, since the tools are built without their default features ([`mk/20-build.mk:571`](../../mk/20-build.mk#L571 "NONOS_TOOL_FEATURES_DEFAULT")).
 
 ### pastel
 

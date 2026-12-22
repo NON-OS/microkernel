@@ -91,7 +91,8 @@
     "nonos-smp",
     "nonos-dev-attest",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "airgapped-dev",
    "release": false,
@@ -295,7 +296,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "city-dev",
    "release": false,
@@ -395,7 +397,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "city",
    "release": false,
@@ -431,7 +434,8 @@
     "nonos-dev-attest",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "core-dev",
    "release": false,
@@ -565,7 +569,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "dev",
    "release": false,
@@ -666,7 +671,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "dev",
    "release": false,
@@ -768,7 +774,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "gauntlet-dev",
    "release": false,
@@ -868,7 +875,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "gauntlet",
    "release": false,
@@ -1008,7 +1016,8 @@
     "nonos-smp",
     "nonos-dev-attest",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "hardened-dev",
    "release": false,
@@ -1247,7 +1256,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "lab-dev",
    "release": false,
@@ -1350,7 +1360,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "lab",
    "release": false,
@@ -1452,7 +1463,8 @@
     "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "nox-dev",
    "release": false,
@@ -1552,7 +1564,8 @@
     "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "nox",
    "release": false,
@@ -1655,7 +1668,8 @@
     "nonos-dev-attest",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "qemu-dev",
    "release": false,
@@ -1856,7 +1870,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "recon-lab-dev",
    "release": false,
@@ -1957,7 +1972,8 @@
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-capsule-nox-settle",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "recon-lab",
    "release": false,
@@ -2105,7 +2121,8 @@
     "nonos-launch-trace",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "records-dev",
    "release": false,
@@ -2251,7 +2268,8 @@
     "nonos-launch-trace",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "records",
    "release": false,
@@ -2353,7 +2371,8 @@
     "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "selftest-dev",
    "release": false,
@@ -2453,7 +2472,8 @@
     "nonos-capsule-nox-settle",
     "nonos-smp",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "selftest",
    "release": false,
@@ -2599,7 +2619,8 @@
     "nonos-smp",
     "nonos-dev-attest",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "server-dev",
    "release": false,
@@ -2885,7 +2906,8 @@
     "nonos-smp",
     "nonos-dev-attest",
     "nonos-capsule-payment",
-    "nonos-dev-twin"
+    "nonos-dev-twin",
+    "nonos-boot-aggregate"
    ],
    "name": "standard-dev",
    "release": false,

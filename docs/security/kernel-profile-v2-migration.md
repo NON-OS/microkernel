@@ -33,7 +33,7 @@ In the NON-OS/STARKs repository, where these changes are made:
 
 In this repository, once STARKs carries v2:
 
-- the pin of `nox_verify` in [`Cargo.toml:1610`](../../Cargo.toml#L1610 "nox_verify") and
+- the pin of `nox_verify` in [`Cargo.toml:1616`](../../Cargo.toml#L1616 "nox_verify") and
   [`Cargo.lock`](../../Cargo.lock#L469-L471 "nox_verify");
 - the gates: [`src/security/kernel_attest.rs`](../../src/security/kernel_attest.rs#L29 "nox_verify"),
   [`src/security/capsule_attest/`](../../src/security/capsule_attest/format.rs#L22 "nox_verify"),

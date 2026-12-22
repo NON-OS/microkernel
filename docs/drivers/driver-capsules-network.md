@@ -30,7 +30,7 @@ The 23 network driver capsules in the tree: wired Ethernet on PCI and in virtual
 | `capsule_driver_mt7921` | Wi-Fi: MediaTek MT7921, MT7922, MT7920 | [`Cargo.toml:318`](../../Cargo.toml#L318 "nonos-capsule-driver-mt7921") | [`Cargo.toml:318`](../../Cargo.toml#L318 "nonos-capsule-driver-mt7921") | [README](../../userland/capsule_driver_mt7921/README.md) |
 | `capsule_driver_bt_usb` | Bluetooth LE host on USB | [`Cargo.toml:348`](../../Cargo.toml#L348 "nonos-capsule-driver-bt-usb") | [`Cargo.toml:348`](../../Cargo.toml#L348 "nonos-capsule-driver-bt-usb") | [README](../../userland/capsule_driver_bt_usb/README.md) |
 
-Twenty of the 23 are in `microkernel-full-gui`. The other three build only through their own profiles: netvsc ([`Cargo.toml:1029`](../../Cargo.toml#L1029 "microkernel-driver-netvsc")), AX88179 ([`Cargo.toml:867`](../../Cargo.toml#L867 "microkernel-driver-ax88179")) and RTL8153 ([`Cargo.toml:835`](../../Cargo.toml#L835 "microkernel-driver-rtl8153")).
+Twenty of the 23 are in `microkernel-full-gui`. The other three build only through their own profiles: netvsc ([`Cargo.toml:1035`](../../Cargo.toml#L1035 "microkernel-driver-netvsc")), AX88179 ([`Cargo.toml:873`](../../Cargo.toml#L873 "microkernel-driver-ax88179")) and RTL8153 ([`Cargo.toml:841`](../../Cargo.toml#L841 "microkernel-driver-rtl8153")).
 
 ## Who may reach a card
 

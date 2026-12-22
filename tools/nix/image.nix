@@ -184,6 +184,7 @@ let
         # between a macOS and a Linux host. Unwrapped first, as for the loader.
         export PATH=${llvm.clang-unwrapped}/bin:$PATH
         export SOURCE_DATE_EPOCH=${epoch} NONOS_USER_TARGET=x86_64-nonos-user
+        ${lib.optionalString (!object && builtins.elem "nonos-boot-aggregate" cfg.enabled) "export NONOS_BOOT_AGGREGATE_DIR=${bootAggregate}"}
         ${lib.optionalString (cfg.lab.nic != "") ''
           export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
         ''}
@@ -289,12 +290,24 @@ let
 
   # The host programs the seal and the checks run (host-tools.nix).
   hostTools = import ./host-tools.nix { inherit rustBuild src; };
+  # The boot aggregate of the development twin (nonos-boot-aggregate): every
+  # capsule manifest of the trust set proved in one format 7 STARK, made again
+  # only when a manifest or the prover changes (docs/security/boot-aggregate.md).
+  bootAggregate = pkgs.runCommand "nonos-boot-aggregate" { } ''
+    mkdir -p trust $out
+    cp -r ${builtins.path {
+      name = "nonos-capsule-manifests";
+      path = src.root + "/nonos-data/trust/capsules";
+      filter = p: _: lib.hasSuffix ".manifest.bin" p;
+    }} trust/capsules
+    ${hostTools.stark-enroll}/bin/nonos-stark-enroll aggregate trust $out
+  '';
   # The loader compiles in the kernel public keys and root, which the seal
   # writes and a maintainer commits. Until the first seal is committed the tree has none,
   # and a build without them leaves the loader out and says so.
   loaderReady = lib.all (f: builtins.pathExists (src.root + "/${f}")) (builtins.attrValues kernelKeys);
 in
 {
-  inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools kernelKeys epoch rev loaderReady kernelReady unsealed shipped embedded capsuleSet placeCapsules
+  inherit kernel kernelBlobs kernelBlobsDropTest bootloader hostTools bootAggregate kernelKeys epoch rev loaderReady kernelReady unsealed shipped embedded capsuleSet placeCapsules
     carried devCarried devCapsules;
 }

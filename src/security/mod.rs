@@ -21,6 +21,7 @@ pub mod attest_doc;
 pub mod attest_policy;
 pub mod attest_registry;
 pub mod boot;
+pub mod boot_aggregate;
 pub mod boot_session;
 pub mod capsule_attest;
 pub mod capsule_manifest;

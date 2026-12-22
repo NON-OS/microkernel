@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Uptime and Unix time: milliseconds and seconds since boot
+//! Uptime and Unix time: milliseconds, microseconds and seconds since boot
 //! from the counter, and Unix milliseconds from the boot epoch or the RTC.
 
+#[cfg(all(feature = "nonos-boot-aggregate", not(feature = "nonos-capsule-blobs")))]
+use super::tsc::ticks_to_us;
 use super::tsc::{rdtsc, ticks_to_ms, BOOT_EPOCH_MS, BOOT_TSC};
 use core::sync::atomic::Ordering;
 
@@ -25,6 +27,12 @@ pub fn uptime_ms() -> u64 {
     let current_tsc = rdtsc();
     let elapsed_ticks = current_tsc.saturating_sub(boot_tsc);
     ticks_to_ms(elapsed_ticks)
+}
+
+/// Read by the boot aggregate's timings (security/boot_aggregate/run.rs).
+#[cfg(all(feature = "nonos-boot-aggregate", not(feature = "nonos-capsule-blobs")))]
+pub fn uptime_us() -> u64 {
+    ticks_to_us(rdtsc().saturating_sub(BOOT_TSC.load(Ordering::Relaxed)))
 }
 
 pub fn uptime_seconds() -> u64 {

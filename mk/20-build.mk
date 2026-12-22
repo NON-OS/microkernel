@@ -6,7 +6,11 @@
 .PHONY: nonos-mk-check-driver-ahci-keys nonos-mk-check-driver-e1000-keys nonos-mk-check-driver-hda-keys nonos-mk-check-driver-i2c-hid-keys nonos-mk-check-driver-i2c-pci-keys nonos-mk-check-driver-iwlwifi-keys nonos-mk-check-driver-nvme-keys nonos-mk-check-driver-rtl8139-keys nonos-mk-check-driver-rtl8169-keys nonos-mk-check-driver-rtl8821ce-keys nonos-mk-check-driver-usb-msc-keys nonos-mk-check-driver-virtio-gpu-keys nonos-mk-check-ps2-input-keys nonos-mk-check-ramfs-keys nonos-mk-check-virtio-blk-keys nonos-mk-check-virtio-net-keys nonos-mk-check-virtio-rng-keys nonos-mk-check-xhci-keys nonos-mk-crypto nonos-mk-driver-ahci nonos-mk-driver-ahci-sign nonos-mk-driver-e1000 nonos-mk-driver-e1000-sign nonos-mk-driver-hda nonos-mk-driver-hda-sign nonos-mk-driver-i2c-hid nonos-mk-driver-i2c-hid-sign nonos-mk-driver-i2c-pci nonos-mk-driver-i2c-pci-sign nonos-mk-driver-iwlwifi nonos-mk-driver-iwlwifi-sign nonos-mk-driver-nvme nonos-mk-driver-nvme-sign nonos-mk-driver-rtl8139 nonos-mk-driver-rtl8139-sign nonos-mk-driver-rtl8169 nonos-mk-driver-rtl8169-sign nonos-mk-driver-rtl8821ce nonos-mk-driver-rtl8821ce-sign nonos-mk-driver-usb-msc nonos-mk-driver-usb-msc-sign nonos-mk-driver-virtio-gpu nonos-mk-driver-virtio-gpu-sign nonos-mk-entropy nonos-mk-keyring nonos-mk-market nonos-mk-proof-io nonos-mk-proof-io-sign nonos-mk-ps2-input nonos-mk-ps2-input-sign nonos-mk-ramfs nonos-mk-ramfs-sign nonos-mk-vfs nonos-mk-virtio-blk nonos-mk-virtio-blk-sign nonos-mk-virtio-net nonos-mk-virtio-net-sign nonos-mk-virtio-rng nonos-mk-virtio-rng-sign nonos-mk-wallpaper nonos-mk-xhci nonos-mk-xhci-sign nonos-mk-all-capsules-attested nonos-mk-attest nonos-mk-attestation nonos-mk-attestation-receipt nonos-mk-bootloader nonos-mk-capsules nonos-mk-check nonos-mk-check-trust-keys nonos-mk-check-trust-manifest nonos-mk-core nonos-mk-core-attested nonos-mk-desktop-gui-prod nonos-mk-smp-prod nonos-mk-ethernet-prod nonos-mk-esp nonos-mk-from-config nonos-mk-host-trust-verify nonos-mk-libc nonos-mk-marketplace-abi nonos-mk-marketplace-index-tool nonos-mk-menuconfig nonos-mk-sign nonos-mk-terminal-test nonos-mk-trust-policy nonos-mk-usb-img nonos-mk-userland-clean nonos-mk-verify-capsule-attest nonos-mk-verify-trust nonos-mk-zerostate nonos-mk-attest-report
 
 # Transparent STARK enrollment tool, the production capsule attestation prover.
-STARK_ENROLL_SRCS := $(shell find nonos-stark-enroll/src -type f -name '*.rs' 2>/dev/null) \
+# Its boot aggregate reads the kernel's own check (#[path]) and proves with
+# stark-core, so a change to either builds it, and so proves it, again.
+STARK_ENROLL_SRCS := $(shell find nonos-stark-enroll/src src/security/boot_aggregate \
+                       stark-attest/crates/stark-core/src -type f -name '*.rs' 2>/dev/null) \
+                     stark-attest/crates/stark-core/Cargo.toml \
                      tools/nonos-apple-boot-object/src/stage_measure.rs \
                      tools/nonos-apple-boot-object/src/elf_symbol.rs \
                      nonos-stark-enroll/Cargo.toml
@@ -1137,6 +1141,13 @@ KERNEL_SIGNING_KEY = $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd
 # nonos-mk-esp names it, and warns when it is the bare default (B-02).
 KERNEL_PROFILE_RECORD := $(TARGET_DIR)/kernel.profile
 
+# The boot aggregate a development twin checks before init: every capsule
+# manifest of the trust set in one format 7 STARK (nonos-stark-enroll
+# aggregate), made again only when a manifest or the prover changed. A kernel
+# built with the feature does not build without a well-formed aggregate here.
+BOOT_AGGREGATE_DIR := $(TARGET_DIR)/boot_aggregate
+nonos_boot_aggregate = $(if $(filter nonos-dev-twin nonos-boot-aggregate,$(subst $(_boot_comma), ,$(1))),$(MAKE) --no-print-directory $(NONOS_STARK_ENROLL) && $(NONOS_STARK_ENROLL) aggregate $(or $(NONOS_BAKED_TRUST_DIR),nonos-data/trust) $(BOOT_AGGREGATE_DIR),true)
+
 # Under NONOS_CAPSULE_BINS, the binary of each upstream tool copied from the
 # flake set to the path the include_bytes of the kernel reads (capsule.mk). One
 # the set does not carry is skipped: a tool the kernel embeds then fails its
@@ -1146,7 +1157,9 @@ nonos_embed_copy = { [ ! -e $(lastword $(subst =, ,$(1))) ] || install -D -m 064
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."
 	@$(foreach e,$(NONOS_PREBUILT_EMBEDS),$(call nonos_embed_copy,$(e))) true
+	@$(call nonos_boot_aggregate,$(2))
 	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+		NONOS_BOOT_AGGREGATE_DIR=$(abspath $(BOOT_AGGREGATE_DIR)) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(KERNEL_BUILD_FLAGS) \
 		--no-default-features --features $(2)$(NONOS_SMP_FEATURE)

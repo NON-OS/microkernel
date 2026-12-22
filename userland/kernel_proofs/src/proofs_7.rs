@@ -22,6 +22,9 @@
 pub mod acpi_first_pass_wait;
 #[path = "acs_groups/mod.rs"]
 pub mod acs_groups;
+/// The boot aggregate runs before init and its table is staged and checked.
+#[path = "boot_aggregate_wiring/mod.rs"]
+mod boot_aggregate_wiring;
 #[path = "boot_bus_master/mod.rs"]
 pub mod boot_bus_master;
 #[path = "boot_framebuffer/mod.rs"]

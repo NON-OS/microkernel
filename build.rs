@@ -19,6 +19,7 @@ use std::fs;
 use std::path::PathBuf;
 
 mod build_baked_trust;
+mod build_boot_aggregate;
 mod build_branch_protection;
 mod build_c_target;
 mod build_capsule_blobs;
@@ -49,8 +50,7 @@ fn main() {
     compile_arch_asm();
     configure_kernel_target();
     let trust = build_baked_trust::declare_baked_trust();
-    build_trust_stage::stage_image_capability_ceiling(&trust);
-    build_trust_stage::stage_device_policy_key(&trust);
+    build_trust_stage::stage_all(&trust);
     generate_manifest_and_signature();
     build_info::embed_kernel_build_info();
     build_branch_protection::declare_branch_protection();
