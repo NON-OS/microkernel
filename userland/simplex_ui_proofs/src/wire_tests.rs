@@ -19,7 +19,7 @@
 
 use crate::link::ws_frame::text;
 use crate::link::ws_hello::{answer, request, Answer};
-use crate::link::ws_read::{take, Got};
+use crate::link::ws_read::{take, Got, FRAME_MAX};
 
 #[test]
 fn the_upgrade_asks_for_websocket_with_the_rfc_key() {
@@ -79,4 +79,16 @@ fn a_frame_is_taken_only_once_whole_and_long_lengths_read() {
     assert_eq!(take(&mut part), None);
     assert_eq!(f[1] & 0x7f, 127);
     assert_eq!(take(&mut f), Some(Got::Text(long)));
+}
+
+#[test]
+fn a_frame_longer_than_the_cap_is_refused_from_its_header() {
+    let mut head = vec![0x81, 127];
+    head.extend_from_slice(&((FRAME_MAX as u64) + 1).to_be_bytes());
+    assert_eq!(take(&mut head), Some(Got::TooLong));
+    let mut huge = vec![0x81, 127];
+    huge.extend_from_slice(&u64::MAX.to_be_bytes());
+    assert_eq!(take(&mut huge), Some(Got::TooLong));
+    let mut at = text(&"y".repeat(FRAME_MAX), [0; 4]);
+    assert!(matches!(take(&mut at), Some(Got::Text(t)) if t.len() == FRAME_MAX));
 }

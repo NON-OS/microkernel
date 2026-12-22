@@ -48,7 +48,7 @@ impl<P: Pipe> CoreChannel<P> {
                     let pong = super::ws_frame::pong(&d, self.next_mask());
                     self.write_or_down(&pong);
                 }
-                Some(Got::Closed) => self.state = State::Down,
+                Some(Got::Closed | Got::TooLong) => self.state = State::Down,
                 Some(Got::Other) => {}
                 None => break,
             }
