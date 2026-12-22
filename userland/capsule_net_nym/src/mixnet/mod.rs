@@ -20,6 +20,7 @@ mod address;
 pub mod ceiling;
 pub mod cover_clock;
 mod delays;
+mod encode_fragment;
 mod encode_message;
 pub mod exp_delay;
 mod mix_packet;
@@ -27,6 +28,7 @@ mod route_home;
 mod route_to;
 pub mod seal;
 
-pub use encode_message::{encode_built, encode_fragment, encode_message, Addressed, Encoded};
+pub use encode_fragment::encode_fragment;
+pub use encode_message::{encode_built, encode_message, Addressed, Encoded};
 pub use mix_packet::frame_mix_packet;
 pub use route_home::route_home;
