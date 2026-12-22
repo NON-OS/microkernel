@@ -41,13 +41,14 @@ pub(super) fn reschedule() {
     end_of_interrupt(Ipi::Reschedule);
 }
 
+// The kernel sends neither CallFunction nor Barrier. Their vectors stay
+// installed so a stray one is acknowledged and dropped rather than taken as
+// an unhandled interrupt.
 pub(super) fn call_function() {
-    crate::smp::ipi::handle_call_function_ipi();
     end_of_interrupt(Ipi::CallFunction);
 }
 
 pub(super) fn barrier() {
-    crate::smp::ipi::handle_barrier_ipi();
     end_of_interrupt(Ipi::Barrier);
 }
 

@@ -77,7 +77,6 @@ Two queues exist. The runnable-pid queue is FIFO, refuses duplicates, and is tak
 |---|---|---|
 | `init_bsp` / `start_aps` | [`src/smp/init/bsp.rs:28`](../../src/smp/init/bsp.rs#L28 "init_bsp") / [`start.rs:31`](../../src/smp/init/start.rs#L31 "start_aps") | Boot-CPU setup; bring the other CPUs up. |
 | `ap_entry` | [`src/smp/ap/entry.rs:29`](../../src/smp/ap/entry.rs#L29 "ap_entry") | Where an application processor lands. |
-| `call_on_cpu` / `call_on_all` | [`src/smp/ipi/operations/call.rs:28`](../../src/smp/ipi/operations/call.rs#L28 "call_on_cpu") / [`:57`](../../src/smp/ipi/operations/call.rs#L57 "call_on_all") | Targeted and broadcast IPIs. |
 | `preempt_enabled` | [`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled") | Whether this CPU may switch now. |
 
 `init_bsp` is called from the core-services stage and `start_aps` from `start_secondary` ([`src/kernel_core/init/entry/init_core_services.rs:51`](../../src/kernel_core/init/entry/init_core_services.rs#L51 "init_bsp"), [`src/kernel_core/init/start_secondary.rs:31`](../../src/kernel_core/init/start_secondary.rs#L31 "start_aps")).

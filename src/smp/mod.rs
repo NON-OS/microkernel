@@ -55,7 +55,6 @@ mod ticket;
 mod ticket_guard;
 mod types;
 
-pub mod ipi;
 pub mod nmi;
 pub mod percpu;
 pub mod topology;
