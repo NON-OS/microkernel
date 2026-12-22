@@ -29,18 +29,19 @@ use crate::process::stdio_route::{
  * stream needs has gone. MAX_HOPS sits above the deepest spawn tree, so it
  * ends a chain only if the parent links somehow loop.
  */
-pub(super) fn deliver(mut pid: u32, bytes: &[u8]) -> i64 {
+pub(super) fn deliver(pid: u32, bytes: &[u8]) -> i64 {
+    deliver_from(pid, pid, bytes)
+}
+
+/// As `deliver`, for a write `writer` made, now at `pid` on its way.
+fn deliver_from(writer: u32, mut pid: u32, bytes: &[u8]) -> i64 {
     let done = bytes.len() as i64;
     for _ in 0..MAX_HOPS {
         match step(crate::process::stdout_route(pid)) {
             Step::Discard => return done,
             Step::Inbox(route) => {
-                return into_inbox(
-                    pid,
-                    route,
-                    &crate::ipc::nonos_inbox::own_names::stdout(pid),
-                    bytes,
-                )
+                let name = crate::ipc::nonos_inbox::own_names::stdout(pid);
+                return into_inbox((writer, pid), route, &name, bytes);
             }
             Step::ToParent => match crate::process::get_parent_pid(pid).filter(|&p| alive(p)) {
                 Some(parent) => pid = parent,
@@ -57,19 +58,15 @@ pub(super) fn deliver(mut pid: u32, bytes: &[u8]) -> i64 {
  * reaches a stderr pipe or a discard. The hops on both legs together stay
  * within MAX_HOPS twice over, each leg bounded on its own.
  */
-pub(super) fn deliver_err(mut pid: u32, bytes: &[u8]) -> i64 {
-    let done = bytes.len() as i64;
+pub(super) fn deliver_err(writer: u32, bytes: &[u8]) -> i64 {
+    let (done, mut pid) = (bytes.len() as i64, writer);
     for _ in 0..MAX_HOPS {
         match err_step(crate::process::stderr_route(pid)) {
-            ErrStep::AsStdout => return deliver(pid, bytes),
+            ErrStep::AsStdout => return deliver_from(writer, pid, bytes),
             ErrStep::Discard => return done,
             ErrStep::Inbox => {
-                return into_inbox(
-                    pid,
-                    Route::Pipe,
-                    &crate::ipc::nonos_inbox::own_names::stderr(pid),
-                    bytes,
-                )
+                let name = crate::ipc::nonos_inbox::own_names::stderr(pid);
+                return into_inbox((writer, pid), Route::Pipe, &name, bytes);
             }
             ErrStep::ToParent => match crate::process::get_parent_pid(pid).filter(|&p| alive(p)) {
                 Some(parent) => pid = parent,
@@ -81,12 +78,13 @@ pub(super) fn deliver_err(mut pid: u32, bytes: &[u8]) -> i64 {
 }
 
 /*
- * Into `pid` inbox `name`, its `stdout.<pid>` or `stderr.<pid>`. The
+ * Into `pid` inbox `name`, its `stdout.<pid>` or `stderr.<pid>`, for a write
+ * `writer` made. The
  * enqueue decides, so a write racing another thread for the last slot is told to wait, not dropped. What
  * reaches serial is what the inbox took, or dropped by its route, so a write
  * told to wait is not doubled on serial when it comes again.
  */
-fn into_inbox(pid: u32, route: Route, name: &str, bytes: &[u8]) -> i64 {
+fn into_inbox((writer, pid): (u32, u32), route: Route, name: &str, bytes: &[u8]) -> i64 {
     use crate::ipc::nonos_inbox::StrictEnqueueError;
     let done = bytes.len() as i64;
     let full = || match when_full(route, crate::process::get_parent_pid(pid).is_some_and(alive)) {
@@ -99,7 +97,7 @@ fn into_inbox(pid: u32, route: Route, name: &str, bytes: &[u8]) -> i64 {
     if crate::ipc::nonos_inbox::is_full(name) {
         let rc = full();
         if rc == done {
-            to_serial(pid, bytes);
+            to_serial(writer, pid, bytes);
         }
         return rc;
     }
@@ -112,7 +110,7 @@ fn into_inbox(pid: u32, route: Route, name: &str, bytes: &[u8]) -> i64 {
         Err(_) => done,
     };
     if rc == done {
-        to_serial(pid, bytes);
+        to_serial(writer, pid, bytes);
     }
     rc
 }

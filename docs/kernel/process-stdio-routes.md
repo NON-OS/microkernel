@@ -49,9 +49,9 @@ At install, `register` makes the `proc.<pid>`, `stdout.<pid>` and `stdin.<pid>` 
 
 1. `deliver` starts at the process of the writer and, for at most `MAX_HOPS` hops, follows `step`: `Discard` answers the full length, `Inbox` hands the bytes to `into_inbox`, and `ToParent` moves to the parent when it is alive, or answers `EPIPE` ([`src/syscall/microkernel/stdout_deliver.rs:32-52`](../../src/syscall/microkernel/stdout_deliver.rs#L32-L52 "deliver")).
 2. `deliver_err` climbs by `err_step` the same way; `AsStdout` hands the write to `deliver` from that process, and `Inbox` writes `stderr.<pid>` as a pipe ([`src/syscall/microkernel/stdout_deliver.rs:60-81`](../../src/syscall/microkernel/stdout_deliver.rs#L60-L81 "deliver_err")).
-3. `into_inbox` asks `when_full` when the inbox is full or a strict enqueue reports `QueueFull`: `Wait` is `EAGAIN`, `Broken` is `EPIPE`, `Drop` answers the full length ([`src/syscall/microkernel/stdout_deliver.rs:89-116`](../../src/syscall/microkernel/stdout_deliver.rs#L89-L116 "into_inbox")).
+3. `into_inbox` asks `when_full` when the inbox is full or a strict enqueue reports `QueueFull`: `Wait` is `EAGAIN`, `Broken` is `EPIPE`, `Drop` answers the full length ([`src/syscall/microkernel/stdout_deliver.rs:87-114`](../../src/syscall/microkernel/stdout_deliver.rs#L87-L114 "into_inbox")).
 
-A chain still unresolved after `MAX_HOPS` hops answers `EPIPE` ([`src/syscall/microkernel/stdout_deliver.rs:51`](../../src/syscall/microkernel/stdout_deliver.rs#L51 "ERRNO_PIPE")).
+A chain still unresolved after `MAX_HOPS` hops answers `EPIPE` ([`src/syscall/microkernel/stdout_deliver.rs:52`](../../src/syscall/microkernel/stdout_deliver.rs#L52 "ERRNO_PIPE")).
 
 Stdin follows the same shape on the read side: `source_of` follows `StdinRoute::Parent` up through living parents, for at most `MAX_HOPS` hops, to the process whose `stdin.<pid>` inbox the read takes from ([`src/syscall/microkernel/proc_stdin/read.rs:76-87`](../../src/syscall/microkernel/proc_stdin/read.rs#L76-L87 "source_of")).
 

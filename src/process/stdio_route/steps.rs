@@ -93,3 +93,11 @@ pub fn when_full(route: Route, reader_alive: bool) -> Full {
         _ => Full::Drop,
     }
 }
+
+/// Whether a write that reached an inbox is also copied to the boot serial:
+/// only when the process that wrote it and the process whose inbox took it
+/// both hold Debug, so an inherited stream never carries a child to serial
+/// on the Debug of its parent.
+pub fn mirrors_to_serial(writer_debug: bool, owner_debug: bool) -> bool {
+    writer_debug && owner_debug
+}

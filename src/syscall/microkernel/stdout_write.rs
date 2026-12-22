@@ -19,9 +19,9 @@
 //! own `stdout.<pid>` inbox for its launcher or parent to drain, its parent
 //! stdout, or nowhere. Program stderr goes by its stderr route: on along its
 //! stdout route (the default, one stream), into its own `stderr.<pid>` inbox
-//! for its parent, its parent stderr, or nowhere. A capsule holding `Capability::Debug`, in a build
-//! with capsule serial output, also has what reaches its own inbox written
-//! to the boot serial.
+//! for its parent, its parent stderr, or nowhere. In a build with capsule
+//! serial output, what reaches an inbox is also written to the boot serial
+//! when both the writer and the owner of that inbox hold `Capability::Debug`.
 //!
 //! A full inbox its parent reads (route Pipe) answers EAGAIN, and the writer
 //! writes again; one whose parent has gone answers EPIPE. Every other full
@@ -74,14 +74,16 @@ fn with_user_bytes(user_ptr: u64, len: u64, then: impl FnOnce(&[u8]) -> i64) -> 
     then(&buf[..len])
 }
 
-/// As MkDebug: on serial only in a build with capsule serial output, and for
-/// a process holding Debug whose stdout or stderr inbox this is.
-pub(super) fn to_serial(pid: u32, bytes: &[u8]) {
-    // The same test MkDebug makes, of the token of that process, validity
-    // included, not those of the writer: an inherited stream is that of its parent.
-    let debug =
-        crate::process::with_process(pid, |p| p.capability_token().can_debug()).unwrap_or(false);
-    if debug && cfg!(feature = "capsule-serial-debug") {
+/// As MkDebug: on serial only in a build with capsule serial output, and
+/// only when `writer` and `owner`, whose stdout or stderr inbox this is,
+/// both hold Debug (stdio_route::mirrors_to_serial).
+pub(super) fn to_serial(writer: u32, owner: u32, bytes: &[u8]) {
+    // The same test MkDebug makes, of the token of each process, validity included.
+    let debug = |pid| {
+        crate::process::with_process(pid, |p| p.capability_token().can_debug()).unwrap_or(false)
+    };
+    let mirrored = crate::process::stdio_route::mirrors_to_serial(debug(writer), debug(owner));
+    if mirrored && cfg!(feature = "capsule-serial-debug") {
         crate::sys::serial::passthrough(bytes);
     }
 }
