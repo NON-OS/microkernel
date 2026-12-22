@@ -26,6 +26,7 @@ mod bip_gmac_refusal_tests;
 mod bip_gmac_tests;
 mod bip_tests;
 mod ccmp_malformed_tests;
+mod ccmp_view_tests;
 mod chip;
 mod cipher_select_tests;
 mod cipher_sim;
