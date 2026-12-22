@@ -27,15 +27,16 @@ def output(argv, env=None):
     return subprocess.run(argv, capture_output=True, text=True, env=env).stdout
 
 
-def head(root, pins, arti, exits, **run):
-    """Markdown lines, one fact each: the commit, the date, every
-    client version, and the run's own settings in `run`."""
+def head(root, pins, arti, exits, tor=False, **run):
+    """Markdown lines, one fact each: the commit, the date, the version of
+    each client that ran (`tor` says whether C Tor did), and the run's own
+    settings in `run`."""
     facts = {"commit": output(["git", "-C", root, "rev-parse", "HEAD"]).strip(),
              "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     tor_dir = os.path.join(pins, "tor")
-    if os.path.exists(os.path.join(tor_dir, "tor")):
-        tor = output([os.path.join(tor_dir, "tor"), "--version"], dict(os.environ, LD_LIBRARY_PATH=tor_dir))
-        facts["tor"] = (tor.splitlines() or ["no version printed"])[0]
+    if tor:
+        printed = output([os.path.join(tor_dir, "tor"), "--version"], dict(os.environ, LD_LIBRARY_PATH=tor_dir))
+        facts["tor"] = (printed.splitlines() or ["no version printed"])[0]
     if arti:
         facts["arti"] = output([arti, "--version"]).strip()
     if exits:
