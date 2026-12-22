@@ -1,0 +1,65 @@
+[
+ {
+  "name": "bt-hci-joiner-event-length-misread",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "2 => usize::from(head[1]),",
+  "new": "2 => usize::from(head[0]),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-acl-length-big-endian",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "u16::from_le_bytes([head[2], head[3]])",
+  "new": "u16::from_be_bytes([head[2], head[3]])",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-bound-one-over",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "if total > self.max {",
+  "new": "if total > self.max + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-overlong-kept",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "            self.buf.clear();\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-event-bound-254",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "max: 2 + 255 }",
+  "new": "max: 2 + 254 }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-acl-bound-one-over",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "max: 4 + usize::from(data_max) }",
+  "new": "max: 4 + usize::from(data_max) + 1 }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-hci-joiner-following-bytes-dropped",
+  "file": "userland/nonos_bt_hci/src/usb/joiner.rs",
+  "old": "Ok(Some(core::mem::replace(&mut self.buf, rest)))",
+  "new": "Ok(Some(core::mem::replace(&mut self.buf, Vec::new())))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ }
+]
