@@ -68,7 +68,7 @@ far the run got, so a run stopped by a time cap still leaves its table
 bytes came against the length of the pinned file, so a body cut short is
 told from one with other bytes.
 
-On 2026-12-22 at cea6348a5, on the AMD Ryzen 9 7900 machine of the
+On 2026-12-22 at 8208fe30d, on the AMD Ryzen 9 7900 machine of the
 kernel figures, 5 repetitions of 10 fetches were asked of each client.
 The run met a 2 hour cap in the fifth Nym repetition, and that version
 wrote its summary only at the end, so the table was built from `net.log`
