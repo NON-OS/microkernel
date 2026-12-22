@@ -7,7 +7,9 @@
  * (shm_tests.c), an exit seen by a thread the exiting one did not start
  * (exit_group_tests.c), the real interval timer (itimer_tests.c), the
  * priority of the process (prio_tests.c), its parent (ppid_tests.c)
- * and the pipe and poll waits a signal ends (thread_pipe_tests.c). */
+ * the pipe and poll waits a signal ends (thread_pipe_tests.c) and the
+ * files and zones __map_file reads (map_whole_tests.c, zone_pack_tests.c,
+ * zone_pack_lies_tests.c, tzif_tests.c, tzif_rule_tests.c). */
 #ifndef ROUTE_TESTS_H
 #define ROUTE_TESTS_H
 
@@ -23,7 +25,10 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	priority_fixed(void), chroot_refused(void),
 	ppid_named(void), ppid_after_start(void), ppid_zero_parent(void), ppid_refusals(void),
 	pipe_signal_ends_read(void), pipe_signal_ends_write(void),
-	poll_signal_ends_wait(void), pipe_signal_ends_child_read(void);
+	poll_signal_ends_wait(void), pipe_signal_ends_child_read(void),
+	map_whole_copies(void), map_whole_refusals(void), map_whole_short(void), map_whole_errors(void),
+	zone_pack_found(void), zone_pack_missing(void), zone_pack_lies(void), zone_pack_short(void), zone_pack_closed(void),
+	tzif_sound_passes(void), tzif_bounds(void), tzif_rules(void), tzif_through_map_file(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
@@ -52,6 +57,12 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "ppid_zero_parent", ppid_zero_parent }, { "ppid_refusals", ppid_refusals }, \
 	{ "pipe_signal_ends_read", pipe_signal_ends_read }, { "pipe_signal_ends_write", pipe_signal_ends_write }, \
 	{ "poll_signal_ends_wait", poll_signal_ends_wait }, { "pipe_signal_ends_child_read", pipe_signal_ends_child_read }, \
+	{ "map_whole_copies", map_whole_copies }, { "map_whole_refusals", map_whole_refusals }, \
+	{ "map_whole_short", map_whole_short }, { "zone_pack_found", zone_pack_found }, \
+	{ "zone_pack_missing", zone_pack_missing }, { "zone_pack_lies", zone_pack_lies }, \
+	{ "map_whole_errors", map_whole_errors }, { "zone_pack_short", zone_pack_short }, \
+	{ "zone_pack_closed", zone_pack_closed }, { "tzif_sound_passes", tzif_sound_passes }, \
+	{ "tzif_bounds", tzif_bounds }, { "tzif_rules", tzif_rules }, { "tzif_through_map_file", tzif_through_map_file }, \
 	MAP_TESTS
 
 #endif
