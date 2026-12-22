@@ -18,6 +18,13 @@ CAPSULE_REPLY_ENDPOINT     := reply:5213:endpoint.tool.cpython.reply
 CAPSULE_REQUIRED_CAPS      := 0x5D
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x15D
+# ProcessSpawn, for a development seal alone: subprocess, multiprocessing
+# with spawn, pip building an sdist and the tests of the suite that start a
+# child interpreter. A development kernel grants it
+# (tool_capsules/dev_tools.rs, configure_embedded). A release seal never
+# reads this, and a release kernel strips the bit from every tool namespace
+# (release_strip.rs, security/local_build/sign_mask.rs).
+CAPSULE_DEV_OPTIONAL_CAPS  := 0x100000000000
 # Built for the machine the user target names: the C library and CPython
 # both, each into a directory of its own. A machine the C library has no
 # port for stops its build, so this capsule is never built for one target

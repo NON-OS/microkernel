@@ -101,7 +101,8 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
 
 /// The development store carries the signed child used by the libc spawn test,
 /// and libc-test holds ThreadRedirect there for asynchronous cancellation
-/// (ADR 0002); a release image grants it neither.
+/// (ADR 0002); cpython spawns for subprocess and the tests that start a child
+/// interpreter. A release image grants none of them.
 #[cfg(feature = "nonos-tool-capsules")]
 pub(super) fn configure_embedded(tools: Vec<ToolCapsule>) -> Vec<ToolCapsule> {
     #[cfg(feature = "nonos-dev-attest")]
@@ -110,6 +111,9 @@ pub(super) fn configure_embedded(tools: Vec<ToolCapsule>) -> Vec<ToolCapsule> {
         if let Some(libc_test) = tools.iter_mut().find(|tool| tool.name == "tool.libc-test") {
             libc_test.caps |= crate::capabilities::Capability::ProcessSpawn.bit()
                 | crate::capabilities::Capability::ThreadRedirect.bit();
+        }
+        if let Some(cpython) = tools.iter_mut().find(|tool| tool.name == "tool.cpython") {
+            cpython.caps |= crate::capabilities::Capability::ProcessSpawn.bit();
         }
         tools
     }

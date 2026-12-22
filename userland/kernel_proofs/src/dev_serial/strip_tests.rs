@@ -39,8 +39,8 @@ fn the_request_of_this_build_follows_its_feature() {
     assert_eq!(start_request(SANDBOX | START) & START == 0, !dev);
 }
 
-/// libc-test with ProcessSpawn added after its entry, as the development arm
-/// of configure_embedded does (dev_tools.rs), and every other entry with the
+/// libc-test and cpython with ProcessSpawn added after their entries, as the
+/// development arm of configure_embedded does (dev_tools.rs), and every other entry with the
 /// pair added: a release start keeps neither; a development start keeps the
 /// pair of the tools of START_TOOLS, whose entries ask it.
 #[test]
