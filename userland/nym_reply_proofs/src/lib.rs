@@ -96,6 +96,8 @@ mod owner_sets_tests;
 #[cfg(test)]
 mod owner_tests;
 #[cfg(test)]
+mod reassembly_bound_tests;
+#[cfg(test)]
 mod reassembly_tests;
 #[cfg(test)]
 mod refusal_tests;
