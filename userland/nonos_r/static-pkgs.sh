@@ -32,8 +32,10 @@ case "${1:-}" in
 shlib)
 	[ "$#" -eq 2 ] || fail "usage: static-pkgs.sh shlib BINDIR"
 	mkdir -p "$2"
-	cat > "$2/nonos-shlib" <<'SH'
-#!/usr/bin/env bash
+	# The bash of the build, not /usr/bin/env: the nix sandbox has none.
+	sh_path="$(command -v bash)" || fail "no bash to run nonos-shlib"
+	printf '#!%s\n' "$sh_path" > "$2/nonos-shlib"
+	cat >> "$2/nonos-shlib" <<'SH'
 # A shared object of R for NONOS, written as an archive (static-pkgs.sh).
 set -euo pipefail
 out=""
