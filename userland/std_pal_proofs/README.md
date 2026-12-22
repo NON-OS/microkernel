@@ -9,9 +9,9 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 | Shipping source | Mounted at |
 |---|---|
 | `toolchain/nonos-std/sys` (13 files) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search") and 10 more |
-| `userland/capsule_spawn_proof` (1 file) | [`userland/std_pal_proofs/src/lib.rs:37`](src/lib.rs#L37 "store") |
+| `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
 | `userland/capsule_vfs` (2 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat") |
-| `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:45`](src/lib.rs#L45 "entry") |
+| `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
 The crate adds its own model and tests:
 
@@ -33,6 +33,9 @@ The crate adds its own model and tests:
 - [`waits_tests.rs`](src/waits_tests.rs#L2 "monotonic") (7 tests): a sleep and a timed futex wait end by the monotonic clock, never early and never hung on a refused clock
 - [`name_map_tests.rs`](src/name_map_tests.rs#L2 "addresses") (5 tests): names off Direct get addresses in 240.0.0.0/8, one per name for the life of the process, never one for two names
 - [`launcher_store_tests.rs`](src/launcher_store_tests.rs#L2 "spawn_proof") (8 tests): the spawn proof launcher waits for its image and names what is missing when the wait ends without it
+- [`copy_verdict_tests.rs`](src/copy_verdict_tests.rs#L17 "copy form") (3 tests): the copy form check reads EACCES from the kind and the line std gives for -13 alone, and each line names the exact or the flipped copy
+- [`datagram_refusal_tests.rs`](src/datagram_refusal_tests.rs#L17 "datagram") (2 tests): a send_to refused ENOTCONN at once off Direct is a SKIP that says why; a slow refusal or another error fails
+- [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
 - [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (3 tests): a file call checks the complete reply before taking the status
 - [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (5 tests): an existence check tells absence from refusal, transport failure and malformed metadata
 - [`vfs_open_reply.rs`](tests/vfs_open_reply.rs#L2 "descriptor") (3 tests): an open installs a descriptor only after one whole VFS handle arrives
@@ -45,7 +48,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-14 with `--offline` and a scratch `CARGO_TARGET_DIR`: 54 tests passed, none failed.
+Run here on 2026-12-22 with `--offline` and a scratch `CARGO_TARGET_DIR`: 86 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.
