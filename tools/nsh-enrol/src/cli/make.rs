@@ -25,6 +25,12 @@ use nsh_enrol::files::{now_ms, read, read_exact, write_new};
 const DAY_MS: u64 = 86_400_000;
 
 pub fn body(a: &Args) -> Result<(), Error> {
+    if a.maybe("ak")?.is_some() {
+        return Err(Error::Usage("--ak is not taken: give --expect and --answer".into()));
+    }
+    // The AK only as the machine proved it holds: the answer to the
+    // credential made for its EK, judged as `activated` judges it.
+    let ak = nsh_enrol::activated(&read(a.one("expect")?)?, &read(a.one("answer")?)?)?;
     let doc = read(a.one("doc")?)?;
     let host_keys = read_exact::<PUBLIC_FILE_LEN>(a.one("host-keys")?)?;
     let authority = read_exact::<PUBLIC_FILE_LEN>(a.one("authority")?)?;
@@ -41,7 +47,7 @@ pub fn body(a: &Args) -> Result<(), Error> {
     let req = Request {
         doc: &doc,
         challenge: nsh_enrol::challenge(&nonce, &host_keys),
-        ak: hex::array(a.one("ak")?, "ak")?,
+        ak,
         host_keys: &host_keys,
         host: a.one("host")?.as_bytes(),
         fleet: hex::array(a.one("fleet")?, "fleet id")?,

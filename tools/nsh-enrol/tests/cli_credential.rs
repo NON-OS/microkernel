@@ -67,3 +67,27 @@ fn only_the_credential_prints_the_ak() {
     let o = run(&d, &["activated", "--expect", "expect", "--answer", "bad"]);
     assert!(!o.status.success() && said(&o).contains("not the credential"), "{}", said(&o));
 }
+
+#[test]
+fn body_takes_the_ak_only_from_the_activation() {
+    let d = fresh("body-activation");
+    let cred = [0x5a; 32];
+    let expect = [&b"NSHX\x01\0\0\0"[..], &[3; 64], &nonos_hash::sha256(&cred)].concat();
+    std::fs::write(d.join("expect"), expect).expect("expect");
+    std::fs::write(d.join("good"), cred).expect("good");
+    std::fs::write(d.join("bad"), [0x5b; 32]).expect("bad");
+    let body = |extra: &[&str]| {
+        let mut args = vec!["body", "--doc", "missing.doc", "--out", "body"];
+        args.extend_from_slice(extra);
+        run(&d, &args)
+    };
+    let o = body(&["--ak", &"03".repeat(64)]);
+    assert!(!o.status.success() && said(&o).contains("--ak is not taken"), "{}", said(&o));
+    let o = body(&["--ak", &"03".repeat(64), "--expect", "expect", "--answer", "good"]);
+    assert!(!o.status.success() && said(&o).contains("--ak is not taken"), "{}", said(&o));
+    let o = body(&["--expect", "expect", "--answer", "bad"]);
+    assert!(!o.status.success() && said(&o).contains("not the credential"), "{}", said(&o));
+    let o = body(&["--expect", "expect", "--answer", "good"]);
+    assert!(!o.status.success() && said(&o).contains("missing.doc"), "{}", said(&o));
+    assert!(!d.join("body").exists());
+}

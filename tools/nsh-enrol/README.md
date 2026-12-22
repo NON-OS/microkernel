@@ -7,7 +7,8 @@ image or capsule builds it.
 ```
 nsh-enrol keygen --out DIR
 nsh-enrol challenge --host-keys FILE
-nsh-enrol body --doc DOC --nonce HEX --ak HEX --host-keys FILE --host NAME \
+nsh-enrol body --expect FILE --answer FILE --doc DOC --nonce HEX \
+    --host-keys FILE --host NAME \
     --fleet HEX --loader HEX [--loader HEX ...] [--boot-app HEX ...] \
     --days N --authority FILE --out FILE
 nsh-enrol sign --body FILE --expect HEX --key FILE --out FILE
@@ -33,9 +34,11 @@ nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
   - the quote binding and signature are correct;
   - the event log replays to PCRs 0, 1, 2, 4, 7 and 14.
 
-  The document must answer the challenge for `--nonce` and these host
-  keys, so it is fresh and names them. It must also be quoted by the AK
-  given (`--ak`, x then y). Exactly one `--loader` digest must be in PCR 4.
+  The AK comes only from the activation: `--expect` is the
+  `credential.expect` of `credential`, `--answer` what the machine gave
+  back, judged as `activated` judges it. The document must answer the
+  challenge for `--nonce` and these host keys, so it is fresh and names
+  them. It must also be quoted by that AK. Exactly one `--loader` digest must be in PCR 4.
   Every other application there must be one the operator expects
   (`--boot-app`), and becomes a boot application, each once, in the order
   it ran; there can be at most eight.
@@ -59,8 +62,8 @@ nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
   must be the kernel AK template; it writes `credential.blob`,
   `credential.secret` and the operator file `credential.expect` into a
   new directory ([docs/nsh/nsh-v1-ek.md](../../docs/nsh/nsh-v1-ek.md)).
-- **`activated`** prints the AK for `body --ak` only when the answer of
-  the machine is that credential.
+- **`activated`** prints the AK only when the answer of the machine is
+  that credential.
 - **`client-policy`** writes the signed `nsh-client-policy/1` file the
   clients of a fleet hold
   ([docs/nsh/nsh-v1-client-policy.md](../../docs/nsh/nsh-v1-client-policy.md)).
@@ -79,10 +82,10 @@ never over an existing one.
 
 ## What it does not do
 
-`body` does not itself show that the AK lives in the machine TPM:
-`credential` and `activated` do, answered on the machine by
-`src/security/tpm/enroll` (`activate_credential`). Pass `body` only an AK
-`activated` printed.
+`body` takes the AK only from an activation: the expect file of
+`credential` and the answer the machine wrote, which nsh.attest gets from
+its TPM (`src/security/tpm/enroll`, `activate_credential`). It does not
+itself talk to the machine; the operator carries the files both ways.
 
 The tests are in `userland/nsh_attest_proofs` (`tests/tool`), against
 documents built there, and in `tests/` for the command line and the

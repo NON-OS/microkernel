@@ -27,7 +27,8 @@
 //! writes, into a new directory, `credential.blob` and `credential.secret`
 //! for the machine to activate, and `credential.expect` for the operator.
 //! `activated` prints the AK, x then y in hex, only when the answer of the
-//! machine is the credential; that is the value `body --ak` takes.
+//! machine is the credential; `body` takes the same two files and makes
+//! the same judgement.
 
 use super::args::Args;
 use nsh_enrol::files::{read, write_new};
