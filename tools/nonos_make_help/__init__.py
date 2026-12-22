@@ -73,7 +73,7 @@ def text(root):
             out.append(f"{g}:")
             out += [f"  make {n.ljust(width)}  {t}" for n, t in mine]
             out.append("")
-    out.append("Variables: PROFILE=<name> FRESH=1 MODEL=<tier> QEMU_ARGS=... (README.md, tools/nix/README.md)")
+    out.append("Variables: PROFILE=<name> FRESH=1 MODEL=<tier> SMP=<cpus> IOMMU=intel|amd GPU=gop|bga QEMU_ARGS=...")
     return "\n".join(out) + "\n"
 
 

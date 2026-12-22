@@ -70,5 +70,38 @@ class Targets(unittest.TestCase):
         self.assertIn(f"{HANDED} gate abc123", r.stdout)
 
 
+@unittest.skipUnless(shutil.which("make"), "the targets are read by make")
+class BootHardware(unittest.TestCase):
+    """SMP, IOMMU and GPU reach nonos-qemu as its own flags on every boot
+    target, and a value it cannot boot is refused before QEMU."""
+
+    def boot(self, target, *args):
+        return make(target, f"NIX=echo {HANDED} nix", *args)
+
+    def test_cpus_and_an_intel_iommu_reach_qemu(self):
+        for target in ("boot", "qemu", "dev-boot"):
+            r = self.boot(target, "SMP=8", "IOMMU=intel")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("--smp 8 --lane iommu=intel", r.stdout)
+
+    def test_an_amd_iommu_and_each_display(self):
+        r = self.boot("boot", "IOMMU=amd", "GPU=bga")
+        self.assertIn("--lane iommu=amd --lane gpu=bga", r.stdout)
+        self.assertIn("--lane gpu=gop-only", self.boot("boot", "GPU=gop").stdout)
+        plain = self.boot("boot", "IOMMU=off", "GPU=virtio-gpu").stdout
+        self.assertNotIn("--lane", plain)
+        self.assertNotIn("--smp", plain)
+
+    def test_a_value_no_boot_takes_is_refused_before_qemu(self):
+        for bad in ("SMP=0", "SMP=257", "SMP=eight", "IOMMU=arm", "GPU=vga"):
+            r = self.boot("boot", bad)
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertIn(bad.split("=")[0] + "=", r.stdout)
+            self.assertNotIn(HANDED, r.stdout, bad)
+
+    def test_the_most_cpus_the_kernel_starts_is_taken(self):
+        self.assertIn("--smp 256", self.boot("boot", "SMP=256").stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

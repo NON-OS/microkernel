@@ -6,8 +6,8 @@ The targets that seal and boot an image, their variables, writing a USB stick, a
 
 | target | what it does |
 |---|---|
-| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, `Makefile:68-69`) |
-| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, `Makefile:72-73`) |
+| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, `Makefile:84-85`) |
+| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, `Makefile:89-90`); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine, and `dev-boot` and `qemu` take the same ([`Makefile:51-62`](../../Makefile#L51-L62 "BOOT_HW")) |
 | `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:8-9`](../../mk/top/boot.mk#L8-L9 "boot-install")) |
 | `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, [`mk/top/boot.mk:13-14`](../../mk/top/boot.mk#L13-L14 "boot-installed")) |
 | `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, sealed with throwaway keys; unset, the qemu twin with the City and the Tide engine added, and with `BARE=1` the qemu twin alone (`DEV_DESKTOP`, [`mk/top/dev.mk:9-14`](../../mk/top/dev.mk#L9-L14 "dev-image")) |

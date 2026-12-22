@@ -48,6 +48,18 @@ ATTR := $(if $(PROFILE),$(PROFILE),default)
 NIX ?= nix
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
+# The machine a boot is given (tools/nonos_qemu): SMP CPUs, 1 to the 256 of
+# MAX_CPUS (src/smp/constants.rs); IOMMU intel or amd, an emulated VT-d or
+# AMD-Vi with interrupt remapping (tools/nonos_qemu/iommu.py), or off; GPU
+# virtio-gpu (the default), gop (the firmware framebuffer alone) or bga.
+BOOT_HW = $(if $(SMP),--smp $(SMP)) $(if $(filter intel amd,$(IOMMU)),--lane iommu=$(IOMMU)) \
+	$(if $(filter gop,$(GPU)),--lane gpu=gop-only) $(if $(filter bga,$(GPU)),--lane gpu=bga)
+# A boot recipe runs this first, on the same line, so a value it refuses
+# never reaches QEMU.
+BOOT_HW_CHECK = case "$(IOMMU)" in ""|off|intel|amd) ;; *) echo "IOMMU=$(IOMMU): intel, amd or off"; exit 2;; esac; \
+	case "$(GPU)" in ""|virtio-gpu|gop|bga) ;; *) echo "GPU=$(GPU): virtio-gpu, gop or bga"; exit 2;; esac; \
+	case "$(SMP)" in "") ;; *[!0-9]*) echo "SMP=$(SMP): a count of CPUs, 1 to 256"; exit 2;; \
+	*) [ "$(SMP)" -ge 1 ] && [ "$(SMP)" -le 256 ] || { echo "SMP=$(SMP): 1 to 256, the MAX_CPUS of the kernel"; exit 2; };; esac
 
 .PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate
 
@@ -73,9 +85,9 @@ seal:
 	$(NIX) run .#seal -- $(if $(PROFILE),--profile $(PROFILE)) $(SEAL_ARGS)
 
 # Every boot attaches a software TPM, so the loader measures what it starts.
-## Boot: the sealed image under QEMU with a software TPM
+## Boot: the sealed image under QEMU with a software TPM (SMP=, IOMMU=intel|amd, GPU=gop|bga)
 boot:
-	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 ## Configure: what each profile is for, and its privacy posture
 profiles:
