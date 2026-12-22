@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! How long stepping into the console and back takes.
 //!
 //! The frame grows from the console's screen to the whole window, which is

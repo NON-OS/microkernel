@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! A doubled line (DECDWL, DECDHL): each character across two cells. A
 //! double-width line draws it at its size in the middle of the pair; the
 //! two halves of double height draw it at twice the size, each line keeping

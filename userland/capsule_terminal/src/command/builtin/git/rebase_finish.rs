@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! What `git rebase` says once it has run: up to date, rebased, or stopped
 //! on a commit it could not apply, named as git names it (rebase).
 
