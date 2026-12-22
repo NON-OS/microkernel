@@ -1,0 +1,66 @@
+[
+ {
+  "name": "net-nym-ws-fragment-taken",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/parse.rs",
+  "old": "    if buf[0] & 0x80 == 0 {\n        return Err(read::E_BAD_FRAME);\n    }\n",
+  "new": "",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-partial-frame-read",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/parse.rs",
+  "old": "    if buf.len() < start + len {\n        return Ok(None);\n    }\n",
+  "new": "",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-oversized-copied",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/parse.rs",
+  "old": "    if (opcode == 1 || opcode == 2) && len > out.len() {\n",
+  "new": "    if false && len > out.len() {\n",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-unknown-opcode-taken",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/parse.rs",
+  "old": "        _ => Err(read::E_BAD_FRAME),\n",
+  "new": "        _ => Ok(Some(frame(FrameKind::Pong, len, consumed))),\n",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-long-ping-taken",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/parse.rs",
+  "old": "    if len > ctrl.len() {\n        return Err(read::E_BAD_FRAME);\n    }\n",
+  "new": "",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-64-bit-length-taken",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/read.rs",
+  "old": "    if len == 127 {\n        return Err(E_BAD_FRAME);\n    }\n",
+  "new": "",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-short-16-bit-length",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/read.rs",
+  "old": "        if buf.len() < 4 {\n            return Ok(None);\n        }\n",
+  "new": "",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-ws-mask-ignored",
+  "file": "userland/capsule_net_nym/src/gateway_client/ws/frame/read.rs",
+  "old": "    let mask = if masked { &buf[off..off + 4] } else { &[0, 0, 0, 0] };\n",
+  "new": "    let mask = &[0u8, 0, 0, 0];\n",
+  "test": "frame",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
