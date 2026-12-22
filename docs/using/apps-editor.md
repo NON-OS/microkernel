@@ -35,6 +35,7 @@ Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs
 | `Ctrl+Left`, `Ctrl+Right`, `Ctrl+Home`, `Ctrl+End` | Move by word, or to either end |
 | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | Zoom in, zoom out, reset |
 | `Ctrl+M`, `Ctrl+B`, `Ctrl+K` then `T` | Page or code view, file tree, next theme |
+| `Ctrl+1`, `Ctrl+2`, `Ctrl+3` | Editor, Home or Settings, in the order of the activity bar; `Esc` on Home or Settings goes back to Editor |
 | `Ctrl+Shift+B`, `Ctrl+I`, `Ctrl+U` | Bold, italic, underline |
 | `F10`, then the arrows and `Enter` | The menu bar, so every menu row runs from the keyboard, the ones with no key of their own included |
 

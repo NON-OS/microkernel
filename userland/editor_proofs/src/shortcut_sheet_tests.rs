@@ -24,6 +24,7 @@ const SHEET: &str = include_str!("../../capsule_text_editor/src/editor/info_text
 const ON_CTRL: &str = include_str!("../../capsule_text_editor/src/editor/on_ctrl.rs");
 const SHELL: &str = include_str!("../../capsule_text_editor/src/editor/event_shell_keys.rs");
 const NAV: &str = include_str!("../../capsule_text_editor/src/editor/on_ctrl_nav.rs");
+const SCREEN: &str = include_str!("../../capsule_text_editor/src/editor/screen_key.rs");
 
 /// The shortcut sheet's text, between its constant and the About sheet.
 fn shortcuts() -> &'static str {
@@ -61,6 +62,9 @@ fn handled(key: &str) -> bool {
         k if k.len() == 1 => k.as_bytes()[0].to_ascii_uppercase(),
         _ => return false,
     };
+    if (b'1'..=b'9').contains(&code) && SCREEN.contains("0x31..=0x39 if held == MOD_CTRL") {
+        return true;
+    }
     let hex = format!("0x{code:02X}");
     ON_CTRL.contains(&hex) || SHELL.contains(&hex)
 }
