@@ -73,6 +73,9 @@ mod log_budget;
 /// The kernel logger is started once per boot, after the heap.
 #[path = "log_init/mod.rs"]
 mod log_init;
+/// An MMIO region is mapped whole or not at all.
+#[path = "mmio_map_all/mod.rs"]
+pub mod mmio_map_all;
 /// A process's output and its requests are read from inboxes apart.
 #[path = "own_inboxes/mod.rs"]
 pub mod own_inboxes;

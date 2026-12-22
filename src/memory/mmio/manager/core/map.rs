@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MmioManager::map_region`: checks size and alignment, takes a virtual
-//! range, maps each page with the flags' attributes, and records the
+//! range, maps each page with the flags' attributes (a region whose page
+//! fails is unmapped and its range given back), and records the
 //! `MmioRegion` and its statistics.
 
 use super::super::super::constants::align_up;
 use super::super::super::error::{MmioError, MmioResult};
 use super::super::super::stats::MMIO_STATS;
 use super::super::super::types::{MmioFlags, MmioRegion};
+use super::map_all::map_all;
 use super::types::MmioManager;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::layout;
@@ -39,17 +41,28 @@ impl MmioManager {
         if pa.as_u64() % layout::PAGE_SIZE as u64 != 0 {
             return Err(MmioError::NotPageAligned);
         }
-        let va = self.allocate_virtual_range(size)?;
         let aligned_size = align_up(size, layout::PAGE_SIZE);
         let page_count = aligned_size / layout::PAGE_SIZE;
+        pa.as_u64().checked_add(aligned_size as u64).ok_or(MmioError::Overflow)?;
+        let va = self.allocate_virtual_range(size)?;
         let vm_flags = flags.to_vm_flags();
-        for i in 0..page_count {
-            let offset = i.checked_mul(layout::PAGE_SIZE).ok_or(MmioError::Overflow)? as u64;
-            let page_va =
-                VirtAddr::new(va.as_u64().checked_add(offset).ok_or(MmioError::Overflow)?);
-            let page_pa =
-                PhysAddr::new(pa.as_u64().checked_add(offset).ok_or(MmioError::Overflow)?);
-            self.map_page(page_va, page_pa, vm_flags)?;
+        let page = |i: usize| (i * layout::PAGE_SIZE) as u64;
+        let mapped = map_all(
+            page_count,
+            |i| {
+                self.map_page(
+                    VirtAddr::new(va.as_u64() + page(i)),
+                    PhysAddr::new(pa.as_u64() + page(i)),
+                    vm_flags,
+                )
+            },
+            |i| {
+                let _ = self.unmap_page(VirtAddr::new(va.as_u64() + page(i)));
+            },
+        );
+        if let Err(e) = mapped {
+            self.ranges.give(va.as_u64(), aligned_size as u64);
+            return Err(e);
         }
         let region = MmioRegion::new(va, pa, aligned_size, flags, MMIO_STATS.next_id());
         self.regions.insert(va, region);
