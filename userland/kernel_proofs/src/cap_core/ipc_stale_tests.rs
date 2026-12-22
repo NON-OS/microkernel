@@ -15,10 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A queue head blocked on another generation of the same index is never
 //! met (ipc/meet.rs matches the whole endpoint id): the send or receive
-//! that would have met it blocks instead, and the stale head is untouched.
+//! that would have met it blocks instead, a capability sent to it lands
+//! nowhere, and the stale head is untouched.
 
 use super::core_rule::ipc::{
-    receive, send, Ipc, Msg, Received, Sent, TState, OBJ_INDEX_BITS, RIGHT_RECV, RIGHT_SEND,
+    receive, send, transfer, Ipc, IpcError, Msg, Received, Sent, TState, OBJ_INDEX_BITS,
+    RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND,
 };
 use super::core_rule::{Cap, Table, KIND_ENDPOINT};
 
@@ -63,4 +65,16 @@ fn a_sender_blocked_on_another_generation_is_not_taken() {
     assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Ok(Received::Blocked));
     assert_eq!(ipc.th[0], stale);
     assert!(ipc.inbox[1].is_none());
+}
+
+#[test]
+fn a_receiver_blocked_on_another_generation_is_not_handed_a_capability() {
+    let (mut t, mut ipc) = world(2);
+    let mut clock = 1;
+    t[0].slots[1].as_mut().unwrap().rights |= RIGHT_GRANT;
+    t[0].slots[2] = t[0].slots[1];
+    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 3), Ok(Received::Blocked));
+    ipc.th[1] = TState::RecvBlocked { ep: OTHER, h: 1, land: 3 };
+    assert_eq!(transfer(&mut t, &ipc, &mut clock, 0, 1, 2), Err(IpcError::NoReceiver));
+    assert!(t[1].slots[3].is_none(), "nothing landed in the stale receiver");
 }
