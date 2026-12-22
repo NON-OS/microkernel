@@ -76,3 +76,4 @@ mod verb_word_tests;
 mod verdict_tests;
 mod wait_spin_tests;
 mod walk_tests;
+mod widget_pred_tests;
