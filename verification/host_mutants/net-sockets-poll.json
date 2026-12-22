@@ -1,0 +1,58 @@
+[
+ {
+  "name": "net-sockets-poll-shut-read-not-finished",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "            tx[20] = 0x05;\n",
+  "new": "            tx[20] = 0x01;\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-held-lost-with-transport",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "        Err(_) if held > 0 => Ok(0),\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-held-not-readable",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "        (bits | 0x01) & !0x04\n",
+  "new": "        bits & !0x04\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-held-yet-finished",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "        (bits | 0x01) & !0x04\n",
+  "new": "        bits | 0x01\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-tunnel-asks-transport",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "        Kind::Stream if sock.tunnel || sock.looped => Ok(sock.tunnel_level),\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-loopback-dgram-unheld",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "                let held = u8::from(crate::loopback::dgram::waiting(sock.key));\n",
+  "new": "                let held = 0u8;\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-poll-unbound-dgram-answers",
+  "file": "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+  "old": "            None => Err(E_NOT_CONNECTED),\n",
+  "new": "            None => Ok(0),\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ }
+]
