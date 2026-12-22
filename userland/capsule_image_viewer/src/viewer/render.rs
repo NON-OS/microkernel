@@ -3,6 +3,7 @@ use crate::viewer::overlay;
 use crate::viewer::scale::{draw_bilinear, draw_nn, Dst};
 use crate::viewer::state::ViewerState;
 use crate::viewer::target::{controls, Target};
+use crate::viewer::text;
 use crate::viewer::viewport::{clamp_pan_mode, place_mode, FitMode};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
@@ -10,12 +11,10 @@ use nonos_toolkit::icons::IconId;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, Button, Kind};
 
-/// The status line's inset from the left edge and how far above the bottom
-/// edge it starts, in logical pixels, and its glyph size as a multiple of the
-/// 8 pixel bitmap face at 1x.
+/// The status line's inset from the left edge and how far its line keeps
+/// above the bottom edge, in logical pixels.
 const STATUS_X: u32 = 8;
-const STATUS_RISE: u32 = 20;
-const STATUS_GLYPHS: u32 = 1;
+const STATUS_RISE: u32 = 6;
 
 pub fn paint(st: &mut ViewerState, fb: &mut PaintBuffer) {
     st.view_w = fb.width;
@@ -34,8 +33,8 @@ pub fn paint(st: &mut ViewerState, fb: &mut PaintBuffer) {
     }
     if !st.status.is_empty() {
         let (s, ink) = (scale(), roles().text.argb());
-        let y = fb.height.saturating_sub(s.px(STATUS_RISE));
-        fb.text_scaled(s.px(STATUS_X), y, st.status.as_bytes(), ink, s.px(STATUS_GLYPHS));
+        let y = fb.height.saturating_sub(text::line() + s.px(STATUS_RISE));
+        text::draw(fb, s.px(STATUS_X), y, &st.status, ink);
     }
     overlay::draw_info(fb, st);
     overlay::draw_help(fb, st);

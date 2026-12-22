@@ -1826,6 +1826,7 @@
    "userland/capsule_image_viewer/src/viewer/nav.rs",
    "userland/capsule_image_viewer/src/viewer/says.rs",
    "userland/capsule_image_viewer/src/viewer/target.rs",
+   "userland/capsule_image_viewer/src/viewer/text.rs",
    "userland/capsule_image_viewer/src/viewer/viewport.rs",
    "userland/capsule_input_probe/src/render/draw.rs",
    "userland/capsule_input_probe/src/render/font.rs",

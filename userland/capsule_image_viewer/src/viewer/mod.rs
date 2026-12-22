@@ -22,6 +22,7 @@ pub(crate) mod says;
 pub(crate) mod scale;
 mod state;
 mod target;
+mod text;
 mod tick;
 pub(crate) mod viewport;
 
