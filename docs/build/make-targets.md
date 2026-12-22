@@ -55,7 +55,7 @@ make -n build
 | target | what it does |
 |---|---|
 | `make profiles` | what each profile is for, and its privacy posture |
-| `make menu` | choose capsules, drivers and attestation on one full screen (PLAIN=1 for prompts); writes .nonos-config |
+| `make menu` | choose capsules, drivers, attestation and the machine a boot starts (PLAIN=1 for prompts); writes .nonos-config |
 
 **Tools**
 
@@ -73,12 +73,12 @@ make -n build
 
 | target | what it does |
 |---|---|
-| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, `Makefile:72-75`) |
-| `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:80-81`) |
-| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:93-94`) |
-| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:97-98`) |
+| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, `Makefile:79-82`) |
+| `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:87-88`) |
+| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:100-101`) |
+| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:104-105`) |
 | `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, whether QEMU has hardware virtualization, then free disk against the 70 GB floor of the release gate, the cores a boot takes and the host ports of a forwarded boot (`doctor`, [`mk/top/boot.mk:52-65`](../../mk/top/boot.mk#L52-L65 "doctor"), [`tools/nonos_doctor/__init__.py:34-68`](../../tools/nonos_doctor/__init__.py#L34-L68 "disk_line")) |
-| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:101-102`) |
+| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:108-109`) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
 
 `make clean` also removes what lives under `target`: sealed images, the development checkout and its throwaway keys, the QEMU data disk, the software [TPM](../overview/glossary-stark-proof.md#tpm) state and the Qwen files fetched into `target/models/files`.

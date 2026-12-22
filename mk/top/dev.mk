@@ -10,9 +10,13 @@ DEV_ATTR = $(if $(filter dev,$(PROFILE)),dev,$(if $(PROFILE),$(PROFILE),qemu)-de
 # Without PROFILE it is the qemu desktop as 0.9.4 ships it, the City and the
 # Tide engine in it (DEV_DESKTOP); BARE=1 builds the qemu twin alone.
 DEV_DESKTOP = $(if $(PROFILE)$(BARE),,--tide --with-feature nonos-capsule-city)
+# The development IOMMU opt-ins .nonos-config names (make menu), and only
+# those two: a development image alone takes them, and the kernel refuses
+# them beside nonos-production (src/memory/iommu/dev_unconfined.rs).
+DEV_OPTINS = $(foreach f,$(filter nonos-dev-unconfined-dma nonos-dev-unremapped-interrupts,$(NONOS_DEV_FEATURES)),--with-feature $(f))
 ## Build: the development twin of a profile, sealed with throwaway keys in target/dev
 dev-image:
-	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP)
+	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP) $(DEV_OPTINS)
 
 ## Boot: the development image under QEMU
 dev-boot:

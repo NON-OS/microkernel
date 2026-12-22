@@ -48,6 +48,13 @@ ATTR := $(if $(PROFILE),$(PROFILE),default)
 NIX ?= nix
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
+# What make menu chose (tools/nonos-config writes it): its NONOS_BOOT_* fields
+# are the defaults of SMP, IOMMU and GPU, and the command line wins over them.
+NONOS_CONFIG_FILE ?= .nonos-config
+-include $(NONOS_CONFIG_FILE)
+SMP ?= $(NONOS_BOOT_SMP)
+IOMMU ?= $(NONOS_BOOT_IOMMU)
+GPU ?= $(NONOS_BOOT_GPU)
 # The machine a boot is given (tools/nonos_qemu): SMP CPUs, 1 to the 256 of
 # MAX_CPUS (src/smp/constants.rs); IOMMU intel or amd, an emulated VT-d or
 # AMD-Vi with interrupt remapping (tools/nonos_qemu/iommu.py), or off; GPU

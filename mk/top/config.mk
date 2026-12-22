@@ -5,15 +5,14 @@
 # the from-config lane), the image of that choice, and the release gate on a
 # KVM host.
 
-## Configure: choose capsules, drivers and attestation on one full screen (PLAIN=1 for prompts); writes .nonos-config
+## Configure: choose capsules, drivers, attestation and the machine a boot starts (PLAIN=1 for prompts); writes .nonos-config
 menu:
 	@if command -v python3 >/dev/null; then python3 tools/nonos-menu $(if $(PLAIN),--plain); \
 	else $(NIX) develop --command python3 tools/nonos-menu $(if $(PLAIN),--plain); fi
 
-# The configuration make image builds, the device make gate needs, and the
-# gate it runs; tests point these elsewhere to see each target refuse or hand
-# over without a build, a boot or a gate.
-NONOS_CONFIG_FILE ?= .nonos-config
+# The device make gate needs and the gate it runs; tests point these, and
+# NONOS_CONFIG_FILE (the Makefile's), elsewhere to see each target refuse
+# or hand over without a build, a boot or a gate.
 KVM_DEV ?= /dev/kvm
 GATE ?= tools/kvm-host/gate.sh
 

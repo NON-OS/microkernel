@@ -32,7 +32,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG_FILE="${REPO_ROOT}/.nonos-config"
+# NONOS_CONFIG_FILE writes elsewhere: the tests of the menu use it, never the real file.
+CONFIG_FILE="${NONOS_CONFIG_FILE:-${REPO_ROOT}/.nonos-config}"
 CARGO_TOML="${REPO_ROOT}/Cargo.toml"
 
 # The base every kernel carries: the microkernel core, the production posture,
@@ -52,6 +53,18 @@ SEL_ATTEST=1
 SEL_KERNEL_ATTEST=1
 SEL_ROLLBACK=1
 SEL_SEED="full"
+
+# The machine make boot, qemu and dev-boot start (Makefile BOOT_HW): CPUs, 1 to
+# the 256 of MAX_CPUS or empty for the default of nonos-qemu; the emulated
+# IOMMU; the display. The command line of make still wins over each.
+SEL_BOOT_SMP=""
+SEL_BOOT_IOMMU="off"
+SEL_BOOT_GPU="virtio-gpu"
+# The development IOMMU opt-ins, for make dev-image alone: the kernel refuses
+# both beside nonos-production (src/memory/iommu/dev_unconfined.rs,
+# dev_unremapped.rs), and the image of this file always carries it.
+DEV_OPTINS="unconfined-dma unremapped-interrupts"
+SEL_DEV_OPTINS=""
 
 die() { echo "nonos-config: $*" >&2; exit 1; }
 is_in() { case " $2 " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
@@ -125,7 +138,7 @@ group_title() { case "$1" in system) echo "System capsules";; driver) echo "Driv
 # ---------------------------------------------------------------------------
 choose_seed() {
   echo
-  echo "Step 1 of 4  Starting point"
+  echo "Step 1 of 5  Starting point"
   echo "---------------------------"
   echo "  1) Full system        every capsule, driver, and app"
   echo "  2) Desktop            the graphical desktop that boots under QEMU"
@@ -144,7 +157,7 @@ choose_seed() {
 
 customize() {
   echo
-  echo "Step 2 of 4  Components  (start: ${SEL_SEED})"
+  echo "Step 2 of 5  Components  (start: ${SEL_SEED})"
   echo "--------------------------------------------"
   echo "Toggle items by number. Foundation capsules (${MANDATORY_SLUGS// /, }) stay on."
   local grp
@@ -180,7 +193,7 @@ customize() {
 
 choose_security() {
   echo
-  echo "Step 3 of 4  Security"
+  echo "Step 3 of 5  Security"
   echo "---------------------"
   echo "Capsule attestation gates every spawn on a post-quantum STARK proof that"
   echo "the capsule is enrolled under the policy root. Recommended on."
@@ -196,6 +209,32 @@ choose_security() {
   echo "monotonic counter refuses anything older. Raise it to burn old images."
   SEL_ROLLBACK="$(prompt "Anti-rollback index" "${SEL_ROLLBACK}")"
   [[ "${SEL_ROLLBACK}" =~ ^[0-9]+$ ]] || die "rollback index must be a number: ${SEL_ROLLBACK}"
+}
+
+check_hardware() {
+  case "${SEL_BOOT_SMP}" in
+    "") ;;
+    *[!0-9]*) die "boot CPUs must be a number from 1 to 256: ${SEL_BOOT_SMP}" ;;
+    *) [ "${SEL_BOOT_SMP}" -ge 1 ] && [ "${SEL_BOOT_SMP}" -le 256 ] || die "boot CPUs must be 1 to 256: ${SEL_BOOT_SMP}" ;;
+  esac
+  is_in "${SEL_BOOT_IOMMU}" "off intel amd" || die "boot IOMMU must be off, intel or amd: ${SEL_BOOT_IOMMU}"
+  is_in "${SEL_BOOT_GPU}" "virtio-gpu gop bga" || die "boot display must be virtio-gpu, gop or bga: ${SEL_BOOT_GPU}"
+  local o; for o in ${SEL_DEV_OPTINS}; do
+    is_in "$o" "${DEV_OPTINS}" || die "development opt-in must be one of ${DEV_OPTINS}: $o"
+  done
+}
+
+choose_hardware() {
+  echo
+  echo "Step 4 of 5  The machine a boot starts"
+  echo "--------------------------------------"
+  SEL_BOOT_SMP="$(prompt "CPUs for a boot, 1 to 256 (empty: the default)" "${SEL_BOOT_SMP}")"
+  SEL_BOOT_IOMMU="$(prompt "Emulated IOMMU: off, intel or amd" "${SEL_BOOT_IOMMU}")"
+  SEL_BOOT_GPU="$(prompt "Display: virtio-gpu, gop or bga" "${SEL_BOOT_GPU}")"
+  echo "Development opt-ins (${DEV_OPTINS}) go into make dev-image only;"
+  echo "the image of this file is a production build and the kernel refuses them there."
+  SEL_DEV_OPTINS="$(prompt "Development opt-ins, space separated" "${SEL_DEV_OPTINS}")"
+  check_hardware
 }
 
 # Normalise SELECTED: mandatory always in, unique, sorted, catalogue-only.
@@ -215,12 +254,14 @@ write_config() {
   resolve_selection
   local count; count="$(echo ${SELECTED} | wc -w | tr -d ' ')"
   echo
-  echo "Step 4 of 4  Review"
+  echo "Step 5 of 5  Review"
   echo "-------------------"
   printf "  components            %s selected\n" "${count}"
   printf "  capsule attestation   %s\n" "$([[ ${SEL_ATTEST} -eq 1 ]] && echo on || echo off)"
   printf "  kernel self-attest    %s\n" "$([[ ${SEL_KERNEL_ATTEST} -eq 1 ]] && echo on || echo off)"
   printf "  anti-rollback index   %s\n" "${SEL_ROLLBACK}"
+  printf "  a boot                %s CPUs, IOMMU %s, display %s\n" "${SEL_BOOT_SMP:-default}" "${SEL_BOOT_IOMMU}" "${SEL_BOOT_GPU}"
+  printf "  dev-image opt-ins     %s\n" "${SEL_DEV_OPTINS:-none}"
   echo
   cat > "${CONFIG_FILE}" <<EOF
 # NONOS kernel build configuration.
@@ -232,6 +273,11 @@ NONOS_CUSTOM_FEATURES := $(feature_string)
 NONOS_ATTEST := ${SEL_ATTEST}
 NONOS_STARK_KERNEL_ATTEST := ${SEL_KERNEL_ATTEST}
 NONOS_ROLLBACK_INDEX := ${SEL_ROLLBACK}
+NONOS_BOOT_SMP := ${SEL_BOOT_SMP}
+NONOS_BOOT_IOMMU := ${SEL_BOOT_IOMMU}
+NONOS_BOOT_GPU := ${SEL_BOOT_GPU}
+# make dev-image only; the kernel refuses these beside nonos-production.
+NONOS_DEV_FEATURES := $(for o in ${SEL_DEV_OPTINS}; do printf "nonos-dev-%s " "$o"; done)
 EOF
   echo "Wrote ${CONFIG_FILE} (${count} components)."
   echo "Build it with:  make from-config"
@@ -257,6 +303,10 @@ usage: nonos-config [options]
   --attest <0|1>            capsule attestation off/on
   --kernel-attest <0|1>     kernel self-attestation off/on
   --rollback <n>            anti-rollback index
+  --boot-smp <n>            CPUs make boot gives the machine, 1 to 256
+  --boot-iommu <off|intel|amd>    the emulated IOMMU of a boot
+  --boot-gpu <virtio-gpu|gop|bga> the display of a boot
+  --dev-optin <a,b>         development IOMMU opt-ins, for make dev-image only
   --list                    list the component catalogue and exit
   --print-features          print the resolved cargo feature string and exit
   -h, --help                this help
@@ -278,6 +328,10 @@ main() {
       --attest) SEL_ATTEST="$2"; interactive=0; shift 2 ;;
       --kernel-attest) SEL_KERNEL_ATTEST="$2"; interactive=0; shift 2 ;;
       --rollback) SEL_ROLLBACK="$2"; interactive=0; shift 2 ;;
+      --boot-smp) SEL_BOOT_SMP="$2"; interactive=0; shift 2 ;;
+      --boot-iommu) SEL_BOOT_IOMMU="$2"; interactive=0; shift 2 ;;
+      --boot-gpu) SEL_BOOT_GPU="$2"; interactive=0; shift 2 ;;
+      --dev-optin) SEL_DEV_OPTINS="$(echo "$2" | tr ',' ' ')"; interactive=0; shift 2 ;;
       --list) list_catalogue; exit 0 ;;
       --print-features) [ -n "${SELECTED// }" ] || SELECTED="$(seed_slugs "${SEL_SEED}")"; resolve_selection; feature_string; exit 0 ;;
       -h|--help) usage; exit 0 ;;
@@ -291,9 +345,11 @@ main() {
     choose_seed
     customize
     choose_security
+    choose_hardware
   else
     [ -n "${SELECTED// }" ] || SELECTED="$(seed_slugs "${SEL_SEED}")"
   fi
+  check_hardware
   write_config
 }
 

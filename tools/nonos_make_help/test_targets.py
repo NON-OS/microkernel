@@ -75,8 +75,29 @@ class BootHardware(unittest.TestCase):
     """SMP, IOMMU and GPU reach nonos-qemu as its own flags on every boot
     target, and a value it cannot boot is refused before QEMU."""
 
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        self.config = os.path.join(d, "nonos-config")
+
     def boot(self, target, *args):
-        return make(target, f"NIX=echo {HANDED} nix", *args)
+        # No .nonos-config of the checkout reaches these unless one is given.
+        return make(target, f"NIX=echo {HANDED} nix", f"NONOS_CONFIG_FILE={self.config}", *args)
+
+    def test_the_fields_make_menu_saved_are_the_defaults(self):
+        with open(self.config, "w") as f:
+            f.write("NONOS_BOOT_SMP := 4\nNONOS_BOOT_IOMMU := amd\nNONOS_BOOT_GPU := gop\n")
+        self.assertIn("--smp 4 --lane iommu=amd --lane gpu=gop-only", self.boot("boot").stdout)
+        over = self.boot("boot", "SMP=2", "IOMMU=off").stdout
+        self.assertIn("--smp 2", over)
+        self.assertNotIn("iommu", over)
+
+    def test_dev_image_takes_the_two_dev_opt_ins_and_nothing_else(self):
+        with open(self.config, "w") as f:
+            f.write("NONOS_DEV_FEATURES := nonos-release nonos-dev-unconfined-dma nonos-dev-unremapped-interrupts\n")
+        r = self.boot("dev-image")
+        self.assertIn("--with-feature nonos-dev-unconfined-dma --with-feature nonos-dev-unremapped-interrupts", r.stdout)
+        self.assertNotIn("nonos-release", r.stdout)
 
     def test_cpus_and_an_intel_iommu_reach_qemu(self):
         for target in ("boot", "qemu", "dev-boot"):
