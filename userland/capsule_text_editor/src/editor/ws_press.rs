@@ -17,14 +17,14 @@
 
 use nonos_app_skeleton::EventOutcome;
 
-use super::super::app::Editor;
-use super::super::screen::Screen;
+use super::super::super::app::Editor;
+use super::super::super::screen::Screen;
 
 impl Editor {
     // Apply a view-control click: 0 zoom out, 1 zoom in, 2 cycle the theme. The
     // theme is process-wide, so it is not tied to the active document.
     pub(super) fn toolbar_action(&mut self, btn: usize) {
-        use super::super::layout::{MAX_SCALE, MIN_SCALE};
+        use super::super::super::layout::{MAX_SCALE, MIN_SCALE};
         match btn {
             0 => {
                 let doc = self.doc();
@@ -34,7 +34,7 @@ impl Editor {
                 let doc = self.doc();
                 doc.font_scale = (doc.font_scale + 1).min(MAX_SCALE);
             }
-            _ => super::super::theme::cycle(),
+            _ => super::super::super::theme::cycle(),
         }
     }
 

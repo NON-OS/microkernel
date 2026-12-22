@@ -19,13 +19,13 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::app::Editor;
-use super::home::paint_home;
-use super::screen::Screen;
-use super::settings::paint_settings;
+use super::super::app::Editor;
+use super::super::home::paint_home;
+use super::super::screen::Screen;
+use super::super::settings::paint_settings;
 
 impl Editor {
-    pub(super) fn paint_shell(&mut self, fb: &mut PaintBuffer) {
+    pub(in crate::editor) fn paint_shell(&mut self, fb: &mut PaintBuffer) {
         match self.screen {
             Screen::Editor => self.paint_editor_screen(fb),
             Screen::Home => paint_home(self, fb),

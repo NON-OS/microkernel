@@ -20,12 +20,12 @@
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
 use nonos_toolkit::widgets::Step;
 
-use super::app::Editor;
-use super::layout::{activity_w, ribbon_h, tabbar_h, titlebar_h};
-use super::menu_view::bounds;
-use super::sb_menu::{menu_hit, open_menu};
-use super::shell::pane_x;
-use super::strip::Spot;
+use super::super::app::Editor;
+use super::super::layout::{activity_w, ribbon_h, tabbar_h, titlebar_h};
+use super::super::menu_view::bounds;
+use super::super::sb_menu::{menu_hit, open_menu};
+use super::super::shell::pane_x;
+use super::super::strip::Spot;
 
 #[path = "ws_press.rs"]
 mod press;
@@ -34,7 +34,7 @@ mod press;
 const BTN_RIGHT: u32 = 2;
 
 impl Editor {
-    pub(super) fn pointer_event(&mut self, event: &InputEvent) -> Option<EventOutcome> {
+    pub(in crate::editor) fn pointer_event(&mut self, event: &InputEvent) -> Option<EventOutcome> {
         let press = event.kind == InputKind::ButtonDown;
         let (x, y) = (event.x, event.y);
         let px = pane_x(self.sidebar_open) as i32;

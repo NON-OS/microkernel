@@ -21,11 +21,11 @@
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
 use nonos_toolkit::widgets::Pointer;
 
-use super::app::Editor;
-use super::menu_view::bounds;
-use super::menubar::dropdown_lit;
-use super::ribbon::{ribbon_drop_lit, ribbon_state};
-use super::sb_menu::menu_lit;
+use super::super::app::Editor;
+use super::super::menu_view::bounds;
+use super::super::menubar::dropdown_lit;
+use super::super::ribbon::{ribbon_drop_lit, ribbon_state};
+use super::super::sb_menu::menu_lit;
 
 impl Editor {
     /// The row the pointer lights on the open menu, if any.
@@ -43,7 +43,7 @@ impl Editor {
 
     /// Feeds a move to the open menu: a repaint when it lights another row,
     /// else None so the move goes on as before.
-    pub(super) fn menu_pointer(&mut self, event: &InputEvent) -> Option<EventOutcome> {
+    pub(in crate::editor) fn menu_pointer(&mut self, event: &InputEvent) -> Option<EventOutcome> {
         match event.kind {
             InputKind::ButtonDown => self.menu_ptr = Pointer::new(),
             InputKind::PointerAbs => {

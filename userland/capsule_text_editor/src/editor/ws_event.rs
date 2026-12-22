@@ -20,17 +20,17 @@
 use nonos_app_skeleton::{EventOutcome, InputEvent};
 use nonos_toolkit::widgets::Step;
 
-use super::app::Editor;
-use super::home::home_event;
-use super::sb_entry::{entry_key, EntryOutcome};
-use super::screen::Screen;
-use super::settings::settings_event;
+use super::super::app::Editor;
+use super::super::home::home_event;
+use super::super::sb_entry::{entry_key, EntryOutcome};
+use super::super::screen::Screen;
+use super::super::settings::settings_event;
 
 #[path = "screen_key.rs"]
-pub(super) mod screen_key;
+pub(in crate::editor) mod screen_key;
 
 impl Editor {
-    pub(super) fn handle_event(&mut self, event: InputEvent) -> EventOutcome {
+    pub(in crate::editor) fn handle_event(&mut self, event: InputEvent) -> EventOutcome {
         let free = event.is_key_down() && self.entry.is_none() && !self.covered();
         let key = free.then(|| screen_key::screen_key(event.code, event.flags, self.screen));
         if let Some(to) = key.flatten() {
@@ -54,7 +54,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn entry_key_event(&mut self, code: u32) -> EventOutcome {
+    pub(in crate::editor) fn entry_key_event(&mut self, code: u32) -> EventOutcome {
         let Some(entry) = self.entry.as_mut() else {
             return EventOutcome::Idle;
         };

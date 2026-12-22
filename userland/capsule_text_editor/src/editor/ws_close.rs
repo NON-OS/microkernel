@@ -16,14 +16,14 @@
 
 //! Closing tabs, and the window, without losing unsaved text.
 
-use super::app::Editor;
-use super::state::State;
+use super::super::app::Editor;
+use super::super::state::State;
 
 impl Editor {
     /// Close a tab the user asked to close. Unsaved text costs a second
     /// request on the same tab, from any close control, because closing
     /// cannot be undone. Returns whether the tab went.
-    pub(super) fn request_close(&mut self, idx: usize) -> bool {
+    pub(in crate::editor) fn request_close(&mut self, idx: usize) -> bool {
         let Some(d) = self.docs.get_mut(idx) else { return false };
         if d.dirty && self.close_armed != Some(idx) {
             self.close_armed = Some(idx);
@@ -53,7 +53,7 @@ impl Editor {
 
     /// The window close button: unsaved text anywhere costs a second press,
     /// with the first unsaved tab brought to the front to say so.
-    pub(super) fn confirm_quit(&mut self) -> bool {
+    pub(in crate::editor) fn confirm_quit(&mut self) -> bool {
         let unsaved = self.docs.iter().position(|d| d.dirty);
         match unsaved {
             Some(i) if !self.quit_armed => {
