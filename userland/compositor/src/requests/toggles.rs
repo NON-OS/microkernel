@@ -35,15 +35,18 @@ pub fn lid(body: &[u8]) -> Option<bool> {
     flag::<LID_REQ_LEN>(body)
 }
 
-/// BRIGHTNESS_STEP: true for a step up.
+/// IDLE_BLANK: true when no input came for the screen timeout, so every
+/// output goes dark; false when input came again.
 pub fn idle_blank(body: &[u8]) -> Option<bool> {
     flag::<IDLE_BLANK_REQ_LEN>(body)
 }
 
+/// FRAME_TRACE: true turns the frame tracer on, false off.
 pub fn frame_trace(body: &[u8]) -> Option<bool> {
     flag::<FRAME_TRACE_REQ_LEN>(body)
 }
 
+/// BRIGHTNESS_STEP: true for a step up.
 pub fn brightness_step(body: &[u8]) -> Option<bool> {
     flag::<BRIGHTNESS_STEP_REQ_LEN>(body)
 }
