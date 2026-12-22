@@ -85,8 +85,11 @@ device, graphics or key authority.
 
 ## Not done yet
 
-- On the image booted on 2026-12-15 the program does not start: `No
-  space left on device` as it writes the suite under `/tmp/php-test`
+- The booted run of source tree `bcdd5b5080746876055cc703962d020afd4b2cee` (image sha256
+  `92044a0c24f98da72d8aabd3df37ada72302af01ac27dc67cdcd72c10586200e`, KVM with 8 CPUs and 8 GB, serial log
+  sha256 `bbf017f58aaefbfde94b0e539f3277c6a0822def2611c60d4451db3ad7317f3c`) gives total 7120, pass 6840,
+  fail 0, crash 0, timeout 0, skip 280, every case reached in one boot: the same as Linux. No row gates a
+  booted run. The image of 2026-12-15 had no room for the suite under `/tmp/php-test`
   ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
 - The aarch64 program is built and checked as a file, not run.
 - Under the call probe on the build machine (`PHP_TEST_PROBE=1
