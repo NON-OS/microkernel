@@ -1,0 +1,119 @@
+[
+ {
+  "name": "mt7921-fw-ram-no-regions-taken",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "if n == 0 || n > MAX_REGIONS {",
+  "new": "if n > MAX_REGIONS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-regions-unbounded",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "if n == 0 || n > MAX_REGIONS {",
+  "new": "if n == 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-region-into-records",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "if offs.checked_add(len)? > table {",
+  "new": "if offs.checked_add(len)? > t {",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-offsets-not-advanced",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "        offs += len;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-feature-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "word(20) as usize, r[24])",
+  "new": "word(20) as usize, r[25])",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-address-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "let (addr, len, feature) = (word(16),",
+  "new": "let (addr, len, feature) = (word(12),",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-length-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "word(20) as usize, r[24])",
+  "new": "word(24) as usize, r[24])",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-ram-count-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/ram.rs",
+  "old": "let n = img[t + 2] as usize;",
+  "new": "let n = img[t + 3] as usize;",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-patch-no-sections-taken",
+  "file": "userland/capsule_driver_mt7921/src/fw/patch.rs",
+  "old": "if n == 0 || n > MAX_SECTIONS {",
+  "new": "if n > MAX_SECTIONS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-patch-type-unchecked",
+  "file": "userland/capsule_driver_mt7921/src/fw/patch.rs",
+  "old": "        if be(img, at)? & TYPE_MASK != TYPE_INFO {\n            return None;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-patch-empty-section-taken",
+  "file": "userland/capsule_driver_mt7921/src/fw/patch.rs",
+  "old": "if len == 0 || offs.checked_add(len)? > img.len() {",
+  "new": "if offs.checked_add(len)? > img.len() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-patch-count-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/patch.rs",
+  "old": "const N_REGION_AT: usize = 44;",
+  "new": "const N_REGION_AT: usize = 40;",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ },
+ {
+  "name": "mt7921-fw-patch-info-misread",
+  "file": "userland/capsule_driver_mt7921/src/fw/patch.rs",
+  "old": "be(img, at + 20)?)",
+  "new": "be(img, at + 24)?)",
+  "test": "",
+  "args": [],
+  "crate": "userland/mt7921_proofs"
+ }
+]
