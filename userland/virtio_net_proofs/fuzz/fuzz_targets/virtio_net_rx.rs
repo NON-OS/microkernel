@@ -111,7 +111,7 @@ fn run(dev: &Dev, hdr: usize, out: &mut [u8], entries: &[u8]) {
         let slot = id as usize;
         assert_eq!(got, expected(used_len, hdr, out.len()), "id {id} used_len {used_len}");
         let wiped = (used_len as usize).min(BUF);
-        dev.bufs.read_into(slot * BUF, &mut held);
+        held.iter_mut().enumerate().for_each(|(i, b)| *b = dev.bufs.get(slot * BUF + i));
         MARKS.with(|m| {
             let marks = &m[slot];
             assert!(out[..got] == marks[hdr..hdr + got], "frame not from buffer {slot}");
