@@ -2,8 +2,8 @@
 
 The first part of the CMP-APP row of the 0.9.4 release table: GNOME, the
 desktop each NONOS application is compared against on the same machine,
-pinned and booted, with a way to see every screen of it before the timing
-is written.
+pinned and booted, a way to see every screen of it, and a timed walk
+through it that waits for each page.
 
 ## How it works
 
@@ -17,9 +17,9 @@ for virtual machines, so a session has to be installed from it once.
 
 `explore.py` boots the image under UEFI with the q35 machine, accelerator,
 CPU model, 4 GB and 4 CPUs of the other guests
-([`benchmarks/app-start/explore.py:59`](explore.py#L59 "main")), with the
+([`benchmarks/app-start/explore.py:44`](explore.py#L44 "main")), with the
 firmware `nix run .#qemu` names, or the system copy outside the flake
-([`benchmarks/app-start/explore.py:51`](explore.py#L51 "firmware")). It
+([`benchmarks/app-start/guest.py:41`](guest.py#L41 "firmware")). It
 saves a screenshot every few seconds and sends keys and clicks at the
 times given
 ([`benchmarks/app-start/steps.py:24`](steps.py#L24 "parse_key")).
@@ -39,21 +39,40 @@ stops the run
 measures nothing: its pictures are what the installer and session steps of
 the timing harness are written from.
 
+`run.py` boots the image fresh for each repetition, 5 by default, and
+walks it through a steps file
+([`benchmarks/app-start/run.py:58`](run.py#L58 "one")). A step is a click, a key, typed
+text or a wait, and no step is timed from boot: a wait ends at the first
+frame, read every 0.1 s, in which a pixel has a given colour or a box of
+the screen has changed from the frame before the last action and then
+held for a given time, so a flicker on the way is not taken
+([`benchmarks/app-start/walk.py:56`](walk.py#L56 "wait")). Each labelled wait is a
+figure, counted from the action before it; `summary.md` gives its median
+and range over the repetitions, written after each one, and a wait that
+times out stops that walk, counted, with the frame it stopped on.
+`setup.json` walks the installer: boot to its Welcome page, then each
+page in turn, as `explore.py` found them, to the one after Password.
+
 ## Limits
 
-- Under emulation, without KVM, the installer reaches its welcome screen in
-  about 3 minutes and draws little else in 15, so the steps have to be found
-  on a machine with KVM.
-- The timing of each application, start to first usable frame with the
-  key-to-frame probe of [`../terminal-latency`](../terminal-latency/README.md),
-  is the next part.
+- Under emulation, without KVM, the Welcome page took 6.6 to 8.4 minutes in
+  three boots on 2026-12-22, and `setup.json` ran to its last step once,
+  but the installer drew slowly enough for GNOME to show that it was not
+  responding, and the page layout moved between boots. A wait that takes
+  any change of the window cannot tell a page from such a dialog, so no
+  figure is kept from emulation, and the waits still need a check of
+  which page shows, made from the screenshots of a KVM walk.
+- The pages after Password, and the start of each application, timed to
+  its first frame that holds, are the next steps of the walk.
 - macOS and Windows, the other two systems of the row, need machines of
   their own.
 
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py
+python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
+  benchmarks/app-start/test_walk.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
+python3 benchmarks/app-start/run.py --pins <pins> --reps 5
 ```

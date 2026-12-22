@@ -1,0 +1,102 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""A walk through a guest that waits for each page instead of guessing
+its time: steps from a JSON list, each an action or a wait, and the time
+of every wait counted from the action before it. A wait ends at the first
+frame of the picture it waited for, read every POLL_S, so the time is that
+of the guest, not of the poll.
+
+A step is one of:
+  {"click": [x, y]}             a left click at that pixel
+  {"key": "ret"} or "ctrl+q"    a key chord, by QEMU key name
+  {"type": "london"}            a key for each letter, digit or space
+  {"wait": "pixel", "at": [x, y], "rgb": "fafafb", "timeout": s}
+  {"wait": "change", "box": [x, y, w, h], "settle": s, "timeout": s}
+A wait with a "label" is a figure of the run; a wait that times out ends
+the walk with the step it stopped on."""
+
+import hashlib
+
+POLL_S = 0.1
+NAMES = {" ": "spc", "-": "minus", ".": "dot"}
+
+
+def keys(text):
+    """The QEMU key of each character of `text`; ValueError on others."""
+    out = []
+    for c in text:
+        if not (c.isascii() and (c.isalnum() or c in NAMES)) or c.isupper():
+            raise ValueError(f"no key for {c!r} in {text!r}")
+        out.append([NAMES.get(c, c)])
+    return out
+
+
+def digest(ppm, box):
+    """A hash of the pixels of `box` in a screendump."""
+    parts = ppm.split(b"\n", 3)
+    w = int(parts[1].split()[0])
+    x, y, bw, bh = box
+    rows = (parts[3][3 * (w * r + x):3 * (w * r + x + bw)] for r in range(y, y + bh))
+    return hashlib.sha256(b"".join(rows)).digest()
+
+
+def wait(g, step, before):
+    """Seconds from the start of the wait to the first frame of the awaited
+    picture, or None at the timeout. `before` is the frame the action
+    before it was sent on; a change is a box unlike it that then holds,
+    unchanged, for `settle` seconds, so a flicker on the way is not taken."""
+    start, run_from, last = g.now(), None, None
+    while g.now() - start < step["timeout"]:
+        t, frame = g.now(), g.frame()
+        if step["wait"] == "pixel":
+            (x, y), rgb = step["at"], bytes.fromhex(step["rgb"])
+            parts = frame.split(b"\n", 3)
+            at = 3 * (int(parts[1].split()[0]) * y + x)
+            if parts[3][at:at + 3] == rgb:
+                return t - start
+        else:
+            d = digest(frame, step["box"])
+            if d == digest(before, step["box"]):
+                last = None
+            elif d != last:
+                last, run_from = d, t
+            elif t - run_from >= step["settle"]:
+                return run_from - start
+        g.sleep(POLL_S)
+    return None
+
+
+def run(g, walk, dims=(1280, 800)):
+    """[(label, seconds)] of the labelled waits, and the index of the step a
+    wait timed out on, or None when every step ran."""
+    figures, before = [], g.frame()
+    for i, step in enumerate(walk):
+        if "wait" in step:
+            took = wait(g, step, before)
+            if took is None:
+                return figures, i
+            if "label" in step:
+                figures.append((step["label"], took))
+            continue
+        before = g.frame()
+        if "click" in step:
+            g.send(tuple(step["click"]), dims)
+        elif "key" in step:
+            g.send(step["key"].split("+"), dims)
+        else:
+            for k in keys(step["type"]):
+                g.send(k, dims)
+    return figures, None
