@@ -22,8 +22,9 @@ hour, so the range is part of the figure."""
 
 import re
 
-BOOT = re.compile(r"^NET (\w+) bootstrap_s=([\d.]+)$")
-FETCH = re.compile(r"^NET (\w+) fetch ttfb_ms=([\d.]+) mib_s=([\d.]+) bytes=(\d+)$")
+NUM = r"(\d+(?:\.\d+)?)"
+BOOT = re.compile(rf"^NET (\w+) bootstrap_s={NUM}$")
+FETCH = re.compile(rf"^NET (\w+) fetch ttfb_ms={NUM} mib_s={NUM} bytes=(\d+)$")
 FAIL = re.compile(r"^NET (\w+) .*FAIL")
 
 
