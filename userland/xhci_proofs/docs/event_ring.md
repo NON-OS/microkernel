@@ -28,7 +28,7 @@ valid under either cycle state, so a read past the segment shows.
   in batches of 1, 7 and 63 read every event once, in order, never past the
   segment, with the cycle state flipped at each wrap; after a full lap
   nothing is read until the controller writes again.
-- Hand-back (`erdp_tests`): programming leaves ERDP at the segment base with
+- Hand-back (`erdp_tests`, `erdp_poll_tests`): programming leaves ERDP at the segment base with
   EHB clear. Every consumer then writes back the next unread TRB, inside the
   segment, with DESI zero and EHB written as one, which is how EHB is
   cleared.
