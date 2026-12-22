@@ -80,6 +80,9 @@ stops its own walk, kept with its frame, and is closed if it opened, and
 the next one still runs. System Monitor redraws its graphs every second,
 so its window counts as holding while up to 50000 pixels change.
 
+The figures, with the machine, commit, command and date of each run, are
+in [results.md](results.md).
+
 ## Limits
 
 - Under emulation, without KVM, the Welcome page took 6.6 to 8.4 minutes in
