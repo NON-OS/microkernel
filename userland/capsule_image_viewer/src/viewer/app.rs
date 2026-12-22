@@ -15,18 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The ink of the duration beside a command block.
 extern crate alloc;
-use crate::viewer::gallery::input::GalleryAction;
-use crate::viewer::gallery::{input as gin, paint as gpaint};
+use crate::viewer::gallery::paint as gpaint;
 use crate::viewer::keys::on_key;
 use crate::viewer::manifest::manifest;
 use crate::viewer::pointer::{on_button_up, on_pointer, on_wheel};
 use crate::viewer::says::rescan_on_press;
 use crate::viewer::state::{Mode, ViewerState};
-use crate::viewer::target::{target_at, Target};
-use crate::viewer::{load, render, tick};
+use crate::viewer::{render, tick};
 use nonos_app_skeleton::input::{KEY_BACKSPACE, KEY_ESC};
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer};
 use nonos_libc::{mk_getpid, mk_time_millis};
+
+#[path = "app_route.rs"]
+mod route;
+use route::{gallery_event, lit_tile, single_press};
 
 pub struct ViewerApp {
     st: ViewerState,
@@ -69,20 +71,7 @@ impl ViewerApp {
         }
         match event.kind {
             InputKind::Wheel => on_wheel(&mut self.st, &event),
-            InputKind::ButtonDown => {
-                // Only where the buttons are drawn: the same test paints them.
-                let nav = target_at(&self.st.shown(), event.x, event.y).and_then(Target::step);
-                if let Some(d) = nav {
-                    load::step(&mut self.st, d);
-                    return EventOutcome::Repaint;
-                }
-                self.st.dragging = true;
-                self.st.drag_x = event.x;
-                self.st.drag_y = event.y;
-                self.st.swipe_start_x = event.x;
-                self.st.swipe_start_y = event.y;
-                EventOutcome::Idle
-            }
+            InputKind::ButtonDown => single_press(&mut self.st, &event),
             InputKind::PointerAbs => on_pointer(&mut self.st, &event),
             InputKind::ButtonUp => on_button_up(&mut self.st, &event),
             InputKind::KeyDown => on_key(&mut self.st, event.code),
@@ -127,27 +116,5 @@ impl App for ViewerApp {
 
     fn tick_interval_ms(&self) -> i64 {
         crate::viewer::arg_cadence::TICK_MS
-    }
-}
-
-/// The gallery tile the pointer lights, if any.
-fn lit_tile(st: &ViewerState) -> Option<usize> {
-    match st.hover.over {
-        Some(t @ Target::Tile(i)) if st.hover.look(&st.shown(), t).hovered => Some(i),
-        _ => None,
-    }
-}
-
-fn gallery_event(st: &mut ViewerState, event: &InputEvent) -> EventOutcome {
-    match gin::on_event(&mut st.gallery, event, st.view_w, st.view_h) {
-        GalleryAction::Open(path) => {
-            load::open_path(st, &path);
-            st.dir = st.gallery.entries.iter().map(|e| e.path.clone()).collect();
-            st.idx = st.gallery.sel;
-            st.mode = Mode::Single;
-            EventOutcome::Repaint
-        }
-        GalleryAction::Repaint => EventOutcome::Repaint,
-        GalleryAction::None => EventOutcome::Idle,
     }
 }
