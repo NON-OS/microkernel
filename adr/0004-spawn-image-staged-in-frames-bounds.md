@@ -88,6 +88,12 @@ in flight; a thread is in one system call at a time.
 | open | 8 | 2 |
 | spawn | 52 | 8 |
 
+A start of `MkToolchainStart` of ADR 0024, a chain start included, is a
+broker call charged to the account of the Terminal, and every such start
+together holds at most one broker entry, `Live` or `Dying`: a second is
+EAGAIN before its take, so three stay for the installer
+([start](0024-toolchains-in-a-verified-region-start-bounds.md#one-broker-entry)).
+
 A call whose class or account has no entry left is refused ENOMEM before
 anything is copied, after its account has zeroed its own dying runs, the per class cap read as the [books](0004-spawn-image-staged-in-frames-books.md#the-charge-of-an-account) state it
 ([teardown](0004-spawn-image-staged-in-frames-teardown.md)). A thread that
