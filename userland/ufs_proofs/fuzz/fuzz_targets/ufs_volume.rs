@@ -31,82 +31,16 @@ use std::cell::Cell;
 use libfuzzer_sys::fuzz_target;
 use ufs_proofs::ufs::bring_up::bring_up;
 use ufs_proofs::ufs::disk::rw::{read, write};
-use ufs_proofs::ufs::env::{Clock, DmaBuf, Log, Mmio};
-use ufs_proofs::ufs::facts::hci::UTRLDBR;
 use ufs_proofs::ufs::facts::upiu::AT_SENSE;
 use ufs_proofs::ufs::scsi::codes::WLUN_BIT;
 use ufs_proofs::ufs::scsi::luns::{self, MAX_UNITS};
 use ufs_proofs::ufs::scsi::{capacity, sense};
-use ufs_proofs::ufs::slot::layout::{Lists, RSP_AT, RSP_READ};
+use ufs_proofs::ufs::slot::layout::{Lists, RSP_READ};
 use ufs_proofs::ufs::upiu::response::Rsp;
 
-/// One region a bring-up is handed, owned here so the driver's writes land
-/// in live memory. The bus address is only a number the device is told.
-struct Region(Box<[u8]>);
-
-impl Region {
-    fn buf(&mut self, bus: u64) -> DmaBuf {
-        DmaBuf { va: self.0.as_mut_ptr() as u64, bus, len: self.0.len() }
-    }
-}
-
-/// The host and device: the input, read front to back, and a clock that
-/// moves on every look so every wait ends.
-struct Hostile<'a> {
-    src: &'a [u8],
-    at: Cell<usize>,
-    now: Cell<u64>,
-    lists: Lists,
-}
-
-impl Hostile<'_> {
-    fn take(&self, n: usize) -> &[u8] {
-        let at = self.at.get().min(self.src.len());
-        let end = at.saturating_add(n).min(self.src.len());
-        self.at.set(end);
-        &self.src[at..end]
-    }
-
-    fn byte(&self) -> u8 {
-        self.take(1).first().copied().unwrap_or(0)
-    }
-
-    /// A doorbell: the device writes a response and some data.
-    fn complete(&self) {
-        let rsp = self.take(RSP_READ);
-        self.lists.ucd.put(RSP_AT, rsp);
-        let n = (self.byte() as usize * 16).min(self.lists.data.len);
-        let data = self.take(n);
-        self.lists.data.put(0, data);
-    }
-}
-
-impl Mmio for Hostile<'_> {
-    fn r32(&self, _off: u32) -> u32 {
-        let mut w = [0u8; 4];
-        let b = self.take(4);
-        w[..b.len()].copy_from_slice(b);
-        u32::from_le_bytes(w)
-    }
-
-    fn w32(&self, off: u32, v: u32) {
-        if off == UTRLDBR && v & 1 != 0 {
-            self.complete();
-        }
-    }
-}
-
-impl Clock for Hostile<'_> {
-    fn now_ms(&self) -> u64 {
-        let t = self.now.get().saturating_add(1);
-        self.now.set(t);
-        t
-    }
-}
-
-impl Log for Hostile<'_> {
-    fn line(&self, _text: &[u8]) {}
-}
+#[path = "ufs_volume_host.rs"]
+mod host;
+use host::{Hostile, Region};
 
 fn readers(data: &[u8]) {
     let (found, n) = luns::parse(data);
@@ -131,7 +65,8 @@ fn readers(data: &[u8]) {
 fuzz_target!(|data: &[u8]| {
     readers(data);
     let Some((&flags, src)) = data.split_first() else { return };
-    let mut regions = [4096, 4096, 4096, 64 * 1024].map(|n| Region(vec![0u8; n].into_boxed_slice()));
+    let mut regions =
+        [4096, 4096, 4096, 64 * 1024].map(|n| Region(vec![0u8; n].into_boxed_slice()));
     let [utrl, utmrl, ucd, region] = &mut regions;
     let lists = Lists {
         utrl: utrl.buf(0x10_0000),
