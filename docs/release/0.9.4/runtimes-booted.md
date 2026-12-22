@@ -65,8 +65,8 @@ QEMU with KVM, 8 cores, 8 GB; one boot for each row.
 | OCaml, `ocaml-test` | every case to 242 passes or skips, `testpreempt.ml` among them; `parallel/join.ml` (243) then gives no verdict for 90 minutes | Linux passes `join.ml` | `2db411b580ae95903ce608285626bfba98ecd117c3c657885b984446f226443c` |
 | OCaml, `ocaml-test 243`, at 1920x1080 | cases 243 to 411: pass 41, fail 1, skip 126; `join.ml` passes, as do the seven `parallel` cases of the second image; the fail is `weak-ephe-final/weaktest_par_load.ml`, which fails on every image | Linux passes `weaktest_par_load.ml` | `300a875a226c86eb481b3fb93ea5c926db4f77f56b20d349327773c315728173` |
 
-`join.ml` hangs only after the 242 cases before it in the same run; the
-cause is not known.
+`join.ml` hung only after the 242 cases before it. Alone, it and `weaktest_par_load.ml`
+pass 5 of 5 on [a boot of 2026-12-22](../../../userland/capsule_ocaml_test/README.md#not-done-yet).
 
 ## Limits
 
