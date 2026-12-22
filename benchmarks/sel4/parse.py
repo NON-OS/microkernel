@@ -27,6 +27,21 @@ STATS = {"Min", "Max", "Mean", "Stddev", "Variance", "Mode", "Median", "1st quan
          "3rd quantile", "Samples", "Raw results"}
 
 
+# What the seL4 kernel prints when it cannot go on: a processor feature its
+# configuration needs and the processor lacks, a failed boot, a call to
+# fail or a failed assertion, and the halt that follows each.
+STOPS = ("not supported by the processor", "failed for some reason", "seL4 called fail",
+         "seL4 failed assertion", "halting...", "Halting...")
+
+
+def stopped(serial):
+    """The first line of `serial` that says the kernel stopped, or None."""
+    for line in serial.splitlines():
+        if any(s in line for s in STOPS):
+            return line.strip()
+    return None
+
+
 def results(serial):
     """{(benchmark, row name): median cycles} of one boot; {} when the boot
     printed no complete JSON block. Anything in the block not in the shape

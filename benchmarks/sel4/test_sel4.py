@@ -104,6 +104,13 @@ class Sel4(unittest.TestCase):
                 self.assertIsInstance(median, (int, float))
             parse.table([got])
 
+    def test_a_kernel_that_stops_is_seen_at_once(self):
+        self.assertEqual(parse.stopped("Boot config\r\nPCIDs not supported by the processor\r\n"),
+                         "PCIDs not supported by the processor")
+        self.assertEqual(parse.stopped('seL4 called fail at a.c:1 in function f, saying "x"\nHalting...'),
+                         'seL4 called fail at a.c:1 in function f, saying "x"')
+        self.assertIsNone(parse.stopped(serial(120, 300)))
+
     def test_table_takes_the_median_of_medians_and_counts_boots(self):
         boots = [parse.results(serial(n, 300)) for n in (130, 110, 120)] + [{}]
         t = parse.table(boots)
