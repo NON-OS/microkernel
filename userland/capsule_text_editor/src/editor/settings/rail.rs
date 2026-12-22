@@ -20,8 +20,9 @@
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::paint::PaintBuffer;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::{Controls, NavItem};
+use nonos_toolkit::widgets::{Controls, NavItem, State};
 
+use super::focus::focused;
 use super::geom::{nav_row, rail_pad, rail_w, rail_x, title_px, title_top, NAV_LABELS};
 use super::pick::Pick;
 
@@ -36,6 +37,7 @@ pub(super) fn paint_rail(fb: &mut PaintBuffer, selected: usize, c: &mut Controls
     for (i, label) in NAV_LABELS.iter().enumerate() {
         let at = nav_row(i);
         let item = NavItem::new(label).active(i == selected);
-        item.state(c.place(at, Pick::Nav(i))).draw(fb, at);
+        let st = State { focused: focused() == Some(Pick::Nav(i)), ..c.place(at, Pick::Nav(i)) };
+        item.state(st).draw(fb, at);
     }
 }

@@ -16,6 +16,7 @@
 
 mod card;
 mod event;
+mod focus;
 mod geom;
 pub(crate) mod live;
 mod paint;

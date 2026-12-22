@@ -33,3 +33,15 @@ pub(super) fn state() -> SettingsState {
 pub(super) fn select_nav(index: usize) -> bool {
     NAV.swap(index, Ordering::Relaxed) != index
 }
+
+/// The control the keyboard last moved to, as its place in the walk plus
+/// one: none at 0.
+static FOCUS: AtomicUsize = AtomicUsize::new(0);
+
+pub(super) fn focus_at() -> Option<usize> {
+    FOCUS.load(Ordering::Relaxed).checked_sub(1)
+}
+
+pub(super) fn set_focus_at(at: Option<usize>) {
+    FOCUS.store(at.map_or(0, |i| i + 1), Ordering::Relaxed);
+}

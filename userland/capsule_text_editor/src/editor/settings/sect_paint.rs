@@ -23,6 +23,7 @@ use nonos_toolkit::paint::PaintBuffer;
 use nonos_toolkit::widgets::{Card, Controls, Rect, Row, Separator, State, Switch};
 
 use super::card::{card_rect, row_rect};
+use super::focus::focused;
 use super::pick::Pick;
 use super::sect::{Ctl, Section};
 use super::sect_state::sect_on;
@@ -41,7 +42,8 @@ pub(super) fn paint_section(
     let hair = scale().hair();
     for (i, spec) in sec.rows.iter().enumerate() {
         let row = row_rect(content, i);
-        paint_row(fb, row, nav, spec, c.place(row, Pick::Row(i)));
+        let st = State { focused: focused() == Some(Pick::Row(i)), ..c.place(row, Pick::Row(i)) };
+        paint_row(fb, row, nav, spec, st);
         if i > 0 {
             let line =
                 Rect { x: row.x + hair, y: row.y, w: row.w.saturating_sub(hair * 2), h: hair };

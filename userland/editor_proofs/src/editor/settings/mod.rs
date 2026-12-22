@@ -2,6 +2,8 @@
 
 #[path = "../../../../capsule_text_editor/src/editor/settings/card.rs"]
 mod card;
+#[path = "../../../../capsule_text_editor/src/editor/settings/focus.rs"]
+mod focus;
 #[path = "../../../../capsule_text_editor/src/editor/settings/geom.rs"]
 mod geom;
 #[path = "../../../../capsule_text_editor/src/editor/settings/paint.rs"]
@@ -22,6 +24,7 @@ mod sects_a;
 mod state;
 
 mod control_tests;
+mod focus_tests;
 mod scale_tests;
 mod switch_tests;
 mod theme_row_tests;
