@@ -1,0 +1,74 @@
+[
+ {
+  "name": "net-ntp-any-mode-answers",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if mode != 4 || !(3..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "new": "    if !(3..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-old-version-answers",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if mode != 4 || !(3..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "new": "    if mode != 4 || !(1..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-stratum-zero-answers",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if mode != 4 || !(3..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "new": "    if mode != 4 || !(3..=4).contains(&version) || stratum > 15 {\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-stratum-sixteen-answers",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if mode != 4 || !(3..=4).contains(&version) || stratum == 0 || stratum > 15 {\n",
+  "new": "    if mode != 4 || !(3..=4).contains(&version) || stratum == 0 || stratum > 16 {\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-unsynchronized-believed",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if leap == 3 {\n        return Err(SntpError::Unsynchronized);\n    }\n",
+  "new": "",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-reply-to-anyone-believed",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if b[24..32] != nonce[..] {\n        return Err(SntpError::NotOurs);\n    }\n",
+  "new": "",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-zero-time-believed",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    if secs == 0 {\n        return Err(SntpError::BadTimestamp);\n    }\n",
+  "new": "",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-no-era-after-2036",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    let ntp = if secs & 0x8000_0000 != 0 { secs } else { secs + ERA };\n",
+  "new": "    let ntp = secs;\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-ntp-request-not-a-client",
+  "file": "userland/capsule_net_ntp/src/sntp.rs",
+  "old": "    b[0] = 0x23;\n",
+  "new": "    b[0] = 0x24;\n",
+  "test": "sntp",
+  "crate": "userland/net_proofs"
+ }
+]
