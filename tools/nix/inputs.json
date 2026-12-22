@@ -11392,7 +11392,9 @@
   "signed": []
  },
  "userland/nonos_bt_hci_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_bt_hci_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_bt_hci",
