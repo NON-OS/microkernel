@@ -68,8 +68,8 @@ that failed a case or lost it
 ([`benchmarks/kernel-latency/src/summary.rs:60`](src/summary.rs#L60 "table")).
 `summary.md` heads it with the commit, date, CPU model, kernels, QEMU, NONOS
 image sha256 and the TSC rate each system measured over 200 ms ([`benchmarks/kernel-latency/src/tsc.rs:36`](src/tsc.rs#L36 "hz_over")),
-and ends with every line of any run that says FAIL, the run then ending non-zero
-([`benchmarks/kernel-latency/failures.py:33`](failures.py#L33 "section")).
+and ends with every failure: a run that did not run, with why, a log with no latency line, and
+every line that says FAIL, the run then ending non-zero ([`benchmarks/kernel-latency/failures.py:39`](failures.py#L39 "section")).
 
 The boot figure is read on the clock of each kernel
 ([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
