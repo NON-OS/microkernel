@@ -42,6 +42,8 @@ mod selftest_derive;
 mod selftest_stark;
 mod slot;
 mod stark;
+#[cfg(test)]
+mod stark_refusal_tests;
 mod transcript;
 mod variants;
 mod verify;
