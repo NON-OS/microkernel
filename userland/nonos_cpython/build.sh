@@ -276,12 +276,12 @@ cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 # on the path of every interpreter when the drive is mounted, so `cpython -m pip`
 # runs from it as pip runs from its own wheel, and otherwise lib/nopkg, whose
 # pip says in words that no drive is mounted. pip.conf at the prefix keeps
-# pip to that wheelhouse and off every index.
+# pip to that wheelhouse, with setuptools beside it (wheels.sh), off any index.
 WHEELS="$OUT/lib/python${PY%.*}/wheels"
 rm -rf "$WHEELS" "$OUT/lib/python${PY%.*}/nopkg"
 mkdir -p "$WHEELS" "$OUT/lib/python${PY%.*}/site-packages"
 PIP_WHEEL="$(cd "$SRC/Lib/ensurepip/_bundled" && ls pip-*-py3-none-any.whl)"
-cp "$SRC/Lib/ensurepip/_bundled/$PIP_WHEEL" "$WHEELS/"
+bash "$HERE/wheels.sh" "$SRC" "$WHEELS"
 cp -r "$HERE/nopkg" "$OUT/lib/python${PY%.*}/nopkg"
 printf "import os, sys; w = '%s'; sys.path.append(w if os.path.isfile(w) else '%s')\n" \
 	"/pkg/python/wheels/$PIP_WHEEL" "/usr/lib/python${PY%.*}/nopkg" > "$OUT/lib/python${PY%.*}/site-packages/pip.pth"

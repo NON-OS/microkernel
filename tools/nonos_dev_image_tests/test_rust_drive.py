@@ -64,8 +64,13 @@ class RustDrive(unittest.TestCase):
             whl.write_bytes(b"PK")
             extra = nonos_dev_drive.adds(d)
             self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}"])
+            backend = wheels / "setuptools-84.2.1-py3-none-any.whl"
+            backend.write_bytes(b"PK")
+            extra = nonos_dev_drive.adds(d)
+            self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}",
+                                     "--add", f"python/wheels/{backend.name}={backend}"])
             pack = nonos_dev_drive.commands(Path(d) / "tree", "/sysroot", "rust", extra)[-1]
-            self.assertEqual(pack[-2:], extra)
+            self.assertEqual(pack[-len(extra):], extra)
 
     def test_a_key_outside_the_copy_is_refused(self):
         with tempfile.TemporaryDirectory() as d:

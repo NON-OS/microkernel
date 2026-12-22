@@ -71,4 +71,6 @@ packages drive and is not counted.
 | aarch64 | 19388336 bytes | 7580007 bytes | 27012649 bytes |
 
 The interpreter is static, with OpenSSL, sqlite, libffi, xz, bzip2, zstd
-and zlib linked in; the pip wheel is 1819850 bytes.
+and zlib linked in. The wheelhouse on the packages drive holds pip, 1819850 bytes, and setuptools
+84.2.1, 876263 bytes, with which pip builds a pure-Python sdist offline
+(`userland/nonos_cpython/wheels.sh`).

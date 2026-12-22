@@ -3,7 +3,8 @@
 # under the pip.conf the image carries, with no network. With the shipped
 # configuration pip asks no index, so a package no wheelhouse holds fails
 # (the wheelhouse of the image is on the packages drive, at /pkg/python/wheels)
-# at once; one in a wheelhouse --find-links names installs. The device
+# at once; one in a wheelhouse --find-links names installs, and a pure-Python
+# sdist builds with the setuptools of the wheelhouse. The device
 # own run is the gate of the booted image (test/cpython-smoke.steps).
 #   userland/nonos_cpython/test/pip_offline.sh OUT  (an OUT build.sh wrote)
 set -euo pipefail
@@ -66,4 +67,14 @@ fi
 run install --target "$WORK/t2" --find-links "$WORK/house" nonos-demo > "$WORK/one.log" 2>&1 ||
 	{ cat "$WORK/one.log" >&2; exit 1; }
 [ "$(PYTHONPATH="$WORK/t2" python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import nonos_demo; print(nonos_demo.VALUE)' "$WORK/t2")" = 42 ]
-echo "pip_offline: $(basename "$PIP") offline: no index asked, a wheelhouse installs"
+# A pure-Python sdist, built by the setuptools of the wheelhouse of OUT in
+# the isolated build environment pip makes, still with no index.
+mkdir -p "$WORK/sd/nonos_sdist-1.0/nonos_sdist"
+printf '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n[project]\nname = "nonos-sdist"\nversion = "1.0"\n' \
+	> "$WORK/sd/nonos_sdist-1.0/pyproject.toml"
+echo 'VALUE = 7' > "$WORK/sd/nonos_sdist-1.0/nonos_sdist/__init__.py"
+tar -czf "$WORK/nonos_sdist-1.0.tar.gz" -C "$WORK/sd" nonos_sdist-1.0
+run install --target "$WORK/t3" --find-links "$(dirname "$PIP")" "$WORK/nonos_sdist-1.0.tar.gz" > "$WORK/sdist.log" 2>&1 ||
+	{ cat "$WORK/sdist.log" >&2; echo "pip_offline: the sdist did not build from the wheelhouse" >&2; exit 1; }
+[ "$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import nonos_sdist; print(nonos_sdist.VALUE)' "$WORK/t3")" = 7 ]
+echo "pip_offline: $(basename "$PIP") offline: no index asked, a wheelhouse installs, an sdist builds"
