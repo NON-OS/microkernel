@@ -23,17 +23,17 @@ back to the program
 So vttest talks to the real emulator, not to a description of it.
 
 The walk is fixed
-([`benchmarks/terminal-vttest/drive.py:179`](drive.py#L179 "walk")): each
+([`benchmarks/terminal-vttest/drive.py:83`](drive.py#L83 "walk")): each
 test of the main menu that needs no key but RETURN
-([`benchmarks/terminal-vttest/drive.py:42`](drive.py#L42 "TESTS")), each
+([`benchmarks/terminal-vttest/drive.py:39`](drive.py#L39 "TESTS")), each
 item of a menu inside a test
-([`benchmarks/terminal-vttest/drive.py:163`](drive.py#L163 "submenu")),
+([`benchmarks/terminal-vttest/drive.py:67`](drive.py#L67 "submenu")),
 RETURN wherever vttest asks for it, 0 where an item offers to run again or
 a menu is done, and no other key
-([`benchmarks/terminal-vttest/drive.py:138`](drive.py#L138 "paused")).
+([`benchmarks/terminal-vttest/drive.py:42`](drive.py#L42 "paused")).
 A screen is read once vttest has been quiet 0.4 s on a screen that is not
 blank, since a reset test clears the screen and waits before it draws
-again ([`benchmarks/terminal-vttest/drive.py:88`](drive.py#L88 "settle")).
+again ([`benchmarks/terminal-vttest/relay.py:76`](relay.py#L76 "settle")).
 Every screen goes to `screens/t<test>-<n>.txt`. A test that stops on a
 screen the walk cannot answer saves it as `t<test>-stop.txt` and says so.
 
@@ -51,10 +51,10 @@ screen rather than only a scrolling region a test has set
 What vttest writes goes to xterm, and only xterm answers it; `nonos_vt`
 reads the screen alongside only to choose the next key, so both terminals
 get the same keys
-([`benchmarks/terminal-vttest/drive.py:99`](drive.py#L99 "Tee")). At each
+([`benchmarks/terminal-vttest/relay.py:87`](relay.py#L87 "Tee")). At each
 screen xterm is asked to print its screen as text, and a screen whose
 print never came is left out rather than filled from the next
-([`benchmarks/terminal-vttest/xterm_walk.py:39`](xterm_walk.py#L39 "PRINTS")).
+([`benchmarks/terminal-vttest/xterm_walk.py:40`](xterm_walk.py#L40 "PRINTS")).
 
 `compare.py` then counts, per test, the screens both terminals reached and
 how many are the same characters in the same cells, and names each that
@@ -83,7 +83,8 @@ xterm), the width of double-width lines and DEC protected areas.
 
 ```sh
 cargo test --release --manifest-path benchmarks/terminal-vttest/Cargo.toml
-python3 -m unittest benchmarks/terminal-vttest/test_drive.py benchmarks/terminal-vttest/test_compare.py
+python3 -m unittest benchmarks/terminal-vttest/test_drive.py \
+  benchmarks/terminal-vttest/test_relay.py benchmarks/terminal-vttest/test_compare.py
 bash benchmarks/terminal-vttest/fetch_pins.sh <pins>
 python3 benchmarks/terminal-vttest/run.py --pins <pins> --out <nonos>
 python3 benchmarks/terminal-vttest/run.py --pins <pins> --terminal xterm --out <xterm>

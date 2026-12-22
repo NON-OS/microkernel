@@ -32,6 +32,7 @@ import tty
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import drive  # noqa: E402
+import relay  # noqa: E402
 
 # Print screen as ANSI mode takes it (media copy, CSI i), and as VT52 mode
 # does (ESC ]), tried in that order: vttest leaves xterm in VT52 mode for
@@ -43,7 +44,7 @@ def main():
     vttest, term_bin, out = sys.argv[1:4]
     printed = os.path.join(out, "xterm-print.txt")
     tty.setraw(0)
-    drive.TEE = drive.Tee(to_term=1, from_term=0)
+    relay.TEE = relay.Tee(to_term=1, from_term=0)
     order = []
 
     def size():
