@@ -76,8 +76,9 @@ key authority.
 
 ## Not done yet
 
-- Booted on 2026-12-15: total 30, pass 27, fail 1, skip 2, the same as
-  Linux ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
+- No row gates a booted run. Run 033 (commit `07937d836f`, image sha256 `afb6abe7c2a8748ef82e16e7c8873b45749eea4c7c499ba512195501eea1834d`, KVM with 8 CPUs and 8 GB, serial log sha256 `f79eaad2588e1bd634fd65eb351022260f9060df88ed1209c4b9810a396f7a13`)
+  gives total 30, pass 27, fail 1, skip 2, the same as Linux: `literals.lua:300` fails there the same way, and `main.lua` and `big.lua` are skipped in portable mode.
+  The run of 2026-12-15 is in [runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results).
 - The aarch64 program is built and checked as a file; it was not run.
 - The call probe on the build machine predicts the Linux result for NONOS
   with no call left without a case and three refusals met on the way
