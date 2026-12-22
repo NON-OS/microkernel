@@ -1,0 +1,83 @@
+[
+ {
+  "name": "hda-link-overrun-not-counted",
+  "file": "userland/capsule_driver_hda/src/controller/rirb.rs",
+  "old": "            self.health.overruns = self.health.overruns.saturating_add(1);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-unsolicited-taken-as-answer",
+  "file": "userland/capsule_driver_hda/src/controller/rirb.rs",
+  "old": "            if ex & RIRB_EX_UNSOL != 0 {\n                self.unsolicited = self.unsolicited.saturating_add(1);\n                continue;\n            }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-unsolicited-not-counted",
+  "file": "userland/capsule_driver_hda/src/controller/rirb.rs",
+  "old": "                self.unsolicited = self.unsolicited.saturating_add(1);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-other-codec-answers",
+  "file": "userland/capsule_driver_hda/src/controller/rirb.rs",
+  "old": "if (ex & RIRB_EX_CODEC) as u8 == c {",
+  "new": "if true {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-stale-answers-kept",
+  "file": "userland/capsule_driver_hda/src/controller/verb_send.rs",
+  "old": "        let _ = self.drain(None);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-answer-flag-not-cleared",
+  "file": "userland/capsule_driver_hda/src/controller/verb_send.rs",
+  "old": "                    unsafe { self.regs.w8(RIRBSTS, RIRBSTS_INTFL) };\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-write-pointer-unmasked",
+  "file": "userland/capsule_driver_hda/src/controller/verb_send.rs",
+  "old": "let next = (self.wp + 1) & self.mask;",
+  "new": "let next = self.wp + 1;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-size-256-not-preferred",
+  "file": "userland/capsule_driver_hda/src/controller/corb/size.rs",
+  "old": "if reg & RINGSIZE_CAP_256 != 0 || reg & 0xf0 == 0 {",
+  "new": "if reg & 0xf0 == 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-link-size-16-not-taken",
+  "file": "userland/capsule_driver_hda/src/controller/corb/size.rs",
+  "old": "    } else if reg & RINGSIZE_CAP_16 != 0 {\n        (RINGSIZE_16, 16)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
