@@ -20,11 +20,10 @@ use nonos_libc::mk_uptime_ms;
 
 use crate::cell::{Frame, CELL_DESTROY, CELL_RELAY, CELL_RELAY_EARLY};
 use crate::circuit::{open, CircuitStage};
-use crate::path::guard_pick::died_young;
 use crate::trace;
 
 use super::inbound::deliver;
-use super::link_lost::lost;
+use super::link_lost::{charge_guard, lost};
 use super::state::Manager;
 
 /// How long the first read waits for a cell. Short, because the serve loop
@@ -118,14 +117,4 @@ fn one(state: &mut Manager, now: u64, wait_ms: i64) -> bool {
     };
     deliver(state, index, opened.hop, &cell.payload, now);
     true
-}
-
-/// The guard's own link broke: count it against the guard when it broke young.
-fn charge_guard(state: &mut Manager, now: u64) {
-    if let Some(guard) = state.guard.as_mut() {
-        if died_young(guard.tried_at, now) {
-            guard.failures = guard.failures.saturating_add(1);
-            trace::say(b"guard dropped a young link");
-        }
-    }
 }
