@@ -30,7 +30,7 @@ fails the run on the first of:
 The log is read up to its last whole line, and a line still being written
 is read on the next cycle, so a crash line is never split across two reads
 ([`benchmarks/soak/loop.py:42`](loop.py#L42 "whole lines"),
-[`benchmarks/soak/test_soak.py:76`](test_soak.py#L76 "split")).
+[`benchmarks/soak/test_soak.py:78`](test_soak.py#L78 "split")).
 
 `soak.log` holds the image and its sha256, the load, the start, a progress
 line about once a minute, the end and the verdict:
