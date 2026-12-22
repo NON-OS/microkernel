@@ -50,6 +50,8 @@ mod tests_patience;
 #[cfg(test)]
 mod tests_random;
 #[cfg(test)]
+mod tests_read_only_persist;
+#[cfg(test)]
 mod tests_remove;
 #[cfg(test)]
 mod tests_streamed;
