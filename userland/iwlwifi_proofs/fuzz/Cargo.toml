@@ -27,6 +27,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "eapol_rx"
+path = "fuzz_targets/eapol_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "iwlwifi_pnvm"
 path = "fuzz_targets/iwlwifi_pnvm.rs"
 test = false
