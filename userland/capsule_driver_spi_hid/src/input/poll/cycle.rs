@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One poll of the pad: a frame read, a verbatim repeat skipped, then the
+//! report decoded as absolute touch, as the mouse collection the descriptor
+//! names, or as a boot mouse, in that order, and published.
+
 use super::read_frame::read_frame;
 use super::repeat::skip_repeat;
 use super::touch_frame::touch_frame;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot-mouse guess for a report whose descriptor could not be read: the
+//! length prefix held to the bytes read, an optional report ID skipped, then
+//! buttons, X, Y and a wheel when there is one.
+
 use super::sample::MouseSample;
 
 pub fn parse_report(buf: &[u8]) -> Option<MouseSample> {
