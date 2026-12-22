@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_data_numa
 
 /-- [nonos_x_data_numa::numa::NumaMemoryRegion]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 18:0-24:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 20:0-26:1
     Visibility: public -/
 structure numa.NumaMemoryRegion where
   base : Std.U64
@@ -25,14 +25,14 @@ structure numa.NumaMemoryRegion where
   non_volatile : Bool
 
 /-- [nonos_x_data_numa::numa::{nonos_x_data_numa::numa::NumaMemoryRegion}::end]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 27:4-29:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 29:4-31:5
     Visibility: public -/
 def numa.NumaMemoryRegion.end
   (self : numa.NumaMemoryRegion) : Result Std.U64 := do
   ok (core.num.U64.saturating_add self.base self.length)
 
 /-- [nonos_x_data_numa::numa::{nonos_x_data_numa::numa::NumaMemoryRegion}::contains]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 33:4-35:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 35:4-37:5
     Visibility: public -/
 def numa.NumaMemoryRegion.contains
   (self : numa.NumaMemoryRegion) (addr : Std.U64) : Result Bool := do

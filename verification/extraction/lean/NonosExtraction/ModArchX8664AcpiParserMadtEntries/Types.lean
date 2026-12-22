@@ -108,7 +108,7 @@ structure arch.x86_64.acpi.data.pcie.PcieSegment where
   end_bus : Std.U8
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::numa::NumaMemoryRegion]
-    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 18:0-24:1
+    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/numa.rs', lines 20:0-26:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.numa.NumaMemoryRegion where
   base : Std.U64
