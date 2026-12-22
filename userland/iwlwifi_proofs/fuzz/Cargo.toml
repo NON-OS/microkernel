@@ -3,7 +3,7 @@
 #
 # Fuzz target for the iwlwifi receive path: what the firmware writes into the
 # used ring, the closed index and the receive buffers, read by the driver
-# own drain and receive queue, and the frames its MPDU readers hand up.
+# own drain and receive queue, the frames its MPDU readers hand up; its PNVM.
 [package]
 name = "iwlwifi_proofs-fuzz"
 version = "0.0.0"
@@ -22,6 +22,13 @@ nonos_wifi_core = { path = "../../nonos_wifi_core" }
 [[bin]]
 name = "iwlwifi_rx"
 path = "fuzz_targets/iwlwifi_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "iwlwifi_pnvm"
+path = "fuzz_targets/iwlwifi_pnvm.rs"
 test = false
 doc = false
 bench = false
