@@ -19,13 +19,11 @@
 //! it changes, at least once a minute so the kernel keeps believing it, and
 //! at every reading while a zone is critical, so the kernel sees how long.
 
+use super::report_rule::report;
 use super::state::{Cooling, Zone};
 use crate::sys::acpi_event::{acpi_event, CRITICAL, HOT, PASSIVE, TENTHS_K_MASK, THERMAL};
 use crate::sys::log::Line;
 use nonos_aml::thermal::tenths_kelvin;
-
-const RESEND_MS: u64 = 60_000;
-const FLAGS: u64 = PASSIVE | HOT | CRITICAL;
 
 pub fn word(c: &Cooling) -> Option<u64> {
     let hottest = c.zones.iter().filter_map(|z| z.w.temp).max()?;
@@ -48,14 +46,14 @@ fn say(w: u64) {
 
 pub fn send(c: &mut Cooling, now: u64) {
     let Some(w) = word(c) else { return };
-    let due = now.saturating_sub(c.reported_ms) >= RESEND_MS;
-    if c.reported == Some(w) && !due && w & CRITICAL == 0 {
+    let r = report(c.reported, c.reported_ms, now, w);
+    if !r.send {
         return;
     }
-    if c.reported.map(|r| r & FLAGS) != Some(w & FLAGS) {
+    if r.say {
         say(w);
     }
-    if w & CRITICAL != 0 && c.reported.is_none_or(|r| r & CRITICAL == 0) {
+    if r.power_off {
         // Refused, the kernel's grace power-off still runs from the report.
         crate::power::off::power_off(crate::power::off::Why::Thermal);
     }
