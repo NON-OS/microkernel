@@ -13,14 +13,16 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""What a run keeps when a fetch is cut short: a body that stops arriving
-is a failure that says how many bytes came.
+"""What a run keeps when a fetch or the run itself is cut short: a body
+that stops arriving is a failure that says how many bytes came, and the
+summary written after a client run holds the table measured so far.
 
     python3 -m unittest benchmarks/anon-network/test_fetch.py"""
 
 import os
 import socket
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -28,6 +30,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import socks  # noqa: E402
+import summary  # noqa: E402
 from fetch import fetch  # noqa: E402
 
 
@@ -59,6 +62,14 @@ class CutShort(unittest.TestCase):
     def test_a_stalled_body_says_how_much_came(self):
         with self.assertRaisesRegex(socks.Refused, r"after 1019 bytes"):
             fetch(stalling_proxy(1000), "http://example.test/f", None, timeout=1)
+
+    def test_the_summary_holds_what_was_measured(self):
+        with tempfile.TemporaryDirectory() as d:
+            summary.write(d, "- date: today\n", ["NET tor bootstrap_s=2.00"], "through tor, repetition 1 of 5")
+            with open(os.path.join(d, "summary.md")) as f:
+                text = f.read()
+        self.assertIn("- measured: through tor, repetition 1 of 5\n", text)
+        self.assertIn("| tor | 2.0 (2.0-2.0) |", text)
 
 
 if __name__ == "__main__":
