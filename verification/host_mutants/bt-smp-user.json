@@ -1,0 +1,110 @@
+[
+ {
+  "name": "bt-smp-passkey-any-state",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        if self.state != State::AwaitPasskey {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-expiry-ignored",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        if self.expired(now_ms) {\n            return Ok(self.time_out());\n        }\n        self.last_ms = now_ms;\n        Ok(match",
+  "new": "        self.last_ms = now_ms;\n        Ok(match",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-clock-kept",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        self.last_ms = now_ms;\n        Ok(match",
+  "new": "        Ok(match",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-million-taken",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "value.filter(|&v| v < 1_000_000)",
+  "new": "value.filter(|&v| v <= 1_000_000)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-any-taken",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "value.filter(|&v| v < 1_000_000)",
+  "new": "value",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-not-kept",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "                self.passkey = v;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-passkey-gave-up-reason",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "None => self.fail(PASSKEY_ENTRY_FAILED),",
+  "new": "None => self.fail(NUMERIC_COMPARISON_FAILED),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-confirm-any-state",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        if self.state != State::AwaitUserConfirm {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-confirm-expiry-ignored",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        if self.expired(now_ms) {\n            return Ok(self.time_out());\n        }\n        self.last_ms = now_ms;\n        Ok(if",
+  "new": "        self.last_ms = now_ms;\n        Ok(if",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-confirm-clock-kept",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "        self.last_ms = now_ms;\n        Ok(if",
+  "new": "        Ok(if",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-confirm-no-is-yes",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "Ok(if same { self.check() }",
+  "new": "Ok(if true { self.check() }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-confirm-no-reason",
+  "file": "userland/nonos_bt_smp/src/pairing/user.rs",
+  "old": "self.fail(NUMERIC_COMPARISON_FAILED) })",
+  "new": "self.fail(PASSKEY_ENTRY_FAILED) })",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ }
+]
