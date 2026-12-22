@@ -56,6 +56,7 @@ BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 # committed receipts/<profile>.json names. A tree with tracked changes outside
 # receipts/ gets its receipt shown, not written: a receipt names its commit.
 RECEIPT_DIRTY = $(shell git status --porcelain --untracked-files=no -- . ':(exclude)receipts' | grep -q . && echo --show-only)
+## Build: the kernel, every capsule, the userland and the loader, unsigned, then the receipt
 build:
 	$(NIX) build .#$(ATTR)
 	@$(NIX) run .#receipt -- $(RECEIPT_DIRTY)
@@ -63,27 +64,34 @@ build:
 
 # Every check, then what each proved: passed or failed, tests run, the bill of
 # materials. The record goes to receipts/check-<system>.json.
+## Test: every proof crate and static check, with the record in receipts/
 check:
 	@$(NIX) run .#check-report
 
+## Build: enroll, sign and pack the build into a bootable image, with the release keys
 seal:
 	$(NIX) run .#seal -- $(if $(PROFILE),--profile $(PROFILE)) $(SEAL_ARGS)
 
 # Every boot attaches a software TPM, so the loader measures what it starts.
+## Boot: the sealed image under QEMU with a software TPM
 boot:
 	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(QEMU_ARGS)
 
+## Configure: what each profile is for, and its privacy posture
 profiles:
 	@cat "$$($(NIX) build .#profiles --no-link --print-out-paths)"
 
+## Tools: the pinned toolchain of the flake, for work by hand
 shell:
 	$(NIX) develop
 
+## Tools: remove result links and target/
 clean:
 	rm -rf result result-* target
 
+## Tools: this list, generated from the targets
 help:
-	@sed -n '3,32p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@python3 tools/nonos-make-help 2>/dev/null || $(NIX) develop --command python3 tools/nonos-make-help
 
 include mk/top/dev.mk mk/top/boot.mk
 
