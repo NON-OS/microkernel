@@ -17,7 +17,7 @@
 //! the parts gguf-split names PREFIX-00001-of-0000N.gguf, each placed where
 //! `Gguf::part_starts` says, the gaps between them zero.
 
-pub use crate::parts_read::{fill, fill_in};
+pub use crate::parts_read::{fill, fill_in, PIECE};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 

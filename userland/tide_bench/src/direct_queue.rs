@@ -13,12 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The reads Direct starts, served by `depth` threads at once, so a drive
-//! with a queue has that many reads in flight, and handed back in the order
+//! The reads Direct starts, served by `depth` threads at once, each span in
+//! pieces `depth` at a time: a layer of the tide is one span, so pieces, not
+//! spans, keep that many reads in flight. They are handed back in the order
 //! they were started, as the tide takes them. Each read carries its place in
 //! that order; one that finishes early waits in `early` for its turn.
 
-use crate::parts::{fill, Part};
+use crate::parts::{fill_in, Part, PIECE};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -50,7 +51,7 @@ impl Queue {
                 // The lock is held only to take a job, never across a read.
                 let job = inbox.lock().map_err(|_| ()).and_then(|r| r.recv().map_err(|_| ()));
                 let Ok((place, start, end, mut buf)) = job else { break };
-                let r = fill(&parts, start, end, &mut buf).map(|()| buf);
+                let r = fill_in(&parts, (start, end), &mut buf, (PIECE, depth)).map(|()| buf);
                 read.fetch_add(end - start, Ordering::Relaxed);
                 if outbox.send((place, r)).is_err() {
                     break;

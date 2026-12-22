@@ -21,27 +21,28 @@
 use crate::direct::ALIGN;
 use crate::parts::Part;
 use std::os::unix::fs::FileExt;
+use std::sync::Mutex;
 use tide_engine::tide::{IoError, SpanBuf};
 
 /// Bytes of one piece: whole aligned blocks, as O_DIRECT needs.
-const PIECE: usize = 8 << 20;
+pub const PIECE: usize = 8 << 20;
 
-/// Pieces read at once for one span.
+/// Pieces read at once for one span by `fill`.
 const LANES: usize = 4;
 
 /// Reads `start..end` of the span into `buf`, widened to whole aligned
 /// blocks (O_DIRECT reads nothing else); bytes past the end of a part are zero.
 pub fn fill(parts: &[Part], start: u64, end: u64, buf: &mut SpanBuf) -> Result<(), IoError> {
-    fill_in(parts, start, end, buf, PIECE)
+    fill_in(parts, (start, end), buf, (PIECE, LANES))
 }
 
-/// `fill`, in pieces of `piece` bytes, a multiple of ALIGN.
+/// `fill`, in pieces of `piece` bytes (a multiple of ALIGN), `lanes` of
+/// them read at once.
 pub fn fill_in(
     parts: &[Part],
-    start: u64,
-    end: u64,
+    (start, end): (u64, u64),
     buf: &mut SpanBuf,
-    piece: usize,
+    (piece, lanes): (usize, usize),
 ) -> Result<(), IoError> {
     let base = start / ALIGN * ALIGN;
     let len = (end - base).div_ceil(ALIGN) * ALIGN;
@@ -63,7 +64,7 @@ pub fn fill_in(
         // Both ends of the read are aligned in the part; its last block may
         // run past the end of the file, where reads stop, and is zeroed after.
         let ask = want.div_ceil(ALIGN as usize) * ALIGN as usize;
-        read_pieces(p, from - p.start, &mut window[at0..at0 + ask], want, piece)?;
+        read_pieces(p, from - p.start, &mut window[at0..at0 + ask], want, (piece, lanes))?;
         window[at0 + want..at0 + ask].fill(0);
         known = at0 + ask;
     }
@@ -75,30 +76,31 @@ pub fn fill_in(
 }
 
 /// `want` bytes of `p` from `at` into `into`, in pieces read by up to
-/// LANES threads at once.
+/// `lanes` threads at once. Each takes the next piece when it is done, so
+/// none sits idle while another still has pieces left.
 fn read_pieces(
     p: &Part,
     at: u64,
     into: &mut [u8],
     want: usize,
-    piece: usize,
+    (piece, lanes): (usize, usize),
 ) -> Result<(), IoError> {
-    let mut jobs: Vec<Vec<(usize, &mut [u8])>> = (0..LANES).map(|_| Vec::new()).collect();
-    for (k, chunk) in into.chunks_mut(piece.max(ALIGN as usize)).enumerate() {
-        jobs[k % LANES].push((k * piece.max(ALIGN as usize), chunk));
-    }
-    let one = |(off, chunk): (usize, &mut [u8])| {
-        read_all(p, at + off as u64, chunk, want.saturating_sub(off))
+    let piece = piece.max(ALIGN as usize);
+    let count = into.len().div_ceil(piece);
+    let next = Mutex::new(into.chunks_mut(piece).enumerate());
+    let lane = || loop {
+        let Some((k, chunk)) = next.lock().map_err(|_| IoError::Device)?.next() else {
+            return Ok(());
+        };
+        let off = k * piece;
+        read_all(p, at + off as u64, chunk, want.saturating_sub(off))?;
     };
-    if jobs[1].is_empty() {
-        return jobs.swap_remove(0).into_iter().try_for_each(one);
+    if lanes.min(count) <= 1 {
+        return lane();
     }
     std::thread::scope(|s| {
-        let lanes: Vec<_> = jobs
-            .into_iter()
-            .map(|lane| s.spawn(move || lane.into_iter().try_for_each(one)))
-            .collect();
-        lanes.into_iter().try_for_each(|l| l.join().map_err(|_| IoError::Device)?)
+        let all: Vec<_> = (0..lanes.min(count)).map(|_| s.spawn(lane)).collect();
+        all.into_iter().try_for_each(|l| l.join().map_err(|_| IoError::Device)?)
     })
 }
 
