@@ -20,11 +20,13 @@ happen and a stopped guest each give the line they should.
     python3 -m unittest benchmarks/soak/test_soak.py"""
 
 import os
+import random
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import judge  # noqa: E402
 from judge import crashes  # noqa: E402
 from loop import soak  # noqa: E402
 
@@ -93,6 +95,15 @@ class Soak(unittest.TestCase):
 
     def test_markers_match_only_crashes(self):
         self.assertEqual(crashes("[INIT] ok\n[PANIC] x\n[BENCH] 1 y\n"), ["[PANIC] x"])
+
+    def test_crashes_are_exactly_the_marked_lines(self):
+        rng = random.Random(0)
+        pieces = ["[PANIC", " PF]", "[FATAL]", "[TRAP] fault while reporting a fault", "ok", "\n", " ", "died"]
+        for _ in range(2000):
+            text = "".join(rng.choice(pieces) for _ in range(rng.randrange(20)))
+            marked = [l for l in text.splitlines() if any(m in l for m in judge.CRASH + ("died",))]
+            self.assertEqual(crashes(text, extra=("died",)), marked)
+        self.assertEqual(judge.line(False, 1.5, 3, "a step"), "SOAK: FAIL a step; hours=1.50 cycles=3")
 
 
 if __name__ == "__main__":
