@@ -24,21 +24,20 @@ CMP-APP harness are written from; it measures nothing.
         [--key 300:ret --key 330:tab+ret ...]"""
 
 import argparse
-import json
 import os
 import shutil
-import socket
-import struct
 import subprocess
 import sys
 import time
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from nonos_qemu import machine  # noqa: E402
+
+sys.path.insert(0, HERE)
+from screen import png, qmp  # noqa: E402
 
 ISO = "gnome_os_51.2-x86_64.iso"
 # The firmware nix run .#qemu names, else where distributions put it.
@@ -61,32 +60,6 @@ def parse_key(text):
     if not names or not all(k.replace("_", "").isalnum() for k in names):
         raise ValueError(f"a key is SECONDS:name+name, not {text!r}")
     return float(at), names
-
-
-def png(ppm):
-    """A PNG of a binary PPM screendump, written with zlib alone."""
-    _, dims, _, px = ppm.split(b"\n", 3)
-    w, h = map(int, dims.split())
-    raw = b"".join(b"\x00" + px[y * w * 3:(y + 1) * w * 3] for y in range(h))
-
-    def chunk(kind, body):
-        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
-
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
-
-
-def qmp(sock, command, **args):
-    s = socket.socket(socket.AF_UNIX)
-    s.connect(sock)
-    f = s.makefile("rw")
-    f.readline()
-    for c in ({"execute": "qmp_capabilities"}, {"execute": command, "arguments": args}):
-        f.write(json.dumps(c) + "\n")
-        f.flush()
-        reply = f.readline()
-    s.close()
-    return reply
 
 
 def main(argv=None):

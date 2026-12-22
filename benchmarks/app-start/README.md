@@ -17,11 +17,13 @@ for virtual machines, so a session has to be installed from it once.
 
 `explore.py` boots the image under UEFI with the q35 machine, accelerator,
 CPU model, 4 GB and 4 CPUs of the other guests
-([`benchmarks/app-start/explore.py:92`](explore.py#L92 "main")), with the
+([`benchmarks/app-start/explore.py:65`](explore.py#L65 "main")), with the
 firmware `nix run .#qemu` names, or the system copy outside the flake
-([`benchmarks/app-start/explore.py:49`](explore.py#L49 "firmware")). It
+([`benchmarks/app-start/explore.py:48`](explore.py#L48 "firmware")). It
 saves a screenshot every few seconds and sends keys at the times given
-([`benchmarks/app-start/explore.py:57`](explore.py#L57 "parse_key")). It
+([`benchmarks/app-start/explore.py:56`](explore.py#L56 "parse_key")). Each screendump becomes a
+PNG only when it is a whole 8-bit PPM; a cut one stops the run
+([`benchmarks/app-start/screen.py:26`](screen.py#L26 "png")). It
 measures nothing: its pictures are what the installer and session steps of
 the timing harness are written from.
 
