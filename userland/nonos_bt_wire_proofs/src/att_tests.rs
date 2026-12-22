@@ -49,6 +49,7 @@ fn responses_parse_and_bad_lengths_are_refused() {
     assert_eq!(pairs, [(9, &[0x02, 0x29][..]), (10, &[0x08, 0x29][..])]);
     assert_eq!(handle_pairs(&[9, 0, 0x02], 4), Err(WireError::Length));
     assert_eq!(handle_pairs(&[9], 1), Err(WireError::Length));
+    assert_eq!(handle_pairs(&[], 4), Err(WireError::Length), "no pairs at all");
     let hv = handle_value(&[8, 0, 1, 2]).unwrap();
     assert_eq!((hv.handle, hv.value), (8, &[1, 2][..]));
 }
