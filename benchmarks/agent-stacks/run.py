@@ -111,6 +111,7 @@ def main():
     t = grade.table("goose", grades, passed, seconds)
     with open(os.path.join(out, "summary.md"), "w") as f:
         f.write(f"# CMP-AGT run\n\n{head}\n{t}")
+    grade.save(out, facts, grades, passed, seconds)
     print(head + "\n" + t)
 
 
