@@ -23,5 +23,6 @@ mod page_tests;
 mod part_refusal_tests;
 mod parts_tests;
 mod refuse_tests;
+mod review_tests;
 mod serve_tests;
 mod shelf_tests;
