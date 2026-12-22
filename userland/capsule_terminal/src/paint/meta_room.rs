@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! How much of a command's meta has room beside the command.
 //!
 //! The meta is laid right to left from the row's edge, on the same row as

@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The palette's fixed actions, in the order it lists them: what the
 //! window's own controls do, each one reachable from the keyboard here.
 

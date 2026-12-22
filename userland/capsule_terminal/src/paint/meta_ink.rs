@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //!
 //! The stripe says how the command ended, and a finished command's duration
 //! takes the same ink. `run` is a quiet tone chosen for a mark, not for text:
