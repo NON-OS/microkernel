@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use super::shelf::{Shelf, State};
+use super::shelf::{Shelf, Slot, State};
 use super::spot::{spot, Spot};
 use super::tree::Node;
 use super::walk::{first_at, merged, put_entry, Kids};
@@ -36,9 +36,7 @@ impl Shelf {
             |name: &str, is_dir: bool| put_entry(&mut out, max_bytes, &[dir, "/", name], is_dir);
         match spot(dir) {
             Ok(Spot::Top) => {
-                let mut names: Vec<&str> = st
-                    .listed()
-                    .map_or(Vec::new(), |all| all.iter().map(|l| l.name.as_str()).collect());
+                let mut names = shown(&mut st);
                 names.sort_unstable();
                 for name in names.into_iter().filter(|n| after.map_or(true, |a| *n > a)) {
                     if !put(name, true) {
@@ -66,8 +64,8 @@ impl Shelf {
         let mut st = self.state.borrow_mut();
         match spot(dir) {
             Ok(Spot::Top) => {
-                for l in st.listed().map_or(&[][..], |all| all) {
-                    if !put_entry(&mut out, max_bytes, &[TOOLCHAINS, "/", l.name.as_str()], true) {
+                for name in shown(&mut st) {
+                    if !put_entry(&mut out, max_bytes, &[TOOLCHAINS, "/", name], true) {
                         break;
                     }
                 }
@@ -77,6 +75,16 @@ impl Shelf {
         }
         out
     }
+}
+
+/// The names of the bundles listed and not refused, so a listing shows
+/// none that every lookup would answer with EIO.
+fn shown(st: &mut State) -> Vec<&str> {
+    if st.listed().is_err() {
+        return Vec::new();
+    }
+    let all = st.listing.as_deref().unwrap_or(&[]).iter().zip(&st.slots);
+    all.filter(|(_, s)| !matches!(s, Slot::Refused)).map(|(l, _)| l.name.as_str()).collect()
 }
 
 /// The paths below `inside` of the bundle `name`, its own first, then
