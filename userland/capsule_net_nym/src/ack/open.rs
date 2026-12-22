@@ -24,7 +24,7 @@ use crate::crypto::aes::Ctr64Be;
 ///
 /// The reverse of `ack_plaintext`: the prefix is the iv the id was encrypted
 /// under. Anything that is not exactly the width of an acknowledgement is not one.
-/// Under a key that is not the the id of this client comes out as noise, which the ledger
+/// Under a key not of this client, the id comes out as noise, which the ledger
 /// simply does not hold, so nothing here has to tell the two apart.
 pub fn open_ack(ack_key: &[u8; 16], payload: &[u8]) -> Option<[u8; FRAG_ID_BYTES]> {
     if payload.len() != ACK_PLAINTEXT_BYTES {
