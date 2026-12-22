@@ -1,0 +1,38 @@
+[
+  {
+    "name": "i2c-host-base-offset",
+    "file": "src/arch/x86_64/acpi/devices/i2c/hosts.rs",
+    "old": "let base = u32::from_le_bytes([d[1], d[2], d[3], d[4]]);",
+    "new": "let base = u32::from_le_bytes([d[0], d[1], d[2], d[3]]);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-host-zero-base-kept",
+    "file": "src/arch/x86_64/acpi/devices/i2c/hosts.rs",
+    "old": "(base != 0).then_some(u64::from(base))",
+    "new": "Some(u64::from(base))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-host-any-hid",
+    "file": "src/arch/x86_64/acpi/devices/i2c/hosts.rs",
+    "old": "if !is_i2c_host(&hid) {",
+    "new": "if hid == [0; 8] {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-host-no-crs-window",
+    "file": "src/arch/x86_64/acpi/devices/i2c/hosts.rs",
+    "old": "if let Some(base) = memory32_base(crs) {",
+    "new": "if let Some(base) = memory32_base(crs).or(Some(1)) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
