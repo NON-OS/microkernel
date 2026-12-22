@@ -98,8 +98,8 @@ rename or rmdir of `/` that would enclose it.
 A program in a bundle starts only by its certificate, manifest and
 trailer from the store, checked by the verified spawn as any capsule is.
 Its bytes come from the bundle, and the manifest binds their hash. The
-release route that does this is an amendment with its own review, and it
-must carry:
+release route that does this is the [start](0024-toolchains-in-a-verified-region-start.md)
+amendment, and it must carry:
 
 - a release table of the manifests that may start this way, baked into the
   kernel, and a `TOOL_TREES` row per program

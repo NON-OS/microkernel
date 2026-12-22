@@ -15,7 +15,7 @@ review rejected it with six blockers. This revision drops the imports.
 | 3 | A live boot copies each bundle into RAM | blocker | Read in place, never through the loader copy |
 | 4 | `MkDataImport` binds nothing to its caller | blocker | No import, name or record; records baked in the kernel |
 | 5 | vfs could not serve volume files safely | blocker | `MkToolchainRead` by a mark; vfs gains no cap; `/toolchains` read only |
-| 6 | No release route starts a program from a bundle | blocker | An amendment this ADR waits on, with what it must carry; T8 not buildable until then ([plan](0024-toolchains-in-a-verified-region-plan.md)) |
+| 6 | No release route starts a program from a bundle | blocker | The [start](0024-toolchains-in-a-verified-region-start.md) amendment, accepted with conditions after its security review, each met there; T8 built after it, unit by unit ([plan](0024-toolchains-in-a-verified-region-plan.md)). Open: starting what a person builds on a release, the local form, waits on a later record, which Done needs |
 | 7 | 256 enrollment slots, about 170 used | major | T2 counts; T7 waits on a reviewed change if they do not fit |
 | 8, 9 | The import call and the 30 imports | major | No import |
 | 10 | Format hazards | major | Every rule written in [format](0024-toolchains-in-a-verified-region-format.md) |

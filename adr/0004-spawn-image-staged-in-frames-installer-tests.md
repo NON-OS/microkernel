@@ -27,6 +27,10 @@ A program over 16 MiB is started by the person through a launcher.
 `go build` starting `compile.elf` by itself is refused EPERM by rule 1
 until a later record raises the spawn class. The guest job of the first
 release is the Terminal starting `compile.elf` through the installer.
+A program of a toolchain bundle starts outside the installer, by
+`MkToolchainStart` of ADR 0024, which holds at most one broker entry at a
+time ([start](0024-toolchains-in-a-verified-region-start-bounds.md#one-broker-entry)),
+so a launch through the installer keeps three.
 
 ## Tests
 

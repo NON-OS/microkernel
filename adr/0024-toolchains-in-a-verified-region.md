@@ -15,6 +15,7 @@ kernel calls). Nothing here is built.
 | [marks](0024-toolchains-in-a-verified-region-marks.md) | who may read the region, and how the kernel marks and clears them |
 | [plan](0024-toolchains-in-a-verified-region-plan.md) | the units in order, the tests of each, what belongs to the owner |
 | [review](0024-toolchains-in-a-verified-region-review.md) | each finding of both reviews and where it is met |
+| [start](0024-toolchains-in-a-verified-region-start.md) | the amendment for T8, accepted with conditions, not built: the release route that starts a program from a bundle by name |
 
 ## Context
 
@@ -63,7 +64,7 @@ place, every chunk checked by the kernel against roots built into it.
    ([region](0024-toolchains-in-a-verified-region-region.md)).
 
 The route that starts a program from a bundle by name, on a release, is its
-own amendment with its own review ([trust](0024-toolchains-in-a-verified-region-trust.md));
+own amendment with its own review ([start](0024-toolchains-in-a-verified-region-start.md));
 this ADR builds everything up to it and says so.
 
 ## Why this one
@@ -91,5 +92,6 @@ programs).
 - An update cut off while it rewrites the region serves no toolchain until
   it is run again; the boot is not affected.
 - A program a person builds with a compiler from a bundle starts by the
-  local form, which a release Terminal does not hold; that is part of the
-  start-route amendment.
+  local form, which a release Terminal does not hold; the
+  [start](0024-toolchains-in-a-verified-region-start-bounds.md#the-local-form)
+  amendment keeps it refused on a release and says why.
