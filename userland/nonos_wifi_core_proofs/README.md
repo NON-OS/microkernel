@@ -7,7 +7,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 
 ## What is tested
 
-435 tests, among them:
+437 tests, among them:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -21,7 +21,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `supplicant_tests.rs`, `supplicant_sim.rs` | 2 | the GTK keeps the key index the access point sent |
 | `mlme/` | 7 | WPA2 and WPA3-SAE joins against a simulated access point, a WPA3 network shown as PSK-only refused, foreign frames ignored, the reasons a join ends, and the rates offered in the association request |
 | `eapol_bounds_tests.rs` | 4 | the EAPOL-Key MIC over the key data the frame announces only, an announcement past the frame refused; no MIC under a CMAC key that is not 16 octets; key data unwrap refused past 64 blocks or in part blocks |
-| `rsn_tests.rs`, `rsn_select_tests.rs`, `rsn_key_data_tests.rs` | 8 | RSNE parsing and defaults, AKM choice, TKIP group cipher refused, the RSNE of the station, and the key data walk |
+| `rsn_tests.rs`, `rsn_select_tests.rs`, `rsn_select_protect_tests.rs`, `rsn_key_data_tests.rs` | 10 | RSNE parsing and defaults, AKM choice, TKIP group cipher refused, a protected join refused unless BIP-CMAC-128, PSK-SHA256 taken only with protection and at its level, the RSNE of the station, and the key data walk |
 | `receive/` | 8 | CCMP receive against IEEE 802.11-2012 M.6.4 and a QoS vector, then which frames `LinkStation::receive` delivers or drops |
 | `data_parse_tests.rs` | 5 | a received data MPDU to its Ethernet frame: FromDS and ToDS ends, the QoS header and a hardware-decrypted frame's CCMP header passed over, no LLC/SNAP or a cut shim refused; software CCMP at a 48-bit PN; an element past 255 octets or the buffer refused |
 | `protect_tests.rs`, `protect_mgmt_tests.rs`, `ccmp_malformed_tests.rs`, `ccmp_view_tests.rs` | 9 | transmit-side CCMP and protected deauthentication, against IEEE 802.11-2012 M.9.2; a CCMP header without ExtIV or without room for its MIC refused; and the MAC header length with Address 4, QoS Control and HT Control |
