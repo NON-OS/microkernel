@@ -5,28 +5,35 @@
 
 # The installer lane: the sealed stick beside a blank NVMe disk, then that disk
 # alone, which proves the machine boots from what the installer wrote.
+## Boot: the sealed stick beside a blank NVMe disk, to try the installer
 boot-install:
 	$(MAKE) --no-print-directory boot QEMU_ARGS="--install-target $(QEMU_ARGS)"
 
+## Boot: the disk the installer wrote, alone
 boot-installed:
 	$(MAKE) --no-print-directory boot QEMU_ARGS="--installed $(QEMU_ARGS)"
 
 # The names these had before boot existed.
+## Boot: the sealed image under QEMU with no TPM, by its older name
 qemu:
 	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_DISK) $(QEMU_ARGS)
 
+## Boot: the older name of boot
 qemu-tpm:
 	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm $(QEMU_ARGS)"
 
+## Boot: the older name of boot-install
 qemu-install:
 	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm --install-target $(QEMU_ARGS)"
 
+## Boot: the older name of boot-installed
 qemu-installed:
 	$(MAKE) --no-print-directory qemu QEMU_ARGS="--tpm --installed $(QEMU_ARGS)"
 
 # Writing a disk is the one step that touches the machine, so it asks for the
 # disk twice. macOS names the raw device rdiskN and unmounts the disk first.
 USB_IMG = $(firstword $(wildcard target/release/$(if $(PROFILE),$(PROFILE),*)/nonos.img))
+## Tools: write the sealed image to DISK=..., asking twice
 usb:
 	@test -n "$(USB_IMG)" || { echo "no sealed image: make seal"; exit 1; }
 	@test -n "$(DISK)" || { echo "Image: $(USB_IMG). Write it with: make usb DISK=/dev/..."; exit 0; }
@@ -41,6 +48,7 @@ usb:
 		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
 	fi
 
+## Tools: what this machine needs before the first build
 doctor:
 	@command -v $(NIX) >/dev/null || { \
 		echo "Install Nix (https://nixos.org/download), then run make again."; exit 1; }
