@@ -26,7 +26,7 @@ times given
 The installer answers Return only in the field that has focus, so its
 buttons take clicks: a USB tablet in the guest, and the pointer moved to
 the pixel on the tablet axes and pressed through QMP
-([`benchmarks/app-start/screen.py:71`](screen.py#L71 "click")). Boot
+([`benchmarks/app-start/screen.py:72`](screen.py#L72 "click")). Boot
 time differs between emulation and KVM, and from run to run (the Welcome
 page took 6 minutes under emulation on 2026-12-22, and longer beside
 another guest), so the step times can count from the first screenshot in which a given pixel has a given
@@ -35,7 +35,7 @@ Welcome page shows
 ([`benchmarks/app-start/steps.py:52`](steps.py#L52 "matches")). Each
 screendump becomes a PNG only when it is a whole 8-bit PPM; a cut one
 stops the run
-([`benchmarks/app-start/screen.py:35`](screen.py#L35 "png")). It
+([`benchmarks/app-start/screen.py:36`](screen.py#L36 "png")). It
 measures nothing: its pictures are what the installer and session steps of
 the timing harness are written from.
 
@@ -45,13 +45,17 @@ walks it through a steps file
 text or a wait, and no step is timed from boot: a wait ends at the first
 frame, read every 0.1 s, in which a pixel has a given colour or a box of
 the screen has changed from the frame before the last action and then
-held for a given time, so a flicker on the way is not taken
-([`benchmarks/app-start/walk.py:56`](walk.py#L56 "wait")). Each labelled wait is a
+held for a given time, so a flicker on the way is not taken; a button
+whose place moves is found by its colour, the accent blue of the button
+GNOME offers next, and pressed at the centre of the pixels near that
+colour ([`benchmarks/app-start/screen.py:91`](screen.py#L91 "find"))
+([`benchmarks/app-start/walk.py:51`](walk.py#L51 "wait")). Each labelled wait is a
 figure, counted from the action before it; `summary.md` gives its median
 and range over the repetitions, written after each one, and a wait that
 times out stops that walk, counted, with the frame it stopped on.
-`setup.json` walks the installer: boot to its Welcome page, then each
-page in turn, as `explore.py` found them, to the one after Password.
+`setup.json` walks the installer through the pages a KVM walk showed on
+2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
+Password and All done, then presses Start Using and times the desktop.
 
 ## Limits
 
@@ -62,8 +66,8 @@ page in turn, as `explore.py` found them, to the one after Password.
   any change of the window cannot tell a page from such a dialog, so no
   figure is kept from emulation, and the waits still need a check of
   which page shows, made from the screenshots of a KVM walk.
-- The pages after Password, and the start of each application, timed to
-  its first frame that holds, are the next steps of the walk.
+- The start of each application, timed to its first frame that holds, is
+  the next step of the walk.
 - macOS and Windows, the other two systems of the row, need machines of
   their own.
 
@@ -71,7 +75,7 @@ page in turn, as `explore.py` found them, to the one after Password.
 
 ```sh
 python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
-  benchmarks/app-start/test_walk.py benchmarks/app-start/test_run.py
+  benchmarks/app-start/test_walk.py benchmarks/app-start/test_setup.py benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5

@@ -17,6 +17,7 @@
 and its screendumps turned into PNG with the standard library alone, so
 the pictures need no package beyond Python."""
 
+import hashlib
 import json
 import socket
 import struct
@@ -76,3 +77,28 @@ def click(sock, x, y, width, height):
     qmp(sock, "input-send-event", events=at)
     for down in (True, False):
         qmp(sock, "input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
+
+
+def digest(ppm, box):
+    """A hash of the pixels of `box` in a screendump."""
+    parts = ppm.split(b"\n", 3)
+    w = int(parts[1].split()[0])
+    x, y, bw, bh = box
+    rows = (parts[3][3 * (w * r + x):3 * (w * r + x + bw)] for r in range(y, y + bh))
+    return hashlib.sha256(b"".join(rows)).digest()
+
+
+def find(ppm, rgb, box, near=40):
+    """(count, centre) of the pixels of `box` within `near` of colour `rgb`
+    on every channel; centre None when there are none."""
+    parts = ppm.split(b"\n", 3)
+    w, px, (x0, y0, bw, bh) = int(parts[1].split()[0]), parts[3], box
+    want, xs, ys = bytes.fromhex(rgb), 0, []
+    for y in range(y0, y0 + bh):
+        row = px[3 * (w * y + x0):3 * (w * y + x0 + bw)]
+        hits = [i // 3 for i in range(0, len(row) - 2, 3)
+                if all(abs(row[i + c] - want[c]) <= near for c in range(3))]
+        xs += sum(hits)
+        ys += [y] * len(hits)
+    n = len(ys)
+    return n, ((x0 + xs // n, sum(ys) // n) if n else None)
