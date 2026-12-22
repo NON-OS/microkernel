@@ -551,6 +551,10 @@
       "target": "spi_hid_input"
     },
     {
+      "crate": "userland/spi_hid_proofs",
+      "target": "mouse_report"
+    },
+    {
       "crate": "userland/uvc_proofs",
       "target": "uvc_stream"
     },

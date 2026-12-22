@@ -1,6 +1,6 @@
 # spi_hid_proofs fuzz
 
-cargo-fuzz target for what a touchpad over SPI answers the driver: the header of an input report,
+cargo-fuzz targets for what a touchpad over SPI answers the driver: the header of an input report,
 the body read after it, and the device descriptor, as read by the protocol core
 [`nonos_spi_hid`](../../nonos_spi_hid/src/lib.rs#L27 "mod input")
 ([`Cargo.toml:31`](Cargo.toml#L31 "nonos_spi_hid")).
@@ -10,6 +10,7 @@ the body read after it, and the device descriptor, as read by the protocol core
 | Target | Property checked | CI list |
 |---|---|---|
 | [`spi_hid_input`](fuzz_targets/spi_hid_input.rs#L32 "assert") | Any bytes as a header, a body and a descriptor: none of the readers panics; a header is taken only with its version and sync byte and names a body of whole words no larger than a transfer carries; a body is taken only with all the content its own length names, and that content is the bytes after its head; a descriptor is taken only when it names its own length as the one known. | nightly ([list](../../../fuzz/targets.json)) |
+| [`mouse_report`](fuzz_targets/mouse_report.rs#L37 "fuzz_target!(") | Any bytes as a report the driver reads when the descriptor of its device could not be read: [`parse_report`](../../capsule_driver_spi_hid/src/input/parse_report.rs#L23 "pub fn parse_report") takes a sample only from a report whose length prefix holds five bytes to as many as were read ([`mouse_report.rs:40`](fuzz_targets/mouse_report.rs#L40 "a length prefix of")), and it is the buttons, X, Y and wheel after the prefix, past a report ID only when one leads a body long enough to carry it ([`mouse_report.rs:43`](fuzz_targets/mouse_report.rs#L43 "buttons")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
