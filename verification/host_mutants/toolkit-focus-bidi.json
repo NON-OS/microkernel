@@ -1,0 +1,74 @@
+[
+ {
+  "name": "focus-back-stays",
+  "file": "userland/toolkit/src/widgets/controls/focus.rs",
+  "old": "                    i - 1\n",
+  "new": "                    i\n",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "back_from_a_middle"
+ },
+ {
+  "name": "focus-on-stays",
+  "file": "userland/toolkit/src/widgets/controls/focus.rs",
+  "old": "                    i + 1\n",
+  "new": "                    i\n",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "walks_the_live"
+ },
+ {
+  "name": "focus-back-from-nothing-to-first",
+  "file": "userland/toolkit/src/widgets/controls/focus.rs",
+  "old": "(None, false) => last,",
+  "new": "(None, false) => 0,",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "walks_the_live"
+ },
+ {
+  "name": "bidi-comma-a-number",
+  "file": "userland/toolkit/src/text/bidi/class.rs",
+  "old": "let mut num = false;",
+  "new": "let mut num = true;",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "no_letter_and_no_digit"
+ },
+ {
+  "name": "bidi-number-after-latin-rtl",
+  "file": "userland/toolkit/src/text/bidi/levels.rs",
+  "old": "Class::Num if prev == Class::R => Class::R,",
+  "new": "Class::Num if prev != Class::R => Class::R,",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "strong_word_before"
+ },
+ {
+  "name": "bidi-number-forgets-hebrew",
+  "file": "userland/toolkit/src/text/bidi/levels.rs",
+  "old": "prev = if d == Class::N { prev } else { d };",
+  "new": "prev = if d != Class::N { prev } else { d };",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "strong_word_before"
+ },
+ {
+  "name": "bidi-neutral-looks-back-only",
+  "file": "userland/toolkit/src/text/bidi/levels.rs",
+  "old": "seen = if dirs[i].1 == Class::N { seen } else { dirs[i].1 };",
+  "new": "seen = if dirs[i].1 != Class::N { seen } else { dirs[i].1 };",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "neutral_between"
+ },
+ {
+  "name": "bidi-neutral-never-joins",
+  "file": "userland/toolkit/src/text/bidi/levels.rs",
+  "old": "Class::N if *before == next => next,",
+  "new": "Class::N if *before != next => next,",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "neutral_between"
+ },
+ {
+  "name": "bidi-number-in-rtl-reversed",
+  "file": "userland/toolkit/src/text/bidi/levels.rs",
+  "old": "(Class::Num, Class::R) => 2,",
+  "new": "(Class::Num, Class::R) => 1,",
+  "crate": "userland/chrome_screen_proofs",
+  "test": "strong_word_before"
+ }
+]
