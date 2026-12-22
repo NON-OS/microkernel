@@ -19,6 +19,7 @@
 mod answer;
 mod error;
 mod parse;
+mod questions;
 mod record;
 
 pub use answer::Answer;

@@ -14,11 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `first_address`: the A or AAAA record a DNS response answers its
+//! question with, owned by the question's name or the end of a CNAME chain
+//! from it, at most `MAX_CHAIN` links.
+
 use super::answer::Answer;
 use super::error::ParseError;
+use super::questions::skip_questions;
 use super::record::{answer_from, read_record};
 use crate::dns::{read_name as read, Name};
-use crate::dns::{skip, Header, HDR_LEN, TYPE_A, TYPE_AAAA};
+use crate::dns::{Header, HDR_LEN, TYPE_A, TYPE_AAAA};
 
 const TYPE_CNAME: u16 = 5;
 const CLASS_IN: u16 = 1;
@@ -76,7 +81,13 @@ enum Found {
 }
 
 /// One pass over the answers for records owned by `owner`.
-fn find(message: &[u8], mut pos: usize, count: u16, owner: &Name, qtype: u16) -> Result<Found, ParseError> {
+fn find(
+    message: &[u8],
+    mut pos: usize,
+    count: u16,
+    owner: &Name,
+    qtype: u16,
+) -> Result<Found, ParseError> {
     let mut alias = None;
     for _ in 0..count {
         let (name, at) = read(message, pos)?;
@@ -101,19 +112,4 @@ fn find(message: &[u8], mut pos: usize, count: u16, owner: &Name, qtype: u16) ->
         }
     }
     Ok(alias.map_or(Found::Nothing, |(target, ttl)| Found::Alias(target, ttl)))
-}
-
-/// Past the first question's type and class, then past any further questions.
-fn skip_questions(message: &[u8], after_name: usize, qdcount: u16) -> Result<usize, ParseError> {
-    let mut pos = after_name;
-    for i in 0..qdcount {
-        if i > 0 {
-            pos = skip(message, pos)?;
-        }
-        if pos + 4 > message.len() {
-            return Err(ParseError::Truncated);
-        }
-        pos += 4;
-    }
-    Ok(pos)
 }
