@@ -42,6 +42,8 @@ mod keys_notice_tests;
 mod notify_send_tests;
 #[path = "owed_keys_tests.rs"]
 mod owed_keys_tests;
+#[path = "owed_settle_tests.rs"]
+mod owed_settle_tests;
 #[path = "parse_tests.rs"]
 mod parse_tests;
 #[path = "place_tests.rs"]
@@ -50,12 +52,16 @@ mod place_tests;
 mod popup_tests;
 #[path = "positioner_tests.rs"]
 mod positioner_tests;
+#[path = "press_popup_tests.rs"]
+mod press_popup_tests;
 #[path = "press_tests.rs"]
 mod press_tests;
 #[path = "raise_tests.rs"]
 mod raise_tests;
 #[path = "reopen_tests.rs"]
 mod reopen_tests;
+#[path = "resize_room_tests.rs"]
+mod resize_room_tests;
 #[path = "restack_tests.rs"]
 mod restack_tests;
 #[path = "tile_desk_tests.rs"]

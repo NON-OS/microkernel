@@ -51,3 +51,11 @@ fn an_emptied_split_is_gone() {
     assert_eq!(remove(S(Across, vec![Leaf(A)]), A), None);
     assert_eq!(remove(S(Across, vec![S(Across, vec![Leaf(A)]), Leaf(B)]), A), Some(Leaf(B)));
 }
+
+#[test]
+fn a_window_the_workspace_does_not_hold_is_not_floated() {
+    let mut w = Workspace::new();
+    w.add(A);
+    assert!(!w.toggle_float(B));
+    assert_eq!((w.windows(), w.focus), (vec![A], Some(A)), "nothing moved, focus kept");
+}
