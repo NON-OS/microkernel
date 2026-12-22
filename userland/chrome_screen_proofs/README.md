@@ -17,7 +17,7 @@ The window chrome of the toolkit, held at every display scale and every text siz
 cargo test --manifest-path userland/chrome_screen_proofs/Cargo.toml
 ```
 
-Run on 2026-12-23 on x86_64 Linux: 11 passed. Against the toolkit before the bar and tabs grew, the every-size test fails at the fifth text step: a 23 px label in a 22 px tab at scale 1.
+Run on 2026-12-23 on x86_64 Linux: 15 passed. Against the toolkit before the bar and tabs grew, the every-size test fails at the fifth text step: a 23 px label in a 22 px tab at scale 1.
 
 ## Limits
 

@@ -21,7 +21,7 @@
 //! keeps its own order; brackets in a right-to-left word are mirrored;
 //! and every line shows each of its words exactly once.
 
-use nonos_toolkit::text::bidi::{needs_bidi, shown, visual, Placed};
+use nonos_toolkit::text::bidi::{class, levels, needs_bidi, shown, visual, Class, Placed};
 
 /// The words in shown order, each as drawn.
 fn drawn(line: &str, rtl: bool) -> Vec<String> {
@@ -88,4 +88,28 @@ fn every_word_is_shown_exactly_once() {
             assert_eq!(seen, (0..n).collect::<Vec<_>>(), "{words:?} rtl={rtl}");
         }
     }
+}
+
+#[test]
+fn a_word_of_no_letter_and_no_digit_is_neutral() {
+    assert_eq!(class(","), Class::N);
+    assert_eq!(class("--"), Class::N);
+    assert_eq!(class("(1)"), Class::Num);
+}
+
+#[test]
+fn a_number_takes_the_direction_of_the_strong_word_before_it() {
+    use Class::{Num, L, N, R};
+    assert_eq!(levels(&[Num], false), [0], "alone in a left-to-right line");
+    assert_eq!(levels(&[R, Num], false), [1, 2], "after Hebrew: in its run");
+    assert_eq!(levels(&[R, N, Num], false), [1, 1, 2], "past a space too");
+    assert_eq!(levels(&[R, L, Num], false), [1, 0, 0], "after Latin: left to right");
+}
+
+#[test]
+fn a_neutral_between_two_right_to_left_words_joins_them() {
+    use Class::{L, N, R};
+    assert_eq!(levels(&[R, N, R], false), [1, 1, 1]);
+    assert_eq!(levels(&[R, N, L], false), [1, 0, 0], "sides that differ: the paragraph's");
+    assert_eq!(levels(&[L, N, L], true), [2, 2, 2]);
 }

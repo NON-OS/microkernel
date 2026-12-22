@@ -78,3 +78,15 @@ fn a_control_no_longer_laid_out_loses_the_focus() {
     c.focus_next();
     assert_eq!(c.focused(), Some(Act::Close));
 }
+
+#[test]
+fn back_from_a_middle_control_is_the_one_before_it() {
+    let mut c = Controls::new();
+    c.push(rect(0), Act::Open).push(rect(50), Act::Share).push(rect(100), Act::Close);
+    c.focus_prev();
+    assert_eq!(c.focused(), Some(Act::Close));
+    assert_eq!(c.focus_prev(), Step::Repaint);
+    assert_eq!(c.focused(), Some(Act::Share));
+    c.focus_prev();
+    assert_eq!(c.focused(), Some(Act::Open));
+}
