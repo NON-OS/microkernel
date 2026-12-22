@@ -1,0 +1,110 @@
+[
+  {
+    "name": "mcfg-bus-range-folded",
+    "file": "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+    "old": "start_bus: w[10],",
+    "new": "start_bus: w[10].min(w[11]),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hpet-base-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hpet_decode.rs",
+    "old": "t[44..52]",
+    "new": "t[43..51]",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-memory-length-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "let (base, len) = (u64_at(e, 8), u64_at(e, 16));",
+    "new": "let (base, len) = (u64_at(e, 8), u64_at(e, 8));",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-gicc-enable-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+    "old": "(3, 18..) if on(10) =>",
+    "new": "(3, 18..) if on(11) =>",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-latency-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "latency_us: u32_at(s, 32),",
+    "new": "latency_us: u32_at(s, 28),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-other-type-read",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "if u32_at(h, 0) == 0 && len >= NATIVE_LEN",
+    "new": "if u32_at(h, 0) <= 1 && len >= NATIVE_LEN",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-mask-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "let (value, mask) = (word(16), word(20));",
+    "new": "let (value, mask) = (word(16), word(16));",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "wdat-space-widened",
+    "file": "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
+    "old": "if reg.space > 1 || reg.bit_offset >= 64 {",
+    "new": "if reg.space > 2 || reg.bit_offset >= 64 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-memory-domain-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "Some(Attributes { memory: u32_at(s, 16), initiator })",
+    "new": "Some(Attributes { memory: u32_at(s, 12), initiator })",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-initiators-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+    "old": "let initiators = domains(32, m)?;",
+    "new": "let initiators = domains(28, m)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "fadt-read-past-length",
+    "file": "src/arch/x86_64/acpi/hw/fadt_decode.rs",
+    "old": "bytes::<4>(t, len, at).map(u32::from_le_bytes).unwrap_or(0)",
+    "new": "bytes::<4>(t, t.len(), at).map(u32::from_le_bytes).unwrap_or(0)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "fadt-sci-offset",
+    "file": "src/arch/x86_64/acpi/hw/fadt_decode.rs",
+    "old": "sci_int: u16_at(t, len, off::SCI_INT),",
+    "new": "sci_int: u16_at(t, len, off::SCI_INT + 1),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]

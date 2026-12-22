@@ -1,0 +1,47 @@
+[
+  {
+    "name": "spcr-gsiv-offset",
+    "file": "src/arch/aarch64/acpi/spcr.rs",
+    "old": "gsiv: u32_at(t, 54)",
+    "new": "gsiv: u32_at(t, 55)",
+    "test": "",
+    "args": [],
+    "crate": "userland/shared_tables_proofs"
+  },
+  {
+    "name": "spcr-pci-bus-device-swapped",
+    "file": "src/arch/aarch64/acpi/spcr.rs",
+    "old": "Some((b(75)?, b(68)?, b(69)?, b(70)?))",
+    "new": "Some((b(75)?, b(69)?, b(68)?, b(70)?))",
+    "test": "",
+    "args": [],
+    "crate": "userland/shared_tables_proofs"
+  },
+  {
+    "name": "spcr-path-in-fixed-part",
+    "file": "src/arch/aarch64/acpi/spcr_tail.rs",
+    "old": ".filter(|_| at >= FIXED_V4)",
+    "new": "",
+    "test": "",
+    "args": [],
+    "crate": "userland/shared_tables_proofs"
+  },
+  {
+    "name": "pcct-subspace-past-table",
+    "file": "src/arch/aarch64/acpi/pcct.rs",
+    "old": "if len < 2 || at + len > t.len()",
+    "new": "if len < 2 || at + len > t.len() + 8",
+    "test": "",
+    "args": [],
+    "crate": "userland/shared_tables_proofs"
+  },
+  {
+    "name": "pcct-register-length-offset",
+    "file": "src/arch/aarch64/acpi/pcct_extended.rs",
+    "old": "length: u64_at(s, 12)?,",
+    "new": "length: u64_at(s, 4)?,",
+    "test": "",
+    "args": [],
+    "crate": "userland/shared_tables_proofs"
+  }
+]

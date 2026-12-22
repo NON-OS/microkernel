@@ -1,0 +1,65 @@
+[
+  {
+    "name": "madt-processor-twice",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "processors.iter().any(|p| p.apic_id == apic_id)",
+    "new": "processors.iter().any(|_| false)",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-x2apic-nmi-dropped",
+    "file": "src/arch/x86_64/acpi/parser/madt/parse.rs",
+    "old": "10 => parse_x2apic_nmi(registry, s),",
+    "new": "10 => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-lapic-override-cut",
+    "file": "src/arch/x86_64/acpi/parser/madt/x2apic.rs",
+    "old": "registry.data.lapic_address = entry.address;",
+    "new": "registry.data.lapic_address = entry.address & 0xFFFF_FFFF;",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-ioapic-gsi-from-address",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "gsi_base: entry.gsi_base,",
+    "new": "gsi_base: entry.address,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-override-gsi-cut",
+    "file": "src/arch/x86_64/acpi/parser/madt/entries.rs",
+    "old": "gsi: entry.gsi,",
+    "new": "gsi: entry.gsi & 0xFF,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-online-capable-early",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "MADT_REV_ONLINE_CAPABLE: u8 = 5;",
+    "new": "MADT_REV_ONLINE_CAPABLE: u8 = 4;",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-x2apic-255-dropped",
+    "file": "src/arch/x86_64/acpi/hw/madt_cpu.rs",
+    "old": "table_has_xapic_cpus && apic_id < XAPIC_ID_INVALID",
+    "new": "table_has_xapic_cpus && apic_id <= XAPIC_ID_INVALID",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  }
+]
