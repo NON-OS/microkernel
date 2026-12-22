@@ -91,7 +91,7 @@ To wire it in once its key exists: add `include userland/capsule_smp_stress/Caps
 the `capsule_std_proof` line
 ([`mk/20-build.mk:685`](../../mk/20-build.mk#L685 "capsule_std_proof")), and the four
 `/capsules/smp_stress.*` entries beside `std_proof` in `NONOS_STORE_DEMO_ENTRIES`
-([`mk/40-run.mk:77-81`](../../mk/40-run.mk#L77-L81 "std_proof")).
+([`mk/40-boot-disk.mk:77-81`](../../mk/40-boot-disk.mk#L77-L81 "std_proof")).
 
 ## Host proofs
 

@@ -20,7 +20,7 @@ Not tested in this release.
 
 `nonos-mk-tcb` holds the count to `TCB_BUDGET`, by default
 `nonos-ci/baselines/tcb-x86_64-capsules.txt`, then runs
-`tools/nonos-proof-coverage` (`mk/40-run.mk:358-364`). Each budget is a
+`tools/nonos-proof-coverage` ([`mk/40-boot-verify.mk:32-34`](../../mk/40-boot-verify.mk#L32-L34 "nonos-proof-coverage")). Each budget is a
 [baseline](../overview/glossary-amnesic-boot.md#baseline) that moves one way: it
 is lowered when ring 0 shrinks, and a change that raises it has to say why
 (`nonos-ci/baselines/README.md`). `tcb-x86_64-capsules.txt` holds 132664 lines

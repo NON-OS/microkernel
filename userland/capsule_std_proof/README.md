@@ -71,7 +71,7 @@ check of either
 |---|---|---|
 | Release profile | `opt-level = "z"`, LTO, one codegen unit, abort on panic, stripped | [`userland/capsule_std_proof/Cargo.toml:18-24`](Cargo.toml#L18-L24 "profile.release") |
 | Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:685`](../../mk/20-build.mk#L685 "capsule_std_proof") |
-| Store | `/capsules/std_proof.*`, first in `NONOS_STORE_DEMO_ENTRIES` | [`mk/40-run.mk:77-81`](../../mk/40-run.mk#L77-L81 "std_proof") |
+| Store | `/capsules/std_proof.*`, first in `NONOS_STORE_DEMO_ENTRIES` | [`mk/40-boot-disk.mk:77-81`](../../mk/40-boot-disk.mk#L77-L81 "std_proof") |
 | Terminal | a bare `std_proof` runs it from the store through the installer, as `install std_proof` does | [`userland/capsule_terminal/src/jobs/classify_tool.rs:29-31`](../capsule_terminal/src/jobs/classify_tool.rs#L29-L31 "std_proof") |
 | Kernel feature | `nonos-capsule-std-proof` embeds it and spawns it at boot with boot-log prefix `STD-PROOF`; no profile turns it on | [`Cargo.toml:142`](../../Cargo.toml#L142 "nonos-capsule-std-proof"), [`src/userspace/init/entry.rs:71-77`](../../src/userspace/init/entry.rs#L71-L77 "STD-PROOF") |
 | Kernel mirror | requests CoreExec, IPC, Memory, FileSystem and `serial_debug_cap()` | [`src/userspace/capsule_std_proof/spawn.rs:51-55`](../../src/userspace/capsule_std_proof/spawn.rs#L51-L55 "serial_debug_cap") |

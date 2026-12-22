@@ -30,11 +30,11 @@ dyn ESCAPED: the tampered library loaded` if the bad library loads
 
 The tamper targets are broken on 2026-12-20. `nonos-mk-tamper`,
 `nonos-mk-tamper-restore` and `nonos-mk-tamper-status` run `tamper_kernel.sh`
-from `nonos-utils` on the kernel in `ESP_DIR` ([`mk/40-run.mk:354-361`](../../mk/40-run.mk#L354-L361 "tamper_kernel.sh")), and that
+from `nonos-utils` on the kernel in `ESP_DIR` ([`mk/40-boot-qemu.mk:153-160`](../../mk/40-boot-qemu.mk#L153-L160 "tamper_kernel.sh")), and that
 script is not in the tree, so each fails before it touches anything.
 `nonos-mk-tamper-run` still boots the current
 [ESP](../overview/glossary-dma-pool.md#esp) under `QEMU` without rebuilding it
-([`mk/40-run.mk:363-368`](../../mk/40-run.mk#L363-L368 "nonos-mk-tamper-run")). By hand:
+([`mk/40-boot-qemu.mk:162-167`](../../mk/40-boot-qemu.mk#L162-L167 "nonos-mk-tamper-run")). By hand:
 
 ```sh
 cp target/esp/EFI/nonos/kernel.bin target/kernel.bin.good

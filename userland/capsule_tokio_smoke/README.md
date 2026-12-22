@@ -16,7 +16,7 @@ the mio backend waker self-wake and the time driver. It emits
 - It never finishes on purpose, so it lives only in
   `microkernel-desktop-gui-async-gate`, the desktop plus this test, not in the
   desktop images. The terminal treats `tokio-smoke` as a store tool name, but
-  the store disk (`NONOS_STORE_DEMO_ENTRIES` in `mk/40-run.mk`) does not carry it.
+  the store disk (`NONOS_STORE_DEMO_ENTRIES` in `mk/40-boot-disk.mk`) does not carry it.
 
 The std layer is described in
 [docs/userland/libc.md](../../docs/userland/libc.md).

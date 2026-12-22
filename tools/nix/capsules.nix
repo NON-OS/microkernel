@@ -428,7 +428,7 @@ let
   # every source is the tarball build.sh pins, checked against the same
   # sha256, and the python of the build machine is nixpkgs' 3.14 (build.sh takes
   # any of the same major.minor). The standard library comes out beside the
-  # interpreter, in lib/, for the image store (mk/40-run.mk). nonos-cc links
+  # interpreter, in lib/, for the image store (mk/40-boot-disk.mk). nonos-cc links
   # compiler-rt builtins from NONOS_RT: clang-unwrapped ships none, and
   # The decimal module of CPython needs the 128-bit division helpers, which
   # linuxBuiltins provides on every build host.

@@ -69,7 +69,7 @@ make nonos-mk-run-smp-serial-log
 
 Not tested in this release.
 
-The first, `nonos-mk-run-serial-log`, boots the desktop image on one CPU and writes the console to `QEMU_SERIAL_LOG`, `target/qemu-serial.log` ([`mk/40-run.mk:317-327`](../../mk/40-run.mk#L317-L327 "QEMU_SERIAL_LOG"), [`mk/10-qemu.mk:45`](../../mk/10-qemu.mk#L45 "QEMU_SERIAL_LOG")). The second, `nonos-mk-run-smp-serial-log`, boots on `QEMU_SMP`, 4, CPUs and writes `QEMU_SMP_SERIAL_LOG`, `target/qemu-smp-serial.log` ([`mk/40-run.mk:532-542`](../../mk/40-run.mk#L532-L542 "QEMU_SMP_SERIAL_LOG"), [`mk/10-qemu.mk:46-55`](../../mk/10-qemu.mk#L46-L55 "QEMU_SMP_SERIAL_LOG")). See [make targets](../build/make-targets.md).
+The first, `nonos-mk-run-serial-log`, boots the desktop image on one CPU and writes the console to `QEMU_SERIAL_LOG`, `target/qemu-serial.log` ([`mk/40-boot-qemu.mk:116-126`](../../mk/40-boot-qemu.mk#L116-L126 "QEMU_SERIAL_LOG"), [`mk/10-qemu.mk:45`](../../mk/10-qemu.mk#L45 "QEMU_SERIAL_LOG")). The second, `nonos-mk-run-smp-serial-log`, boots on `QEMU_SMP`, 4, CPUs and writes `QEMU_SMP_SERIAL_LOG`, `target/qemu-smp-serial.log` ([`mk/40-boot-verify.mk:85-95`](../../mk/40-boot-verify.mk#L85-L95 "QEMU_SMP_SERIAL_LOG"), [`mk/10-qemu.mk:46-55`](../../mk/10-qemu.mk#L46-L55 "QEMU_SMP_SERIAL_LOG")). See [make targets](../build/make-targets.md).
 
 ## Tags
 

@@ -69,7 +69,7 @@ fn only_the_stage_lane_names_the_reaper_and_only_beside_the_staged_load() {
     let stage = read("mk/43-store-stage.mk");
     assert!(!stage[stage.find("NONOS_STORE_STAGE_ENTRIES :=").expect("the entries")..]
         .contains("stage_reaper."));
-    for list in ["tools/nix/store.json", "mk/41-store-launcher.mk", "mk/40-run.mk"] {
+    for list in ["tools/nix/store.json", "mk/41-store-launcher.mk", "mk/40-boot-disk.mk"] {
         assert!(!read(list).contains("stage_reaper"), "{list}");
     }
     let nix = read("tools/nix/config.nix");

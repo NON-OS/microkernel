@@ -60,7 +60,7 @@ Its one declared IPC peer is `vfs_pool`
 | Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:710`](../../mk/20-build.mk#L710 "capsule_echo") |
 | Development only | `CAPSULE_DEV_ONLY := 1`: only a development seal enrolls it | [`userland/capsule_echo/Capsule.mk:22-24`](Capsule.mk#L22-L24 "CAPSULE_DEV_ONLY") |
 | Signing | a dev-only capsule goes on `NONOS_DEV_CAPSULES`, which no make lane signs or enrolls | [`nonos-mk/capsule.mk:204-211`](../../nonos-mk/capsule.mk#L204-L211 "NONOS_DEV_CAPSULES") |
-| Store | `/capsules/echo.elf` with its certificate, manifest and trailer, in `NONOS_STORE_DEV_ENTRIES` | [`mk/40-run.mk:99`](../../mk/40-run.mk#L99 "NONOS_STORE_DEV_ENTRIES"), [`mk/40-run.mk:108-111`](../../mk/40-run.mk#L108-L111 "/capsules/echo") |
+| Store | `/capsules/echo.elf` with its certificate, manifest and trailer, in `NONOS_STORE_DEV_ENTRIES` | [`mk/40-boot-disk.mk:99`](../../mk/40-boot-disk.mk#L99 "NONOS_STORE_DEV_ENTRIES"), [`mk/40-boot-disk.mk:108-111`](../../mk/40-boot-disk.mk#L108-L111 "/capsules/echo") |
 | Host test lane | `test-lane = true` | [`userland/capsule_echo/Cargo.toml:9-10`](Cargo.toml#L9-L10 "test-lane") |
 
 ## How a run is judged

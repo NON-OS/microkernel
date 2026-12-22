@@ -8,7 +8,7 @@
 # the 120 MiB the kernel reads a store from, and the ESP from 128 MiB. The kernel
 # asks a USB disk first and keeps the one that carries a store, so a live
 # session runs its Linux tree and apps from the stick and keeps its state
-# there. mk/40-run.mk adds the store entries as prerequisites.
+# there. mk/40-boot-disk.mk adds the store entries as prerequisites.
 USB_ESP_MIB := 128
 USB_IMAGE_CLOCK := TZ=UTC SOURCE_DATE_EPOCH=1767225600
 nonos-mk-usb-img: nonos-mk-esp

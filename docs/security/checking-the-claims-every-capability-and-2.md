@@ -28,7 +28,7 @@ evidence, 3 capsules missing a bit a call needs, 0 strict failures (attack,
 toolkit exempt)` and exited 0. The three are `terminal`, `tide` and `vfs`.
 
 `make nonos-mk-check-caps` and `make nonos-mk-static` run `check_cap_parity`
-before anything is built (`mk/40-run.mk:345-356`). The flake check `static-abi`
+before anything is built ([`mk/40-boot-verify.mk:14-15`](../../mk/40-boot-verify.mk#L14-L15 "check_cap_parity")). The flake check `static-abi`
 runs it, `check_unenforced` and the next two tools in one list after
 `check_prebuilt` ([`tools/nix/checks.nix:297-308`](../../tools/nix/checks.nix#L297-L308 "staticChecks")). `cap_audit.py --strict` is
 one gate of `run-static-checks.sh` (`cap_audit_out`,

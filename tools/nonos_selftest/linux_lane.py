@@ -40,7 +40,7 @@ BETWEEN = 300
 # the make of the boot finds the outputs current of the build.
 VARS = ["NONOS_DEV=1", "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", "NONOS_TEST_IMAGE=1"]
 def build_cmd():
-    """What nonos-mk-run-serial-log boots, built and not booted (mk/40-run.mk)."""
+    """What nonos-mk-run-serial-log boots, built and not booted (mk/40-boot-qemu.mk)."""
     return ["make", "--no-print-directory", "nonos-mk-run-serial-log-image", *VARS]
 
 
