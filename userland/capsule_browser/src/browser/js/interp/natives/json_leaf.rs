@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The leaves of a JSON tree: a string, its escapes and the UTF-8 it holds
-//! read as they stand, a number taken as one token, and the whitespace
+//! The leaves of a JSON tree: a string, with the escapes JSON names (a
+//! surrogate pair joined) and the UTF-8 it holds as it stands, a number taken as one token, and the whitespace
 //! between tokens.
 
 use alloc::string::String;
@@ -33,18 +33,16 @@ pub(super) fn string(b: &[u8], pos: &mut usize) -> Option<String> {
             b'\\' => {
                 let esc = *b.get(*pos)?;
                 *pos += 1;
-                match esc {
-                    b'n' => s.push('\n'),
-                    b't' => s.push('\t'),
-                    b'r' => s.push('\r'),
-                    b'u' => {
-                        let hex = b.get(*pos..*pos + 4)?;
-                        *pos += 4;
-                        let n = u32::from_str_radix(core::str::from_utf8(hex).ok()?, 16).ok()?;
-                        s.push(char::from_u32(n).unwrap_or('\u{fffd}'));
-                    }
-                    other => s.push(other as char),
-                }
+                s.push(match esc {
+                    b'"' | b'\\' | b'/' => esc as char,
+                    b'b' => '\u{8}',
+                    b'f' => '\u{c}',
+                    b'n' => '\n',
+                    b'r' => '\r',
+                    b't' => '\t',
+                    b'u' => unit(b, pos)?,
+                    _ => return None,
+                });
             }
             other if other < 0x80 => s.push(other as char),
             other => {
@@ -83,4 +81,25 @@ pub(super) fn skip_ws(b: &[u8], pos: &mut usize) {
     while *pos < b.len() && b[*pos].is_ascii_whitespace() {
         *pos += 1;
     }
+}
+
+/// Four hex digits at `pos`, advancing past them.
+fn hex4(b: &[u8], pos: &mut usize) -> Option<u32> {
+    let digits = b.get(*pos..*pos + 4)?;
+    *pos += 4;
+    digits.iter().try_fold(0, |n, &d| Some(n * 16 + char::from(d).to_digit(16)?))
+}
+
+/// The character a `\u` escape names, its digits at `pos`. A high surrogate
+/// joins the low one escaped right after it; one left alone is U+FFFD.
+fn unit(b: &[u8], pos: &mut usize) -> Option<char> {
+    let n = hex4(b, pos)?;
+    if (0xD800..0xDC00).contains(&n) && b.get(*pos..*pos + 2) == Some(b"\\u") {
+        let mut at = *pos + 2;
+        if let Some(lo @ 0xDC00..=0xDFFF) = hex4(b, &mut at) {
+            *pos = at;
+            return char::from_u32(0x10000 + ((n - 0xD800) << 10) + (lo - 0xDC00));
+        }
+    }
+    Some(char::from_u32(n).unwrap_or('\u{fffd}'))
 }
