@@ -54,20 +54,20 @@ func stayHook() {
 }
 
 // run runs the tests of p in its unpacked directory under root, with the
-// output of the tests in root/go-std.out, and answers the verdict and
-// what the record says of it.
-func run(p *pkg, root string) (bool, string) {
+// output of the tests in root/go-std.out, and answers the verdict, what
+// the record says of it and, for a failure, the tails of the failed.
+func run(p *pkg, root string) (bool, string, string) {
 	work := filepath.Join(root, "go-std")
 	if err := unpack(p.Path, work); err != nil {
-		return false, "the package directory was not written: " + err.Error()
+		return false, "the package directory was not written: " + err.Error(), ""
 	}
 	if err := os.Chdir(filepath.Join(work, filepath.FromSlash(p.Path))); err != nil {
-		return false, err.Error()
+		return false, err.Error(), ""
 	}
 	outName := filepath.Join(root, "go-std.out")
 	out, err := os.Create(outName)
 	if err != nil {
-		return false, "the test output file was not written: " + err.Error()
+		return false, "the test output file was not written: " + err.Error(), ""
 	}
 	keepOut, keepErr := os.Stdout, os.Stderr
 	os.Stdout, os.Stderr = out, out
@@ -76,12 +76,12 @@ func run(p *pkg, root string) (bool, string) {
 	out.Close()
 	t, err := readOutput(outName)
 	if err != nil {
-		return false, "the test output was not read back: " + err.Error()
+		return false, "the test output was not read back: " + err.Error(), ""
 	}
 	if code == 0 {
-		return true, fmt.Sprintf("%d passed, %d skipped", t.pass, t.skip)
+		return true, fmt.Sprintf("%d passed, %d skipped", t.pass, t.skip), ""
 	}
-	return false, fmt.Sprintf("exit %d, %d passed, %d skipped, failed:%s", code, t.pass, t.skip, t.failedNames())
+	return false, fmt.Sprintf("exit %d, %d passed, %d skipped, failed:%s", code, t.pass, t.skip, t.failedNames()), t.failedOutput()
 }
 
 // runM is what the main of go test does for p, in a goroutine of its own

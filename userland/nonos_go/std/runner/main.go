@@ -96,13 +96,16 @@ func runAll() int {
 		}
 		record("RUN %d %s", i, p.Path)
 		pl.mark(i, 'r')
-		ok, why := run(p, root)
+		ok, why, tails := run(p, root)
 		if ok {
 			pl.counts[cPass]++
 			record("PASS %s (%s)", p.Path, why)
 		} else {
 			pl.counts[cFail]++
 			record("FAIL %s (%s)", p.Path, why)
+			if tails != "" {
+				record("%s", tails)
+			}
 		}
 	}
 	pl.mark(len(packages), 'd')

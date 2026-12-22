@@ -20,7 +20,9 @@
 # left out, run on the build machine through a first run, a run already
 # done, a resume after a package that ended the process, a batch that
 # stops, a start past the end, a bad argument and a start by a test;
-# and the generator held to its tests (gen/gen_test.go).
+# the generator held to its tests (gen/gen_test.go); and the tail of
+# a failed test the runner prints, held to runner/output_test.go, run
+# alone as the runner builds only inside the overlay.
 #   check.sh NONOS_GO_OUT WORK
 set -euo pipefail
 
@@ -28,6 +30,12 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 go_out="$1"
 work="$(mkdir -p "$2" && cd "$2" && pwd)"
 (cd "$HERE/gen" && GOOS= GOARCH= GOFLAGS= "$go_out/go/bin/go" test -count=1 .)
+tail_dir="$work/output-test"
+rm -rf "$tail_dir"
+mkdir -p "$tail_dir"
+cp "$HERE/runner/output.go" "$HERE/runner/output_test.go" "$tail_dir"
+printf 'module gostdoutput\n\ngo 1.24\n' > "$tail_dir/go.mod"
+(cd "$tail_dir" && GOOS= GOARCH= GOFLAGS= "$go_out/go/bin/go" test -count=1 .)
 printf 'a/net needs the network\nb/spawn starts a process\n' > "$work/skips"
 GO_STD_PACKAGES="container/list container/ring unicode/utf16" GO_STD_SKIPS_FILE="$work/skips" \
 	bash "$HERE/build.sh" "$go_out" "$work/build" 1 linux > /dev/null
