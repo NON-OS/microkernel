@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Renames over files and directories, and modification times.
+//! Renames over files and directories, and the times of a file.
 
-/// The rules of rename(2) through std::fs::rename, and the modified time the store
-/// stamps. A temporary renamed over a file replaces it in one step, which is
-/// how cargo, rustc and git write a file atomically.
+/// The rules of rename(2) through std::fs::rename, and the times the store
+/// stamps: modified moved by a write, created kept from the first one. A
+/// temporary renamed over a file replaces it in one step, which is how cargo,
+/// rustc and git write a file atomically.
 pub(super) fn rename_and_mtime() -> Result<String, String> {
     use std::io::ErrorKind::{
-        DirectoryNotEmpty, InvalidInput, IsADirectory, NotADirectory, NotFound, Unsupported,
+        DirectoryNotEmpty, InvalidInput, IsADirectory, NotADirectory, NotFound,
     };
     use std::time::{Duration, SystemTime};
     let root = "/tmp/spawn_proof/ren";
@@ -75,12 +76,15 @@ pub(super) fn rename_and_mtime() -> Result<String, String> {
     if second <= first {
         return Err(format!("a write did not move modified: {first:?} then {second:?}"));
     }
-    if meta.accessed().map_err(|e| e.kind()) != Err(Unsupported)
-        || meta.created().map_err(|e| e.kind()) != Err(Unsupported)
-    {
-        return Err("accessed or created answered without a store time behind it".into());
+    let born = meta.created().map_err(|e| format!("created: {e:?}"))?;
+    meta.accessed().map_err(|e| format!("accessed: {e:?}"))?;
+    let later = std::fs::metadata(at("x"))
+        .and_then(|m| m.created())
+        .map_err(|e| format!("created again: {e:?}"))?;
+    if born > first || later != born {
+        return Err(format!("created {born:?} then {later:?}, with modified {first:?}"));
     }
     std::fs::remove_dir_all(root).map_err(|e| format!("cleanup: {e:?}"))?;
     let step = second.duration_since(first).unwrap_or_default();
-    Ok(format!("a temporary replaced its file; a tree moved; six refusals as rename(2) gives them; modified near now and moved {}ms by a write", step.as_millis()))
+    Ok(format!("a temporary replaced its file; a tree moved; six refusals as rename(2) gives them; modified near now and moved {}ms by a write; created kept", step.as_millis()))
 }
