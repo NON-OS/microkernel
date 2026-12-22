@@ -23,8 +23,9 @@ mod format_labels;
 mod format_mem;
 mod format_sys;
 mod manifest;
-mod security;
+pub mod security;
 mod state;
 mod ui;
 
 pub use app::ProcessManager;
+pub use state::Row;

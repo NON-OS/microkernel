@@ -16,7 +16,7 @@
 
 mod monitor;
 mod posture;
-pub(super) mod sensitive;
+pub mod sensitive;
 mod types;
 mod watchlist;
 
