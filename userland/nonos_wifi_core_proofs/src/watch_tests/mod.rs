@@ -26,6 +26,7 @@ mod frames;
 mod hostile_tests;
 mod igtk_tests;
 mod leave_tests;
+mod mgmt_drop_tests;
 mod protected_tests;
 mod query;
 mod sim;

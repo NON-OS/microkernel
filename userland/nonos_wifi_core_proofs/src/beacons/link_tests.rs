@@ -61,3 +61,15 @@ fn beacons_that_fail_are_counted_and_keep_nothing() {
     assert!(sent(&st, 0x48).is_empty(), "and the bare beacons never made it look");
     assert!(beacons_refused(&mut st) >= 50, "each one counted");
 }
+
+#[test]
+fn an_unverified_beacon_on_a_bigtk_link_is_not_the_ap_heard() {
+    use nonos_wifi_core::station::{Tick, QUIET_MS};
+    let (mut s, _) = super::sim::joined_bp();
+    s.tick(0);
+    for t in (100..QUIET_MS).step_by(100) {
+        s.receive_mgmt(&super::sim::bare(), false);
+        assert_eq!(s.tick(t), Tick::Quiet);
+    }
+    assert!(matches!(s.tick(QUIET_MS), Tick::Send(_)), "a bare beacon kept the link");
+}
