@@ -30,6 +30,7 @@ use super::super::dir_job::DirWork;
 use super::super::guard::Guard;
 use super::super::onion::OnionJob;
 use super::bootstrap::Bootstrap;
+use super::next::NextConsensus;
 use crate::onion::cache::DescCache;
 use crate::onion::client_auth::ClientKey;
 
@@ -121,16 +122,4 @@ pub struct Manager {
     /// Whole joins in a row that drew no path, which set how long the next
     /// fetch waits (no_path_rule.rs).
     pub no_path: u32,
-}
-
-/// What a refreshed consensus brings beyond its relays.
-#[derive(Clone)]
-pub struct NextConsensus {
-    pub valid_after: u64,
-    pub fresh_until: u64,
-    pub valid_until: u64,
-    pub weights: Weights,
-    pub signatures: u8,
-    pub srv_current: Option<[u8; 32]>,
-    pub srv_previous: Option<[u8; 32]>,
 }

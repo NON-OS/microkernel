@@ -19,6 +19,8 @@
 mod bootstrap;
 mod manager;
 mod new;
+mod next;
 
 pub use bootstrap::Bootstrap;
-pub use manager::{Manager, NextConsensus};
+pub use manager::Manager;
+pub use next::NextConsensus;
