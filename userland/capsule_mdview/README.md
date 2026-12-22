@@ -82,7 +82,7 @@ holds no Network or Debug bit.
 ## Not done yet
 
 - The path is the constant `PATH` in `src/mdview/load.rs`; no other file can be opened.
-- `mk/40-run.mk` does not pack `mdview` into the store image, and no launch path for it was found
+- `mk/40-boot-disk.mk` does not pack `mdview` into the store image, and no launch path for it was found
   outside this directory and the signed artifacts under `nonos-data/trust/capsules/`.
 - Emphasis, strong text and links come out as plain body text, and images, tables and block
   quotes have no style of their own.

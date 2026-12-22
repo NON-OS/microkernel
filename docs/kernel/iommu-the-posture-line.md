@@ -77,7 +77,7 @@ interrupt ([`src/arch/x86_64/iommu/amd_vi/intr/table.rs:43-59`](../../src/arch/x
 The build has a boot with an emulated Intel IOMMU.
 `nonos-mk-run-iommu-serial-log` builds the desktop image and runs QEMU under
 TCG, without hardware acceleration, so it is slow; it writes the serial log to
-`QEMU_IOMMU_SERIAL_LOG`, the path it prints ([`mk/40-run.mk:604-616`](../../mk/40-run.mk#L604-L616 "QEMU_IOMMU_SERIAL_LOG")):
+`QEMU_IOMMU_SERIAL_LOG`, the path it prints ([`mk/40-boot-verify.mk:157-169`](../../mk/40-boot-verify.mk#L157-L169 "QEMU_IOMMU_SERIAL_LOG")):
 
 ```
 make nonos-mk-run-iommu-serial-log

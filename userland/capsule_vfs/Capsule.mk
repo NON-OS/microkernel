@@ -36,7 +36,7 @@ CAPSULE_DEV_OPTIONAL_CAPS := 0x1000000000000
 # through its command-line vfs_CARGO_FEATURES=seed-audio-store.
 
 # vfs no longer embeds any signed artifact: packages are read from the block
-# device at seed time, and mk/40-run.mk keys the packer on $(std-proof_ARTIFACTS)
+# device at seed time, and mk/40-boot-disk.mk keys the packer on $(std-proof_ARTIFACTS)
 # so freshness is enforced there instead. The std_proof entries that used to live
 # here are gone with the include_bytes! they existed for; the std_proof trailer
 # in particular formed the root -> vfs -> trailer -> root cycle that make was

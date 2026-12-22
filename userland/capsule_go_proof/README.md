@@ -20,7 +20,7 @@ net.sockets and net.dns, and a child process started with `os/exec`.
   `service:4554:go_proof.1`, `reply:4555:endpoint.go_proof.1.reply`.
 - Development only (`CAPSULE_DEV_ONLY`). The `nonos-capsule-go-proof`
   feature spawns it at boot; it also reaches a running development system
-  through the store disk (`mk/40-run.mk`), where the `os/exec` check finds
+  through the store disk (`mk/40-boot-disk.mk`), where the `os/exec` check finds
   its own binary.
 - The network checks talk to `host_echo.py`, run on the host beside a QEMU
   boot with user-mode networking (TCP 4590 echo, UDP 4591 echo, TCP 4592

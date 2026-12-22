@@ -10,7 +10,7 @@ is shipped only through the store and never embedded in the kernel image.
 A `no_std` application on `nonos_app_skeleton` (`src/main.rs` calls `nonos_app_skeleton::run`).
 The skeleton finds the compositor, wm, input_router and toolkit services, then waits on the service
 inbox until `desktop_shell` sends a focus control frame (`userland/app_skeleton/src/runner/idle.rs`)
-before it builds the app and opens the window. `mk/40-run.mk` packs the ELF, certificate, manifest
+before it builds the app and opens the window. `mk/40-boot-disk.mk` packs the ELF, certificate, manifest
 and trailer into the QEMU block store under `/capsules/gui_demo.*` as one of the demo capsules the
 desktop offers from the store.
 
@@ -45,7 +45,7 @@ material.
 
 - `make nonos-mk-gui_demo` builds the ELF; `make nonos-mk-gui_demo-sign` produces the certificate,
   manifest and trailer.
-- The store image that carries it is `$(QEMU_BLK_STORE_STAMP)` in `mk/40-run.mk`, a prerequisite
+- The store image that carries it is `$(QEMU_BLK_STORE_STAMP)` in `mk/40-boot-disk.mk`, a prerequisite
   of `nonos-mk-run-from-config`.
 
 No proof crate or host test covers this capsule.

@@ -65,7 +65,7 @@ No proof crate or host test covers this capsule.
 ## Not done yet
 
 - The payload is the constant `PAYLOAD` in `src/qrgen/code.rs`; there is no way to enter text.
-- The `Cargo.toml` header says it ships through the on-disk package store, but `mk/40-run.mk` does
+- The `Cargo.toml` header says it ships through the on-disk package store, but `mk/40-boot-disk.mk` does
   not pack `qrgen` into the store image, and no launch path for it was found outside this directory
   and the signed artifacts under `nonos-data/trust/capsules/`.
 

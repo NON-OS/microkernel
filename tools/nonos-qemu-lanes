@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""What a set of device lanes asks of QEMU, for make (mk/40-run.mk): the
+"""What a set of device lanes asks of QEMU, for make (mk/40-boot-disk.mk): the
 lanes are tools/nonos_qemu/lanes.py's, so `make QEMU_LANES=...` and
 `nix run .#qemu -- --lane ...` boot the same machine.
 

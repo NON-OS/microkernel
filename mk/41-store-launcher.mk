@@ -15,7 +15,7 @@ NONOS_STORE_SPAWN_PROOF_ENTRIES := \
 		--entry /capsules/spawn_proof.manifest.bin=$(spawn-proof_MANIFEST) \
 		--entry /capsules/spawn_proof.zk_trailer.bin=$(spawn-proof_ATTESTATION)
 
-# The QEMU disk and the stick (mk/40-run.mk) carry them with either suite,
+# The QEMU disk and the stick (mk/40-boot-disk.mk) carry them with either suite,
 # NONOS_STD_TESTS=1 or NONOS_WASM_SPEC=1, and are then built after them.
 NONOS_STORE_LAUNCHER_ON := $(strip $(NONOS_STD_TESTS)$(NONOS_WASM_SPEC))
 NONOS_STORE_ENTRIES += $(if $(NONOS_STORE_LAUNCHER_ON),$(NONOS_STORE_SPAWN_PROOF_ENTRIES))

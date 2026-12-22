@@ -27,7 +27,7 @@ for e in json.load(open("tools/nix/capsules.json")):
     os.chmod(dest, 0o755)
     # What the flake lays beside a program (the library tree of CPython and
     # its pip.conf) goes beside it here too: the store rule packs those
-    # files from target/upstream-<tool>/ (mk/40-run.mk).
+    # files from target/upstream-<tool>/ (mk/40-boot-disk.mk).
     tool = os.path.dirname(os.path.dirname(dest))
     for name in sorted(os.listdir(os.path.join(bins, e["slug"]))):
         src = os.path.join(bins, e["slug"], name)

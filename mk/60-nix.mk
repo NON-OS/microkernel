@@ -1,7 +1,7 @@
 # The seam between the capsule declarations and the flake.
 #
 # Every capsule is declared once, in its userland/*/Capsule.mk, and the
-# the package store of the image once, in mk/40-run.mk and Userland.mk. The flake
+# the package store of the image once, in mk/40-boot-disk.mk and Userland.mk. The flake
 # (flake.nix, tools/nix/) builds the capsules and tools/nonos-seal signs and
 # packs them; both read these declarations through the two JSON files below,
 # which these targets print. tools/nix/capsules.json and tools/nix/store.json

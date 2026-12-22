@@ -13,7 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = {"BIN": "sp.elf", "CERT": "sp.cert", "MANIFEST": "sp.manifest", "ATTESTATION": "sp.trailer"}
-# What mk/40-run.mk has set by the time the fragment is read, and the two
+# What mk/40-boot-disk.mk has set by the time the fragment is read, and the two
 # disk rules, each printing what it waits for and what it would pack.
 BEFORE = "".join(f"{name} = {value}\n" for name, value in [
     ("QEMU_BLK_STORE_STAMP", "disk.stamp"), ("NONOS_STORE_ENTRIES", "--entry /a=a"),

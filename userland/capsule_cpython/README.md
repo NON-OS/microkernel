@@ -23,7 +23,7 @@ the same as libc-test, which runs on the same C library:
   `multiprocessing` with spawn, pip building a pure-Python sdist, and the tests of the suite that start
   a child interpreter. An sdist with C extensions still does not build: the compilers are tools a script
   may not start. Only a development seal offers it and only a development kernel grants it
-  ([`dev_tools.rs:113`](../../src/userspace/tool_capsules/dev_tools.rs#L113 "tool.cpython")); there a
+  ([`src/userspace/tool_capsules/dev_tools.rs:115`](../../src/userspace/tool_capsules/dev_tools.rs#L115 "tool.cpython")); there a
   script can start any program that has a signed manifest or a trailer of this machine, with no more
   than the capabilities of cpython. A release image grants none, so there those calls fail with EPERM.
 
@@ -33,7 +33,7 @@ Endpoints: service `service:5212:tool.cpython`, reply `reply:5213:endpoint.tool.
 
 The prefix of the interpreter is `/usr`. The image store carries `/usr/lib/python314.zip`, the standard
 library, and the three files getpath looks for under `/usr/lib/python3.14`: `os.py`,
-`lib-dynload/README` and `build-details.json` (`mk/40-run.mk`). The test-suite zip and
+`lib-dynload/README` and `build-details.json` (`mk/40-boot-disk.mk`). The test-suite zip and
 `nonos_regrtest.py` are not in the image.
 
 ## The test suite against Linux
@@ -61,7 +61,7 @@ of all the boots, joined in order, are the NONOS log the comparison reads.
 
 Built here from the pinned sources, the interpreter stripped: the nine
 files a release image carries, the interpreter and the eight under `/usr`
-that `mk/40-run.mk` lists, with no link, the longest path
+that `mk/40-boot-disk.mk` lists, with no link, the longest path
 `/usr/lib/python3.14/nopkg/pip/__main__.py`. The pip wheel rides the
 packages drive and is not counted.
 

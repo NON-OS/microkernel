@@ -67,7 +67,7 @@ the renderer the window draws through.
 ## Not enrolled yet
 
 `mk/20-build.mk` includes `Capsule.mk`, which marks the City a development
-capsule, but `mk/40-run.mk` packs no store entry for it and no release takes
+capsule, but `mk/40-boot-disk.mk` packs no store entry for it and no release takes
 it. Enrolling a capsule takes four things:
 - a publisher key pair, with the seed in `.keys/` and the public half in
   `nonos-data/trust/keys/`;

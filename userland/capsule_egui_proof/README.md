@@ -87,7 +87,7 @@ opens no connection.
 | Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:754`](../../mk/20-build.mk#L754 "capsule_egui_proof") |
 | Build target | `make nonos-mk-egui_proof`; `-sign` for certificate, manifest and trailer | [`nonos-mk/capsule.mk:254`](../../nonos-mk/capsule.mk#L254 "nonos-mk-$(1)"), [`nonos-mk/capsule.mk:363`](../../nonos-mk/capsule.mk#L363 "nonos-mk-$(1)-sign") |
 | Release profile | `opt-level = "z"`, LTO, one codegen unit, abort on panic, stripped | [`userland/capsule_egui_proof/Cargo.toml:18-23`](Cargo.toml#L18-L23 "profile.release") |
-| Store | `/capsules/egui_proof.*` in the demo group `NONOS_STORE_DEMO_ENTRIES` | [`mk/40-run.mk:77`](../../mk/40-run.mk#L77 "NONOS_STORE_DEMO_ENTRIES"), [`mk/40-run.mk:90-93`](../../mk/40-run.mk#L90-L93 "egui_proof") |
+| Store | `/capsules/egui_proof.*` in the demo group `NONOS_STORE_DEMO_ENTRIES` | [`mk/40-boot-disk.mk:77`](../../mk/40-boot-disk.mk#L77 "NONOS_STORE_DEMO_ENTRIES"), [`mk/40-boot-disk.mk:90-93`](../../mk/40-boot-disk.mk#L90-L93 "egui_proof") |
 | Nix store list | the same path in the `demo` group | [`tools/nix/store.json:52`](../../tools/nix/store.json#L52 "egui_proof") |
 
 `Capsule.mk` sets no `CAPSULE_FEATURE` and no `CAPSULE_KERNEL_MIRROR`, so no kernel feature

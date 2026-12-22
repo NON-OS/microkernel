@@ -11,7 +11,7 @@ testing on a real machine sit beside it, one per driver (procedure-*.md).
 - **hw**: a hardware report from a real machine shows it. One exists: the Gemini Lake
   laptop of 6 October 2026, image commit not recorded (docs/hardware/MATRIX.md).
 - **booted**: a QEMU boot in the tree reaches it. No QEMU target in the tree
-  asserts a device marker today: mk/40-run.mk calls tests/boot/*.sh, which
+  asserts a device marker today: mk/40-boot-tests.mk calls tests/boot/*.sh, which
   is absent, and tools/nonos_qemu/lane_*.py add devices and check nothing.
   So "booted" below means "runs in the default QEMU machine", never more.
 - **host**: a proofs crate runs the shipping driver source against a model.
