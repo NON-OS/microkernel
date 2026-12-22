@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The manifest's payload check: the measured image hash against the one
+//! the manifest signs.
+
 use super::super::error::ManifestVerifyError;
 use super::super::schema::CapsuleManifest;
 

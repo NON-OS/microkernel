@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The spawn gate's attestation check: verify a capsule's trailer over its
+//! measured image, vendor root first, then the enrolled developer roots.
+
 use super::error::AttestError;
 use super::image::MeasuredImage;
 use super::proved::Proved;

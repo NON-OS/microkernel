@@ -73,7 +73,7 @@ A v5 trailer is 266 bytes: the magic, a depth byte of 8, eight 32-byte siblings 
 
 | Item | Where | What it does |
 |---|---|---|
-| `verify_measured` / `answer_digest` | [`src/security/capsule_attest/verify.rs:39`](../../src/security/capsule_attest/verify.rs#L39 "verify_measured") / [`:54`](../../src/security/capsule_attest/verify.rs#L54 "answer_digest") | The admission gate over a measured image, returning the measurement and the authority; `answer_digest` answers for a bare digest and returns neither. |
+| `verify_measured` / `answer_digest` | [`src/security/capsule_attest/verify.rs:42`](../../src/security/capsule_attest/verify.rs#L42 "verify_measured") / [`src/security/capsule_attest/verify.rs:57`](../../src/security/capsule_attest/verify.rs#L57 "answer_digest") | The admission gate over a measured image, returning the measurement and the authority; `answer_digest` answers for a bare digest and returns neither. |
 | `measure` | [`src/security/capsule_attest/image/measured.rs:72`](../../src/security/capsule_attest/image/measured.rs#L72 "measure") | `blake3::hash(elf)`, fed a serve unit at a time so shootdowns are answered. |
 | `transact` | [`src/security/tpm/transport/dispatch.rs:38`](../../src/security/tpm/transport/dispatch.rs#L38 "transact") | One TPM command over FIFO or CRB, under one lock so two callers never share a doorbell. |
 | `ak_sign` | [`src/security/tpm/enroll/ak_calls.rs:40`](../../src/security/tpm/enroll/ak_calls.rs#L40 "ak_sign") | Sign with the attestation key. |
