@@ -10,20 +10,21 @@ use super::throttle::{
 };
 
 const DIGEST: [u8; 32] = [7; 32];
+const PID: u32 = 11;
 
 /// The kernel ask and redeem (console.rs) over the pure parts, with the
 /// clock in the hand of the caller.
 fn ask(c: &mut Consent, t: &mut Throttle, now: u64, code: u32) -> Result<(), Refused> {
     t.admit(now)?;
-    c.arm(DIGEST, code);
+    c.arm(DIGEST, code, PID);
     Ok(())
 }
 
 fn redeem(c: &mut Consent, t: &mut Throttle, now: u64, answer: u32) -> bool {
-    if !c.is_open() {
+    if !c.is_open_for(PID) {
         return false;
     }
-    let ok = c.redeem(DIGEST, answer);
+    let ok = c.redeem(DIGEST, answer, PID);
     if ok {
         t.approved();
     } else {
@@ -99,7 +100,7 @@ fn a_person_who_approves_every_ask_is_never_stopped() {
         let code = i % 1_000_000;
         ask(&mut c, &mut t, u64::from(i), code).unwrap();
         assert!(redeem(&mut c, &mut t, u64::from(i), code));
-        assert!(c.take(DIGEST));
+        assert!(c.take(DIGEST, PID));
     }
 }
 

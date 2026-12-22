@@ -19,8 +19,10 @@
 //! machine (security::send_consent). The ask arms a code the kernel shows
 //! only on the console; the redeem is one try at it for that digest. The
 //! approval it makes is taken by the send path, not by the caller:
-//! `MkSendConsentTake(digest_ptr)`, from the capsule that carries the bytes
-//! off the machine, once, for the digest it computed of them. Ask and
+//! `MkSendConsentTake(digest_ptr, sender)`, from the capsule that carries the
+//! bytes off the machine, once, for the digest it computed of them and the
+//! pid that handed them to it. The approval is the asking process's: a
+//! redeem by another is refused, and so is a take for another sender. Ask and
 //! redeem need AttestRead, as the quote of the receipt; take needs Network, as
 //! only a capsule that can send has a use for it. ERRNO_INVAL for a null digest,
 //! ERRNO_FAULT for one the caller cannot be read from, ERRNO_AGAIN when the
@@ -41,9 +43,14 @@ fn digest(ptr: u64) -> Result<Digest, i64> {
     Ok(d)
 }
 
+/// The process asking or redeeming; 0, which no process is, for none.
+fn caller() -> u32 {
+    crate::process::current_pid().unwrap_or(0)
+}
+
 pub fn sys_send_consent_ask(digest_ptr: u64) -> i64 {
     match digest(digest_ptr) {
-        Ok(d) => match ask(d) {
+        Ok(d) => match ask(d, caller()) {
             Ok(()) => 0,
             Err(AskRefused::NoEntropy) => ERRNO_AGAIN,
             Err(AskRefused::Wait) => ERRNO_BUSY,
@@ -58,15 +65,19 @@ pub fn sys_send_consent_redeem(digest_ptr: u64, code: u64) -> i64 {
         return ERRNO_INVAL;
     };
     match digest(digest_ptr) {
-        Ok(d) if redeem(d, answer) => 0,
+        Ok(d) if redeem(d, answer, caller()) => 0,
         Ok(_) => ERRNO_PERM,
         Err(e) => e,
     }
 }
 
-pub fn sys_send_consent_take(digest_ptr: u64) -> i64 {
+pub fn sys_send_consent_take(digest_ptr: u64, sender: u64) -> i64 {
+    let Ok(sender) = u32::try_from(sender) else {
+        return ERRNO_INVAL;
+    };
     match digest(digest_ptr) {
-        Ok(d) if take(d) => 0,
+        Ok(_) if sender == 0 => ERRNO_PERM,
+        Ok(d) if take(d, sender) => 0,
         Ok(_) => ERRNO_PERM,
         Err(e) => e,
     }
