@@ -73,6 +73,10 @@ into the RIRB with the address of the codec as a controller does.
 - the interrupt plan, failure reasons and refused request headers
   (`irq_plan_tests`, `reason_tests`, `request_refusal_tests`).
 
+The output planning is also fuzzed over any codec description:
+[`fuzz/`](fuzz/README.md) holds the `codec_plan` target, run nightly from
+`fuzz/targets.json`.
+
 ## What it does not prove
 
 Timing, and the loops that wait on IPC for ever (`server/runner/run.rs`,

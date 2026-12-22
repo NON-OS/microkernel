@@ -357,6 +357,10 @@
       "target": "rtl8821ce_rx"
     },
     {
+      "crate": "userland/hda_proofs",
+      "target": "codec_plan"
+    },
+    {
       "crate": "userland/rtl8852_proofs",
       "target": "rx_frame"
     },
