@@ -17,7 +17,7 @@
 //! Keeping bonds: one per identity, renewed in place, at most fifteen.
 
 use crate::book_tests::book;
-use crate::fixture::public;
+use crate::fixture::{public, with_irk};
 use nonos_bt_bond::{BondError, BondRecord, Book, MAX_BONDS};
 use nonos_bt_wire::addr::{AddrType, BdAddr};
 
@@ -48,4 +48,15 @@ fn the_book_holds_fifteen_valid_bonds_and_still_renews_one() {
         b.find(AddrType::Public, &BdAddr([3, 0, 0, 0, 0, 0])).unwrap().ltk[..8],
         *b"replaced"
     );
+}
+
+#[test]
+fn a_public_and_a_static_identity_with_the_same_octets_are_two_bonds() {
+    let octets = with_irk().identity;
+    let mut b = Book::default();
+    b.insert(BondRecord { identity: octets, ..public() }).unwrap();
+    b.insert(with_irk()).unwrap();
+    assert_eq!(b.bonds().len(), 2, "the static bond did not replace the public one");
+    assert!(b.remove(1, &octets));
+    assert_eq!(b.bonds().iter().map(|r| r.identity_type).collect::<Vec<_>>(), [0]);
 }

@@ -4,7 +4,7 @@ Host tests for `nonos_bt_bond`. The crate depends on `nonos_bt_bond`,
 `nonos_bt_smp` and `nonos_bt_wire` by path and calls their public API.
 Everything in `src/` is `#[cfg(test)]`.
 
-36 tests:
+37 tests:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -13,7 +13,7 @@ Everything in `src/` is `#[cfg(test)]`.
 | `pairing_tests.rs` | 3 | the distributed identity kept; without one, a public or static address is the identity; a private address with no identity refused |
 | `local_tests.rs` | 2 | this host IRK round-trips in 17 octets; a zero key, a wrong length and a wrong version refused |
 | `book_tests.rs` | 2 | identities found by type and address, the same octets under the other type not; a private address found by the IRK that resolves it, a stranger and a non-resolvable one not |
-| `book_limit_tests.rs` | 2 | a new bond replaces the old one for its identity, and is removed; fifteen bonds held, a sixteenth refused, one renewed while full |
+| `book_limit_tests.rs` | 3 | a new bond replaces the old one for its identity, and is removed; a public and a static identity of the same octets kept and removed apart; fifteen bonds held, a sixteenth refused, one renewed while full |
 | `memory_keys_tests.rs` | 1 | sixteen records by kind, a seventeenth refused, ids distinct and never zero, a deleted id not found |
 | `store_tests.rs` | 4 | bonds read back by a restarted capsule; a renewed bond kept once, a forgotten one gone; an unreadable record counted and left; a keyring that cannot list is an error |
 | `store_open_tests.rs` | 1 | sixteen bonds in the keyring: fifteen in the book, one counted, all still kept |
