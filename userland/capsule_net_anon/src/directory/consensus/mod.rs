@@ -16,6 +16,7 @@
 
 //! Reading the microdescriptor flavour consensus.
 
+mod admission;
 mod build;
 mod document;
 mod entry;
@@ -28,7 +29,8 @@ mod signature;
 pub mod span;
 mod weights;
 
-pub use document::{admit, is_stale, Admission, Consensus, Speakable, MIN_METHOD};
+pub use admission::{admit, Admission, Speakable, MIN_METHOD};
+pub use document::{is_stale, Consensus};
 pub use entry::Entry;
 pub use pem::object_after;
 pub use scan::parse;

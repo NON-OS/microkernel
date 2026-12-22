@@ -103,7 +103,7 @@ fn verified(body: &[u8], certs: &[(usize, AuthorityCert)], now: u64) -> Fetched 
      * one could otherwise switch the network off for it. Tor's own client
      * stops at that point; this one stops using the network and asks again
      * later, so an authorities' mistake that is put right is put right here.
-     * The order is admit's (directory/consensus/document.rs).
+     * The order is admit's (directory/consensus/admission.rs).
      */
     match admit(&doc, true, now) {
         Admission::Admitted => Fetched::Doc(doc),
