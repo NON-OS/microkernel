@@ -43,6 +43,10 @@ impl RateRing {
         self.len
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
     /// The i-th oldest sample; zero past the end.
     pub fn at(&self, i: usize) -> u32 {
         if i >= self.len {
@@ -62,5 +66,11 @@ impl RateRing {
         } else {
             self.at(self.len - 1)
         }
+    }
+}
+
+impl Default for RateRing {
+    fn default() -> Self {
+        Self::new()
     }
 }

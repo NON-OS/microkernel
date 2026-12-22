@@ -89,3 +89,9 @@ impl State {
         self.query.focused
     }
 }
+
+impl Default for Query {
+    fn default() -> Self {
+        Self::new()
+    }
+}

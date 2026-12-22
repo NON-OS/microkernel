@@ -68,3 +68,9 @@ impl History {
         self.per_pid.retain(|(pid, _)| live.contains(pid));
     }
 }
+
+impl Default for History {
+    fn default() -> Self {
+        Self::new()
+    }
+}
