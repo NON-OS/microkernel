@@ -45,3 +45,13 @@ fn uid_encodings() {
     assert_eq!(parse_uid(&[0x08, b'_', b'U', b'I', b'D', 0x0D, b'3', 0]), Some(3));
     assert_eq!(parse_uid(&[0x08, b'_', b'H', b'I', b'D', 0x01]), None);
 }
+
+#[test]
+fn uid_wide_encodings_and_refused_strings() {
+    let uid = |v: &[u8]| parse_uid(&[[0x08, b'_', b'U', b'I', b'D'].as_slice(), v].concat());
+    assert_eq!(uid(&[0x0B, 0x34, 0x12]), Some(0x1234), "a WordConst keeps its high byte");
+    assert_eq!(uid(&[0x0C, 0x78, 0x56, 0x34, 0x12]), Some(0x1234_5678));
+    assert_eq!(uid(b"\x0D4294967295\0"), Some(u32::MAX));
+    assert_eq!(uid(b"\x0D4294967296\0"), None, "a string past u32 is refused, not wrapped");
+    assert_eq!(uid(b"\x0D1a\0"), None, "a string with a letter is no number");
+}
