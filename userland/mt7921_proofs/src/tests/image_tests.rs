@@ -26,6 +26,9 @@ fn a_patch_out_of_shape_is_refused() {
     let mut past_end = one.clone();
     past_end[96 + 19] += 1; // the length, one byte more than the file holds
     assert!(sections(&past_end).is_none());
+    let mut empty = one.clone();
+    empty[96 + 16..96 + 20].fill(0);
+    assert!(sections(&empty).is_none(), "an empty section");
     let mut none = one.clone();
     none[47] = 0;
     assert!(sections(&none).is_none());
