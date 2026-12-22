@@ -516,6 +516,10 @@
       "target": "compositor_requests"
     },
     {
+      "crate": "userland/wm_proofs",
+      "target": "popup_place"
+    },
+    {
       "crate": "userland/image_codec_proofs",
       "target": "image_decode",
       "seed": true
