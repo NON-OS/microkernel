@@ -19,6 +19,9 @@
 use crate::autoclose::{autoclose, Auto};
 use crate::edit_tests::{doc, text};
 
+#[path = "end_edge_tests.rs"]
+mod end_edge;
+
 #[test]
 fn duplicate_line_keeps_the_column() {
     let mut s = doc("first\nsecond");
