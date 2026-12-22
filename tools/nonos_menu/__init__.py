@@ -30,6 +30,12 @@ import subprocess
 CONFIG = ".nonos-config"
 TOOL = "tools/nonos-config"
 AREAS = ("System capsules", "Drivers", "Network stack", "Applications")
+# The machine make boot starts (Makefile BOOT_HW), as tools/nonos-config takes it.
+SMPS = ("", "1", "2", "4", "8", "16", "32", "64", "128", "256")
+IOMMUS = ("off", "intel", "amd")
+GPUS = ("virtio-gpu", "gop", "bga")
+# The development IOMMU opt-ins: make dev-image alone takes them.
+DEV_OPTINS = ("unconfined-dma", "unremapped-interrupts")
 VAR = re.compile(r"^(NONOS_[A-Z_]+)\s*:?=\s*(.*)$")
 
 
@@ -37,13 +43,16 @@ class Choice:
     """What the menu edits: the catalogue by area, the slugs on, the two
     attestation switches, and the rollback index it carries unchanged."""
 
-    def __init__(self, areas, mandatory, on, attest=1, kernel_attest=1, rollback="1"):
+    def __init__(self, areas, mandatory, on, attest=1, kernel_attest=1, rollback="1",
+                 smp="", iommu="off", gpu="virtio-gpu", dev=()):
         self.areas = areas
         self.mandatory = set(mandatory)
         self.on = set(on) | self.mandatory
         self.attest = attest
         self.kernel_attest = kernel_attest
         self.rollback = rollback
+        self.smp, self.iommu, self.gpu = smp, iommu, gpu
+        self.dev = set(dev) & set(DEV_OPTINS)
 
     def toggle(self, slug):
         """Turn a slug off or on; a mandatory one stays on. Returns whether it changed."""
@@ -57,7 +66,9 @@ class Choice:
         known = {s for slugs in self.areas.values() for s, _ in slugs}
         return ["--components", ",".join(sorted(self.on & known)),
                 "--attest", str(self.attest), "--kernel-attest", str(self.kernel_attest),
-                "--rollback", str(self.rollback)]
+                "--rollback", str(self.rollback),
+                "--boot-smp", self.smp, "--boot-iommu", self.iommu, "--boot-gpu", self.gpu,
+                "--dev-optin", ",".join(o for o in DEV_OPTINS if o in self.dev)]
 
 
 def parse_list(text):
@@ -96,6 +107,11 @@ def slugs_of(features, areas):
     return {s for slugs in areas.values() for s, f in slugs if f in wanted}
 
 
+def config_path(root):
+    """The file tools/nonos-config writes: NONOS_CONFIG_FILE, or .nonos-config."""
+    return os.environ.get("NONOS_CONFIG_FILE") or os.path.join(root, CONFIG)
+
+
 def run_tool(root, *args):
     root = os.path.abspath(root)
     return subprocess.run([os.path.join(root, TOOL), *args], cwd=root, capture_output=True,
@@ -107,13 +123,16 @@ def load(root):
     areas = parse_list(run_tool(root, "--list"))
     with open(os.path.join(root, TOOL), encoding="utf-8") as f:
         must = mandatory(f.read())
-    path = os.path.join(root, CONFIG)
+    path = config_path(root)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             cfg = parse_config(f.read())
         return Choice(areas, must, cfg.get("NONOS_CUSTOM_SLUGS", "").split(),
                       int(cfg.get("NONOS_ATTEST", "1") or 1), int(cfg.get("NONOS_STARK_KERNEL_ATTEST", "1") or 1),
-                      cfg.get("NONOS_ROLLBACK_INDEX", "1") or "1")
+                      cfg.get("NONOS_ROLLBACK_INDEX", "1") or "1",
+                      cfg.get("NONOS_BOOT_SMP", ""), cfg.get("NONOS_BOOT_IOMMU", "off") or "off",
+                      cfg.get("NONOS_BOOT_GPU", "virtio-gpu") or "virtio-gpu",
+                      [f[len("nonos-dev-"):] for f in cfg.get("NONOS_DEV_FEATURES", "").split()])
     return Choice(areas, must, slugs_of(run_tool(root, "--seed", "full", "--print-features"), areas))
 
 

@@ -21,11 +21,14 @@ terminal it starts and leaves without touching .nonos-config."""
 import os
 import pty
 import select
+import subprocess
+import shutil
+import tempfile
 import sys
 import time
 import unittest
 
-from nonos_menu import Choice, load, mandatory, parse_config, parse_list, run_tool, slugs_of
+from nonos_menu import Choice, load, mandatory, parse_config, parse_list, run_tool, save, slugs_of
 from nonos_menu.__main__ import BACK, DOWN, ENTER, SPACE, Menu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -61,7 +64,8 @@ class Model(unittest.TestCase):
     def test_the_flags_carry_the_choice_and_keep_the_rollback(self):
         c = small()
         self.assertEqual(c.args(), ["--components", "nvme,vfs", "--attest", "1", "--kernel-attest", "1",
-                                    "--rollback", "7"])
+                                    "--rollback", "7", "--boot-smp", "", "--boot-iommu", "off",
+                                    "--boot-gpu", "virtio-gpu", "--dev-optin", ""])
 
     def test_config_values_and_features_are_read(self):
         cfg = parse_config("# x\nNONOS_CUSTOM_SLUGS := a b\nNONOS_ATTEST := 0\n")
@@ -101,7 +105,60 @@ class Keys(unittest.TestCase):
         self.assertEqual((picked, m.screen), (["minimal"], "main"))
 
 
+class Hardware(unittest.TestCase):
+    def test_the_machine_screen_steps_each_value_and_toggles_the_opt_ins(self):
+        m = Menu(small(), ["full"], lambda name: None)
+        m.at = [k for _, k in m.rows()].index(("hardware", None))
+        m.key(ENTER)
+        self.assertEqual(m.screen, "hardware")
+        m.key(ENTER)
+        m.key(ENTER)
+        m.key(DOWN)
+        m.key(ENTER)
+        m.key(DOWN)
+        m.key(ENTER)
+        m.key(ENTER)
+        m.key(DOWN)
+        m.key(SPACE)
+        self.assertEqual((m.c.smp, m.c.iommu, m.c.gpu, m.c.dev), ("2", "intel", "bga", {"unconfined-dma"}))
+        self.assertEqual(m.c.args()[-8:], ["--boot-smp", "2", "--boot-iommu", "intel", "--boot-gpu", "bga",
+                                           "--dev-optin", "unconfined-dma"])
+
+    def test_an_opt_in_the_menu_does_not_know_is_dropped(self):
+        self.assertEqual(Choice({}, [], [], dev=["unconfined-dma", "release"]).dev, {"unconfined-dma"})
+
+
 class Tree(unittest.TestCase):
+    def test_a_saved_choice_loads_back_the_same(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "nonos-config")
+        os.environ["NONOS_CONFIG_FILE"] = path
+        self.addCleanup(os.environ.pop, "NONOS_CONFIG_FILE")
+        c = load(ROOT)
+        c.toggle(next(s for s, _ in c.areas["Drivers"] if s not in c.mandatory))
+        c.smp, c.iommu, c.gpu, c.dev = "16", "amd", "gop", {"unremapped-interrupts"}
+        save(c, ROOT)
+        again = load(ROOT)
+        self.assertEqual((again.on, again.smp, again.iommu, again.gpu, again.dev, again.rollback),
+                         (c.on, "16", "amd", "gop", {"unremapped-interrupts"}, c.rollback))
+        with open(path) as f:
+            cfg = parse_config(f.read())
+        self.assertNotIn("nonos-dev-", cfg["NONOS_CUSTOM_FEATURES"], "the image of the file never takes them")
+        self.assertEqual(cfg["NONOS_DEV_FEATURES"], "nonos-dev-unremapped-interrupts")
+
+    def test_the_tool_refuses_a_machine_no_boot_takes_and_writes_nothing(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "nonos-config")
+        os.environ["NONOS_CONFIG_FILE"] = path
+        self.addCleanup(os.environ.pop, "NONOS_CONFIG_FILE")
+        for bad in (["--boot-smp", "257"], ["--boot-smp", "0"], ["--boot-iommu", "arm"],
+                    ["--boot-gpu", "vga"], ["--dev-optin", "release"]):
+            with self.assertRaises(subprocess.CalledProcessError, msg=bad):
+                run_tool(ROOT, "--seed", "minimal", *bad)
+            self.assertFalse(os.path.exists(path), bad)
+
     def test_the_flags_give_back_the_same_choice(self):
         c = load(ROOT)
         c.toggle(next(s for s, _ in c.areas["Applications"] if s not in c.mandatory))

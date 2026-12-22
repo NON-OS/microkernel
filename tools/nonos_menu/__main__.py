@@ -25,7 +25,7 @@ import os
 import re
 import sys
 
-from . import AREAS, TOOL, load, save, seed
+from . import AREAS, DEV_OPTINS, GPUS, IOMMUS, SMPS, TOOL, load, save, seed
 
 UP, DOWN, ENTER, BACK, SPACE = "up", "down", "enter", "back", "space"
 
@@ -58,12 +58,20 @@ class Menu:
             for a in AREAS:
                 slugs = [s for s, _ in c.areas.get(a, [])]
                 out.append((f"{a:<26} {len([s for s in slugs if s in c.on]):>3} of {len(slugs)} on", ("area", a)))
-            out += [("Start again from a seed or profile", ("seeds", None)),
+            out += [(f"The machine a boot starts     {c.smp or 'default'} CPUs, IOMMU {c.iommu}, {c.gpu}",
+                     ("hardware", None)),
+                    ("Start again from a seed or profile", ("seeds", None)),
                     (f"Capsule attestation        {'on' if c.attest else 'off'}", ("attest", None)),
                     (f"Kernel self-attestation    {'on' if c.kernel_attest else 'off'}", ("kattest", None)),
                     (f"Anti-rollback index        {c.rollback} (kept)", ("none", None)),
                     ("Save and leave", ("save", None)), ("Leave without saving", ("quit", None))]
             return out
+        if self.screen == "hardware":
+            return [(f"CPUs for a boot              {c.smp or 'default (nonos-qemu)'}", ("cycle", "smp")),
+                    (f"Emulated IOMMU               {c.iommu}", ("cycle", "iommu")),
+                    (f"Display                      {c.gpu}", ("cycle", "gpu"))] + [
+                    (f"[{'x' if o in c.dev else ' '}] dev opt-in {o:<22} make dev-image only", ("dev", o))
+                    for o in DEV_OPTINS]
         if self.screen == "area":
             return [(f"[{'*' if s in c.mandatory else 'x' if s in c.on else ' '}] {s:<22} {f}", ("slug", s))
                     for s, f in c.areas.get(self.area, [])]
@@ -72,6 +80,9 @@ class Menu:
     def title(self):
         if self.screen == "main":
             return "NONOS configuration (.nonos-config)"
+        if self.screen == "hardware":
+            return ("The machine a boot starts: Enter steps each value; the opt-ins go into "
+                    "make dev-image alone, the kernel refuses them in make image")
         if self.screen == "area":
             return f"{self.area}: space turns on and off, a all on, n all off, q back ([*] required)"
         return "Start again from: (Enter picks, q back)"
@@ -96,6 +107,15 @@ class Menu:
             what, arg = rows[self.at][1]
             if what == "area":
                 self.screen, self.area, self.at = "area", arg, 0
+            elif what == "hardware":
+                self.screen, self.at = "hardware", 0
+            elif what == "cycle":
+                values = {"smp": SMPS, "iommu": IOMMUS, "gpu": GPUS}[arg]
+                now = getattr(self.c, arg)
+                nxt = values[(values.index(now) + 1) % len(values)] if now in values else values[0]
+                setattr(self.c, arg, nxt)
+            elif what == "dev":
+                self.c.dev ^= {arg}
             elif what == "seeds":
                 self.screen, self.at = "seeds", 0
             elif what == "attest":
