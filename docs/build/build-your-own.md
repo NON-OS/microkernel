@@ -20,12 +20,19 @@ make menu
 
 The menu shows the component catalogue by area and saves your choice to `.nonos-config` ([`mk/top/config.mk:8-11`](../../mk/top/config.mk#L8-L11 "menu")). On 2026-12-22 `tools/nonos-config --list` lists 167 components: 67 system capsules, 67 drivers, 12 network capsules and 21 applications. Eight stay on whatever you choose, because a system without them has no trust root, storage or policy: `proof-io`, `ramfs`, `keyring`, `entropy`, `crypto`, `vfs`, `policy` and `attest` ([`tools/nonos-config:43-45`](../../tools/nonos-config#L43-L45 "MANDATORY_SLUGS")).
 
-| screen | what it sets |
+The screen has the sections on the left, their items in the middle and the help of the selected item on the right: what it is, the first sentence of the Role of its README, its feature, service and capability mask, what it needs and the `Capsule.mk` it comes from ([`tools/nonos_menu/view.py`](../../tools/nonos_menu/view.py)). The header shows the profile, how many capsules are on and how many changes are not saved. No image size is shown: it is known only after a build.
+
+| section | what it sets |
 |---|---|
-| an area | each capsule or driver of that area on or off; `a` turns the area on, `n` off but the required ones |
-| start again | from `full`, `minimal` or a `microkernel-*` profile of `Cargo.toml` |
-| capsule attestation, kernel self-attestation | the two switches of the image; the anti-rollback index is shown and kept, never changed here |
-| the machine a boot starts | CPUs, emulated IOMMU, display and the development opt-ins, below |
+| Profile | start again from `full`, `minimal` or a profile of `tools/nix/config.nix`, by its kernel features |
+| System capsules, Network, Applications | each capsule on or off |
+| Drivers | each driver, grouped by bus: USB hosts and devices, VirtIO, hypervisor devices, I2C and SPI, display, platform and PCI |
+| Hardware | the machine a boot starts, below |
+| Security | the development opt-ins, below; the anti-rollback index is shown and kept |
+| Proofs | capsule attestation and kernel self-attestation |
+| Build | what `make image` and `make dev-image` build and sign with; shown only |
+
+Turning an item on turns on what it needs: the capsules its Cargo feature turns on, and a host controller for a USB, I2C or SPI device when none is on, since the kernel starts no such device without one. Turning off something others need asks first ([`tools/nonos_menu/catalogue.py`](../../tools/nonos_menu/catalogue.py)). Space toggles, `/` searches every item as you type, `d` shows the changes from the saved file, `u` undoes, `S` saves, `?` lists the keys and `q` quits, asking first when changes are unsaved.
 
 On a terminal without full-screen support, or with `make menu PLAIN=1`, the same choices are asked as numbered prompts. The menu writes nothing itself: it runs `tools/nonos-config` with flags, which checks every value and writes the file ([`tools/nonos-config:214-226`](../../tools/nonos-config#L214-L226 "check_hardware")). A script can do the same without the menu:
 
