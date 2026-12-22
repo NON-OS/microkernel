@@ -96,6 +96,7 @@ syscall_numbers! {
     MkBootCensus = crate::syscall::abi::tag4(b"MCEN"),
     MkAttestPolicy = crate::syscall::abi::tag4(b"MAPY"),
     MkBootAttest = crate::syscall::abi::tag4(b"MBTA"),
+    MkBootAggregate = crate::syscall::abi::tag4(b"MBAG"),
     MkDeviceSecret = crate::syscall::abi::tag4(b"MDVS"),
     MkBootSlots = crate::syscall::abi::tag4(b"MBSL"),
     MkEnroll = crate::syscall::abi::tag4(b"MENR"),

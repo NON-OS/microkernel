@@ -89,7 +89,7 @@ It writes them as Lean data under `formal/Formal/Data`. The
 requirement of a syscall becomes a small expression over `has i`, `valid`, `launcher`,
 `not`, `and` and `or`. MkCapsuleLoad, for example, becomes
 `valid and has CoreExec and has IPC and has Memory`
-([`formal/Formal/Data/Syscalls.lean:293`](../../formal/Formal/Data/Syscalls.lean#L293 "MkCapsuleLoad")). The parser refuses any
+([`formal/Formal/Data/Syscalls.lean:294`](../../formal/Formal/Data/Syscalls.lean#L294 "MkCapsuleLoad")). The parser refuses any
 construct it does not recognise, so a new kind of check in the Rust stops the
 script and does not get silently dropped.
 
@@ -102,5 +102,5 @@ the real allowlist the kernel derives from a token, the same question on every s
 table, for both launcher answers and several hundred capability words.
 During this work a work area added two syscalls, MkSurfaceFenceRelease and
 MkSurfaceFenceWait
-([Syscalls.lean:170](../../formal/Formal/Data/Syscalls.lean#L170 "MkSurfaceFenceRelease")). Both checks failed until the tables were regenerated,
+([`formal/Formal/Data/Syscalls.lean:171`](../../formal/Formal/Data/Syscalls.lean#L171 "MkSurfaceFenceRelease")). Both checks failed until the tables were regenerated,
 which is what they are for.

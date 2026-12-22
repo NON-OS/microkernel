@@ -24,6 +24,7 @@ The hash is Poseidon over the Goldilocks field, whose modulus `2^64 - 2^32 + 1` 
 - [The trailer, the v5 trailer, the three trees and who makes them](stark-attestation-trailers.md)
 - [Who checks them, the anonymous device proof and the STARK code](stark-attestation-checks.md)
 - [What a trailer does not prove, development images, tests and the loader gate](stark-attestation-limits.md)
+- [The boot aggregate: one proof over every capsule manifest, checked before init](boot-aggregate.md)
 
 ## See also
 

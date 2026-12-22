@@ -107,6 +107,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1313162061, "MCEN", "MkBootCensus"),
   (1498431821, "MAPY", "MkAttestPolicy"),
   (1096041037, "MBTA", "MkBootAttest"),
+  (1195459149, "MBAG", "MkBootAggregate"),
   (1398162509, "MDVS", "MkDeviceSecret"),
   (1280524877, "MBSL", "MkBootSlots"),
   (1380861261, "MENR", "MkEnroll"),
@@ -347,6 +348,7 @@ def capTable : List (Nat × Req) := [
   (1313162061, (.and (.has 31) .valid)), -- MkBootCensus (mk)
   (1498431821, .valid), -- MkAttestPolicy (mk)
   (1096041037, .valid), -- MkBootAttest (mk)
+  (1195459149, .valid), -- MkBootAggregate (mk)
   (1398162509, (.and (.has 35) .valid)), -- MkDeviceSecret (mk)
   (1280524877, (.and (.has 35) .valid)), -- MkBootSlots (mk)
   (1380861261, (.or (.and (.has 35) .valid) (.and (.has 51) .valid))), -- MkEnroll (mk)
@@ -584,6 +586,7 @@ def sysMkLogTail : Nat := 1196379213 -- MLOG
 def sysMkBootCensus : Nat := 1313162061 -- MCEN
 def sysMkAttestPolicy : Nat := 1498431821 -- MAPY
 def sysMkBootAttest : Nat := 1096041037 -- MBTA
+def sysMkBootAggregate : Nat := 1195459149 -- MBAG
 def sysMkDeviceSecret : Nat := 1398162509 -- MDVS
 def sysMkBootSlots : Nat := 1280524877 -- MBSL
 def sysMkEnroll : Nat := 1380861261 -- MENR
@@ -732,8 +735,8 @@ def sysMkToolchainList : Nat := 1279480909 -- MTCL
 def sysMkToolchainRead : Nat := 1380144205 -- MTCR
 def sysMkConsentBand : Nat := 1145193293 -- MCBD
 
-/-- Syscalls in the ABI: 234; claimed by the table: 234. -/
-def abiCount : Nat := 234
-def claimedCount : Nat := 234
+/-- Syscalls in the ABI: 235; claimed by the table: 235. -/
+def abiCount : Nat := 235
+def claimedCount : Nat := 235
 
 end Formal.Data

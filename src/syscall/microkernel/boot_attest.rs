@@ -36,3 +36,18 @@ pub(super) fn sys_boot_attest(out_ptr: u64, out_len: u64) -> i64 {
     }
     RECORD_LEN as i64
 }
+
+/// `MkBootAggregate(out_ptr, out_len)`: the verdict of the boot aggregate,
+/// its proof format, conjectured bits and timings
+/// (security::boot_aggregate::record). The record's length on success.
+pub(super) fn sys_boot_aggregate(out_ptr: u64, out_len: u64) -> i64 {
+    use crate::security::boot_aggregate::record::RECORD_LEN as AGG_LEN;
+    if out_len < AGG_LEN as u64 {
+        return ERRNO_NOMEM;
+    }
+    let record = crate::security::boot_aggregate::record();
+    if crate::usercopy::write_user_bytes(out_ptr, &record).is_err() {
+        return ERRNO_FAULT;
+    }
+    AGG_LEN as i64
+}

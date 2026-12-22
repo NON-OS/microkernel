@@ -41,6 +41,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkAttestPolicy
         | SyscallNumber::MkKeeping
         | SyscallNumber::MkBootAttest
+        | SyscallNumber::MkBootAggregate
         | SyscallNumber::MkCapCheck
         | SyscallNumber::MkObjCopy
         | SyscallNumber::MkObjMint

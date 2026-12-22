@@ -87,5 +87,5 @@ detail.
 grant rule, a syscall is reached only if the table passes on the word the
 manifest declared under the image ceiling. MkAttestDoc is the one exception,
 and Lean proves it is the only one: its requirement refuses a holder of
-Network ([`src/syscall/contract/cap_table/mk.rs:68`](../../src/syscall/contract/cap_table/mk.rs#L68 "MkAttestDoc")), so a capsule whose boot profile removed Network may reach it although
+Network ([`src/syscall/contract/cap_table/mk.rs:69`](../../src/syscall/contract/cap_table/mk.rs#L69 "MkAttestDoc")), so a capsule whose boot profile removed Network may reach it although
 its declared word would not.
