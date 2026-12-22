@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A 16-byte TRB (xHCI 1.2, 4.11).
+
 #[repr(C, align(16))]
 #[derive(Clone, Copy, Debug)]
 pub struct Trb {

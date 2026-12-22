@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The cycle bit of a Link TRB.
+
 use super::state::LinkTrbBuilderState;
 impl LinkTrbBuilderState {
     pub(super) fn cycle(mut self, cycle: bool) -> Self {

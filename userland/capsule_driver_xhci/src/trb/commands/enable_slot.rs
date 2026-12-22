@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An Enable Slot command TRB.
+
 use crate::constants::TRB_TYPE_ENABLE_SLOT_CMD;
 use crate::trb::Trb;
 const SLOT_TYPE_SHIFT: u32 = 16;

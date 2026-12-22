@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Interrupt On Completion bit of a TRB set.
+
 use super::base::Trb;
 use crate::constants::TRB_IOC;
 impl Trb {

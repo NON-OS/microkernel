@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Configure Endpoint command TRB.
+
 use crate::constants::TRB_TYPE_CONFIGURE_ENDPOINT_CMD;
 use crate::trb::Trb;
 pub fn configure_endpoint_command(input_context_phys: u64, slot_id: u8, cycle: bool) -> Trb {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Toggle Cycle bit of a Link TRB.
+
 use super::state::LinkTrbBuilderState;
 use crate::constants::LINK_TC;
 impl LinkTrbBuilderState {

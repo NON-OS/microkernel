@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Data Stage TRB for an OUT transfer.
+
 use crate::constants::TRB_TYPE_DATA_STAGE;
 use crate::trb::Trb;
 pub fn data_stage_out(buffer_phys: u64, length: u16, cycle: bool) -> Trb {

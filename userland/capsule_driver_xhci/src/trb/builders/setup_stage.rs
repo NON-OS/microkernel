@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Setup Stage TRB for GET_DESCRIPTOR.
+
 use crate::constants::{TRB_IDT, TRB_TYPE_SETUP_STAGE, TRT_IN_DATA};
 use crate::trb::Trb;
 pub fn setup_stage_get_descriptor(length: u16, cycle: bool) -> Trb {

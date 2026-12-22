@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The segment a Link TRB points to.
+
 use super::state::LinkTrbBuilderState;
 impl LinkTrbBuilderState {
     pub(super) fn target(mut self, phys_addr: u64) -> Self {
