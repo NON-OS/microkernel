@@ -22,11 +22,13 @@
 
 mod fetched_tests;
 mod give_up_tests;
+mod gone_tests;
 mod immediate_tests;
 mod reset_tests;
 mod restart_tests;
 mod rewedge_tests;
 mod silent_tests;
+mod stale_tests;
 
 use crate::constants::{CORBCTL, CORBCTL_RUN, RIRBCTL, RIRBCTL_DMAEN, RIRBCTL_RINTCTL};
 use crate::controller::verb::Link;
