@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frames a pad serves again unchanged: paced down to its own report rate,
+//! and a long verbatim run dropped as a stale buffer rather than input.
+
 use crate::state::FrameRepeat;
 
 // Verbatim-repeat handling: a device generates reports at its own rate

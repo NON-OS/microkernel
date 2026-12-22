@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A diagnostic count of non-empty reports from the pad, posted before any
+//! decode, so a pad that sends nothing tells apart from reports that arrive
+//! and are dropped.
+
 use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
 // Diagnostic sentinel (kernel diag slot 6, rendered as an on-screen bar): a

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the driver holds of one SPI-HID device: its descriptor and input
+//! register, the layouts its report descriptor gave, the repeat and gesture
+//! state, and the counts the health reply reports.
+
 use super::FrameRepeat;
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
 use crate::input::TouchGesture;

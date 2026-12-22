@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HID report descriptor reader of the I2C-HID driver, compiled into
+//! this one: SPI-HID carries the same reports, so its mouse, touch and
+//! multitouch decodes are the same code.
+
 // HID over I2C's report descriptor reader, compiled here; the frame decode
 // checks the report ID itself.
 #[path = "../../capsule_driver_i2c_hid/src/hid/report_desc/mod.rs"]

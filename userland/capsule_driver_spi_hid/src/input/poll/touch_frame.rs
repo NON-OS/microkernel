@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An absolute touchpad frame through the parsed field map and the gesture
+//! engine, with the boot-mouse fallback held closed while touch frames keep
+//! coming.
+
 use super::multitouch::multitouch_frame;
 use crate::hid::decode_touch;
 use crate::input::publish_touch::publish_touch;
