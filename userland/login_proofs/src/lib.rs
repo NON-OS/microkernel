@@ -32,4 +32,6 @@ pub mod locked;
 #[cfg(test)]
 mod lock_screen_tests;
 #[cfg(test)]
+mod lock_small_tests;
+#[cfg(test)]
 mod session_tests;
