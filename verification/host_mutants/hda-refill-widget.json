@@ -1,0 +1,218 @@
+[
+ {
+  "name": "hda-widget-type-shift",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "(self.wcaps >> 20) & 0xf",
+  "new": "(self.wcaps >> 16) & 0xf",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-type-mask",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "(self.wcaps >> 20) & 0xf",
+  "new": "(self.wcaps >> 20) & 0x7",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-in-amp-never",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.wcaps & WCAP_IN_AMP != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-in-amp-is-out",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.wcaps & WCAP_IN_AMP != 0",
+  "new": "self.wcaps & WCAP_OUT_AMP != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-out-amp-never",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.wcaps & WCAP_OUT_AMP != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-power-never",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.wcaps & WCAP_POWER != 0",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-digital-flag-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "        if self.wcaps & WCAP_DIGITAL != 0 {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-digital-any-pin",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.ty() == WIDGET_TYPE_PIN && self.pin_caps",
+  "new": "self.ty() == WIDGET_TYPE_PIN || self.pin_caps",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-digital-hdmi-only",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "(PINCAP_HDMI | PINCAP_DP)",
+  "new": "PINCAP_HDMI",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-digital-dp-only",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "(PINCAP_HDMI | PINCAP_DP)",
+  "new": "PINCAP_DP",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-48k16-rate-only",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.pcm & PCM_RATE_48K != 0 && self.pcm & PCM_BITS_16 != 0",
+  "new": "self.pcm & PCM_RATE_48K != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-48k16-bits-only",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "self.pcm & PCM_RATE_48K != 0 && self.pcm & PCM_BITS_16 != 0",
+  "new": "self.pcm & PCM_BITS_16 != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-widget-connections-all",
+  "file": "userland/capsule_driver_hda/src/controller/codec/widget.rs",
+  "old": "&self.conn[..self.n_conn as usize]",
+  "new": "&self.conn[..]",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-wpos-not-reset",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        self.wpos = 0;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-periods-not-reset",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        self.periods = Periods::new();\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-minutes-not-reset",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        self.minutes = 0;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-told-not-reset",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        self.told = 0;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-position-not-reset",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        self.position = Position::new(self.buffer);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-buffer-ignored",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "        None => 0,\n    };\n",
+  "new": "        None => 0,\n    };\n    let buffer = buffer & 0;\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-first-played-unmarked",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "Period::Played if rf.periods.played == 1 => mark(REFILL_MARK),",
+  "new": "Period::Played if rf.periods.played == 0 => mark(REFILL_MARK),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-first-underrun-unmarked",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "Period::Underrun if rf.periods.underruns == 1 => mark(UNDERRUN_MARK),",
+  "new": "Period::Underrun if rf.periods.underruns == 0 => mark(UNDERRUN_MARK),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-minute-not-said",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "            rf.running();\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-minute-not-kept",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "            rf.minutes = minutes;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-wpos-unwrapped",
+  "file": "userland/capsule_driver_hda/src/server/runner/refill.rs",
+  "old": "rf.wpos = (rf.wpos + 1) % N_PERIODS;",
+  "new": "rf.wpos = (rf.wpos + 1) % (N_PERIODS * 2);",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
