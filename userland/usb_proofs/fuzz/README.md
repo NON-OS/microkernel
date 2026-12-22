@@ -2,7 +2,7 @@
 
 cargo-fuzz target for the configuration descriptor a USB device answers with, walked by the USB
 HID driver for the HID interrupt IN endpoints it binds
-([`parse.rs:33`](../../capsule_driver_usb_hid/src/descriptors/parse.rs#L33 "hid_bindings")), as
+([`parse.rs:33`](../../capsule_driver_usb_hid/src/descriptors/parse.rs#L29 "hid_bindings")), as
 [usb_proofs](../README.md) mounts it ([`Cargo.toml:31`](Cargo.toml#L31 "usb_proofs"),
 [`lib.rs:8`](../src/lib.rs#L8 "descriptors")).
 
@@ -10,7 +10,7 @@ HID driver for the HID interrupt IN endpoints it binds
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`usb_hid_config`](fuzz_targets/usb_hid_config.rs#L43 "assert") | Any bytes as a configuration descriptor: the walk never panics; a configuration it accepts names its own total length within the bytes; it binds at most [`MAX_HID_BINDINGS`](../../capsule_driver_usb_hid/src/protocol/limits.rs#L25 "MAX_HID_BINDINGS") endpoints, each an interrupt IN endpoint other than endpoint 0 with a polling interval, a packet size of at most 2047 bytes and an endpoint record of that address in the bytes. | nightly ([list](../../../fuzz/targets.json)) |
+| [`usb_hid_config`](fuzz_targets/usb_hid_config.rs#L43 "assert") | Any bytes as a configuration descriptor: the walk never panics; a configuration it accepts names its own total length within the bytes; it binds at most [`MAX_HID_BINDINGS`](../../capsule_driver_usb_hid/src/protocol/limits.rs#L23 "MAX_HID_BINDINGS") endpoints, each an interrupt IN endpoint other than endpoint 0 with a polling interval, a packet size of at most 2047 bytes and an endpoint record of that address in the bytes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

@@ -23,6 +23,7 @@ the absence of a panic.
 | `serve_wire` | What SERVE_Its capsule hands the personality (P.9, the SERVE_ONE design) |
 | `termios2_set` | Any bytes as the settings a terminal had and what a guest hands TCSETS2: refused unless 44 bytes, else the settings of the guest with only their line rates chosen (nonos_capsule_linux_proofs::linux::console::termios2_check) |
 | `tty_input_map` | Any bytes as a terminal settings and what it sends: each byte read is the one typed, mapped as c_iflag says, or none for a carriage return under IGNCR (nonos_capsule_linux_proofs::console::input_map_check) |
+| `xattr_table` | Any run of setxattr, getxattr, removexattr and listxattr on a few paths, with files forgotten and renamed between (file/xattrs/xattr_table, as it ships), checked after every step against a plain list: a name only from a namespace tmpfs keeps, XATTR_CREATE and XATTR_REPLACE answering as setxattr does, no value past 64 KiB kept, and a rename carrying the attributes of a file over those of the name it replaces; both flags at once are not held here |
 
 Every target is listed in `fuzz/targets.json` under `ci`.
 

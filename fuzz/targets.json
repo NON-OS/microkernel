@@ -733,6 +733,10 @@
       "target": "box_word"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "xattr_table"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
