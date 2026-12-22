@@ -138,6 +138,11 @@ else ifeq ($(QEMU_NET_MODE),nat)
         QEMU_NET += -object filter-dump,id=net0in,netdev=net0,queue=tx,file=$(QEMU_NET_CAPTURE:.pcap=-in.pcap)
         QEMU_NET_DESC := $(QEMU_NET_DESC) capture=$(QEMU_NET_CAPTURE)
     endif
+else ifeq ($(QEMU_NET_MODE),isolated)
+    # The nat card and DHCP with nothing past the host (restrict=on), as
+    # nonos-qemu --net isolated: for a boot judged on this machine alone.
+    QEMU_NET := -device virtio-net-pci,netdev=net0 -netdev user,id=net0,restrict=on
+    QEMU_NET_DESC := isolated virtio-net
 else ifeq ($(QEMU_NET_MODE),hostfwd)
     QEMU_NET := -device virtio-net-pci,netdev=net0 -netdev user,id=net0,hostfwd=tcp::$(QEMU_HOST_SSH_PORT)-:22,hostfwd=tcp::$(QEMU_HOST_HTTP_PORT)-:80
     QEMU_NET_DESC := hostfwd ssh=$(QEMU_HOST_SSH_PORT) http=$(QEMU_HOST_HTTP_PORT)
@@ -147,7 +152,7 @@ else ifeq ($(QEMU_NET_MODE),hostfwd)
         QEMU_NET_DESC := $(QEMU_NET_DESC) capture=$(QEMU_NET_CAPTURE)
     endif
 else
-    $(error Unsupported QEMU_NET_MODE=$(QEMU_NET_MODE). Use off, nat, or hostfwd)
+    $(error Unsupported QEMU_NET_MODE=$(QEMU_NET_MODE). Use off, nat, isolated, or hostfwd)
 endif
 
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
