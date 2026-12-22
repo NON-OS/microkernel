@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Renames: of a file, replacing a file, keeping directories, and of a subtree.
+//! Renames: of a file, of a file onto one it replaces, and of a subtree.
 
 use super::helpers::{get, put, PID};
 use crate::vfs_store::{Store, StoreError};
