@@ -1,0 +1,272 @@
+[
+ {
+  "name": "wifi-alive-heard-keeps-missed",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "        self.heard_ms = Some(now);\n        self.missed = false;\n",
+  "new": "        self.heard_ms = Some(now);\n",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-heard-keeps-probes",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "        self.missed = false;\n        self.probes = 0;\n",
+  "new": "        self.missed = false;\n",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-heard-time-kept",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "        self.heard_ms = Some(now);\n",
+  "new": "        self.heard_ms.get_or_insert(now);\n",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-missed-while-probing",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "        if self.probes == 0 {\n",
+  "new": "        if true {\n",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-missed-not-now",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "            self.next_ms = now;\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-missed-ignored",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "            self.missed = true;\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-quiet-ignores-missed",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "let quiet = self.missed || now",
+  "new": "let quiet = false || now",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-quiet-one-ms-late",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "now.saturating_sub(heard) >= QUIET_MS",
+  "new": "now.saturating_sub(heard) > QUIET_MS",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-not-quiet-probes",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "if !quiet || now < self.next_ms {",
+  "new": "if now < self.next_ms {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-probe-before-due",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "if !quiet || now < self.next_ms {",
+  "new": "if !quiet {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-probe-due-one-late",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "if !quiet || now < self.next_ms {",
+  "new": "if !quiet || now <= self.next_ms {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-lost-one-probe-early",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "if self.probes >= PROBES {",
+  "new": "if self.probes >= PROBES - 1 {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-lost-one-probe-late",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "if self.probes >= PROBES {",
+  "new": "if self.probes > PROBES {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-probes-not-counted",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "        self.probes += 1;\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-probe-no-wait",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "self.next_ms = now.saturating_add(PROBE_EVERY_MS);",
+  "new": "self.next_ms = now;",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-alive-first-tick-not-heard",
+  "file": "userland/nonos_wifi_core/src/station/alive.rs",
+  "old": "let heard = *self.heard_ms.get_or_insert(now);",
+  "new": "let heard = self.heard_ms.unwrap_or(0);",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-joins-wrap-zero",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "self.joins.checked_add(1).unwrap_or(1)",
+  "new": "self.joins.wrapping_add(1)",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-joins-stick",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "self.joins.checked_add(1).unwrap_or(1)",
+  "new": "self.joins.saturating_add(1)",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-code-kept",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        self.code = code;\n",
+  "new": "",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-join-clears-any",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        if code == 0 {\n            self.ended = Ended::No;",
+  "new": "        if true {\n            self.ended = Ended::No;",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-join-clears-none",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        if code == 0 {\n            self.ended = Ended::No;",
+  "new": "        if false {\n            self.ended = Ended::No;",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-lost-ignored",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        self.ended = Ended::Lost;\n",
+  "new": "",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-left-is-lost",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        self.ended = Ended::Left;\n",
+  "new": "        self.ended = Ended::Lost;\n",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-rejoin-after-loss-refused",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "self.ended == Ended::Left",
+  "new": "self.ended != Ended::No",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-rejoin-never-refused",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "self.ended == Ended::Left",
+  "new": "false",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-short-out-taken",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "let tail = out.get_mut(..TAIL_LEN)?;",
+  "new": "let tail = &mut out[..TAIL_LEN];",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-ended-not-written",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        tail[0] = self.ended as u8;\n",
+  "new": "",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-joins-not-written",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "        tail[1] = self.joins;\n",
+  "new": "",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-code-big-endian",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "self.code.to_le_bytes()",
+  "new": "self.code.to_be_bytes()",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-history-left-code",
+  "file": "userland/nonos_wifi_core/src/link_history.rs",
+  "old": "pub const CODE_LEFT: i32 = -13;",
+  "new": "pub const CODE_LEFT: i32 = -1;",
+  "test": "history",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
