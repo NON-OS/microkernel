@@ -71,7 +71,7 @@ page in turn, as `explore.py` found them, to the one after Password.
 
 ```sh
 python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
-  benchmarks/app-start/test_walk.py
+  benchmarks/app-start/test_walk.py benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5
