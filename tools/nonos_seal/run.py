@@ -109,15 +109,14 @@ class Step:
             with open(log, errors="replace") as f:
                 tail = f.read().splitlines()[-20:]
             sys.exit("\n".join([f"  failed (exit {proc.returncode}), log {log}:"] + tail))
-        if may_fail:
-            return True
-        return (out or "").strip() if capture else None
+        return True if may_fail else (out or "").strip() if capture else None
 
 
 def nix_build(step, attr):
     """Builds a flake output from the tree as it stands, staged changes
-    included, and returns its store path."""
-    return step.run("nix", "build", f".#{attr}", "--no-link", "--print-out-paths", capture=True)
+    included, and returns its store path, rooted in gcroots beside the logs."""
+    link = os.path.join(os.path.dirname(step.logdir), "gcroots", f"{step.count + 1:03d}-{attr}")
+    return step.run("nix", "build", f".#{attr}", "--out-link", link, "--print-out-paths", capture=True)
 
 
 def nix_json(step, attr):

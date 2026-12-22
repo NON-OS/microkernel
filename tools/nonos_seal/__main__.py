@@ -111,6 +111,9 @@ def main():
     verify.record(out, cfg, build_manifest, {"esp": esp, "usb": img, "iso": iso, "kernel": kernel_bin,
                                             "bootloader": boot_efi, "kernel.approval": approval})
     sums.write(out, img, iso)
+    # The image is written: the outputs it was made of need their roots no more.
+    import shutil
+    shutil.rmtree(os.path.join(out, "gcroots"), ignore_errors=True)
     say(f"\nsealed {cfg['name']} in {out}")
     say(f"  boot it:   make boot PROFILE={cfg['name']}   (nix run .#qemu -- --profile {cfg['name']} --tpm)")
     say("  commit:    the staged files under nonos-data/ (git status shows them)")
