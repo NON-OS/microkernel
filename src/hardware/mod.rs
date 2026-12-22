@@ -1,6 +1,10 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Hardware: the kernel side of each driver capsule (embed, spawn and
+//! client), the hardware broker and the shared block device layer.
+
 pub mod ac97_capsule;
 pub mod ahci_capsule;
 pub mod audio_capsule;
