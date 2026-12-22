@@ -78,3 +78,21 @@ fn a_still_scene_cannot_be_laid_into_an_empty_buffer() {
     let laid = Still::default().lay(&mut g, &view, &[], &mut Kept::default(), |_, _| {});
     assert!(!laid, "nothing to lay, so the frame draws the scene afresh");
 }
+
+/// One view zoomed in and out between frames, and the records' clock
+/// jumped minutes at a time, so a kept sprite is held across a change of
+/// distance and of its tower's look: every frame equal to drawing it all
+/// afresh, never a sprite drawn for another distance or an older look.
+#[test]
+fn kept_towers_follow_a_change_of_distance_and_of_look() {
+    let city = replay(TERMINAL16).expect("the recorded log reads");
+    let (mut kept, mut straight) = (Neon::new(), Neon::new());
+    straight.kept.straight = true;
+    for (i, out) in [0u32, 0, 1, 1, 2, 1, 0, 3, 3, 0, 2, 2].into_iter().enumerate() {
+        let now = city.t_ms + 60_000 + i as u64 * 240_000;
+        kept.render(&city, now, (TILE * 4, TILE * 4), out, 320, 180);
+        straight.render(&city, now, (TILE * 4, TILE * 4), out, 320, 180);
+        assert!(same(&kept, &straight), "frame {i} at out {out}");
+        assert_eq!(kept.out, straight.out, "lit the same, frame {i} at out {out}");
+    }
+}

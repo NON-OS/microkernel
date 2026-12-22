@@ -52,3 +52,24 @@ pub fn cells(dirty: &[bool], w: usize) -> impl Iterator<Item = (usize, usize)> +
         })
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{runs, GAP};
+    use alloc::vec::Vec;
+
+    /// Dirty pixels at `at` on a line `w` long, as runs at `gap`.
+    fn of(w: usize, at: &[usize], gap: usize) -> Vec<(usize, usize)> {
+        let mut line = alloc::vec![false; w];
+        at.iter().for_each(|&x| line[x] = true);
+        runs(&line, gap).collect()
+    }
+
+    #[test]
+    fn two_dirty_pixels_gap_clean_apart_are_one_run_and_one_more_are_two() {
+        assert_eq!(of(100, &[3, 4 + GAP], GAP), [(3, 5 + GAP)], "GAP clean pixels between");
+        assert_eq!(of(100, &[3, 5 + GAP], GAP), [(3, 4), (5 + GAP, 6 + GAP)], "one more");
+        assert_eq!(of(10, &[2, 3, 7], 0), [(2, 4), (7, 8)], "at no gap, only touching ones join");
+        assert_eq!(of(10, &[], GAP), [], "a clean line has no runs");
+    }
+}
