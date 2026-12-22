@@ -38,7 +38,7 @@ import browsers  # noqa: E402
 import pages  # noqa: E402
 from server import Server  # noqa: E402
 
-LINE = re.compile(r"^BRW (\w+) (\w+) (?:load_ms=([\d.]+) fcp_ms=(-?[\d.]+)|FAIL)")
+LINE = re.compile(r"^BRW (\w+) (\w+) (?:load_ms=(\d+(?:\.\d+)?) fcp_ms=(-?\d+(?:\.\d+)?)|FAIL)")
 
 
 def spread(v):

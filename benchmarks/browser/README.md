@@ -55,7 +55,7 @@ size and the loads.
 
 The tests serve the pages, send the server bad and good reports, and read
 the table, with no browser
-([`benchmarks/browser/test_browser.py:58`](test_browser.py#L58 "server")).
+([`benchmarks/browser/test_browser.py:47`](test_browser.py#L47 "server")).
 
 ## Limits
 
@@ -71,7 +71,7 @@ the table, with no browser
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/browser/test_browser.py
+python3 -m unittest benchmarks/browser/test_browser.py benchmarks/browser/test_unzip.py
 bash benchmarks/browser/fetch_pins.sh <pins>
 python3 benchmarks/browser/run.py --pins <pins> --loads 10
 cat target/browser/summary.md
