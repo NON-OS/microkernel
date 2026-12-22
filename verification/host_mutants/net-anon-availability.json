@@ -1,0 +1,66 @@
+[
+ {
+  "name": "net-anon-outdated-waits-a-deadline",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "    if f.outdated {\n        return Availability::Unavailable(Why::Outdated);\n    }\n",
+  "new": "",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-expired-directory-serves",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "        if f.now >= f.valid_until {\n",
+  "new": "        if f.now > u64::MAX - 1 {\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-expiry-blames-staleness-only",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "            let why = if f.last == Some(Why::NoPath) { Why::NoPath } else { Why::Stale };\n",
+  "new": "            let why = Why::Stale;\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-no-guard-never-said",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "            && f.now.saturating_sub(f.link_wanted_since) >= LINK_DEADLINE_SECONDS\n",
+  "new": "            && false\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-link-wait-from-boot",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "        if f.link_wanted_since != 0\n",
+  "new": "        if true\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-cold-start-forever",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "    if f.began != 0 && f.now.saturating_sub(f.began) >= COLD_DEADLINE_SECONDS {\n",
+  "new": "    if false {\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-not-begun-is-late",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "    if f.began != 0 && f.now.saturating_sub(f.began) >= COLD_DEADLINE_SECONDS {\n",
+  "new": "    if f.now.saturating_sub(f.began) >= COLD_DEADLINE_SECONDS {\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-cold-reason-forgotten",
+  "file": "userland/capsule_net_anon/src/manager/availability_rule.rs",
+  "old": "        return Availability::Unavailable(f.last.unwrap_or(Why::NoAuthority));\n",
+  "new": "        return Availability::Unavailable(Why::NoAuthority);\n",
+  "test": "availability",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
