@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The HPET for the timer: the mapped base, its check, and its setup for
+//! timing.
+
 /// The mapped HPET base, from the ACPI HPET table only (see `time::hpet`).
 pub(crate) fn detect_hpet() -> Option<u64> {
     super::super::hpet::detect_hpet()

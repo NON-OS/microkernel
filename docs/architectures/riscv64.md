@@ -76,7 +76,7 @@ As written, the boot would go like this:
 
 - `_start` takes the hart id in a0 and the device tree in a1 from SBI firmware, and `_riscv64_secondary_start` is the address handed to SBI to start the other harts ([`src/arch/riscv64/asm/start.S:55-63`](../../src/arch/riscv64/asm/start.S#L55-L63 "_riscv64_secondary_start")).
 - `init` installs `stvec`, runs the security setup, `init_mmu`, the PLIC when the device tree names one, and the timer, then starts the other harts. A PLIC or timer that does not start stops the boot with a line that names it (`src/arch/riscv64/boot/init.rs`).
-- Secondary harts start through SBI `hart_start` ([`src/arch/riscv64/sbi/hart/control.rs:38`](../../src/arch/riscv64/sbi/hart/control.rs#L38 "hart_start")).
+- Secondary harts start through SBI `hart_start` ([`src/arch/riscv64/sbi/hart/control.rs:40`](../../src/arch/riscv64/sbi/hart/control.rs#L40 "hart_start")).
 - The kernel builds every page table for Sv48, `KERNEL_MMU_MODE`, so the direct map at `DIRECTMAP_BASE`, which Sv39 cannot address, is in reach (`src/arch/riscv64/mmu/mode.rs`).
 - `BootInfo` starts from the QEMU `virt` layout: 4 GB of RAM at `0x8000_0000`, the kernel at `0x8020_0000`, the UART at `0x1000_0000`, the CLINT at `0x0200_0000`, no PLIC and one hart (`src/arch/riscv64/boot/info/types.rs`). Those values only open the console: without a device tree the boot stops (`src/arch/riscv64/boot/entry.rs`).
 

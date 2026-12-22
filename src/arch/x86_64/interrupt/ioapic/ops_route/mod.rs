@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! I/O APIC routes: vector allocation, programming (direct or remapped),
+//! masking, retargeting and freeing.
+
 mod alloc_route;
 mod compat;
 mod free_vector;

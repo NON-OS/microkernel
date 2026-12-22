@@ -4,7 +4,7 @@ What each of these five modules holds, what it needs from ring 0, and who calls 
 
 ## arch (112,764 phys)
 
-`src/arch/mod.rs` gates the trees: `aarch64` (29,301) on `target_arch = "aarch64"` ([`src/arch/mod.rs:18-19`](../../src/arch/mod.rs#L18-L19 "aarch64")), `fdt` (6,352) on aarch64 or riscv64 ([`src/arch/mod.rs:18-19`](../../src/arch/mod.rs#L18-L19 "aarch64")), `riscv64` (8,545) on riscv64 ([`src/arch/mod.rs:60-61`](../../src/arch/mod.rs#L60-L61 "riscv64")). The x86_64 tree is glob re-exported ([`src/arch/mod.rs:60`](../../src/arch/mod.rs#L60 "riscv64")), so `crate::arch::foo` can name `x86_64::foo`.
+`src/arch/mod.rs` gates the trees: `aarch64` (29,301) on `target_arch = "aarch64"` ([`src/arch/mod.rs:22-23`](../../src/arch/mod.rs#L22-L23 "aarch64")), `fdt` (6,352) on aarch64 or riscv64 ([`src/arch/mod.rs:22-23`](../../src/arch/mod.rs#L22-L23 "aarch64")), `riscv64` (8,545) on riscv64 ([`src/arch/mod.rs:64-65`](../../src/arch/mod.rs#L64-L65 "riscv64")). The x86_64 tree is glob re-exported ([`src/arch/mod.rs:64`](../../src/arch/mod.rs#L64 "riscv64")), so `crate::arch::foo` can name `x86_64::foo`.
 
 | Subtree | phys | What it does | Privileged operation | Callers / status |
 |---|---:|---|---|---|

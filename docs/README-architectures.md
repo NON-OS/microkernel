@@ -18,7 +18,7 @@ flowchart LR
     classDef refused fill:#f8ecec,stroke:#a54f4f,color:#1f2328,stroke-dasharray:4 3
 ```
 
-Shared code reaches the CPU through the `ArchOps` trait ([`src/arch/abi.rs:36`](../src/arch/abi.rs#L36 "ArchOps")), and `Arch` names the backend of the target ([`src/arch/mod.rs:108`](../src/arch/mod.rs#L108 "Aarch64")). [How a port plugs in](architectures/README.md#how-a-port-plugs-in) gives the rest.
+Shared code reaches the CPU through the `ArchOps` trait ([`src/arch/abi.rs:36`](../src/arch/abi.rs#L36 "ArchOps")), and `Arch` names the backend of the target ([`src/arch/mod.rs:112`](../src/arch/mod.rs#L112 "Aarch64")). [How a port plugs in](architectures/README.md#how-a-port-plugs-in) gives the rest.
 
 ## x86_64: the release target
 

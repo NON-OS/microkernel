@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The architecture layer: the aarch64, riscv64 and x86_64 trees behind
+//! their target gates, and the arch-neutral faces the rest of the kernel
+//! calls (console, CPU, context, cache, interrupt controller, timers).
+
 #[cfg(target_arch = "aarch64")]
 pub mod aarch64;
 pub mod abi;

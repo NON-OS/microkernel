@@ -14,11 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IOMMU domain mappings: identity and range map, range unmap, range
+//! checks and the flush that follows a change.
+
 mod commit;
-mod flush_rule;
 mod domain_root;
-mod map_identity;
+mod flush_rule;
 mod leaves;
+mod map_identity;
 mod map_range;
 mod unmap_range;
 mod validate_range;

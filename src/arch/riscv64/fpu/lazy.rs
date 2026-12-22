@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Lazy FPU enable: on the first FPU trap of a task, turn the unit on and
+//! load the task's saved state.
+
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 
 use super::current::with_slot;
@@ -22,7 +25,6 @@ use super::restore::restore;
 
 pub fn try_enable_for_current_task(frame: &mut TrapFrame) -> bool {
     with_slot(|slot| {
-
         enable_initial();
 
         // SAFETY: the unit was just turned on, so the loads do not trap;

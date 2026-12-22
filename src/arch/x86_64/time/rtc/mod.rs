@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The CMOS real-time clock: register access, BCD and calendar conversion,
+//! reads and writes of the time, checksum and state.
+
 pub mod bcd;
 pub mod calendar;
 mod checked;
