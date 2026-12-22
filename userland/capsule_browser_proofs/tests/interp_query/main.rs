@@ -6,6 +6,7 @@ extern crate alloc;
 
 mod browser;
 mod forms;
+mod json;
 mod query;
 
 use std::rc::Rc;
