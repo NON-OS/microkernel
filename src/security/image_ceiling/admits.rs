@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The image capability ceiling check: `excess` and `admits` compare a
-//! requested capability set with the ceiling, and `report` and `report_pid`
-//! log which capability bits were refused.
+//! requested capability set with the ceiling, and `report` logs which
+//! capability bits were refused.
 
 use super::rule::over;
 use super::value::ceiling;
@@ -44,10 +44,4 @@ fn name_the_excess(l: &mut crate::sys::serial::Line, requested: u64) {
 pub fn report(name: &str, requested: u64) {
     let mut l = crate::sys::serial::Line::new();
     name_the_excess(l.str(b"[CEILING] refused ").str(name.as_bytes()), requested);
-}
-
-/// The mint path has a pid and no name.
-pub fn report_pid(pid: u32, requested: u64) {
-    let mut l = crate::sys::serial::Line::new();
-    name_the_excess(l.str(b"[CEILING] refused pid ").dec(pid as u64), requested);
 }

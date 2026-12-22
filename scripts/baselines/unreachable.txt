@@ -236,7 +236,6 @@ src/security/hardening/memory_sanitization/canary.rs:45 stack_canary_failed
 src/security/hardening/memory_sanitization/types.rs:101 get_level
 src/security/hardening/spectre_mitigations/l1d.rs:25 l1d_flush
 src/security/hardening/spectre_mitigations/rsb.rs:65 rsb_clear
-src/security/image_ceiling/admits.rs:50 report_pid
 src/security/kernel_attest.rs:39 verify_kernel_self_attestation
 src/security/monitoring/audit.rs:81 get_audit_log
 src/security/monitoring/audit.rs:85 clear_audit_log
