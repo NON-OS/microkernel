@@ -42,3 +42,10 @@ path = "fuzz_targets/editor_edits.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "editor_export"
+path = "fuzz_targets/editor_export.rs"
+test = false
+doc = false
+bench = false
