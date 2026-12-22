@@ -7,6 +7,8 @@ pub mod power_devices;
 pub mod scan;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/sleep_obj.rs"]
 pub mod sleep_obj;
+#[path = "../../../../../../../src/arch/x86_64/acpi/aml/sleep_pkg.rs"]
+mod sleep_pkg;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/thermal_zones.rs"]
 pub mod thermal_zones;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/types/mod.rs"]

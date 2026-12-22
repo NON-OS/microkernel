@@ -56,7 +56,7 @@ def
     }
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::aml::sleep_obj::SleepPackage]
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/sleep_obj.rs', lines 47:0-50:1
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/sleep_obj.rs', lines 41:0-44:1
     Visibility: public -/
 structure arch.x86_64.acpi.aml.sleep_obj.SleepPackage where
   slp_typ_a : Std.U8
