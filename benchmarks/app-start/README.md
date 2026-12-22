@@ -75,9 +75,10 @@ In the same boot, each application of `apps.json`, the GNOME counterpart
 of a NONOS application, is started from the overview: Super, its name
 typed, Return, and the time from Return to the first frame of its window
 that holds for 2 s, then Alt+F4
-([`benchmarks/app-start/apps.py:26`](apps.py#L26 "steps")). An application that does not start
+([`benchmarks/app-start/apps.py:31`](apps.py#L31 "steps")). An application that does not start
 stops its own walk, kept with its frame, and is closed if it opened, and
-the next one still runs. System Monitor redraws its graphs every second,
+the next one still runs. Before each application, Alt+F4 twice closes any
+window still open, since the welcome tour can come up after setup. System Monitor redraws its graphs every second,
 so its window counts as holding while up to 50000 pixels change.
 
 The figures, with the machine, commit, command and date of each run, are
@@ -106,7 +107,7 @@ in [results.md](results.md).
 ```sh
 python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
   benchmarks/app-start/test_walk.py benchmarks/app-start/test_caret.py benchmarks/app-start/test_setup.py \
-  benchmarks/app-start/test_retry.py benchmarks/app-start/test_run.py
+  benchmarks/app-start/test_retry.py benchmarks/app-start/test_apps.py benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5 [--apps none]
