@@ -9,7 +9,7 @@ rings and `libc_shim` standing in for the broker, recording every call.
 
 ## What it proves
 
-185 `#[test]` functions over what the HD Audio specification and Linux
+239 `#[test]` functions over what the HD Audio specification and Linux
 driver fix in writing. `src/sim.rs` puts codecs on the link: a device thread
 reads each command off the CORB and answers it from a description of a real
 codec (`proofs/fixtures.rs`: the Realtek ALC236 of the HP 15s-fq0xxx, an Intel
@@ -58,7 +58,8 @@ into the RIRB with the address of the codec as a controller does.
   that make the ALC236 play: power, Realtek coefficients, input selection,
   amps at 0 dB, pin controls, EAPD, HP GPIOs, the stream join
   (`codec_tests`, `codec_refusal_tests`, `walk_tests`, `conn_tests`,
-  `plan_tests`, `program_*tests`, `jack_tests`, `format_tests`); a hostile
+  `plan_tests`, `plan_rule_tests`, `program_*tests`, `jack_tests`,
+  `format_tests`); a hostile
   codec graph given up on by name within a budget, a looping one ending as
   no route, and no real codec near the budget (`path_budget_tests`,
   `path_loop_tests`), and no route or amp verb through an input amp past the

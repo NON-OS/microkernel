@@ -47,6 +47,7 @@ mod path_budget_tests;
 mod path_loop_tests;
 mod period_count_tests;
 mod plan_path_tests;
+mod plan_rule_tests;
 mod plan_tests;
 mod position_hostile_tests;
 mod position_tests;
