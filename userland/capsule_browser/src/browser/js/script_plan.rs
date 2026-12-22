@@ -107,46 +107,6 @@ fn inline_text(dom: &Dom, children: &[usize]) -> String {
     out
 }
 
-/*
- * HTML "prepare the script element" steps 8 to 10: no type and no language
- * is JavaScript, an empty type is JavaScript, "module" is a module, and
- * otherwise the type has to be one of the JavaScript MIME types. Anything
- * else is data a page keeps in a script element (JSON, JSON-LD, templates,
- * import maps) and running it would only throw.
- */
-/// How a script with these attributes runs, or `None` if it does not.
-pub fn script_kind(ty: Option<&str>, language: Option<&str>) -> Option<ScriptKind> {
-    let ty = match (ty, language) {
-        (Some(t), _) => String::from(t.trim()),
-        (None, Some(l)) if !l.is_empty() => alloc::format!("text/{}", l.trim()),
-        (None, _) => String::new(),
-    };
-    if ty.is_empty() {
-        return Some(ScriptKind::Classic);
-    }
-    if ty.eq_ignore_ascii_case("module") {
-        return Some(ScriptKind::Module);
-    }
-    let essence = ty.split(';').next().unwrap_or("").trim();
-    JS_TYPES.iter().any(|t| essence.eq_ignore_ascii_case(t)).then_some(ScriptKind::Classic)
-}
-
-/* The JavaScript MIME type essences of the MIME Sniffing standard. */
-const JS_TYPES: [&str; 16] = [
-    "application/ecmascript",
-    "application/javascript",
-    "application/x-ecmascript",
-    "application/x-javascript",
-    "text/ecmascript",
-    "text/javascript",
-    "text/javascript1.0",
-    "text/javascript1.1",
-    "text/javascript1.2",
-    "text/javascript1.3",
-    "text/javascript1.4",
-    "text/javascript1.5",
-    "text/jscript",
-    "text/livescript",
-    "text/x-ecmascript",
-    "text/x-javascript",
-];
+#[path = "script_kind.rs"]
+mod kind;
+pub use kind::script_kind;
