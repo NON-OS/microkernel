@@ -1,0 +1,110 @@
+[
+ {
+  "name": "bt-hci-event-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/hci/event.rs",
+  "old": "    let params = r.bytes(len)?;\n    r.finish()?;\n",
+  "new": "    let params = r.bytes(len)?;\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-event-cut-taken",
+  "file": "userland/nonos_bt_wire/src/hci/event.rs",
+  "old": "let params = r.bytes(len)?;",
+  "new": "let params = r.rest();",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-status-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/hci/event.rs",
+  "old": "        let (status, num_packets, opcode) = (r.u8()?, r.u8()?, Opcode(r.u16()?));\n        r.finish()?;\n",
+  "new": "        let (status, num_packets, opcode) = (r.u8()?, r.u8()?, Opcode(r.u16()?));\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-status-fields-swapped",
+  "file": "userland/nonos_bt_wire/src/hci/event.rs",
+  "old": "let (status, num_packets, opcode) = (r.u8()?, r.u8()?, Opcode(r.u16()?));",
+  "new": "let (num_packets, status, opcode) = (r.u8()?, r.u8()?, Opcode(r.u16()?));",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-complete-opcode-big-endian",
+  "file": "userland/nonos_bt_wire/src/hci/event.rs",
+  "old": "let (num_packets, opcode) = (r.u8()?, Opcode(r.u16()?));",
+  "new": "let (num_packets, opcode) = (r.u8()?, Opcode(r.u16()?.swap_bytes()));",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-connection-handle-unmasked",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "let (status, handle, role) = (r.u8()?, r.u16()? & 0x0fff, r.u8()?);",
+  "new": "let (status, handle, role) = (r.u8()?, r.u16()?, r.u8()?);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-connection-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "        let _central_clock_accuracy = r.u8()?;\n        r.finish()?;\n",
+  "new": "        let _central_clock_accuracy = r.u8()?;\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-connection-clock-accuracy-optional",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "        let _central_clock_accuracy = r.u8()?;\n",
+  "new": "        let _central_clock_accuracy = r.u8();\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-connection-timing-order",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "let (interval, latency, timeout) = (r.u16()?, r.u16()?, r.u16()?);",
+  "new": "let (latency, interval, timeout) = (r.u16()?, r.u16()?, r.u16()?);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-ltk-handle-unmasked",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "let (handle, rand, ediv) = (r.u16()? & 0x0fff, r.array()?, r.u16()?);",
+  "new": "let (handle, rand, ediv) = (r.u16()?, r.array()?, r.u16()?);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-ltk-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "        let (handle, rand, ediv) = (r.u16()? & 0x0fff, r.array()?, r.u16()?);\n        r.finish()?;\n",
+  "new": "        let (handle, rand, ediv) = (r.u16()? & 0x0fff, r.array()?, r.u16()?);\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-meta-empty-taken",
+  "file": "userland/nonos_bt_wire/src/hci/le_meta.rs",
+  "old": "let (code, rest) = params.split_first().ok_or(WireError::Short)?;",
+  "new": "let (code, rest) = params.split_first().unwrap_or((&0, &[]));",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
