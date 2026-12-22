@@ -42,6 +42,7 @@ mod grade;
 mod heap_4k;
 mod layer_part;
 mod lit_cache;
+mod lit_depths;
 mod look_switch;
 mod motion_heap;
 mod motion_off;
