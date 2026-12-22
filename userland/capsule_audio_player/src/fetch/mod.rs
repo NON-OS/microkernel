@@ -32,7 +32,7 @@
 extern crate alloc;
 
 use alloc::string::String;
-use core::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering::Relaxed};
+use core::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use nonos_download::DlUrl;
 use nonos_libc::{Handoff, Look, WorkerSeat};
@@ -42,77 +42,25 @@ mod io;
 mod job;
 pub mod list;
 pub mod name;
+mod progress;
 pub mod row_text;
 mod said;
 
+pub use progress::{line, progress, Stage};
+pub(crate) use progress::{set_done, set_route, set_stage, set_total};
 pub use said::transient;
 
 /// How a download ended: the file's path in the music folder, or why there
 /// is none and whether what came is kept to go on from.
 pub type Outcome = Result<String, (&'static str, bool)>;
 
-
-/// Where the download stands, for the bar.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[repr(u8)]
-pub enum Stage {
-    Idle = 0,
-    Connecting = 1,
-    Securing = 2,
-    Downloading = 3,
-    Resuming = 4,
-    Checking = 5,
-}
-
-static STAGE: AtomicU8 = AtomicU8::new(0);
-static DONE: AtomicU64 = AtomicU64::new(0);
-/// The file's length, 0 when the server did not say.
-static TOTAL: AtomicU64 = AtomicU64::new(0);
 /// The address the worker is to fetch and the part file it writes, handed
 /// over when it starts.
 static ASKED: Mutex<Option<(DlUrl, String)>> = Mutex::new(None);
 /// The person asked the running download to stop.
 static CANCEL: AtomicBool = AtomicBool::new(false);
-/// The network the download goes over, in the words the bar uses.
-static ROUTE: Mutex<&'static str> = Mutex::new("");
 static ANSWER: Handoff<Outcome> = Handoff::new();
 static SEAT: WorkerSeat = WorkerSeat::new();
-
-pub(crate) fn set_stage(s: Stage) {
-    STAGE.store(s as u8, Relaxed);
-}
-
-pub(crate) fn set_done(n: u64) {
-    DONE.store(n, Relaxed);
-}
-
-pub(crate) fn set_total(n: Option<u64>) {
-    TOTAL.store(n.unwrap_or(0), Relaxed);
-}
-
-pub(crate) fn set_route(name: &'static str) {
-    *ROUTE.lock() = name;
-}
-
-/// The bar's line while a download runs, empty when none is.
-pub fn line() -> String {
-    let (stage, done, total) = progress();
-    said::progress_line(stage, done, total, *ROUTE.lock())
-}
-
-/// The stage, bytes so far, and the length when known.
-pub fn progress() -> (Stage, u64, Option<u64>) {
-    let stage = match STAGE.load(Relaxed) {
-        1 => Stage::Connecting,
-        2 => Stage::Securing,
-        3 => Stage::Downloading,
-        4 => Stage::Resuming,
-        5 => Stage::Checking,
-        _ => Stage::Idle,
-    };
-    let total = TOTAL.load(Relaxed);
-    (stage, DONE.load(Relaxed), (total > 0).then_some(total))
-}
 
 /// Whether `text` is an address to download rather than words to search.
 pub fn is_address(text: &str) -> bool {
