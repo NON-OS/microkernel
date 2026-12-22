@@ -35,7 +35,7 @@ A step is one of:
 A wait with a "label" is a figure of the run; a wait that times out ends
 the walk with the step it stopped on."""
 
-from screen import digest, find
+from screen import differs, find
 
 POLL_S = 0.1
 NAMES = {" ": "spc", "-": "minus", ".": "dot"}
@@ -54,8 +54,9 @@ def keys(text):
 def wait(g, step, before):
     """Seconds from the start of the wait to the first frame of the awaited
     picture, or None at the timeout. `before` is the frame the action
-    before it was sent on; a change is a box unlike it that then holds,
-    unchanged, for `settle` seconds, so a flicker on the way is not taken."""
+    before it was sent on; a change is a box unlike it that then holds for
+    `settle` seconds, so a flicker on the way is not taken. Both are judged
+    by pixel count, up to `still` pixels (200) being no change."""
     start, run_from, last = g.now(), None, None
     while g.now() - start < step["timeout"]:
         t, frame = g.now(), g.frame()
@@ -71,12 +72,12 @@ def wait(g, step, before):
             if parts[3][at:at + 3] == rgb:
                 return t - start
         else:
-            d = digest(frame, step["box"])
-            same_title = "title" in step and digest(frame, step["title"]) == digest(before, step["title"])
-            if d == digest(before, step["box"]) or same_title:
+            still = step.get("still", 200)
+            new_title = "title" not in step or differs(frame, before, step["title"], still)
+            if not new_title or not differs(frame, before, step["box"], still):
                 last = None
-            elif d != last:
-                last, run_from = d, t
+            elif last is None or differs(frame, last, step["box"], still):
+                last, run_from = frame, t
             elif t - run_from >= step["settle"]:
                 return run_from - start
         g.sleep(POLL_S)

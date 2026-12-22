@@ -26,7 +26,7 @@ times given
 The installer answers Return only in the field that has focus, so its
 buttons take clicks: a USB tablet in the guest, and the pointer moved to
 the pixel on the tablet axes and pressed through QMP
-([`benchmarks/app-start/screen.py:72`](screen.py#L72 "click")). Boot
+([`benchmarks/app-start/screen.py:71`](screen.py#L71 "click")). Boot
 time differs between emulation and KVM, and from run to run (the Welcome
 page took 6 minutes under emulation on 2026-12-22, and longer beside
 another guest), so the step times can count from the first screenshot in which a given pixel has a given
@@ -35,7 +35,7 @@ Welcome page shows
 ([`benchmarks/app-start/steps.py:52`](steps.py#L52 "matches")). Each
 screendump becomes a PNG only when it is a whole 8-bit PPM; a cut one
 stops the run
-([`benchmarks/app-start/screen.py:36`](screen.py#L36 "png")). It
+([`benchmarks/app-start/screen.py:35`](screen.py#L35 "png")). It
 measures nothing: its pictures are what the installer and session steps of
 the timing harness are written from.
 
@@ -48,7 +48,7 @@ the screen has changed from the frame before the last action and then
 held for a given time, so a flicker on the way is not taken; a button
 whose place moves is found by its colour, the accent blue of the button
 GNOME offers next, and pressed at the centre of the pixels near that
-colour ([`benchmarks/app-start/screen.py:91`](screen.py#L91 "find"))
+colour ([`benchmarks/app-start/screen.py:81`](screen.py#L81 "find"))
 ([`benchmarks/app-start/walk.py:54`](walk.py#L54 "wait")). Each labelled wait is a
 figure, counted from the action before it; `summary.md` gives its median
 and range over the repetitions, written after each one, and a wait that
@@ -58,13 +58,17 @@ times out stops that walk, counted, with the frame it stopped on.
 Password and All done, then presses Start Using and times the desktop.
 A page counts only once the title in its header differs from the page
 before and the window then holds, so a frame of the transition is never
-taken for the page. The city is London, United Kingdom, the second match
+taken for the page. A change of up to 200 pixels is no change: GTK blinks
+the text caret of a focused field for 10 s after the last key, and a wait
+that took the blink for drawing timed every page with a text field at
+about 10.2 s in a KVM run on 2026-12-22, against 0.23 s for the one
+without; those figures are not kept. The city is London, United Kingdom, the second match
 for "london" in the location list GNOME searches, chosen by keyboard.
 In the same boot, each application of `apps.json`, the GNOME counterpart
 of a NONOS application, is started from the overview: Super, its name
 typed, Return, and the time from Return to the first frame of its window
 that holds for 2 s, then Alt+F4
-([`benchmarks/app-start/walk.py:117`](walk.py#L117 "app")). An application that does not start
+([`benchmarks/app-start/walk.py:118`](walk.py#L118 "app")). An application that does not start
 stops its own walk, kept with its frame, and the next one still runs.
 
 ## Limits
@@ -89,7 +93,8 @@ stops its own walk, kept with its frame, and the next one still runs.
 
 ```sh
 python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
-  benchmarks/app-start/test_walk.py benchmarks/app-start/test_setup.py benchmarks/app-start/test_run.py
+  benchmarks/app-start/test_walk.py benchmarks/app-start/test_caret.py benchmarks/app-start/test_setup.py \
+  benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5 [--apps none]
