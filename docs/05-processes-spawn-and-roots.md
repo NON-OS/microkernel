@@ -40,7 +40,7 @@ result with the root of the kernel, never with a root the trailer names
 ([`src/security/capsule_attest/path.rs:17`](../src/security/capsule_attest/path.rs#L17 "spawn gate")).
 It tries the vendor root first, then each enrolled root, and records which
 one admitted the capsule
-([`src/security/capsule_attest/verify.rs:39`](../src/security/capsule_attest/verify.rs#L39 "verify_measured")).
+([`src/security/capsule_attest/verify.rs:42`](../src/security/capsule_attest/verify.rs#L42 "verify_measured")).
 The vendor root is 32 bytes kept whole in `.rodata`
 ([`policy_root.rs:27`](../src/security/capsule_attest/policy_root.rs#L27 "ROOT")).
 The table holds at most 16 roots

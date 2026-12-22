@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capsule manifests: the signed record of a capsule's name, endpoints,
+//! peers and payload hash, with decode and verify.
+
 mod cursor;
 mod decode;
 mod error;
