@@ -16,9 +16,9 @@ mod barycentric_tests;
 #[cfg(test)]
 mod enroll_batch_tests;
 #[cfg(test)]
-mod private_leaf_forgery_tests;
-#[cfg(test)]
 mod field_ext_tests;
+#[cfg(test)]
+mod field_reduce_tests;
 #[cfg(test)]
 mod field_tests;
 #[cfg(test)]
@@ -51,6 +51,8 @@ mod poseidon_merkle_tests;
 mod poseidon_pub_tests;
 #[cfg(test)]
 mod preprocessed_tests;
+#[cfg(test)]
+mod private_leaf_forgery_tests;
 #[cfg(test)]
 mod production_vector_gen;
 #[cfg(test)]
