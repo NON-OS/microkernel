@@ -38,3 +38,11 @@ fn the_line_names_the_rate_or_its_absence() {
 fn the_summary_reads_no_case_from_it() {
     assert!(parse("TSC hz=3700000000").is_none());
 }
+
+#[test]
+fn a_kernel_log_line_is_never_a_case() {
+    let lines =
+        kernel_latency_linux::dmesg::lines("[    0.31] foo latency bar: FAIL x\n[    0.40] ok\n");
+    assert_eq!(lines[0], "LINUX dmesg [    0.31] foo latency bar: FAIL x");
+    assert!(lines.iter().all(|l| parse(l).is_none()));
+}

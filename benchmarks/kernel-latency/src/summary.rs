@@ -32,6 +32,10 @@ pub enum Parsed {
 
 pub fn parse(line: &str) -> Option<Parsed> {
     let (system, rest) = line.trim_end().split_once(" latency ")?;
+    // A system is one word; a kernel log line the guest prints is never a case.
+    if system.contains(' ') {
+        return None;
+    }
     let (what, figures) = rest.split_once(": ")?;
     let (system, what) = (system.to_string(), what.to_string());
     if figures.starts_with("FAIL") {

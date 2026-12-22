@@ -50,6 +50,9 @@ class Failures(unittest.TestCase):
         clean = failures.section([("Linux, host", "/h", case, None)])
         self.assertEqual(clean, ("No run failed, and no line of any run says FAIL.\n", 0))
 
+    def test_the_kernel_log_is_not_judged(self):
+        self.assertEqual(failures.lines("LINUX dmesg [ 0.2] ata1: FAILED\nLINUX x: FAIL y\n"), ["LINUX x: FAIL y"])
+
     def test_a_run_that_did_not_run_is_a_failure(self):
         # The NONOS image did not build: latency.sh failed and left no log.
         text, n = failures.section([("NONOS, KVM guest", "/out/nonos-0.log", "", "latency.sh exited 2")])

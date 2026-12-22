@@ -18,7 +18,7 @@ and MkGetPid through the whole system call gate
 ([`userland/capsule_spawn_proof/src/latency/gate.rs:26`](../../userland/capsule_spawn_proof/src/latency/gate.rs#L26 "getpid")).
 
 This crate is the Linux side, one case beside each NONOS case
-([`benchmarks/kernel-latency/src/lib.rs:52`](src/lib.rs#L52 "CASES")):
+([`benchmarks/kernel-latency/src/lib.rs:53`](src/lib.rs#L53 "CASES")):
 
 | Linux case | Beside the NONOS case | What one round is |
 |---|---|---|
@@ -65,19 +65,19 @@ locks, the kernel the llama.cpp guest boots
 The table takes, per system and case, the median of the p50 of each boot
 and of the p90 of each boot, with the range of each, and counts a boot
 that failed a case or lost it
-([`benchmarks/kernel-latency/src/summary.rs:60`](src/summary.rs#L60 "table")).
+([`benchmarks/kernel-latency/src/summary.rs:64`](src/summary.rs#L64 "table")).
 `summary.md` heads it with the commit, date, CPU model, kernels, QEMU, NONOS
 image sha256 and the TSC rate each system measured over 200 ms ([`benchmarks/kernel-latency/src/tsc.rs:36`](src/tsc.rs#L36 "hz_over")),
 and ends with every failure: a run that did not run, with why, a log with no latency line, and
-every line that says FAIL, the run then ending non-zero ([`benchmarks/kernel-latency/failures.py:39`](failures.py#L39 "section")).
+every line that says FAIL, the run then ending non-zero ([`benchmarks/kernel-latency/failures.py:40`](failures.py#L40 "section")).
 
 The boot figure is read on the clock of each kernel
 ([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
-Linux: the boot clock its init reads before it does anything else. NONOS:
+Linux: the boot clock its init reads before it does anything else, then
+its kernel log with times, to read where a boot went ([`benchmarks/kernel-latency/src/dmesg.rs:29`](src/dmesg.rs#L29 "read")). NONOS:
 the `init_enter_userspace` mark
 ([`src/kernel_core/init/entry/microkernel_main.rs:76`](../../src/kernel_core/init/entry/microkernel_main.rs#L76 "init_enter_userspace"))
-less the `kernel_entry` mark
-([`src/boot/main/core_init/init_core_systems.rs:36`](../../src/boot/main/core_init/init_core_systems.rs#L36 "kernel_entry")),
+less the `kernel_entry` mark ([`src/boot/main/core_init/init_core_systems.rs:36`](../../src/boot/main/core_init/init_core_systems.rs#L36 "kernel_entry")),
 so the origin of its uptime counter drops out.
 
 Each run also takes the probes of rows O-K3 to O-K5, those of

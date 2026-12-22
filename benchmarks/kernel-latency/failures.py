@@ -32,8 +32,9 @@ CASE = re.compile(r"^\S+ latency .+: ", re.M)
 def lines(text):
     """The lines of `text` that hold FAIL, FAILED, FAILS or FAILURE as a
     word, in capitals as the checks print it, trailing blanks and
-    carriage returns removed."""
-    return [l.rstrip() for l in text.splitlines() if WORD.search(l)]
+    carriage returns removed; the kernel log a Linux guest prints is read
+    for where its boot time went, not judged."""
+    return [l.rstrip() for l in text.splitlines() if WORD.search(l) and not l.startswith("LINUX dmesg ")]
 
 
 def section(logs):
