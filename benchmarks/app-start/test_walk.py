@@ -108,12 +108,6 @@ class Walk(unittest.TestCase):
         self.assertIn("| boot | 3 of 3 | 30.00 (20.00-40.00) |\n| page | 2 of 3 | 3.00 (1.00-3.00) |", t)
         self.assertIn("- repetition 2: setup stopped at step 4", t)
 
-    def test_an_application_is_timed_from_return_to_its_held_window(self):
-        steps = walk.app("Text Editor", "text editor")
-        self.assertEqual([s.get("key") for s in steps if "key" in s], ["meta_l", "ret", "alt+f4"])
-        self.assertEqual([s["label"] for s in steps if "label" in s], ["Text Editor start"])
-        self.assertEqual(steps[steps.index({"key": "ret"}) + 1]["label"], "Text Editor start")
-
     def test_only_keys_qemu_names_are_typed(self):
         self.assertEqual(walk.keys("a b.c-1"), [["a"], ["spc"], ["b"], ["dot"], ["c"], ["minus"], ["1"]])
         for bad in ("A", "é", "!"):

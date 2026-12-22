@@ -16,8 +16,7 @@
 """A walk through a guest that waits for each page instead of guessing
 its time: steps from a JSON list, each an action or a wait, and the time
 of every wait counted from the action before it. A wait ends at the first
-frame of the picture it waited for, read every POLL_S, so the time is that
-of the guest, not of the poll.
+frame, read every POLL_S, of the picture it waited for.
 
 A step is one of:
   {"click": [x, y]}             a left click at that pixel
@@ -32,8 +31,7 @@ A step is one of:
                                 waits for n pixels near that colour, a
                                 button that may sit anywhere in the box,
                                 and clicks their centre
-A wait with a "label" is a figure of the run; a wait that times out ends
-the walk with the step it stopped on."""
+A labelled wait is a figure; a wait that times out ends the walk there."""
 
 from screen import differs, find
 
@@ -84,41 +82,43 @@ def wait(g, step, before):
     return None
 
 
+def act(g, step, dims):
+    """Send the action `step` names."""
+    if "click" in step:
+        g.send(tuple(step["click"]), dims)
+    elif "key" in step:
+        g.send(step["key"].split("+"), dims)
+    else:
+        for k in keys(step["type"]):
+            g.send(k, dims)
+
+
 def run(g, walk, dims=(1280, 800)):
     """[(label, seconds)] of the labelled waits, and the index of the step a
-    wait timed out on, or None when every step ran."""
-    figures, before = [], g.frame()
+    wait timed out on, or None when every step ran. A wait with "retry"
+    sends the action before it again that many times; its figure, counted
+    from the last sending, is labelled apart. An "optional" wait that times
+    out lets the walk go on."""
+    figures, before, last = [], g.frame(), None
     for i, step in enumerate(walk):
         if "press" in step:
             step = dict(step, wait="press")
         if "wait" in step:
-            took = wait(g, step, before)
+            took, tries = wait(g, step, before), 0
+            while took is None and last is not None and tries < step.get("retry", 0):
+                tries, before = tries + 1, g.frame()
+                act(g, last, dims)
+                took = wait(g, step, before)
             if took is None:
+                if step.get("optional"):
+                    continue
                 return figures, i
             if "label" in step:
-                figures.append((step["label"], took))
+                figures.append((step["label"] + (", sent again" if tries else ""), took))
             if step["wait"] == "press":
                 before = g.frame()
                 g.send(g.found, dims)
             continue
-        before = g.frame()
-        if "click" in step:
-            g.send(tuple(step["click"]), dims)
-        elif "key" in step:
-            g.send(step["key"].split("+"), dims)
-        else:
-            for k in keys(step["type"]):
-                g.send(k, dims)
+        before, last = g.frame(), step
+        act(g, step, dims)
     return figures, None
-
-
-SCREEN = [0, 0, 1280, 800]
-
-
-def app(name, search):
-    """The steps that start one application from the overview and close it:
-    Super, its name typed, Return, a wait for its window to hold for 2 s,
-    timed as `<name> start`, then Alt+F4 and a wait for the desktop."""
-    held = lambda settle, timeout: {"wait": "change", "box": SCREEN, "settle": settle, "timeout": timeout}
-    return [{"key": "meta_l"}, held(1, 30), {"type": search}, held(1, 30),
-            {"key": "ret"}, dict(held(2, 60), label=f"{name} start"), {"key": "alt+f4"}, held(2, 30)]

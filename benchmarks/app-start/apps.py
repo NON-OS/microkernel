@@ -1,0 +1,34 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The steps of one application in the CMP-APP walk, built the same way for
+each so every application is timed alike: Super, its name typed, Return,
+a wait for its window to hold for 2 s, timed as `<name> start`, then
+Alt+F4 and a wait for the desktop. An application that keeps redrawing,
+as System Monitor redraws its graphs each second, sets a larger "still",
+the pixels that may change while its window counts as holding."""
+
+SCREEN = [0, 0, 1280, 800]
+
+
+def steps(name, search, still=200):
+    held = lambda settle, timeout: {"wait": "change", "box": SCREEN, "settle": settle, "timeout": timeout}
+    return [{"key": "meta_l"}, held(1, 30), {"type": search}, held(1, 30),
+            {"key": "ret"}, dict(held(2, 60), label=f"{name} start", still=still), {"key": "alt+f4"}, held(2, 30)]
+
+
+# The step of the walk at which an application is open: one that stops at
+# or after it is closed before the next walk.
+OPENED = 5

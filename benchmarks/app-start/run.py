@@ -34,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
+import apps as app_steps  # noqa: E402
 import guest  # noqa: E402
 import walk  # noqa: E402
 from screen import png  # noqa: E402
@@ -72,16 +73,17 @@ def one(a, steps, apps, out):
                 f.write(png(g.frame()))
             return figures, [f"setup stopped at step {stopped}"]
         stops = []
-        for name, search in apps:
-            got, at = walk.run(g, walk.app(name, search))
+        for name, search, still in apps:
+            got, at = walk.run(g, app_steps.steps(name, search, still))
             figures += got
             if at is not None:
                 with open(os.path.join(out, f"stopped-{search.replace(' ', '-')}-{at}.png"), "wb") as f:
                     f.write(png(g.frame()))
                 stops.append(f"{name} stopped at step {at}")
-                for _ in range(2):
-                    g.send(["esc"], (1280, 800))
-                    g.sleep(1)
+                # Leave the overview, and close the application if it opened.
+                for k in [["esc"], ["esc"]] + ([["alt", "f4"]] if at >= app_steps.OPENED else []):
+                    g.send(k, (1280, 800))
+                    g.sleep(1.5)
         return figures, stops
     finally:
         guest.stop(p, sock)
@@ -102,7 +104,7 @@ def main(argv=None):
     apps = []
     if a.apps != "none":
         with open(a.apps) as f:
-            apps = [(x["name"], x["search"]) for x in json.load(f)]
+            apps = [(x["name"], x["search"], x.get("still", 200)) for x in json.load(f)]
     head = (f"- commit: {subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()}\n"
             f"- date: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n- image: {guest.ISO}\n"
             f"- walk: {os.path.basename(a.walk)}, then {len(apps)} applications\n- accelerator: {' '.join(guest.machine.accel())}\n")
