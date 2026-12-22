@@ -16,19 +16,12 @@
 
 //! Opening a stream to an onion service.
 
-extern crate alloc;
-
-use nonos_libc::random_fill;
-
 use crate::cell::RELAY_BEGIN;
-use crate::circuit::CircuitStage;
-use crate::circuit::{may_ride, Isolation};
+use crate::circuit::Isolation;
 use crate::onion::address::parse;
 use crate::onion::cells::begin_onion;
 use crate::onion::lookup::Lookup;
 use crate::onion::period::Clock;
-use crate::protocol::CIRCUIT_DIRTY_SECONDS;
-use crate::stream::Stream;
 use crate::trace;
 
 use super::super::out::{free_id, send_relay, SendError};
@@ -36,6 +29,7 @@ use super::super::state::Manager;
 use super::hsdirs::responsible;
 pub(super) use super::hsdirs::shuffle;
 use super::job::{OnionJob, PowState, Stage};
+use super::kept::{file_stream, kept, rendezvous_cookie};
 
 /// Lookups at once. Each holds up to two circuits; more would crowd out
 /// the general circuits on the one link.
@@ -62,19 +56,9 @@ pub fn open(
 
     /* A rendezvous circuit to this service that is still fresh takes the
      * stream at once, as a general circuit does for a host name. */
-    let reuse = state.circuits.iter().position(|c| {
-        c.service == Some(identity)
-            && may_ride(c.isolation, iso)
-            && c.stage == CircuitStage::Open
-            && now < c.opened_at.saturating_add(CIRCUIT_DIRTY_SECONDS)
-    });
-    if let Some(index) = reuse {
+    if let Some(index) = kept(state, &identity, iso, now) {
         send_relay(state, index, RELAY_BEGIN, id, &begin_onion(port))?;
-        let mut stream = Stream::new(id, state.circuits[index].id);
-        stream.owner = owner;
-        stream.isolation = iso;
-        state.streams.push(stream);
-        state.next_stream = id;
+        file_stream(state, id, state.circuits[index].id, owner, iso);
         trace::say_num(b"onion stream begin sent on a kept circuit", id as u64);
         return Ok(id);
     }
@@ -92,10 +76,7 @@ pub fn open(
         trace::say(b"onion lookup has no responsible hsdir");
         return Err(SendError::NoCircuit);
     }
-    let mut cookie = [0u8; 20];
-    if random_fill(&mut cookie[..]) != cookie.len() as i64 {
-        return Err(SendError::NoCircuit);
-    }
+    let cookie = rendezvous_cookie().ok_or(SendError::NoCircuit)?;
 
     /* A descriptor already fetched for this period starts the lookup at the
      * rendezvous point; the HSDirs stay in hand in case its introduction
@@ -109,11 +90,7 @@ pub fn open(
     let (mut intro_points, pow) = cached.unwrap_or_default();
     shuffle(&mut intro_points);
 
-    let mut stream = Stream::new(id, 0);
-    stream.owner = owner;
-    stream.isolation = iso;
-    state.streams.push(stream);
-    state.next_stream = id;
+    file_stream(state, id, 0, owner, iso);
     state.onion.push(OnionJob {
         stream: id,
         port,
