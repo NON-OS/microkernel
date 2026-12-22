@@ -16,7 +16,9 @@
 
 //! One pid taken out of the table the demo shim writes, as the kernel would
 //! leave it once that process has ended: its row gone, the rows after it
-//! moved up, and the count in the header one less.
+//! moved up, and the count in the header one less. One pid put in, as a
+//! process started since: a row like the first at the end, the count one
+//! more. And a read refused, as the call answers it.
 
 use core::cell::Cell;
 
@@ -29,11 +31,23 @@ const COUNT_AT: usize = 8;
 
 std::thread_local! {
     static GONE: Cell<u32> = const { Cell::new(0) };
+    static BORN: Cell<u32> = const { Cell::new(0) };
+    static REFUSED: Cell<bool> = const { Cell::new(false) };
 }
 
 /// End `pid` on this thread's machine: no later read of the table lists it.
 pub fn end(pid: u32) {
     GONE.with(|g| g.set(pid));
+}
+
+/// Start `pid` on this thread's machine: every later read lists it last.
+pub fn start(pid: u32) {
+    BORN.with(|b| b.set(pid));
+}
+
+/// Every later read of the table on this thread is refused.
+pub fn refuse() {
+    REFUSED.with(|r| r.set(true));
 }
 
 fn le32(b: &[u8], at: usize) -> u32 {
@@ -43,6 +57,15 @@ fn le32(b: &[u8], at: usize) -> u32 {
 /// The `n` rows the shim wrote into `b`, less the ended one; the count
 /// returned, as the call returns it.
 pub fn drop_from(b: &mut [u8], n: i64) -> i64 {
+    if REFUSED.with(|r| r.get()) {
+        return -1;
+    }
+    let n = dropped(b, n);
+    born_into(b, n)
+}
+
+/// The rows less the ended one.
+fn dropped(b: &mut [u8], n: i64) -> i64 {
     let pid = GONE.with(|g| g.get());
     if pid == 0 || n <= 0 {
         return n;
@@ -59,4 +82,21 @@ pub fn drop_from(b: &mut [u8], n: i64) -> i64 {
     let count = le32(b, COUNT_AT) - 1;
     b[COUNT_AT..COUNT_AT + 4].copy_from_slice(&count.to_le_bytes());
     n - 1
+}
+
+/// The rows with the started one after them, when the buffer has room.
+fn born_into(b: &mut [u8], n: i64) -> i64 {
+    let pid = BORN.with(|p| p.get());
+    if pid == 0 || n <= 0 {
+        return n;
+    }
+    let (rows, end) = (n as usize, HEADER + (n as usize + 1) * ROW);
+    if b.len() < end {
+        return n + 1;
+    }
+    b.copy_within(HEADER..HEADER + ROW, HEADER + rows * ROW);
+    b[HEADER + rows * ROW..HEADER + rows * ROW + 4].copy_from_slice(&pid.to_le_bytes());
+    let count = le32(b, COUNT_AT) + 1;
+    b[COUNT_AT..COUNT_AT + 4].copy_from_slice(&count.to_le_bytes());
+    n + 1
 }
