@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The field ring operations. Multiplication reduces through a `u128` modulo;
-//! the optimized special-form reduction is a later refinement held to the same
-//! specification the property proofs fix.
+//! The field ring operations. Multiplication reduces its `u128` product by
+//! the special form of P, 2^64 = 2^32 - 1 and 2^96 = -1 modulo P, to the
+//! same canonical value a `u128` modulo gives (field_reduce_tests in
+//! userland/stark_proofs holds the two equal).
 
 use super::element::{Fp, EPSILON, P};
 
@@ -70,7 +71,31 @@ impl core::ops::Mul for Fp {
 
     #[inline]
     fn mul(self, other: Fp) -> Fp {
-        let product = (self.0 as u128) * (other.0 as u128);
-        Fp((product % (P as u128)) as u64)
+        Fp(reduce128((self.0 as u128) * (other.0 as u128)))
     }
+}
+
+/// `x` modulo P, canonical. With `x = hi_hi * 2^96 + hi_lo * 2^64 + lo`, the
+/// value is `lo - hi_hi + hi_lo * EPSILON` modulo P, each step kept in a u64.
+#[inline]
+fn reduce128(x: u128) -> u64 {
+    let lo = x as u64;
+    let hi = (x >> 64) as u64;
+    let (hi_hi, hi_lo) = (hi >> 32, hi & EPSILON);
+    // On borrow the wrapped value is lo - hi_hi + 2^64, which exceeds EPSILON;
+    // the field value is that minus 2^64 - P = minus EPSILON.
+    let (mut t, borrow) = lo.overflowing_sub(hi_hi);
+    if borrow {
+        t = t.wrapping_sub(EPSILON);
+    }
+    // hi_lo * EPSILON < 2^64. On carry the wrapped sum is at most 2^64 - 2^33, so adding
+    // 2^64 - P = EPSILON back cannot carry again.
+    let (mut r, carry) = t.overflowing_add(hi_lo * EPSILON);
+    if carry {
+        r = r.wrapping_add(EPSILON);
+    }
+    if r >= P {
+        r -= P;
+    }
+    r
 }
