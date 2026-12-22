@@ -24,9 +24,11 @@
 #![no_std]
 #![no_main]
 
+mod appear;
 mod line;
 mod procs;
 mod reap;
+mod wait;
 mod wire;
 
 /// # Safety
