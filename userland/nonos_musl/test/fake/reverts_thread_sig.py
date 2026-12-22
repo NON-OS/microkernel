@@ -4,6 +4,8 @@ thread, and the signals one thread sends another
 sig_taken.h, the refusals and waits of sys.c and the exit of a thread, as
 the exact text each changed."""
 
+from reverts_pipe_sig import PIPE_SIG
+
 SYS = "src/nonos/sys.c"
 SIG = "src/nonos/sig.c"
 CALLS = "src/nonos/sig_calls.h"
@@ -95,7 +97,7 @@ THREAD_SIG = {
         (SYS, "if (cancel_pending() || __nonos_signal_ends_wait()) {", "if (cancel_pending()) {"),
     ]),
     "thread-ignored": (*case("signal_ignored"), [
-        (TAKEN, "if ((due & 1) && !ignored(sig)) return 1;", "if (due & 1) return 1;"),
+        (TAKEN, "if ((due & 1) && ends(sig, restarts)) return 1;", "if (due & 1) return 1;"),
     ]),
     "thread-blocked-wait": (*case("signal_ignored"), [
         (TAKEN, "__nonos_thread_sent(slot) & ~mask;", "__nonos_thread_sent(slot);"),
@@ -113,3 +115,4 @@ THREAD_SIG_TSAN = {
                 "threads[i].incoming |= 1ULL << (sig - 1);"),
     ]),
 }
+THREAD_SIG |= PIPE_SIG

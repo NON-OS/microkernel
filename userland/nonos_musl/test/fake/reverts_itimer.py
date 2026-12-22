@@ -26,9 +26,9 @@ ITIMER = {
     # A thread that blocks SIGALRM took it and held it from one that did not.
     "itimer-mask": (OTHER, "sys_tests", [(TAKEN, TAKE, "\tif (own_slot() >= 0 && __nonos_alarm_take()) {")]),
     "itimer-ends-sleep": (WAITS, "sys_tests", [
-        (TAKEN, "\tif (!(mask & BIT(SIGALRM)) && !ignored(SIGALRM) && __nonos_alarm_expired()) return 1;\n", ""),
+        (TAKEN, "\tif (!(mask & BIT(SIGALRM)) && __nonos_alarm_expired() && ends(SIGALRM, restarts)) return 1;\n", ""),
     ]),
-    "itimer-ignored-wait": (WAITS, "sys_tests", [(TAKEN, "&& !ignored(SIGALRM) ", "")]),
+    "itimer-ignored-wait": (WAITS, "sys_tests", [(TAKEN, " && ends(SIGALRM, restarts)", "")]),
     "itimer-pause": (WAITS, "sys_tests", [(TIMER, PAUSE, "")]),
     "itimer-cpu-refused": (REF, "sys_tests", [
         (TIMER, "\tif (which == ITIMER_VIRTUAL || which == ITIMER_PROF) return -ENOSYS;\n", ""),

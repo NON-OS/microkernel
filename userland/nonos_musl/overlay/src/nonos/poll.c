@@ -41,6 +41,7 @@
 #include <sys/syscall.h>
 #include "nonos.h"
 #include "fd.h"
+#include "threads.h"
 
 hidden int __nonos_sock_watch(struct nonos_ofd *, int, uint64_t, uint32_t, int *);
 hidden void __nonos_sock_unwatch(struct nonos_ofd *);
@@ -404,19 +405,10 @@ static long poll_ms(struct pollfd *fds, nfds_t n, long timeout_ms)
 		if ((remote & R_LOOK) && (nap < 0 || nap > POLL_SLICE_MS)) nap = POLL_SLICE_MS;
 		due_min(&nap, due);
 		pthread_mutex_lock(&ready_m);
-		while (ready_seq == seen) {
-			if (nap < 0) {
-				__nonos_cond_wait(&ready_c, &ready_m, 0);
-				continue;
-			}
-			struct timespec until;
-			clock_gettime(CLOCK_REALTIME, &until);
-			until.tv_sec += nap / 1000;
-			until.tv_nsec += (nap % 1000) * 1000000;
-			if (until.tv_nsec >= 1000000000) { until.tv_sec++; until.tv_nsec -= 1000000000; }
-			if (__nonos_cond_wait(&ready_c, &ready_m, &until) == ETIMEDOUT) break;
-		}
+		int woke = 0;
+		while (ready_seq == seen && !woke) woke = __nonos_cond_wait_ms(&ready_c, &ready_m, nap, 0);
 		pthread_mutex_unlock(&ready_m);
+		if (woke == EINTR) { r = -EINTR; break; }   /* SA_RESTART or not, as on Linux */
 	}
 	__atomic_fetch_sub(&pollers, 1, __ATOMIC_SEQ_CST);
 	return r;

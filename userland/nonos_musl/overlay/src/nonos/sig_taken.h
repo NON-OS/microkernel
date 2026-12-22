@@ -58,12 +58,16 @@ hidden void __nonos_leave(void)
 	depth--;
 }
 
-static int ignored(int sig)
+/* Whether sig, sent here and let through, ends a wait: it is not ignored
+ * and, in a call SA_RESTART restarts, not caught with that flag, as Linux
+ * then runs the handler and goes on with the call. */
+static int ends(int sig, int restarts)
 {
 	LOCK(sig_lock);
-	void *h = actions[sig].handler;
+	struct k_sigaction a = actions[sig];
 	UNLOCK(sig_lock);
-	return h == SIG_IGN || (h == SIG_DFL && ignored_by_default(sig));
+	if (a.handler == SIG_IGN || (a.handler == SIG_DFL && ignored_by_default(sig))) return 0;
+	return !restarts || a.handler == SIG_DFL || !(a.flags & SA_RESTART);
 }
 
 /* Whether the action of sig ends the process: the default of one that the
@@ -76,17 +80,22 @@ hidden int __nonos_signal_fatal(int sig)
 	return fatal;
 }
 
-/* Whether a wait at the outermost entry should end with EINTR: a signal was
- * sent here that the mask lets through and that is not ignored. */
-hidden int __nonos_signal_ends_wait(void)
+static int ends_wait(int restarts)
 {
 	if (depth != 1 || own_slot() < 0) return 0;
-	if (!(mask & BIT(SIGALRM)) && !ignored(SIGALRM) && __nonos_alarm_expired()) return 1;
+	if (!(mask & BIT(SIGALRM)) && __nonos_alarm_expired() && ends(SIGALRM, restarts)) return 1;
 	uint64_t due = __nonos_thread_sent(slot) & ~mask;
 	for (int sig = 1; due; sig++, due >>= 1)
-		if ((due & 1) && !ignored(sig)) return 1;
+		if ((due & 1) && ends(sig, restarts)) return 1;
 	return 0;
 }
+
+/* Whether a wait at the outermost entry should end with EINTR: a signal was
+ * sent here that the mask lets through and that is not ignored. */
+hidden int __nonos_signal_ends_wait(void) { return ends_wait(0); }
+
+/* The same for a call SA_RESTART restarts: a read or write of a pipe. */
+hidden int __nonos_signal_ends_call(void) { return ends_wait(1); }
 
 /* The signals sent here and not taken, for sigpending, before the first
  * mask too. */
