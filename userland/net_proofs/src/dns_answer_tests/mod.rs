@@ -25,6 +25,7 @@ use crate::dns::{first_address, HDR_LEN};
 mod chain;
 mod noise;
 mod pointers;
+mod strict;
 
 const A: u16 = 1;
 
