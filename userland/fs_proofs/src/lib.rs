@@ -91,7 +91,7 @@ use vfs_handlers as server;
 mod surface;
 pub use surface::{
     desktop_child, desktop_walk, encloses_read_only, fmt_time, human_size, is_read_only,
-    map_blk_err, map_store_err, normalize, normalize_to_buffer, split_caller,
+    map_blk_err, map_store_err, never_staged, normalize, normalize_to_buffer, split_caller,
 };
 
 #[cfg(test)]

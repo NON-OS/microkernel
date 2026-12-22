@@ -21,11 +21,13 @@
 // proofs call the production encoder instead of a copy of it. They are the
 // crate the includes of root, named again, so each source is compiled once.
 
-pub(crate) use crate::vfs_path as path;
+pub(crate) use crate::vfs_path::{self as path, never_staged};
 pub(crate) use crate::vfs_util as util;
 
 #[path = "../../capsule_vfs/src/server/handlers/dirstat.rs"]
 pub mod dirstat;
+#[path = "../../capsule_vfs/src/server/generation.rs"]
+pub mod generation;
 #[path = "../../capsule_vfs/src/server/handlers/journal.rs"]
 pub mod journal;
 #[path = "../../capsule_vfs/src/server/handlers/list.rs"]
