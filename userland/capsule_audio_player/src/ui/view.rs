@@ -40,3 +40,11 @@ pub const NAV: [(View, &str); 5] = [
 ];
 
 pub const LIB_TABS: [&str; 4] = ["Songs", "Artists", "Albums", "Queued"];
+
+/// The page Ctrl and a digit reaches: Ctrl+1 to Ctrl+5 the sidebar's pages
+/// in its order, Ctrl+6 Settings at its foot. Letters stay the player's
+/// shortcuts and the Search field's text, so these keep off them.
+pub fn page_key(code: u32, ctrl: bool) -> Option<View> {
+    let d = code.checked_sub(0x31).filter(|_| ctrl)? as usize;
+    NAV.get(d).map(|&(v, _)| v).or((d == NAV.len()).then_some(View::Settings))
+}

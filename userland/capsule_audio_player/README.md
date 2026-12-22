@@ -57,7 +57,8 @@ the shared widgets of the toolkit. One target table (`ui/targets.rs`) names what
 painters, the click and the hover alike.
 Keys (`src/ui/event.rs`, `src/ui/shortcut.rs`): space or Enter play and pause, Left and Right seek
 10 seconds of the track at its own sample rate, Up and Down step the volume 5%, M mutes, N and P
-go to the next and previous track, S shuffles, R repeats and / opens Search. On the Search page
+go to the next and previous track, S shuffles, R repeats and / opens Search. Ctrl+1 to Ctrl+5
+reach the sidebar's pages in its order and Ctrl+6 Settings (`src/ui/view.rs`). On the Search page
 (`src/ui/search_key.rs`) typed keys, space included, edit the query, Ctrl+V pastes, Backspace
 erases, Esc clears and Enter plays the first match, or downloads an https address; the arrows
 still seek and step the volume.

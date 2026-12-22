@@ -51,7 +51,7 @@ impl App for PlayerApp {
                 self.paste();
                 EventOutcome::Repaint
             }
-            InputKind::KeyDown => self.on_key(event.code),
+            InputKind::KeyDown => self.on_key(event.code, event.flags),
             _ => EventOutcome::Idle,
         };
         self.settled(out)

@@ -22,6 +22,8 @@ Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 | `N`, `P` | Next or previous track. |
 | `S`, `R` | Shuffle; repeat. |
 | `/` | Open Search. |
+| `Ctrl+1` to `Ctrl+5` | Home, Library, Search, Now Playing or Downloads, in the order of the sidebar. |
+| `Ctrl+6` | Settings. |
 
 ## Video
 
