@@ -1,0 +1,128 @@
+[
+ {
+  "name": "bt-hogp-service-before-floor",
+  "file": "userland/nonos_bt_hogp/src/host/services.rs",
+  "old": "if start < floor || end < start || start == 0 {",
+  "new": "if end < start || start == 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-service-inverted",
+  "file": "userland/nonos_bt_hogp/src/host/services.rs",
+  "old": "if start < floor || end < start || start == 0 {",
+  "new": "if start < floor || start == 0 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-services-past-limit",
+  "file": "userland/nonos_bt_hogp/src/host/services.rs",
+  "old": "if self.services.len() == MAX_SERVICES {",
+  "new": "if self.services.len() == MAX_SERVICES + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-char-before-floor",
+  "file": "userland/nonos_bt_hogp/src/host/chars.rs",
+  "old": "if handle < floor || value <= handle || value > end {",
+  "new": "if value <= handle || value > end {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-char-value-before-decl",
+  "file": "userland/nonos_bt_hogp/src/host/chars.rs",
+  "old": "if handle < floor || value <= handle || value > end {",
+  "new": "if handle < floor || value > end {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-char-past-service",
+  "file": "userland/nonos_bt_hogp/src/host/chars.rs",
+  "old": "if handle < floor || value <= handle || value > end {",
+  "new": "if handle < floor || value <= handle {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-chars-past-limit",
+  "file": "userland/nonos_bt_hogp/src/host/chars.rs",
+  "old": "if self.decls.len() == MAX_DECLS {\n                return Err(HogpError::TooMany);",
+  "new": "if false {\n                return Err(HogpError::TooMany);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-battery-char-before-floor",
+  "file": "userland/nonos_bt_hogp/src/host/bank.rs",
+  "old": "if handle < floor || value <= handle || value > end || self.decls.len() == MAX_DECLS {",
+  "new": "if value <= handle || value > end || self.decls.len() == MAX_DECLS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-battery-char-past-service",
+  "file": "userland/nonos_bt_hogp/src/host/bank.rs",
+  "old": "if handle < floor || value <= handle || value > end || self.decls.len() == MAX_DECLS {",
+  "new": "if handle < floor || value <= handle || self.decls.len() == MAX_DECLS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-battery-unreadable-level",
+  "file": "userland/nonos_bt_hogp/src/host/bank.rs",
+  "old": "d.uuid == Some(BATTERY_LEVEL) && d.props & prop::READ != 0",
+  "new": "d.uuid == Some(BATTERY_LEVEL)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-battery-level-to-service-end",
+  "file": "userland/nonos_bt_hogp/src/host/bank.rs",
+  "old": "let last = decls.get(i + 1).map_or(end, |n| n.handle - 1);",
+  "new": "let last = end;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-desc-before-floor",
+  "file": "userland/nonos_bt_hogp/src/host/descs.rs",
+  "old": "if handle < floor || handle > end {",
+  "new": "if handle > end {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-desc-past-source",
+  "file": "userland/nonos_bt_hogp/src/host/descs.rs",
+  "old": "if handle < floor || handle > end {",
+  "new": "if handle < floor {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ },
+ {
+  "name": "bt-hogp-descs-none-to-find",
+  "file": "userland/nonos_bt_hogp/src/host/descs.rs",
+  "old": "if next > end || s.value == 0xffff {",
+  "new": "if s.value == 0xffff {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hogp_proofs"
+ }
+]
