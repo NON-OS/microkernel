@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A TRB queued on a transfer ring, refused while the ring holds as many as
+//! it may.
+
 use super::state::TransferRing;
 use crate::constants::TRB_BYTES;
 use crate::error::{XhciError, XhciResult};

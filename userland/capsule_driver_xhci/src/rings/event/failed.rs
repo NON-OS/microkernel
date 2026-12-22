@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether the controller the event ring belongs to has failed.
+
 use super::state::EventRing;
 use crate::regs::op::controller_failed;
 impl EventRing {

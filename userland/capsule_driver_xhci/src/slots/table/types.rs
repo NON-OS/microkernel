@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The slot table: which slots are allocated and addressed, and what each
+//! holds.
+
 use super::super::SlotResources;
 use alloc::vec::Vec;
 

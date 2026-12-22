@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The event ring: its segment, segment table, dequeue position, and the
+//! events kept for their own poll.
+
 use super::park::Armed;
 use crate::constants::{EVENT_RING_SEGMENT_TRBS, TRB_BYTES};
 use crate::controller::park::IrqWait;

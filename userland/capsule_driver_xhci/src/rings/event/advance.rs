@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The event ring stepped past the event just read.
+
 use super::state::EventRing;
 use crate::constants::EVENT_RING_SEGMENT_TRBS;
 impl EventRing {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The address of the event ring's dequeue position, as ERDP names it.
+
 use super::state::EventRing;
 use crate::constants::TRB_BYTES;
 impl EventRing {

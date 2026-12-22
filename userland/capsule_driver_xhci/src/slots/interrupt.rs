@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The interrupt endpoints one device may have configured at once.
+
 use crate::dma::DmaRegion;
 use crate::rings::transfer::TransferRing;
 

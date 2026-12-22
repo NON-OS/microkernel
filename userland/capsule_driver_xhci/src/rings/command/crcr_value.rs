@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The value CRCR is written with for the command ring.
+
 use super::state::CommandRing;
 impl CommandRing {
     pub fn crcr_value(&self) -> u64 {

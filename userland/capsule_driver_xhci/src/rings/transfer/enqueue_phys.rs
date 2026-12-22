@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where the next TRB on a transfer ring will be written.
+
 use super::state::TransferRing;
 use crate::constants::TRB_BYTES;
 impl TransferRing {

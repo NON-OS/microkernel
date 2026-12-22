@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What an abort of the command ring found and left.
+
 /// What an abort found and left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Abort {

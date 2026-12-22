@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An empty slot table.
+
 use super::types::{SlotTable, XHCI_SLOT_TABLE_LEN};
 use alloc::vec::Vec;
 

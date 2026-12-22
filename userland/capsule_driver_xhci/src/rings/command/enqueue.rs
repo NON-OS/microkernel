@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A command queued on the command ring, refused when the ring is full.
+
 use super::state::CommandRing;
 use crate::constants::{COMMAND_RING_TRBS, TRB_BYTES};
 use crate::error::{XhciError, XhciResult};

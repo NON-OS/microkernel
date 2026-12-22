@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A command turned into a No Op, keeping its cycle bit, so a ring started
+//! later runs nothing it was meant to do.
+
 use super::state::CommandRing;
 use crate::constants::{COMMAND_RING_TRBS, TRB_BYTES};
 use crate::trb::commands::noop_command;

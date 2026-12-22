@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller the command ring was programmed into, and whether CRCR
+//! shows it running.
+
 use super::state::CommandRing;
 use crate::regs::mmio_read32;
 

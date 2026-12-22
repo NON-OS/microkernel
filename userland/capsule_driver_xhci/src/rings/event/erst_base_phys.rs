@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The address of the event ring segment table.
+
 use super::state::EventRing;
 impl EventRing {
     pub fn erst_base_phys(&self) -> u64 {
