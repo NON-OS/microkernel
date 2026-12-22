@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_data_ioapic
 
 /-- [nonos_x_data_ioapic::ioapic::IoApicInfo]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 18:0-22:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 20:0-24:1
     Visibility: public -/
 structure ioapic.IoApicInfo where
   id : Std.U8
@@ -23,7 +23,7 @@ structure ioapic.IoApicInfo where
   gsi_base : Std.U32
 
 /-- [nonos_x_data_ioapic::ioapic::{nonos_x_data_ioapic::ioapic::IoApicInfo}::gsi_max]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 26:4-28:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 28:4-30:5
     Visibility: public -/
 def ioapic.IoApicInfo.gsi_max (self : ioapic.IoApicInfo) : Result Std.U32 := do
   ok (core.num.U32.saturating_add self.gsi_base 23#u32)
