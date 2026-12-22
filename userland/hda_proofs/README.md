@@ -9,7 +9,7 @@ rings and `libc_shim` standing in for the broker, recording every call.
 
 ## What it proves
 
-250 `#[test]` functions over what the HD Audio specification and Linux
+252 `#[test]` functions over what the HD Audio specification and Linux
 driver fix in writing. `src/sim.rs` puts codecs on the link: a device thread
 reads each command off the CORB and answers it from a description of a real
 codec (`proofs/fixtures.rs`: the Realtek ALC236 of the HP 15s-fq0xxx, an Intel
