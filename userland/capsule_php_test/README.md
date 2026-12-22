@@ -28,7 +28,7 @@ What a script prints goes to `/tmp/php-test/php-test.out`, which the next
 script writes over; the records go to the Terminal: `RUN N NAME`, then
 `PASS NAME`, `FAIL NAME (WHY)` or `SKIP NAME: WHY`, a `CRASH NAME` for a
 case that ended the process or was stopped, `BATCH` where a batch of about
-240 s stops, and a final `SUMMARY total 7120 pass ... fail ... crash ...
+1080 s stops, and a final `SUMMARY total 7120 pass ... fail ... crash ...
 timeout 0 skip ...`. A case is a pass only when its output, trimmed,
 equals the expectation or matches its pattern whole; a case its `SKIPIF`
 skips is a skip with its reason, never a pass. A case the runner could not

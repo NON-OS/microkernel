@@ -17,10 +17,12 @@
 as libc-test records do: a .phpt without its suffix a name, the reason of
 a skip left out of the name, a CRASH from a resume, BATCH lines left out,
 the serial label [php-test], the Linux summary held to the verdicts under
---suite php, and a later boot that starts php-test at its case. The Linux
-records are the ones userland/nonos_php/suite/host.sh wrote."""
+--suite php, a later boot that starts php-test at its case, and the rounds
+of the steps file long enough to reach the last case. The Linux records are
+the ones userland/nonos_php/suite/host.sh wrote."""
 
 import io
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -30,6 +32,9 @@ from nonos_libc_compare import __main__ as cli, parse, rounds
 from nonos_libc_compare.suites import ROOT, SUITES
 
 LINUX = (ROOT / "userland/nonos_php/test/php-test.expected").read_text()
+RUNNER = (ROOT / "userland/nonos_php/suite/runner.c").read_text()
+# Boot 033 ran 2263 cases in 6 batches of 240 s.
+BOOTED_PER_SECOND = 2263 / (6 * 240)
 
 NONOS = """[serial] [php-test] SKIP Zend/tests/assert/expect_015: starts another process
 [serial] [php-test] RUN 0 Zend/tests/001
@@ -88,6 +93,16 @@ class Php(unittest.TestCase):
         commands = [l for l in out if l.startswith("type:php-test")]
         self.assertEqual(commands, ["type:php-test 3200", php.resume])
         self.assertEqual(out[-1], "until:SUMMARY total:900")
+
+    def test_one_boot_reaches_the_last_case(self):
+        php = SUITES["php"]
+        lines = rounds.lines_of(php)
+        batch = int(re.search(r"#define BATCH_SECONDS (\d+)", RUNNER)[1])
+        total = int(re.search(r"^SUMMARY total (\d+)", LINUX, re.M)[1])
+        reach = lines.count(php.resume) * batch * BOOTED_PER_SECOND
+        self.assertGreater(reach, 1.2 * total, f"the rounds reach case {reach:.0f} of {total}")
+        waits = [int(lines[i + 2].split(":")[1]) for i, l in enumerate(lines) if l == php.resume]
+        self.assertTrue(all(w >= batch + 60 for w in waits), f"a round ends before its batch: {waits}")
 
 
 if __name__ == "__main__":
