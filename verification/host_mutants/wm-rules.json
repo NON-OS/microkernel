@@ -1,0 +1,178 @@
+[
+ {
+  "name": "wm-dismiss-tooltip-closes",
+  "file": "userland/capsule_wm/src/focus/dismiss.rs",
+  "old": "filter(|w| w.is_popup() && w.grab)",
+  "new": "filter(|w| w.is_popup() || w.grab)",
+  "crate": "userland/wm_proofs",
+  "test": "dismiss_tests"
+ },
+ {
+  "name": "wm-dismiss-press-inside-closes",
+  "file": "userland/capsule_wm/src/focus/dismiss.rs",
+  "old": "if !inside && n < out.len() {",
+  "new": "if n < out.len() {",
+  "crate": "userland/wm_proofs",
+  "test": "dismiss_tests"
+ },
+ {
+  "name": "wm-popup-touching-edge-is-off",
+  "file": "userland/capsule_wm/src/geometry/positioner.rs",
+  "old": "at < self.lo || at + len > self.hi",
+  "new": "at < self.lo || at + len >= self.hi",
+  "crate": "userland/wm_proofs",
+  "test": "positioner_tests"
+ },
+ {
+  "name": "wm-popup-slides-unasked",
+  "file": "userland/capsule_wm/src/geometry/positioner.rs",
+  "old": "if slide && self.off(at, len) {",
+  "new": "if self.off(at, len) {",
+  "crate": "userland/wm_proofs",
+  "test": "positioner_tests"
+ },
+ {
+  "name": "wm-popup-cut-unasked",
+  "file": "userland/capsule_wm/src/geometry/positioner.rs",
+  "old": "if resize && self.off(at, len) {",
+  "new": "if self.off(at, len) {",
+  "crate": "userland/wm_proofs",
+  "test": "positioner_tests"
+ },
+ {
+  "name": "wm-popup-cut-to-a-pixel",
+  "file": "userland/capsule_wm/src/geometry/positioner.rs",
+  "old": "if b > a {",
+  "new": "if b >= a {",
+  "crate": "userland/wm_proofs",
+  "test": "positioner_tests"
+ },
+ {
+  "name": "wm-raise-own-popup-covers",
+  "file": "userland/capsule_wm/src/z_order/raise.rs",
+  "old": "(w.window_id == root || popups[..n].contains(&w.window_id))",
+  "new": "(w.window_id == root && popups[..n].contains(&w.window_id))",
+  "crate": "userland/wm_proofs",
+  "test": "raise_tests"
+ },
+ {
+  "name": "wm-raise-level-window-covers",
+  "file": "userland/capsule_wm/src/z_order/raise.rs",
+  "old": "!own(w) && w.z > current",
+  "new": "!own(w) && w.z >= current",
+  "crate": "userland/wm_proofs",
+  "test": "raise_tests"
+ },
+ {
+  "name": "wm-chain-drops-the-top",
+  "file": "userland/capsule_wm/src/z_order/raise.rs",
+  "old": "order[..n + 1].sort_unstable();\n    let mut k = 0;\n    for &(_, id) in order[..n + 1].iter() {",
+  "new": "order[..n + 1].sort_unstable();\n    let mut k = 0;\n    for &(_, id) in order[..n].iter() {",
+  "crate": "userland/wm_proofs",
+  "test": "raise_tests"
+ },
+ {
+  "name": "wm-grant-longest-name-refused",
+  "file": "userland/capsule_wm/src/focus/target.rs",
+  "old": "name.len() > NAME_MAX",
+  "new": "name.len() >= NAME_MAX",
+  "crate": "userland/wm_proofs",
+  "test": "focus_grant_edge"
+ },
+ {
+  "name": "wm-pass-last-millisecond-refused",
+  "file": "userland/capsule_wm/src/focus/focus_grant.rs",
+  "old": "now_ms - at <= GRANT_MS",
+  "new": "now_ms - at < GRANT_MS",
+  "crate": "userland/wm_proofs",
+  "test": "focus_grant_edge"
+ },
+ {
+  "name": "wm-grant-last-millisecond-refused",
+  "file": "userland/capsule_wm/src/focus/focus_grant.rs",
+  "old": "now_ms - issued > GRANT_MS",
+  "new": "now_ms - issued >= GRANT_MS",
+  "crate": "userland/wm_proofs",
+  "test": "focus_grant_edge"
+ },
+ {
+  "name": "wm-grant-instance-started-with-it-refused",
+  "file": "userland/capsule_wm/src/focus/focus_grant.rs",
+  "old": "s >= issued",
+  "new": "s > issued",
+  "crate": "userland/wm_proofs",
+  "test": "focus_grant_edge"
+ },
+ {
+  "name": "wm-spawn-grace-last-millisecond-refused",
+  "file": "userland/capsule_wm/src/focus/grant.rs",
+  "old": "<= SPAWN_GRACE_MS",
+  "new": "< SPAWN_GRACE_MS",
+  "crate": "userland/wm_proofs",
+  "test": "focus_grant_edge"
+ },
+ {
+  "name": "wm-resize-room-both-axes",
+  "file": "userland/capsule_wm/src/geometry/resize.rs",
+  "old": "if room_w < MIN_WINDOW_DIM || room_h < MIN_WINDOW_DIM {",
+  "new": "if room_w < MIN_WINDOW_DIM && room_h < MIN_WINDOW_DIM {",
+  "crate": "userland/wm_proofs",
+  "test": "resize_room"
+ },
+ {
+  "name": "wm-resize-least-room-moves",
+  "file": "userland/capsule_wm/src/geometry/resize.rs",
+  "old": "if room_w < MIN_WINDOW_DIM ||",
+  "new": "if room_w <= MIN_WINDOW_DIM ||",
+  "crate": "userland/wm_proofs",
+  "test": "resize_room"
+ },
+ {
+  "name": "wm-neighbour-left-touching-not-beyond",
+  "file": "userland/capsule_wm/src/tile/neighbour.rs",
+  "old": "Dir::Left => end(r).0 <= f.x,",
+  "new": "Dir::Left => end(r).0 < f.x,",
+  "crate": "userland/wm_proofs",
+  "test": "tile_focus"
+ },
+ {
+  "name": "wm-neighbour-down-touching-not-beyond",
+  "file": "userland/capsule_wm/src/tile/neighbour.rs",
+  "old": "Dir::Down => r.y >= end(f).1,",
+  "new": "Dir::Down => r.y > end(f).1,",
+  "crate": "userland/wm_proofs",
+  "test": "tile_focus"
+ },
+ {
+  "name": "wm-neighbour-up-touching-not-beyond",
+  "file": "userland/capsule_wm/src/tile/neighbour.rs",
+  "old": "Dir::Up => end(r).1 <= f.y,",
+  "new": "Dir::Up => end(r).1 < f.y,",
+  "crate": "userland/wm_proofs",
+  "test": "tile_focus"
+ },
+ {
+  "name": "wm-float-unknown-window",
+  "file": "userland/capsule_wm/src/tile/workspace_float.rs",
+  "old": "if !self.take(w) {\n            return false;",
+  "new": "if !self.take(w) {\n            return true;",
+  "crate": "userland/wm_proofs",
+  "test": "tile_workspace"
+ },
+ {
+  "name": "wm-settle-owner-wide",
+  "file": "userland/capsule_wm/src/focus/owed_keys.rs",
+  "old": "if slot.is_some_and(|o| o.owner_pid == owner_pid && o.window_id == window_id) {",
+  "new": "if slot.is_some_and(|o| o.owner_pid == owner_pid || o.window_id == window_id) {",
+  "crate": "userland/wm_proofs",
+  "test": "owed_settle"
+ },
+ {
+  "name": "wm-popup-press-restacks",
+  "file": "userland/capsule_wm/src/focus/press.rs",
+  "old": "self.focus_changed || self.raised",
+  "new": "self.focus_changed && self.raised",
+  "crate": "userland/wm_proofs",
+  "test": "press_popup"
+ }
+]
