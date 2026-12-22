@@ -41,6 +41,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, HERE)
 
+import bootlog  # noqa: E402
 import failures  # noqa: E402
 import oslat  # noqa: E402
 import runs  # noqa: E402
@@ -91,6 +92,7 @@ def main():
     facts.update(tsc_rates(texts))
     # sh() strips the last newline the summary printed; put it back.
     table += "\n\n" + oslat.table(texts)
+    table += "\n" + bootlog.section([(label, path, text) for label, path, text, _ in named])
     failed, n_failed = failures.section(named)
     table += "\n" + failed
     head = "".join(f"- {k}: {v}\n" for k, v in facts.items())

@@ -74,7 +74,7 @@ every line that says FAIL, the run then ending non-zero ([`benchmarks/kernel-lat
 The boot figure is read on the clock of each kernel
 ([`benchmarks/kernel-latency/src/boot.rs:44`](src/boot.rs#L44 "first_user_ms")).
 Linux: the boot clock its init reads before it does anything else, then
-its kernel log with times, to read where a boot went ([`benchmarks/kernel-latency/src/dmesg.rs:29`](src/dmesg.rs#L29 "read")). NONOS:
+its kernel log with times; the summary lists its longest gaps ([`benchmarks/kernel-latency/bootlog.py:27`](bootlog.py#L27 "gaps")). NONOS:
 the `init_enter_userspace` mark
 ([`src/kernel_core/init/entry/microkernel_main.rs:76`](../../src/kernel_core/init/entry/microkernel_main.rs#L76 "init_enter_userspace"))
 less the `kernel_entry` mark ([`src/boot/main/core_init/init_core_systems.rs:36`](../../src/boot/main/core_init/init_core_systems.rs#L36 "kernel_entry")),
