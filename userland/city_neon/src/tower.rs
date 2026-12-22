@@ -18,21 +18,16 @@
 //! going up, each tier walls from the facade and its top a roof, and
 //! its gear on the highest.
 
-use super::building::{landmark, spec, Spec, FLOOR, MOST};
-use super::chunks::{key, Chunks, Key};
+use super::building::{Spec, FLOOR};
 use super::crown::{beacon, billboard, spire, Crown};
 use super::facade::{wall, Spot};
 use super::gbuf::{Gbuf, Texel};
 use super::iso::View;
 use super::palette::*;
 use super::prism::{block, Block, Face};
-use super::render::plot;
 use super::roof::{gear, roof};
 use super::style::STYLES;
-use super::tower_kept::{keeps, Kept};
-use alloc::collections::BTreeSet;
-use alloc::vec::Vec;
-use nonos_city::City;
+pub use super::towers::{placed, towers, Placed};
 
 /// Draws `s` with the middle of its footprint at (cu, cv).
 pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), deco: u64) {
@@ -91,52 +86,4 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), deco: u6
             _ => gear(g, view, s, (u, v, z), w),
         }
     }
-}
-
-/// A building in view: its spec at this moment and the middle of its footprint.
-pub type Placed = (Spec, (i64, i64));
-
-/// Every building on the chunks the view can see over a `w` by `h` frame,
-/// in the order they are drawn.
-pub fn placed(
-    view: &View,
-    (w, h): (i64, i64),
-    city: &City,
-    chunks: &Chunks,
-    clocks: (u64, u64),
-) -> Vec<Placed> {
-    let tall = (MOST * FLOOR + 40) >> view.out;
-    let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
-    let mut out = Vec::new();
-    for &id in near.iter().filter_map(|k| chunks.buildings.get(k)).flatten() {
-        let (u, v) = plot(city, id);
-        let (x, y) = view.at(u, v, 0);
-        if x < -40 || x > w + 40 || y < -20 || y > h + tall {
-            continue;
-        }
-        let s = spec(city, id, clocks, STYLES.len());
-        let first =
-            chunks.buildings.get(&key_of(city, id)).and_then(|ids| ids.first()) == Some(&id);
-        out.push((if first { landmark(s) } else { s }, (u, v)));
-    }
-    out
-}
-
-/// The buildings `placed`, each drawn where it stands: a finished one laid
-/// from its kept sprite (tower_kept.rs).
-pub fn towers(g: &mut Gbuf, view: &View, placed: &[Placed], kept: &mut Kept, deco: u64) {
-    for (s, at) in placed {
-        if keeps(s) {
-            kept.lay(g, view, s, *at, deco);
-        } else {
-            tower(g, view, s, *at, deco);
-        }
-    }
-}
-
-/// The chunk building `id` stands in.
-fn key_of(city: &City, id: usize) -> Key {
-    let (x, y) =
-        nonos_city::world::layout::block_origin(city.districts[city.buildings[id].district].block);
-    key(x as i64, y as i64)
 }
