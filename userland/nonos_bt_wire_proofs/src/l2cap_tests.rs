@@ -27,6 +27,7 @@ fn basic_frames_round_trip() {
     assert_eq!(parse_basic(&f), Ok((cid::ATT, &[0x02u8, 0x17, 0x00][..])));
     assert_eq!(parse_basic(&f[..6]), Err(WireError::Short));
     assert_eq!(parse_basic(&[f.as_slice(), &[0]].concat()), Err(WireError::Length));
+    assert_eq!(basic(cid::ATT, &vec![0; 0x1_0000]), Err(WireError::TooLong), "past 16 bits");
 }
 
 #[test]
