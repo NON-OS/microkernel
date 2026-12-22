@@ -16,6 +16,8 @@ pub mod sdt_entry_count;
 #[cfg(test)]
 mod bus_fake;
 #[cfg(test)]
+mod controller_crs_tests;
+#[cfg(test)]
 mod crs_field_tests;
 #[cfg(test)]
 mod crs_tests;
