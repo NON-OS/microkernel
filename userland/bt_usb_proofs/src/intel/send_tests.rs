@@ -69,4 +69,10 @@ fn a_file_without_the_headers_its_engine_needs_is_refused() {
     assert_eq!(layout(&fw, 0x17, 1).unwrap().headers[1], (PKEY, 772, 96));
     assert_eq!(layout(&fw, 0x17, 2).err(), Some("secure boot engine unknown"));
     assert_eq!(layout(&fw[..964], 0x17, 1).err(), Some("firmware ends in its header"));
+    let mut no_marker = fw.clone();
+    no_marker[644] = 0x05;
+    assert_eq!(layout(&no_marker, 0x17, 1).err(), Some("firmware has no ECDSA header"));
+    let mut no_version = fw.clone();
+    no_version[654] = 0x03;
+    assert_eq!(layout(&no_version, 0x17, 1).err(), Some("firmware has no ECDSA header"));
 }
