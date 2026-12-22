@@ -21,13 +21,14 @@
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 
-use nonos_eventlog::{BoxRun, Event, LogError, LogWriter, Refusal};
+use nonos_eventlog::{LogError, LogWriter};
 
-use crate::lines::{box_report, refusal};
 use crate::procstat::Snapshot;
 use crate::tail::Tail;
 use crate::watch::Watcher;
 use crate::{attest, procstat};
+
+mod line;
 
 #[derive(Default)]
 pub struct Sense {
@@ -49,17 +50,10 @@ pub struct Found {
 }
 
 impl Found {
-    fn unread(&mut self, why: &'static str) {
+    pub(crate) fn unread(&mut self, why: &'static str) {
         self.unread += 1;
         self.why = Some(why);
     }
-}
-
-/// Whether a line carries one of the tags the city reads.
-fn tagged(line: &[u8]) -> bool {
-    [&b"[CAP-DENY]"[..], b"[CAP-KILL]", b"[BOX] v=1 "]
-        .iter()
-        .any(|t| line.windows(t.len()).any(|w| w == *t))
 }
 
 impl Sense {
@@ -91,36 +85,7 @@ impl Sense {
         }
         let fresh = tail.map_or(&[][..], |t| self.tail.fresh(t));
         for bytes in fresh.split(|b| *b == b'\n') {
-            let Ok(line) = core::str::from_utf8(bytes) else {
-                if tagged(bytes) {
-                    found.unread("a kernel line for the city that is not UTF-8");
-                }
-                continue;
-            };
-            let (r, b) = match (refusal(line), box_report(line)) {
-                (Err(why), _) | (_, Err(why)) => {
-                    found.unread(why);
-                    continue;
-                }
-                (Ok(r), Ok(b)) => (r, b),
-            };
-            if let Some(r) = r {
-                let name =
-                    r.capsule.or_else(|| self.names.get(&r.pid).map(String::as_str)).unwrap_or("");
-                let e = Refusal { pid: r.pid, syscall: r.syscall, killed: r.killed, capsule: name };
-                log.append(t_ms, &Event::Refusal(e))?;
-                found.refusals += 1;
-            } else if let Some(b) = b {
-                let e = BoxRun {
-                    started: b.started,
-                    exit: b.exit,
-                    refused: b.refused,
-                    policy: b.policy,
-                    preset: b.preset,
-                };
-                log.append(t_ms, &Event::BoxRun(e))?;
-                found.boxes += 1;
-            }
+            self.read_line(log, t_ms, bytes, &mut found)?;
         }
         Ok(found)
     }
