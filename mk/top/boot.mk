@@ -16,7 +16,7 @@ boot-installed:
 # The names these had before boot existed.
 ## Boot: the sealed image under QEMU with no TPM, by its older name
 qemu:
-	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_DISK) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 ## Boot: the older name of boot
 qemu-tpm:

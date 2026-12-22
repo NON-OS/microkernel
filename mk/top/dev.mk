@@ -16,7 +16,7 @@ dev-image:
 
 ## Boot: the development image under QEMU
 dev-boot:
-	$(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The self-test: the development image of the selftest profile and the attest
 # and Linux guest lanes of make, each boot bounded, then the checker of the
