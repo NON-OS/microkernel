@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Device Context Base Address Array allocated, entry 0 naming the
+//! scratchpad array (xHCI 1.2, 6.1).
+
 use crate::dma::{DmaPool, DmaRegion};
 use crate::error::XhciResult;
 const DCBAA_ENTRY_BYTES: u64 = 8;

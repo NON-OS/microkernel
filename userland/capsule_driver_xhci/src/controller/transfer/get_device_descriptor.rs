@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The device descriptor of a new device read on endpoint 0, its first bytes
+//! first for bMaxPacketSize0.
+
 use super::issue_control_transfer::{moved, CONTROL_TD_TRBS};
 use super::wait_transfer_completion::wait_transfer_completion;
 use crate::controller::ring_doorbell::ring_doorbell;

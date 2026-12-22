@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A No Op command issued and waited on.
+
 use super::run_command::run_command;
 use crate::error::XhciResult;
 use crate::rings::command::CommandRing;

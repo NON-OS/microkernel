@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The wait for the completion of the command just issued, within its bound.
+
 use nonos_libc::Deadline;
 
 use super::next_completion::{answer, names, next_completion, CommandCompletion};

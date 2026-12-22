@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where the register blocks of a controller lie in its mapped BAR.
+
 use crate::regs::cap::PortProtocols;
 #[derive(Clone, Copy)]
 pub struct ControllerLayout {

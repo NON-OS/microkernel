@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One look at an interrupt IN endpoint: its event taken from those parked or
+//! from the ring, and the next report armed.
+
 use super::poll::IntrPoll;
 use super::report::completed;
 use crate::constants::{EVENT_RING_SEGMENT_TRBS, TRB_TYPE_TRANSFER_EVENT};

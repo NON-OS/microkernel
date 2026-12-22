@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Configure Endpoint issued for a slot and waited on.
+
 use super::run_command::run_command;
 use crate::error::{XhciError, XhciResult};
 use crate::rings::command::CommandRing;

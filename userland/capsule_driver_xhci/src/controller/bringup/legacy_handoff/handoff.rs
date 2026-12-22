@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The USB legacy support capability found among the extended capabilities
+//! and the controller claimed from the firmware.
+
 use super::claim::claim;
 use crate::regs::cap::ext_caps;
 

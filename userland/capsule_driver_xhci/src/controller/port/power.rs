@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Port power on when the controller switches it, and the wait for power
+//! good.
+
 use nonos_libc::{mk_idle_ms, Deadline};
 
 use crate::constants::{PORTSC_CCS, PORTSC_PP};

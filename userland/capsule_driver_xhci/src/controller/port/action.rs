@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How a port is brought to Enabled: a hot reset, or a warm reset for a USB 3
+//! link left in Inactive or Compliance.
+
 use crate::constants::{PLS_COMPLIANCE, PLS_INACTIVE, PORTSC_PLS_MASK, PORTSC_PLS_SHIFT};
 
 /// How a port is brought to Enabled.

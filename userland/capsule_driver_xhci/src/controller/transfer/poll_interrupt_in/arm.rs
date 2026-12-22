@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One report armed on an interrupt IN endpoint, as long as its payload, with
+//! a place kept for its event.
+
 use crate::controller::ring_doorbell::ring_doorbell;
 use crate::error::{XhciError, XhciResult};
 use crate::rings::event::{EventRing, IssuedTransfer};

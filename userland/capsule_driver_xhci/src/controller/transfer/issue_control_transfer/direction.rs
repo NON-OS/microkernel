@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The direction of the data and status stages a setup packet calls for.
+
 use crate::trb::builders::setup_stage_generic::SetupDir;
 
 pub(super) fn direction(bm_request_type: u8, data_len: u16) -> SetupDir {

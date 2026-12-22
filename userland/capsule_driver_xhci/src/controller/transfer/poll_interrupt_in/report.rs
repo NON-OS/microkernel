@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The report an event completes, or the error it ended in.
+
 use super::poll::IntrPoll;
 use crate::constants::{CC_SHORT_PACKET, CC_SUCCESS};
 use crate::error::{XhciError, XhciResult};

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The event ring of interrupter 0 handed to the controller: ERSTSZ, ERDP and
+//! ERSTBA.
+
 use crate::constants::{EVENT_RING_SEGMENT_TABLE_ENTRIES, IMAN_IE};
 use crate::regs::runtime::{erdp_program, erstba_program, erstsz_program, iman_read, iman_write};
 use crate::rings::event::EventRing;
