@@ -6524,7 +6524,8 @@
  },
  "userland/capsule_vfs": {
   "exclude": [
-   "userland/nonos_pkg_drive/fuzz"
+   "userland/nonos_pkg_drive/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz"
   ],
   "include": [
    ".cargo",
@@ -6554,7 +6555,8 @@
    "userland/nonos_disk_map",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
-   "userland/nonos_pkg_drive"
+   "userland/nonos_pkg_drive",
+   "userland/nonos_toolchain_bundle"
   ],
   "md": [
    "userland/capsule_vfs/docs"
@@ -8392,7 +8394,8 @@
   "exclude": [
    "userland/nonos_blk_wire/fuzz",
    "userland/nonos_disk/fuzz",
-   "userland/nonos_pkg_drive/fuzz"
+   "userland/nonos_pkg_drive/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz"
   ],
   "include": [
    ".cargo",
@@ -8563,6 +8566,7 @@
    "userland/capsule_vfs/src/blk/store_write.rs",
    "userland/capsule_vfs/src/blk/streamed.rs",
    "userland/capsule_vfs/src/blk/wire.rs",
+   "userland/capsule_vfs/src/bundles",
    "userland/capsule_vfs/src/pkg",
    "userland/capsule_vfs/src/protocol/decode.rs",
    "userland/capsule_vfs/src/protocol/encode.rs",
@@ -8624,6 +8628,7 @@
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_pkg_drive",
+   "userland/nonos_toolchain_bundle",
    "userland/nonos_wallpapers",
    "userland/nonos_wifi_client/src/saved/file.rs",
    "userland/policy_proto"
