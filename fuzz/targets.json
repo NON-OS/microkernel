@@ -678,6 +678,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "browser_state"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "page_image"
     },
     {
