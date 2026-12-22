@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The output context installed, the device addressed, and the max packet
+//! size of endpoint 0 settled.
+
 use super::super::address_reply::reply_ok;
 use super::attach_resources::attach_resources;
 use super::command_address::command_address;

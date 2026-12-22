@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_ENABLE_SLOT: a device slot enabled and held for the sender.
+
 use crate::controller::{issue_disable_slot, issue_enable_slot};
 use crate::protocol::{
     encode_response_header, write_status, Request, E_IO, E_NODEV, RESP_HDR_LEN,

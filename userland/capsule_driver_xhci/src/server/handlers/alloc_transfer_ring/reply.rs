@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The reply to OP_ALLOC_TRANSFER_RING: the DCI of the endpoint.
+
 use crate::protocol::{
     encode_response_header, write_status, Request, ALLOC_TRANSFER_RING_REPLY_LEN, RESP_HDR_LEN,
     STATUS_LEN,

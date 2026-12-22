@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The register layout of the controller read and checked against the mapped
+//! window.
+
 use super::require_window::{require_ports, require_window};
 use crate::controller::{refuse_unsupported, ControllerLayout};
 use crate::error::XhciResult;

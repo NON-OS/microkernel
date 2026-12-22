@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_GET_CONFIG_DESCRIPTOR: a configuration descriptor, up to the length
+//! asked and at most one page.
+
 use super::get_config_descriptor::get_config_descriptor;
 use super::reply::reply_config;
 use crate::protocol::{Request, CONFIG_DESCRIPTOR_REQUEST_LEN, CONTROL_DATA_MAX, E_INVAL, E_IO};

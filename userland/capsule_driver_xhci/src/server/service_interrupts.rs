@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The event ring drained and the interrupt acknowledged.
+
 use crate::controller::{ack_irq, drain_events};
 use crate::server::context::Context;
 

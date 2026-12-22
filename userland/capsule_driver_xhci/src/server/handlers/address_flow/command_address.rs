@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Address Device issued for a slot.
+
 use crate::controller::issue_address_device;
 use crate::error::XhciResult;
 use crate::server::context::Context;

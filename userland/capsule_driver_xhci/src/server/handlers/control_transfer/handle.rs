@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_CONTROL_TRANSFER: one request on endpoint 0, its data carried in the
+//! request or the reply.
+
 use super::region::{data_region, stage_fits};
 use super::reply::send_reply;
 use super::transfer::do_transfer;

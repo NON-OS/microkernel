@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller taken from the firmware and left halted and reset, before
+//! it is given anything.
+
 use super::marker::marker;
 use crate::controller::{halt, legacy_handoff, reset, wait_cnr_clear, ControllerLayout};
 use crate::error::XhciResult;

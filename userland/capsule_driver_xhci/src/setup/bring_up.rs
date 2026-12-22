@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The halted controller given its DCBAA, command ring and event ring,
+//! started, and seen to answer a No Op.
+
 use super::driver::Driver;
 use super::marker::marker;
 use crate::controller::{

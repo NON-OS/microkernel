@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Configure Endpoint with the hub fields for a slot, refused for a device
+//! that cannot be a hub.
+
 use crate::contexts::{
     is_superspeed, route_depth, write_configure_hub_input, HubInfo, MAX_TIERS, SPEED_FULL,
     SPEED_HIGH,

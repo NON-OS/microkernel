@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! BAR0 mapped, far enough to reach the doorbells and the extended
+//! capabilities.
+
 use crate::error::{XhciError, XhciResult};
 use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 const BAR_INDEX: u32 = 0;

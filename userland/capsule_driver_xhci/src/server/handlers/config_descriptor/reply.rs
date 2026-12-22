@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The reply to OP_GET_CONFIG_DESCRIPTOR: the bytes read.
+
 use crate::dma::DmaRegion;
 use crate::protocol::{
     encode_response_header, write_status, Request, CONFIG_DESCRIPTOR_REPLY_PREFIX, RESP_HDR_LEN,

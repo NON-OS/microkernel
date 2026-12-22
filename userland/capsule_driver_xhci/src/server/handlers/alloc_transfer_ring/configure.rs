@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An interrupt endpoint added to a slot, IN or OUT by its DCI, its interval
+//! converted for the device's speed.
+
 use crate::contexts::{
     interrupt_interval, interrupt_payload, write_configure_endpoint_input, EndpointConfig,
 };

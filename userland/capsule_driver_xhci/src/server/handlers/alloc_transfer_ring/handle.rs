@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_ALLOC_TRANSFER_RING: an interrupt endpoint, IN or OUT, for an
+//! addressed slot.
+
 use super::configure::do_configure;
 use super::reply::send_reply;
 use crate::error::XhciError;

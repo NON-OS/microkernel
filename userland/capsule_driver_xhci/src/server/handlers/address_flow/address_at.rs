@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A slot addressed for the device at a root or hub port, replied to as
+//! Address Device does.
+
 use super::alloc_resources::alloc_resources;
 use super::complete_address::complete_address;
 use crate::contexts::Place;

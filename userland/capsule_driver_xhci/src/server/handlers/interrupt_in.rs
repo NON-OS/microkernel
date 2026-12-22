@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_INTERRUPT_IN: one report from an interrupt IN endpoint, or pending.
+
 mod reply;
 use crate::controller::{poll_interrupt_in, IntrPoll};
 use crate::protocol::{Request, E_INVAL, E_IO, INTERRUPT_IN_REQUEST_LEN, INTERRUPT_PAYLOAD_MAX};

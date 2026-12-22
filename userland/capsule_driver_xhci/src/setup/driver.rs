@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The driver once it came up: its broker handles, contexts, rings, slots and
+//! DMA pool.
+
 use crate::controller::{ControllerLayout, Scratchpads};
 use crate::dma::{DmaPool, DmaRegion};
 use crate::handles::BrokerHandles;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The contexts and rings a slot needs, allocated for the device at a port.
+
 use crate::contexts::Place;
 use crate::error::XhciResult;
 use crate::server::context::Context;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_DISABLE_SLOT: a slot disabled and its resources freed.
+
 use crate::controller::{clear_dcbaa_slot, issue_disable_slot};
 use crate::error::XhciResult;
 use crate::protocol::{Request, E_INVAL, E_IO, SLOT_DISABLE_PAYLOAD_LEN};

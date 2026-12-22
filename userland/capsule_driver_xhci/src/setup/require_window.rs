@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether a register block at an offset lies inside the mapped window.
+
 use crate::constants::{PORTSC_BASE, PORT_REG_STRIDE};
 use crate::error::{XhciError, XhciResult};
 const WINDOW_GUARD: u64 = 0x1000;
