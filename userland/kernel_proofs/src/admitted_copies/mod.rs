@@ -29,8 +29,10 @@ mod table;
 mod copy_rule;
 
 #[cfg(test)]
-mod tests;
+mod copy_reason_tests;
 #[cfg(test)]
 mod copy_tests;
 #[cfg(test)]
 mod slot_tests;
+#[cfg(test)]
+mod tests;

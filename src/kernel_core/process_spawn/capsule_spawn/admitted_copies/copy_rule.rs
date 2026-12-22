@@ -33,7 +33,7 @@ pub(crate) const MAX_LIVE_COPIES: usize = 32;
 /// Why a copy is refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Refused {
-    /// Its measurement is the this boot of no admitted program.
+    /// Its measurement is that of no program admitted this boot.
     Unknown,
     /// It is an admitted program, but not the parent.
     NotSelf,
@@ -41,6 +41,19 @@ pub(crate) enum Refused {
     MissingCap,
     /// MAX_LIVE_COPIES copies of the program are alive already.
     Limit,
+}
+
+impl Refused {
+    /// What the `[CAP-DENY] copy` line says, so the log names the refusal
+    /// rather than the variant; it changes no answer.
+    pub(crate) fn reason(self) -> &'static str {
+        match self {
+            Refused::Unknown => "its measurement is that of no program admitted this boot",
+            Refused::NotSelf => "an admitted program, but not the program of the caller",
+            Refused::MissingCap => "the caller lacks a cap the program requires",
+            Refused::Limit => "as many copies of the program as may live are alive",
+        }
+    }
 }
 
 /// What a copy is started with.
