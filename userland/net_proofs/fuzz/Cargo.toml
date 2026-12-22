@@ -40,6 +40,9 @@ smoltcp = { version = "0.13", default-features = false, features = ["proto-ipv4"
 direct-route = []
 # The listener gate development-build branch (capsule_net_core listeners/gate.rs).
 dev-mirror = []
+# The local test chain the gate answers off Direct in a development build
+# (capsule_net_core listeners/lane_exempt.rs).
+devnet = []
 
 [[bin]]
 name = "dns"
