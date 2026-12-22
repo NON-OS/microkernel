@@ -649,6 +649,10 @@
       "target": "linux_words"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "box_word"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
@@ -663,6 +667,10 @@
     {
       "crate": "userland/net_core_proofs",
       "target": "net_watch_hop"
+    },
+    {
+      "crate": "userland/nonos_gguf",
+      "target": "parse"
     },
     {
       "crate": "userland/nonos_git",
@@ -1154,14 +1162,6 @@
     {
       "crate": "userland/agentproof_receipt",
       "target": "napr"
-    },
-    {
-      "crate": "userland/capsule_linux_proofs",
-      "target": "box_word"
-    },
-    {
-      "crate": "userland/nonos_gguf",
-      "target": "parse"
     },
     {
       "crate": "userland/nonos_linux_pack",
