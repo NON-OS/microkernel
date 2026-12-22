@@ -1,0 +1,92 @@
+[
+ {
+  "name": "acpi-battery-low-always",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "tell_low: low && !low_told,",
+  "new": "tell_low: low,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-low-never",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "tell_low: low && !low_told,",
+  "new": "tell_low: false,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-low-untold-only",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "tell_low: low && !low_told,",
+  "new": "tell_low: !low_told,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-off-every-reading",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "power_off: critical && !was_critical,",
+  "new": "power_off: critical,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-off-never",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "power_off: critical && !was_critical,",
+  "new": "power_off: false,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-off-as-it-ends",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "power_off: critical && !was_critical,",
+  "new": "power_off: !was_critical,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-end-not-sent",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "if critical || was_critical { Some(critical) }",
+  "new": "if critical { Some(critical) }",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-sent-while-quiet",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "if critical || was_critical { Some(critical) } else { None }",
+  "new": "Some(critical)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-start-not-sent",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "if critical || was_critical { Some(critical) }",
+  "new": "if was_critical { Some(critical) }",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-battery-sent-as-held",
+  "file": "userland/capsule_acpi/src/power/levels_rule.rs",
+  "old": "{ Some(critical) } else { None }",
+  "new": "{ Some(true) } else { None }",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
