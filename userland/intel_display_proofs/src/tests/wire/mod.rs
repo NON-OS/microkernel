@@ -21,6 +21,8 @@ mod consent_tests;
 mod cursor_wire_tests;
 mod held_tests;
 mod share_rig;
+mod wire_direct_flush_tests;
+mod wire_direct_layout_tests;
 mod wire_direct_tests;
 mod wire_flush_tests;
 mod wire_modeset_back_tests;
