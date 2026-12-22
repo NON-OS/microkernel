@@ -28,7 +28,8 @@ def rust_drive(img):
     sysroot = str(tree / nonos_dev_drive.RUST_TREE)
     paths.sh("python3", "-m", "nonos_rust_musl", sysroot, "--cache", str(root / "target/src-cache"),
              cwd=tree / "tools")
-    cpython = paths.sh("nix", "build", ".#upstream-cpython", "--no-link", "--print-out-paths", capture=True)
+    cpython = paths.sh("nix", "build", ".#upstream-cpython", "--out-link", paths.gcroot("upstream-cpython"),
+                       "--print-out-paths", capture=True)
     extra = nonos_dev_drive.adds(cpython)
     for cmd in nonos_dev_drive.commands(tree, sysroot, f"rust musl nightly-{rust_pins.NIGHTLY}", extra):
         paths.sh(*cmd)

@@ -92,7 +92,8 @@ def sealed(attr, signing_key, toolchains=()):
 def check(attr):
     """Read the kernel of `attr` back from the store, built by the seal of
     the copy, and stop when the bootloader would refuse it."""
-    out = paths.sh("nix", "build", f".#{attr}.kernel", "--no-link", "--print-out-paths", capture=True)
+    out = paths.sh("nix", "build", f".#{attr}.kernel", "--out-link", paths.gcroot(f"{attr}.kernel"),
+                   "--print-out-paths", capture=True)
     why = refusal((Path(out) / "nonos-kernel").read_bytes(), loader_limit(paths.TREE))
     if why:
         sys.exit(f"nonos-dev-image: {why}; carry fewer features, or split them over two images")
