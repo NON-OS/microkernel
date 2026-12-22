@@ -73,7 +73,7 @@ the carried linux-firmware files themselves.
 | `intel/ddc_tests.rs` | 2 | DDC entries length first; the carried DDC entry by entry after boot |
 
 `verification/host_mutants/bt-intel.json` holds a mutant for each rule of
-the loader (45), each killed by `intel::`:
+the loader (67), each killed by `intel::`:
 `tools/nonos-host-mutants verification/host_mutants/bt-intel.json`.
 
 The NBTC control port and the Intel loader's parsers are also fuzzed:

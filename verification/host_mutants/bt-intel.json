@@ -493,5 +493,247 @@
    "--release"
   ],
   "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-cnvi-top-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x10 => v.cnvi_top = le32()?,",
+  "new": "0x10 => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-cnvr-top-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x11 => v.cnvr_top = le32()?,",
+  "new": "0x11 => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-image-type-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x1c => v.img_type = *val.first()?,",
+  "new": "0x1c => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-build-week-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x1d => v.build[1..].copy_from_slice(val.get(..2)?),",
+  "new": "0x1d => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-build-number-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x1f => v.build[0] = *val.first()?,",
+  "new": "0x1f => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-boot-engine-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x2f => v.sbe_type = *val.first()?,",
+  "new": "0x2f => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-fw-id-unread",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "0x50 => v.fw_id = super::name::fw_id(val)?,",
+  "new": "0x50 => {}",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-tlv-cut-taken",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/tlv.rs",
+  "old": "let val = rest.get(..usize::from(*len))?;",
+  "new": "let val = &rest[..usize::from(*len).min(rest.len())];",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-fw-id-past-nul",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/name.rs",
+  "old": "let id = val.split(|&b| b == 0).next().unwrap_or(&[]);",
+  "new": "let id = val;",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-fw-id-64-taken",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/name.rs",
+  "old": "(id.len() < 64 && id.iter().all(named))",
+  "new": "(id.len() <= 64 && id.iter().all(named))",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-ecdsa-marker-unchecked",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "fw.get(RSA_LEN) == Some(&0x06) && at(RSA_LEN) == Some(0x0002_0000)",
+  "new": "at(RSA_LEN) == Some(0x0002_0000)",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-ecdsa-version-unchecked",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "fw.get(RSA_LEN) == Some(&0x06) && at(RSA_LEN) == Some(0x0002_0000)",
+  "new": "fw.get(RSA_LEN) == Some(&0x06)",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-old-part-ecdsa-engine",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "        (true, _) => return Err(\"secure boot engine is not RSA\"),\n",
+  "new": "",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-header-only-file-taken",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "let whole = fw.len() > payload;",
+  "new": "let whole = fw.len() >= payload;",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-variant-0x14-ecdsa",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "match (variant <= 0x14, sbe) {",
+  "new": "match (variant < 0x14, sbe) {",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-new-part-rsa-skips-ecdsa",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "(false, 0) => (rsa, RSA_LEN + ECDSA_LEN),",
+  "new": "(false, 0) => (rsa, RSA_LEN),",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-unknown-engine-taken",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/sfi.rs",
+  "old": "        _ => return Err(\"secure boot engine unknown\"),\n",
+  "new": "        _ => (ecdsa, RSA_LEN + ECDSA_LEN),\n",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-runs-ragged-end-taken",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/cmds.rs",
+  "old": "(len == 0).then_some(out)",
+  "new": "Some(out)",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-runs-command-length",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/cmds.rs",
+  "old": "len += 3 + usize::from(*cmds.get(at + len + 2)?);",
+  "new": "len += 2 + usize::from(*cmds.get(at + len + 2)?);",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-boot-params-opcode",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/cmds.rs",
+  "old": "const WRITE_BOOT_PARAMS: u16 = 0xfc0e;",
+  "new": "const WRITE_BOOT_PARAMS: u16 = 0xfc0f;",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-boot-address-byte-order",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/cmds.rs",
+  "old": "return Some((u32::from_le_bytes([a, b, c, d]), [n, w, y]));",
+  "new": "return Some((u32::from_be_bytes([a, b, c, d]), [n, w, y]));",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
+ },
+ {
+  "name": "bt-intel-boot-build-order",
+  "file": "userland/capsule_driver_bt_usb/src/vendor/intel/cmds.rs",
+  "old": "return Some((u32::from_le_bytes([a, b, c, d]), [n, w, y]));",
+  "new": "return Some((u32::from_le_bytes([a, b, c, d]), [y, w, n]));",
+  "test": "intel::",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/bt_usb_proofs"
  }
 ]
