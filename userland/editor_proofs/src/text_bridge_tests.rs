@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Proofs for the plain-text side of the document view: a file is read into
-//! one block per line with headings and page breaks recognised, the line scan
+//! one block per line with headings and page breaks recognised (and, in
+//! `shape`, for any text), the line scan
 //! a list edit walks stays inside the range and the buffer it is given, and a
 //! page with no font face still lays out on the fixed advances.
 
@@ -28,6 +29,9 @@ use crate::doc::page::PageMetrics;
 use crate::doc::paginate::paginate;
 use crate::doc::style::RunStyle;
 use crate::doc::text_bridge::doc_from_text;
+
+#[path = "text_bridge_shape_tests.rs"]
+mod shape;
 
 #[test]
 fn headings_paragraphs_and_page_breaks_are_read_line_by_line() {
