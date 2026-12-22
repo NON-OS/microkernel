@@ -47,4 +47,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "sockets_request"
+path = "fuzz_targets/sockets_request.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

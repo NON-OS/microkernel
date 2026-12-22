@@ -845,6 +845,10 @@
       "target": "sockets_watch_ops"
     },
     {
+      "crate": "userland/sockets_proofs",
+      "target": "sockets_request"
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "cap_ipc"
     },
