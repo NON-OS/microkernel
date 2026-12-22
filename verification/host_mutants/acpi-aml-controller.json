@@ -1,0 +1,47 @@
+[
+  {
+    "name": "ctl-mem-len-offset",
+    "file": "src/arch/x86_64/acpi/aml/controller/memory32.rs",
+    "old": "let len = u32::from_le_bytes([*data.get(5)?, *data.get(6)?, *data.get(7)?, *data.get(8)?]);",
+    "new": "let len = u32::from_le_bytes([*data.get(4)?, *data.get(5)?, *data.get(6)?, *data.get(7)?]);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "ctl-mem-zero-base-kept",
+    "file": "src/arch/x86_64/acpi/aml/controller/memory32.rs",
+    "old": "(base != 0).then_some((base, len))",
+    "new": "Some((base, len))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "ctl-irq-empty-table-kept",
+    "file": "src/arch/x86_64/acpi/aml/controller/interrupt.rs",
+    "old": "if *data.get(1)? == 0 {",
+    "new": "if *data.get(1)? == 0xFF {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "ctl-irq-offset",
+    "file": "src/arch/x86_64/acpi/aml/controller/interrupt.rs",
+    "old": "Some(u32::from_le_bytes([*data.get(2)?, *data.get(3)?, *data.get(4)?, *data.get(5)?]))",
+    "new": "Some(u32::from_le_bytes([*data.get(1)?, *data.get(2)?, *data.get(3)?, *data.get(4)?]))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "ctl-fallback-skipped",
+    "file": "src/arch/x86_64/acpi/aml/controller/crs.rs",
+    "old": "if ctl.mmio_base == 0 || !ctl.has_irq {",
+    "new": "if false {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
