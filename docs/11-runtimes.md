@@ -84,8 +84,8 @@ tests are development capsules, never in a release image
   has run batches 1 to 3 of 22, the third cut short (row O-R4).
   JavaScript: the suite of QuickJS-ng, booted on 2026-12-22, fails one
   file Linux passes, `test_std.js`, where `std.popen` is refused a spawn
-  ([QuickJS-ng booted](release/0.9.4/quickjs-booted.md)); test262 has not
-  run yet.
+  ([JavaScript booted](release/0.9.4/quickjs-booted.md)); test262 fails
+  the same 59 tests as Linux, and ran 53 fewer until a fix not booted yet.
   Zig `zig-std`, booted on 2026-12-15, ran cases 0 to 314, all passing but
   2 that hung, and did not finish the run ([runtime suites booted](release/0.9.4/runtimes-booted.md)).
   The Zig compiler itself builds as an x86_64 NONOS program of 11 140 440
