@@ -83,6 +83,8 @@ mod passive_tests;
 #[cfg(test)]
 mod peek_held_tests;
 #[cfg(test)]
+mod poll_local_tests;
+#[cfg(test)]
 mod poll_tests;
 #[cfg(test)]
 mod refusal_tests;
