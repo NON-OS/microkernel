@@ -27,72 +27,15 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use apple_proofs::dart::geometry::{ENTRIES, PAGE};
+use apple_proofs::dart::geometry::PAGE;
 use apple_proofs::dart::pte::Access;
-use apple_proofs::dart::regs::{stream_of, Reg, TCR_TRANSLATE_ENABLE, TLB_CMD, WINDOW_LEN};
-use apple_proofs::dart::table::{Space, Tables};
-use apple_proofs::dart::unit::{Dart, DartError, DartRegs};
+use apple_proofs::dart::table::Space;
+use apple_proofs::dart::unit::{Dart, DartError};
 use libfuzzer_sys::fuzz_target;
 
-struct Scripted<'a> {
-    data: RefCell<&'a [u8]>,
-    writes: Cell<usize>,
-    ttbr_written: RefCell<Vec<u8>>,
-    barrier: Cell<bool>,
-    flushed: RefCell<Vec<u8>>,
-}
-
-impl DartRegs for &Scripted<'_> {
-    fn read32(&self, r: Reg) -> u32 {
-        assert!(r.offset() % 4 == 0 && r.offset() + 4 <= WINDOW_LEN);
-        let mut d = self.data.borrow_mut();
-        let mut v = [0u8; 4];
-        let k = d.len().min(4);
-        v[..k].copy_from_slice(&d[..k]);
-        *d = &d[k..];
-        u32::from_le_bytes(v)
-    }
-
-    fn write32(&self, r: Reg, value: u32) {
-        assert!(r.offset() % 4 == 0 && r.offset() + 4 <= WINDOW_LEN, "{r:?} past the window");
-        self.writes.set(self.writes.get() + 1);
-        if r == TLB_CMD {
-            assert!(self.barrier.get(), "a TLB command with no store barrier before it");
-            self.flushed.borrow_mut().push((value & 0xff) as u8);
-        }
-        self.barrier.set(false);
-        match stream_of(r) {
-            Some((false, sid)) => self.ttbr_written.borrow_mut().push(sid),
-            Some((true, sid)) if value & TCR_TRANSLATE_ENABLE != 0 => {
-                assert!(self.ttbr_written.borrow().contains(&sid), "TCR before TTBR");
-            }
-            _ => {}
-        }
-    }
-
-    fn barrier(&self) {
-        self.barrier.set(true);
-    }
-}
-
-struct Model(HashMap<u64, Vec<u64>>);
-
-impl Tables for Model {
-    fn alloc(&mut self) -> Option<u64> {
-        let pa = 0x8_0000_0000 + self.0.len() as u64 * PAGE;
-        self.0.insert(pa, vec![0; ENTRIES]);
-        Some(pa)
-    }
-    fn read(&self, t: u64, i: usize) -> u64 {
-        self.0[&t][i]
-    }
-    fn write(&mut self, t: u64, i: usize, e: u64) {
-        self.0.get_mut(&t).unwrap()[i] = e;
-    }
-    fn free(&mut self, t: u64) {
-        self.0.insert(t, Vec::new());
-    }
-}
+#[path = "dart_unit_regs.rs"]
+mod regs;
+use regs::{Model, Scripted};
 
 fuzz_target!(|data: &[u8]| {
     let Some((ops, regs_data)) = data.split_at_checked(data.len().min(16)) else { return };
