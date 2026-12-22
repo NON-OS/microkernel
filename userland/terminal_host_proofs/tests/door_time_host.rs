@@ -13,10 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
-// Stepping into the console and back follows the system's motion setting:
-// the frame's zoom runs its 280 ms with motion on and takes no time with it
-// off. Its own binary, so setting motion races no other test.
+//! Stepping into the console and back follows the system's motion setting:
+//! the frame's zoom runs its 280 ms with motion on and takes no time with it
+//! off. Its own binary, so setting motion races no other test.
 
 #[path = "../../capsule_terminal/src/world/door_time.rs"]
 mod door_time;

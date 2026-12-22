@@ -13,10 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
-// The meta beside a command keeps off the command's text: pieces are kept
-// from the edge in while they clear it, and the first that would not ends
-// the run. Widths here are the meta's at the usual size and at 200%.
+//! The meta beside a command keeps off the command's text: pieces are kept
+//! from the edge in while they clear it, and the first that would not ends
+//! the run. Widths here are the meta's at the usual size and at 200%.
 
 #[path = "../../capsule_terminal/src/paint/meta_room.rs"]
 mod meta_room;
