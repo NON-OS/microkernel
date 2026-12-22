@@ -1,0 +1,134 @@
+[
+ {
+  "name": "dock-reveal-band-top-row-missed",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_reveal.rs",
+  "old": "y >= height.saturating_sub(HOVER_REVEAL_BAND)",
+  "new": "y > height.saturating_sub(HOVER_REVEAL_BAND)",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::reveal",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-revealed-uncovered",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_reveal.rs",
+  "old": "if dock_covered(state) && y >= height",
+  "new": "if dock_covered(state) || y >= height",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-leaving-keeps-it",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_reveal.rs",
+  "old": "} else if state.revealed && state.reveal_until_ms == 0 {",
+  "new": "} else if false {",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::reveal",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-brand-reveals-nothing",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_reveal.rs",
+  "old": "        state.revealed = true;\n        if !state.pointer_in_dock {",
+  "new": "        if !state.pointer_in_dock {",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::reveal",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-full-screen-not-covering",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs",
+  "old": "    !state.full_screen.is_empty()",
+  "new": "    state.full_screen.is_empty()",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-reveal-kept-after-full-screen",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs",
+  "old": "    if !covered {\n        state.revealed = false;",
+  "new": "    if !covered {\n        state.revealed = true;",
+  "crate": "userland/desktop_proofs",
+  "test": "dock",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-shown-under-full-screen",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs",
+  "old": "let shown = !covered || state.revealed;",
+  "new": "let shown = !covered && state.revealed;",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-change-unsaid",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/dock_rule.rs",
+  "old": "let changed = shown != state.visible;",
+  "new": "let changed = shown == state.visible;",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-window-of-no-app-tracked",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/windows.rs",
+  "old": "pub fn track_window_opened(state: &mut TaskbarState, window_id: u32, pid: u32, index: usize) {\n    if index >= state.open.len() {",
+  "new": "pub fn track_window_opened(state: &mut TaskbarState, window_id: u32, pid: u32, index: usize) {\n    if index > state.open.len() {",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::bounds",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-book-past-its-size",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/windows.rs",
+  "old": "if state.windows.len() >= TRACKED_MAX {",
+  "new": "if state.windows.len() > TRACKED_MAX {",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::bounds",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "dock-wait-for-no-app",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/expect.rs",
+  "old": "pub fn expect_window(state: &mut TaskbarState, index: usize, now: Uptime) {\n    if index >= state.open.len() {",
+  "new": "pub fn expect_window(state: &mut TaskbarState, index: usize, now: Uptime) {\n    if index > state.open.len() {",
+  "crate": "userland/desktop_proofs",
+  "test": "dock_tests::bounds",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ }
+]
