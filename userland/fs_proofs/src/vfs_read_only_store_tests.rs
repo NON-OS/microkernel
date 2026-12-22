@@ -24,7 +24,7 @@ use crate::files_fixture::PID;
 use crate::protocol::{OP_COPY, OP_MKDIR, OP_OPEN, OP_RENAME, OP_RMDIR, O_CREATE};
 use crate::store::toolchains::{under, TOOLCHAINS};
 use crate::store::OpenMode;
-use crate::vfs_bundles_tests::fixture::{program, shelved, store_over};
+use crate::tests::vfs_bundles_tests::fixture::{program, shelved, store_over};
 use crate::{encloses_read_only, is_read_only};
 
 const OPEN: &str = include_str!("../../capsule_vfs/src/server/handlers/open.rs");

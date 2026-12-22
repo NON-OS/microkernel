@@ -73,10 +73,10 @@ mod sidecar_tests;
 mod store_lock_tests;
 #[path = "store_owner_tests.rs"]
 mod store_owner_tests;
-#[path = "store_read_bounds_tests.rs"]
-mod store_read_bounds_tests;
 #[path = "store_patch_tests.rs"]
 mod store_patch_tests;
+#[path = "store_read_bounds_tests.rs"]
+mod store_read_bounds_tests;
 #[path = "store_replace_tests.rs"]
 mod store_replace_tests;
 #[path = "store_tests/mod.rs"]
@@ -89,6 +89,8 @@ mod tags_blob_tests;
 mod tags_tests;
 #[path = "util_tests.rs"]
 mod util_tests;
+#[path = "vfs_bundles_tests/mod.rs"]
+pub(crate) mod vfs_bundles_tests;
 #[path = "vfs_fd_share_tests.rs"]
 mod vfs_fd_share_tests;
 #[path = "vfs_gate_tests.rs"]
