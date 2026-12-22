@@ -76,6 +76,9 @@ the carried linux-firmware files themselves.
 the loader (45), each killed by `intel::`:
 `tools/nonos-host-mutants verification/host_mutants/bt-intel.json`.
 
+The NBTC control port is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`nbtc` target, run nightly from `fuzz/targets.json`.
+
 ```
 RUST_TEST_THREADS=1 cargo test --release --config profile.release.overflow-checks=true
 ```
