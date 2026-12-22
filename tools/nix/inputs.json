@@ -13963,7 +13963,9 @@
   "signed": []
  },
  "userland/rtsx_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/rtsx_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_rtsx/src",
