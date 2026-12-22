@@ -23,7 +23,11 @@ use super::calib::Calib;
 use super::clock::{self, Source};
 use super::line;
 use super::record::FrameRecord;
-use crate::state::damage::Rect;
+
+mod end;
+mod stamp;
+
+use end::emit;
 
 pub struct Tracer {
     on: bool,
@@ -84,91 +88,5 @@ impl Tracer {
         } else {
             0
         }
-    }
-
-    /// A request a frame will answer was received; it was queued at
-    /// `queued_ms` on the uptime clock, and waited from then to now. A stamp
-    /// past now (the two readings' rounding) is no wait; a stamp of zero is
-    /// one the kernel did not give, and no wait is said.
-    pub fn client(&mut self, queued_ms: u64) {
-        if self.on {
-            let now = clock::now(self.src);
-            let waited = (queued_ms != 0).then(|| clock::millis().saturating_sub(queued_ms));
-            self.rec.client(waited, now);
-        }
-    }
-
-    /// Input posted as `posted` says (posted.rs): the frame showing it says when.
-    pub fn input(&mut self, posted: super::posted::Posted) {
-        if self.on && self.posted.is_none() {
-            self.posted = Some(posted);
-        }
-    }
-
-    pub fn begin(&mut self) {
-        if self.on {
-            self.rec.start = clock::now(self.src);
-        }
-    }
-
-    pub fn composed(&mut self, since: u64, r: Rect) {
-        if self.on {
-            let spent = clock::now(self.src).saturating_sub(since);
-            self.rec.composed(spent, r.width, r.height);
-        }
-    }
-
-    pub fn flipped(&mut self, since: u64) {
-        if self.on {
-            self.rec.flipped(clock::now(self.src).saturating_sub(since));
-        }
-    }
-
-    /// The frame scanned client buffer `handle` out with no composite.
-    pub fn scanned(&mut self, handle: u64) {
-        if self.on {
-            self.rec.direct = handle;
-        }
-    }
-
-    /// The frame is over: a line when it drew, and the next frame starts
-    /// clean. Frames before the rate settled are not printed.
-    pub fn end(&mut self) {
-        if !self.on {
-            return;
-        }
-        // A turn that drew nothing is not a frame; its input, if any, was
-        // the cursor plane alone and is not carried to the next frame.
-        let posted = self.posted.take();
-        if self.rec.rects == 0 && self.rec.direct == 0 {
-            self.rec = FrameRecord::default();
-            return;
-        }
-        let now = clock::now(self.src);
-        self.rec.end = now;
-        if self.per_ms.is_none() {
-            self.per_ms = self.calib.per_ms(now, clock::millis());
-            if let Some(r) = self.per_ms {
-                emit(&line::header(self.src.name(), r));
-            }
-        }
-        if let Some(per_ms) = self.per_ms {
-            let stages = self.rec.stages(per_ms);
-            emit(&line::row(self.frame, &stages, self.rec.rects, self.rec.pixels, per_ms));
-            if self.rec.direct != 0 {
-                emit(&line::direct(self.frame, self.rec.direct));
-            }
-            if let Some(p) = posted {
-                emit(&super::posted::input_line(self.frame, now, (self.src, per_ms), p));
-            }
-            self.frame = self.frame.wrapping_add(1);
-        }
-        self.rec = FrameRecord::default();
-    }
-}
-
-fn emit(text: &str) {
-    for l in text.split_inclusive('\n') {
-        let _ = nonos_libc::slice::bytes::debug_line(l.as_ref());
     }
 }
