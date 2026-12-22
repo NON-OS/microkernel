@@ -357,6 +357,10 @@
       "target": "iwlwifi_pnvm"
     },
     {
+      "crate": "userland/iwlwifi_proofs",
+      "target": "eapol_rx"
+    },
+    {
       "crate": "userland/nonos_wifi_core",
       "target": "dot11_mgmt"
     },

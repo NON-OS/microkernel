@@ -1,6 +1,6 @@
 # iwlwifi_proofs fuzz
 
-cargo-fuzz targets for the receive side and the PNVM file of the Intel Wi-Fi driver, whose firmware module
+cargo-fuzz targets for the receive side, the PNVM file and the join handshake of the Intel Wi-Fi driver, whose firmware module
 [iwlwifi_proofs](../README.md) mounts from capsule_driver_iwlwifi
 ([`mounts_radio.rs:8`](../src/mounts_radio.rs#L8 "capsule_driver_iwlwifi")). It links the proof
 crate with its `fuzzing` feature, its libc shim and nonos_wifi_core
@@ -13,6 +13,7 @@ crate with its `fuzzing` feature, its libc shim and nonos_wifi_core
 |---|---|---|
 | [`iwlwifi_rx`](fuzz_targets/iwlwifi_rx.rs#L78 "assert") | `Dev::drain` in each CSR layout (AX210, BZ, 22000) over any used ring, closed index and buffers, then every frame notification through `rx_data::parse` and `rx_frame::parse`: nothing panics; the packets handed on are exactly those the documented reading gives; every buffer is wiped before it goes back; each frame read is the reading Linux gives, inside its packet, or refused. | nightly ([list](../../../fuzz/targets.json)) |
 | [`iwlwifi_pnvm`](fuzz_targets/iwlwifi_pnvm.rs#L83 "assert") | Any PNVM file, often built TLV by TLV from the kinds `pnvm::parse` reads, or one matching section of any number of chunks: nothing panics; a section found has one to `MAX_CHUNKS` chunks, each inside the file, and is found the same twice; what `reserve` sets aside for the adapter covers that section's area. | nightly ([list](../../../fuzz/targets.json)) |
+| [`eapol_rx`](fuzz_targets/eapol_rx.rs#L34 "fuzz_target!(") | Any bytes as a data frame a station hears while it joins: [`eapol_payload`](../../capsule_driver_iwlwifi/src/firmware/gen3/join/exchange/eapol.rs#L22 "pub fn eapol_payload") takes a payload only from an unprotected data frame the access point sent to this station, and it is the bytes after the header and the LLC/SNAP EAPOL type ([`eapol_rx.rs:63`](fuzz_targets/eapol_rx.rs#L63 "the rest of the frame")); a frame this station builds for the access point is never taken back as one sent to it ([`eapol_rx.rs:68`](fuzz_targets/eapol_rx.rs#L68 "its own frame read back")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
