@@ -29,7 +29,7 @@ use crate::store::Store;
 use crate::vfs_handlers::store_persist::store_persist;
 
 /// The status of OP_STORE_PERSIST of `path` from its owner.
-fn persist(s: &mut Store, path: &str) -> i32 {
+pub(super) fn persist(s: &mut Store, path: &str) -> i32 {
     let payload = [&PID.to_le_bytes()[..], &[path.len() as u8], path.as_bytes()].concat();
     let len = (payload.len() as u32).to_le_bytes();
     let head = [&0x4E4F_5646u32.to_le_bytes()[..], &[1, 0], &OP_STORE_PERSIST.to_le_bytes()];

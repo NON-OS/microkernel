@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 use core::str;
 
-use super::path::normalize;
+use super::path::{is_read_only, normalize};
 use super::persist_gate::require_persistent;
 use super::persist_rule::Keep;
 use super::util::{map_blk_err, map_store_err, split_caller};
@@ -47,6 +47,12 @@ pub fn store_persist(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
     // A run of a tool tree lives one boot (ADR 0006, the run page): no new
     // run reaches lasting storage. A record kept before this is still loaded.
     if tool_tree_of(&path).is_some() {
+        return encode_response(OP_STORE_PERSIST, req.flags, req.request_id, EACCES, &[]);
+    }
+    // A read-only tree is never written from a file the store holds: a file
+    // planted in one by a caller would be loaded at every boot. /capsules is
+    // written by the installer through OP_STORE_INSTALL, never through here.
+    if is_read_only(&path) {
         return encode_response(OP_STORE_PERSIST, req.flags, req.request_id, EACCES, &[]);
     }
     let data = match store.persistable(&path, pid) {
