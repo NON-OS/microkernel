@@ -19,6 +19,7 @@
 
 mod init;
 mod map;
+mod map_all;
 mod map_page;
 mod query;
 mod types;
