@@ -20,14 +20,14 @@
 //! release VERSION PCR8 PCR9 LOADER FRONT NETWORK,...|-
 //! ```
 
-use super::files::read;
 use crate::connect::args::hex;
 use alloc::string::String;
 use alloc::vec::Vec;
 use nsh_attest::Release;
 
-pub fn releases(path: &str) -> Result<Vec<Release>, String> {
-    let text = String::from_utf8(read(path)?).map_err(|_| alloc::format!("{path}: not text"))?;
+/// The releases in `b`, read from `path`.
+pub fn releases_of(path: &str, b: Vec<u8>) -> Result<Vec<Release>, String> {
+    let text = String::from_utf8(b).map_err(|_| alloc::format!("{path}: not text"))?;
     let lines = text.lines().map(|l| l.split('#').next().unwrap_or("").trim());
     lines
         .filter(|l| !l.is_empty())

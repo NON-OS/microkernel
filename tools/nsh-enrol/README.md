@@ -20,6 +20,8 @@ nsh-enrol activated --expect FILE --answer FILE
 nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
     [--authority FILE ...] --releases FILE [--revoked FILE ...] \
     [--host NAME=ADDR[,ADDR...]@PORT ...] --out FILE
+nsh-enrol files-pin --authority FILE [--authority FILE ...] \
+    --releases FILE [--revoked FILE ...]
 ```
 
 - **`keygen`** writes a new fleet authority key to `authority.secret`
@@ -64,6 +66,13 @@ nsh-enrol client-policy --key FILE --fleet HEX --serial N --authority FILE \
   new directory ([docs/nsh/nsh-v1-ek.md](../../docs/nsh/nsh-v1-ek.md)).
 - **`activated`** prints the AK only when the answer of the machine is
   that credential.
+- **`files-pin`** prints the `--files-sha256` an `nsh` client gives when
+  it takes these files loose, in place of a client policy: SHA-256 of
+  `nsh-client-files/1` and a NUL, then each file in the order given, which
+  is the order the client reads them (`--authority`, `--releases`,
+  `--revoked-enrol`), as its length in eight little-endian bytes and its
+  bytes. Run it where the files are made, and hand the pin over apart
+  from them.
 - **`client-policy`** writes the signed `nsh-client-policy/1` file the
   clients of a fleet hold
   ([docs/nsh/nsh-v1-client-policy.md](../../docs/nsh/nsh-v1-client-policy.md)).

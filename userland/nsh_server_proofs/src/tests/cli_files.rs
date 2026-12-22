@@ -44,9 +44,24 @@ pub fn files(name: &str, addr: &str, grant: &GrantB) -> (PathBuf, Vec<String>) {
     (d, args)
 }
 
+/// The `--files-sha256` of the trust files in `d`: a label, then the
+/// authority key and the releases, each as its length in eight
+/// little-endian bytes and its bytes.
+fn pin(d: &Path) -> String {
+    let mut h = nonos_hash::Sha256::new();
+    h.update(b"nsh-client-files/1\0");
+    for f in ["authority.public", "releases"] {
+        let b = std::fs::read(d.join(f)).expect(f);
+        h.update(&(b.len() as u64).to_le_bytes());
+        h.update(&b);
+    }
+    hex(&h.finalize())
+}
+
 /// `nsh`'s arguments for `addr`, naming the files in `d`.
 pub fn args(d: &Path, addr: &str) -> Vec<String> {
     let p = |f: &str| d.join(f).to_string_lossy().into_owned();
+    let pin = pin(d);
     let args = [
         "--connect",
         addr,
@@ -58,6 +73,8 @@ pub fn args(d: &Path, addr: &str) -> Vec<String> {
         &p("authority.public"),
         "--releases",
         &p("releases"),
+        "--files-sha256",
+        &pin,
         "--key",
         &p("user.secret"),
         "--grant",

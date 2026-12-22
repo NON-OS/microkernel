@@ -24,7 +24,6 @@
 //! release VERSION PCR8 PCR9 LOADER FRONT NETWORK,...|-
 //! ```
 
-pub use super::releases::releases;
 use crate::{HybridKey, UserKey};
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -59,13 +58,47 @@ pub fn user_key(path: &str) -> Result<UserKey, String> {
 }
 
 pub fn authority(path: &str) -> Result<HybridKey, String> {
-    HybridKey::from_bytes(&read(path)?).ok_or_else(|| alloc::format!("{path}: not a 1984-byte key"))
+    authority_of(path, &read(path)?)
 }
 
-pub fn revoked(path: &str) -> Result<Vec<[u8; 64]>, String> {
-    let b = read(path)?;
+/// The key in `b`, read from `path`.
+pub fn authority_of(path: &str, b: &[u8]) -> Result<HybridKey, String> {
+    HybridKey::from_bytes(b).ok_or_else(|| alloc::format!("{path}: not a 1984-byte key"))
+}
+
+/// The digests in `b`, read from `path`.
+pub fn revoked_of(path: &str, b: &[u8]) -> Result<Vec<[u8; 64]>, String> {
     if b.is_empty() || b.len() % 64 != 0 {
         return Err(alloc::format!("{path}: not a list of 64-byte digests"));
     }
     Ok(b.chunks_exact(64).filter_map(|d| d.try_into().ok()).collect())
+}
+
+/// The label the trust files of `Trust::Files` are hashed under.
+const FILES_LABEL: &[u8] = b"nsh-client-files/1\0";
+
+/// SHA-256 of the label, then of each file in `files`, in order, its
+/// length as eight little-endian bytes and its bytes.
+pub fn files_digest(files: &[Vec<u8>]) -> [u8; 32] {
+    let mut h = nonos_hash::Sha256::new();
+    h.update(FILES_LABEL);
+    for f in files {
+        h.update(&(f.len() as u64).to_le_bytes());
+        h.update(f);
+    }
+    h.finalize()
+}
+
+/// Each file of `paths`, read once, when together they hash to `pin`; the
+/// refusal names the digest they have, so it can be checked and pinned.
+pub fn pinned(paths: &[&str], pin: &[u8; 32]) -> Result<Vec<Vec<u8>>, String> {
+    let files = paths.iter().map(|p| read(p)).collect::<Result<Vec<_>, _>>()?;
+    let have = files_digest(&files);
+    if &have != pin {
+        return Err(alloc::format!(
+            "the trust files hash to {}, not the --files-sha256 given",
+            super::hex::hex_of(&have)
+        ));
+    }
+    Ok(files)
 }

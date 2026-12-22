@@ -64,7 +64,8 @@ def client(nsh, files, l=Lane(), handshake=300):
     """nsh in the namespace, for vault. `files` are the flags of nsh itself.
     With `--policy`, `--anchor` and `--state` among them, nsh dials the
     address the signed client policy names and resolves no name at all;
-    otherwise the loose files (fleet, authority, releases, key, grant, as
+    otherwise the loose files (fleet, authority, releases, their
+    --files-sha256, key, grant, as
     nsh-vps-runbook.md gives them) and vault by the name only the hosts file
     of the namespace knows."""
     signed = "--policy" in files

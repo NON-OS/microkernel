@@ -44,14 +44,18 @@ the offline checker of session records.
 
 ```
 nsh --connect HOST:PORT --host NAME --fleet HEX --authority FILE ... \
-    --releases FILE --key FILE --grant FILE [--revoked-enrol FILE ...] \
-    [--escalate FILE ...] [--records DIR]
+    --releases FILE [--revoked-enrol FILE ...] --files-sha256 HEX \
+    --key FILE --grant FILE [--escalate FILE ...] [--records DIR]
 ```
 
 - The host is checked as every client checks it, with `NonosAttester`
   over the accepted releases of the fleet. The releases file has one
   `release VERSION PCR8 PCR9 LOADER FRONT NETWORK,...|-` line each. The
   key and grant leave only after the host passes.
+- The trust files are read once and taken only when together they hash
+  to `--files-sha256`, the pin `nsh-enrol files-pin` prints where they are
+  made: every `--authority`, the `--releases`, every `--revoked-enrol`, in
+  that order. A refusal names the digest they have.
 - The key of the user is in the secret file format of nsh-enrol (`nsh-roles keygen`
   writes one). The grant is one `nsh-roles grant` wrote.
 - On a terminal the session runs in raw mode, and the terminal is put back

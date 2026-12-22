@@ -131,9 +131,9 @@ fn the_printed_line_keeps_the_table_name() {
 }
 
 fn with(extra: &[&str]) -> Vec<String> {
-    let base = ["--connect", "h:1", "--host", "h", "--fleet", &"f1".repeat(16)];
-    let base = base.into_iter().chain(["--authority", "a", "--releases", "r", "--key", "k"]);
-    base.chain(["--grant", "g"]).chain(extra.iter().copied()).map(String::from).collect()
+    let base = ["--connect", "h:1", "--host", "h", "--fleet", &"f1".repeat(16), "--grant", "g"];
+    let files = ["--authority", "a", "--releases", "r", "--key", "k", "--files-sha256"];
+    [&base[..], &files, &[&"0".repeat(64)], extra].concat().into_iter().map(String::from).collect()
 }
 
 #[test]

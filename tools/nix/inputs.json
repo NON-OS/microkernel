@@ -12618,6 +12618,7 @@
    "src/security/attest_registry/format.rs",
    "src/security/attest_registry/release_set.rs",
    "third_party/pqclean",
+   "tools/nsh-enrol",
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_seal",
@@ -12625,9 +12626,14 @@
    "userland/nsh_client",
    "userland/nsh_client_proofs",
    "userland/nsh_crypto",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/nsh_wire"
   ],
-  "md": [],
+  "md": [
+   "userland/nsh_ek_proofs/vectors"
+  ],
   "signed": []
  },
  "userland/nsh_crypto_proofs": {
