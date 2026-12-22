@@ -21,6 +21,11 @@
 
 use alloc::vec::Vec;
 
+/// One listening socket and the connections it has taken, not yet handed out.
+#[path = "table_listener.rs"]
+mod listener;
+pub use listener::Listener;
+
 /// Listener handles are `LISTENER_BASE + slot + 1`; connection handles are
 /// small and 1-based, so the two ranges never meet.
 pub const LISTENER_BASE: u32 = 0x4000_0000;
@@ -29,82 +34,6 @@ pub const LISTENER_BASE: u32 = 0x4000_0000;
 pub enum Refusal {
     PortInUse,
     Full,
-}
-
-#[derive(Clone, Copy)]
-pub struct Listener<H, const B: usize> {
-    pub owner: u32,
-    pub port: u16,
-    pub socket: H,
-    queue: [Option<H>; B],
-}
-
-impl<H: Copy + PartialEq, const B: usize> Listener<H, B> {
-    /// Queue a connection the listening socket took. `false` when the
-    /// backlog is full; the caller leaves the connection where it is.
-    pub fn push(&mut self, h: H) -> bool {
-        match self.queue.iter_mut().find(|s| s.is_none()) {
-            Some(slot) => {
-                *slot = Some(h);
-                true
-            }
-            None => false,
-        }
-    }
-
-    pub fn has_room(&self) -> bool {
-        self.queue.iter().any(|s| s.is_none())
-    }
-
-    /// The oldest queued connection `ready` says is open, taken out. Older
-    /// ones still in their handshake keep their place.
-    pub fn take(&mut self, ready: impl Fn(H) -> bool) -> Option<H> {
-        let at = self.queue.iter().position(|s| s.is_some_and(&ready))?;
-        let h = self.queue[at].take();
-        self.queue[at..].rotate_left(1);
-        h
-    }
-
-    /// Whether an ACCEPT now would hand out a connection.
-    pub fn any_ready(&self, ready: impl Fn(H) -> bool) -> bool {
-        self.queue.iter().flatten().any(|h| ready(*h))
-    }
-
-    /// Put back at the front a connection `take` gave out that could not be
-    /// handed on. `false` if the backlog filled in between.
-    pub fn restore(&mut self, h: H) -> bool {
-        if !self.has_room() {
-            return false;
-        }
-        self.queue.rotate_right(1);
-        self.queue[0] = Some(h);
-        true
-    }
-
-    /// Take out every queued connection `keep` refuses.
-    pub fn drop_queued(&mut self, keep: impl Fn(H) -> bool) -> Vec<H> {
-        let mut gone = Vec::new();
-        let mut kept = [None; B];
-        let mut n = 0;
-        for h in self.queue.iter().flatten() {
-            if keep(*h) {
-                kept[n] = Some(*h);
-                n += 1;
-            } else {
-                gone.push(*h);
-            }
-        }
-        self.queue = kept;
-        gone
-    }
-
-    /// The listening socket and every queued connection.
-    pub fn all_sockets(&self) -> Vec<H> {
-        let mut all = Vec::with_capacity(B + 1);
-        all.push(self.socket);
-        all.extend(self.queue.iter().flatten());
-        all
-    }
 }
 
 pub struct Listeners<H, const N: usize, const B: usize> {
@@ -131,7 +60,7 @@ impl<H: Copy + PartialEq, const N: usize, const B: usize> Listeners<H, N, B> {
             return Err(Refusal::PortInUse);
         }
         let at = self.slots.iter().position(|s| s.is_none()).ok_or(Refusal::Full)?;
-        self.slots[at] = Some(Listener { owner, port, socket, queue: [None; B] });
+        self.slots[at] = Some(Listener::new(owner, port, socket));
         Ok(LISTENER_BASE + at as u32 + 1)
     }
 
