@@ -115,6 +115,11 @@
   "dev_optional_caps": "0x4000000000000"
  },
  {
+  "slug": "test262",
+  "dev_cargo_features": "",
+  "dev_optional_caps": "0x100000000000"
+ },
+ {
   "slug": "cc-test",
   "dev_cargo_features": "",
   "dev_optional_caps": "0x100200000000"

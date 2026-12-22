@@ -17,11 +17,20 @@ release image carries it or names its signed artifacts.
 | Required capabilities | `0x59`: CoreExec, IPC, Memory, FileSystem |
 | Optional capabilities | `0x100`: Debug |
 | Ceiling | `0x159` |
+| Development seal only | `0x100000000000`: ProcessSpawn |
 | Kernel feature | `nonos-capsule-test262`, development images only |
 
 FileSystem is what the suite is read through: the harness and the tests
-on the packages drive at `/pkg`. The runner asks for no Network and no
-ProcessSpawn. The names `tool.test262` and `endpoint.tool.test262.reply`
+on the packages drive at `/pkg`. The runner asks for no Network.
+ProcessSpawn is for the suite of QuickJS-ng, whose `std.popen` starts
+`/bin/sh` and whose `os.exec` starts programs, as `js` may with its own
+optional ProcessSpawn; without it a spawn fails with EPERM and
+`std.popen` returns null. Only a development seal offers it, and only a
+development kernel grants it
+([`dev_tools.rs:91`](../../src/userspace/tool_capsules/dev_tools.rs#L91 "tool.test262")).
+So on a development image a script the runner is given, from `/pkg` or
+from its suite, can start any program that has a signed manifest or a
+trailer of this machine, with no more than the capabilities of the runner. The names `tool.test262` and `endpoint.tool.test262.reply`
 are reserved (`src/services/registry/system_names.txt`).
 
 ## Running it
