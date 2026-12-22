@@ -1,0 +1,218 @@
+[
+ {
+  "name": "wifi-rx-unassociated-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "        if !self.associated {\n",
+  "new": "        if false {\n",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-not-data-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "fc_type(v.fc) != TYPE_DATA || ",
+  "new": "false || ",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-null-data-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "|| fc_subtype(v.fc) & SUBTYPE_NO_DATA != 0 {",
+  "new": "|| false {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-to-ds-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "v.fc & (FC_TO_DS | FC_FROM_DS) != FC_FROM_DS",
+  "new": "v.fc & FC_FROM_DS != FC_FROM_DS",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-other-bss-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "|| mpdu[10..16] != self.bssid {",
+  "new": "|| false {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-group-bit-ignored",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "let group = mpdu[4] & 0x01 != 0;",
+  "new": "let group = false;",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-any-unicast-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "if !group && mpdu[4..10] != self.our_mac {",
+  "new": "if false {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-more-fragments-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "if v.fc & FC_MORE_FRAGMENTS != 0 || mpdu[22] & 0x0F != 0 {",
+  "new": "if mpdu[22] & 0x0F != 0 {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-fragment-number-ignored",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "if v.fc & FC_MORE_FRAGMENTS != 0 || mpdu[22] & 0x0F != 0 {",
+  "new": "if v.fc & FC_MORE_FRAGMENTS != 0 {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-fragment-mask-narrow",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "mpdu[22] & 0x0F != 0",
+  "new": "mpdu[22] & 0x07 != 0",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-amsdu-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "if v.qos_at.is_some_and(|q| mpdu[q] & QOS_AMSDU != 0) {",
+  "new": "if false {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-own-broadcast-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "if group && sa == self.our_mac {",
+  "new": "if false {",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-sa-from-bssid",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "sa.copy_from_slice(&mpdu[16..22]);",
+  "new": "sa.copy_from_slice(&mpdu[10..16]);",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-clear-any-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "            if body.len() < 8 || body[..6] != LLC_SNAP || body[6..8] != ETHERTYPE_EAPOL {\n                return Err(RxDrop::Unprotected);\n            }\n",
+  "new": "",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-clear-not-eapol-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "|| body[6..8] != ETHERTYPE_EAPOL {",
+  "new": "{",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-clear-no-snap-taken",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "body.len() < 8 || body[..6] != LLC_SNAP ||",
+  "new": "body.len() < 8 ||",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-clear-marked-protected",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "return Ok(Checked { body: body.to_vec(), protected: false, da, sa });",
+  "new": "return Ok(Checked { body: body.to_vec(), protected: true, da, sa });",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-replay-group-unkeyed",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "let replay_key = group.then_some(key_id);",
+  "new": "let replay_key = None;",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-replay-unicast-keyed",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "let replay_key = group.then_some(key_id);",
+  "new": "let replay_key = Some(key_id);",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-hw-checks-skipped",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": ".filter(|_| self.checks_rx())",
+  "new": ".filter(|_| false)",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-hw-checks-forced",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": ".filter(|_| self.checks_rx())",
+  "new": ".filter(|_| true)",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-replay-ignored",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "        if !self.replay.accept(replay_key, v.tid, pn) {\n",
+  "new": "        if !self.replay.accept(replay_key, v.tid, pn) && false {\n",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-replay-not-recorded",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "        if !self.replay.accept(replay_key, v.tid, pn) {\n",
+  "new": "        if false {\n",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rx-protected-marked-clear",
+  "file": "userland/nonos_wifi_core/src/station/receive/check.rs",
+  "old": "Ok(Checked { body, protected: true, da, sa })",
+  "new": "Ok(Checked { body, protected: false, da, sa })",
+  "test": "receive::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
