@@ -1,0 +1,128 @@
+[
+ {
+  "name": "rtl8852be-fw-mp-entry-taken",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": "(e[2] == 0 && size > 0 && end <= file.len())",
+  "new": "(size > 0 && end <= file.len())",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-empty-entry-taken",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": "(e[2] == 0 && size > 0 && end <= file.len())",
+  "new": "(e[2] == 0 && end <= file.len())",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-legacy-any-type",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": "Some(_) if kind == TYPE_NORMAL => {",
+  "new": "Some(_) => {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-cut-above-chip-taken",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": ".filter(|s| s.kind == kind && s.cv <= cv)",
+  "new": ".filter(|s| s.kind == kind)",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-type-ignored",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": ".filter(|s| s.kind == kind && s.cv <= cv)",
+  "new": ".filter(|s| s.cv <= cv)",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-lowest-cut-kept",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": "Some(b) if b.cv >= s.cv => Some(b),",
+  "new": "Some(b) if b.cv <= s.cv => Some(b),",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-ce-not-first",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/mfw.rs",
+  "old": "select(file, TYPE_NORMAL_CE, cv).or_else(|| select(file, TYPE_NORMAL, cv))",
+  "new": "select(file, TYPE_NORMAL, cv).or_else(|| select(file, TYPE_NORMAL_CE, cv))",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-format-unchecked",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "    if w3 >> 24 != 0 {\n        return None; // not format 0\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-no-sections-taken",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "if count == 0 || count > MAX_SECTIONS {",
+  "new": "if count > MAX_SECTIONS {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-dynamic-length-unchecked",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "if dynamic && word(suit, base / 4)? as usize != hdr_len - base {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-short-dynamic-header",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "    if hdr_len < base {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-checksum-ignored",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "            len += CHECKSUM_LEN;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-signatures-ignored",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "            sigs = sigs.checked_add((s2 as usize).checked_mul(SIG_LEN)?)?;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ },
+ {
+  "name": "rtl8852be-fw-dladdr-unmasked",
+  "file": "userland/capsule_driver_rtl8852be/src/fw/header.rs",
+  "old": "dladdr: s0 & 0x1fff_ffff",
+  "new": "dladdr: s0",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8852_proofs"
+ }
+]
