@@ -1,0 +1,82 @@
+[
+ {
+  "name": "pm-rows-kept-when-one-starts",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "count != self.rows.len() || !self.rows.iter().all(|r| listed(r.pid))",
+  "new": "!self.rows.iter().all(|r| listed(r.pid))",
+  "crate": "userland/processes_screen_proofs",
+  "test": "starts"
+ },
+ {
+  "name": "pm-rows-kept-on-a-swap",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "count != self.rows.len() || !self.rows.iter().all(|r| listed(r.pid))",
+  "new": "count != self.rows.len()",
+  "crate": "userland/processes_screen_proofs",
+  "test": "swapped"
+ },
+ {
+  "name": "pm-rows-kept-on-a-refused-read",
+  "file": "userland/capsule_process_manager/src/pm/state/sync.rs",
+  "old": "if !self.rows.is_empty() {",
+  "new": "if self.rows.is_empty() {",
+  "crate": "userland/processes_screen_proofs",
+  "test": "will_not_give"
+ },
+ {
+  "name": "pm-missing-service-never-said",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "let missing = self.seen_mask & !present;",
+  "new": "let missing = 0u32;",
+  "crate": "userland/processes_screen_proofs",
+  "test": "watched_service"
+ },
+ {
+  "name": "pm-service-never-seen-said",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "let missing = self.seen_mask & !present;",
+  "new": "let missing = !present & ((1 << SERVICE_COUNT) - 1);",
+  "crate": "userland/processes_screen_proofs",
+  "test": "watched_service"
+ },
+ {
+  "name": "pm-hot-at-94",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "r.cpu_pct >= SATURATION_PCT",
+  "new": "r.cpu_pct >= SATURATION_PCT - 1",
+  "crate": "userland/processes_screen_proofs",
+  "test": "full_cpu"
+ },
+ {
+  "name": "pm-hot-on-second-sample",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "count >= SUSTAIN_SAMPLES",
+  "new": "count >= SUSTAIN_SAMPLES - 1",
+  "crate": "userland/processes_screen_proofs",
+  "test": "full_cpu"
+ },
+ {
+  "name": "pm-init-admin-said",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "r.caps & ADMIN != 0 && r.name() != b\"init\"",
+  "new": "r.caps & ADMIN != 0",
+  "crate": "userland/processes_screen_proofs",
+  "test": "admin_held"
+ },
+ {
+  "name": "pm-best-first",
+  "file": "userland/capsule_process_manager/src/pm/security/monitor.rs",
+  "old": "b.level.cmp(&a.level)",
+  "new": "a.level.cmp(&b.level)",
+  "crate": "userland/processes_screen_proofs",
+  "test": "admin_held"
+ },
+ {
+  "name": "sense-tail-empty-mark-matches",
+  "file": "userland/city_sense/src/tail.rs",
+  "old": "if needle.is_empty() || needle.len() > hay.len() {",
+  "new": "if needle.is_empty() && needle.len() > hay.len() {",
+  "crate": "userland/city_sense",
+  "test": "no_whole_line"
+ }
+]
