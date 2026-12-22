@@ -25,7 +25,7 @@ cpython -c "import sys; print(sys.version)"
 
 CPython is a C program: every call goes through the C library and `__nonos_syscall` ([the system call layer](system-calls.md)). Three patches change CPython for NONOS:
 
-- `patches/posixsubprocess-spawn.patch`: `subprocess` starts a child with `posix_spawn` instead of a fork, and refuses `preexec_fn`, a session, a process group, a user to become and descriptors to pass.
+- `patches/posixsubprocess-spawn.patch`: `subprocess` starts a child with `posix_spawn` instead of a fork, and refuses `preexec_fn`, a session, a process group, a user to become and descriptors to pass. Only a development image grants cpython ProcessSpawn; on a release image the spawn fails with EPERM ([capsule_cpython](../../../userland/capsule_cpython/README.md)).
 - `patches/ctypes-no-exec-memory.patch`: `import ctypes` works without executable memory; a C callback made from a Python function fails with `OSError(ENOTSUP)`.
 - `patches/sysconfig-platform.patch`: the platform name `sysconfig` reports.
 
@@ -43,7 +43,7 @@ CPython is a C program: every call goes through the C library and `__nonos_sysca
 
 ## Into an image
 
-`cpython` is a tool app, not a development tool: `userland/apps.list` names it ([`userland/apps.list:12`](../../../userland/apps.list#L12 "cpython")), and the kernel embeds it with the other tool apps when the `nonos-tool-capsules` feature is on ([`src/userspace/tool_capsules/apps.rs:87-95`](../../../src/userspace/tool_capsules/apps.rs#L87-L95 "tool.cpython")), as every profile in `tools/nix/profiles.json` but `core` has it. It asks for CoreExec, Network, IPC, Memory and FileSystem, with Debug optional ([`userland/capsule_cpython/Capsule.mk:18-20`](../../../userland/capsule_cpython/Capsule.mk#L18-L20 "CAPSULE_REQUIRED_CAPS")), and may send to `net.dns`, `net.sockets` and `vfs_pool` ([`userland/capsule_cpython/Capsule.mk:32`](../../../userland/capsule_cpython/Capsule.mk#L32 "CAPSULE_IPC_PEERS")). A Python program runs under that capsule and its grant; a program that needs another grant needs a capsule of its own, made as in [Putting a program into an image](capsules.md).
+`cpython` is a tool app, not a development tool: `userland/apps.list` names it ([`userland/apps.list:12`](../../../userland/apps.list#L12 "cpython")), and the kernel embeds it with the other tool apps when the `nonos-tool-capsules` feature is on ([`src/userspace/tool_capsules/apps.rs:87-95`](../../../src/userspace/tool_capsules/apps.rs#L87-L95 "tool.cpython")), as every profile in `tools/nix/profiles.json` but `core` has it. It asks for CoreExec, Network, IPC, Memory and FileSystem, with Debug optional ([`userland/capsule_cpython/Capsule.mk:18-20`](../../../userland/capsule_cpython/Capsule.mk#L18-L20 "CAPSULE_REQUIRED_CAPS")), and may send to `net.dns`, `net.sockets` and `vfs_pool` ([`userland/capsule_cpython/Capsule.mk:39`](../../../userland/capsule_cpython/Capsule.mk#L39 "CAPSULE_IPC_PEERS")). A Python program runs under that capsule and its grant; a program that needs another grant needs a capsule of its own, made as in [Putting a program into an image](capsules.md).
 
 ## Checks
 

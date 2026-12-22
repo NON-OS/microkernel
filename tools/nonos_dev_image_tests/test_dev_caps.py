@@ -26,7 +26,8 @@ ThreadRedirect of libc-test (bit 50, ADR 0002), which no release image grants
 (scripts/check_thread_redirect_cap.py); and the LocalSign and ProcessSpawn of
 cc-test, rustc-test and go-test, which their registry entries ask on a
 development kernel alone (test_cc_test_dev_caps.py, test_go_test_dev_caps.py,
-ADR 0006); and the ProcessSpawn of test262 (test_test262_dev_caps.py)."""
+ADR 0006); and the ProcessSpawn of test262 and cpython
+(test_test262_dev_caps.py, test_cpython_dev_caps.py)."""
 
 import json
 import sys
@@ -46,7 +47,7 @@ THREAD_REDIRECT = 1 << 50
 DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN,
             "libc-test": THREAD_REDIRECT, "cc-test": LOCAL_SIGN | PROCESS_SPAWN,
             "rustc-test": LOCAL_SIGN | PROCESS_SPAWN, "go-test": LOCAL_SIGN | PROCESS_SPAWN,
-            "test262": PROCESS_SPAWN}
+            "test262": PROCESS_SPAWN, "cpython": PROCESS_SPAWN}
 
 
 def sealed(development):

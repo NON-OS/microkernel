@@ -48,7 +48,7 @@ Go 1.27.4 with a native port, `GOOS=nonos` on amd64 and arm64 ([`build.sh:3`](..
 
 ### Python
 
-CPython 3.14.10 as one static program with every extension module linked in ([`build.sh:50`](../../../userland/nonos_cpython/build.sh#L50 "PY")). `_posixsubprocess` starts a child with `posix_spawn` ([`posixsubprocess-spawn.patch:1`](../../../userland/nonos_cpython/patches/posixsubprocess-spawn.patch#L1 "posix_spawn")); pip installs offline from the wheels on the packages drive ([`pip.conf:3`](../../../userland/nonos_cpython/pip.conf#L3 "wheelhouse")).
+CPython 3.14.10 as one static program with every extension module linked in ([`build.sh:50`](../../../userland/nonos_cpython/build.sh#L50 "PY")). `_posixsubprocess` starts a child with `posix_spawn` ([`posixsubprocess-spawn.patch:1`](../../../userland/nonos_cpython/patches/posixsubprocess-spawn.patch#L1 "posix_spawn")), on a development image alone, where cpython holds ProcessSpawn; pip installs offline from the wheels on the packages drive ([`pip.conf:3`](../../../userland/nonos_cpython/pip.conf#L3 "wheelhouse")).
 
 ### JavaScript and WebAssembly
 
