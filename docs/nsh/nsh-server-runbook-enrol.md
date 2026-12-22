@@ -11,7 +11,7 @@ onto removable media): `host.public`, `enrol.nonce`, `enrol.doc`,
 
 First the machine shows that its AK lives in the TPM with that EK. On the
 machine the operator runs, with `tools/nsh-enrol`
-([`tools/nsh-enrol/src/cli/credential.rs:36`](../../tools/nsh-enrol/src/cli/credential.rs#L36 "make")):
+([`tools/nsh-enrol/src/cli/credential.rs:37`](../../tools/nsh-enrol/src/cli/credential.rs#L37 "make")):
 
 ```
 nsh-enrol credential --ek-public ek.public --ek-cert ek.cert \
@@ -31,13 +31,14 @@ nsh-enrol activated --expect cred/credential.expect --answer credential.answer
 ```
 
 prints the AK, x then y in hex, only for the answer of the TPM holding
-that EK and AK ([`tools/nsh-enrol/src/cli/credential.rs:58`](../../tools/nsh-enrol/src/cli/credential.rs#L58 "activated")). Then, with
+that EK and AK ([`tools/nsh-enrol/src/cli/credential.rs:59`](../../tools/nsh-enrol/src/cli/credential.rs#L59 "activated")). Then, with
 `tools/nsh-enrol` ([`tools/nsh-enrol/src/cli/dispatch.rs:33`](../../tools/nsh-enrol/src/cli/dispatch.rs#L33 "inspect"), [`tools/nsh-enrol/src/cli/make.rs:27`](../../tools/nsh-enrol/src/cli/make.rs#L27 "body"),
 [`tools/nsh-enrol/src/cli/sign.rs:28`](../../tools/nsh-enrol/src/cli/sign.rs#L28 "expect")):
 
 ```
 nsh-enrol inspect --doc enrol.doc
-nsh-enrol body --doc enrol.doc --nonce "$(cat enrol.nonce)" --ak AK_HEX \
+nsh-enrol body --expect cred/credential.expect --answer credential.answer \
+    --doc enrol.doc --nonce "$(cat enrol.nonce)" \
     --host-keys host.public --host NAME --fleet FLEET_HEX \
     --loader LOADER_HEX [--boot-app HEX ...] --days N \
     --authority authority.public --out body
@@ -46,12 +47,13 @@ nsh-enrol sign --body body --expect BODY_SHA256 --key authority.secret --out enr
 
 `inspect` prints the attestation key the TPM quoted with
 ([`tools/nsh-enrol/src/inspect.rs:32`](../../tools/nsh-enrol/src/inspect.rs#L32 "ak")). `--days` takes 1 to 3650
-([`tools/nsh-enrol/src/cli/make.rs:37`](../../tools/nsh-enrol/src/cli/make.rs#L37 "days")), and `sign` refuses a body whose SHA-256 is not
-`--expect`, the value `body` prints ([`tools/nsh-enrol/src/cli/make.rs:57`](../../tools/nsh-enrol/src/cli/make.rs#L57 "expect")). Pass `body` only
-an AK the registrar activated against the machine EK
-(`src/security/tpm/enroll`, `activate_credential`); `nsh-enrol` checks the
-quote, the binding to these host keys and the event log, not that the AK is
-one the TPM itself made. The nonce belongs to the machine: the document is as fresh as the
+([`tools/nsh-enrol/src/cli/make.rs:43`](../../tools/nsh-enrol/src/cli/make.rs#L43 "days")), and `sign` refuses a body whose SHA-256 is not
+`--expect`, the value `body` prints ([`tools/nsh-enrol/src/cli/make.rs:63`](../../tools/nsh-enrol/src/cli/make.rs#L63 "expect")). `body` takes
+the AK only from the activation ([`tools/nsh-enrol/src/cli/make.rs:33`](../../tools/nsh-enrol/src/cli/make.rs#L33 "activated")):
+`credential.expect` from `nsh-enrol credential`, and the answer the machine
+gave by activating that credential against its EK (`src/security/tpm/enroll`,
+`activate_credential`). It refuses an answer that is not the credential, then
+checks the quote, the binding to these host keys and the event log. The nonce belongs to the machine: the document is as fresh as the
 first boot of the machine, and it names exactly the keys in `host.public`.
 
 ## 5. The records of the machine

@@ -20,7 +20,7 @@
 //!   (mode 0600) and `authority.public`, and its key id.
 //! - `challenge --host-keys F`: a fresh nonce, and the challenge the
 //!   the document of the machine must answer for those keys.
-//! - `body --doc F --nonce HEX --ak HEX --host-keys F --host NAME
+//! - `body --expect F --answer F --doc F --nonce HEX --host-keys F --host NAME
 //!   --fleet HEX --loader HEX [--loader HEX ...] [--boot-app HEX ...]
 //!   --days N --authority F --out F`: the unsigned certificate body, shown,
 //!   and its SHA-256.
