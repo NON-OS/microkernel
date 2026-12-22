@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! One character's formatting as the ribbon set it, and how it lays over the
 //! style its block gives (style_marks).
 

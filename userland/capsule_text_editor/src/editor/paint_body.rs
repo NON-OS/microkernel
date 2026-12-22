@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The code pane's text: each glyph in its syntax colour, the selection under
 //! it with its text in the text colour, and the invisibles when shown (paint).
 

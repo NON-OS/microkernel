@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Every line box of the page on show, in the run style the model gave it,
 //! with the rules a table row draws (canvas).
 

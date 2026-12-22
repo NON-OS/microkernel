@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The menu bar from the keyboard. F10 opens it on its first title, Left and
 //! Right step between titles, Up and Down move the held row, Enter runs it,
 //! and any other key closes the menu without reaching the document. So every

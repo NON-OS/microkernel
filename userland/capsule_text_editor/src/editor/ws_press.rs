@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! What a press on the view controls and the activity bar does.
 
 use nonos_app_skeleton::EventOutcome;
