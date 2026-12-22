@@ -2,9 +2,11 @@
 prio.c (getpriority and setpriority, routed beside them) and of the lines
 of sys.c that reach them, in the form of reverts.py:
 name -> (test, binary, [(file, fixed, before)]), with those of the
-interval timer (reverts_itimer.py) merged in."""
+interval timer (reverts_itimer.py) and of getppid (reverts_ppid.py) merged
+in."""
 
 from reverts_itimer import ITIMER
+from reverts_ppid import PPID_REVERTS
 
 SYS = "src/nonos/sys.c"
 PID_ID, TID_ID = "src/time/clock_getcpuclockid.c", "src/thread/pthread_getcpuclockid.c"
@@ -78,4 +80,4 @@ CPU_TIME = {
     "chroot-refused": ("chroot_refused", "sys_tests", [(SYS, " case SYS_setfsgid: case SYS_chroot:\n", " case SYS_setfsgid:\n")]),
     "cpu-tid-id-other": (MADE, "sys_tests", [(TID_ID, "\tif (!pthread_equal(t, pthread_self())) return ESRCH;\n", "")]),
 }
-CPU_TIME |= ITIMER
+CPU_TIME |= ITIMER | PPID_REVERTS

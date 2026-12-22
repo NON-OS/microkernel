@@ -637,7 +637,7 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_exit_group:  exit_group(a);
 	case SYS_getpid:      return __nonos_pid;
 	case SYS_gettid:      return __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
-	case SYS_getppid:     return 0;    /* no call names the parent */
+	case SYS_getppid:     return __nonos_getppid();
 	case SYS_set_tid_address:
 		__nonos_clear_tid = (volatile int *)a;
 		return __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);

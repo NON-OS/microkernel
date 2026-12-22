@@ -119,7 +119,7 @@ int __nonos_stand_in(const char *name, size_t l, unsigned char ip[4]);
 size_t __nonos_name_of(const unsigned char ip[4], char out[254]);
 long __nonos_ipc_call(uint32_t port, const void *tx, size_t tx_len,
                       void *rx, size_t rx_len, unsigned long timeout_ms);
-
+long __nonos_getppid(void); /* the parent MkProcStat names (ppid.c) */
 int __nonos_dotdot_dir(const char *prefix); /* the lookup a ".." leaves (dotdot.c) */
 
 #endif

@@ -151,7 +151,7 @@ extern long fake_calls;
 extern long fake_redirect_sets, fake_redirect_marks, fake_redirect_tid;
 /* MK_EXIT: the threads that ended and the code of the last. */
 extern long fake_exits, fake_exit_code;
-/* MkProcStat answers with fixed numbers when set (fake.c, fake_procstat). */
-extern int fake_procstat_on;
+/* MkProcStat: 1 the fixed numbers of fake.c, 2 the rows of fake_ppid.c. */
+extern int fake_procstat_on; long fake_procstat_rows(uint64_t *h, long max);
 
 #endif

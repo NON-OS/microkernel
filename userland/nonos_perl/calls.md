@@ -18,7 +18,7 @@ errno.
 | memory | `malloc`, `realloc` and `free` of the C library (`usemymalloc` is off); `mremap` is ENOSYS ([`sys.c:656`](../nonos_musl/overlay/src/nonos/sys.c#L656 "SYS_mremap")), so `realloc` copies |
 | XS extensions | linked in (`ext.list`); `XSLoader::load` of any other module dies with `dynamic loading not available in this perl` |
 | `fork`, `system`, `qx`, `exec`, `open` with `-\|` | `fork` and `execve` are ENOSYS ([`sys.c:738`](../nonos_musl/overlay/src/nonos/sys.c#L738 "SYS_fork")): `fork` returns undef, `system` -1, `qx` undef, `open` and `exec` false, each with `$!` ENOSYS (`test/host.sh` runs each under the probe) |
-| `getppid` | 0 ([`sys.c:641`](../nonos_musl/overlay/src/nonos/sys.c#L641 "SYS_getppid")) |
+| `getppid` | the parent the kernel records for the process ([`ppid.c:47`](../nonos_musl/overlay/src/nonos/ppid.c#L47 "__nonos_getppid")) |
 | `alarm` | `alarm` of the C library is `setitimer` of `ITIMER_REAL`, a deadline the C library keeps ([`itimer.c:58`](../nonos_musl/overlay/src/nonos/itimer.c#L58 "set")): `SIGALRM` reaches Perl at its next call into the C library, so a loop that makes none is not stopped by it |
 | `times` | answered from the CPU time the kernel keeps, all of it as user time; the times of children are 0 ([`cputime.c`](../nonos_musl/overlay/src/nonos/cputime.c "__nonos_times")) |
 | `$0 =` | `prctl` answers EINVAL ([`sys.c:736`](../nonos_musl/overlay/src/nonos/sys.c#L736 "SYS_prctl")); perl ignores it |
@@ -61,8 +61,8 @@ What the probe cannot show:
 
 - The probe copies the bare ENOSYS cases and two refusals by argument
   (`userland/nonos_lua/test/rules.h`). Any other answer of NONOS goes
-  through to Linux unseen: `getppid`, `prctl` and `readlink` above answer
-  otherwise on NONOS.
+  through to Linux unseen: `prctl` and `readlink` above answer otherwise
+  on NONOS.
 - The probe runs the host build, on the stock musl, not the NONOS
   programs; nothing here runs a NONOS program.
 
