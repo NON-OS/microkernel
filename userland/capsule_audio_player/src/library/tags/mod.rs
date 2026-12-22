@@ -37,6 +37,7 @@ mod frame;
 mod id3v1;
 mod id3v2;
 mod picture;
+mod sizes;
 mod text;
 
 /// The fields Music shows for a track. Each one is `None` when no tag named

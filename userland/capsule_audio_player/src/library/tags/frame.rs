@@ -25,8 +25,8 @@
 extern crate alloc;
 use alloc::borrow::Cow;
 
-use super::id3v2::resync;
 use super::picture;
+use super::sizes::resync;
 use super::text::{decode, track_no, year};
 use super::{Cover, Tags};
 

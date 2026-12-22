@@ -38,9 +38,9 @@
 
 extern crate alloc;
 use alloc::borrow::Cow;
-use alloc::vec::Vec;
 
 use super::frame::{Covers, Frame};
+use super::sizes::{be, extended_len, frame_size24, resync, syncsafe};
 use super::Tags;
 
 /// Reads the ID3v2 tag at the start of `head`; no tag gives empty tags.
@@ -120,44 +120,4 @@ impl Walk {
             pos = stop;
         }
     }
-}
-
-/// Skips the extended header: in 2.3 its size (plain) leaves out its own four
-/// bytes, in 2.4 its size (syncsafe) counts them.
-fn extended_len(body: &[u8], ver: u8) -> usize {
-    let Some(b) = body.get(..4) else {
-        return body.len();
-    };
-    let n = if ver == 3 { u64::from(be(b)) + 4 } else { u64::from(syncsafe(b)) };
-    usize::try_from(n).unwrap_or(usize::MAX)
-}
-
-fn be(b: &[u8]) -> u32 {
-    b.iter().fold(0u32, |n, &x| (n << 8) | u32::from(x))
-}
-
-fn syncsafe(b: &[u8]) -> u32 {
-    b.iter().fold(0u32, |n, &x| (n << 7) | u32::from(x & 0x7F))
-}
-
-/// A 2.4 frame size: syncsafe, unless a high bit says a tagger wrote it plain.
-fn frame_size24(b: &[u8]) -> u32 {
-    if b.iter().any(|&x| x & 0x80 != 0) {
-        be(b)
-    } else {
-        syncsafe(b)
-    }
-}
-
-/// Undoes unsynchronisation: drops each 0x00 that follows a 0xFF.
-pub fn resync(raw: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(raw.len());
-    let mut after_ff = false;
-    for &b in raw {
-        if !(after_ff && b == 0) {
-            out.push(b);
-        }
-        after_ff = b == 0xFF;
-    }
-    out
 }
