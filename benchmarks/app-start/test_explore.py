@@ -41,6 +41,12 @@ class Explore(unittest.TestCase):
             with self.assertRaises(ValueError):
                 explore.parse_key(bad)
 
+    def test_clicks_are_parsed_or_refused(self):
+        self.assertEqual(explore.parse_click("360:1097,55"), (360.0, (1097, 55)))
+        for bad in ("1097,55", "10:", "10:1,", "10:-1,5", "x:1,2", "10:1.5,2"):
+            with self.assertRaises(ValueError):
+                explore.parse_click(bad)
+
     def test_a_screendump_becomes_the_same_pixels_as_png(self):
         px = bytes(range(2 * 3 * 3)) * 1
         data = screen.png(b"P6\n3 2\n255\n" + px[: 3 * 2 * 3])

@@ -17,13 +17,19 @@ for virtual machines, so a session has to be installed from it once.
 
 `explore.py` boots the image under UEFI with the q35 machine, accelerator,
 CPU model, 4 GB and 4 CPUs of the other guests
-([`benchmarks/app-start/explore.py:65`](explore.py#L65 "main")), with the
+([`benchmarks/app-start/explore.py:75`](explore.py#L75 "main")), with the
 firmware `nix run .#qemu` names, or the system copy outside the flake
 ([`benchmarks/app-start/explore.py:48`](explore.py#L48 "firmware")). It
-saves a screenshot every few seconds and sends keys at the times given
-([`benchmarks/app-start/explore.py:56`](explore.py#L56 "parse_key")). Each screendump becomes a
-PNG only when it is a whole 8-bit PPM; a cut one stops the run
-([`benchmarks/app-start/screen.py:26`](screen.py#L26 "png")). It
+saves a screenshot every few seconds and sends keys and clicks at the
+times given
+([`benchmarks/app-start/explore.py:56`](explore.py#L56 "parse_key")).
+The installer answers Return only in the field that has focus, so its
+buttons take clicks: a USB tablet in the guest, and the pointer moved to
+the pixel on the tablet axes and pressed through QMP
+([`benchmarks/app-start/screen.py:71`](screen.py#L71 "click")). Each
+screendump becomes a PNG only when it is a whole 8-bit PPM; a cut one
+stops the run
+([`benchmarks/app-start/screen.py:35`](screen.py#L35 "png")). It
 measures nothing: its pictures are what the installer and session steps of
 the timing harness are written from.
 
@@ -41,7 +47,7 @@ the timing harness are written from.
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/app-start/test_explore.py
+python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 ```

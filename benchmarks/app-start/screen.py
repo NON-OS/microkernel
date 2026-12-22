@@ -23,6 +23,15 @@ import struct
 import zlib
 
 
+def size(ppm):
+    """(width, height) of a binary PPM screendump."""
+    parts = ppm.split(b"\n", 3)
+    dims = parts[1].split() if len(parts) == 4 and parts[0] == b"P6" else []
+    if len(dims) != 2 or not all(d.isdigit() and int(d) > 0 for d in dims):
+        raise ValueError("a screendump is a binary PPM with a size")
+    return int(dims[0]), int(dims[1])
+
+
 def png(ppm):
     """A PNG of a binary PPM screendump, written with zlib alone. Anything
     but an 8-bit P6 with every pixel present raises ValueError, so a cut
@@ -57,3 +66,13 @@ def qmp(sock, command, **args):
         reply = f.readline()
     s.close()
     return reply
+
+
+def click(sock, x, y, width, height):
+    """A left click at pixel (x, y) of a `width` by `height` screen, through
+    the guest's USB tablet, whose axes run 0 to 32767 across the screen."""
+    at = [{"type": "abs", "data": {"axis": "x", "value": x * 32767 // max(width - 1, 1)}},
+          {"type": "abs", "data": {"axis": "y", "value": y * 32767 // max(height - 1, 1)}}]
+    qmp(sock, "input-send-event", events=at)
+    for down in (True, False):
+        qmp(sock, "input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
