@@ -17,7 +17,8 @@
 //! The wire form of an IPC message (core::msg_wire): every length from 0
 //! to MSG_BYTES goes through decode and encode unchanged, the words are
 //! little-endian, bytes past the length read as zero, a longer buffer is
-//! refused, and a length field past MSG_BYTES never reads past the words.
+//! refused, a length field past MSG_BYTES never reads past the words, and
+//! a message is 64 bytes, as the surface page publishes.
 
 use super::core_rule::ipc::{Msg, MSG_WORDS};
 use super::core_rule::msg_wire::{decode, encode, MSG_BYTES};
@@ -70,4 +71,11 @@ fn a_length_field_past_the_words_is_clamped() {
     let (out, len) = encode(&msg);
     assert_eq!(len, MSG_BYTES);
     assert!(out.iter().all(|&x| x == 0xFF));
+}
+
+#[test]
+fn a_message_is_the_64_bytes_the_abi_publishes() {
+    assert_eq!(MSG_BYTES, 64);
+    assert_eq!(decode(&[7u8; 64]).map(|m| m.len), Some(64));
+    assert_eq!(decode(&[7u8; 65]), None);
 }
