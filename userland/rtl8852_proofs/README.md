@@ -37,9 +37,11 @@ every proof expects none unless it is the point.
 
 ## What it proves
 
-`cargo test --release`: 81 tests. Bring-up to Ready with no violation, and
+`cargo test --release`: 89 tests. Bring-up to Ready with no violation, and
 every stage on its fault (`stage_tests`, `give_back_tests`); the firmware
-download byte for byte, five tries, two per boot (`fw_tests`); the efuse
+download byte for byte, five tries, two per boot (`fw_tests`); the suit
+the firmware file is cut to and its header fields (`fw_choose_tests`,
+`fw_fields_tests`); the efuse
 fields and the PHY capabilities (`efuse_tests`); H2C numbering, acks and
 the command order of rtw89 for the interface and for association
 (`h2c_tests`); every 2.4 and 5 GHz channel on the RF and the scheduler
@@ -54,4 +56,5 @@ reaches nothing (`privacy_tests`); and that each stage reads as the
 Wi-Fi client (`client_stage_tests`).
 
 The host mutants these kill, one per rule or bound, are
-`verification/host_mutants/rtl8852be.json` (`tools/nonos-host-mutants`).
+`verification/host_mutants/rtl8852be.json` and, for the firmware file,
+`rtl8852be-fw.json` (`tools/nonos-host-mutants`).
