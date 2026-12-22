@@ -7,6 +7,7 @@ registered in `fuzz/targets.json` under `ci`.
 
 | Target | Input |
 |---|---|
+| `browser_state` | Any bytes as the state kept across runs; what it reads, written back and read again, writes the same bytes |
 | `cookie` | Set-Cookie lines read for a page and a secure page, as a server and as those of a script; no cookie can add a request header |
 | `css` | A stylesheet and a style attribute, cascaded over markup from the same input |
 | `html` | The document parser, fragments in several contexts and the text-flow reader; every tree is whole |

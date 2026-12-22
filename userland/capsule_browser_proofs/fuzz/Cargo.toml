@@ -105,3 +105,10 @@ path = "fuzz_targets/media_query.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "browser_state"
+path = "fuzz_targets/browser_state.rs"
+test = false
+doc = false
+bench = false
