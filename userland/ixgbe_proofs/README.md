@@ -5,11 +5,12 @@ Host proofs for the ixgbe (82599, X540, X550) driver capsule
 `#[path]`, unmodified, over a small libc shim, and run against a register
 window in host memory (`nonos_devmodel`), with a modelled part on a second
 thread that finishes its resets. QEMU has no ixgbe device, so this is the
-only run the driver gets before hardware.
+only run the driver gets before hardware. The fuzz target in `fuzz/` builds
+on it with the `fuzzing` feature ([`Cargo.toml`](Cargo.toml)).
 
 ## What it proves
 
-44 `#[test]` functions:
+56 `#[test]` functions, among them:
 
 - the id table against Linux names and order, and the parts left out
   (82598, X550EM, VFs, igb and igc) (`id_tests`, `part_tests`);

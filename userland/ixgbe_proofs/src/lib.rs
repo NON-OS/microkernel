@@ -46,8 +46,11 @@ pub mod setup;
 #[path = "../../capsule_driver_ixgbe/src/sizes/mod.rs"]
 pub mod sizes;
 
+#[cfg(any(test, feature = "fuzzing"))]
+#[path = "tests/memory.rs"]
+pub mod memory;
 /// net.core's reading of a batch reply, which the batch tests hold to.
-#[cfg(test)]
+#[cfg(any(test, feature = "fuzzing"))]
 #[path = "tests/net_reader.rs"]
 pub mod net_reader;
 #[cfg(test)]
