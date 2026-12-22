@@ -1,0 +1,101 @@
+[
+ {
+  "name": "acpi-native-found-always-occupied",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "let phase = if r.here() { Phase::Occupied } else { Phase::Empty };",
+  "new": "let phase = Phase::Occupied;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-found-always-empty",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "let phase = if r.here() { Phase::Occupied } else { Phase::Empty };",
+  "new": "let phase = Phase::Empty;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-ejected-power-kept",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "if self.power { Act::PowerOff } else { Act::Nothing }",
+  "new": "Act::Nothing",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-ejected-power-off-unswitched",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "if self.power { Act::PowerOff } else { Act::Nothing }",
+  "new": "Act::PowerOff",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-ejected-not-off",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "        self.phase = Phase::Off;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-fault-not-first",
+  "file": "userland/capsule_acpi/src/hotplug/native/slot.rs",
+  "old": "fault.unwrap_or_else(|| super::step::next(*self, r, now))",
+  "new": "super::step::next(*self, r, now)",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-power-on-keeps-off-bit",
+  "file": "userland/capsule_acpi/src/hotplug/native/regs.rs",
+  "old": "let rest = ctrl & !(POWER_INDICATOR | POWER_OFF);",
+  "new": "let rest = ctrl & !POWER_INDICATOR;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-power-keeps-indicator",
+  "file": "userland/capsule_acpi/src/hotplug/native/regs.rs",
+  "old": "let rest = ctrl & !(POWER_INDICATOR | POWER_OFF);",
+  "new": "let rest = ctrl & !POWER_OFF;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-power-off-left-on",
+  "file": "userland/capsule_acpi/src/hotplug/native/regs.rs",
+  "old": "false => rest | INDICATOR_OFF | POWER_OFF,",
+  "new": "false => rest | INDICATOR_OFF,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-power-off-indicator-on",
+  "file": "userland/capsule_acpi/src/hotplug/native/regs.rs",
+  "old": "false => rest | INDICATOR_OFF | POWER_OFF,",
+  "new": "false => rest | INDICATOR_ON | POWER_OFF,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-native-power-on-indicator-off",
+  "file": "userland/capsule_acpi/src/hotplug/native/regs.rs",
+  "old": "true => rest | INDICATOR_ON,",
+  "new": "true => rest | INDICATOR_OFF,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
