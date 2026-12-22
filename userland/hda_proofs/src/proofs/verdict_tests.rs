@@ -59,6 +59,19 @@ fn the_controller_that_explains_the_machine_best_names_it() {
 }
 
 #[test]
+fn every_pair_of_verdicts_ranks_the_same_way_in_either_order() {
+    // From the reason that says least to the one that says most.
+    use Verdict::*;
+    let order = [NoCodec, HdmiOnly, NoOutputPath, AmdAcp, NeedsSof, Ready];
+    for (i, &lo) in order.iter().enumerate() {
+        for &hi in &order[i + 1..] {
+            assert_eq!(combine(lo, hi), hi, "{lo:?} hid {hi:?}");
+            assert_eq!(combine(hi, lo), hi, "{lo:?} hid {hi:?}");
+        }
+    }
+}
+
+#[test]
 fn the_wire_numbers_are_fixed() {
     let all = [
         (Verdict::Ready, 0),

@@ -48,3 +48,16 @@ fn a_push_past_the_room_left_takes_only_what_fits() {
     let mut out = [9u8; 2];
     assert_eq!(q.pop_into(&mut out), 0, "a cleared queue still held samples");
 }
+
+#[test]
+fn bytes_come_back_in_order_across_the_end_of_the_buffer() {
+    // Two rounds of 40000 bytes put both ends of the queue past 64 KiB.
+    let mut q = PcmQueue::new();
+    let mut out = [0u8; 40_000];
+    for round in 0..3u8 {
+        let data: [u8; 40_000] = core::array::from_fn(|i| (i % 251) as u8 ^ round);
+        assert_eq!(q.push(&data), data.len());
+        assert_eq!(q.pop_into(&mut out), data.len());
+        assert!(out == data, "round {round} came back out of order");
+    }
+}
