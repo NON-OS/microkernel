@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encode_message` and `encode_built`: a message cut into fragments, each
+//! sealed into a Sphinx packet of its own (`encode_fragment.rs`).
+
 use alloc::vec::Vec;
 
-use super::seal::{delay_ms, hop_delays_for, seal_one};
-use crate::ack::ledger::first_wait_ms;
-use crate::ack::{build_surb_ack, FRAG_ID_BYTES};
+use super::encode_fragment::encode_fragment;
+use crate::ack::FRAG_ID_BYTES;
 use crate::crypto::random::fill_random;
 use crate::message::prepare_built;
-use crate::payload::build_payload;
 use crate::sphinx::constants::DESTINATION_ADDRESS_LENGTH;
 
 /// Everything a message needs that is not the message.
@@ -92,47 +93,4 @@ pub fn encode_built(addressed: &Addressed<'_>, message: Vec<u8>) -> Option<Vec<E
         out.push(Encoded { frag_id, fragment, packet, wait_ms });
     }
     Some(out)
-}
-
-/// Seal one fragment into a packet of its own, with a fresh acknowledgement,
-/// a fresh route and a fresh key agreement.
-///
-/// A resend comes through here too. Nothing of the first packet is reused,
-/// so the two cannot be told for copies of each other by any mix that sees
-/// both, and neither is a replay a mix would refuse. Returns the packet and
-/// how long to wait for its acknowledgement.
-pub fn encode_fragment(
-    addressed: &Addressed<'_>,
-    frag_id: [u8; FRAG_ID_BYTES],
-    fragment: &[u8],
-) -> Option<(Vec<u8>, i64)> {
-    let Some(home_delays) = hop_delays_for(addressed.home.len()) else {
-        crate::trace::say(b"build: no delays for the route home");
-        return None;
-    };
-    let ack = match build_surb_ack(
-        addressed.home,
-        &home_delays,
-        addressed.our_identity,
-        addressed.ack_key,
-        frag_id,
-    ) {
-        Ok(ack) => ack,
-        Err(_) => {
-            crate::trace::say(b"build: could not build the acknowledgement");
-            return None;
-        }
-    };
-
-    let Ok(payload) = build_payload(&ack, addressed.destination_encryption, fragment) else {
-        crate::trace::say(b"build: could not seal the payload");
-        return None;
-    };
-    let Some((packet, out_ms)) =
-        seal_one(addressed.destination, addressed.destination_gateway, &payload)
-    else {
-        crate::trace::say_num(b"build: could not seal the packet, bytes", payload.len() as u64);
-        return None;
-    };
-    Some((packet, first_wait_ms(out_ms, delay_ms(&home_delays))))
 }
