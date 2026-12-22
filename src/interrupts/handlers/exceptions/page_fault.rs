@@ -60,8 +60,8 @@ fn try_handle_fault(ctx: &PageFaultContext, error_code: u64) -> bool {
         return false;
     }
 
-    // A guard page of the process is never filled: the fault is the
-    // overrun the guard is there to stop, and it ends the thread.
+    // A guard page of the process is never filled: the fault is the overrun
+    // the guard stops, and it ends the whole process (exit/fault_group.rs).
     if ctx.exception.is_user_mode()
         && !ctx.error_code.is_protection_violation()
         && crate::process::core::guard_fault::in_guard_page(ctx.accessed_address)
