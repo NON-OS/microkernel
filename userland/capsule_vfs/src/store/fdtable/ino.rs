@@ -30,6 +30,8 @@ pub const ROOT_INO: u64 = 1;
 /// /pkg entries take numbers with this bit set, from their path, so they
 /// never meet a number the counter hands out.
 const PKG_BIT: u64 = 1 << 63;
+/// /toolchains entries take numbers with this bit set and the top one clear.
+const BUNDLE_BIT: u64 = 1 << 62;
 
 /// The next number to stamp. One counter for the process: the store serves
 /// one request at a time, and numbers are never reused within a boot.
@@ -50,6 +52,12 @@ impl Store {
             // fixed for the boot and a number made from one is too.
             self.pkg.stat(rel)?;
             return Ok(PKG_BIT | fnv(path.as_bytes()));
+        }
+        if crate::store::toolchains::under(path) {
+            // The bundles are fixed for the boot, as the drive is; their own
+            // bit keeps a number apart from every /pkg one.
+            self.bundles.stat(path)?;
+            return Ok(BUNDLE_BIT | (fnv(path.as_bytes()) & (BUNDLE_BIT - 1)));
         }
         let idx = self.find(path).ok_or(StoreError::NotFound)?;
         Ok(self.files[idx].ino)

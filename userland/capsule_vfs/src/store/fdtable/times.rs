@@ -44,6 +44,9 @@ impl Store {
             // The drive keeps no times: each reads as 0, as an unknown one does.
             return self.pkg.stat(rel).map(|_| Times { accessed: 0, modified: 0, born: 0 });
         }
+        if crate::store::toolchains::under(path) {
+            return self.bundles.stat(path).map(|_| Times { accessed: 0, modified: 0, born: 0 });
+        }
         let f = &self.files[self.find(path).ok_or(StoreError::NotFound)?];
         Ok(Times { accessed: f.atime, modified: f.mtime, born: f.btime })
     }
