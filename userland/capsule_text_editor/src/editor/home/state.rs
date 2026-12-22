@@ -40,3 +40,24 @@ impl HomeState {
         nav < NAV_LABELS.len() && NAV.swap(nav, Ordering::Relaxed) != nav
     }
 }
+
+/// The control the keyboard last moved to, as its place in the walk plus
+/// one (none at 0), and how many document rows the last paint laid out.
+static FOCUS: AtomicUsize = AtomicUsize::new(0);
+static SHOWN: AtomicUsize = AtomicUsize::new(0);
+
+pub(super) fn focus_at() -> Option<usize> {
+    FOCUS.load(Ordering::Relaxed).checked_sub(1)
+}
+
+pub(super) fn set_focus_at(at: Option<usize>) {
+    FOCUS.store(at.map_or(0, |i| i + 1), Ordering::Relaxed);
+}
+
+pub(super) fn shown() -> usize {
+    SHOWN.load(Ordering::Relaxed)
+}
+
+pub(super) fn set_shown(rows: usize) {
+    SHOWN.store(rows, Ordering::Relaxed);
+}

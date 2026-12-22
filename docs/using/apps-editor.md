@@ -41,6 +41,8 @@ Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs
 
 `Esc` closes a prompt or the find bar, and in the text it clears the selection. It never closes the window. While the menu bar or a panel is open it takes every key: `Esc`, or any key it has no use for, closes it. In the Special Character panel `Up` and `Down` move through the characters and `Enter` puts the one held at the caret.
 
+On the Home screen `Down` or `Tab` moves the focus to the next control, the lists, `View all` and then the documents, `Up` or `Shift+Tab` to the one before, and `Enter` acts on it as a click does, so a document opens from the keyboard.
+
 On the Settings screen `Down` or `Tab` moves the focus to the next control, the sections and then their rows, `Up` or `Shift+Tab` to the one before, and `Enter` or `Space` acts on it as a click does.
 
 ### Saving and exporting

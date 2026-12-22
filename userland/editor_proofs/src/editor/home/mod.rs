@@ -4,6 +4,8 @@
 mod brand;
 #[path = "../../../../capsule_text_editor/src/editor/home/doc_ref.rs"]
 mod doc_ref;
+#[path = "../../../../capsule_text_editor/src/editor/home/focus.rs"]
+mod focus;
 #[path = "../../../../capsule_text_editor/src/editor/home/metrics.rs"]
 mod metrics;
 #[path = "../../../../capsule_text_editor/src/editor/home/metrics_pane.rs"]
@@ -22,5 +24,6 @@ mod screen;
 mod state;
 
 mod control_tests;
+mod focus_tests;
 mod icon_tests;
 mod scale_tests;
