@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The loop of the driver: wait on the inbox until the next pass is due, make
+//! that pass, then serve what came.
+
 use alloc::vec;
 
-use nonos_libc::{mk_exit, ipc_recv_from, mk_uptime_ms, recv_ready, EXIT_ABSENT};
+use nonos_libc::{ipc_recv_from, mk_exit, mk_uptime_ms, recv_ready, EXIT_ABSENT};
 
 use super::dispatch::dispatch;
 use crate::drive::pass;

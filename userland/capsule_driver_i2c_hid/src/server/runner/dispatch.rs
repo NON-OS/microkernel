@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A request sent to its handler, and one the driver does not know refused.
+
 use crate::protocol::{E_BAD_OP, E_INVAL, OP_DESCRIPTOR, OP_HEALTHCHECK};
 use crate::server::{handlers, respond};
 use crate::state::State;

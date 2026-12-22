@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One finger moving: its motion since the last report, scaled to the pad
+//! and held to a cap, as pointer motion.
+
 use super::tuning::{
     CONTINUITY_DIV, GAIN_CEIL_X16, GAIN_FLOOR_X16, GAIN_SPEED_DIV, MOTION_CAP, NOMINAL_WIDTH,
 };

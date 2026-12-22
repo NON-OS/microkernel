@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! driver.i2c_hid0: a HID over I2C touchpad, touch screen or mouse on the
+//! bus of the I2C controller driver, its reports posted as input.
+
 #![no_std]
 #![no_main]
 

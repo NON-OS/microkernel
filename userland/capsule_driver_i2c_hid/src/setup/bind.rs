@@ -13,6 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The device found bound: woken, its report descriptor read, and driven when
+//! it is a touch pad, a touch screen or a relative mouse; put back to sleep
+//! and released otherwise.
+
 use super::report_desc::read_report_descriptor;
 use super::say::{say, say_retrying};
 use crate::drive::configure;

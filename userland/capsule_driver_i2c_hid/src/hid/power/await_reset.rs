@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The wait after RESET for the zero-length report a device serves on its
+//! input register (HID over I2C 1.0, 7.2.1), bounded at one second.
+
 use nonos_libc::{mk_idle_ms, mk_uptime_ms, Deadline};
 
 use super::settle::settle;

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One finger down: a tap candidate on its rising edge, a click when it lifts
+//! soon enough without moving.
+
 use super::tuning::{TAP_MAX_FRAMES, TAP_TRAVEL_DIV};
 use super::types::{TouchActions, TouchGesture};
 

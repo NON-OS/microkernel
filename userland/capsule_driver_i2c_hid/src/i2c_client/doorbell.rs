@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether the GPIO interrupt of the pad is latched, asked of the I2C
+//! controller driver with a budget longer than a scheduler tick.
+
 use nonos_libc::ipc_call;
 
 use crate::i2c_client::seq;

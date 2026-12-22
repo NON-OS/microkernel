@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A touch report decoded through the touch layout: the primary contact, the
+//! contact count and the clickpad button, or nothing for another report.
+
 use super::body::{body, holds};
 use super::position::position;
 use super::types::TouchSample;

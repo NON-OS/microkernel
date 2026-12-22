@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The clickpad button, debounced: two samples in a row must agree before a
+//! press or release is posted.
+
 use super::types::{TouchActions, TouchGesture};
 
 impl TouchGesture {

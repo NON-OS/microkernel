@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A mouse report decoded at the positions the report descriptor gave: its
+//! buttons, and its axes and wheel as signed bytes.
+
 use super::body::{body, holds};
 use crate::hid::report_desc::mouse_layout::MouseLayout;
 use crate::hid::report_desc::read_bits::{read_bits, sign_extend};

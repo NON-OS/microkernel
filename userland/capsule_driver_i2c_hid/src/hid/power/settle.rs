@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The pauses of the power-up sequence: after SET_POWER(ON), before a NACKed
+//! power-on is sent again, and after RESET for a device with nothing to poll.
+
 use nonos_libc::mk_idle_ms;
 
 /// How long a device with no input register to poll is given after RESET.

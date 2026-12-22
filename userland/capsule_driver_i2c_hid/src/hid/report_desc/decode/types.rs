@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the touch and mouse decoders give: the primary contact and the gross
+//! state of a touch report, and the motion of a mouse report.
+
 /// The primary contact and gross state of one touch report.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub struct TouchSample {
