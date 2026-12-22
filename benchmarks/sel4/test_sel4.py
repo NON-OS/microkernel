@@ -15,7 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The sel4bench parser against serial text in the shape sel4bench prints:
 rows named by their non-statistic fields, a boot with a cut or missing
-JSON block giving nothing, and the table taking the median of medians.
+JSON block giving nothing, and the table taking the median of medians;
+and the build output check, against stand-in images.
 
     python3 -m unittest benchmarks/sel4/test_sel4.py"""
 
@@ -23,11 +24,13 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import image  # noqa: E402
 import parse  # noqa: E402
 
 
@@ -54,6 +57,25 @@ class Sel4(unittest.TestCase):
         self.assertEqual(locked["type"], "github")
         self.assertRegex(locked["rev"], r"^[0-9a-f]{40}$")
         self.assertTrue(locked["narHash"].startswith("sha256-"))
+
+    def test_only_one_kernel_and_one_image_are_booted(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("kernel-x86_64-pc99", "sel4bench-image-ia32-pc99"):
+                open(os.path.join(d, name), "w").close()
+            self.assertEqual(image.images(d), (os.path.join(d, "kernel-x86_64-pc99"),
+                                               os.path.join(d, "sel4bench-image-ia32-pc99")))
+            open(os.path.join(d, "sel4bench-image-old"), "w").close()
+            with self.assertRaisesRegex(RuntimeError, "one sel4bench image"):
+                image.images(d)
+
+    def test_the_tool_check_names_what_is_absent(self):
+        kept = image.TOOLS, image.MODULES
+        image.TOOLS, image.MODULES = ("sh", "no-such-tool-here"), ("json", "no_such_module", "no_such.sub")
+        try:
+            self.assertEqual(image.missing(), ["no-such-tool-here", "python3 module no_such_module",
+                                               "python3 module no_such.sub"])
+        finally:
+            image.TOOLS, image.MODULES = kept
 
     def test_rows_are_named_by_their_fields(self):
         r = parse.results(serial(120, 300))
