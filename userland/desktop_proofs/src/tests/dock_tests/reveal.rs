@@ -61,3 +61,14 @@ fn the_brand_shows_the_hidden_dock_for_a_moment() {
     dock_pointer(&mut t, 300, HEIGHT, DOCK_TOP);
     assert!(!t.visible);
 }
+
+/// The band that brings the hidden dock is the bottom four rows
+/// (HOVER_REVEAL_BAND), its top row among them.
+#[test]
+fn the_top_row_of_the_reveal_band_reveals() {
+    let mut t = new_taskbar_state();
+    set_full_screen(&mut t, STORE_PID, WINDOW, true);
+    t.window_open = false;
+    assert!(dock_pointer(&mut t, HEIGHT - 4, HEIGHT, DOCK_TOP));
+    assert!(t.visible);
+}
