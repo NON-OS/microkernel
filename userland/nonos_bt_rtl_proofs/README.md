@@ -38,7 +38,8 @@ mounted with `#[path]`, and every module is test-only
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/nonos_bt_rtl_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 37 tests passed, 0 failed.
+Run on 2026-12-22: 41 tests passed, 0 failed. `project_walk_tests` holds
+the extension section's walk to btrtl.c's steps.
 
 The loader's parsers are also fuzzed: [`fuzz/`](fuzz/README.md) holds the
 `rtl_firmware` target, run nightly from `fuzz/targets.json`.

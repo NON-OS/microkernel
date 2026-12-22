@@ -49,3 +49,11 @@ fn a_cut_file_sends_no_fragment() {
     assert_eq!(chip(&mut h).opcodes(), [0x1001, 0xfc6d], "a fragment went out");
     assert_eq!(chip(&mut h).running, None);
 }
+
+#[test]
+fn a_patch_at_offset_zero_is_no_patch() {
+    let mut fw = FW.to_vec();
+    // ROM 1's offset, the second of the two, set to 0: btrtl.c's no patch.
+    fw[26..30].fill(0);
+    assert_eq!(select(&fw, 1), Err(RtlError::NoPatchFor(1)));
+}
