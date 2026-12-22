@@ -852,7 +852,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		__atomic_fetch_add(&fake_exits, 1, __ATOMIC_SEQ_CST);
 		pthread_exit(0);
 	}
-	if (n == MK_PROC_STAT) return fake_procstat((uint64_t *)a, b);
+	if (n == MK_PROC_STAT) return fake_procstat_on == 2 ? fake_procstat_rows((uint64_t *)a, b) : fake_procstat((uint64_t *)a, b);
 	if (n == MK_THREAD_REDIRECT) {
 		/* Set and mark are counted; a resume is never reached here. */
 		if (a == 0) __atomic_fetch_add(&fake_redirect_sets, 1, __ATOMIC_SEQ_CST);

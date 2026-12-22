@@ -78,8 +78,8 @@ its `/`), and a test removes its own as it ends. It holds no device, graphics or
   struct of musl in the 112 that Zig passes, as the Linux kernel writes, and
   so wrote over its stack. It now clears only those 112
   ([`sysinfo.c:34`](../nonos_musl/overlay/src/nonos/sysinfo.c#L34 "KERNEL_SYSINFO_SIZE")),
-  and `FUTEX_WAKE_OP` and `memfd_create` are now answered. Not yet
-  confirmed by a booted run.
+  `FUTEX_WAKE_OP` and `memfd_create` are now answered, and `getppid`
+  gives the parent the kernel records. Not yet confirmed by a booted run.
 - x86_64 only; the aarch64 suite is not built.
 - The suite has not been run over only the calls the NONOS C library answers. The library
   answers ENOSYS to io_uring_setup and futex_waitv (`userland/nonos_musl/README.md`), so the
