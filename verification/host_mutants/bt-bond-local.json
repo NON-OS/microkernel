@@ -1,0 +1,191 @@
+[
+ {
+  "name": "bt-local-zero-taken",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "        if irk == [0; 16] {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-key-reversed",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "    pub fn key(&self) -> &[u8; 16] {\n        &self.0\n",
+  "new": "    pub fn key(&self) -> &[u8; 16] {\n        &[0; 16]\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-encode-no-version",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "        out[0] = VERSION;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-decode-any-version",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "        if b[0] != VERSION {\n",
+  "new": "        if false {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-decode-any-length",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "let b: &[u8; LOCAL_LEN] = bytes.try_into().map_err(|_| BondError::Length)?;",
+  "new": "let b: &[u8; LOCAL_LEN] = bytes.get(..LOCAL_LEN).ok_or(BondError::Length)?.try_into().unwrap();",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-decode-zero-taken",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "        irk.copy_from_slice(&b[1..]);\n        Self::new(irk)\n",
+  "new": "        irk.copy_from_slice(&b[1..]);\n        Ok(Self(irk))\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-local-version-two",
+  "file": "userland/nonos_bt_bond/src/local.rs",
+  "old": "const VERSION: u8 = 1;",
+  "new": "const VERSION: u8 = 2;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-due-one-ms-late",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "now_ms.saturating_sub(made) >= ROTATE_MS",
+  "new": "now_ms.saturating_sub(made) > ROTATE_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-none-not-due",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "self.current.is_none_or(",
+  "new": "self.current.is_some_and(",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-never-due",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "now_ms.saturating_sub(made) >= ROTATE_MS",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-period-five-minutes",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "pub const ROTATE_MS: u64 = 15 * 60 * 1000;",
+  "new": "pub const ROTATE_MS: u64 = 5 * 60 * 1000;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-renew-time-kept",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "        self.current = Some((addr, now_ms));\n",
+  "new": "        self.current = Some((addr, self.current.map_or(now_ms, |(_, t)| t)));\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-renew-not-kept",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "        self.current = Some((addr, now_ms));\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-rotation-expire-keeps",
+  "file": "userland/nonos_bt_bond/src/rotation.rs",
+  "old": "        self.current = None;\n    }\n",
+  "new": "    }\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-kept-ignored",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "            if let Ok(irk) = read {\n                return Ok(irk);\n            }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-bad-kept-fails",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "            if let Ok(irk) = read {\n",
+  "new": "            if let Ok(irk) = Ok::<_, BondError>(read?) {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-zero-draw-kept",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "        let irk = irk?;\n",
+  "new": "        let irk = irk.unwrap_or_else(|_| LocalIrk::new([1; 16]).unwrap());\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-drawn-not-stored",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "        let stored = self.keys.store(KIND_LOCAL_IRK, &bytes);\n",
+  "new": "        let stored: Result<_, BondError> = Ok(());\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-store-error-ignored",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "        stored?;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-list-error-ignored",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "        for id in self.keys.list(KIND_LOCAL_IRK)? {\n",
+  "new": "        for id in self.keys.list(KIND_LOCAL_IRK).unwrap_or_default() {\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-store-retrieve-error-ignored",
+  "file": "userland/nonos_bt_bond/src/store/local.rs",
+  "old": "            let mut bytes = self.keys.retrieve(id)?;\n",
+  "new": "            let Ok(mut bytes) = self.keys.retrieve(id) else { continue };\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ }
+]
