@@ -1,0 +1,90 @@
+[
+ {
+  "name": "net-arp-any-operation-taken",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "    if (pkt.oper != OPER_REQUEST && pkt.oper != OPER_REPLY) || !is_station(&pkt.sender_mac) {\n",
+  "new": "    if !is_station(&pkt.sender_mac) {\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-group-sender-taken",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "    if (pkt.oper != OPER_REQUEST && pkt.oper != OPER_REPLY) || !is_station(&pkt.sender_mac) {\n",
+  "new": "    if pkt.oper != OPER_REQUEST && pkt.oper != OPER_REPLY {\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-any-sender-ip-learned",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "    if is_neighbour_ip(&pkt.sender_ip, &iface.ipv4) {\n",
+  "new": "    if true {\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-request-to-anyone-solicits",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "            || (pkt.oper == OPER_REQUEST && pkt.target_ip == iface.ipv4);\n",
+  "new": "            || pkt.oper == OPER_REQUEST;\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-answer-for-another-address",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "    if pkt.oper != OPER_REQUEST || pkt.target_ip != iface.ipv4 || iface.ipv4 == [0; 4] {\n",
+  "new": "    if pkt.oper != OPER_REQUEST || iface.ipv4 == [0; 4] {\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-answer-with-no-address",
+  "file": "userland/capsule_net_l2/src/arp/handle.rs",
+  "old": "    if pkt.oper != OPER_REQUEST || pkt.target_ip != iface.ipv4 || iface.ipv4 == [0; 4] {\n",
+  "new": "    if pkt.oper != OPER_REQUEST || pkt.target_ip != iface.ipv4 {\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-rebind-taken",
+  "file": "userland/capsule_net_l2/src/arp/cache/learn.rs",
+  "old": "        Some(_) => Learn::Reject,\n",
+  "new": "        Some(_) => Learn::Insert,\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-unsolicited-learned",
+  "file": "userland/capsule_net_l2/src/arp/cache/learn.rs",
+  "old": "        None => Learn::Reject,\n",
+  "new": "        None => Learn::Insert,\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-zero-mac-a-station",
+  "file": "userland/capsule_net_l2/src/arp/sender.rs",
+  "old": "    mac[0] & 1 == 0 && *mac != [0; 6]\n",
+  "new": "    mac[0] & 1 == 0\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-loopback-a-neighbour",
+  "file": "userland/capsule_net_l2/src/arp/sender.rs",
+  "old": "    ip[0] != 0 && ip[0] != 127 && ip[0] < 224 && ip != ours\n",
+  "new": "    ip[0] != 0 && ip[0] < 224 && ip != ours\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-arp-own-address-a-neighbour",
+  "file": "userland/capsule_net_l2/src/arp/sender.rs",
+  "old": "    ip[0] != 0 && ip[0] != 127 && ip[0] < 224 && ip != ours\n",
+  "new": "    ip[0] != 0 && ip[0] != 127 && ip[0] < 224\n",
+  "test": "arp",
+  "crate": "userland/net_proofs"
+ }
+]
