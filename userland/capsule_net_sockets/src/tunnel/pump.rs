@@ -25,17 +25,16 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{slice::bytes::debug_line, mk_time_millis};
-use nonos_route_link::{RouteStream, Slice};
+use nonos_libc::mk_time_millis;
+use nonos_route_link::RouteStream;
 
 use super::open::SLICE_MS;
 use super::rules::IDLE_ASK_MS;
 use super::rules::{level, send_fits, Phase, IN_MAX};
+use super::settle::{broken, step};
 use super::table::{Entry, Link, TUNNELS};
 use crate::protocol::{E_NO_TRANSPORT, E_OK};
 use crate::server::respond::respond_to;
-
-const FAILED: &[u8] = b"[SOCKETS] tunnel failed: the proxy refused or lost it\n";
 
 /// One turn over every tunnel.
 pub fn pump(tx: &mut [u8]) {
@@ -59,33 +58,6 @@ pub fn pump(tx: &mut [u8]) {
         super::io::mirror(key, bits);
         if rose {
             crate::watch::tell(key, bits);
-        }
-    }
-}
-
-/// Step an opening once; answer the connect waiting on it once it settles.
-fn step(e: &mut Entry, tx: &mut [u8]) {
-    let Link::Opening(opening) = &mut e.link else { return };
-    let errno = match opening.step(SLICE_MS) {
-        Slice::Waiting => return,
-        Slice::Done => E_OK,
-        Slice::Failed(_) => E_NO_TRANSPORT,
-    };
-    let link = core::mem::replace(&mut e.link, Link::Done);
-    if let (E_OK, Link::Opening(opening)) = (errno, link) {
-        e.link = Link::Open(opening.into_stream());
-        e.phase = Phase::Open;
-    } else {
-        debug_line(FAILED.as_ref());
-        e.phase = Phase::Broken;
-    }
-    // A caller that stopped waiting before the answer came believes the
-    // connect failed, so a tunnel it never heard open is ended, not kept.
-    if let Some(owed) = e.owed.take() {
-        let heard = respond_to(owed.ipc, owed.op, errno, owed.request_id, tx) >= 0;
-        if errno == E_OK && !heard {
-            e.phase = Phase::Broken;
-            e.link = Link::Done;
         }
     }
 }
@@ -142,10 +114,4 @@ fn ended(stream: &RouteStream) -> bool {
         // Never built here: a tunnel is always a proxied stream (open.rs).
         RouteStream::Direct(_) => true,
     }
-}
-
-fn broken(e: &mut Entry) {
-    debug_line(FAILED.as_ref());
-    e.phase = Phase::Broken;
-    e.link = Link::Done;
 }
