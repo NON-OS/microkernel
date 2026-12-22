@@ -401,6 +401,10 @@
       "target": "props"
     },
     {
+      "crate": "userland/power_proofs",
+      "target": "power_frames"
+    },
+    {
       "crate": "userland/nonos_bt_hogp",
       "target": "report_map"
     },

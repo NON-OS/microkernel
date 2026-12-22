@@ -34,6 +34,9 @@ cargo test --manifest-path userland/power_proofs/Cargo.toml
 
 Run on 2026-12-14: 20 passed, 0 failed.
 
+The frames are also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`power_frames` target, run nightly from `fuzz/targets.json`.
+
 ## Limits
 
 - The glue tests match source text, not running code; a rewrite that keeps behaviour but changes the text fails them, and one that keeps the text but changes behaviour passes.
