@@ -31,38 +31,16 @@
 
 use crate::sw_blitter::Surface;
 
+mod answer;
+mod let_go;
+
+pub use answer::{Attached, SurfaceKernel};
+
 /// One mapping per layer the scene can hold (scene/layer.rs MAX_LAYERS), so
 /// a full scene never leaves a layer unmapped. A mapping is a view of the
 /// owner frames: page tables here, no copy of the pixels.
 pub const MAX_ATTACH: usize = 64;
 const EMPTY: Surface = Surface { base_va: 0, stride: 0, width: 0, height: 0, byte_len: 0 };
-
-/// The two surface calls the cache makes, so the host proofs can stand a
-/// kernel in for the real one.
-pub trait SurfaceKernel {
-    /// Map `handle` (or find the mapping already held), or `None` when the
-    /// kernel has no such surface.
-    fn attach(&mut self, handle: u64) -> Option<Surface>;
-    /// Drop this process view of and reference to `handle`; false when the
-    /// kernel refused.
-    fn release(&mut self, handle: u64) -> bool;
-}
-
-/// What a lookup found.
-#[derive(Clone, Copy)]
-pub enum Attached {
-    /// The surface is mapped; draw from it.
-    Live(Surface),
-    /// It was mapped here and its owner is gone: the mapping has been let
-    /// go (the kernel frees the frames on that release) and the layer must
-    /// be dropped now.
-    Gone,
-    /// It never attached. It may yet (the miss count decides).
-    Missing,
-    /// Every slot holds a surface a layer of the scene is drawn from, so
-    /// this one was not mapped: nothing is mapped that is not tracked.
-    NoRoom,
-}
 
 #[derive(Clone, Copy, Default)]
 struct Slot {
@@ -130,60 +108,6 @@ impl AttachCache {
         };
         self.slots[free] = Slot { handle, surface, in_use: true, used: self.clock };
         Attached::Live(surface)
-    }
-
-    /// A free slot, or one made free by letting go of the least recently
-    /// used mapping that no layer in `in_scene` is drawn from.
-    fn room(&mut self, in_scene: &[u64], kernel: &mut impl SurfaceKernel) -> Option<usize> {
-        if let Some(i) = self.slots.iter().position(|s| !s.in_use) {
-            return Some(i);
-        }
-        let i = (0..MAX_ATTACH)
-            .filter(|&i| !in_scene.contains(&self.slots[i].handle))
-            .min_by_key(|&i| self.slots[i].used)?;
-        let _ = kernel.release(self.slots[i].handle);
-        self.slots[i] = Slot::default();
-        Some(i)
-    }
-
-    /// Let go of a mapping no layer in `in_scene` is drawn from once the
-    /// kernel no longer has its surface, asking the kernel of one such slot
-    /// a call, round the cache. A window that takes new buffers (a resize)
-    /// lets its old ones go after the compositor shows the new; the one not
-    /// on screen then was still mapped here, and its frames kept for this
-    /// process, until the cache filled: a whole buffer held for every
-    /// resize. True when one was let go.
-    pub fn sweep_one(&mut self, in_scene: &[u64], kernel: &mut impl SurfaceKernel) -> bool {
-        for _ in 0..MAX_ATTACH {
-            let i = self.swept % MAX_ATTACH;
-            self.swept = (i + 1) % MAX_ATTACH;
-            let slot = self.slots[i];
-            if !slot.in_use || in_scene.contains(&slot.handle) {
-                continue;
-            }
-            if kernel.attach(slot.handle).is_some() {
-                return false;
-            }
-            let _ = kernel.release(slot.handle);
-            self.slots[i] = Slot::default();
-            return true;
-        }
-        false
-    }
-
-    /// Let go of `handle`; false when the kernel refused the release. The
-    /// slot goes either way: a refusal means this process holds no reference
-    /// any more, and a slot kept for it would serve a dead mapping the next
-    /// time the handle number came round.
-    pub fn forget(&mut self, handle: u64, kernel: &mut impl SurfaceKernel) -> bool {
-        let mut released = true;
-        for slot in self.slots.iter_mut() {
-            if slot.in_use && slot.handle == handle {
-                released &= kernel.release(handle);
-                *slot = Slot::default();
-            }
-        }
-        released
     }
 }
 

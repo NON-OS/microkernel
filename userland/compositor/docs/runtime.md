@@ -26,7 +26,7 @@ the code of the compositor makes no debug call. No `CoreExec`, `Driver`,
 |---|---|
 | NO LOGS | No debug output; the spawn `debug_tag` is the empty string. |
 | NO TRACES | Scene, damage, focus and cursor live only in process memory. No frame is written anywhere. |
-| EPHEMERAL | Zero files. The attach cache (`state/attach.rs`) holds surface mappings for the life of each handle. |
+| EPHEMERAL | Zero files. The attach cache (`state/attach/`) holds surface mappings for the life of each handle. |
 | NOT LINUX | NONOS Mk syscall ABI. The wire format is the NCMP header, not Wayland. |
 | PRIVACY MICROKERNEL | Six required bits, all graphics or IPC. No Network, FileSystem or Crypto path. |
 | TRUSTED PATH | the fourth mark of the band is white while the trusted band is held, so a prompt or the lock with it is the system and a lookalike drawn by a window is not. The lock screen and permission prompts are drawn in the trusted band: no client layer can be placed in it or raised into it, no screenshot holds it, and the input router gives its holder every key and click while it is up (`server/trusted_notice.rs`). |
@@ -81,7 +81,7 @@ the code of the compositor makes no debug call. No `CoreExec`, `Driver`,
 | Damage accumulator | `state/damage/` (coalesced until no two rectangles touch); the sender bound, `state/damage_bound.rs` |
 | Focus record | `state/focus.rs` |
 | Cursor tracker | `state/cursor.rs` |
-| Attach cache | `state/attach.rs` |
+| Attach cache | `state/attach/` |
 | Context (owned by runner) | `state/context.rs` |
 | Frame loop (paint, cursor, present) | `frame_pacer/{tick,to_screen,composite,cursor,drain_batch,hw_cursor}.rs` |
 | Software blitter and 2x upscale | `sw_blitter/*.rs` |
