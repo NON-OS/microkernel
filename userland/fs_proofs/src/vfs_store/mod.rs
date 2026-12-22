@@ -87,6 +87,8 @@ mod search;
 mod seek;
 #[path = "../../../capsule_vfs/src/store/fdtable/shown.rs"]
 mod shown;
+#[path = "../../../capsule_vfs/src/store/fdtable/store_error.rs"]
+mod store_error;
 #[cfg(test)]
 mod staged_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]

@@ -25,20 +25,7 @@ pub const PER_OWNER_FDS: usize = MAX_OPEN_FDS / 2;
 /// The largest file: a program up to the PROGRAM_MAX of capsule_linux (256 MiB).
 pub(super) const MAX_FILE_BYTES: usize = 1 << 28;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StoreError {
-    NotFound,
-    BadFd,
-    Full,
-    AccessDenied,
-    Exists,
-    NotEmpty,
-    IsDir,
-    NotDir,
-    Inval,
-    /// Held by another handle in a way that conflicts: try again later.
-    WouldBlock,
-}
+pub use super::store_error::StoreError;
 
 // How a seek offset is anchored; the wire encoding stays in the protocol
 // layer, the store only sees the resolved intent.

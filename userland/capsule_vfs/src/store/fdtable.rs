@@ -45,6 +45,7 @@ mod search;
 mod seed;
 mod seek;
 mod shown;
+mod store_error;
 mod streamed;
 mod time;
 mod times;

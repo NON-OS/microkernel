@@ -29,6 +29,8 @@ pub const EINVAL: i32 = -22;
 pub const ENOSPC: i32 = -28;
 /// A write under a tree served read only, `/toolchains`.
 pub const EROFS: i32 = -30;
+/// A name longer than a bundle of `/toolchains` can hold.
+pub const ENAMETOOLONG: i32 = -36;
 pub const ENOTEMPTY: i32 = -39;
 pub const EMSGSIZE: i32 = -90;
 /// The store on the disk does not decode: Linux "structure needs
