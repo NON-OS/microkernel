@@ -1,0 +1,101 @@
+[
+ {
+  "name": "bt-smp-encrypted-out-of-turn",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "        if self.state != State::AwaitEncryption {\n            return Err(SmpError::Refused);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-keys-asked-unagreed",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "let due = self.peer.map_or(0, |p| p.resp_keys) & ours & keys::ID;",
+  "new": "let due = ours & keys::ID;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-irk-twice-taken",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "        if self.bond.irk.is_some() {\n            return self.fail(UNSPECIFIED_REASON);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-irk-byte-order",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "self.bond.irk = Some(be(&irk));",
+  "new": "self.bond.irk = Some(irk);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-identity-before-irk",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "        if self.bond.irk.is_none() {\n            return self.fail(UNSPECIFIED_REASON);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-identity-type-2-taken",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "if kind > 1 {",
+  "new": "if kind > 2 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-identity-still-due",
+  "file": "userland/nonos_bt_smp/src/pairing/keys.rs",
+  "old": "self.finish(due & !keys::ID)",
+  "new": "self.finish(due)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-own-key-reflected",
+  "file": "userland/nonos_bt_smp/src/pairing/public_key.rs",
+  "old": "        if (&x, &y) == self.keys.public() {\n            return self.fail(DHKEY_CHECK_FAILED);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-identity-sent-unagreed",
+  "file": "userland/nonos_bt_smp/src/pairing/identity.rs",
+  "old": "let agreed = self.peer.map_or(0, |p| p.init_keys) & self.ours.init_keys & keys::ID;",
+  "new": "let agreed = self.ours.init_keys & keys::ID;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-irk-sent-big-endian",
+  "file": "userland/nonos_bt_smp/src/pairing/identity.rs",
+  "old": "pdu(IDENTITY_INFORMATION, &le(&me.irk)),",
+  "new": "pdu(IDENTITY_INFORMATION, &me.irk),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-paired-before-keys",
+  "file": "userland/nonos_bt_smp/src/pairing/identity.rs",
+  "old": "        if due != 0 {\n            self.state = State::AwaitKeys(due);\n            return Step::default();\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ }
+]
