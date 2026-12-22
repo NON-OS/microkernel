@@ -16082,7 +16082,8 @@
  },
  "userland/usb_proofs": {
   "exclude": [
-   "userland/hid_decode/fuzz"
+   "userland/hid_decode/fuzz",
+   "userland/usb_proofs/fuzz"
   ],
   "include": [
    ".cargo",
