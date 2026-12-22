@@ -57,3 +57,15 @@ fn nothing_past_the_edge_or_for_a_stranger() {
     assert_eq!(neighbour(&g, C, Right), None);
     assert_eq!(neighbour(&g, (9, 9), Right), None);
 }
+
+#[test]
+fn with_no_gaps_the_window_touching_an_edge_is_beyond_it() {
+    let left = S(Split::Down, vec![Leaf(A), Leaf(B)]);
+    let right = S(Split::Down, vec![Leaf(C), Leaf(D)]);
+    let work = Rect { x: 0, y: 0, width: 1000, height: 900 };
+    let g = layout(&S(Split::Across, vec![left, right]), work, Gaps { inner: 0, outer: 0 });
+    assert_eq!(neighbour(&g, A, Right), Some(C));
+    assert_eq!(neighbour(&g, C, Left), Some(A));
+    assert_eq!(neighbour(&g, A, Down), Some(B));
+    assert_eq!(neighbour(&g, D, Up), Some(C));
+}
