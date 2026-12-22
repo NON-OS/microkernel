@@ -47,6 +47,7 @@ const MASTER_EVERY_MS: i64 = 2_000;
 const FETCH_TICK_MS: i64 = 200;
 
 mod fetched;
+mod focus_key;
 mod input;
 mod keys;
 mod open_arg;

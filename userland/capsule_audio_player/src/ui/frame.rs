@@ -30,7 +30,7 @@ use super::geometry::{page, shell};
 use super::hit::{shown, Lists};
 use super::hover::Lit;
 use super::icon::Icons;
-use super::metrics::{hair, metrics};
+use super::metrics::{hair, metrics, px};
 use super::screen;
 use super::shell::{rail, sidebar, topbar, transport, Ground};
 use super::state::{UiState, View};
@@ -111,6 +111,10 @@ impl Frame {
             View::Downloads => screen::downloads(fb, &self.icons, p, s.downloads, ui.scroll, &lit),
             View::NowPlaying => screen::nowplaying(fb, p, s.view, s.wave, s.id),
             View::Settings => screen::settings(fb, &self.icons, p, s.view, s.lib, s.queue, &lit),
+        }
+        if let Some(r) = super::focus::placed(&on_show, ui.focus) {
+            let ring = (r.inset(-px(2)).tk(), metrics().r_thumb, 2 * hair() as u32);
+            draw::outline(fb, ring.0, ring.1, ring.2, roles().focus_ring);
         }
     }
 }

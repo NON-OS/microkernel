@@ -28,11 +28,16 @@ use crate::ui;
 impl PlayerApp {
     /// Names the control under the pointer again; true when that changed.
     fn rehover(&mut self) -> bool {
+        let on_show = self.on_show();
+        self.ui.hover.settle(&on_show)
+    }
+
+    /// What the window shows, which decides where its controls sit.
+    pub(super) fn on_show(&self) -> ui::shown::Shown {
         let rows = self.rows();
         let (queue, n) = (self.queue.items(), self.library.tracks.len());
         let lists = ui::Lists { rows: &rows, queue, n, downloads: self.downloads.rows() };
-        let on_show = ui::shown(&self.ui, self.dims, &lists);
-        self.ui.hover.settle(&on_show)
+        ui::shown(&self.ui, self.dims, &lists)
     }
 
     /// Moves and releases, neither of which clicks; None for any other event.
@@ -47,9 +52,11 @@ impl PlayerApp {
     }
 
     /// A press: the pointer holds it from here, and the click acts. A press
-    /// on a control repaints it held even where the click asks nothing.
+    /// on a control repaints it held even where the click asks nothing, and
+    /// the keyboard's focus is let go.
     pub(super) fn on_press(&mut self, x: i32, y: i32) -> EventOutcome {
         self.ui.hover.pointer.pressed(x, y);
+        self.ui.focus = None;
         let out = self.on_click(x, y);
         if out == Idle && self.ui.hover.over.is_some() {
             return Repaint;
