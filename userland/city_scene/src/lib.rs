@@ -32,6 +32,7 @@ pub mod figures;
 pub mod people;
 pub mod present;
 pub mod scene;
+mod scene_frame;
 pub mod street;
 pub mod view;
 pub mod windows;
