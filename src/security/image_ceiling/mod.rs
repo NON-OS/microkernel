@@ -20,6 +20,6 @@ mod admits;
 mod rule;
 mod value;
 
-pub use admits::{admits, excess, report, report_pid};
+pub use admits::{admits, excess, report};
 pub use rule::gate;
 pub use value::{ceiling, is_restricted};
