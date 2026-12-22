@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The legacy net.ip: TCP is net.tcp's, UDP net.udp's, ICMP anyone's, and
-//! nothing else, nor a poll that names no protocol, is anyone's.
+//! The legacy net.ip: TCP is net.tcp's, UDP net.udp's, ICMP anyone's on the
+//! Direct route alone, and nothing else, nor a poll that names no protocol,
+//! is anyone's.
 
-use super::legacy_carry::{may_carry, PROTO_ICMP, PROTO_TCP, PROTO_UDP};
+use super::legacy_carry::{may_carry, route_admits, PROTO_ICMP, PROTO_TCP, PROTO_UDP};
+
+const SEND: &str = include_str!("../../../capsule_net_ip/src/server/handlers/send_packet.rs");
 
 const TCP: Option<u32> = Some(30);
 const UDP: Option<u32> = Some(31);
@@ -61,4 +64,21 @@ fn send_and_poll_ask_before_touching_a_packet() {
     let poll = include_str!("../../../capsule_net_ip/src/server/handlers/poll_packet/poll.rs");
     let ask = poll.find("if !carries(sender_pid, wanted)").expect("poll asks");
     assert!(ask < poll.find("select::queued(wanted)").expect("the take"));
+}
+
+#[test]
+fn an_echo_leaves_on_the_direct_route_alone() {
+    assert!(route_admits(PROTO_ICMP, true));
+    assert!(!route_admits(PROTO_ICMP, false), "an echo off Direct");
+    for p in [PROTO_TCP, PROTO_UDP] {
+        assert!(route_admits(p, false) && route_admits(p, true), "proto {p}");
+    }
+}
+
+#[test]
+fn the_send_asks_the_route_before_any_packet_leaves() {
+    let gate = SEND.find("route_admits(protocol,").expect("the send reads the route");
+    let egress = SEND.find("egress_send(dst").expect("the egress");
+    assert!(gate < egress);
+    assert!(SEND.contains("nonos_route_choice::read().choice.is_direct()"));
 }

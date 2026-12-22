@@ -23,6 +23,8 @@ tcp-chaos = []
 [dependencies]
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "rwlock"] }
+# The route the send handler asks before an ICMP packet leaves (carry.rs).
+nonos_route_choice = { path = "../route_choice" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

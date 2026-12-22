@@ -90,6 +90,11 @@
   "dev_optional_caps": ""
  },
  {
+  "slug": "net-ip",
+  "dev_cargo_features": "direct-route",
+  "dev_optional_caps": ""
+ },
+ {
   "slug": "net-dns",
   "dev_cargo_features": "direct-route",
   "dev_optional_caps": ""

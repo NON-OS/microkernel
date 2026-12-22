@@ -4673,7 +4673,7 @@
   "service_endpoint": "service:4402:net.ip",
   "reply_endpoint": "reply:4403:endpoint.net.ip.reply",
   "instance_endpoints": "",
-  "ipc_peers": "net.dhcp.client net.dns net.l2 net.sockets net.tcp net.udp power vfs_pool",
+  "ipc_peers": "app.* net.dhcp.client net.dns net.l2 net.sockets net.tcp net.udp policy power vfs_pool",
   "required_caps": "0x0001c",
   "optional_caps": "0x0",
   "caps_ceiling": "0x1C",

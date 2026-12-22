@@ -20,9 +20,10 @@
 //! net.udp's. Taken by anyone else they would be read (and lost to their
 //! owner), and sent by anyone else they would be forged into its
 //! connections. ICMP is the echo the terminal and nsh's front send, which
-//! has no owning service. Every other protocol, and a poll that names no
-//! protocol, is refused: no client of net.ip asks for either. Pure, so the
-//! host proofs hold it.
+//! has no owning service; it leaves in the clear, so it is sent only on the
+//! Direct route, as net.core sends it. Every other protocol, and a poll that
+//! names no protocol, is refused: no client of net.ip asks for either. Pure,
+//! so the host proofs hold it.
 
 pub const PROTO_ICMP: u8 = 1;
 pub const PROTO_TCP: u8 = 6;
@@ -38,4 +39,10 @@ pub fn may_carry(proto: Option<u8>, sender: u32, tcp: Option<u32>, udp: Option<u
         Some(PROTO_UDP) => owner(udp),
         _ => false,
     }
+}
+
+/// Whether a `proto` packet may be sent with `direct` the route chosen now:
+/// ICMP only on Direct, every other protocol as `may_carry` says.
+pub fn route_admits(proto: u8, direct: bool) -> bool {
+    proto != PROTO_ICMP || direct
 }
