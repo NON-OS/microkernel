@@ -14,7 +14,10 @@ bundle of Tor Browser 16.0.4
 ([`benchmarks/anon-network/fetch_pins.sh:32`](fetch_pins.sh#L32 "tor_sha")),
 and Arti 2.9.0 as its release crate
 ([`benchmarks/anon-network/fetch_pins.sh:34`](fetch_pins.sh#L34 "arti_sha")),
-which `run.py` builds with the lockfile the crate carries, and the Nym
+which `run.py` builds with the lockfile the crate carries and Arti's own
+`static-sqlite` feature, so the machine needs no SQLite library; a build
+that fails stops the run with the library the linker lacked
+([`benchmarks/anon-network/arti.py:41`](arti.py#L41 "build")), and the Nym
 SOCKS5 client 1.1.91 as the binary of release `nym-binaries-v2026.24-kyoto`
 ([`benchmarks/anon-network/fetch_pins.sh:37`](fetch_pins.sh#L37 "nym_sha")).
 Nym publishes no sum beside it, so that pin is the sha256 of the binary
@@ -22,7 +25,7 @@ fetched. All three pins were taken on 2026-12-21, from the newest release
 of each on that day. Nothing fetched is committed.
 
 One run of a client
-([`benchmarks/anon-network/run.py:63`](run.py#L63 "one")):
+([`benchmarks/anon-network/run.py:57`](run.py#L57 "one")):
 
 - It starts with a state directory of its own, so no consensus or guard
   carries over, and the seconds until it says it can carry traffic are its
@@ -57,14 +60,14 @@ The clients take turns, a run of each per repetition, 5 by default, so an
 hour when the network is slow falls on both. The table gives, per client,
 the bootstrap median and range, the time to first byte p50 and p90, the
 rate median and range, and the failures counted
-([`benchmarks/anon-network/summary.py:39`](summary.py#L39 "table")).
+([`benchmarks/anon-network/summary.py:40`](summary.py#L40 "table")).
 `summary.md` heads it with the commit, the date, the URL and the version
 each client printed.
 
 The tests run the fetch through a fake SOCKS5 proxy on the loopback that
 serves the answer itself, the bootstrap watch and the Nym set-up against
 stand-in programs, and the exit pick against a fixed node list
-([`benchmarks/anon-network/test_anon.py:42`](test_anon.py#L42 "proxy")).
+([`benchmarks/anon-network/test_anon.py:43`](test_anon.py#L43 "proxy")).
 
 ## Limits
 
