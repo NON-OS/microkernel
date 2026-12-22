@@ -39,6 +39,10 @@ fn collect_text(d: &Dom, node: usize, out: &mut String) {
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_set_text(host: *mut c_void, node: i32, text: *const u8) {
     if node < 0 {
@@ -72,6 +76,10 @@ pub unsafe extern "C" fn njs_dom_set_text(host: *mut c_void, node: i32, text: *c
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_text(host: *mut c_void, node: i32) -> *mut u8 {
     if node < 0 {

@@ -21,6 +21,10 @@ use crate::browser::css;
 
 use super::ffi::{cdup, cstr, dom};
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_tag(host: *mut c_void, node: i32) -> *mut u8 {
     match dom(host).nodes.get(node as usize) {
@@ -29,6 +33,10 @@ pub unsafe extern "C" fn njs_dom_get_tag(host: *mut c_void, node: i32) -> *mut u
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_by_id(host: *mut c_void, id: *const u8) -> i32 {
     let want = cstr(id);
@@ -40,11 +48,19 @@ pub unsafe extern "C" fn njs_dom_get_by_id(host: *mut c_void, id: *const u8) -> 
     -1
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_query(host: *mut c_void, sel: *const u8) -> i32 {
     css::select(dom(host), &cstr(sel), 1).first().map(|i| *i as i32).unwrap_or(-1)
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, `sel`
+/// is null or ends in a NUL, and `out` has room for `max` node ids.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_query_all(
     host: *mut c_void,
@@ -61,6 +77,10 @@ pub unsafe extern "C" fn njs_dom_query_all(
     n as i32
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_body(host: *mut c_void) -> i32 {
     for (i, n) in dom(host).nodes.iter().enumerate() {

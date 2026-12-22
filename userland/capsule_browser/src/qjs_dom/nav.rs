@@ -18,6 +18,10 @@ use core::ffi::c_void;
 
 use super::ffi::dom;
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_parent(host: *mut c_void, node: i32) -> i32 {
     if node <= 0 {
@@ -29,6 +33,10 @@ pub unsafe extern "C" fn njs_dom_parent(host: *mut c_void, node: i32) -> i32 {
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_child_count(host: *mut c_void, node: i32) -> i32 {
     if node < 0 {
@@ -40,6 +48,10 @@ pub unsafe extern "C" fn njs_dom_child_count(host: *mut c_void, node: i32) -> i3
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_child_at(host: *mut c_void, node: i32, i: i32) -> i32 {
     if node < 0 || i < 0 {

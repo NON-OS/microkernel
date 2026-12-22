@@ -37,7 +37,8 @@ fn graft(dst: &mut Dom, src: &Dom, src_id: usize, dst_id: usize, depth: u32) {
         if dst.nodes.len() >= MAX_NODES || !dst.take_script_bytes(node_bytes(n), 0) {
             return;
         }
-        let (kind, tag, text, attrs, ns) = (n.kind, n.tag.clone(), n.text.clone(), n.attrs.clone(), n.ns);
+        let (kind, tag, text, attrs, ns) =
+            (n.kind, n.tag.clone(), n.text.clone(), n.attrs.clone(), n.ns);
         let Some(nid) = dst.push(dst_id, kind, tag) else {
             return;
         };
@@ -48,6 +49,10 @@ fn graft(dst: &mut Dom, src: &Dom, src_id: usize, dst_id: usize, depth: u32) {
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_set_inner_html(host: *mut c_void, node: i32, html: *const u8) {
     if node < 0 {
