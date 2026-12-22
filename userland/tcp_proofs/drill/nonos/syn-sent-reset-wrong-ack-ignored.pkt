@@ -1,0 +1,11 @@
+// NONOS: in SYN-SENT a reset is believed only when it acknowledges the
+// SYN sent; one acknowledging anything else is dropped unanswered, and
+// the true SYN-ACK behind it still completes the connect (RFC 9293,
+// SYN-SENT).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 connect(3, ..., ...) = -1 EINPROGRESS (Operation now in progress)
+   +0 > S 0:0(0) <...>
+ +.01 < R. 0:0(0) ack 9 win 0
+ +.01 < S. 0:0(0) ack 1 win 65535 <mss 1000>
+   +0 > . 1:1(0) ack 1
