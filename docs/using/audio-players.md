@@ -15,7 +15,7 @@ Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 
 | Key | What it does |
 |---|---|
-| `Space`, `Enter` | Play or pause. |
+| `Space`, `Enter` | Play or pause. With a control focused, `Enter` acts on it instead. |
 | `Left`, `Right` | Seek back or forward 10 seconds. |
 | `Up`, `Down` | Master volume up or down by 5. |
 | `M` | Mute. |
@@ -24,6 +24,8 @@ Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 | `/` | Open Search. |
 | `Ctrl+1` to `Ctrl+5` | Home, Library, Search, Now Playing or Downloads, in the order of the sidebar. |
 | `Ctrl+6` | Settings. |
+| `Tab`, `Shift+Tab` | Focus the next or previous button, row, tab or switch: the sidebar, the top bar, the page, then the controls. |
+| `Esc` | Drop the focus. |
 
 ## Video
 

@@ -1747,6 +1747,7 @@
    "userland/capsule_audio_player/src/transport/pump.rs",
    "userland/capsule_audio_player/src/trouble.rs",
    "userland/capsule_audio_player/src/ui/art/rungs.rs",
+   "userland/capsule_audio_player/src/ui/focus.rs",
    "userland/capsule_audio_player/src/ui/geometry.rs",
    "userland/capsule_audio_player/src/ui/geometry_rect.rs",
    "userland/capsule_audio_player/src/ui/hover.rs",

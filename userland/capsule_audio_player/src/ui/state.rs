@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 use crate::library::Library;
 
 use super::hover::Hover;
+use super::target::Target;
 
 pub use super::view::{View, LIB_TABS, NAV};
 
@@ -35,6 +36,8 @@ pub struct UiState {
     pub lib_tab: usize,
     /// The pointer over the window, and the control under it.
     pub hover: Hover,
+    /// The control Tab last moved to, which Enter acts on.
+    pub focus: Option<Target>,
 }
 
 impl UiState {
@@ -45,6 +48,7 @@ impl UiState {
             query: String::new(),
             lib_tab: 0,
             hover: Hover::new(),
+            focus: None,
         }
     }
 
