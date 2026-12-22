@@ -49,3 +49,12 @@ fn a_command_round_trips_and_length_is_checked() {
     assert_eq!(command(opcode::RESET, &[0; 256]), Err(WireError::TooLong));
     assert_eq!(command(opcode::RESET, &[0; 255]).map(|p| p.len()), Ok(258));
 }
+
+#[test]
+fn an_opcode_is_six_bits_of_ogf_over_ten_of_ocf() {
+    let o = Opcode::new(0xff, 0xffff);
+    assert_eq!((o.0, o.ogf(), o.ocf()), (0xffff, 0x3f, 0x3ff), "each field held to its width");
+    assert_eq!(Opcode::new(0x40, 0x400), Opcode(0), "nothing spills into the other field");
+    assert_eq!(Opcode(0x2019).ocf(), 0x019);
+    assert_eq!(opcode::LE_ENABLE_ENCRYPTION, Opcode(0x2019), "7.8.24");
+}
