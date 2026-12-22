@@ -30,5 +30,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_shield_vectors
 # the seal for development images only.
 CAPSULE_DEV_ONLY           := 1
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
 include nonos-mk/capsule.mk
