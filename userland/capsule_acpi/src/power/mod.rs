@@ -20,6 +20,7 @@
 mod alarm;
 mod bst_told;
 mod levels;
+mod levels_rule;
 pub mod off;
 mod read;
 mod refresh;

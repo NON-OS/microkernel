@@ -25,6 +25,7 @@
 //! both: a wrong "not discharging" would cost a critical battery its
 //! power-off.
 
+use super::levels_rule::levels;
 use super::state::{Battery, Power};
 use crate::power::off::rule::battery_critical;
 use crate::sys::acpi_event::{acpi_event, BATTERY_CRITICAL, BATTERY_LOW};
@@ -44,19 +45,20 @@ pub fn check(p: &mut Power) {
     let present = || p.batteries.iter().filter(|b| b.present);
     let low = present().any(|b| under(b, |i| i.warning));
     let critical = present().any(critical);
-    if low && !p.low_told && acpi_event(BATTERY_LOW, 0).is_ok() {
+    let r = levels(low, p.low_told, critical, p.critical);
+    if r.tell_low && acpi_event(BATTERY_LOW, 0).is_ok() {
         Line::new(b"battery low").end();
         p.low_told = true;
     }
     p.low_told &= low;
-    if critical || p.critical {
-        if critical && !p.critical {
+    if let Some(now) = r.send_critical {
+        if r.power_off {
             Line::new(b"battery critical").end();
             // Refused, the kernel's grace power-off below still runs.
             crate::power::off::power_off(crate::power::off::Why::Battery);
         }
-        if acpi_event(BATTERY_CRITICAL, u64::from(critical)).is_ok() {
-            p.critical = critical;
+        if acpi_event(BATTERY_CRITICAL, u64::from(now)).is_ok() {
+            p.critical = now;
         }
     }
 }
