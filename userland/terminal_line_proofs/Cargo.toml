@@ -47,6 +47,11 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_git = { path = "../nonos_git" }
 nonos_gitcred = { path = "../nonos_gitcred" }
 
+# The environment a load through the installer is given
+# (src/shell/install_env_tests.rs).
+[dev-dependencies]
+nonos_shell = { path = "../nonos_shell" }
+
 # The proofs again with direct-route on, as a development build.
 [package.metadata.nonos]
 feature-lanes = ["direct-route"]

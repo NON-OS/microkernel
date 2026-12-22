@@ -10,12 +10,15 @@ The kernel builds no initial stack. A program reads its environment from
 the start header at the front of its argument blob, the words
 `\x01nonos-start/1`, `cwd=` and `env=NAME=VALUE` words, then a lone `\x01`,
 as nonos-std
-([`nonos.rs:72`](../toolchain/nonos-std/sys/args/nonos.rs#L72 "init_start"),
-[`nonos.rs:83`](../toolchain/nonos-std/sys/args/nonos.rs#L83 "env="))
-and crt1
-([`crt1.c:87`](../userland/nonos_musl/overlay/crt/crt1.c#L87 "env=")) read it.
+([`nonos.rs:72`](../toolchain/nonos-std/sys/args/nonos.rs#L72 "init_start"), [`nonos.rs:83`](../toolchain/nonos-std/sys/args/nonos.rs#L83 "env="))
+and crt1 ([`crt1.c:87`](../userland/nonos_musl/overlay/crt/crt1.c#L87 "env=")) read it.
 Neither reader needs a `cwd=` word: with none, each asks for its file root
-as before. The header is the only carrier. The kernel keeps no environment
+as before. A program that reads its words raw, through `args_into` as
+hwreport, model_fetch, the linux capsule and the SDK `env::args` do, is
+handed them with a closed header skipped and one with no end word as it
+is, as nonos-std reads it
+([`bytes.rs:75`](../userland/libc/src/slice/bytes.rs#L75 "args_into"), [`start_header.rs:21`](../userland/libc/src/slice/start_header.rs#L21 "header_end")).
+The header is the only carrier. The kernel keeps no environment
 of its own: the `envp` field of a process, written empty and read nowhere,
 is gone ([`pcb.rs:49`](../src/process/core/pcb.rs#L49 "argv")).
 
@@ -32,10 +35,10 @@ One rule, [`start_env.rs`](../src/process/core/start_env.rs), parsed into a
 | a header | closed by its end word, each word in it UTF-8 as sent ([`start_header.rs:49`](../src/process/core/start_header.rs#L49 "Malformed"), [`start_header.rs:51`](../src/process/core/start_header.rs#L51 "from_utf8")) | EINVAL |
 
 Every fit keeps room for the `hwcap=` and `hwcap2=` words that `set_argv`
-puts after the magic word on aarch64
-([`start_words.rs:34`](../src/arch/aarch64/cpu/start_words.rs#L34 "put")),
+puts after the magic word on aarch64 ([`start_words.rs:34`](../src/arch/aarch64/cpu/start_words.rs#L34 "put")),
 47 bytes, on every arch, so the fit is one rule
-([`start_header.rs:22`](../src/process/core/start_header.rs#L22 "HWCAP_WORDS")).
+([`start_header.rs:22`](../src/process/core/start_header.rs#L22 "HWCAP_WORDS")); the start blob of
+the Terminal keeps the same room ([`start.rs:31`](../userland/nonos_dev/src/start.rs#L31 "HWCAP_WORDS")).
 2048 leaves a header full to every bound, with those words, 1024 bytes of
 arguments inside ARGV_BYTES_MAX 4096, held at compile time
 ([`start_header.rs:25`](../src/process/core/start_header.rs#L25 "assert")).
@@ -48,19 +51,17 @@ The whole blob is checked where the words are joined. The errno of each is
   `NAME=VALUE\0` words, 0/0 for none
   ([`process.rs:163`](../src/syscall/microkernel/dispatch/process.rs#L163 "sys_tool_run")).
   The kernel copies it once and parses what it copied
-  ([`tool_run.rs:102`](../src/syscall/microkernel/tool_run.rs#L102 "start_env"),
-  [`tool_run.rs:113`](../src/syscall/microkernel/tool_run.rs#L113 "read_user_bytes")),
+  ([`tool_run.rs:102`](../src/syscall/microkernel/tool_run.rs#L102 "start_env"), [`tool_run.rs:113`](../src/syscall/microkernel/tool_run.rs#L113 "read_user_bytes")),
   refuses a header that would not fit beside the arguments
   ([`tool_run.rs:92`](../src/syscall/microkernel/tool_run.rs#L92 "fits_beside")),
   and makes the header itself in front of the words of the caller
-  ([`run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "start_words"),
-  [`start_header.rs:76`](../src/process/core/start_header.rs#L76 "start_words")).
+  ([`run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "start_words"), [`start_header.rs:76`](../src/process/core/start_header.rs#L76 "start_words")).
   A caller blob whose first word is in the form of a header is still
   refused ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")):
   only the kernel writes the header of a tool. `tool.linux`, `tool.qwen` and
   `tool.model-fetch` read no header and are given none.
 - **`nonos dev run`** (`MkProcSpawn`). The Terminal writes the header
-  ([`start.rs:29`](../userland/nonos_dev/src/start.rs#L29 "start_blob"),
+  ([`start.rs:40`](../userland/nonos_dev/src/start.rs#L40 "start_blob"),
   [`start.rs:55`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L55 "blob"))
   and the kernel reads its `env=` words through the same rule wherever
   args become an argv
@@ -75,13 +76,14 @@ The whole blob is checked where the words are joined. The errno of each is
   header word and nonos-std would read them as arguments. The capsule load
   reads it the same way ([`args.rs:29`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/args.rs#L29 "of_header")).
 - **The installer route** (store tools, `exec`, `install`, through
-  `MkCapsuleLoad`) carries no environment yet: it follows in the unit that
-  wires the broker into `MkCapsuleLoad`. The installer passes the args of
-  its sender as sent
-  ([`load_by_name.rs:57`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L57 "args"),
-  [`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "sender.pid")),
-  with the sender as the parent, so a header there is the one of the
-  starter, held to the same rule.
+  `MkCapsuleLoad`). The Terminal puts the header, made by the dev run code
+  with no `cwd=` word, in the args of the load, and none with no environment
+  ([`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"), [`start.rs:44`](../userland/nonos_dev/src/start.rs#L44 "is_empty")).
+  The installer relays the args of its sender unchanged, the sender as the parent
+  ([`load_by_name.rs:57`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L57 "args"), [`load_by_name.rs:73`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L73 "sender.pid")),
+  and the capsule load holds the header to the rule. The route trusts the
+  installer to relay them unchanged: one that rewrote the args could give a
+  child words its starter never gave, though never past the rule.
 
 ## Inheritance and crossing
 
@@ -89,8 +91,7 @@ A program that starts a child hands it its own environment, as on Linux:
 nonos-std captures it
 ([`start_blob.rs:38`](../toolchain/nonos-std/sys/process/nonos/start_blob.rs#L38 "capture"))
 and musl writes `__environ`
-([`spawn.c:258`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L258 "env="),
-[`spawn.c:323`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L323 "__environ")),
+([`spawn.c:258`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L258 "env="), [`spawn.c:323`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L323 "__environ")),
 both into the header the kernel then holds to the rule. That rule holds a
 child of a std or musl program too: before, any environment that fit
 4096 bytes passed; now more than 64 variables, more than 2048 bytes, or a
@@ -119,5 +120,6 @@ asked: [the Terminal page](0004-spawn-image-staged-in-frames-environment-termina
 | [`start_env.rs`](../userland/nonos_shell_proofs/src/tests/start_env.rs) | HOME alone, `export`, a value past the bound, an assignment for one start, the bounds |
 | [`start_lead.rs`](../userland/nonos_shell_proofs/src/tests/start_lead.rs) | assignments found before expansion, a value quoted or not as one word, a quote that starts no assignment, an alias after a tab, one bound for a session and `set` |
 | [`start_lead_edges.rs`](../userland/nonos_shell_proofs/src/tests/start_lead_edges.rs) | an open quote and a lead before a redirect or pipe refused, an empty value, a quoted `;`, the tab rule of a session alias |
-| [`start_env_tests.rs`](../userland/terminal_line_proofs/src/shell/start_env_tests.rs) | the Terminal wiring: routes, `set`, the default, the assignments taken and cleared, the tools given none and their names read from the kernel |
-| [`start.rs`](../userland/nonos_dev/tests/start.rs) | the `env=` words of the dev run blob, and its bound |
+| [`start_env_tests.rs`](../userland/terminal_line_proofs/src/shell/start_env_tests.rs), [`install_env_tests.rs`](../userland/terminal_line_proofs/src/shell/install_env_tests.rs), [`load_by_name_tests.rs`](../userland/installer_proofs/tests/handlers_host/load_by_name_tests.rs) | the Terminal wiring: routes, `set`, the default, the assignments taken and cleared, the tools given none and their names read from the kernel; an exported variable and an assignment in the args of a load, an unexported one not, the args of before with none, and the header passed on by the installer as sent |
+| [`start.rs`](../userland/nonos_dev/tests/start.rs) | the `env=` words of the dev run blob, the header with no `cwd=` and none with nothing, and its bound with the hwcap room |
+| [`tests_args.rs`](../userland/kernel_proofs/src/libc_slice/tests_args.rs), [`args_header_tests.rs`](../userland/hwreport_proofs/src/args_header_tests.rs) | `args_into` skips a closed header and keeps one with no end word as words; hwreport asks the same with a header as without |

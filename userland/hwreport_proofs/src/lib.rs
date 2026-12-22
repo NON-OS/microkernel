@@ -19,6 +19,8 @@
 #[cfg(test)]
 mod acpi_tests;
 #[cfg(test)]
+mod args_header_tests;
+#[cfg(test)]
 mod bench_precision_tests;
 #[cfg(test)]
 mod bios_year_tests;

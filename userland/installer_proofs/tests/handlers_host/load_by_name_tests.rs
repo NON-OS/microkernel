@@ -56,3 +56,15 @@ fn empty_args_give_args_ptr_zero() {
     let r = syscall::take()[0].req;
     assert_eq!((r.args_ptr, r.args_len, r.on_behalf_of), (0, 0, 77));
 }
+
+#[test]
+fn a_start_header_in_the_args_reaches_the_load_as_sent() {
+    // The kernel holds the header to the environment rule; the installer
+    // neither reads nor rewrites it, so the environment is the one of the sender.
+    let args = b"\x01nonos-start/1\0env=HOME=/home/nonos\0\x01\0sd\0-v";
+    put_artifacts(NAME, None);
+    syscall::reset(9);
+    by_name(&frame(OP_LOAD_BY_NAME, &payload(0x18, args)), 4242);
+    let loads = syscall::take();
+    assert_eq!((loads[0].blobs[4].as_slice(), loads[0].req.on_behalf_of), (&args[..], 4242));
+}

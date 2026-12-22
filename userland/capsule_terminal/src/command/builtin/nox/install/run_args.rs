@@ -16,6 +16,15 @@
 
 //! The capsule name `install` takes, and the argv it hands the loaded program.
 
+use alloc::vec::Vec;
+
+use nonos_dev::start_blob;
+use nonos_shell::start_env::environment;
+
+use crate::term::state::State;
+
+const TOO_LONG: &[u8] = b"the arguments pass what a program is given (4096 bytes)";
+
 pub(super) fn valid_name(stem: &[u8]) -> bool {
     !stem.is_empty()
         && stem.len() <= 64
@@ -23,13 +32,16 @@ pub(super) fn valid_name(stem: &[u8]) -> bool {
 }
 
 // argv[0] is the program name (the capsule stem), matching the POSIX
-// convention upstream CLI parsers expect; the user args follow.
-pub(super) fn argv_blob(name: &[u8], args: &[&[u8]]) -> alloc::vec::Vec<u8> {
-    let mut out = alloc::vec::Vec::new();
-    out.extend_from_slice(name);
-    for arg in args {
-        out.push(0);
-        out.extend_from_slice(arg);
-    }
-    out
+// convention upstream CLI parsers expect; the user args follow, after the
+// start header with the environment of the Terminal. The installer hands
+// the blob to the kernel as sent, so the header is the one of this start.
+pub(crate) fn argv_blob(
+    state: &State,
+    name: &[u8],
+    args: &[&[u8]],
+) -> Result<Vec<u8>, &'static [u8]> {
+    let env = environment(&state.vars, &state.exported, &state.start_env)?;
+    let env: Vec<&[u8]> = env.iter().map(Vec::as_slice).collect();
+    let words: Vec<&[u8]> = core::iter::once(name).chain(args.iter().copied()).collect();
+    start_blob(None, &env, &words).ok_or(TOO_LONG)
 }

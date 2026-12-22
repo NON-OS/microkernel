@@ -57,11 +57,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_base64"
+version = "0.3.0"
+
+[[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
 name = "nonos_git"
 version = "0.2.0"
 
 [[package]]
 name = "nonos_gitcred"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_hash"
 version = "0.1.0"
 
 [[package]]
@@ -75,6 +91,15 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_shell"
+version = "0.1.0"
+dependencies = [
+ "nonos_base64",
+ "nonos_ed25519",
+ "nonos_hash",
+]
 
 [[package]]
 name = "nonos_toolkit"
@@ -125,6 +150,7 @@ dependencies = [
  "nonos_git",
  "nonos_gitcred",
  "nonos_policy_proto",
+ "nonos_shell",
  "nonos_toolkit",
  "nonos_vt",
 ]

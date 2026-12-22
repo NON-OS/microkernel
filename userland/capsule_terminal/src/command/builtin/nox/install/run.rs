@@ -26,7 +26,8 @@ mod run_drain;
 #[path = "run_prepare.rs"]
 mod run_prepare;
 
-use run_args::{argv_blob, valid_name};
+pub(crate) use run_args::argv_blob;
+use run_args::valid_name;
 use run_drain::drain_output;
 pub use run_prepare::prepare;
 
@@ -43,8 +44,14 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
         state.scrollback.push_error(b"install: name must be ascii letters, digits, _ or -");
         return false;
     }
-    let argv = argv_blob(stem, &args[1..]);
-    match call_installer(stem, &argv) {
+    let blob = match argv_blob(state, stem, &args[1..]) {
+        Ok(blob) => blob,
+        Err(why) => {
+            state.scrollback.push_error(why);
+            return false;
+        }
+    };
+    match call_installer(stem, &blob) {
         Ok(new_pid) => {
             crate::jobs::tty::attach(state, new_pid);
             emit_ok(&mut Output::new(&mut state.scrollback), stem, new_pid);

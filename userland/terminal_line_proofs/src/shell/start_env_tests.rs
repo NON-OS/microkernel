@@ -25,12 +25,12 @@ const FETCH: &str = include_str!("../../../../src/userspace/tool_capsules/model_
 const RELEASE: &str =
     include_str!("../../../capsule_terminal/src/command/builtin/dev/start_release.rs");
 
-fn flat(src: &str) -> String {
+pub(super) fn flat(src: &str) -> String {
     let code: String = src.lines().map(|l| l.split("//").next().unwrap_or("")).collect();
     code.split_whitespace().collect()
 }
 
-fn at(code: &str, what: &str) -> usize {
+pub(super) fn at(code: &str, what: &str) -> usize {
     code.find(what).unwrap_or_else(|| panic!("lost `{what}`"))
 }
 
@@ -93,7 +93,7 @@ fn every_start_of_the_terminal_is_given_the_same_environment() {
     assert!(tool.contains("matchgiven.then(||environment("));
     assert!(!tool.contains("mk_tool_run(&"), "no start without the environment");
     let dev = flat(DEV);
-    assert!(at(&dev, given) < at(&dev, "start_blob(dir,&env,words)"));
+    assert!(at(&dev, given) < at(&dev, "start_blob(Some(dir),&env,words)"));
     assert!(dev.contains("letblob=blob(state,&root,&words)?;"));
     assert!(flat(RELEASE).contains("letblob=blob(state,&dir,&words)?;"));
     assert!(!flat(RELEASE).contains("start_blob("), "one blob for both forms");

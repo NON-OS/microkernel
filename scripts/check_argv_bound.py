@@ -27,8 +27,8 @@ install ran in the run heap. This check fails when:
     set_argv stops refusing an argv that does not fit;
   the heap.rs of - capsule_linux reads its args into anything but
     nonos_libc::ARGV_BYTES_MAX;
-  - an ENV_* bound of a start (src/process/core/start_env.rs) and its mirror
-    in nonos_shell (userland/nonos_shell/src/start_env.rs) differ.
+  - an ENV_* bound (src/process/core/start_env.rs) or the HWCAP_WORDS room beside
+    a start header (start_header.rs) and its mirror in nonos_shell or nonos_dev differ.
 --self-test proves each rule bites on a decoy. A decoy is laid over the file
 in memory; nothing is copied, so the check needs no scratch space.
 """
@@ -45,13 +45,14 @@ SETTER = "src/process/core/argv.rs"
 HEAP = "userland/capsule_linux/src/linux/heap.rs"
 ENV_KERNEL = "src/process/core/start_env.rs"
 ENV_SHELL = "userland/nonos_shell/src/start_env.rs"
+HWCAP = ("src/process/core/start_header.rs", "userland/nonos_dev/src/start.rs", "HWCAP_WORDS")
 ENV_NAMES = ("ENV_NAME_MAX", "ENV_VALUE_MAX", "ENV_VARS_MAX", "ENV_BYTES_MAX")
-CONST = re.compile(r"(?:pub )?const (ARGV_BYTES_MAX|MAX_ARGV|ENV_\w+_MAX): usize = (\d+);")
+CONST = re.compile(r"(?:pub )?const (ARGV_BYTES_MAX|MAX_ARGV|ENV_\w+_MAX|HWCAP_WORDS): usize = ([^;]+);")
 WRITE = re.compile(r"\.argv\.lock\(\)\s*=")
 
 
 def value(text, name):
-    found = [int(v) for n, v in CONST.findall(text) if n == name]
+    found = [int(v) if v.isdigit() else v for n, v in CONST.findall(text) if n == name]
     return found[0] if len(found) == 1 else None
 
 
@@ -79,10 +80,10 @@ def faults(over=None) -> list:
         out.append(f"{SETTER}: set_argv no longer refuses an argv that does not fit")
     if "[0u8; nonos_libc::ARGV_BYTES_MAX]" not in text(HEAP):
         out.append(f"{HEAP} reads its args into a buffer not ARGV_BYTES_MAX long")
-    for name in ENV_NAMES:
-        k, u = value(text(ENV_KERNEL), name), value(text(ENV_SHELL), name)
+    for kern, mirror, name in [(ENV_KERNEL, ENV_SHELL, n) for n in ENV_NAMES] + [HWCAP]:
+        k, u = value(text(kern), name), value(text(mirror), name)
         if k is None or k != u:
-            out.append(f"{name}: the kernel says {k}, nonos_shell {u}")
+            out.append(f"{name}: {kern} says {k}, {mirror} {u}")
     return out
 
 
@@ -96,6 +97,7 @@ DECOYS = [
     (SETTER, "    if !fits(&words) {", "    if false {"),
     (ENV_SHELL, "pub const ENV_VARS_MAX: usize = 64;", "pub const ENV_VARS_MAX: usize = 65;"),
     (ENV_KERNEL, "pub const ENV_BYTES_MAX: usize = 2048;", "pub const ENV_BYTES_MAX: usize = 4096;"),
+    (HWCAP[1], '"hwcap2=".len() + 17;', '"hwcap2=".len() + 16;'),
 ]
 
 

@@ -19,6 +19,7 @@ use super::super::syscall::{
     call_raw, N_ADMIN_POLICY_PUSH, N_MK_ARGS, N_MK_DEBUG, N_MK_PROC_INPUT, N_MK_PROC_OUTPUT,
     N_MK_PROC_STAT, N_MK_STDIN_READ, N_MK_STORE_READ, N_MK_STORE_WRITE, N_MK_THREAD_GROUP,
 };
+use super::start_header::header_end;
 
 const EINVAL: i64 = -22;
 /// `ProcStatHeader` and `ProcStatEntry`, as procstat.rs asserts.
@@ -65,11 +66,21 @@ pub fn stdin_read(buf: &mut [u8]) -> i64 {
     call(N_MK_STDIN_READ, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0])
 }
 
-/// The arguments of this process, into `buf`; an empty `buf` passes address 0,
-/// as the length probe always has, so the kernel only says the length.
+/// The arguments of this process, into `buf`, without a leading start header
+/// (`start_header`): every exec and install from the Terminal carries one,
+/// and the programs that read their words raw take them as arguments. An
+/// empty `buf` passes address 0, as the length probe always has, so the
+/// kernel only says the length; that length, and the one a `buf` too short
+/// is told, count the header, so they bound what a read returns.
 pub fn args_into(buf: &mut [u8]) -> i64 {
     let at = if buf.is_empty() { 0 } else { buf.as_mut_ptr() as u64 };
-    call(N_MK_ARGS, [at, buf.len() as u64, 0, 0, 0, 0])
+    let rc = call(N_MK_ARGS, [at, buf.len() as u64, 0, 0, 0, 0]);
+    let Some(got) = usize::try_from(rc).ok().and_then(|n| buf.get_mut(..n)) else {
+        return rc;
+    };
+    let skip = header_end(got);
+    got.copy_within(skip.., 0);
+    got.len().checked_sub(skip).and_then(|n| i64::try_from(n).ok()).unwrap_or(rc)
 }
 
 /// One diagnostic line on the boot serial; empty is refused.

@@ -41,10 +41,16 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<InstallJob> {
         state.scrollback.push_error(b"install: name must be ascii letters, digits, _ or -");
         return None;
     }
-    let argv = argv_blob(stem, &args[1..]);
+    let blob = match argv_blob(state, stem, &args[1..]) {
+        Ok(blob) => blob,
+        Err(why) => {
+            state.scrollback.push_error(why);
+            return None;
+        }
+    };
     let before = children();
     let mut out = Output::new(&mut state.scrollback);
-    match issue(stem, &argv) {
+    match issue(stem, &blob) {
         Issued::Loaded(new_pid) => {
             emit_ok(&mut out, stem, new_pid);
             debug_marker(b"[TERMINAL-INSTALL] load ok\n");
