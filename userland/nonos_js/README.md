@@ -88,7 +88,11 @@ each test that fails on NONOS and not on Linux. On the host, Annex B passes 1052
 `test262/run.sh` does all of it on a development image: the runner as the dev-only tool
 `test262` (`userland/capsule_test262`), the tree on a packages drive signed with the throwaway
 keys of that image (`test262/drive.sh`), typed into the Terminal by the steps
-`python3 -m nonos_test262 steps` prints.
+`python3 -m nonos_test262 steps` prints. The runner carries one patch
+(`test262/patches/include-mark.patch`): without it a config read from
+another directory, as `/pkg/test262.conf` is, loses its `!` entries and
+excludes 53 tests of `staging/explicit-resource-management` that the
+Linux run keeps; `test262/check-exclude.sh OUT` holds it on the host.
 
 The runner carries the suite of QuickJS-ng itself as well, the one its
 `make test` runs with the std and os modules loaded: `test262 qjs`, with
