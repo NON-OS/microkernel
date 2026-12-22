@@ -14,6 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Any bytes as the shape of a MkPeerPin surface and the guest pages a walk
+//! found: the shape is taken exactly when it holds and its pages cover it,
+//! every page taken is mapped, the guest's and never executable, a grant is
+//! met when a frame falls in it, and only the compositor and a display
+//! driver may read a pin.
+
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
@@ -25,6 +31,10 @@ use pin_rule::{
     PINS_PER_SUPERVISOR, READER,
 };
 
+#[path = "peer_pin_shape.rs"]
+mod shape;
+use shape::{allowed, word};
+
 /// What only the registry or the readers' check answers, never the rule
 /// over a shape or a walk.
 const REGISTRY_ONLY: [PinRefusal; 4] =
@@ -34,29 +44,6 @@ const REGISTRY_ONLY: [PinRefusal; 4] =
 /// driver's among them.
 const NAMES: [&str; 5] = [READER, "driver.virtio_gpu0", "wm", "linux", "compositorx"];
 const DISPLAYS: &[&str] = &["driver.virtio_gpu0"];
-
-fn word(b: &[u8], i: usize) -> u64 {
-    let mut w = [0u8; 8];
-    for (k, x) in w.iter_mut().enumerate() {
-        *x = b.get(i * 8 + k).copied().unwrap_or(0);
-    }
-    u64::from_le_bytes(w)
-}
-
-fn allowed(s: PinShape, user_end: u64, max_pages: usize) -> Option<usize> {
-    let (len, end) = (u128::from(s.byte_len), u128::from(s.addr) + u128::from(s.byte_len));
-    let row = u128::from(s.width) * 4;
-    let ok = s.addr % PAGE == 0
-        && s.byte_len != 0
-        && s.width != 0
-        && s.height != 0
-        && row <= u128::from(u32::MAX)
-        && u128::from(s.stride) >= row
-        && u128::from(s.stride) * u128::from(s.height) <= len
-        && end <= u128::from(user_end);
-    let pages = len.div_ceil(u128::from(PAGE));
-    (ok && pages <= max_pages as u128).then_some(pages as usize)
-}
 
 fuzz_target!(|data: &[u8]| {
     // Small values reach the edges more often than any u64 does.
