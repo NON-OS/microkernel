@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The VT420 rectangle operations xterm offers: fill (DECFRA), erase
 //! (DECERA) and copy (DECCRA) a block of the screen. Corners count from 1,
 //! from the scroll region's top in origin mode; a corner past the screen is
