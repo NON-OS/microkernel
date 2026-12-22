@@ -85,6 +85,11 @@ class Plan(unittest.TestCase):
         self.assertEqual(c.cmd[-2:], ["--lane", "iommu=intel"])
         self.assertIn("--smp", c.cmd)
 
+    def test_the_linux_boot_reaches_nothing_past_the_host(self):
+        (b,) = boots.plan(["linux"], self.root, "o")
+        self.assertIn("QEMU_NET_MODE=isolated", b.cmd)
+        self.assertFalse(any(a.startswith("QEMU_NET_MODE") for a in b.build), "the build is the boot's image")
+
     def test_the_capsule_boot_reaches_nothing_past_the_host(self):
         (c,) = boots.plan(["capsule"], self.root, "o")
         self.assertEqual(c.cmd[c.cmd.index("--net") + 1], "isolated")
