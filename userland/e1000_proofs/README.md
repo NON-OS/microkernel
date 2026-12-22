@@ -24,12 +24,16 @@ DD bit. Proven over every length and every reachable tail.
 
 ## Wire header
 
-Header decoding is total, rejects short or mistagged buffers, reads every
-field from its wire offset in little-endian order, and an encoded response
-header decodes back to the fields of the request.
+Header decoding is total, reads every field from its wire offset in
+little-endian order, and an encoded response header decodes back to the
+fields of the request. `decode_refusal_tests.rs` refuses a header one bit
+off the magic or the version, or one octet short, and
+`verification/host_mutants/e1000-request.json` holds a mutant for each
+check and each field offset, all killed.
 
-Kani harnesses prove all three claims over all inputs within their bounds,
-with every ring dereference checked by the model checker.
+Kani harnesses prove the RX and TX claims, and that decoding is total and
+reads each field from its offset, over all inputs within their bounds, with
+every ring dereference checked by the model checker.
 
 ## Run
 
