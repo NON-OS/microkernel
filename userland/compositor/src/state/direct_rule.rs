@@ -27,6 +27,11 @@
 //! from that buffer only when it is put down opaque from the layer's corner
 //! and fills the layer (seen).
 
+#[path = "direct_rule/way.rs"]
+mod way;
+
+pub use way::{refusal, way, Refusal, Way};
+
 /// What the screen and the driver allow this frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Facts {
@@ -94,49 +99,4 @@ pub fn pick(f: &Facts, top: Option<&Top>) -> Option<u64> {
     let rows = (t.stride as u64) >= (t.buffer.0 as u64) * 4;
     let ok = f.able && f.plain && f.cursor_plane && covers && rows && t.opaque && !t.refused;
     ok.then_some(t.handle)
-}
-
-/// What a driver's refusal of SCANOUT means for the next frames.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Refusal {
-    /// Never again from this driver: no IOMMU confines the device, or the
-    /// op is not served.
-    Driver,
-    /// Not this buffer: its owner did not let the driver read it, or it
-    /// does not fit the plane.
-    Buffer,
-    /// Not now: a stale primary, a flip that timed out. Asked again later.
-    Frame,
-}
-
-pub fn refusal(errno: i32) -> Refusal {
-    use nonos_gfx_wire::errno::{EINVAL, ENODEV, ENOSYS, EPERM};
-    match errno {
-        ENODEV | ENOSYS => Refusal::Driver,
-        EPERM | EINVAL => Refusal::Buffer,
-        _ => Refusal::Frame,
-    }
-}
-
-/// What a frame does: scan `want` out, or compose; and whether the whole
-/// screen must be composed because the plane showed a client's buffer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Way {
-    /// Send SCANOUT for this buffer (a new one, or the band changed).
-    Scan(u64),
-    /// The plane already shows it and nothing changed: nothing to send.
-    Idle,
-    /// Compose the damage; `whole` when the plane must come back to the
-    /// primary, which then needs every pixel.
-    Compose { whole: bool },
-}
-
-/// `plane`: the client buffer the plane shows now, by the driver's last
-/// answer. `damaged`: this frame has damage (a present, the band).
-pub fn way(want: Option<u64>, plane: Option<u64>, damaged: bool) -> Way {
-    match (want, plane) {
-        (Some(w), Some(p)) if w == p && !damaged => Way::Idle,
-        (Some(w), _) => Way::Scan(w),
-        (None, p) => Way::Compose { whole: p.is_some() },
-    }
 }
