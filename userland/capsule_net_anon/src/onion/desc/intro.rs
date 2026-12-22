@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The introduction points in a descriptor's inner layer
 //! (decode_introduction_point in the fork).
 
@@ -27,14 +26,10 @@ use crate::directory::consensus::object_after;
 use crate::directory::lines::{arg, lines};
 
 use super::super::cert::{check, TYPE_INTRO_AUTH, TYPE_INTRO_ENC};
+pub use super::link_specs::link_specifiers;
 
 /// HS_CONFIG_V3_MAX_INTRO_POINTS: a service lists at most twenty.
 pub const INTRO_MAX: usize = 20;
-
-/* Link specifier types, src/trunnel/link_specifier.trunnel. */
-const SPEC_IPV4: u8 = 0;
-const SPEC_LEGACY_ID: u8 = 2;
-const SPEC_ED25519_ID: u8 = 3;
 
 /// One introduction point: where it is, its ntor onion key for the circuit
 /// to it, and the two service keys the INTRODUCE1 cell is made with.
@@ -72,7 +67,13 @@ pub fn intro_points(layer: &[u8], signing_key: &[u8; 32], now: u64) -> Vec<Intro
     out
 }
 
-fn one(layer: &[u8], start: usize, end: usize, signing_key: &[u8; 32], now: u64) -> Option<IntroPoint> {
+fn one(
+    layer: &[u8],
+    start: usize,
+    end: usize,
+    signing_key: &[u8; 32],
+    now: u64,
+) -> Option<IntroPoint> {
     let chunk = &layer[start..end];
     let mut specs = None;
     let mut onion_key = None;
@@ -82,7 +83,9 @@ fn one(layer: &[u8], start: usize, end: usize, signing_key: &[u8; 32], now: u64)
     for line in lines(chunk) {
         match line.keyword {
             b"introduction-point" => specs = arg(line.rest, 0).and_then(decode),
-            b"onion-key" if arg(line.rest, 0) == Some(b"ntor") => onion_key = key32(arg(line.rest, 1)),
+            b"onion-key" if arg(line.rest, 0) == Some(b"ntor") => {
+                onion_key = key32(arg(line.rest, 1))
+            }
             b"auth-key" => auth_cert = object_after(layer, start + line.at),
             b"enc-key" if arg(line.rest, 0) == Some(b"ntor") => enc_key = key32(arg(line.rest, 1)),
             b"enc-key-cert" => enc_cert = object_after(layer, start + line.at),
@@ -105,34 +108,4 @@ fn one(layer: &[u8], start: usize, end: usize, signing_key: &[u8; 32], now: u64)
 
 fn key32(text: Option<&[u8]>) -> Option<[u8; 32]> {
     decode(text?)?.try_into().ok()
-}
-
-/// Where a relay is and who it is: IPv4 address, ORPort, RSA identity and
-/// Ed25519 identity.
-pub type LinkSpecifiers = ([u8; 4], u16, [u8; 20], [u8; 32]);
-
-/// NSPEC, then each specifier as type, length, body. Unknown types are
-/// skipped, as the trunnel parser keeps them unread.
-pub fn link_specifiers(raw: &[u8]) -> Option<LinkSpecifiers> {
-    let (&count, mut rest) = raw.split_first()?;
-    let mut ipv4 = None;
-    let mut rsa = None;
-    let mut ed = None;
-    for _ in 0..count {
-        let kind = *rest.first()?;
-        let len = *rest.get(1)? as usize;
-        let body = rest.get(2..2 + len)?;
-        match (kind, len) {
-            (SPEC_IPV4, 6) => {
-                let port = u16::from_be_bytes([body[4], body[5]]);
-                ipv4 = (port != 0).then(|| ([body[0], body[1], body[2], body[3]], port));
-            }
-            (SPEC_LEGACY_ID, 20) => rsa = body.try_into().ok(),
-            (SPEC_ED25519_ID, 32) => ed = body.try_into().ok(),
-            _ => {}
-        }
-        rest = &rest[2 + len..];
-    }
-    let (address, port) = ipv4?;
-    Some((address, port, rsa?, ed?))
 }
