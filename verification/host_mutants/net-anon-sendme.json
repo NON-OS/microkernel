@@ -1,0 +1,58 @@
+[
+ {
+  "name": "net-anon-sendme-at-zero",
+  "file": "userland/capsule_net_anon/src/circuit/window.rs",
+  "old": "    delivered_since > 0 && delivered_since % CIRCUIT_INCREMENT == 0\n",
+  "new": "    delivered_since % CIRCUIT_INCREMENT == 0\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-sendme-every-cell",
+  "file": "userland/capsule_net_anon/src/circuit/window.rs",
+  "old": "    delivered_since > 0 && delivered_since % CIRCUIT_INCREMENT == 0\n",
+  "new": "    delivered_since > 0\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-circuit-window-wide",
+  "file": "userland/capsule_net_anon/src/circuit/window.rs",
+  "old": "pub const CIRCUIT_START: i32 = 1000;\n",
+  "new": "pub const CIRCUIT_START: i32 = 1100;\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-stream-window-wide",
+  "file": "userland/capsule_net_anon/src/circuit/window.rs",
+  "old": "pub const STREAM_START: i32 = 500;\n",
+  "new": "pub const STREAM_START: i32 = 550;\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-stream-increment-off",
+  "file": "userland/capsule_net_anon/src/circuit/window.rs",
+  "old": "pub const STREAM_INCREMENT: i32 = 50;\n",
+  "new": "pub const STREAM_INCREMENT: i32 = 51;\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-sendme-version-zero",
+  "file": "userland/capsule_net_anon/src/stream/sendme.rs",
+  "old": "const VERSION_V1: u8 = 1;\n",
+  "new": "const VERSION_V1: u8 = 0;\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-sendme-length-off",
+  "file": "userland/capsule_net_anon/src/stream/sendme.rs",
+  "old": "    out.extend_from_slice(&(DIGEST_LEN as u16).to_be_bytes());\n",
+  "new": "    out.extend_from_slice(&(DIGEST_LEN as u16).to_le_bytes());\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
