@@ -1,0 +1,50 @@
+[
+ {
+  "name": "files-toggle-unchecks-another",
+  "file": "userland/capsule_file_manager/src/fm/selection.rs",
+  "old": "match state.selected.iter().position(|p| *p == path) {",
+  "new": "match state.selected.iter().position(|p| *p != path) {",
+  "crate": "userland/files_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "selection"
+  ]
+ },
+ {
+  "name": "files-action-ignores-the-checked",
+  "file": "userland/capsule_file_manager/src/fm/selection_acting.rs",
+  "old": "    if !state.selected.is_empty() {",
+  "new": "    if state.selected.is_empty() {",
+  "crate": "userland/files_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "selection"
+  ]
+ },
+ {
+  "name": "files-undo-keeps-fifteen",
+  "file": "userland/capsule_file_manager/src/fm/undo.rs",
+  "old": "if self.ops.len() > UNDO_DEPTH {",
+  "new": "if self.ops.len() >= UNDO_DEPTH {",
+  "crate": "userland/files_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "selection"
+  ]
+ },
+ {
+  "name": "files-unconfirmed-delete-empties-undo",
+  "file": "userland/capsule_file_manager/src/fm/undo_record.rs",
+  "old": "if name == \"y\" {",
+  "new": "if name != \"y\" {",
+  "crate": "userland/files_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "selection"
+  ]
+ }
+]
