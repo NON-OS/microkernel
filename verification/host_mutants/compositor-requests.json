@@ -1,0 +1,74 @@
+[
+ {
+  "name": "request-any-length-read",
+  "file": "userland/compositor/src/requests/read.rs",
+  "old": "if body.len() != LEN {",
+  "new": "if body.len() < LEN {",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-count-of-none",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "count == 0 || count > MAX_PARTS",
+  "new": "count > MAX_PARTS",
+  "crate": "userland/compositor_proofs",
+  "test": "count_of_none"
+ },
+ {
+  "name": "parts-count-past-max",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "count == 0 || count > MAX_PARTS",
+  "new": "count == 0",
+  "crate": "userland/compositor_proofs",
+  "test": "count_of_none"
+ },
+ {
+  "name": "parts-word-past-count-read",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "if b.iter().any(|&v| v != 0) {",
+  "new": "if false {",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-empty-box",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "new": "a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-box-left-of-bound",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "new": "a.width != 0 && a.height != 0 && a.y >= bound.y && r <= br && b <= bb",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-box-above-bound",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "new": "a.width != 0 && a.height != 0 && a.x >= bound.x && r <= br && b <= bb",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-box-past-right",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "new": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && b <= bb",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ },
+ {
+  "name": "parts-box-past-bottom",
+  "file": "userland/compositor/src/requests/parts.rs",
+  "old": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br && b <= bb",
+  "new": "a.width != 0 && a.height != 0 && a.x >= bound.x && a.y >= bound.y && r <= br",
+  "crate": "userland/compositor_proofs",
+  "test": "any_request"
+ }
+]
