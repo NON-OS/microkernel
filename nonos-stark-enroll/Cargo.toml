@@ -23,6 +23,9 @@ nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 air8 = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 stark8 = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["parallel"] }
 blake3 = "1"
+# The format 7 aggregate engine the boot aggregate is proved with, and the
+# kernel checks it with (src/security/boot_aggregate).
+nonos_stark_set = { package = "nonos-stark", path = "../stark-attest/crates/stark-core", features = ["parallel"] }
 
 [dev-dependencies]
 serde_json = "1"

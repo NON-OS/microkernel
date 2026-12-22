@@ -11,7 +11,7 @@ around it.
 
 Enrolment runs on a copy of the ELF, and that copy is what gets signed, so
 the bytes the root measures are the bytes the stage is handed
-([`nonos-mk-arm-esp`](../../mk/20-build.mk#L230 "nonos-mk-arm-esp")). The root, `kernel_attest_root.bin`,
+([`mk/20-build.mk:233`](../../mk/20-build.mk#L233 "nonos-mk-arm-esp")). The root, `kernel_attest_root.bin`,
 is public.
 
 ## 2. Signing the kernel, on the release signer Mac

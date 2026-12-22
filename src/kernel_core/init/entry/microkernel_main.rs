@@ -50,6 +50,7 @@ pub fn microkernel_main() -> ! {
             }
         }
     }
+    crate::security::boot_aggregate::before_init();
     boot_log::ok("UKERNEL", "Creating init");
     let init_pid = match create_process("init", ProcessState::Running, Priority::High) {
         Ok(pid) => pid,

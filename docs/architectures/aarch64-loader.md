@@ -26,7 +26,7 @@ Under QEMU with AAVMF (`-M virt,gic-version=3,acpi=off -cpu max`), with throwawa
 [ERROR] bootloader not admitted by the check of the kernel; stopping
 ```
 
-That boot had no boot-root record, which only a policy key signs, so it stops at the same check. `nonos-mk-arm-esp` packs one when it can: it enrolls the aarch64 loader under a root of its own beside the build, then takes the record from `ARM_BOOT_ROOT_APPROVAL` when a maintainer has signed one for that root, or has the device policy key at `DEVICE_POLICY_KEY` sign it, and puts both where the loader reads them, `\EFI\nonos\bootloader.trailer` and `\EFI\nonos\boot_root.approval` ([nonos-mk-arm-boot-evidence](../../mk/20-build.mk#L265 "nonos-mk-arm-boot-evidence"), [mk/20-build.mk](../../mk/20-build.mk#L254 "bootloader.trailer")). With neither, the ESP is as above. With a scratch policy key the kernel was built with, the same boot goes on:
+That boot had no boot-root record, which only a policy key signs, so it stops at the same check. `nonos-mk-arm-esp` packs one when it can: it enrolls the aarch64 loader under a root of its own beside the build, then takes the record from `ARM_BOOT_ROOT_APPROVAL` when a maintainer has signed one for that root, or has the device policy key at `DEVICE_POLICY_KEY` sign it, and puts both where the loader reads them, `\EFI\nonos\bootloader.trailer` and `\EFI\nonos\boot_root.approval` ([`mk/20-build.mk:268`](../../mk/20-build.mk#L268 "nonos-mk-arm-boot-evidence"), [`mk/20-build.mk:258`](../../mk/20-build.mk#L258 "bootloader.trailer")). With neither, the ESP is as above. With a scratch policy key the kernel was built with, the same boot goes on:
 
 ```
 [BOOT-ATTEST] bootloader self-reported, not measured: enrolled, epoch 1
@@ -36,7 +36,7 @@ That boot had no boot-root record, which only a policy key signs, so it stops at
 [INIT] Capsules spawned
 ```
 
-The core profile starts no capsules, so each of those of init says it is not built into this kernel. `ARM_CAPSULES` names capsules for the kernel to carry: `nonos-mk-arm` builds, signs and enrolls each for `aarch64-nonos-user` first, then builds the kernel with their `nonos-capsule-<slug>` features under `nonos-production` ([ARM_KERNEL_FEATURES](../../mk/20-build.mk#L1244 "ARM_KERNEL_FEATURES"), [nonos-mk-arm](../../mk/20-build.mk#L1250 "nonos-mk-arm")).
+The core profile starts no capsules, so each of those of init says it is not built into this kernel. `ARM_CAPSULES` names capsules for the kernel to carry: `nonos-mk-arm` builds, signs and enrolls each for `aarch64-nonos-user` first, then builds the kernel with their `nonos-capsule-<slug>` features under `nonos-production` ([`mk/20-build.mk:1327`](../../mk/20-build.mk#L1327 "ARM_KERNEL_FEATURES"), [`mk/20-build.mk:1245`](../../mk/20-build.mk#L1245 "nonos-mk-arm")).
 
 Three targets build and boot this chain:
 
@@ -46,6 +46,6 @@ make nonos-mk-arm-esp
 make nonos-mk-arm-esp-run
 ```
 
-- `nonos-mk-arm-bootloader` ([mk/20-build.mk](../../mk/20-build.mk#L196 "nonos-mk-arm-bootloader")) builds the loader for `aarch64-unknown-uefi` with the x86_64 loader keys, flags and default policy. The loader refuses every kernel when its attestation root is zero, in every policy ([handle_failed_attestation](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L74 "handle_failed_attestation")), so `ARM_KERNEL_ATTEST_ROOT_BIN` names an aarch64 kernel enrolled root; the x86_64 root is never used for it.
-- `nonos-mk-arm-esp` builds the kernel, enrolls a copy of its ELF with `nonos-stark-enroll`, signs that copy with `sign-kernel`, embeds the trailer and builds the loader against the root, all with the tools of the x86_64 chain. It lays out `target/esp-aarch64` with `EFI/Boot/BOOTAA64.EFI` and `EFI/nonos/kernel.bin` ([mk/20-build.mk](../../mk/20-build.mk#L250 "BOOTAA64")).
-- `nonos-mk-arm-esp-run` boots that ESP with `acpi=off`, four CPUs and the edk2 aarch64 firmware, which the shell of the flake names in `AAVMF` and `AAVMF_VARS` ([mk/20-build.mk](../../mk/20-build.mk#L309 "acpi=off")).
+- `nonos-mk-arm-bootloader` ([`mk/20-build.mk:199`](../../mk/20-build.mk#L199 "nonos-mk-arm-bootloader")) builds the loader for `aarch64-unknown-uefi` with the x86_64 loader keys, flags and default policy. The loader refuses every kernel when its attestation root is zero, in every policy ([handle_failed_attestation](../../nonos-bootloader/src/boot/crypto/signature/error.rs#L74 "handle_failed_attestation")), so `ARM_KERNEL_ATTEST_ROOT_BIN` names an aarch64 kernel enrolled root; the x86_64 root is never used for it.
+- `nonos-mk-arm-esp` builds the kernel, enrolls a copy of its ELF with `nonos-stark-enroll`, signs that copy with `sign-kernel`, embeds the trailer and builds the loader against the root, all with the tools of the x86_64 chain. It lays out `target/esp-aarch64` with `EFI/Boot/BOOTAA64.EFI` and `EFI/nonos/kernel.bin` ([`mk/20-build.mk:254`](../../mk/20-build.mk#L254 "BOOTAA64")).
+- `nonos-mk-arm-esp-run` boots that ESP with `acpi=off`, four CPUs and the edk2 aarch64 firmware, which the shell of the flake names in `AAVMF` and `AAVMF_VARS` ([`mk/20-build.mk:313`](../../mk/20-build.mk#L313 "acpi=off")).

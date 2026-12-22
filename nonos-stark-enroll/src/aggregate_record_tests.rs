@@ -1,0 +1,64 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The `MkBootAggregate` record says every verdict apart, and a kept boot
+//! aggregate answers only for the manifests and parameters it was made for.
+
+use super::aggregate_tests::{manifests, refs};
+use crate::aggregate::key;
+use crate::aggregate::record::*;
+use crate::aggregate::rule::{Refusal, Verdict};
+
+#[test]
+fn the_record_says_each_verdict_apart() {
+    let t = Taken { measured: 5, bits: 128, measure_us: 7, verify_us: 9 };
+    let r = |v| encode(Some(v), t);
+    assert_eq!(r(Verdict::Passed { count: 5 })[1], PASSED);
+    assert_eq!(r(Verdict::Unproven)[1], UNPROVEN);
+    assert_eq!(r(Verdict::Unproven)[10], 0, "an unproven kernel names no root");
+    assert_eq!(r(Verdict::Refused(Refusal::Proof))[1..3], [REFUSED, REFUSED_PROOF]);
+    assert_eq!(r(Verdict::Refused(Refusal::Count))[1..3], [REFUSED, REFUSED_COUNT]);
+    let d = r(Verdict::Refused(Refusal::Digest(3)));
+    assert_eq!((d[1], d[2], u16::from_le_bytes([d[8], d[9]])), (REFUSED, REFUSED_DIGEST, 3));
+    assert_eq!(encode(None, t)[1], 0, "not yet run");
+    let p = r(Verdict::Passed { count: 5 });
+    assert_eq!((p[3], u16::from_le_bytes([p[4], p[5]]), p[16]), (7, 128, 9));
+}
+
+#[test]
+fn a_kept_proof_answers_only_for_its_own_manifests() {
+    let m = manifests();
+    assert_eq!(key(&refs(&m)), key(&refs(&manifests())));
+    let mut one = manifests();
+    one[2][299] ^= 1;
+    assert_ne!(key(&refs(&m)), key(&refs(&one)));
+    let (a, b): (Vec<&[u8]>, Vec<&[u8]>) = (vec![b"ab", b"c"], vec![b"a", b"bc"]);
+    assert_ne!(key(&a), key(&b), "a boundary moved");
+}
+
+#[test]
+fn a_root_lane_outside_the_field_is_refused_not_reduced() {
+    use crate::aggregate::check::{digest_bytes, digest_lanes};
+    let p = 0xFFFF_FFFF_0000_0001u64;
+    for v in [p, p + 1, u64::MAX] {
+        let mut b = [0u8; 32];
+        b[8..16].copy_from_slice(&v.to_le_bytes());
+        assert!(digest_lanes(&b).is_none(), "lane {v:#x}");
+    }
+    let mut b = [0u8; 32];
+    b[8..16].copy_from_slice(&(p - 1).to_le_bytes());
+    assert_eq!(digest_bytes(digest_lanes(&b).expect("in the field")), b);
+}

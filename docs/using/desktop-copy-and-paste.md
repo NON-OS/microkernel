@@ -2,7 +2,7 @@
 
 The second part of [The desktop](desktop.md).
 
-All apps share one clipboard, the `clipboard` service. It holds text only, and every desktop image carries it ([`Cargo.toml:1195`](../../Cargo.toml#L1195 "clipboard")). The keys differ from app to app:
+All apps share one clipboard, the `clipboard` service. It holds text only, and every desktop image carries it ([`Cargo.toml:1201`](../../Cargo.toml#L1201 "clipboard")). The keys differ from app to app:
 
 | App | Copy | Paste |
 |---|---|---|

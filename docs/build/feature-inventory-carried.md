@@ -4,7 +4,7 @@ The features the default image carries, the drivers this change adds, what was t
 
 ## What the default image carries
 
-`microkernel-full-gui` ([Cargo.toml](../../Cargo.toml#L1274 "microkernel-full-gui")) is the desktop and every real program and driver:
+`microkernel-full-gui` ([`Cargo.toml:1280`](../../Cargo.toml#L1280 "microkernel-full-gui")) is the desktop and every real program and driver:
 
 - the desktop: the compositor, window manager, shell, login, settings, the apps, the terminal, the Linux personality, the browser, the wallet and the market;
 - the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Tor (`net.anon`);

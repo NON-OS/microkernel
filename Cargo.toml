@@ -459,7 +459,13 @@ nonos-dev-attest = ["nonos-boot-measure/dev-attest", "dep:nonos_receipt"]
 # the nsh capsules (mk/56-nsh-release.mk). nonos-production beside
 # nonos-dev-attest without it does not compile (src/lib.rs), so the pairing
 # cannot happen by mistake.
-nonos-dev-twin = []
+nonos-dev-twin = ["nonos-boot-aggregate"]
+# One format 7 STARK over every capsule manifest the kernel carries, checked
+# once before init (src/security/boot_aggregate): a refusal stops the boot,
+# and so does the lack of an aggregate. The development twin turns it on; its
+# root is built in (docs/security/boot-aggregate.md). A capsule-blobs kernel,
+# whose capsule pieces are linked after the compile, carries none and says so.
+nonos-boot-aggregate = ["dep:nonos_stark_set"]
 # Lets a capsule keep RawNetInject and RawNetCapture, which every other build
 # withholds at spawn (src/kernel_core/process_spawn/capsule_spawn/runner/
 # lab_net.rs): hand-built packets on the wire and every frame the card hears,
@@ -1608,6 +1614,8 @@ nonos_toolchain_bundle = { path = "userland/nonos_toolchain_bundle" }
 # The gate verifier of the STARK project, no_std: the proof of the kernel slot,
 # and the v4 capsule trailers a development image still takes. Cargo.lock pins it.
 nox_verify = { version = "0.1", git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
+# The format 7 aggregate verifier of the boot aggregate (nonos-boot-aggregate).
+nonos_stark_set = { package = "nonos-stark", path = "stark-attest/crates/stark-core", optional = true }
 # Synchronization. spin is the kernel-wide lock primitive (no_std,
 # interrupt-safe).
 spin        = { version = "0.12", default-features = false, features = ["mutex", "spin_mutex", "lazy", "rwlock"] }

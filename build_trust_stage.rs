@@ -23,6 +23,14 @@ use std::path::{Path, PathBuf};
 #[path = "build_ceiling_rule.rs"]
 mod rule;
 
+/// Everything staged from the trust set: the image ceiling, the device policy
+/// key and the table of the boot aggregate (build_boot_aggregate.rs).
+pub(crate) fn stage_all(trust: &Path) {
+    stage_image_capability_ceiling(trust);
+    stage_device_policy_key(trust);
+    crate::build_boot_aggregate::stage(trust);
+}
+
 // The image capability ceiling is baked into the kernel, but a development
 // image need not set one: there the default is unrestricted and lives nowhere
 // on disk. include_bytes! cannot express an optional file, so the source path

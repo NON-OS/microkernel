@@ -354,6 +354,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-stark"
+version = "0.2.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_bench_core"
 version = "0.1.0"
 
@@ -374,6 +381,7 @@ dependencies = [
  "linked_list_allocator",
  "nonos-attest-path",
  "nonos-boot-measure",
+ "nonos-stark 0.2.0",
  "nonos_bench_core",
  "nonos_pkg_drive",
  "nonos_receipt",
@@ -415,7 +423,7 @@ version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?branch=main#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
 dependencies = [
  "air8",
- "nonos-stark",
+ "nonos-stark 0.1.0",
  "stark8",
 ]
 

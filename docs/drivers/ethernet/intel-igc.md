@@ -1,6 +1,6 @@
 # Intel igc (I225, I226)
 
-Since 27 October 2026 the Standard image carries it ([`Cargo.toml:1284`](../../../Cargo.toml#L1284 "nonos-capsule-driver-igc")), started only when the PCI inventory finds one of its ids, and the Air-Gapped image drops it ([`tools/nix/config.nix:56`](../../../tools/nix/config.nix#L56 "nonos-capsule-driver-igc")). QEMU has no model of these parts, so it is held by host tests alone. The e1000 driver is on the [Intel Ethernet](intel.md) page.
+Since 27 October 2026 the Standard image carries it ([`Cargo.toml:311`](../../../Cargo.toml#L311 "nonos-capsule-driver-igc")), started only when the PCI inventory finds one of its ids, and the Air-Gapped image drops it ([`tools/nix/config.nix:56`](../../../tools/nix/config.nix#L56 "nonos-capsule-driver-igc")). QEMU has no model of these parts, so it is held by host tests alone. The e1000 driver is on the [Intel Ethernet](intel.md) page.
 
 ## Device ids
 

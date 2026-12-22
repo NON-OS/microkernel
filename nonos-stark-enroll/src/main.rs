@@ -21,8 +21,17 @@
 //! written; and the whole tree is written down as a transcript, from which the
 //! root can be rebuilt with nothing else.
 
+extern crate alloc;
+
 // The measurement of the Apple first stage from its build, the code
 // nonos-apple-boot-object reads it with.
+mod aggregate;
+#[cfg(test)]
+mod aggregate_record_tests;
+#[cfg(test)]
+mod aggregate_tests;
+#[cfg(test)]
+mod aggregate_timed_tests;
 #[path = "../../tools/nonos-apple-boot-object/src/stage_measure.rs"]
 mod apple_stage;
 mod commands;
@@ -52,6 +61,7 @@ fn usage() -> ! {
     io::die(
         "usage:\n  \
          nonos-stark-enroll selftest\n  \
+         nonos-stark-enroll aggregate <trust-dir> <out-dir> (development)\n  \
          nonos-stark-enroll kernel <kernel-image> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll apple-stage1 <stage.elf> <stage.bin> <root.bin> <trailer.bin>\n  \
@@ -72,6 +82,7 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     match (a.get(1).map(String::as_str), a.len()) {
         (Some("selftest"), 2) => selftest::run(),
+        (Some("aggregate"), 4) => aggregate::run(&a[2], &a[3]),
         (Some("kernel"), 5) => commands::kernel(&a[2], &a[3], &a[4], false),
         (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4], false),
         (Some("apple-stage1"), 6) => commands::apple_stage1(&a[2], &a[3], &a[4], &a[5]),

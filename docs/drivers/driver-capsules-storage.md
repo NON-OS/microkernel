@@ -20,7 +20,7 @@ The 13 storage driver capsules in the tree: SATA, NVMe, SD and eMMC, UFS, USB ma
 | `capsule_driver_piix_ide` | IDE: Intel PIIX3, PIIX4 | [`Cargo.toml:360`](../../Cargo.toml#L360 "nonos-capsule-driver-piix-ide") | [`Cargo.toml:360`](../../Cargo.toml#L360 "nonos-capsule-driver-piix-ide") | [README](../../userland/capsule_driver_piix_ide/README.md) |
 | `capsule_driver_storvsc` | SCSI: Hyper-V synthetic | [`Cargo.toml:358`](../../Cargo.toml#L358 "nonos-capsule-driver-storvsc") | no | [README](../../userland/capsule_driver_storvsc/README.md) |
 
-Eleven of the 13 are in `microkernel-full-gui`. `capsule_driver_rtsx` has no feature and sets `CAPSULE_NOT_IN_IMAGE`; storvsc builds only through its own profile ([`Cargo.toml:1022`](../../Cargo.toml#L1022 "microkernel-driver-storvsc")).
+Eleven of the 13 are in `microkernel-full-gui`. `capsule_driver_rtsx` has no feature and sets `CAPSULE_NOT_IN_IMAGE`; storvsc builds only through its own profile ([`Cargo.toml:1028`](../../Cargo.toml#L1028 "microkernel-driver-storvsc")).
 
 ## Who may reach a disk
 

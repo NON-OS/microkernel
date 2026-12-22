@@ -17,7 +17,7 @@ of device from ring 3. It reaches its device only through grants from the
 hardware broker and serves it over IPC, to the kernel or to other capsules. The
 tree has 67 driver crates on 2026-12-20; the default image carries 52, and the
 [driver capsules](../drivers/driver-capsules.md) page names the rest. Explained in [Writing a
-driver](../drivers/writing-a-driver.md). Code: [`mk/20-build.mk:780`](../../mk/20-build.mk#L780 "capsule_driver_virtio_rng"),
+driver](../drivers/writing-a-driver.md). Code: [`mk/20-build.mk:784`](../../mk/20-build.mk#L784 "capsule_driver_virtio_rng"),
 [`userland/capsule_driver_virtio_rng/Capsule.mk:6`](../../userland/capsule_driver_virtio_rng/Capsule.mk#L6 "CAPSULE_SLUG").
 
 ## Endpoint

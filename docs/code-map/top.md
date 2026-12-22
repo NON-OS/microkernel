@@ -46,7 +46,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `security/` | Offensive and defensive tooling for the attestation [`security/README.md:3`](../../security/README.md#L3 "This") | 20 | 1,210 | [README](../../security/README.md) |
 | `src/` | The kernel crate: 26 modules declared in `lib.rs`; see [kernel](kernel.md) [`src/lib.rs:84`](../../src/lib.rs#L84 "arch") | 7,579 | 413,538 | none |
 | `stark-attest/` | One 32-byte statement over a set of artifacts, verifiable anywhere [`stark-attest/README.md:3`](../../stark-attest/README.md#L3 "Attest") | 228 | 22,467 | [README](../../stark-attest/README.md) |
-| `third_party/` | Vendored sources: PQClean, minimp3 and a Redox import map [`build.rs:37`](../../build.rs#L37 "pqclean") | 3,036 | 735,966 | [pqclean](../../third_party/pqclean/README.md) |
+| `third_party/` | Vendored sources: PQClean, minimp3 and a Redox import map [`build.rs:38`](../../build.rs#L38 "pqclean") | 3,036 | 735,966 | [pqclean](../../third_party/pqclean/README.md) |
 | `toolchain/` | The `std` platform layer, start object and sysroot for unmodified Rust programs [`toolchain/nonos-std/README.md:3`](../../toolchain/nonos-std/README.md#L3 "std") | 127 | 9,270 | [nonos-std](../../toolchain/nonos-std/README.md) |
 | `tools/` | The host programs that build, seal, boot, measure and check [`tools/README.md:3`](../../tools/README.md#L3 "host") | 1,780 | 182,503 | [README](../../tools/README.md) |
 | `userland/` | Everything that runs in ring 3; see [userland](userland.md) [`userland/README.md:3`](../../userland/README.md#L3 "Everything") | 50,397 | 3,833,783 | [README](../../userland/README.md) |

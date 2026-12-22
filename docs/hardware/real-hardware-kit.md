@@ -37,7 +37,7 @@ splash must say `device DMA not confined by hardware` in red, and the band of th
    boot per machine with the IOMMU off: it must refuse device claims and say so.
 4. The development image seals every capsule with throwaway keys. Never seal such an image
    for use. The e1000e, igb, igc and hub drivers it carries are in the Standard profile too
-   ([`Cargo.toml:1282-1284`](../../Cargo.toml#L1282-L1284 "nonos-capsule-driver-igb"), [`Cargo.toml:1296`](../../Cargo.toml#L1296 "nonos-capsule-driver-usb-hub")), with their trust files committed under `nonos-data/trust/capsules`. The four reference machines have one-page plans
+   ([`Cargo.toml:308-310`](../../Cargo.toml#L308-L310 "nonos-capsule-driver-igb"), [`Cargo.toml:332`](../../Cargo.toml#L332 "nonos-capsule-driver-usb-hub")), with their trust files committed under `nonos-data/trust/capsules`. The four reference machines have one-page plans
    in [Bring-up plans](bring-up/README.md).
 
 ## On each machine
