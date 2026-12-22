@@ -18,10 +18,12 @@
 //! current one first). Enter moves on; the new one is typed twice and must
 //! meet `nonos_lock::rules` before it is sent.
 
-use nonos_lock::rules::{acceptable, chosen, Refusal};
+use nonos_lock::rules::Refusal;
 
 use super::field::Field;
 use super::keys::{edit, Edit};
+
+mod step;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
@@ -119,56 +121,5 @@ impl Choose {
             Edit::Escape => Chosen::Cancel,
             Edit::Enter => self.enter(),
         }
-    }
-
-    /// The Save button: Enter on the step that is up.
-    pub fn enter(&mut self) -> Chosen {
-        match self.step {
-            ChooseStep::Current if self.current.is_empty() => Chosen::Nothing,
-            ChooseStep::Current => {
-                self.step = ChooseStep::New;
-                self.note = ChooseNote::None;
-                Chosen::Redraw
-            }
-            ChooseStep::New => {
-                match acceptable(self.new.bytes()) {
-                    Ok(()) => {
-                        self.step = ChooseStep::Again;
-                        self.note = ChooseNote::None;
-                    }
-                    Err(r) => self.note = ChooseNote::Refused(r),
-                }
-                Chosen::Redraw
-            }
-            ChooseStep::Again => match chosen(self.new.bytes(), self.again.bytes()) {
-                Ok(()) => {
-                    self.step = ChooseStep::Saving;
-                    self.note = ChooseNote::None;
-                    Chosen::Save
-                }
-                Err(r) => {
-                    self.new.clear();
-                    self.again.clear();
-                    self.step = ChooseStep::New;
-                    self.note = ChooseNote::Refused(r);
-                    Chosen::Redraw
-                }
-            },
-            ChooseStep::Saving => Chosen::Nothing,
-        }
-    }
-
-    /// The keyring did not take it: the current one was wrong (or too soon
-    /// after wrong ones), or it failed. Every field is wiped and the prompt
-    /// starts again from its first step.
-    pub fn refused(&mut self, note: ChooseNote) {
-        self.current.clear();
-        self.new.clear();
-        self.again.clear();
-        self.note = note;
-        self.step = match self.purpose {
-            Purpose::Change => ChooseStep::Current,
-            Purpose::First => ChooseStep::New,
-        };
     }
 }
