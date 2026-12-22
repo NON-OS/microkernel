@@ -14,16 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkHvBackdoor`. One VMware backdoor call from the allowed set, with the
-//! four registers it returns written to the caller as `[u32; 4]`.
+//! `MkHvBackdoor`. One VMware backdoor call from the allowed set, made by
+//! the vmmouse capsule alone (hv_backdoor_rule.rs), with the four registers
+//! it returns written to the caller as `[u32; 4]`.
 
 use core::mem::size_of;
 
+#[path = "hv_backdoor_rule.rs"]
+mod rule;
+
 use crate::arch::{hv_backdoor, HvBackdoorError};
-use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NODEV};
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NODEV, ERRNO_PERM};
 use crate::usercopy::{validate_user_write, write_user_value};
+use rule::caller_may;
 
 pub fn sys_hv_backdoor(cmd: u64, arg: u64, out: u64) -> i64 {
+    let holder = crate::hardware::vmmouse_capsule::shared_state().pid();
+    let caller = crate::process::current_pid().map(crate::hardware::broker::holder_of);
+    if !caller.is_some_and(|pid| caller_may(pid, holder)) {
+        return ERRNO_PERM;
+    }
     if out == 0 || validate_user_write(out, size_of::<[u32; 4]>()).is_err() {
         return ERRNO_FAULT;
     }

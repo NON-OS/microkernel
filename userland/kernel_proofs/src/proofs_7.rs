@@ -53,6 +53,9 @@ pub mod dma_direction;
 /// why there is no boot framebuffer, loader to kernel to userland.
 #[path = "handoff_refusal/mod.rs"]
 pub mod handoff_refusal;
+/// A VMware backdoor call is answered for the vmmouse capsule alone.
+#[path = "hv_backdoor_rule/mod.rs"]
+pub mod hv_backdoor_rule;
 #[path = "input_authority_tests.rs"]
 mod input_authority_tests;
 #[path = "iommu_own_id/mod.rs"]
