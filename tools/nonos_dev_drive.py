@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Pack the musl-hosted Rust toolchain, native target sysroot and pip wheel.
+"""Pack the musl-hosted Rust toolchain, native target sysroot and Python wheels.
 
 The development kernel mounts the signed drive at /pkg. The packer uses
 only the disposable development keys under target/dev/tree/.keys.
@@ -28,11 +28,13 @@ RUST_STARTUP = "target/dev/rust-startup"
 
 
 def adds(cpython: str):
-    """The --add words of the packer for the wheel of pip from CPython build `cpython`."""
-    wheels = sorted(Path(cpython).glob("lib/python3.*/wheels/pip-*-py3-none-any.whl"))
-    if len(wheels) != 1:
-        raise SystemExit(f"{cpython}: {len(wheels)} pip wheels, not one")
-    return ["--add", f"python/wheels/{wheels[0].name}={wheels[0]}"]
+    """The --add words of the packer for the wheelhouse of CPython build
+    `cpython`: the wheel of pip, which pip.pth names, and the wheels beside it."""
+    wheels = sorted(Path(cpython).glob("lib/python3.*/wheels/*.whl"))
+    pips = [w for w in wheels if w.name.startswith("pip-") and w.name.endswith("-py3-none-any.whl")]
+    if len(pips) != 1:
+        raise SystemExit(f"{cpython}: {len(pips)} pip wheels, not one")
+    return [word for w in wheels for word in ("--add", f"python/wheels/{w.name}={w}")]
 
 
 def commands(tree: Path, sysroot: str, label: str, extra=()):
