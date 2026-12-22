@@ -27,90 +27,18 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use nonos_aml::exec::{ExecLimits, Host, Machine, RegionAccess};
+use nonos_aml::exec::{ExecLimits, Machine};
 use nonos_aml::load::Aml;
 use nonos_aml::namespace::Kind;
 use nonos_aml::object::Object;
 use nonos_aml::region::Space;
 
+#[path = "aml_host.rs"]
+mod host;
+use host::{table, Hostile};
+
 /// Methods called at most, so one input stays well inside the timeout.
 const CALLS: usize = 64;
-
-struct Hostile<'a> {
-    answers: &'a [u8],
-    at: usize,
-    clock: u64,
-}
-
-impl Hostile<'_> {
-    fn next(&mut self) -> u64 {
-        let mut w = [0u8; 8];
-        for b in &mut w {
-            *b = self.answers.get(self.at % self.answers.len().max(1)).copied().unwrap_or(0xff);
-            self.at += 1;
-        }
-        u64::from_le_bytes(w)
-    }
-}
-
-impl Host for Hostile<'_> {
-    fn sleep(&mut self, ms: u64) {
-        self.clock = self.clock.saturating_add(ms.saturating_mul(10_000));
-    }
-    fn stall(&mut self, us: u64) {
-        self.clock = self.clock.saturating_add(us.saturating_mul(10));
-    }
-    fn timer(&mut self) -> u64 {
-        self.clock = self.clock.saturating_add(10);
-        self.clock
-    }
-    fn debug(&mut self, _: &Object) {}
-    fn fatal(&mut self, _: u8, _: u32, _: u64) {}
-    fn region_read(&mut self, _: &RegionAccess<'_>) -> Option<u64> {
-        let v = self.next();
-        (v & 0xff != 0xee).then_some(v)
-    }
-    fn region_write(&mut self, _: &RegionAccess<'_>, _: u64) -> bool {
-        self.next() & 1 == 0
-    }
-    fn transaction(&mut self, _: &RegionAccess<'_>, _: [u8; 3], _: Option<&[u8]>, data: &mut Vec<u8>) -> bool {
-        let n = (self.next() % 64) as usize;
-        data.clear();
-        for _ in 0..n {
-            data.push(self.next() as u8);
-        }
-        n != 0
-    }
-    fn gpio(&mut self, _: &[u8], _: u32, count: u32, _: Option<u64>) -> Option<u64> {
-        let v = self.next();
-        Some(if count >= 64 { v } else { v & ((1u64 << count) - 1) })
-    }
-    fn table(&mut self, _: &[u8], _: &[u8], _: &[u8]) -> Option<Vec<u8>> {
-        None
-    }
-    fn admit_table(&mut self, _: &[u8]) -> bool {
-        self.next() & 1 == 0
-    }
-    fn lock_word(&mut self, _: u32, new: u32) -> Option<u32> {
-        Some(new)
-    }
-    fn lock_released(&mut self) {}
-}
-
-fn table(sig: &[u8; 4], aml: &[u8]) -> Vec<u8> {
-    let mut t = Vec::with_capacity(36 + aml.len());
-    t.extend_from_slice(sig);
-    t.extend_from_slice(&((36 + aml.len()) as u32).to_le_bytes());
-    t.extend_from_slice(&[2, 0]);
-    t.extend_from_slice(b"NONOS FUZZTBL1");
-    t.extend_from_slice(&[1, 0, 0, 0]);
-    t.extend_from_slice(b"FUZZ");
-    t.extend_from_slice(&[1, 0, 0, 0]);
-    t.extend_from_slice(aml);
-    let sum = t.iter().fold(0u8, |s, b| s.wrapping_add(*b));
-    t[9] = 0u8.wrapping_sub(sum);
-    t
-}
 
 fuzz_target!(|data: &[u8]| {
     let Some((&mode, rest)) = data.split_first() else {
