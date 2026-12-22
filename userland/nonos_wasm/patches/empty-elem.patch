@@ -1,0 +1,11 @@
+--- a/source/m3_env.c
++++ b/source/m3_env.c
+@@ -502,7 +502,7 @@
+                 io_module->table0 = m3_ReallocArray (IM3Function, io_module->table0, endElement, io_module->table0Size);
+                 io_module->table0Size = (u32) endElement;
+             }
+-            _throwifnull(io_module->table0);
++            if (numElements) _throwifnull(io_module->table0);
+ 
+             for (u32 e = 0; e < numElements; ++e)
+             {
