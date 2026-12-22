@@ -576,6 +576,10 @@
       "target": "emmc_volume"
     },
     {
+      "crate": "userland/rtsx_proofs",
+      "target": "rtsx_wire"
+    },
+    {
       "crate": "userland/capsule_socks5_proofs",
       "target": "socks5_request"
     },
