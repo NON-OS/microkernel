@@ -84,6 +84,9 @@ class Rustc(unittest.TestCase):
         self.assertEqual(rounds.steps(rustc, 0, 1), lines)
         self.assertEqual(one, ["type:rustc-test", "key:ret", "wait:1800", "shot:run-01"])
         self.assertFalse(any("resume" in l for l in lines))
+        # Installed software allowed at Setup, or the kernel refuses what the run builds.
+        review = lines.index("shot:review")
+        self.assertEqual(lines[review - 4:review], ["key:down", "wait:10", "key:ret", "wait:15"])
 
     def test_a_later_boot_starts_rustc_test_at_its_step(self):
         rustc = SUITES["rustc"]
