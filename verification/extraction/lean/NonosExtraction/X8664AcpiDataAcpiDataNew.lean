@@ -133,7 +133,7 @@ structure arch.x86_64.acpi.data.numa.NumaMemoryRegion where
   non_volatile : Bool
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::ioapic::IoApicInfo]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 18:0-22:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/ioapic.rs', lines 20:0-24:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.ioapic.IoApicInfo where
   id : Std.U8

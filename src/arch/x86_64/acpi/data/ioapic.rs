@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An IO-APIC the MADT names: its id, register address and first GSI.
+
 #[derive(Debug, Clone, Copy)]
 pub struct IoApicInfo {
     pub id: u8,
