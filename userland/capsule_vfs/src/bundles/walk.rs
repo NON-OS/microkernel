@@ -28,9 +28,9 @@ use nonos_toolchain_bundle::{Index, Kind};
 pub(super) fn first_at(index: &Index<'_>, key: &str) -> u32 {
     let (mut lo, mut hi) = (0u32, index.len());
     while lo < hi {
-        let mid = lo + (hi - lo) / 2;
+        let mid = lo.saturating_add(hi.saturating_sub(lo) / 2);
         match index.get(mid) {
-            Some(e) if e.path < key => lo = mid + 1,
+            Some(e) if e.path < key => lo = mid.saturating_add(1),
             Some(_) | None => hi = mid,
         }
     }
