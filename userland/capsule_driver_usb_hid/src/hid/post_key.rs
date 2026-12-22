@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A key event posted to the kernel, with the keys held kept so each is
+//! released with the code it went down with.
+
 use nonos_keymap::HeldKeys;
 use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
 

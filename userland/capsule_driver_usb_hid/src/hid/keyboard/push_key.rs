@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One key going down or up: Caps Lock toggled, the key resolved under the
+//! modifiers held, posted, and its repeat started or ended.
+
 use super::super::{key_event::KeyEvent, keymap, post_failures, post_key};
 use super::types::Keyboard;
 

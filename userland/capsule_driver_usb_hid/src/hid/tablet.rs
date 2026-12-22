@@ -14,7 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::surface::input_event_post, InputEvent, INPUT_KIND_POINTER_ABS, INPUT_KIND_WHEEL};
+//! One absolute pointer report, its position scaled onto 0 to 0x7FFF, and
+//! whether it has a position at all.
+
+use nonos_libc::{
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_POINTER_ABS, INPUT_KIND_WHEEL,
+};
 
 use super::post_failures::count_pointer;
 use super::post_mouse::publish_buttons;

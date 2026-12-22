@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The state of one keyboard interface: the keys its last report held, its
+//! modifiers and lock, and the key it repeats.
+
 /// One keyboard interface's state: the keys its last report held, its
 /// modifiers and lock, and the key it repeats. A key event is posted to the
 /// kernel input ring and not kept: nothing here outlives the key it is for.

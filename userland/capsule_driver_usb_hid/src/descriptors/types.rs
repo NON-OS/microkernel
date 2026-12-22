@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The descriptor types and HID class codes the configuration walk reads
+//! (USB 2.0, 9.6; HID 1.11, 4 and 6.2.1).
+
 pub const DT_CONFIGURATION: u8 = 0x02;
 pub const DT_INTERFACE: u8 = 0x04;
 pub const DT_ENDPOINT: u8 = 0x05;
