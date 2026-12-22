@@ -27,6 +27,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import apps  # noqa: E402
 import walk  # noqa: E402
 
 
@@ -67,6 +68,14 @@ class Setup(unittest.TestCase):
             self.assertTrue(a["name"], a)
             walk.keys(a["search"])
         self.assertEqual(len({a["name"] for a in apps}), len(apps))
+
+    def test_an_application_is_timed_from_return_to_its_held_window(self):
+        steps = apps.steps("Text Editor", "text editor")
+        self.assertEqual([s.get("key") for s in steps if "key" in s], ["meta_l", "ret", "alt+f4"])
+        self.assertEqual([s["label"] for s in steps if "label" in s], ["Text Editor start"])
+        self.assertEqual(steps[steps.index({"key": "ret"}) + 1]["label"], "Text Editor start")
+        self.assertEqual(steps[apps.OPENED]["label"], "Text Editor start")
+        self.assertEqual(apps.steps("System Monitor", "system monitor", 50000)[apps.OPENED]["still"], 50000)
 
 
 if __name__ == "__main__":

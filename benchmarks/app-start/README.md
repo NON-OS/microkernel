@@ -41,7 +41,7 @@ the timing harness are written from.
 
 `run.py` boots the image fresh for each repetition, 5 by default, and
 walks it through a steps file
-([`benchmarks/app-start/run.py:58`](run.py#L58 "one")). A step is a click, a key, typed
+([`benchmarks/app-start/run.py:59`](run.py#L59 "one")). A step is a click, a key, typed
 text or a wait, and no step is timed from boot: a wait ends at the first
 frame, read every 0.1 s, in which a pixel has a given colour or a box of
 the screen has changed from the frame before the last action and then
@@ -49,13 +49,20 @@ held for a given time, so a flicker on the way is not taken; a button
 whose place moves is found by its colour, the accent blue of the button
 GNOME offers next, and pressed at the centre of the pixels near that
 colour ([`benchmarks/app-start/screen.py:81`](screen.py#L81 "find"))
-([`benchmarks/app-start/walk.py:54`](walk.py#L54 "wait")). Each labelled wait is a
+([`benchmarks/app-start/walk.py:52`](walk.py#L52 "wait")). Each labelled wait is a
 figure, counted from the action before it; `summary.md` gives its median
 and range over the repetitions, written after each one, and a wait that
 times out stops that walk, counted, with the frame it stopped on.
 `setup.json` walks the installer through the pages a KVM walk showed on
 2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
-Password and All done, then presses Start Using and times the desktop.
+Password and All done, then presses Start Using and times the desktop to
+its first frame that holds for 5 s: the setup window closes, then GNOME
+opens its welcome tour and an Install window a few seconds later, so a
+shorter hold took a quiet moment between the two for the desktop, 0.22 s
+in one KVM run against 4.98 s in the next. Alt+F4, twice, then closes the
+tour and the Install window, each step free to find nothing there. A page
+whose Next click is lost, as one was while a page still loaded, gets its
+click once more, and that figure is labelled apart.
 A page counts only once the title in its header differs from the page
 before and the window then holds, so a frame of the transition is never
 taken for the page. A change of up to 200 pixels is no change: GTK blinks
@@ -68,8 +75,10 @@ In the same boot, each application of `apps.json`, the GNOME counterpart
 of a NONOS application, is started from the overview: Super, its name
 typed, Return, and the time from Return to the first frame of its window
 that holds for 2 s, then Alt+F4
-([`benchmarks/app-start/walk.py:118`](walk.py#L118 "app")). An application that does not start
-stops its own walk, kept with its frame, and the next one still runs.
+([`benchmarks/app-start/apps.py:26`](apps.py#L26 "steps")). An application that does not start
+stops its own walk, kept with its frame, and is closed if it opened, and
+the next one still runs. System Monitor redraws its graphs every second,
+so its window counts as holding while up to 50000 pixels change.
 
 ## Limits
 
@@ -94,7 +103,7 @@ stops its own walk, kept with its frame, and the next one still runs.
 ```sh
 python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
   benchmarks/app-start/test_walk.py benchmarks/app-start/test_caret.py benchmarks/app-start/test_setup.py \
-  benchmarks/app-start/test_run.py
+  benchmarks/app-start/test_retry.py benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5 [--apps none]

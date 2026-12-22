@@ -4,7 +4,7 @@
  {"name": "Text Editor", "search": "text editor"},
  {"name": "Calculator", "search": "calculator"},
  {"name": "Settings", "search": "settings"},
- {"name": "System Monitor", "search": "system monitor"},
+ {"name": "System Monitor", "search": "system monitor", "still": 50000},
  {"name": "Image Viewer", "search": "image viewer"},
  {"name": "Videos", "search": "videos"},
  {"name": "Web", "search": "web"}
