@@ -24,7 +24,7 @@ use super::policy::TdxRefusal as R;
 use super::revoke;
 use super::sgx_ext::sgx_extension;
 pub use super::sgx_ext::SgxTcb;
-use crate::x509::{parse, Key};
+use crate::x509::{parse, Cert, Key};
 
 /// The Intel SGX Root CA.
 pub const ROOT: &[u8] = include_bytes!("../../roots/tdx/intel-sgx-root.der");
@@ -37,6 +37,11 @@ pub struct Pck {
     pub key: [u8; 65],
     pub tcb: SgxTcb,
     pub fmspc: [u8; 6],
+}
+
+/// Whether the PCK CA and the PCK certificate both cover `now`.
+pub fn current(mid: &Cert<'_>, leaf: &Cert<'_>, now: u64) -> bool {
+    mid.valid_at(now) && leaf.valid_at(now)
 }
 
 /// The PCK in the chain `pem`, when every link verifies to the pinned root
@@ -52,8 +57,7 @@ pub fn check(pem: &[u8], crls: &[&[u8]], now: u64) -> Result<Pck, R> {
     let (root, (mid, leaf)) = parse(ROOT).zip(both).ok_or(R::PckChain)?;
     let names = |c: &[u8], n: &[u8]| c.windows(n.len()).any(|w| w == n);
     let named = INTERMEDIATES.iter().any(|n| names(mid.subject, n)) && names(leaf.subject, LEAF);
-    let current = mid.valid_at(now) && leaf.valid_at(now);
-    if !named || !current || !mid.signed_by(&root) || !leaf.signed_by(&mid) {
+    if !named || !current(&mid, &leaf, now) || !mid.signed_by(&root) || !leaf.signed_by(&mid) {
         return Err(R::PckChain);
     }
     let Key::P256(key) = leaf.key else { return Err(R::PckChain) };

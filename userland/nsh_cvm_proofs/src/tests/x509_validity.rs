@@ -18,8 +18,9 @@
 //! policy names: the SNP endorsement key, and the TDX PCK and its CA.
 
 use crate::snp_vectors::*;
-use crate::tdx_vectors::{INTEL_CRLS, TDX_NOW, V4};
+use crate::tdx_vectors::{INTEL_CRLS, TCB_CHAIN, TCB_V4, TDX_NOW, V4};
 use nsh_cvm::snp::{check, SnpRefusal};
+use nsh_cvm::tdx::tcb::signed;
 use nsh_cvm::tdx::{pck, pem, quote, sigdata, TdxRefusal};
 use nsh_cvm::x509::parse;
 
@@ -55,4 +56,25 @@ fn the_pck_chain_is_refused_outside_its_validity() {
     let before = leaf.not_before.max(mid.not_before) - 1;
     assert_eq!(pck::check(pem_bytes, &INTEL_CRLS, after).err(), Some(TdxRefusal::PckChain));
     assert_eq!(pck::check(pem_bytes, &INTEL_CRLS, before).err(), Some(TdxRefusal::PckChain));
+}
+
+#[test]
+fn a_pck_ca_outside_its_validity_fails_the_chain_though_the_leaf_is_current() {
+    let certs = pem::certificates(v4_pem()).expect("the PCK chain decodes");
+    let leaf = parse(&certs[0]).expect("leaf");
+    let (ends, starts) = (parse(MILAN_A_VCEK).expect("a"), parse(MILAN_B_VCEK).expect("b"));
+    assert!(leaf.valid_at(ends.not_after + 1) && leaf.valid_at(starts.not_before - 1));
+    assert!(pck::current(&ends, &leaf, ends.not_after));
+    assert!(!pck::current(&ends, &leaf, ends.not_after + 1));
+    assert!(!pck::current(&starts, &leaf, starts.not_before - 1));
+}
+
+#[test]
+fn the_tcb_signing_certificate_is_read_only_inside_its_validity() {
+    let certs = pem::certificates(TCB_CHAIN).expect("the TCB chain");
+    let signer = parse(&certs[0]).expect("signer");
+    let opens = |now| signed(TCB_V4, TCB_CHAIN, now, b"tcbInfo", |_| Some(())).is_some();
+    assert!(opens(TDX_NOW) && opens(signer.not_before) && opens(signer.not_after));
+    assert!(!opens(signer.not_after + 1));
+    assert!(!opens(signer.not_before - 1));
 }
