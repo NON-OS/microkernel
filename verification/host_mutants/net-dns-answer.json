@@ -1,0 +1,74 @@
+[
+ {
+  "name": "net-dns-query-read-as-answer",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "    if !header.is_response() {\n        return Err(ParseError::NotAResponse);\n    }\n",
+  "new": "",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-answer-keeps-its-own-ttl",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "                answer.ttl = answer.ttl.min(ttl);\n",
+  "new": "",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-chain-ttl-ignored",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "                ttl = ttl.min(link_ttl);\n",
+  "new": "",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-chain-followed-once",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "    for _ in 0..=MAX_CHAIN {\n",
+  "new": "    for _ in 0..=1 {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-any-class-answers",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "        if rr.class != CLASS_IN || name != *owner {\n",
+  "new": "        if name != *owner {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-any-owner-answers",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "        if rr.class != CLASS_IN || name != *owner {\n",
+  "new": "        if rr.class != CLASS_IN {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-other-type-answers",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "        if rr.rtype == qtype && (qtype == TYPE_A || qtype == TYPE_AAAA) {\n",
+  "new": "        if rr.rtype == TYPE_A || rr.rtype == TYPE_AAAA {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-last-alias-taken",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "        if rr.rtype == TYPE_CNAME && alias.is_none() && rr.rdlen > 0 {\n",
+  "new": "        if rr.rtype == TYPE_CNAME && rr.rdlen > 0 {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dns-alias-past-its-record",
+  "file": "userland/capsule_net_dns/src/dns/response/parse.rs",
+  "old": "                if end <= rr.next {\n",
+  "new": "                if true {\n",
+  "test": "dns",
+  "crate": "userland/net_proofs"
+ }
+]
