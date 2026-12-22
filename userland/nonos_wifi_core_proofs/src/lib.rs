@@ -67,6 +67,7 @@ mod regdom_tests;
 mod regdom_world_tests;
 mod roam;
 mod rsn_key_data_tests;
+mod rsn_select_protect_tests;
 mod rsn_select_tests;
 mod rsn_tests;
 mod sa_query_tests;
