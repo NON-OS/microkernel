@@ -117,7 +117,7 @@ files on a booted NONOS ([`suite/README.md`](suite/README.md)).
 
 - No row gates a booted run. Run 033 (commit `07937d836f`, image sha256 `afb6abe7c2a8748ef82e16e7c8873b45749eea4c7c499ba512195501eea1834d`, KVM with 8 CPUs and 8 GB, serial log sha256 `eb7647a4a5a9a236a9b139ce3f07b32f00f6a01a2194cfcf809c1edbbcac5fe9`)
   gives total 202, pass 177, fail 0, crash 0, timeout 0, skip 25, every case reached: the same 177 pass as on Linux, so the same 25 are skipped, each for the reason `suite/cases.txt` gives.
-  That of `op/alarm.t` no longer holds: `alarm` rings at the next C library call now, and no booted run shows it yet.
+  `alarm` rings at the next C library call now, but `op/alarm.t` stays skipped: it starts a second perl while its alarm runs; no booted run shows `alarm` yet.
   The run of 2026-12-15 is in [runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results).
 - Starting a program from Perl is not possible: there is no fork on NONOS,
   and Perl on Unix starts every program through one.

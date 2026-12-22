@@ -10,7 +10,7 @@ SKIP re/uniprops09.t: needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB prog
 SKIP re/uniprops10.t: needs lib/unicore/TestProp.pl, 12 MB, past the 16 MiB program the kernel loads
 SKIP op/fork.t: forks: NONOS has no fork
 SKIP op/exec.t: starts programs: NONOS has no fork or execve
-SKIP op/alarm.t: calls alarm: setitimer has no case in the NONOS C library
+SKIP op/alarm.t: starts programs (system, qx) while alarm runs: NONOS has no fork or execve
 SKIP op/sleep.t: measures time slept
 SKIP op/sselect.t: measures time waited in select
 SKIP op/time.t: measures time against the clock of the machine

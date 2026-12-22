@@ -193,7 +193,7 @@ run uni/variables.t
 run uni/write.t
 skip op/fork.t forks: NONOS has no fork
 skip op/exec.t starts programs: NONOS has no fork or execve
-skip op/alarm.t calls alarm: setitimer has no case in the NONOS C library
+skip op/alarm.t starts programs (system, qx) while alarm runs: NONOS has no fork or execve
 skip op/sleep.t measures time slept
 skip op/sselect.t measures time waited in select
 skip op/time.t measures time against the clock of the machine
