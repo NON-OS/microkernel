@@ -64,6 +64,8 @@ impl Peer {
         let addr = frame(IDENTITY_ADDRESS_INFORMATION, &self.identity).unwrap();
         if self.faults.keys_reversed {
             vec![addr, irk]
+        } else if self.faults.irk_twice {
+            vec![irk.clone(), irk, addr]
         } else {
             vec![irk, addr]
         }
