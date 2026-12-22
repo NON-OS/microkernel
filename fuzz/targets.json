@@ -1377,6 +1377,10 @@
       "target": "transcript"
     },
     {
+      "crate": "nonos-proof-verify",
+      "target": "format8"
+    },
+    {
       "crate": "stark-attest",
       "target": "aggregate"
     },

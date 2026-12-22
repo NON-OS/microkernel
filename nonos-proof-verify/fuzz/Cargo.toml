@@ -48,6 +48,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "format8"
+path = "fuzz_targets/format8.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "device"
 path = "fuzz_targets/device.rs"
 test = false
