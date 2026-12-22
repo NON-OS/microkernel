@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver started: the USB hosts the kernel registered looked up, retried
+//! while a host is still being spawned, then the poll loop.
+
 use nonos_libc::{mk_exit, mk_idle_ms, say_absent, EXIT_ABSENT};
 
 use super::find_within::find_within;

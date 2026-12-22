@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A bound interface set up: SET_IDLE(0) for a keyboard, a transfer ring
+//! for its interrupt IN endpoint, and the endpoint kept to be polled.
+
 use alloc::vec::Vec;
 
 use crate::descriptors::{HidBinding, HidKind};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_PROBE_CONFIG: a configuration descriptor walked and the HID bindings it
+//! holds written back.
+
 use crate::descriptors::{hid_bindings, write_binding};
 use crate::protocol::{
     Request, CONFIG_DESCRIPTOR_MAX, E_INVAL, E_NO_HID, HDR_LEN, HID_BINDING_WIRE_LEN, STATUS_LEN,

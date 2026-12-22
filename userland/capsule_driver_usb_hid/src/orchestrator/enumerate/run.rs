@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One pass of enumeration: the ports no class driver holds tried, a bounded
+//! number of times each, and the ports whose device left forgotten.
+
 use nonos_libc::mk_uptime_ms;
 
 use crate::xhci::{port_status, PortSnapshot};

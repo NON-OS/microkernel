@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What trying one port came to.
+
 use crate::descriptors::HidKind;
 use crate::hid::Device;
 use crate::orchestrator::poll::Pace;

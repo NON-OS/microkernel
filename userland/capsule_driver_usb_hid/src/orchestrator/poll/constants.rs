@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The longest report read from a boot interface and from a gamepad.
+
 pub(super) const HID_REPORT_MAX: usize = 8;
 /// A gamepad's report is its own layout, up to a full-speed packet.
 pub(super) const PAD_REPORT_MAX: usize = 64;

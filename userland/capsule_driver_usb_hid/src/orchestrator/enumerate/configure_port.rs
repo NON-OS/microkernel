@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One port: its device addressed, then its HID interfaces bound or a hub
+//! brought up, and a device this driver does not keep given back.
+
 use crate::xhci::{disable_slot, enable_slot, PortSnapshot};
 
 use super::bind::bind;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply to the caller of a request.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::{response_header, write_status, Request, HDR_LEN, STATUS_LEN};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Every bound endpoint drained once in a poll.
+
 use crate::orchestrator::enumerate::HidEndpoint;
 use crate::state::State;
 
