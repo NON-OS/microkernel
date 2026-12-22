@@ -1,0 +1,218 @@
+[
+ {
+  "name": "hda-id-skl-any-vendor",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "vendor == PCI_VENDOR_INTEL && SKL_FAMILY.contains(&device)",
+  "new": "SKL_FAMILY.contains(&device)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-skl-table-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "vendor == PCI_VENDOR_INTEL && SKL_FAMILY.contains(&device)",
+  "new": "vendor == PCI_VENDOR_INTEL",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-skl-glk-missing",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "0x5a98, 0x3198, 0x98c8,",
+  "new": "0x5a98, 0x98c8,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-skl-last-missing",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "0x5a98, 0x3198, 0x98c8,",
+  "new": "0x5a98, 0x3198,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-skl-first-missing",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "    0xa170, 0x9d70,",
+  "new": "    0x9d70,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-dsp-skl-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "skl_family(vendor, device) || (vendor",
+  "new": "false || (vendor",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-dsp-class-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "|| (vendor == PCI_VENDOR_INTEL && subclass == PCI_SUBCLASS_AUDIO)",
+  "new": "|| false",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-dsp-class-any-vendor",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "|| (vendor == PCI_VENDOR_INTEL && subclass == PCI_SUBCLASS_AUDIO)",
+  "new": "|| subclass == PCI_SUBCLASS_AUDIO",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-hda-class-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "subclass == PCI_SUBCLASS_HDA || (subclass",
+  "new": "false || (subclass",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-hda-audio-any-vendor",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "(subclass == PCI_SUBCLASS_AUDIO && vendor == PCI_VENDOR_INTEL)\n",
+  "new": "(subclass == PCI_SUBCLASS_AUDIO)\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-hda-audio-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "(subclass == PCI_SUBCLASS_AUDIO && vendor == PCI_VENDOR_INTEL)\n",
+  "new": "false\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-graphics-ati-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "    vendor == PCI_VENDOR_ATI\n",
+  "new": "    false\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-graphics-nvidia-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "        || vendor == PCI_VENDOR_NVIDIA\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-graphics-intel-any",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "|| (vendor == PCI_VENDOR_INTEL && INTEL_DISCRETE.contains(&device))",
+  "new": "|| vendor == PCI_VENDOR_INTEL",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-graphics-intel-none",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "|| (vendor == PCI_VENDOR_INTEL && INTEL_DISCRETE.contains(&device))",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-graphics-arc-missing",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "const INTEL_DISCRETE: &[u16] = &[0x490d, 0x4f90,",
+  "new": "const INTEL_DISCRETE: &[u16] = &[0x490d,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-acp-any-vendor",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "vendor == PCI_VENDOR_AMD && class == 0x04",
+  "new": "class == 0x04",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-acp-any-class",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "vendor == PCI_VENDOR_AMD && class == 0x04 && subclass",
+  "new": "vendor == PCI_VENDOR_AMD && subclass",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-acp-any-subclass",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "class == 0x04 && subclass == PCI_SUBCLASS_MULTIMEDIA_OTHER",
+  "new": "class == 0x04",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-posbuf-any-vendor",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "    vendor == PCI_VENDOR_INTEL\n}",
+  "new": "    true\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-posbuf-none",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "    vendor == PCI_VENDOR_INTEL\n}",
+  "new": "    false\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-amd-vendor-id",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "pub const PCI_VENDOR_AMD: u16 = 0x1022;",
+  "new": "pub const PCI_VENDOR_AMD: u16 = 0x1023;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-ati-vendor-id",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "pub const PCI_VENDOR_ATI: u16 = 0x1002;",
+  "new": "pub const PCI_VENDOR_ATI: u16 = 0x1003;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-id-nvidia-vendor-id",
+  "file": "userland/capsule_driver_hda/src/controller/intel/identity.rs",
+  "old": "pub const PCI_VENDOR_NVIDIA: u16 = 0x10de;",
+  "new": "pub const PCI_VENDOR_NVIDIA: u16 = 0x10df;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
