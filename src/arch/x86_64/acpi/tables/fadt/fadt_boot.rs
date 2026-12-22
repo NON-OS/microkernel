@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the FADT's IA-PC boot architecture flags say about legacy
+//! hardware: an 8042 controller, ISA devices, VGA and CMOS.
+
 use super::fadt_struct::Fadt;
 use super::flags::boot_flags;
 

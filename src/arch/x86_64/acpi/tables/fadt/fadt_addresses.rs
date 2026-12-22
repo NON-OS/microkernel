@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The FADT block addresses, each taken from its 64-bit X_ field when the
+//! table is long enough to hold it and set, else from the 32-bit field.
+
 use super::fadt_struct::Fadt;
 
 // Each X_ field is used only when the table is long enough to hold it whole

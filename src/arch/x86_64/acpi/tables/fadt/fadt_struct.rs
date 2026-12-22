@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The FADT as firmware lays it out through revision 6 (ACPI 6.5, 5.2.9):
+//! the power management blocks, the reset register and the sleep
+//! registers, 32-bit and extended.
+
 use crate::arch::x86_64::acpi::tables::sdt::{GenericAddress, SdtHeader};
 
 #[repr(C, packed)]

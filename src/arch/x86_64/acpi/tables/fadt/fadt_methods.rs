@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the FADT feature flags say: a reset register, hardware-reduced
+//! ACPI, the timer width, the C2 and C3 states and low-power S0 idle.
+
 use super::fadt_struct::Fadt;
 use super::flags::fadt_flags;
 use super::profile::PmProfile;

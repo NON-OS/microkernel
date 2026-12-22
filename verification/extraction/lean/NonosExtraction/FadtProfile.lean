@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_fadt_profile
 
 /-- [nonos_x_fadt_profile::profile::PmProfile]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 19:0-29:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 22:0-32:1
     Visibility: public -/
 @[discriminant u8]
 inductive profile.PmProfile where
@@ -30,7 +30,7 @@ inductive profile.PmProfile where
 | Tablet : profile.PmProfile
 
 /-- [nonos_x_fadt_profile::profile::{nonos_x_fadt_profile::profile::PmProfile}::from_u8]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 32:4-44:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 35:4-47:5
     Visibility: public -/
 def profile.PmProfile.from_u8 (value : Std.U8) : Result profile.PmProfile := do
   match value with
@@ -45,7 +45,7 @@ def profile.PmProfile.from_u8 (value : Std.U8) : Result profile.PmProfile := do
   | _ => ok profile.PmProfile.Unspecified
 
 /-- [nonos_x_fadt_profile::profile::{nonos_x_fadt_profile::profile::PmProfile}::is_server]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 46:4-48:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 49:4-51:5
     Visibility: public -/
 def profile.PmProfile.is_server (self : profile.PmProfile) : Result Bool := do
   match self with
@@ -60,7 +60,7 @@ def profile.PmProfile.is_server (self : profile.PmProfile) : Result Bool := do
   | profile.PmProfile.Tablet => ok false
 
 /-- [nonos_x_fadt_profile::profile::{nonos_x_fadt_profile::profile::PmProfile}::is_mobile]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 50:4-52:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 53:4-55:5
     Visibility: public -/
 def profile.PmProfile.is_mobile (self : profile.PmProfile) : Result Bool := do
   match self with

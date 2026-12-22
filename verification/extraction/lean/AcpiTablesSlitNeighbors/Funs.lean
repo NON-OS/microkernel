@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_x_acpi_tables_slit_neighbors
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::distance]:
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/numa.rs', lines 27:4-32:5
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/numa.rs', lines 30:4-35:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.slit.numa.NumaDistances.distance
   (self : arch.x86_64.acpi.tables.slit.numa.NumaDistances) (from1 : Std.Usize)
@@ -41,13 +41,13 @@ def arch.x86_64.acpi.tables.slit.numa.NumaDistances.distance
       ok (some i2)
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::table::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::table::Slit}::UNREACHABLE]
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/table.rs', lines 29:4-29:36
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/table.rs', lines 32:4-32:36
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.slit.table.Slit.UNREACHABLE : Std.U8 := 255#u8
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable::{impl core::ops::function::FnOnce<(u8,), bool> for nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable::closure}::call_once]:
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 22:36-22:62 -/
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 25:36-25:62 -/
 def
   arch.x86_64.acpi.tables.slit.neighbors.NumaDistances.is_reachable.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once
   (c :
@@ -58,7 +58,7 @@ def
   ok (tupled_args != arch.x86_64.acpi.tables.slit.table.Slit.UNREACHABLE)
 
 /-- Trait implementation: [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable::{impl core::ops::function::FnOnce<(u8,), bool> for nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable::closure}]
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 22:36-22:62 -/
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 25:36-25:62 -/
 @[reducible]
 def
   arch.x86_64.acpi.tables.slit.neighbors.NumaDistances.is_reachable.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool
@@ -70,7 +70,7 @@ def
 }
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable]:
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 21:4-23:5
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 24:4-26:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.slit.neighbors.NumaDistances.is_reachable
   (self : arch.x86_64.acpi.tables.slit.numa.NumaDistances) (from1 : Std.Usize)
