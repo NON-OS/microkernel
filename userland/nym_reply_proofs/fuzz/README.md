@@ -2,7 +2,7 @@
 
 cargo-fuzz targets for what net.nym reads from the gateway before any key opens it, compiled from
 capsule_net_nym by [nym_reply_proofs](../README.md) ([`Cargo.toml:17`](Cargo.toml#L17 "net.nym"),
-[`lib.rs:43`](../src/lib.rs#L43 "capsule_net_nym")).
+[`lib.rs:44`](../src/lib.rs#L44 "capsule_net_nym/src/ack/ledger")).
 
 ## Targets
 

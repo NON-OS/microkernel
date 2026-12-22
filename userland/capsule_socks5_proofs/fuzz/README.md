@@ -9,7 +9,7 @@ compiled from the capsule by [capsule_socks5_proofs](../README.md)
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`socks5_request`](fuzz_targets/socks5_request.rs#L48 "assert") | Neither reader panics. The request decode `ask` names exactly the bytes it was given; the handshake machine, fed any bytes in any pieces, sends replies that fit their buffer, relays after an open and parses nothing more, stays closed once closed, and holds no more than one request. | nightly ([list](../../../fuzz/targets.json)) |
+| [`socks5_request`](fuzz_targets/socks5_request.rs#L92 "fuzz_target!(") | Neither reader panics. The request decode `ask` names exactly the bytes it was given; the handshake machine, fed any bytes in any pieces, sends replies that fit their buffer, relays after an open and parses nothing more, stays closed once closed, and holds no more than one request. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

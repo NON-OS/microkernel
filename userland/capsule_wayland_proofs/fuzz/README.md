@@ -11,7 +11,7 @@ proof crate with its libc and app skeleton shims
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`wayland_session`](fuzz_targets/wayland_session.rs#L142 "assert") | One client session: every global bound, then requests to objects held or never made, raw wire bytes, shm descriptors and desktop input. The server never panics, answers with whole events, and keeps surfaces, buffers and pools at most 4096 and restacks at most 256. | nightly ([list](../../../fuzz/targets.json)) |
+| [`wayland_session`](fuzz_targets/wayland_session.rs#L101 "fuzz_target!(") | One client session: every global bound, then requests to objects held or never made, raw wire bytes, shm descriptors and desktop input. The server never panics, answers with whole events, and keeps surfaces, buffers and pools at most 4096 and restacks at most 256. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
