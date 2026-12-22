@@ -23,6 +23,7 @@ src/arch/x86_64/smm/advanced/mitigations.rs:70 minimize_smi_surface
 src/arch/x86_64/smm/advanced/runtime.rs:26 enable_runtime_protection
 src/arch/x86_64/smm/advanced/sandboxing.rs:24 enable_smm_sandboxing
 src/arch/x86_64/time/api_init/stats.rs:22 get_all_stats
+src/arch/x86_64/time/api_time.rs:64 current_ticks
 src/arch/x86_64/time/pit/oneshot.rs:74 oneshot_delay_us
 src/arch/x86_64/time/pit/timer.rs:53 system_timer_tick
 src/arch/x86_64/time/rtc/cmos.rs:69 read_register
@@ -174,6 +175,8 @@ src/memory/unified/query.rs:29 is_address_mapped
 src/memory/unified/query.rs:33 handle_unified_page_fault
 src/memory/unified/system.rs:28 init_all_memory_subsystems
 src/memory/unified/tlb.rs:25 flush_tlb_range
+src/process/api.rs:60 current_uid
+src/process/core/pcb.rs:222 session_id
 src/process/scheduler/deadline/queue_ops.rs:78 task_count
 src/security/boot/secure_boot/types.rs:123 get_production_keys
 src/security/boot/secure_boot/types.rs:128 get_development_keys

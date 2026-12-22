@@ -33,12 +33,6 @@ pub fn timestamp_secs() -> u64 {
     now_ns() / 1_000_000_000
 }
 
-/// Milliseconds, under the name the scheduler uses for them.
-#[inline]
-pub fn current_ticks() -> u64 {
-    timestamp_millis()
-}
-
 /// Nanoseconds, named for the property callers rely on: it never goes
 /// backwards, which is what makes a difference between two readings a
 /// duration rather than a guess.

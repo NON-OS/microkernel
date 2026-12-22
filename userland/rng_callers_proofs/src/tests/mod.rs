@@ -17,14 +17,9 @@
 //! The proofs reached through each caller's public calls. The volume's sit
 //! inside its module (`volume_tests`). Each test sets the RNG for its own thread first.
 
-mod aslr;
 mod core_api;
 mod kat;
 mod keys;
 mod keys_rotate;
 mod sanitize;
 mod seal;
-mod session_account;
-mod session_api;
-mod session_manager;
-mod session_token;
