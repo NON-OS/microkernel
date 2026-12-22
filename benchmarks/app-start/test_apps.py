@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The application walks one after another, against a fake guest on a
 virtual clock whose screen never changes: every walk stops, each after
-Alt+F4 twice closed what was open before it, and each stop keeps its
+Escape and Alt+F4 twice cleared what was open before it, and each stop keeps its
 frame and leaves the overview.
 
     python3 -m unittest benchmarks/app-start/test_apps.py"""
@@ -38,8 +38,8 @@ class Apps(unittest.TestCase):
             figures, stops = apps.run_all(g, [("Console", "console", 200), ("Web", "web", 200)], d)
             self.assertEqual(sorted(os.listdir(d)), ["stopped-console-1.png", "stopped-web-1.png"])
         self.assertEqual((figures, stops), ([], ["Console stopped at step 1", "Web stopped at step 1"]))
-        close = [["alt", "f4"], ["alt", "f4"]]
-        # Before each walk two closes, then Super, then Escape twice to leave the overview.
+        close = [["esc"], ["alt", "f4"], ["alt", "f4"]]
+        # Before each walk Escape and two closes, then Super, then Escape twice to leave the overview.
         self.assertEqual(g.sent, (close + [["meta_l"], ["esc"], ["esc"]]) * 2)
 
 

@@ -98,9 +98,13 @@ def main(argv=None):
     head = (f"- commit: {subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()}\n"
             f"- date: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n- image: {guest.ISO}\n"
             f"- walk: {os.path.basename(a.walk)}, then {len(apps)} applications\n- accelerator: {' '.join(guest.machine.accel())}\n")
+    head += f"- load at start: {' '.join(f'{x:.1f}' for x in os.getloadavg())}\n"
     runs = []
     for i in range(a.reps):
         runs.append(one(a, steps, apps, os.path.join(out, f"run-{i}")))
+        # Other work on the host stalls the guest and its screen, so the load
+        # of each repetition goes beside its figures.
+        head += f"- load after repetition {i + 1}: {' '.join(f'{x:.1f}' for x in os.getloadavg())}\n"
         print(f"app-start: repetition {i + 1}: {runs[-1]}", flush=True)
         # Written after each repetition, so a stopped run keeps its table.
         with open(os.path.join(out, "summary.md"), "w") as f:

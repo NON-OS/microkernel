@@ -56,7 +56,7 @@ times out stops that walk, counted, with the frame it stopped on.
 `setup.json` walks the installer through the pages a KVM walk showed on
 2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
 Password and All done, then presses Start Using and times the desktop to
-its first frame that holds for 5 s: the setup window closes, then GNOME
+its first frame that holds for 5 s, once the setup title is gone: the setup window closes, then GNOME
 opens its welcome tour and an Install window a few seconds later, so a
 shorter hold took a quiet moment between the two for the desktop, 0.22 s
 in one KVM run against 4.98 s in the next. Alt+F4, twice, then closes the
@@ -77,8 +77,14 @@ typed, Return, and the time from Return to the first frame of its window
 that holds for 2 s, then Alt+F4
 ([`benchmarks/app-start/apps.py:31`](apps.py#L31 "steps")). An application that does not start
 stops its own walk, kept with its frame, and is closed if it opened, and
-the next one still runs. Before each application, Alt+F4 twice closes any
-window still open, since the welcome tour can come up after setup. System Monitor redraws its graphs every second,
+the next one still runs. Before each application, Escape leaves the
+overview the session starts in, where Alt+F4 closes nothing, and Alt+F4
+twice closes any window still open, since the welcome tour comes up
+after setup. The summary gives the host load average at the start and
+after each repetition: other work on the host stalls the guest, and in
+one run under a load of 52 on 24 threads the Welcome page took twice as
+long and a stalled screen passed for the desktop, so such a run is not
+kept. System Monitor redraws its graphs every second,
 so its window counts as holding while up to 50000 pixels change.
 
 The figures, with the machine, commit, command and date of each run, are

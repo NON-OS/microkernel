@@ -42,14 +42,16 @@ OPENED = 5
 def run_all(g, apps, out):
     """Each of `apps`, (name, search, still), walked in turn on guest `g`:
     (figures, why each that stopped stopped). GNOME's welcome tour and its
-    Install window come up at their own time after setup, so Alt+F4 twice
-    closes whatever window is open before each one. One that stops keeps
+    Install window come up at their own time after setup, and a session
+    starts in the overview, where Alt+F4 closes nothing; so before each one
+    Escape leaves the overview, or answers the tour, and Alt+F4 twice
+    closes whatever window is still open. One that stops keeps
     its frame in OUT and is left: the overview closed, and the application
     too if it opened."""
     figures, stops = [], []
     for name, search, still in apps:
-        for _ in range(2):
-            g.send(["alt", "f4"], (1280, 800))
+        for k in (["esc"], ["alt", "f4"], ["alt", "f4"]):
+            g.send(k, (1280, 800))
             g.sleep(1.5)
         got, at = walk.run(g, steps(name, search, still))
         figures += got
