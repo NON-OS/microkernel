@@ -89,6 +89,10 @@
       "target": "bundle"
     },
     {
+      "crate": "userland/nonos_toolchain_bundle",
+      "target": "region_list"
+    },
+    {
       "crate": "userland/madt_proofs",
       "target": "madt"
     },

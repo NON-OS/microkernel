@@ -27,4 +27,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "region_list"
+path = "fuzz_targets/region_list.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
