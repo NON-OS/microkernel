@@ -38,7 +38,7 @@
 #include "start.h"
 
 /* A batch stops at a case boundary once it has run this long. */
-#define BATCH_SECONDS 240
+#define BATCH_SECONDS 1080
 
 extern const unsigned char php_test_pack[], php_test_pack_end[];
 
