@@ -13,6 +13,7 @@ registered in `fuzz/targets.json` under `ci`.
 | `http_response` | A server bytes through the response parser, the framing checks and the chunked decoder |
 | `media_query` | A media query list from an attribute or an @media prelude at any viewport; min- and max- bounds on width and height only turn on, or off, as the viewport grows |
 | `page_image` | An image a page serves through the decode path of the browser: SVG, ICO, JPEG, WebP, PNG, GIF and BMP |
+| `json` | Any bytes through the JSON reader under `JSON.parse`; whatever it reads, written out and read again, is the same tree |
 | `regex` | Any pattern and flags against any text through the RegExp engine; every match lies inside the text |
 | `url` | Any text as an address: refused, or a URL that writes back as itself, and joins that never panic |
 | `webfont` | WOFF2 and WOFF unwrapping, the face parse, and text measured and drawn in an installed face |

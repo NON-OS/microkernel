@@ -658,6 +658,10 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
+      "target": "json"
+    },
+    {
+      "crate": "userland/capsule_browser_proofs",
       "target": "page_image"
     },
     {
