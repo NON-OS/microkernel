@@ -319,6 +319,7 @@ let
       # on any tools/ test file no lane here or in run-static-checks.sh runs.
       "-m unittest discover -s tools/nonos_city_gate -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_make_help -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_menu -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_doctor -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_data_plan -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_linux_pack -t tools -p 'test_*.py'"

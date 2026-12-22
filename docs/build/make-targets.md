@@ -53,6 +53,7 @@ make -n build
 | target | what it does |
 |---|---|
 | `make profiles` | what each profile is for, and its privacy posture |
+| `make menu` | choose capsules, drivers and attestation on one full screen (PLAIN=1 for prompts); writes .nonos-config |
 
 **Tools**
 
