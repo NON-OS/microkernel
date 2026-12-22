@@ -18,6 +18,7 @@
 //! the register window, a part that finishes its resets, and the rings in
 //! host memory the rest are run against.
 
+use crate::memory;
 use crate::net_reader;
 
 mod bring_up_tests;
@@ -27,7 +28,6 @@ mod finish_tests;
 mod id_tests;
 mod link_tests;
 mod log_tests;
-mod memory;
 mod model;
 mod part_model;
 mod part_tests;

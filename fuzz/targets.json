@@ -861,6 +861,10 @@
       "target": "igb_rx_reply"
     },
     {
+      "crate": "userland/ixgbe_proofs",
+      "target": "ixgbe_rx"
+    },
+    {
       "crate": "userland/igc_proofs",
       "target": "igc_rx"
     },
