@@ -243,8 +243,6 @@ src/security/monitoring/audit.rs:85 clear_audit_log
 src/security/monitoring/audit.rs:95 audit_event
 src/security/monitoring/monitor.rs:116 get_recent_events
 src/security/monitoring/rootkit.rs:90 get_last_scan
-src/security/nonos_id_cert/derive.rs:30 derive_nonos_id
-src/security/nonos_id_cert/derive.rs:45 derive_publisher_key_id
 src/security/observability/redact.rs:26 redact_pointer
 src/security/observability/serial.rs:29 serial_log
 src/security/observability/serial.rs:36 serial_log_redacted
