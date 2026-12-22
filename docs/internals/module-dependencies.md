@@ -85,7 +85,7 @@ The timer reaches the scheduler through the `sched` shim, `interrupts` to `sched
 | elf to memory | 20 | [`src/elf/loader/core/map_image.rs:25`](../../src/elf/loader/core/map_image.rs#L25 "VirtAddr") |
 | userspace to elf | 4 | [`src/userspace/capsule_attack/reloc.rs:28`](../../src/userspace/capsule_attack/reloc.rs#L28 "load_elf_entry_into") |
 | process to smp | 67 | [`src/process/scheduler/dispatch/run_queue.rs:26`](../../src/process/scheduler/dispatch/run_queue.rs#L26 "lock_responsive") |
-| smp to interrupts | 3 | [`src/smp/ipi/operations/call.rs:25`](../../src/smp/ipi/operations/call.rs#L25 "disable_interrupts_guard") |
+| smp to interrupts | 1 | [`src/smp/ap/bring_up_late.rs:41`](../../src/smp/ap/bring_up_late.rs#L41 "load_idt") |
 | bus to drivers | 7 | [`src/bus/pci/config.rs:24`](../../src/bus/pci/config.rs#L24 "read32_unchecked") |
 | drivers to memory | 21 | [`src/drivers/pci/types/bar.rs:17`](../../src/drivers/pci/types/bar.rs#L17 "PhysAddr") |
 | log to sys | 4 | [`src/log/backend/serial.rs:33`](../../src/log/backend/serial.rs#L33 "Line") |

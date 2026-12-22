@@ -260,8 +260,6 @@ src/security/quantum/pqc/engine.rs:62 encapsulate
 src/security/quantum/pqc/engine.rs:70 decapsulate
 src/services/caps/check.rs:25 check_service_cap
 src/services/caps/check.rs:40 verify_caller_cap
-src/smp/ipi/operations/call.rs:57 call_on_all
-src/smp/ipi/operations/call.rs:70 call_on_others
 src/sys/apic/api.rs:37 setup_keyboard_irq
 src/sys/apic/api.rs:49 setup_mouse_irq
 src/sys/apic/vectors.rs:22 irq_to_vector
