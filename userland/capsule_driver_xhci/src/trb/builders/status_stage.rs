@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Status Stage TRB for an OUT status.
+
 use crate::constants::TRB_TYPE_STATUS_STAGE;
 use crate::trb::Trb;
 pub fn status_stage_out(cycle: bool) -> Trb {

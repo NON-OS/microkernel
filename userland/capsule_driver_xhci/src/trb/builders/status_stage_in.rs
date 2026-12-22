@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Status Stage TRB for an IN status.
+
 use crate::constants::{TRB_DIR_IN, TRB_TYPE_STATUS_STAGE};
 use crate::trb::Trb;
 pub fn status_stage_in(cycle: bool) -> Trb {

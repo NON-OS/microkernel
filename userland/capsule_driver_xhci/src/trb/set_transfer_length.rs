@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The transfer length of a TRB set.
+
 use super::base::Trb;
 impl Trb {
     pub fn set_transfer_length(&mut self, len: u32) {

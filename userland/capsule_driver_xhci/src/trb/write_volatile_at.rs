@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A TRB written to a ring for the controller to read.
+
 use super::base::Trb;
 /// Write `trb` to the slot at `slot_va`, for the controller to read.
 ///

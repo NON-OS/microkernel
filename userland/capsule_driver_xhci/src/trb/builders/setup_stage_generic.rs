@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Setup Stage TRB for any request, and the direction of its data stage.
+
 use crate::constants::{TRB_IDT, TRB_TYPE_SETUP_STAGE, TRT_IN_DATA, TRT_NO_DATA, TRT_OUT_DATA};
 use crate::trb::Trb;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

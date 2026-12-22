@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A No Op command TRB.
+
 use crate::constants::TRB_TYPE_NOOP_CMD;
 use crate::trb::base::Trb;
 pub fn noop_command(cycle: bool) -> Trb {

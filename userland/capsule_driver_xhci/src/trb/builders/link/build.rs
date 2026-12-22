@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A Link TRB built back to the start of a ring.
+
 use super::state::LinkTrbBuilderState;
 use crate::trb::base::Trb;
 pub struct LinkTrbBuilder {

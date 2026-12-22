@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The completion code an event TRB carries.
+
 use super::base::Trb;
 impl Trb {
     pub fn completion_code(&self) -> u8 {

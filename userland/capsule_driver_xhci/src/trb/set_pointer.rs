@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The pointer a TRB carries set.
+
 use super::base::Trb;
 impl Trb {
     pub fn set_pointer(&mut self, ptr: u64) {

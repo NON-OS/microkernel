@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The slot an event TRB names.
+
 use super::base::Trb;
 impl Trb {
     pub fn slot_id(&self) -> u8 {
