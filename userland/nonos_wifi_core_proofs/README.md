@@ -7,7 +7,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 
 ## What is tested
 
-437 tests, among them:
+440 tests, among them:
 
 | File | Tests | What it checks |
 |---|---|---|
