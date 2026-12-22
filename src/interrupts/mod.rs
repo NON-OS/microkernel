@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod allocation;
+//! Interrupts: the x86_64 IDT, ISR trampolines, exception handlers, PIC and
+//! APIC, the interrupt guards and stats on every arch, and the timer tick.
+
 #[cfg(target_arch = "x86_64")]
 pub mod apic;
 #[cfg(target_arch = "x86_64")]
@@ -31,11 +33,6 @@ pub mod stats;
 // counting it and noticing when it stops are the same job everywhere, and this
 // module contains no instruction of its own.
 pub mod timer;
-
-pub use allocation::{
-    free_vector, init as init_interrupt_allocation, ErrorCodeHandler, NoErrorHandler,
-    KEYBOARD_VECTOR, REGISTRY, RESERVED_VECTORS_END, SYSCALL_VECTOR, TIMER_VECTOR, VECTOR_COUNT,
-};
 
 #[cfg(target_arch = "x86_64")]
 pub use apic::{init as init_apic, is_enabled as apic_is_enabled, send_eoi as apic_eoi};
