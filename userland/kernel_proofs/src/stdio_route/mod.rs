@@ -23,4 +23,6 @@
 pub mod route;
 
 #[cfg(test)]
+mod serial_tests;
+#[cfg(test)]
 mod tests;
