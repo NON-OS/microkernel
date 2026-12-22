@@ -82,4 +82,6 @@ class Server:
         return None
 
     def close(self):
+        """Stops serving and frees the port."""
         self.httpd.shutdown()
+        self.httpd.server_close()
