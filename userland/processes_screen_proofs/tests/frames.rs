@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process manager and the kernel process table agree on every frame:
-//! a process that ends is gone from the next frame drawn, with no tick of
-//! the window between them.
+//! a process that ends is gone from the next frame drawn, one that starts
+//! is in it, one that ends as another starts is swapped for it, and a table
+//! the kernel will not give empties the rows, with no tick of the window
+//! between them.
 
 use nonos_app_skeleton::runner::chrome::learn_display;
 use nonos_app_skeleton::{App, PaintBuffer};
@@ -45,4 +47,38 @@ fn a_process_that_ends_is_gone_from_the_next_frame() {
     nonos_libc::gone::end(SETTINGS);
     let after = frame(&mut pm);
     assert!(before != after, "the frame after pid {SETTINGS} ended still draws it");
+}
+
+/// A pid the demo machine does not list.
+const NEW: u32 = 4242;
+
+/// The window's frame, ticked once, then `change` made to the machine:
+/// whether the next frame drawn differs.
+fn redrawn_after(change: impl FnOnce()) -> bool {
+    learn_display(1920, 1080);
+    let mut pm = ProcessManager::new();
+    pm.on_tick();
+    let before = frame(&mut pm);
+    assert!(before == frame(&mut pm), "two frames of one table differ");
+    change();
+    before != frame(&mut pm)
+}
+
+#[test]
+fn a_process_that_starts_is_in_the_next_frame() {
+    assert!(redrawn_after(|| nonos_libc::gone::start(NEW)), "one more row, every old one listed");
+}
+
+#[test]
+fn a_process_that_ends_as_another_starts_is_swapped_in_the_next_frame() {
+    let swap = || {
+        nonos_libc::gone::end(SETTINGS);
+        nonos_libc::gone::start(NEW);
+    };
+    assert!(redrawn_after(swap), "as many rows, one pid not listed");
+}
+
+#[test]
+fn a_table_the_kernel_will_not_give_empties_the_rows() {
+    assert!(redrawn_after(nonos_libc::gone::refuse));
 }
