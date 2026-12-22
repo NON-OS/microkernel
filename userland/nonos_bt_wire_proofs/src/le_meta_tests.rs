@@ -34,6 +34,11 @@ fn le_connection_complete() {
     assert_eq!((c.peer_type, c.peer), (AddrType::Random, BdAddr(PEER)));
     assert_eq!((c.interval, c.latency, c.timeout), (0x18, 0, 200));
     assert!(LeConnectionComplete::parse(&sub[..17]).is_err());
+    let mut flagged = sub.to_vec();
+    flagged[2] |= 0xf0;
+    let c = LeConnectionComplete::parse(&flagged).ok().unwrap();
+    assert_eq!(c.handle, 0x40, "the handle is the low twelve bits");
+    assert_eq!(split(&[]).err(), Some(WireError::Short), "an LE Meta event with no subevent");
 }
 
 #[test]
@@ -41,6 +46,9 @@ fn le_ltk_request() {
     let sub = [0x40, 0x00, 1, 2, 3, 4, 5, 6, 7, 8, 0x34, 0x12];
     let r = LeLtkRequest::parse(&sub).ok().unwrap();
     assert_eq!((r.handle, r.rand, r.ediv), (0x40, [1, 2, 3, 4, 5, 6, 7, 8], 0x1234));
+    let mut flagged = sub;
+    flagged[1] |= 0xf0;
+    assert_eq!(LeLtkRequest::parse(&flagged).ok().unwrap().handle, 0x40, "the low twelve bits");
 }
 
 #[test]
