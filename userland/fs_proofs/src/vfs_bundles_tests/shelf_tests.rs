@@ -104,7 +104,7 @@ fn one_process_holds_at_most_64_handles_and_its_end_closes_them() {
     let mut s = store_over(vec![go_bundle(&bytes(10))]);
     let fds: Vec<u32> =
         (0..64).map(|_| open_read(&mut s, "/toolchains/go/bin/go").unwrap()).collect();
-    assert_eq!(open_read(&mut s, "/toolchains/go/bin/go").err(), Some(StoreError::Full));
+    assert_eq!(open_read(&mut s, "/toolchains/go/bin/go").err(), Some(StoreError::OwnerHandles));
     assert!(s.open("/toolchains/go/bin/go", OWNER + 1, OpenMode::READ).is_ok(), "another one");
     assert_eq!(s.close_ended(|pid| pid != OWNER), 64);
     assert_eq!(s.read(fds[0], OWNER, 1).err(), Some(StoreError::BadFd));
