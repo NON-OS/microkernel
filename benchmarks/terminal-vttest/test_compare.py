@@ -21,6 +21,7 @@ the comparison counts equal screens and those only one terminal reached.
     python3 -m unittest benchmarks/terminal-vttest/test_compare.py"""
 
 import os
+import random
 import sys
 import unittest
 
@@ -51,6 +52,32 @@ class Compare(unittest.TestCase):
         self.assertIn("| 1 | 2 | 1 | 0 | 0 |", table)
         self.assertIn("| 7 | 0 | 0 | 1 | 1 |", table)
         self.assertEqual(differ, ["t01-002"])
+
+    def test_random_screens_compare_by_their_cells(self):
+        rng = random.Random(0)
+        chars = "ab \u00a0\n\x1b|\u2500\ufffd"
+        for _ in range(500):
+            a = {(rng.randrange(1, 4), n): "".join(rng.choice(chars) for _ in range(rng.randrange(30)))
+                 for n in range(rng.randrange(6))}
+            padded = {k: v.replace("\n", "  \n").replace(" ", "\u00a0") + "\n\n" for k, v in a.items()}
+            table, differ = compare.compare(a, padded)
+            self.assertEqual(differ, [])
+            b = {k: v for k, v in a.items() if rng.random() < 0.5}
+            for row in compare.compare(a, b)[0].splitlines()[2:]:
+                _, _, both, equal, _, second, _ = [c.strip() for c in row.split("|")]
+                self.assertEqual((equal, second), (both, "0"))
+            for k in a:
+                once = compare.norm(a[k])
+                self.assertEqual(compare.norm("\n".join(once)), once)
+
+    def test_prints_never_outnumber_what_was_printed(self):
+        rng = random.Random(1)
+        for _ in range(500):
+            order = [[1, n, rng.random() < 0.7] for n in range(rng.randrange(8))]
+            text = "\f".join("p%d" % i for i in range(rng.randrange(8)))
+            got = xterm_ref.split_prints(text, order)
+            self.assertLessEqual(len(got), min(sum(p for *_, p in order), text.count("\f")))
+            self.assertTrue(all(p for t, n, p in order if (t, n) in got))
 
 
 if __name__ == "__main__":
