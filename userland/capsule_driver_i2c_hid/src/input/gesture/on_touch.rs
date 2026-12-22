@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One decoded touch frame in, the pointer actions it amounts to out, in the
+//! order the gesture rules apply.
+
 use super::types::{TouchActions, TouchGesture};
 use crate::hid::TouchSample;
 

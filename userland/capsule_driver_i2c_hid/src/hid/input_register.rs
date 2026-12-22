@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! wInputRegister from the HID descriptor: where input reports are read.
+
 pub fn input_register(desc: &[u8; 30]) -> u16 {
     u16::from_le_bytes([desc[8], desc[9]])
 }

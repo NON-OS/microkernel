@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One frame read from the input register, no longer than the device
+//! declares, by a bare read first and a register-addressed one after.
+
 use crate::i2c_client::write_read;
 use crate::state::{LastRead, State};
 

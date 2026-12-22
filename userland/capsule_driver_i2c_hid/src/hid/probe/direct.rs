@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The HID descriptor looked for at the address firmware declared, at its
+//! declared register first and then at the registers devices are known to use.
+
 use super::read_at::read_descriptor_at;
 use crate::hid::HID_DESC_LEN;
 

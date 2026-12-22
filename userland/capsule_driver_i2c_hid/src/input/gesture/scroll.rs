@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Two-finger scroll, following one finger by its contact identifier.
+
 use super::tuning::{NATURAL_SCROLL, SCROLL_JUMP_DIV, SCROLL_NOTCHES_PER_PAD};
 use super::types::TouchGesture;
 

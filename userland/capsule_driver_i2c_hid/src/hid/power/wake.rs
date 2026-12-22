@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The power-up sequence of a device: SET_POWER(ON), retried while it NACKs,
+//! then RESET and the wait for it to finish.
+
 use super::await_reset::await_reset;
 use super::command_register::command_register;
 use super::set_power::{set_power, POWER_ON};

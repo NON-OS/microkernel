@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Setup: the controller asked which device it bound, and that one bound,
+//! retried within the window a pad has to come up.
+
 use nonos_libc::Deadline;
 
 use super::bind::bind;

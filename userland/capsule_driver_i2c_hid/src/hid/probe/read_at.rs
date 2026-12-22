@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One read of the HID descriptor at an address and register, kept only when
+//! it is a valid descriptor.
+
 use crate::hid::{valid_descriptor, HID_DESC_LEN};
 use crate::i2c_client::write_read;
 

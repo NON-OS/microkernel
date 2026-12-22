@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Console lines about the pad, the line setup is retrying given only once.
+
 use crate::state::State;
 
 /// A plain-language console line about the pad.

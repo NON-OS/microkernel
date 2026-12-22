@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the driver holds of one device: the bus, address and registers, its
+//! layouts, the repeat and gesture state, and its counts.
+
 use alloc::vec::Vec;
 
 use nonos_libc::Deadline;

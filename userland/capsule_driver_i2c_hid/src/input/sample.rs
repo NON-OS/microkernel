@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The buttons, motion and wheel of one relative mouse report.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct MouseSample {
     pub buttons: u8,

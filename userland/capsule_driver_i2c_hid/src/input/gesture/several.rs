@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Two fingers or more: they scroll and never move the cursor, and nothing
+//! moves it after them until every finger has lifted.
+
 use super::types::{TouchActions, TouchGesture};
 use crate::hid::TouchSample;
 

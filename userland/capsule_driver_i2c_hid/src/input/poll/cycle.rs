@@ -13,6 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One poll of the pad: a frame read, a verbatim repeat skipped, then the
+//! report decoded as touch, as the mouse the descriptor names, or as a boot
+//! mouse, and posted.
+
 use super::multitouch::multitouch;
 use super::pointer::{act, note, pointer};
 use super::read_frame::read_frame;

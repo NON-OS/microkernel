@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! wCommandRegister from the HID descriptor: where power and reset commands
+//! are written.
+
 /// wCommandRegister from the 30-byte HID descriptor.
 pub fn command_register(desc: &[u8; 30]) -> u16 {
     u16::from_le_bytes([desc[16], desc[17]])
