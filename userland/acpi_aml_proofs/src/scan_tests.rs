@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Proofs for the AML device scan: an I2C controller is found by its own
 //! `_HID` with its MMIO and interrupt, a touchpad `_HID` is never mistaken for
-//! a controller, and the scan is panic-free on arbitrary bytes.
+//! a controller, the scan is panic-free on arbitrary bytes, and a NameString
+//! or PkgLength ends exactly where its bytes do.
 
 use crate::arch::x86_64::acpi::aml::controller::{
     find_i2c_controller_devices, parse_controller_crs,
@@ -54,4 +55,28 @@ fn scanning_never_panics_on_hostile_bytes() {
         let raw: Vec<u8> = (0..len).map(|_| (xs(&mut s) & 0xff) as u8).collect();
         let _ = find_i2c_controller_devices(&raw);
     }
+}
+
+#[test]
+fn a_name_string_ends_exactly_where_its_segments_do() {
+    use crate::arch::x86_64::acpi::aml::scan::skip_name_string;
+    assert_eq!(skip_name_string(b"_SB_", 0), Some(4));
+    assert_eq!(skip_name_string(b"_SB", 0), None, "a NameSeg one byte short");
+    assert_eq!(
+        skip_name_string(b"\x2E_SB_PCI0", 0),
+        Some(9),
+        "a DualNamePrefix holds two segments"
+    );
+    assert_eq!(skip_name_string(b"\x2E_SB_PCI", 0), None, "a second segment cut short");
+    assert_eq!(skip_name_string(b"\\\0", 0), Some(2), "a root prefix then a NullName");
+    assert_eq!(skip_name_string(b"^^_SB_", 0), Some(6), "parent prefixes then one segment");
+}
+
+#[test]
+fn a_pkg_length_reads_each_following_byte_above_the_lead_nibble() {
+    use crate::arch::x86_64::acpi::aml::scan::read_pkg_length;
+    assert_eq!(read_pkg_length(&[0x3F], 0), Some((0x3F, 1)));
+    assert_eq!(read_pkg_length(&[0x45, 0x12], 0), Some((0x125, 2)));
+    assert_eq!(read_pkg_length(&[0x85, 0x12, 0x34], 0), Some((0x34125, 3)));
+    assert_eq!(read_pkg_length(&[0x85, 0x12], 0), None, "a following byte missing");
 }

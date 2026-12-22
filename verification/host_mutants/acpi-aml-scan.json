@@ -1,0 +1,56 @@
+[
+  {
+    "name": "aml-pkg-length-one-byte-mask",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "return Some(((lead & 0x3F) as usize, 1));",
+    "new": "return Some(((lead & 0x0F) as usize, 1));",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-pkg-length-shift",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "len |= byte << (4 + 8 * k);",
+    "new": "len |= byte << (8 * k);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-pkg-length-past-end",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "if at + follow >= data.len() {",
+    "new": "if at + follow > data.len() {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-name-dual-short",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "let end = i + 1 + 8;",
+    "new": "let end = i + 1 + 4;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-name-multi-count",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "let end = i + 2 + count.checked_mul(4)?;",
+    "new": "let end = i + 2 + count;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-name-single-past-end",
+    "file": "src/arch/x86_64/acpi/aml/scan.rs",
+    "old": "let end = i + 4;\n            if end <= data.len() {",
+    "new": "let end = i + 4;\n            if end <= data.len() + 1 {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
