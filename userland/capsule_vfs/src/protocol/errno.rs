@@ -26,6 +26,10 @@ pub const ENODEV: i32 = -19;
 pub const ENOTDIR: i32 = -20;
 pub const EISDIR: i32 = -21;
 pub const EINVAL: i32 = -22;
+/// Every handle of `/toolchains` open, across all processes.
+pub const ENFILE: i32 = -23;
+/// A process holding all the handles of `/toolchains` it may.
+pub const EMFILE: i32 = -24;
 pub const ENOSPC: i32 = -28;
 /// A write under a tree served read only, `/toolchains`.
 pub const EROFS: i32 = -30;

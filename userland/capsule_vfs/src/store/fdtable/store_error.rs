@@ -36,4 +36,8 @@ pub enum StoreError {
     NameTooLong,
     /// A write asked of a tree served read only.
     ReadOnly,
+    /// The process holds every handle of a read-only tree it may.
+    OwnerHandles,
+    /// Every handle of a read-only tree is open.
+    AllHandles,
 }

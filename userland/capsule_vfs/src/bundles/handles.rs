@@ -24,9 +24,9 @@ use super::tree::Node;
 use crate::store::StoreError;
 
 const FD_BASE: u32 = 0x2000_0000;
-/// Handles open at once, and the most one process holds, so two clients
-/// never take them all.
-pub(super) const HANDLES: usize = 256;
+/// Handles open at once, and the most one process holds, so it takes
+/// sixteen processes to hold them all, as many as the store fd table.
+pub(super) const HANDLES: usize = 1024;
 const PER_OWNER: usize = 64;
 
 /// Whether `fd` names a handle of the bundles.
@@ -48,15 +48,15 @@ impl Shelf {
         let Spot::In(name, inside) = spot(path)? else { return Err(StoreError::IsDir) };
         let mut st = self.state.borrow_mut();
         if st.open.iter().flatten().filter(|o| o.owner == owner).count() >= PER_OWNER {
-            return Err(StoreError::Full);
+            return Err(StoreError::OwnerHandles);
         }
-        let slot = st.open.iter().position(Option::is_none).ok_or(StoreError::Full)?;
+        let slot = st.open.iter().position(Option::is_none).ok_or(StoreError::AllHandles)?;
         let fd = u32::try_from(slot).ok().and_then(|s| FD_BASE.checked_add(s));
-        let fd = fd.ok_or(StoreError::Full)?;
+        let fd = fd.ok_or(StoreError::AllHandles)?;
         let (mount, node) = st.node(&name, inside)?;
         let Node::File { from, offset, len, .. } = node else { return Err(StoreError::IsDir) };
         let open = Open { owner, mount, from, offset, len, pos: 0 };
-        let held = st.open.get_mut(slot).ok_or(StoreError::Full)?;
+        let held = st.open.get_mut(slot).ok_or(StoreError::AllHandles)?;
         *held = Some(open);
         Ok(fd)
     }
