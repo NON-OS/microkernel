@@ -9,3 +9,6 @@ pub mod scan;
 
 #[path = "../../../../../../../../../src/arch/x86_64/acpi/aml/sleep_obj.rs"]
 pub mod sleep_obj;
+
+#[path = "../../../../../../../../../src/arch/x86_64/acpi/aml/sleep_pkg.rs"]
+pub mod sleep_pkg;
