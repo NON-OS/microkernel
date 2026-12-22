@@ -26,11 +26,12 @@ use crate::requests::present::Shown;
 use crate::server::respond;
 use crate::state::damage::Rect;
 use crate::state::hidden::shown_on;
-use crate::state::present_rule::{present, present_on, Swapped};
+use crate::state::present_rule::{present, Swapped};
 use crate::state::Context;
 use crate::state::SceneTable;
 
 use super::answers::answers_for;
+pub use super::present_layer::{handle_layer, handle_layer_parts};
 
 pub fn handle(
     ctx: &mut Context,
@@ -47,41 +48,7 @@ pub fn handle(
     })
 }
 
-/// OP_PRESENT_LAYER: the same, for the sender's layer showing the named
-/// handle, so a client with a window per layer in one band names each.
-pub fn handle_layer(
-    ctx: &mut Context,
-    sender: u32,
-    req: &Request,
-    body: &[u8],
-    tx: &mut [u8],
-) -> Result<(), &'static str> {
-    let Some((shown, on)) = crate::requests::present::present_layer(body) else {
-        return respond::status(sender, req, E_INVAL, tx);
-    };
-    take(ctx, sender, req, tx, (shown, None), |scene, changed| {
-        present_on(scene, sender, shown.z, on, shown.handle, changed)
-    })
-}
-
-/// OP_PRESENT_LAYER_PARTS: OP_PRESENT_LAYER repainting only the boxes its
-/// parts block names inside its changed box.
-pub fn handle_layer_parts(
-    ctx: &mut Context,
-    sender: u32,
-    req: &Request,
-    body: &[u8],
-    tx: &mut [u8],
-) -> Result<(), &'static str> {
-    let Some((shown, on, parts)) = crate::requests::present::present_layer_parts(body) else {
-        return respond::status(sender, req, E_INVAL, tx);
-    };
-    take(ctx, sender, req, tx, (shown, Some(parts)), |scene, changed| {
-        present_on(scene, sender, shown.z, on, shown.handle, changed)
-    })
-}
-
-fn take(
+pub(super) fn take(
     ctx: &mut Context,
     sender: u32,
     req: &Request,
