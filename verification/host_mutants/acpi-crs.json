@@ -1,0 +1,47 @@
+[
+  {
+    "name": "crs-slave-address-offset",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "let raw = le16(data, 13)?;",
+    "new": "let raw = le16(data, 11)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-slave-address-unmasked",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "Some(raw & 0x7F)",
+    "new": "Some(raw & 0xFF)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-i2c-bus-type-ignored",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "    if *data.get(2)? != SERIAL_BUS_TYPE_I2C {\n        return None;\n    }\n    let raw",
+    "new": "    let raw",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-controller-source-fixed",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "let src = data.get(9usize.checked_add(type_len)?..)?;",
+    "new": "let src = data.get(15..)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "crs-gpio-name-from-lead",
+    "file": "src/arch/x86_64/acpi/aml/crs/descriptors.rs",
+    "old": "let src = data.get(name_offset.checked_sub(3)?..)?;",
+    "new": "let src = data.get(name_offset..)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
