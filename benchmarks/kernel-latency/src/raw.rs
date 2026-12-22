@@ -42,7 +42,7 @@ const EINTR: i64 = 4;
 /// # Safety
 /// `nr` and its arguments must form a call that writes no memory the caller
 /// does not own; each pointer argument must stay valid for the call.
-unsafe fn syscall4(nr: u64, a0: u64, a1: u64, a2: u64, a3: u64) -> i64 {
+pub(crate) unsafe fn syscall4(nr: u64, a0: u64, a1: u64, a2: u64, a3: u64) -> i64 {
     let r: i64;
     // SAFETY: the Linux x86_64 convention: number in rax, arguments in rdi,
     // rsi, rdx, r10, result in rax; the trap clobbers rcx and r11. What the

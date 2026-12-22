@@ -31,6 +31,12 @@ fn main() {
     let init = kernel_latency_linux::getpid() == 1;
     if init {
         println!("{}", kernel_latency_linux::boot::line(kernel_latency_linux::boot_ms()));
+        match kernel_latency_linux::dmesg::read() {
+            Ok(log) => {
+                kernel_latency_linux::dmesg::lines(&log).iter().for_each(|l| println!("{l}"))
+            }
+            Err(e) => println!("LINUX dmesg: FAIL syslog {e}"),
+        }
     }
     kernel_latency_linux::run();
     if init {

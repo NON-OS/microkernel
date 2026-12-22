@@ -24,6 +24,7 @@
 pub mod boot;
 #[path = "../../../userland/capsule_spawn_proof/src/latency/clock.rs"]
 mod clock;
+pub mod dmesg;
 mod futex;
 mod gate;
 pub mod guest_oslat;
