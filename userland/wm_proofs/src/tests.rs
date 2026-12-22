@@ -18,6 +18,8 @@
 
 #[path = "dismiss_tests.rs"]
 mod dismiss_tests;
+#[path = "focus_grant_edge_tests.rs"]
+mod focus_grant_edge_tests;
 #[path = "focus_grant_rig.rs"]
 mod focus_grant_rig;
 #[path = "focus_grant_take_tests.rs"]
