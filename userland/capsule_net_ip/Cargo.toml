@@ -23,9 +23,13 @@ path = "src/main.rs"
 
 [features]
 tcp-chaos = []
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
+direct-route = ["nonos_route_choice/direct-route"]
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_route_choice = { path = "../route_choice" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "rwlock"] }
 
 [profile.release]

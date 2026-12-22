@@ -5344,8 +5344,12 @@
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_ip",
-   "userland/libc"
+   "userland/libc",
+   "userland/policy_client",
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
@@ -9890,6 +9894,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_ip/src/chaos.rs",
    "userland/capsule_net_ip/src/egress",
    "userland/capsule_net_ip/src/icmp",
@@ -9905,7 +9911,11 @@
    "userland/capsule_net_ip/src/server/respond.rs",
    "userland/capsule_net_ip/src/state",
    "userland/ip_proofs",
-   "userland/net_proofs/shim"
+   "userland/libc",
+   "userland/net_proofs/shim",
+   "userland/policy_client",
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
