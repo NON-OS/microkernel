@@ -1,0 +1,110 @@
+[
+ {
+  "name": "hda-start-not-silenced",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "        silence(driver);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-not-marked",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "        *running = true;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-start-restarts-running",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "    if !*running {\n        silence(driver);",
+  "new": "    if true {\n        silence(driver);",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-stop-outputs-open",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "        stream_run::stop(driver.regs, driver.stream_off);\n        let _ = open(driver, false);\n        q.clear();",
+  "new": "        stream_run::stop(driver.regs, driver.stream_off);\n        q.clear();",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-stop-queue-kept",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "        q.clear();\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-stop-not-marked",
+  "file": "userland/capsule_driver_hda/src/server/handlers/stream.rs",
+  "old": "        *running = false;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-period-short-played",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "if filled >= want {",
+  "new": "if filled + 1 >= want {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-underrun-every-period",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "        } else if self.flowing {\n            self.flowing = false;",
+  "new": "        } else if true {\n            self.flowing = false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-underrun-flow-kept",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "            self.flowing = false;\n            self.underruns",
+  "new": "            self.underruns",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-played-not-flowing",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "            self.flowing = true;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-refill-uncounted",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "        self.refilled = self.refilled.saturating_add(1);\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-spans-rounds-up",
+  "file": "userland/capsule_driver_hda/src/audio/periods.rs",
+  "old": "u64::from(self.refilled).saturating_mul(period) / span,",
+  "new": "u64::from(self.refilled).saturating_mul(period).div_ceil(span),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
