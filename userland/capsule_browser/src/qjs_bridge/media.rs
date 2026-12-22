@@ -29,6 +29,9 @@ use crate::qjs_dom::{cstr, dom};
 /// judged by, at the same viewport, so a page asking `(min-width: 768px)` on
 /// a wide window draws its wide layout and one asking `(max-width: 767px)`
 /// agrees with its own stylesheet.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_media_matches(host: *mut c_void, query: *const u8) -> i32 {
     let (w, h) = dom(host).viewport;
@@ -37,6 +40,9 @@ pub unsafe extern "C" fn njs_dom_media_matches(host: *mut c_void, query: *const 
 
 /// The window measures a script reads as `innerWidth`, `innerHeight`,
 /// `devicePixelRatio` and `screen`, by `which` (Dom::window_metric).
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_window(host: *mut c_void, which: i32) -> i32 {
     dom(host).window_metric(which, page_q())

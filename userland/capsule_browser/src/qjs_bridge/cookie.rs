@@ -27,6 +27,9 @@ fn now() -> i64 {
 
 /// The cookies the page's script may read: its own address's, without the
 /// HttpOnly ones. A page with no address reads nothing.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_cookie_get(host: *mut c_void) -> *mut u8 {
     match url::parse(&dom(host).base) {
@@ -36,6 +39,9 @@ pub unsafe extern "C" fn njs_dom_cookie_get(host: *mut c_void) -> *mut u8 {
 }
 
 /// One `document.cookie = line`. The jar refuses what a script may not set.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_cookie_set(host: *mut c_void, line: *const u8) {
     if let Some(at) = url::parse(&dom(host).base) {

@@ -27,6 +27,9 @@ use crate::browser::event::{control_value, set_control_value};
 use crate::qjs_dom::{cdup, cstr, dom};
 
 /// The control's value as a C string the caller frees.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_value(host: *mut c_void, node: i32) -> *mut u8 {
     if node < 0 {
@@ -36,6 +39,9 @@ pub unsafe extern "C" fn njs_dom_get_value(host: *mut c_void, node: i32) -> *mut
 }
 
 /// Set the control's value (a select chooses the option sending it).
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_set_value(host: *mut c_void, node: i32, v: *const u8) {
     if node >= 0 {

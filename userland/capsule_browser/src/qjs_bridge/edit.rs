@@ -25,6 +25,9 @@ use crate::qjs_dom::{cstr, dom};
 /// A framework that replaces a node rather than editing it needs the new one
 /// to land in the same position. Appending and then removing would put it at
 /// the end, so a replaced row jumps to the bottom of the list.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_replace_child(
     host: *mut c_void,
@@ -51,6 +54,9 @@ pub unsafe extern "C" fn njs_dom_replace_child(
 ///
 /// A present attribute with an empty value is how markup writes the ones
 /// that are simply on, so asking for the value cannot answer this.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_has_attr(host: *mut c_void, node: i32, k: *const u8) -> i32 {
     if node < 0 {
@@ -64,6 +70,9 @@ pub unsafe extern "C" fn njs_dom_has_attr(host: *mut c_void, node: i32, k: *cons
 }
 
 /// Whether `other` is `node` or sits somewhere beneath it.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_contains(host: *mut c_void, node: i32, other: i32) -> i32 {
     if node < 0 || other < 0 {

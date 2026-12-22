@@ -28,6 +28,9 @@ use crate::qjs_dom::{cdup, cstr, dom};
 /// `location` reported `http://localhost/` no matter what had been fetched.
 /// A page that reads its own path to decide what to show, which is every
 /// page with a router in it, was told something that was never true.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_base_url(host: *mut c_void) -> *mut u8 {
     cdup(&dom(host).base)
@@ -38,6 +41,9 @@ pub unsafe extern "C" fn njs_dom_base_url(host: *mut c_void) -> *mut u8 {
 /// `href` and `src` came back exactly as markup spelled them, so a script
 /// reading a link got "/about" where it expected the whole address, and
 /// anything comparing it against a real one disagreed.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_resolve(host: *mut c_void, rel: *const u8) -> *mut u8 {
     let d = dom(host);
@@ -55,6 +61,9 @@ pub unsafe extern "C" fn njs_dom_resolve(host: *mut c_void, rel: *const u8) -> *
 
 /// The reader's session history for `history.length`: with `which` 0 how
 /// many entries it holds, with 1 which of them is shown.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_history(host: *mut c_void, which: i32) -> i32 {
     let (n, at) = dom(host).history;
@@ -62,6 +71,9 @@ pub unsafe extern "C" fn njs_dom_history(host: *mut c_void, which: i32) -> i32 {
 }
 
 /// How far the page is scrolled down, in pixels.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_scroll_y(host: *mut c_void) -> i32 {
     dom(host).scroll_y.min(i32::MAX as u32) as i32
@@ -70,6 +82,9 @@ pub unsafe extern "C" fn njs_dom_scroll_y(host: *mut c_void) -> i32 {
 /// A script's `scrollTo`, `scroll` or `scrollBy`: scroll the page to `y`
 /// within what it can scroll, and answer where it is now. The window
 /// follows when the script returns (event::scroll_by).
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_scroll_to(host: *mut c_void, y: i32) -> i32 {
     dom(host).script_scroll(y as i64).min(i32::MAX as u32) as i32
@@ -77,6 +92,9 @@ pub unsafe extern "C" fn njs_dom_scroll_to(host: *mut c_void, y: i32) -> i32 {
 
 /// A script's `el.scrollIntoView`, with `block` as `Block::from_code`
 /// reads it. A node that was not laid out moves nothing.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_scroll_into_view(host: *mut c_void, node: i32, block: i32) -> i32 {
     let d = dom(host);
@@ -93,6 +111,9 @@ pub unsafe extern "C" fn njs_dom_scroll_into_view(host: *mut c_void, node: i32, 
 
 /// One number from a node's laid-out box, as `getBoundingClientRect` and the
 /// offset properties read it.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_box(host: *mut c_void, node: i32, which: i32) -> i32 {
     if node < 0 || which < 0 {

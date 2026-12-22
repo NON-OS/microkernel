@@ -22,6 +22,9 @@ use crate::browser::css;
 use crate::qjs_dom::{cdup, cstr, dom};
 
 /// Whether this node matches a selector.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_matches(host: *mut c_void, node: i32, sel: *const u8) -> i32 {
     if node < 0 {
@@ -35,6 +38,9 @@ pub unsafe extern "C" fn njs_dom_matches(host: *mut c_void, node: i32, sel: *con
 /// This is how a page turns a click on whatever was under the pointer into
 /// the row or link the handler is about, so it runs on every delegated
 /// event. A page that delegates and cannot call it handles nothing.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_closest(host: *mut c_void, node: i32, sel: *const u8) -> i32 {
     if node < 0 {
@@ -46,6 +52,9 @@ pub unsafe extern "C" fn njs_dom_closest(host: *mut c_void, node: i32, sel: *con
 /// The markup inside a node. Only the setter existed, so reading gave
 /// undefined and code that copies one part of a page into another wrote the
 /// string "undefined" back out.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_inner_html(host: *mut c_void, node: i32) -> *mut u8 {
     if node < 0 {
@@ -55,6 +64,9 @@ pub unsafe extern "C" fn njs_dom_get_inner_html(host: *mut c_void, node: i32) ->
 }
 
 /// The node itself and the markup inside it.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_outer_html(host: *mut c_void, node: i32) -> *mut u8 {
     if node < 0 {
@@ -64,6 +76,9 @@ pub unsafe extern "C" fn njs_dom_get_outer_html(host: *mut c_void, node: i32) ->
 }
 
 /// How many attributes a node carries, so the names can be walked.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_attr_count(host: *mut c_void, node: i32) -> i32 {
     if node < 0 {
@@ -74,6 +89,9 @@ pub unsafe extern "C" fn njs_dom_attr_count(host: *mut c_void, node: i32) -> i32
 
 /// The name of the attribute at a position, for getAttributeNames and the
 /// dataset walk.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_attr_name_at(host: *mut c_void, node: i32, i: i32) -> *mut u8 {
     if node < 0 || i < 0 {

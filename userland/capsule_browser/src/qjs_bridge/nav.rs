@@ -21,6 +21,9 @@ use core::ffi::c_void;
 use crate::qjs_dom::dom;
 
 /// The last child, or -1 when there are none.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_last_child(host: *mut c_void, node: i32) -> i32 {
     if node < 0 {
@@ -36,6 +39,9 @@ pub unsafe extern "C" fn njs_dom_last_child(host: *mut c_void, node: i32) -> i32
 ///
 /// Read from the parent's list rather than held on the node, so a move
 /// cannot leave a stale link: there is one record of where a node sits.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_prev_sibling(host: *mut c_void, node: i32) -> i32 {
     if node <= 0 {
