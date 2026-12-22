@@ -27,6 +27,7 @@ mod region;
 mod region_error;
 mod region_write;
 mod table;
+mod table_budget;
 mod write;
 
 pub use entry::Entry;
@@ -47,4 +48,5 @@ pub use region::{bundle_len, parse_list, Placed, LIST_LEN, LIST_MAGIC, LIST_VERS
 pub use region_error::RegionError;
 pub use region_write::lay_out;
 pub use table::Table;
+pub use table_budget::{table_bytes, TABLE_BUDGET};
 pub use write::{write, Item};

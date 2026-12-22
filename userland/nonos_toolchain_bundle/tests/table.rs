@@ -5,7 +5,9 @@
 //! A kept table: made only from a table the parser admits, and giving the
 //! same index the parser gave.
 
-use nonos_toolchain_bundle::{write, BundleError, Index, Item, Kind, Mode, Table};
+use nonos_toolchain_bundle::{
+    table_bytes, write, BundleError, Index, Item, Kind, Mode, Table, TABLE_BUDGET,
+};
 
 fn file<'a>(path: &'a str, bytes: &'a [u8]) -> Item<'a> {
     Item { path, kind: Kind::File, mode: Mode::Program, bytes, root: [0; 32] }
@@ -38,4 +40,15 @@ fn kept_table_refuses_what_the_parser_refuses() {
     bundle[0] ^= 1;
     assert_eq!(Table::parse(bundle, record.body_len).map(|_| ()), Err(BundleError::Magic));
     assert_eq!(Table::parse(Vec::new(), 0).map(|_| ()), Err(BundleError::Short));
+}
+
+#[test]
+fn table_bytes_are_the_table_lengths_summed_over_the_records() {
+    let (_, mut a) = write("go", &[file("go", b"elf")]).expect("write");
+    let (_, b) = write("lua", &[]).expect("write");
+    assert_eq!(table_bytes(&[]), Some(0));
+    assert_eq!(table_bytes(&[a, b]), Some(a.table_len + b.table_len));
+    assert!(table_bytes(&[a, b]).is_some_and(|sum| sum <= TABLE_BUDGET));
+    a.table_len = u64::MAX;
+    assert_eq!(table_bytes(&[a, b]), None, "a sum past u64 answered");
 }
