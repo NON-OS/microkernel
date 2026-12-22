@@ -30,11 +30,11 @@ fn opens(doc: &[u8], now: u64, min: u32) -> bool {
     open_qe(doc, TCB_CHAIN, &INTEL_CRLS, now, min).is_some()
 }
 
-fn identity() -> QeIdentity {
+pub(super) fn identity() -> QeIdentity {
     open_qe(QE_IDENTITY, TCB_CHAIN, &INTEL_CRLS, TDX_NOW, 20).unwrap()
 }
 
-fn report(q: &[u8]) -> [u8; 384] {
+pub(super) fn report(q: &[u8]) -> [u8; 384] {
     *sigdata::parse(quote::parse(q).unwrap().sig_data).unwrap().qe_report
 }
 
@@ -42,7 +42,7 @@ fn report(q: &[u8]) -> [u8; 384] {
 fn the_recorded_file_opens_inside_its_window() {
     let id = identity();
     assert_eq!((id.issued, id.next_update, id.evaluation, id.prod_id), (ISSUED, NEXT, 20, 2));
-    assert_eq!(id.levels, vec![(4, TcbGrade::UpToDate)]);
+    assert_eq!(id.levels, vec![(4, TcbGrade::UpToDate, vec![])]);
     assert!(opens(QE_IDENTITY, ISSUED, 0) && opens(QE_IDENTITY, NEXT - 1, 0));
     assert!(!opens(QE_IDENTITY, ISSUED - 1, 0));
     assert!(!opens(QE_IDENTITY, NEXT, 0));
@@ -64,12 +64,12 @@ fn every_byte_of_the_signed_body_and_the_signature_counts() {
 fn the_recorded_enclaves_are_up_to_date_and_each_field_counts() {
     let id = identity();
     for q in [V4, V5] {
-        assert_eq!(qe_grade(&id, &report(q)), TcbGrade::UpToDate);
+        assert_eq!(qe_grade(&id, &report(q)).0, TcbGrade::UpToDate);
     }
     let graded = |f: &dyn Fn(&mut [u8; 384])| {
         let mut r = report(V4);
         f(&mut r);
-        qe_grade(&id, &r)
+        qe_grade(&id, &r).0
     };
     // ISVSVN below the only level, 4.
     assert_eq!(graded(&|r| r[258..260].copy_from_slice(&3u16.to_le_bytes())), TcbGrade::Unaccepted);

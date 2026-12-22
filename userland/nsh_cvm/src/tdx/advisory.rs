@@ -18,6 +18,8 @@
 //! held by number, sorted and without repeats, in a fixed set a verdict
 //! can carry by value.
 
+use super::policy::{TcbGrade, TdxRefusal, TdxVerdict};
+
 /// The most advisories one verdict carries. The platform and module levels
 /// Intel served on 2026-12-10 name at most 23 and 5.
 pub const ADVISORIES_MAX: usize = 64;
@@ -76,4 +78,15 @@ pub fn number(id: &[u8]) -> Option<u32> {
         return None;
     }
     digits.iter().try_fold(0u32, |n, d| n.checked_mul(10)?.checked_add(u32::from(d - b'0')))
+}
+
+/// `v` joined with the grade and advisories of the quoting enclave: the
+/// worse of the two grades and every advisory of both, or `QeIdentity`
+/// when they do not fit one set.
+pub fn join_qe(v: TdxVerdict, grade: TcbGrade, qe: &Advisories) -> Result<TdxVerdict, TdxRefusal> {
+    let mut advisories = v.advisories;
+    if !advisories.extend(qe.ids()) {
+        return Err(TdxRefusal::QeIdentity);
+    }
+    Ok(TdxVerdict { tcb: v.tcb.max(grade), advisories, ..v })
 }

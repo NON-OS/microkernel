@@ -57,10 +57,12 @@ pub struct TdxPolicy<'a> {
     pub tcb_chain: &'a [u8],
     /// The lowest TCB evaluation data number either document may carry.
     pub min_tcb_evaluation: u32,
-    /// The worst grade Intel may give the platform and the TDX module.
+    /// The worst grade Intel may give the platform, the TDX module and the
+    /// quoting enclave.
     pub worst_tcb: TcbGrade,
     /// Intel advisory numbers (`INTEL-SA-<number>`) the client refuses a
-    /// platform or TDX module to be open to, whatever its grade.
+    /// platform, TDX module or quoting enclave to be open to, whatever its
+    /// grade.
     pub refused_advisories: &'a [u32],
 }
 
@@ -80,7 +82,8 @@ pub struct TdxVerdict {
     pub fmspc: [u8; 6],
     /// The worst of the platform, TDX module and quoting enclave grades.
     pub tcb: TcbGrade,
-    /// The advisories the platform and TDX module levels name.
+    /// The advisories the platform, TDX module and quoting enclave levels
+    /// name.
     pub advisories: Advisories,
     pub release: usize,
     /// RTMR 3, reported as the running system left it.

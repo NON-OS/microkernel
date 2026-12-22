@@ -19,9 +19,10 @@
 //! genuine Intel quoting enclave, on a platform whose PCK chains to the
 //! pinned root, vouched for.
 
+use super::advisory::join_qe;
 use super::fields::judge;
 use super::pck;
-use super::policy::{TcbGrade, TdxPolicy, TdxRefusal as R, TdxVerdict};
+use super::policy::{TdxPolicy, TdxRefusal as R, TdxVerdict};
 use super::quote::{self, QuoteFault};
 use super::sigdata;
 use super::tcb;
@@ -89,14 +90,11 @@ pub fn check(
     let p = policy;
     let id = tcb::open_qe(p.qe_identity, p.tcb_chain, p.crls, p.now, p.min_tcb_evaluation)
         .ok_or(R::QeCollateral)?;
-    let qe_grade = tcb::qe_grade(&id, qe);
-    if qe_grade == TcbGrade::Unaccepted || qe_grade > p.worst_tcb {
-        return Err(R::QeIdentity);
-    }
+    let (qe_grade, qe_advisories) = tcb::qe_judge(&id, qe, p.worst_tcb, p.refused_advisories)?;
     let (r, s) = halves(sd.quote_sig);
     if !verify_p256(&point(sd.attest_key), &Sha256::digest(q.signed), &r, &s) {
         return Err(R::Signature);
     }
     let v = judge(q.version, q.body, &pck, report_data, policy)?;
-    Ok(TdxVerdict { tcb: v.tcb.max(qe_grade), ..v })
+    join_qe(v, qe_grade, &qe_advisories)
 }
