@@ -34,6 +34,7 @@ mod control;
 mod country_tests;
 mod crypto_kdf_tests;
 mod crypto_tests;
+mod eapol_bounds_tests;
 mod ext_caps;
 mod gcm_key_tests;
 mod gcm_tests;
