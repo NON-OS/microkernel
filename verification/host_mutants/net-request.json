@@ -1,0 +1,272 @@
+[
+ {
+  "name": "e1000e-request-magic-unchecked",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "    if magic != MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-request-version-unchecked",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "    if version != VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-request-short-header-read",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-request-op-offset",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-request-request-id-offset",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "e1000e-request-payload-len-offset",
+  "file": "userland/capsule_driver_e1000e/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000e_proofs"
+ },
+ {
+  "name": "igb-request-magic-unchecked",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "    if magic != MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-request-version-unchecked",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "    if version != VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-request-short-header-read",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-request-op-offset",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-request-request-id-offset",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igb-request-payload-len-offset",
+  "file": "userland/capsule_driver_igb/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igb_proofs"
+ },
+ {
+  "name": "igc-request-magic-unchecked",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "    if magic != MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-request-version-unchecked",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "    if version != VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-request-short-header-read",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-request-op-offset",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-request-request-id-offset",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "igc-request-payload-len-offset",
+  "file": "userland/capsule_driver_igc/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/igc_proofs"
+ },
+ {
+  "name": "ixgbe-request-magic-unchecked",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "    if magic != MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-request-version-unchecked",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "    if version != VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-request-short-header-read",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-request-op-offset",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-request-request-id-offset",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "ixgbe-request-payload-len-offset",
+  "file": "userland/capsule_driver_ixgbe/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/ixgbe_proofs"
+ },
+ {
+  "name": "rtl8169-request-magic-unchecked",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "if magic != MAGIC || version != VERSION {",
+  "new": "if version != VERSION {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-request-version-unchecked",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "if magic != MAGIC || version != VERSION {",
+  "new": "if magic != MAGIC {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-request-short-header-read",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-request-op-offset",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-request-request-id-offset",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ },
+ {
+  "name": "rtl8169-request-payload-len-offset",
+  "file": "userland/capsule_driver_rtl8169/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/rtl8169_proofs"
+ }
+]
