@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The shell's own Ctrl keys, taken before the document sees them because
 //! what they move belongs to the shell rather than to the text: the Ctrl+K
 //! chord, the file tree, find by name, and new and close tab

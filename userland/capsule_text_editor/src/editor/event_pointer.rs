@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The pointer in the code pane: a press starts (or, with Shift, extends) a
 //! selection at the click, dragging extends it, release ends the drag, and
 //! two quick presses in the same spot select the word under them.

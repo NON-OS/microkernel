@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! A new editor shell with one empty document, and the two lookups every
 //! path through it makes: the document in front and whether its ribbon
 //! shows (app).
