@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The upstream exchange: resends the query every 400 ms for up to 3 s and takes
-//! only replies from the upstream address and port 53.
+//! only replies from the upstream address and port 53. A .onion name is
+//! answered NXDOMAIN before any query (RFC 7686): it lives inside Tor alone,
+//! and asking a resolver for it would say it over the wire.
 
 use core::str;
 
@@ -34,7 +36,21 @@ pub fn name(body: &[u8]) -> Result<&str, u16> {
     if body.is_empty() || body.len() > 255 {
         return Err(E_NAME_INVALID);
     }
-    str::from_utf8(body).map_err(|_| E_NAME_INVALID)
+    let name = str::from_utf8(body).map_err(|_| E_NAME_INVALID)?;
+    if onion(name) {
+        return Err(E_NXDOMAIN);
+    }
+    Ok(name)
+}
+
+/// Whether `name` is in the .onion domain, in any case, with or without
+/// the root's trailing dot.
+fn onion(name: &str) -> bool {
+    let name = name.strip_suffix('.').unwrap_or(name).as_bytes();
+    let suffix = b".onion";
+    name.eq_ignore_ascii_case(&suffix[1..])
+        || (name.len() > suffix.len()
+            && name[name.len() - suffix.len()..].eq_ignore_ascii_case(suffix))
 }
 
 pub fn exchange(query: &[u8], xid: u16) -> Result<Answer, u16> {
