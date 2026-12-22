@@ -27,6 +27,8 @@ mod battery_tests;
 #[cfg(test)]
 mod bearer_tests;
 #[cfg(test)]
+mod discovery_bounds_tests;
+#[cfg(test)]
 mod discovery_tests;
 #[cfg(test)]
 mod hostile_tests;
