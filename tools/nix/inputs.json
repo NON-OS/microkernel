@@ -7989,6 +7989,7 @@
  },
  "userland/editor_proofs": {
   "exclude": [
+   "userland/editor_proofs/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [

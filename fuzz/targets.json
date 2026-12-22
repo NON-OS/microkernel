@@ -421,6 +421,10 @@
       "target": "simplex_wire"
     },
     {
+      "crate": "userland/editor_proofs",
+      "target": "editor_edits"
+    },
+    {
       "crate": "userland/launch_proto",
       "target": "launch_wire"
     },
