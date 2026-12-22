@@ -24,6 +24,7 @@ mod snp_roots;
 mod tdx_accept;
 mod tdx_advisory;
 mod tdx_fields;
+mod tdx_qe_advisory;
 mod tdx_qe_identity;
 mod tdx_refuse;
 mod tdx_revoke;

@@ -31,7 +31,7 @@ sequenceDiagram
 
 `REPORT_DATA` is fixed by the client: SHA-512 of `nsh/1 snp report\0`
 or `nsh/1 tdx report\0`, then the 32-byte handshake challenge
-(`userland/nsh_cvm/src/snp/bind.rs`, `userland/nsh_cvm/src/tdx/bind.rs`).
+([`userland/nsh_cvm/src/snp/bind.rs:28`](../../userland/nsh_cvm/src/snp/bind.rs#L28 "report_data"), [`userland/nsh_cvm/src/tdx/bind.rs:28`](../../userland/nsh_cvm/src/tdx/bind.rs#L28 "report_data")).
 The guest kernel must put exactly those 64 bytes in its request and
 nothing the host chose.
 
@@ -39,11 +39,11 @@ nothing the host chose.
 
 | Piece | Where | What it does |
 |---|---|---|
-| Encryption detection | `src/memory/encryption/detect.rs` | Reads CPUID 0x8000001F: SME and SEV support, the C-bit position, the physical address reduction; CPUID 7 for Intel TME. Records whether CPUID 1 reports a hypervisor. |
-| SEV guest status | `src/memory/encryption/sme/init_sme.rs` | Under a hypervisor with SEV advertised, reads `SEV_STATUS` (MSR 0xC0010131) and accepts bit 0, SEV enabled. Bits 1 (SEV-ES) and 2 (SNP) are not read. |
-| C-bit walker | `src/memory/encryption/walker/` | Sets the C-bit on the kernel mappings for host SME. |
-| Boot refusal | `src/boot/main/init_memory_encryption.rs` | Halts when the hardware advertises encryption and enabling it faults, rather than run in plaintext. |
-| Client check | `userland/nsh_cvm` | The full SNP and TDX checks, with revocation. |
+| Encryption detection | [`src/memory/encryption/detect.rs:22`](../../src/memory/encryption/detect.rs#L22 "detect_encryption_support") | Reads CPUID 0x8000001F: SME and SEV support, the C-bit position, the physical address reduction ([`src/memory/encryption/detect.rs:43`](../../src/memory/encryption/detect.rs#L43 "detect_amd_encryption")); CPUID 7 for Intel TME ([`src/memory/encryption/detect.rs:55`](../../src/memory/encryption/detect.rs#L55 "detect_intel_encryption")). Records whether CPUID 1 reports a hypervisor ([`src/memory/encryption/detect.rs:24`](../../src/memory/encryption/detect.rs#L24 "hypervisor")). |
+| SEV guest status | [`src/memory/encryption/sme/init_sme.rs:25`](../../src/memory/encryption/sme/init_sme.rs#L25 "init_sme"), [`src/memory/encryption/sme/constants.rs:19`](../../src/memory/encryption/sme/constants.rs#L19 "MSR_AMD_SEV_STATUS") | Under a hypervisor with SEV advertised, reads `SEV_STATUS` (MSR 0xC0010131) and accepts bit 0, SEV enabled. Bits 1 (SEV-ES) and 2 (SNP) are not read. |
+| C-bit walker | [`src/memory/encryption/walker/apply_cbit_to_kernel_mappings.rs:31`](../../src/memory/encryption/walker/apply_cbit_to_kernel_mappings.rs#L31 "apply_cbit_to_kernel_mappings") | Sets the C-bit on the kernel mappings for host SME. |
+| Boot refusal | [`src/boot/main/init_memory_encryption.rs:53`](../../src/boot/main/init_memory_encryption.rs#L53 "halt_loop") | Halts when the hardware advertises encryption and enabling it faults, rather than run in plaintext. |
+| Client check | `userland/nsh_cvm` | The full SNP and TDX checks, with revocation ([`userland/nsh_cvm/src/snp/check.rs:31`](../../userland/nsh_cvm/src/snp/check.rs#L31 "check"), [`userland/nsh_cvm/src/tdx/check.rs:54`](../../userland/nsh_cvm/src/tdx/check.rs#L54 "check")). |
 
 ## What an SEV-SNP guest needs and the tree lacks
 
@@ -77,7 +77,7 @@ nothing the host chose.
    kernel, initrd and command line in its measured table when booted
    directly. The release build computes that digest for its firmware,
    kernel and vCPU count, and the client policy lists it
-   (`SnpPolicy::measurements`).
+   (`SnpPolicy::measurements`, [`userland/nsh_cvm/src/snp/policy.rs:30`](../../userland/nsh_cvm/src/snp/policy.rs#L30 "measurements")).
 
 ## What a TDX guest needs and the tree lacks
 
@@ -100,12 +100,12 @@ nothing the host chose.
 6. **The measurements.** `MRTD` covers the TD firmware; RTMR 0 to 2 are
    extended by the firmware with the configuration, the boot loader and
    the kernel it loads. The client policy lists each accepted release as
-   `MRTD` with RTMR 0, 1 and 2 (`TdxPolicy::releases`).
+   `MRTD` with RTMR 0, 1 and 2 (`TdxPolicy::releases`, [`userland/nsh_cvm/src/tdx/policy.rs:35`](../../userland/nsh_cvm/src/tdx/policy.rs#L35 "releases")).
 
 ## What does not change
 
-- nsh.attest still holds the host keys and still never holds `Network`;
-  the evidence is one more answer of the same call.
+- nsh.attest still holds the host keys and still never holds `Network`
+  ([`userland/capsule_nsh_attest/Capsule.mk:24`](../../userland/capsule_nsh_attest/Capsule.mk#L24 "CAPSULE_REQUIRED_CAPS")); the evidence is one more answer of the same call.
 - The client check, its order and its refusals are as built: the guest
   supplies evidence, it does not choose what is checked.
 - Availability: on every confidential VM the host can stop, pause or

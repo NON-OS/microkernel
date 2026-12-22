@@ -44,5 +44,5 @@ certificate, when present, must be the pinned root byte for byte
 
 The client also holds the identity of the Intel TDX quoting enclave:
 MRSIGNER `DC9E2A7C6F948F17474E34A7FC43ED030F7C1563F1BABDDF6340C82E0E54A8C5`
-and ISVPRODID 2 ([`userland/nsh_cvm/src/tdx/check.rs:33`](../../userland/nsh_cvm/src/tdx/check.rs#L33 "INTEL_QE_MRSIGNER"),
-[`userland/nsh_cvm/src/tdx/check.rs:37`](../../userland/nsh_cvm/src/tdx/check.rs#L37 "TDX_QE_PROD_ID")).
+and ISVPRODID 2 ([`userland/nsh_cvm/src/tdx/check.rs:34`](../../userland/nsh_cvm/src/tdx/check.rs#L34 "INTEL_QE_MRSIGNER"),
+[`userland/nsh_cvm/src/tdx/check.rs:38`](../../userland/nsh_cvm/src/tdx/check.rs#L38 "TDX_QE_PROD_ID")).

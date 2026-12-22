@@ -20,10 +20,11 @@
 //! masked MISCSELECT and ATTRIBUTES must match, and the grade is that of
 //! the first level whose ISVSVN the enclave meets.
 
-use super::field::{grade, hex, int, time};
+use super::field::{advisories, grade, hex, int, time};
 use super::open::{current, signed};
 use crate::json::Node;
-use crate::tdx::policy::TcbGrade;
+use crate::tdx::advisory::{Advisories, EMPTY};
+use crate::tdx::policy::{TcbGrade, TdxRefusal};
 use alloc::vec::Vec;
 
 pub struct QeIdentity {
@@ -36,15 +37,18 @@ pub struct QeIdentity {
     pub attr_mask: [u8; 16],
     pub mrsigner: [u8; 32],
     pub prod_id: u16,
-    /// (lowest ISVSVN, grade), in the order Intel lists them.
-    pub levels: Vec<(u16, TcbGrade)>,
+    /// (lowest ISVSVN, grade, advisory numbers), in the order Intel lists
+    /// them.
+    pub levels: Vec<(u16, TcbGrade, Vec<u32>)>,
 }
 
-fn read(n: &Node<'_>) -> Option<QeIdentity> {
+/// The identity in the `enclaveIdentity` body `n`, before any signature
+/// check: `open_qe` is the one way to a trusted identity.
+pub fn read(n: &Node<'_>) -> Option<QeIdentity> {
     if n.get(b"id")?.str()? != b"TD_QE" || n.get(b"version")?.int()? != 2 {
         return None;
     }
-    let level = |l: &Node<'_>| Some((int(l.get(b"tcb")?, b"isvsvn")?, grade(l)));
+    let level = |l: &Node<'_>| Some((int(l.get(b"tcb")?, b"isvsvn")?, grade(l), advisories(l)?));
     Some(QeIdentity {
         issued: time(n.get(b"issueDate")?)?,
         next_update: time(n.get(b"nextUpdate")?)?,
@@ -78,16 +82,36 @@ fn masked_eq(have: &[u8], mask: &[u8], want: &[u8]) -> bool {
 
 /// The grade of the 384-byte enclave report `qe` under `id`; `Unaccepted`
 /// when the enclave is not the one `id` names or meets no level.
-pub fn qe_grade(id: &QeIdentity, qe: &[u8; 384]) -> TcbGrade {
+pub fn qe_grade(id: &QeIdentity, qe: &[u8; 384]) -> (TcbGrade, Advisories) {
     let prod = u16::from_le_bytes([qe[256], qe[257]]);
     let svn = u16::from_le_bytes([qe[258], qe[259]]);
     let named = qe[128..160] == id.mrsigner
         && prod == id.prod_id
         && masked_eq(&qe[16..20], &id.misc_mask, &id.miscselect)
         && masked_eq(&qe[48..64], &id.attr_mask, &id.attributes);
-    let level = id.levels.iter().find(|(min, _)| svn >= *min);
+    let level = id.levels.iter().find(|(min, _, _)| svn >= *min);
+    let mut found = Advisories::default();
     match level {
-        Some((_, g)) if named => *g,
-        _ => TcbGrade::Unaccepted,
+        Some((_, g, ids)) if named && found.extend(ids) => (*g, found),
+        _ => (TcbGrade::Unaccepted, EMPTY),
     }
+}
+
+/// The grade and advisories of the quoting enclave `qe` under `id`, when its
+/// grade is no worse than `worst` and none of its advisories is one of
+/// `refused`.
+pub fn qe_judge(
+    id: &QeIdentity,
+    qe: &[u8; 384],
+    worst: TcbGrade,
+    refused: &[u32],
+) -> Result<(TcbGrade, Advisories), TdxRefusal> {
+    let (grade, found) = qe_grade(id, qe);
+    if grade == TcbGrade::Unaccepted || grade > worst {
+        return Err(TdxRefusal::QeIdentity);
+    }
+    if found.any_of(refused) {
+        return Err(TdxRefusal::TcbAdvisory);
+    }
+    Ok((grade, found))
 }
