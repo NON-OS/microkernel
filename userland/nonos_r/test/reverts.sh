@@ -12,7 +12,8 @@
 # .Rout.save compare made status only and the cleanup hook of end.c
 # removed (suite/check.sh on the fixture), and the 16 MiB bound of
 # suite/build.sh removed (the program made larger than a bound of 1000
-# bytes must then link). The port of how R starts a program is held by
+# bytes must then link), and nonos-shlib given back its /usr/bin/env
+# (tools/nonos_r/test_shlib.py on the changed static-pkgs.sh). The port of how R starts a program is held by
 # test/port.sh itself, which links R with the files of the release in
 # place of the ported ones and needs port.R to fail there.
 set -euo pipefail
@@ -71,4 +72,8 @@ change suite/build.sh '[ "$size" -le "$MAX_BYTES" ] || fail' ': || fail'
 bash "$WORK/t/userland/nonos_r/suite/build.sh" nonos "$OUT/R-nonos" "$WORK/r-test" > "$WORK/log" 2>&1 ||
 	{ cat "$WORK/log" >&2; fail "without the bound the program did not link"; }
 caught=$((caught + 1))
-echo "nonos_r reverts: $caught of 4 caught (dynload.c, the .Rout.save compare, the cleanup hook, the 16 MiB bound)"
+tree
+change static-pkgs.sh "printf '#!%s\\n' \"\$sh_path\"" "printf '#!/usr/bin/env bash\\n'"
+held "the shebang of nonos-shlib" env -C "$ROOT/tools" NONOS_R_STATIC_PKGS="$WORK/t/userland/nonos_r/static-pkgs.sh" \
+	python3 -m unittest -q nonos_r.test_shlib
+echo "nonos_r reverts: $caught of 5 caught (dynload.c, the .Rout.save compare, the cleanup hook, the 16 MiB bound, the shebang of nonos-shlib)"
