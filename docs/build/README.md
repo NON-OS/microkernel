@@ -6,7 +6,6 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 
 | page | what it answers |
 |---|---|
-| [make-targets.md](make-targets.md) | every top-level make target by group, generated from the Makefile |
 | [build-output.md](build-output.md) | what `make` leaves in `result/`, and why none of it is an image |
 | [api-docs.md](api-docs.md) | the API reference of the kernel and 192 crates, built with rustdoc: one command, 434 s |
 | [check-times.md](check-times.md) | how long the kernel and flake checks take, first run and again |
