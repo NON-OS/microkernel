@@ -35,6 +35,7 @@ mod dpll_hdmi_tests;
 mod dpll_tests;
 mod edid_blob;
 mod fault_tests;
+mod flip_park_edge_tests;
 mod flip_park_tests;
 mod flip_tests;
 mod gen12_tests;
