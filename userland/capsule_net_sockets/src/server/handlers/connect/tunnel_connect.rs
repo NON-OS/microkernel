@@ -16,7 +16,7 @@
 //! How a connect leaves, decided before anything is sent. A stream or
 //! A stream connect off Direct: a tunnel is begun for the socket and the
 //! socket marked as carried by it. A blocking connect is answered when the
-//! tunnel opens or fails (tunnel/pump.rs); a non-blocking one is answered
+//! tunnel opens or fails (tunnel/settle.rs); a non-blocking one is answered
 //! now and learns the tunnel opened by its socket becoming writable.
 
 use nonos_route_link::Route;

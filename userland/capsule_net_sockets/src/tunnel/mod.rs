@@ -22,6 +22,7 @@ mod io;
 mod open;
 mod pump;
 pub mod rules;
+mod settle;
 mod table;
 
 pub use io::{close, recv, send};
