@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The open select list's input: a click chooses or closes, the keys move
 //! and choose, the pointer lights a row, and letting go holds none
 //! (select_open).

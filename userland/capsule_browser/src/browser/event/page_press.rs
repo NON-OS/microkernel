@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Pointer presses sent to the page's scripts: where a press lands, and the
 //! pointer and mouse events a press makes (page_input).
 
