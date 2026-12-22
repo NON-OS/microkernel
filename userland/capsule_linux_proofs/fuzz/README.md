@@ -24,8 +24,7 @@ the absence of a panic.
 | `termios2_set` | Any bytes as the settings a terminal had and what a guest hands TCSETS2: refused unless 44 bytes, else the settings of the guest with only their line rates chosen (nonos_capsule_linux_proofs::linux::console::termios2_check) |
 | `tty_input_map` | Any bytes as a terminal settings and what it sends: each byte read is the one typed, mapped as c_iflag says, or none for a carriage return under IGNCR (nonos_capsule_linux_proofs::console::input_map_check) |
 
-Every target is listed in `fuzz/targets.json`: `box_word` under `not_in_ci`,
-the rest under `ci`.
+Every target is listed in `fuzz/targets.json` under `ci`.
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 
