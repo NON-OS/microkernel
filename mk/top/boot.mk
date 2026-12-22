@@ -48,7 +48,7 @@ usb:
 		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
 	fi
 
-## Tools: what this machine needs before the first build
+## Tools: what this machine needs: Nix, KVM, free disk, cores and ports
 doctor:
 	@command -v $(NIX) >/dev/null || { \
 		echo "Install Nix (https://nixos.org/download), then run make again."; exit 1; }
@@ -61,4 +61,5 @@ doctor:
 		echo "      emulates the CPU. Boots use up to 8 cores on their own threads; a small Qwen tier"; \
 		echo "      (MODEL=small) is the one to try here. Full speed needs an x86_64 machine with KVM."; \
 		else echo "note  no hardware virtualization for an x86_64 guest (no writable /dev/kvm): QEMU emulates the CPU"; fi
+	@if command -v python3 >/dev/null; then python3 tools/nonos-doctor; else echo "note  no python3 here: the disk, core and port checks need it"; fi
 	@echo "This machine can build NONOS: make"
