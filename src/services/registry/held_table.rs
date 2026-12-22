@@ -24,7 +24,7 @@
 mod lists;
 
 use super::super::usb_hosts::USB_HOSTS;
-use lists::{BLUETOOTH_PANELS, KERNEL_ONLY, USB_CLIENTS, XHCI_CLIENTS};
+use lists::{AUDIO_CLIENTS, BLUETOOTH_PANELS, KERNEL_ONLY, USB_CLIENTS, XHCI_CLIENTS};
 
 /// An endpoint held to a list, then the endpoints whose owners may send to it.
 pub(super) const HELD: &[(&str, &[&str])] = &[
@@ -42,6 +42,8 @@ pub(super) const HELD: &[(&str, &[&str])] = &[
     ("driver.virtio_rng", KERNEL_ONLY),
     ("driver.ccid0", KERNEL_ONLY),
     ("driver.fido0", KERNEL_ONLY),
+    // A camera shows whoever reaches it the room: the project names who.
+    ("driver.uvc0", KERNEL_ONLY),
     ("driver.spi0", &["driver.spi_hid0"]),
     ("driver.spi_hid0", KERNEL_ONLY),
     (USB_HOSTS[0], XHCI_CLIENTS),
@@ -49,6 +51,7 @@ pub(super) const HELD: &[(&str, &[&str])] = &[
     ("driver.hda0", &["audio.server"]),
     ("driver.ac97_0", &["audio.server"]),
     ("driver.usb_audio0", &["audio.server"]),
+    ("audio.server", AUDIO_CLIENTS),
     // A modem dials out, outside the net stack: whom else is the project's.
     ("driver.cdc_acm0", &["app.terminal"]),
     (USB_HOSTS[1], USB_CLIENTS),

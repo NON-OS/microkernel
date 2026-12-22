@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The camera driver: a client of every USB host, started after the hub
-//! walker, on the ports it was given, asking for no device of its own. Its
-//! endpoint is not held: it is the camera gate itself and asks the kernel
-//! about CameraCapture at every open and start.
+//! walker, on the ports it was given, asking for no device of its own. It
+//! asks the kernel about CameraCapture at every open and start, and its
+//! endpoint is held to no one until the project names a client.
 
 use super::common::owner;
 use super::held::{callers_of, endpoint_admits};
@@ -53,5 +53,7 @@ fn the_camera_driver_reaches_every_host_and_its_gate_is_its_own() {
     for host in USB_HOSTS {
         assert!(endpoint_admits(host, None, owner(&["driver.uvc0"])), "{host}");
     }
-    assert_eq!(callers_of("driver.uvc0"), None, "the bit is the gate");
+    assert_eq!(callers_of("driver.uvc0"), Some(&[][..]), "no capsule is named yet");
+    let others = owner(&["app.terminal", "app.browser", "compositor", "desktop_shell"]);
+    assert!(!endpoint_admits("driver.uvc0", None, others), "a capsule reaches it");
 }

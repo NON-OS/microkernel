@@ -70,5 +70,18 @@ pub(super) const XHCI_CLIENTS: &[&str] = &[
     "driver.bt_usb0",
 ];
 
+/// The audio server mixes and plays what it is sent through the sound card:
+/// Music plays through it, Settings asks it about the output on its Sound
+/// page and the shell sets the volume, each in any of its windows.
+pub(super) const AUDIO_CLIENTS: &[&str] = &[
+    "app.audio_player",
+    "app.audio_player.1",
+    "app.audio_player.2",
+    "app.settings",
+    "app.settings.1",
+    "app.settings.2",
+    "desktop_shell",
+];
+
 pub(super) const BLUETOOTH_PANELS: &[&str] =
     &["app.settings", "app.settings.1", "app.settings.2", "desktop_shell"];
