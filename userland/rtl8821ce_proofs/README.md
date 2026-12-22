@@ -5,6 +5,8 @@ crate includes the shipping driver source with `#[path]` and drives it against
 a modelled register file, and links `nonos_wifi_core` as the capsule does. Its
 access point simulator is `nonos_wifi_core_proofs/src/ap_sim.rs`, included the
 same way.
+The receive path is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`rtl8821ce_rx` target, run nightly from `fuzz/targets.json`.
 
 ## What it proves
 
