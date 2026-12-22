@@ -79,7 +79,6 @@ src/crypto/pqc/mceliece/constants.rs:32 mceliece_param_name
 src/crypto/pqc/ntru/constants.rs:31 ntru_param_name
 src/crypto/pqc/sphincs/constants.rs:47 sphincs_param_name
 src/crypto/random_api/basic.rs:38 get_bytes_checked
-src/crypto/random_api/wallet/generate.rs:25 generate_wallet_entropy
 src/crypto/symmetric/aes/decrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/encrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/mod.rs:36 aes128_ctr_apply
