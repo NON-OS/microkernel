@@ -27,9 +27,11 @@
 
 mod params;
 mod puzzle;
+mod solution;
 
 pub use params::{params, PowParams};
-pub use puzzle::{extension, PowSolution, Puzzle, EXTENSION_BYTES};
+pub use puzzle::Puzzle;
+pub use solution::{extension, PowSolution, EXTENSION_BYTES};
 
 /// CLIENT_MAX_POW_EFFORT: the highest effort this client will spend, however
 /// much a descriptor suggests. At about 60 ms a solve on a desktop core and
