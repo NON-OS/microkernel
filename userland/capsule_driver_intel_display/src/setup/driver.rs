@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The driver once it came up: the display engine over BAR0, the DMA frames,
+//! the uptime clock and the vblank wait, served by the wire server, with the
+//! broker handles held until it ends.
+
 use nonos_gfx_pool::Pool;
 use nonos_gfx_serve::Server;
 use nonos_intel_display::display::Intel;
