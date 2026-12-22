@@ -44,14 +44,24 @@ def missing():
     return tools + [f"python3 module {m}" for m in mods]
 
 
-def build(pins, out, jobs):
+def pcid_flag(cpuinfo):
+    """Whether the processor described by /proc/cpuinfo text has PCID. Under
+    KVM with the host CPU model the guest sees the same flags."""
+    flags = next((l.split(":", 1)[1].split() for l in cpuinfo.splitlines() if l.startswith("flags")), [])
+    return "pcid" in flags
+
+
+def build(pins, out, jobs, pcid=True):
     """The kernel and the sel4bench image, built into OUT/build; the build
-    prints to OUT/build.log."""
+    prints to OUT/build.log. seL4 for x86_64 uses PCIDs by default and halts
+    at boot on a processor without them; `pcid` False builds it with
+    KernelSupportPCID off, the option seL4 offers for such processors, which
+    flushes the TLB on each change of address space instead."""
     b = os.path.join(out, "build")
     shutil.rmtree(b, ignore_errors=True)
     os.makedirs(b)
     flags = ["-DPLATFORM=x86_64", "-DRELEASE=TRUE", "-DFASTPATH=TRUE", "-DHARDWARE=ON", "-DIPC=ON",
-             *(f"-D{a}=OFF" for a in APPS_OFF)]
+             *(f"-D{a}=OFF" for a in APPS_OFF), f"-DKernelSupportPCID={'ON' if pcid else 'OFF'}"]
     with open(os.path.join(out, "build.log"), "w") as log:
         for argv in ([os.path.join(pins, "init-build.sh"), *flags], ["ninja", "-j", str(jobs)]):
             subprocess.run(argv, cwd=b, check=True, stdout=log, stderr=subprocess.STDOUT)

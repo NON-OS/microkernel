@@ -24,7 +24,7 @@ names any build tool or Python module the machine still lacks
 jobs at once unless `--jobs` says otherwise, release mode with the fast
 path on and only the two apps the rows read: `hardware`
 and `ipc`
-([`benchmarks/sel4/image.py:47`](image.py#L47 "build")). It boots the kernel
+([`benchmarks/sel4/image.py:54`](image.py#L54 "build")). It boots the kernel
 and the app image with the q35 machine, accelerator, CPU model, 4 GB and 4
 CPUs of the other guests, 5 times by default, each until sel4bench prints
 its last line
@@ -54,8 +54,18 @@ block is cut or missing gives no rows, and the table counts it
 - Figures are cycles of the TSC, as sel4bench reports them. The kernel
   latency tables give nanoseconds, so a reading needs the TSC rate of the
   machine, which `os-latency` also records.
-- seL4 on x86_64 needs PCID, which QEMU emulation lacks, so it boots only
-  under KVM. The build was proved on 2026-12-21; no boot has run yet.
+- seL4 on x86_64 uses PCIDs by default and halts at boot without them,
+  printing `PCIDs not supported by the processor`. The AMD Ryzen 9 7900
+  has INVPCID but no PCID, so on it, and wherever `/proc/cpuinfo` lists no
+  `pcid`, `run.py` builds with `KernelSupportPCID` off, the option seL4
+  offers for such processors, and the summary says so
+  ([`benchmarks/sel4/image.py:54`](image.py#L54 "build")). That kernel
+  flushes the TLB on each change of address space: rows with `Same
+  vspace? False` carry the flush, rows with `Same vspace? True` do not, and
+  a row read beside seL4 with PCIDs must name the setting. On 2026-12-22,
+  under emulation with a processor model without PCID, the default build
+  halted on that line and the build with the option off ran sel4bench to
+  its last line; such runs give no figures.
 - Only the `hardware` and `ipc` apps are built.
 
 ## Check it yourself
