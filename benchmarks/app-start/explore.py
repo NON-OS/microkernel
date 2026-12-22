@@ -28,7 +28,6 @@ steps of the CMP-APP harness are written from; it measures nothing.
 import argparse
 import os
 import shutil
-import subprocess
 import sys
 import time
 
@@ -36,25 +35,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from nonos_qemu import machine  # noqa: E402
-
 sys.path.insert(0, HERE)
+import guest  # noqa: E402
 import steps  # noqa: E402
+from guest import firmware  # noqa: E402,F401
 from screen import png, qmp, size  # noqa: E402
-
-ISO = "gnome_os_51.2-x86_64.iso"
-# The firmware nix run .#qemu names, else where distributions put it.
-CODE = ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd")
-VARS = ("/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd")
-
-
-def firmware():
-    code = os.environ.get("OVMF") or next((p for p in CODE if os.path.exists(p)), None)
-    store = os.environ.get("OVMF_VARS") or next((p for p in VARS if os.path.exists(p)), None)
-    if not code or not store:
-        raise FileNotFoundError("no OVMF: run in the flake shell, or install the ovmf package")
-    return code, store
-
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -70,14 +55,7 @@ def main(argv=None):
     out = os.path.abspath(a.out)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    code, store = firmware()
-    shutil.copyfile(store, os.path.join(out, "vars.fd"))
-    sock = os.path.join(out, "qmp.sock")
-    argv = [a.qemu, "-machine", "q35", "-m", "4G", "-smp", "4", *machine.accel(),
-            *machine.firmware(code, os.path.join(out, "vars.fd")), "-cdrom", os.path.join(a.pins, ISO),
-            "-vga", "virtio", "-display", "none", "-qmp", f"unix:{sock},server,nowait",
-            "-serial", f"file:{out}/serial.log", "-device", "qemu-xhci", "-device", "usb-tablet"]
-    p = subprocess.Popen(argv, stdout=open(os.path.join(out, "qemu.log"), "w"), stderr=subprocess.STDOUT)
+    p, sock = guest.boot(a.qemu, a.pins, out)
     pending, start, n, begun = sorted(a.key + a.click, key=lambda s: s[0]), time.monotonic(), 0, None
     try:
         while time.monotonic() - start < a.minutes * 60 and p.poll() is None:
@@ -95,12 +73,7 @@ def main(argv=None):
             while begun is not None and pending and pending[0][0] <= t - begun:
                 steps.send(sock, pending.pop(0)[1], size(frame))
     finally:
-        p.kill()
-        p.wait()
-        # A socket left in the output tree breaks any later copy of it into
-        # a store, which refuses sockets.
-        if os.path.exists(sock):
-            os.remove(sock)
+        guest.stop(p, sock)
     print(f"explore: {n} screenshots in {out}")
 
 
