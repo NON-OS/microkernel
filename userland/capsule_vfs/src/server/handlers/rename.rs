@@ -60,11 +60,12 @@ pub fn rename(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if store.held_under_another(&old, pid) || store.held_under_another(&new, pid) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EBUSY, &[]);
     }
-    // A byte after the new name asks for the replace of POSIX: 1 moves a file onto
-    // an existing file in one step. Without it, as callers before it send, an
-    // existing destination is refused.
+    // A byte after the new name asks for the replace of POSIX, as std sends it.
+    // Both answer as rename(2) does (store/fdtable/rename_rule.rs): a taken
+    // name replaced in one step, a directory with entries ENOTEMPTY.
     let replace = after.get(1 + nl) == Some(&1);
-    let renamed = if replace { store.rename_replacing(&old, &new) } else { store.rename(&old, &new) };
+    let renamed =
+        if replace { store.rename_replacing(&old, &new) } else { store.rename(&old, &new) };
     match renamed {
         Ok(()) => encode_response(OP_RENAME, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_RENAME, req.flags, req.request_id, map_store_err(e), &[]),

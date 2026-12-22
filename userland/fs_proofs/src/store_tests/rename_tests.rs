@@ -50,17 +50,25 @@ fn a_replacing_rename_swaps_a_file_in_place() {
     assert_eq!(get(&mut s, "/moved"), b"2 new");
 }
 
-/// A replacing rename never takes a directory away, on either side, and a handle to another
-/// file is not disturbed by the entry the rename removed.
+/// A replacing rename, the one std asks for, answers for directories as rename(2) does, so
+/// std::fs::rename callers match DirectoryNotEmpty, IsADirectory and NotADirectory; a handle to
+/// another file is not disturbed by the entry the rename removed.
 #[test]
-fn a_replacing_rename_keeps_directories_and_other_handles() {
+fn a_replacing_rename_answers_for_directories_as_rename_2_does() {
     let mut s = Store::new();
     s.mkdir("/d", 1).unwrap();
     put(&mut s, "/d/x", b"1");
+    s.mkdir("/full", 1).unwrap();
+    put(&mut s, "/full/y", b"2");
     put(&mut s, "/f", b"f");
-    assert_eq!(s.rename_replacing("/f", "/d"), Err(StoreError::Exists));
-    assert_eq!(s.rename_replacing("/d", "/f"), Err(StoreError::Exists));
-    assert_eq!(get(&mut s, "/d/x"), b"1");
+    assert_eq!(s.rename_replacing("/d", "/full"), Err(StoreError::NotEmpty));
+    assert_eq!(s.rename_replacing("/f", "/d"), Err(StoreError::IsDir));
+    assert_eq!(s.rename_replacing("/d", "/f"), Err(StoreError::NotDir));
+    assert_eq!((get(&mut s, "/d/x"), get(&mut s, "/full/y")), (b"1".to_vec(), b"2".to_vec()));
+    // An empty directory is replaced by a directory in one step, as rename(2) replaces it.
+    s.mkdir("/empty", 1).unwrap();
+    s.rename_replacing("/d", "/empty").unwrap();
+    assert_eq!((s.stat("/d"), get(&mut s, "/empty/x")), (Err(StoreError::NotFound), b"1".to_vec()));
     put(&mut s, "/a", b"aaa");
     put(&mut s, "/b", b"bbb");
     put(&mut s, "/z", b"zzz");
