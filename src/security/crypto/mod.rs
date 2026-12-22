@@ -22,7 +22,6 @@ pub mod constant_time;
 pub mod key_management;
 pub mod random;
 mod random_fill;
-pub mod trusted_hashes;
 pub mod trusted_keys;
 
 pub use key_management::{
@@ -45,9 +44,4 @@ pub use random::{
 pub use trusted_keys::{
     add_trusted_key, get_trusted_key, get_trusted_keys, init as trusted_keys_init,
     init_trusted_keys, list_trusted_keys, verify_signature, TrustedKey, TrustedKeyDB,
-};
-
-pub use trusted_hashes::{
-    add_trusted_hash, get_trusted_hash, init as trusted_hashes_init, list_trusted_hashes,
-    verify_integrity, TrustedHashDB,
 };

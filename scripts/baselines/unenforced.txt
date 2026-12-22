@@ -1,5 +1,6 @@
 src/arch/x86_64/boot/validation/cpu.rs:23 validate_cpu_features
 src/arch/x86_64/boot/validation/memory.rs:24 validate_memory
+src/arch/x86_64/idt/api.rs:21 verify_idt_integrity
 src/arch/x86_64/multiboot/modules_acpi.rs:59 verify_extended_checksum
 src/arch/x86_64/pci/device/capabilities_errors.rs:24 check_and_clear_errors
 src/arch/x86_64/uefi/crc.rs:67 verify_table
@@ -26,6 +27,7 @@ src/memory/dma/allocator/api.rs:109 validate_dma_address
 src/memory/hardening/manager/api.rs:24 validate_memory_permissions
 src/memory/hardening/manager/api.rs:47 check_stack_canary
 src/memory/hardening/manager/api.rs:50 validate_heap_integrity
+src/memory/hardening/manager/verify/integrity.rs:24 verify_kernel_data_integrity
 src/memory/proof/manager/api.rs:103 verify_memory_proof
 src/memory/region/manager/api.rs:71 validate_region
 src/memory/safety/manager/api.rs:44 validate_execute
