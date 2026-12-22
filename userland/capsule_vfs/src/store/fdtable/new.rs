@@ -24,7 +24,8 @@ impl Store {
         for _ in 0..MAX_OPEN_FDS {
             fds.push(None);
         }
-        Self { files: Vec::new(), fds, journal: Vec::new(), pkg: Default::default() }
+        let (journal, pkg, bundles) = (Vec::new(), Default::default(), Default::default());
+        Self { files: Vec::new(), fds, journal, pkg, bundles }
     }
 }
 

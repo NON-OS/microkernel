@@ -20,6 +20,7 @@
 extern crate alloc;
 
 mod blk;
+mod bundles;
 mod pkg;
 mod protocol;
 mod ram;

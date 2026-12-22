@@ -98,6 +98,7 @@ version = "0.3.0"
 dependencies = [
  "nonos_disk_map",
  "nonos_pkg_drive",
+ "nonos_toolchain_bundle",
  "nonos_userland_libc",
 ]
 
@@ -124,6 +125,13 @@ dependencies = [
  "blake3",
  "nonos-mldsa65",
  "nonos_ed25519",
+]
+
+[[package]]
+name = "nonos_toolchain_bundle"
+version = "0.1.0"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]

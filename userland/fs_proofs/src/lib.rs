@@ -53,6 +53,10 @@ mod kani_proofs;
 #[path = "../../capsule_vfs/src/pkg/mod.rs"]
 pub mod vfs_pkg;
 
+// /toolchains, the toolchain bundles, from the capsule source over the shim calls.
+#[path = "../../capsule_vfs/src/bundles/mod.rs"]
+pub mod vfs_bundles;
+
 // The vfs wire protocol codec.
 pub mod vfs_protocol;
 
@@ -66,6 +70,7 @@ pub mod vfs_disk;
 // Aliases so capsule source that uses crate-absolute paths (`crate::protocol`,
 // `crate::store`, `crate::blk`) resolves when included here.
 pub use vfs_blk as blk;
+pub use vfs_bundles as bundles;
 pub use vfs_pkg as pkg;
 pub use vfs_protocol as protocol;
 pub use vfs_store as store;
@@ -79,6 +84,8 @@ mod vfs_util;
 mod tests;
 #[cfg(test)]
 mod vfs_budget_tests;
+#[cfg(test)]
+mod vfs_bundles_tests;
 #[cfg(test)]
 mod vfs_pkg_tests;
 // The production reply encoders, in the module shape they resolve, also `crate::server`.

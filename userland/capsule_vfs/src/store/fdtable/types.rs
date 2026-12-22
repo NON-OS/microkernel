@@ -106,4 +106,6 @@ pub struct Store {
     pub(super) journal: Vec<(u64, String)>,
     /// /pkg, the package drive, served apart from the files above.
     pub(super) pkg: crate::pkg::Pkg,
+    /// /toolchains, the bundles of the tools partition, served the same way.
+    pub(super) bundles: crate::bundles::Shelf,
 }

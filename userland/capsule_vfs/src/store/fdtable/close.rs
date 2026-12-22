@@ -23,9 +23,13 @@ impl Store {
         if crate::pkg::is_pkg_fd(fd) {
             return self.pkg.close(fd, owner_pid);
         }
+        if crate::bundles::is_bundle_fd(fd) {
+            return self.bundles.close(fd, owner_pid);
+        }
         let slot = self.slot_mut(fd, owner_pid)?;
         let was = slot.take();
-        if let Some(file) = was.filter(|e| e.writable).and_then(|e| self.files.get_mut(e.file_idx)) {
+        if let Some(file) = was.filter(|e| e.writable).and_then(|e| self.files.get_mut(e.file_idx))
+        {
             super::budget::trim(&mut file.data);
         }
         Ok(())

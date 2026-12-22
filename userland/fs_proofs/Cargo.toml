@@ -30,6 +30,9 @@ crypto_proofs = { path = "../crypto_proofs" }
 nonos_libc = { package = "fs_proofs_libc_shim", path = "libc_shim" }
 # /pkg: the package drive reader and mount, as the vfs takes them.
 nonos_pkg_drive = { path = "../nonos_pkg_drive" }
+# /toolchains: the bundle parser the included vfs source mounts with, and
+# the writer the tests make bundles with.
+nonos_toolchain_bundle = { path = "../nonos_toolchain_bundle" }
 
 [dev-dependencies]
 # Signed package drive images with throwaway keys, for the /pkg tests.
