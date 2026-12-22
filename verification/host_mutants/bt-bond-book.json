@@ -1,0 +1,164 @@
+[
+ {
+  "name": "bt-bond-public-finds-random",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "(AddrType::Public, _) => self.bonds.iter().find(same(0)),",
+  "new": "(AddrType::Public, _) => self.bonds.iter().find(same(1)),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-static-finds-public",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "(AddrType::Random, Ok(RandomKind::Static)) => self.bonds.iter().find(same(1)),",
+  "new": "(AddrType::Random, Ok(RandomKind::Static)) => self.bonds.iter().find(same(0)),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-rpa-unresolved",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "self.bonds.iter().find(|b| b.irk.as_ref().is_some_and(|k| resolves(k, addr)))",
+  "new": "self.bonds.iter().find(|b| b.irk.is_some())",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-non-resolvable-found",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "            _ => None,\n",
+  "new": "            _ => self.bonds.first(),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-insert-unchecked",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "        record.check()?;\n        let at",
+  "new": "        let at",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-insert-past-limit",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "None if self.bonds.len() >= MAX_BONDS => return Err(BondError::Full),",
+  "new": "None if self.bonds.len() > MAX_BONDS => return Err(BondError::Full),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-insert-duplicates",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "            Some(i) => self.bonds[i] = record,\n",
+  "new": "            Some(_) => self.bonds.push(record),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-remove-by-address-only",
+  "file": "userland/nonos_bt_bond/src/book.rs",
+  "old": "self.bonds.iter().position(|b| b.identity_type == t && b.identity == *id)",
+  "new": "self.bonds.iter().position(|b| b.identity == *id)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-encode-unchecked",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "        self.check()?;\n        let mut out",
+  "new": "        let mut out",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-encode-auth-dropped",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "| if self.authenticated { AUTHENTICATED } else { 0 }",
+  "new": "| 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-encode-irk-flag-dropped",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "| if self.irk.is_some() { HAS_IRK } else { 0 };",
+  "new": ";",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-key-size-6-kept",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "if !(7..=16).contains(&self.key_size) || self.ltk == [0; 16] {",
+  "new": "if !(6..=16).contains(&self.key_size) || self.ltk == [0; 16] {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-zero-ltk-kept",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "if !(7..=16).contains(&self.key_size) || self.ltk == [0; 16] {",
+  "new": "if !(7..=16).contains(&self.key_size) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-zero-irk-kept",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "        if self.irk == Some([0; 16]) {\n            return Err(BondError::Invalid);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-identity-any-kind",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "        _ => false,\n",
+  "new": "        _ => true,\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-static-top-bits-unchecked",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "a[5] >> 6 == 0b11 && rest != 0 && rest != (1 << 46) - 1",
+  "new": "rest != 0 && rest != (1 << 46) - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-static-all-zero-kept",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "a[5] >> 6 == 0b11 && rest != 0 && rest != (1 << 46) - 1",
+  "new": "a[5] >> 6 == 0b11 && rest != (1 << 46) - 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ },
+ {
+  "name": "bt-bond-static-all-one-kept",
+  "file": "userland/nonos_bt_bond/src/record/encode.rs",
+  "old": "a[5] >> 6 == 0b11 && rest != 0 && rest != (1 << 46) - 1",
+  "new": "a[5] >> 6 == 0b11 && rest != 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_bond_proofs"
+ }
+]
