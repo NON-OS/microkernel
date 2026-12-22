@@ -1,0 +1,38 @@
+[
+ {
+  "name": "pm-privileged-keeps-the-unprivileged",
+  "file": "userland/capsule_process_manager/src/pm/state/filter.rs",
+  "old": "Filter::Elevated => row.caps & ANY != 0,",
+  "new": "Filter::Elevated => row.caps & ANY == 0,",
+  "crate": "userland/processes_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "filter"
+  ]
+ },
+ {
+  "name": "pm-filter-or-search",
+  "file": "userland/capsule_process_manager/src/pm/state/filter.rs",
+  "old": "self.filter.keep(r, &self.flagged, self.me) && self.query_matches(r.name())",
+  "new": "self.filter.keep(r, &self.flagged, self.me) || self.query_matches(r.name())",
+  "crate": "userland/processes_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "filter"
+  ]
+ },
+ {
+  "name": "pm-selected-by-place",
+  "file": "userland/capsule_process_manager/src/pm/state/filter.rs",
+  "old": "self.rows.iter().find(|r| r.pid == self.selected_pid)",
+  "new": "self.rows.iter().find(|r| r.pid != self.selected_pid)",
+  "crate": "userland/processes_screen_proofs",
+  "test": "",
+  "args": [
+   "--test",
+   "filter"
+  ]
+ }
+]
