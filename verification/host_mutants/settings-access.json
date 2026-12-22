@@ -1,0 +1,42 @@
+[
+ {
+  "name": "access-filter-past-bound-taken",
+  "file": "userland/capsule_settings/src/settings/access/wire.rs",
+  "old": "let ok = k.filter < FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "new": "let ok = k.filter <= FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "access_page"
+ },
+ {
+  "name": "access-contrast-past-bound-taken",
+  "file": "userland/capsule_settings/src/settings/access/wire.rs",
+  "old": "let ok = k.filter < FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "new": "let ok = k.filter < FILTERS && k.contrast <= 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "access_page"
+ },
+ {
+  "name": "access-follow-past-bound-taken",
+  "file": "userland/capsule_settings/src/settings/access/wire.rs",
+  "old": "let ok = k.filter < FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "new": "let ok = k.filter < FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow <= 2;",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "access_page"
+ },
+ {
+  "name": "access-any-magnify-taken",
+  "file": "userland/capsule_settings/src/settings/access/wire.rs",
+  "old": "let ok = k.filter < FILTERS && k.contrast < 2 && MAG_STEPS.contains(&k.magnify) && k.follow < 2;",
+  "new": "let ok = k.filter < FILTERS && k.contrast < 2 && k.follow < 2;",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "access_page"
+ },
+ {
+  "name": "access-any-length-taken",
+  "file": "userland/capsule_settings/src/settings/access/wire.rs",
+  "old": "(ok && b.len() == 16).then_some(k)",
+  "new": "ok.then_some(k)",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "access_page"
+ }
+]
