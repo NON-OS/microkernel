@@ -105,3 +105,15 @@ def run(g, walk, dims=(1280, 800)):
             for k in keys(step["type"]):
                 g.send(k, dims)
     return figures, None
+
+
+SCREEN = [0, 0, 1280, 800]
+
+
+def app(name, search):
+    """The steps that start one application from the overview and close it:
+    Super, its name typed, Return, a wait for its window to hold for 2 s,
+    timed as `<name> start`, then Alt+F4 and a wait for the desktop."""
+    held = lambda settle, timeout: {"wait": "change", "box": SCREEN, "settle": settle, "timeout": timeout}
+    return [{"key": "meta_l"}, held(1, 30), {"type": search}, held(1, 30),
+            {"key": "ret"}, dict(held(2, 60), label=f"{name} start"), {"key": "alt+f4"}, held(2, 30)]

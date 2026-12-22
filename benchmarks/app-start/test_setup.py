@@ -56,6 +56,15 @@ class Setup(unittest.TestCase):
         self.assertEqual(steps[0]["wait"], "pixel")
         self.assertTrue(any("label" in s for s in steps))
 
+    def test_every_application_has_a_name_and_a_search_that_types(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps.json")) as f:
+            apps = json.load(f)
+        self.assertTrue(apps)
+        for a in apps:
+            self.assertTrue(a["name"], a)
+            walk.keys(a["search"])
+        self.assertEqual(len({a["name"] for a in apps}), len(apps))
+
 
 if __name__ == "__main__":
     unittest.main()

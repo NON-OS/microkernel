@@ -1,0 +1,11 @@
+[
+ {"name": "Console", "search": "console"},
+ {"name": "Files", "search": "files"},
+ {"name": "Text Editor", "search": "text editor"},
+ {"name": "Calculator", "search": "calculator"},
+ {"name": "Settings", "search": "settings"},
+ {"name": "System Monitor", "search": "system monitor"},
+ {"name": "Image Viewer", "search": "image viewer"},
+ {"name": "Videos", "search": "videos"},
+ {"name": "Web", "search": "web"}
+]

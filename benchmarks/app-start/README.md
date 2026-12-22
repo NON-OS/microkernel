@@ -56,6 +56,12 @@ times out stops that walk, counted, with the frame it stopped on.
 `setup.json` walks the installer through the pages a KVM walk showed on
 2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
 Password and All done, then presses Start Using and times the desktop.
+In the same boot, each application of `apps.json`, the GNOME counterpart
+of a NONOS application, is started from the overview: Super, its name
+typed, Return, and the time from Return to the first frame of its window
+that holds for 2 s, then Alt+F4
+([`benchmarks/app-start/walk.py:113`](walk.py#L113 "app")). An application that does not start
+stops its own walk, kept with its frame, and the next one still runs.
 
 ## Limits
 
@@ -66,8 +72,12 @@ Password and All done, then presses Start Using and times the desktop.
   any change of the window cannot tell a page from such a dialog, so no
   figure is kept from emulation, and the waits still need a check of
   which page shows, made from the screenshots of a KVM walk.
-- The start of each application, timed to its first frame that holds, is
-  the next step of the walk.
+- An application start counts from Return, so it holds the overview
+  closing as well as the application drawing its window; the NONOS side
+  is to be timed from the same key.
+- The application list holds the GNOME counterparts expected on GNOME OS
+  51.2, not yet seen on a booted image; one it lacks shows as stopped,
+  never as fast.
 - macOS and Windows, the other two systems of the row, need machines of
   their own.
 
@@ -78,5 +88,5 @@ python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/te
   benchmarks/app-start/test_walk.py benchmarks/app-start/test_setup.py benchmarks/app-start/test_run.py
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
-python3 benchmarks/app-start/run.py --pins <pins> --reps 5
+python3 benchmarks/app-start/run.py --pins <pins> --reps 5 [--apps none]
 ```
