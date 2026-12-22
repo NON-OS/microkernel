@@ -1,0 +1,93 @@
+[
+ {
+  "name": "neon-run-split-at-gap",
+  "file": "userland/city_neon/src/dirty_runs.rs",
+  "old": "take(gap + 1)",
+  "new": "take(gap)",
+  "crate": "userland/city_neon",
+  "test": "two_dirty_pixels",
+  "args": [
+   "--lib"
+  ]
+ },
+ {
+  "name": "neon-kept-sprite-of-an-older-look",
+  "file": "userland/city_neon/src/tower_kept.rs",
+  "old": "h.look == look(s) && h.out == view.out",
+  "new": "h.look != look(s) && h.out == view.out",
+  "crate": "userland/city_proofs",
+  "test": "follow_a_change"
+ },
+ {
+  "name": "neon-kept-sprite-of-another-distance",
+  "file": "userland/city_neon/src/tower_kept.rs",
+  "old": "h.look == look(s) && h.out == view.out",
+  "new": "h.look == look(s) && h.out != view.out",
+  "crate": "userland/city_proofs",
+  "test": "follow_a_change"
+ },
+ {
+  "name": "neon-relight-kept-past-a-new-depth-range",
+  "file": "userland/city_neon/src/relight_step.rs",
+  "old": "if d != l.depths {",
+  "new": "if d == l.depths {",
+  "crate": "userland/city_proofs",
+  "test": "depth_range"
+ },
+ {
+  "name": "scene-user-starts-moving",
+  "file": "userland/city_scene/src/people.rs",
+  "old": "Owner { x: START, west: false, moving: false }",
+  "new": "Owner { x: START, west: false, moving: true }",
+  "crate": "userland/city_scene",
+  "test": "first_stands"
+ },
+ {
+  "name": "scene-run-ended-still-running",
+  "file": "userland/city_scene/src/people.rs",
+  "old": "if since < took && !a.halted && d != 0 {",
+  "new": "if since <= took && !a.halted && d != 0 {",
+  "crate": "userland/city_scene",
+  "test": "just_ended"
+ },
+ {
+  "name": "scene-agents-face-alike",
+  "file": "userland/city_scene/src/people.rs",
+  "old": "west: a.id % 2 == 1, running: false",
+  "new": "west: a.id % 2 != 1, running: false",
+  "crate": "userland/city_scene",
+  "test": "face_by"
+ },
+ {
+  "name": "scene-two-strides-out-of-reach",
+  "file": "userland/city_scene/src/people.rs",
+  "old": "d <= REACH",
+  "new": "d < REACH",
+  "crate": "userland/city_scene",
+  "test": "two_strides"
+ },
+ {
+  "name": "scene-agents-at-a-door-overlap",
+  "file": "userland/city_scene/src/street.rs",
+  "old": "Some(&x) => x + (id as i64 % 3 - 1) * 10,",
+  "new": "Some(&x) => x,",
+  "crate": "userland/city_scene",
+  "test": "stand_apart"
+ },
+ {
+  "name": "scene-one-tower-over-and-over",
+  "file": "userland/city_scene/src/street.rs",
+  "old": "((band + 1) * n / 3).max(band * n / 3 + 1)",
+  "new": "(band * n / 3).max(band * n / 3 + 1)",
+  "crate": "userland/city_scene",
+  "test": "six_kinds"
+ },
+ {
+  "name": "scene-canvas-kept-on-a-wider-picture",
+  "file": "userland/city_scene/src/scene_frame.rs",
+  "old": "if self.canvas.w != w || self.canvas.h != h {",
+  "new": "if self.canvas.w != w && self.canvas.h != h {",
+  "crate": "userland/city_scene",
+  "test": "picture_size"
+ }
+]
