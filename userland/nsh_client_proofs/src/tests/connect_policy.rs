@@ -105,7 +105,8 @@ fn one_way_of_trust_is_named_whole_or_usage_is_refused() {
     let base = ["--host", "h", "--key", "k", "--grant", "g"];
     let signed = ["--policy", "p", "--anchor", &"00".repeat(32), "--state", "s"];
     let files = ["--connect", "h:22", "--fleet", &"f1".repeat(16), "--authority", "a"];
-    let files = [&files[..], &["--releases", "r"]].concat();
+    let zeros = "00".repeat(32);
+    let files = [&files[..], &["--releases", "r", "--files-sha256", &zeros]].concat();
     assert!(nsh_client::connect::args::parse(&args(&[&base[..], &signed].concat())).is_some());
     assert!(nsh_client::connect::args::parse(&args(&[&base[..], &files].concat())).is_some());
     for cut in [&signed[..4], &files[..6], &[&signed[..], &files[..2]].concat()] {

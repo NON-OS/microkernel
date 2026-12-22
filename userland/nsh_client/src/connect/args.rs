@@ -39,7 +39,7 @@ pub struct Args {
 
 pub const USAGE: &str = "usage: nsh --host NAME --key FILE --grant FILE \
 (--policy FILE --anchor HEX --state DIR | --connect HOST:PORT --fleet HEX --authority FILE \
-[--authority FILE ...] --releases FILE [--revoked-enrol FILE ...]) \
+[--authority FILE ...] --releases FILE [--revoked-enrol FILE ...] --files-sha256 HEX) \
 [--escalate FILE ...] [--records DIR] [--handshake SECS] [--close-wait SECS]";
 
 /// Seconds a host has to admit the login unless --handshake says otherwise,

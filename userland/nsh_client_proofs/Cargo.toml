@@ -38,3 +38,8 @@ nsh_client = { path = "../nsh_client", features = ["cli", "nonos"] }
 nsh_attest = { path = "../nsh_attest" }
 nsh_crypto = { path = "../nsh_crypto" }
 nsh_wire = { path = "../nsh_wire" }
+
+[dev-dependencies]
+# The operator's tool, so the pin it prints is proved to be the one the
+# client takes the files under.
+nsh-enrol = { path = "../../tools/nsh-enrol" }

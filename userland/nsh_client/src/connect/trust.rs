@@ -24,13 +24,15 @@ use alloc::vec::Vec;
 
 pub enum Trust {
     /// `--connect HOST:PORT --fleet HEX --authority FILE ... --releases
-    /// FILE [--revoked-enrol FILE ...]`.
+    /// FILE [--revoked-enrol FILE ...] --files-sha256 HEX`: the files are
+    /// taken only when they hash to the pin (`files::pinned`).
     Files {
         connect: String,
         fleet: [u8; 16],
         authorities: Vec<String>,
         releases: String,
         revoked: Vec<String>,
+        pin: [u8; 32],
     },
     /// `--policy FILE --anchor HEX --state DIR`: the signed file, the key
     /// id of the fleet policy key it must be signed by, and the directory
@@ -40,7 +42,7 @@ pub enum Trust {
 
 /// The names each way takes, given once; `--authority` and
 /// `--revoked-enrol` are the repeatable names of `Files`.
-pub const FILES: [&str; 3] = ["--connect", "--fleet", "--releases"];
+pub const FILES: [&str; 4] = ["--connect", "--fleet", "--releases", "--files-sha256"];
 pub const SIGNED: [&str; 3] = ["--policy", "--anchor", "--state"];
 
 /// The trust these arguments name: every name of one way and none of the
@@ -60,6 +62,7 @@ pub fn trust(
             authorities: Some(authorities).filter(|a| !a.is_empty())?,
             releases: get("--releases")?,
             revoked,
+            pin: hex(&get("--files-sha256")?)?,
         }),
         (false, true) => Some(Trust::Signed {
             policy: get("--policy")?,

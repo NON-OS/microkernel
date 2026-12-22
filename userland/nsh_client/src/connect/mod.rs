@@ -26,7 +26,8 @@ mod dial;
 pub mod explain;
 mod explain_host;
 mod explain_reason;
-mod files;
+/// The trust files of Files mode, read once under their pin.
+pub mod files;
 mod hex;
 mod input;
 mod load;

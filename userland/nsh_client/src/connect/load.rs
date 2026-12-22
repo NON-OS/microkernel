@@ -20,7 +20,7 @@
 //! user and any escalation grants; and the clock of the client.
 
 use super::args::{self, Trust};
-use super::{files, signed};
+use super::{files, releases, signed};
 use crate::{Config, Policy};
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -37,21 +37,33 @@ pub struct Loaded {
 
 type Fleet = (Policy, nsh_attest::Policy, Vec<SocketAddr>);
 
-/// The loose files of `Trust::Files`, and the address resolved.
+/// The loose files of `Trust::Files`, each read once and taken only when
+/// together they hash to `pin`, and the address resolved.
 fn from_files(
     connect: &str,
     fleet: &[u8; 16],
     authorities: &[String],
     releases: &str,
     revoked: &[String],
+    pin: &[u8; 32],
 ) -> Result<Fleet, String> {
-    let authorities = authorities.iter().map(|f| files::authority(f)).collect::<Result<_, _>>()?;
-    let revoked = revoked.iter().map(|f| files::revoked(f)).collect::<Result<Vec<_>, _>>()?;
+    let names: Vec<&str> = authorities
+        .iter()
+        .map(String::as_str)
+        .chain([releases])
+        .chain(revoked.iter().map(String::as_str))
+        .collect();
+    let mut read = files::pinned(&names, pin)?.into_iter();
+    let mut next = || read.next().ok_or_else(|| String::from("a trust file went missing"));
+    let authorities =
+        authorities.iter().map(|f| files::authority_of(f, &next()?)).collect::<Result<_, _>>()?;
+    let rel = releases::releases_of(releases, next()?)?;
+    let revoked =
+        revoked.iter().map(|f| files::revoked_of(f, &next()?)).collect::<Result<Vec<_>, _>>()?;
     let policy = Policy { fleet_id: *fleet, authorities, revoked: revoked.concat() };
     let keys = |p: &Policy| {
         p.authorities.iter().map(|k| nsh_attest::Authority::new(k.ed, k.ml.clone())).collect()
     };
-    let rel = files::releases(releases)?;
     let fleet = nsh_attest::Policy::new(*fleet, keys(&policy), rel, policy.revoked.clone())
         .map_err(|e| alloc::format!("{releases}: {e:?}"))?;
     let addrs = connect.to_socket_addrs().map_err(|e| alloc::format!("{connect}: {e}"))?;
@@ -60,8 +72,8 @@ fn from_files(
 
 pub fn load(a: &args::Args) -> Result<Loaded, String> {
     let (policy, fleet, addrs) = match &a.trust {
-        Trust::Files { connect, fleet, authorities, releases, revoked } => {
-            from_files(connect, fleet, authorities, releases, revoked)?
+        Trust::Files { connect, fleet, authorities, releases, revoked, pin } => {
+            from_files(connect, fleet, authorities, releases, revoked, pin)?
         }
         t @ Trust::Signed { .. } => {
             let s = signed::signed(t, &a.host)?;

@@ -19,7 +19,7 @@
 use nsh_enrol::Error;
 
 const USAGE: &str =
-    "usage: nsh-enrol keygen | challenge | body | sign | show | inspect | client-policy | credential | activated (see the README)";
+    "usage: nsh-enrol keygen | challenge | body | sign | show | inspect | client-policy | credential | activated | files-pin (see the README)";
 
 pub fn run(argv: &[String]) -> Result<(), Error> {
     let (cmd, rest) = argv.split_first().ok_or(Error::Usage(USAGE.into()))?;
@@ -34,6 +34,7 @@ pub fn run(argv: &[String]) -> Result<(), Error> {
         "client-policy" => super::client_policy::run(&a),
         "credential" => super::credential::make(&a),
         "activated" => super::credential::activated(&a),
+        "files-pin" => super::files_pin::run(&a),
         _ => Err(Error::Usage(USAGE.into())),
     }
 }

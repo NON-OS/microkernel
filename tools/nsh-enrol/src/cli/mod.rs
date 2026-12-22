@@ -48,6 +48,7 @@ mod args;
 mod challenge;
 mod client_policy;
 mod credential;
+mod files_pin;
 mod inspect;
 mod keygen;
 mod make;
