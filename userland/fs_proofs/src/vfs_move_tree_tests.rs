@@ -32,6 +32,7 @@ mod rename;
 
 const PLANT: &str = "/a/nonos-recon/allowed_signers";
 const LANDS: &str = "/etc/nonos-recon/allowed_signers";
+const RENAME: &str = include_str!("../../capsule_vfs/src/server/handlers/rename.rs");
 
 /// A store holding /a/nonos-recon/allowed_signers, and /etc empty when `etc`.
 fn planted(etc: bool) -> Store {
@@ -80,4 +81,27 @@ fn recursive_copy_onto_a_directory_enclosing_a_read_only_tree_is_refused() {
     let mut s = planted(false);
     assert_eq!(send(&mut s, OP_COPY, "/a", "/b", &[1]), 0, "a tree copies elsewhere");
     assert!(s.exists("/b/nonos-recon/allowed_signers") && s.exists(PLANT));
+}
+
+#[test]
+fn rename_into_a_read_only_tree_is_refused() {
+    let mut s = planted(true);
+    s.mkdir("/etc/nonos-recon", 0).expect("vfs seeds the tree");
+    assert_eq!(send(&mut s, OP_RENAME, PLANT, LANDS, &[]), EACCES);
+    assert!(s.exists(PLANT) && !s.exists(LANDS));
+}
+
+#[test]
+fn rename_asks_every_read_only_check_before_the_store_moves() {
+    let at = |s: &str| RENAME.find(s).unwrap_or(usize::MAX);
+    let moves = at("store.rename_replacing(&old, &new)").min(at("store.rename(&old, &new)"));
+    for check in [
+        "is_read_only(&old)",
+        "|| is_read_only(&new)",
+        "|| encloses_read_only(&old)",
+        "|| encloses_read_only(&new)",
+    ] {
+        assert!(at(check) < moves, "{check}");
+    }
+    assert!(at("EACCES, &[]);") < moves);
 }
