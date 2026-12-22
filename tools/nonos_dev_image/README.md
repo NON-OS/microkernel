@@ -44,6 +44,11 @@ capsules can pass it; carry fewer, or split them over two images. The
 check waits for the seal because the kernel embeds the trust set of every
 capsule it ships, and the copy has none until the seal writes it.
 
+Every output the build reads back is held by a link under `gcroots`: those
+of the copy in `target/dev/tree/target/gcroots`, those of the seal beside its
+logs until it writes the image. A host that keeps a floor of free disk
+collects every store path no root holds, in the middle of a build too.
+
 A development image is never a release: its gates take a capsule on its
 Merkle path without the STARK proof, its loader carries the development
 override, and the seal refuses to seal it for release.
