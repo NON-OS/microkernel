@@ -16,18 +16,16 @@
 
 //! NONOS ID certificates: the publisher identity record that binds keys,
 //! namespaces and a capability ceiling under trust anchor signatures, with
-//! decode, derivation, policy, schema and verify.
+//! decode, policy, schema and verify.
 
 mod cursor;
 mod decode;
-mod derive;
 mod error;
 mod policy;
 mod schema;
 mod verify;
 
 pub use decode::decode;
-pub use derive::{derive_nonos_id, derive_publisher_key_id};
 pub use error::{IdCertDecodeError, IdCertVerifyError};
 pub use policy::{SignaturePolicy, NONOS_PRODUCTION_POLICY};
 pub use schema::{
