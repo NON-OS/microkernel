@@ -45,6 +45,11 @@ mod launcher_store_tests;
 mod copy_verdict;
 #[cfg(test)]
 mod copy_verdict_tests;
+#[cfg(test)]
+#[path = "../../capsule_spawn_proof/src/overflow_verdict.rs"]
+mod overflow_verdict;
+#[cfg(test)]
+mod overflow_verdict_tests;
 
 #[cfg(test)]
 mod enter;

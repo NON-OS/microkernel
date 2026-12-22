@@ -21,28 +21,17 @@ use std::process::{Command, Stdio};
 use super::run::SELF;
 
 /// A child whose thread recurses past a 64 KiB stack. The overflow must stop
-/// at the guard page: either the fault ends the child, or the child goes on
-/// and finds its heap canary intact. A corrupted canary, or a recursion that
-/// returned, fails.
+/// at the guard page: the child says its stack is spent and the guard fault
+/// ends it with SIGSEGV, or it goes on and finds its heap canary intact
+/// (overflow_verdict.rs). A corrupted canary, a recursion that returned, or
+/// a fault before the stack was spent, fails.
 pub(super) fn stack_guard() -> Result<String, String> {
-    use crate::overflow::{CORRUPTED, INTACT, RETURNED, SHALLOW};
     let out = Command::new(SELF)
         .arg("overflow")
         .stdin(Stdio::null())
         .output()
         .map_err(|e| format!("spawn: {e}"))?;
-    // Only the verdict the child gives counts. A child ended by a fault proves
-    // nothing: an overflow that ran through the heap ends that way too.
-    match out.status.code() {
-        Some(INTACT) => Ok(
-            "the thread ran through its stack and faulted at the guard; the heap canary is intact"
-                .into(),
-        ),
-        Some(CORRUPTED) => Err("the overflow ran past the stack into the heap".into()),
-        Some(RETURNED) => Err("an endless recursion returned".into()),
-        Some(SHALLOW) => Err("the thread stopped before it had used its stack".into()),
-        other => Err(format!("the child exited {other:?}, not with a verdict of its own")),
-    }
+    crate::overflow_verdict::verdict(out.status.code(), &out.stdout)
 }
 
 /// A child writes 1 MiB to a piped stdout, four times what the kernel holds
