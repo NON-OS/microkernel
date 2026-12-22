@@ -73,6 +73,11 @@ class NetIsolated(unittest.TestCase):
         argv = machine.devices("nat", None, None)
         self.assertNotIn("restrict", argv[argv.index("-netdev") + 1])
 
+    def test_make_isolated_restricts_its_netdev_too(self):
+        mk = open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "mk", "10-qemu.mk")).read()
+        iso = mk.split("ifeq ($(QEMU_NET_MODE),isolated)", 1)[1].split("else", 1)[0]
+        self.assertIn("-netdev user,id=net0,restrict=on", iso, "make's QEMU_NET_MODE=isolated")
+
     def test_isolated_keeps_a_nic_lane_and_its_forwards(self):
         argv = machine.devices("isolated", None, None, lanes.plan(["nic=e1000"], "/d").swaps, [(8080, 80)])
         self.assertIn("e1000,netdev=net0", argv)
