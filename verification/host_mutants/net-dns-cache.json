@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-dns-cache-expired-answer-served",
+  "file": "userland/capsule_net_dns/src/dns/cache/ops.rs",
+  "old": "            (e.name_hash == h && same && now_ms < e.expires_ms).then_some(e.ipv4)\n",
+  "new": "            (e.name_hash == h && same).then_some(e.ipv4)\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ },
+ {
+  "name": "net-dns-cache-ttl-unbounded",
+  "file": "userland/capsule_net_dns/src/dns/cache/ops.rs",
+  "old": "        let entry = entry_for(name, ipv4, ttl_ms.min(TTL_MAX_MS), now_ms);\n",
+  "new": "        let entry = entry_for(name, ipv4, ttl_ms, now_ms);\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ },
+ {
+  "name": "net-dns-cache-tick-keeps-expired",
+  "file": "userland/capsule_net_dns/src/dns/cache/ops.rs",
+  "old": "            if slot.as_ref().is_some_and(|e| now_ms >= e.expires_ms) {\n",
+  "new": "            if false {\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ },
+ {
+  "name": "net-dns-cache-update-duplicates",
+  "file": "userland/capsule_net_dns/src/dns/cache/ops.rs",
+  "old": "            e.as_ref().is_none_or(|x| {\n",
+  "new": "            e.as_ref().is_none_or(|x| false && {\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ },
+ {
+  "name": "net-dns-cache-lookup-case-matters",
+  "file": "userland/capsule_net_dns/src/dns/cache/ops.rs",
+  "old": "            let same = n == name.len() && e.name[..n].eq_ignore_ascii_case(name.as_bytes());\n",
+  "new": "            let same = n == name.len() && e.name[..n] == *name.as_bytes();\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ },
+ {
+  "name": "net-dns-cache-hash-case-matters",
+  "file": "userland/capsule_net_dns/src/dns/cache/hash.rs",
+  "old": "        let c = if b.is_ascii_uppercase() { b + 32 } else { b };\n",
+  "new": "        let c = b;\n",
+  "test": "",
+  "crate": "userland/dns_proofs"
+ }
+]
