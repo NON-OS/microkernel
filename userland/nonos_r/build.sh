@@ -61,8 +61,10 @@ if [ ! -f "$RB/.nonos-made" ] && [ ! -f "$RB/Makeconf" ]; then
 		FLIBS="$FRT" AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm \
 		SHLIB_LD="$OUT/shlib/nonos-shlib" DYLIB_LD="$OUT/shlib/nonos-shlib" \
 		CPPFLAGS="-I$OUT/libs/include" LDFLAGS="-L$OUT/libs/lib" \
-		CURL_CONFIG="$OUT/libs/bin/curl-config") > "$OUT/configure.log" 2>&1 ||
-		{ tail -n 30 "$OUT/configure.log" >&2; fail "the cross configure of R failed"; }
+		CURL_CONFIG="$OUT/libs/bin/curl-config" PCRE2_CONFIG="$OUT/libs/bin/pcre2-config" PKG_CONFIG=false) \
+		> "$OUT/configure.log" 2>&1 || { tail -n 30 "$OUT/configure.log" >&2; fail "the cross configure of R failed"; }
+	# Without pcre2 R falls back to the PCRE1 it does not build with.
+	grep -qx '#define HAVE_PCRE2 1' "$RB/src/include/config.h" || fail "the cross configure of R found no pcre2"
 fi
 # A changed dynload.c or port file (port.sh) is made again.
 for f in proc popen; do cmp -s "$HERE/$f.c" "$RB/src/unix/nonos_$f.c" || rm -f "$RB/.nonos-made"; done
