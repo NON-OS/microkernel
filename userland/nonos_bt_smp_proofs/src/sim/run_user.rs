@@ -46,10 +46,12 @@ impl Run {
                 return;
             }
             User::EnterPasskey => {
+                self.now += self.think;
                 let typed = self.typed.unwrap_or(Some(self.peer.passkey));
                 self.init.passkey(typed, &mut self.rng, self.now)
             }
             User::ConfirmNumber(v) => {
+                self.now += self.think;
                 let same = self.agree.unwrap_or(v == self.peer.number());
                 self.init.confirm(same, self.now)
             }

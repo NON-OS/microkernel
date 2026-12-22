@@ -9,7 +9,7 @@ the initiator under test. It checks the initiator commitments and DHKey
 check itself, and it can be told to cheat. `Run` passes PDUs between the
 two sides one at a time and plays both users as the test asks.
 
-50 tests:
+52 tests:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -21,7 +21,7 @@ two sides one at a time and plays both users as the test asks.
 | `pairing_tests.rs` | 3 | Just Works with a device that has no IO, with four PDUs and no commitment from this side; numeric comparison shows the number of the responder; a responder that wants no keys is paired at encryption |
 | `pairing_passkey_tests.rs` | 2 | passkey shown here and typed here, each twenty rounds |
 | `pairing_fail_tests.rs` | 3 | a confirm its random does not open; a wrong DHKey check; the debug key, an off-curve key and the key of the local device sent back. Each ends with the right reason and no LTK |
-| `pairing_user_tests.rs` | 3 | the user sees different numbers; a passkey cancelled or out of range; a mistyped passkey, caught by the responder |
+| `pairing_user_tests.rs` | 5 | the user sees different numbers; a passkey cancelled or out of range; a mistyped passkey, caught by the responder; an answer after 30 seconds timed out; an answer in time restarting the timer |
 | `pairing_refuse_tests.rs` | 4 | legacy-only, short-key and OOB responses refused before the local public key goes out; PDUs out of place, unknown or malformed; identity keys in the wrong order, an IRK sent twice, an identity of another type |
 | `pairing_identity_tests.rs` | 4 | this host IRK and identity address sent after those of the responder, in order; none when the response does not ask; sent at encryption when the responder has none of its own; offers this host cannot keep refused |
 | `privacy_tests.rs` | 4 | ah against Vol 3, Part H, D.7; the D.7 address resolvable and resolving; prand marked 0b01 and never all 0 or all 1; another key, a flipped bit, or a matching hash under another kind does not resolve |

@@ -36,6 +36,8 @@ pub struct Run {
     pub agree: Option<bool>,
     /// The passkey typed, if not the one the responder shows.
     pub typed: Option<Option<u32>>,
+    /// How long the user takes to answer, in milliseconds.
+    pub think: u64,
     pub(super) to_peer: VecDeque<Vec<u8>>,
     pub(super) to_init: VecDeque<Vec<u8>>,
 }
@@ -62,6 +64,7 @@ impl Run {
             outcomes,
             agree,
             typed,
+            think: 0,
             to_peer,
             to_init,
         }
