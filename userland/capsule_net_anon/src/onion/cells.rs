@@ -21,12 +21,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use nonos_aes::Ctr256Be;
-
-use crate::crypto::keccak::mac_sha3_256;
-
-use super::hs_ntor::IntroKeys;
-use super::pow::EXTENSION_BYTES;
+pub use super::introduce1::introduce1;
 
 /* Relay commands, or.h. */
 pub const RELAY_BEGIN_DIR: u8 = 13;
@@ -37,63 +32,9 @@ pub const RELAY_RENDEZVOUS_ESTABLISHED: u8 = 39;
 pub const RELAY_INTRODUCE_ACK: u8 = 40;
 
 pub const COOKIE_BYTES: usize = 20;
-/// HS_CELL_INTRODUCE1_MIN_SIZE: the cleartext and the plaintext of the
-/// encrypted part are padded to at least this, so INTRODUCE1 cells do not
-/// differ in length by what they carry.
-const INTRODUCE1_MIN: usize = 246;
-const AUTH_KEY_ED25519: u8 = 2;
-const ONION_KEY_NTOR: u8 = 1;
-
-/// INTRODUCE1 to the introduction point whose service auth key is `auth`,
-/// asking the service to meet us at the rendezvous point with `cookie`,
-/// whose ntor key is `rp_onion_key` and whose link specifiers (count
-/// first) are `rp_specs`. `client` is the X of the client; `keys` from `intro_keys`.
-/// `pow` is the extension field of a solved puzzle, carried in the encrypted
-/// part where only the service reads it. `None` when the cell would not
-/// fit in one relay message.
-pub fn introduce1(
-    auth: &[u8; 32],
-    client: &[u8; 32],
-    keys: &IntroKeys,
-    cookie: &[u8; COOKIE_BYTES],
-    rp: (&[u8; 32], &[u8]),
-    pow: Option<&[u8; EXTENSION_BYTES]>,
-) -> Option<Vec<u8>> {
-    let (rp_onion_key, rp_specs) = rp;
-    let mut cell = Vec::with_capacity(crate::cell::RELAY_BODY_BYTES);
-    cell.extend_from_slice(&[0u8; 20]);
-    cell.push(AUTH_KEY_ED25519);
-    cell.extend_from_slice(&32u16.to_be_bytes());
-    cell.extend_from_slice(auth);
-    cell.push(0);
-
-    let mut plain = Vec::with_capacity(INTRODUCE1_MIN);
-    plain.extend_from_slice(cookie);
-    match pow {
-        Some(field) => {
-            plain.push(1);
-            plain.extend_from_slice(field);
-        }
-        None => plain.push(0),
-    }
-    plain.push(ONION_KEY_NTOR);
-    plain.extend_from_slice(&32u16.to_be_bytes());
-    plain.extend_from_slice(rp_onion_key);
-    plain.extend_from_slice(rp_specs);
-    if cell.len() + plain.len() < INTRODUCE1_MIN {
-        plain.resize(INTRODUCE1_MIN - cell.len(), 0);
-    }
-    Ctr256Be::new(&keys.enc).apply(&mut plain);
-
-    cell.extend_from_slice(client);
-    cell.extend_from_slice(&plain);
-    let mac = mac_sha3_256(&keys.mac, &cell);
-    cell.extend_from_slice(&mac);
-    (cell.len() <= crate::cell::RELAY_BODY_BYTES).then_some(cell)
-}
 
 /// The status INTRODUCE_ACK carries: 0 is success, anything else is the
-/// the reason of introduction point for not passing the request on.
+/// introduction point's reason for not passing the request on.
 pub fn introduce_ack(body: &[u8]) -> Option<u16> {
     let status = u16::from_be_bytes([*body.first()?, *body.get(1)?]);
     /* Then the extension count and extensions, which carry nothing a

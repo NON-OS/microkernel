@@ -1399,6 +1399,7 @@
    "userland/capsule_net_anon/src/onion/desc",
    "userland/capsule_net_anon/src/onion/fetch.rs",
    "userland/capsule_net_anon/src/onion/hs_ntor.rs",
+   "userland/capsule_net_anon/src/onion/introduce1.rs",
    "userland/capsule_net_anon/src/onion/lookup.rs",
    "userland/capsule_net_anon/src/onion/period.rs",
    "userland/capsule_net_anon/src/onion/pow",
