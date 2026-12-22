@@ -65,10 +65,11 @@ fn read_rsdp_at(addr: usize) -> Option<RsdpExtended> {
         return None;
     }
     let addr = super::phys::directmap(addr as u64)? as usize;
-    // SAFETY: `addr` is the direct map view of the RSDP hint of the loader; the
-    // the 20 bytes of RSDP, and the extension 36 when the revision says it has
-    // one, lie in the RAM or firmware memory the direct map covers. The
-    // packed structs have alignment 1.
+    // SAFETY: `addr` is the direct map view of a candidate, the loader's hint
+    // or a 16-byte step of the EBDA or BIOS ROM area; the 20 bytes of RSDP,
+    // and the 36 of the extension when the revision says it has one, lie in
+    // the RAM or firmware memory the direct map covers. The packed structs
+    // have alignment 1.
     unsafe {
         let ptr = addr as *const Rsdp;
         let sig = ptr::read_volatile(&(*ptr).signature);
@@ -94,36 +95,7 @@ fn read_rsdp_at(addr: usize) -> Option<RsdpExtended> {
     }
 }
 
+/// The first RSDP on a 16-byte step of the range, validated as a hint is.
 fn search_rsdp_range(start: usize, length: usize) -> Option<RsdpExtended> {
-    for phys in (start..start + length).step_by(rsdp::RSDP_ALIGNMENT) {
-        let addr = super::phys::directmap(phys as u64)? as usize;
-        // SAFETY: a 16-byte-aligned candidate in the EBDA or the BIOS ROM
-        // area, low memory the direct map holds; at most 36 bytes are read
-        // from it, all within that area. The packed structs have alignment 1.
-        unsafe {
-            let ptr = addr as *const Rsdp;
-            let sig = ptr::read_volatile(&(*ptr).signature);
-
-            if sig == rsdp::RSDP_SIGNATURE {
-                let rsdp = ptr::read_volatile(ptr);
-
-                if !rsdp.validate_checksum() {
-                    continue;
-                }
-
-                if rsdp.is_acpi2() {
-                    let ext_ptr = addr as *const RsdpExtended;
-                    let ext_rsdp = ptr::read_volatile(ext_ptr);
-
-                    if ext_rsdp.validate_extended_checksum() {
-                        return Some(ext_rsdp);
-                    }
-                    return Some(RsdpExtended::from_rsdp(rsdp));
-                } else {
-                    return Some(RsdpExtended::from_rsdp(rsdp));
-                }
-            }
-        }
-    }
-    None
+    (start..start + length).step_by(rsdp::RSDP_ALIGNMENT).find_map(read_rsdp_at)
 }
