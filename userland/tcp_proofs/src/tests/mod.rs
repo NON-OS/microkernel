@@ -35,6 +35,7 @@ mod persist;
 mod recv_bound;
 mod refusal;
 mod rst;
+mod rst_window;
 mod rtt;
 mod syn_profile;
 mod window_update;
