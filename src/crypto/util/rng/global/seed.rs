@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Global RNG seeding: `seed_rng` reseeds from hardware entropy, jitter
+//! Global RNG seeding: `seed_from_bootloader` keys the generator from the
+//! loader's seed, mixed with the kernel's entropy or counter jitter, the
+//! wall clock and the kernel time.
 
 use super::super::csprng::ChaChaRng;
 use super::super::entropy::{
     collect_seed_entropy_secure, get_tsc_entropy, mark_bootloader_entropy_provided,
 };
 use super::super::error::{RngError, RngResult};
-use super::init::{ensure_initialized, entropy_error_to_rng_error};
 use super::mix::mix;
 use super::state::{
     GLOBAL_RNG, GLOBAL_STATE, STATE_INITIALIZED, STATE_INITIALIZING, STATE_UNINITIALIZED,
@@ -29,24 +30,6 @@ use super::state::{
 use crate::crypto::util::constant_time::{compiler_fence, memory_fence};
 use core::ptr;
 use core::sync::atomic::Ordering;
-
-/// Reseed from the entropy of the kernel, four counter reads and the stack
-/// address, mixed (mix.rs).
-pub fn seed_rng() -> RngResult<()> {
-    ensure_initialized()?;
-    let mut hw_seed = collect_seed_entropy_secure().map_err(entropy_error_to_rng_error)?;
-    let mut ticks = jitter();
-    let stack = crate::arch::stack_pointer().to_le_bytes();
-    let mut key = mix(&[&hw_seed, &ticks, &stack]);
-    {
-        let mut guard = GLOBAL_RNG.lock();
-        if let Some(ref mut rng) = *guard {
-            rng.reseed(key);
-        }
-    }
-    erase(&mut [&mut key, &mut hw_seed, &mut ticks]);
-    Ok(())
-}
 
 /// Seed from the handoff seed of the loader, mixed with the entropy of the kernel
 /// (or, when that is refused, counter jitter), the wall clock and the
@@ -58,16 +41,6 @@ pub fn seed_from_bootloader(bootloader_entropy: &[u8; 32]) -> RngResult<()> {
     let ms = crate::time::timestamp_millis().to_le_bytes();
     let key = mix(&[bootloader_entropy, &local, &rtc, &ms]);
     erase(&mut [&mut local]);
-    install(key)
-}
-
-/// Seed from the loader seed and counter jitter alone, for a boot that
-/// cannot yet gather the entropy of the kernel.
-pub fn seed_direct(bootloader_entropy: &[u8; 32]) -> RngResult<()> {
-    mark_bootloader_entropy_provided();
-    let mut ticks = jitter();
-    let key = mix(&[bootloader_entropy, &ticks]);
-    erase(&mut [&mut ticks]);
     install(key)
 }
 

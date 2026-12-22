@@ -24,19 +24,18 @@ pub use api::{fill_bytes, secure_random_u64};
 
 pub use csprng::{ChaChaRng, RESEED_INTERVAL};
 
-pub use entropy::{
-    capsule_bytes_wanted, collect_seed_entropy, collect_seed_entropy_secure, cpu_entropy64,
-    cpu_random64, feed_capsule_bytes, get_entropy64, get_entropy64_secure, get_tsc_entropy,
-    has_cpu_entropy, has_cpu_random, init_entropy, mark_bootloader_entropy_provided,
-    mix_entropy_into_seed, report_entropy_sources, vouch, vouched, Device, EntropyError,
-};
 pub use entropy::boot_rule;
+pub use entropy::{
+    capsule_bytes_wanted, collect_seed_entropy_secure, cpu_entropy64, cpu_random64,
+    feed_capsule_bytes, get_entropy64_secure, get_tsc_entropy, has_cpu_entropy, has_cpu_random,
+    init_entropy, mark_bootloader_entropy_provided, report_entropy_sources, vouch, vouched, Device,
+    EntropyError,
+};
 
 pub use error::{RngError, RngResult};
 
 pub use global::{
     fill_random_bytes, fill_random_bytes_secure, get_random_bytes, get_random_bytes_secure,
-    init_rng, is_initialized, random_range, random_range_secure, random_u32,
-    random_u32_secure, random_u64, random_u64_secure, seed_direct, seed_from_bootloader, seed_rng,
-    GLOBAL_COUNTER,
+    init_rng, is_initialized, random_range, random_range_secure, random_u32, random_u32_secure,
+    random_u64, random_u64_secure, seed_from_bootloader, GLOBAL_COUNTER,
 };

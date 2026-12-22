@@ -102,10 +102,6 @@ src/crypto/util/constant_time/math.rs:89 ct_bswap_u64
 src/crypto/util/constant_time/math.rs:96 ct_bswap_u32
 src/crypto/util/hmac/core.rs:78 hmac_verify
 src/crypto/util/rng/csprng.rs:165 next_u32
-src/crypto/util/rng/entropy/collect/seed.rs:26 collect_seed_entropy
-src/crypto/util/rng/entropy/collect/seed.rs:43 mix_entropy_into_seed
-src/crypto/util/rng/global/seed.rs:35 seed_rng
-src/crypto/util/rng/global/seed.rs:66 seed_direct
 src/drivers/pci/bar/info.rs:45 enumerate_bars
 src/drivers/pci/bar/info.rs:77 calculate_bar_alignment
 src/drivers/pci/bar/info.rs:89 is_bar_address_valid

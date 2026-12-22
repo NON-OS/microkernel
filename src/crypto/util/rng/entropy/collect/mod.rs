@@ -14,17 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Entropy collection for the RNG: word reads, init, the seed pool, the
-//! boot source report and seed mixing.
+//! Entropy collection for the RNG: word reads, init, the seed pool and the
+//! boot source report.
 
 mod get;
 mod init;
 mod pool;
 mod report;
-mod seed;
 
-pub use get::{get_entropy64, get_entropy64_secure, get_tsc_entropy};
+pub use get::{get_entropy64_secure, get_tsc_entropy};
 pub use init::{init_entropy, mark_bootloader_entropy_provided};
 pub use pool::collect_seed_entropy_secure;
 pub use report::report_entropy_sources;
-pub use seed::{collect_seed_entropy, mix_entropy_into_seed};
