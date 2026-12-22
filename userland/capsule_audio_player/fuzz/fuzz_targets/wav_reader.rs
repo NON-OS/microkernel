@@ -29,6 +29,9 @@ use libfuzzer_sys::fuzz_target;
 
 #[path = "../../src/decode/decoder.rs"]
 mod decoder;
+// The source rates the player resamples, which the WAV reader accepts.
+#[path = "../../src/resample.rs"]
+mod resample;
 #[path = "../../src/decode/wav.rs"]
 mod wav;
 #[path = "../../src/decode/wav_pcm.rs"]
