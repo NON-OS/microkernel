@@ -111,8 +111,7 @@ def main():
     for rep in range(a.reps):
         for client in chosen:
             one(client, pins, arti, out, rep, a, url, sha, note, exits)
-    with open(os.path.join(out, "summary.md"), "w") as f:
-        f.write(f"# CMP-NET run\n\n{head}\n{summary.table(lines)}")
+            summary.write(out, head, lines, f"through {client}, repetition {rep + 1} of {a.reps}")
     print(head + "\n" + summary.table(lines))
 
 

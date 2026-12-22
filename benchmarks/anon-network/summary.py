@@ -20,6 +20,7 @@ figures; the rate, median and range; and every fetch or bootstrap that
 failed, counted, never dropped. The live network varies from hour to
 hour, so the range is part of the figure."""
 
+import os
 import re
 
 NUM = r"(\d+(?:\.\d+)?)"
@@ -56,3 +57,11 @@ def table(lines):
         first = f"{p50:.0f} / {p90:.0f}" if ttfb else "none"
         out.append(f"| {client} | {span(boot)} | {first} | {span(rate)} | {len(ttfb)} | {failed[0]} |")
     return "\n".join(out) + "\n"
+
+
+def write(out, head, lines, done):
+    """OUT/summary.md: `head`, how far the run got, and the table so far.
+    A run writes it after each client run, so one stopped by a time cap
+    still leaves the table of what it measured."""
+    with open(os.path.join(out, "summary.md"), "w") as f:
+        f.write(f"# CMP-NET run\n\n{head}- measured: {done}\n\n{table(lines)}")

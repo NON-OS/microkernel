@@ -60,16 +60,18 @@ The clients take turns, a run of each per repetition, 5 by default, so an
 hour when the network is slow falls on both. The table gives, per client,
 the bootstrap median and range, the time to first byte p50 and p90, the
 rate median and range, and the failures counted
-([`benchmarks/anon-network/summary.py:40`](summary.py#L40 "table")).
+([`benchmarks/anon-network/summary.py:41`](summary.py#L41 "table")).
 `summary.md` heads it with the commit, the date, the URL and the version
-each client printed. A failed fetch says how many bytes came against the
-length of the pinned file, so a body cut short is told from one with
-other bytes.
+each client printed, and is written again after each client run with how
+far the run got, so a run stopped by a time cap still leaves its table
+([`benchmarks/anon-network/summary.py:62`](summary.py#L62 "write")). A failed fetch says how many
+bytes came against the length of the pinned file, so a body cut short is
+told from one with other bytes.
 
 On 2026-12-22 at cea6348a5, on the AMD Ryzen 9 7900 machine of the
 kernel figures, 5 repetitions of 10 fetches were asked of each client.
-The run met a 2 hour cap in the fifth Nym repetition, before it wrote
-its summary, so the table was built from `net.log`
+The run met a 2 hour cap in the fifth Nym repetition, and that version
+wrote its summary only at the end, so the table was built from `net.log`
 and the figures are partial:
 
 | Client | Bootstrap s, median (range) | Time to first byte ms, p50 / p90 | MiB/s, median (range) | Fetches | Failed |
@@ -89,6 +91,9 @@ stand-in programs, and the exit pick against a fixed node list
 
 ## Limits
 
+- Nym fetches the 32.3 MiB file at about 0.5 MiB/s, near 11 minutes a
+  repetition, so a run under a 2 hour cap takes `--clients nym` alone
+  and `--clients tor,arti` in another.
 - The live network varies by hour and by the relays a client picks, which
   is why the range is part of each figure and the clients take turns.
 - The machine needs direct outbound TCP to Tor relays. A network that cuts
