@@ -1,0 +1,65 @@
+[
+ {
+  "name": "bt-l2cap-basic-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/basic.rs",
+  "old": "    let payload = r.bytes(len)?;\n    r.finish()?;\n",
+  "new": "    let payload = r.bytes(len)?;\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-basic-cut-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/basic.rs",
+  "old": "let payload = r.bytes(len)?;",
+  "new": "let payload = r.rest();",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-basic-fields-swapped",
+  "file": "userland/nonos_bt_wire/src/l2cap/basic.rs",
+  "old": "    let len = usize::from(r.u16()?);\n    let cid = r.u16()?;",
+  "new": "    let cid = r.u16()?;\n    let len = usize::from(r.u16()?);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-basic-write-swapped",
+  "file": "userland/nonos_bt_wire/src/l2cap/basic.rs",
+  "old": "w.u16(len).u16(cid).bytes(payload);",
+  "new": "w.u16(cid).u16(len).bytes(payload);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-basic-over-u16-cut",
+  "file": "userland/nonos_bt_wire/src/l2cap/basic.rs",
+  "old": "let len = u16::try_from(payload.len()).map_err(|_| WireError::TooLong)?;",
+  "new": "let len = payload.len() as u16;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-reassembly-header-length",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "let want = 4 + usize::from(u16::from_le_bytes([head[0], head[1]]));",
+  "new": "let want = 2 + usize::from(u16::from_le_bytes([head[0], head[1]]));",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-reassembly-length-big-endian",
+  "file": "userland/nonos_bt_wire/src/l2cap/reassembly.rs",
+  "old": "u16::from_le_bytes([head[0], head[1]])",
+  "new": "u16::from_be_bytes([head[0], head[1]])",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
