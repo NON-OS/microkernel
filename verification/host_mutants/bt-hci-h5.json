@@ -1,0 +1,155 @@
+[
+ {
+  "name": "bt-h5-checksum-unchecked",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "(sum == 0xff).then_some(Self {",
+  "new": "Some(Self {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-ack-misread",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "ack: h[0] >> 3 & 7,",
+  "new": "ack: h[0] >> 4 & 7,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-check-bit-misread",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "dic: h[0] & 0x40 != 0,",
+  "new": "dic: h[0] & 0x20 != 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-reliable-bit-misread",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "reliable: h[0] & 0x80 != 0,",
+  "new": "reliable: h[0] & 0x40 != 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-length-high-misread",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "len: u16::from(h[1] >> 4) | u16::from(h[2]) << 4,",
+  "new": "len: u16::from(h[1] >> 4) | u16::from(h[2]) << 8,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-checksum-written-plain",
+  "file": "userland/nonos_bt_hci/src/uart/h5/header.rs",
+  "old": "[b0, b1, b2, !b0.wrapping_add(b1).wrapping_add(b2)]",
+  "new": "[b0, b1, b2, b0.wrapping_add(b1).wrapping_add(b2)]",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-build-past-length-field",
+  "file": "userland/nonos_bt_hci/src/uart/h5/packet.rs",
+  "old": "if payload.len() > PAYLOAD_MAX {",
+  "new": "if payload.len() > PAYLOAD_MAX + 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-open-trailing-octets-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/packet.rs",
+  "old": "if p.len() != want {",
+  "new": "if p.len() < want {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-open-check-skipped",
+  "file": "userland/nonos_bt_hci/src/uart/h5/packet.rs",
+  "old": "if h.dic && crc(&p[..end]).to_be_bytes() != p[end..] {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-check-written-little-endian",
+  "file": "userland/nonos_bt_hci/src/uart/h5/packet.rs",
+  "old": "p.extend_from_slice(&c.to_be_bytes());",
+  "new": "p.extend_from_slice(&c.to_le_bytes());",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-window-theirs-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/config.rs",
+  "old": "window: self.window.min(f & 7).max(1),",
+  "new": "window: (f & 7).max(1),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-window-zero-kept",
+  "file": "userland/nonos_bt_hci/src/uart/h5/config.rs",
+  "old": "window: self.window.min(f & 7).max(1),",
+  "new": "window: self.window.min(f & 7),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-flow-control-theirs-taken",
+  "file": "userland/nonos_bt_hci/src/uart/h5/config.rs",
+  "old": "oof: self.oof && f & 0x08 != 0,",
+  "new": "oof: f & 0x08 != 0,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-crc-without-theirs",
+  "file": "userland/nonos_bt_hci/src/uart/h5/config.rs",
+  "old": "crc: self.crc && f & 0x10 != 0,",
+  "new": "crc: self.crc,",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-no-field-takes-ours",
+  "file": "userland/nonos_bt_hci/src/uart/h5/config.rs",
+  "old": "let Some(f) = theirs else { return Agreed { window: 1, oof: false, crc: false } };",
+  "new": "let Some(f) = theirs else { return *self };",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-resend-early",
+  "file": "userland/nonos_bt_hci/src/uart/h5/link.rs",
+  "old": "now.saturating_sub(t) >= RESEND_MS",
+  "new": "now.saturating_sub(t) + 1 >= RESEND_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-active-still-syncs",
+  "file": "userland/nonos_bt_hci/src/uart/h5/link.rs",
+  "old": "State::Active => return None,",
+  "new": "State::Active => SYNC.to_vec(),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ }
+]
