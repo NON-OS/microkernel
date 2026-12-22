@@ -16,7 +16,7 @@
 
 use crate::blk::error::BlkError;
 use crate::protocol::{EACCES, EBADF, EEXIST, EINVAL, EISDIR, ENOENT, ENOSPC, ENOTDIR, ENOTEMPTY};
-use crate::protocol::{EAGAIN, EIO, ENODEV, EUCLEAN};
+use crate::protocol::{EAGAIN, EIO, ENAMETOOLONG, ENODEV, EROFS, EUCLEAN};
 use crate::store::StoreError;
 
 // A name already in the TOC and the extent budget (MAX_TOTAL_BYTES) are both
@@ -49,6 +49,9 @@ pub(super) fn map_store_err(e: StoreError) -> i32 {
         StoreError::NotDir => ENOTDIR,
         StoreError::Inval => EINVAL,
         StoreError::WouldBlock => EAGAIN,
+        StoreError::Io => EIO,
+        StoreError::NameTooLong => ENAMETOOLONG,
+        StoreError::ReadOnly => EROFS,
     }
 }
 
