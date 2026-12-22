@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! SHA3-256 and SHAKE-256, for onion services.
 //!
 //! Every hash an onion service uses is one of these two: the address
@@ -24,10 +23,11 @@
 //! updated once per cell and has to be cloned and peeked, which a one shot
 //! syscall cannot do.
 
+mod hashes;
 mod permute;
 mod sponge;
 
-pub use sponge::{Sha3_256, Shake256};
+pub use hashes::{Sha3_256, Shake256};
 
 /// SHA3-256 of the parts in order, as if they were one input.
 pub fn sha3_256_parts(parts: &[&[u8]]) -> [u8; 32] {
