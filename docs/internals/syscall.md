@@ -73,7 +73,6 @@ A copy never dereferences the user address. `copy_from_user` and `copy_to_user` 
 | `copy_from_user` / `copy_to_user` | [`src/usercopy/copy.rs:27`](../../src/usercopy/copy.rs#L27 "copy_from_user") / [`:34`](../../src/usercopy/copy.rs#L34 "copy_to_user") | Slice copies. |
 | `read_user_bytes` / `write_user_bytes` | [`src/usercopy/bytes.rs:27`](../../src/usercopy/bytes.rs#L27 "read_user_bytes") / [`:55`](../../src/usercopy/bytes.rs#L55 "write_user_bytes") | A user buffer into a `Vec<u8>`, and back. |
 | `read_user_value` / `write_user_value` | [`src/usercopy/value.rs:25`](../../src/usercopy/value.rs#L25 "read_user_value") / [`:49`](../../src/usercopy/value.rs#L49 "write_user_value") | Typed copies of a `Plain` value. |
-| `read_user_string` | [`src/usercopy/string.rs:26`](../../src/usercopy/string.rs#L26 "read_user_string") | A bounded NUL-terminated read. |
 | `validate_user_read` / `validate_user_write` | [`src/usercopy/validate.rs:26`](../../src/usercopy/validate.rs#L26 "validate_user_read") / [`:30`](../../src/usercopy/validate.rs#L30 "validate_user_write") | Range and access checks. |
 | `enum UsercopyError` | [`src/usercopy/error.rs:20`](../../src/usercopy/error.rs#L20 "UsercopyError") | Null, overflow, unmapped, not user, not writable, too large, not terminated and the rest. |
 

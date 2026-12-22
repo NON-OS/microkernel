@@ -277,4 +277,3 @@ src/sys/timer/util.rs:34 format_uptime
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/hardware.rs:25 can_hardware
-src/usercopy/string.rs:26 read_user_string

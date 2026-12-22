@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! User memory access: validation, byte, value and string copies, plain
+//! User memory access: validation, byte and value copies, plain
 //! value rules, buffers and the page-table walk that translates user
 //! addresses for reads and writes.
 
@@ -24,8 +24,6 @@ mod copy;
 mod direct;
 mod error;
 mod policy;
-mod string;
-mod string_scan;
 mod validate;
 mod value;
 mod value_rules;
@@ -35,7 +33,6 @@ pub(crate) use buffer::take_buffer;
 pub use bytes::*;
 pub use copy::*;
 pub use error::*;
-pub use string::*;
 pub use validate::*;
 pub use value::*;
 pub use value_rules::Plain;

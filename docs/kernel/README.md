@@ -45,7 +45,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [Memory and paging](memory-and-paging.md): address spaces, page tables, hardware protections and copies to and from user memory.
 - [Frame allocator](frame-allocator.md): which physical memory the kernel uses and how it hands out frames.
 - [Memory safety checks](memory-safety.md): the access validator, canary scan, access patterns and stack guard check.
-- [User copies: typed values, strings and the page walk](usercopy-values-and-walk.md): the `Plain` rule and the walk behind every copy.
+- [User copies: typed values and the page walk](usercopy-values-and-walk.md): the `Plain` rule and the walk behind every copy.
 - [Interrupts: legacy PIC, APIC front and early IDT](interrupts-pic-apic-early-idt.md) and [kernel entry helpers and module roots](kernel-entry-module-roots.md): the boot order of interrupt setup, and the boot, entry, elf, syscall, sched and log roots.
 - [Architecture helpers](arch-helpers.md): the per-architecture helper calls; parts: [boot and platform](arch-boot-and-platform.md), [power and ACPI](arch-power-and-acpi.md).
 
