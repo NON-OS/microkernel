@@ -87,3 +87,19 @@ fn a_parts_block_out_of_its_box_or_past_its_count_is_refused() {
     assert!(!hold(25, &at(9, 1)), "a word past the count");
     assert!(!hold(25, &at(0, 0)) && !hold(25, &at(0, 5)), "a count of 0 or over MAX_PARTS");
 }
+
+#[test]
+fn a_parts_count_of_none_or_past_max_parts_is_refused_whatever_the_boxes() {
+    let present = [1, 0, 2, 3, 8, 8, 64, 64, 2, 0];
+    let bytes = |w: &[u32]| w.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>();
+    let block = |count: u32, boxes: [u32; 16]| {
+        let mut b = present.to_vec();
+        b.push(count);
+        b.extend(boxes);
+        bytes(&b)
+    };
+    let four = [8, 8, 4, 4, 20, 8, 4, 4, 8, 20, 4, 4, 20, 20, 4, 4];
+    assert!(hold(25, &block(MAX_PARTS as u32, four)), "four boxes, all named");
+    assert!(!hold(25, &block(MAX_PARTS as u32 + 1, four)), "a count past MAX_PARTS");
+    assert!(!hold(25, &block(0, [0; 16])), "a count of none, every word zero");
+}
