@@ -1,0 +1,98 @@
+[
+ {
+  "name": "net-nym-late-copy-of-done-set-taken",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "        if self.recently_done(set) {\n            return Collected::Duplicate;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-set-size-changes-midway",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "            Some(i) if self.pending[i].total != header.total => return Collected::Refused,\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-repeat-fragment-counted",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "            Some(i) if self.pending[i].pieces.get(at).is_some_and(|p| p.is_some()) => {\n                return Collected::Duplicate;\n            }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-projected-size-unbounded",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "                if projected > MESSAGE_MAX {\n                    return Collected::Refused;\n                }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-message-past-its-bound",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "        if grown > MESSAGE_MAX {\n            return Collected::Refused;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-held-uncounted",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "        assembly.held += 1;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-done-set-forgotten",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/collect.rs",
+  "old": "        self.remember_done(set);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-stale-set-kept",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/room.rs",
+  "old": "            let keep = now_ms.saturating_sub(a.touched_ms) <= STALE_MS;\n",
+  "new": "            let keep = true;\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-crowded-pool-not-thinned",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/room.rs",
+  "old": "            let crowded = keep.is_none() && self.pending.len() >= MAX_PENDING;\n",
+  "new": "            let crowded = false;\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-room-made-from-the-set-landing",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/room.rs",
+  "old": "                if Some((a.owner, a.set_id)) == keep {\n                    continue;\n                }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-newest-set-dropped",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/room.rs",
+  "old": "                if oldest.is_none_or(|o| a.touched_ms < self.pending[o].touched_ms) {\n",
+  "new": "                if oldest.is_none_or(|o| a.touched_ms > self.pending[o].touched_ms) {\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-closed-owner-kept",
+  "file": "userland/capsule_net_nym/src/reply/reassemble/room.rs",
+  "old": "            if a.owner != owner {\n",
+  "new": "            if true {\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
