@@ -74,8 +74,9 @@ On an x86-64 Linux build machine (clang 18.1.3, musl 1.2.6 as
   time is UTC; and `clock_gettime` for the CPU time of the process, which
   the collector asks for its own timing before it falls back to
   `getrusage`. The C library now answers the CPU-time clocks, and the
-  probe and its records follow it (`test/probe_shim.c`); this run was
-  before that.
+  probe and its records follow it (`test/probe_shim.c`), and reads a
+  time zone as a copy of the file, not a mapping; this run was before
+  both.
 - The programs: for x86_64 `ruby` is about 9.1 MB stripped and `miniruby`
   about 5.3 MB, and 65 functions in each trap; for aarch64 about 9.2 MB
   and 5.3 MB, and 62 functions. Every trap lies in a section of the C
