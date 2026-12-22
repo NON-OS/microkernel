@@ -26,18 +26,6 @@ pub mod time;
 pub use core::*;
 pub use time::*;
 
-pub fn uptime_seconds() -> u64 {
-    crate::sys::timer::uptime::uptime_seconds()
-}
-
-pub fn unix_timestamp() -> u64 {
-    crate::sys::timer::uptime::uptime_seconds() + 1704067200
-}
-
-pub fn uptime_ns() -> u64 {
-    crate::sys::timer::uptime::uptime_seconds() * 1_000_000_000
-}
-
 pub fn uptime_ms() -> u64 {
     crate::sys::timer::uptime::uptime_seconds() * 1000
 }
