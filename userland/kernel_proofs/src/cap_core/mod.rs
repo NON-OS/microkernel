@@ -65,6 +65,8 @@ mod revoke_index_tests;
 #[cfg(test)]
 mod sized_tests;
 #[cfg(test)]
+mod slot_edge_tests;
+#[cfg(test)]
 mod sweep_tests;
 #[cfg(test)]
 mod tests;
