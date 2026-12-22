@@ -22,18 +22,11 @@
 //! drawing a pinned client buffer over its own is scanned out from that
 //! buffer when it alone is seen (direct_rule.rs seen).
 
-use core::sync::atomic::{fence, Ordering};
-
-use nonos_gfx_wire::body::surface::ARGB8888;
-use nonos_gfx_wire::errno::ESTALE;
-use nonos_gfx_wire::{Rect, Scanout};
-
-use super::indicator_band::band;
-use super::to_screen::to_screen;
+use super::direct_scan::scan;
 use crate::display::WireLink;
 use crate::state::attach::{Attached, MAX_ATTACH};
 use crate::state::attach_kernel::Kernel;
-use crate::state::direct_rule::{pick, refusal, seen, way, Facts, Over, Refusal, Top, Way};
+use crate::state::direct_rule::{pick, seen, way, Facts, Over, Top, Way};
 use crate::state::Context;
 use crate::sw_blitter::Surface;
 
@@ -121,49 +114,10 @@ fn want(ctx: &mut Context, link: &WireLink) -> Option<(u64, Surface)> {
 fn plain(ctx: &Context) -> bool {
     let l = &ctx.looks;
     let screen = ctx.screen;
-    let in_place = screen.base_va == ctx.backing_va && (screen.width, screen.height) == (ctx.width, ctx.height);
-    let looks = l.night.is_none() && l.looks.iter().all(Option::is_none) && l.lens.iter().all(Option::is_none);
+    let in_place = screen.base_va == ctx.backing_va
+        && (screen.width, screen.height) == (ctx.width, ctx.height);
+    let looks = l.night.is_none()
+        && l.looks.iter().all(Option::is_none)
+        && l.lens.iter().all(Option::is_none);
     in_place && ctx.scale_q == 4 && ctx.plan.is_none() && ctx.heads.is_empty() && looks
-}
-
-fn scan(ctx: &mut Context, link: &WireLink, (handle, s): (u64, Surface)) -> Result<(), ()> {
-    // The band's pixels, current on the primary, for the driver's plane.
-    let b = band(ctx.width, ctx.height);
-    let since = ctx.trace.mark();
-    let _ = to_screen(ctx, b);
-    ctx.trace.composed(since, b);
-    fence(Ordering::Release);
-    let req = Scanout {
-        handle,
-        serial: link.serial,
-        width: s.width,
-        height: s.height,
-        stride: s.stride,
-        format: ARGB8888,
-        band: Rect { x: b.x, y: b.y, width: b.width, height: b.height },
-    };
-    let since = ctx.trace.mark();
-    let answer = crate::display::ops::scanout(ctx.gfx_port, 0, &req);
-    ctx.trace.flipped(since);
-    match answer {
-        Ok(()) => {
-            ctx.direct.plane = Some(handle);
-            while ctx.damage.drain().is_some() {}
-            ctx.trace.scanned(handle);
-            Ok(())
-        }
-        Err(e) => {
-            match refusal(e) {
-                Refusal::Driver => ctx.direct.refuse_driver(),
-                Refusal::Buffer => ctx.direct.refuse(handle),
-                Refusal::Frame if e == ESTALE => {
-                    if let Some(w) = ctx.wire.as_mut() {
-                        w.stale = true;
-                    }
-                }
-                Refusal::Frame => {}
-            }
-            Err(())
-        }
-    }
 }
