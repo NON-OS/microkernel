@@ -71,6 +71,8 @@ mod reparent_index_tests;
 #[cfg(test)]
 mod revoke_index_tests;
 #[cfg(test)]
+mod revoke_loop_tests;
+#[cfg(test)]
 mod sized_tests;
 #[cfg(test)]
 mod slot_edge_tests;
