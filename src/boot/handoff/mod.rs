@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot handoff: the record the loader passes to the kernel, its
+//! checks and the accessors the kernel reads it through.
+
 pub mod api;
 pub mod kernel_handoff;
 pub mod types;
 
 pub use api::{
-    boot_profile, get_handoff, init_handoff, install_requested, plausible, is_initialized, total_memory,
-    wipe_boot_seed, BootProfile, HandoffError,
+    boot_profile, get_handoff, init_handoff, install_requested, is_initialized, plausible,
+    total_memory, wipe_boot_seed, BootProfile, HandoffError,
 };
 pub use kernel_handoff::{
     ArchSpecificHandoff, CpuTopology, EarlyConsole, Framebuffer, KernelHandoff, Measurement,

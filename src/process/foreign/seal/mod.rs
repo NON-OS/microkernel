@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The seal of a foreign family: the measured record of every call its
+//! guests made, reserved before the first guest and closed after the last.
+
 mod absorb;
 mod end;
 mod family;
 mod family_calls;
 mod family_new;
 mod family_rows;
-mod generation;
 mod finish;
+mod generation;
 pub(crate) mod hist;
 mod identity;
 pub(crate) mod kind;
@@ -47,8 +50,8 @@ pub(in crate::process::foreign) use absorb::answered;
 pub(crate) use absorb::{abandon, measured, native};
 pub(crate) use end::ended;
 pub(crate) use open::{enrolled, reserve, started};
-pub(crate) use query::{generation, holds};
 pub(in crate::process::foreign) use park::{park, refused_early};
+pub(crate) use query::{generation, holds};
 pub(crate) use sys_keep::{sys_seal_drop, sys_seal_peek};
 pub(crate) use sys_note::sys_seal_note;
 pub(crate) use sys_read::sys_seal_read;

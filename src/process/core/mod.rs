@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The process core: the control block and its table, credentials,
+//! arguments, CPU time and the process API.
+
 pub mod api;
 mod argv;
 pub mod argv_bound;

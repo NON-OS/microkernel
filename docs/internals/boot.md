@@ -63,7 +63,7 @@ Then `kernel_entry` logs the security status, converts the handoff with `KernelH
 
 | Item | Where |
 |---|---|
-| `BootHandoffV1`, `is_valid` | [`types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1"), [`types/handoff.rs:50`](../../src/boot/handoff/types/handoff.rs#L50 "is_valid") |
+| `BootHandoffV1`, `is_valid` | [`src/boot/handoff/types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1"), [`src/boot/handoff/types/handoff.rs:50`](../../src/boot/handoff/types/handoff.rs#L50 "is_valid") |
 | `get_handoff` | [`api/query.rs:28`](../../src/boot/handoff/api/query.rs#L28 "get_handoff") |
 | `KernelHandoff<'a>` | [`kernel_handoff/handoff.rs:30`](../../src/boot/handoff/kernel_handoff/handoff.rs#L30 "KernelHandoff") |
 | `from_x86_64` | [`kernel_handoff/x86_64/from.rs:29`](../../src/boot/handoff/kernel_handoff/x86_64/from.rs#L29 "from_x86_64") |

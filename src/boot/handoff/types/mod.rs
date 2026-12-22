@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handoff record's parts: memory map, framebuffer, firmware, ACPI and
+//! SMBIOS pointers, measurements, the RNG seed and boot evidence.
+
 pub mod boot_evidence;
 pub mod boot_media;
 pub mod constants;
