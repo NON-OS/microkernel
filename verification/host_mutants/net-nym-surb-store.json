@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-nym-surb-store-unbounded",
+  "file": "userland/capsule_net_nym/src/surb/store.rs",
+  "old": "        if self.entries.len() >= KEYS_MAX {\n            self.entries.remove(0);\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-store-drops-newest",
+  "file": "userland/capsule_net_nym/src/surb/store.rs",
+  "old": "            self.entries.remove(0);\n",
+  "new": "            self.entries.pop();\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-key-opens-twice",
+  "file": "userland/capsule_net_nym/src/surb/store.rs",
+  "old": "        let entry = self.entries.remove(at);\n        Some((entry.key, entry.owner))\n",
+  "new": "        let entry = &self.entries[at];\n        Some((entry.key, entry.owner))\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-closed-owner-kept",
+  "file": "userland/capsule_net_nym/src/surb/store.rs",
+  "old": "        self.entries.retain(|e| e.owner != owner);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-forget-takes-all",
+  "file": "userland/capsule_net_nym/src/surb/store.rs",
+  "old": "        self.entries.retain(|e| e.owner != owner);\n",
+  "new": "        self.entries.clear();\n",
+  "test": "",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
