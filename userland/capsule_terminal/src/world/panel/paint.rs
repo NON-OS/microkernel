@@ -23,11 +23,8 @@ use nonos_app_skeleton::PaintBuffer;
 use super::Panel;
 use crate::paint::metrics::Metrics;
 use crate::paint::vt::cell::glyph;
+use crate::world::palette::{CYAN, DIM, PAPER};
 
-const CYAN: u32 = 0xff66_ffff;
-const PAPER: u32 = 0xffe2_e8ef;
-/// Paper at half strength, for the closing hint.
-const DIM: u32 = 0xff76_797e;
 /// Cells of margin inside the frame, across and down.
 const PAD: (u32, u32) = (2, 1);
 

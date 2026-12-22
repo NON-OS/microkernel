@@ -19,6 +19,7 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::Ink;
+use crate::world::palette::{BAND, CYAN, DIM, FACE, HEAD, INK, PAPER};
 
 impl Ink {
     /// Draw the board at `(x, y, w, h)` and give its colours: a soft shadow
@@ -26,16 +27,15 @@ impl Ink {
     /// cyan at the corners, and, `head` pixels down when not 0, a rule
     /// under the board's title.
     pub fn frame(fb: &mut PaintBuffer, (x, y, w, h): (u32, u32, u32, u32), head: u32) -> Ink {
-        let ink =
-            Ink { cyan: 0xff66_ffff, paper: 0xffe2_e8ef, dim: 0xff76_797e, band: 0xff13_2c30 };
+        let ink = Ink { cyan: CYAN, paper: PAPER, dim: DIM, band: BAND };
         if w < 32 || h < 32 {
-            fb.fill_rect(x, y, w, h, 0xff0a_0b0d);
+            fb.fill_rect(x, y, w, h, INK);
             return ink;
         }
         fb.shadow_round(x, y, w, h, 8, 18, 0xb000_0000);
-        fb.fill_round(x, y, w, h, 8, 0xff0a_0d12);
+        fb.fill_round(x, y, w, h, 8, FACE);
         if head > 6 {
-            fb.gradient_v(x + 5, y + 5, w - 10, head - 5, 0xff10_1d23, 0xff0a_0d12);
+            fb.gradient_v(x + 5, y + 5, w - 10, head - 5, HEAD, FACE);
             fb.fill_rect(x + 14, y + head, w - 28, 1, 0xff1f_4f57);
             fb.fill_rect(x + 9, y + head - 1, 3, 3, ink.cyan);
         }

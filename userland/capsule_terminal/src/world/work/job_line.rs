@@ -18,6 +18,7 @@
 
 use alloc::vec::Vec;
 
+use crate::world::palette::{GREEN, RED};
 use crate::world::text::Ink;
 
 /// One job as the board shows it.
@@ -32,9 +33,6 @@ pub struct JobLine {
     /// The exit status of a job that ended.
     pub status: i32,
 }
-
-const GREEN: u32 = 0xff35_d07a;
-const RED: u32 = 0xffe5_484d;
 
 /// How a job stands, and its colour.
 pub(super) fn standing(j: &JobLine, ink: &Ink) -> (alloc::string::String, u32) {

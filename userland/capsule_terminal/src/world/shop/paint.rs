@@ -22,17 +22,17 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::Shop;
 use crate::paint::metrics::Metrics;
+use crate::world::palette::{AMBER, GOLD, GREEN, RED};
 use crate::world::text::{text, Ink};
 
-const AMBER: u32 = 0xffe5_a04b;
 const KEYS: &[u8] = b"up down pick   Enter write the order at the console   Esc step back";
 
 fn tone(standing: &str, ink: &Ink) -> u32 {
     match standing {
-        "installed" => 0xff35_d07a,
+        "installed" => GREEN,
         "ready" => ink.cyan,
-        "installing" | "removing" => 0xffe5_c07b,
-        "failed" => 0xffe5_484d,
+        "installing" | "removing" => GOLD,
+        "failed" => RED,
         _ => ink.dim,
     }
 }

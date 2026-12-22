@@ -16,11 +16,9 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::palette::INK;
 use super::World;
 use crate::paint::metrics::Metrics;
-
-/// The ink ground, #0A0B0D, opaque.
-const INK: u32 = 0xff0a_0b0d;
 
 impl World {
     /// Fit the scene to the window at its font size and draw all of it: the
