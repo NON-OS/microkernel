@@ -19,7 +19,7 @@
 
 use crate::pairing_fail_tests::{failed_here, run};
 use nonos_bt_smp::method::IoCap;
-use nonos_bt_smp::pairing::{Outcome, State};
+use nonos_bt_smp::pairing::{Outcome, State, TIMEOUT_MS};
 use nonos_bt_smp::pdu::*;
 
 #[test]
@@ -46,4 +46,24 @@ fn a_mistyped_passkey_is_caught_by_the_responder() {
     let reason = CONFIRM_VALUE_FAILED;
     assert_eq!(r.go(), Some(Outcome::Failed { reason, by_peer: true }));
     assert_eq!(r.init.state(), State::Failed);
+}
+
+#[test]
+fn a_user_who_answers_after_thirty_seconds_has_let_pairing_time_out() {
+    for io in [IoCap::DisplayYesNo, IoCap::DisplayOnly] {
+        let mut r = run(io, true, |_| ());
+        r.think = TIMEOUT_MS;
+        let reason = UNSPECIFIED_REASON;
+        assert_eq!(r.go(), Some(Outcome::Failed { reason, by_peer: false }), "{io:?}");
+        assert_eq!(r.sent_with(PAIRING_CONFIRM) + r.sent_with(PAIRING_DHKEY_CHECK), 0, "{io:?}");
+    }
+}
+
+#[test]
+fn a_user_who_answers_in_time_starts_the_timer_again() {
+    for io in [IoCap::DisplayYesNo, IoCap::DisplayOnly] {
+        let mut r = run(io, true, |_| ());
+        r.think = TIMEOUT_MS - 5;
+        assert!(matches!(r.go(), Some(Outcome::Paired(_))), "{io:?}: {:?}", r.outcomes);
+    }
 }
