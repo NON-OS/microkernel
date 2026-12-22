@@ -6,6 +6,7 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 
 | page | what it answers |
 |---|---|
+| [build-your-own.md](build-your-own.md) | from a fresh clone to an image of your own: capsules, drivers, attestation and the machine it boots on |
 | [build-output.md](build-output.md) | what `make` leaves in `result/`, and why none of it is an image |
 | [api-docs.md](api-docs.md) | the API reference of the kernel and 192 crates, built with rustdoc: one command, 434 s |
 | [check-times.md](check-times.md) | how long the kernel and flake checks take, first run and again |
