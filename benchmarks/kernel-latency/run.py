@@ -32,6 +32,7 @@ O-K rows (oslat.py), so their table is in the same summary."""
 import argparse
 import os
 import platform
+import re
 import sys
 import time
 
@@ -48,6 +49,15 @@ from build import OUT, program, sh  # noqa: E402
 def cpu_model():
     with open("/proc/cpuinfo") as f:
         return next((l.split(":", 1)[1].strip() for l in f if l.startswith("model name")), "?")
+
+
+def tsc_rates(texts):
+    """{fact: rate} per system: the median of the TSC rates its runs
+    measured, the rate at which a figure in cycles becomes time."""
+    rates = {}
+    for label, text in texts:
+        rates.setdefault(label, []).extend(int(m) for m in re.findall(r"^TSC hz=(\d+)$", text, re.M))
+    return {f"tsc rate, {label}": f"{sorted(v)[len(v) // 2] / 1e9:.3f} GHz" for label, v in rates.items() if v}
 
 
 def main():
@@ -78,6 +88,7 @@ def main():
             text = f.read()
         texts.append((label, text))
         named.append((label, path, text))
+    facts.update(tsc_rates(texts))
     # sh() strips the last newline the summary printed; put it back.
     table += "\n\n" + oslat.table(texts)
     failed, n_failed = failures.section(named)

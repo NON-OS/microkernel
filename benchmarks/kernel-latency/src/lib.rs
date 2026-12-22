@@ -31,6 +31,7 @@ mod pipe;
 mod raw;
 pub mod stats;
 pub mod summary;
+pub mod tsc;
 
 use clock::Clock;
 pub use raw::{boot_ms, getpid, pin_to, power_off};
@@ -73,8 +74,9 @@ pub fn measure() -> Vec<Measured> {
     CASES.iter().map(|(what, case)| (*what, case(&clock), clock.source())).collect()
 }
 
-/// Every case, a line each.
+/// The counter rate, then every case, a line each.
 pub fn run() {
+    println!("{}", tsc::line(tsc::hz_over(std::time::Duration::from_millis(200))));
     for (what, r, source) in measure() {
         println!("{}", stats::line(what, r, source));
     }

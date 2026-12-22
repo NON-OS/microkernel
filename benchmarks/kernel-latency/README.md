@@ -18,7 +18,7 @@ and MkGetPid through the whole system call gate
 ([`userland/capsule_spawn_proof/src/latency/gate.rs:26`](../../userland/capsule_spawn_proof/src/latency/gate.rs#L26 "getpid")).
 
 This crate is the Linux side, one case beside each NONOS case
-([`benchmarks/kernel-latency/src/lib.rs:51`](src/lib.rs#L51 "CASES")):
+([`benchmarks/kernel-latency/src/lib.rs:52`](src/lib.rs#L52 "CASES")):
 
 | Linux case | Beside the NONOS case | What one round is |
 |---|---|---|
@@ -66,9 +66,9 @@ The table takes, per system and case, the median of the p50 of each boot
 and of the p90 of each boot, with the range of each, and counts a boot
 that failed a case or lost it
 ([`benchmarks/kernel-latency/src/summary.rs:60`](src/summary.rs#L60 "table")).
-`summary.md` heads it with the commit, the date, the CPU model, the host
-and guest kernels, the QEMU version and the NONOS image sha256, and ends
-with every line of any run that says FAIL, the run then ending non-zero
+`summary.md` heads it with the commit, date, CPU model, kernels, QEMU, NONOS
+image sha256 and the TSC rate each system measured over 200 ms ([`benchmarks/kernel-latency/src/tsc.rs:36`](src/tsc.rs#L36 "hz_over")),
+and ends with every line of any run that says FAIL, the run then ending non-zero
 ([`benchmarks/kernel-latency/failures.py:33`](failures.py#L33 "section")).
 
 The boot figure is read on the clock of each kernel
