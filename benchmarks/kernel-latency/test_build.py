@@ -13,12 +13,12 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The choice of guest program in run.py: static where the static build
+"""The choice of guest program in build.py: static where the static build
 works, else the host build with the libraries `ldd` names, and the fact
 recorded beside the result says which it was. The build and ldd are
 stubbed, so no compiler or guest is needed.
 
-    python3 -m unittest benchmarks/kernel-latency/test_run.py"""
+    python3 -m unittest benchmarks/kernel-latency/test_build.py"""
 
 import os
 import subprocess
@@ -27,22 +27,22 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import run  # noqa: E402
+import build  # noqa: E402
 
 LDD = "\tlibc.so.6 => /lib/libc.so.6 (0x1)\n\t/lib64/ld-linux-x86-64.so.2 (0x2)\n"
 
 
 class GuestProgram(unittest.TestCase):
     def setUp(self):
-        self.saved = run.program, run.sh, run.initramfs.interpreter
+        self.saved = build.program, build.sh, build.initramfs.interpreter
 
     def tearDown(self):
-        run.program, run.sh, run.initramfs.interpreter = self.saved
+        build.program, build.sh, build.initramfs.interpreter = self.saved
 
     def test_static_build_carries_no_libraries(self):
-        run.program = lambda static: "/out/static" if static else "/out/host"
+        build.program = lambda static: "/out/static" if static else "/out/host"
         facts = {}
-        self.assertEqual(run.guest_program(facts), ("/out/static", []))
+        self.assertEqual(build.guest_program(facts), ("/out/static", []))
         self.assertEqual(facts["linux guest program"], "static")
 
     def test_failed_static_build_falls_back_with_its_libraries(self):
@@ -50,12 +50,12 @@ class GuestProgram(unittest.TestCase):
             if static:
                 raise subprocess.CalledProcessError(101, "cargo")
             return "/out/host"
-        run.program = program
-        run.sh = lambda *argv, **kw: LDD if argv[0] == "ldd" else ""
+        build.program = program
+        build.sh = lambda *argv, **kw: LDD if argv[0] == "ldd" else ""
         # The program names its loader in a store, not where ldd says.
-        run.initramfs.interpreter = lambda p: "/store/glibc/lib/ld-linux-x86-64.so.2"
+        build.initramfs.interpreter = lambda p: "/store/glibc/lib/ld-linux-x86-64.so.2"
         facts = {}
-        prog, libs = run.guest_program(facts)
+        prog, libs = build.guest_program(facts)
         self.assertEqual(prog, "/out/host")
         self.assertEqual(libs, ["/lib/libc.so.6", "/lib64/ld-linux-x86-64.so.2",
                                 "/store/glibc/lib/ld-linux-x86-64.so.2"])

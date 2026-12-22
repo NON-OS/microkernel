@@ -57,7 +57,7 @@ as a fast one.
 
 The two guests share the QEMU of the flake (`pkgs.qemu`), its accelerator
 and CPU model ([`tools/nonos_qemu/machine.py:26`](../../tools/nonos_qemu/machine.py#L26 "accel")), q35, 4 GB and 4 CPUs
-([`benchmarks/kernel-latency/run.py:109`](run.py#L109 "linux_runs")). The
+([`benchmarks/kernel-latency/runs.py:45`](runs.py#L45 "linux_runs")). The
 Linux kernel is `pkgs.linuxPackages.kernel` of the nixpkgs the flake
 locks, the kernel the llama.cpp guest boots
 ([`tools/nix/llama-guest.nix:22`](../../tools/nix/llama-guest.nix#L22 "kernel")).

@@ -32,8 +32,6 @@ O-K rows (oslat.py), so their table is in the same summary."""
 import argparse
 import os
 import platform
-import shutil
-import subprocess
 import sys
 import time
 
@@ -43,106 +41,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, HERE)
 
 import failures  # noqa: E402
-import initramfs  # noqa: E402
 import oslat  # noqa: E402
-from nonos_qemu import machine  # noqa: E402
-
-OUT = os.path.join(ROOT, "target", "kernel-latency")
-MEM, SMP, TIMEOUT = "4G", 4, 600
-
-
-def sh(*argv, **kw):
-    return subprocess.run(argv, check=True, text=True, capture_output=True, **kw).stdout.strip()
-
-
-def nix(attr):
-    return sh("nix", "build", "--no-link", "--print-out-paths", "--inputs-from", ROOT, attr)
-
-
-def program(static):
-    kind = "static" if static else "host"
-    env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(OUT, f"cargo-{kind}"))
-    if static:
-        env["RUSTFLAGS"] = "-C target-feature=+crt-static"
-    sh("cargo", "build", "--release", "--locked", "--target", "x86_64-unknown-linux-gnu",
-       "--manifest-path", os.path.join(HERE, "Cargo.toml"), env=env)
-    return os.path.join(OUT, f"cargo-{kind}", "x86_64-unknown-linux-gnu", "release", "linux-latency")
-
-
-def guest_program(facts):
-    """The program for the guest and the libraries it needs: linked static
-    where the machine has a static C library, else as the host builds it,
-    with its loader and libraries carried into the initramfs. Only the
-    start of the program differs; the timed calls are raw system calls or
-    the same libc calls either way."""
-    try:
-        facts["linux guest program"] = "static"
-        return program(static=True), []
-    except subprocess.CalledProcessError:
-        prog = program(static=False)
-        libs = initramfs.needs(prog, sh("ldd", prog))
-        facts["linux guest program"] = f"dynamic, loader and {len(libs)} libraries in the initramfs"
-        return prog, libs
-
-
-def host_runs(reps, logs):
-    prog, probes = program(static=False), oslat.build(OUT, static=False)
-    for i in range(reps):
-        path = os.path.join(OUT, f"host-{i}.log")
-        with open(path, "w") as f:
-            subprocess.run([prog], stdout=f, check=False)
-            oslat.run_probes(probes, f)
-        logs.append(("Linux, host", path))
-
-
-def guest_probes(libs):
-    """linux_lat for the guest, static where the machine can link it so,
-    else as the host links it; the libraries it needs added to `libs`."""
-    try:
-        return oslat.build(OUT, static=True)
-    except subprocess.CalledProcessError:
-        probes = oslat.build(OUT, static=False)
-        libs.extend(p for p in initramfs.needs(probes, sh("ldd", probes)) if p not in libs)
-        return probes
-
-
-def linux_runs(reps, logs, facts):
-    kernel, qemu = nix("nixpkgs#linuxPackages.kernel"), nix("nixpkgs#qemu")
-    initrd = os.path.join(OUT, "init.cpio")
-    prog, libs = guest_program(facts)
-    probes = guest_probes(libs)
-    initramfs.build(prog, initrd, libs, extra=[("oslat", probes)])
-    facts["linux guest kernel"] = os.path.basename(kernel)
-    facts["qemu"] = sh(os.path.join(qemu, "bin", "qemu-system-x86_64"), "--version").splitlines()[0]
-    for i in range(reps):
-        path = os.path.join(OUT, f"linux-{i}.log")
-        argv = [os.path.join(qemu, "bin", "qemu-system-x86_64"), "-machine", "q35", "-m", MEM,
-                "-smp", str(SMP), *machine.accel(), "-kernel", os.path.join(kernel, "bzImage"),
-                "-initrd", initrd, "-append", "console=ttyS0 loglevel=1 panic=-1",
-                "-display", "none", "-serial", f"file:{path}", "-no-reboot"]
-        subprocess.run(argv, timeout=TIMEOUT, check=False)
-        logs.append(("Linux, KVM guest", path))
-
-
-def nonos_runs(reps, logs, facts):
-    script = os.path.join(ROOT, "userland", "capsule_spawn_proof", "latency.sh")
-    # The serial log, not latency.log alone: it holds the latency lines and
-    # the [BENCH] boot marks.
-    kept = os.path.join(ROOT, "target", "latency", "serial.log")
-    for i in range(reps):
-        # A boot that leaves no log must count as missing, never as the last one.
-        if os.path.exists(kept):
-            os.remove(kept)
-        subprocess.run(["bash", script], check=False, env=dict(os.environ, QEMU_MEM=MEM))
-        path = os.path.join(OUT, f"nonos-{i}.log")
-        if os.path.exists(kept):
-            shutil.copy(kept, path)
-        else:
-            open(path, "w").close()
-        logs.append(("NONOS, KVM guest", path))
-    facts["nonos image sha256"] = sh("sha256sum", os.path.join(
-        ROOT, "target/dev/tree/target/release/dev/nonos.img")).split()[0]
-
+import runs  # noqa: E402
+from build import OUT, program, sh  # noqa: E402
 
 def cpu_model():
     with open("/proc/cpuinfo") as f:
@@ -164,11 +65,11 @@ def main():
     logs = []
     only = a.only.split(",")
     if "host" in only:
-        host_runs(a.reps, logs)
+        runs.host_runs(a.reps, logs)
     if "linux" in only:
-        linux_runs(a.reps, logs, facts)
+        runs.linux_runs(a.reps, logs, facts)
     if "nonos" in only:
-        nonos_runs(a.reps, logs, facts)
+        runs.nonos_runs(a.reps, logs, facts)
     pairs = [f"{label}={path}" for label, path in logs]
     table = sh(program(static=False), "summarize", *pairs)
     texts, named = [], []
