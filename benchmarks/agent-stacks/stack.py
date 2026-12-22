@@ -30,10 +30,11 @@ ASK = ("\n\nWrite every file this asks for under the current directory. The test
        "will judge it are not shown; do not ask questions, finish the work.")
 
 
-def server(llama_server, model, ctx, log):
-    """llama-server on the loopback, once it answers its health check."""
+def server(llama_server, model, ctx, log, threads=8):
+    """llama-server on the loopback with `threads` threads, once it answers
+    its health check."""
     p = subprocess.Popen([llama_server, "-m", model, "--host", "127.0.0.1", "--port", str(PORT),
-                          "-c", str(ctx), "--jinja"], stdout=log, stderr=subprocess.STDOUT)
+                          "-c", str(ctx), "-t", str(threads), "--jinja"], stdout=log, stderr=subprocess.STDOUT)
     for _ in range(600):
         try:
             if urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=2).status == 200:
