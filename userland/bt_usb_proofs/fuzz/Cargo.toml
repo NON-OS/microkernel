@@ -14,8 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the bt_usb driver's NBTC control port: any requests from
-# any caller between the link's turns. Run it with: cargo +nightly-2026-01-16 fuzz run nbtc
+# Fuzz targets for the bt_usb driver: its NBTC control port, any requests from
+# any caller between the link's turns, and its Intel firmware loader's parsers.
+# Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "bt_usb_proofs-fuzz"
@@ -35,6 +36,13 @@ nonos_bt_proto = { path = "../../bt_proto" }
 [[bin]]
 name = "nbtc"
 path = "fuzz_targets/nbtc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "intel_firmware"
+path = "fuzz_targets/intel_firmware.rs"
 test = false
 doc = false
 bench = false

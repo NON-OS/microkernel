@@ -401,6 +401,10 @@
       "target": "nbtc"
     },
     {
+      "crate": "userland/bt_usb_proofs",
+      "target": "intel_firmware"
+    },
+    {
       "crate": "userland/capsule_acpi_proofs",
       "target": "props"
     },
