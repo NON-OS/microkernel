@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CapsuleVerifyRequest`, the request the installer passes by pointer.
+
 // Wire layout the userland installer fills in and passes by pointer. The four
 // artifact blobs are referenced by user pointer plus length; the installer
 // owns the memory for the duration of the call. Mirrors CapsuleLoadRequest
@@ -32,4 +34,3 @@ crate::plain_struct! {
         pub trailer_len: u32,
     }
 }
-

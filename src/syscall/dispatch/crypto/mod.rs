@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The crypto system calls: AEAD seal and open, hashing, Keccak-256, HKDF,
+//! HMAC and X25519, random bytes and the machine key, with their errno map.
+
 mod aead;
 mod error;
 mod hash;
 mod keccak;
-mod primitives;
-mod random;
 mod machine_key;
 mod machine_key_errno;
+mod primitives;
+mod random;
 
 pub use aead::{
     handle_crypto_decrypt, handle_crypto_decrypt_aad, handle_crypto_encrypt,
@@ -29,8 +32,8 @@ pub use aead::{
 };
 pub use hash::handle_crypto_hash;
 pub use keccak::handle_crypto_keccak256;
+pub use machine_key::handle_machine_key;
 pub use primitives::{
     handle_hkdf_sha256, handle_hmac_sha256, handle_x25519_public, handle_x25519_shared,
 };
 pub use random::handle_crypto_random;
-pub use machine_key::handle_machine_key;

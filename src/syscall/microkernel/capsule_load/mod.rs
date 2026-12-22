@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sys_capsule_load`: copy a signed capsule's four artifacts in from the
+//! installer, hold them, verify and spawn.
+
 mod bounds;
 mod copied;
 mod copy;
