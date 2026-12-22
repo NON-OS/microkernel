@@ -86,6 +86,9 @@ class Cc(unittest.TestCase):
         lines = rounds.lines_of(cc)
         self.assertEqual(rounds.steps(cc, 0, 1), lines)
         self.assertFalse(any("resume" in l for l in lines))
+        # Installed software allowed at Setup, or the kernel refuses what the run builds.
+        review = lines.index("shot:review")
+        self.assertEqual(lines[review - 4:review], ["key:down", "wait:10", "key:ret", "wait:15"])
         out = rounds.steps(cc, 5, 1)
         commands = [l for l in out if l.startswith("type:cc-test")]
         self.assertEqual(commands, ["type:cc-test 5"])

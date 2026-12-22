@@ -3,7 +3,12 @@
 # nonos-capsule-cc-test (tools/nonos-dev-image), driven with
 # tools/nonos-drive. Setup, the unlock, the Terminal and its console are
 # the steps of userland/nonos_musl/test/libc-test.steps, with the same
-# throwaway passphrase that only this disposable image ever sees. The
+# throwaway passphrase that only this disposable image ever sees, but for
+# one key: on Installed software, the screen before the review, `key:down`
+# chooses "Also software installed here", the consent a person gives, as
+# tools/nonos_zero_state/steps/consent-a.steps does. Without it Setup keeps
+# the machine to NONOS software, no local root is enrolled, and the kernel
+# refuses each program the run builds (hello.run) with EACCES. The
 # console then runs `cc-test` once: the runner of userland/nonos_llvm/cc,
 # thirteen steps in one fresh run, which it makes at the root the kernel
 # gives the start and removes at its end. There is no resume: a step that
@@ -45,6 +50,8 @@ key:ret
 wait:15
 key:ret
 wait:15
+key:down
+wait:10
 key:ret
 wait:15
 shot:review
