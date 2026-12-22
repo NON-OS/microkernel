@@ -21,6 +21,9 @@
 //! directmap, the frame allocator, the console) are the host record of
 //! host.rs, which checks every zero and every free it is asked.
 
+// The wait of the stage reaper for the installer, on a clock of the tests.
+#[path = "../../../capsule_stage_reaper/src/appear.rs"]
+mod appear;
 #[path = "../../../../src/syscall/microkernel/capsule_load/bounds.rs"]
 mod bounds;
 mod host;
@@ -49,6 +52,7 @@ mod own_tests;
 mod promise_tests;
 mod quarantine_tests;
 mod reaper_tests;
+mod reaper_wait_tests;
 mod records_tests;
 mod reserve_tests;
 mod reuse_tests;

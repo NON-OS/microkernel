@@ -23,14 +23,16 @@ test capsule can do, the test is adapted, and says so here:
   An ENOMEM does not say which bound refused it: the lane asks a
   `[STAGE] promise refused` line of the kernel for each of the three
   parents the begin note names, between the notes around its loads.
-- [`reap.rs:83`](../userland/capsule_stage_reaper/src/reap.rs#L83 "pub fn run"): the installer, the one process with
+- [`reap.rs:61`](../userland/capsule_stage_reaper/src/reap.rs#L61 "pub fn run"): the installer, the one process with
   SpawnBroker, killed once the run of a load it stages is claimed, by the
   stage reaper, the one test capsule with ProcessControl. A load is bounded
   by its parent (`bound.rs`), so the kernel starts it, under
   `nonos-capsule-stage-reaper`, which needs `nonos-staged-load`; only the
   make file of the lane names it and no store carries it
   (`reaper_tests.rs`). It waits for the attack capsule and spawn_proof to
-  end. The lane asks `[STAGE] orphan pid=` of the pid its note names, then
+  end, then up to 60 s for the installer, which init starts after it
+  ([`wait.rs:56`](../userland/capsule_stage_reaper/src/wait.rs#L56 "pub fn installer"),
+  `reaper_wait_tests.rs`). The lane asks `[STAGE] orphan pid=` of the pid its note names, then
   an idle line with `entries=0 lost=0`; the free count only times the kill.
 - [`stage_rate.rs:56`](../userland/capsule_attack/src/stage_rate.rs#L56 "stage_rate"): the open class only; the spawn
   and broker classes need senders no test capsule is.
