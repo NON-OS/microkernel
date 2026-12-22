@@ -25,6 +25,8 @@ use super::super::error::LoadError;
 use crate::security::capsule_attest::{Admitted, MeasuredImage};
 use crate::security::dev_roots::{authority_for, Authority};
 use crate::security::local_build::rules::Refusal;
+#[cfg(feature = "nonos-dev-attest")]
+use crate::security::local_build::tool_why::Why;
 
 /// The verdict over `image` of the enrolled slot that proved it: the tag of
 /// this machine over `(digest, requested_caps)`, under its own root, enrolled now.
@@ -67,6 +69,14 @@ pub(super) fn refused(caller: u32, why: Refusal) -> LoadError {
         Refusal::BeyondCeiling => LoadError::BeyondCeiling,
         Refusal::NoProcessSpawn | Refusal::BeyondCaller => LoadError::BeyondParent,
     }
+}
+
+/// A refusal of the second step of the tool form, named in its line as the
+/// local form names its own; the errno is the one the step always answered.
+#[cfg(feature = "nonos-dev-attest")]
+pub(super) fn tool_refused(why: Why, caller: u32, caps: u64) -> i64 {
+    crate::sys::serial::println(why.line(caller, caps).as_bytes());
+    why.errno()
 }
 
 /// `local.<first 8 bytes of the measurement>.<n>`: a label for logs and

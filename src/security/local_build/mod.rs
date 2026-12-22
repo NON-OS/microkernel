@@ -49,6 +49,7 @@ pub mod tool_admit;
 pub mod tool_again;
 pub mod tool_peers;
 pub mod tool_trees;
+pub mod tool_why;
 mod trailer;
 
 pub use consent::token as consent_token;
