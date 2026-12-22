@@ -11,6 +11,7 @@
 extern crate alloc;
 
 mod check;
+mod chunk_hash;
 mod entry;
 mod error;
 mod hash_budget;
@@ -30,6 +31,7 @@ mod table;
 mod table_budget;
 mod write;
 
+pub use chunk_hash::chunk_hash;
 pub use entry::Entry;
 pub use error::BundleError;
 pub use hash_budget::{hash_bytes, HASH_BUDGET};
