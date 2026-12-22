@@ -40,17 +40,18 @@ import stack  # noqa: E402
 MODEL = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
 
 
-def build(pins, out):
-    """llama-server and forge, each built once into OUT; what the builds
-    print goes to OUT/build.log, so a failed one says why."""
+def build(pins, out, jobs):
+    """llama-server and forge, each built once into OUT with at most `jobs`
+    jobs at once; what the builds print goes to OUT/build.log, so a failed
+    one says why."""
     b = os.path.join(out, "llama-build")
-    env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(out, "forge-target"))
+    env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(out, "forge-target"), CARGO_BUILD_JOBS=str(jobs))
     with open(os.path.join(out, "build.log"), "w") as log:
         for argv in (["cmake", "-S", os.path.join(pins, "llama.cpp"), "-B", b, "-DCMAKE_BUILD_TYPE=Release",
                       # No web UI: the agents use the API alone, and the UI is
                       # fetched at build time from outside the pins.
                       "-DLLAMA_CURL=OFF", "-DBUILD_SHARED_LIBS=OFF", "-DLLAMA_BUILD_UI=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF"],
-                     ["cmake", "--build", b, "--target", "llama-server", "-j", str(os.cpu_count() or 4)],
+                     ["cmake", "--build", b, "--target", "llama-server", "-j", str(jobs)],
                      ["cargo", "build", "--release", "--locked", "--manifest-path",
                       os.path.join(ROOT, "userland", "agent_forge", "Cargo.toml")]):
             subprocess.run(argv, check=True, stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -70,16 +71,17 @@ def main():
     ap.add_argument("--timeout", type=int, default=1800, help="seconds a project may take")
     ap.add_argument("--max-turns", type=int, default=60)
     ap.add_argument("--ctx", type=int, default=16384)
+    ap.add_argument("--threads", type=int, default=8, help="build jobs and model server threads, at most")
     ap.add_argument("--out", default=os.path.join(ROOT, "target", "agent-stacks"))
     a = ap.parse_args()
     out, pins = os.path.abspath(a.out), os.path.abspath(a.pins)
     os.makedirs(out, exist_ok=True)
-    llama_server, forge = build(pins, out)
+    llama_server, forge = build(pins, out, a.threads)
     goose = os.path.join(pins, "goose")
     chosen = projects(a.benchmark, a.projects)
     trees, seconds, grades = os.path.join(out, "trees"), {}, {}
     with open(os.path.join(out, "server.log"), "w") as slog:
-        srv = stack.server(llama_server, os.path.join(pins, MODEL), a.ctx, slog)
+        srv = stack.server(llama_server, os.path.join(pins, MODEL), a.ctx, slog, a.threads)
         try:
             for p in chosen:
                 tree, home = os.path.join(trees, p), os.path.join(out, "homes", p)
@@ -108,7 +110,7 @@ def main():
                                       text=True).stdout.strip(),
              "goose": subprocess.run([goose, "--version"], capture_output=True, text=True).stdout.strip(),
              "model": MODEL, "llama.cpp": "00af63567a3ac073919be039db8492f229de5ffc",
-             "timeout s": a.timeout, "max turns": a.max_turns, "context": a.ctx}
+             "timeout s": a.timeout, "max turns": a.max_turns, "context": a.ctx, "threads": a.threads}
     head = "".join(f"- {k}: {v}\n" for k, v in facts.items())
     t = grade.table("goose", grades, passed, seconds)
     with open(os.path.join(out, "summary.md"), "w") as f:

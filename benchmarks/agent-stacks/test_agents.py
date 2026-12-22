@@ -74,6 +74,21 @@ class Agents(unittest.TestCase):
         self.assertIn("| goose | all | 1 of 3 | 33.3% |", t)
         self.assertIn("Median seconds a project: 20 over 3 projects.", t)
 
+    def test_the_model_server_runs_on_the_threads_given(self):
+        seen, saved = [], (stack.subprocess.Popen, stack.urllib.request.urlopen)
+
+        class Ok:
+            status = 200
+
+        stack.subprocess.Popen = lambda argv, **kw: seen.append(argv) or "proc"
+        stack.urllib.request.urlopen = lambda *a, **kw: Ok()
+        try:
+            self.assertEqual(stack.server("/bin/llama-server", "/m.gguf", 4096, None, threads=8), "proc")
+        finally:
+            stack.subprocess.Popen, stack.urllib.request.urlopen = saved
+        argv = seen[0]
+        self.assertEqual(argv[argv.index("-t") + 1], "8")
+
     def test_goose_gets_a_placeholder_key_and_its_own_home(self):
         e = stack.env("/h/p", "m.gguf")
         self.assertEqual((e["HOME"], e["OPENAI_API_KEY"]), ("/h/p", stack.PLACEHOLDER))

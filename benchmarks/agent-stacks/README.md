@@ -29,7 +29,7 @@ outside the pins, and builds `forge` from the tree
 ([`benchmarks/agent-stacks/run.py:43`](run.py#L43 "build")). For each
 project, Goose runs headless in an empty tree with a home of its own, given
 the prompt alone, never the sealed tests
-([`benchmarks/agent-stacks/stack.py:53`](stack.py#L53 "run")). It reaches
+([`benchmarks/agent-stacks/stack.py:54`](stack.py#L54 "run")). It reaches
 the model as an OpenAI-compatible provider on the loopback with a
 placeholder key the server never reads
 ([`benchmarks/agent-stacks/stack.py:28`](stack.py#L28 "PLACEHOLDER")).
@@ -54,6 +54,11 @@ project took
   the stack with that model, and the table records it.
 - The forge side of the row is `forge bench` on the same suite, server and
   model; this harness does not run it.
+- The builds and the model server take at most 8 cores, `--threads`, and
+  the summary names it; the forge side is read beside the same count.
+- Fifty projects of up to 30 minutes each can take a day. A run under a
+  time cap takes one tier at a time with `--projects` and an `--out` of
+  its own, and the tier tables are read together.
 
 ## Check it yourself
 
