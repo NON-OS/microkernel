@@ -7,7 +7,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 
 ## What is tested
 
-423 tests, among them:
+426 tests, among them:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -15,6 +15,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `bip_gmac_tests.rs` | 3 | BIP-GMAC-256 (IEEE 802.11-2020 12.5.4): the MMIE laid out as 9.4.2.54, the MIC exactly the GCM tag over no plaintext, verification returning the IPN, Retry, Power Management, More Data and the sequence number left unbound |
 | `bip_gmac_reading_tests.rs` | 2 | the two BIP-GMAC-256 readings no printed vector here confirms, each pinned: the frame control bits masked in the AAD, and the IPN most significant octet first in the nonce |
 | `bip_gmac_refusal_tests.rs` | 3 | BIP-GMAC-256 refusals: a changed body, address or IPN, a replay, another key id or key, a frame without an MMIE, unicast, non-management, out-of-range IPN and key id |
+| `bip_frame_tests.rs` | 3 | the frames BIP takes before any MIC: BIP-CMAC refuses one marked Protected or Ordered though signed so; BIP-GMAC takes management frames only, refuses one shorter than its header, and leaves an HT Control field out of the MIC |
 | `sae/` | 9 | WPA3-SAE against IEEE 802.11-2020 Annex J.10 (bytes copied from the transcription of hostapd in `common_module_tests.c`), for hunting and pecking and for hash-to-element, then the exchange end to end |
 | `handshake/` | 9 | the supplicant against IEEE 802.11-2020 12.7.6 and 12.7.7: repeated message 1, RSNE downgrade in message 3, forged and replayed frames, repeated message 3 without a key reinstall, group key handshake, SAE AKM, larger key data |
 | `supplicant_tests.rs`, `supplicant_sim.rs` | 2 | the GTK keeps the key index the access point sent |

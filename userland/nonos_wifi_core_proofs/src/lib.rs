@@ -20,6 +20,7 @@
 mod address;
 mod ap_sim;
 mod beacons;
+mod bip_frame_tests;
 mod bip_gmac_frames;
 mod bip_gmac_reading_tests;
 mod bip_gmac_refusal_tests;
