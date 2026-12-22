@@ -28,4 +28,4 @@ mod state;
 mod ui;
 
 pub use app::ProcessManager;
-pub use state::Row;
+pub use state::{Filter, Row, State};

@@ -48,4 +48,8 @@ path = "tests/frames.rs"
 name = "monitor"
 path = "tests/monitor.rs"
 
+[[test]]
+name = "filter"
+path = "tests/filter.rs"
+
 [workspace]

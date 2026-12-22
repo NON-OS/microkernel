@@ -79,3 +79,9 @@ impl Ring {
         (0..self.len).map(|i| self.cpu_at(i)).max().unwrap_or(0)
     }
 }
+
+impl Default for Ring {
+    fn default() -> Self {
+        Self::new()
+    }
+}
