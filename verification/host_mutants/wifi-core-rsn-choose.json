@@ -1,0 +1,209 @@
+[
+ {
+  "name": "wifi-rsn-mfpr-without-mfpc-taken",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "    if ap.mfpr() && !ap.mfpc() {\n        return Err(SelectError::BadProtection);\n    }\n    // Protection,",
+  "new": "    // Protection,",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-bip-any-taken",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "let bip_ok = ap.group_mgmt.is_none_or(|g| g == CIPHER_BIP_CMAC_128);",
+  "new": "let bip_ok = true;",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-bip-absent-refused",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "let bip_ok = ap.group_mgmt.is_none_or(|g| g == CIPHER_BIP_CMAC_128);",
+  "new": "let bip_ok = ap.group_mgmt.is_some_and(|g| g == CIPHER_BIP_CMAC_128);",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-required-never",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "let required = if ap.mfpr() { Pmf::Required } else { Pmf::Capable };",
+  "new": "let required = Pmf::Capable;",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-required-always",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "let required = if ap.mfpr() { Pmf::Required } else { Pmf::Capable };",
+  "new": "let required = Pmf::Required;",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sae-without-mfpc",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_sae && policy.allow_sae && ap.mfpc() {",
+  "new": "if ap.akm_sae && policy.allow_sae {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sae-policy-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_sae && policy.allow_sae && ap.mfpc() {",
+  "new": "if ap.akm_sae && ap.mfpc() {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sae-never",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_sae && policy.allow_sae && ap.mfpc() {",
+  "new": "if false {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sae-bip-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "        if !bip_ok {\n            return Err(SelectError::BadProtection);\n        }\n        return Ok((Akm::Sae,",
+  "new": "        return Ok((Akm::Sae,",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sae-h2e-dropped",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "return Ok((Akm::Sae, required, ap_h2e));",
+  "new": "return Ok((Akm::Sae, required, false));",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-psk-policy-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "    if !policy.allow_psk {\n",
+  "new": "    if false {\n",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-no-psk-sae-is-downgrade",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "        if ap.akm_sae && policy.allow_sae {\n            return Err(SelectError::BadProtection);\n        }\n        if ap.akm_psk",
+  "new": "        if ap.akm_psk",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-no-psk-downgrade-unnamed",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "            return Err(SelectError::Downgrade);\n",
+  "new": "            return Err(SelectError::UnsupportedAkm);\n",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-no-psk-sha256-not-downgrade",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_psk || ap.akm_psk_sha256 {",
+  "new": "if ap.akm_psk {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sha256-without-mfpc",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_psk_sha256 && ap.mfpc() {",
+  "new": "if ap.akm_psk_sha256 {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sha256-never",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "if ap.akm_psk_sha256 && ap.mfpc() {",
+  "new": "if false {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sha256-bip-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "        if !bip_ok {\n            return Err(SelectError::BadProtection);\n        }\n        return Ok((Akm::PskSha256,",
+  "new": "        return Ok((Akm::PskSha256,",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-sha256-required-lost",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "return Ok((Akm::PskSha256, required, false));",
+  "new": "return Ok((Akm::PskSha256, Pmf::Capable, false));",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-psk-never",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "    if ap.akm_psk {\n",
+  "new": "    if false {\n",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-psk-mfpr-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "        if ap.mfpr() {\n            if !bip_ok {",
+  "new": "        if false {\n            if !bip_ok {",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-psk-mfpr-bip-ignored",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "            if !bip_ok {\n                return Err(SelectError::BadProtection);\n            }\n            return Ok((Akm::Psk, Pmf::Required",
+  "new": "            return Ok((Akm::Psk, Pmf::Required",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-psk-protection-offered",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "return Ok((Akm::Psk, Pmf::Off, false));",
+  "new": "return Ok((Akm::Psk, Pmf::Capable, false));",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-rsn-unsupported-is-downgrade",
+  "file": "userland/nonos_wifi_core/src/rsn/select/choose.rs",
+  "old": "    Err(SelectError::UnsupportedAkm)\n}",
+  "new": "    Err(SelectError::Downgrade)\n}",
+  "test": "select",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
