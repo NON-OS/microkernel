@@ -101,3 +101,12 @@ fn a_doorbell_number_is_never_handed_out_twice() {
     assert_eq!(w.arm(TID, first), Armed::Resent, "an old ARM never vouches for a new doorbell");
     assert_eq!(take_all(&mut w, TID), vec![Ready { token: 1, bits: READ }]);
 }
+
+#[test]
+fn an_empty_harvest_leaves_no_doorbell_outstanding() {
+    let mut w = Watches::new();
+    w.watch(key(1), READ, 1, TID, 0).unwrap();
+    assert!(harvest(&mut w, TID).is_none(), "nothing is ready, so nothing goes");
+    assert_eq!(w.observe(key(1), READ), Some(TID), "the next rise is still due at once");
+    assert!(harvest(&mut w, TID).is_some());
+}
