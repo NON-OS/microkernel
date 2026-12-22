@@ -1,0 +1,83 @@
+[
+  {
+    "name": "cfg-eisaid-hex-letters",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "let hex = |n: u8| if n < 10 { b'0' + n } else { b'A' + n - 10 };",
+    "new": "let hex = |n: u8| if n < 10 { b'0' + n } else { b'a' + n - 10 };",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-eisaid-second-letter",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "(((b[0] & 0x03) << 3) | (b[1] >> 5)) + b'@',",
+    "new": "(((b[0] & 0x03) << 2) | (b[1] >> 5)) + b'@',",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-string-past-terminator",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "Some((out, len + 2))",
+    "new": "Some((out, len + 1))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-empty-string-kept",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "if len == 0 {\n                return None;",
+    "new": "if len == usize::MAX {\n                return None;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-package-count-ignored",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "for _ in 0..count.min(MAX_IDS) {",
+    "new": "for _ in 0..MAX_IDS {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-package-one-id",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "for _ in 0..count.min(MAX_IDS) {",
+    "new": "for _ in 0..count.min(1) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-acpi0c50-missed",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "|| id == b\"ACPI0C50\"",
+    "new": "|| false",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-msft0001-missed",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "hid == b\"MSFT0001\" ||",
+    "new": "hid == b\"MSFT0101\" ||",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "cfg-method-hid-missed",
+    "file": "src/arch/x86_64/acpi/devices/i2c/configs.rs",
+    "old": "return decode_ids(&terms[at + 1..]);",
+    "new": "return decode_ids(&terms[at..]);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
