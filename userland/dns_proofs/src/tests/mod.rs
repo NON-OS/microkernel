@@ -16,6 +16,7 @@
 
 //! The proofs, one file per behaviour.
 
+mod cache_entries;
 mod cache_ttl;
 mod exchange;
 mod lookup_route;

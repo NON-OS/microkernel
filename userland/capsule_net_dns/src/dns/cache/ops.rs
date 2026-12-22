@@ -30,7 +30,8 @@ impl Cache {
         let h = hash(name);
         self.entries.iter().flatten().find_map(|e| {
             let n = e.name_len as usize;
-            let same = n == name.len() && e.name[..n] == *name.as_bytes();
+            // DNS names compare without regard to ASCII case (RFC 4343).
+            let same = n == name.len() && e.name[..n].eq_ignore_ascii_case(name.as_bytes());
             (e.name_hash == h && same && now_ms < e.expires_ms).then_some(e.ipv4)
         })
     }
@@ -58,7 +59,12 @@ impl Cache {
 
     fn find_slot(&mut self, entry: &CacheEntry) -> Option<&mut Option<CacheEntry>> {
         self.entries.iter_mut().find(|e| {
-            e.as_ref().is_none_or(|x| x.name_hash == entry.name_hash && x.name == entry.name)
+            e.as_ref().is_none_or(|x| {
+                let n = x.name_len as usize;
+                x.name_hash == entry.name_hash
+                    && x.name_len == entry.name_len
+                    && x.name[..n].eq_ignore_ascii_case(&entry.name[..n])
+            })
         })
     }
 }
