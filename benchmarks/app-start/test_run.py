@@ -69,7 +69,7 @@ class Run(unittest.TestCase):
             os.environ["OVMF"], os.environ["OVMF_VARS"] = fake, fake
             try:
                 with self.assertRaises(SystemExit):
-                    run.main(["--pins", d, "--walk", os.path.join(d, "walk.json"), "--reps", "1",
+                    run.main(["--pins", d, "--walk", os.path.join(d, "walk.json"), "--reps", "1", "--apps", "none",
                               "--qemu", fake, "--out", os.path.join(d, "out")])
             finally:
                 os.environ.clear()
@@ -78,7 +78,7 @@ class Run(unittest.TestCase):
             with open(os.path.join(out, "summary.md")) as f:
                 summary = f.read()
             self.assertIn("| boot | 1 of 1 |", summary)
-            self.assertIn("- repetition 1 stopped at step 2", summary)
+            self.assertIn("- repetition 1: setup stopped at step 2", summary)
             self.assertTrue(os.path.exists(os.path.join(out, "run-0", "stopped-at-2.png")))
             self.assertFalse(os.path.exists(os.path.join(out, "run-0", "qmp.sock")))
 
