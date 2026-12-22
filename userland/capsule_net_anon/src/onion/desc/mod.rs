@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A v3 onion service descriptor: the outer layer and its signature, the
 //! two encrypted layers inside it, and the introduction points at the core.
 
@@ -28,6 +27,7 @@ use crate::directory::lines::lines;
 mod error;
 pub mod intro;
 mod layer;
+mod link_specs;
 mod outer;
 
 pub use error::DescError;
@@ -63,8 +63,14 @@ pub fn decode(
         return Err(DescError::Malformed);
     }
     let outer = outer::outer(body, blinded, now)?;
-    let middle = layer::open(&outer.superencrypted, blinded, subcredential, outer.revision, layer::SUPERENCRYPTED)
-        .ok_or(DescError::Layer)?;
+    let middle = layer::open(
+        &outer.superencrypted,
+        blinded,
+        subcredential,
+        outer.revision,
+        layer::SUPERENCRYPTED,
+    )
+    .ok_or(DescError::Layer)?;
     let encrypted = lines(&middle)
         .find(|l| l.keyword == b"encrypted")
         .and_then(|l| object_after(&middle, l.at))
