@@ -62,7 +62,7 @@ make -n build
 | `make clean` | remove result links and target/ |
 | `make help` | this list, generated from the targets |
 | `make usb` | write the sealed image to DISK=..., asking twice |
-| `make doctor` | what this machine needs before the first build |
+| `make doctor` | what this machine needs: Nix, KVM, free disk, cores and ports |
 
 <!-- end of make help -->
 
@@ -74,7 +74,7 @@ make -n build
 | `check` | `nix run .#check-report`: builds every flake check for this host and prints what each proved (`check`, `Makefile:68-69`) |
 | `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, `Makefile:81-82`) |
 | `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, `Makefile:85-86`) |
-| `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, and whether QEMU has hardware virtualization (`doctor`, [`mk/top/boot.mk:52-64`](../../mk/top/boot.mk#L52-L64 "doctor")) |
+| `doctor` | checks that Nix is installed and can read the flake, with flakes turned on for that check alone, whether QEMU has hardware virtualization, then free disk against the 70 GB floor of the release gate, the cores a boot takes and the host ports of a forwarded boot (`doctor`, [`mk/top/boot.mk:52-65`](../../mk/top/boot.mk#L52-L65 "doctor"), [`tools/nonos_doctor/__init__.py:34-68`](../../tools/nonos_doctor/__init__.py#L34-L68 "disk_line")) |
 | `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, `Makefile:89-90`) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
 
