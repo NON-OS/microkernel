@@ -40,6 +40,7 @@ pub mod sw_blitter;
 #[path = "../../compositor/src/protocol/mod.rs"]
 pub mod protocol;
 
+pub mod any_request;
 #[path = "../../compositor/src/requests/mod.rs"]
 pub mod requests;
 

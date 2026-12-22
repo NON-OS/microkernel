@@ -17,6 +17,7 @@
 //! Seeded hostile NCMP request bodies against every decoder the
 //! compositor reads a request with.
 
+mod any_request_tests;
 mod clip_tests;
 mod frame_tests;
 mod hostile;
