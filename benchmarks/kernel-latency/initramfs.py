@@ -49,18 +49,21 @@ def shared_libs(ldd_output):
 
 def interpreter(program):
     """The loader path the ELF `program` names in its PT_INTERP header, the
-    path the kernel opens to start it, or None for a static program. This,
+    path the kernel opens to start it, or None for a static program; any
+file it cannot read as ELF64 raises ValueError. This,
     not the path `ldd` prints, is where the loader must sit: on a machine
     whose loader lives in a store, the two differ."""
     with open(program, "rb") as f:
         data = f.read()
-    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+    if len(data) < 64 or data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         raise ValueError(f"{program} is not a 64-bit little-endian ELF")
     phoff, = struct.unpack_from("<Q", data, 32)
     phentsize, phnum = struct.unpack_from("<HH", data, 54)
+    if phnum and phentsize < 56:
+        raise ValueError(f"{program}: program headers of {phentsize} bytes, not the 56 of ELF64")
     for i in range(phnum):
         at = phoff + i * phentsize
-        if at + 40 > len(data):
+        if at + 56 > len(data):
             raise ValueError(f"{program}: program header {i} runs past the file")
         kind, = struct.unpack_from("<I", data, at)
         if kind == 3:
