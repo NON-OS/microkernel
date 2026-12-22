@@ -1,0 +1,155 @@
+[
+ {
+  "name": "bt-hci-octets-26-taken",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "pub const OCTETS: RangeInclusive<u16> = 27..=251;",
+  "new": "pub const OCTETS: RangeInclusive<u16> = 26..=251;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-octets-252-taken",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "pub const OCTETS: RangeInclusive<u16> = 27..=251;",
+  "new": "pub const OCTETS: RangeInclusive<u16> = 27..=252;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-time-327-taken",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "pub const TIME_US: RangeInclusive<u16> = 328..=17040;",
+  "new": "pub const TIME_US: RangeInclusive<u16> = 327..=17040;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-time-17041-taken",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "pub const TIME_US: RangeInclusive<u16> = 328..=17040;",
+  "new": "pub const TIME_US: RangeInclusive<u16> = 328..=17041;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-max-rx-octets-unchecked",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "let ok = OCTETS.contains(&m.tx_octets) && OCTETS.contains(&m.rx_octets);",
+  "new": "let ok = OCTETS.contains(&m.tx_octets);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-max-tx-time-unchecked",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "(ok && TIME_US.contains(&m.tx_time) && TIME_US.contains(&m.rx_time))",
+  "new": "(ok && TIME_US.contains(&m.rx_time))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-max-rx-time-unchecked",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "(ok && TIME_US.contains(&m.tx_time) && TIME_US.contains(&m.rx_time))",
+  "new": "(ok && TIME_US.contains(&m.tx_time))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-set-handle-unchecked",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "if handle > HANDLE_MAX || !OCTETS.contains(&octets) || !TIME_US.contains(&time_us) {",
+  "new": "if !OCTETS.contains(&octets) || !TIME_US.contains(&time_us) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-set-fields-swapped",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "    p[2..4].copy_from_slice(&octets.to_le_bytes());\n    p[4..].copy_from_slice(&time_us.to_le_bytes());",
+  "new": "    p[2..4].copy_from_slice(&time_us.to_le_bytes());\n    p[4..].copy_from_slice(&octets.to_le_bytes());",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-max-fields-order",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "Self { tx_octets: r.u16()?, tx_time: r.u16()?, rx_octets: r.u16()?, rx_time: r.u16()? }",
+  "new": "Self { tx_octets: r.u16()?, rx_octets: r.u16()?, tx_time: r.u16()?, rx_time: r.u16()? }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-data-length-opcode",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "Opcode::new(0x08, 0x0022)",
+  "new": "Opcode::new(0x08, 0x0023)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-max-data-length-opcode",
+  "file": "userland/nonos_bt_wire/src/hci/data_length.rs",
+  "old": "Opcode::new(0x08, 0x002f)",
+  "new": "Opcode::new(0x08, 0x002e)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-opcode-ocf-unmasked",
+  "file": "userland/nonos_bt_wire/src/hci/opcode.rs",
+  "old": "Self(((ogf as u16 & 0x3f) << 10) | (ocf & 0x3ff))",
+  "new": "Self(((ogf as u16 & 0x3f) << 10) | ocf)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-opcode-ocf-misread",
+  "file": "userland/nonos_bt_wire/src/hci/opcode.rs",
+  "old": "        self.0 & 0x3ff\n",
+  "new": "        self.0 & 0x1ff\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-reset-opcode",
+  "file": "userland/nonos_bt_wire/src/hci/opcode.rs",
+  "old": "pub const RESET: Opcode = Opcode::new(0x03, 0x0003);",
+  "new": "pub const RESET: Opcode = Opcode::new(0x03, 0x0004);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-ltk-reply-opcode",
+  "file": "userland/nonos_bt_wire/src/hci/opcode.rs",
+  "old": "pub const LE_LTK_REQUEST_REPLY: Opcode = Opcode::new(0x08, 0x001a);",
+  "new": "pub const LE_LTK_REQUEST_REPLY: Opcode = Opcode::new(0x08, 0x001b);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-hci-enable-encryption-opcode",
+  "file": "userland/nonos_bt_wire/src/hci/opcode.rs",
+  "old": "pub const LE_ENABLE_ENCRYPTION: Opcode = Opcode::new(0x08, 0x0019);",
+  "new": "pub const LE_ENABLE_ENCRYPTION: Opcode = Opcode::new(0x08, 0x0018);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
