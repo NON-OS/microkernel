@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The keys on a single image: step, zoom, fit, rotate, flip, the info and
 //! help panels, and the slideshow and its pace.
 
