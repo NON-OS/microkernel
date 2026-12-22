@@ -20,6 +20,7 @@ the flake names wins over the system copy.
     python3 -m unittest benchmarks/app-start/test_explore.py"""
 
 import os
+import random
 import struct
 import sys
 import tempfile
@@ -29,6 +30,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import explore  # noqa: E402
+import screen  # noqa: E402
 
 
 class Explore(unittest.TestCase):
@@ -41,7 +43,7 @@ class Explore(unittest.TestCase):
 
     def test_a_screendump_becomes_the_same_pixels_as_png(self):
         px = bytes(range(2 * 3 * 3)) * 1
-        data = explore.png(b"P6\n3 2\n255\n" + px[: 3 * 2 * 3])
+        data = screen.png(b"P6\n3 2\n255\n" + px[: 3 * 2 * 3])
         self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
         w, h = struct.unpack(">II", data[16:24])
         self.assertEqual((w, h), (3, 2))
@@ -49,6 +51,23 @@ class Explore(unittest.TestCase):
         length = struct.unpack(">I", data[start - 8:start - 4])[0]
         raw = zlib.decompress(data[start:start + length])
         self.assertEqual(raw, b"\x00" + px[0:9] + b"\x00" + px[9:18])
+
+    def test_a_cut_or_foreign_screendump_is_refused(self):
+        for bad in (b"", b"P6\n3 2\n255\n" + b"\x00" * 17, b"P5\n3 2\n255\n" + b"\x00" * 18,
+                    b"P6\n3 2\n65535\n" + b"\x00" * 36, b"P6\n3 x\n255\n", b"P6\n0 2\n255\n",
+                    b"P6\n99999 2\n255\n" + b"\x00" * 18):
+            with self.assertRaises(ValueError, msg=bad[:20]):
+                screen.png(bad)
+
+    def test_any_bytes_give_a_png_or_a_value_error(self):
+        rng = random.Random(0)
+        heads = [b"P6\n", b"P6\n2 2\n", b"P6\n2 2\n255\n", b""]
+        for _ in range(2000):
+            data = rng.choice(heads) + bytes(rng.randrange(256) for _ in range(rng.randrange(40)))
+            try:
+                self.assertTrue(screen.png(data).startswith(b"\x89PNG"))
+            except ValueError:
+                pass
 
     def test_no_socket_is_left_behind(self):
         # A stand-in QEMU that opens the QMP socket it is given and exits, as
