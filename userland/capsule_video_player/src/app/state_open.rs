@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Opening the film the window was given: its head and index read through
 //! the vfs, the frame buffer sized for it, and the clock set where the film
 //! was left in this window.
