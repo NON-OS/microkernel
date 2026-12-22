@@ -921,6 +921,10 @@
       "target": "held_bytes"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "driver_reply"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
