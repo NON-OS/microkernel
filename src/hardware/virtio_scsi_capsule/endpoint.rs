@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-scsi capsule's endpoint on the block wire.
 
 use super::state::STATE;
 use crate::hardware::block_device::wire::{Endpoint, Slot, MAX_UNITS};

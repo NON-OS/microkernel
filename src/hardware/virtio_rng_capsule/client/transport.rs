@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The virtio-rng client transport: one request and reply round trip to
+//! the capsule, with transport errors mapped to driver errors.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

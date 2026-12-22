@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AHCI capsule wire: request and response codec, header sizes and
+//! the operation codes.
+
 mod codec;
 mod header;
 mod ops;
@@ -24,6 +27,6 @@ pub(super) use header::{
     PORT_LIST_HEADER_BYTES, SECTOR_SIZE,
 };
 pub(super) use ops::{
-    OP_CAPACITY, OP_CONTROLLER_INFO, OP_FLUSH, OP_HEALTHCHECK, OP_PORT_LIST, OP_POWER_OFF, POWER_OFF_FLUSH_ONLY,
-    OP_READ_BLOCKS, OP_WRITE_BLOCKS,
+    OP_CAPACITY, OP_CONTROLLER_INFO, OP_FLUSH, OP_HEALTHCHECK, OP_PORT_LIST, OP_POWER_OFF,
+    OP_READ_BLOCKS, OP_WRITE_BLOCKS, POWER_OFF_FLUSH_ONLY,
 };

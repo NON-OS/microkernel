@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Spawns the virtio-rng driver capsule from its embedded, signed
+//! artifacts.
+
 use super::client::REPLY_INBOX;
 use super::embed::{
     DRIVER_VIRTIO_RNG_ATTESTATION_BYTES, DRIVER_VIRTIO_RNG_ELF, DRIVER_VIRTIO_RNG_MANIFEST_BYTES,
