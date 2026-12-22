@@ -29,7 +29,9 @@ STATS = {"Min", "Max", "Mean", "Stddev", "Variance", "Mode", "Median", "1st quan
 
 def results(serial):
     """{(benchmark, row name): median cycles} of one boot; {} when the boot
-    printed no complete JSON block."""
+    printed no complete JSON block. Anything in the block not in the shape
+    sel4bench prints, a row that is not an object or a median that is not
+    a number, is left out rather than read."""
     start, end = serial.find(START + "\n"), serial.find(END)
     if start < 0 or end < start:
         return {}
@@ -39,10 +41,12 @@ def results(serial):
         return {}
     out = {}
     for s in sets if isinstance(sets, list) else []:
-        for row in s.get("Results", []) if isinstance(s, dict) else []:
-            name = ", ".join(f"{k} {row[k]}" for k in row if k not in STATS)
-            if "Median" in row:
-                out[(s.get("Benchmark", "?"), name)] = row["Median"]
+        rows = s.get("Results") if isinstance(s, dict) else None
+        for row in rows if isinstance(rows, list) else []:
+            median = row.get("Median") if isinstance(row, dict) else None
+            if isinstance(median, (int, float)) and not isinstance(median, bool):
+                name = ", ".join(f"{k} {row[k]}" for k in row if k not in STATS)
+                out[(str(s.get("Benchmark", "?")), name)] = median
     return out
 
 

@@ -22,6 +22,7 @@ and the build output check, against stand-in images.
 
 import json
 import os
+import random
 import re
 import sys
 import tempfile
@@ -88,6 +89,20 @@ class Sel4(unittest.TestCase):
         self.assertEqual(parse.results(whole[: whole.index(parse.END)]), {})
         self.assertEqual(parse.results("seL4 booted, then nothing"), {})
         self.assertEqual(parse.results(parse.START + "\n{not json\n" + parse.END), {})
+
+    def test_any_block_gives_rows_of_numbers_and_never_raises(self):
+        rng = random.Random(0)
+        pieces = ['{"Benchmark": "b", "Results": [{"Median": 5}]}', '{"Results": 3}', '[1]', '"x"',
+                  '{"Results": [7, {"Median": "slow"}, {"Median": true}, {"Median": 2.5, "F": [1]}]}',
+                  '{"Benchmark": [1], "Results": [{"Median": 1}]}', 'null', '{}']
+        for _ in range(2000):
+            body = "[" + ",".join(rng.choice(pieces) for _ in range(rng.randrange(5))) + "]"
+            body = body[:rng.randrange(len(body) + 1)] if rng.random() < 0.3 else body
+            got = parse.results(parse.START + "\n" + body + "\n" + parse.END)
+            for (bench, name), median in got.items():
+                self.assertIsInstance(bench, str)
+                self.assertIsInstance(median, (int, float))
+            parse.table([got])
 
     def test_table_takes_the_median_of_medians_and_counts_boots(self):
         boots = [parse.results(serial(n, 300)) for n in (130, 110, 120)] + [{}]
