@@ -20,6 +20,7 @@ another file is named), and what follows for a Ruby program.
 | `chown`, `lchown`, `fchown` | taken (`chown.c`) when the owner and group are the ones the file has, or -1; else EPERM | `File.chown(nil, nil, path)` works, `File.chown(0, nil, path)` raises Errno::EPERM |
 | `chmod`, `fchmod` | taken (`fd.c`) for any of the nine permission bits that leave the owner read on a file, or read, write and search on a directory; else EPERM | `File.chmod(0o600, file)` works, `File.chmod(0o200, file)` raises Errno::EPERM |
 | `mknod` | EPERM (`fd.c`) | `File.mkfifo` raises Errno::EPERM |
+| `PATH` in the environment | the terminal exports `HOME` alone, so a program it starts has no `PATH` | the test helpers that look for a program (`EnvUtil.find_executable`, under `assert_no_memory_leak`) split it; ruby-test gives the search path of execvp when there is none (`suite/unit.rb`), on Linux as on NONOS |
 | `bind`, `connect`, `listen`, `accept` on a Unix-domain socket | EOPNOTSUPP (`unix.c`): such a socket has no name, there is `socketpair` only | `UNIXServer.new` and `UNIXSocket.new` raise (Ruby names the class Errno::ENOTSUP); `UNIXSocket.pair` works |
 | `sendmsg` with ancillary data on a Unix-domain socket | EOPNOTSUPP (`unix.c`) | `UNIXSocket#send_io` raises: no descriptor passes from one socket end to the other |
 | `socket` of a family other than AF_INET and AF_UNIX | EAFNOSUPPORT (`sock.c`) | `Socket.getifaddrs` raises Errno::EAFNOSUPPORT (musl asks a netlink socket); there is no IPv6 socket |
