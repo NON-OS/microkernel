@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The reports one endpoint has ready, read in one poll up to a bound so no
+//! device holds the loop.
+
 use crate::descriptors::HidKind;
 use crate::orchestrator::enumerate::HidEndpoint;
 use crate::state::State;

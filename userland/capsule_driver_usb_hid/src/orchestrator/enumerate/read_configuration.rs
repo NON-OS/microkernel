@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The whole configuration descriptor of a device: its header first for
+//! wTotalLength, then that many bytes.
+
 use crate::descriptors::{total_length, CONFIG_HEADER_LEN};
 use crate::xhci::get_config_descriptor;
 

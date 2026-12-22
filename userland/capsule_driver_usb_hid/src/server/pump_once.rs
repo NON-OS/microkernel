@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One request waited for, up to a bound, and answered.
+
 use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{parse, refused, E_INVAL};

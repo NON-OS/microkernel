@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_GET_STATE: the counts of configurations probed and reports read.
+
 use crate::hid::{key_post_failures, pointer_post_failures};
 use crate::protocol::{Request, HDR_LEN, STATUS_LEN};
 use crate::server::respond;
