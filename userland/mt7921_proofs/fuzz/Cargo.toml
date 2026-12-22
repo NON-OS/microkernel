@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the receive buffers the MT7921 writes.
+# Fuzz targets for the receive buffers the MT7921 writes and its firmware files.
 # Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -39,6 +39,13 @@ debug = 1
 [[bin]]
 name = "mt7921_rx"
 path = "fuzz_targets/mt7921_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fw_images"
+path = "fuzz_targets/fw_images.rs"
 test = false
 doc = false
 bench = false
