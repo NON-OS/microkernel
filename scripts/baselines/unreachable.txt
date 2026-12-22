@@ -51,7 +51,6 @@ src/boot/handoff/types/constants.rs:25 validate_cmdline_len
 src/boot/handoff/types/constants.rs:29 truncate_cmdline
 src/boot/main/mode.rs:24 get_boot_mode
 src/capabilities/token/validate.rs:24 is_token_signature_valid
-src/crypto/application/vault/key_vault.rs:63 generate_and_store_ed25519_keypair
 src/crypto/asymmetric/p256/point/affine.rs:83 to_compressed
 src/crypto/asymmetric/rsa/keys.rs:121 extract_public_key
 src/crypto/asymmetric/rsa/pss.rs:191 verify_pss_sha384
@@ -63,7 +62,6 @@ src/crypto/core/api/init.rs:37 feature_summary
 src/crypto/core/api/keygen.rs:62 scalar_mult_base
 src/crypto/core/api/random/api.rs:38 generate_secure_key_checked
 src/crypto/core/api/verify.rs:23 ed25519_verify
-src/crypto/core/syscall.rs:55 verify_signature_syscall
 src/crypto/hash/blake3/output.rs:72 finalize_32
 src/crypto/hash/sha3/shake.rs:88 shake128
 src/crypto/hash/sha512/mod.rs:34 sha512_hash

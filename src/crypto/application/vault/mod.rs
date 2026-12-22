@@ -14,15 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The in-kernel key vault: numbered Ed25519 pairs whose signing and public
-//! keys the crypto syscall in `src/crypto/core/syscall.rs` reads, a named
-//! store beside them, and `zeroize_all_keys`, which the shutdown wipe calls
-//! to clear both.
+//! The in-kernel key vault: numbered key pairs, a named store beside them,
+//! and `zeroize_all_keys`, which the shutdown wipe calls to clear both.
 
 mod key_vault;
 mod string_vault;
 mod types;
 mod zeroize;
 
-pub use key_vault::{generate_and_store_ed25519_keypair, get_public_key, get_signing_key};
 pub use zeroize::zeroize_all_keys;
