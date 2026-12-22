@@ -1,0 +1,90 @@
+[
+ {
+  "name": "net-watch-hup-told-twice",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "            w.hup_told = true;\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-unarmed-level-fires",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        let mut fire = w.armed & level;\n",
+  "new": "        let mut fire = w.interest & level;\n",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-fired-stays-armed",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        w.armed &= !fire;\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-doorbell-while-outstanding",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        let due = self.waiter(tid).is_some_and(|x| x.outstanding.is_none());\n",
+  "new": "        let due = self.waiter(tid).is_some();\n",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-take-past-cap",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "            if n == cap {\n                return (n, true);\n            }\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-doorbell-bits-not-in-flight",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "            if keep {\n                w.inflight |= w.pending;\n            }\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-second-doorbell-out",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        if self.waiter(tid)?.outstanding.is_some() {\n            return None;\n        }\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-empty-harvest-numbered",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        if n == 0 {\n            return None;\n        }\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-stale-arm-acks",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "        let acked = w.outstanding == Some(seq);\n",
+  "new": "        let acked = w.outstanding.is_some();\n",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-lost-doorbell-forgotten",
+  "file": "userland/capsule_net_sockets/src/watch/table/fire.rs",
+  "old": "            if !acked {\n                x.pending |= x.inflight;\n            }\n",
+  "new": "",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-watch-rearm-past-interest",
+  "file": "userland/capsule_net_sockets/src/watch/rearm.rs",
+  "old": "            w.armed |= dir & w.interest;\n",
+  "new": "            w.armed |= dir;\n",
+  "test": "watch",
+  "crate": "userland/sockets_proofs"
+ }
+]
