@@ -1,0 +1,56 @@
+[
+  {
+    "name": "gpio-uid-word-high-byte",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs",
+    "old": "u16::from_le_bytes([*v.get(1)?, *v.get(2)?])",
+    "new": "u16::from_le_bytes([*v.get(1)?, 0])",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-uid-string-overflow",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs",
+    "old": "value.checked_mul(10)?.checked_add(u32::from(b - b'0'))?",
+    "new": "value.wrapping_mul(10).wrapping_add(u32::from(b - b'0'))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-uid-non-digit",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/uid.rs",
+    "old": "if !b.is_ascii_digit() {",
+    "new": "if !b.is_ascii_alphanumeric() {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-window-pid-shift",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
+    "old": "(sbreg + (u64::from(pid) << 16), COMMUNITY_LEN)",
+    "new": "(sbreg + (u64::from(pid) << 15), COMMUNITY_LEN)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-sbreg-io-bar",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
+    "old": "if lo == u32::MAX || lo & 1 != 0 {",
+    "new": "if lo == u32::MAX {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "gpio-sbreg-32-bit-high",
+    "file": "src/arch/x86_64/acpi/aml/gpio_enumerate/sideband.rs",
+    "old": "let upper = if (lo >> 1) & 3 == 2 { u64::from(hi) << 32 } else { 0 };",
+    "new": "let upper = u64::from(hi) << 32;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
