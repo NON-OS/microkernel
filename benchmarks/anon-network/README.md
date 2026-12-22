@@ -62,7 +62,25 @@ the bootstrap median and range, the time to first byte p50 and p90, the
 rate median and range, and the failures counted
 ([`benchmarks/anon-network/summary.py:40`](summary.py#L40 "table")).
 `summary.md` heads it with the commit, the date, the URL and the version
-each client printed.
+each client printed. A failed fetch says how many bytes came against the
+length of the pinned file, so a body cut short is told from one with
+other bytes.
+
+On 2026-12-22 at cea6348a5, on the AMD Ryzen 9 7900 machine of the
+kernel figures, 5 repetitions of 10 fetches were asked of each client.
+The run met a 2 hour cap in the fifth Nym repetition, before it wrote
+its summary, so the table was built from `net.log`
+and the figures are partial:
+
+| Client | Bootstrap s, median (range) | Time to first byte ms, p50 / p90 | MiB/s, median (range) | Fetches | Failed |
+|---|---|---|---|---|---|
+| C Tor 0.4.9.18 | 3.2 (3.1-6.2) | 624 / 1006 | 4.2 (0.9-9.6) | 50 | 0 |
+| Arti 2.9.0 | 1.6 (0.6-3.3) | 784 / 1592 | 2.3 (0.3-4.7) | 45 | 4 |
+| Nym 1.1.91, 4 of 5 repetitions | 1.7 (1.2-3.8) | 2738 / 3459 | 0.5 (0.4-0.7) | 40 | 0 |
+
+The four Arti failures fell in one repetition: three bodies whose sha256
+differed from the pin, then a read that timed out; that run did not yet
+log byte counts, so a short body cannot be told from other bytes.
 
 The tests run the fetch through a fake SOCKS5 proxy on the loopback that
 serves the answer itself, the bootstrap watch and the Nym set-up against

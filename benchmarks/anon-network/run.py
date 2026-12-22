@@ -74,7 +74,7 @@ def one(client, pins, arti, out, rep, a, url, sha, note, exits):
                 note(f"NET {client} fetch FAIL {e}")
                 continue
             if got != sha:
-                note(f"NET {client} fetch FAIL sha256 {got}")
+                note(f"NET {client} fetch FAIL sha256 {got} bytes={n} expected={a.expect}")
             else:
                 note(f"NET {client} fetch ttfb_ms={ttfb:.1f} mib_s={rate:.3f} bytes={n}")
     finally:
@@ -94,6 +94,8 @@ def main():
     out, pins = os.path.abspath(a.out), os.path.abspath(a.pins)
     os.makedirs(out, exist_ok=True)
     url, sha = pin()
+    # The fetched file is the pinned bundle, so its length is the bundle's.
+    a.expect = os.path.getsize(os.path.join(pins, url.rsplit("/", 1)[1]))
     lines, log = [], open(os.path.join(out, "net.log"), "w")
 
     def note(msg):
