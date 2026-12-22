@@ -51,6 +51,7 @@ use crate::service_policy::caps_admit;
 
 mod addressed;
 mod air_gapped;
+mod audio_server_tests;
 mod bluetooth;
 mod card_names;
 mod card_readers;
