@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A TLS 1.2 client for relays that do not speak TLS 1.3, and nothing else.
 //!
 //! The shared nonos_tls stays TLS 1.3 only, with no downgrade path in it.
@@ -53,6 +52,7 @@ mod messages;
 pub mod prf;
 pub mod record;
 pub mod server;
+mod ske_verify;
 pub mod spki;
 mod stream;
 
