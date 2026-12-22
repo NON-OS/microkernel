@@ -76,3 +76,11 @@ fn stream_time_counts_every_period_played_or_not() {
     assert_eq!(p.spans(P as u64, 3 * P as u64), 2);
     assert_eq!(p.spans(P as u64, 0), 0, "a span of zero is none, not a divide");
 }
+
+#[test]
+fn a_period_one_byte_short_is_not_played() {
+    let mut p = Periods::new();
+    assert_eq!(p.period(P - 1, P), Period::Idle);
+    assert_eq!(p.period(P, P), Period::Played);
+    assert_eq!(p.period(P - 1, P), Period::Underrun);
+}
