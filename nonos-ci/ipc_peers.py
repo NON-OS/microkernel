@@ -52,6 +52,9 @@ NAMED_ROOTS = {"net", "driver"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
 MOUNT = re.compile(rb'#\[path\s*=\s*"([^"]+\.rs)"\]')
 LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
+# A comment names no peer: a line that starts as one, and a block one that
+# starts a line. A send names its service in code.
+COMMENT = re.compile(rb"^[ \t]*//[^\n]*$|^[ \t]*/\*.*?\*/", re.M | re.S)
 
 
 def names():
@@ -86,7 +89,7 @@ def file_literals(path, seen):
     seen.add(path)
     with open(path, "rb") as fh:
         text = fh.read()
-    out = {m.decode() for m in LITERAL.findall(text)}
+    out = {m.decode() for m in LITERAL.findall(COMMENT.sub(b"", text))}
     for m in MOUNT.findall(text):
         out |= file_literals(os.path.join(os.path.dirname(path), m.decode()), seen)
     return out
