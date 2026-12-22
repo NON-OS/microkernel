@@ -15,13 +15,13 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Look at the GNOME OS install image as it boots, before any timing exists:
 the image under KVM with UEFI, the QEMU settings of the other guests, a
-screenshot every few seconds, and keys sent at the times a steps list
-names. Its pictures are what the installer and session steps of the
+screenshot every few seconds, and keys and clicks sent at the times a
+steps list names. Its pictures are what the installer and session steps of the
 CMP-APP harness are written from; it measures nothing.
 
     bash benchmarks/app-start/fetch_pins.sh PINS
     python3 benchmarks/app-start/explore.py --pins PINS [--minutes 20] [--every 5] \\
-        [--key 300:ret --key 330:tab+ret ...]"""
+        [--key 300:ret --key 330:tab+ret ...] [--click 360:1097,55 ...]"""
 
 import argparse
 import os
@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from nonos_qemu import machine  # noqa: E402
 
 sys.path.insert(0, HERE)
-from screen import png, qmp  # noqa: E402
+from screen import click, png, qmp, size  # noqa: E402
 
 ISO = "gnome_os_51.2-x86_64.iso"
 # The firmware nix run .#qemu names, else where distributions put it.
@@ -62,12 +62,23 @@ def parse_key(text):
     return float(at), names
 
 
+def parse_click(text):
+    """`SECONDS:X,Y`, a left click at that pixel of the screen, as
+    (seconds, (x, y)); ValueError on anything else."""
+    at, _, where = text.partition(":")
+    x, _, y = where.partition(",")
+    if not (x.isdigit() and y.isdigit()):
+        raise ValueError(f"a click is SECONDS:X,Y, not {text!r}")
+    return float(at), (int(x), int(y))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--pins", required=True)
     ap.add_argument("--minutes", type=float, default=20)
     ap.add_argument("--every", type=float, default=5)
     ap.add_argument("--key", action="append", default=[], type=parse_key)
+    ap.add_argument("--click", action="append", default=[], type=parse_click)
     ap.add_argument("--out", default=os.path.join(ROOT, "target", "app-start-explore"))
     ap.add_argument("--qemu", default="qemu-system-x86_64")
     a = ap.parse_args(argv)
@@ -80,18 +91,23 @@ def main(argv=None):
     argv = [a.qemu, "-machine", "q35", "-m", "4G", "-smp", "4", *machine.accel(),
             *machine.firmware(code, os.path.join(out, "vars.fd")), "-cdrom", os.path.join(a.pins, ISO),
             "-vga", "virtio", "-display", "none", "-qmp", f"unix:{sock},server,nowait",
-            "-serial", f"file:{out}/serial.log"]
+            "-serial", f"file:{out}/serial.log", "-device", "qemu-xhci", "-device", "usb-tablet"]
     p = subprocess.Popen(argv, stdout=open(os.path.join(out, "qemu.log"), "w"), stderr=subprocess.STDOUT)
-    keys, start, n = sorted(a.key), time.monotonic(), 0
+    steps, start, n, dims = sorted(a.key + a.click, key=lambda s: s[0]), time.monotonic(), 0, (1280, 800)
     try:
         while time.monotonic() - start < a.minutes * 60 and p.poll() is None:
             time.sleep(a.every)
             t = time.monotonic() - start
-            while keys and keys[0][0] <= t:
-                qmp(sock, "send-key", keys=[{"type": "qcode", "data": k} for k in keys.pop(0)[1]])
+            while steps and steps[0][0] <= t:
+                act = steps.pop(0)[1]
+                if isinstance(act, tuple):
+                    click(sock, *act, *dims)
+                else:
+                    qmp(sock, "send-key", keys=[{"type": "qcode", "data": k} for k in act])
             qmp(sock, "screendump", filename=os.path.join(out, "frame.ppm"))
             with open(os.path.join(out, "frame.ppm"), "rb") as f:
                 frame = f.read()
+            dims = size(frame)
             with open(os.path.join(out, f"t{int(t):05d}.png"), "wb") as f:
                 f.write(png(frame))
             n += 1
