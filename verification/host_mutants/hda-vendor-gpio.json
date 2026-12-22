@@ -1,0 +1,200 @@
+[
+ {
+  "name": "hda-gpio-realtek-vendor-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "let realtek = (vendor_id >> 16) as u16 == VENDOR_REALTEK || vendor_id",
+  "new": "let realtek = false || vendor_id",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-realtek-huawei-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "|| vendor_id == 0x19e5_8326;",
+  "new": "|| false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-realtek-vendor-shift",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "(vendor_id >> 16) as u16 == VENDOR_REALTEK",
+  "new": "(vendor_id >> 8) as u16 == VENDOR_REALTEK",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-apple-any",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "let apple = (subsystem_id >> 16) as u16 == APPLE;",
+  "new": "let apple = true;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-apple-never",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "let apple = (subsystem_id >> 16) as u16 == APPLE;",
+  "new": "let apple = false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-apple-id-wrong",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "const APPLE: u16 = 0x106b;",
+  "new": "const APPLE: u16 = 0x106c;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-imac-gpio23-lost",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "0x1013_4206 | 0x1013_4207 if GPIO_23_MACS.contains(&subsystem_id) => Some(0x0c),",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-imac-gpio23-value",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "=> Some(0x0c),",
+  "new": "=> Some(0x0a),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs4207-imac-dropped",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "0x1013_4206 | 0x1013_4207 if GPIO_23_MACS",
+  "new": "0x1013_4206 if GPIO_23_MACS",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs4207-apple-dropped",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "0x1013_4206 | 0x1013_4207 if apple",
+  "new": "0x1013_4206 if apple",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs420x-value",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "=> Some(0x0a),",
+  "new": "=> Some(0x08),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs420x-nvidia-macs-dropped",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "if apple || NVIDIA_MACS.contains(&subsystem_id) => Some(0x0a)",
+  "new": "if apple => Some(0x0a)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs420x-any-machine",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "if apple || NVIDIA_MACS.contains(&subsystem_id) => Some(0x0a)",
+  "new": "=> Some(0x0a)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs4208-air-dropped",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "0x1013_4208 if apple || subsystem_id == 0x8086_7270 => Some(0x01),",
+  "new": "0x1013_4208 if apple => Some(0x01),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs4208-any-machine",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "0x1013_4208 if apple || subsystem_id == 0x8086_7270 => Some(0x01),",
+  "new": "0x1013_4208 => Some(0x01),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-cs4208-value",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "=> Some(0x01),",
+  "new": "=> Some(0x02),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-other-gets-gpio",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "        _ => None,\n",
+  "new": "        _ => Some(0x01),\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-count-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": ".filter(|&b| count >= 8 || b >> count == 0)",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-count-off-by-one",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "b >> count == 0",
+  "new": "b >> count <= 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-count-eight-shift",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "count >= 8 ||",
+  "new": "count >= 9 ||",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-nvidia-mac-list-first",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "[0x10de_0ac0, 0x10de_0d94,",
+  "new": "[0x10de_0ac1, 0x10de_0d94,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-gpio-imac-list-first",
+  "file": "userland/capsule_driver_hda/src/controller/codec/vendor_gpio.rs",
+  "old": "[0x106b_0600, 0x106b_0900,",
+  "new": "[0x106b_0601, 0x106b_0900,",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
