@@ -1,0 +1,200 @@
+[
+ {
+  "name": "wifi-core-ccm-tag-unchecked",
+  "file": "userland/nonos_wifi_core/src/ccmp/ccm/ccm_decrypt.rs",
+  "old": "    if diff == 0 {\n        Some(clen)",
+  "new": "    if true {\n        Some(clen)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccm-tag-one-octet",
+  "file": "userland/nonos_wifi_core/src/ccmp/ccm/ccm_decrypt.rs",
+  "old": "    for i in 0..M {\n        diff |=",
+  "new": "    for i in 0..1 {\n        diff |=",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccm-short-input",
+  "file": "userland/nonos_wifi_core/src/ccmp/ccm/ccm_decrypt.rs",
+  "old": "if input.len() < M || aad.len() >= 0xFF00 {",
+  "new": "if aad.len() >= 0xFF00 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-no-ext-iv-taken",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "    if h[3] & EXT_IV == 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-pn-high-octets-dropped",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "        | ((h[7] as u64) << 40);",
+  "new": "        ;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-pn-reserved-octet-read",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "((h[4] as u64) << 16)",
+  "new": "((h[2] as u64) << 16)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-key-id-bits",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "Some((pn, h[3] >> 6))",
+  "new": "Some((pn, h[3] >> 5))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-no-room-for-mic",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "if frame.len() < end.checked_add(MIC_LEN)? {",
+  "new": "if frame.len() < end {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-view-four-address-header",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "    if fc & FC_TO_DS != 0 && fc & FC_FROM_DS != 0 {\n        hdr_len += 6;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-view-qos-ht-control",
+  "file": "userland/nonos_wifi_core/src/dot11/ccmp/view.rs",
+  "old": "        if fc & FC_ORDER != 0 {\n            hdr_len += HT_CONTROL_LEN;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-kde-past-the-data",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/parse_key_data.rs",
+  "old": "        if end > data.len() {\n            return None;\n        }\n",
+  "new": "        if end > data.len() {\n            break;\n        }\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-kde-second-rsne-wins",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/parse_key_data.rs",
+  "old": "EID_RSN if out.rsne.is_none() => out.rsne = Some(elem),",
+  "new": "EID_RSN => out.rsne = Some(elem),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-kde-gtk-short",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/parse_key_data.rs",
+  "old": "    if d.len() < 3 {\n        return None;\n    }\n    Some(GtkKde",
+  "new": "    if d.len() < 2 {\n        return None;\n    }\n    Some(GtkKde",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-kde-gtk-key-id-bits",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/parse_key_data.rs",
+  "old": "key_id: d[0] & 0x03",
+  "new": "key_id: d[0] & 0x07",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-kde-igtk-short",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/parse_key_data.rs",
+  "old": "    if d.len() < 9 {",
+  "new": "    if d.len() < 8 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-mic-unchecked",
+  "file": "userland/nonos_wifi_core/src/eapol/mic/verify_mic_kind.rs",
+  "old": "    diff == 0\n}",
+  "new": "    true\n}",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-mic-past-key-data",
+  "file": "userland/nonos_wifi_core/src/eapol/mic/verify_mic_kind.rs",
+  "old": "Some(e) if e <= frame.len() => e,",
+  "new": "Some(_) => frame.len(),",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-mic-cmac-any-kck",
+  "file": "userland/nonos_wifi_core/src/eapol/mic/verify_mic_kind.rs",
+  "old": "|| (kind == MicKind::AesCmac && kck.len() != 16)",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-unwrap-iv-unchecked",
+  "file": "userland/nonos_wifi_core/src/ccmp/keywrap.rs",
+  "old": "    if diff != 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-unwrap-past-max-blocks",
+  "file": "userland/nonos_wifi_core/src/ccmp/keywrap.rs",
+  "old": "if n == 0 || n > MAX_BLOCKS || out.len() < n * 8 {",
+  "new": "if n == 0 || out.len() < n * 8 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-unwrap-partial-block",
+  "file": "userland/nonos_wifi_core/src/ccmp/keywrap.rs",
+  "old": "if wrapped.len() < 16 || !wrapped.len().is_multiple_of(8) {",
+  "new": "if wrapped.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-unwrap-one-round-short",
+  "file": "userland/nonos_wifi_core/src/ccmp/keywrap.rs",
+  "old": "for j in (0..6).rev() {",
+  "new": "for j in (0..5).rev() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
