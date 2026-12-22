@@ -21,6 +21,7 @@
 
 mod cover_tests;
 mod hooks_tests;
+mod inside_tests;
 mod prompt_tests;
 mod released_tests;
 mod screen_tests;
