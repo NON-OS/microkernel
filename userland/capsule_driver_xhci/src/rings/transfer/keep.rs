@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A request buffer a TRB still points at, kept until the ring retires it.
+
 use super::state::TransferRing;
 use crate::dma::DmaRegion;
 

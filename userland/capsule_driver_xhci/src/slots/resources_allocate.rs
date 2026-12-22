@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The contexts and endpoint 0 ring of a slot allocated, with the input
+//! context Address Device reads.
+
 use super::resources::SlotResources;
 use crate::contexts::{
     device_context_bytes, input_context_bytes, max_packet_for_speed, write_address_device_input,

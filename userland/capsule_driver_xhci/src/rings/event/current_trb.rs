@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The TRB at the event ring's dequeue position.
+
 use super::state::EventRing;
 use crate::constants::TRB_BYTES;
 use crate::trb::{read_volatile_at, Trb};

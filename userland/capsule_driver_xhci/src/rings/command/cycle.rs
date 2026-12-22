@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The cycle state of the command ring.
+
 use super::state::CommandRing;
 impl CommandRing {
     pub fn cycle(&self) -> u8 {

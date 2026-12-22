@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A transfer ring: its memory, slots, cycle state, enqueue position and the
+//! buffers it keeps.
+
 use core::cell::Cell;
 
 use crate::constants::{TRANSFER_RING_TRBS, TRB_BYTES};

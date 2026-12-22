@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The DCI of an endpoint, from its address.
+
 pub fn dci_from_ep_address(ep_address: u8) -> u8 {
     let ep_num = ep_address & 0x0F;
     let dir_in = (ep_address & 0x80) != 0;

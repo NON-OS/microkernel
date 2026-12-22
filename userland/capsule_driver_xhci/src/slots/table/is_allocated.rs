@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether a slot is allocated.
+
 use super::types::SlotTable;
 use super::valid::valid;
 

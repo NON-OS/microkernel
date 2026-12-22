@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A slot marked released, refused when it is not allocated.
+
 use super::types::SlotTable;
 use super::valid::valid;
 

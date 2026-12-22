@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether a slot id names a slot the controller has.
+
 pub(super) fn valid(slot_id: u8, max_slots: u8) -> bool {
     slot_id != 0 && slot_id <= max_slots
 }
