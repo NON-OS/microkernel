@@ -24,7 +24,7 @@ use crate::state::trusted_rule::TRUSTED_SOURCES;
 pub fn trusted_pids() -> [Option<u32>; TRUSTED_SOURCES.len()] {
     TRUSTED_SOURCES.map(|name| {
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
+        let rc = service_lookup_into(name, Some(&mut port), Some(&mut pid));
         (rc >= 0 && pid != 0).then_some(pid)
     })
 }

@@ -36,7 +36,7 @@ pub fn brightness_port(ctx: &Context) -> Option<u32> {
 /// The length of the answer in `out`, its status at least; None when the
 /// driver did not answer.
 pub fn call(port: u32, req: &[u8], out: &mut [u8]) -> Option<usize> {
-    let n = ipc_call(port as u64, &req, &mut out[..], DRIVER_MS);
+    let n = ipc_call(port as u64, req, &mut out[..], DRIVER_MS);
     (n >= 4).then(|| (n as usize).min(out.len()))
 }
 

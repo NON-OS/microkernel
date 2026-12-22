@@ -45,7 +45,7 @@ pub unsafe extern "C" fn _start() -> ! {
         mk_exit(1);
     }
     let ctx = wait_for_setup::wait_for_setup();
-    if service_register(SERVICE_NAME.as_ref(), SERVICE_PORT) < 0 {
+    if service_register(SERVICE_NAME, SERVICE_PORT) < 0 {
         mk_exit(1);
     }
     server::run(ctx);

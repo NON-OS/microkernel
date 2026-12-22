@@ -23,6 +23,6 @@ use crate::state::router_rule::ROUTER;
 
 pub fn router_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = service_lookup_into(ROUTER.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(ROUTER, Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

@@ -29,7 +29,7 @@ const NIRS_VERSION: u16 = 1;
 /// Send op `op` with `body`; true when it went.
 pub fn send(op: u16, body: &[u8]) -> bool {
     let (mut port, mut owner) = (0u32, 0u32);
-    if service_lookup_into(ROUTER.as_ref(), Some(&mut port), Some(&mut owner)) < 0 || port == 0 {
+    if service_lookup_into(ROUTER, Some(&mut port), Some(&mut owner)) < 0 || port == 0 {
         return false;
     }
     let Ok(len) = u32::try_from(body.len()) else { return false };
