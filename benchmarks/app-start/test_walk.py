@@ -20,6 +20,7 @@ taken, and a timeout stops the walk at its step.
 
     python3 -m unittest benchmarks/app-start/test_walk.py"""
 
+import json
 import os
 import sys
 import unittest
@@ -83,6 +84,27 @@ class Walk(unittest.TestCase):
         t = run.table(runs, 3)
         self.assertIn("| boot | 3 of 3 | 30.00 (20.00-40.00) |\n| page | 2 of 3 | 3.00 (1.00-3.00) |", t)
         self.assertIn("- repetition 2 stopped at step 4", t)
+
+    def test_the_setup_walk_is_well_formed(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "setup.json")) as f:
+            steps = json.load(f)
+        on = lambda x, y: 0 <= x < 1280 and 0 <= y < 800
+        for i, s in enumerate(steps):
+            if "wait" in s:
+                self.assertGreater(s["timeout"], 0, i)
+                if s["wait"] == "pixel":
+                    self.assertTrue(on(*s["at"]) and len(bytes.fromhex(s["rgb"])) == 3, i)
+                else:
+                    x, y, w, h = s["box"]
+                    self.assertTrue(w > 0 and h > 0 and on(x, y) and on(x + w - 1, y + h - 1) and s["settle"] > 0, i)
+            elif "click" in s:
+                self.assertTrue(on(*s["click"]), i)
+            elif "type" in s:
+                walk.keys(s["type"])
+            else:
+                self.assertTrue(s["key"] and all(k.replace("_", "").isalnum() for k in s["key"].split("+")), i)
+        self.assertEqual(steps[0]["wait"], "pixel")
+        self.assertTrue(any("label" in s for s in steps))
 
     def test_only_keys_qemu_names_are_typed(self):
         self.assertEqual(walk.keys("a b.c-1"), [["a"], ["spc"], ["b"], ["dot"], ["c"], ["minus"], ["1"]])
