@@ -6,10 +6,10 @@
 # passphrase that only this disposable image ever sees. The console then runs
 # `ruby-test resume` round after round: the runner of userland/nonos_ruby/suite,
 # one case at a time in one interpreter, in batches of about 120 s, with its
-# place in /tmp/ruby-test.at. A case can run up to 180 s past the end of its
-# batch and still end before the next round. The Ctrl-C before each round
-# stops a case that has hung, which the next resume records as a CRASH, and
-# is nothing at a prompt; each round types the passphrase first, which
+# place in /tmp/ruby-test.at. A case runs at most 180 s past its batch, or
+# is ended 30 s later as a TIMEOUT (suite/watch.rb), before the next round.
+# The Ctrl-C before each round stops what still hangs, a CRASH on the next
+# resume, and is nothing at a prompt; each round types the passphrase first, which
 # unlocks a locked screen and is a harmless "not found" at the prompt
 # otherwise. 16 rounds; where the run needs more, the next boot starts where
 # this one stopped (python3 -m nonos_libc_compare.rounds next). The results

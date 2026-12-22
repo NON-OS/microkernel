@@ -27,6 +27,8 @@ interpreter: each assertion of the listed `bootstraptest` files, then each
 listed `test/ruby` file under `test/unit`. It prints records in the shape of
 the libc-test runner: `RUN N NAME`, then `PASS NAME`, `FAIL NAME (WHY)` or
 `TIMEOUT NAME (WHY)` for an assertion or a file past its limit of 180 s,
+or still running 30 s past it, stuck where the limit cannot reach it; the
+runner then ends and the next resume goes on after it (`suite/watch.rb`),
 `SKIP NAME: WHY` for a case it does not run, a `CRASH
 NAME` for a case that ended the process or was stopped, `BATCH` where a
 batch of about 120 s stops, or where a case left a Ractor running, which

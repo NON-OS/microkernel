@@ -24,11 +24,13 @@ module RubyTest
 
     module_function
 
+    def limit(c) = c.kind == :finish ? c.want.to_f : ((c.opts || {})[:timeout] || LIMIT).to_f
+
     # [kind, why]: kind is :pass, :fail or :timeout.
     def run(c)
       return [:fail, c.want.to_s] if c.kind == :flunk
       return syntax(c.src) if c.kind == :syntax
-      limit = c.kind == :finish ? c.want.to_f : (c.opts[:timeout] || LIMIT).to_f
+      limit = BtestRun.limit(c)
       out = Sandbox.around { output(c, limit) }
       return [:timeout, "not finished in #{limit.round} seconds"] if out.equal?(TimedOut)
       verdict(c, out)

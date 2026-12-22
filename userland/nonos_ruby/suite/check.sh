@@ -5,7 +5,8 @@
 #
 # The ruby-test runner checked on this Linux host, over the fixture
 # (fixture/): every verdict, skip, timeout and the crash of a case that
-# ends the runner, recorded on the resume; a core constant an assertion
+# ends the runner, recorded on the resume; one the watch ends (watch.rb)
+# when it defers its limit; a core constant an assertion
 # removes, put back; a Ractor an assertion leaves running, which ends the batch; the done mark; a start at case N; batches; a start the
 # runner does not take; a place it cannot keep. Then the pack: what unpack.h
 # writes from pack.c is what pack.py lays out, a second run writes nothing,
@@ -34,18 +35,21 @@ pack "$WORK/tmp/ruby-test" --lay
 
 records() { grep -E '^(RUN|PASS|FAIL|CRASH|TIMEOUT|SKIP|BATCH|SUMMARY|ruby-test:)' "$WORK/log"; }
 run() { # ARGS...: one start of the runner, its records added to the log
-	(cd "$WORK/tmp/ruby-test" && RUBY_TEST_ROOT="${PLACE:-$WORK/tmp}" "$RUBY" --disable-gems -EUTF-8 \
+	(cd "$WORK/tmp/ruby-test" && RUBY_TEST_ROOT="${PLACE:-$WORK/tmp}" timeout -s KILL 60 "$RUBY" --disable-gems -EUTF-8 \
 		-Itool/lib -Itest/lib suite/driver.rb "$@") >> "$WORK/log" 2>> "$WORK/err" || true
 }
-export RUBY_TEST_BATCH=1000 RUBY_TEST_UNIT_SECONDS=2
+export RUBY_TEST_BATCH=1000 RUBY_TEST_UNIT_SECONDS=2 RUBY_TEST_GRACE_SECONDS=1
 run
 [ ! -e "$WORK/tmp/ruby-test.done" ] || fail "the run ended with no crash"
+run resume
 run resume
 run resume
 run resume
 RUBY_TEST_BATCH=0 run 24
 [ ! -e "$WORK/tmp/ruby-test.done" ] || fail "a new run kept the done mark of the last"
 RUBY_TEST_BATCH=0 run resume
+RUBY_TEST_BATCH=0 run resume
+run resume
 run 99
 touch "$WORK/not-a-dir"
 PLACE="$WORK/not-a-dir" run resume

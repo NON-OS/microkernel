@@ -8,18 +8,18 @@
 # case N (the counts are then of the cases from N on, the total still of
 # the whole list), `ruby-test resume` from the place the last run left.
 # Records: RUN N NAME, then PASS NAME, FAIL NAME (WHY) or TIMEOUT NAME (WHY),
-# a bootstrap assertion or a test/ruby file past its limit of 180 s;
-# SKIP NAME: WHY for a case that is not run, never counted as a pass; CRASH
-# NAME on a resume, for a case that ended the process or was stopped;
-# BATCH where a batch stops; and a final SUMMARY. The place lives in
-# RUBY_TEST_ROOT (default /tmp), and runner.c starts this file in
-# RUBY_TEST_ROOT/ruby-test, where the carried files are.
+# a case past its limit of 180 s (watch.rb); SKIP NAME: WHY for a case not
+# run, never counted as a pass; CRASH NAME on a resume, for a case that ended
+# the process or was stopped; BATCH where a batch stops; a final SUMMARY.
+# The place lives in RUBY_TEST_ROOT (default /tmp), and runner.c starts this
+# file in RUBY_TEST_ROOT/ruby-test, where the carried files are.
 
 require_relative "records"
 require_relative "place"
 require_relative "cases"
 require_relative "btest_run"
 require_relative "unit"
+require_relative "watch"
 
 module RubyTest
   # A batch stops at a case boundary once it has run this long.
@@ -94,7 +94,7 @@ module RubyTest
       end
       rec.record("RUN #{i} #{c.name}")
       place.mark(i, "r")
-      kind, why = one(c)
+      kind, why = Watch.over(i, c, place, rec) { one(c) }
       place.counts[kind] += 1
       rec.record(kind == :skip ? "SKIP #{c.name}: #{why}" : "#{WORD[kind]} #{c.name}#{why ? " (#{why})" : ""}")
       # A Ractor a case left running cannot be ended from here, and one

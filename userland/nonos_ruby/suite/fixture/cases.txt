@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The case list of the runner check (check.sh): one bootstrap file and three
+# The case list of the runner check (check.sh): one bootstrap file and four
 # test/ruby files, each verdict and skip the runner gives in them.
 btest test_a.rb
-unit test_b.rb test_c.rb test_d.rb
+unit test_b.rb test_c.rb test_d.rb test_e.rb

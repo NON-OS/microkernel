@@ -45,7 +45,9 @@ module RubyTest
       @ready = true
     end
 
-    def run(c, limit = RubyTest.whole(ENV["RUBY_TEST_UNIT_SECONDS"], LIMIT))
+    def limit = RubyTest.whole(ENV["RUBY_TEST_UNIT_SECONDS"], LIMIT)
+
+    def run(c, limit = Unit.limit)
       setup
       tally = Tally.new
       Timeout.timeout(limit, TimedOut) { tests(c, tally) } || tally.verdict
