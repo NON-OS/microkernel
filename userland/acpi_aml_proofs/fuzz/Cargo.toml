@@ -46,4 +46,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "aml_power"
+path = "fuzz_targets/aml_power.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

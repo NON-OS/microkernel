@@ -8,6 +8,7 @@ cargo-fuzz targets for the kernel AML resource extractor, the bounded reader tha
 |---|---|---|
 | [`aml_devices`](fuzz_targets/aml_devices.rs#L30 "parse_hid_devices") | Any bytes as an AML block: the HID device, platform host, PCI host and controller searches never panic, and every slave address fits seven bits. | nightly ([list](../../../fuzz/targets.json)) |
 | [`crs`](fuzz_targets/crs.rs#L30 "parse_crs") | Any bytes as a `_CRS` value: the touchpad and controller readers never panic, a slave address fits seven bits, and a Memory32Fixed window has a base that is not zero and fits 32 bits. | nightly ([list](../../../fuzz/targets.json)) |
+| [`aml_power`](fuzz_targets/aml_power.rs#L29 "find_sleep_package") | Any bytes as AML blocks: the sleep package, power device and thermal zone readers never panic, a sleep type fits three bits, no state past S5 is found, and the readers over many blocks agree with the one-block readers. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 
@@ -22,4 +23,5 @@ Needs cargo-fuzz and the nightly that [`rust-toolchain.toml`](../../../rust-tool
 cd userland/acpi_aml_proofs/fuzz
 cargo +nightly-2026-01-16 fuzz run aml_devices
 cargo +nightly-2026-01-16 fuzz run crs
+cargo +nightly-2026-01-16 fuzz run aml_power
 ```
