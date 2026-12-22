@@ -53,7 +53,13 @@ pub fn rename(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(new) = normalize(new) else {
         return encode_response(OP_RENAME, req.flags, req.request_id, EINVAL, &[]);
     };
-    if is_read_only(&old) || is_read_only(&new) || encloses_read_only(&old) {
+    // Moving a tree onto `new` names every path below it afresh: a directory that
+    // encloses a read-only tree would plant whatever the moved tree holds there.
+    if is_read_only(&old)
+        || is_read_only(&new)
+        || encloses_read_only(&old)
+        || encloses_read_only(&new)
+    {
         return encode_response(OP_RENAME, req.flags, req.request_id, EACCES, &[]);
     }
     // A directory renamed moves every pack under it (fdtable/held.rs).

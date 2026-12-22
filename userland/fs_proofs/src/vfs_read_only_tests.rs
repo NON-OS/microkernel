@@ -115,5 +115,7 @@ fn dispatch_asks_the_read_only_gate_before_any_handler_with_erofs() {
     assert!(ERRNO.contains("pub const EROFS: i32 = -30;"));
 }
 
+#[path = "vfs_move_tree_tests.rs"]
+mod move_tree;
 #[path = "vfs_read_only_store_tests.rs"]
 mod store;
