@@ -20,5 +20,6 @@ mod cache_entries;
 mod cache_ttl;
 mod exchange;
 mod lookup_route;
+mod onion;
 mod refusal;
 mod status;
