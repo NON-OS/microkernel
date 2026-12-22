@@ -50,6 +50,7 @@ mod command_at;
 mod dequeue_start_tests;
 mod dequeue_tests;
 mod drain_batch_tests;
+mod erdp_poll_tests;
 mod erdp_tests;
 mod fuzz_tests;
 mod hostile_tests;

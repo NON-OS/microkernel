@@ -23,17 +23,15 @@
 //! name the next unread TRB, inside the one segment, with DESI zero and EHB
 //! one. The first programming, before any interrupt, leaves EHB alone.
 
-use super::events::{command, numbered, port_change, transfer, CC_SUCCESS};
-use super::fixture::{Fixture, BULK_IN_DCI, EP0_DCI, INT_DCI, SLOT, TRB};
+use super::events::{command, port_change, transfer, CC_SUCCESS};
+use super::fixture::{Fixture, EP0_DCI, SLOT, TRB};
 use super::producer::{reg64, ERDP_EHB_BIT, ERDP_FLAGS};
 use crate::constants::{ERSTBA_LO, IMAN, IMAN_IE};
 use crate::controller::wait_command_completion::wait_command_completion;
-use crate::controller::{
-    bulk_transfer, drain_events, get_device_descriptor, poll_interrupt_in, IntrPoll,
-};
+use crate::controller::{drain_events, get_device_descriptor};
 use crate::trb::commands::noop_command;
 
-fn assert_handed_back(fx: &Fixture) {
+pub(crate) fn assert_handed_back(fx: &Fixture) {
     let erdp = fx.hc.erdp();
     assert_eq!(erdp & !ERDP_FLAGS, fx.dequeue_bus(), "ERDP names the next unread TRB");
     assert_ne!(erdp & ERDP_EHB_BIT, 0, "EHB is written as one, which clears it");
@@ -94,40 +92,4 @@ fn the_control_transfer_wait_hands_back_as_it_reads() {
         .expect("completes");
     assert_handed_back(&fx);
     assert_eq!(fx.hc.pending(), 0);
-}
-
-#[test]
-fn the_interrupt_poll_hands_back_what_it_takes() {
-    let mut fx = Fixture::new();
-    let mut res = fx.hid_slot();
-    let issued = res.interrupt[0].ring.enqueue_phys();
-    fx.hc.post(transfer(issued, CC_SUCCESS, 0, SLOT, INT_DCI));
-    let got = poll_interrupt_in(fx.db(), fx.intr(), &mut fx.ring, &mut res, INT_DCI, 8);
-    assert!(matches!(got, Ok(IntrPoll::Complete(8))));
-    assert_handed_back(&fx);
-    assert_eq!(fx.hc.pending(), 0);
-}
-
-#[test]
-fn the_bulk_wait_hands_back_as_it_reads() {
-    let mut fx = Fixture::new();
-    let mut pipes = fx.bulk_pipes();
-    let issued = pipes.in_ring.enqueue_phys();
-    fx.hc.post(port_change(1));
-    fx.hc.post(transfer(issued, CC_SUCCESS, 0, SLOT, BULK_IN_DCI));
-    let moved = bulk_transfer(fx.db(), fx.intr(), &mut fx.ring, &mut pipes, SLOT, true, 512);
-    assert_eq!(moved, Ok(512));
-    assert_handed_back(&fx);
-    assert_eq!(fx.hc.pending(), 0);
-}
-
-#[test]
-fn the_hand_back_after_the_last_slot_names_the_segment_base() {
-    let mut fx = Fixture::new();
-    for n in 0..fx.hc.segment_trbs() {
-        fx.hc.post(numbered(n as u32));
-        assert_eq!(drain_events(fx.intr(), &mut fx.ring).count, 1);
-        assert_handed_back(&fx);
-    }
-    assert_eq!(fx.hc.erdp(), fx.hc.segment_bus().start | ERDP_EHB_BIT);
 }
