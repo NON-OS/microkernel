@@ -143,4 +143,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "xattr_table"
+path = "fuzz_targets/xattr_table.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
