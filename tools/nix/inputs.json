@@ -3040,6 +3040,7 @@
    "userland/capsule_browser/src/browser/js/env.rs",
    "userland/capsule_browser/src/browser/js/interp",
    "userland/capsule_browser/src/browser/js/regex",
+   "userland/capsule_browser/src/browser/js/script_kind.rs",
    "userland/capsule_browser/src/browser/js/script_plan.rs",
    "userland/capsule_browser/src/browser/js/value.rs",
    "userland/capsule_browser/src/browser/js/world.rs",
