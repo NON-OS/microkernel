@@ -40,6 +40,12 @@ pub fn step_entry(
         *accepted = Some((e.parent, e.handle));
         return transitions::syn_received::complete(e, hdr, payload);
     }
+    // An ACK of anything but our SYN-ACK is answered with a reset at it and
+    // dropped; the connection stays half-open for the true final ACK
+    // (RFC 9293, SYN-RECEIVED).
+    if e.tcb.state == State::SynReceived && hdr.has_flag(FLAG_ACK) {
+        return RxAction::Rst { local: e.tcb.local, remote: e.tcb.remote, seq: hdr.ack, ack: 0 };
+    }
     // A SYN on a synchronized connection, whatever its sequence number, draws
     // a challenge ACK and changes nothing (RFC 9293 and RFC 5961 4.2): a
     // real peer that restarted answers it with a reset at RCV.NXT. A closing

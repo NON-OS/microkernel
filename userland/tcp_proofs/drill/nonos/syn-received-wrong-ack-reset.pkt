@@ -1,0 +1,15 @@
+// NONOS: in SYN-RECEIVED an ACK of anything but the SYN-ACK is answered
+// with a reset at that ACK and dropped, and the half-open connection
+// waits on for the true final ACK, which it then accepts (RFC 9293,
+// SYN-RECEIVED).
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1000>
+   +0 > S. 0:0(0) ack 1 <...>
+ +.01 < . 1:1(0) ack 5 win 65535
+   +0 > R 5:5(0)
+ +.01 < . 1:1(0) ack 1 win 65535
+   +0 accept(3, ..., ...) = 4
