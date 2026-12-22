@@ -12,7 +12,7 @@ screen.
 from its upstream archive and refuses it unless its sha256 matches the pin
 ([`benchmarks/terminal-vttest/fetch_pins.sh:30`](fetch_pins.sh#L30 "vttest_sha")).
 `run.py` builds it, and builds `vt-session`
-([`benchmarks/terminal-vttest/run.py:83`](run.py#L83 "build")).
+([`benchmarks/terminal-vttest/run.py:41`](run.py#L41 "build")).
 
 `vt-session` is `nonos_vt`, the core every NONOS terminal tab is drawn
 with, as the terminal of a program under a pty: what the program writes is
@@ -46,8 +46,8 @@ screens over 10 tests on the host, the same bytes on two runs.
 vttest was written against, built from its pinned release and run under
 Xvfb at 80 by 24, allowed to switch to 132 columns, printing the whole
 screen rather than only a scrolling region a test has set
-([`benchmarks/terminal-vttest/run.py:45`](run.py#L45 "XTERM_RESOURCES"),
-[`benchmarks/terminal-vttest/run.py:62`](run.py#L62 "xterm_walk")).
+([`benchmarks/terminal-vttest/xterm_ref.py:35`](xterm_ref.py#L35 "XTERM_RESOURCES"),
+[`benchmarks/terminal-vttest/xterm_ref.py:52`](xterm_ref.py#L52 "walk")).
 What vttest writes goes to xterm, and only xterm answers it; `nonos_vt`
 reads the screen alongside only to choose the next key, so both terminals
 get the same keys
