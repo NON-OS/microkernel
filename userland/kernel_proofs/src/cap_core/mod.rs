@@ -55,6 +55,8 @@ mod notify_tests;
 #[cfg(test)]
 mod objects_edge_tests;
 #[cfg(test)]
+mod own_only_tests;
+#[cfg(test)]
 mod quota_reuse_tests;
 #[cfg(test)]
 mod quota_tests;
