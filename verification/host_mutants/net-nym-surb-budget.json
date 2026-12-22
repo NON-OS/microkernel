@@ -1,0 +1,50 @@
+[
+ {
+  "name": "net-nym-surb-ask-keeps-the-estimate",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "        self.held = self.held.min(RESERVE);\n",
+  "new": "",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-top-up-unspaced",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "            Some(last) if now_ms.saturating_sub(last) < SPACING_MS => None,\n",
+  "new": "            Some(last) if now_ms.saturating_sub(last) < 0 => None,\n",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-request-carries-past-its-share",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "        HIGH_WATER.saturating_sub(self.held).min(PER_REQUEST)\n",
+  "new": "        HIGH_WATER.saturating_sub(self.held)\n",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-top-up-when-not-low",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "        if self.held >= LOW_WATER {\n",
+  "new": "        if self.held > HIGH_WATER {\n",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-spent-counts-nothing",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "        self.held = self.held.saturating_sub(1);\n",
+  "new": "",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ },
+ {
+  "name": "net-nym-surb-top-up-forgets-when",
+  "file": "userland/capsule_net_nym/src/surb/budget.rs",
+  "old": "        self.last_top_up_ms = Some(now_ms);\n",
+  "new": "",
+  "test": "surb_tests::",
+  "crate": "userland/nym_reply_proofs"
+ }
+]
