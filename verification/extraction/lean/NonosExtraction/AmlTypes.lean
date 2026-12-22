@@ -37,7 +37,7 @@ def types.gpio_controller.GpioController.is_valid
   else ok (self.pid_count > 0#usize)
 
 /-- [nonos_x_aml_types::types::lpss_controller::LpssController]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/aml/types/lpss_controller.rs', lines 24:0-37:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/aml/types/lpss_controller.rs', lines 27:0-40:1
     Visibility: public -/
 structure types.lpss_controller.LpssController where
   mmio_base : Std.U64
@@ -47,7 +47,7 @@ structure types.lpss_controller.LpssController where
   hid : Array Std.U8 8#usize
 
 /-- [nonos_x_aml_types::types::lpss_controller::{nonos_x_aml_types::types::lpss_controller::LpssController}::is_valid]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/aml/types/lpss_controller.rs', lines 46:4-48:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/aml/types/lpss_controller.rs', lines 49:4-51:5
     Visibility: public -/
 def types.lpss_controller.LpssController.is_valid
   (self : types.lpss_controller.LpssController) : Result Bool := do

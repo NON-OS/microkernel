@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Finding the RSDP: the address the boot loader handed over when there is
+//! one, else the EBDA and the BIOS ROM range searched on 16-byte steps, each
+//! candidate taken only with its signature and checksums whole.
+
 use core::ptr;
 use core::sync::atomic::{AtomicU64, Ordering};
 

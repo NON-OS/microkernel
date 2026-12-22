@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_pci_types
 
 /-- [nonos_x_pci_types::types::PciDevice]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 18:0-27:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 21:0-30:1
     Visibility: public -/
 structure types.PciDevice where
   segment : Std.U16
@@ -28,7 +28,7 @@ structure types.PciDevice where
   subclass : Std.U8
 
 /-- [nonos_x_pci_types::types::{nonos_x_pci_types::types::PciDevice}::bdf]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 30:4-32:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 33:4-35:5
     Visibility: public -/
 def types.PciDevice.bdf (self : types.PciDevice) : Result Std.U16 := do
   let i ← lift (UScalar.cast .U16 self.bus)
@@ -42,25 +42,25 @@ def types.PciDevice.bdf (self : types.PciDevice) : Result Std.U16 := do
   ok (i5 ||| i7)
 
 /-- [nonos_x_pci_types::types::{nonos_x_pci_types::types::PciDevice}::is_bridge]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 34:4-36:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 37:4-39:5
     Visibility: public -/
 def types.PciDevice.is_bridge (self : types.PciDevice) : Result Bool := do
   ok (self.«class» = 6#u8)
 
 /-- [nonos_x_pci_types::types::{nonos_x_pci_types::types::PciDevice}::is_storage]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 38:4-40:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 41:4-43:5
     Visibility: public -/
 def types.PciDevice.is_storage (self : types.PciDevice) : Result Bool := do
   ok (self.«class» = 1#u8)
 
 /-- [nonos_x_pci_types::types::{nonos_x_pci_types::types::PciDevice}::is_network]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 42:4-44:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 45:4-47:5
     Visibility: public -/
 def types.PciDevice.is_network (self : types.PciDevice) : Result Bool := do
   ok (self.«class» = 2#u8)
 
 /-- [nonos_x_pci_types::types::{nonos_x_pci_types::types::PciDevice}::is_display]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 46:4-48:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/pci/types.rs', lines 49:4-51:5
     Visibility: public -/
 def types.PciDevice.is_display (self : types.PciDevice) : Result Bool := do
   ok (self.«class» = 3#u8)

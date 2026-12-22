@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Counts of what the ACPI parse found, kept for diagnostics.
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AcpiStats {
     pub tables_found: u32,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An LPSS-style I2C host controller found in the AML namespace by its
+//! _HID, with its MMIO window and interrupt.
+
 /// An LPSS-style I2C host controller enumerated from the ACPI namespace by its
 /// `_HID`, with the MMIO window and interrupt recovered from its `_CRS`. On a
 /// modern laptop the controller is an ACPI device (for example INT33C3 or
