@@ -27,6 +27,9 @@ use crate::qjs_dom::dom;
 /// A page writes a row's shape once in markup and every row is a copy of it
 /// filled in. Without this a script has to build each row tag by tag, which
 /// is not what the code on the page does, so the list comes out empty.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_clone_node(host: *mut c_void, node: i32, deep: i32) -> i32 {
     if node < 0 {
@@ -39,6 +42,9 @@ pub unsafe extern "C" fn njs_dom_clone_node(host: *mut c_void, node: i32, deep: 
 ///
 /// It is never part of the document: placing it puts its children in and
 /// leaves it empty, which is what `place` does with one.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_create_fragment(host: *mut c_void) -> i32 {
     dom(host).create(NodeKind::Document, String::new()).map(|i| i as i32).unwrap_or(-1)

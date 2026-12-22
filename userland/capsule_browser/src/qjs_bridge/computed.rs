@@ -25,6 +25,9 @@ use crate::qjs_dom::{cdup, cstr, dom};
 /// frees: the cascade's own value for the properties the layout keeps
 /// (dom::style_facts), else what the node's style attribute declares,
 /// else empty. `prop` may be in CSS or script spelling.
+///
+/// # Safety
+/// As for every DOM callback: `host` is the page DOM, and strings end in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_computed(
     host: *mut c_void,
