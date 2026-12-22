@@ -13666,7 +13666,8 @@
  },
  "userland/rtl8821ce_proofs": {
   "exclude": [
-   "userland/nonos_wifi_core/fuzz"
+   "userland/nonos_wifi_core/fuzz",
+   "userland/rtl8821ce_proofs/fuzz"
   ],
   "include": [
    ".cargo",

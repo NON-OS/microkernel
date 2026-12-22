@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the RTL8821CE receive path: the descriptors and buffers the
+# card writes, read by poll_one_info against a model of each slot.
+
+[package]
+name = "rtl8821ce_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+rtl8821ce_proofs = { path = ".." }
+nonos_libc = { package = "rtl8821ce_proofs_libc_shim", path = "../libc_shim" }
+
+[[bin]]
+name = "rtl8821ce_rx"
+path = "fuzz_targets/rtl8821ce_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

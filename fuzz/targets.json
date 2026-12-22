@@ -353,6 +353,10 @@
       "target": "mt7921_rx"
     },
     {
+      "crate": "userland/rtl8821ce_proofs",
+      "target": "rtl8821ce_rx"
+    },
+    {
       "crate": "userland/rtl8852_proofs",
       "target": "rx_frame"
     },
