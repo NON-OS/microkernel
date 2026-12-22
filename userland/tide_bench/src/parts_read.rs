@@ -18,14 +18,13 @@
 //! of it keeps one request in flight, which a mirror serves from one drive.
 //! Pieces read together keep the queues of every drive full.
 
-use crate::direct::ALIGN;
 use crate::parts::Part;
+use crate::parts_layout::{layout, Piece};
 use std::os::unix::fs::FileExt;
 use std::sync::Mutex;
 use tide_engine::tide::{IoError, SpanBuf};
 
-/// Bytes of one piece: whole aligned blocks, as O_DIRECT needs.
-pub const PIECE: usize = 8 << 20;
+pub use crate::parts_layout::PIECE;
 
 /// Pieces read at once for one span by `fill`.
 const LANES: usize = 4;
@@ -37,85 +36,52 @@ pub fn fill(parts: &[Part], start: u64, end: u64, buf: &mut SpanBuf) -> Result<(
 }
 
 /// `fill`, in pieces of `piece` bytes (a multiple of ALIGN), `lanes` of
-/// them read at once.
+/// them read at once, each lane taking the next piece when it is done.
 pub fn fill_in(
     parts: &[Part],
-    (start, end): (u64, u64),
+    span: (u64, u64),
     buf: &mut SpanBuf,
     (piece, lanes): (usize, usize),
 ) -> Result<(), IoError> {
-    let base = start / ALIGN * ALIGN;
-    let len = (end - base).div_ceil(ALIGN) * ALIGN;
-    let size = usize::try_from(len).map_err(|_| IoError::Memory)?;
-    buf.bytes.resize(size + ALIGN as usize, 0);
-    buf.start = (ALIGN as usize - buf.bytes.as_ptr() as usize % ALIGN as usize) % ALIGN as usize;
-    buf.base = base;
-    buf.len = size;
-    let window = &mut buf.bytes[buf.start..buf.start + size];
-    // Only the bytes no part covers are zeroed, not the whole buffer first.
-    let mut known = 0usize;
-    for p in parts {
-        let (from, to) = (base.max(p.start), (base + len).min(p.start + p.len));
-        if from >= to {
-            continue;
-        }
-        let (at0, want) = ((from - base) as usize, (to - from) as usize);
-        window[known.min(at0)..at0].fill(0);
-        // Both ends of the read are aligned in the part; its last block may
-        // run past the end of the file, where reads stop, and is zeroed after.
-        let ask = want.div_ceil(ALIGN as usize) * ALIGN as usize;
-        read_pieces(p, from - p.start, &mut window[at0..at0 + ask], want, (piece, lanes))?;
-        window[at0 + want..at0 + ask].fill(0);
-        known = at0 + ask;
+    let pieces = layout(parts, span, buf, piece)?;
+    let window = &mut buf.bytes[buf.start..buf.start + buf.len];
+    let mut rest = window;
+    let mut jobs = Vec::with_capacity(pieces.len());
+    let mut done = 0;
+    for p in &pieces {
+        let (_, tail) = core::mem::take(&mut rest).split_at_mut(p.from - done);
+        let (into, after) = tail.split_at_mut(p.len);
+        jobs.push((*p, into));
+        (rest, done) = (after, p.from + p.len);
     }
-    window[known..].fill(0);
-    if parts.last().is_none_or(|p| end > p.start + p.len) {
-        return Err(IoError::Range);
-    }
-    Ok(())
-}
-
-/// `want` bytes of `p` from `at` into `into`, in pieces read by up to
-/// `lanes` threads at once. Each takes the next piece when it is done, so
-/// none sits idle while another still has pieces left.
-fn read_pieces(
-    p: &Part,
-    at: u64,
-    into: &mut [u8],
-    want: usize,
-    (piece, lanes): (usize, usize),
-) -> Result<(), IoError> {
-    let piece = piece.max(ALIGN as usize);
-    let count = into.len().div_ceil(piece);
-    let next = Mutex::new(into.chunks_mut(piece).enumerate());
+    let next = Mutex::new(jobs.into_iter());
     let lane = || loop {
-        let Some((k, chunk)) = next.lock().map_err(|_| IoError::Device)?.next() else {
+        let Some((p, into)) = next.lock().map_err(|_| IoError::Device)?.next() else {
             return Ok(());
         };
-        let off = k * piece;
-        read_all(p, at + off as u64, chunk, want.saturating_sub(off))?;
+        read_piece(&parts[p.part], &p, into)?;
     };
-    if lanes.min(count) <= 1 {
+    if lanes.min(pieces.len()) <= 1 {
         return lane();
     }
     std::thread::scope(|s| {
-        let all: Vec<_> = (0..lanes.min(count)).map(|_| s.spawn(lane)).collect();
+        let all: Vec<_> = (0..lanes.min(pieces.len())).map(|_| s.spawn(lane)).collect();
         all.into_iter().try_for_each(|l| l.join().map_err(|_| IoError::Device)?)
     })
 }
 
-/// Reads into `into` from `at` until `need` bytes (at most its length) are
-/// in; a read at the end of the file stops short, and that is enough.
-fn read_all(p: &Part, at: u64, into: &mut [u8], need: usize) -> Result<(), IoError> {
-    let need = need.min(into.len());
+/// Reads piece `p` of `part` into `into` (its `len` bytes): the first
+/// `need` from the file, a read at its end stopping short, and the rest zeroed.
+pub fn read_piece(part: &Part, p: &Piece, into: &mut [u8]) -> Result<(), IoError> {
     let mut got = 0usize;
-    while got < need {
-        match p.file.read_at(&mut into[got..], at + got as u64) {
+    while got < p.need {
+        match part.file.read_at(&mut into[got..], p.at + got as u64) {
             Ok(0) => return Err(IoError::Range),
             Ok(n) => got += n,
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
             Err(_) => return Err(IoError::Device),
         }
     }
+    into[p.need..].fill(0);
     Ok(())
 }
