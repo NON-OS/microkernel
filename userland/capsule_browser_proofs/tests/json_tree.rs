@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The JSON reader under `JSON.parse`, on its own: each kind of value, an
-//! object's later key winning, what follows a value left unread, and the
-//! bounds on depth, items and string length, past which nothing is read.
+//! object's later key winning, what follows a value left unread, the
+//! escapes JSON names with a surrogate pair joined, and the bounds on
+//! depth, items and string length, past which nothing is read.
 
 extern crate alloc;
 
@@ -81,4 +82,25 @@ fn past_the_bounds_nothing_is_read() {
     let text = |n: usize| format!("\"{}\"", "a".repeat(n));
     assert!(parse(text(MAX_STRING).as_bytes()).is_some());
     assert_eq!(parse(text(MAX_STRING + 1).as_bytes()), None);
+}
+
+#[test]
+fn every_escape_json_names_reads_and_no_other() {
+    let got = parse(br#""\b\f\/\\\"\n\r\t""#);
+    assert_eq!(got, Some(s("\u{8}\u{c}/\\\"\n\r\t")));
+    for bad in [r#""\x""#, r#""\u+041""#, r#""\u00g1""#, r#""\a""#] {
+        assert_eq!(parse(bad.as_bytes()), None, "{bad}");
+    }
+}
+
+#[test]
+fn a_surrogate_pair_is_one_character_and_a_lone_half_is_a_replacement() {
+    assert_eq!(parse(br#""\uD83D\uDE00""#), Some(s("\u{1F600}")));
+    assert_eq!(parse(br#""\ud83d\ude00!""#), Some(s("\u{1F600}!")));
+    assert_eq!(parse(br#""\uD83D""#), Some(s("\u{fffd}")));
+    assert_eq!(parse(br#""\uDE00x""#), Some(s("\u{fffd}x")));
+    assert_eq!(parse(br#""\uD83D\u0041""#), Some(s("\u{fffd}A")), "a high half before a letter");
+    assert_eq!(parse(br#""\uD83D\uD83D\uDE00""#), Some(s("\u{fffd}\u{1F600}")));
+    assert_eq!(parse(br#""\uDBFF\uDFFF""#), Some(s("\u{10FFFF}")), "the last pair");
+    assert_eq!(parse(br#""\uD83D\uE000""#), Some(s("\u{fffd}\u{E000}")), "no low half after");
 }
