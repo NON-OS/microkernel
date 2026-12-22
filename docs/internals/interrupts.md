@@ -1,8 +1,8 @@
 # interrupts
 
-`src/interrupts/` turns a hardware event into a kernel action on x86_64: it builds the one IDT every CPU loads, holds the ISR trampolines and exception handlers, hands out device vectors, and runs the timer tick that drives the scheduler and the liveness heartbeat. It guarantees that every CPU, an application processor included, finds the IPI and APIC LVT gates present from the moment it loads the table, that a timer interrupt switches tasks only when it came from user mode, and that a user fault ends the faulting process while a kernel fault ends the machine ([`src/interrupts/mod.rs:17`](../../src/interrupts/mod.rs#L17 "allocation")).
+`src/interrupts/` turns a hardware event into a kernel action on x86_64: it builds the one IDT every CPU loads, holds the ISR trampolines and exception handlers, and runs the timer tick that drives the scheduler and the liveness heartbeat. It guarantees that every CPU, an application processor included, finds the IPI and APIC LVT gates present from the moment it loads the table, that a timer interrupt switches tasks only when it came from user mode, and that a user fault ends the faulting process while a kernel fault ends the machine ([`src/interrupts/mod.rs:17-18`](../../src/interrupts/mod.rs#L17-L18 "IDT")).
 
-The vector allocator, the stats, the guards and the timer counters build on every architecture; the IDT, ISR, handler, APIC and PIC modules are x86_64 only ([`src/interrupts/mod.rs:18-27`](../../src/interrupts/mod.rs#L18-L27 "x86_64")).
+The stats, the guards and the timer counters build on every architecture; the IDT, ISR, handler, APIC and PIC modules are x86_64 only ([`src/interrupts/mod.rs:20-29`](../../src/interrupts/mod.rs#L20-L29 "x86_64")).
 
 ## A vector to an action
 
@@ -59,16 +59,9 @@ The page fault handler first refuses a kernel guard page and a process guard pag
 
 ## Vectors and locks
 
-No function hands out a vector from this registry; `free_vector` refuses a vector below `RESERVED_VECTORS_END` (32) or one never allocated, under the `REGISTRY` write lock ([`src/interrupts/allocation/allocator.rs:23-25`](../../src/interrupts/allocation/allocator.rs#L23-L25 "free_vector"), [`src/interrupts/allocation/registry.rs:35`](../../src/interrupts/allocation/registry.rs#L35 "REGISTRY")). `InterruptGuard` masks interrupts if they were on and restores them on drop, through the arch backend ([`src/interrupts/safety/guard.rs:32`](../../src/interrupts/safety/guard.rs#L32 "InterruptGuard")).
+Device vectors come from the I/O APIC route allocator, not from this directory: `alloc_route` takes a free vector and builds the routing entry for a GSI, and `free_vector` gives it back ([`src/arch/x86_64/interrupt/ioapic/ops_route/alloc_route.rs:26`](../../src/arch/x86_64/interrupt/ioapic/ops_route/alloc_route.rs#L26 "alloc_route")). `InterruptGuard` masks interrupts if they were on and restores them on drop, through the arch backend ([`src/interrupts/safety/guard.rs:32`](../../src/interrupts/safety/guard.rs#L32 "InterruptGuard")).
 
-| Constant | Value | Where |
-|---|---|---|
-| `VECTOR_COUNT` | 256 | [`allocation/types.rs:34`](../../src/interrupts/allocation/types.rs#L34 "VECTOR_COUNT") |
-| `TIMER_VECTOR` | 32 | [`allocation/types.rs:36`](../../src/interrupts/allocation/types.rs#L36 "TIMER_VECTOR") |
-| `KEYBOARD_VECTOR` | 33 | [`allocation/types.rs:37`](../../src/interrupts/allocation/types.rs#L37 "KEYBOARD_VECTOR") |
-| `SYSCALL_VECTOR` | `0x80` | [`allocation/types.rs:38`](../../src/interrupts/allocation/types.rs#L38 "SYSCALL_VECTOR") |
-
-Paths in the table are under `src/interrupts/`. The heartbeat under `timer/heartbeat/` is a bring-up diagnostic, compiled only under `NONOS_FBCONSOLE`: a square painted from the timer ISR that stops when ticks stop ([`src/interrupts/timer/heartbeat/mod.rs:17`](../../src/interrupts/timer/heartbeat/mod.rs#L17 "heartbeat")).
+The heartbeat under `src/interrupts/timer/heartbeat/` is a bring-up diagnostic, compiled only under `NONOS_FBCONSOLE`: a square painted from the timer ISR that stops when ticks stop ([`src/interrupts/timer/heartbeat/mod.rs:17`](../../src/interrupts/timer/heartbeat/mod.rs#L17 "heartbeat")).
 
 ## Limits
 
