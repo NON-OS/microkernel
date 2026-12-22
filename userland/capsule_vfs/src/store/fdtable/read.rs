@@ -23,6 +23,9 @@ impl Store {
         if crate::pkg::is_pkg_fd(fd) {
             return self.pkg.read(fd, owner_pid, max);
         }
+        if crate::bundles::is_bundle_fd(fd) {
+            return self.bundles.read(fd, owner_pid, max);
+        }
         let (file_idx, pos) = {
             let entry = self.entry(fd, owner_pid)?;
             (entry.file_idx, entry.pos)

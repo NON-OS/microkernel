@@ -116,6 +116,7 @@ dependencies = [
  "nonos_disk",
  "nonos_disk_map",
  "nonos_pkg_drive",
+ "nonos_toolchain_bundle",
  "sha2",
 ]
 
@@ -195,6 +196,13 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_toolchain_bundle"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
 
 [[package]]
 name = "nonos_wallpapers"

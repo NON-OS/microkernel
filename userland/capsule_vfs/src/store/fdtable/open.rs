@@ -29,6 +29,9 @@ impl Store {
         if let Some(rel) = crate::pkg::rel(path) {
             return self.pkg.open(rel, owner_pid);
         }
+        if crate::store::toolchains::under(path) {
+            return self.bundles.open(path, owner_pid, create || truncate || append || demand);
+        }
         // Refused before anything is created or truncated, so an owner at its
         // share changes nothing by asking.
         if self.held_by(owner_pid) >= PER_OWNER_FDS {

@@ -23,6 +23,8 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_disk_map = { path = "../nonos_disk_map" }
 # /pkg: the package drive reader and its read-only mount.
 nonos_pkg_drive = { path = "../nonos_pkg_drive" }
+# /toolchains: the one parser of the toolchain bundles it serves.
+nonos_toolchain_bundle = { path = "../nonos_toolchain_bundle" }
 
 [features]
 seed-terminal-store = []

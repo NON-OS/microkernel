@@ -20,10 +20,11 @@
 
 use super::super::guard_tests::pair;
 use super::{open, two, w};
-use crate::files_fixture::{put, PID};
+use crate::files_fixture::PID;
 use crate::protocol::{OP_COPY, OP_MKDIR, OP_OPEN, OP_RENAME, OP_RMDIR, O_CREATE};
 use crate::store::toolchains::{under, TOOLCHAINS};
-use crate::store::{OpenMode, Store};
+use crate::store::OpenMode;
+use crate::vfs_bundles_tests::fixture::{program, shelved, store_over};
 use crate::{encloses_read_only, is_read_only};
 
 const OPEN: &str = include_str!("../../capsule_vfs/src/server/handlers/open.rs");
@@ -46,13 +47,12 @@ fn toolchains_is_a_read_only_root_and_root_holds_it() {
 
 #[test]
 fn handle_opened_under_toolchains_cannot_write() {
-    let mut s = Store::new();
-    s.mkdir("/toolchains", PID).expect("mkdir");
-    put(&mut s, "/toolchains/rustc", b"elf");
-    let path = "/toolchains/rustc";
+    let mut s = store_over(vec![shelved("rust", &[program("rustc", b"elf")])]);
+    let path = "/toolchains/rust/rustc";
     let mode = OpenMode::new(false, false, false, false, !is_read_only(path));
     let fd = s.open(path, PID, mode).expect("open for reading");
     assert!(s.write(fd, PID, b"over").is_err());
+    assert_eq!(s.read(fd, PID, 8).unwrap(), b"elf");
     assert!(OPEN.contains("let read_only = is_read_only(&path);"));
     assert!(OPEN.contains("OpenMode::new(create, exclusive, truncate, append, !read_only)"));
 }
