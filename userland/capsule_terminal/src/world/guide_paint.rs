@@ -23,11 +23,8 @@ use nonos_app_skeleton::PaintBuffer;
 use super::guide::Guide;
 use crate::paint::metrics::Metrics;
 use crate::paint::vt::cell::glyph;
+use crate::world::palette::{CYAN, DIM, GUIDE_TOP, INK, PAPER};
 
-const INK: u32 = 0xff0a_0b0d;
-const CYAN: u32 = 0xff66_ffff;
-const PAPER: u32 = 0xffe2_e8ef;
-const DIM: u32 = 0xff76_797e;
 const SKIP: &str = "Esc skips";
 
 fn text(fb: &mut PaintBuffer, m: &Metrics, (x, y): (u32, u32), s: &str, argb: u32) {
@@ -53,7 +50,7 @@ impl Guide {
         let m = Metrics::new(fb, font_scale);
         let h = (m.lh * 3).min(fb.height);
         let y0 = fb.height - h;
-        fb.gradient_v(0, y0, fb.width, h, 0xff0f_1a20, INK);
+        fb.gradient_v(0, y0, fb.width, h, GUIDE_TOP, INK);
         fb.fill_rect(0, y0, fb.width, 1, 0xff1f_4f57);
         fb.fill_rect(0, y0, fb.width / 3, 1, CYAN);
         let (left, r) = (m.adv * 2, (m.lh / 5).max(2));

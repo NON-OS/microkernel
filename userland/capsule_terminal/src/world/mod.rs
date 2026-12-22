@@ -36,6 +36,7 @@ mod log;
 mod look;
 mod new;
 mod paint;
+pub(crate) mod palette;
 pub(in crate::world) mod panel;
 mod reading;
 pub(crate) mod rooms;

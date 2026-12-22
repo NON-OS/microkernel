@@ -15044,6 +15044,7 @@
    "userland/capsule_terminal/src/rail",
    "userland/capsule_terminal/src/term",
    "userland/capsule_terminal/src/world/door_time.rs",
+   "userland/capsule_terminal/src/world/palette.rs",
    "userland/inflate",
    "userland/libc",
    "userland/nonos_git",

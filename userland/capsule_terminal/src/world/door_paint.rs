@@ -16,11 +16,8 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::palette::{CYAN, INK};
 use super::World;
-
-const INK: u32 = 0xff0a_0b0d;
-/// The brand's cyan, #66FFFF, edging the door.
-const CYAN: u32 = 0xff66_ffff;
 
 impl World {
     /// The door's frame over the world, `adv` by `lh` pixels a cell.
