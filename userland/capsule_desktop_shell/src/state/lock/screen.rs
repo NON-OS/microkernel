@@ -21,6 +21,8 @@
 use super::field::Field;
 use super::keys::{edit, Edit};
 
+mod answer;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Phase {
     /// Unlocked: nothing is covered.
@@ -97,11 +99,6 @@ impl LockScreen {
         self.phase = Phase::Locked;
     }
 
-    /// Milliseconds before the keyring takes another attempt.
-    pub fn wait_left(&self, now_ms: i64) -> u64 {
-        u64::try_from(self.open_at_ms.saturating_sub(now_ms)).unwrap_or(0)
-    }
-
     /// A key while locked.
     pub fn key(&mut self, code: u32, now_ms: i64) -> Asked {
         if self.phase != Phase::Locked {
@@ -120,36 +117,5 @@ impl LockScreen {
             }
             Edit::Ignored => Asked::Nothing,
         }
-    }
-
-    /// The keyring's answer. The field is wiped whatever it said.
-    pub fn answered(&mut self, checked: Checked, now_ms: i64) {
-        self.field.clear();
-        match checked {
-            Checked::Right => {
-                self.phase = Phase::Open;
-                self.note = Note::None;
-                self.open_at_ms = 0;
-            }
-            Checked::Wrong { failures, wait_ms } => {
-                self.phase = Phase::Locked;
-                self.note = Note::Wrong { failures };
-                self.open_at_ms = now_ms.saturating_add(i64::from(wait_ms));
-            }
-            Checked::Wait { wait_ms } => {
-                self.phase = Phase::Locked;
-                self.open_at_ms = now_ms.saturating_add(i64::from(wait_ms));
-            }
-            Checked::Unavailable => {
-                self.phase = Phase::Locked;
-                self.note = Note::Unavailable;
-            }
-        }
-    }
-
-    /// The wait the keyring holds the next attempt for, as read from its
-    /// standing at start (a count kept across a restart).
-    pub fn hold_for(&mut self, wait_ms: u32, now_ms: i64) {
-        self.open_at_ms = now_ms.saturating_add(i64::from(wait_ms));
     }
 }
