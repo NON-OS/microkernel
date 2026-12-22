@@ -21,7 +21,7 @@ use crate::protocol::HDR_LEN;
 
 /// Body: bootstrap stage, relay count, circuit count, open circuit count,
 /// then availability (0 starting, 1 up, 2 unavailable) and its reason
-/// (manager/availability_rule.rs, Why; 0 unless unavailable). While Tor is
+/// (manager/availability_why.rs; 0 unless unavailable). While Tor is
 /// unavailable the stage byte is 4, past ready, so a reader that knows only
 /// stages 0 to 3 shows an unknown stage and never a false "ready".
 ///

@@ -23,46 +23,9 @@
 //! for ever. The bootstrap itself never stops: an unavailable Tor keeps
 //! trying, and is available again the moment it succeeds.
 
-/// Why Tor is unavailable. The numbers are wire values (OP_STATUS, and the
-/// body of E_UNAVAILABLE) and are never reused.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[repr(u8)]
-pub enum Why {
-    /// net.core says the machine has no network.
-    NetworkDown = 1,
-    /// No directory authority answered.
-    NoAuthority = 2,
-    /// Authorities answered, but not enough of them signed what they served.
-    NoQuorum = 3,
-    /// The network requires a newer client than this one (a consensus
-    /// method or a subprotocol this client does not speak).
-    Outdated = 4,
-    /// The directory is in hand, but no guard could be reached.
-    NoGuard = 5,
-    /// The directory in hand has expired and no newer one could be fetched.
-    Stale = 6,
-    /// A whole consensus is in hand and verified, but no path can be drawn
-    /// from it: no relay may fill one of the three positions under its
-    /// weights and the family and subnet rules (no_path_rule.rs). Not
-    /// NoGuard: the guards may be there, and the reason would send a reader
-    /// to look at the wrong thing.
-    NoPath = 7,
-}
-
-impl Why {
-    /// The word the serial marker and a log name it by.
-    pub fn word(self) -> &'static [u8] {
-        match self {
-            Why::NetworkDown => b"network-down",
-            Why::NoAuthority => b"no-authority",
-            Why::NoQuorum => b"no-quorum",
-            Why::Outdated => b"outdated",
-            Why::NoGuard => b"no-guard",
-            Why::Stale => b"stale",
-            Why::NoPath => b"no-path",
-        }
-    }
-}
+#[path = "availability_why.rs"]
+mod why;
+pub use why::Why;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Availability {
