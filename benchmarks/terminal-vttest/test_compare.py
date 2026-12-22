@@ -27,18 +27,18 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import compare  # noqa: E402
-import run  # noqa: E402
+import xterm_ref  # noqa: E402
 
 
 class Compare(unittest.TestCase):
     def test_a_missing_print_shifts_nothing(self):
         text = "\n\nfirst\f" + "second\f" + "third\f"
         order = [[1, 1, True], [7, 1, False], [7, 2, True], [8, 1, True]]
-        got = run.split_prints(text, order)
+        got = xterm_ref.split_prints(text, order)
         self.assertEqual(got, {(1, 1): "\n\nfirst", (7, 2): "second", (8, 1): "third"})
 
     def test_a_print_cut_short_is_not_taken(self):
-        self.assertEqual(run.split_prints("only part", [[1, 1, True]]), {})
+        self.assertEqual(xterm_ref.split_prints("only part", [[1, 1, True]]), {})
 
     def test_blanks_and_no_break_spaces_compare_equal(self):
         self.assertEqual(compare.norm("a\u00a0b   \n\n\n"), compare.norm("a b\n"))
