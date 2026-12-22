@@ -73,3 +73,17 @@ fn an_unread_display_says_so() {
     let read = AccessPage { read: true, ..p };
     assert_eq!((value(&read, Knob::Magnify), value(&read, Knob::Follow)), ("Off", "Pointer"));
 }
+
+#[test]
+fn each_answered_value_is_refused_at_its_bound_and_taken_just_below() {
+    use crate::settings::access::knobs::FILTERS;
+    let top = Knobs { filter: FILTERS - 1, contrast: 1, magnify: 12, follow: 1 };
+    assert_eq!(knobs(&body(0, &top)[4..]), Some(top), "each at its last value");
+    for k in
+        [Knobs { filter: FILTERS, ..top }, Knobs { contrast: 2, ..top }, Knobs { follow: 2, ..top }]
+    {
+        assert_eq!(knobs(&body(0, &k)[4..]), None, "{k:?} is past a bound");
+    }
+    let long = [&body(0, &top)[4..], &[0][..]].concat();
+    assert_eq!(knobs(&long), None, "an answer one byte long");
+}
