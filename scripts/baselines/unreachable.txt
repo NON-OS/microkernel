@@ -14,6 +14,7 @@ src/arch/x86_64/gdt/fs_gs.rs:85 set_gs_base
 src/arch/x86_64/gdt/fs_gs.rs:93 get_gs_base
 src/arch/x86_64/gdt/segments.rs:59 reload_segments
 src/arch/x86_64/gdt/syscall.rs:28 setup_syscall
+src/arch/x86_64/idt/api.rs:21 verify_idt_integrity
 src/arch/x86_64/idt/ops/handlers.rs:34 unregister_irq_handler
 src/arch/x86_64/idt/ops/handlers.rs:42 register_syscall_handler
 src/arch/x86_64/idt/ops/handlers.rs:46 register_handler
@@ -138,6 +139,7 @@ src/memory/encryption/detect.rs:69 get_encryption_mask
 src/memory/encryption/tme.rs:58 get_tme_keyid_bits
 src/memory/frame_alloc/error/methods.rs:38 is_recoverable
 src/memory/hardening/error/methods.rs:40 is_fatal
+src/memory/hardening/manager/verify/integrity.rs:24 verify_kernel_data_integrity
 src/memory/heap/manager/bootstrap.rs:46 is_using_bootstrap
 src/memory/layout/manager/kaslr_ops.rs:81 randomize_layout_from_kaslr
 src/memory/layout/manager/percpu.rs:50 get_percpu_region_for
@@ -190,8 +192,6 @@ src/security/crypto/constant_time/ops.rs:72 ct_max_u32
 src/security/crypto/constant_time/ops.rs:77 ct_copy_bounded
 src/security/crypto/key_management/ops.rs:118 export_key
 src/security/crypto/key_management/ops.rs:59 import_key
-src/security/crypto/trusted_hashes.rs:44 add_trusted_hash
-src/security/crypto/trusted_hashes.rs:52 get_trusted_hash
 src/security/crypto/trusted_keys.rs:116 get_trusted_keys
 src/security/crypto/trusted_keys.rs:99 init_trusted_keys
 src/security/hardening/memory_encryption/api.rs:100 rotate_keys
@@ -210,8 +210,6 @@ src/security/kernel_attest.rs:39 verify_kernel_self_attestation
 src/security/monitoring/audit.rs:81 get_audit_log
 src/security/monitoring/audit.rs:85 clear_audit_log
 src/security/monitoring/audit.rs:95 audit_event
-src/security/monitoring/monitor.rs:116 get_recent_events
-src/security/monitoring/rootkit.rs:90 get_last_scan
 src/security/observability/redact.rs:26 redact_pointer
 src/security/observability/serial.rs:29 serial_log
 src/security/observability/serial.rs:36 serial_log_redacted
