@@ -20,6 +20,10 @@ use crate::browser::dom::node::NodeKind;
 
 use super::ffi::dom;
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_next_sibling(host: *mut c_void, node: i32) -> i32 {
     if node <= 0 {
@@ -39,6 +43,10 @@ pub unsafe extern "C" fn njs_dom_next_sibling(host: *mut c_void, node: i32) -> i
 }
 
 /// DOM nodeType numbering: 1 element, 3 text, 9 document.
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_node_kind(host: *mut c_void, node: i32) -> i32 {
     if node < 0 {

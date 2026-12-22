@@ -28,6 +28,10 @@ fn inline(d: &Dom, node: usize) -> &str {
     d.nodes.get(node).and_then(|n| n.attr("style")).unwrap_or("")
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_set_style(
     host: *mut c_void,
@@ -56,6 +60,10 @@ pub unsafe extern "C" fn njs_dom_set_style(
 /// What the node's inline style gives `prop`, as a C string the caller
 /// frees: empty when it gives nothing, which is what a script reads then.
 /// `cssText` is the whole attribute.
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_style(
     host: *mut c_void,

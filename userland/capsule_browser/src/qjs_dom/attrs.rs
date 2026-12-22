@@ -19,6 +19,10 @@ use core::ptr;
 
 use super::ffi::{cdup, cstr, dom};
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_set_attr(
     host: *mut c_void,
@@ -31,6 +35,10 @@ pub unsafe extern "C" fn njs_dom_set_attr(
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_get_attr(host: *mut c_void, node: i32, k: *const u8) -> *mut u8 {
     if node < 0 {
@@ -46,6 +54,10 @@ pub unsafe extern "C" fn njs_dom_get_attr(host: *mut c_void, node: i32, k: *cons
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_remove_attr(host: *mut c_void, node: i32, k: *const u8) {
     if node >= 0 {

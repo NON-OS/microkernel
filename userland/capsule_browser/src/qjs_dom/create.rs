@@ -21,11 +21,19 @@ use crate::browser::dom::node::NodeKind;
 
 use super::ffi::{cstr, dom};
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_create_element(host: *mut c_void, tag: *const u8) -> i32 {
     dom(host).create(NodeKind::Element, cstr(tag)).map(|i| i as i32).unwrap_or(-1)
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_append(host: *mut c_void, parent: i32, child: i32) {
     if parent >= 0 && child >= 0 {
@@ -33,6 +41,10 @@ pub unsafe extern "C" fn njs_dom_append(host: *mut c_void, parent: i32, child: i
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_remove_child(host: *mut c_void, _parent: i32, child: i32) {
     if child >= 0 {
@@ -40,6 +52,10 @@ pub unsafe extern "C" fn njs_dom_remove_child(host: *mut c_void, _parent: i32, c
     }
 }
 
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_create_text(host: *mut c_void, text: *const u8) -> i32 {
     let d = dom(host);
@@ -52,6 +68,10 @@ pub unsafe extern "C" fn njs_dom_create_text(host: *mut c_void, text: *const u8)
 
 /// Framework diffing inserts relative to a reference sibling. A missing or
 /// foreign reference degrades to a plain append, which attach() provides.
+/// # Safety
+///
+/// Only the engine calls this: `host` is the page DOM it was handed, and a
+/// string it passes is null or ends in a NUL.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_insert_before(
     host: *mut c_void,
