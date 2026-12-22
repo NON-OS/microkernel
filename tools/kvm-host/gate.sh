@@ -11,7 +11,8 @@
 # Steps, in order, each with its own log:
 #   static     nonos-ci/run-static-checks.sh, whole
 #   image      make dev-image (the development image of the qemu profile)
-#   selftest   make selftest: the capsule, attest and linux lanes
+#   selftest   make selftest: the capsule, attest and linux lanes, their logs
+#              and report kept under selftest/
 #   city       the development image of the city profile, booted under KVM to the
 #              City, with screendumps at 1920x1080 and 3840x2160
 #
@@ -105,7 +106,11 @@ city_shots() {
 step static nonos-ci/run-static-checks.sh
 step image make dev-image && \
     image_sum target/dev/tree/target/release/qemu-dev/nonos.img qemu-dev
+# The lane logs and the report of the suite are kept beside the step log, so
+# the run that recorded S2 can be judged again; none is left from a run before.
+rm -rf target/selftest
 step selftest make selftest
+[ -d target/selftest ] && cp -R target/selftest "$out/selftest"
 if step city-image make dev-image PROFILE=city; then
     image_sum target/dev/tree/target/release/city-dev/nonos.img city-dev
     step city city_shots
