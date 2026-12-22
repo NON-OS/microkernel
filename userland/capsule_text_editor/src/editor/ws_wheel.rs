@@ -20,15 +20,15 @@
 
 use nonos_app_skeleton::{EventOutcome, InputEvent};
 
-use super::app::Editor;
-use super::layout::activity_w;
-use super::shell::pane_x;
+use super::super::app::Editor;
+use super::super::layout::activity_w;
+use super::super::shell::pane_x;
 
 // Text lines moved per wheel notch, matching what desktops usually do.
 const WHEEL_STEP: u32 = 3;
 
 impl Editor {
-    pub(super) fn wheel_event(&mut self, event: &InputEvent) -> EventOutcome {
+    pub(in crate::editor) fn wheel_event(&mut self, event: &InputEvent) -> EventOutcome {
         let over_sidebar = self.sidebar_open
             && event.x >= activity_w() as i32
             && event.x < pane_x(self.sidebar_open) as i32;

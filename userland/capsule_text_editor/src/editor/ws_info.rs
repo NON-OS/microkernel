@@ -18,12 +18,12 @@
 //! sheets Help offers. Each is a real editable tab backed by the same State as
 //! any file, so the text is searchable, exportable, and saveable.
 
-use super::app::Editor;
-use super::info_text::{ABOUT, SHORTCUTS};
-use super::state::State;
+use super::super::app::Editor;
+use super::super::info_text::{ABOUT, SHORTCUTS};
+use super::super::state::State;
 
 impl Editor {
-    pub(super) fn new_tab(&mut self) {
+    pub(in crate::editor) fn new_tab(&mut self) {
         let mut d = State::new();
         d.owner_pid = self.owner_pid;
         d.path_len = 0;
@@ -31,7 +31,7 @@ impl Editor {
         self.active = self.docs.len() - 1;
     }
 
-    pub(super) fn info_tab(&mut self, which: usize) {
+    pub(in crate::editor) fn info_tab(&mut self, which: usize) {
         let (name, body) = match which {
             0 => ("/shortcuts.md", SHORTCUTS),
             _ => ("/about.md", ABOUT),
@@ -49,7 +49,7 @@ impl Editor {
         d.buf[..n].copy_from_slice(&body.as_bytes()[..n]);
         d.len = n;
         d.reset_styles();
-        d.mode = super::mode::mode_for_path(name);
+        d.mode = super::super::mode::mode_for_path(name);
         d.reflow();
         self.docs.push(d);
         self.active = self.docs.len() - 1;

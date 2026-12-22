@@ -118,15 +118,7 @@ mod unsupported;
 mod visual_lines;
 mod word_nav;
 mod wordcount;
-mod ws_close;
-mod ws_event;
-mod ws_info;
-mod ws_menu;
-mod ws_menu_ptr;
-mod ws_menubar;
-mod ws_open;
-mod ws_paint;
-mod ws_pointer;
-mod ws_wheel;
+
+mod ws;
 
 pub use app::Editor;

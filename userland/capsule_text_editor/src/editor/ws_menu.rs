@@ -21,12 +21,16 @@ use alloc::string::String;
 
 use nonos_app_skeleton::clients::vfs;
 
-use super::app::Editor;
-use super::sb_entry::{EntryOp, SbEntry};
-use super::sb_menu::MenuAction;
+use super::super::app::Editor;
+use super::super::sb_entry::{EntryOp, SbEntry};
+use super::super::sb_menu::MenuAction;
 
 impl Editor {
-    pub(super) fn apply_menu_action(&mut self, action: MenuAction, target: Option<usize>) {
+    pub(in crate::editor) fn apply_menu_action(
+        &mut self,
+        action: MenuAction,
+        target: Option<usize>,
+    ) {
         let node = target.and_then(|r| self.tree.visible.get(r)).map(|&ni| &self.tree.nodes[ni]);
         match action {
             MenuAction::NewFile | MenuAction::NewFolder => {
@@ -70,7 +74,7 @@ impl Editor {
 
     // A committed rename moves any open tab with it, so its next save writes
     // to the new path instead of resurrecting the old one.
-    pub(super) fn follow_rename(&mut self, old: &str, new: &str) {
+    pub(in crate::editor) fn follow_rename(&mut self, old: &str, new: &str) {
         if new.len() > 255 {
             return;
         }

@@ -19,14 +19,14 @@
 
 use nonos_app_skeleton::EventOutcome;
 
-use super::app::Editor;
-use super::menu_view::bounds;
-use super::menubar::{menubar_hit, rows, MenuCmd, MenuHit};
-use super::on_ctrl::on_ctrl;
-use super::panel::Panel;
+use super::super::app::Editor;
+use super::super::menu_view::bounds;
+use super::super::menubar::{menubar_hit, rows, MenuCmd, MenuHit};
+use super::super::on_ctrl::on_ctrl;
+use super::super::panel::Panel;
 
 impl Editor {
-    pub(super) fn menubar_press(&mut self, x: i32, y: i32) -> EventOutcome {
+    pub(in crate::editor) fn menubar_press(&mut self, x: i32, y: i32) -> EventOutcome {
         let bounds = bounds(self.last_w, self.last_h);
         self.kb_row = None;
         match menubar_hit(&self.mb_layout, self.mb_open, bounds, x, y) {
@@ -42,7 +42,7 @@ impl Editor {
         EventOutcome::Repaint
     }
 
-    pub(super) fn run_menu_row(&mut self, title: usize, row: usize) {
+    pub(in crate::editor) fn run_menu_row(&mut self, title: usize, row: usize) {
         let cmd = match rows(title).get(row) {
             Some(&(_, cmd)) => cmd,
             None => return,
@@ -71,10 +71,10 @@ impl Editor {
             MenuCmd::Markup(image) => {
                 let doc = self.doc();
                 if !doc.insert_markup(image) {
-                    doc.status = super::unsupported::NO_ROOM;
+                    doc.status = super::super::unsupported::NO_ROOM;
                 }
             }
-            MenuCmd::Theme => super::theme::cycle(),
+            MenuCmd::Theme => super::super::theme::cycle(),
         }
     }
 }

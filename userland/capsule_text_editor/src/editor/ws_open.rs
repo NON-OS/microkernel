@@ -17,9 +17,9 @@
 //! Open a tree path into a document tab (reusing an existing tab for the same
 //! file) and close tabs, always leaving at least one document open.
 
-use super::app::Editor;
-use super::ctrl_open::load;
-use super::state::State;
+use super::super::app::Editor;
+use super::super::ctrl_open::load;
+use super::super::state::State;
 
 fn doc_path(d: &State) -> &str {
     core::str::from_utf8(&d.path[..d.path_len]).unwrap_or("")
@@ -29,7 +29,7 @@ impl Editor {
     /// Open `path` in its own tab: the tab that already holds it, else the
     /// front tab when it is an untouched blank, else a new tab. Nothing that
     /// holds text is ever replaced, and a file that fails to load opens no tab.
-    pub(super) fn open_path(&mut self, path: &str) -> bool {
+    pub(in crate::editor) fn open_path(&mut self, path: &str) -> bool {
         if let Some(i) = self.docs.iter().position(|d| doc_path(d) == path) {
             self.active = i;
             return true;
