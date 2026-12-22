@@ -65,7 +65,7 @@ class Walk(unittest.TestCase):
         # After the click the screen flickers, then holds from 1.5 s.
         g = Fake([(0, (9, 9, 9)), (1.0, (1, 1, 1)), (1.2, (2, 2, 2)), (1.5, (3, 3, 3))])
         steps = [{"click": [3, 1]}, {"wait": "change", "box": [0, 0, 4, 2], "settle": 0.5, "timeout": 10,
-                                     "label": "page"}]
+                                     "still": 0, "label": "page"}]
         figures, stopped = walk.run(g, steps)
         self.assertEqual(g.sent, [(3, 1)])
         self.assertAlmostEqual(figures[0][1], 1.5, places=5)
@@ -89,7 +89,7 @@ class Walk(unittest.TestCase):
 
         g = Paged([(0, ((1, 1, 1), (5, 5, 5))), (1.0, ((1, 1, 1), (6, 6, 6))), (2.0, ((2, 2, 2), (6, 6, 6)))])
         steps = [{"click": [3, 1]}, {"wait": "change", "box": [0, 0, 4, 2], "title": [0, 0, 4, 1], "settle": 0.5,
-                                     "timeout": 10, "label": "page"}]
+                                     "timeout": 10, "still": 0, "label": "page"}]
         figures, _ = walk.run(g, steps)
         self.assertAlmostEqual(figures[0][1], 2.0, places=5)
 

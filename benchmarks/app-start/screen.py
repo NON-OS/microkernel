@@ -17,7 +17,6 @@
 and its screendumps turned into PNG with the standard library alone, so
 the pictures need no package beyond Python."""
 
-import hashlib
 import json
 import socket
 import struct
@@ -79,15 +78,6 @@ def click(sock, x, y, width, height):
         qmp(sock, "input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
 
 
-def digest(ppm, box):
-    """A hash of the pixels of `box` in a screendump."""
-    parts = ppm.split(b"\n", 3)
-    w = int(parts[1].split()[0])
-    x, y, bw, bh = box
-    rows = (parts[3][3 * (w * r + x):3 * (w * r + x + bw)] for r in range(y, y + bh))
-    return hashlib.sha256(b"".join(rows)).digest()
-
-
 def find(ppm, rgb, box, near=40):
     """(count, centre) of the pixels of `box` within `near` of colour `rgb`
     on every channel; centre None when there are none."""
@@ -102,3 +92,20 @@ def find(ppm, rgb, box, near=40):
         ys += [y] * len(hits)
     n = len(ys)
     return n, ((x0 + xs // n, sum(ys) // n) if n else None)
+
+
+def differs(a, b, box, still=200):
+    """Whether more than `still` pixels of `box` differ between screendumps
+    `a` and `b`. A blinking text caret, about 40 pixels, is no change: GTK
+    blinks it for 10 s after the last key, and a page that waited for it to
+    stop would be timed by the caret, not by its drawing."""
+    pa, pb = a.split(b"\n", 3), b.split(b"\n", 3)
+    w, x, y, bw, bh = int(pa[1].split()[0]), *box
+    n = 0
+    for r in range(y, y + bh):
+        ra, rb = pa[3][3 * (w * r + x):3 * (w * r + x + bw)], pb[3][3 * (w * r + x):3 * (w * r + x + bw)]
+        if ra != rb:
+            n += sum(ra[i:i + 3] != rb[i:i + 3] for i in range(0, len(ra), 3))
+            if n > still:
+                return True
+    return False
