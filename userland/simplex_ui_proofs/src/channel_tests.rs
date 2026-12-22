@@ -73,3 +73,11 @@ fn a_ping_is_answered_and_a_close_a_refusal_or_a_lost_pipe_take_it_down() {
     assert!(!run(vec![Some(b"HTTP/1.1 403 No\r\n\r\n".to_vec())], 2).0.up());
     assert!(!run(vec![None], 2).0.up());
 }
+
+#[test]
+fn a_frame_past_the_cap_takes_the_channel_down_before_its_data() {
+    let mut head = vec![0x81, 127];
+    head.extend_from_slice(&u64::MAX.to_be_bytes());
+    let (c, _) = run(vec![Some([OK, &head[..]].concat()), Some(vec![0; 64])], 2);
+    assert!(!c.up());
+}

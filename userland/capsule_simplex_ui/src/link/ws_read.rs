@@ -15,18 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The server's WebSocket frames, read out of the bytes the stream has
-//! brought so far.
+//! brought so far. A frame longer than FRAME_MAX is refused once its header
+//! is in, before its data is waited for.
 
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::ws_frame::{CLOSE, PING, TEXT};
 
+/// The longest frame read: far above any response of the core, and what
+/// the window holds of one at most while it comes.
+pub const FRAME_MAX: usize = 1 << 20;
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Got {
     Text(String),
     Ping(Vec<u8>),
     Closed,
+    /// A frame longer than FRAME_MAX: the channel goes down.
+    TooLong,
     Other,
 }
 
@@ -38,6 +45,9 @@ pub fn take(buf: &mut Vec<u8>) -> Option<Got> {
         127 => (u64::from_be_bytes(buf.get(2..10)?.try_into().ok()?) as usize, 10),
         n => (n as usize, 2),
     };
+    if len > FRAME_MAX {
+        return Some(Got::TooLong);
+    }
     let key: [u8; 4] = if masked { buf.get(at..at + 4)?.try_into().ok()? } else { [0; 4] };
     let start = at + if masked { 4 } else { 0 };
     let end = start.checked_add(len)?;
