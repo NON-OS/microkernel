@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller interrupt bound: MSI-X, MSI without it, or the published
+//! GIC SPI of a device-tree controller.
+
 use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 
 use crate::discover::Found;

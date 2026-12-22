@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One request served, the controller brought back first when it failed and
+//! the request needs it.
+
 use super::route::route;
 use crate::protocol::{Request, E_NODEV, OP_CONTROLLER_STATUS, OP_HEALTHCHECK, OP_PORT_STATUS};
 use crate::server::{context::Context, error::reply_with_status};

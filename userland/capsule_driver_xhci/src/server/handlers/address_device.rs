@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_ADDRESS_DEVICE: a device on a root port addressed.
+
 use super::address_flow::{address_at, port_speed, slot_ready};
 use crate::contexts::{Place, Topology};
 use crate::controller::reset_port;

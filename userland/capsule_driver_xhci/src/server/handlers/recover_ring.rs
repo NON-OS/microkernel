@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An endpoint brought back, and the request buffer its TRBs point at let go
+//! once nothing queued before can still run.
+
 use crate::controller::{recover_endpoint, EndpointAt};
 use crate::dma::DmaRegion;
 use crate::server::context::Context;

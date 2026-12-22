@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_PORT_STATUS: PORTSC of every root port, its change bits acknowledged,
+//! and the state of the slot on it.
+
 use crate::protocol::{
     encode_response_header, write_status, Request, MAX_PORTS_REPORTED, PORT_ENTRY_BYTES,
     PORT_STATUS_HEADER_BYTES, RESP_HDR_LEN, STATUS_LEN,

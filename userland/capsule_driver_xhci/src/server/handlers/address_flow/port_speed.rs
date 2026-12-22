@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The speed of a root port, from PORTSC.
+
 use crate::constants::{PORTSC_SPEED_MASK, PORTSC_SPEED_SHIFT};
 
 pub fn port_speed(portsc: u32) -> u8 {

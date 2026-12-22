@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One bring-up attempt on the controller discovery found.
+
 use nonos_libc::mk_device_release;
 
 use super::bring_up::{program, start_checked};

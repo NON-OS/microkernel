@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The loop of the driver: interrupts serviced, then each request served.
+
 use crate::protocol::{
     decode_request, BULK_HEADER_LEN, BULK_MAX, E_INVAL, HDR_LEN, MAX_PORTS_REPORTED,
     MAX_REQUEST_PAYLOAD_LEN, PORT_ENTRY_BYTES, PORT_STATUS_HEADER_BYTES, RESP_HDR_LEN, STATUS_LEN,

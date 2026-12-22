@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The status word of a reply, read back.
+
 use crate::protocol::{RESP_HDR_LEN, STATUS_LEN};
 
 /// The status word of a reply `len` bytes long in `tx`.

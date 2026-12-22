@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What every request is served with: the driver and its controller.
+
 use crate::setup::Driver;
 pub struct Context {
     pub driver: Driver,

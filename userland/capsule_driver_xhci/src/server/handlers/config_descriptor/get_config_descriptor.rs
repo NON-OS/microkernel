@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! GET_DESCRIPTOR(Configuration) on endpoint 0 for the bytes asked.
+
 use crate::controller::{issue_control_transfer, ControlRequest};
 use crate::dma::DmaRegion;
 use crate::error::{XhciError, XhciResult};

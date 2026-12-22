@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Everything the halted controller will be given allocated, before any
+//! register names it.
+
 use super::driver::Driver;
 use super::marker::marker;
 use crate::controller::park::IrqWait;

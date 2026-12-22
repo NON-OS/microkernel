@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A console line marking a step of bring-up.
+
 pub(super) fn marker(msg: &'static [u8]) {
     let _ = nonos_libc::slice::bytes::debug_line(msg);
 }

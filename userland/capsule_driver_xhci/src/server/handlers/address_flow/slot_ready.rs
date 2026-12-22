@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Whether a slot and port are ones an Address Device may name.
+
 use crate::server::context::Context;
 
 pub fn slot_ready(ctx: &Context, slot_id: u8, port_id: u8) -> bool {

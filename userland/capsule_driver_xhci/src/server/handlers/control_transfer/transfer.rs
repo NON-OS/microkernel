@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One control transfer on a slot's endpoint 0, and the bytes its data stage
+//! moved.
+
 use crate::controller::{issue_control_transfer, ControlRequest};
 use crate::error::{XhciError, XhciResult};
 use crate::server::context::Context;

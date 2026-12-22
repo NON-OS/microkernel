@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_GET_DEVICE_DESCRIPTOR: the device descriptor of an addressed slot.
+
 use crate::controller::{get_device_descriptor, DEVICE_DESCRIPTOR_LEN};
 use crate::protocol::{
     encode_response_header, write_status, Request, DEVICE_DESCRIPTOR_REPLY_LEN,

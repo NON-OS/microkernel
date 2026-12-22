@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The reply to an Address Device: the slot, port, speed and max packet size
+//! of endpoint 0.
+
 use crate::protocol::{
     encode_response_header, write_status, Request, ADDRESS_DEVICE_REPLY_LEN, RESP_HDR_LEN,
     STATUS_LEN,
