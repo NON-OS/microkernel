@@ -22,12 +22,9 @@ use alloc::vec::Vec;
 use nonos_city::City;
 
 use super::art::Art;
-use super::backdrop::{backdrop, lamps};
 use super::canvas::Canvas;
-use super::figures::{figures, markers, MARK};
-use super::people::{agents, Figure, Owner};
+use super::people::{Figure, Owner};
 use super::street::{lay, Street};
-use super::view::View;
 
 /// How far over the picture foot the feet stand when nothing covers the
 /// foot of the picture: the terminal.
@@ -77,7 +74,7 @@ impl Scene {
         }
     }
 
-    fn lay_out(&mut self, city: &City) {
+    pub(crate) fn lay_out(&mut self, city: &City) {
         let now = (city.buildings.len(), city.districts.len());
         if self.laid == now {
             return;
@@ -94,41 +91,6 @@ impl Scene {
     /// a replay draws them.
     pub fn render(&mut self, city: &City, now: u64, owner: &Owner, w: usize, h: usize) {
         self.render_with(city, (now, now), owner, w, h);
-    }
-
-    /// As `render`, with where each figure stands drawn at the records'
-    /// clock `now` and its running stride at `deco`, a clock of its own.
-    pub fn render_with(
-        &mut self,
-        city: &City,
-        (now, deco): (u64, u64),
-        owner: &Owner,
-        w: usize,
-        h: usize,
-    ) {
-        self.lay_out(city);
-        if self.canvas.w != w || self.canvas.h != h {
-            self.canvas = Canvas::new(w.max(1), h.max(1));
-        }
-        let g = ground(h, self.below);
-        self.cam = camera(owner.at(), w, self.street.len);
-        self.figures = agents(city, &self.street, now);
-        let (c, v) = (&mut self.canvas, View { cam: self.cam, ground: g });
-        backdrop(c, &self.art, city, &self.street, v);
-        figures(c, &self.art, city, &self.figures, owner, deco, v);
-        lamps(c, &self.art, &self.street, v);
-        markers(c, city, &self.figures, v);
-    }
-
-    /// Where each agent in the picture shows its marker, in street pixels
-    /// of the picture, with its place in the list of the city.
-    pub fn marks(&self) -> Vec<(i64, i64, usize)> {
-        let g = ground(self.canvas.h, self.below);
-        self.figures
-            .iter()
-            .map(|f| (f.x - self.cam, g - MARK, f.agent))
-            .filter(|&(x, _, _)| (0..self.canvas.w as i64).contains(&x))
-            .collect()
     }
 }
 
