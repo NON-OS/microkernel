@@ -28,7 +28,7 @@ fn set_underline(pen: &mut Pen, style: u16) {
 pub(super) fn plain(pen: &mut Pen, g: &[u16]) {
     let code = g[0];
     match code {
-        0 => *pen = Pen { link: pen.link, ..Pen::default() },
+        0 => *pen = Pen { link: pen.link, attr: pen.attr & attr::PROTECT, ..Pen::default() },
         1 => pen.attr |= attr::BOLD,
         2 => pen.attr |= attr::DIM,
         3 => pen.attr |= attr::ITALIC,

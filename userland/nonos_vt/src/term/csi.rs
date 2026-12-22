@@ -36,8 +36,10 @@ impl Term {
                 self.cursor_to(p.count(0, 1) as usize, p.count(1, 1) as usize)
             }
             (0, [], b'I') => self.tab_forward(n(1)),
-            (0 | b'?', [], b'J') => self.erase_display(p.get(0)),
-            (0 | b'?', [], b'K') => self.erase_in_line(p.get(0)),
+            (0, [], b'J') => self.erase_display(p.get(0)),
+            (0, [], b'K') => self.erase_in_line(p.get(0)),
+            (b'?', [], b'J') => self.selective_erase_display(p.get(0)),
+            (b'?', [], b'K') => self.selective_erase_in_line(p.get(0)),
             (0, [], b'L') => self.insert_lines(n(1)),
             (0, [], b'M') => self.delete_lines(n(1)),
             (0, [], b'P') => self.delete_chars(n(1)),
@@ -65,6 +67,7 @@ impl Term {
             (b'>', [], b'q') if p.get(0) == 0 => self.reply_version(),
             (0 | b'?', [b'$'], b'p') => self.reply_mode(p.get(0), seq.private == b'?'),
             (0, [b' '], b'q') => self.set_cursor_style(p.get(0)),
+            (0, [b'"'], b'q') => self.set_protect(p.get(0)),
             (0, [b'$'], b'v') => self.copy_rect(p),
             (0, [b'$'], b'x') => self.fill_rect(p),
             (0, [b'$'], b'z') => self.erase_rect(p),

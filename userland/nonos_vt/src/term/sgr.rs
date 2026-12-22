@@ -20,7 +20,7 @@
 use super::sgr_attr::plain;
 use super::sgr_colour::{colour_from_group, colour_from_spread};
 use super::state::Term;
-use crate::cell::Pen;
+use crate::cell::{attr, Pen};
 use crate::params::Params;
 
 impl Term {
@@ -28,7 +28,7 @@ impl Term {
         let groups: alloc::vec::Vec<&[u16]> = p.groups().collect();
         let mut pen = self.scr_ref().cur.pen;
         if groups.is_empty() {
-            pen = Pen { link: pen.link, ..Pen::default() };
+            pen = Pen { link: pen.link, attr: pen.attr & attr::PROTECT, ..Pen::default() };
         }
         let mut i = 0;
         while i < groups.len() {

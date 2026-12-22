@@ -31,5 +31,7 @@ pub const OVERLINE: u16 = 1 << 10;
 pub const WIDE: u16 = 1 << 11;
 /// The right half. It draws nothing; the cell before it drew both halves.
 pub const WIDE_TAIL: u16 = 1 << 12;
+/// DECSCA: the selective erases, DECSED and DECSEL, pass the cell by.
+pub const PROTECT: u16 = 1 << 13;
 /// The attributes a pen carries. Width belongs to the character written.
 pub const PEN: u16 = !(WIDE | WIDE_TAIL);

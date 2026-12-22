@@ -17,7 +17,7 @@
 //! Writes into a line that keep two-column characters whole.
 
 use super::Line;
-use crate::cell::Cell;
+use crate::cell::{attr, Cell};
 
 impl Line {
     /// Blank the other half of any wide character that has a cell at `x`
@@ -53,6 +53,23 @@ impl Line {
         self.split_wide_at(x + 1);
         self.cells[x] = head;
         self.cells[x + 1] = tail;
+    }
+
+    /// Blank the cells of `[from, to)` that DECSCA left unprotected. A wide
+    /// character is split at an edge only when it is unprotected itself.
+    pub fn erase_unprotected(&mut self, from: usize, to: usize, fill: Cell) {
+        let to = to.min(self.cells.len());
+        if from >= to {
+            return;
+        }
+        for x in [from, to - 1] {
+            if self.cells[x].attr & attr::PROTECT == 0 {
+                self.split_wide_at(x);
+            }
+        }
+        for c in self.cells[from..to].iter_mut().filter(|c| c.attr & attr::PROTECT == 0) {
+            *c = fill;
+        }
     }
 
     /// Blank `[from, to)`.
