@@ -13,5 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Interrupt Pending and Interrupt Enable bits of IMAN (xHCI 1.2,
+//! 5.5.2.1).
+
 pub const IMAN_IP: u32 = 1 << 0;
 pub const IMAN_IE: u32 = 1 << 1;

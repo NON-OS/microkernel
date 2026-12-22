@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! driver.xhci: an xHCI host controller, its root ports and the devices on
+//! them, served to the class drivers over its wire.
+
 #![no_std]
 #![no_main]
 extern crate alloc;

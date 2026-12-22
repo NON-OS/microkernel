@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The interrupter register offsets of the runtime registers (xHCI 1.2, 5.5).
+
 pub const INTERRUPTER_STRIDE: u64 = 0x20;
 pub const IMAN: u64 = 0x00;
 pub const IMOD: u64 = 0x04;

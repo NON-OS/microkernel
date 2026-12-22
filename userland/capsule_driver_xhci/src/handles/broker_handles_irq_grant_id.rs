@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The interrupt grant of the controller.
+
 use super::broker_handles::BrokerHandles;
 impl BrokerHandles {
     pub fn irq_grant_id(&self) -> u64 {

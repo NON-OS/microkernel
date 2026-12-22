@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The interrupt, the register window and the claim given back.
+
 use super::broker_handles::BrokerHandles;
 use nonos_libc::{mk_device_release, mk_irq_unbind, mk_mmio_unmap};
 impl BrokerHandles {

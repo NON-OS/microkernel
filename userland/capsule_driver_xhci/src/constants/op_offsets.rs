@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The operational register offsets (xHCI 1.2, 5.4).
+
 pub const USBCMD: u64 = 0x00;
 pub const USBSTS: u64 = 0x04;
 pub const CRCR_LO: u64 = 0x18;

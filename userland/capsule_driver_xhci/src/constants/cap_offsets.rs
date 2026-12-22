@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The capability register offsets (xHCI 1.2, 5.3).
+
 pub const CAPLENGTH: u64 = 0x00;
 pub const HCSPARAMS1: u64 = 0x04;
 pub const HCSPARAMS2: u64 = 0x08;

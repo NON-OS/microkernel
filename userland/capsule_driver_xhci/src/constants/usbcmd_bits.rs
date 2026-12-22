@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The USBCMD bits the driver sets (xHCI 1.2, 5.4.1).
+
 pub const USBCMD_RUN: u32 = 1 << 0;
 pub const USBCMD_HCRST: u32 = 1 << 1;
 pub const USBCMD_INTE: u32 = 1 << 2;
