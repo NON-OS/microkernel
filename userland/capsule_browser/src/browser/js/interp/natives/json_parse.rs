@@ -16,11 +16,10 @@
 
 use crate::browser::js::value::Value;
 
+use super::json_tree::parse;
 use super::json_value::json_value;
 
 // JSON.parse: undefined on malformed input instead of a thrown error.
 pub(super) fn json_parse(s: &str) -> Value {
-    let b = s.as_bytes();
-    let mut pos = 0usize;
-    json_value(b, &mut pos, 0).unwrap_or(Value::Undef)
+    parse(s.as_bytes()).map_or(Value::Undef, json_value)
 }

@@ -27,6 +27,7 @@ mod js_fetch;
 mod json_of;
 mod json_parse;
 mod json_stringify;
+pub(crate) mod json_tree;
 mod json_value;
 mod math;
 mod object_static;
