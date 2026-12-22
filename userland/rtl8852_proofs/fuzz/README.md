@@ -1,13 +1,14 @@
 # rtl8852_proofs fuzz
 
-A cargo-fuzz target for what the RTL8852BE writes to its driver, through the driver source that
-[rtl8852_proofs](../README.md) mounts by path ([`Cargo.toml:31`](Cargo.toml#L31 "rtl8852_proofs")).
+Cargo-fuzz targets for what the RTL8852BE writes to its driver and for its firmware file, through the driver source that
+[rtl8852_proofs](../README.md) mounts by path ([`Cargo.toml:32`](Cargo.toml#L32 "rtl8852_proofs")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
 | [`rx_frame`](fuzz_targets/rx_frame.rs#L43 "fuzz_target!(") | Nothing panics; a frame taken from any receive buffer is a CRC-clean 802.11 frame that lies inside what the card wrote, copied out whole without its FCS, and the efuse is read exactly when the log holds every field it reads. | nightly ([list](../../../fuzz/targets.json)) |
+| [`fw_file`](fuzz_targets/fw_file.rs#L61 "assert") | Any firmware file and chip cut, often built whole by [`suit`](fuzz_targets/fw_file_model.rs#L26 "suit"), alone or in a container, then perhaps changed by an octet: nothing panics; a suit chosen lies inside the file, is of the normal or CE type for a cut at or below the chip's, and is the highest such cut the container lists; a header read has one to `MAX_SECTIONS` sections that run on from the header without a gap and end inside the suit. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -27,6 +28,14 @@ The first input byte picks what the rest is:
 ## Limits
 
 - The rings, the firmware download and the modelled chip are not fuzzed here.
+  The firmware the driver runs is built into its image, so `fw_file` holds
+  the parser to its rules for any file rather than guarding a file read at
+  run time.
+- On 2026-12-22 a plain build of `fw_file`, with no coverage
+  instrumentation, ran 29,629,732 inputs in 121 s without a failure: a smoke
+  run, not a fuzzing campaign. The same build failed within two minutes with
+  the container taking the lowest cut, and with a header let run past its
+  suit.
 - No seed script and no committed corpus. `.gitignore` keeps `corpus/` out of the tree.
 
 ## Check it yourself

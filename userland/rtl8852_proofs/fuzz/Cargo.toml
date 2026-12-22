@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the receive buffers and efuse the RTL8852BE writes.
+# Fuzz targets for the receive buffers and efuse the RTL8852BE writes, and
+# for its firmware file.
 # Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -39,6 +40,13 @@ debug = 1
 [[bin]]
 name = "rx_frame"
 path = "fuzz_targets/rx_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fw_file"
+path = "fuzz_targets/fw_file.rs"
 test = false
 doc = false
 bench = false

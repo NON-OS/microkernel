@@ -365,6 +365,10 @@
       "target": "rx_frame"
     },
     {
+      "crate": "userland/rtl8852_proofs",
+      "target": "fw_file"
+    },
+    {
       "crate": "userland/rndis_proofs",
       "target": "rndis_rx"
     },
