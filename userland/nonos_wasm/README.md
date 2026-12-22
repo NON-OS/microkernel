@@ -52,6 +52,9 @@ back as the errno of WASI.
 - `patches/main-dir-env.patch`: `--dir` gives the module a directory (wasm3
   parsed it and dropped it), `--env` an environment variable, and either
   given badly ends the run with status 1.
+- `patches/empty-elem.patch`: a module whose first element segment is empty
+  loads; wasm3 0.5.0 refused it as `memory allocation failed`, as it did
+  five modules of the spec suite, on Linux too.
 
 ## Building and testing
 

@@ -35,4 +35,9 @@ set +e
 set -e
 [ "$code" -eq 3 ] || { echo "test.sh: exit code $code, not 3" >&2; exit 1; }
 [ "$missing" -ne 0 ] && [ "$badenv" -ne 0 ] || { echo "test.sh: a bad --dir or --env was taken" >&2; exit 1; }
-echo "nonos_wasm: 13 checks, the exit code and both refusals held"
+# A table of no entries and one empty element segment, the module
+# binary-leb128.5.wasm of the spec suite.
+printf '\0asm\1\0\0\0\4\4\1\x70\0\0\x09\6\1\0\x41\0\x0b\0' > "$WORK/empty-elem.wasm"
+printf ':load %s\n' "$WORK/empty-elem.wasm" | "$WASM" --repl 2>&1 | grep Error &&
+	{ echo "test.sh: an empty element segment was refused" >&2; exit 1; }
+echo "nonos_wasm: 13 checks, the exit code, both refusals and an empty segment held"
