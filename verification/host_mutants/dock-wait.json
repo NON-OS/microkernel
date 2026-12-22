@@ -1,0 +1,26 @@
+[
+ {
+  "name": "dock-wait-a-millisecond-long",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/expect.rs",
+  "old": "if now.0.saturating_sub(at) < EXPECT_MS {",
+  "new": "if now.0.saturating_sub(at) <= EXPECT_MS {",
+  "crate": "userland/desktop_proofs",
+  "test": "overdue_at_expect"
+ },
+ {
+  "name": "dock-overdue-unnamed",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/expect.rs",
+  "old": "late |= 1u64.checked_shl(u32::from(app)).unwrap_or(0);",
+  "new": "late |= 0;",
+  "crate": "userland/desktop_proofs",
+  "test": "overdue_at_expect"
+ },
+ {
+  "name": "dock-overdue-said-again",
+  "file": "userland/capsule_desktop_shell/src/state/taskbar/expect.rs",
+  "old": "        late |= 1u64.checked_shl(u32::from(app)).unwrap_or(0);\n        false",
+  "new": "        late |= 1u64.checked_shl(u32::from(app)).unwrap_or(0);\n        true",
+  "crate": "userland/desktop_proofs",
+  "test": "overdue_at_expect"
+ }
+]
