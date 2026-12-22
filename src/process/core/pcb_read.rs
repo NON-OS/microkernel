@@ -29,10 +29,6 @@ impl ProcessControlBlock {
     pub fn parent_pid(&self) -> Pid {
         self.ppid.load(Ordering::Relaxed)
     }
-    #[inline]
-    pub fn session_id(&self) -> Pid {
-        self.sid.load(Ordering::Relaxed)
-    }
     /// Stopped by job control. Read under `state` lock where a decision
     /// to run the process hangs on it (`claim`, `run_on`).
     #[inline]

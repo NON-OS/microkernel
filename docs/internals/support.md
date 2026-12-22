@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|
 | `now_ns` | [`src/time/now.rs:37`](../../src/time/now.rs#L37 "now_ns") | Nanoseconds since the anchor. |
 | `timestamp_millis` / `timestamp_secs` | [`src/time/units.rs:26`](../../src/time/units.rs#L26 "timestamp_millis") / [`:32`](../../src/time/units.rs#L32 "timestamp_secs") | Elapsed milliseconds and seconds. |
-| `monotonic_ns` / `current_ticks` | [`src/time/units.rs:46`](../../src/time/units.rs#L46 "monotonic_ns") / [`:38`](../../src/time/units.rs#L38 "current_ticks") | Monotonic nanoseconds; raw ticks. |
+| `monotonic_ns` | [`src/time/units.rs:40`](../../src/time/units.rs#L40 "monotonic_ns") | Monotonic nanoseconds. |
 | `anchor` | [`src/time/boot.rs:35`](../../src/time/boot.rs#L35 "anchor") | Latch rate and counter; `late_rate` measures a TSC rate against the ACPI PM timer when it was unknown. |
 
 ## sys

@@ -53,7 +53,6 @@ pub(super) fn build_pcb(
         tgid: AtomicU32::new(pid),
         ppid: AtomicU32::new(ppid),
         pgid: AtomicU32::new(pid),
-        sid: AtomicU32::new(pid),
         name: spin::Mutex::new(String::from(name)),
         state: crate::sys::sync::IrqMutex::new(st),
         priority: spin::Mutex::new(pr),

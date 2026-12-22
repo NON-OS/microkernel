@@ -38,7 +38,6 @@ pub struct ProcessControlBlock {
     pub tgid: AtomicU32,
     pub ppid: AtomicU32,
     pub pgid: AtomicU32,
-    pub sid: AtomicU32,
     pub name: Mutex<String>,
     /// Masks interrupts while held: the IRQ path takes it to wake a waiter,
     /// and a holder with IF=1 interrupted by that wake would spin forever.

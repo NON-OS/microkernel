@@ -36,6 +36,4 @@ mod units;
 
 pub(crate) use boot::anchor;
 pub use now::now_ns;
-pub use units::{
-    current_ticks, monotonic_ns, timestamp_millis, timestamp_secs,
-};
+pub use units::{monotonic_ns, timestamp_millis, timestamp_secs};
