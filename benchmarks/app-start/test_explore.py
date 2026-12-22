@@ -30,22 +30,34 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import explore  # noqa: E402
+import steps  # noqa: E402
 import screen  # noqa: E402
 
 
 class Explore(unittest.TestCase):
     def test_keys_are_parsed_or_refused(self):
-        self.assertEqual(explore.parse_key("300:ret"), (300.0, ["ret"]))
-        self.assertEqual(explore.parse_key("12.5:ctrl+alt+t"), (12.5, ["ctrl", "alt", "t"]))
+        self.assertEqual(steps.parse_key("300:ret"), (300.0, ["ret"]))
+        self.assertEqual(steps.parse_key("12.5:ctrl+alt+t"), (12.5, ["ctrl", "alt", "t"]))
         for bad in ("ret", "10:", "10:a b", "x:ret"):
             with self.assertRaises(ValueError):
-                explore.parse_key(bad)
+                steps.parse_key(bad)
 
     def test_clicks_are_parsed_or_refused(self):
-        self.assertEqual(explore.parse_click("360:1097,55"), (360.0, (1097, 55)))
+        self.assertEqual(steps.parse_click("360:1097,55"), (360.0, (1097, 55)))
         for bad in ("1097,55", "10:", "10:1,", "10:-1,5", "x:1,2", "10:1.5,2"):
             with self.assertRaises(ValueError):
-                explore.parse_click(bad)
+                steps.parse_click(bad)
+
+    def test_the_start_is_a_pixel_of_a_colour(self):
+        start = steps.parse_start("1,0=fafafb")
+        self.assertEqual(start, ((1, 0), (0xFA, 0xFA, 0xFB)))
+        frame = b"P6\n2 1\n255\n" + bytes([0, 0, 0, 0xFA, 0xFA, 0xFB])
+        self.assertTrue(steps.matches(frame, start))
+        self.assertFalse(steps.matches(frame, ((0, 0), (0xFA, 0xFA, 0xFB))))
+        self.assertFalse(steps.matches(frame, ((5, 5), (0, 0, 0))))
+        for bad in ("1,0", "1,0=fff", "a,0=000000", "1,0=zzzzzz"):
+            with self.assertRaises(ValueError):
+                steps.parse_start(bad)
 
     def test_a_screendump_becomes_the_same_pixels_as_png(self):
         px = bytes(range(2 * 3 * 3)) * 1
