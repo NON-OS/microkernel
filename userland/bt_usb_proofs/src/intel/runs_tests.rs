@@ -24,5 +24,7 @@ fn commands_are_cut_only_on_aligned_whole_runs() {
     assert_eq!(runs(&two).unwrap(), [&two[..]], "3 + 5 octets go together");
     assert!(runs(&nop[..3]).is_none(), "three octets end off the edge");
     assert!(runs(&[0x02, 0xfc, 0x09, 0]).is_none(), "a command past the end");
+    let ragged = [&nop[..], &[0x02, 0xfc, 0x02, 0, 0]].concat();
+    assert!(runs(&ragged).is_none(), "whole commands, but the last run not aligned");
     assert_eq!(boot_params(&nop), None);
 }

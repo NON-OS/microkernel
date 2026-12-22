@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::loader::legacy::{stem as old_stem, Legacy};
-use super::loader::name::{packed, stem};
+use super::loader::name::{fw_id, packed, stem};
 use super::loader::tlv::{parse, Version};
 use super::rig::{tlv, BZRU, SOLAR, TYP};
 
@@ -61,4 +61,10 @@ fn an_ax201_is_named_in_decimal_and_only_jfp_to_ccp_so() {
     assert_eq!(old_stem(&Legacy { variant: 0x14, ..l }).as_deref(), Some("ibt-20-32-1"));
     assert!(old_stem(&Legacy { variant: 0x0b, ..l }).is_none(), "SfP is named otherwise");
     assert!(old_stem(&Legacy { variant: 0x15, ..l }).is_none());
+}
+
+#[test]
+fn a_firmware_id_is_at_most_63_octets() {
+    assert_eq!(fw_id(&[b'a'; 63]).map(|i| i.len()), Some(63));
+    assert_eq!(fw_id(&[b'a'; 64]), None);
 }
