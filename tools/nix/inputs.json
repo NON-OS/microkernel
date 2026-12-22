@@ -10013,7 +10013,9 @@
   "include": [
    ".cargo",
    "userland/capsule_net_l2/src/protocol",
+   "userland/capsule_net_l2/src/server/op_rule.rs",
    "userland/capsule_net_l2/src/server/respond",
+   "userland/capsule_net_l2/src/server/runner.rs",
    "userland/l2_proofs",
    "userland/net_proofs/shim",
    "userland/sent_ledger"

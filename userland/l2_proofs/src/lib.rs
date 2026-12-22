@@ -28,6 +28,8 @@ pub mod protocol;
 pub mod server;
 
 #[cfg(test)]
+mod op_rule_tests;
+#[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
 mod sent_tests;
