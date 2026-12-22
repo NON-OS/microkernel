@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bits of the FADT feature flags and IA-PC boot architecture flags.
+
 pub mod fadt_flags {
     pub const WBINVD: u32 = 1 << 0;
     pub const PWR_BUTTON: u32 = 1 << 4;

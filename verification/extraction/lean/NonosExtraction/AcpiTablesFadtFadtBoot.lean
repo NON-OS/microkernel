@@ -39,14 +39,14 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::flags::boot_flags::HAS_8042]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 29:4-29:37
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 31:4-31:37
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.boot_flags.HAS_8042 : Result Std.U16 :=
   1#u16 <<< 1#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_struct.rs', lines 21:0-78:1
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_struct.rs', lines 25:0-82:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -113,7 +113,7 @@ structure arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt where
   hypervisor_vendor_id : Std.U64
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_boot::{nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_8042]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 21:4-23:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 24:4-26:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_8042
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -122,7 +122,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_8042
   ok (i1 != 0#u16)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::flags::boot_flags::LEGACY_DEVICES]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 28:4-28:43
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 30:4-30:43
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.boot_flags.LEGACY_DEVICES
@@ -130,7 +130,7 @@ def arch.x86_64.acpi.tables.fadt.flags.boot_flags.LEGACY_DEVICES
   1#u16 <<< 0#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_boot::{nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_legacy_devices]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 24:4-26:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 27:4-29:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_legacy_devices
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -139,14 +139,14 @@ def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_legacy_devices
   ok (i1 != 0#u16)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::flags::boot_flags::NO_VGA]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 30:4-30:35
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 32:4-32:35
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.boot_flags.NO_VGA : Result Std.U16 :=
   1#u16 <<< 2#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_boot::{nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_vga]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 27:4-29:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 30:4-32:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_vga
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -155,14 +155,14 @@ def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_vga
   ok (i1 = 0#u16)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::flags::boot_flags::NO_MSI]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 31:4-31:35
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 33:4-33:35
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.boot_flags.NO_MSI : Result Std.U16 :=
   1#u16 <<< 3#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_boot::{nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_msi]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 30:4-32:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 33:4-35:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_msi
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do
@@ -171,7 +171,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_msi
   ok (i1 = 0#u16)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::flags::boot_flags::NO_CMOS_RTC]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 32:4-32:40
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/flags.rs', lines 34:4-34:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.fadt.flags.boot_flags.NO_CMOS_RTC
@@ -179,7 +179,7 @@ def arch.x86_64.acpi.tables.fadt.flags.boot_flags.NO_CMOS_RTC
   1#u16 <<< 5#i32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_boot::{nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::has_cmos_rtc]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 33:4-35:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_boot.rs', lines 36:4-38:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_boot.Fadt.has_cmos_rtc
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Bool := do

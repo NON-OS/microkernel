@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_slit_neighbors
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances]
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/numa.rs', lines 21:0-24:1
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/numa.rs', lines 24:0-27:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.slit.numa.NumaDistances where
   node_count : Std.Usize
   distances : alloc.vec.Vec Std.U8
 
 /-- [nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::neighbors::{nonos_x_acpi_tables_slit_neighbors::arch::x86_64::acpi::tables::slit::numa::NumaDistances}::is_reachable::closure]
-    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 22:36-22:62 -/
+    Source: 'src/arch/x86_64/acpi/tables/slit/../../../../../../../../../../src/arch/x86_64/acpi/tables/slit/neighbors.rs', lines 25:36-25:62 -/
 @[reducible]
 def arch.x86_64.acpi.tables.slit.neighbors.NumaDistances.is_reachable.closure
   :=

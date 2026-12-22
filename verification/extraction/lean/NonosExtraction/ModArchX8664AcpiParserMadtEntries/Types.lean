@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_parser_madt_entries
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::tables::fadt::profile::PmProfile]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 19:0-29:1
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/profile.rs', lines 22:0-32:1
     Visibility: public -/
 @[discriminant u8]
 inductive arch.x86_64.acpi.tables.fadt.profile.PmProfile where

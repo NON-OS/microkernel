@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed part of the SLIT: the header and the number of localities,
+//! with the distances that mean local and unreachable.
+
 use crate::arch::x86_64::acpi::tables::sdt::SdtHeader;
 use core::mem;
 

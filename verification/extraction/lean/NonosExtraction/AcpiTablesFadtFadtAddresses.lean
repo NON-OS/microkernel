@@ -48,7 +48,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt]
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_struct.rs', lines 21:0-78:1
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_struct.rs', lines 25:0-82:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -115,7 +115,7 @@ structure arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt where
   hypervisor_vendor_id : Std.U64
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::dsdt_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 26:4-32:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 29:4-35:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.dsdt_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -127,7 +127,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.dsdt_address
   else ok (UScalar.cast .U64 self.dsdt)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::firmware_control_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 33:4-39:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 36:4-42:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.firmware_control_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -139,7 +139,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.firmware_control_address
   else ok (UScalar.cast .U64 self.firmware_ctrl)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::pm1a_event_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 40:4-46:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 43:4-49:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1a_event_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -154,7 +154,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1a_event_address
   else ok (UScalar.cast .U64 self.pm1a_event_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::pm1b_event_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 47:4-53:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 50:4-56:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1b_event_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -169,7 +169,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1b_event_address
   else ok (UScalar.cast .U64 self.pm1b_event_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::pm1a_control_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 54:4-60:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 57:4-63:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1a_control_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -184,7 +184,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1a_control_address
   else ok (UScalar.cast .U64 self.pm1a_control_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::pm1b_control_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 61:4-67:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 64:4-70:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1b_control_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -199,7 +199,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm1b_control_address
   else ok (UScalar.cast .U64 self.pm1b_control_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::pm_timer_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 68:4-74:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 71:4-77:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm_timer_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -214,7 +214,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.pm_timer_address
   else ok (UScalar.cast .U64 self.pm_timer_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::gpe0_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 75:4-81:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 78:4-84:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.gpe0_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
@@ -229,7 +229,7 @@ def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.gpe0_address
   else ok (UScalar.cast .U64 self.gpe0_block)
 
 /-- [nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_addresses::{nonos_x_acpi_tables_fadt_fadt_addresses::arch::x86_64::acpi::tables::fadt::fadt_struct::Fadt}::gpe1_address]:
-    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 82:4-88:5
+    Source: 'src/arch/x86_64/acpi/tables/fadt/../../../../../../../../../../src/arch/x86_64/acpi/tables/fadt/fadt_addresses.rs', lines 85:4-91:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.fadt.fadt_addresses.Fadt.gpe1_address
   (self : arch.x86_64.acpi.tables.fadt.fadt_struct.Fadt) : Result Std.U64 := do
