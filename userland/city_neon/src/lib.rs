@@ -64,6 +64,7 @@ pub mod relight;
 mod relight_scratch;
 mod relight_step;
 pub mod render;
+mod render_frame;
 pub mod roof;
 pub mod rooms;
 pub mod sea;
