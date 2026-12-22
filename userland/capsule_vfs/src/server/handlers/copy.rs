@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 use core::str;
 
-use super::path::{is_read_only, normalize};
+use super::path::{encloses_read_only, is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_COPY};
 use crate::store::Store;
@@ -57,7 +57,9 @@ pub fn copy(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         return encode_response(OP_COPY, req.flags, req.request_id, EINVAL, &[]);
     };
     // Copying out of /capsules is fine; creating or overwriting inside it is not.
-    if is_read_only(&dst) {
+    // A recursive copy names `dst/...` for every entry, so a `dst` that encloses
+    // a read-only tree could plant a file inside it.
+    if is_read_only(&dst) || encloses_read_only(&dst) {
         return encode_response(OP_COPY, req.flags, req.request_id, EACCES, &[]);
     }
     match store.copy(&src, &dst, recursive, pid) {
