@@ -377,6 +377,10 @@
       "target": "charsets"
     },
     {
+      "crate": "userland/nonos_bt_hci_proofs",
+      "target": "uart"
+    },
+    {
       "crate": "userland/nonos_bt_wire_proofs",
       "target": "bt_wire"
     },

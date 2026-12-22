@@ -70,3 +70,6 @@ its frames exactly once and in order. The CRC is held to its known
 answer, and a frame cut inside an escape, a reliable packet of a kind
 HCI does not carry, and reliable link control are each refused.
 
+The UART readers are also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`uart` target, run nightly from `fuzz/targets.json`.
+
