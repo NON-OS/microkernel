@@ -17,9 +17,11 @@
 //! SLIT's distance matrix from the table's bytes (ACPI 6.5, 5.2.17): the
 //! locality count (u64 after the SDT header), then count × count bytes,
 //! row by row, the distance from each locality to each other. A locality
-//! is to itself 10; values below 10 are reserved and refuse the table, and
-//! 255 is unreachable. The one SLIT reader: the aarch64 tables and
-//! `kernel_proofs` mount this file by path.
+//! is to itself 10, and any other distance is more than 10: values below 10
+//! are reserved, and 10 between two localities would make them one, so
+//! either refuses the table, as Linux's `slit_valid` does. 255 is
+//! unreachable. The one SLIT reader: the aarch64 tables and `kernel_proofs`
+//! mount this file by path.
 
 use alloc::vec::Vec;
 

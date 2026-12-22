@@ -20,32 +20,32 @@ noncomputable section
 namespace nonos_m_arch_x86_64_acpi_parser_other_slit_matrix
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::COUNT_AT]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 26:0-26:31
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 28:0-28:31
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.parser.other.slit_matrix.COUNT_AT : Std.Usize := 36#usize
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::MATRIX_AT]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 27:0-27:32
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 29:0-29:32
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.parser.other.slit_matrix.MATRIX_AT : Std.Usize := 44#usize
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::MAX_LOCALITIES]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 29:0-29:38
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 31:0-31:38
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.parser.other.slit_matrix.MAX_LOCALITIES : Std.Usize :=
   256#usize
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::LOCAL]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 30:0-30:25
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 32:0-32:25
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.parser.other.slit_matrix.LOCAL : Std.U8 := 10#u8
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<(), (usize, alloc::vec::Vec<u8>)> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#2<'_0, '_1>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 39:41-39:59 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 41:41-41:59 -/
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairUsizeVecU8.call_once
   (c : arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_2) (_ : Unit) :
@@ -56,7 +56,7 @@ def
   ok (i, v)
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<(), (usize, alloc::vec::Vec<u8>)> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#2<'_0, '_1>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 39:41-39:59 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 41:41-41:59 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairUsizeVecU8
@@ -68,7 +68,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::Fn<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}::call]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnTuplePairUsizeSharedU8Bool.call
   (c : arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1)
@@ -83,7 +83,7 @@ def
   else ok (d > arch.x86_64.acpi.parser.other.slit_matrix.LOCAL)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnMut<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnMutTuplePairUsizeSharedU8Bool.call_mut
   (state : arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1)
@@ -96,7 +96,7 @@ def
   ok (b, state)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairUsizeSharedU8Bool.call_once
   (c : arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1)
@@ -109,7 +109,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnOnceTuplePairUsizeSharedU8Bool
@@ -121,7 +121,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnMut<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnMutTuplePairUsizeSharedU8Bool
@@ -135,7 +135,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<(&'_ usize,), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 36:47-36:83 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:47-38:83 -/
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure.Insts.CoreOpsFunctionFnOnceTupleSharedUsizeBool.call_once
   (c : arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure)
@@ -149,7 +149,7 @@ def
     core.cmp.PartialOrdUsize core.cmp.PartialOrdUsize ri tupled_args
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::FnOnce<(&'_ usize,), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 36:47-36:83 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:47-38:83 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure.Insts.CoreOpsFunctionFnOnceTupleSharedUsizeBool
@@ -160,7 +160,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 34:0-40:1
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 36:0-42:1
     Visibility: public -/
 def arch.x86_64.acpi.parser.other.slit_matrix.matrix
   (table : Slice Std.U8) :
@@ -229,7 +229,7 @@ def arch.x86_64.acpi.parser.other.slit_matrix.matrix
       (Std.Usize × (alloc.vec.Vec Std.U8)) residual
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::{impl core::ops::function::Fn<((usize, &'_ u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_slit_matrix::arch::x86_64::acpi::parser::other::slit_matrix::matrix::closure#1<'_0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 38:16-38:92 -/
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs', lines 40:16-40:92 -/
 @[reducible]
 def
   arch.x86_64.acpi.parser.other.slit_matrix.matrix.closure_1.Insts.CoreOpsFunctionFnTuplePairUsizeSharedU8Bool
