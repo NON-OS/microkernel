@@ -47,7 +47,7 @@ block is cut or missing gives no rows, and the table counts it
 | O-K3, the null call | `Hardware null_syscall thread` |
 | O-K4, the call and reply | `One way IPC microbenchmarks`, `Function seL4_Call` plus `Function seL4_ReplyRecv` |
 
-Measured on 2026-12-22 at be152bbb7 on an AMD Ryzen 9 7900 under KVM,
+Measured on 2026-12-22 at 2abaf42b6 on an AMD Ryzen 9 7900 under KVM,
 the guest of 4 CPUs and 4 GB, `KernelSupportPCID` off, with
 `run.py --pins <pins> --reps 5 --jobs 8`: 5 of 5 boots ran to the last
 line. Median cycles, median of the 5 boots, range in brackets:
@@ -64,7 +64,7 @@ line. Median cycles, median of the 5 boots, range in brackets:
 
 The call and the reply together, length 0, are 1998 cycles: 0.54 us at
 3.693 GHz, the TSC rate the CMP-KRN run measured on this machine on
-2026-12-22 at 90a7f7955, on the host and in the guest alike. On the same machine the NONOS call and
+2026-12-22 at 66badfb63, on the host and in the guest alike. On the same machine the NONOS call and
 reply of [`../kernel-latency`](../kernel-latency/README.md) took 16.6 us
 at p50, about 61,000 cycles, near 31 times seL4, and the Linux futex
 round trip 7.7 us, near 14 times. The null calls are closer: seL4 1018
