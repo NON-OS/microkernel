@@ -1,0 +1,24 @@
+ NØNOS 0.9.4   profile custom  ·  6 of 11 capsules on  ·  saved
+┌─ Sections ───────┐┌─ System capsules ──────────┐┌─ Help ─────────────────────┐
+│ Profile          ││ ● clock                    ││ clock                      │
+│ System capsules  ││ ○ lab-probe                ││ now: on                    │
+│ Drivers      2/5 ││ ■ vfs              locked  ││                            │
+│ Network      1/2 ││                            ││ Feature: nonos-capsule-    │
+│ Applications 1/1 ││                            ││   clock                    │
+│ Hardware         ││                            ││ Service: clock             │
+│ Security         ││                            ││ Capabilities: 0x18         │
+│ Proofs           ││                            ││   (CAPSULE_REQUIRED_CAPS)  │
+│ Build            ││                            ││ Source:                    │
+│                  ││                            ││   userland/capsule_clock/… │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+│                  ││                            ││                            │
+└──────────────────┘└────────────────────────────┘└────────────────────────────┘
+
+ Space toggle  / search  S save  q quit  ? keys  Tab pane  d diff  u undo

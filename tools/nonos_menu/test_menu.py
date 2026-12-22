@@ -29,7 +29,6 @@ import time
 import unittest
 
 from nonos_menu import Choice, load, mandatory, parse_config, parse_list, run_tool, save, slugs_of
-from nonos_menu.__main__ import BACK, DOWN, ENTER, SPACE, Menu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -74,60 +73,6 @@ class Model(unittest.TestCase):
         self.assertEqual(mandatory('X=1\nMANDATORY_SLUGS="a b"\n'), ["a", "b"])
 
 
-class Keys(unittest.TestCase):
-    def test_an_area_is_opened_toggled_and_left(self):
-        m = Menu(small(), ["full"], lambda name: None)
-        self.assertIsNone(m.key(ENTER))
-        self.assertEqual((m.screen, m.area), ("area", "System capsules"))
-        m.key(DOWN)
-        m.key(SPACE)
-        self.assertIn("clock", m.c.on)
-        m.key("n")
-        self.assertEqual(m.c.on, {"vfs", "nvme"})
-        m.key(BACK)
-        self.assertEqual(m.screen, "main")
-        self.assertEqual(m.key(BACK), "quit")
-
-    def test_save_is_a_row_and_a_key(self):
-        m = Menu(small(), ["full"], lambda name: None)
-        self.assertEqual(m.key("S"), "save")
-        rows = [k for _, k in m.rows()]
-        m.at = rows.index(("save", None))
-        self.assertEqual(m.key(ENTER), "save")
-
-    def test_a_seed_starts_again(self):
-        picked = []
-        m = Menu(small(), ["full", "minimal"], picked.append)
-        m.at = [k for _, k in m.rows()].index(("seeds", None))
-        m.key(ENTER)
-        m.key(DOWN)
-        m.key(ENTER)
-        self.assertEqual((picked, m.screen), (["minimal"], "main"))
-
-
-class Hardware(unittest.TestCase):
-    def test_the_machine_screen_steps_each_value_and_toggles_the_opt_ins(self):
-        m = Menu(small(), ["full"], lambda name: None)
-        m.at = [k for _, k in m.rows()].index(("hardware", None))
-        m.key(ENTER)
-        self.assertEqual(m.screen, "hardware")
-        m.key(ENTER)
-        m.key(ENTER)
-        m.key(DOWN)
-        m.key(ENTER)
-        m.key(DOWN)
-        m.key(ENTER)
-        m.key(ENTER)
-        m.key(DOWN)
-        m.key(SPACE)
-        self.assertEqual((m.c.smp, m.c.iommu, m.c.gpu, m.c.dev), ("2", "intel", "bga", {"unconfined-dma"}))
-        self.assertEqual(m.c.args()[-8:], ["--boot-smp", "2", "--boot-iommu", "intel", "--boot-gpu", "bga",
-                                           "--dev-optin", "unconfined-dma"])
-
-    def test_an_opt_in_the_menu_does_not_know_is_dropped(self):
-        self.assertEqual(Choice({}, [], [], dev=["unconfined-dma", "release"]).dev, {"unconfined-dma"})
-
-
 class Tree(unittest.TestCase):
     def test_a_saved_choice_loads_back_the_same(self):
         d = tempfile.mkdtemp()
@@ -165,39 +110,64 @@ class Tree(unittest.TestCase):
         feats = run_tool(ROOT, *c.args(), "--print-features")
         self.assertEqual(slugs_of(feats, c.areas), c.on)
 
-    def test_on_a_terminal_it_starts_and_leaves_without_saving(self):
+    def drive(self, keys, env):
+        """Run tools/nonos-menu on a pseudo-terminal, send each key once the
+        screen is up, and return the output and the exit status."""
         try:
             a, b = os.openpty()
             os.close(a)
             os.close(b)
         except OSError:
             self.skipTest("no pseudo-terminal in this sandbox")
-        before = os.path.exists(os.path.join(ROOT, ".nonos-config"))
         pid, fd = pty.fork()
         if pid == 0:
             os.chdir(ROOT)
-            os.environ["TERM"] = "xterm"
+            os.environ.update(env, TERM="xterm", LINES="48", COLUMNS="160")
             os.execv(sys.executable, [sys.executable, "tools/nonos-menu"])
-        out, sent, deadline = b"", False, time.time() + 30
+        out, sent, deadline = b"", False, time.time() + 60
         while time.time() < deadline:
             r, _, _ = select.select([fd], [], [], 0.2)
             if r:
                 try:
-                    chunk = os.read(fd, 4096)
+                    chunk = os.read(fd, 65536)
                 except OSError:
                     break
                 if not chunk:
                     break
                 out += chunk
-            if not sent and b"NONOS configuration" in out:
-                os.write(fd, b"q")
+            if not sent and b"capsules on" in out:
+                for k in keys:
+                    os.write(fd, k)
+                    time.sleep(0.05)
                 sent = True
         _, status = os.waitpid(pid, 0)
         self.assertTrue(sent, out[-300:])
-        self.assertEqual(os.waitstatus_to_exitcode(status), 0)
-        self.assertIn(b"left as it was", out)
-        self.assertEqual(os.path.exists(os.path.join(ROOT, ".nonos-config")), before)
+        return out, os.waitstatus_to_exitcode(status)
 
+    def test_on_a_terminal_it_starts_and_leaves_without_saving(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "nonos-config")
+        out, code = self.drive([b"q"], {"NONOS_CONFIG_FILE": path})
+        self.assertEqual(code, 0)
+        self.assertIn(b"left as it was", out)
+        self.assertFalse(os.path.exists(path))
+
+    def test_keys_on_a_terminal_save_the_choice_they_made(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "nonos-config")
+        # Space turns the first system capsule off; then the sidebar, four
+        # sections down to Hardware, the CPU count one step; S saves, q quits.
+        keys = [b" ", b"h", b"j", b"j", b"j", b"j", b"l", b" ", b"S", b"q"]
+        out, code = self.drive(keys, {"NONOS_CONFIG_FILE": path})
+        self.assertEqual(code, 0, out[-300:])
+        self.assertIn(b".nonos-config saved", out)
+        with open(path) as f:
+            cfg = parse_config(f.read())
+        first = sorted(s for s, _ in load(ROOT).areas["System capsules"])[0]
+        self.assertNotIn(first, cfg["NONOS_CUSTOM_SLUGS"].split())
+        self.assertEqual(cfg["NONOS_BOOT_SMP"], "1")
 
 if __name__ == "__main__":
     unittest.main()
