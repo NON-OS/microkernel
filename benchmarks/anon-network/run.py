@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
+import arti as arti_build  # noqa: E402
 import clients  # noqa: E402
 import facts  # noqa: E402
 import nym  # noqa: E402
@@ -51,13 +52,6 @@ def pin():
     name = re.search(r"^tor=(\S+)$", text, re.M)[1]
     sha = re.search(r"^tor_sha=([0-9a-f]{64})$", text, re.M)[1]
     return f"https://dist.torproject.org/torbrowser/16.0.4/{name}", sha
-
-
-def build_arti(pins, out):
-    env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(out, "arti-target"))
-    subprocess.run(["cargo", "build", "--release", "--locked", "--manifest-path",
-                    os.path.join(pins, "arti-2.9.0", "Cargo.toml")], check=True, env=env)
-    return os.path.join(out, "arti-target", "release", "arti")
 
 
 def one(client, pins, arti, out, rep, a, url, sha, note, exits):
@@ -109,7 +103,7 @@ def main():
         lines.append(msg)
 
     chosen = a.clients.split(",")
-    arti = build_arti(pins, out) if "arti" in chosen else None
+    arti = arti_build.build(pins, out) if "arti" in chosen else None
     exits = nym.directory() if "nym" in chosen else []
     head = facts.head(ROOT, pins, arti, exits, url=url, reps=a.reps, fetches=a.fetches, seed=a.seed)
     for rep in range(a.reps):

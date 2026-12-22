@@ -25,6 +25,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import arti  # noqa: E402
 import clients  # noqa: E402
 
 
@@ -61,6 +62,15 @@ class Clients(unittest.TestCase):
         self.assertEqual(argv, ["/pins/nym-socks5-client", "run", "--id", "bench", "-p", str(clients.PORTS["nym"])])
         self.assertEqual(env["HOME"], "/w")
         self.assertEqual(len(set(clients.PORTS.values())), len(clients.PORTS))
+
+    def test_a_failed_arti_build_names_its_cause(self):
+        log = ("   Compiling arti v2.9.0\n  = note: rust-lld: error: unable to find library -lsqlite3\n"
+               "          rust-lld: error: unable to find library -lsqlite3\n"
+               "error: could not compile `arti` (bin \"arti\") due to 1 previous error\n")
+        self.assertEqual(arti.cause(log), "the linker found no library sqlite3")
+        self.assertEqual(arti.cause("error[E0425]: x\nerror: could not compile `y`\n"), "error: could not compile `y`")
+        self.assertIsNone(arti.cause("   Finished release\n"))
+        self.assertIn("static-sqlite", arti.FEATURES)
 
 
 if __name__ == "__main__":
