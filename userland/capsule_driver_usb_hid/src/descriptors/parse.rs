@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A configuration descriptor walked for HID interrupt IN endpoints, a boot
+//! keyboard or mouse read in its boot layout and any other HID interface left
+//! for its report descriptor to decide.
+
 use alloc::vec::Vec;
 
 use crate::protocol::MAX_HID_BINDINGS;

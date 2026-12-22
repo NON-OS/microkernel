@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! driver.usb_hid0: USB keyboards, mice, tablets and gamepads on the ports
+//! no class driver holds, their reports posted as input.
+
 #![no_std]
 #![no_main]
 

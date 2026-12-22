@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A bound HID interface: its kind, interface number, interrupt IN endpoint
+//! and packet size, and the length of its report descriptor.
+
 use super::packet_size::holds_a_report;
 use super::types::{
     Endpoint, HidKind, Interface, CLASS_HID, EP_TRANSFER_INTERRUPT, PROTOCOL_KEYBOARD,

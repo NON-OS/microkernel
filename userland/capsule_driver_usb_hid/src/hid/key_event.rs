@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One key press, repeat or release, as it is resolved and posted.
+
 /// One key press, repeat or release, as it is resolved and posted.
 #[derive(Debug, Clone, Copy)]
 pub struct KeyEvent {

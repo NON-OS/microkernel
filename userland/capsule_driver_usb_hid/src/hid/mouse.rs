@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The state of one relative pointer interface: the buttons its last report
+//! held.
+
 use super::mouse_event::MouseEvent;
 use super::mouse_report::mouse_event;
 use super::post_failures::count_pointer;

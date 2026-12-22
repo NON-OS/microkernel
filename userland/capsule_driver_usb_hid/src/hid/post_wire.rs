@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One input event posted to the kernel.
+
 use nonos_libc::{slice::surface::input_event_post, InputEvent};
 
 pub fn send(kind: u16, flags: u16, code: u32, dx: i32, dy: i32) -> bool {

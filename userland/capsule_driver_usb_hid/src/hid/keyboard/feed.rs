@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One boot report from the interrupt endpoint taken into the keyboard.
+
 use super::boot_report::BootReport;
 use super::key_changes::key_changes;
 use super::types::Keyboard;
