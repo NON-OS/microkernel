@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The library's counters on the Settings screen: tracks, queue and the
 //! store they come from, each a tile, and the store's meter (settings_view).
 

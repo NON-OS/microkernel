@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! One download's row: its name, how far it has got, its state badge and the
 //! buttons for what can be done with it (downloads).
 
