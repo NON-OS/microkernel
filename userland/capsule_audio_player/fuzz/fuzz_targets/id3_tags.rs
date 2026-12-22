@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Any bytes as an audio file the library scan lists, its head cut anywhere
+//! and its tail read or not: the tag reader never panics, a cover it finds
+//! lies inside the head and has bytes, a field it keeps is never empty, and
+//! a second read gives the same tags.
+
 #![no_main]
 
 extern crate alloc;
