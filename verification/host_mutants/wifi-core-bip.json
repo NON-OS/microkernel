@@ -1,0 +1,146 @@
+[
+ {
+  "name": "wifi-core-bip-fc-unmasked",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "let fc = u16::from_le_bytes([frame[0], frame[1]]) & FC_MASK;",
+  "new": "let fc = u16::from_le_bytes([frame[0], frame[1]]);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-mask-keeps-more-data",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "const FC_MASK: u16 = !0x3800;",
+  "new": "const FC_MASK: u16 = !0x1800;",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-mic-field-signed",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "head, &[0u8; 8]]",
+  "new": "head, &body[body.len() - 8..]]",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-a1-unsigned",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "&fc.to_le_bytes(), &frame[4..22]",
+  "new": "&fc.to_le_bytes(), &frame[10..22]",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-protected-taken",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "if fc & (FC_PROTECTED | FC_ORDER) != 0 {",
+  "new": "if fc & FC_ORDER != 0 {",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-order-taken",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "if fc & (FC_PROTECTED | FC_ORDER) != 0 {",
+  "new": "if fc & FC_PROTECTED != 0 {",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-mic-unchecked",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "(diff == 0).then_some(mmie)",
+  "new": "Some(mmie)",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-bip-mic-upper-half",
+  "file": "userland/nonos_wifi_core/src/pmf/bip.rs",
+  "old": "m.copy_from_slice(&full[..8]);",
+  "new": "m.copy_from_slice(&full[8..]);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-data-frame-taken",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "if fc[0] & 0x0c != 0 {",
+  "new": "if fc[0] & 0x08 != 0 {",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-ht-control-ignored",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "let len = HEADER + if fc[1] & 0x80 != 0 { 4 } else { 0 };",
+  "new": "let len = HEADER;",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-short-frame-taken",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "(frame.len() >= len).then_some(len)",
+  "new": "Some(len)",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-nonce-from-a1",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "let iv = nonce(&frame[10..16], ipn);",
+  "new": "let iv = nonce(&frame[4..10], ipn);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-a1-unsigned",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "aad.extend_from_slice(&frame[4..22]);",
+  "new": "aad.extend_from_slice(&frame[10..22]);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-ht-control-signed",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "aad.extend_from_slice(&frame[header..]);",
+  "new": "aad.extend_from_slice(&frame[HEADER..]);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-mask-keeps-more-data",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "pub const FC1_MASK: u8 = !(0x08 | 0x10 | 0x20);",
+  "new": "pub const FC1_MASK: u8 = !(0x08 | 0x10);",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-gmac-ipn-reversed",
+  "file": "userland/nonos_wifi_core/src/bip_gmac/mic.rs",
+  "old": "[b[2], b[3], b[4], b[5], b[6], b[7]]",
+  "new": "[b[7], b[6], b[5], b[4], b[3], b[2]]",
+  "test": "bip",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
