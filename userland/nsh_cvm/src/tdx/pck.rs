@@ -52,7 +52,8 @@ pub fn check(pem: &[u8], crls: &[&[u8]], now: u64) -> Result<Pck, R> {
     let (root, (mid, leaf)) = parse(ROOT).zip(both).ok_or(R::PckChain)?;
     let names = |c: &[u8], n: &[u8]| c.windows(n.len()).any(|w| w == n);
     let named = INTERMEDIATES.iter().any(|n| names(mid.subject, n)) && names(leaf.subject, LEAF);
-    if !named || !mid.signed_by(&root) || !leaf.signed_by(&mid) {
+    let current = mid.valid_at(now) && leaf.valid_at(now);
+    if !named || !current || !mid.signed_by(&root) || !leaf.signed_by(&mid) {
         return Err(R::PckChain);
     }
     let Key::P256(key) = leaf.key else { return Err(R::PckChain) };

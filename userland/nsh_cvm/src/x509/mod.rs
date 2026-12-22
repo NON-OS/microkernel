@@ -76,6 +76,9 @@ pub struct Cert<'a> {
     /// The issuer and subject Names whole, compared byte for byte.
     pub issuer: &'a [u8],
     pub subject: &'a [u8],
+    /// The validity period, seconds since the epoch, both ends included.
+    pub not_before: u64,
+    pub not_after: u64,
     pub key: Key<'a>,
     pub ext: Extensions<'a>,
 }
@@ -85,5 +88,10 @@ impl Cert<'_> {
     /// one and its key verifies the signature of this one.
     pub fn signed_by(&self, issuer: &Cert<'_>) -> bool {
         self.issuer == issuer.subject && issuer.key.verifies(self.alg, self.tbs, self.sig)
+    }
+
+    /// Whether `now`, seconds since the epoch, falls in the validity period.
+    pub fn valid_at(&self, now: u64) -> bool {
+        self.not_before <= now && now <= self.not_after
     }
 }

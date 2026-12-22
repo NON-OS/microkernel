@@ -30,3 +30,4 @@ mod tdx_revoke;
 mod tdx_tcb_grade;
 mod tdx_tcb_info;
 mod x509_crl;
+mod x509_validity;

@@ -24,7 +24,8 @@ pub enum SnpRefusal {
     Format,
     /// SIGNATURE_ALGO is not ECDSA P-384 with SHA-384.
     Algorithm,
-    /// The endorsement key certificate does not parse.
+    /// The endorsement key certificate does not parse, or the time of the
+    /// check is outside its validity period.
     Cert,
     /// It is signed by no pinned ASK or ASVK of a generation the policy
     /// accepts.

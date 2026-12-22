@@ -38,7 +38,7 @@ pub fn check(
     if rep.signature_algo != report::ECDSA_P384_SHA384 {
         return Err(R::Algorithm);
     }
-    let cert = parse(cert).ok_or(R::Cert)?;
+    let cert = parse(cert).filter(|c| c.valid_at(policy.now)).ok_or(R::Cert)?;
     let kind = match rep.signing_key {
         0 => KeyKind::Vcek,
         1 => KeyKind::Vlek,
