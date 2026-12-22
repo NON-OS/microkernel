@@ -1,0 +1,56 @@
+[
+  {
+    "name": "aml-battery-trailing-byte",
+    "file": "src/arch/x86_64/acpi/aml/power_devices.rs",
+    "old": "&hid[..7] == id && (hid[7] == 0 || hid[7] == b' ')",
+    "new": "&hid[..7] == id",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-merge-drops-lid",
+    "file": "src/arch/x86_64/acpi/aml/power_devices.rs",
+    "old": "lid: self.lid || o.lid,",
+    "new": "lid: self.lid,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-ac-id",
+    "file": "src/arch/x86_64/acpi/aml/power_devices.rs",
+    "old": "hid == b\"ACPI0003\"",
+    "new": "hid == b\"ACPI0004\"",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-thermal-cap-raised",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": "const MAX: u16 = 64;",
+    "new": "const MAX: u16 = 65;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-thermal-past-block",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": ".filter(|e| *e <= aml.len())?",
+    "new": ".filter(|_| true)?",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "aml-thermal-name-unchecked",
+    "file": "src/arch/x86_64/acpi/aml/thermal_zones.rs",
+    "old": ".filter(|name_end| *name_end <= end)?",
+    "new": ".filter(|_| true)?",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
