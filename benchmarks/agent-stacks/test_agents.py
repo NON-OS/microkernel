@@ -21,6 +21,7 @@ model with a placeholder key and a home of its own.
     python3 -m unittest benchmarks/agent-stacks/test_agents.py"""
 
 import os
+import random
 import sys
 import tempfile
 import unittest
@@ -53,6 +54,18 @@ class Agents(unittest.TestCase):
                "02-slugify               reference fails bare fails\n"
                "1 projects are not fair\n")
         self.assertEqual(grade.verdicts(out), {"01-roman-numerals": True, "02-slugify": False})
+
+    def test_any_output_gives_verdicts_only_from_whole_lines(self):
+        rng = random.Random(0)
+        pieces = ["p1", "p2", " reference ", "passes", "fails", " bare ", " ", "\n", "x"]
+        for _ in range(2000):
+            out = "".join(rng.choice(pieces) for _ in range(rng.randrange(16)))
+            got = grade.verdicts(out)
+            whole = [l for l in out.splitlines() if grade.VERDICT.match(l)]
+            self.assertEqual(set(got), {grade.VERDICT.match(l)[1] for l in whole})
+            grades = {p: "t1" for p in ("p1", "p2")}
+            self.assertTrue(grade.table("s", grades, got, {}).startswith("| Stack |"))
+        self.assertTrue(grade.table("s", {}, {}, {}).startswith("| Stack |"))
 
     def test_table_counts_a_missing_verdict_as_not_passed(self):
         t = grade.table("goose", {"a": "1", "b": "1", "c": "2"}, {"a": True}, {"a": 10.0, "b": 30.0, "c": 20.0})
