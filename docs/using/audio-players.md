@@ -38,7 +38,18 @@ Video (`app.video_player`) plays Motion-JPEG AVI files and nothing else.
 | `Left`, `Right` | Seek back or forward 10 seconds. |
 | `0` | Start again. |
 | `L` | Back to the library. |
+| `I` | The details of the video playing. |
 | `Esc` | Close. |
+
+On the library pages `Up`, `Down` and `Enter` pick and open a video, and letters type into the search. The rest have keys that leave letters alone:
+
+| Key | What it does |
+|---|---|
+| `Ctrl+1`, `Ctrl+2` | The Library and Folders pages. |
+| `Ctrl+G` | The grid or the list. |
+| `Alt+0` | Every folder. |
+| `Alt+1` to `Alt+5` | One folder: the top level, Movies, Series, Downloads or Clips. |
+| `Backspace` | On Media Details, back to where it was opened. |
 
 ## Pictures
 

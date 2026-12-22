@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::action::Action;
+use crate::catalog::folders::ROOTS;
+use crate::ui::screen::{Route, NAV};
 
 pub const KEY_BACKSPACE: u32 = 0x08;
 pub const KEY_ENTER: u32 = 0x0D;
@@ -40,6 +42,21 @@ pub fn from_library_key(code: u32) -> Action {
     }
 }
 
+/// Keys with Ctrl or Alt on the library pages, for what only a click did:
+/// Ctrl+1 and Ctrl+2 the two pages, Ctrl+G the grid or the list, Alt+0
+/// every folder and Alt+1 on each folder in turn. Letters alone type into
+/// the search, so these keep off them.
+pub fn from_library_chord(code: u32, ctrl: bool, alt: bool) -> Action {
+    let digit = code.checked_sub(0x30).filter(|&d| d <= 9).map(|d| d as usize);
+    match (ctrl, alt, digit) {
+        (true, false, Some(d)) if (1..=NAV.len()).contains(&d) => Action::Goto(NAV[d - 1]),
+        (false, true, Some(0)) => Action::Folder(None),
+        (false, true, Some(d)) if d <= ROOTS.len() => Action::Folder(Some(d - 1)),
+        (true, false, None) if matches!(code, 0x47 | 0x67) => Action::ToggleGrid,
+        _ => Action::None,
+    }
+}
+
 pub fn from_key(code: u32) -> Action {
     match code {
         KEY_ESC => return Action::Close,
@@ -54,6 +71,7 @@ pub fn from_key(code: u32) -> Action {
         b' ' => Action::TogglePlay,
         b'l' | b'L' => Action::ShowLibrary,
         b'0' => Action::Restart,
+        b'i' | b'I' => Action::Goto(Route::Details),
         _ => Action::None,
     }
 }
