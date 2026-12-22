@@ -21,7 +21,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, dev_scope
+from . import capsules, dev_scope, zone_pack
 
 # spawn_proof (userland/capsule_spawn_proof) waits for its own image and reads
 # each copy of itself it starts from the store, before it starts a suite: its
@@ -97,11 +97,12 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
                 src = os.path.join(out, "wallpapers", "collection")
                 subprocess.run(["python3", "tools/nonos-wallpaper-pack", "pack", src], check=True)
             entries += ["--entry", f"{entry['path']}={src}"]
-    return entries + zoneinfo_entries()
+    return entries + zoneinfo_entries(out)
 
 
-def zoneinfo_entries():
-    """Place the pinned rules and leap seconds at the libc++ data paths."""
+def zoneinfo_entries(out):
+    """Place the pinned rules and leap seconds at the libc++ data paths, and
+    the pack of compiled zones where the C library looks (zone_pack.py)."""
     root = os.environ.get("NONOS_TIMEZONE_DATA")
     if not root:
         sys.exit("  native time zone data requires the pinned seal environment")
@@ -111,7 +112,8 @@ def zoneinfo_entries():
         if not os.path.isfile(source) or os.path.getsize(source) == 0:
             sys.exit(f"  native time zone data is missing or empty: {name}")
         entries += ["--entry", f"/usr/share/zoneinfo/{name}={source}"]
-    return entries
+    zones = zone_pack.write(root, os.path.join(out, "zoneinfo", "tzdata"))
+    return entries + ["--entry", f"/usr/share/zoneinfo/tzdata={zones}"]
 
 
 def upstream_file(capsules_out, src):
