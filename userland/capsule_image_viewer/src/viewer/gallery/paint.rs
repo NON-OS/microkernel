@@ -1,38 +1,33 @@
 extern crate alloc;
-use crate::viewer::gallery::layout::{cell_rect, grid, header_h, thumb_h, thumb_w, Grid};
+use crate::viewer::gallery::layout::{cell_rect, grid, header_h, thumb_h, thumb_w, Grid, HEADER_Y};
 use crate::viewer::gallery::state::GalleryState;
 use crate::viewer::says::{gallery_next, gallery_note};
 use crate::viewer::scale::{draw_nn, Dst, Placement};
+use crate::viewer::text;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::derive::mix;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, Rect};
 
-/// The bitmap face's advance, for centring a line by its length.
-const GLYPH_W: u32 = 8;
-/// Where the header's title starts and how thick the selected tile's bars
-/// are, in logical pixels, and the gallery's glyph size as a multiple of the
-/// bitmap face at 1x.
+/// Where the header's title starts, the gap after it, and how thick the
+/// selected tile's bars are, in logical pixels.
 const HEADER_X: u32 = 10;
-const HEADER_Y: u32 = 8;
+const TITLE_GAP: u32 = 12;
 const SELECTED_BAR: u32 = 2;
-const GLYPHS: u32 = 1;
 
 /// Paints the gallery, and washes the tile `lit` as hovered when there is one.
 pub fn paint_gallery(g: &mut GalleryState, fb: &mut PaintBuffer, lit: Option<usize>) {
     let (w, h, r, s) = (fb.width, fb.height, roles(), scale());
-    let (text, glyphs) = (r.text.argb(), s.px(GLYPHS));
+    let ink = r.text.argb();
     fb.fill_rect(0, 0, w, h, r.bg.argb());
     let gr = grid(w);
     let n = g.entries.len();
     if let Some(note) = gallery_note(g.scanned, g.scan_error, n) {
-        let x = (w / 2).saturating_sub(note.len() as u32 * GLYPH_W * glyphs / 2);
-        fb.text_scaled(x, h / 2, note.as_bytes(), text, glyphs);
+        text::draw(fb, (w / 2).saturating_sub(text::width(note) / 2), h / 2, note, ink);
         if let Some(next) = gallery_next(g.scanned, g.scan_error, n) {
-            let x = (w / 2).saturating_sub(next.len() as u32 * GLYPH_W * glyphs / 2);
-            let y = h / 2 + 2 * GLYPH_W * glyphs;
-            fb.text_scaled(x, y, next.as_bytes(), r.muted.argb(), glyphs);
+            let (x, y) = ((w / 2).saturating_sub(text::width(next) / 2), h / 2 + text::line());
+            text::draw(fb, x, y, next, r.muted.argb());
         }
         return;
     }
@@ -44,10 +39,10 @@ pub fn paint_gallery(g: &mut GalleryState, fb: &mut PaintBuffer, lit: Option<usi
         draw::blend(fb, at, r.hover_wash);
     }
     let (x, y) = (s.px(HEADER_X), s.px(HEADER_Y));
-    fb.text_scaled(x, y, b"Gallery", text, glyphs);
+    text::draw(fb, x, y, "Gallery", ink);
     if let Some(trouble) = g.decoder_trouble {
-        let x = x + 9 * GLYPH_W * glyphs;
-        fb.text_scaled(x, y, trouble.as_bytes(), r.danger.argb(), glyphs);
+        let x = x + text::width("Gallery") + s.px(TITLE_GAP);
+        text::draw(fb, x, y, trouble, r.danger.argb());
     }
 }
 
@@ -73,7 +68,9 @@ fn paint_boxes(fb: &mut PaintBuffer, g: &GalleryState, gr: &Grid, n: usize) {
             fb.fill_rect(ux, uy, tw, bar, r.accent.argb());
             fb.fill_rect(ux, uy + th - bar, tw, bar, r.accent.argb());
         }
-        fb.text_scaled(ux, uy + th, label(&e.path), r.text.argb(), s.px(GLYPHS));
+        // Clipped to its tile, so a long name keeps off the next one.
+        let mut under = fb.sub(ux, uy + th, tw, ch.saturating_sub(th));
+        text::draw(&mut under, 0, 0, label(&e.path), r.text.argb());
     }
 }
 
@@ -94,12 +91,7 @@ fn blit_thumbs(fb: &mut PaintBuffer, g: &GalleryState, gr: &Grid, n: usize) {
     }
 }
 
-fn label(path: &str) -> &[u8] {
-    let b = path.as_bytes();
-    let start = match b.iter().rposition(|&c| c == b'/') {
-        Some(i) => i + 1,
-        None => 0,
-    };
-    let end = (start + 18).min(b.len());
-    &b[start..end]
+/// The name a tile is labelled with: the path's last part, cut by the tile.
+fn label(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
 }

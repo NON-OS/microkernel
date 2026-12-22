@@ -1,4 +1,5 @@
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::line_height;
 
 /// A tile's picture, the gap round tiles, the header above them and the
 /// label under each picture, in logical pixels.
@@ -7,6 +8,20 @@ const THUMB_H: u32 = 120;
 const GAP: u32 = 12;
 const HEADER_H: u32 = 28;
 const LABEL_H: u32 = 16;
+/// Where the header's title sits below the top, logical.
+pub const HEADER_Y: u32 = 8;
+
+/// The viewer's text size, logical: the system face's body. The chosen text
+/// size grows what is drawn at it, and the rows that hold a line grow too.
+pub const TEXT_PX: u32 = 14;
+
+/// A line of the viewer's text in logical pixels at the chosen text size,
+/// with an eighth and two pixels to spare: the face rounds its sizes at the
+/// display scale, more at larger sizes.
+pub fn text_line() -> u32 {
+    let lh = line_height(TEXT_PX as f32).max(1) as u32;
+    lh + lh / 8 + 2
+}
 
 /// A tile's picture width in drawing pixels.
 pub fn thumb_w() -> u32 {
@@ -20,7 +35,7 @@ pub fn thumb_h() -> u32 {
 
 /// The header's height in drawing pixels.
 pub fn header_h() -> u32 {
-    scale().px(HEADER_H)
+    scale().px(HEADER_H.max(HEADER_Y + text_line() + 4))
 }
 
 fn gap() -> u32 {
@@ -28,7 +43,7 @@ fn gap() -> u32 {
 }
 
 fn label_h() -> u32 {
-    scale().px(LABEL_H)
+    scale().px(LABEL_H.max(text_line() + 2))
 }
 
 pub struct Grid {
