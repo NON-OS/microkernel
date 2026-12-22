@@ -63,12 +63,12 @@ line. Median cycles, median of the 5 boots, range in brackets:
 | `seL4_Send` | 1147 |
 
 The call and the reply together, length 0, are 1998 cycles: 0.54 us at
-3.7 GHz, the base clock of the processor, at which its TSC runs; the run
-did not measure the TSC rate. On the same machine the NONOS call and
+3.693 GHz, the TSC rate the CMP-KRN run measured on this machine on
+2026-12-22 at 90a7f7955, on the host and in the guest alike. On the same machine the NONOS call and
 reply of [`../kernel-latency`](../kernel-latency/README.md) took 16.6 us
 at p50, about 61,000 cycles, near 31 times seL4, and the Linux futex
 round trip 7.7 us, near 14 times. The null calls are closer: seL4 1018
-cycles, about 275 ns; NONOS `MkGetPid` 170 ns; Linux `getpid` 250 ns.
+cycles, about 276 ns; NONOS `MkGetPid` 170 ns; Linux `getpid` 250 ns.
 The methods differ: sel4bench times each direction inside its own
 harness and the round trip here is the sum of two medians, while NONOS
 and Linux time the round trip whole from user space; the IPC gap is far
