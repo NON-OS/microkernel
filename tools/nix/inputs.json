@@ -9170,7 +9170,9 @@
   "signed": []
  },
  "userland/intel_display_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/intel_display_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",

@@ -518,6 +518,10 @@
       "target": "edid"
     },
     {
+      "crate": "userland/intel_display_proofs",
+      "target": "ddc_reply"
+    },
+    {
       "crate": "userland/input_proofs",
       "target": "hid_layout",
       "seed": true
