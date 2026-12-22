@@ -42,6 +42,9 @@ needed for these tests.
 The runner unpacks a package into `/tmp/go-std`, enters it and runs it
 through `testing.MainStart` as `go test -short -v -timeout 10m` would,
 its own TestMain included; an `os.Exit` of a test ends that package alone.
+The output of the tests goes to a file, and a `FAIL` record is followed
+by the last 20 lines of each failed test, each line after `  | `, so a
+booted serial log says why (`runner/output.go`).
 `testenv/zz_nonosstd.go` makes `testenv` answer that exec and go build are
 missing, so tests that need either skip, on NONOS and Linux alike.
 `drop.txt` lists the few tests that hold a fact one program changes.
@@ -63,8 +66,9 @@ records by batch 1.
 - `build.sh NONOS_GO_OUT OUT K [x86_64|aarch64|linux]`: the program of
   batch K, native-checked for the NONOS targets.
 - `host.sh NONOS_GO_OUT WORK`: the Linux reference, every batch.
-- `check.sh NONOS_GO_OUT WORK`: the generator to its tests and the runner
-  to its fixture (`check/records.expected`).
+- `check.sh NONOS_GO_OUT WORK`: the generator to its tests, the runner
+  to its fixture (`check/records.expected`) and the failed tails to
+  `runner/output_test.go`.
 - `fits.sh NONOS_GO_OUT OUT PKG...`: why a package does not build in.
 
 NONOS_GO_OUT is the output of `userland/nonos_go/build.sh`.
