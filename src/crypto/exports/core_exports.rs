@@ -25,7 +25,6 @@ pub use super::super::core::api::{
     init_crypto_subsystem, secure_random_u32, secure_random_u64, secure_random_u8, secure_zero,
     sig, verify_signature, SignatureAlgorithm,
 };
-pub use super::super::core::syscall::{sign_message, verify_signature_syscall, SyscallCryptoError};
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]
 pub use super::super::core::traits::KyberKem;
 #[cfg(any(feature = "mldsa2", feature = "mldsa3", feature = "mldsa5"))]

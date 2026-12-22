@@ -15,7 +15,6 @@ src/capabilities/roles.rs:35 DEBUGGER
 src/capabilities/token/types/authority_admin.rs:55 can_control_processes
 src/crypto/asymmetric/rsa/pss.rs:190 verify_pss_sha384
 src/crypto/asymmetric/rsa/pss.rs:77 verify_pss
-src/crypto/core/syscall.rs:55 verify_signature_syscall
 src/drivers/pci/security/policy.rs:35 logs
 src/drivers/pci/security/policy.rs:46 logs
 src/drivers/pci/security/validation.rs:83 verify_bar_not_protected
