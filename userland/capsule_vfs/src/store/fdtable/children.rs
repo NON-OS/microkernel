@@ -47,9 +47,15 @@ impl Store {
             self.pkg.each_below(rel, |rest, is_dir| add(&mut kids, rest, is_dir, after));
             return page(&kids, base, max_bytes);
         }
+        if crate::store::toolchains::under(base) {
+            return self.bundles.children(base, max_bytes, after);
+        }
         let mut kids: BTreeMap<&str, bool> = BTreeMap::new();
         if base.is_empty() && self.pkg.present() {
             add(&mut kids, "pkg", true, after);
+        }
+        if base.is_empty() && self.bundles.present() {
+            add(&mut kids, "toolchains", true, after);
         }
         for f in self.shown(dir) {
             let Some(rest) = f.name.strip_prefix(base).and_then(|r| r.strip_prefix('/')) else {

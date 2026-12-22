@@ -23,6 +23,7 @@ mod calls;
 mod handle_read;
 mod handles;
 mod listing;
+mod listing_pages;
 mod mount;
 mod refuse;
 mod shelf;
@@ -30,6 +31,7 @@ mod spot;
 mod stat;
 mod table_read;
 mod tree;
+mod walk;
 
 pub use handles::is_bundle_fd;
 pub use shelf::Shelf;
