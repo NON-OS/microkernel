@@ -16,9 +16,7 @@
 
 //! Posting it, at a steady pace and on every change of stage.
 
-use core::ptr;
-
-use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, mk_time_millis, slice::service::service_lookup_into};
 use nonos_route_proof::{post_frame, reply_body, ATTEST_SERVICE, OP_ROUTE_REPORT, POST_LEN};
 
 use super::build::build;
