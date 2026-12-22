@@ -7,7 +7,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 
 ## What is tested
 
-415 tests, among them:
+417 tests, among them:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -21,7 +21,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `mlme/` | 7 | WPA2 and WPA3-SAE joins against a simulated access point, a WPA3 network shown as PSK-only refused, foreign frames ignored, the reasons a join ends, and the rates offered in the association request |
 | `rsn_tests.rs`, `rsn_select_tests.rs`, `rsn_key_data_tests.rs` | 8 | RSNE parsing and defaults, AKM choice, TKIP group cipher refused, the RSNE of the station, and the key data walk |
 | `receive/` | 8 | CCMP receive against IEEE 802.11-2012 M.6.4 and a QoS vector, then which frames `LinkStation::receive` delivers or drops |
-| `protect_tests.rs`, `protect_mgmt_tests.rs` | 5 | transmit-side CCMP and protected deauthentication, against IEEE 802.11-2012 M.9.2 |
+| `protect_tests.rs`, `protect_mgmt_tests.rs`, `ccmp_malformed_tests.rs` | 7 | transmit-side CCMP and protected deauthentication, against IEEE 802.11-2012 M.9.2, and a CCMP header without ExtIV or without room for its MIC refused |
 | `station_tests.rs`, `station_counter_tests.rs` | 5 | the station data path with hardware and software CCMP, counters, and no transmit while unassociated |
 | `netif/` | 7 | the `net.core` link protocol: MAC address, link status, transmit, receive and malformed requests, over a mock link |
 | `scan_list_tests.rs`, `scan_list_bounds_tests.rs` | 7 | the shared scan list: signal encoding, refresh, dBm to percent clamping, and malformed input dropped |
