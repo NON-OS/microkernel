@@ -1,0 +1,83 @@
+[
+ {
+  "name": "bt-smp-pairing-key-size-6-taken",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "if !(7..=16).contains(&max_key_size) || oob > 1 {",
+  "new": "if !(6..=16).contains(&max_key_size) || oob > 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-key-size-17-taken",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "if !(7..=16).contains(&max_key_size) || oob > 1 {",
+  "new": "if !(7..=17).contains(&max_key_size) || oob > 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-oob-reserved-taken",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "if !(7..=16).contains(&max_key_size) || oob > 1 {",
+  "new": "if !(7..=16).contains(&max_key_size) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-keys-swapped",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "Ok(Self { io_cap, oob: oob == 1, auth_req, max_key_size, init_keys, resp_keys })",
+  "new": "Ok(Self { io_cap, oob: oob == 1, auth_req, max_key_size, init_keys: resp_keys, resp_keys: init_keys })",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-f6-order",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "[self.auth_req, self.oob as u8, self.io_cap.wire()]",
+  "new": "[self.io_cap.wire(), self.oob as u8, self.auth_req]",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-params-key-size-dropped",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "[self.io_cap.wire(), oob, self.auth_req, self.max_key_size, self.init_keys, self.resp_keys]",
+  "new": "[self.io_cap.wire(), oob, self.auth_req, 16, self.init_keys, self.resp_keys]",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-mitm-bit",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "pub const MITM: u8 = 0x04;",
+  "new": "pub const MITM: u8 = 0x02;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-sc-bit",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "pub const SC: u8 = 0x08;",
+  "new": "pub const SC: u8 = 0x10;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ },
+ {
+  "name": "bt-smp-pairing-id-key-bit",
+  "file": "userland/nonos_bt_smp/src/pdu/pairing.rs",
+  "old": "pub const ID: u8 = 0x02;",
+  "new": "pub const ID: u8 = 0x04;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_smp_proofs"
+ }
+]
