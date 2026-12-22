@@ -68,3 +68,16 @@ fn a_slow_window_is_not_said_to_have_failed() {
     track_window_opened(&mut t, WINDOW, 400, browser);
     assert_eq!(windows_overdue(&mut t, Uptime(1_000 + EXPECT_MS * 2)), 0);
 }
+
+/// A window not come is waited for EXPECT_MS to the millisecond: still
+/// waited for a millisecond before, overdue at it, named by its app's bit,
+/// and its wait is then over.
+#[test]
+fn a_window_not_come_is_overdue_at_expect_ms_exactly() {
+    let browser = index_of(b"app.browser");
+    let mut t = new_taskbar_state();
+    expect_window(&mut t, browser, Uptime(1_000));
+    assert_eq!(windows_overdue(&mut t, Uptime(1_000 + EXPECT_MS - 1)), 0);
+    assert_eq!(windows_overdue(&mut t, Uptime(1_000 + EXPECT_MS)), 1 << browser);
+    assert_eq!(windows_overdue(&mut t, Uptime(1_000 + EXPECT_MS * 2)), 0, "said once");
+}
