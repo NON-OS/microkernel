@@ -18,7 +18,8 @@
 //! names its entries inside that tree: /a holding nonos-recon/allowed_signers,
 //! renamed or copied to /etc, would stand at /etc/nonos-recon/allowed_signers.
 //! The rename and copy handlers refuse it with the errno of every other
-//! read-only refusal, and the store is left as it was.
+//! read-only refusal, and the store is left as it was. So is a single file
+//! copied to a name inside a read-only tree.
 
 use crate::files_fixture::{put, PID};
 use crate::protocol::{Request, EACCES, HDR_LEN, OP_COPY, OP_RENAME};
@@ -81,6 +82,18 @@ fn recursive_copy_onto_a_directory_enclosing_a_read_only_tree_is_refused() {
     let mut s = planted(false);
     assert_eq!(send(&mut s, OP_COPY, "/a", "/b", &[1]), 0, "a tree copies elsewhere");
     assert!(s.exists("/b/nonos-recon/allowed_signers") && s.exists(PLANT));
+}
+
+#[test]
+fn copy_of_a_file_into_a_read_only_tree_is_refused() {
+    for dst in [LANDS, "/capsules/x.elf"] {
+        let mut s = planted(true);
+        for dir in ["/etc/nonos-recon", "/capsules"] {
+            s.mkdir(dir, 0).expect("vfs seeds the tree");
+        }
+        assert_eq!(send(&mut s, OP_COPY, PLANT, dst, &[]), EACCES, "{dst}");
+        assert!(s.exists(PLANT) && !s.exists(dst), "{dst}");
+    }
 }
 
 #[test]
