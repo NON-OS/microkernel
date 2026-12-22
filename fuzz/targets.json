@@ -385,6 +385,10 @@
       "target": "bt_wire"
     },
     {
+      "crate": "userland/nonos_bt_bond_proofs",
+      "target": "bond"
+    },
+    {
       "crate": "userland/nonos_bt_hogp",
       "target": "report_map"
     },
