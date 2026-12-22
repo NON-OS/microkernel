@@ -23,5 +23,7 @@
  {"type": "nonosbench1"},
  {"wait": "change", "box": [1049, 38, 97, 34], "settle": 1, "timeout": 120},
  {"click": [1097, 55]},
- {"wait": "change", "box": [0, 0, 1280, 800], "settle": 3, "timeout": 600, "label": "Password to the next page"}
+ {"wait": "change", "box": [0, 0, 1280, 800], "settle": 3, "timeout": 600, "label": "Password to All done"},
+ {"press": "3584e4", "box": [128, 90, 1024, 700], "min": 500, "timeout": 120},
+ {"wait": "change", "box": [0, 0, 1280, 800], "settle": 3, "timeout": 300, "label": "Start Using to the desktop"}
 ]

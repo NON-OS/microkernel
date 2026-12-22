@@ -25,10 +25,14 @@ A step is one of:
   {"type": "london"}            a key for each letter, digit or space
   {"wait": "pixel", "at": [x, y], "rgb": "fafafb", "timeout": s}
   {"wait": "change", "box": [x, y, w, h], "settle": s, "timeout": s}
+  {"press": "3584e4", "box": [x, y, w, h], "min": n, "timeout": s}
+                                waits for n pixels near that colour, a
+                                button that may sit anywhere in the box,
+                                and clicks their centre
 A wait with a "label" is a figure of the run; a wait that times out ends
 the walk with the step it stopped on."""
 
-import hashlib
+from screen import digest, find
 
 POLL_S = 0.1
 NAMES = {" ": "spc", "-": "minus", ".": "dot"}
@@ -44,15 +48,6 @@ def keys(text):
     return out
 
 
-def digest(ppm, box):
-    """A hash of the pixels of `box` in a screendump."""
-    parts = ppm.split(b"\n", 3)
-    w = int(parts[1].split()[0])
-    x, y, bw, bh = box
-    rows = (parts[3][3 * (w * r + x):3 * (w * r + x + bw)] for r in range(y, y + bh))
-    return hashlib.sha256(b"".join(rows)).digest()
-
-
 def wait(g, step, before):
     """Seconds from the start of the wait to the first frame of the awaited
     picture, or None at the timeout. `before` is the frame the action
@@ -61,7 +56,12 @@ def wait(g, step, before):
     start, run_from, last = g.now(), None, None
     while g.now() - start < step["timeout"]:
         t, frame = g.now(), g.frame()
-        if step["wait"] == "pixel":
+        if step["wait"] == "press":
+            n, centre = find(frame, step["press"], step["box"])
+            if n >= step["min"]:
+                g.found = centre
+                return t - start
+        elif step["wait"] == "pixel":
             (x, y), rgb = step["at"], bytes.fromhex(step["rgb"])
             parts = frame.split(b"\n", 3)
             at = 3 * (int(parts[1].split()[0]) * y + x)
@@ -84,12 +84,17 @@ def run(g, walk, dims=(1280, 800)):
     wait timed out on, or None when every step ran."""
     figures, before = [], g.frame()
     for i, step in enumerate(walk):
+        if "press" in step:
+            step = dict(step, wait="press")
         if "wait" in step:
             took = wait(g, step, before)
             if took is None:
                 return figures, i
             if "label" in step:
                 figures.append((step["label"], took))
+            if step["wait"] == "press":
+                before = g.frame()
+                g.send(g.found, dims)
             continue
         before = g.frame()
         if "click" in step:
