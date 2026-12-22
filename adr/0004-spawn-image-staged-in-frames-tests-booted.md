@@ -72,3 +72,6 @@ Not written in the first release: `stage_share.rs`, which needs a launcher
 sender and a spawn share that one load at a time never fills, and
 `stage_crowd.rs`, which needs 64 child groups where spawn_proof runs two.
 Both belong to the later record that moves `MkProcSpawn` into the books.
+
+How to build, boot and judge the lane, and the C3 bench boot, is on the
+[run](0004-spawn-image-staged-in-frames-tests-run.md) page.

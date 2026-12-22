@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-"""The three boots, as commands, each writing one serial log. No boot reads
+"""The boots, as commands, each writing one serial log. No boot reads
 or makes a key in this checkout: the image and the make lanes are built in
 the copy tools/nonos-dev-image keeps under target/dev/tree, with the
 throwaway keys it makes there (guard.py holds every boot to that)."""
@@ -23,7 +23,7 @@ throwaway keys it makes there (guard.py holds every boot to that)."""
 import collections
 import os
 
-from . import capsule_lane, halt, linux_lane, probe
+from . import capsule_lane, halt, linux_lane, probe, stage_lane
 
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
@@ -97,11 +97,23 @@ def linux(root, out):
                 linux_lane.Stalled(), linux_lane.build_cmd())
 
 
+def stage(root, out):
+    """The stage lane of ADR 0004 (stage_lane.py), sealed in the copy under
+    the build bound before its boot."""
+    log = os.path.join(out, "stage.log")
+    cmd = stage_lane.boot_cmd(os.path.join(root, TREE, stage_lane.IMAGE), log)
+    fail = capsule_lane.capsule_cannot_finish(stage_lane.Stalled(), probe.for_lane(root, out, "stage"))
+    return Boot("stage", cmd, log, stage_lane.until(), 30, root, {}, fail, stage_lane.build_cmd())
+
+
+# The plan with no --only. The stage lane is asked for by name alone, as the
+# attack suite judges it only when named (nonos-ci/attack_suite/rules.py).
 NAMES = ("capsule", "attest", "linux")
+CHOICES = NAMES + ("stage",)
 
 
 def plan(only, root, out, iommu=False):
     out = os.path.abspath(os.path.join(root, out))
     made = {"capsule": lambda: capsule(root, out, iommu), "attest": lambda: attest(root, out),
-            "linux": lambda: linux(root, out)}
+            "linux": lambda: linux(root, out), "stage": lambda: stage(root, out)}
     return [made[n]() for n in (only or NAMES)]

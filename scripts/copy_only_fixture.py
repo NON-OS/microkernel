@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FILES = ["tools/nix/capsules.json", "userland/capsule_linux/Cargo.toml", "tools/nonos-dev-image",
          "userland/capsule_linux/Capsule.mk", "userland/capsule_terminal/Cargo.toml",
          "userland/capsule_acpi/Cargo.toml", "userland/capsule_acpi/Capsule.mk",
-         "userland/capsule_desktop_shell/Cargo.toml"]
+         "userland/capsule_desktop_shell/Cargo.toml", "userland/capsule_installer/Cargo.toml"]
 
 
 def tree(tmp: Path) -> Path:
@@ -74,6 +74,11 @@ MUTANTS = {
     "scene shell default": lambda t: edit(t, "userland/capsule_desktop_shell/Cargo.toml", "default = []",
                                           'default = ["scene-direct"]'),
     "scene ungated": lambda t: edit(t, "tools/nonos-dev-image", "if a.scene:", "if 1:"),
+    "stage capsules.json": lambda t: json_on(t, "installer", "nonos-staged-load"),
+    "stage default": lambda t: edit(t, "userland/capsule_installer/Cargo.toml", "[features]\n",
+                                    '[features]\ndefault = ["nonos-staged-load"]\n'),
+    "stage ungated": lambda t: edit(t, "tools/nonos-dev-image", "if a.stage:\n        stage_lane()",
+                                    "if 1:\n        stage_lane()"),
 }
 
 

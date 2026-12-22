@@ -8,6 +8,7 @@ tools/nonos-dev-image --keys-only        the copy and its keys, no image
 tools/nonos-dev-image --nsh              with the nsh host capsules
 tools/nonos-dev-image --offline          no package mirror, no source recipes
 tools/nonos-dev-image --tide             with engine.tide, the Tide engine
+tools/nonos-dev-image --profile selftest --stage   the stage lane of ADR 0004, into target/stage
 ```
 
 With the package mirror on, the guest of the copy fetches it from the relay

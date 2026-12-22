@@ -35,6 +35,10 @@ JAVA_TEST_FEATURE, JAVA_TEST_GROUP = "nonos-capsule-java-test", "java_test"
 # one pack in the store, likewise: the pack goes in the store wherever the
 # kernel names r-test.
 R_TEST_FEATURE, R_TEST_GROUP = "nonos-capsule-r-test", "r_test"
+# stage_pad and stage_page, the images the stage tests ask the installer to
+# load (mk/43-store-stage.mk): in the image whose kernel starts the stage
+# reaper, the one kernel feature only the stage lane turns on.
+STAGE_FEATURE, STAGE_GROUP = "nonos-capsule-stage-reaper", "stage"
 
 
 def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
@@ -72,7 +76,7 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     # it, and the packs of java-test and r-test, in the image whose kernel
     # names each.
     for feature, group in ((LAUNCHER_FEATURE, LAUNCHER_GROUP), (JAVA_TEST_FEATURE, JAVA_TEST_GROUP),
-                           (R_TEST_FEATURE, R_TEST_GROUP)):
+                           (R_TEST_FEATURE, R_TEST_GROUP), (STAGE_FEATURE, STAGE_GROUP)):
         if feature in enabled:
             if not capsules.DEVELOPMENT:
                 sys.exit(f"  {feature} is for development images only; a release seal refuses it")

@@ -35,6 +35,9 @@ FEATURES = {
                             "if a.agentproof_job:\n        agentproof_job("),
     "scene-direct": (("userland/capsule_desktop_shell/Cargo.toml", "userland/capsule_terminal/Cargo.toml"),
                      "if a.scene:\n        scene_direct()"),
+    # The installer of the stage lane (ADR 0004); a make lane turns it on with
+    # NONOS_STAGE_TESTS=1 (mk/43-store-stage.mk), which is neither of these.
+    "nonos-staged-load": (("userland/capsule_installer/Cargo.toml",), "if a.stage:\n        stage_lane()"),
 }
 
 

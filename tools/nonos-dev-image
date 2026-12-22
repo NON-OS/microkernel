@@ -30,7 +30,7 @@ from nonos_dev_image import cli, devkit, drive, features, kernel_fit, network, p
 from nonos_dev_image.devkit import NSH_CLIENT, NSH_FEATURES, NSH_RECORDS, devkit_args, nsh  # noqa: E402,F401
 from nonos_dev_image.catalogue import panicking, scene_direct, selftest_panic  # noqa: E402,F401
 from nonos_dev_image.features import (  # noqa: E402,F401
-    add_features, agentproof_job, bringup_trace, cargo_features, extra_features, unknown_features,
+    add_features, agentproof_job, bringup_trace, cargo_features, extra_features, stage_lane, unknown_features,
     with_features)
 from nonos_dev_image.network import (  # noqa: E402,F401
     KEY, OFFLINE, RELAY, ImageError, go_offline, go_relay, offline, set_keys, to_relay)
@@ -46,6 +46,8 @@ def main():
     a = cli.parser(__doc__.split("\n", 1)[0]).parse_args()
     if (a.nsh_request is None) != (a.nsh_loader is None) or (a.nsh_request and not a.nsh):
         sys.exit("nonos-dev-image: --nsh-request and --nsh-loader go together, with --nsh")
+    if a.stage and a.profile != "selftest":
+        sys.exit("nonos-dev-image: --stage seals the selftest profile, whose attack capsule the lane needs")
     if a.agentproof_job and a.profile != "gauntlet":
         sys.exit("nonos-dev-image: --agentproof-job builds the gauntlet profile, whose apps start at boot")
     attr = "dev" if a.profile == "dev" else f"{a.profile}-dev"
@@ -79,6 +81,8 @@ def main():
         scene_direct()
     if a.tide:
         features.add_features(["nonos-capsule-tide"], "the engine")
+    if a.stage:
+        stage_lane()
     if a.with_feature:
         features.extra_features(a.with_feature)
     devkit.nsh(a.nsh, a.nsh_request, a.nsh_loader)
@@ -92,14 +96,16 @@ def main():
         print(f"nonos-dev-image: {copy.relative_to(root)} and its throwaway keys are ready")
         return
     sources.linux_sources()
-    kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"), a.toolchain)
-    img = copy / "target/release" / attr / "nonos.img"
+    out = features.STAGE_OUT if a.stage else kernel_fit.RELEASE
+    kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"), a.toolchain, out)
+    img = copy / out / attr / "nonos.img"
     if a.rust_drive:
         drive.rust_drive(img)
     print(f"\nnonos-dev-image: {img.relative_to(root)}")
-    print("  boot it: make dev-boot" + ("" if a.profile == "qemu" else f" PROFILE={a.profile}"))
+    boot = "tools/nonos-selftest --only stage --no-build" if a.stage else "make dev-boot"
+    print(f"  boot it: {boot}" + ("" if a.profile == "qemu" or a.stage else f" PROFILE={a.profile}"))
     if not a.offline:
-        out = (copy / "target/release" / attr / "packages").relative_to(root)
+        out = (copy / out / attr / "packages").relative_to(root)
         print(f"  its mirror: tools/nonos-mirror-relay --cache target/mirror-cache --content {out}")
 
 

@@ -75,17 +75,23 @@ def refusal(elf, limit):
     return None
 
 
-def sealed(attr, signing_key, toolchains=()):
-    """Seal the copy for `attr` with its throwaway key, then hold the
-    kernel the seal built to the loader. Each toolchain tree is named from
-    where the command was given, since the seal runs in the copy."""
+# Where the seal writes <attr>/nonos.img in the copy, by default.
+RELEASE = "target/release"
+
+
+def sealed(attr, signing_key, toolchains=(), out=RELEASE):
+    """Seal the copy for `attr` with its throwaway key, into `out` of the
+    copy, then hold the kernel the seal built to the loader. Each toolchain
+    tree is named from where the command was given, since the seal runs in
+    the copy."""
     given = []
     for spec in toolchains:
         name, _, rest = spec.partition("=")
         tree, *parts = rest.split(",")
         tree = os.path.abspath(tree) if tree else tree
         given.append("--toolchain=" + ",".join([f"{name}={tree}"] + parts))
-    paths.sh("nix", "run", ".#seal", "--", "--profile", attr, *given, env={"SIGNING_KEY": signing_key})
+    where = [] if out == RELEASE else ["--out", out]
+    paths.sh("nix", "run", ".#seal", "--", "--profile", attr, *given, *where, env={"SIGNING_KEY": signing_key})
     check(attr)
 
 

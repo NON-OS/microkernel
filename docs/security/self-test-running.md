@@ -12,7 +12,7 @@ nix develop --command tools/nonos-selftest --only capsule --iommu
 
 | option | what it does |
 |---|---|
-| `--only NAME` | one boot, `capsule`, `attest` or `linux`; repeat for more. The checker then judges those boots' attacks alone, and the report `boots` line names them |
+| `--only NAME` | one boot, `capsule`, `attest` or `linux`; repeat for more. The checker then judges those boots' attacks alone, and the report `boots` line names them. `stage`, the stage lane of ADR 0004, runs only when named ([its commands](../../adr/0004-spawn-image-staged-in-frames-tests-run.md)) |
 | `--iommu` | the capsule boot behind an emulated Intel IOMMU, through `nix run .#qemu` `--lane iommu=intel` |
 | `--no-build` | use the copy under `target/dev/tree`, its throwaway keys and its sealed image as they are; refused when any of them is missing |
 | `--timeout S` | seconds each boot may take (default 3600); the build of the linux boot is not in it |
@@ -49,7 +49,8 @@ them. With the capsule boot planned it also seals the `selftest-dev` image; with
 Each step prints its seconds, as `selftest: linux build: exited 0 after N s`.
 
 Before anything runs, `tools/nonos_selftest/guard.py` refuses a plan with a make boot
-outside the copy, or a signing key outside it (exit 2). No row needs the release seal.
+outside the copy, a signing key or a booted image outside it, or a build that is neither
+make in the copy nor `tools/nonos-dev-image` (exit 2). No row needs the release seal.
 
 ## The three boots
 

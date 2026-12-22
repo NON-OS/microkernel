@@ -20,14 +20,16 @@ every attack each printed.
 
   tools/nonos-selftest                 build the selftest image, boot all three
   tools/nonos-selftest --only capsule  one boot (capsule, attest, linux)
+  tools/nonos-selftest --only stage    the stage lane of ADR 0004, never by default
   tools/nonos-selftest --iommu         the capsule boot behind a vIOMMU
   tools/nonos-selftest --dry-run       print the commands, run nothing
   tools/nonos-selftest --replay DIR    each boot writes DIR/<boot>.log, no build or boot
 
 The logs and the report are under --out (target/selftest): capsule.log,
-attest.log, linux.log, report.txt and report.json. Exit 0 when every boot ran
-and every attack was refused; 1 when one escaped, never ran, or a boot did
-not finish; 2 when a build failed or a tool could not start."""
+attest.log, linux.log, stage.log when asked, report.txt and report.json.
+Exit 0 when every boot ran and every attack was refused; 1 when one escaped,
+never ran, or a boot did not finish; 2 when a build failed or a tool could
+not start."""
 
 import argparse
 import os
@@ -40,12 +42,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos-selftest", description=__doc__.split("\n\n")[0],
                                  epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", action="append", choices=boots.NAMES, help="one boot; repeat for more")
+    ap.add_argument("--only", action="append", choices=boots.CHOICES, help="one boot; repeat for more")
     ap.add_argument("--out", default="target/selftest", help="where the logs and the report go")
     ap.add_argument("--iommu", action="store_true", help="the capsule boot behind a vIOMMU (--lane iommu=intel)")
     ap.add_argument("--no-build", action="store_true", help="use the copy, its keys and its image as they are")
     ap.add_argument("--timeout", type=int, default=3600, help="seconds each boot may take")
-    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each build may take: the selftest image's, the linux lane's")
+    ap.add_argument("--build-timeout", type=int, default=7200, help="seconds each image build may take: selftest, linux, stage")
     ap.add_argument("--dry-run", action="store_true", help="print the commands and run nothing")
     ap.add_argument("--replay", metavar="DIR", help="replay DIR/<boot>.log as each serial log (replay.py)")
     a = ap.parse_args(argv)
