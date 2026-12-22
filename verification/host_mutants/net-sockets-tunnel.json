@@ -1,0 +1,74 @@
+[
+ {
+  "name": "net-sockets-tunnel-send-when-not-open",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    phase == Phase::Open && (held == 0 || held.saturating_add(len) <= OUT_MAX)\n",
+  "new": "    (held == 0 || held.saturating_add(len) <= OUT_MAX)\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-empty-queue-waits",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    phase == Phase::Open && (held == 0 || held.saturating_add(len) <= OUT_MAX)\n",
+  "new": "    phase == Phase::Open && held.saturating_add(len) <= OUT_MAX\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-send-splits-the-bound",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    phase == Phase::Open && (held == 0 || held.saturating_add(len) <= OUT_MAX)\n",
+  "new": "    phase == Phase::Open && (held == 0 || held < OUT_MAX)\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-end-not-readable",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    if inbound > 0 || matches!(phase, Phase::Ended | Phase::Broken) {\n",
+  "new": "    if inbound > 0 {\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-full-still-writable",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    if phase == Phase::Open && outbound < OUT_MAX {\n",
+  "new": "    if phase == Phase::Open {\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-finished-with-bytes-held",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "    if inbound == 0 && matches!(phase, Phase::Ended | Phase::Broken) {\n",
+  "new": "    if matches!(phase, Phase::Ended | Phase::Broken) {\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-broken-reads-as-end",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "        Phase::Broken => EmptyRead::Gone,\n",
+  "new": "        Phase::Broken => EmptyRead::End,\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-stream-zero-named",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "pub const STREAMS: core::ops::Range<u32> = 1..24;\n",
+  "new": "pub const STREAMS: core::ops::Range<u32> = 0..24;\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-tunnel-quiet-open-never-asked",
+  "file": "userland/capsule_net_sockets/src/tunnel/rules.rs",
+  "old": "        (false, true) => Some(IDLE_ASK_MS as u64),\n",
+  "new": "        (false, true) => None,\n",
+  "test": "tunnel_rules_tests::",
+  "crate": "userland/sockets_proofs"
+ }
+]
