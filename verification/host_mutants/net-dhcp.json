@@ -1,0 +1,34 @@
+[
+ {
+  "name": "net-dhcp-lease-change-by-the-kernel-pid",
+  "file": "userland/capsule_net_dhcp/src/server/lease_admin.rs",
+  "old": "    sender_pid != 0 && LEASE_ADMINS.iter().any(|name| lookup(name) == Some(sender_pid))\n",
+  "new": "    LEASE_ADMINS.iter().any(|name| lookup(name) == Some(sender_pid))\n",
+  "test": "lease_admin_tests::",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-lease-change-by-anyone",
+  "file": "userland/capsule_net_dhcp/src/server/lease_admin.rs",
+  "old": "    sender_pid != 0 && LEASE_ADMINS.iter().any(|name| lookup(name) == Some(sender_pid))\n",
+  "new": "    sender_pid != 0\n",
+  "test": "lease_admin_tests::",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-zero-mask-taken",
+  "file": "userland/capsule_net_dhcp/src/dora/mask.rs",
+  "old": "    if bits == 0 {\n        return None;\n    }\n",
+  "new": "",
+  "test": "mask",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-discontiguous-mask-taken",
+  "file": "userland/capsule_net_dhcp/src/dora/mask.rs",
+  "old": "    if prefix + trailing == 32 {\n",
+  "new": "    if prefix + trailing <= 32 {\n",
+  "test": "mask",
+  "crate": "userland/net_proofs"
+ }
+]
