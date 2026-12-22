@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel's ACPI power surface: shutdown, reboot, sleep and the
+//! platform profile queries, gathered from the modules that do each.
+
 pub use super::power_prepared::{prepare_shutdown, shutdown_prepared, PreparedOff};
 pub use super::power_query::{is_mobile, is_server};
 pub use super::power_reboot::reboot;

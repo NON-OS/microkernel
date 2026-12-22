@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_data_stats
 
 /-- [nonos_x_data_stats::stats::AcpiStats]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/stats.rs', lines 18:0-26:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/stats.rs', lines 20:0-28:1
     Visibility: public -/
 structure stats.AcpiStats where
   tables_found : Std.U32
@@ -27,7 +27,7 @@ structure stats.AcpiStats where
   parse_errors : Std.U32
 
 /-- [nonos_x_data_stats::stats::{nonos_x_data_stats::stats::AcpiStats}::new]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/stats.rs', lines 29:4-39:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/stats.rs', lines 31:4-41:5
     Visibility: public -/
 def stats.AcpiStats.new : Result stats.AcpiStats := do
   ok

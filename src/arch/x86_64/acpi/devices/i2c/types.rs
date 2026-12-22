@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An I2C-HID device as the device scan reports it: its address, HID
+//! descriptor register, interrupt and kind.
+
 /// How the device signals a pending input report, from its `_CRS`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HidInterrupt {

@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_i2c_types
 
 /-- [nonos_x_i2c_types::types::HidInterrupt]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 19:0-26:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 22:0-29:1
     Visibility: public -/
 @[discriminant isize]
 inductive types.HidInterrupt where
@@ -24,7 +24,7 @@ inductive types.HidInterrupt where
 | Apic : Std.U32 → Bool → Bool → types.HidInterrupt
 
 /-- [nonos_x_i2c_types::types::I2cHidDeviceType]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 74:0-82:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 77:0-85:1
     Visibility: public -/
 @[discriminant isize]
 inductive types.I2cHidDeviceType where
@@ -37,7 +37,7 @@ inductive types.I2cHidDeviceType where
 | Sensor : types.I2cHidDeviceType
 
 /-- [nonos_x_i2c_types::types::I2cHidDevice]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 34:0-59:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 37:0-62:1
     Visibility: public -/
 structure types.I2cHidDevice where
   hid : Array Std.U8 8#usize
@@ -53,7 +53,7 @@ structure types.I2cHidDevice where
   device_type : types.I2cHidDeviceType
 
 /-- [nonos_x_i2c_types::types::{impl core::cmp::PartialEq<nonos_x_i2c_types::types::I2cHidDeviceType> for nonos_x_i2c_types::types::I2cHidDeviceType}::eq]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 73:29-73:38
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 76:29-76:38
     Visibility: public -/
 def types.I2cHidDeviceType.Insts.CoreCmpPartialEqI2cHidDeviceType.eq
   (self : types.I2cHidDeviceType) (other : types.I2cHidDeviceType) :
@@ -64,7 +64,7 @@ def types.I2cHidDeviceType.Insts.CoreCmpPartialEqI2cHidDeviceType.eq
   ok (self1 = other1)
 
 /-- [nonos_x_i2c_types::types::{nonos_x_i2c_types::types::I2cHidDevice}::is_touchpad]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 64:4-66:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 67:4-69:5
     Visibility: public -/
 def types.I2cHidDevice.is_touchpad
   (self : types.I2cHidDevice) : Result Bool := do
@@ -72,7 +72,7 @@ def types.I2cHidDevice.is_touchpad
     self.device_type types.I2cHidDeviceType.Touchpad
 
 /-- [nonos_x_i2c_types::types::{nonos_x_i2c_types::types::I2cHidDevice}::is_touchscreen]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 68:4-70:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/devices/i2c/types.rs', lines 71:4-73:5
     Visibility: public -/
 def types.I2cHidDevice.is_touchscreen
   (self : types.I2cHidDevice) : Result Bool := do

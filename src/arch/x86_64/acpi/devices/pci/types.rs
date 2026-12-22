@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A PCI function as the ACPI device scan reports it: its address and
+//! class, vendor and device ids.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PciDevice {
     pub segment: u16,
