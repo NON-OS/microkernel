@@ -104,7 +104,7 @@ structure arch.x86_64.acpi.hw.fadt_decode.FadtInfo where
   sleep_status : arch.x86_64.acpi.hw.gas.Gas
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::processor::ProcessorInfo]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 18:0-24:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 21:0-27:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.processor.ProcessorInfo where
   apic_id : Std.U32

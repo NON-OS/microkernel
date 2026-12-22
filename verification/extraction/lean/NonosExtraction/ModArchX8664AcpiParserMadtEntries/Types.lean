@@ -89,7 +89,7 @@ structure arch.x86_64.acpi.aml.power_devices.PowerDevices where
   power_button : Bool
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo]
-    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 18:0-24:1
+    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 21:0-27:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.processor.ProcessorInfo where
   apic_id : Std.U32

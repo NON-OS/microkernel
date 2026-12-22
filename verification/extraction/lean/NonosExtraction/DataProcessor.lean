@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_data_processor
 
 /-- [nonos_x_data_processor::processor::ProcessorInfo]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 18:0-24:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 21:0-27:1
     Visibility: public -/
 structure processor.ProcessorInfo where
   apic_id : Std.U32
@@ -25,7 +25,7 @@ structure processor.ProcessorInfo where
   enabled : Bool
 
 /-- [nonos_x_data_processor::processor::{nonos_x_data_processor::processor::ProcessorInfo}::new]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 27:4-29:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 30:4-32:5
     Visibility: public -/
 def processor.ProcessorInfo.new
   (apic_id : Std.U32) (processor_uid : Std.U32) (is_x2apic : Bool)

@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_arch_x86_64_acpi_parser_madt_entries
 
 /-- [nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::{nonos_m_arch_x86_64_acpi_parser_madt_entries::arch::x86_64::acpi::data::processor::ProcessorInfo}::new]:
-    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 27:4-29:5
+    Source: 'src/arch/x86_64/acpi/../../../../../../../../src/arch/x86_64/acpi/data/processor.rs', lines 30:4-32:5
     Visibility: public -/
 def arch.x86_64.acpi.data.processor.ProcessorInfo.new
   (apic_id : Std.U32) (processor_uid : Std.U32) (is_x2apic : Bool)
