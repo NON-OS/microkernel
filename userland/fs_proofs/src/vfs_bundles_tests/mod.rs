@@ -19,3 +19,6 @@
 //! kernel does.
 
 pub(crate) mod fixture;
+mod refuse_tests;
+mod serve_tests;
+mod shelf_tests;
