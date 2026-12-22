@@ -32,5 +32,5 @@ pub use generate::{
 };
 pub use init::{init_rng, is_initialized};
 pub use range::{random_range, random_range_secure};
-pub use seed::{seed_direct, seed_from_bootloader, seed_rng};
+pub use seed::seed_from_bootloader;
 pub use state::GLOBAL_COUNTER;

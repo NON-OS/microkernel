@@ -44,7 +44,7 @@ The hardware broker flushes a DMA range through the direct map with it ([`src/ha
 
 ## The stack pointer
 
-`stack_pointer` returns the stack pointer of the calling frame: `rsp` on x86_64, `sp` on aarch64, 0 elsewhere ([`src/arch/stack_pointer.rs:23-49`](../../src/arch/stack_pointer.rs#L23-L49 "stack_pointer")). It is read for entropy and stack-depth checks and never turned into a pointer ([`src/arch/stack_pointer.rs:19-21`](../../src/arch/stack_pointer.rs#L19-L21 "entropy")). The random number seed mixes it in ([`src/crypto/util/rng/global/seed.rs:39`](../../src/crypto/util/rng/global/seed.rs#L39 "stack_pointer")).
+`stack_pointer` returns the stack pointer of the calling frame: `rsp` on x86_64, `sp` on aarch64, 0 elsewhere ([`src/arch/stack_pointer.rs:23-49`](../../src/arch/stack_pointer.rs#L23-L49 "stack_pointer")). It is read for entropy and stack-depth checks and never turned into a pointer ([`src/arch/stack_pointer.rs:19-21`](../../src/arch/stack_pointer.rs#L19-L21 "entropy")). The entropy pool mixes it in ([`src/crypto/util/rng/entropy/collect/pool.rs:73`](../../src/crypto/util/rng/entropy/collect/pool.rs#L73 "stack_pointer")).
 
 ## The outgoing task state
 
