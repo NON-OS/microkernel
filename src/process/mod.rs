@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Processes: the control block, address spaces, capabilities, the
+//! scheduler, exit and the foreign-code host.
+
 pub mod accounting;
 pub mod address_space;
 pub mod api;

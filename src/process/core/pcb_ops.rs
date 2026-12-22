@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Control block accessors: the capability token and authority snapshot,
+//! the revocation epoch and the reply inbox.
+
 use super::pcb::ProcessControlBlock;
 use core::sync::atomic::Ordering;
 

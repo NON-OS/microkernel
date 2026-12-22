@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Which thread holds a group's page tables, and who inherits them when the
+//! holder ends.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 
@@ -50,8 +53,17 @@ pub(super) fn tables_to_free(pcb: &ProcessControlBlock) -> Option<u32> {
     }
     // Its token names the ASID it runs in, which it now owns.
     match crate::process::caps::rebind_address_space(&heir) {
-        Some(()) => crate::log::info!("[CAPS] pid={} holds asid {} after pid={} left", heir.pid, asid, pcb.pid),
-        None => crate::log::log_warning!("[CAPS] pid={} holds asid {} unbound: its calls are refused", heir.pid, asid),
+        Some(()) => crate::log::info!(
+            "[CAPS] pid={} holds asid {} after pid={} left",
+            heir.pid,
+            asid,
+            pcb.pid
+        ),
+        None => crate::log::log_warning!(
+            "[CAPS] pid={} holds asid {} unbound: its calls are refused",
+            heir.pid,
+            asid
+        ),
     }
     None
 }

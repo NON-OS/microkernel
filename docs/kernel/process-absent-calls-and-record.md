@@ -53,7 +53,7 @@ None of these functions fails in any other way: each answer is a constant, and n
 
 ## The process record
 
-`src/process/types.rs` defines `Process`: a pid, a name and an optional shared reference to the process block ([`src/process/types.rs:27-32`](../../src/process/types.rs#L27-L32 "Process")). `process` re-exports it ([`src/process/mod.rs:61`](../../src/process/mod.rs#L61 "Process")).
+`src/process/types.rs` defines `Process`: a pid, a name and an optional shared reference to the process block ([`src/process/types.rs:27-32`](../../src/process/types.rs#L27-L32 "Process")). `process` re-exports it ([`src/process/mod.rs:60`](../../src/process/mod.rs#L60 "Process")).
 
 | Method | Answer |
 |---|---|
