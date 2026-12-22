@@ -1,0 +1,38 @@
+[
+  {
+    "name": "hid-eisa-suffix-ignored",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "&hid[..7] == id && hid[7] == 0",
+    "new": "&hid[..7] == id",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "hid-string-last-char-ignored",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "&hid[..] == id",
+    "new": "hid[..7] == id[..7]",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "hid-amd-host-renamed",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "b\"AMDI0010\",",
+    "new": "b\"AMDI0011\",",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "hid-bay-trail-host-renamed",
+    "file": "src/arch/x86_64/acpi/hid_id.rs",
+    "old": "b\"80860F41\",",
+    "new": "b\"80860F40\",",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
