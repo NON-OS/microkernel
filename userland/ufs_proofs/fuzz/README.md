@@ -8,7 +8,7 @@ cargo-fuzz target for the UFS driver reading a hostile host and device, mounted 
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`ufs_volume`](fuzz_targets/ufs_volume.rs#L113 "assert") | Every register read and doorbell answered from the input: bring-up never panics or hangs; a served unit has 512 or 4096-byte blocks, a size that fits 64 bits, single-level LUNs named once and ascending, and transfers inside the data region; REPORT LUNS, READ CAPACITY, sense and response readers hold the same bounds alone. | nightly ([list](../../../fuzz/targets.json)) |
+| [`ufs_volume`](fuzz_targets/ufs_volume.rs#L65 "fuzz_target!(") | Every register read and doorbell answered from the input: bring-up never panics or hangs; a served unit has 512 or 4096-byte blocks, a size that fits 64 bits, single-level LUNs named once and ascending, and transfers inside the data region; REPORT LUNS, READ CAPACITY, sense and response readers hold the same bounds alone. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

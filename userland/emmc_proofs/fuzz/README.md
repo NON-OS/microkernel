@@ -9,7 +9,7 @@ cargo-fuzz target for the eMMC and SD driver reading a hostile host and card, mo
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`emmc_volume`](fuzz_targets/emmc_volume.rs#L140 "assert") | Every register read and every command answered with the next input bytes: bring-up never panics or hangs (a hang is a libFuzzer timeout); a served disk has sectors, a bus width the host can drive and transfers inside the data region; CSD, CID, OCR, EXT_CSD, the READ/WRITE head check and the host lists hold their bounds alone. | nightly ([list](../../../fuzz/targets.json)) |
+| [`emmc_volume`](fuzz_targets/emmc_volume.rs#L42 "fuzz_target!(") | Every register read and every command answered with the next input bytes: bring-up never panics or hangs (a hang is a libFuzzer timeout); a served disk has sectors, a bus width the host can drive and transfers inside the data region; CSD, CID, OCR, EXT_CSD, the READ/WRITE head check and the host lists hold their bounds alone. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

@@ -9,7 +9,7 @@ region reads answered from the input ([`Cargo.toml:17`](Cargo.toml#L17 "AML"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`aml`](fuzz_targets/aml.rs#L115 "fuzz_target") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`aml`](fuzz_targets/aml.rs#L43 "fuzz_target!(") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

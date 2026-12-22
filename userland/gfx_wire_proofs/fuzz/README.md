@@ -13,7 +13,7 @@ compositor ([`Cargo.toml:17`](Cargo.toml#L17 "NVGP"),
 |---|---|---|
 | [`gfx_request`](fuzz_targets/gfx_request.rs#L37 "assert") | NVGP framing: none panics; a request decodes to exactly the payload its header declares, never past 256 bytes or the frame, and its header encodes back to its bytes; a reply is held to its request; an output notice gives only a reason it names. | nightly ([list](../../../fuzz/targets.json)) |
 | [`gfx_body`](fuzz_targets/gfx_body.rs#L45 "assert") | Every NVGP body: none panics; a decoded body encodes and decodes back to itself; a flush or mode list holds no more entries than carried or allowed; a cursor is at most 64 a side with its hot spot inside; the resize rule never asks for the size already shown. | nightly ([list](../../../fuzz/targets.json)) |
-| [`compositor_requests`](fuzz_targets/compositor_requests.rs#L41 "assert") | Each client request body of the compositor: OP_LAYER_CONTENT is taken only at its own length with a layer named, never its own content, and its words held as sent; scene submit and damage are clipped to the canvas; every other request is read without a panic. | nightly ([list](../../../fuzz/targets.json)) |
+| [`compositor_requests`](fuzz_targets/compositor_requests.rs#L34 "fuzz_target!(") | Each client request body of the compositor: OP_LAYER_CONTENT is taken only at its own length with a layer named, never its own content, and its words held as sent; scene submit and damage are clipped to the canvas; every other request is read without a panic. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
