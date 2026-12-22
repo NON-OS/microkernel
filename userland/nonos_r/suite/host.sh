@@ -47,8 +47,9 @@ if [ ! -x "$HR/bin/exec/R" ]; then
 		CC="${HOST_CC:-cc}" CXX="${HOST_CXX:-c++}" FC="$host_fc" \
 		FLIBS="-L$NONOS_FLANG_RT_HOST -lflang_rt.runtime -lm" \
 		CPPFLAGS="-I$LIBS/include" LDFLAGS="-L$LIBS/lib" \
-		CURL_CONFIG="$LIBS/bin/curl-config") > "$OUT/host-configure.log" 2>&1 ||
-		{ tail -n 30 "$OUT/host-configure.log" >&2; fail "the configure of the host R failed"; }
+		CURL_CONFIG="$LIBS/bin/curl-config" PCRE2_CONFIG="$LIBS/bin/pcre2-config" PKG_CONFIG=false) \
+		> "$OUT/host-configure.log" 2>&1 || { tail -n 30 "$OUT/host-configure.log" >&2; fail "the configure of the host R failed"; }
+	grep -qx '#define HAVE_PCRE2 1' "$HR/src/include/config.h" || fail "the configure of the host R found no pcre2"
 	(cd "$HR" && nice -n 10 make -j"$JOBS") > "$OUT/host-make.log" 2>&1 ||
 		{ tail -n 30 "$OUT/host-make.log" >&2; fail "the make of the host R failed"; }
 fi
