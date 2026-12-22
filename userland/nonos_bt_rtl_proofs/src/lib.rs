@@ -18,6 +18,7 @@ mod ids_tests;
 mod load_tests;
 mod patched_tests;
 mod pin_tests;
+mod project_walk_tests;
 mod refuse_tests;
 mod select_tests;
 mod truncated_tests;
