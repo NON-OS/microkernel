@@ -1,4 +1,4 @@
-# The suite of QuickJS-ng booted on NONOS, 2026-12-22
+# JavaScript suites booted on NONOS, 2026-12-22
 
 The suite QuickJS-ng runs as its own `make test`, carried inside the
 development tool `test262` and run as `test262 qjs`
@@ -35,6 +35,26 @@ The error reaches the log from the event loop after run-test262 counted
 the file, so the count says 63 of 63 while the comparison names the file.
 The rest of `test_std.js` did not run in this boot: `test_os`,
 `test_os_exec`, the timers and `test_stdio_close` come after `test_popen`.
+
+## test262, run 025r
+
+On a development image built from `d6bf730efe` with KVM, the runner over
+test262 on a packages drive (`userland/nonos_js/test262/run.sh`):
+
+| Suite | NONOS | Linux reference |
+|---|---|---|
+| test262, `test262 -c /pkg/test262.conf -d /pkg/test262/test` | 42286 of 42345 pass: `Result: 59/42345 errors, 4963 excluded, 5858 skipped` | 42339 of 42398 pass: `Result: 59/42398 errors, 4910 excluded, 5858 skipped` |
+
+The comparison named one test lost on NONOS,
+`language/expressions/assignment/destructuring/iterator-destructuring-property-reference-target-evaluation-order.js`,
+which fails on Linux with the same error: in the Linux log the Result line
+had landed inside that error line, and the reader dropped it. It now counts
+such an error, so the two runs fail the same 59 tests. The 53 tests fewer and
+53 more excluded on NONOS are `staging/explicit-resource-management`: the
+runner reads `/pkg/test262.conf` from another directory, which lost the `!`
+entry that keeps them in. The runner now carries a patch for that
+(`userland/nonos_js/test262/patches/include-mark.patch`); run so on Linux,
+the patched runner gives the Linux totals above. Neither fix has booted yet.
 
 ## Check it yourself
 
