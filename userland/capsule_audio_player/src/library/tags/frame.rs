@@ -22,13 +22,15 @@
 //! frame alone is unsynchronised (read from a copy). The first frame of each
 //! kind wins, so a stray second TIT2 cannot rename a track.
 
-extern crate alloc;
-use alloc::borrow::Cow;
-
 use super::picture;
-use super::sizes::resync;
 use super::text::{decode, track_no, year};
 use super::{Cover, Tags};
+
+#[path = "frame_field.rs"]
+mod field;
+#[path = "frame_payload.rs"]
+mod payload;
+use field::{field, Field};
 
 /// One frame as the walk found it.
 pub struct Frame<'a> {
@@ -58,29 +60,6 @@ impl Covers {
     }
 }
 
-enum Field {
-    Title,
-    Artist,
-    Album,
-    AlbumArtist,
-    Track,
-    Year,
-    Picture,
-}
-
-fn field(id: &[u8]) -> Option<Field> {
-    Some(match id {
-        b"TIT2" | b"TT2" => Field::Title,
-        b"TPE1" | b"TP1" => Field::Artist,
-        b"TALB" | b"TAL" => Field::Album,
-        b"TPE2" | b"TP2" => Field::AlbumArtist,
-        b"TRCK" | b"TRK" => Field::Track,
-        b"TYER" | b"TDRC" | b"TYE" => Field::Year,
-        b"APIC" | b"PIC" => Field::Picture,
-        _ => return None,
-    })
-}
-
 impl Frame<'_> {
     /// Reads this frame into `out`, or into `covers` for a picture.
     pub fn read(&self, out: &mut Tags, covers: &mut Covers) {
@@ -108,35 +87,6 @@ impl Frame<'_> {
             Field::Track => fill(&mut out.track, || track_no(&s)),
             Field::Year => fill(&mut out.year, || year(&s)),
             Field::Picture => {}
-        }
-    }
-
-    /// The frame's data with any grouping byte or length stepped over, and
-    /// where it sits in the caller's buffer when it was not copied. `None`
-    /// for compressed or encrypted frames, or flags that outrun the data.
-    fn payload(&self) -> Option<(Cow<'_, [u8]>, Option<usize>)> {
-        let f = self.flags;
-        let (skip, unsync) = match self.ver {
-            3 => {
-                if f & 0xC0 != 0 {
-                    return None;
-                }
-                (usize::from(f & 0x20 != 0), false)
-            }
-            4 => {
-                if f & 0x0C != 0 {
-                    return None;
-                }
-                let skip = usize::from(f & 0x40 != 0) + 4 * usize::from(f & 0x01 != 0);
-                (skip, self.unsync || f & 0x02 != 0)
-            }
-            _ => (0, false),
-        };
-        let data = self.data.get(skip..)?;
-        if unsync {
-            Some((Cow::Owned(resync(data)), None))
-        } else {
-            Some((Cow::Borrowed(data), self.place.map(|p| p + skip)))
         }
     }
 
