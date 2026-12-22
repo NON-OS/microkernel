@@ -40,6 +40,8 @@ mod i2c_firmware_ids_tests;
 #[cfg(test)]
 mod i2c_hid_enum_tests;
 #[cfg(test)]
+mod i2c_host_tests;
+#[cfg(test)]
 mod madt_cpu_tests;
 #[cfg(test)]
 mod pci_host_enum_tests;
