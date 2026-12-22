@@ -18,7 +18,6 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_avi::AviFile;
-use nonos_libc::{mk_getpid, mk_uptime_ms};
 use nonos_toolkit::design::scale::scale;
 
 use super::browse::Browse;
