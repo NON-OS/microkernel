@@ -122,3 +122,4 @@ python3 -m nonos_libc_compare LINUX_LOG SERIAL_LOG --suite erlang
 
 - [Applications, runtimes, installation](os-apps.md)
 - [Section B screenshots](../../media/shots/apps.md)
+- [The suite of QuickJS-ng booted](quickjs-booted.md)

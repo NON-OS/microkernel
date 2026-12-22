@@ -80,8 +80,12 @@ tests are development capsules, never in a release image
   of 512 on Linux (row O-R1, passed). C: libc-test passes 305 of 343 against 316 for musl on
   Linux, with each gap named in row O-R2; a later image, booted on
   2026-12-16, passes 317 of 345 against 322 on Linux ([runtime suites booted](release/0.9.4/runtimes-booted.md#a-third-image-2026-12-16)).
-- C++, Python, JavaScript, WASM and Java have no booted upstream suite
-  run yet; Go has run batches 1 to 3 of 22, the third cut short (row O-R4).
+- C++, Python, WASM and Java have no booted upstream suite run yet; Go
+  has run batches 1 to 3 of 22, the third cut short (row O-R4).
+  JavaScript: the suite of QuickJS-ng, booted on 2026-12-22, fails one
+  file Linux passes, `test_std.js`, where `std.popen` is refused a spawn
+  ([QuickJS-ng booted](release/0.9.4/quickjs-booted.md)); test262 has not
+  run yet.
   Zig `zig-std`, booted on 2026-12-15, ran cases 0 to 314, all passing but
   2 that hung, and did not finish the run ([runtime suites booted](release/0.9.4/runtimes-booted.md)).
   The Zig compiler itself builds as an x86_64 NONOS program of 11 140 440
