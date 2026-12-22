@@ -49,18 +49,22 @@ held for a given time, so a flicker on the way is not taken; a button
 whose place moves is found by its colour, the accent blue of the button
 GNOME offers next, and pressed at the centre of the pixels near that
 colour ([`benchmarks/app-start/screen.py:91`](screen.py#L91 "find"))
-([`benchmarks/app-start/walk.py:51`](walk.py#L51 "wait")). Each labelled wait is a
+([`benchmarks/app-start/walk.py:54`](walk.py#L54 "wait")). Each labelled wait is a
 figure, counted from the action before it; `summary.md` gives its median
 and range over the repetitions, written after each one, and a wait that
 times out stops that walk, counted, with the frame it stopped on.
 `setup.json` walks the installer through the pages a KVM walk showed on
 2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
 Password and All done, then presses Start Using and times the desktop.
+A page counts only once the title in its header differs from the page
+before and the window then holds, so a frame of the transition is never
+taken for the page. The city is London, United Kingdom, the second match
+for "london" in the location list GNOME searches, chosen by keyboard.
 In the same boot, each application of `apps.json`, the GNOME counterpart
 of a NONOS application, is started from the overview: Super, its name
 typed, Return, and the time from Return to the first frame of its window
 that holds for 2 s, then Alt+F4
-([`benchmarks/app-start/walk.py:113`](walk.py#L113 "app")). An application that does not start
+([`benchmarks/app-start/walk.py:117`](walk.py#L117 "app")). An application that does not start
 stops its own walk, kept with its frame, and the next one still runs.
 
 ## Limits
