@@ -2,8 +2,8 @@
  {
   "name": "net-core-held-answer-by-no-id",
   "file": "userland/capsule_net_core/src/server/respond.rs",
-  "old": "    mk_ipc_reply_to(ipc, tx.as_ptr(), n)\n",
-  "new": "    mk_ipc_reply_to(0, tx.as_ptr(), n)\n",
+  "old": "    ipc_reply_to(ipc, &tx[..n])\n",
+  "new": "    ipc_reply_to(0, &tx[..n])\n",
   "test": "server::",
   "crate": "userland/net_core_proofs"
  },
