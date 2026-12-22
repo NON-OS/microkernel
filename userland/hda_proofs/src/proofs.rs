@@ -32,6 +32,7 @@ mod corb_start_tests;
 mod corb_tests;
 pub mod fixtures;
 mod format_tests;
+mod identity_tests;
 mod intel_link_tests;
 mod intel_pci_tests;
 mod intel_tests;
