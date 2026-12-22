@@ -11438,7 +11438,9 @@
   "signed": []
  },
  "userland/nonos_bt_smp_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_bt_smp_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_aes",
