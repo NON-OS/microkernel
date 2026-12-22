@@ -33,10 +33,7 @@ pub const BUTTON_TAKEN: u64 = 7;
 pub const BRIGHTNESS: u64 = 8;
 pub const GLOBAL_LOCK: u64 = 9;
 
-pub const TENTHS_K_MASK: u64 = 0xFFFF;
-pub const PASSIVE: u64 = 1 << 16;
-pub const HOT: u64 = 1 << 17;
-pub const CRITICAL: u64 = 1 << 18;
+pub use super::thermal_word::{CRITICAL, HOT, PASSIVE, TENTHS_K_MASK};
 
 /// The input ring was busy; the kernel asks for the press again.
 pub const AGAIN: Errno = -11;

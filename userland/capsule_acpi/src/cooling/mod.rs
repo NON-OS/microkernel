@@ -26,6 +26,7 @@ mod passive;
 mod policy;
 mod read;
 mod report;
+mod report_rule;
 mod run_fan;
 mod state;
 mod tick;

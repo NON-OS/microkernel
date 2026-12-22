@@ -44,3 +44,4 @@ pub mod platform;
 pub mod ports;
 pub mod reserved;
 pub mod smbios;
+pub mod thermal_word;
