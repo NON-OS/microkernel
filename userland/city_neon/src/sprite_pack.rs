@@ -24,6 +24,8 @@ use alloc::vec::Vec;
 
 use super::gbuf::{Gbuf, Texel};
 
+mod each;
+
 /// A pixel the sprite drew: where in its box, and what.
 pub struct Px {
     pub at: (i64, i64),
@@ -68,9 +70,22 @@ impl Sprite {
         let drawn = |i: usize| g.depth[i] != i32::MIN;
         let near = (0..g.depth.len()).filter(|&i| drawn(i)).map(|i| g.depth[i]).min().unwrap_or(0);
         let far = (0..g.depth.len()).filter(|&i| drawn(i)).map(|i| g.depth[i]).max().unwrap_or(0);
-        let fits = far - near <= i16::MAX as i32 && g.w <= u16::MAX as usize && g.h <= u16::MAX as usize;
-        let mut s = Sprite { d, w: g.w, h: g.h, spans: Vec::new(), albedo: Vec::new(), near, depth: Vec::new(),
-            kind: Vec::new(), lift: Vec::new(), emit: Vec::new(), flicker: Vec::new(), fits };
+        let fits =
+            far - near <= i16::MAX as i32 && g.w <= u16::MAX as usize && g.h <= u16::MAX as usize;
+        let mut s = Sprite {
+            d,
+            w: g.w,
+            h: g.h,
+            spans: Vec::new(),
+            albedo: Vec::new(),
+            near,
+            depth: Vec::new(),
+            kind: Vec::new(),
+            lift: Vec::new(),
+            emit: Vec::new(),
+            flicker: Vec::new(),
+            fits,
+        };
         if !fits {
             return s;
         }
@@ -104,32 +119,5 @@ impl Sprite {
             s.flicker.push(Flick { at, tick, base, texel, i: packed[i] });
         }
         s
-    }
-
-    /// The bytes the sprite holds.
-    pub fn bytes(&self) -> usize {
-        self.albedo.len() * 9 + self.emit.len() * 8 + self.spans.len() * 6 + self.flicker.len() * 24
-    }
-
-    /// Every pixel the sprite drew, in order, as it is at tick `t`.
-    pub fn each(&self, t: u8, mut f: impl FnMut(Px)) {
-        let mut emit = self.emit.iter().peekable();
-        let mut patch = self.flicker.iter().filter(|p| p.tick == t).peekable();
-        let mut i = 0u32;
-        for &(y, x0, len) in &self.spans {
-            for x in x0..x0 + len {
-                let k = i as usize;
-                let mut texel = Texel { albedo: self.albedo[k], emit: 0 };
-                if emit.peek().is_some_and(|e| e.0 == i) {
-                    texel.emit = emit.next().map_or(0, |e| e.1);
-                }
-                if patch.peek().is_some_and(|p| p.i == i) {
-                    texel = patch.next().map_or(texel, |p| p.texel);
-                }
-                let depth = self.near + self.depth[k] as i32;
-                f(Px { at: (x as i64, y as i64), depth, kind: self.kind[k], lift: self.lift[k], texel });
-                i += 1;
-            }
-        }
     }
 }
