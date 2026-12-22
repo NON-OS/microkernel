@@ -22,39 +22,8 @@
 /// How long a grant waits to be used before it is gone.
 pub const GRANT_MS: u64 = 2_000;
 pub use super::asker::{Asker, NAME_MAX};
-
-/// What a grant names.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Target {
-    /// A running process: its thread group and the moment it started, so a
-    /// later process given the same pid does not match.
-    Running { group: u32, started_ms: u64 },
-    /// An instance not started yet: the name of the app, which the kernel gives the
-    /// instance (or the name and a number, `app.terminal.2`), and which must
-    /// start after the grant.
-    Starting { name: [u8; NAME_MAX], len: u8 },
-}
-
-impl Target {
-    /// The instance named `name`; None for an empty name or one too long.
-    pub fn starting(name: &[u8]) -> Option<Target> {
-        if name.is_empty() || name.len() > NAME_MAX {
-            return None;
-        }
-        let mut buf = [0u8; NAME_MAX];
-        buf[..name.len()].copy_from_slice(name);
-        Some(Target::Starting { name: buf, len: name.len() as u8 })
-    }
-}
-
-/// `name` is `base` or a numbered instance of it.
-fn is_instance(name: &[u8], base: &[u8]) -> bool {
-    match name.strip_prefix(base) {
-        Some([]) => true,
-        Some([b'.', digits @ ..]) => !digits.is_empty() && digits.iter().all(u8::is_ascii_digit),
-        _ => false,
-    }
-}
+use super::target::is_instance;
+pub use super::target::Target;
 
 /// At most one grant outstanding: a new one replaces the last. Beside it, at
 /// most one pass: the word of the focus holder that the open it is about to ask

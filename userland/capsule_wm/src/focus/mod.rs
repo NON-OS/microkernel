@@ -24,6 +24,7 @@ pub mod model;
 pub mod notice;
 pub mod owed_keys;
 pub mod press;
+pub mod target;
 
 pub use dismiss::closed_by_press;
 pub use focus_grant::{Asker, Grants, Target};
