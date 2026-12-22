@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 time API: init, counters, the RTC and the delay and clock
+//! functions, re-exported in one place.
+
 pub use super::api_init::{
     get_all_stats, init, init_with_hpet, rdtsc, rdtscp, read_rtc, read_rtc_checked, tsc_now,
     unix_timestamp,

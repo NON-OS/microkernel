@@ -1,6 +1,6 @@
 # arch
 
-`src/arch/` is everything specific to a CPU: an arch-neutral surface at the top of the directory, and behind `cfg(target_arch)` one backend for x86_64, aarch64 or riscv64. x86_64 is the release target; any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")). The rest of the kernel names `crate::arch::...` and never a backend, and `src/arch/mod.rs` resolves that to the one backend compiled for the target ([`src/arch/mod.rs:106`](../../src/arch/mod.rs#L106 "Arch")).
+`src/arch/` is everything specific to a CPU: an arch-neutral surface at the top of the directory, and behind `cfg(target_arch)` one backend for x86_64, aarch64 or riscv64. x86_64 is the release target; any other architecture is refused at compile time unless the `nonos-arch-preview` feature is set ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")). The rest of the kernel names `crate::arch::...` and never a backend, and `src/arch/mod.rs` resolves that to the one backend compiled for the target ([`src/arch/mod.rs:110`](../../src/arch/mod.rs#L110 "Arch")).
 
 The directory holds 2,278 Rust files: 1,042 under `x86_64/`, 722 under `aarch64/`, 210 under `riscv64/`, and the rest in the neutral surface (counted with the command under Check it yourself, 2026-12-14).
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ## The neutral surface
 
-`ArchOps` is the trait each backend implements: halt, interrupt enable and disable, and the enabled check among others ([`src/arch/abi.rs:36`](../../src/arch/abi.rs#L36 "ArchOps")). `Arch` is aliased to `x86_64::abi::X86_64`, `aarch64::abi::Aarch64` or `riscv64::abi::Riscv64` by target ([`src/arch/mod.rs:106-110`](../../src/arch/mod.rs#L106-L110 "Arch")). Beside the trait, the top of the directory holds the neutral modules (`cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`, `user_access`, `wake_timer`) and single-purpose bridges the kernel calls by name, such as `run_without_interrupts`, `read_time_counter`, `remap_pci_windows` and `active_page_table_root` ([`src/arch/mod.rs:96`](../../src/arch/mod.rs#L96 "remap_pci_windows")).
+`ArchOps` is the trait each backend implements: halt, interrupt enable and disable, and the enabled check among others ([`src/arch/abi.rs:36`](../../src/arch/abi.rs#L36 "ArchOps")). `Arch` is aliased to `x86_64::abi::X86_64`, `aarch64::abi::Aarch64` or `riscv64::abi::Riscv64` by target ([`src/arch/mod.rs:106-110`](../../src/arch/mod.rs#L106-L110 "Arch")). Beside the trait, the top of the directory holds the neutral modules (`cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`, `user_access`, `wake_timer`) and single-purpose bridges the kernel calls by name, such as `run_without_interrupts`, `read_time_counter`, `remap_pci_windows` and `active_page_table_root` ([`src/arch/mod.rs:60`](../../src/arch/mod.rs#L60 "remap_pci_windows")).
 
 `park_stack` owns where an idle CPU waits: a CPU parks on the kernel stack of the process it last ran, so that stack is freed only once the CPU has a process again; `run_on_task_stack` is how `microkernel_main` moves `init` off the boot stack ([`src/arch/park_stack.rs:62`](../../src/arch/park_stack.rs#L62 "run_on_task_stack")).
 
@@ -72,7 +72,7 @@ Paths in the table are under `src/arch/x86_64/`. There is no x86_64 `smp/` direc
 ## Limits
 
 - aarch64 and riscv64 are preview backends for QEMU bring-up, not release targets ([`src/lib.rs:30`](../../src/lib.rs#L30 "compile_error")); see [aarch64](../architectures/aarch64.md) and [riscv64](../architectures/riscv64.md).
-- `iommu_window` is built only off x86_64 ([`src/arch/mod.rs:47`](../../src/arch/mod.rs#L47 "iommu_window")).
+- `iommu_window` is built only off x86_64 ([`src/arch/mod.rs:51`](../../src/arch/mod.rs#L51 "iommu_window")).
 
 ## Check it yourself
 

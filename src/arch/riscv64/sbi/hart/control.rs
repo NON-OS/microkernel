@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SBI hart state management: start, stop, suspend and status of a hart.
+
 use crate::arch::riscv64::sbi::base::sbi_call;
 use crate::arch::riscv64::sbi::SbiError;
 
@@ -58,7 +60,11 @@ pub fn hart_get_status(hartid: u64) -> Result<HartStatus, SbiError> {
 /// # Safety
 /// For a non-retentive suspend, `resume_addr` is a kernel entry that
 /// expects `opaque` in a1, as for hart_start.
-pub unsafe fn hart_suspend(suspend_type: u32, resume_addr: u64, opaque: u64) -> Result<(), SbiError> {
+pub unsafe fn hart_suspend(
+    suspend_type: u32,
+    resume_addr: u64,
+    opaque: u64,
+) -> Result<(), SbiError> {
     // SAFETY: the contract of this fn, passed on.
     unsafe { unit(FID_HART_SUSPEND, suspend_type as usize, resume_addr as usize, opaque as usize) }
 }

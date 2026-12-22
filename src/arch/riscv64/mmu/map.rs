@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_page`: map one page in the kernel tables, splitting a large leaf
+//! where needed.
+
 use super::branch::{ensure_child, split_leaf};
-use super::state::root_table;
 use super::mode::TOP_LEVEL;
+use super::state::root_table;
 use super::sv48::Sv48;
 use super::table::PageTable;
 use super::{tlb, PageAttributes};

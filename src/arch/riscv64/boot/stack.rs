@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The riscv64 kernel and IRQ stacks: their types and sizes, and queries
+//! for the current pointer and the room left.
+
 mod api;
 mod register;
 mod state;
 mod types;
 
 pub use api::{
-    current_stack_pointer, get_irq_stack, get_kernel_stack, stack_remaining,
-    StackError, StackResult,
+    current_stack_pointer, get_irq_stack, get_kernel_stack, stack_remaining, StackError,
+    StackResult,
 };
 pub use types::{IrqStack, KernelStack, IRQ_STACK_SIZE, KERNEL_STACK_SIZE};

@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_mmu`: build the boot hart's kernel page tables from the boot info
+//! and load their root.
+
 use super::super::boot::info::{BootInfo, MemoryRegion, MemoryType};
+use super::map::walk_to;
 use super::mode::KERNEL_MMU_MODE;
 use super::satp::{make_satp, write_satp};
-use super::map::walk_to;
 use super::state::root_table;
 use super::sv48::{Sv48, MEGA_PAGE_SIZE};
 use super::{tlb, PageAttributes};

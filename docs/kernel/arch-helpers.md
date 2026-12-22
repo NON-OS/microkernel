@@ -8,7 +8,7 @@ The small functions in `src/arch` that give the rest of the kernel one call for 
 - [Boot and platform helpers](arch-boot-and-platform.md): what the firmware handed over, PCI interrupt sources, memory types and the boot checks.
 - [Power and ACPI helpers](arch-power-and-acpi.md): leaving the machine, and the ACPI capsule calls every target compiles.
 
-Each helper is a free function with one `cfg(target_arch)` arm per architecture, so a caller never names an architecture type. `src/arch/mod.rs` declares the files and re-exports the helpers, as it does `run_without_interrupts` and `stack_pointer` ([`src/arch/mod.rs:100-101`](../../src/arch/mod.rs#L100-L101 "stack_pointer")).
+Each helper is a free function with one `cfg(target_arch)` arm per architecture, so a caller never names an architecture type. `src/arch/mod.rs` declares the files and re-exports the helpers, as it does `run_without_interrupts` and `stack_pointer` ([`src/arch/mod.rs:67-68`](../../src/arch/mod.rs#L67-L68 "stack_pointer")).
 
 ## Console bytes
 
