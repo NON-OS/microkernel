@@ -39,5 +39,5 @@ Part of the [generated reference](README.md).
 | `wasm` | `userland/capsule_wasm` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5218:tool.wasm` | yes |
 | `wasm-spec` | `userland/capsule_wasm_spec` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM, PROCESS_SPAWN | DEBUG | `service:5232:wasm_spec` | yes |
 | `wm` | `userland/capsule_wm` | IPC, MEMORY | none | `service:4330:wm` | no |
-| `zig-std` | `userland/capsule_zig_std` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5226:tool.zig-std` | yes |
+| `zig-std` | `userland/capsule_zig_std` | CORE_EXEC, NETWORK, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5226:tool.zig-std` | yes |
 | `zig-test` | `userland/capsule_zig_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5224:tool.zig-test` | yes |

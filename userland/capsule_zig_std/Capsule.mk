@@ -19,18 +19,19 @@ CAPSULE_DOMAIN             := systems.nonos
 CAPSULE_NAMESPACE          := systems.nonos.tool.zig-std
 CAPSULE_SERVICE_ENDPOINT   := service:5226:tool.zig-std
 CAPSULE_REPLY_ENDPOINT     := reply:5227:endpoint.tool.zig-std.reply
-# CoreExec | IPC | Memory | FileSystem: the runner keeps its place in /tmp
-# and the tests make their own files and threads; no network.
-CAPSULE_REQUIRED_CAPS      := 0x59
+# CoreExec | Network | IPC | Memory | FileSystem: the runner keeps its place
+# in /tmp, the tests make their own files and threads, and the Io.net tests
+# use loopback sockets, where Zig also sends its own name lookups.
+CAPSULE_REQUIRED_CAPS      := 0x5D
 # Debug, for the serial console.
 CAPSULE_OPTIONAL_CAPS      := 0x100
-CAPSULE_CAPS_CEILING       := 0x159
+CAPSULE_CAPS_CEILING       := 0x15D
 CAPSULE_FEATURE            := nonos-capsule-zig-std
 ZIG_STD_OUT                := target/upstream-zig-std
 CAPSULE_PREBUILT_BIN       := $(ZIG_STD_OUT)/bin/zig-std
 CAPSULE_METADATA           := Zig std test suite, Zig on the NONOS C library
 
-CAPSULE_IPC_PEERS          := vfs_pool
+CAPSULE_IPC_PEERS          := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix: the C
