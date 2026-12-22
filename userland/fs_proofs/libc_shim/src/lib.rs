@@ -33,6 +33,7 @@ pub mod drive;
 mod keeping;
 mod store;
 mod thread;
+pub mod toolchain;
 
 pub use clock::mk_uptime_ms;
 pub use crypto::{crypto_decrypt, crypto_encrypt, crypto_random};
