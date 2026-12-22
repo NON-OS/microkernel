@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
+//! Enter or Space on the element Tab reached: the click a press there makes.
 
 use alloc::string::ToString;
 

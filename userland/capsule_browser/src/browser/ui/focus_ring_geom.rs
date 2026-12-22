@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Where the keyboard's ring is drawn: round the box of the element Tab
 //! reached, clear of it, and as four bars clipped to the page area, so a
 //! ring part off screen draws only what shows.

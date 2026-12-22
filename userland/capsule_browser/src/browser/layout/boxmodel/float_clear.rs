@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! What the floats of a container leave below them: where a box that clears
 //! them starts, and how far down the container must grow (float_ctx).
 

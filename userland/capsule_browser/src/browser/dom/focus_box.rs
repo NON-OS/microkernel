@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Where the keyboard's element is: the box a focus ring is drawn round and a
 //! keyboard click lands in, and the link it sits in.
 
