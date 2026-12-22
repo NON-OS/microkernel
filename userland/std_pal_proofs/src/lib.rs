@@ -39,6 +39,13 @@ mod launcher_store;
 #[cfg(test)]
 mod launcher_store_tests;
 
+// The verdicts of spawn_proof checks, pure beside the checks.
+#[cfg(test)]
+#[path = "../../capsule_spawn_proof/src/copy_verdict.rs"]
+mod copy_verdict;
+#[cfg(test)]
+mod copy_verdict_tests;
+
 #[cfg(test)]
 mod enter;
 #[cfg(test)]
