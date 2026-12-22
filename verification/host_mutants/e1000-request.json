@@ -1,0 +1,56 @@
+[
+ {
+  "name": "e1000-request-magic-unchecked",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "    if magic != MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-request-version-unchecked",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "    if version != VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-request-short-header-read",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "if buf.len() < HDR_LEN {",
+  "new": "if buf.len() < 16 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-request-op-offset",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "buf[6..8]",
+  "new": "buf[8..10]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-request-request-id-offset",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "buf[12..16]",
+  "new": "buf[8..12]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ },
+ {
+  "name": "e1000-request-payload-len-offset",
+  "file": "userland/capsule_driver_e1000/src/protocol/decode.rs",
+  "old": "buf[16..20]",
+  "new": "buf[12..16]",
+  "test": "",
+  "args": [],
+  "crate": "userland/e1000_proofs"
+ }
+]
