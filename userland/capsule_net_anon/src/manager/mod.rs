@@ -39,6 +39,7 @@ mod dir_quorum;
 mod dir_ready;
 mod dir_refresh;
 mod dir_tick;
+mod dir_verified;
 mod end_streams;
 mod fetch_rule;
 mod guard;
