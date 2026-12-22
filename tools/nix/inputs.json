@@ -2468,6 +2468,7 @@
  },
  "userland/bt_usb_proofs": {
   "exclude": [
+   "userland/bt_usb_proofs/fuzz",
    "userland/nonos_bt_hogp/fuzz",
    "userland/toolkit/image_tests"
   ],

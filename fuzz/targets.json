@@ -393,6 +393,10 @@
       "target": "bond"
     },
     {
+      "crate": "userland/bt_usb_proofs",
+      "target": "nbtc"
+    },
+    {
       "crate": "userland/capsule_acpi_proofs",
       "target": "props"
     },
