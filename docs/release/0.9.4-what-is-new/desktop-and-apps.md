@@ -52,7 +52,7 @@ flowchart LR
 
 ### Browser
 
-- Pages are laid out in CSS px and drawn at the display scale; a scale change lays the page out again, and scripts see the window size and devicePixelRatio. [`capsule_browser/src/browser/event/relayout/pass.rs:29`](../../../userland/capsule_browser/src/browser/event/relayout/pass.rs#L29 "css_viewport")
+- Pages are laid out in CSS px and drawn at the display scale; a scale change lays the page out again, and scripts see the window size and devicePixelRatio. [`capsule_browser/src/browser/event/relayout/pass.rs:27`](../../../userland/capsule_browser/src/browser/event/relayout/pass.rs#L27 "css_viewport")
 - A release build has no Direct route: a Direct choice falls back to Nym, so every fetch leaves over Tor or Nym. A route failure is explained in the page. [`capsule_browser/src/browser/net/mixnet/choice.rs:73`](../../../userland/capsule_browser/src/browser/net/mixnet/choice.rs#L73 "direct-route"), [`capsule_browser/src/browser/fetch/words.rs:38`](../../../userland/capsule_browser/src/browser/fetch/words.rs#L38 "words")
 - A cookie whose Domain is a public suffix is refused, and new fuzz targets cover the document, address, response, cookie and regular expression parsers. [`capsule_browser/src/browser/cookie/suffix.rs:28`](../../../userland/capsule_browser/src/browser/cookie/suffix.rs#L28 "is_public_suffix"), [`capsule_browser_proofs/fuzz/fuzz_targets/html.rs:40`](../../../userland/capsule_browser_proofs/fuzz/fuzz_targets/html.rs#L40 "fuzz_target")
 - The script engine is QuickJS-ng vendored at v0.18.0 with its upstream record and patch. [`nonos_qjs/vendor/UPSTREAM.md:9`](../../../userland/nonos_qjs/vendor/UPSTREAM.md#L9 "v0.18.0")
