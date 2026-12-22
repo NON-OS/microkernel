@@ -35,11 +35,13 @@ pub mod batch_ring;
 mod batch_tests;
 #[cfg(test)]
 mod conformance;
+#[cfg(test)]
+mod decode_refusal_tests;
+#[cfg(test)]
+mod e1000_tests;
 #[cfg(any(test, feature = "fuzzing"))]
 #[path = "conformance/memory.rs"]
 pub mod memory;
-#[cfg(test)]
-mod e1000_tests;
 #[cfg(test)]
 mod report_tests;
 
