@@ -22,6 +22,7 @@ pub mod slice;
 pub mod surface_registry;
 pub mod syscall;
 mod tests;
+mod tests_args;
 mod tests_broker;
 mod tests_debug;
 mod tests_into;

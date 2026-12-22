@@ -25,4 +25,5 @@ mod window;
 
 pub(crate) use call::call_installer;
 pub use job::InstallJob;
+pub(crate) use run::argv_blob;
 pub use run::{prepare, run};

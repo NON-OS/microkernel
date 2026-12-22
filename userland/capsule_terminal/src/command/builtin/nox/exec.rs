@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec::Vec;
 use nonos_libc::mk_time_millis;
 
-use super::install::call_installer;
+use super::install::{argv_blob, call_installer};
 use crate::jobs::{submit, JobWork, StdinQueue};
 use crate::term::state::State;
 
@@ -36,8 +35,14 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
         state.scrollback.push_error(b"exec: name must be ascii letters, digits, _ or -");
         return false;
     }
-    let argv = argv_blob(stem, &args[1..]);
-    match call_installer(stem, &argv) {
+    let blob = match argv_blob(state, stem, &args[1..]) {
+        Ok(blob) => blob,
+        Err(why) => {
+            state.scrollback.push_error(why);
+            return false;
+        }
+    };
+    match call_installer(stem, &blob) {
         Ok(pid) => {
             crate::jobs::tty::attach(state, pid);
             let work = JobWork::ExternalStage {
@@ -62,14 +67,4 @@ fn valid_name(stem: &[u8]) -> bool {
     !stem.is_empty()
         && stem.len() <= 64
         && stem.iter().all(|&b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-}
-
-fn argv_blob(name: &[u8], args: &[&[u8]]) -> Vec<u8> {
-    let mut out = Vec::new();
-    out.extend_from_slice(name);
-    for arg in args {
-        out.push(0);
-        out.extend_from_slice(arg);
-    }
-    out
 }

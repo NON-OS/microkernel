@@ -18,19 +18,23 @@ a value that leaves a quote open, or assignments right before a redirect
 or a pipe, refuse the line with status 1. An alias name ends at any blank,
 a tab too, in session scripts as in the Terminal.
 So a value is never split into words of the command and an expansion
-never makes an assignment. Before a built-in they have no effect. `set`
+never makes an assignment. Before a built-in that starts nothing they
+have no effect. `set`
 holds a variable to the same name rule
 ([`start_env.rs:44`](../userland/nonos_shell/src/start_env.rs#L44 "is_var_name"),
 [`set.rs:54`](../userland/capsule_terminal/src/command/builtin/nox/set.rs#L54 "is_var_name"))
 and bounds as `export`.
-Each tool and each `nonos dev run` the Terminal starts is given the
+Each tool, each `nonos dev run`, and each load through the installer
+(`exec`, `install`, a store tool) the Terminal starts is given the
 exported variables and those words
 ([`start_env.rs:100`](../userland/nonos_shell/src/start_env.rs#L100 "environment"),
-[`tool_spawn.rs:47`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L47 "environment"));
+[`tool_spawn.rs:47`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L47 "environment"),
+[`run_args.rs:43`](../userland/capsule_terminal/src/command/builtin/nox/install/run_args.rs#L43 "environment"));
 for `tool.linux`, `tool.qwen` and `tool.model-fetch`, which read no header,
 it builds none
 ([`tool_spawn.rs:46`](../userland/capsule_terminal/src/command/builtin/tool_spawn.rs#L46 "HEADERLESS")).
-The installer route carries it with the broker unit.
+The installer relays the args of a load unchanged, so the header there is
+the one of the Terminal.
 `env` lists what a start is given; `set` lists every variable. The
 userland bounds mirror the kernel, kept equal by
 `scripts/check_argv_bound.py`.

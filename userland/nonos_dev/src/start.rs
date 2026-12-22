@@ -13,31 +13,47 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The start blob `nonos dev run` hands the kernel with a local build, in
-//! the form nonos-std reads back (toolchain/nonos-std/sys/process/nonos.rs,
-//! `start_blob`): the version word, the working directory, the environment
-//! as `env=` words, the end of the header, then the arguments, NUL-separated.
+//! The start blob the Terminal hands the kernel, for `nonos dev run` and
+//! for a load through the installer, in the form nonos-std reads back
+//! (toolchain/nonos-std/sys/process/nonos.rs, `start_blob`): the version
+//! word, the working directory, the environment as `env=` words, the end of
+//! the header, then the arguments, NUL-separated.
 
 use alloc::vec::Vec;
 
 /// The kernel bound on the blob (ARGV_BYTES_MAX).
 pub const ARGV_MAX: usize = 4096;
 
+/// The room the kernel keeps beside a header for the `hwcap=` and `hwcap2=`
+/// words it puts there on aarch64, on every arch
+/// (`src/process/core/start_header.rs`, held equal by `scripts/check_argv_bound.py`),
+/// so a blob the kernel would refuse with E2BIG is refused here.
+const HWCAP_WORDS: usize = "hwcap=".len() + 17 + "hwcap2=".len() + 17;
+const HEADED_MAX: usize = ARGV_MAX - HWCAP_WORDS;
+
 /// The blob for a program started in `cwd` with `env` (its `NAME=VALUE`
 /// words, which the kernel checks) and `args` (its name first); None when a
-/// word holds a NUL or the blob passes `ARGV_MAX`.
-pub fn start_blob(cwd: &[u8], env: &[&[u8]], args: &[&[u8]]) -> Option<Vec<u8>> {
-    let cwd_word = [&b"cwd="[..], cwd].concat();
+/// word holds a NUL or the blob passes `ARGV_MAX`, less `HWCAP_WORDS` with a
+/// header. With no `cwd` and no `env` there is no header, so a load through
+/// the installer that is given nothing sends the arguments it sent before
+/// the header existed.
+pub fn start_blob(cwd: Option<&[u8]>, env: &[&[u8]], args: &[&[u8]]) -> Option<Vec<u8>> {
+    let cwd_word = cwd.map(|cwd| [&b"cwd="[..], cwd].concat());
     let env_words: Vec<Vec<u8>> = env.iter().map(|e| [&b"env="[..], e].concat()).collect();
-    let mut words: Vec<&[u8]> = alloc::vec![b"\x01nonos-start/1", &cwd_word];
-    words.extend(env_words.iter().map(Vec::as_slice));
-    words.push(b"\x01");
+    let mut words: Vec<&[u8]> = Vec::new();
+    let headed = cwd_word.is_some() || !env_words.is_empty();
+    if headed {
+        words.push(b"\x01nonos-start/1");
+        words.extend(cwd_word.as_deref());
+        words.extend(env_words.iter().map(Vec::as_slice));
+        words.push(b"\x01");
+    }
     words.extend_from_slice(args);
     if words.iter().any(|w| w.contains(&0)) {
         return None;
     }
     let blob = words.join(&0u8);
-    (blob.len() <= ARGV_MAX).then_some(blob)
+    (blob.len() <= if headed { HEADED_MAX } else { ARGV_MAX }).then_some(blob)
 }
 
 /// The line `nonos dev run` says when the kernel refuses to start `name`

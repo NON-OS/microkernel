@@ -93,8 +93,8 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/settings.rs`.
 
 | Command | Usage | What it does |
 |---|---|---|
-| `env` | `env` | what a tool or nonos dev run started here is given |
-| `export` | `export name[=value]` | for tools and dev runs; NAME=V before one: it alone |
+| `env` | `env` | what a program started here is given |
+| `export` | `export name[=value]` | for every start here; NAME=V before one: it alone |
 | `set` | `set [name value]` | list the shell variables, or set one; use it as $name |
 | `unset` | `unset <name>` | remove a shell variable |
 | `alias` | `alias [name expansion]` | list the aliases, or define one |

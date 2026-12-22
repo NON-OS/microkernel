@@ -56,7 +56,7 @@ pub(super) fn blob(state: &State, dir: &[u8], words: &[&[u8]]) -> Result<Vec<u8>
     let env = environment(&state.vars, &state.exported, &state.start_env)
         .map_err(|why| String::from_utf8_lossy(why).into_owned())?;
     let env: Vec<&[u8]> = env.iter().map(Vec::as_slice).collect();
-    start_blob(dir, &env, words).ok_or_else(|| {
+    start_blob(Some(dir), &env, words).ok_or_else(|| {
         String::from("nonos dev run: the arguments pass what a program is given (4096 bytes)")
     })
 }
