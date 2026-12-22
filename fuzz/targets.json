@@ -805,6 +805,10 @@
       "target": "url"
     },
     {
+      "crate": "userland/model_fetch_proofs",
+      "target": "http_head"
+    },
+    {
       "crate": "userland/capsule_terminal",
       "target": "pull_reply"
     },

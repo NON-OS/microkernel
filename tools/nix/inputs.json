@@ -10960,7 +10960,8 @@
  },
  "userland/model_fetch_proofs": {
   "exclude": [
-   "userland/market_proto/fuzz"
+   "userland/market_proto/fuzz",
+   "userland/model_fetch_proofs/fuzz"
   ],
   "include": [
    ".cargo",
