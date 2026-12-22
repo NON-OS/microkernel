@@ -48,3 +48,6 @@ Eight more were tried for privacy and identity distribution (E-21), each
 caught: the octets of the ah block; the 0b01 prefix; all-one prand allowed; the
 hash octets' order; the kind check in resolving; identity sent unasked;
 its two PDUs swapped; an LTK offer allowed.
+
+Pairing against any responder is also fuzzed: [`fuzz/`](fuzz/README.md)
+holds the `smp` target, run nightly from `fuzz/targets.json`.

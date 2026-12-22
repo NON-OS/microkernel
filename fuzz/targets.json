@@ -393,6 +393,10 @@
       "target": "report_map"
     },
     {
+      "crate": "userland/nonos_bt_smp_proofs",
+      "target": "smp"
+    },
+    {
       "crate": "userland/usb_audio_proofs",
       "target": "uac_config"
     },
