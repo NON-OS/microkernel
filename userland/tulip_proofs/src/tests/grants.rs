@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! DMA grants: always below 4 GiB, narrowed by direction where the broker
-//! knows the bits, and asked again without them where it does not.
+//! knows the bits, and never asked again without them.
 
 use crate::setup::grant::{take, FROM_DEVICE, TO_DEVICE};
 use nonos_libc::{dma_flags_asked, given_back, script_dma, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
@@ -29,10 +29,10 @@ fn a_broker_that_knows_direction_is_asked_once() {
 }
 
 #[test]
-fn a_broker_without_direction_bits_is_asked_again_without_them() {
+fn a_refused_directed_grant_is_not_asked_for_without_its_direction() {
     script_dma(vec![Err(-95), Ok(0x0020_0000)]);
-    assert!(take(1, 1, 0x2000, 0, FROM_DEVICE).is_some());
-    assert_eq!(dma_flags_asked(), vec![MK_DMA_MAP_DMA32 | FROM_DEVICE, MK_DMA_MAP_DMA32]);
+    assert!(take(1, 1, 0x2000, 0, FROM_DEVICE).is_none());
+    assert_eq!(dma_flags_asked(), vec![MK_DMA_MAP_DMA32 | FROM_DEVICE]);
 }
 
 #[test]

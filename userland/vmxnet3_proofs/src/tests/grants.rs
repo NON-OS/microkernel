@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! DMA grants: narrowed by direction where the broker knows the bits, and
-//! asked again without them where it does not.
+//! DMA grants: narrowed by direction, and never asked again without it.
 
 use crate::setup::grant::{take, FROM_DEVICE, TO_DEVICE};
 use nonos_libc::{dma_flags_asked, script_dma, MK_DMA_MAP_COHERENT};
@@ -29,10 +28,10 @@ fn a_broker_that_knows_direction_is_asked_once_and_anywhere_will_do() {
 }
 
 #[test]
-fn a_broker_without_direction_bits_is_asked_again_without_them() {
-    script_dma(vec![Err(-95), Ok(0x2000)]);
-    assert!(take(1, 1, 0x2000, 0, FROM_DEVICE).is_some());
-    assert_eq!(dma_flags_asked(), vec![FROM_DEVICE, 0]);
+fn a_refused_directed_grant_is_not_asked_for_without_its_direction() {
+    script_dma(vec![Err(-95), Ok(0x0020_0000)]);
+    assert!(take(1, 1, 0x2000, 0, FROM_DEVICE).is_none());
+    assert_eq!(dma_flags_asked(), vec![FROM_DEVICE]);
 }
 
 #[test]
