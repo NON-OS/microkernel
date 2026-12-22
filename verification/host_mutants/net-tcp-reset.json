@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-tcp-syn-sent-blind-reset",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/rst.rs",
+  "old": "        if hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.nxt {\n",
+  "new": "        if true {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-sent-reset-any-ack",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/rst.rs",
+  "old": "        if hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.nxt {\n",
+  "new": "        if hdr.has_flag(FLAG_ACK) {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reset-in-window-ends",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/rst.rs",
+  "old": "    if hdr.seq == e.tcb.recv.nxt {\n",
+  "new": "    if in_window(e, hdr.seq) {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reset-in-window-unchallenged",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/rst.rs",
+  "old": "        return RxAction::Reply(e.tcb, FLAG_ACK, Vec::new());\n",
+  "new": "        return RxAction::None;\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-reset-window-edge-taken",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/rst.rs",
+  "old": "    seq.wrapping_sub(e.tcb.recv.nxt) < wnd\n",
+  "new": "    seq.wrapping_sub(e.tcb.recv.nxt) <= wnd\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
