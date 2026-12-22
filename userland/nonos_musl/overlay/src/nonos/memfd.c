@@ -9,6 +9,7 @@
  * label, as on Linux. Seals and huge pages (MFD_ALLOW_SEALING,
  * MFD_HUGETLB and the like) are refused with EINVAL: the store has neither.
  */
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
