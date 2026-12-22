@@ -44,3 +44,12 @@ fn a_click_is_over_the_pane_it_lands_in() {
     assert!(right_of(rx as i32, 1240) && right_of(1239, 1240));
     assert!(!right_of(-5, 1240));
 }
+
+#[test]
+fn the_middle_of_the_divider_belongs_to_the_right() {
+    for w in [100u32, 101, 640] {
+        let ((_, left), _) = halves(w);
+        let mid = (left + DIVIDER / 2) as i32;
+        assert!(right_of(mid, w) && !right_of(mid - 1, w), "{w}");
+    }
+}

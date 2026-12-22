@@ -34,4 +34,6 @@ mod line_utf8_tests;
 #[cfg(test)]
 mod long_line_tests;
 #[cfg(test)]
+mod select_tests;
+#[cfg(test)]
 mod word_kill_tests;

@@ -43,6 +43,7 @@ fn a_path_shows_its_last_part() {
 #[test]
 fn the_list_sits_under_the_prompt_or_over_the_body_above_it() {
     assert_eq!(top(100, 20, 3, 40, 400), 120, "room below the prompt");
+    assert_eq!(top(320, 20, 3, 40, 400), 340, "a list that just fits below goes below");
     assert_eq!(top(380, 20, 3, 40, 400), 320, "no room below: just above it");
     assert_eq!(top(60, 20, 8, 40, 100), 40, "never above the body");
 }

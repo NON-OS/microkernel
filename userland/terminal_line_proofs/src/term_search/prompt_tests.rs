@@ -20,8 +20,10 @@ fn head_names_the_branch_or_the_detached_commit() {
 
 #[test]
 fn the_work_tree_is_looked_for_upward_and_no_further() {
-    let p: Vec<String> =
-        heads(b"/home/nonos/w/proj").iter().map(|v| String::from_utf8(v.clone()).unwrap()).collect();
+    let p: Vec<String> = heads(b"/home/nonos/w/proj")
+        .iter()
+        .map(|v| String::from_utf8(v.clone()).unwrap())
+        .collect();
     assert_eq!(p[0], "/home/nonos/w/proj/.git/HEAD");
     assert_eq!(p[1], "/home/nonos/w/.git/HEAD");
     assert_eq!(p.last().unwrap(), "/home/.git/HEAD", "stops below the root");
@@ -44,4 +46,13 @@ fn jobs_give_way_first_and_the_path_never_does() {
     assert_eq!(fit(17, 10, 0, 6), (false, true), "no branch: the jobs fit");
     assert_eq!(fit(12, 10, 4, 6), (false, false), "the path keeps its room");
     assert_eq!(fit(40, 10, 0, 0), (false, false), "nothing to say, nothing drawn");
+}
+
+#[test]
+fn a_segment_that_needs_exactly_the_room_left_fits() {
+    // A path of 10 in 20 leaves 10: a branch of 4 needs 5, jobs of 4 need 5.
+    assert_eq!(fit(20, 10, 4, 4), (true, true), "both, to the cell");
+    assert_eq!(fit(20, 10, 9, 0), (true, false), "the branch alone, to the cell");
+    assert_eq!(fit(20, 10, 0, 9), (false, true), "the jobs alone, to the cell");
+    assert_eq!(fit(20, 10, 10, 9), (false, true), "jobs first when the branch is too long");
 }
