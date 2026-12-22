@@ -1,0 +1,92 @@
+[
+ {
+  "name": "bt-att-error-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "    r.finish()?;\n    Ok(e)",
+  "new": "    Ok(e)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-error-handle-misread",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "let e = ErrorRsp { request: r.u8()?, handle: r.u16()?, code: r.u8()? };",
+  "new": "let e = ErrorRsp { request: r.u8()?, code: r.u8()?, handle: r.u16()? };",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-ranges-empty-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "if p.is_empty() || !p.len().is_multiple_of(4) {",
+  "new": "if !p.len().is_multiple_of(4) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-ranges-ragged-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "if p.is_empty() || !p.len().is_multiple_of(4) {",
+  "new": "if p.is_empty() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-ranges-end-misread",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "u16::from_le_bytes([c[2], c[3]]))",
+  "new": "u16::from_le_bytes([c[3], c[2]]))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-pairs-short-each-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "if each < 2 || list.is_empty() || !list.len().is_multiple_of(each) {",
+  "new": "if each < 1 || list.is_empty() || !list.len().is_multiple_of(each) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-pairs-empty-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "if each < 2 || list.is_empty() || !list.len().is_multiple_of(each) {",
+  "new": "if each < 2 || !list.len().is_multiple_of(each) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-pairs-ragged-taken",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "if each < 2 || list.is_empty() || !list.len().is_multiple_of(each) {",
+  "new": "if each < 2 || list.is_empty() {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-pairs-value-with-handle",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "(u16::from_le_bytes([c[0], c[1]]), &c[2..])",
+  "new": "(u16::from_le_bytes([c[0], c[1]]), &c[..])",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-att-notify-handle-big-endian",
+  "file": "userland/nonos_bt_wire/src/att/response.rs",
+  "old": "    let handle = r.u16()?;\n    Ok(HandleValue",
+  "new": "    let handle = r.u16()?.swap_bytes();\n    Ok(HandleValue",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
