@@ -66,6 +66,8 @@ mod admin_split_tests;
 mod enrol_cap_tests;
 #[cfg(test)]
 mod import_read_cap_tests;
+#[cfg(test)]
+mod mirror_caps_tests;
 
 // What the kernel grants engine.tide at spawn beyond its required caps.
 #[cfg(test)]

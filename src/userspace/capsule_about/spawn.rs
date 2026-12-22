@@ -70,6 +70,7 @@ pub fn spawn_about_instance() -> Result<u32, SpawnError> {
             | Capability::Memory.bit()
             | Capability::GraphicsDisplayQuery.bit()
             | Capability::GraphicsSurfaceCreate.bit()
+            | Capability::AttestRead.bit()
             | crate::capabilities::serial_debug_cap(),
         instances: ABOUT_INSTANCES,
         debug_tag: b"[ABOUT-INSTANCE] elf error:",
@@ -94,6 +95,7 @@ pub fn spawn_about_capsule() -> Result<(), SpawnError> {
             | Capability::Memory.bit()
             | Capability::GraphicsDisplayQuery.bit()
             | Capability::GraphicsSurfaceCreate.bit()
+            | Capability::AttestRead.bit()
             | crate::capabilities::serial_debug_cap(),
         debug_tag: b"",
     };

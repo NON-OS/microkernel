@@ -39,14 +39,18 @@ const REPLY_INBOX: &str = "endpoint.app.settings.reply";
 const REPLY_PORT: u32 = 4729;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 /// Crypto derives the TPM key that seals saved Wi-Fi networks, and
-/// FileSystem reads and keeps them through vfs.
+/// FileSystem reads and keeps them through vfs; Network asks
+/// net.dhcp.client for the lease and DeviceEnum lists the devices, as the
+/// manifest says.
 const SETTINGS_CAPS: u64 = Capability::CoreExec.bit()
+    | Capability::Network.bit()
     | Capability::IPC.bit()
     | Capability::Memory.bit()
     | Capability::Crypto.bit()
     | Capability::FileSystem.bit()
     | Capability::GraphicsDisplayQuery.bit()
-    | Capability::GraphicsSurfaceCreate.bit();
+    | Capability::GraphicsSurfaceCreate.bit()
+    | Capability::DeviceEnum.bit();
 
 // Extra window endpoints, each declared in the signed manifest. Ordered, so the
 // lowest-numbered free one is taken.

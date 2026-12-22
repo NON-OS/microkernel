@@ -49,7 +49,8 @@ pub fn spawn_net_core_capsule() -> Result<(), SpawnError> {
         manifest_bytes: NET_CORE_MANIFEST_BYTES,
         attestation_trailer: NET_CORE_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        requested_caps: Capability::IPC.bit()
+        requested_caps: Capability::CoreExec.bit()
+            | Capability::IPC.bit()
             | Capability::Memory.bit()
             | Capability::Crypto.bit()
             | Capability::Network.bit()
