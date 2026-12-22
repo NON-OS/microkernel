@@ -18,6 +18,7 @@
 
 use super::children::*;
 use super::create_meta::*;
+use super::file_meta::*;
 use super::files::*;
 use super::limits::*;
 use super::mappings::*;
