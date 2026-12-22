@@ -58,9 +58,11 @@ fn connection_parameters_inside_and_outside_the_ranges() {
         (ConnParams { interval_max: 0x0c80, ..fast }, ConnParams { interval_max: 0x0c81, ..fast }),
         (ConnParams { latency: 499, ..fast }, ConnParams { latency: 500, ..fast }),
         (ConnParams { timeout: 10, ..fast }, ConnParams { timeout: 9, ..fast }),
+        (ConnParams { timeout: 0x0c80, ..fast }, ConnParams { timeout: 0x0c81, ..fast }),
     ];
     for (taken, refused) in edges {
         assert!(taken.acceptable() && !refused.acceptable(), "{taken:?} / {refused:?}");
     }
     assert_eq!(ConnParams::parse(&[0; 7]), Err(WireError::Short));
+    assert!(ConnParams::parse(&[0; 9]).is_err(), "an octet past the four values");
 }
