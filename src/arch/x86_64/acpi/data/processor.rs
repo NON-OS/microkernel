@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A processor the MADT names: its APIC id and UID, whether it is listed
+//! as x2APIC, whether it is enabled, and its proximity domain.
+
 #[derive(Debug, Clone)]
 pub struct ProcessorInfo {
     pub apic_id: u32,
