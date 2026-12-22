@@ -14,17 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! HMAC-based constructions: HMAC-SHA-256/512, HKDF, HOTP and TOTP,
-//! PBKDF2-HMAC-SHA-512 and the streaming `HmacSha256`.
+//! HMAC-based constructions: HMAC-SHA-256, HKDF and the streaming
+//! `HmacSha256`.
 
 mod core;
 mod hkdf;
-mod otp;
-mod pbkdf2;
 mod streaming;
 
-pub use self::core::{hmac_sha256, hmac_sha512, hmac_verify};
+pub use self::core::{hmac_sha256, hmac_verify};
 pub use hkdf::{hkdf, hkdf_expand, hkdf_extract};
-pub use otp::{hotp_hmac_sha256, totp_hmac_sha256};
-pub use pbkdf2::pbkdf2_hmac_sha512;
 pub use streaming::HmacSha256;
