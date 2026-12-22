@@ -48,6 +48,8 @@ fn a_join_that_came_up_clears_the_end_and_the_count_skips_zero() {
         h.joined(0);
         assert_ne!(h.joins, 0, "0 means no join at all");
     }
+    // 302 joins: 255 counted, then 1 again, so the count still moves.
+    assert_eq!(h.joins, 47, "the count stuck at 255");
 }
 
 #[test]

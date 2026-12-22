@@ -69,3 +69,40 @@ fn missed_beacons_ask_at_once_and_time_never_runs_backwards() {
     s.beacons_missed();
     assert!(is_probe(&s.tick(11)), "the firmware's notice starts the asking");
 }
+
+#[test]
+fn the_first_tick_starts_the_clock_and_a_frame_ends_the_asking() {
+    let mut s = joined(false);
+    assert_eq!(s.tick(50_000), Tick::Quiet, "unheard since boot, not since the tick");
+    s.beacons_missed();
+    assert!(is_probe(&s.tick(50_001)));
+    s.receive(&mgmt(BEACON, BROADCAST, &[0; 12]), false);
+    assert_eq!(s.tick(50_002 + PROBE_EVERY_MS), Tick::Quiet, "a frame heard ends it");
+}
+
+#[test]
+fn a_frame_heard_mid_asking_gives_the_next_silence_every_probe() {
+    let mut s = joined(false);
+    s.tick(0);
+    assert!(is_probe(&s.tick(QUIET_MS)));
+    assert!(is_probe(&s.tick(QUIET_MS + PROBE_EVERY_MS)));
+    s.receive(&mgmt(PROBE_RESPONSE, STA, &[0; 12]), false);
+    let first = 3 * QUIET_MS;
+    for n in 0..u64::from(PROBES) {
+        assert!(is_probe(&s.tick(first + n * PROBE_EVERY_MS)), "probe {n}");
+    }
+    let end = first + u64::from(PROBES) * PROBE_EVERY_MS;
+    assert_eq!(s.tick(end), Tick::Lost(Loss::Silent));
+}
+
+#[test]
+fn a_missed_notice_asks_at_once_only_when_not_already_asking() {
+    let mut s = joined(false);
+    s.tick(0);
+    assert!(is_probe(&s.tick(QUIET_MS)));
+    s.beacons_missed();
+    assert_eq!(s.tick(QUIET_MS + 1), Tick::Quiet, "a probe in flight was not waited for");
+    s.receive(&mgmt(PROBE_RESPONSE, STA, &[0; 12]), false);
+    s.beacons_missed();
+    assert!(is_probe(&s.tick(QUIET_MS + 2)), "an answered round held back the notice");
+}
