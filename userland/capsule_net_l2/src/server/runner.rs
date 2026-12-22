@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.l2 service loop: malformed requests get their errno, each op goes to its
+//! net.l2 service loop: malformed requests get their errno, an op held to
+//! services (op_rule.rs) E_PERM from any other caller, each op goes to its
 //! handler, an unknown op gets E_BAD_OP.
 
 use alloc::vec;
@@ -22,11 +23,13 @@ use alloc::vec;
 use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{
-    parse, refused, E_BAD_OP, HDR_LEN, IPC_PAYLOAD_MAX, OP_ARP_RESOLVE, OP_GET_LINK, OP_GET_MAC,
-    OP_HEALTHCHECK, OP_LIST_SENT, OP_POLL_FRAME, OP_SEND_FRAME, OP_SET_IP,
+    parse, refused, E_BAD_OP, E_PERM, HDR_LEN, IPC_PAYLOAD_MAX, OP_ARP_RESOLVE, OP_GET_LINK,
+    OP_GET_MAC, OP_HEALTHCHECK, OP_LIST_SENT, OP_POLL_FRAME, OP_SEND_FRAME, OP_SET_IP,
 };
 
+use super::authz::authorized_any;
 use super::handlers;
+use super::op_rule::held_to;
 use super::respond::respond_status_only;
 
 const SERVICE_INBOX: u64 = 0; // the per-process inbox of capsule
@@ -51,6 +54,10 @@ pub fn run() -> ! {
                 continue;
             }
         };
+        if held_to(req.op).is_some_and(|by| !authorized_any(sender_pid, by)) {
+            let _ = respond_status_only(sender_pid, req.op, E_PERM, req.request_id, &mut tx);
+            continue;
+        }
         match req.op {
             OP_HEALTHCHECK => handlers::health::handle(sender_pid, &req, &mut tx),
             OP_GET_MAC => handlers::get_mac::handle(sender_pid, &req, &mut tx),

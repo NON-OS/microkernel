@@ -18,6 +18,7 @@
 
 mod authz;
 mod handlers;
+mod op_rule;
 mod respond;
 mod runner;
 
