@@ -1,0 +1,31 @@
+run-test262: keep the include mark of an [exclude] entry first. A config
+read from another directory has its directory put before each entry, so
+"!test262/test/staging/explicit-resource-management/" became
+"/pkg/!test262/...", which no longer reads as an include, and NONOS, which
+reads /pkg/test262.conf, excluded the 53 tests that Linux, reading the
+config from the current directory, runs.
+
+--- a/run-test262.c
++++ b/run-test262.c
+@@ -1204,6 +1204,21 @@
+                 continue;
+             }
+         case SECTION_EXCLUDE:
++            /* An include mark (!dir/) must stay first: composed with the
++               directory of a config read from elsewhere, it would land
++               inside the path and be taken for one more exclusion. */
++            if (*p == '!') {
++                char *path = compose_path(base_name, p + 1);
++                char *mark = path ? malloc(strlen(path) + 2) : NULL;
++                if (!mark)
++                    fatal(1, "allocation failure\n");
++                mark[0] = '!';
++                strcpy(mark + 1, path);
++                namelist_add(&exclude_list, NULL, mark);
++                free(mark);
++                free(path);
++                break;
++            }
+             namelist_add(&exclude_list, base_name, p);
+             break;
+         case SECTION_FEATURES:

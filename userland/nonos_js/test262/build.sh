@@ -73,6 +73,11 @@ SRC="$OUT/src"
 rm -rf "$SRC"; mkdir -p "$SRC" "$OUT/bin"
 unzip -q -o "$DL/quickjs-amalgam.zip" -d "$SRC"
 cp "$DL/run-test262.c" "$DL/cutils.h" "$DL/list.h" "$DL/quickjs-c-atomics.h" "$SRC/"
+# What the runner needs changed, each patch saying why; each applies on
+# Linux as on NONOS, so the two runs are of the same runner.
+for p in "$HERE"/patches/*.patch; do
+	patch -d "$SRC" -p1 --forward --quiet < "$p"
+done
 rm -f "$OUT/bin/run-test262"
 # The suite of QuickJS-ng rides inside the runner (qjs_suite.c), whose
 # main hands every other command line to that of run-test262.
