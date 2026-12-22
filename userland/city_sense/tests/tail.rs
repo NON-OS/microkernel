@@ -64,3 +64,12 @@ fn a_place_slid_out_of_the_tail_takes_the_whole_ring() {
     let far = full(1_000_000);
     assert_eq!(t.fresh(&far).len(), far.iter().rposition(|b| *b == b'\n').unwrap() + 1 - HEAD);
 }
+
+#[test]
+fn a_full_tail_after_a_look_with_no_whole_line_takes_the_whole_ring() {
+    let mut t = Tail::new();
+    assert_eq!(t.fresh(b"half a line"), b"", "nothing whole, nothing kept to find");
+    let ring = full(0);
+    let end = ring.iter().rposition(|b| *b == b'\n').unwrap() + 1;
+    assert_eq!(t.fresh(&ring), &ring[HEAD..end]);
+}
