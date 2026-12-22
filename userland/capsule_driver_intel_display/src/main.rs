@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! driver.intel_display0: an Intel graphics function taken over from the
+//! picture firmware left, on the shared bounded schedule, and served as the
+//! display wire until it is stopped. Without a covered function it leaves
+//! before claiming anything.
+
 #![no_std]
 #![no_main]
 
