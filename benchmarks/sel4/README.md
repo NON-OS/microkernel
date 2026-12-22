@@ -20,15 +20,15 @@ nixpkgs the repository flake.lock pins, fetched by the revision and hash
 the lock records, so the checkout is never copied and the top-level flake
 gains nothing ([`benchmarks/sel4/shell.nix:8`](shell.nix#L8 "let")). `run.py`
 names any build tool or Python module the machine still lacks
-([`benchmarks/sel4/run.py:52`](run.py#L52 "TOOLS")), then builds, 8
+([`benchmarks/sel4/image.py:29`](image.py#L29 "TOOLS")), then builds, 8
 jobs at once unless `--jobs` says otherwise, release mode with the fast
 path on and only the two apps the rows read: `hardware`
 and `ipc`
-([`benchmarks/sel4/run.py:70`](run.py#L70 "build")). It boots the kernel
+([`benchmarks/sel4/image.py:47`](image.py#L47 "build")). It boots the kernel
 and the app image with the q35 machine, accelerator, CPU model, 4 GB and 4
 CPUs of the other guests, 5 times by default, each until sel4bench prints
 its last line
-([`benchmarks/sel4/run.py:89`](run.py#L89 "boot")).
+([`benchmarks/sel4/run.py:48`](run.py#L48 "boot")).
 
 sel4bench prints its results as JSON on the serial line. The parser takes
 the median of each row, a row being named by its fields that are not
@@ -37,7 +37,7 @@ statistics
 per row, the median of the per-boot medians in cycles with their range
 ([`benchmarks/sel4/parse.py:49`](parse.py#L49 "table")). A boot whose JSON
 block is cut or missing gives no rows, and the table counts it
-([`benchmarks/sel4/test_sel4.py:64`](test_sel4.py#L64 "cut")).
+([`benchmarks/sel4/test_sel4.py:86`](test_sel4.py#L86 "cut")).
 
 | Row | sel4bench benchmark and row |
 |---|---|

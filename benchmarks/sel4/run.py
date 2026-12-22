@@ -25,9 +25,7 @@ guests, its JSON results taken from the serial line.
         'python3 benchmarks/sel4/run.py --pins PINS [--reps 5] [--jobs 8] [--build-only]'"""
 
 import argparse
-import importlib.util
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -39,51 +37,12 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from nonos_qemu import machine  # noqa: E402
 
 sys.path.insert(0, HERE)
+import image  # noqa: E402
 import parse  # noqa: E402
 
 OUT = os.path.join(ROOT, "target", "sel4")
-APPS_OFF = ("IRQUSER", "SCHED", "SIGNAL", "MAPPING", "SYNC", "FAULT", "SMP", "VCPU")
 MEM, SMP, TIMEOUT = "4G", 4, 900
 DONE = "All is well in the universe"
-
-
-# What the x86_64 build ran with on 2026-12-21: host programs, and the
-# Python modules the seL4 build scripts import.
-TOOLS = ("cmake", "ninja", "gcc", "xmllint", "protoc", "cpio")
-MODULES = ("jinja2", "ply", "elftools", "lxml", "six", "yaml", "jsonschema",
-           "libarchive", "google.protobuf")
-
-
-def missing():
-    """The tools and modules the build needs that this machine lacks."""
-    tools = [t for t in TOOLS if shutil.which(t) is None]
-    mods = []
-    for m in MODULES:
-        try:
-            if importlib.util.find_spec(m) is None:
-                mods.append(m)
-        except ModuleNotFoundError:
-            mods.append(m)
-    return tools + [f"python3 module {m}" for m in mods]
-
-
-def build(pins, out, jobs):
-    """The kernel and the sel4bench image, built into OUT/build; the build
-    prints to OUT/build.log."""
-    b = os.path.join(out, "build")
-    shutil.rmtree(b, ignore_errors=True)
-    os.makedirs(b)
-    flags = ["-DPLATFORM=x86_64", "-DRELEASE=TRUE", "-DFASTPATH=TRUE", "-DHARDWARE=ON", "-DIPC=ON",
-             *(f"-D{a}=OFF" for a in APPS_OFF)]
-    with open(os.path.join(out, "build.log"), "w") as log:
-        for argv in ([os.path.join(pins, "init-build.sh"), *flags], ["ninja", "-j", str(jobs)]):
-            subprocess.run(argv, cwd=b, check=True, stdout=log, stderr=subprocess.STDOUT)
-    images = os.path.join(b, "images")
-    kernel = [f for f in os.listdir(images) if f.startswith("kernel-")]
-    app = [f for f in os.listdir(images) if f.startswith("sel4bench")]
-    if len(kernel) != 1 or len(app) != 1:
-        raise RuntimeError(f"images: expected one kernel and one sel4bench image, found {os.listdir(images)}")
-    return os.path.join(images, kernel[0]), os.path.join(images, app[0])
 
 
 def boot(qemu, kernel, app, serial):
@@ -114,10 +73,10 @@ def main():
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
-    lack = missing()
+    lack = image.missing()
     if lack:
         print(f"sel4: this machine lacks {', '.join(lack)}; the build may stop on it", flush=True)
-    kernel, app = build(os.path.abspath(a.pins), out, a.jobs)
+    kernel, app = image.build(os.path.abspath(a.pins), out, a.jobs)
     print(f"sel4: built {os.path.basename(kernel)} and {os.path.basename(app)}")
     if a.build_only:
         return
