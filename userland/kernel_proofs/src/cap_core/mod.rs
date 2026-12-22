@@ -29,6 +29,8 @@ mod index_inv;
 #[cfg(test)]
 mod invariants;
 #[cfg(test)]
+mod ipc_edge_tests;
+#[cfg(test)]
 mod ipc_stale_tests;
 #[cfg(test)]
 mod ipc_tests;
