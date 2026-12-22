@@ -101,6 +101,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "driver_reply"
+path = "fuzz_targets/driver_reply.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]
