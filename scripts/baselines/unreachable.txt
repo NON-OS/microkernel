@@ -107,8 +107,6 @@ src/crypto/util/entropy/collect.rs:121 rand_u64
 src/crypto/util/entropy/collect.rs:84 fill_entropy
 src/crypto/util/entropy/collect.rs:97 get_random_u64
 src/crypto/util/hmac/core.rs:78 hmac_verify
-src/crypto/util/hmac/otp.rs:35 hotp_hmac_sha256
-src/crypto/util/hmac/pbkdf2.rs:24 pbkdf2_hmac_sha512
 src/crypto/util/rng/csprng.rs:165 next_u32
 src/crypto/util/rng/entropy/collect/seed.rs:26 collect_seed_entropy
 src/crypto/util/rng/entropy/collect/seed.rs:43 mix_entropy_into_seed
