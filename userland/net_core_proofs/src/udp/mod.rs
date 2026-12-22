@@ -15,14 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! net.core's UDP POLL bits, the capsule's own source, held against real
-//! smoltcp UDP sockets passing real datagrams over the proofs' loopback link.
+//! smoltcp UDP sockets passing real datagrams over the proofs' loopback link;
+//! and the route gate of its sends and binds.
 
 #[path = "../../../capsule_net_core/src/server/handlers/udp/poll_bits.rs"]
 pub mod poll_bits;
 #[path = "../../../capsule_net_core/src/server/handlers/udp/poll_body.rs"]
 pub mod poll_body;
+#[path = "../../../capsule_net_core/src/server/handlers/udp/route_gate.rs"]
+pub mod route_gate;
 
 #[cfg(test)]
 mod poll_bits_tests;
 #[cfg(test)]
 mod poll_body_tests;
+#[cfg(test)]
+mod route_gate_tests;
