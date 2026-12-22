@@ -69,6 +69,7 @@ mod syscall;
 pub mod thread;
 pub mod time;
 pub mod tool_run;
+pub mod toolchain;
 mod tpm_owner;
 pub mod tpm_vendor;
 pub mod transport;
@@ -102,14 +103,12 @@ pub use consent::{
     mk_local_restore,
 };
 pub use crypto::{
-    aad_frame_body, decrypt_aad_into, decrypt_into, encrypt_aad_into, encrypt_into, hash_into,
-    hkdf_sha256_into, hmac_sha256, hmac_sha256_into, keccak256, keccak256_into, random_fill,
-    x25519_public, x25519_public_into, x25519_shared, x25519_shared_into, AEAD_MAX_AAD, AEAD_TAG,
-};
-pub use crypto::{
-    crypto_decrypt, crypto_decrypt_aad, crypto_encrypt, crypto_encrypt_aad, crypto_hash,
-    crypto_hkdf_sha256, crypto_hmac_sha256, crypto_keccak256, crypto_machine_key, crypto_random,
-    crypto_x25519_public, crypto_x25519_shared, machine_key, MACHINE_KEY_LABEL_MAX,
+    aad_frame_body, crypto_decrypt, crypto_decrypt_aad, crypto_encrypt, crypto_encrypt_aad,
+    crypto_hash, crypto_hkdf_sha256, crypto_hmac_sha256, crypto_keccak256, crypto_machine_key,
+    crypto_random, crypto_x25519_public, crypto_x25519_shared, decrypt_aad_into, decrypt_into,
+    encrypt_aad_into, encrypt_into, hash_into, hkdf_sha256_into, hmac_sha256, hmac_sha256_into,
+    keccak256, keccak256_into, machine_key, random_fill, x25519_public, x25519_public_into,
+    x25519_shared, x25519_shared_into, AEAD_MAX_AAD, AEAD_TAG, MACHINE_KEY_LABEL_MAX,
     MACHINE_KEY_NO_TPM, MACHINE_KEY_WRONG_STATE,
 };
 pub use data::{
