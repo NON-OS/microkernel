@@ -389,6 +389,10 @@
       "target": "bond"
     },
     {
+      "crate": "userland/capsule_acpi_proofs",
+      "target": "props"
+    },
+    {
       "crate": "userland/nonos_bt_hogp",
       "target": "report_map"
     },

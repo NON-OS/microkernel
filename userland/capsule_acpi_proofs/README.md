@@ -62,3 +62,6 @@ nix build .#checks.x86_64-linux.proofs-capsule_acpi_proofs -L
 ```
 
 `nix flake check` runs it as `proofs-capsule_acpi_proofs`: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="). The lane runs `cargo test --release` with overflow checks on [`tools/nix/checks.nix:149`](../../tools/nix/checks.nix#L149 "cargo test --frozen --release --config"), then clippy with `-D warnings` over all targets [`tools/nix/checks.nix:110`](../../tools/nix/checks.nix#L110 "cargo clippy --frozen --release --all-targets"). See [the flake checks page](../../docs/build/nix-flake-checks.md).
+
+The PROPERTIES wire is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`props` target, run nightly from `fuzz/targets.json`.
