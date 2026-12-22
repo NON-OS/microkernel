@@ -1,0 +1,42 @@
+[
+ {
+  "name": "lock-left-edge-outside",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "new": "x > r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "crate": "userland/desktop_proofs",
+  "test": "inside_tests"
+ },
+ {
+  "name": "lock-top-edge-outside",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "new": "x >= r.0 && y > r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "crate": "userland/desktop_proofs",
+  "test": "inside_tests"
+ },
+ {
+  "name": "lock-right-edge-inside",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "new": "x >= r.0 && y >= r.1 && x - r.0 <= r.2 && y - r.1 < r.3",
+  "crate": "userland/desktop_proofs",
+  "test": "inside_tests"
+ },
+ {
+  "name": "lock-bottom-edge-inside",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "new": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 <= r.3",
+  "crate": "userland/desktop_proofs",
+  "test": "inside_tests"
+ },
+ {
+  "name": "lock-box-either-axis",
+  "file": "userland/capsule_desktop_shell/src/state/lock/geometry.rs",
+  "old": "x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3",
+  "new": "x >= r.0 && y >= r.1 && (x - r.0 < r.2 || y - r.1 < r.3)",
+  "crate": "userland/desktop_proofs",
+  "test": "inside_tests"
+ }
+]
