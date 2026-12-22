@@ -72,7 +72,6 @@ src/crypto/hash/unified/hkdf_sha384.rs:30 hkdf_expand_sha384
 src/crypto/hash/unified/hmac_sha384.rs:62 hmac_sha384_verify
 src/crypto/hash/unified/sha256.rs:100 sha256_hash
 src/crypto/hash/unified/sha3.rs:22 sha3_256_hash
-src/crypto/mod.rs:61 fnv1a_u32
 src/crypto/pqc/kyber.rs:129 kyber_serialize_public_key
 src/crypto/pqc/kyber.rs:140 kyber_serialize_secret_key
 src/crypto/pqc/kyber.rs:151 kyber_serialize_ciphertext
