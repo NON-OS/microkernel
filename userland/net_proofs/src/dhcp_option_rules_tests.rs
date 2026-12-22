@@ -50,6 +50,13 @@ fn a_fixed_length_option_of_another_length_is_not_read() {
 }
 
 #[test]
+fn a_fixed_length_option_longer_than_its_length_is_not_read() {
+    let m = reply(&[1, 5, 255, 255, 255, 0, 9, 51, 8, 0, 0, 1, 0, 0, 0, 0, 0, 255]);
+    let Ok(msg) = parse(&m) else { panic!("parses") };
+    assert_eq!((msg.subnet_mask, msg.lease_seconds), ([0; 4], 0));
+}
+
+#[test]
 fn of_several_routers_the_first_is_kept() {
     let m = reply(&[3, 8, 10, 0, 2, 2, 10, 0, 2, 3, 255]);
     let Ok(msg) = parse(&m) else { panic!("parses") };
