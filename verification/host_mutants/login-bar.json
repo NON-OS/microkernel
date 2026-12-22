@@ -1,0 +1,18 @@
+[
+ {
+  "name": "login-bar-drawn-past-a-short-screen",
+  "file": "userland/capsule_login/src/render/locked.rs",
+  "old": "if ctx.width < 32 || ctx.height < BAR_TOP + 16 {",
+  "new": "if ctx.width < 32 && ctx.height < BAR_TOP + 16 {",
+  "crate": "userland/login_proofs",
+  "test": "lock_small"
+ },
+ {
+  "name": "login-bar-left-off-a-screen-tall-enough",
+  "file": "userland/capsule_login/src/render/locked.rs",
+  "old": "if ctx.width < 32 || ctx.height < BAR_TOP + 16 {",
+  "new": "if ctx.width < 32 || ctx.height <= BAR_TOP + 16 {",
+  "crate": "userland/login_proofs",
+  "test": "lock_small"
+ }
+]
