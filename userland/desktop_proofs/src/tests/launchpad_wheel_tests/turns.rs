@@ -44,6 +44,9 @@ fn three_notches_toward_the_user_turn_to_the_next_page() {
 #[test]
 fn a_notch_away_goes_back_toward_the_first_page() {
     let mut w = PageWheel::default();
+    assert_eq!(notches(&mut w, 3, 4, 1, 2), 3, "two notches away do not turn yet");
+    assert_eq!(w.turn(3, 4, 1), 2, "the third does");
+    let mut w = PageWheel::default();
     assert_eq!(notches(&mut w, 3, 4, 1, 3), 2);
     assert_eq!(w.turn(2, 4, 6), 0, "a step of six notches turns two pages");
 }
