@@ -1,0 +1,146 @@
+[
+ {
+  "name": "wifi-mgmt-unassociated-taken",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "        if !self.associated {\n            return Err(MgmtDrop::NotAssociated);\n        }\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-short-taken",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "if f.len() < MAC_HEADER_LEN || fc_type",
+  "new": "if fc_type",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-data-type-taken",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "|| fc_type(fc) != TYPE_MGMT ||",
+  "new": "||",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-order-taken",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "|| fc & FC_ORDER != 0 {",
+  "new": "{",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-order-bit-wrong",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "const FC_ORDER: u16 = 0x8000;",
+  "new": "const FC_ORDER: u16 = 0x4000;",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-group-bit-ignored",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "let group = f[4] & 0x01 != 0;",
+  "new": "let group = false;",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-other-transmitter",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "if f[10..16] != self.bssid\n",
+  "new": "if false\n",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-other-bssid",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "            || f[16..22] != self.bssid\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-other-station",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "            || (!group && f[4..10] != self.our_mac)\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-beacon-heard-under-bigtk",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "if !(sub == SUBTYPE_BEACON && self.pmf.bigtk.is_some()) {",
+  "new": "if true {",
+  "test": "beacons::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-nothing-heard",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "            self.watch.heard();\n",
+  "new": "",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-beacon-never-heard",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "if !(sub == SUBTYPE_BEACON && self.pmf.bigtk.is_some()) {",
+  "new": "if sub != SUBTYPE_BEACON {",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-clear-protected-handled",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "(false, _, true) => Err(MgmtDrop::NotHandled),",
+  "new": "(false, _, true) => self.leave(leave_reason(sub, &f[MAC_HEADER_LEN..])),",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-pmf-group-clear-leaves",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "(true, true, _) => self.group_mgmt(f, sub),",
+  "new": "(true, true, _) => self.leave(leave_reason(sub, &f[MAC_HEADER_LEN..])),",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-pmf-unprotected-leaves",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "(true, false, false) => self.unprotected_on_pmf(sub, &f[MAC_HEADER_LEN..]),",
+  "new": "(true, false, false) => self.leave(leave_reason(sub, &f[MAC_HEADER_LEN..])),",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mgmt-pmf-protected-unopened",
+  "file": "userland/nonos_wifi_core/src/station/mgmt.rs",
+  "old": "let body = self.open_mgmt(f, hw)?;",
+  "new": "let body = f[MAC_HEADER_LEN..].to_vec();",
+  "test": "watch_tests",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
