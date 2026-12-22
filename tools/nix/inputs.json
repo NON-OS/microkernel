@@ -14769,6 +14769,7 @@
    "src/syscall/microkernel/proc_spawn/tool.rs",
    "toolchain/nonos-std/sys",
    "userland/capsule_spawn_proof/src/copy_verdict.rs",
+   "userland/capsule_spawn_proof/src/overflow_verdict.rs",
    "userland/capsule_spawn_proof/src/parent/store.rs",
    "userland/capsule_vfs/src/protocol/encode.rs",
    "userland/capsule_vfs/src/server/handlers/stat.rs",

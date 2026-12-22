@@ -15,33 +15,29 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The child half of the guard-page check: a thread recurses without end on
-//! the smallest stack std gives (1 MiB), which sits between guard pages. The
-//! recursion faults at the guard below it and the kernel ends that thread;
-//! the main thread, which never joins it, then checks a heap canary laid
-//! down first.
+//! the smallest stack std gives (1 MiB), which sits between guard pages, and
+//! says MARK once it has spent most of it. The recursion faults at the guard
+//! below it, and the kernel ends the process with SIGSEGV, as any fault in
+//! ring 3 ends one (overflow_verdict.rs). Should only the thread end, the
+//! main thread, which never joins it, checks a heap canary laid down first.
 //!
 //! The main thread watches a depth counter instead of joining: std's join
 //! expects the thread to have finished its closure, and one the kernel ended
 //! never did.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-/// The thread recursed back out, which an endless recursion cannot.
-pub const RETURNED: i32 = 11;
-/// The thread ended and the canary is intact.
-pub const INTACT: i32 = 12;
-/// The canary was overwritten: the overflow ran into the heap.
-pub const CORRUPTED: i32 = 13;
-/// The thread stopped before it had used its stack: something other than
-/// the guard ended it.
-pub const SHALLOW: i32 = 14;
+use crate::overflow_verdict::{CORRUPTED, INTACT, RETURNED, SHALLOW};
+use crate::overflow_verdict::{MARK, MARK_AT};
 
 /// Frames entered so far.
 static DEPTH: AtomicU64 = AtomicU64::new(0);
 /// The highest and lowest frame addresses seen.
 static HIGH: AtomicU64 = AtomicU64::new(0);
 static LOW: AtomicU64 = AtomicU64::new(u64::MAX);
+/// Whether MARK is said.
+static SPENT: AtomicBool = AtomicBool::new(false);
 
 /// Stack used before the fault, at least: all of std's 1 MiB but the room
 /// the thread's start takes above the first frame and one frame at the end.
@@ -56,6 +52,11 @@ fn deeper(n: u64) -> u64 {
     let at = frame.as_ptr() as u64;
     HIGH.fetch_max(at, Ordering::Relaxed);
     LOW.fetch_min(at, Ordering::Relaxed);
+    if HIGH.load(Ordering::Relaxed).saturating_sub(at) >= MARK_AT
+        && !SPENT.swap(true, Ordering::Relaxed)
+    {
+        println!("{MARK}");
+    }
     deeper(frame[n as usize % 512] + 1) + frame[0]
 }
 
@@ -89,6 +90,13 @@ pub fn run() -> i32 {
     if used < USED_ENOUGH {
         return SHALLOW;
     }
-    let intact = canary.iter().enumerate().all(|(i, v)| *v == (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
-    if intact { INTACT } else { CORRUPTED }
+    let intact = canary
+        .iter()
+        .enumerate()
+        .all(|(i, v)| *v == (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    if intact {
+        INTACT
+    } else {
+        CORRUPTED
+    }
 }
