@@ -40,6 +40,9 @@ CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/nonos_bt_r
 
 Run on 2026-12-14: 37 tests passed, 0 failed.
 
+The loader's parsers are also fuzzed: [`fuzz/`](fuzz/README.md) holds the
+`rtl_firmware` target, run nightly from `fuzz/targets.json`.
+
 ## Limits
 
 The ROM model follows Linux v6.12 `btrtl.c`, not a measured chip, and only
