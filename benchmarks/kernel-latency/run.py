@@ -80,14 +80,14 @@ def main():
         runs.linux_runs(a.reps, logs, facts)
     if "nonos" in only:
         runs.nonos_runs(a.reps, logs, facts)
-    pairs = [f"{label}={path}" for label, path in logs]
+    pairs = [f"{label}={path}" for label, path, _ in logs]
     table = sh(program(static=False), "summarize", *pairs)
     texts, named = [], []
-    for label, path in logs:
+    for label, path, why in logs:
         with open(path, errors="replace") as f:
             text = f.read()
         texts.append((label, text))
-        named.append((label, path, text))
+        named.append((label, path, text, why))
     facts.update(tsc_rates(texts))
     # sh() strips the last newline the summary printed; put it back.
     table += "\n\n" + oslat.table(texts)
@@ -98,7 +98,7 @@ def main():
         f.write(f"# CMP-KRN latency run\n\n{head}\n{table}\n")
     print(head + "\n" + table)
     if n_failed:
-        sys.exit(f"run.py: {n_failed} lines say FAIL; see summary.md")
+        sys.exit(f"run.py: {n_failed} failures; see summary.md")
 
 
 if __name__ == "__main__":

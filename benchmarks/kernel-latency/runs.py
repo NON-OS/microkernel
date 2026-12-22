@@ -37,9 +37,9 @@ def host_runs(reps, logs):
     for i in range(reps):
         path = os.path.join(OUT, f"host-{i}.log")
         with open(path, "w") as f:
-            subprocess.run([prog], stdout=f, check=False)
+            r = subprocess.run([prog], stdout=f, check=False)
             oslat.run_probes(probes, f)
-        logs.append(("Linux, host", path))
+        logs.append(("Linux, host", path, f"the latency program exited {r.returncode}" if r.returncode else None))
 
 
 def linux_runs(reps, logs, facts):
@@ -56,8 +56,12 @@ def linux_runs(reps, logs, facts):
                 "-smp", str(SMP), *machine.accel(), "-kernel", os.path.join(kernel, "bzImage"),
                 "-initrd", initrd, "-append", "console=ttyS0 loglevel=1 panic=-1",
                 "-display", "none", "-serial", f"file:{path}", "-no-reboot"]
-        subprocess.run(argv, timeout=TIMEOUT, check=False)
-        logs.append(("Linux, KVM guest", path))
+        try:
+            r = subprocess.run(argv, timeout=TIMEOUT, check=False)
+            why = f"QEMU exited {r.returncode}" if r.returncode else None
+        except subprocess.TimeoutExpired:
+            why = f"the guest ran past {TIMEOUT} s"
+        logs.append(("Linux, KVM guest", path, why))
 
 
 def nonos_runs(reps, logs, facts):
@@ -69,12 +73,16 @@ def nonos_runs(reps, logs, facts):
         # A boot that leaves no log must count as missing, never as the last one.
         if os.path.exists(kept):
             os.remove(kept)
-        subprocess.run(["bash", script], check=False, env=dict(os.environ, QEMU_MEM=MEM))
+        r = subprocess.run(["bash", script], check=False, env=dict(os.environ, QEMU_MEM=MEM))
+        why = f"latency.sh exited {r.returncode}, its image build or boot failed" if r.returncode else None
         path = os.path.join(OUT, f"nonos-{i}.log")
         if os.path.exists(kept):
             shutil.copy(kept, path)
         else:
             open(path, "w").close()
-        logs.append(("NONOS, KVM guest", path))
+            why = why or "the boot left no serial log"
+        logs.append(("NONOS, KVM guest", path, why))
+    # The image of a boot that ran, never one an earlier build left behind.
+    booted = any(why is None for label, _, why in logs if label.startswith("NONOS"))
     facts["nonos image sha256"] = sh("sha256sum", os.path.join(
-        ROOT, "target/dev/tree/target/release/dev/nonos.img")).split()[0]
+        ROOT, "target/dev/tree/target/release/dev/nonos.img")).split()[0] if booted else "none, no boot ran"

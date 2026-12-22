@@ -13,14 +13,20 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Every line of a run that says FAIL, whatever printed it: a case of this
+"""Every failure of a run: a run that did not run (its build or its boot
+failed, and the runner says why), a log that holds no latency line at
+all, and every line that says FAIL, whatever printed it: a case of this
 harness, an O-K probe, or a check the booted image runs on its way to its
-figures. A figure taken from a boot where something failed is read beside
-that failure, never alone, so the run lists them all and ends non-zero."""
+figures. A system whose runs all failed would otherwise only be missing
+from the table; a figure taken from a boot where something failed is
+read beside that failure, never alone. The run lists them all and ends
+non-zero."""
 
 import re
 
 WORD = re.compile(r"\bFAIL(?:ED|S|URE)?\b")
+# A line of a case, figure or failure, as src/summary.rs reads it.
+CASE = re.compile(r"^\S+ latency .+: ", re.M)
 
 
 def lines(text):
@@ -31,11 +37,17 @@ def lines(text):
 
 
 def section(logs):
-    """The summary section for `logs`, each a (label, path, text), and the
-    number of lines it lists."""
-    found = [(label, path, l) for label, path, text in logs for l in lines(text)]
+    """The summary section for `logs`, each a (label, path, text, why), `why`
+    the runner's reason the run failed or None, and the number of failures
+    it lists."""
+    found = []
+    for label, path, text, why in logs:
+        name = f"- {label}, {path.rsplit('/', 1)[-1]}:"
+        if why:
+            found.append(f"{name} the run failed: {why}")
+        if not CASE.search(text):
+            found.append(f"{name} the log holds no latency line")
+        found += [f"{name} `{l.strip()}`" for l in lines(text)]
     if not found:
-        return "No line of any run says FAIL.\n", 0
-    out = [f"{len(found)} lines say FAIL:", ""]
-    out += [f"- {label}, {path.rsplit('/', 1)[-1]}: `{l.strip()}`" for label, path, l in found]
-    return "\n".join(out) + "\n", len(found)
+        return "No run failed, and no line of any run says FAIL.\n", 0
+    return "\n".join([f"{len(found)} failures:", "", *found]) + "\n", len(found)

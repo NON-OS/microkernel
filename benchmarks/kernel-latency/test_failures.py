@@ -42,11 +42,21 @@ class Failures(unittest.TestCase):
         self.assertEqual(failures.lines(text), ["a: FAILED", "b FAILURE", "c FAILS", "LINUX latency x: FAIL y"])
 
     def test_section_names_each_log_and_counts(self):
-        text, n = failures.section([("NONOS, KVM guest", "/out/nonos-0.log", BOOT),
-                                    ("Linux, host", "/out/host-0.log", "LINUX LATENCY DONE\n")])
+        case = "LINUX latency futex call and reply: p50=900 p90=1200 n=2000 clock=tsc\n"
+        text, n = failures.section([("NONOS, KVM guest", "/out/nonos-0.log", case + BOOT, None),
+                                    ("Linux, host", "/out/host-0.log", case + "LINUX LATENCY DONE\n", None)])
         self.assertEqual(n, 2)
         self.assertIn("- NONOS, KVM guest, nonos-0.log: `spawn proof FAIL copy form`", text)
-        self.assertEqual(failures.section([("Linux, host", "/h", "ok\n")]), ("No line of any run says FAIL.\n", 0))
+        clean = failures.section([("Linux, host", "/h", case, None)])
+        self.assertEqual(clean, ("No run failed, and no line of any run says FAIL.\n", 0))
+
+    def test_a_run_that_did_not_run_is_a_failure(self):
+        # The NONOS image did not build: latency.sh failed and left no log.
+        text, n = failures.section([("NONOS, KVM guest", "/out/nonos-0.log", "", "latency.sh exited 2")])
+        self.assertEqual(n, 2)
+        self.assertIn("- NONOS, KVM guest, nonos-0.log: the run failed: latency.sh exited 2", text)
+        self.assertIn("- NONOS, KVM guest, nonos-0.log: the log holds no latency line", text)
+        self.assertNotIn("No run failed", text)
 
 
 if __name__ == "__main__":
