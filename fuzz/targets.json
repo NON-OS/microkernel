@@ -409,6 +409,10 @@
       "target": "smp"
     },
     {
+      "crate": "userland/nonos_bt_rtl_proofs",
+      "target": "rtl_firmware"
+    },
+    {
       "crate": "userland/usb_audio_proofs",
       "target": "uac_config"
     },
