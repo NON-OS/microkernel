@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-tcp-synchronized-syn-unchallenged",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/step_entry.rs",
+  "old": "    if hdr.has_flag(FLAG_SYN) && synchronized {\n",
+  "new": "    if false && synchronized {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-received-challenged",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/step_entry.rs",
+  "old": "    let synchronized = !matches!(e.tcb.state, State::Listen | State::SynSent | State::SynReceived);\n",
+  "new": "    let synchronized = !matches!(e.tcb.state, State::Listen | State::SynSent);\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-received-takes-any-ack",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/step_entry.rs",
+  "old": "    if e.tcb.state == State::SynReceived && hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.nxt {\n",
+  "new": "    if e.tcb.state == State::SynReceived && hdr.has_flag(FLAG_ACK) {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-sent-wrong-ack-unanswered",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/transitions/handshake.rs",
+  "old": "    if hdr.has_flag(FLAG_ACK) && hdr.ack != e.tcb.send.nxt {\n",
+  "new": "    if false && hdr.ack != e.tcb.send.nxt {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-received-wrong-ack-unanswered",
+  "file": "userland/capsule_net_tcp/src/server/tcp_rx/existing/step_entry.rs",
+  "old": "    if e.tcb.state == State::SynReceived && hdr.has_flag(FLAG_ACK) {\n",
+  "new": "    if false && hdr.has_flag(FLAG_ACK) {\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
