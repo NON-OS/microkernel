@@ -56,6 +56,8 @@ mod feature_tests;
 #[cfg(test)]
 mod received_tests;
 #[cfg(test)]
+mod request_frames;
+#[cfg(test)]
 mod request_refusal_tests;
 #[cfg(test)]
 mod tests;
