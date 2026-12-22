@@ -39,3 +39,6 @@ Breaks tried, each caught:
 One change is not observable from the API and so not caught: dropping the
 overwrite of the bytes of a deleted record in `MemoryKeys`. The bytes are freed
 either way; the overwrite keeps a key out of freed memory.
+
+The records a keyring hands back are also fuzzed: [`fuzz/`](fuzz/README.md)
+holds the `bond` target, run nightly from `fuzz/targets.json`.
