@@ -26,58 +26,15 @@
 
 use libfuzzer_sys::fuzz_target;
 use socks5_proofs::conn::{Conn, Dest, Event};
-use socks5_proofs::request::{ask, Ask};
 use socks5_proofs::wire::REPLY_LEN;
 
-// The marker bytes, which the capsule exports only to its own tests.
-#[path = "../../../capsule_socks5/src/server/request/marks.rs"]
-mod marks;
-use marks::{STATUS_ASK, STREAM_BYTES, STREAM_NUMBERED, STREAM_NUMBERED_ON, STREAM_RESET, STREAM_RESET_ON};
+#[path = "socks5_request_ask.rs"]
+mod ask;
+use ask::request;
 
 /// The most bytes a handshake accumulates: a CONNECT carrying a 255 byte
 /// domain. The machine's own constant is private to it.
 const ACC_MAX: usize = 262;
-
-fn word(b: &[u8]) -> u32 {
-    u32::from_le_bytes([b[0], b[1], b[2], b[3]])
-}
-
-fn request(frame: &[u8]) {
-    match ask(frame) {
-        Some(Ask::Stream(rest)) => {
-            assert_eq!(frame[0], STREAM_BYTES);
-            assert_eq!(rest, &frame[1..]);
-        }
-        Some(Ask::Reset) => assert_eq!(frame[0], STREAM_RESET),
-        Some(Ask::Status) => assert_eq!(frame[0], STATUS_ASK),
-        Some(Ask::Numbered(seq, rest)) => {
-            assert_eq!(frame[0], STREAM_NUMBERED);
-            assert_eq!(seq, word(&frame[1..5]));
-            assert_eq!(rest, &frame[5..]);
-        }
-        Some(Ask::ResetOn(stream)) => {
-            assert_eq!(frame[0], STREAM_RESET_ON);
-            assert_eq!(stream, word(&frame[1..5]));
-            assert_ne!(stream, 0, "stream 0 is the unnamed one, never named");
-        }
-        Some(Ask::NumberedOn(stream, seq, rest)) => {
-            assert_eq!(frame[0], STREAM_NUMBERED_ON);
-            assert_eq!(stream, word(&frame[1..5]));
-            assert_ne!(stream, 0, "stream 0 is the unnamed one, never named");
-            assert_eq!(seq, word(&frame[5..9]));
-            assert_eq!(rest, &frame[9..]);
-        }
-        None => assert!(
-            frame.is_empty()
-                || ![STREAM_BYTES, STREAM_RESET, STREAM_NUMBERED, STREAM_RESET_ON, STREAM_NUMBERED_ON, STATUS_ASK]
-                    .contains(&frame[0])
-                || (frame[0] == STREAM_NUMBERED && frame.len() < 5)
-                || (frame[0] == STREAM_RESET_ON && (frame.len() < 5 || frame[1..5] == [0; 4]))
-                || (frame[0] == STREAM_NUMBERED_ON && (frame.len() < 9 || frame[1..5] == [0; 4])),
-            "a frame of a known shape was refused"
-        ),
-    }
-}
 
 fn handshake(bytes: &[u8]) {
     let mut c = Conn::new();
@@ -101,7 +58,10 @@ fn handshake(bytes: &[u8]) {
                 assert!(!was_relaying && !was_closed, "an open after the handshake ended");
                 relaying = true;
                 if let Dest::Domain { name, len, .. } = dest {
-                    assert!(name[usize::from(len)..].iter().all(|&b| b == 0), "only the name is copied");
+                    assert!(
+                        name[usize::from(len)..].iter().all(|&b| b == 0),
+                        "only the name is copied"
+                    );
                 }
                 true
             }
