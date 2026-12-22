@@ -37,4 +37,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "mouse_report"
+path = "fuzz_targets/mouse_report.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
