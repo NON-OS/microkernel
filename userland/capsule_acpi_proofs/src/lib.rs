@@ -17,6 +17,10 @@ pub mod caps_kernel;
 pub mod cooling {
     pub mod report_rule;
 }
+#[path = "../../capsule_acpi/src/power/levels_rule.rs"]
+pub mod levels_rule;
+#[cfg(test)]
+mod levels_rule_tests;
 #[path = "../../capsule_acpi/src/sys/line_frame.rs"]
 pub mod line_frame;
 #[cfg(test)]
