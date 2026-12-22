@@ -23,6 +23,7 @@ held by test_clients.py.
 
 import hashlib
 import os
+import random
 import socket
 import sys
 import tempfile
@@ -97,6 +98,15 @@ class Anon(unittest.TestCase):
         t = summary.table(lines)
         self.assertIn("| tor | 20.0 (10.0-30.0) | 900 / 900 | 3.0 (1.0-3.0) | 2 | 1 |", t)
         self.assertIn("| arti | none | none | none | 0 | 1 |", t)
+
+    def test_any_lines_give_a_table(self):
+        rng = random.Random(0)
+        words = ["NET", "tor", "nym", "bootstrap_s=", "fetch", "ttfb_ms=", "mib_s=", "bytes=", "FAIL",
+                 "1", "2.5", "1.2.3", ".", "-3", " "]
+        for _ in range(2000):
+            lines = ["".join(rng.choice(words) for _ in range(rng.randrange(12))) for _ in range(rng.randrange(6))]
+            lines.append("NET tor bootstrap_s=1.2.3")
+            self.assertTrue(summary.table(lines).startswith("| Client |"))
 
 
 if __name__ == "__main__":
