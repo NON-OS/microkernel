@@ -29,8 +29,9 @@ use alloc::string::String;
 
 use super::child_root::{child_root, holds};
 use super::rules::{local_admit, normalize};
-use super::tool_admit::{First, EAGAIN, EINVAL, EPERM};
+use super::tool_admit::First;
 use super::tool_trees::ToolTree;
+use super::tool_why::Why;
 
 /// EACCES (syscall/microkernel/errnos.rs): no developer authority.
 pub const EACCES: i64 = -13;
@@ -65,30 +66,38 @@ pub struct Second<A> {
     pub root: String,
 }
 
+/// The second step as its errno, the answer the caller gets.
+pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<L::Auth>, i64> {
+    step_two_why(live, first, grants).map_err(Why::errno)
+}
+
 /// The second step, in its order; each answer stops the rest and no read
 /// after it is made. `grants` are the console grants of the image.
-pub fn step_two<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<L::Auth>, i64> {
-    if !live.same_parent() || !live.start_rule() {
-        return Err(EPERM);
+pub fn step_two_why<L: Live>(live: &L, first: &First, grants: u64) -> Result<Second<L::Auth>, Why> {
+    if !live.same_parent() {
+        return Err(Why::Parent);
+    }
+    if !live.start_rule() {
+        return Err(Why::StartRule);
     }
     if !live.under_limit() {
-        return Err(EAGAIN);
+        return Err(Why::Limit);
     }
     // A pid ended and handed out again during the copies holds another
     // run, or none: only the run of step 1 is taken.
     let run = live.run().flatten().and_then(|r| normalize(&r));
     if run.as_deref() != Some(first.run.as_str()) {
-        return Err(EPERM);
+        return Err(Why::Run);
     }
     // The root the child is started at is the one held here, strictly
     // below the run read again, never a root read a third time.
     let root = child_root(run.as_deref(), first.root.as_bytes());
-    let root = root.filter(|r| *r == first.root).ok_or(EINVAL)?;
-    let authority = live.authority().ok_or(EACCES)?;
-    let held = live.held().ok_or(EPERM)?;
-    let caps = local_admit(true, first.caps | grants, held).map_err(|_| EPERM)?;
+    let root = root.filter(|r| *r == first.root).ok_or(Why::Root)?;
+    let authority = live.authority().ok_or(Why::NoRoot)?;
+    let held = live.held().ok_or(Why::Caps)?;
+    let caps = local_admit(true, first.caps | grants, held).map_err(|_| Why::Caps)?;
     // The tree of the signed namespace, never one read off the path.
-    let tree = live.tree().filter(|t| holds(t, &first.run)).ok_or(EPERM)?;
+    let tree = live.tree().filter(|t| holds(t, &first.run)).ok_or(Why::Tree)?;
     Ok(Second { caps, authority, tree, root })
 }
 

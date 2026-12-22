@@ -29,14 +29,14 @@ use alloc::vec::Vec;
 use super::super::error::LoadError;
 use super::child_place::Hold;
 use super::local_child::{start_at, Cleared};
-use super::local_proof::{developer, short};
+use super::local_proof::{developer, short, tool_refused};
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
 use crate::process::stdio_route::Routes;
 use crate::security::dev_roots::Authority;
 use crate::security::local_build::start_check::check;
 use crate::security::local_build::start_rule::Form;
 use crate::security::local_build::tool_admit::{step_one, First, EAGAIN, EPERM};
-use crate::security::local_build::tool_again::{step_two, tool_line, Live};
+use crate::security::local_build::tool_again::{step_two_why, tool_line, Live};
 use crate::security::local_build::tool_trees::ToolTree;
 use crate::security::local_build::{developer_verdict, no_grant::taken};
 
@@ -104,8 +104,8 @@ pub(crate) fn spawn_tool_child(
     let live = KernelLive { caller, parent: AttestedParent::own_process(), place };
     let measured = crate::security::capsule_attest::MeasuredImage::of(elf);
     let grants = taken(no_grant, crate::security::dev_grants::granted(&measured));
-    let second =
-        step_two(&live, first, grants).inspect_err(|e| deny(*e, caller, first.caps | grants))?;
+    let second = step_two_why(&live, first, grants)
+        .map_err(|why| tool_refused(why, caller, first.caps | grants))?;
     let parent = live.parent.ok_or(EPERM)?.placed(place.placed());
     let (tree, caps, root) = (second.tree, second.caps, &second.root);
     let verdict = developer_verdict(&measured, second.authority).ok_or(EPERM);
@@ -116,7 +116,7 @@ pub(crate) fn spawn_tool_child(
     start_at(parent, admitted, second.root, args, stdio).map_err(errno)
 }
 
-/// The line of an EPERM of either step or the verdict, naming the caller and caps.
+/// The line of an EPERM of step one or the verdict, naming the caller and caps.
 fn deny(e: i64, caller: u32, caps: u64) {
     if e == EPERM {
         let line = alloc::format!("[CAP-DENY] tool spawn: pid={caller} caps={caps:#x} refused");

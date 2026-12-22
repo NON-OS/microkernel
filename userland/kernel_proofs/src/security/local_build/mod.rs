@@ -19,7 +19,8 @@
 //! and its packs (named_pack.rs), the tool form a pack tree is refused
 //! (named_only.rs), the root of a child a tool starts
 //! (child_root.rs) and the two steps of the tool form around the copies
-//! (tool_admit.rs, tool_again.rs), the kind of a
+//! (tool_admit.rs, tool_again.rs) with the name of each refusal
+//! (tool_why.rs), the kind of a
 //! LocalSign holder (holder_kind.rs), the mask of the install words
 //! (sign_mask.rs) and the reader of a file root the rule
 //! is asked with (src/process/core/pcb_hold.rs), as the kernel
@@ -52,6 +53,8 @@ pub mod start_rule;
 pub mod tool_admit;
 #[path = "../../../../../src/security/local_build/tool_again.rs"]
 pub mod tool_again;
+#[path = "../../../../../src/security/local_build/tool_why.rs"]
+pub mod tool_why;
 pub use super::local_build_rules::rules;
 pub use super::local_build_tools::tool_trees;
 

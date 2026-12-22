@@ -67,7 +67,7 @@ fn the_tool_form_starts_under_the_slot_its_second_step_checked_before_its_line()
     let said = "    let verdict = verdict.inspect_err(|e| deny(*e, caller, caps))?;\n";
     let verdict = tool.find(&format!("{made}{said}")).expect("the verdict, its refusal said");
     assert!(verdict < tool.find("tool_line(").expect("the line"), "a line before a refusal");
-    assert!(verdict > tool.find("step_two(").expect("the second step"));
+    assert!(verdict > tool.find("step_two_why(").expect("the second step"));
     assert!(!tool.contains("Authority::"));
     // A refused verdict writes the line of a refused step: EPERM is its errno.
     let deny = &tool[tool.find("\nfn deny(").expect("the refusal line")..];
