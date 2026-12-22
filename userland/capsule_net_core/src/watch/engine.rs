@@ -23,6 +23,9 @@ use super::doorbell::encode;
 use super::key::Watched;
 use super::table::{Ready, Refused, Watches};
 
+#[path = "engine_ring.rs"]
+mod ring;
+
 pub struct Hop<const CAP: usize> {
     watches: Watches<Watched, CAP>,
     /// Waiters whose doorbell could not be sent (their inbox was full):
@@ -85,27 +88,6 @@ impl<const CAP: usize> Hop<CAP> {
         }
         for tid in due {
             self.ring(tid, port, buf, &mut send);
-        }
-    }
-
-    fn ring(
-        &mut self,
-        tid: u32,
-        port: u32,
-        buf: &mut [u8],
-        send: &mut impl FnMut(u32, &[u8]) -> bool,
-    ) {
-        let mut out = [Ready { token: 0, bits: 0 }; CAP];
-        let Some((seq, n, more)) = self.watches.harvest(tid, CAP, &mut out) else { return };
-        let sent =
-            encode(port, seq, more, &out[..n], buf).is_some_and(|len| send(tid, &buf[..len]));
-        if !sent {
-            // Not delivered: what it carried goes back to pending and
-            // nothing stays outstanding, so the next sweep tries again.
-            let _ = self.watches.arm(tid, 0);
-            if !self.retry.contains(&tid) {
-                self.retry.push(tid);
-            }
         }
     }
 
