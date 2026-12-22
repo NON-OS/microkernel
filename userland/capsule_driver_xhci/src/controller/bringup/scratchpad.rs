@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The scratchpad buffers HCSPARAMS2 asks for (xHCI 1.2, 4.20) and the array
+//! that names them.
+
 use crate::dma::{DmaPool, DmaRegion};
 use crate::error::{XhciError, XhciResult};
 use crate::regs::op::MAX_PAGE_BYTES;

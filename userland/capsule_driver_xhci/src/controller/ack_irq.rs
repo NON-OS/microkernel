@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An interrupt acknowledged: IMAN.IP cleared and the grant re-armed.
+
 use crate::constants::IMAN_IP;
 use crate::regs::runtime::{iman_read, iman_write};
 use nonos_libc::mk_irq_ack;

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What giving up a command left on the event ring consumed, matched by
+//! pointer and code.
+
 use nonos_libc::Deadline;
 
 use super::next_completion::{answer, names, next_completion, CommandCompletion};

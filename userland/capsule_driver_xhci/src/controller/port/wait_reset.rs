@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The wait for a port reset to finish with the port enabled, within a
+//! second.
+
 use nonos_libc::Deadline;
 
 use crate::constants::{PORTSC_PED, PORTSC_PRC};

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The USBLEGSUP semaphore asked of the firmware, and its SMIs turned off
+//! (xHCI 1.2, 7.1.1).
+
 use nonos_libc::Deadline;
 
 use crate::regs::{mmio_read32, mmio_write32};

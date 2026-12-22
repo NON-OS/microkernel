@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The wait for a transfer to complete, within its bound.
+
 use nonos_libc::Deadline;
 
 use super::transfer_event::{complete, short_on, stopped_early};

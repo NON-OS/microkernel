@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One port powered, debounced, reset and given its recovery time before its
+//! device is addressed.
+
 use nonos_libc::mk_idle_ms;
 
 use super::action::{port_action, PortAction};

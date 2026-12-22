@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The events the controller wrote drained in batches, and ERDP handed back.
+
 use crate::constants::TRB_TYPE_TRANSFER_EVENT;
 use crate::regs::runtime::erdp_program;
 use crate::rings::event::EventRing;

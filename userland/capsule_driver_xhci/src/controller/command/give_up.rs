@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A command that will not complete given up: aborted, and what the abort
+//! leaves on the event ring consumed.
+
 use super::next_completion::CommandCompletion;
 use super::settle_abort::settle_abort;
 use crate::error::{XhciError, XhciResult};

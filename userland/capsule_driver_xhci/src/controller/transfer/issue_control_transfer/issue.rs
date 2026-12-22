@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A control transfer queued on endpoint 0 as its setup, data and status
+//! stages, and waited on.
+
 use super::control_request::ControlRequest;
 use super::direction::direction;
 use crate::controller::ring_doorbell::ring_doorbell;

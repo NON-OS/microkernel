@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A doorbell rung for a slot and target.
+
 use crate::dma::doorbell_barrier;
 use crate::regs::mmio_write32;
 pub fn ring_doorbell(doorbell_base: u64, slot: u8, target: u8) {

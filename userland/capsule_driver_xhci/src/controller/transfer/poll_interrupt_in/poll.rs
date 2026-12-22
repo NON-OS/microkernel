@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What one look at an interrupt IN endpoint found.
+
 use super::{arm, scan};
 use crate::error::{XhciError, XhciResult};
 use crate::rings::event::EventRing;

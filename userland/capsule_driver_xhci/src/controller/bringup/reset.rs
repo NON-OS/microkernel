@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller reset with HCRST, left untouched for its settle time, then
+//! waited on within a second.
+
 use nonos_libc::{mk_idle_ms, Deadline};
 
 use crate::constants::USBCMD_HCRST;

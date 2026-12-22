@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The DCBAA handed to the controller and its slots enabled.
+
 use crate::dma::DmaRegion;
 use crate::regs::op::{config_set_max_slots, dcbaap_program};
 /// Hand the controller its DCBAA and enable `max_slots` slots.

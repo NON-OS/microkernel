@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The controller started: RUN set with interrupts on.
+
 use crate::constants::{USBCMD_INTE, USBCMD_RUN, USBSTS_HSE};
 use crate::regs::op::{usbcmd_read, usbcmd_write, usbsts_clear, usbsts_read};
 /// Set RUN, with interrupts on. A Host System Error still shown is

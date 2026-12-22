@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One DCBAA entry written: the device context of a slot.
+
 use crate::dma::DmaRegion;
 use crate::error::{XhciError, XhciResult};
 pub fn set_dcbaa_slot(

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Disable Slot issued and waited on, Slot Not Enabled taken as done.
+
 use super::run_command::run_command;
 use crate::constants::CC_SLOT_NOT_ENABLED;
 use crate::error::{XhciError, XhciResult};

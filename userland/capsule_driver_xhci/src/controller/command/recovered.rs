@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How an endpoint that halted or was in the wrong state was brought back.
+
 /// The endpoint was not in the state the command needs.
 pub const CC_CONTEXT_STATE_ERROR: u8 = 19;
 

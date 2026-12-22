@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A controller with no device slots refused; one without 64-bit addressing
+//! served from memory below 4 GiB.
+
 use crate::error::{XhciError, XhciResult};
 use crate::regs::cap::max_slots;
 

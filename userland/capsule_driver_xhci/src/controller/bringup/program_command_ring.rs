@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The command ring handed to the controller through CRCR.
+
 use crate::regs::op::crcr_program;
 use crate::rings::command::CommandRing;
 pub fn program_command_ring(op_base: u64, ring: &mut CommandRing) {
