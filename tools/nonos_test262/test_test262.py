@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """run-test262 logs read and held together: error lines named from test/
-on whatever the prefix, strict mode apart, the Result totals, the losses
-by name; a log with no Result refused; and the tree digest, which any
-changed byte or name moves."""
+on whatever the prefix, strict mode apart, an error the Result line landed
+inside among them, the Result totals, the losses by name; a log with no
+Result refused; and the tree digest, which any changed byte or name moves."""
 
 import io
 import tempfile
@@ -46,6 +46,14 @@ class Test262(unittest.TestCase):
         self.assertEqual(totals, {"failed": 2, "tests": 10, "excluded": 1, "skipped": 3})
         self.assertEqual(parse.read(NONOS)[0], {"test/a/x.js", "test/a/z.js", "test/a/y.js"})
         self.assertEqual(parse.read("Result: 0/1 error\n")[1]["tests"], 1)
+
+    def test_an_error_the_result_line_landed_inside_still_counts(self):
+        spliced = ("test262/test/a/x.js:27: SyntaxError: no\n"
+                   "test262/test/a/k.js:32: Test262Error: Actual [source, targetResult: 2/10 errors\n"
+                   "-key] and expected [source]\n")
+        failing, totals = parse.read(spliced)
+        self.assertEqual(failing, {"test/a/x.js", "test/a/k.js"})
+        self.assertEqual(totals["failed"], 2)
 
     def test_nonos_is_held_against_linux(self):
         r = compare.compare(parse.read(LINUX), parse.read(NONOS))

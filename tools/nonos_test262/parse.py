@@ -33,8 +33,9 @@ def read(text):
         if m:
             failed, tests, excluded, skipped = (int(g or 0) for g in m.groups())
             totals = {"failed": failed, "tests": tests, "excluded": excluded, "skipped": skipped}
-            continue
-        m = ERROR.search(line)
-        if m:
-            failing.add(m.group(1) + (" [strict]" if m.group(2) else ""))
+            # The Result line goes to stderr unbuffered and the errors to a
+            # buffered stdout, so it can land inside an error line.
+            line = line[:m.start()] + "\n" + line[m.end():]
+        for e in ERROR.finditer(line):
+            failing.add(e.group(1) + (" [strict]" if e.group(2) else ""))
     return failing, totals
