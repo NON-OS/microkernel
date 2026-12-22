@@ -24,9 +24,12 @@ use core::sync::atomic::{AtomicBool, Ordering};
 const MAX_CPUS: usize = 256;
 static CONTEXT_JUST_RESTORED: [AtomicBool; MAX_CPUS] = [const { AtomicBool::new(false) }; MAX_CPUS];
 
+/// This CPU's slot: its roster index, below MAX_CPUS (`smp::cpu_id`). The
+/// scheduler's CPU id is the APIC id here, which runs past MAX_CPUS under
+/// x2APIC, and folded by it two CPUs would take one slot.
 #[inline]
 fn current_cpu_index() -> usize {
-    (crate::process::scheduler::api::current_cpu_id() as usize) % MAX_CPUS
+    crate::smp::cpu_id()
 }
 
 pub(crate) fn set_restored_flag() {
