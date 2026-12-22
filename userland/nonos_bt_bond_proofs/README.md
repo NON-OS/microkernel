@@ -4,7 +4,7 @@ Host tests for `nonos_bt_bond`. The crate depends on `nonos_bt_bond`,
 `nonos_bt_smp` and `nonos_bt_wire` by path and calls their public API.
 Everything in `src/` is `#[cfg(test)]`.
 
-37 tests:
+39 tests:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -19,8 +19,8 @@ Everything in `src/` is `#[cfg(test)]`.
 | `store_open_tests.rs` | 1 | sixteen bonds in the keyring: fifteen in the book, one counted, all still kept |
 | `store_fault_tests.rs` | 3 | a refused store keeps the old bond; a delete and its rollback both refused still keep the old bond, and the stray is read back once; a full book stores nothing new but renews |
 | `store_rollback_tests.rs` | 2 | a refused delete leaves only the old record for a restart to read; an old record already gone lets the renewal stand |
-| `local_store_tests.rs` | 3 | the IRK of this host drawn once and read back after a restart; a zero draw refused and nothing kept; an unreadable key passed over, a refused store an error |
-| `rotation_tests.rs` | 2 | an address due at once and then every 15 minutes, each resolvable under the key, a clock that went back not holding it; a forbidden draw makes nothing and keeps the address |
+| `local_store_tests.rs` | 4 | the IRK of this host drawn once and read back after a restart; a zero draw refused and nothing kept; an unreadable key passed over, a refused store an error; a keyring that cannot be listed or read draws no second key |
+| `rotation_tests.rs` | 3 | an address due at once and then every 15 minutes, each resolvable under the key, a clock that went back not holding it; a forbidden draw makes nothing and keeps the address; each address timed from its own renewal, and an expired one gone |
 | `model/` | 4 | keep, forget and reopen in seeded orders with a keyring fault at each keep; a stray left by a refused cleanup never wins over the record just written nor returns after a forget, and two identities never resolve to each other's record |
 
 Breaks tried, each caught:

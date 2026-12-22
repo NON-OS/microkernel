@@ -51,3 +51,15 @@ fn a_forbidden_draw_makes_nothing_and_keeps_the_address() {
     assert_eq!(r.current(), Some(a));
     assert!(!r.due(10));
 }
+
+#[test]
+fn each_address_serves_its_own_fifteen_minutes_and_an_expired_one_is_gone() {
+    let mut r = Rotation::new(LocalIrk::new(KEY).unwrap());
+    r.renew([1, 2, 3], 1_000).unwrap();
+    let later = 400_000;
+    r.renew([4, 5, 6], later).unwrap();
+    assert!(!r.due(later + ROTATE_MS - 1), "timed from the first address");
+    r.expire();
+    assert_eq!(r.current(), None, "the radio came back under the old address");
+    assert!(r.due(later + 1));
+}
