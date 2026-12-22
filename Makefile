@@ -49,7 +49,7 @@ NIX ?= nix
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu
+.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the

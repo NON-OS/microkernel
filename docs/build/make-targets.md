@@ -23,6 +23,7 @@ make -n build
 |---|---|
 | `make build` | the kernel, every capsule, the userland and the loader, unsigned, then the receipt |
 | `make seal` | enroll, sign and pack the build into a bootable image, with the release keys |
+| `make image` | the image .nonos-config describes (make menu writes it), signed with the local development key |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
 
 **Boot**
@@ -43,6 +44,7 @@ make -n build
 | target | what it does |
 |---|---|
 | `make check` | every proof crate and static check, with the record in receipts/ |
+| `make gate` | the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh |
 | `make selftest` | the capsule, attest and linux attack boots, and the verdict on every attempt |
 | `make selftest-capsule` | one lane of the self-test alone |
 | `make selftest-attest` | one lane of the self-test alone |
