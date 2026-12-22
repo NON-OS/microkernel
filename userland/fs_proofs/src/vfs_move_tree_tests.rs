@@ -30,6 +30,8 @@ use crate::store::Store;
 mod copy;
 #[path = "../../capsule_vfs/src/server/handlers/rename.rs"]
 mod rename;
+#[path = "vfs_rename_old_tests.rs"]
+mod rename_old;
 
 const PLANT: &str = "/a/nonos-recon/allowed_signers";
 const LANDS: &str = "/etc/nonos-recon/allowed_signers";
