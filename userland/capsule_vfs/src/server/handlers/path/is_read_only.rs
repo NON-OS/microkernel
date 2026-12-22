@@ -32,6 +32,18 @@ pub(crate) fn encloses_read_only(path: &str) -> bool {
     READ_ONLY_ROOTS.iter().any(|root| *root != path && (path == "/" || within(root, path)))
 }
 
+/// The read-only trees whose records a disk holds on purpose: the installer
+/// writes /capsules there through OP_STORE_INSTALL, and /pkg is a drive.
+const KEPT_ON_DISK: [&str; 2] = ["/capsules", crate::pkg::ROOT];
+
+/// Whether a record on disk named `name` stands in a read-only tree no record
+/// is written to, such as /etc/nonos-recon: one persisted before the handlers
+/// refused it would come back at every boot, so the boot load leaves it out.
+/// The load has already refused every name that is not normalized.
+pub(crate) fn never_staged(name: &str) -> bool {
+    is_read_only(name) && !KEPT_ON_DISK.iter().any(|root| within(name, root))
+}
+
 fn within(path: &str, root: &str) -> bool {
     path == root || path.strip_prefix(root).is_some_and(|rest| rest.starts_with('/'))
 }

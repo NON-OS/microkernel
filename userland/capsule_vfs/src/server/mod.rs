@@ -28,3 +28,6 @@ mod seeder_step;
 mod slow_op;
 
 pub use runner::run;
+
+// The boot load asks it of every record (store/fdtable/packages.rs).
+pub(crate) use handlers::path::never_staged;

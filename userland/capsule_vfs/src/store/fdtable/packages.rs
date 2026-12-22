@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 use super::types::{File, Store, MAX_FILES};
 use crate::blk::store::StoreEntry;
 use crate::blk::streamed::Extent;
+use crate::server::never_staged;
 use crate::store::toolchains::under as under_toolchains;
 
 // A package entry served from the device: read-only, as the device copy is.
@@ -53,9 +54,11 @@ impl Store {
     fn stage(&mut self, name: String, data: Vec<u8>, streamed: Option<Extent>) {
         // A record under /toolchains, persisted before the gate refused it,
         // would stand where a bundle mounts; it stays on disk, never loaded.
+        // So does one in any other read-only tree but /capsules and /pkg.
         if self.files.len() >= MAX_FILES
             || self.files.iter().any(|f| f.name == name)
             || under_toolchains(&name)
+            || never_staged(&name)
         {
             return;
         }

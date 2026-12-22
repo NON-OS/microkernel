@@ -63,6 +63,9 @@ pub fn is_read_only(path: &str) -> bool {
 pub fn encloses_read_only(path: &str) -> bool {
     crate::vfs_path::encloses_read_only(path)
 }
+pub fn never_staged(name: &str) -> bool {
+    crate::vfs_path::never_staged(name)
+}
 
 pub fn desktop_child(prefix: &str, raw: &str) -> Option<(String, bool)> {
     desktop_classify::classify(prefix, raw)

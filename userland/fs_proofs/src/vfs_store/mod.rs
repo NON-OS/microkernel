@@ -62,6 +62,9 @@ mod new;
 mod open;
 #[path = "../../../capsule_vfs/src/store/fdtable/open_mode.rs"]
 mod open_mode;
+#[cfg(test)]
+#[path = "../../../capsule_vfs/src/store/fdtable/packages.rs"]
+mod packages;
 #[path = "../../../capsule_vfs/src/store/fdtable/persist.rs"]
 mod persist;
 #[path = "../../../capsule_vfs/src/store/fdtable/positioned.rs"]
@@ -84,6 +87,8 @@ mod search;
 mod seek;
 #[path = "../../../capsule_vfs/src/store/fdtable/shown.rs"]
 mod shown;
+#[cfg(test)]
+mod staged_tests;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]
 mod streamed;
 #[path = "../../../capsule_vfs/src/store/fdtable/times.rs"]
