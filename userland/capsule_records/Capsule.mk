@@ -28,5 +28,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_records
 # A development capsule until the release signer enrols it: dev images only.
 CAPSULE_DEV_ONLY         := 1
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.sockets power tool.tokei
+CAPSULE_IPC_PEERS        := net.sockets power
 include nonos-mk/capsule.mk

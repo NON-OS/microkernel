@@ -23,5 +23,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_proof_io
 # Built with alloc, the default: on aarch64 its Tide class check
 # (src/tide_class.rs) runs the engine kernels over heap batches.
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
 include nonos-mk/capsule.mk

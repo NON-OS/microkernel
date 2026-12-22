@@ -28,7 +28,7 @@ CAPSULE_REQUIRED_CAPS    := 0x3D
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_prove_fetch
 
-CAPSULE_IPC_PEERS        := app.* crypto_pool market.index net.anon net.dns net.sockets net.socks5 policy power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* crypto_pool market.index net.anon net.dns net.sockets net.socks5 policy power vfs_pool
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 

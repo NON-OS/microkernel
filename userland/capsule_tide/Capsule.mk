@@ -35,5 +35,5 @@ CAPSULE_DEV_CARGO_FEATURES := gate
 # development kernel (nonos-dev-attest) asks for it when it spawns Tide.
 CAPSULE_DEV_OPTIONAL_CAPS := 0x2000000000000
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal power tool.tokei
+CAPSULE_IPC_PEERS        := power
 include nonos-mk/capsule.mk

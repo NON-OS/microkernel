@@ -21,5 +21,5 @@ CAPSULE_DEV_ONLY         := 1
 # The development capsule set alone knows the local test chain (P5).
 CAPSULE_DEV_CARGO_FEATURES := devnet
 
-CAPSULE_IPC_PEERS        := app.* installer market.index nox_settle payment power tool.tokei
+CAPSULE_IPC_PEERS        := app.* installer market.index nox_settle payment power
 include nonos-mk/capsule.mk

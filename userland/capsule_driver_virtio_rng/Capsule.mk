@@ -28,5 +28,5 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_CARGO_FEATURES   := $(if $(NONOS_DMA_ESCAPE_PROBE),dma-escape-probe,)
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_rng_capsule
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := net.dns net.sockets power vfs_pool
 include nonos-mk/capsule.mk
