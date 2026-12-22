@@ -17,16 +17,22 @@ for virtual machines, so a session has to be installed from it once.
 
 `explore.py` boots the image under UEFI with the q35 machine, accelerator,
 CPU model, 4 GB and 4 CPUs of the other guests
-([`benchmarks/app-start/explore.py:75`](explore.py#L75 "main")), with the
+([`benchmarks/app-start/explore.py:59`](explore.py#L59 "main")), with the
 firmware `nix run .#qemu` names, or the system copy outside the flake
-([`benchmarks/app-start/explore.py:48`](explore.py#L48 "firmware")). It
+([`benchmarks/app-start/explore.py:51`](explore.py#L51 "firmware")). It
 saves a screenshot every few seconds and sends keys and clicks at the
 times given
-([`benchmarks/app-start/explore.py:56`](explore.py#L56 "parse_key")).
+([`benchmarks/app-start/steps.py:24`](steps.py#L24 "parse_key")).
 The installer answers Return only in the field that has focus, so its
 buttons take clicks: a USB tablet in the guest, and the pointer moved to
 the pixel on the tablet axes and pressed through QMP
-([`benchmarks/app-start/screen.py:71`](screen.py#L71 "click")). Each
+([`benchmarks/app-start/screen.py:71`](screen.py#L71 "click")). Boot
+time differs between emulation and KVM, and from run to run (the Welcome
+page took 6 minutes under emulation on 2026-12-22, and longer beside
+another guest), so the step times can count from the first screenshot in which a given pixel has a given
+colour, such as the white of the installer window at 640,100 once its
+Welcome page shows
+([`benchmarks/app-start/steps.py:52`](steps.py#L52 "matches")). Each
 screendump becomes a PNG only when it is a whole 8-bit PPM; a cut one
 stops the run
 ([`benchmarks/app-start/screen.py:35`](screen.py#L35 "png")). It
