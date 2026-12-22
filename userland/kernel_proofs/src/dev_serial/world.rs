@@ -6,16 +6,30 @@
 
 use super::registry::{entries, Build, Entry};
 
-/// CoreExec IPC Memory FileSystem, and Capability::Debug.
+/// `CoreExec` `IPC` `Memory` `FileSystem`, and `Capability::Debug`.
 pub const SANDBOX: u64 = 0x59;
 pub const DEBUG: u64 = 1 << 8;
-/// LocalSign and ProcessSpawn, which cc-test, go-test and rustc-test alone
-/// ask, on a development kernel (tool_capsules/start_caps.rs).
+/// `Capability::Network`, which zig-std alone of the test tools holds, for
+/// its loopback socket tests (`userland/capsule_zig_std/Capsule.mk`).
+pub const NETWORK: u64 = 1 << 2;
+pub const NETWORK_TOOLS: [&str; 1] = ["tool.zig-std"];
+
+/// The required caps tool `name` signs: `SANDBOX`, with Network for the
+/// tools of `NETWORK_TOOLS`.
+pub fn sandbox_of(name: &str) -> u64 {
+    if NETWORK_TOOLS.contains(&name) {
+        SANDBOX | NETWORK
+    } else {
+        SANDBOX
+    }
+}
+/// `LocalSign` and `ProcessSpawn`, which cc-test, go-test and rustc-test alone
+/// ask, on a development kernel (`tool_capsules/start_caps.rs`).
 pub const START: u64 = (1 << 33) | (1 << 44);
 pub const START_TOOLS: [&str; 3] = ["tool.cc-test", "tool.go-test", "tool.rustc-test"];
 
-/// The test tools of dev_tools.rs, lang_tests.rs, beam_tests.rs and
-/// compiled_tests.rs: all but tool.wasm, the runtime that runs whatever module
+/// The test tools of `dev_tools.rs`, `lang_tests.rs`, `beam_tests.rs` and
+/// `compiled_tests.rs`: all but `tool.wasm`, the runtime that runs whatever module
 /// it is given.
 pub const TEST_TOOLS: [&str; 19] = [
     "tool.test262",
@@ -39,7 +53,7 @@ pub const TEST_TOOLS: [&str; 19] = [
     "tool.swift-embedded-test",
 ];
 /// Release tools that asked Debug at their entries before this rule, and the
-/// one that asks it through serial_debug_cap (capsule_install CLI_CAPS).
+/// one that asks it through `serial_debug_cap` (`capsule_install` `CLI_CAPS`).
 pub const BEFORE: [&str; 2] = ["tool.cpython", "tool.libc-test"];
 
 /// Every feature any registration asks, so each build carries every tool.
@@ -65,7 +79,7 @@ pub fn built(dev: bool, serial: bool) -> Vec<(Entry, u64)> {
 }
 
 /// The required and optional caps the Capsule.mk of tool `name` signs, and
-/// the optional caps a development seal adds (CAPSULE_DEV_OPTIONAL_CAPS).
+/// the optional caps a development seal adds (`CAPSULE_DEV_OPTIONAL_CAPS`).
 pub fn manifest(name: &str) -> (u64, u64, u64) {
     let dir = name.trim_start_matches("tool.").replace('-', "_");
     let path = format!("../../userland/capsule_{dir}/Capsule.mk");
@@ -81,7 +95,7 @@ pub fn manifest(name: &str) -> (u64, u64, u64) {
     (must("CAPSULE_REQUIRED_CAPS"), must("CAPSULE_OPTIONAL_CAPS"), dev)
 }
 
-/// Registered by dev_tools.rs, lang_tests.rs, beam_tests.rs or compiled_tests.rs.
+/// Registered by `dev_tools.rs`, `lang_tests.rs`, `beam_tests.rs` or `compiled_tests.rs`.
 pub fn dev_list(e: &Entry) -> bool {
     ["dev_tools.rs", "lang_tests.rs", "beam_tests.rs", "compiled_tests.rs"].contains(&e.file)
 }
