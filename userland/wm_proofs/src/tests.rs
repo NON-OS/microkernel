@@ -16,16 +16,18 @@
 
 //! The proofs, each in its own file beside this one.
 
+#[path = "dismiss_tests.rs"]
+mod dismiss_tests;
 #[path = "focus_grant_rig.rs"]
 mod focus_grant_rig;
 #[path = "focus_grant_take_tests.rs"]
 mod focus_grant_take_tests;
 #[path = "focus_grant_tests.rs"]
 mod focus_grant_tests;
-#[path = "focus_pass_tests.rs"]
-mod focus_pass_tests;
 #[path = "focus_notice_tests.rs"]
 mod focus_notice_tests;
+#[path = "focus_pass_tests.rs"]
+mod focus_pass_tests;
 #[path = "full_screen_tests.rs"]
 mod full_screen_tests;
 #[path = "geometry_tests.rs"]
