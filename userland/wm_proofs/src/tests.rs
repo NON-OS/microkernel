@@ -46,6 +46,8 @@ mod parse_tests;
 mod place_tests;
 #[path = "popup_tests.rs"]
 mod popup_tests;
+#[path = "positioner_tests.rs"]
+mod positioner_tests;
 #[path = "press_tests.rs"]
 mod press_tests;
 #[path = "reopen_tests.rs"]
