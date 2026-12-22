@@ -1675,5 +1675,5 @@ ret  = {type="i64"}
 [desc.MSCT]
 nr   = 0x5443534D
 caps = ["Network"]
-args = [{name="digest_ptr",type="u64",dir="in"}]
+args = [{name="digest_ptr",type="u64",dir="in"},{name="sender",type="u64",dir="in"}]
 ret  = {type="i64"}

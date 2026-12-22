@@ -15,7 +15,7 @@ Part of the [generated reference](README.md).
 | `MSAT` | `0x5441534D` | `MkSurfaceAttach` | `GraphicsSurfaceMap` | `handle: u64` in, `desc_out: u8*` out | `i64` |
 | `MSCA` | `0x4143534D` | `MkSendConsentAsk` | `AttestRead` | `digest_ptr: u64` in | `i64` |
 | `MSCR` | `0x5243534D` | `MkSendConsentRedeem` | `AttestRead` | `digest_ptr: u64` in, `code: u64` in | `i64` |
-| `MSCT` | `0x5443534D` | `MkSendConsentTake` | `Network` | `digest_ptr: u64` in | `i64` |
+| `MSCT` | `0x5443534D` | `MkSendConsentTake` | `Network` | `digest_ptr: u64` in, `sender: u64` in | `i64` |
 | `MSEW` | `0x5745534D` | `MkStderrWrite` | `IPC` | `user_ptr: u64` in, `len: u64` in | `i64` |
 | `MSFR` | `0x5246534D` | `MkSurfaceFenceRelease` | `GraphicsSurfaceMap` | `handle: u64` in | `i64` |
 | `MSFW` | `0x5746534D` | `MkSurfaceFenceWait` | `GraphicsSurfaceCreate` | `sid: u64` in, `seen: u32` in, `timeout_ms: u64` in | `i64` |

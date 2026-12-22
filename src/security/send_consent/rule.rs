@@ -16,9 +16,10 @@
 
 //! Consent to one thing leaving the machine, pure. A capsule asks with the
 //! digest of what it wants to send; the kernel arms a code it shows only on
-//! the console (console.rs). Whoever types that code back approves that one
-//! digest, once, and the send path takes the approval for that digest and
-//! no other (docs/hardware/hwreport.md, item 1; abi/receipt_chain.md §5).
+//! the console (console.rs). The process that asked types that code back to
+//! approve that one digest, once, and the send path takes the approval for
+//! that digest sent by that process and no other (docs/hardware/hwreport.md,
+//! item 1; abi/receipt_chain.md §5).
 //! kernel_proofs::send_consent holds every sequence of these.
 //!
 //! One ask and one approval at a time, as dev_roots/pending.rs holds one
@@ -26,10 +27,13 @@
 
 pub type Digest = [u8; 32];
 
+/// The process an ask and its approval belong to.
+pub type Pid = u32;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Consent {
-    asked: Option<(Digest, u32)>,
-    approved: Option<Digest>,
+    asked: Option<(Digest, u32, Pid)>,
+    approved: Option<(Digest, Pid)>,
 }
 
 impl Consent {
@@ -37,36 +41,41 @@ impl Consent {
         Self { asked: None, approved: None }
     }
 
-    /// A new ask, which drops any ask still open and any approval not yet
-    /// taken: what was approved is no longer what is being asked about.
-    pub(super) fn arm(&mut self, digest: Digest, code: u32) {
-        self.asked = Some((digest, code));
+    /// A new ask by `pid`, which drops any ask still open and any approval
+    /// not yet taken: what was approved is no longer what is being asked about.
+    pub(super) fn arm(&mut self, digest: Digest, code: u32, pid: Pid) {
+        self.asked = Some((digest, code, pid));
         self.approved = None;
     }
 
-    /// True while an ask waits for its one guess.
-    pub(super) fn is_open(&self) -> bool {
-        self.asked.is_some()
+    /// True while an ask of `pid` waits for its one guess.
+    pub(super) fn is_open_for(&self, pid: Pid) -> bool {
+        self.asked.is_some_and(|(_, _, by)| by == pid)
     }
 
-    /// One try at the open ask: true, and the digest approved, when both the
-    /// digest and the code match. The ask is closed either way, so a caller
-    /// gets one guess a code.
-    pub(super) fn redeem(&mut self, digest: Digest, answer: u32) -> bool {
-        let Some((asked, code)) = self.asked.take() else {
+    /// One try by `pid` at the open ask: true, and the digest approved for
+    /// `pid`, when it asked and both the digest and the code match. A try by
+    /// another process is refused and leaves the ask open; a try by the asker
+    /// closes it either way, so it gets one guess a code.
+    pub(super) fn redeem(&mut self, digest: Digest, answer: u32, pid: Pid) -> bool {
+        if !self.is_open_for(pid) {
+            return false;
+        }
+        let Some((asked, code, _)) = self.asked.take() else {
             return false;
         };
         let ok = asked == digest && code == answer;
         if ok {
-            self.approved = Some(digest);
+            self.approved = Some((digest, pid));
         }
         ok
     }
 
-    /// The check of the send path: true once, for the digest approved. Another
-    /// digest is refused and leaves the approval for the one it was for.
-    pub(super) fn take(&mut self, digest: Digest) -> bool {
-        if self.approved != Some(digest) {
+    /// The check of the send path: true once, for the digest approved, sent
+    /// by the process it was approved for. Anything else is refused and
+    /// leaves the approval as it was.
+    pub(super) fn take(&mut self, digest: Digest, sender: Pid) -> bool {
+        if self.approved != Some((digest, sender)) {
             return false;
         }
         self.approved = None;

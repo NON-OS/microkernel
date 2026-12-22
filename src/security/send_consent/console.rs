@@ -22,7 +22,7 @@
 
 use spin::Mutex;
 
-use super::rule::{Consent, Digest};
+use super::rule::{Consent, Digest, Pid};
 use crate::security::consent_throttle::{Refused, Throttle};
 
 /// Six digits: short to retype, a millionth a guess, one guess an ask.
@@ -44,9 +44,10 @@ pub enum AskRefused {
     Spent,
 }
 
-/// Arm a code for `digest` and show it, with the first eight bytes of the digest
-/// so the person can match it to what the asking program shows.
-pub fn ask(digest: Digest) -> Result<(), AskRefused> {
+/// Arm a code for `digest`, asked by `pid`, and show it, with the first eight
+/// bytes of the digest so the person can match it to what the asking program
+/// shows.
+pub fn ask(digest: Digest, pid: Pid) -> Result<(), AskRefused> {
     let code =
         crate::crypto::rng::random_u32_secure().map_err(|_| AskRefused::NoEntropy)? % MODULUS;
     {
@@ -55,7 +56,7 @@ pub fn ask(digest: Digest) -> Result<(), AskRefused> {
             Refused::Wait { .. } => AskRefused::Wait,
             Refused::Spent => AskRefused::Spent,
         })?;
-        state.0.arm(digest, code);
+        state.0.arm(digest, code, pid);
     }
     crate::sys::serial::println(b"");
     crate::sys::serial::println(b"  == A HARDWARE RECEIPT ASKS TO LEAVE THIS MACHINE ==");
@@ -64,19 +65,22 @@ pub fn ask(digest: Digest) -> Result<(), AskRefused> {
     crate::sys::serial::Line::new().str(b"  Receipt ").hex_lower(u64::from_be_bytes(head)).end();
     let mut l = crate::sys::serial::Line::new();
     l.str(b"  Confirmation code: ").dec(u64::from(code)).end_unkept();
-    crate::sys::serial::println(b"  Type it into the program that asked to send it, once. Ignore it if you did not ask.");
+    crate::sys::serial::println(
+        b"  Type it into the program that asked to send it, once. Ignore it if you did not ask.",
+    );
     crate::sys::serial::println(b"");
     Ok(())
 }
 
-/// One try at the open ask; true when it approved `digest`. A wrong try
-/// at an open ask makes the next ask wait (security/consent_throttle.rs).
-pub fn redeem(digest: Digest, answer: u32) -> bool {
+/// One try by `pid` at its open ask; true when it approved `digest`. A wrong
+/// try at an open ask makes the next ask wait (security/consent_throttle.rs);
+/// a try by a process that did not ask changes nothing.
+pub fn redeem(digest: Digest, answer: u32, pid: Pid) -> bool {
     let mut state = STATE.lock();
-    if !state.0.is_open() {
+    if !state.0.is_open_for(pid) {
         return false;
     }
-    let ok = state.0.redeem(digest, answer);
+    let ok = state.0.redeem(digest, answer, pid);
     if ok {
         state.1.approved();
     } else {
@@ -85,7 +89,8 @@ pub fn redeem(digest: Digest, answer: u32) -> bool {
     ok
 }
 
-/// The check of the send path, once, for the digest approved.
-pub fn take(digest: Digest) -> bool {
-    STATE.lock().0.take(digest)
+/// The check of the send path, once, for the digest approved and sent by
+/// the process it was approved for.
+pub fn take(digest: Digest, sender: Pid) -> bool {
+    STATE.lock().0.take(digest, sender)
 }
