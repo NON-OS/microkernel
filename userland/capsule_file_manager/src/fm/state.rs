@@ -26,41 +26,10 @@ use super::preview::Preview;
 use super::screen::Screen;
 use super::undo::UndoStack;
 
-#[derive(Clone, Copy)]
-pub enum Mode {
-    Browse,
-    Filter,
-    Help,
-    Prompt(PromptKind),
-    Preview,
-}
+#[path = "state/kinds.rs"]
+mod kinds;
 
-#[derive(Clone, Copy)]
-pub enum PromptKind {
-    NewFile,
-    MkDir,
-    Rename,
-    Delete,
-    // Sidecar metadata rather than a filesystem op: this one names a tag to
-    // toggle on the cursor path, not a path to create.
-    Tag,
-}
-
-#[derive(Clone, Copy)]
-pub enum SortMode {
-    Name,
-    Size,
-    Date,
-    Type,
-}
-
-/// How the current directory is presented: a grid of large icons (the default,
-/// matching a modern desktop file manager) or a compact detail list.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum ViewKind {
-    Grid,
-    List,
-}
+pub use kinds::{Mode, PromptKind, SortMode, ViewKind};
 
 pub struct State {
     pub owner_pid: u32,
