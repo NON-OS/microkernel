@@ -13,4 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Event Handler Busy bit of ERDP (xHCI 1.2, 5.5.2.3.3).
+
 pub const ERDP_EHB: u64 = 1 << 3;

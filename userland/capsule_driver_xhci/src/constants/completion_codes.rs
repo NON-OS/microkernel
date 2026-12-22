@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The completion codes the driver tells apart (xHCI 1.2, 6.4.5).
+
 pub const CC_SUCCESS: u8 = 1;
 /// A bus error on one transaction; for an isoch packet, that packet is lost.
 pub const CC_USB_TRANSACTION: u8 = 4;

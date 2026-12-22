@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The PORTSC bits the driver reads and writes (xHCI 1.2, 5.4.8).
+
 pub const PORTSC_CCS: u32 = 1 << 0;
 pub const PORTSC_PED: u32 = 1 << 1;
 pub const PORTSC_PR: u32 = 1 << 4;

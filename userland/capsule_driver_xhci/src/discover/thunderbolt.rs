@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Intel Thunderbolt and USB4 xHCI functions, told apart from the root
+//! hosts.
+
 const VENDOR_INTEL: u16 = 0x8086;
 /// Intel Thunderbolt and USB4 xHCI functions (as observed, unverified):
 /// Alpine Ridge, Titan Ridge, Maple Ridge, and the TCSS controllers of Ice

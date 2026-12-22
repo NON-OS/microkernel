@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where the controller's DMA comes from, kept below 4 GiB for a controller
+//! without 64-bit addressing.
+
 /// Where the controller's DMA comes from. `addr64` is HCCPARAMS1.AC64: a
 /// controller without it drives only the low 32 bits of every pointer, so a
 /// grant the kernel placed above 4 GiB is given back and refused rather

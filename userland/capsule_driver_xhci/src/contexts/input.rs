@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The input context of an Address Device command: the slot and endpoint 0.
+
 use super::slot::{slot_dwords, Place};
 use super::slot_copy::write_dw;
 use crate::dma::DmaRegion;

@@ -13,4 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The PCI class code of an xHCI controller.
+
 pub const CLASS_USB_HOST_XHCI: u32 = 0x0071;

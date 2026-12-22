@@ -13,5 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The result of a step of the driver.
+
 use super::xhci_error::XhciError;
 pub type XhciResult<T> = Result<T, XhciError>;

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the broker granted for one controller: its claim, its register window
+//! and its interrupt.
+
 /// What the broker granted for one controller: its claim, its register
 /// window and its interrupt. Given back once, by `release` or on drop.
 #[derive(Debug)]

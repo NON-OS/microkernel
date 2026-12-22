@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The sizes of the input and device contexts at the controller's context
+//! size.
+
 const INPUT_CONTEXTS: u64 = 33;
 const DEVICE_CONTEXTS: u64 = 32;
 pub fn input_context_bytes(context_size: u8) -> u64 {

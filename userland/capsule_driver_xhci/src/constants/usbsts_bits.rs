@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The USBSTS bits the driver reads (xHCI 1.2, 5.4.2).
+
 pub const USBSTS_HCH: u32 = 1 << 0;
 pub const USBSTS_HSE: u32 = 1 << 2;
 pub const USBSTS_CNR: u32 = 1 << 11;

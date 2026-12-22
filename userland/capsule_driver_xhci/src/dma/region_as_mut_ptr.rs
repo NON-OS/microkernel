@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A region as a pointer the driver writes through.
+
 use super::region::DmaRegion;
 impl DmaRegion {
     pub fn as_mut_ptr<T>(&self) -> *mut T {

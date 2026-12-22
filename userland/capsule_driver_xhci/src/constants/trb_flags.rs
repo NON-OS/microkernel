@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The control bits of a TRB the driver sets (xHCI 1.2, 6.4).
+
 pub const TRB_CYCLE: u32 = 1 << 0;
 pub const TRB_IOC: u32 = 1 << 5;
 pub const TRB_IDT: u32 = 1 << 6;

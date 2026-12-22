@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The TRB types the driver writes and reads (xHCI 1.2, 6.4.6).
+
 pub const TRB_TYPE_NORMAL: u32 = 1;
 pub const TRB_TYPE_SETUP_STAGE: u32 = 2;
 pub const TRB_TYPE_DATA_STAGE: u32 = 3;

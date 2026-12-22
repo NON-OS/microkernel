@@ -13,5 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The page size of the DMA grants and the most pages one grant takes.
+
 pub const PAGE_SIZE: u64 = 4096;
 pub const MAX_PAGES_PER_GRANT: u64 = 16;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where a region is mapped for the driver.
+
 use super::region::DmaRegion;
 impl DmaRegion {
     pub fn user_va(&self) -> u64 {

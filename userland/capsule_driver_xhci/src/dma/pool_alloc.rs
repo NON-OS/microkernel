@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A DMA region taken from the pool, in whole pages.
+
 use super::page::{MAX_PAGES_PER_GRANT, PAGE_SIZE};
 use super::pool::DmaPool;
 use super::region::DmaRegion;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A region given back when it is dropped.
+
 use super::region::DmaRegion;
 use nonos_libc::mk_dma_unmap;
 impl Drop for DmaRegion {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where the register window of the controller is mapped.
+
 use super::broker_handles::BrokerHandles;
 impl BrokerHandles {
     pub fn mmio_user_va(&self) -> u64 {

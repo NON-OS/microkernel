@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A region of memory granted for the controller.
+
 #[derive(Debug)]
 pub struct DmaRegion {
     pub(super) user_va: u64,

@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The input context of a Configure Endpoint command for one interrupt IN
+//! endpoint.
+
 use super::payload::Payload;
 use super::slot_copy::{copy_slot_context, write_dw};
 use crate::dma::DmaRegion;

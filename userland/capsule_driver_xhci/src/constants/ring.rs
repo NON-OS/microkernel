@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The size of a TRB and of the command and transfer rings.
+
 pub const TRB_BYTES: usize = 16;
 pub const COMMAND_RING_TRBS: usize = 64;
 pub const TRANSFER_RING_TRBS: usize = 64;
