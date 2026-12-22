@@ -20,6 +20,11 @@ Alt+F4 and a wait for the desktop. An application that keeps redrawing,
 as System Monitor redraws its graphs each second, sets a larger "still",
 the pixels that may change while its window counts as holding."""
 
+import os
+
+import walk
+from screen import png
+
 SCREEN = [0, 0, 1280, 800]
 
 
@@ -32,3 +37,27 @@ def steps(name, search, still=200):
 # The step of the walk at which an application is open: one that stops at
 # or after it is closed before the next walk.
 OPENED = 5
+
+
+def run_all(g, apps, out):
+    """Each of `apps`, (name, search, still), walked in turn on guest `g`:
+    (figures, why each that stopped stopped). GNOME's welcome tour and its
+    Install window come up at their own time after setup, so Alt+F4 twice
+    closes whatever window is open before each one. One that stops keeps
+    its frame in OUT and is left: the overview closed, and the application
+    too if it opened."""
+    figures, stops = [], []
+    for name, search, still in apps:
+        for _ in range(2):
+            g.send(["alt", "f4"], (1280, 800))
+            g.sleep(1.5)
+        got, at = walk.run(g, steps(name, search, still))
+        figures += got
+        if at is not None:
+            with open(os.path.join(out, f"stopped-{search.replace(' ', '-')}-{at}.png"), "wb") as f:
+                f.write(png(g.frame()))
+            stops.append(f"{name} stopped at step {at}")
+            for k in [["esc"], ["esc"]] + ([["alt", "f4"]] if at >= OPENED else []):
+                g.send(k, (1280, 800))
+                g.sleep(1.5)
+    return figures, stops

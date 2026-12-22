@@ -72,18 +72,8 @@ def one(a, steps, apps, out):
             with open(os.path.join(out, f"stopped-at-{stopped}.png"), "wb") as f:
                 f.write(png(g.frame()))
             return figures, [f"setup stopped at step {stopped}"]
-        stops = []
-        for name, search, still in apps:
-            got, at = walk.run(g, app_steps.steps(name, search, still))
-            figures += got
-            if at is not None:
-                with open(os.path.join(out, f"stopped-{search.replace(' ', '-')}-{at}.png"), "wb") as f:
-                    f.write(png(g.frame()))
-                stops.append(f"{name} stopped at step {at}")
-                # Leave the overview, and close the application if it opened.
-                for k in [["esc"], ["esc"]] + ([["alt", "f4"]] if at >= app_steps.OPENED else []):
-                    g.send(k, (1280, 800))
-                    g.sleep(1.5)
+        got, stops = app_steps.run_all(g, apps, out)
+        figures += got
         return figures, stops
     finally:
         guest.stop(p, sock)
