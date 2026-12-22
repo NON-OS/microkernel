@@ -1,0 +1,38 @@
+[
+  {
+    "name": "names-method-past-package",
+    "file": "src/arch/x86_64/acpi/devices/i2c/names.rs",
+    "old": "let pkg_end = (i + 1).saturating_add(pkg_len).min(body.len());",
+    "new": "let pkg_end = body.len();",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "names-ones-op",
+    "file": "src/arch/x86_64/acpi/devices/i2c/names.rs",
+    "old": "0xFF => Some((u64::MAX, 1)),",
+    "new": "0xFF => Some((0xFF, 1)),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "names-word-width",
+    "file": "src/arch/x86_64/acpi/devices/i2c/names.rs",
+    "old": "0x0B => Some((le(2)?, 3)),",
+    "new": "0x0B => Some((le(1)?, 3)),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "names-qword-dropped",
+    "file": "src/arch/x86_64/acpi/devices/i2c/names.rs",
+    "old": "0x0E => Some((le(8)?, 9)),",
+    "new": "0x0E => None,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
