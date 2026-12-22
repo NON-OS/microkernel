@@ -12,6 +12,11 @@ pub mod bus_key;
 pub mod caps;
 #[path = "../../capsule_acpi/src/cpu/caps_kernel.rs"]
 pub mod caps_kernel;
+/// The thermal report rule, at the paths capsule_acpi gives it.
+#[path = "../../capsule_acpi/src/cooling"]
+pub mod cooling {
+    pub mod report_rule;
+}
 #[path = "../../capsule_acpi/src/sys/line_frame.rs"]
 pub mod line_frame;
 #[cfg(test)]
@@ -28,6 +33,10 @@ pub mod props;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;
+#[path = "../../capsule_acpi/src/sys"]
+pub mod sys {
+    pub mod thermal_word;
+}
 #[path = "../../capsule_acpi/src/dpower/wake_sweep.rs"]
 pub mod wake_sweep;
 
@@ -63,6 +72,8 @@ mod props_tests;
 mod props_write_tests;
 #[cfg(test)]
 mod rate_tests;
+#[cfg(test)]
+mod report_rule_tests;
 #[cfg(test)]
 mod thread_tests;
 #[cfg(test)]

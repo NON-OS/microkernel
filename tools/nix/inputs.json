@@ -2645,7 +2645,7 @@
    "userland/capsule_acpi/src/boot/pass.rs",
    "userland/capsule_acpi/src/boot/sci.rs",
    "userland/capsule_acpi/src/boot/sci_claim.rs",
-   "userland/capsule_acpi/src/cooling/ceilings.rs",
+   "userland/capsule_acpi/src/cooling",
    "userland/capsule_acpi/src/cpu/caps.rs",
    "userland/capsule_acpi/src/cpu/caps_kernel.rs",
    "userland/capsule_acpi/src/dpower/wake_sweep.rs",
@@ -2672,8 +2672,7 @@
    "userland/capsule_acpi/src/server/protocol.rs",
    "userland/capsule_acpi/src/server/reply.rs",
    "userland/capsule_acpi/src/sleep",
-   "userland/capsule_acpi/src/sys/line_frame.rs",
-   "userland/capsule_acpi/src/sys/log.rs",
+   "userland/capsule_acpi/src/sys",
    "userland/capsule_acpi_proofs",
    "userland/capsule_power/Capsule.mk"
   ],
