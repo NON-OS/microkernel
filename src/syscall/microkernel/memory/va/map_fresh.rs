@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! `map_fresh`: back a reserved range with zeroed frames, or unmap and free
+//! what was mapped.
+
 use crate::memory::paging::PagePermissions;
 
 use super::super::consts::PAGE_SIZE;
@@ -31,7 +35,11 @@ use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM};
  * found the range empty refuses the call EINVAL, as a range found mapped
  * does; any other failure is ENOMEM.
  */
-pub(in super::super) fn map_fresh(base: u64, pages: u64, perms: PagePermissions) -> Result<(), i64> {
+pub(in super::super) fn map_fresh(
+    base: u64,
+    pages: u64,
+    perms: PagePermissions,
+) -> Result<(), i64> {
     let len = pages * PAGE_SIZE as u64;
     let _busy = crate::kernel_core::surface_registry::pin::busy::begin(base, len);
     let mut kernel = Kernel { base, perms, taken: false };

@@ -23,11 +23,11 @@ user space or on a device window gets EPERM
 
 Every new page is backed by a fresh frame and zeroed before it is mapped, so a
 process never reads what an earlier owner left there
-([`src/syscall/microkernel/memory/va/map_fresh.rs:34`](../src/syscall/microkernel/memory/va/map_fresh.rs#L34 "map_fresh")).
+([`src/syscall/microkernel/memory/va/map_fresh.rs:38`](../src/syscall/microkernel/memory/va/map_fresh.rs#L38 "map_fresh")).
 With `MAP_GUARDED`, the kernel keeps an unmapped page on each side of a range
 it chooses, so a stack that overruns its range faults instead of writing into
 the next mapping
-([`src/syscall/microkernel/memory/va/reserve_va.rs:59`](../src/syscall/microkernel/memory/va/reserve_va.rs#L59 "reserve_va_guarded")).
+([`src/syscall/microkernel/memory/va/reserve_va.rs:62`](../src/syscall/microkernel/memory/va/reserve_va.rs#L62 "reserve_va_guarded")).
 
 `PROT_NONE` keeps the frame mapped but clears the user bit, so any access from
 the program faults

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! User copies for the crypto calls: fixed arrays and bounded vectors in,
+//! results out, refusing a null pointer or an out-of-range length.
+
 extern crate alloc;
 
 use crate::syscall::dispatch::errno;

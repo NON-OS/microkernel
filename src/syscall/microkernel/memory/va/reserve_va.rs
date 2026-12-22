@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `reserve_va` and `own_asid`: find the address space the calling thread
+//! runs in and a free range in it for an `addr == 0` mmap.
+
 use core::sync::atomic::Ordering;
 
 use crate::memory::paging::manager::api::{lookup_asid_for_cr3, lookup_asid_for_process};

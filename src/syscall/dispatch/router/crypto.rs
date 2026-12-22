@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Routes each crypto system call number to its handler.
+
 use crate::syscall::dispatch::crypto::{
-    handle_crypto_decrypt, handle_crypto_decrypt_aad, handle_crypto_encrypt, handle_crypto_encrypt_aad,
-    handle_crypto_hash, handle_crypto_keccak256, handle_crypto_random,
-    handle_hkdf_sha256,
-    handle_hmac_sha256, handle_machine_key, handle_x25519_public, handle_x25519_shared,
+    handle_crypto_decrypt, handle_crypto_decrypt_aad, handle_crypto_encrypt,
+    handle_crypto_encrypt_aad, handle_crypto_hash, handle_crypto_keccak256, handle_crypto_random,
+    handle_hkdf_sha256, handle_hmac_sha256, handle_machine_key, handle_x25519_public,
+    handle_x25519_shared,
 };
 use crate::syscall::dispatch::util::errno;
 use crate::syscall::numbers::SyscallNumber;
