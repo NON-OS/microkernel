@@ -74,4 +74,9 @@ fn the_build_refuses_records_the_parser_refuses() {
     assert!(at(check) < at(budget));
     assert!(at(budget) < at("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE"));
     assert!(flat.contains("letbudget=nonos_toolchain_bundle::HASH_BUDGET;"));
+    let tables =
+        "matchnonos_toolchain_bundle::table_bytes(&records){Some(sum)ifsum<=tables=>{}sum=>panic!(";
+    assert!(at(budget) < at(tables));
+    assert!(at(tables) < at("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE"));
+    assert!(flat.contains("lettables=nonos_toolchain_bundle::TABLE_BUDGET;"));
 }

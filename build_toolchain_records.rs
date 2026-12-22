@@ -46,5 +46,12 @@ pub(super) fn declare_toolchain_records() {
         Some(sum) if sum <= budget => {}
         sum => panic!("toolchain records {}: hashes {sum:?} past {budget}", file.display()),
     }
+    // vfs holds the table of each bundle it mounts (capsule_vfs/src/bundles);
+    // their sum is held to the heap vfs keeps for them.
+    let tables = nonos_toolchain_bundle::TABLE_BUDGET;
+    match nonos_toolchain_bundle::table_bytes(&records) {
+        Some(sum) if sum <= tables => {}
+        sum => panic!("toolchain records {}: tables {sum:?} past {tables}", file.display()),
+    }
     println!("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE={}", file.display());
 }
