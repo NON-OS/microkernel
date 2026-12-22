@@ -17,7 +17,7 @@
 //! The wheel and the keyboard: typing in the Search field, the shortcuts of
 //! the player, and the keys the transport takes.
 
-use nonos_app_skeleton::EventOutcome;
+use nonos_app_skeleton::{EventOutcome, MOD_CTRL};
 
 use super::PlayerApp;
 use crate::ui;
@@ -40,10 +40,14 @@ impl PlayerApp {
         EventOutcome::Repaint
     }
 
-    /// On the Search page, typed keys edit the query and Enter plays the
-    /// first result; every other key, and every key elsewhere, goes to the
-    /// transport.
-    pub(super) fn on_key(&mut self, code: u32) -> EventOutcome {
+    /// Ctrl and a digit goes to a page; on the Search page, typed keys edit
+    /// the query and Enter plays the first result; every other key, and every
+    /// key elsewhere, goes to the transport.
+    pub(super) fn on_key(&mut self, code: u32, flags: u16) -> EventOutcome {
+        if let Some(v) = ui::view::page_key(code, flags & MOD_CTRL != 0) {
+            self.ui.go(v);
+            return EventOutcome::Repaint;
+        }
         if self.ui.view == View::Search {
             match search_key(&mut self.ui.query, code) {
                 SearchKey::Edited => {
