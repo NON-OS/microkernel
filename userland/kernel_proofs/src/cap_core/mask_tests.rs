@@ -17,7 +17,8 @@
 //! The class mask of a table after it opened (core::mask): the manifest, a grant
 //! or a revoke changes the capability word of the process, and the table follows.
 //! A class taken away takes its capabilities with it and can be made no
-//! more; a class given back can be made again.
+//! more; a class given back can be made again; a class still admitted keeps
+//! its capabilities.
 
 use super::core_rule::ipc::{receive, Received, TState};
 use super::core_rule::life::{open, Held};
@@ -107,4 +108,16 @@ fn a_spent_clock_still_takes_the_capabilities_and_does_not_tick() {
     assert_eq!(narrow(&mut h.tables, &mut h.clock, A, OTHER), 1);
     assert_eq!(h.clock, u64::MAX);
     assert!(h.tables[A as usize].slots.iter().all(|s| s.is_none()));
+}
+
+#[test]
+fn an_admitted_class_keeps_its_capabilities() {
+    let mut h = held();
+    make(&mut h, A, KEY, KIND_ENDPOINT, 2).unwrap();
+    let ep = h.tables[A as usize].slots[2].unwrap();
+    h.tables[A as usize].slots[4] = Some(super::core_rule::Cap { class: 5, ..ep });
+    h.tables[A as usize].slots[5] = Some(super::core_rule::Cap { class: 64, ..ep });
+    super::core_rule::links::rebuild(&mut h.tables);
+    assert_eq!(set_mask(&mut h, A, KEY, IPC | 1 << 63), 2, "class 5 and the out-of-range class go");
+    assert_eq!(h.tables[A as usize].slots[2], Some(ep), "the IPC endpoint stays");
 }
