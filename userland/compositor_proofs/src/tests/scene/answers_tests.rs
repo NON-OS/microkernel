@@ -23,8 +23,7 @@
 //! answer_rule.rs answers, proved in answer_rule_tests over a kernel double.
 
 const ANSWERS: &str = include_str!("../../../../compositor/src/server/handlers/answers.rs");
-const SCREENSHOT: &str =
-    include_str!("../../../../compositor/src/server/handlers/screenshot.rs");
+const SCREENSHOT: &str = include_str!("../../../../compositor/src/server/handlers/screenshot.rs");
 
 /// Each handler, the call in it that changes the scene, and how it refuses.
 const HANDLERS: [(&str, &str, &str); 4] = [
@@ -69,8 +68,11 @@ fn each_handler_asks_whether_the_sender_answers_before_the_scene_changes() {
 #[test]
 fn a_present_a_present_layer_and_one_with_parts_all_go_through_the_asking_step() {
     let (src, _, _) = HANDLERS[2];
-    assert_eq!(src.matches("take(ctx, sender, req, tx, (shown,").count(), 3);
+    let layer = include_str!("../../../../compositor/src/server/handlers/present_layer.rs");
+    let takes = |s: &str| s.matches("take(ctx, sender, req, tx, (shown,").count();
+    assert_eq!((takes(src), takes(layer)), (1, 2), "a present, then the two to a named layer");
     assert_eq!(src.matches("fn take(").count(), 1);
+    assert_eq!(layer.matches("fn take(").count(), 0, "the one take, in present.rs");
 }
 
 #[test]
