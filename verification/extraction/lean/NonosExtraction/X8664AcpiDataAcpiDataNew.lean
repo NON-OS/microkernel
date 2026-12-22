@@ -141,7 +141,7 @@ structure arch.x86_64.acpi.data.ioapic.IoApicInfo where
   gsi_base : Std.U32
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::interrupt::NmiConfig]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 36:0-40:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 39:0-43:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.interrupt.NmiConfig where
   processor_uid : Std.U32
@@ -149,7 +149,7 @@ structure arch.x86_64.acpi.data.interrupt.NmiConfig where
   flags : Std.U16
 
 /-- [nonos_x_x86_64_acpi_data_acpi_data_new::arch::x86_64::acpi::data::interrupt::InterruptOverride]
-    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 18:0-23:1
+    Source: 'src/arch/x86_64/acpi/data/../../../../../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 21:0-26:1
     Visibility: public -/
 structure arch.x86_64.acpi.data.interrupt.InterruptOverride where
   source_irq : Std.U8

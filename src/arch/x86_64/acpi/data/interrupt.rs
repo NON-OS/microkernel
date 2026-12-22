@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An ISA interrupt override and an NMI line as the MADT gives them, with
+//! their polarity and trigger mode.
+
 #[derive(Debug, Clone, Copy)]
 pub struct InterruptOverride {
     pub source_irq: u8,

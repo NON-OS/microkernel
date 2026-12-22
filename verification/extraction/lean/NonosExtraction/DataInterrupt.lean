@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_data_interrupt
 
 /-- [nonos_x_data_interrupt::interrupt::InterruptOverride]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 18:0-23:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 21:0-26:1
     Visibility: public -/
 structure interrupt.InterruptOverride where
   source_irq : Std.U8
@@ -24,21 +24,21 @@ structure interrupt.InterruptOverride where
   trigger_mode : Std.U8
 
 /-- [nonos_x_data_interrupt::interrupt::{nonos_x_data_interrupt::interrupt::InterruptOverride}::is_active_low]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 26:4-28:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 29:4-31:5
     Visibility: public -/
 def interrupt.InterruptOverride.is_active_low
   (self : interrupt.InterruptOverride) : Result Bool := do
   ok (self.polarity = 3#u8)
 
 /-- [nonos_x_data_interrupt::interrupt::{nonos_x_data_interrupt::interrupt::InterruptOverride}::is_level_triggered]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 30:4-32:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 33:4-35:5
     Visibility: public -/
 def interrupt.InterruptOverride.is_level_triggered
   (self : interrupt.InterruptOverride) : Result Bool := do
   ok (self.trigger_mode = 3#u8)
 
 /-- [nonos_x_data_interrupt::interrupt::NmiConfig]
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 36:0-40:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 39:0-43:1
     Visibility: public -/
 structure interrupt.NmiConfig where
   processor_uid : Std.U32
@@ -46,7 +46,7 @@ structure interrupt.NmiConfig where
   flags : Std.U16
 
 /-- [nonos_x_data_interrupt::interrupt::{nonos_x_data_interrupt::interrupt::NmiConfig}::applies_to_all]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 43:4-45:5
+    Source: 'src/../../../../../src/arch/x86_64/acpi/data/interrupt.rs', lines 46:4-48:5
     Visibility: public -/
 def interrupt.NmiConfig.applies_to_all
   (self : interrupt.NmiConfig) : Result Bool := do
