@@ -8,6 +8,7 @@
 
 use alloc::vec::Vec;
 
+use crate::chunk_hash::chunk_hash;
 use crate::error::BundleError;
 use crate::header::align;
 use crate::layout::{
@@ -93,8 +94,7 @@ pub fn write(name: &str, items: &[Item<'_>]) -> Result<(Vec<u8>, Record), Bundle
     }
     out.resize(at(body_len)?, 0);
     let hashes = align(body_len).ok_or(BundleError::BodyLength(body_len))?;
-    let chunks: Vec<[u8; 32]> =
-        out.chunks(at(CHUNK)?).map(|c| *blake3::hash(c).as_bytes()).collect();
+    let chunks: Vec<[u8; 32]> = out.chunks(at(CHUNK)?).map(chunk_hash).collect();
     out.resize(at(hashes)?, 0);
     for h in &chunks {
         out.extend_from_slice(h);
