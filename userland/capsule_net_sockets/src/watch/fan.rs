@@ -29,6 +29,9 @@ use super::doorbell::encode;
 use super::table::{Ready, Refused, Watches};
 use crate::sockets::SocketKey;
 
+#[path = "fan_ring.rs"]
+mod ring;
+
 /// The token net.core is given for `key`.
 pub fn token_of(key: SocketKey) -> u64 {
     (u64::from(key.pid) << 32) | u64::from(key.handle)
@@ -92,42 +95,6 @@ impl<const CAP: usize> Fan<CAP> {
     /// Whether a waiter is owed a retry.
     pub fn owes(&self) -> bool {
         !self.retry.is_empty()
-    }
-
-    /// Ring each waiter in `due`, and each owed a retry. `buf` holds one
-    /// doorbell; `send` says whether it was delivered.
-    pub fn ring(
-        &mut self,
-        due: &[u32],
-        port: u32,
-        buf: &mut [u8],
-        mut send: impl FnMut(u32, &[u8]) -> Sent,
-    ) {
-        let mut all = core::mem::take(&mut self.retry);
-        for tid in due {
-            if !all.contains(tid) {
-                all.push(*tid);
-            }
-        }
-        for tid in all {
-            let mut out = [Ready { token: 0, bits: 0 }; CAP];
-            let Some((seq, n, more)) = self.watches.harvest(tid, CAP, &mut out) else { continue };
-            let sent = match encode(port, seq, more, &out[..n], buf) {
-                Some(len) => send(tid, &buf[..len]),
-                None => Sent::Busy,
-            };
-            match sent {
-                Sent::Delivered => {}
-                // Back to pending, nothing outstanding, tried next turn.
-                Sent::Busy => {
-                    let _ = self.watches.arm(tid, 0);
-                    if !self.retry.contains(&tid) {
-                        self.retry.push(tid);
-                    }
-                }
-                Sent::Gone => self.watches.forget_waiter(tid),
-            }
-        }
     }
 
     /// ARM(seq) from `tid`: the reply, a doorbell under seq 0 of what

@@ -14599,6 +14599,7 @@
    "userland/capsule_net_sockets/src/watch/doorbell.rs",
    "userland/capsule_net_sockets/src/watch/doorbell_read.rs",
    "userland/capsule_net_sockets/src/watch/fan.rs",
+   "userland/capsule_net_sockets/src/watch/fan_ring.rs",
    "userland/capsule_net_sockets/src/watch/rearm.rs",
    "userland/capsule_net_sockets/src/watch/serve.rs",
    "userland/capsule_net_sockets/src/watch/serve_bell.rs",
