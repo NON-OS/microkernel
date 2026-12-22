@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One AML block in, its HID-over-I2C devices and I2C host controllers out.
+//! One AML block in, its HID-over-I2C devices out.
 //! Pure over the bytes, so the host proofs run it on firmware-shaped input.
 
 use alloc::vec::Vec;
@@ -28,7 +28,6 @@ use super::types::{HidInterrupt, I2cHidDevice, I2cHidDeviceType};
 use super::walk::devices;
 use crate::arch::x86_64::acpi::aml::crs::parse_crs;
 use crate::arch::x86_64::acpi::aml::types::I2cHidDevice as CrsFields;
-use crate::arch::x86_64::acpi::hid_id::is_i2c_host;
 
 /// Every HID-over-I2C device declared in `aml`: matched by a PNP0C50 or
 /// ACPI0C50 `_HID` or `_CID`, or by a touchpad vendor `_HID`. A device whose
@@ -90,39 +89,4 @@ pub fn parse_hid_devices(aml: &[u8]) -> Vec<I2cHidDevice> {
         });
     }
     out
-}
-
-/// An I2C host controller the firmware declares as a platform device (AMD
-/// AMDI0010, Intel Haswell/Broadwell INT33C2..), not as a PCI function.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct I2cHostName {
-    pub name: [u8; 4],
-    pub hid: [u8; 8],
-    pub mmio_base: u64,
-}
-
-/// The ACPI name and MMIO base of every platform I2C controller in `aml`, so
-/// the ResourceSource of a touchpad can be matched to the controller record the
-/// broker registers for the same window.
-pub fn parse_platform_controllers(aml: &[u8]) -> Vec<I2cHostName> {
-    let mut out = Vec::new();
-    for node in devices(aml) {
-        let Some(hid) = ids_of(node.body(aml), b"_HID").first().copied() else { continue };
-        if !is_i2c_host(&hid) {
-            continue;
-        }
-        let Some(crs) = buffer_or_method(node.body(aml), b"_CRS") else { continue };
-        if let Some(base) = memory32_base(crs) {
-            out.push(I2cHostName { name: node.name, hid, mmio_base: base });
-        }
-    }
-    out
-}
-
-/// The base of the first Memory32Fixed (0x86) descriptor in `region`.
-fn memory32_base(region: &[u8]) -> Option<u64> {
-    let at = region.windows(3).position(|w| w == [0x86, 0x09, 0x00])?;
-    let d = region.get(at + 3..at + 12)?;
-    let base = u32::from_le_bytes([d[1], d[2], d[3], d[4]]);
-    (base != 0).then_some(u64::from(base))
 }

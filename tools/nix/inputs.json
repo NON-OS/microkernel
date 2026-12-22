@@ -926,6 +926,7 @@
    "src/arch/x86_64/acpi/devices/i2c/configs.rs",
    "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
    "src/arch/x86_64/acpi/devices/i2c/hids.rs",
+   "src/arch/x86_64/acpi/devices/i2c/hosts.rs",
    "src/arch/x86_64/acpi/devices/i2c/names.rs",
    "src/arch/x86_64/acpi/devices/i2c/package.rs",
    "src/arch/x86_64/acpi/devices/i2c/parse.rs",

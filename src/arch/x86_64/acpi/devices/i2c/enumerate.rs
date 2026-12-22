@@ -19,7 +19,8 @@
 
 use alloc::vec::Vec;
 
-use super::parse::{parse_hid_devices, parse_platform_controllers, I2cHostName};
+use super::hosts::{parse_platform_controllers, I2cHostName};
+use super::parse::parse_hid_devices;
 use super::pci_hosts::{parse_pci_controllers, I2cPciHost};
 use super::types::I2cHidDevice;
 use crate::arch::x86_64::acpi::aml::tables::aml_blocks;

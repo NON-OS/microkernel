@@ -7,6 +7,8 @@ mod configs;
 mod dsm;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/hids.rs"]
 pub mod hids;
+#[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/hosts.rs"]
+mod hosts;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/names.rs"]
 mod names;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/devices/i2c/package.rs"]
@@ -24,6 +26,7 @@ mod walk;
 #[cfg(test)]
 mod walk_tests;
 
-pub use parse::{parse_hid_devices, parse_platform_controllers, I2cHostName};
+pub use hosts::{parse_platform_controllers, I2cHostName};
+pub use parse::parse_hid_devices;
 pub use pci_hosts::{parse_pci_controllers, I2cPciHost};
 pub use types::{HidInterrupt, I2cHidDevice, I2cHidDeviceType};
