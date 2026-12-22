@@ -27,6 +27,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import image  # noqa: E402
 import run  # noqa: E402
 
 
@@ -53,6 +54,11 @@ class Boot(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             why = run.boot(qemu(d, "All is well in the universe.\r\n"), "k", "a", os.path.join(d, "s"))
             self.assertEqual(why, "done")
+
+    def test_pcid_follows_the_processor_flags(self):
+        self.assertTrue(image.pcid_flag("processor\t: 0\nflags\t\t: fpu pcid invpcid\n"))
+        self.assertFalse(image.pcid_flag("flags\t\t: fpu invpcid pdpe1gb\n"))
+        self.assertFalse(image.pcid_flag(""))
 
 
 if __name__ == "__main__":

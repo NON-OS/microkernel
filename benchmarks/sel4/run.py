@@ -22,7 +22,7 @@ guests, its JSON results taken from the serial line.
 
     bash benchmarks/sel4/fetch_pins.sh PINS
     nix-shell benchmarks/sel4/shell.nix --run \
-        'python3 benchmarks/sel4/run.py --pins PINS [--reps 5] [--jobs 8] [--build-only]'"""
+        'python3 benchmarks/sel4/run.py --pins PINS [--reps 5] [--jobs 8] [--pcid auto] [--build-only]'"""
 
 import argparse
 import os
@@ -77,13 +77,17 @@ def main():
     ap.add_argument("--jobs", type=int, default=8, help="build jobs at once")
     ap.add_argument("--qemu", default="qemu-system-x86_64")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--pcid", choices=("auto", "on", "off"), default="auto",
+                    help="seL4 PCID support; auto follows this processor")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     lack = image.missing()
     if lack:
         print(f"sel4: this machine lacks {', '.join(lack)}; the build may stop on it", flush=True)
-    kernel, app = image.build(os.path.abspath(a.pins), out, a.jobs)
+    with open("/proc/cpuinfo") as f:
+        pcid = image.pcid_flag(f.read()) if a.pcid == "auto" else a.pcid == "on"
+    kernel, app = image.build(os.path.abspath(a.pins), out, a.jobs, pcid)
     print(f"sel4: built {os.path.basename(kernel)} and {os.path.basename(app)}")
     if a.build_only:
         return
@@ -95,7 +99,9 @@ def main():
         print(f"sel4: boot {i} {boot(a.qemu, kernel, app, log)}", flush=True)
         boots.append(parse.results(open(log, errors="replace").read()) if os.path.exists(log) else {})
     head = (f"- date: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n"
-            f"- sel4bench-manifest: 17.0.0\n- qemu: {a.qemu}\n- boots: {a.reps}\n")
+            f"- sel4bench-manifest: 17.0.0\n- qemu: {a.qemu}\n- boots: {a.reps}\n"
+            f"- KernelSupportPCID: {'ON' if pcid else 'OFF'}"
+            f"{' (this processor has no PCID)' if a.pcid == 'auto' and not pcid else ''}\n")
     with open(os.path.join(out, "summary.md"), "w") as f:
         f.write(f"# seL4 run\n\n{head}\n{parse.table(boots)}")
     print(head + "\n" + parse.table(boots))
