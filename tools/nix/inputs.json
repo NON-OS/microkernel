@@ -1393,6 +1393,7 @@
    "userland/capsule_net_anon/src/onion/cells.rs",
    "userland/capsule_net_anon/src/onion/cert.rs",
    "userland/capsule_net_anon/src/onion/client_auth.rs",
+   "userland/capsule_net_anon/src/onion/client_key.rs",
    "userland/capsule_net_anon/src/onion/desc",
    "userland/capsule_net_anon/src/onion/fetch.rs",
    "userland/capsule_net_anon/src/onion/hs_ntor.rs",

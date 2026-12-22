@@ -36,56 +36,15 @@ pub(crate) use crate::crypto::wipe::wipe;
 use crate::directory::base64::decode;
 use crate::directory::lines::{arg, lines};
 
-use super::address::parse;
+/// The key of a client, read from its line.
+#[path = "client_key.rs"]
+mod key;
+pub use key::{parse_key, ClientKey};
 
 pub const COOKIE_BYTES: usize = 16;
 /// A service adds fake entries to reach a multiple of sixteen; anything far
 /// past that is not a descriptor anybody would publish.
 const AUTH_CLIENTS_MAX: usize = 1024;
-
-/// The key of one client for one service, from a line in Tor
-/// `.auth_private` format: `<address>:descriptor:x25519:<base32 secret>`.
-pub struct ClientKey {
-    pub identity: [u8; 32],
-    secret: [u8; 32],
-}
-
-impl ClientKey {
-    pub fn secret(&self) -> &[u8; 32] {
-        &self.secret
-    }
-}
-
-impl Drop for ClientKey {
-    fn drop(&mut self) {
-        wipe(&mut self.secret);
-    }
-}
-
-/// Parse one key line. The address may carry the `.onion` suffix or not.
-/// `None` for any other shape, an auth or key type other than
-/// descriptor/x25519, a secret that is not 32 bytes, or an all zero one.
-pub fn parse_key(line: &[u8]) -> Option<ClientKey> {
-    let line = line.strip_suffix(b"\n").unwrap_or(line);
-    let line = line.strip_suffix(b"\r").unwrap_or(line);
-    let fields: Vec<&[u8]> = line.split(|b| *b == b':').map(|f| f.trim_ascii()).collect();
-    let [address, auth, kind, secret] = fields.as_slice() else { return None };
-    if *auth != b"descriptor" || *kind != b"x25519" {
-        return None;
-    }
-    let identity = if crate::onion::address::is_onion(address) {
-        parse(address)?
-    } else {
-        let mut host = address.to_vec();
-        host.extend_from_slice(crate::onion::address::SUFFIX);
-        parse(&host)?
-    };
-    let secret = base32_key(secret)?;
-    if secret.iter().all(|b| *b == 0) {
-        return None;
-    }
-    Some(ClientKey { identity, secret })
-}
 
 /// The client list of the middle layer: the service ephemeral key and every
 /// `auth-client` entry (client id, IV, encrypted cookie).
@@ -153,33 +112,4 @@ pub fn cookie(
     });
     wipe(&mut cookie_key);
     result
-}
-
-/// 52 base32 characters, no padding: 260 bits, of which the last four must
-/// be zero, so no two strings decode to one key.
-fn base32_key(text: &[u8]) -> Option<[u8; 32]> {
-    if text.len() != 52 {
-        return None;
-    }
-    let mut out = [0u8; 32];
-    let (mut acc, mut bits, mut at) = (0u32, 0u32, 0usize);
-    for c in text {
-        let value = match c {
-            b'a'..=b'z' => c - b'a',
-            b'A'..=b'Z' => c - b'A',
-            b'2'..=b'7' => c - b'2' + 26,
-            _ => return None,
-        } as u32;
-        acc = (acc << 5) | value;
-        bits += 5;
-        if bits >= 8 {
-            bits -= 8;
-            out[at] = (acc >> bits) as u8;
-            at += 1;
-        }
-    }
-    if acc & ((1 << bits) - 1) != 0 {
-        return None;
-    }
-    Some(out)
 }
