@@ -27,50 +27,18 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use nonos_capsule_wayland_proofs::client::{to, Client, A, REGISTRY};
+use nonos_capsule_wayland_proofs::client::{Client, A};
 use nonos_capsule_wayland_proofs::input;
 use nonos_capsule_wayland_proofs::linux::{call, guest};
+
+#[path = "wayland_session_words.rs"]
+mod words;
+use words::{arg, bind_all, Bytes};
 
 /// The most steps one input drives.
 const STEPS: usize = 256;
 /// The largest descriptor a step passes.
 const MAX_FD: usize = 256 * 256 * 4;
-
-/// The input read a byte or a word at a time, zero once it is spent.
-struct Bytes<'a>(&'a [u8]);
-
-impl Bytes<'_> {
-    fn byte(&mut self) -> u8 {
-        let Some((&b, rest)) = self.0.split_first() else { return 0 };
-        self.0 = rest;
-        b
-    }
-    fn word(&mut self) -> u32 {
-        u32::from_le_bytes([self.byte(), self.byte(), self.byte(), self.byte()])
-    }
-    fn take(&mut self, n: usize) -> &[u8] {
-        let (head, rest) = self.0.split_at(n.min(self.0.len()));
-        self.0 = rest;
-        head
-    }
-}
-
-/// Every global the registry offers, bound at the version it offers, from
-/// id 3 up; the ids the client holds.
-fn bind_all(c: &mut Client) -> Vec<u32> {
-    c.req(1, 1, &[A::U(REGISTRY)]);
-    let mut ids = vec![1, REGISTRY];
-    for e in to(&c.events(), REGISTRY).into_iter().filter(|e| e.opcode == 0) {
-        let len = e.word(1) as usize;
-        let iface = String::from_utf8_lossy(&e.body[8..8 + len - 1]).into_owned();
-        let version = e.word(2 + len.div_ceil(4));
-        let id = 1 + ids.len() as u32;
-        c.req(REGISTRY, 0, &[A::U(e.word(0)), A::S(&iface), A::U(version), A::U(id)]);
-        ids.push(id);
-    }
-    c.events();
-    ids
-}
 
 /// A memfd of `len` bytes, owned by the session once sent.
 fn memfd(len: usize) -> Option<i32> {
@@ -88,22 +56,6 @@ fn memfd(len: usize) -> Option<i32> {
     }
 }
 
-/// One argument word: a held id, a fresh id, a small int, a size, or any.
-fn arg(b: &mut Bytes, ids: &mut Vec<u32>, fresh: &mut u32) -> A<'static> {
-    match b.byte() % 8 {
-        0 | 1 => {
-            *fresh += 1;
-            ids.push(*fresh);
-            A::U(*fresh)
-        }
-        2 | 3 => A::U(ids[b.byte() as usize % ids.len()]),
-        4 => A::I(i32::from(b.byte() as i8)),
-        5 => A::I(i32::from(u16::from_le_bytes([b.byte(), b.byte()]))),
-        6 => A::S(["text/plain", "", "x", "image/png"][b.byte() as usize % 4]),
-        _ => A::U(b.word()),
-    }
-}
-
 fn step(c: &mut Client, b: &mut Bytes, ids: &mut Vec<u32>, fresh: &mut u32) {
     if c.s.guest.display.room() < 4096 {
         c.events();
@@ -111,7 +63,10 @@ fn step(c: &mut Client, b: &mut Bytes, ids: &mut Vec<u32>, fresh: &mut u32) {
     match b.byte() % 10 {
         0 => input::tap(u32::from(b.byte() % 128), u16::from(b.byte() % 16)),
         1 => input::motion(i32::from(b.byte()) * 4 - 50, i32::from(b.byte()) * 3 - 50),
-        2 => input::click(1 + u32::from(b.byte() % 3), (i32::from(b.byte()) * 4, i32::from(b.byte()) * 3)),
+        2 => input::click(
+            1 + u32::from(b.byte() % 3),
+            (i32::from(b.byte()) * 4, i32::from(b.byte()) * 3),
+        ),
         3 => input::wheel(i32::from(b.byte() as i8), i32::from(b.byte() as i8), (100, 100)),
         4 => {
             let n = usize::from(b.byte()).min(c.s.guest.display.room());
