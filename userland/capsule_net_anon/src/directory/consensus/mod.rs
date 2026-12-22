@@ -27,6 +27,7 @@ mod router;
 mod scan;
 mod signature;
 pub mod span;
+mod spoken;
 mod weights;
 
 pub use admission::{admit, Admission, Speakable, MIN_METHOD};

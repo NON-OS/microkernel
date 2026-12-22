@@ -132,8 +132,8 @@ userland/capsule_linux/src/linux/call/sched/attr.rs:31
 userland/capsule_linux/src/linux/call/sched/attr_word.rs:38
 # sched_setattr with utilization clamps answers EOPNOTSUPP, as Linux built without uclamp does.
 userland/capsule_linux/src/linux/call/sched/attr_word.rs:84
-userland/capsule_net_anon/src/directory/consensus/protocols.rs:51
-userland/capsule_net_anon/src/directory/consensus/protocols.rs:56
+userland/capsule_net_anon/src/directory/consensus/spoken.rs:48
+userland/capsule_net_anon/src/directory/consensus/spoken.rs:53
 userland/capsule_recon_probe/src/audit.rs:9
 userland/capsule_recon_probe/src/audit.rs:15
 userland/capsule_recon_probe/src/audit.rs:123
