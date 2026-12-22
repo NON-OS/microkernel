@@ -1,0 +1,128 @@
+[
+ {
+  "name": "wifi-core-data-ccmp-header-kept",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "let ccmp = if fc & FC_PROTECTED != 0 { CCMP_HDR_LEN } else { 0 };",
+  "new": "let ccmp = 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-data-llc-unchecked",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "if body.len() < 8 || body[0..6] != LLC_SNAP {",
+  "new": "if body.len() < 8 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-data-from-ds-always",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "if fc & FC_FROM_DS != 0 { (a1, a3) } else { (a3, a2) }",
+  "new": "(a1, a3)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-data-to-ds-always",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "if fc & FC_FROM_DS != 0 { (a1, a3) } else { (a3, a2) }",
+  "new": "(a3, a2)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-data-ethertype-misread",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "eth.extend_from_slice(&body[6..8]); // ethertype",
+  "new": "eth.extend_from_slice(&body[4..6]); // ethertype",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-data-qos-header-ignored",
+  "file": "userland/nonos_wifi_core/src/dot11/data/parse_data.rs",
+  "old": "let hlen = header_len(fc);",
+  "new": "let hlen = MAC_HEADER_LEN;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-header-no-ext-iv",
+  "file": "userland/nonos_wifi_core/src/dot11/data/ccmp_header.rs",
+  "old": "0x20, // ExtIV, key id 0",
+  "new": "0x00, // ExtIV, key id 0",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-pn-top-octet-dropped",
+  "file": "userland/nonos_wifi_core/src/dot11/data/ccmp_header.rs",
+  "old": "        | ((h[7] as u64) << 40)\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-nonce-pn-order",
+  "file": "userland/nonos_wifi_core/src/dot11/data/ccmp_header.rs",
+  "old": "n[7] = (pn >> 40) as u8;",
+  "new": "n[7] = pn as u8;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-aad-fc-unmasked",
+  "file": "userland/nonos_wifi_core/src/dot11/data/ccmp_header.rs",
+  "old": "let fc_masked = fc & !(0x0800 | 0x1000 | 0x2000 | 0x8000);",
+  "new": "let fc_masked = fc;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ccmp-aad-sequence-kept",
+  "file": "userland/nonos_wifi_core/src/dot11/data/ccmp_header.rs",
+  "old": "let sc_masked = sc & 0x000F;",
+  "new": "let sc_masked = sc;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ie-256-taken",
+  "file": "userland/nonos_wifi_core/src/dot11/mgmt/ie_ssid.rs",
+  "old": "if data.len() > 255 {",
+  "new": "if data.len() > 256 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-ie-overflow-written",
+  "file": "userland/nonos_wifi_core/src/dot11/mgmt/ie_ssid.rs",
+  "old": "    if end > out.len() {\n        return None;\n    }\n    out[off] = id;",
+  "new": "    out[off] = id;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-core-auth-sequence-two",
+  "file": "userland/nonos_wifi_core/src/dot11/mgmt/ie_ssid.rs",
+  "old": "out[off + 2..off + 4].copy_from_slice(&1u16.to_le_bytes());",
+  "new": "out[off + 2..off + 4].copy_from_slice(&2u16.to_le_bytes());",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
