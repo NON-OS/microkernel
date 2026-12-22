@@ -67,7 +67,8 @@ def main():
         shutil.copy2(root / ".keys/marketplace_operator_ed25519.pub", pub)
         paths.sh("git", "add", "-f", ".keys/marketplace_operator_ed25519.pub")
         tree.commit()
-    host_tools = paths.sh("nix", "build", ".#host-tools", "--no-link", "--print-out-paths", capture=True)
+    host_tools = paths.sh("nix", "build", ".#host-tools", "--out-link", paths.gcroot("host-tools"),
+                          "--print-out-paths", capture=True)
     trust.keys(host_tools)
     trust.pin_serves()
     if a.profile == "selftest":

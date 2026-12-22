@@ -90,7 +90,8 @@ class KernelFit(unittest.TestCase):
         sh, limit, read = self.built(elf((0, 0x100000, 400 * MIB)))
         with sh as build, limit, read:
             kernel_fit.check("qemu-dev")
-        build.assert_called_once_with("nix", "build", ".#qemu-dev.kernel", "--no-link",
+        build.assert_called_once_with("nix", "build", ".#qemu-dev.kernel", "--out-link",
+                                      kernel_fit.paths.gcroot("qemu-dev.kernel"),
                                       "--print-out-paths", capture=True)
 
     def test_the_seal_runs_before_the_kernel_is_measured(self):
@@ -100,8 +101,8 @@ class KernelFit(unittest.TestCase):
         self.assertEqual(run.call_args_list, [
             mock.call("nix", "run", ".#seal", "--", "--profile", "selftest-dev",
                       env={"SIGNING_KEY": "/copy/.keys/signing_key_v1.bin"}),
-            mock.call("nix", "build", ".#selftest-dev.kernel", "--no-link", "--print-out-paths",
-                      capture=True),
+            mock.call("nix", "build", ".#selftest-dev.kernel", "--out-link",
+                      kernel_fit.paths.gcroot("selftest-dev.kernel"), "--print-out-paths", capture=True),
         ])
 
     def test_the_tool_seals_through_the_fit_check(self):

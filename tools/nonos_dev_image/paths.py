@@ -73,6 +73,12 @@ def sh(*cmd, cwd=None, env=None, capture=False):
     return r.stdout.strip() if capture else None
 
 
+def gcroot(name):
+    """The link in the copy that roots an output it builds and then reads: a
+    host that keeps disk free collects every unrooted store path, mid-build too."""
+    return str(TREE / "target/gcroots" / name)
+
+
 def tree_home():
     """Where the files of the copy live: outside the checkout, one place per
     checkout. Cargo reads every .cargo/config.toml from the directory it runs
