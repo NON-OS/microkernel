@@ -25,6 +25,9 @@ A step is one of:
   {"type": "london"}            a key for each letter, digit or space
   {"wait": "pixel", "at": [x, y], "rgb": "fafafb", "timeout": s}
   {"wait": "change", "box": [x, y, w, h], "settle": s, "timeout": s}
+                                with "title": [x, y, w, h], that box must
+                                differ from the frame before too, so a
+                                page counts only once its title is new
   {"press": "3584e4", "box": [x, y, w, h], "min": n, "timeout": s}
                                 waits for n pixels near that colour, a
                                 button that may sit anywhere in the box,
@@ -69,7 +72,8 @@ def wait(g, step, before):
                 return t - start
         else:
             d = digest(frame, step["box"])
-            if d == digest(before, step["box"]):
+            same_title = "title" in step and digest(frame, step["title"]) == digest(before, step["title"])
+            if d == digest(before, step["box"]) or same_title:
                 last = None
             elif d != last:
                 last, run_from = d, t

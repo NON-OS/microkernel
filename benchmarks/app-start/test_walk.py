@@ -79,6 +79,20 @@ class Walk(unittest.TestCase):
         self.assertAlmostEqual(figures[0][1], 1.0, places=5)
         self.assertEqual(g.sent, [(1, 0)])
 
+    def test_a_page_counts_only_once_its_title_is_new(self):
+        # Row 0 is the title, row 1 the body: the body moves at 1.0 s while
+        # the old title still shows, and the new title comes at 2.0 s.
+        class Paged(Fake):
+            def frame(self):
+                title, body = [s for at, s in self.screens if at <= self.t + 1e-9][-1]
+                return b"P6\n4 2\n255\n" + bytes(title) * 4 + bytes(body) * 4
+
+        g = Paged([(0, ((1, 1, 1), (5, 5, 5))), (1.0, ((1, 1, 1), (6, 6, 6))), (2.0, ((2, 2, 2), (6, 6, 6)))])
+        steps = [{"click": [3, 1]}, {"wait": "change", "box": [0, 0, 4, 2], "title": [0, 0, 4, 1], "settle": 0.5,
+                                     "timeout": 10, "label": "page"}]
+        figures, _ = walk.run(g, steps)
+        self.assertAlmostEqual(figures[0][1], 2.0, places=5)
+
     def test_a_timeout_stops_the_walk_at_its_step(self):
         g = Fake([(0, (0, 0, 0))])
         steps = [{"type": "ab1"}, {"wait": "change", "box": [0, 0, 4, 2], "settle": 0.5, "timeout": 1},

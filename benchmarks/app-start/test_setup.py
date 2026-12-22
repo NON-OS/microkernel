@@ -43,6 +43,9 @@ class Setup(unittest.TestCase):
                 else:
                     x, y, w, h = s["box"]
                     self.assertTrue(w > 0 and h > 0 and on(x, y) and on(x + w - 1, y + h - 1) and s["settle"] > 0, i)
+                    if "title" in s:
+                        tx, ty, tw, th = s["title"]
+                        self.assertTrue(on(tx, ty) and on(tx + tw - 1, ty + th - 1), i)
             elif "press" in s:
                 x, y, w, h = s["box"]
                 self.assertTrue(len(bytes.fromhex(s["press"])) == 3 and on(x, y) and on(x + w - 1, y + h - 1), i)
