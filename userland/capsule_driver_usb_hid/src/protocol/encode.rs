@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The header and status word of a reply on the wire.
+
 use super::header::{Request, HDR_LEN, MAGIC, VERSION};
 
 pub fn response_header(out: &mut [u8], req: &Request, payload_len: u32) {

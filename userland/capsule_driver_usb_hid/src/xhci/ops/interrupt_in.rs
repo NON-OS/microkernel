@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One report read from an interrupt IN endpoint through the controller
+//! driver.
+
 use crate::xhci::call::{call, XhciClientError};
 use crate::xhci::wire::{E_AGAIN, HDR_LEN, OP_INTERRUPT_IN, STATUS_LEN};
 

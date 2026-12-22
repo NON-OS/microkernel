@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A reply header of the controller driver read: its op, request id and
+//! length.
+
 use super::constants::{HDR_LEN, MAGIC, VERSION};
 
 pub fn parse_response(buf: &[u8]) -> Option<(u16, u32, u32)> {

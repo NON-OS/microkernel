@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The sizes the wire is bounded by.
+
 pub const STATUS_LEN: usize = 4;
 pub const CONFIG_DESCRIPTOR_MAX: usize = 512;
 /// The data of one control transfer, the most of a report descriptor read.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The configuration descriptor of a device read through the controller
+//! driver.
+
 use crate::xhci::call::{call, XhciClientError};
 use crate::xhci::wire::{HDR_LEN, OP_GET_CONFIG_DESCRIPTOR, STATUS_LEN};
 

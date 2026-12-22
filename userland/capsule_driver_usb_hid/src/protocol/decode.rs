@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A request off the wire: the header held to its magic, version and length,
+//! and the body it names.
+
 use super::header::{Request, HDR_LEN, MAGIC, VERSION};
 
 pub fn parse(buf: &[u8]) -> Option<(Request, &[u8])> {
