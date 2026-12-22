@@ -1,0 +1,92 @@
+[
+  {
+    "name": "pptt-parent-loop-kept",
+    "file": "src/arch/aarch64/acpi/pptt/check.rs",
+    "old": "if let Some(i) = looping(p.nodes.len(), up) {",
+    "new": "if let Some(i) = looping(p.nodes.len(), up).filter(|_| false) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "pptt-cache-sets-offset",
+    "file": "src/arch/aarch64/acpi/pptt/cache.rs",
+    "old": "sets: u32_at(s, 16)?,",
+    "new": "sets: u32_at(s, 12)?,",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "gic-gicd-dropped",
+    "file": "src/arch/aarch64/acpi/madt/walk.rs",
+    "old": "0x0C => gic.gicd.push(gicd(s).ok_or(bad)?),",
+    "new": "0x0C => {}",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "gic-gicr-base-offset",
+    "file": "src/arch/aarch64/acpi/madt/parts.rs",
+    "old": "Some(Gicr { base: u64_at(s, 4)?",
+    "new": "Some(Gicr { base: u64_at(s, 8)?",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "dbg2-cap-raised",
+    "file": "src/arch/aarch64/acpi/dbg2.rs",
+    "old": "(count as usize).min(MAX_DEVICES)",
+    "new": "(count as usize).min(MAX_DEVICES + 1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "dbg2-size-first-slot",
+    "file": "src/arch/aarch64/acpi/dbg2_device.rs",
+    "old": "u32_at(s, sizes_at + 4 * i)?",
+    "new": "u32_at(s, sizes_at)?",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "dbg2-register-first-slot",
+    "file": "src/arch/aarch64/acpi/dbg2_device.rs",
+    "old": "gas(s, regs_at + 12 * i)?",
+    "new": "gas(s, regs_at)?",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "gtdt-virtual-el2-any-revision",
+    "file": "src/arch/aarch64/acpi/gtdt/timers.rs",
+    "old": "virtual_el2: if fixed == FIXED_V3 { timer(t, 96) } else { None },",
+    "new": "virtual_el2: timer(t, 96),",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "gtdt-watchdog-control-offset",
+    "file": "src/arch/aarch64/acpi/gtdt/platform.rs",
+    "old": "control_frame: u64_at(s, 12).ok_or(bad)?,",
+    "new": "control_frame: u64_at(s, 4).ok_or(bad)?,",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  },
+  {
+    "name": "gtdt-frame-base-offset",
+    "file": "src/arch/aarch64/acpi/gtdt/block.rs",
+    "old": "cnt_base: u64_at(f, 4)?,",
+    "new": "cnt_base: u64_at(f, 12)?,",
+    "test": "",
+    "args": [],
+    "crate": "userland/arm_tables_proofs"
+  }
+]
