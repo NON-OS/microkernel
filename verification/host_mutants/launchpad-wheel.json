@@ -1,0 +1,62 @@
+[
+ {
+  "name": "launchpad-turn-back-eats-notches",
+  "file": "userland/capsule_desktop_shell/src/state/launchpad_wheel.rs",
+  "old": "        if self.held != 0 && (self.held > 0) != (delta_y > 0) {\n            self.held = 0;\n        }",
+  "new": "        if false {\n            self.held = 0;\n        }",
+  "crate": "userland/desktop_proofs",
+  "test": "launchpad",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "launchpad-page-a-notch-early",
+  "file": "userland/capsule_desktop_shell/src/state/launchpad_wheel.rs",
+  "old": "while self.held >= NOTCHES_PER_PAGE {",
+  "new": "while self.held >= NOTCHES_PER_PAGE - 1 {",
+  "crate": "userland/desktop_proofs",
+  "test": "launchpad",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "launchpad-past-the-last-page",
+  "file": "userland/capsule_desktop_shell/src/state/launchpad_wheel.rs",
+  "old": "            if page >= last {\n                self.held = 0;\n                break;\n            }\n            page += 1;",
+  "new": "            page += 1;",
+  "crate": "userland/desktop_proofs",
+  "test": "launchpad",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "launchpad-notches-unclamped",
+  "file": "userland/capsule_desktop_shell/src/state/launchpad_wheel.rs",
+  "old": "self.held += delta_y.clamp(-MAX_NOTCHES, MAX_NOTCHES);",
+  "new": "self.held += delta_y;",
+  "crate": "userland/desktop_proofs",
+  "test": "launchpad",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ },
+ {
+  "name": "launchpad-next-page-a-notch-early",
+  "file": "userland/capsule_desktop_shell/src/state/launchpad_wheel.rs",
+  "old": "while self.held <= -NOTCHES_PER_PAGE {",
+  "new": "while self.held < -1 {",
+  "crate": "userland/desktop_proofs",
+  "test": "launchpad",
+  "args": [
+   "--features",
+   "desktop-dock"
+  ]
+ }
+]
