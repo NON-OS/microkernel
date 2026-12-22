@@ -1,0 +1,83 @@
+[
+ {
+  "name": "power-installer-may-not-reboot",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "2 => matches!(from, Caller::Shell | Caller::Installer),",
+  "new": "2 => from == Caller::Shell,",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-shell-may-not-shut-down",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "3 => from == Caller::Shell,",
+  "new": "3 => false,",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-health-refused",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "        _ => true,\n",
+  "new": "        _ => from != Caller::Other,\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-malformed-refused-as-eperm",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "        Verdict::Refuse(EINVAL)\n",
+  "new": "        Verdict::Refuse(EPERM)\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-stranger-refused-as-einval",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "        Verdict::Refuse(EPERM)\n    } else {",
+  "new": "        Verdict::Refuse(EINVAL)\n    } else {",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-eperm-value",
+  "file": "userland/capsule_power/src/off/rule.rs",
+  "old": "pub const EPERM: i32 = -1;",
+  "new": "pub const EPERM: i32 = -13;",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-installer-first",
+  "file": "userland/capsule_power/src/off/who.rs",
+  "old": "    if runs(SHELL) {\n        Caller::Shell\n    } else if INSTALLERS.iter().any(|s| runs(s)) {\n        Caller::Installer\n    }",
+  "new": "    if INSTALLERS.iter().any(|s| runs(s)) {\n        Caller::Installer\n    } else if runs(SHELL) {\n        Caller::Shell\n    }",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-second-installer-unknown",
+  "file": "userland/capsule_power/src/off/who.rs",
+  "old": "INSTALLERS.iter().any(|s| runs(s))",
+  "new": "runs(INSTALLERS[0])",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ },
+ {
+  "name": "power-installers-unknown",
+  "file": "userland/capsule_power/src/off/who.rs",
+  "old": "    } else if INSTALLERS.iter().any(|s| runs(s)) {\n        Caller::Installer\n",
+  "new": "    } else if false {\n        Caller::Installer\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/power_proofs"
+ }
+]
