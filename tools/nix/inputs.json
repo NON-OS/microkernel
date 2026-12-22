@@ -2618,7 +2618,9 @@
   "signed": []
  },
  "userland/capsule_acpi_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/capsule_acpi_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/s5_choice.rs",
