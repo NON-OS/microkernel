@@ -13,7 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
+//! The window as the skeleton drives it: each event routed to the view on
+//! show, the gallery or the single image painted, and the tick handed on.
 extern crate alloc;
 use crate::viewer::gallery::paint as gpaint;
 use crate::viewer::keys::on_key;

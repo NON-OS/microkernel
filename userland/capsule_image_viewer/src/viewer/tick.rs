@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! What each tick does: open a file handed over, list the store once for the
 //! gallery and decode its thumbnails one at a time, and step the slideshow.
 

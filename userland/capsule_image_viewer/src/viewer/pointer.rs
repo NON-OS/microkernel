@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! The pointer on a single image: the wheel zooms at the pointer, a drag
 //! pans, and a swipe steps to the next or previous image.
 
