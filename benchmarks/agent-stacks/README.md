@@ -37,12 +37,12 @@ placeholder key the server never reads
 The trees are graded by `forge bench-check`, the grader the forge itself
 faces: each project laid out with its prompt, grade and sealed tests, and
 the tree Goose wrote as its reference
-([`benchmarks/agent-stacks/grade.py:29`](grade.py#L29 "layout")). A
+([`benchmarks/agent-stacks/grade.py:51`](grade.py#L51 "layout")). A
 project counts when that tree passes every sealed test in the box
-([`benchmarks/agent-stacks/grade.py:42`](grade.py#L42 "verdicts")).
+([`benchmarks/agent-stacks/grade.py:64`](grade.py#L64 "verdicts")).
 `summary.md` gives the rate per tier and in all, and the median seconds a
 project took
-([`benchmarks/agent-stacks/grade.py:48`](grade.py#L48 "table")).
+([`benchmarks/agent-stacks/grade.py:70`](grade.py#L70 "table")).
 
 ## Limits
 
@@ -57,8 +57,9 @@ project took
 - The builds and the model server take at most 8 cores, `--threads`, and
   the summary names it; the forge side is read beside the same count.
 - Fifty projects of up to 30 minutes each can take a day. A run under a
-  time cap takes one tier at a time with `--projects` and an `--out` of
-  its own, and the tier tables are read together.
+  time cap takes one tier at a time with `--tier N` and an `--out` of its
+  own, and the tier tables are read together. A project name the
+  benchmark lacks stops the run, so a typo never shrinks it.
 
 ## Check it yourself
 

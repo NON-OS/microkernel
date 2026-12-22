@@ -26,6 +26,28 @@ import shutil
 VERDICT = re.compile(r"^(\S+)\s+reference (passes|fails) bare (passes|fails)$")
 
 
+def read_grade(benchmark, project):
+    with open(os.path.join(benchmark, project, "GRADE")) as f:
+        return f.read().strip()
+
+
+def projects(benchmark, only="", tier=""):
+    """The projects of `benchmark` in order: those named in the comma list
+    `only`, else all, then those whose GRADE is `tier` when one is given. A
+    name the benchmark lacks raises, so a typo never shrinks a run."""
+    names = sorted(d for d in os.listdir(benchmark) if os.path.isfile(os.path.join(benchmark, d, "PROMPT")))
+    asked = [p for p in only.split(",") if p]
+    unknown = sorted(set(asked) - set(names))
+    if unknown:
+        raise SystemExit(f"agent-stacks: the benchmark has no project {', '.join(unknown)}")
+    chosen = [p for p in names if p in asked] if asked else names
+    if tier:
+        chosen = [p for p in chosen if read_grade(benchmark, p) == tier]
+    if not chosen:
+        raise SystemExit("agent-stacks: no project matches")
+    return chosen
+
+
 def layout(benchmark, projects, trees, suite):
     """Write `suite`: for each project its PROMPT, GRADE and tests from
     `benchmark`, and as its reference the tree in `trees`."""

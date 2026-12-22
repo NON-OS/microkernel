@@ -21,7 +21,7 @@ grader the forge's agents face. The logs, the trees, the facts and
 summary.md go to OUT.
 
     bash benchmarks/agent-stacks/fetch_pins.sh PINS
-    python3 benchmarks/agent-stacks/run.py --pins PINS [--projects 01-roman-numerals,...]"""
+    python3 benchmarks/agent-stacks/run.py --pins PINS [--projects 01-roman-numerals,...] [--tier 1]"""
 
 import argparse
 import os
@@ -58,16 +58,12 @@ def build(pins, out, jobs):
     return os.path.join(b, "bin", "llama-server"), os.path.join(out, "forge-target", "release", "forge")
 
 
-def projects(benchmark, only):
-    names = sorted(d for d in os.listdir(benchmark) if os.path.isfile(os.path.join(benchmark, d, "PROMPT")))
-    return [p for p in names if p in only.split(",")] if only else names
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--pins", required=True)
     ap.add_argument("--benchmark", default=os.path.join(ROOT, "benchmarks", "autonomy"))
     ap.add_argument("--projects", default="", help="comma list; default every project")
+    ap.add_argument("--tier", default="", help="only the projects whose GRADE is this tier")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds a project may take")
     ap.add_argument("--max-turns", type=int, default=60)
     ap.add_argument("--ctx", type=int, default=16384)
@@ -78,7 +74,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     llama_server, forge = build(pins, out, a.threads)
     goose = os.path.join(pins, "goose")
-    chosen = projects(a.benchmark, a.projects)
+    chosen = grade.projects(a.benchmark, a.projects, a.tier)
     trees, seconds, grades = os.path.join(out, "trees"), {}, {}
     with open(os.path.join(out, "server.log"), "w") as slog:
         srv = stack.server(llama_server, os.path.join(pins, MODEL), a.ctx, slog, a.threads)

@@ -74,6 +74,17 @@ class Agents(unittest.TestCase):
         self.assertIn("| goose | all | 1 of 3 | 33.3% |", t)
         self.assertIn("Median seconds a project: 20 over 3 projects.", t)
 
+    def test_projects_are_chosen_by_name_or_tier_and_typos_refused(self):
+        bench = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autonomy")
+        tier2 = grade.projects(bench, tier="2")
+        self.assertEqual(len(tier2), 10)
+        self.assertTrue(all(p.startswith(("1", "20")) for p in tier2))
+        self.assertEqual(grade.projects(bench, "02-slugify,01-roman-numerals"), ["01-roman-numerals", "02-slugify"])
+        with self.assertRaises(SystemExit):
+            grade.projects(bench, "01-roman-numeral")
+        with self.assertRaises(SystemExit):
+            grade.projects(bench, "01-roman-numerals", tier="5")
+
     def test_the_model_server_runs_on_the_threads_given(self):
         seen, saved = [], (stack.subprocess.Popen, stack.urllib.request.urlopen)
 
