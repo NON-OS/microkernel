@@ -107,7 +107,7 @@ def main():
     chosen = a.clients.split(",")
     arti = arti_build.build(pins, out) if "arti" in chosen else None
     exits = nym.directory() if "nym" in chosen else []
-    head = facts.head(ROOT, pins, arti, exits, url=url, reps=a.reps, fetches=a.fetches, seed=a.seed)
+    head = facts.head(ROOT, pins, arti, exits, tor="tor" in chosen, url=url, reps=a.reps, fetches=a.fetches, seed=a.seed)
     for rep in range(a.reps):
         for client in chosen:
             one(client, pins, arti, out, rep, a, url, sha, note, exits)

@@ -14,9 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The Nym side of CMP-NET without the network: the exit choice and the
-set-up against stand-in programs, the SOCKS5 connect without
-authentication the Nym client takes, and the facts a run heads its table
-with.
+set-up against stand-in programs, and the SOCKS5 connect without
+authentication the Nym client takes.
 
     python3 -m unittest benchmarks/anon-network/test_nym.py"""
 
@@ -30,7 +29,6 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import facts  # noqa: E402
 import nym  # noqa: E402
 import socks  # noqa: E402
 
@@ -106,16 +104,6 @@ class Nym(unittest.TestCase):
         port, _ = noauth_proxy(0xFF)
         with self.assertRaises(socks.Refused):
             socks.connect(port, "example.test", 80, None, 5)
-
-    def test_facts_name_the_nym_build_and_drop_the_seed_without_nym(self):
-        with tempfile.TemporaryDirectory() as d:
-            script(d, "nym-socks5-client", 'echo "Build Version:      1.1.91"; echo "Commit SHA:         abc"')
-            with_nym = facts.head(d, d, None, ["a", "b"], seed="4")
-            without = facts.head(d, d, None, [], seed="4")
-        self.assertIn("- nym: 1.1.91 abc\n- nym exits listed: 2\n- seed: 4\n", with_nym)
-        self.assertNotIn("seed", without)
-        self.assertNotIn("- tor:", without)
-
 
 
 if __name__ == "__main__":

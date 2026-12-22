@@ -14,11 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The clients CMP-NET starts, without the network: the command each gets
-and the bootstrap watch, against stand-in programs.
+and the bootstrap watch, against stand-in programs, and the facts a run
+heads its table with: the version of each client that ran.
 
     python3 -m unittest benchmarks/anon-network/test_clients.py"""
 
 import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -27,6 +29,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import arti  # noqa: E402
 import clients  # noqa: E402
+import facts  # noqa: E402
+
+
+def script(d, name, body):
+    """A stand-in program `name` in `d` that runs the shell `body`."""
+    path = os.path.join(d, name)
+    with open(path, "w") as f:
+        f.write("#!/bin/sh\n" + body + "\n")
+    os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
+    return path
 
 
 class Clients(unittest.TestCase):
@@ -71,6 +83,20 @@ class Clients(unittest.TestCase):
         self.assertEqual(arti.cause("error[E0425]: x\nerror: could not compile `y`\n"), "error: could not compile `y`")
         self.assertIsNone(arti.cause("   Finished release\n"))
         self.assertIn("static-sqlite", arti.FEATURES)
+
+    def test_facts_name_the_nym_build_and_drop_the_seed_without_nym(self):
+        with tempfile.TemporaryDirectory() as d:
+            script(d, "nym-socks5-client", 'echo "Build Version:      1.1.91"; echo "Commit SHA:         abc"')
+            with_nym = facts.head(d, d, None, ["a", "b"], seed="4")
+            without = facts.head(d, d, None, [], seed="4")
+        self.assertIn("- nym: 1.1.91 abc\n- nym exits listed: 2\n- seed: 4\n", with_nym)
+        self.assertNotIn("seed", without)
+        self.assertNotIn("- tor:", without)
+        self.assertNotIn("- tor:", with_nym)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "tor"))
+            script(os.path.join(d, "tor"), "tor", 'echo "Tor version 0.4.9.18."')
+            self.assertIn("- tor: Tor version 0.4.9.18.\n", facts.head(d, d, None, [], tor=True))
 
 
 if __name__ == "__main__":
