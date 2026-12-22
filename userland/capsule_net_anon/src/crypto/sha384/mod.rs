@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! SHA-384 and HMAC-SHA384 in the capsule, for one TLS 1.2 suite.
 //!
 //! A relay that speaks only TLS 1.2 is an old OpenSSL, and the one AEAD it
@@ -24,6 +23,7 @@
 //! SHA-512 with other starting words and a shorter output, so it is here.
 
 mod block;
+mod constants;
 
 pub use block::Sha384;
 
