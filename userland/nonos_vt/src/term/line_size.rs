@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! Doubled lines: the size a line is drawn at, and the half of the columns
 //! a doubled one holds, which the cursor and wrapping stop at.
 

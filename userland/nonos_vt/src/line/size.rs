@@ -13,7 +13,6 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The ink of the duration beside a command block.
 //! How a line is drawn: as it is, at twice the width (DECDWL), or as the top
 //! or bottom half of text twice the height (DECDHL). A doubled line holds
 //! half as many characters, each across two cells of the screen.
