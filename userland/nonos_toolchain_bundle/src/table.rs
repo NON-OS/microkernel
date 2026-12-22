@@ -34,6 +34,7 @@ impl Table {
             (*index.name(), index.len(), index.table.len())
         };
         bytes.truncate(used);
+        bytes.shrink_to_fit();
         Ok(Table { bytes, name, count, body_len })
     }
 
@@ -43,9 +44,10 @@ impl Table {
         Index { table: &self.bytes, name: self.name, count: self.count, body_len: self.body_len }
     }
 
-    /// Bytes the table holds, as a reader counts it against its budget.
+    /// Bytes the table holds, as a reader counts it against its budget:
+    /// all it holds of the heap, the bytes past the table given back.
     #[must_use]
     pub fn held(&self) -> usize {
-        self.bytes.len()
+        self.bytes.capacity()
     }
 }
