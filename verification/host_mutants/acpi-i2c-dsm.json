@@ -1,0 +1,47 @@
+[
+  {
+    "name": "dsm-zero-register-kept",
+    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
+    "old": "value.filter(|&n| n != 0 && n <= u64::from(u16::MAX))",
+    "new": "value.filter(|&n| n <= u64::from(u16::MAX))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "dsm-wide-register-cut",
+    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
+    "old": "value.filter(|&n| n != 0 && n <= u64::from(u16::MAX))",
+    "new": "value.filter(|&n| n != 0)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "dsm-reversed-compare-missed",
+    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
+    "old": "|| (w[1] == ONE_OP && w[2] == ARG2)",
+    "new": "|| false",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "dsm-return-window-short",
+    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
+    "old": "const RETURN_WINDOW: usize = 12;",
+    "new": "const RETURN_WINDOW: usize = 1;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "dsm-guid-byte",
+    "file": "src/arch/x86_64/acpi/devices/i2c/dsm.rs",
+    "old": "0xF7, 0xF6, 0xDF, 0x3C,",
+    "new": "0xF7, 0xF6, 0xDF, 0x3D,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
