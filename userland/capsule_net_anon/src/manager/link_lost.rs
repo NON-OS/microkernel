@@ -16,15 +16,25 @@
 
 //! Giving up on a link and everything it was carrying.
 
+use crate::path::guard_pick::died_young;
 use crate::trace;
 
 use super::state::Manager;
 
 /// Drop the link and every circuit on it, keeping the guard.
-///
 pub fn lost(state: &mut Manager) {
     state.link = None;
     state.circuits.clear();
     state.streams.clear();
     trace::say(b"link lost, circuits dropped");
+}
+
+/// The guard's own link broke: count it against the guard when it broke young.
+pub(super) fn charge_guard(state: &mut Manager, now: u64) {
+    if let Some(guard) = state.guard.as_mut() {
+        if died_young(guard.tried_at, now) {
+            guard.failures = guard.failures.saturating_add(1);
+            trace::say(b"guard dropped a young link");
+        }
+    }
 }
