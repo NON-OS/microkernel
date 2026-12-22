@@ -26,8 +26,10 @@ use nonos_toolkit::paint::PaintBuffer;
 use nonos_toolkit::widgets::{Card, Controls, Rect, Row, Separator, State};
 
 use super::doc_ref::{empty_line, section_title, DocRef};
+use super::focus::focused;
 use super::metrics_pane::{doc_row, list_card, view_all};
 use super::pick::HomePick;
+use super::state::set_shown;
 
 pub(super) fn paint_recent(
     fb: &mut PaintBuffer,
@@ -46,8 +48,11 @@ pub(super) fn paint_recent(
     } else {
         c.place_disabled(b_at, HomePick::ViewAll)
     };
-    button.state(st).draw(fb, b_at);
+    button
+        .state(State { focused: live && focused() == Some(HomePick::ViewAll), ..st })
+        .draw(fb, b_at);
     let content = card.content(at);
+    set_shown(shown);
     if shown == 0 {
         let off = State { disabled: true, ..State::default() };
         Row::new(empty_line(nav)).state(off).draw(fb, doc_row(content, 0));
@@ -57,6 +62,7 @@ pub(super) fn paint_recent(
     for (i, doc) in list.iter().take(shown).enumerate() {
         let row = doc_row(content, i);
         let st = c.place(row, HomePick::Doc(i));
+        let st = State { focused: focused() == Some(HomePick::Doc(i)), ..st };
         Row::new(&doc.name).icon(IconId::FsFile).note(&doc.path).state(st).draw(fb, row);
         if i > 0 {
             let line =

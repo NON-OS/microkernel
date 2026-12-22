@@ -19,6 +19,7 @@ mod doc_click;
 mod doc_ref;
 mod docs;
 mod event;
+mod focus;
 mod metrics;
 mod metrics_pane;
 mod mru;
