@@ -3,6 +3,7 @@
 #ifndef NONOS_THREADS_H
 #define NONOS_THREADS_H
 
+#include <pthread.h>
 #include <stdint.h>
 
 int __nonos_thread_reserve(unsigned *gen);
@@ -17,6 +18,8 @@ void __nonos_thread_end_started(uint32_t spawner);
 void __nonos_enter(void);
 void __nonos_leave(void);
 int __nonos_signal_ends_wait(void);
+int __nonos_signal_ends_call(void);
+int __nonos_cond_wait_ms(pthread_cond_t *c, pthread_mutex_t *m, long ms, int restarts);
 int __nonos_signal_fatal(int sig);
 void __nonos_end_if_exiting(void);
 

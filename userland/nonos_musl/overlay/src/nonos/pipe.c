@@ -15,9 +15,9 @@
  * POSIX's rules, kept: a write of at most PIPE_BUF bytes is never split or
  * interleaved with another writer's; a read with nothing buffered waits
  * while a write end is open and is end of file once none is; a write with
- * no read end open fails with EPIPE (no SIGPIPE: no signal reaches a native
- * process); O_NONBLOCK turns each wait into EAGAIN. A change any waiter
- * could be waiting for is announced to poll (__nonos_ready_changed).
+ * no read end open fails with EPIPE (no SIGPIPE); O_NONBLOCK turns each
+ * wait into EAGAIN, and a signal ends one with EINTR unless caught with
+ * SA_RESTART. A change a waiter could want goes to __nonos_ready_changed.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -30,6 +30,7 @@
 #include <sys/syscall.h>
 #include "nonos.h"
 #include "fd.h"
+#include "threads.h"
 
 #define PIPE_CAP 65536
 #define PIPE_PAGE 4096   /* F_SETPIPE_SZ rounds to whole pages of this */
@@ -116,14 +117,10 @@ static void put(struct nonos_pipe *p, const unsigned char *from, size_t n)
 }
 
 /* Sleep on the pipe for at most ms, as a wait on something that announces
- * nothing must. Under p->m. */
-static void nap(struct nonos_pipe *p, unsigned long ms)
+ * nothing must: 1 once a signal ends the wait. Under p->m. */
+static int nap(struct nonos_pipe *p, unsigned long ms)
 {
-	struct timespec until;
-	clock_gettime(CLOCK_REALTIME, &until);
-	until.tv_nsec += ms * 1000000;
-	if (until.tv_nsec >= 1000000000) { until.tv_sec++; until.tv_nsec -= 1000000000; }
-	__nonos_cond_wait(&p->moved, &p->m, &until);
+	return __nonos_cond_wait_ms(&p->moved, &p->m, (long)ms, 1) == EINTR;
 }
 
 /* Take what a child has written into the buffer: 1 when bytes came, 0 when
@@ -149,8 +146,9 @@ static int pull(struct nonos_pipe *p)
 
 /* Wait while nothing is buffered and something could still write: 1 when
  * there is something to read, 0 at end of file, -EAGAIN for a non-blocking
- * caller. A pipe fed by a child is at its end once the child's output has
- * ended and no write end is open here either. Under p->m. */
+ * caller, -EINTR once a signal ends the wait. A pipe fed by a child is at
+ * its end once its output has ended and no write end is open here either.
+ * Under p->m. */
 static int wait_readable(struct nonos_pipe *p, int nonblock)
 {
 	unsigned long ms = 1;
@@ -161,14 +159,14 @@ static int wait_readable(struct nonos_pipe *p, int nonblock)
 				if (nonblock) return -EAGAIN;
 				/* MkProcOutput announces nothing: look again shortly, less
 				 * often the longer the child is quiet, up to 10 ms. */
-				nap(p, ms);
+				if (nap(p, ms)) return -EINTR;
 				if (ms < 10) ms++;
 				continue;
 			}
 		}
 		if (!p->writers) return 0;
 		if (nonblock) return -EAGAIN;
-		__nonos_cond_wait(&p->moved, &p->m, 0);
+		if (__nonos_cond_wait_ms(&p->moved, &p->m, -1, 1) == EINTR) return -EINTR;
 	}
 	return 1;
 }
@@ -261,7 +259,7 @@ hidden long __nonos_pipe_put(struct nonos_pipe *p, int nonblock, const void *buf
 				pthread_mutex_unlock(&p->m);
 				return done ? (long)done : -EAGAIN;
 			}
-			__nonos_cond_wait(&p->moved, &p->m, 0);
+			if (__nonos_cond_wait_ms(&p->moved, &p->m, -1, 1) == EINTR) break;
 			continue;
 		}
 		size_t k = n - done < room ? n - done : room;
@@ -271,7 +269,7 @@ hidden long __nonos_pipe_put(struct nonos_pipe *p, int nonblock, const void *buf
 	}
 	pthread_mutex_unlock(&p->m);
 	__nonos_ready_changed();
-	return done;
+	return done ? (long)done : -EINTR;   /* a signal ended the wait before any went in */
 }
 
 /* A datagram: a 4-byte length and the message, put in whole or not at all.
@@ -285,7 +283,7 @@ hidden long __nonos_pipe_put_msg(struct nonos_pipe *p, int nonblock, const void 
 		if (!p->readers) { pthread_mutex_unlock(&p->m); return -EPIPE; }
 		if (p->len + sizeof len + n <= p->cap) break;
 		if (nonblock) { pthread_mutex_unlock(&p->m); return -EAGAIN; }
-		__nonos_cond_wait(&p->moved, &p->m, 0);
+		if (__nonos_cond_wait_ms(&p->moved, &p->m, -1, 1) == EINTR) { pthread_mutex_unlock(&p->m); return -EINTR; }
 	}
 	put(p, (const unsigned char *)&len, sizeof len);
 	put(p, buf, n);

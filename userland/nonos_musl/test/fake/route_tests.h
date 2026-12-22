@@ -6,7 +6,8 @@
  * signals one thread sends another (thread_sig_tests.h), shm_open
  * (shm_tests.c), an exit seen by a thread the exiting one did not start
  * (exit_group_tests.c), the real interval timer (itimer_tests.c), the
- * priority of the process (prio_tests.c) and its parent (ppid_tests.c). */
+ * priority of the process (prio_tests.c), its parent (ppid_tests.c)
+ * and the pipe and poll waits a signal ends (thread_pipe_tests.c). */
 #ifndef ROUTE_TESTS_H
 #define ROUTE_TESTS_H
 
@@ -20,7 +21,9 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	sem_named_open(void), sem_named_kept(void), sem_named_other(void), sem_named_refused(void),
 	exit_ends_others(void), itimer_runs(void), itimer_other_thread(void), itimer_ends_waits(void), itimer_refusals(void),
 	priority_fixed(void), chroot_refused(void),
-	ppid_named(void), ppid_after_start(void), ppid_zero_parent(void), ppid_refusals(void);
+	ppid_named(void), ppid_after_start(void), ppid_zero_parent(void), ppid_refusals(void),
+	pipe_signal_ends_read(void), pipe_signal_ends_write(void),
+	poll_signal_ends_wait(void), pipe_signal_ends_child_read(void);
 
 #define ROUTE_TESTS \
 	{ "zig_calls_routed", zig_calls_routed }, \
@@ -47,6 +50,8 @@ int cpu_time_advances(void), cpu_time_units(void), cpu_time_refusals(void), cpu_
 	{ "priority_fixed", priority_fixed }, { "chroot_refused", chroot_refused }, \
 	{ "ppid_named", ppid_named }, { "ppid_after_start", ppid_after_start }, \
 	{ "ppid_zero_parent", ppid_zero_parent }, { "ppid_refusals", ppid_refusals }, \
+	{ "pipe_signal_ends_read", pipe_signal_ends_read }, { "pipe_signal_ends_write", pipe_signal_ends_write }, \
+	{ "poll_signal_ends_wait", poll_signal_ends_wait }, { "pipe_signal_ends_child_read", pipe_signal_ends_child_read }, \
 	MAP_TESTS
 
 #endif

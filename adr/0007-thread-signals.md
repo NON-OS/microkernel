@@ -71,7 +71,7 @@ That exit keeps its limit: the kernel lets a thread end only threads it started
 No send exits in the sender. SIGKILL to another thread stays ENOSYS, as the
 library cannot end every thread, and SIGSTOP is EPERM, as no stopped state exists.
 
-**EINTR, for two waits only.** A futex wait (FUTEX_WAIT, FUTEX_WAIT_BITSET and
+**EINTR, for a futex wait and a sleep.** A futex wait (FUTEX_WAIT, FUTEX_WAIT_BITSET and
 futex2 `futex_wait` reaching `__nonos_syscall` at depth 1, those of musl as well
 as of the program) and `nanosleep` and `clock_nanosleep` end when a send
 leaves an unblocked signal that is not ignored in `incoming`, a fatal default
@@ -86,11 +86,11 @@ without SA_RESTART was installed. The waits
 of the library itself, deeper than depth 1, `futex_lock_pi`, `futex_waitv` and
 every wait under `__nonos_spawn` are never interrupted.
 
-**Not served yet, as today.** These still end only on their own: pipe and
-eventfd reads and writes, `fcntl` record and `flock` waits, `poll`, `select` and
-`epoll` waits, socket calls, `waitpid`, a vfs or service IPC call
+**Not served yet, as today.** These still end only on their own: eventfd
+reads and writes, `fcntl` record and `flock` waits, `epoll` waits, network
+socket calls, `waitpid`, a vfs or service IPC call
 ([`svc.c:21`](../userland/nonos_musl/overlay/src/nonos/svc.c#L21 "MK_IPC_CALL"))
-and a console read. Their signal is taken when they return. `rt_sigtimedwait`,
+and a console read. Their signal is taken when they return. A pipe or Unix socketpair read or write, `poll` and `select` have since been served: their wait looks each slice and ends with EINTR (`sig_wait.c`), a pipe read or write going on when the handler has SA_RESTART, as on Linux. `rt_sigtimedwait`,
 `rt_sigsuspend` and the masks of `ppoll`, `pselect6` and `epoll_pwait` stay as
 now. Real-time signals other than SIGCANCEL stay ENOSYS, SIGSYNCCALL with them,
 so `membarrier` with `PRIVATE_EXPEDITED` is not served. The SDK system call
