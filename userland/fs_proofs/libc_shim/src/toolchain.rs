@@ -24,12 +24,15 @@ use std::cell::{Cell, RefCell};
 
 pub const TOOLCHAIN_ENTRY_LEN: usize = 72;
 
-const EPERM: i64 = -1;
+/// EPERM and EIO, as a test names the list answers of an unmarked caller
+/// and of a kernel with no disk yet.
+pub const LIST_EPERM: i64 = -1;
+pub const LIST_EIO: i64 = -5;
 const ENOENT: i64 = -2;
-const EIO: i64 = -5;
 const EINVAL: i64 = -22;
 const EBADMSG: i64 = -74;
 const MAX_READ: usize = 1 << 20;
+const ANY: u64 = u64::MAX;
 
 /// One bundle as the kernel lists it: the name field, the root, the body.
 #[derive(Clone)]
@@ -43,7 +46,7 @@ pub struct Shelved {
 thread_local! {
     static SHELF: RefCell<Vec<Shelved>> = const { RefCell::new(Vec::new()) };
     static LIST_FAULT: Cell<Option<i64>> = const { Cell::new(None) };
-    static READ_FAULT: Cell<(i64, usize)> = const { Cell::new((0, 0)) };
+    static READ_FAULT: Cell<(u64, i64, usize)> = const { Cell::new((ANY, 0, 0)) };
     static READS: Cell<usize> = const { Cell::new(0) };
 }
 
@@ -52,8 +55,7 @@ pub fn set_toolchains(bundles: Vec<Shelved>) {
     SHELF.with(|s| *s.borrow_mut() = bundles);
 }
 
-/// Marks bundle `index` refused for the rest of the test, as a chunk that
-/// fails its hash refuses it for the boot.
+/// Bundle `index` refused from now, as a chunk failing its hash does.
 pub fn refuse_toolchain(index: usize) {
     SHELF.with(|s| s.borrow_mut().get_mut(index).map(|b| b.refused = true));
 }
@@ -65,7 +67,12 @@ pub fn fail_next_list(errno: i64) {
 
 /// The next `times` read calls answer `errno`.
 pub fn fail_reads(errno: i64, times: usize) {
-    READ_FAULT.with(|f| f.set((errno, times)));
+    fail_reads_of(ANY, errno, times);
+}
+
+/// The next `times` read calls of bundle `index` answer `errno`.
+pub fn fail_reads_of(index: u64, errno: i64, times: usize) {
+    READ_FAULT.with(|f| f.set((index, errno, times)));
 }
 
 /// How many read calls this thread made.
@@ -90,9 +97,9 @@ pub fn mk_toolchain_list(index: u64, out: &mut [u8; TOOLCHAIN_ENTRY_LEN]) -> i64
 
 pub fn mk_toolchain_read(index: u64, offset: u64, buf: &mut [u8]) -> i64 {
     READS.with(|r| r.set(r.get() + 1));
-    let (errno, left) = READ_FAULT.with(Cell::get);
-    if left > 0 {
-        READ_FAULT.with(|f| f.set((errno, left - 1)));
+    let (of, errno, left) = READ_FAULT.with(Cell::get);
+    if left > 0 && (of == ANY || of == index) {
+        READ_FAULT.with(|f| f.set((of, errno, left - 1)));
         return errno;
     }
     if buf.is_empty() || buf.len() > MAX_READ {
@@ -116,8 +123,3 @@ pub fn mk_toolchain_read(index: u64, offset: u64, buf: &mut [u8]) -> i64 {
         }
     })
 }
-
-/// EPERM and EIO, as a test names the list answers of an unmarked caller
-/// and of a kernel with no disk yet.
-pub const LIST_EPERM: i64 = EPERM;
-pub const LIST_EIO: i64 = EIO;
