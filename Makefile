@@ -49,7 +49,7 @@ NIX ?= nix
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help
+.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the
@@ -93,7 +93,7 @@ clean:
 help:
 	@python3 tools/nonos-make-help 2>/dev/null || $(NIX) develop --command python3 tools/nonos-make-help
 
-include mk/top/dev.mk mk/top/boot.mk
+include mk/top/dev.mk mk/top/boot.mk mk/top/config.mk
 
 # The lanes in mk/ need the tools of the flake; outside its shell they enter it.
 # The compile-only check-dark-features needs only cargo, so it is read either way,
