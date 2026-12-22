@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Responses this host will not pair with, PDUs out of place,
-//! and identity keys in the wrong order.
+//! and identity keys in the wrong order, twice, or of no identity type.
 
 use crate::sim::{Peer, Rng, Run, A, B};
 use nonos_bt_smp::method::IoCap;
@@ -63,4 +63,16 @@ fn identity_keys_out_of_order_end_pairing() {
     let mut run = Run::new(peer);
     let reason = UNSPECIFIED_REASON;
     assert_eq!(run.go(), Some(Outcome::Failed { reason, by_peer: false }));
+}
+
+#[test]
+fn an_irk_sent_twice_or_an_identity_of_another_type_ends_pairing() {
+    let mut peer = Peer::new(IoCap::NoInputNoOutput, false);
+    peer.faults.irk_twice = true;
+    let reason = UNSPECIFIED_REASON;
+    assert_eq!(Run::new(peer).go(), Some(Outcome::Failed { reason, by_peer: false }));
+    let mut peer = Peer::new(IoCap::NoInputNoOutput, false);
+    peer.identity[0] = 2;
+    let reason = INVALID_PARAMETERS;
+    assert_eq!(Run::new(peer).go(), Some(Outcome::Failed { reason, by_peer: false }));
 }

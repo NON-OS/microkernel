@@ -26,4 +26,6 @@ pub struct Faults {
     pub bad_check: bool,
     /// Identity address before the IRK.
     pub keys_reversed: bool,
+    /// The IRK sent twice before the identity address.
+    pub irk_twice: bool,
 }
