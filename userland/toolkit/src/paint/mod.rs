@@ -29,6 +29,7 @@ mod panel;
 pub mod radius;
 pub mod resample;
 mod ring_arc;
+mod round_curve;
 mod round_fill;
 mod round_ring;
 mod round_stroke;
