@@ -27,11 +27,8 @@ use nonos_toolchain_bundle::{Name, Table};
 
 use super::handles::HANDLES;
 use super::listing::{ask, Asked, Listed};
+use super::start::{now_ms, recent};
 use crate::store::StoreError;
-
-/// How long a list or a mount that got no answer waits before vfs asks the
-/// kernel again, so a client asking in a loop costs a read a second.
-const RETRY_MS: u64 = 1000;
 
 pub struct Shelf {
     pub(super) state: RefCell<State>,
@@ -62,6 +59,11 @@ pub(super) enum Slot {
         tried_ms: Option<u64>,
     },
     Mounted(Mounted),
+    /// Read and kept, its parts not ready at `tried_ms`.
+    Waiting {
+        table: Table,
+        tried_ms: u64,
+    },
     /// Never served again this vfs life.
     Refused,
 }
@@ -106,15 +108,6 @@ impl State {
     pub(super) fn index_of(&mut self, name: &Name) -> Result<usize, StoreError> {
         self.listed()?.iter().position(|l| l.name == *name).ok_or(StoreError::NotFound)
     }
-}
-
-/// Whether `then` is under `RETRY_MS` ago.
-pub(super) fn recent(then: u64) -> bool {
-    now_ms().saturating_sub(then) < RETRY_MS
-}
-
-pub(super) fn now_ms() -> u64 {
-    u64::try_from(nonos_libc::mk_time_millis()).unwrap_or(0)
 }
 
 /// One line on the log for what `what` lost, and why.

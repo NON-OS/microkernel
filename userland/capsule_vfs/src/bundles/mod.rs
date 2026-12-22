@@ -28,6 +28,7 @@ mod mount;
 mod refuse;
 mod shelf;
 mod spot;
+mod start;
 mod stat;
 mod table_read;
 mod tree;

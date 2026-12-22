@@ -16,37 +16,34 @@
 
 //! A bundle mounted with its parts (adr/0024 format, Parts): each part a
 //! listed bundle with no parts of its own, its root the one the kernel
-//! gives for its name, its tree meeting the others only as directories.
-//! Anything else refuses the bundle whole; it is never served without a
-//! part. A part is mounted once, whichever bundle names it first.
+//! gives for its name, its tree meeting the others only as directories,
+//! or the bundle is refused whole. A part is mounted once, for all.
 
 use alloc::vec::Vec;
 
-use nonos_toolchain_bundle::{meet, Given, Kind, Table, TABLE_BUDGET};
+use nonos_toolchain_bundle::{meet, Given, Kind, Table};
 
-use super::shelf::{recent, Mounted, Slot, State};
-use super::table_read::{read_table, Why};
+use super::shelf::{Mounted, Slot, State};
+use super::start::Start;
+use super::table_read::Why;
 use crate::store::StoreError;
 
 impl State {
     /// Bundle `i` mounted, or why not: EIO for a bundle refused, EAGAIN
     /// while the kernel gives no answer, at most one try a second.
     pub(super) fn mount(&mut self, i: usize) -> Result<(), StoreError> {
-        match self.slots.get(i) {
-            Some(Slot::Mounted(_)) => return Ok(()),
-            Some(Slot::Refused) | None => return Err(StoreError::Io),
-            Some(Slot::Unmounted { tried_ms: Some(t) }) if recent(*t) => {
-                return Err(StoreError::WouldBlock)
-            }
-            Some(Slot::Unmounted { .. }) => {}
-        }
-        let table = self.load(i).map_err(|why| self.failed(i, why))?;
+        let table = match self.start(i)? {
+            Start::Done => return Ok(()),
+            Start::Read => self.load(i).map_err(|why| self.failed(i, why))?,
+            Start::Held(table) => table,
+        };
         match self.parts(i, &table) {
-            Ok(parts) => {
-                self.slots[i] = Slot::Mounted(Mounted { table, parts });
-                Ok(())
+            Ok(parts) => self.keep(i, Mounted { table, parts }),
+            Err(Why::Later(e)) => {
+                self.wait(i, table);
+                Err(e)
             }
-            Err(why) => {
+            Err(why @ Why::Refused(_)) => {
                 self.release(&table);
                 Err(self.failed(i, why))
             }
@@ -76,16 +73,22 @@ impl State {
         Ok(parts)
     }
 
-    /// Bundle `j` mounted to serve as a part: one with parts of its own is
-    /// left unmounted and refuses the bundle that names it.
+    /// Bundle `j` mounted to serve as a part: one with parts of its own,
+    /// however it was mounted, refuses the bundle that names it.
     fn part(&mut self, j: usize) -> Result<(), Why> {
-        match self.slots.get(j) {
-            Some(Slot::Mounted(_)) => return Ok(()),
-            Some(Slot::Refused) | None => return Err(Why::Refused("a part refused")),
-            Some(Slot::Unmounted { tried_ms: Some(t) }) if recent(*t) => {
-                return Err(Why::Later(StoreError::WouldBlock))
+        let nested = Why::Refused("a part that names a part");
+        if let Some(Slot::Mounted(m)) = self.slots.get(j) {
+            return if m.parts.is_empty() { Ok(()) } else { Err(nested) };
+        }
+        match self.start(j) {
+            Ok(Start::Read) => {}
+            Ok(Start::Done) => return Ok(()),
+            Ok(Start::Held(table)) => {
+                self.wait(j, table);
+                return Err(nested);
             }
-            Some(Slot::Unmounted { .. }) => {}
+            Err(StoreError::Io) => return Err(Why::Refused("a part refused")),
+            Err(e) => return Err(Why::Later(e)),
         }
         let table = match self.load(j) {
             Ok(table) => table,
@@ -98,24 +101,8 @@ impl State {
         let index = table.index();
         if (0..index.len()).filter_map(|k| index.get(k)).any(|e| e.kind == Kind::Part) {
             self.release(&table);
-            return Err(Why::Refused("a part that names a part"));
+            return Err(nested);
         }
-        self.slots[j] = Slot::Mounted(Mounted { table, parts: Vec::new() });
-        Ok(())
-    }
-
-    /// The table of bundle `i`, counted against the budget from here.
-    fn load(&mut self, i: usize) -> Result<Table, Why> {
-        let budget = usize::try_from(TABLE_BUDGET).unwrap_or(usize::MAX);
-        let room = budget.saturating_sub(self.held);
-        let listing = self.listing.as_deref().unwrap_or(&[]);
-        let listed = listing.get(i).ok_or(Why::Refused("no such bundle"))?;
-        let table = read_table(i, listed, room)?;
-        self.held = self.held.saturating_add(table.held());
-        Ok(table)
-    }
-
-    fn release(&mut self, table: &Table) {
-        self.held = self.held.saturating_sub(table.held());
+        self.keep(j, Mounted { table, parts: Vec::new() }).map_err(Why::Later)
     }
 }

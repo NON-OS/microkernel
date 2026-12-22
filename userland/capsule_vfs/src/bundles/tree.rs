@@ -63,7 +63,9 @@ impl State {
     pub(super) fn trees(&self, i: usize) -> Result<Vec<(usize, Index<'_>)>, StoreError> {
         let table = |j: usize| match self.slots.get(j) {
             Some(Slot::Mounted(m)) => Ok((j, m.table.index())),
-            Some(Slot::Unmounted { .. } | Slot::Refused) | None => Err(StoreError::Io),
+            Some(Slot::Waiting { .. } | Slot::Unmounted { .. } | Slot::Refused) | None => {
+                Err(StoreError::Io)
+            }
         };
         let Some(Slot::Mounted(m)) = self.slots.get(i) else { return Err(StoreError::Io) };
         core::iter::once(i).chain(m.parts.iter().copied()).map(table).collect()

@@ -20,7 +20,8 @@
 
 use alloc::vec::Vec;
 
-use super::shelf::{note, now_ms, Slot, State};
+use super::shelf::{note, Mounted, Slot, State};
+use super::start::now_ms;
 use super::table_read::Why;
 use crate::store::StoreError;
 
@@ -49,7 +50,10 @@ impl State {
         let named: Vec<usize> = (self.slots.iter().enumerate())
             .filter_map(|(j, s)| match s {
                 Slot::Mounted(m) if m.parts.contains(&i) => Some(j),
-                Slot::Mounted(_) | Slot::Unmounted { .. } | Slot::Refused => None,
+                Slot::Mounted(_)
+                | Slot::Waiting { .. }
+                | Slot::Unmounted { .. }
+                | Slot::Refused => None,
             })
             .collect();
         for j in named {
@@ -62,7 +66,7 @@ impl State {
         note(listing.get(i).map_or("a bundle", |l| l.name.as_str()), why);
         let Some(slot) = self.slots.get_mut(i) else { return };
         let freed = match slot {
-            Slot::Mounted(m) => m.table.held(),
+            Slot::Mounted(Mounted { table, .. }) | Slot::Waiting { table, .. } => table.held(),
             Slot::Unmounted { .. } | Slot::Refused => 0,
         };
         *slot = Slot::Refused;
