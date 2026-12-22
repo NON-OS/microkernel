@@ -24,6 +24,7 @@ mod class;
 pub mod det;
 pub mod direct;
 mod direct_queue;
+mod direct_span;
 #[cfg(test)]
 mod direct_tests;
 pub mod drafts;
@@ -43,6 +44,7 @@ mod load;
 #[cfg(target_os = "macos")]
 mod macos;
 pub mod parts;
+mod parts_layout;
 mod parts_read;
 #[cfg(test)]
 mod parts_tests;
