@@ -1,0 +1,82 @@
+[
+ {
+  "name": "net-dhcp-short-reply-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/message.rs",
+  "old": "    if bytes.len() < HEADER_LEN {\n        return Err(ParseError::TooShort);\n    }\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-no-cookie-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/message.rs",
+  "old": "    if bytes[FIELD_COOKIE..FIELD_COOKIE + 4] != MAGIC_COOKIE {\n        return Err(ParseError::BadCookie);\n    }\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-end-option-ignored",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "        if tag == OPT_END {\n            break;\n        }\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-pad-read-as-option",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "        if tag == OPT_PAD {\n            continue;\n        }\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-option-past-the-reply",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "        if i + len > bytes.len() {\n            return Err(ParseError::BadOption);\n        }\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-long-message-type-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "            OPT_MESSAGE_TYPE if len == 1 => message.message_type = bytes[i],\n",
+  "new": "            OPT_MESSAGE_TYPE if len >= 1 => message.message_type = bytes[i],\n",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-long-mask-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "            OPT_SUBNET_MASK if len == 4 => message.subnet_mask.copy_from_slice(&bytes[i..i + 4]),\n",
+  "new": "            OPT_SUBNET_MASK if len >= 4 => message.subnet_mask.copy_from_slice(&bytes[i..i + 4]),\n",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-long-lease-time-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "            OPT_LEASE_TIME if len == 4 => {\n",
+  "new": "            OPT_LEASE_TIME if len >= 4 => {\n",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-long-server-id-read",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "            OPT_SERVER_IDENTIFIER if len == 4 => {\n",
+  "new": "            OPT_SERVER_IDENTIFIER if len >= 4 => {\n",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-dhcp-option-length-unskipped",
+  "file": "userland/capsule_net_dhcp/src/dhcp/parse/parse_options.rs",
+  "old": "        i += len;\n",
+  "new": "",
+  "test": "dhcp",
+  "crate": "userland/net_proofs"
+ }
+]
