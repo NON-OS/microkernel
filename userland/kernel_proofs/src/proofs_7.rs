@@ -79,6 +79,9 @@ pub mod mmio_map_all;
 /// A process's output and its requests are read from inboxes apart.
 #[path = "own_inboxes/mod.rs"]
 pub mod own_inboxes;
+/// Each CPU has a just-restored flag of its own.
+#[path = "restored_slot_tests.rs"]
+mod restored_slot_tests;
 /// Init's driver stages come up in the order their declared needs give.
 #[path = "spawn_order/mod.rs"]
 pub mod spawn_order;
