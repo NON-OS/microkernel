@@ -63,6 +63,9 @@ impl Store {
         if let Some(rel) = crate::pkg::rel(prefix.trim_end_matches('/')) {
             return self.pkg.list(rel, max_bytes);
         }
+        if crate::store::toolchains::under(prefix) {
+            return self.bundles.list(prefix.trim_end_matches('/'), max_bytes);
+        }
         let mut out = self.pkg_entry(prefix, max_bytes);
         for f in self.shown(prefix) {
             if !in_subtree(&f.name, prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
@@ -81,15 +84,22 @@ impl Store {
         out
     }
 
-    /// "/pkg/" itself, in a listing of a directory it is in, once the drive
-    /// is mounted; its thousands of paths only in a listing of /pkg.
+    /// "/pkg/" and "/toolchains/" themselves, in a listing of a directory
+    /// they are in, once each is there; their paths only in their own.
     fn pkg_entry(&self, prefix: &str, max_bytes: usize) -> Vec<u8> {
-        let name = b"/pkg/";
-        let shown = in_subtree("/pkg", prefix) && name.len() < max_bytes && self.pkg.present();
-        if shown {
-            [&[name.len() as u8][..], name].concat()
-        } else {
-            Vec::new()
+        let mut out = Vec::new();
+        let pkg: (&str, &[u8], &dyn Fn() -> bool) = ("/pkg", b"/pkg/", &|| self.pkg.present());
+        let bundles: (&str, &[u8], &dyn Fn() -> bool) =
+            ("/toolchains", b"/toolchains/", &|| self.bundles.present());
+        for (root, name, there) in [pkg, bundles] {
+            let Ok(len) = u8::try_from(name.len()) else { continue };
+            let fits = out.len().saturating_add(1).saturating_add(name.len()) <= max_bytes;
+            // Asked last: whether each is there may ask a device.
+            if in_subtree(root, prefix) && fits && there() {
+                out.push(len);
+                out.extend_from_slice(name);
+            }
         }
+        out
     }
 }
