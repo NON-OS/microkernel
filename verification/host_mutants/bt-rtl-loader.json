@@ -1,0 +1,137 @@
+[
+ {
+  "name": "rtl-project-end-op-ignored",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "        if op == END {\n            break;\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-project-empty-instruction-passed",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "        if len == 0 {\n            return Err(RtlError::NoProject);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-project-any-length",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "if op == PROJECT && len == 1 {",
+  "new": "if op == PROJECT {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-project-any-opcode",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "if op == PROJECT && len == 1 {",
+  "new": "if len == 1 {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-project-step-short",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "end.checked_sub(3 + usize::from(len))",
+  "new": "end.checked_sub(2 + usize::from(len))",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-project-walk-into-header",
+  "file": "userland/nonos_bt_rtl/src/project.rs",
+  "old": "let floor = HEADER + 3;",
+  "new": "let floor = 3;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-config-entries-not-whole",
+  "file": "userland/nonos_bt_rtl/src/config.rs",
+  "old": "    if at != cfg.len() {\n        return Err(RtlError::Config);\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-config-entry-head",
+  "file": "userland/nonos_bt_rtl/src/config.rs",
+  "old": "at += ENTRY_HEAD + usize::from(n);",
+  "new": "at += 2 + usize::from(n);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-config-signature-unchecked",
+  "file": "userland/nonos_bt_rtl/src/config.rs",
+  "old": "if sig != CONFIG_SIG || cfg.len() != HEAD + len {",
+  "new": "if cfg.len() != HEAD + len {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-patch-offset-zero-taken",
+  "file": "userland/nonos_bt_rtl/src/epatch.rs",
+  "old": "    if at == 0 {\n        return Err(RtlError::NoPatchFor(rom));\n    }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-patch-lengths-from-ids",
+  "file": "userland/nonos_bt_rtl/src/epatch.rs",
+  "old": "(HEADER, HEADER + 2 * count, HEADER + 4 * count)",
+  "new": "(HEADER, HEADER + 2 * count, HEADER + 2 * count)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-patch-version-misread",
+  "file": "userland/nonos_bt_rtl/src/epatch.rs",
+  "old": "Ok(Epatch { fw_version: le32(fw, 8), patch })",
+  "new": "Ok(Epatch { fw_version: le32(fw, 4), patch })",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-fragment-0x7f-wraps",
+  "file": "userland/nonos_bt_rtl/src/fragments.rs",
+  "old": "if i <= WRAP {",
+  "new": "if i < WRAP {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-image-keeps-old-version",
+  "file": "userland/nonos_bt_rtl/src/image.rs",
+  "old": "let body = &e.patch[..e.patch.len() - 4];",
+  "new": "let body = &e.patch[..];",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ },
+ {
+  "name": "rtl-image-config-unchecked",
+  "file": "userland/nonos_bt_rtl/src/image.rs",
+  "old": "    check(cfg)?;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_rtl_proofs"
+ }
+]
