@@ -1,0 +1,191 @@
+[
+ {
+  "name": "acpi-thermal-resend-one-ms-late",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "now.saturating_sub(last_ms) >= RESEND_MS",
+  "new": "now.saturating_sub(last_ms) > RESEND_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-resend-never",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "now.saturating_sub(last_ms) >= RESEND_MS",
+  "new": "false",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-resend-ten-minutes",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "pub const RESEND_MS: u64 = 60_000;",
+  "new": "pub const RESEND_MS: u64 = 600_000;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-unchanged-always-sent",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "if last == Some(w) && !due && !critical {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-changed-held",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "if last == Some(w) && !due && !critical {",
+  "new": "if !due && !critical {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-critical-held",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "if last == Some(w) && !due && !critical {",
+  "new": "if last == Some(w) && !due {",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-critical-bit-wrong",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "let critical = w & CRITICAL != 0;",
+  "new": "let critical = w & HOT != 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-never",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "say: last.map(|r| r & FLAGS) != Some(w & FLAGS),",
+  "new": "say: false,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-always",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "say: last.map(|r| r & FLAGS) != Some(w & FLAGS),",
+  "new": "say: true,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-on-temperature",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "say: last.map(|r| r & FLAGS) != Some(w & FLAGS),",
+  "new": "say: last != Some(w),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-ignores-passive",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "const FLAGS: u64 = PASSIVE | HOT | CRITICAL;",
+  "new": "const FLAGS: u64 = HOT | CRITICAL;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-ignores-hot",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "const FLAGS: u64 = PASSIVE | HOT | CRITICAL;",
+  "new": "const FLAGS: u64 = PASSIVE | CRITICAL;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-say-ignores-critical",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "const FLAGS: u64 = PASSIVE | HOT | CRITICAL;",
+  "new": "const FLAGS: u64 = PASSIVE | HOT;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-off-never",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "power_off: critical && last.is_none_or(|r| r & CRITICAL == 0),",
+  "new": "power_off: false,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-off-every-reading",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "power_off: critical && last.is_none_or(|r| r & CRITICAL == 0),",
+  "new": "power_off: critical,",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-off-not-first",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "power_off: critical && last.is_none_or(|r| r & CRITICAL == 0),",
+  "new": "power_off: critical && last.is_some_and(|r| r & CRITICAL == 0),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-off-when-cool",
+  "file": "userland/capsule_acpi/src/cooling/report_rule.rs",
+  "old": "power_off: critical && last.is_none_or(|r| r & CRITICAL == 0),",
+  "new": "power_off: last.is_none_or(|r| r & CRITICAL == 0),",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-word-mask",
+  "file": "userland/capsule_acpi/src/sys/thermal_word.rs",
+  "old": "pub const TENTHS_K_MASK: u64 = 0xFFFF;",
+  "new": "pub const TENTHS_K_MASK: u64 = 0x7FFF;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-word-passive-bit",
+  "file": "userland/capsule_acpi/src/sys/thermal_word.rs",
+  "old": "pub const PASSIVE: u64 = 1 << 16;",
+  "new": "pub const PASSIVE: u64 = 1 << 15;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-word-hot-bit",
+  "file": "userland/capsule_acpi/src/sys/thermal_word.rs",
+  "old": "pub const HOT: u64 = 1 << 17;",
+  "new": "pub const HOT: u64 = 1 << 19;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ },
+ {
+  "name": "acpi-thermal-word-critical-bit",
+  "file": "userland/capsule_acpi/src/sys/thermal_word.rs",
+  "old": "pub const CRITICAL: u64 = 1 << 18;",
+  "new": "pub const CRITICAL: u64 = 1 << 20;",
+  "test": "",
+  "args": [],
+  "crate": "userland/capsule_acpi_proofs"
+ }
+]
