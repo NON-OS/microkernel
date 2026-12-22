@@ -78,6 +78,8 @@ mod delivery_tests;
 #[cfg(test)]
 mod destination_tests;
 #[cfg(test)]
+mod fragment_header_tests;
+#[cfg(test)]
 mod frame_refusal_tests;
 #[cfg(test)]
 mod frame_tests;
