@@ -26,8 +26,17 @@ use super::sb_entry::{entry_key, EntryOutcome};
 use super::screen::Screen;
 use super::settings::settings_event;
 
+#[path = "screen_key.rs"]
+pub(super) mod screen_key;
+
 impl Editor {
     pub(super) fn handle_event(&mut self, event: InputEvent) -> EventOutcome {
+        let free = event.is_key_down() && self.entry.is_none() && !self.covered();
+        let key = free.then(|| screen_key::screen_key(event.code, event.flags, self.screen));
+        if let Some(to) = key.flatten() {
+            self.screen = to;
+            return EventOutcome::Repaint;
+        }
         if self.screen == Screen::Editor {
             return self.handle_editor_event(event);
         }

@@ -34,6 +34,8 @@ pub mod panel_view;
 pub mod ribbon;
 #[path = "../../../capsule_text_editor/src/editor/screen.rs"]
 pub mod screen;
+#[path = "../../../capsule_text_editor/src/editor/screen_key.rs"]
+mod screen_key;
 mod settings;
 #[path = "../../../capsule_text_editor/src/editor/shell.rs"]
 pub mod shell;
@@ -61,6 +63,7 @@ mod panel_count_tests;
 mod panel_key_tests;
 mod panel_tests;
 mod rail_tests;
+mod screen_key_tests;
 mod square_look_tests;
 pub(crate) mod square_tests;
 mod status_tests;
