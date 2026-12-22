@@ -1,0 +1,128 @@
+[
+ {
+  "name": "bt-l2cap-interval-5ms-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "let interval = 0x0006..=0x0c80;",
+  "new": "let interval = 0x0005..=0x0c80;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-interval-past-4s-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "let interval = 0x0006..=0x0c80;",
+  "new": "let interval = 0x0006..=0x0c81;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-min-unchecked",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "        let within = interval.contains(&self.interval_min)\n            && interval",
+  "new": "        let within = true\n            && interval",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-min-over-max-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "            && self.interval_min <= self.interval_max\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-latency-500-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "&& self.latency <= 0x01f3",
+  "new": "&& self.latency <= 0x01f4",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-timeout-90ms-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "&& (0x000a..=0x0c80).contains(&self.timeout);",
+  "new": "&& (0x0009..=0x0c80).contains(&self.timeout);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-timeout-past-32s-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "&& (0x000a..=0x0c80).contains(&self.timeout);",
+  "new": "&& (0x000a..=0x0c81).contains(&self.timeout);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-timeout-gap-equal-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "within && 4 * u32::from(self.timeout) > gaps",
+  "new": "within && 4 * u32::from(self.timeout) >= gaps",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-gap-ignores-latency",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "let gaps = (1 + u32::from(self.latency)) * u32::from(self.interval_max);",
+  "new": "let gaps = u32::from(self.interval_max);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-params-trailing-taken",
+  "file": "userland/nonos_bt_wire/src/l2cap/conn_param.rs",
+  "old": "        r.finish()?;\n        Ok(p)",
+  "new": "        Ok(p)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-reject-answered",
+  "file": "userland/nonos_bt_wire/src/l2cap/central.rs",
+  "old": "COMMAND_REJECT | CONN_PARAM_UPDATE_RESPONSE | DISCONNECTION_RESPONSE => {",
+  "new": "CONN_PARAM_UPDATE_RESPONSE | DISCONNECTION_RESPONSE => {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-rejected-update-applied",
+  "file": "userland/nonos_bt_wire/src/l2cap/central.rs",
+  "old": "Ok(Answer { reply: Some(reply), update: ok.then_some(p) })",
+  "new": "Ok(Answer { reply: Some(reply), update: Some(p) })",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-rejected-reported-accepted",
+  "file": "userland/nonos_bt_wire/src/l2cap/central.rs",
+  "old": "let result = if ok { UPDATE_ACCEPTED } else { UPDATE_REJECTED };",
+  "new": "let result = UPDATE_ACCEPTED;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ },
+ {
+  "name": "bt-l2cap-bad-update-unanswered",
+  "file": "userland/nonos_bt_wire/src/l2cap/central.rs",
+  "old": "Ok(Answer { reply: Some(command_reject(s.id, NOT_UNDERSTOOD)?), update: None })\n            }",
+  "new": "Ok(Answer::default())\n            }",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_wire_proofs"
+ }
+]
