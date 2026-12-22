@@ -46,7 +46,8 @@ DONE = "All is well in the universe"
 
 
 def boot(qemu, kernel, app, serial):
-    """One boot to sel4bench's last line, or the timeout."""
+    """One boot to sel4bench's last line, a line that says the kernel
+    stopped, or the timeout; why it ended, as one line of text."""
     argv = [qemu, "-machine", "q35", "-m", MEM, "-smp", str(SMP), *machine.accel(),
             "-kernel", kernel, "-initrd", app, "-display", "none", "-serial", f"file:{serial}", "-no-reboot"]
     p = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -54,9 +55,15 @@ def boot(qemu, kernel, app, serial):
     try:
         while time.monotonic() < end and p.poll() is None:
             time.sleep(2)
-            if os.path.exists(serial) and DONE in open(serial, errors="replace").read():
-                return True
-        return False
+            text = ""
+            if os.path.exists(serial):
+                with open(serial, errors="replace") as f:
+                    text = f.read()
+            if DONE in text:
+                return "done"
+            if stop := parse.stopped(text):
+                return f"stopped: {stop}"
+        return "exited" if p.poll() is not None else f"did not finish in {TIMEOUT} s"
     finally:
         p.kill()
         p.wait()
@@ -85,8 +92,7 @@ def main():
     boots = []
     for i in range(a.reps):
         log = os.path.join(out, f"sel4-{i}.log")
-        ok = boot(a.qemu, kernel, app, log)
-        print(f"sel4: boot {i} {'done' if ok else 'did not finish'}", flush=True)
+        print(f"sel4: boot {i} {boot(a.qemu, kernel, app, log)}", flush=True)
         boots.append(parse.results(open(log, errors="replace").read()) if os.path.exists(log) else {})
     head = (f"- date: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n"
             f"- sel4bench-manifest: 17.0.0\n- qemu: {a.qemu}\n- boots: {a.reps}\n")

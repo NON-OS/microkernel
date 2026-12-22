@@ -28,16 +28,19 @@ and `ipc`
 and the app image with the q35 machine, accelerator, CPU model, 4 GB and 4
 CPUs of the other guests, 5 times by default, each until sel4bench prints
 its last line
-([`benchmarks/sel4/run.py:48`](run.py#L48 "boot")).
+([`benchmarks/sel4/run.py:48`](run.py#L48 "boot")), or until the kernel prints that it
+stopped, a processor feature it needs missing or a failed boot, which
+ends that boot at once with the line it printed
+([`benchmarks/sel4/parse.py:33`](parse.py#L33 "STOPS")).
 
 sel4bench prints its results as JSON on the serial line. The parser takes
 the median of each row, a row being named by its fields that are not
 statistics
-([`benchmarks/sel4/parse.py:30`](parse.py#L30 "results")). The table gives,
+([`benchmarks/sel4/parse.py:45`](parse.py#L45 "results")). The table gives,
 per row, the median of the per-boot medians in cycles with their range
-([`benchmarks/sel4/parse.py:49`](parse.py#L49 "table")). A boot whose JSON
+([`benchmarks/sel4/parse.py:68`](parse.py#L68 "table")). A boot whose JSON
 block is cut or missing gives no rows, and the table counts it
-([`benchmarks/sel4/test_sel4.py:86`](test_sel4.py#L86 "cut")).
+([`benchmarks/sel4/test_sel4.py:87`](test_sel4.py#L87 "cut")).
 
 | Row | sel4bench benchmark and row |
 |---|---|
@@ -58,7 +61,7 @@ block is cut or missing gives no rows, and the table counts it
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/sel4/test_sel4.py
+python3 -m unittest benchmarks/sel4/test_sel4.py benchmarks/sel4/test_boot.py
 bash benchmarks/sel4/fetch_pins.sh <pins>
 nix-shell benchmarks/sel4/shell.nix --run 'python3 benchmarks/sel4/run.py --pins <pins> --reps 5'
 cat target/sel4/summary.md
