@@ -34,7 +34,7 @@ const SIGNER: &[u8] = b"Intel SGX TCB Signing";
 
 /// Whether `chain` is the TCB Signing certificate, signed by the pinned
 /// root, and the root itself when given; its key when it is.
-fn signer_key(chain: &[u8]) -> Option<[u8; 65]> {
+fn signer_key(chain: &[u8], now: u64) -> Option<[u8; 65]> {
     let certs = pem::certificates(chain)?;
     let (signer, rest) = certs.split_first()?;
     if !rest.iter().all(|c| c.as_slice() == ROOT) || rest.len() > 1 {
@@ -43,14 +43,16 @@ fn signer_key(chain: &[u8]) -> Option<[u8; 65]> {
     let (signer, root) = (cert(signer)?, cert(ROOT)?);
     let named = signer.subject.windows(SIGNER.len()).any(|w| w == SIGNER);
     let Key::P256(key) = signer.key else { return None };
-    (named && signer.signed_by(&root)).then_some(*key)
+    (named && signer.valid_at(now) && signer.signed_by(&root)).then_some(*key)
 }
 
 /// `read` of the `member` value of `doc`, when the `signature` beside it
-/// verifies over the exact bytes of that value under `chain`.
+/// verifies over the exact bytes of that value under `chain`, whose signing
+/// certificate covers `now`.
 pub fn signed<T>(
     doc: &[u8],
     chain: &[u8],
+    now: u64,
     member: &[u8],
     read: impl FnOnce(&Node<'_>) -> Option<T>,
 ) -> Option<T> {
@@ -59,7 +61,7 @@ pub fn signed<T>(
     let sig: [u8; 64] = hex_bytes(sig)?;
     let (r, s) = sig.split_at(32);
     let digest = Sha256::digest(body.raw);
-    let key = signer_key(chain)?;
+    let key = signer_key(chain, now)?;
     verify_p256(&key, &digest, r.try_into().ok()?, s.try_into().ok()?).then_some(())?;
     read(body)
 }
@@ -73,6 +75,6 @@ pub fn current(issued: u64, next: u64, evaluation: u32, now: u64, min: u32) -> b
 /// The TCB Info in `doc`, signed under `chain`, current at `now` and at
 /// evaluation `min_evaluation` or later; None otherwise.
 pub fn open(doc: &[u8], chain: &[u8], now: u64, min_evaluation: u32) -> Option<TcbInfo> {
-    let info = signed(doc, chain, b"tcbInfo", read)?;
+    let info = signed(doc, chain, now, b"tcbInfo", read)?;
     current(info.issued, info.next_update, info.evaluation, now, min_evaluation).then_some(info)
 }
