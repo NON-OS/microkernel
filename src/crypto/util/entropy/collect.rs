@@ -14,10 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entropy collection: `gather_entropy` fills 32 bytes from the CPU taps,
+//! else from the seeded RNG, and
+//! `get_entropy` and `fill_random` repeat it to any length.
+
 extern crate alloc;
 use alloc::vec::Vec;
 
-use super::super::rng::{fill_random_bytes, get_random_bytes};
+use super::super::rng::fill_random_bytes;
 use super::hardware::{hardware_entropy64, hardware_random64};
 use crate::crypto::hash::sha256;
 
@@ -81,47 +85,8 @@ pub fn get_entropy(len: usize) -> Vec<u8> {
     result
 }
 
-pub fn fill_entropy(buf: &mut [u8]) {
-    let mut offset = 0;
-
-    while offset < buf.len() {
-        let chunk = gather_entropy();
-        let remaining = buf.len() - offset;
-        let copy_len = core::cmp::min(chunk.len(), remaining);
-
-        buf[offset..offset + copy_len].copy_from_slice(&chunk[..copy_len]);
-        offset += copy_len;
-    }
-}
-
-pub fn get_random_u64() -> u64 {
-    if let Some(val) = hardware_entropy64() {
-        val
-    } else if let Some(val) = hardware_random64() {
-        val
-    } else {
-        let bytes = get_random_bytes();
-        u64::from_ne_bytes([
-            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-        ])
-    }
-}
-
 pub fn fill_random(buffer: &mut [u8]) -> Result<(), &'static str> {
     let entropy = get_entropy(buffer.len());
     buffer.copy_from_slice(&entropy[..buffer.len()]);
     Ok(())
-}
-
-pub fn rand_u32() -> u32 {
-    let entropy = get_entropy(4);
-    u32::from_le_bytes([entropy[0], entropy[1], entropy[2], entropy[3]])
-}
-
-pub fn rand_u64() -> u64 {
-    let entropy = get_entropy(8);
-    u64::from_le_bytes([
-        entropy[0], entropy[1], entropy[2], entropy[3], entropy[4], entropy[5], entropy[6],
-        entropy[7],
-    ])
 }

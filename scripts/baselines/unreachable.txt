@@ -101,10 +101,6 @@ src/crypto/util/constant_time/math.rs:46 ct_popcount_u64
 src/crypto/util/constant_time/math.rs:55 ct_clz_u64
 src/crypto/util/constant_time/math.rs:89 ct_bswap_u64
 src/crypto/util/constant_time/math.rs:96 ct_bswap_u32
-src/crypto/util/entropy/collect.rs:116 rand_u32
-src/crypto/util/entropy/collect.rs:121 rand_u64
-src/crypto/util/entropy/collect.rs:84 fill_entropy
-src/crypto/util/entropy/collect.rs:97 get_random_u64
 src/crypto/util/hmac/core.rs:78 hmac_verify
 src/crypto/util/rng/csprng.rs:165 next_u32
 src/crypto/util/rng/entropy/collect/seed.rs:26 collect_seed_entropy

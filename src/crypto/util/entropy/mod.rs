@@ -21,7 +21,5 @@ mod collect;
 mod hardware;
 mod state;
 
-pub use collect::{
-    fill_entropy, fill_random, gather_entropy, get_entropy, get_random_u64, rand_u32, rand_u64,
-};
+pub use collect::{fill_random, gather_entropy, get_entropy};
 pub use hardware::{has_hardware_rng, init};
