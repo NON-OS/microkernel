@@ -50,6 +50,8 @@ mod popup_tests;
 mod positioner_tests;
 #[path = "press_tests.rs"]
 mod press_tests;
+#[path = "raise_tests.rs"]
+mod raise_tests;
 #[path = "reopen_tests.rs"]
 mod reopen_tests;
 #[path = "restack_tests.rs"]
