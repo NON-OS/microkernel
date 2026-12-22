@@ -1,6 +1,6 @@
 # iwlwifi_proofs fuzz
 
-cargo-fuzz target for the receive side of the Intel Wi-Fi driver, whose firmware module
+cargo-fuzz targets for the receive side and the PNVM file of the Intel Wi-Fi driver, whose firmware module
 [iwlwifi_proofs](../README.md) mounts from capsule_driver_iwlwifi
 ([`mounts_radio.rs:8`](../src/mounts_radio.rs#L8 "capsule_driver_iwlwifi")). It links the proof
 crate with its `fuzzing` feature, its libc shim and nonos_wifi_core
@@ -12,6 +12,7 @@ crate with its `fuzzing` feature, its libc shim and nonos_wifi_core
 | Target | Property checked | CI list |
 |---|---|---|
 | [`iwlwifi_rx`](fuzz_targets/iwlwifi_rx.rs#L78 "assert") | `Dev::drain` in each CSR layout (AX210, BZ, 22000) over any used ring, closed index and buffers, then every frame notification through `rx_data::parse` and `rx_frame::parse`: nothing panics; the packets handed on are exactly those the documented reading gives; every buffer is wiped before it goes back; each frame read is the reading Linux gives, inside its packet, or refused. | nightly ([list](../../../fuzz/targets.json)) |
+| [`iwlwifi_pnvm`](fuzz_targets/iwlwifi_pnvm.rs#L83 "assert") | Any PNVM file, often built TLV by TLV from the kinds `pnvm::parse` reads, or one matching section of any number of chunks: nothing panics; a section found has one to `MAX_CHUNKS` chunks, each inside the file, and is found the same twice; what `reserve` sets aside for the adapter covers that section's area. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -39,4 +40,10 @@ modules of `iwlwifi_rx`: the drain, packet and frame models and the buffer fill.
 
 ## Limits
 
-- Not run for this page (2026-12-14); a target checks only what its assertions name.
+- `iwlwifi_rx` was not run for this page (2026-12-14); a target checks only what its
+  assertions name.
+- On 2026-12-22 a plain build of `iwlwifi_pnvm`, with no coverage
+  instrumentation, ran 16,777,117 inputs in 121 s without a failure: a smoke
+  run, not a fuzzing campaign. The same build failed within two minutes with
+  the chunk limit dropped, and with `reserve` taking the last section
+  rather than the largest.
