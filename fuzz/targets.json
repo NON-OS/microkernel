@@ -877,6 +877,10 @@
       "target": "held_bytes"
     },
     {
+      "crate": "userland/spawn_bound_proofs",
+      "target": "start_env"
+    },
+    {
       "crate": "userland/virtio_net_proofs",
       "target": "virtio_net_rx"
     },

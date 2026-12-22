@@ -14609,7 +14609,9 @@
   "signed": []
  },
  "userland/spawn_bound_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/spawn_bound_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
