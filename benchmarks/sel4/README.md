@@ -47,6 +47,34 @@ block is cut or missing gives no rows, and the table counts it
 | O-K3, the null call | `Hardware null_syscall thread` |
 | O-K4, the call and reply | `One way IPC microbenchmarks`, `Function seL4_Call` plus `Function seL4_ReplyRecv` |
 
+Measured on 2026-12-22 at be152bbb7 on an AMD Ryzen 9 7900 under KVM,
+the guest of 4 CPUs and 4 GB, `KernelSupportPCID` off, with
+`run.py --pins <pins> --reps 5 --jobs 8`: 5 of 5 boots ran to the last
+line. Median cycles, median of the 5 boots, range in brackets:
+
+| sel4bench row | Cycles |
+|---|---|
+| null system call | 1018 (962-1036) |
+| `seL4_Call` client to server, length 0, other address space | 1036 |
+| the same, same address space | 1036 |
+| the same, length 10 | 1221 |
+| the same, with the FPU | 1332 |
+| `seL4_ReplyRecv` server to client, length 0 | 962 |
+| `seL4_Send` | 1147 |
+
+The call and the reply together, length 0, are 1998 cycles: 0.54 us at
+3.7 GHz, the base clock of the processor, at which its TSC runs; the run
+did not measure the TSC rate. On the same machine the NONOS call and
+reply of [`../kernel-latency`](../kernel-latency/README.md) took 16.6 us
+at p50, about 61,000 cycles, near 31 times seL4, and the Linux futex
+round trip 7.7 us, near 14 times. The null calls are closer: seL4 1018
+cycles, about 275 ns; NONOS `MkGetPid` 170 ns; Linux `getpid` 250 ns.
+The methods differ: sel4bench times each direction inside its own
+harness and the round trip here is the sum of two medians, while NONOS
+and Linux time the round trip whole from user space; the IPC gap is far
+larger than that difference. With PCID off, the call to another address
+space cost no more than the call within one.
+
 ## Limits
 
 - sel4bench times IPC one way. The O-K4 round trip is the sum of the call
