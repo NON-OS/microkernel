@@ -18,6 +18,7 @@
 
 mod children;
 mod create_meta;
+mod file_meta;
 mod files;
 mod limits;
 mod mappings;

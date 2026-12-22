@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Exclusive create, and file metadata through the store.
+//! Exclusive create through the store.
 
 /// File::create_new against itself: on a name that exists it is
 /// AlreadyExists, and of eight threads racing to create one name, exactly
@@ -62,47 +62,4 @@ pub(super) fn create_new_exclusive() -> Result<String, String> {
     }
     std::fs::remove_dir_all(dir).map_err(|e| format!("cleanup: {e:?}"))?;
     Ok(format!("AlreadyExists on a taken name; one winner of {THREADS} in each of {ROUNDS} races"))
-}
-
-/// Permissions go to the store and come back; file times and locks, which the
-/// store does not have, answer Unsupported rather than a silent success.
-pub(super) fn file_meta() -> Result<String, String> {
-    use std::io::ErrorKind::Unsupported;
-    let path = "/tmp/spawn_proof/meta";
-    std::fs::write(path, b"x").map_err(|e| format!("write: {e:?}"))?;
-    let readonly = |on: bool| -> Result<bool, String> {
-        let mut p = std::fs::metadata(path).map_err(|e| format!("metadata: {e:?}"))?.permissions();
-        p.set_readonly(on);
-        std::fs::set_permissions(path, p).map_err(|e| format!("set_permissions({on}): {e:?}"))?;
-        Ok(std::fs::metadata(path)
-            .map_err(|e| format!("metadata: {e:?}"))?
-            .permissions()
-            .readonly())
-    };
-    if !readonly(true)? {
-        return Err("read-only did not stick".into());
-    }
-    if readonly(false)? {
-        return Err("writable did not stick".into());
-    }
-    let f = std::fs::File::options()
-        .read(true)
-        .write(true)
-        .open(path)
-        .map_err(|e| format!("open: {e:?}"))?;
-    match f.set_modified(std::time::SystemTime::UNIX_EPOCH) {
-        Err(e) if e.kind() == Unsupported => {}
-        other => return Err(format!("set_modified gave {other:?}, not Unsupported")),
-    }
-    match f.lock() {
-        Err(e) if e.kind() == Unsupported => {}
-        other => return Err(format!("lock gave {other:?}, not Unsupported")),
-    }
-    match f.try_lock() {
-        Err(std::fs::TryLockError::Error(e)) if e.kind() == Unsupported => {}
-        other => return Err(format!("try_lock gave {other:?}, not Unsupported")),
-    }
-    drop(f);
-    let _ = std::fs::remove_file(path);
-    Ok("read-only set and cleared through the store; times and locks Unsupported".into())
 }
