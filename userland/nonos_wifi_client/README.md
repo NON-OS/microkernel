@@ -65,6 +65,8 @@ this alone.
 `userland/wifi_panel_proofs` and `userland/capsule_settings_proofs` include
 `src/join_wire/mod.rs`, `src/network.rs` and `src/wire.rs` by `#[path]` and run
 them on untrusted bytes.
+[`fuzz/`](fuzz/README.md) fuzzes `src/join_wire/` the same way: the
+`join_wire` target, run nightly from `fuzz/targets.json`.
 
 See [the network stack](../../docs/using/wifi-and-networking.md) and
 [drivers](../../docs/drivers/README.md).

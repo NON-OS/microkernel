@@ -889,6 +889,10 @@
       "target": "ixgbe_rx"
     },
     {
+      "crate": "userland/nonos_wifi_client",
+      "target": "join_wire"
+    },
+    {
       "crate": "userland/igc_proofs",
       "target": "igc_rx"
     },
