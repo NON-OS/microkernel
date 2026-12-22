@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The error numbers a reply carries.
+
 pub const E_INVAL: i32 = -22;
 pub const E_BAD_OP: i32 = -38;
 pub const E_NO_HID: i32 = -61;

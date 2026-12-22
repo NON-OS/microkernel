@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ADDRESS DEVICE asked of the controller driver for a slot, and what it
+//! answers of the device.
+
 use crate::xhci::call::{call, XhciClientError};
 use crate::xhci::wire::{E_BUSY, HDR_LEN, OP_ADDRESS_DEVICE, STATUS_LEN};
 

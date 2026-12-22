@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A little-endian i32 read out of a reply, or nothing past its end.
+
 pub fn read_i32(buf: &[u8], off: usize) -> Option<i32> {
     let end = off.checked_add(4)?;
     Some(i32::from_le_bytes(buf.get(off..end)?.try_into().ok()?))

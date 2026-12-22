@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A transfer ring asked of the controller driver for an endpoint, and the
+//! DCI it gives.
+
 use crate::xhci::call::{call, XhciClientError};
 use crate::xhci::wire::{HDR_LEN, OP_ALLOC_TRANSFER_RING, STATUS_LEN};
 

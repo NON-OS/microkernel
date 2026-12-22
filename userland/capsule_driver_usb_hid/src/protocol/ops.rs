@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The operations a client can ask of the driver.
+
 pub const OP_HEALTHCHECK: u16 = 0x0001;
 pub const OP_PROBE_CONFIG: u16 = 0x0002;
 // 0x0003 to 0x0006 fed keyboard and mouse reports in and read key and

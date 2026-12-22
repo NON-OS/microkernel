@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wire of the xHCI controller driver: its header, ops and error
+//! numbers.
+
 pub const E_AGAIN: i32 = -11;
 pub const E_BUSY: i32 = -16;
 pub const HDR_LEN: usize = 20;
