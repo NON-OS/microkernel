@@ -27,6 +27,7 @@ mod csi_place;
 mod cursor_style;
 mod edit;
 mod erase;
+mod erase_selective;
 mod esc;
 mod feed;
 mod glyph;
