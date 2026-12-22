@@ -45,7 +45,10 @@ def fetch(port, url, user, timeout=120.0):
         ttfb = time.perf_counter() - t0
         data = bytearray(first)
         while first:
-            first = s.recv(65536)
+            try:
+                first = s.recv(65536)
+            except OSError as e:
+                raise socks.Refused(f"{e} after {len(data)} bytes") from e
             data += first
             if len(data) > CAP:
                 raise socks.Refused(f"the answer passed {CAP} bytes")
