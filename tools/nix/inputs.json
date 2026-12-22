@@ -1380,6 +1380,7 @@
    "userland/capsule_net_anon/src/link/ed_cert",
    "userland/capsule_net_anon/src/link/step.rs",
    "userland/capsule_net_anon/src/manager/availability_rule.rs",
+   "userland/capsule_net_anon/src/manager/availability_why.rs",
    "userland/capsule_net_anon/src/manager/batch.rs",
    "userland/capsule_net_anon/src/manager/body_room.rs",
    "userland/capsule_net_anon/src/manager/body_step.rs",
