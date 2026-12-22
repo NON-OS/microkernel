@@ -1,0 +1,173 @@
+[
+ {
+  "name": "hda-plan-headphones-first",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "for kind in [OutKind::Speaker, OutKind::Headphone, OutKind::LineOut] {",
+  "new": "for kind in [OutKind::Headphone, OutKind::Speaker, OutKind::LineOut] {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-over-budget-forgotten",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "                    spent |= miss == Miss::OverBudget;\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-senses-without-detect",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "caps & PINCAP_PRES_DETECT != 0 && cfg.is_jack() && !cfg.presence_overridden()",
+  "new": "cfg.is_jack() && !cfg.presence_overridden()",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-senses-fixed-device",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "caps & PINCAP_PRES_DETECT != 0 && cfg.is_jack() && !cfg.presence_overridden()",
+  "new": "caps & PINCAP_PRES_DETECT != 0 && !cfg.presence_overridden()",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-senses-overridden",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "caps & PINCAP_PRES_DETECT != 0 && cfg.is_jack() && !cfg.presence_overridden()",
+  "new": "caps & PINCAP_PRES_DETECT != 0 && cfg.is_jack()",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-over-budget-as-none",
+  "file": "userland/capsule_driver_hda/src/controller/codec/assign.rs",
+  "old": "(0, true) => Class::OverBudget,",
+  "new": "(0, true) => unrouted(codec),",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-input-pin-driven",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "            && w.pin_caps & PINCAP_OUT != 0\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-digital-pin-driven",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "            && !w.is_digital()\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-kind-ignored",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "            && w.pin_cfg.out_kind() == Some(kind)\n",
+  "new": "            && w.pin_cfg.out_kind().is_some()\n",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-pins-unsorted",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "    pins[..k].sort_unstable();\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-display-if-any-digital",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "if outs().any(|w| w.is_digital()) && outs().all(|w| w.is_digital()) {",
+  "new": "if outs().any(|w| w.is_digital()) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-display-if-no-pins",
+  "file": "userland/capsule_driver_hda/src/controller/codec/out_pins.rs",
+  "old": "if outs().any(|w| w.is_digital()) && outs().all(|w| w.is_digital()) {",
+  "new": "if outs().all(|w| w.is_digital()) {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-dac-format-unchecked",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "(ty == WIDGET_TYPE_DAC && c.plays_48k16())",
+  "new": "(ty == WIDGET_TYPE_DAC)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-digital-hop",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "codec.get(child).filter(|c| !c.is_digital())",
+  "new": "codec.get(child)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-loop-taken",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "child == 0 || p.nodes[..=at].contains(&child) || !usable(w, i, fixed)",
+  "new": "child == 0 || !usable(w, i, fixed)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-null-node-taken",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "child == 0 || p.nodes[..=at].contains(&child) || !usable(w, i, fixed)",
+  "new": "p.nodes[..=at].contains(&child) || !usable(w, i, fixed)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-unusable-input-taken",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "child == 0 || p.nodes[..=at].contains(&child) || !usable(w, i, fixed)",
+  "new": "child == 0 || p.nodes[..=at].contains(&child)",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-through-any-widget",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "let through = ty == WIDGET_TYPE_MIXER || ty == WIDGET_TYPE_SELECTOR;",
+  "new": "let through = ty != WIDGET_TYPE_DAC;",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ },
+ {
+  "name": "hda-plan-depth-past-limit",
+  "file": "userland/capsule_driver_hda/src/controller/codec/deepen.rs",
+  "old": "if at + 1 >= limit {",
+  "new": "if at + 1 > limit {",
+  "test": "",
+  "args": [],
+  "crate": "userland/hda_proofs"
+ }
+]
