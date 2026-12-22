@@ -68,22 +68,8 @@ far the run got, so a run stopped by a time cap still leaves its table
 bytes came against the length of the pinned file, so a body cut short is
 told from one with other bytes.
 
-On 2026-12-22 at 599e418eb, on the AMD Ryzen 9 7900 machine of the
-kernel figures, `run.py --clients tor,arti --reps 5 --fetches 10` ran in
-35 minutes: every fetch brought the whole 33873831-byte file with its
-pinned sha256, and none failed. The Nym row is from an earlier run at
-8208fe30d that met a 2 hour cap in its fifth repetition, so it holds 4 of
-5 repetitions and is partial until a run of Nym alone.
-
-| Client | Bootstrap s, median (range) | Time to first byte ms, p50 / p90 | MiB/s, median (range) | Fetches | Failed |
-|---|---|---|---|---|---|
-| C Tor 0.4.9.18 | 5.2 (3.2-5.2) | 722 / 1003 | 3.8 (1.2-8.7) | 50 | 0 |
-| Arti 2.9.0 | 3.5 (1.5-4.9) | 804 / 2059 | 1.8 (0.3-4.4) | 50 | 0 |
-| Nym 1.1.91, partial | 1.7 (1.2-3.8) | 2738 / 3459 | 0.5 (0.4-0.7) | 40 | 0 |
-
-In the earlier run four Arti fetches failed in one repetition, three with
-a body whose sha256 differed from the pin and one read that timed out,
-before failures logged their byte counts; none recurred here.
+The figures, with the machine, commit, command and date of each run,
+are in [results.md](results.md).
 
 The tests run the fetch through a fake SOCKS5 proxy on the loopback that
 serves the answer itself, the bootstrap watch and the Nym set-up against
