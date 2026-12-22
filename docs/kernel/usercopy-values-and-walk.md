@@ -1,10 +1,10 @@
-# User copies: typed values, strings and the page walk
+# User copies: typed values and the page walk
 
-The parts of `src/usercopy` beyond the byte copy: the `Plain` rule for typed values, the string reader, the fallible buffer and the four-level page walk behind every copy; part of [The kernel](README.md), next to [Copying to and from user memory](memory-and-paging.md#copying-to-and-from-user-memory).
+The parts of `src/usercopy` beyond the byte copy: the `Plain` rule for typed values, the fallible buffer and the four-level page walk behind every copy; part of [The kernel](README.md), next to [Copying to and from user memory](memory-and-paging.md#copying-to-and-from-user-memory).
 
 ## The module
 
-`src/usercopy` keeps twelve modules private and re-exports their public items: bytes, copies, errors, strings, validation, typed values, the `Plain` trait, and `take_buffer` inside the crate ([`src/usercopy/mod.rs:21-41`](../../src/usercopy/mod.rs#L21-L41 "take_buffer")). The range check, `copy_from_user`, `copy_to_user` and the directmap copies are on [Memory and paging](memory-and-paging.md#copying-to-and-from-user-memory). This page covers the rest.
+`src/usercopy` keeps ten modules private and re-exports their public items: bytes, copies, errors, validation, typed values, the `Plain` trait, and `take_buffer` inside the crate ([`src/usercopy/mod.rs:21-38`](../../src/usercopy/mod.rs#L21-L38 "take_buffer")). The range check, `copy_from_user`, `copy_to_user` and the directmap copies are on [Memory and paging](memory-and-paging.md#copying-to-and-from-user-memory). This page covers the rest.
 
 ## The Plain rule
 
@@ -24,12 +24,6 @@ A value read from user memory becomes a `T` by its bytes, and a value written ou
 `read_user_value` refuses an address not aligned to `align_of::<T>()` with `MisalignedAddress` ([`src/usercopy/value.rs:25-28`](../../src/usercopy/value.rs#L25-L28 "MisalignedAddress")). It zeroes a `MaybeUninit<T>` as bytes, fills it with `copy_from_user`, and only then assumes it initialised; a fault returns early through `?` ([`src/usercopy/value.rs:29-46`](../../src/usercopy/value.rs#L29-L46 "assume_init")). `write_user_value` makes the same alignment check and copies the `size_of::<T>()` bytes of the value out with `copy_to_user` ([`src/usercopy/value.rs:49-59`](../../src/usercopy/value.rs#L49-L59 "write_user_value")). An alignment of 1 byte is never misaligned ([`src/usercopy/value.rs:61-64`](../../src/usercopy/value.rs#L61-L64 "misaligned")).
 
 Callers include the signal call of a foreign process, which reads a word array ([`src/process/foreign/signal_call.rs:51`](../../src/process/foreign/signal_call.rs#L51 "read_user_value")), and the peer pin, which reads a surface descriptor ([`src/process/foreign/peer_pin.rs:58`](../../src/process/foreign/peer_pin.rs#L58 "read_user_value")).
-
-## Strings
-
-`read_user_string` reads at most `MAX_STRING_LEN`, 4096 bytes ([`src/usercopy/string.rs:24`](../../src/usercopy/string.rs#L24 "MAX_STRING_LEN")). The length it scans is the smallest of the caller maximum, that ceiling and the room left below `USER_SPACE_END` ([`src/usercopy/string.rs:30-32`](../../src/usercopy/string.rs#L30-L32 "safe_len")). A zero length returns an empty string after the range check. Otherwise it scans with interrupts masked, keeps the bytes before the terminator, and fails with `InvalidUtf8` if they are not UTF-8 ([`src/usercopy/string.rs:33-39`](../../src/usercopy/string.rs#L33-L39 "InvalidUtf8")).
-
-`scan_until_nul` walks one page at a time: it translates the address for reading, reads at most the bytes left in that page with volatile loads through the directmap, and returns the count at the first zero byte ([`src/usercopy/string_scan.rs:24-50`](../../src/usercopy/string_scan.rs#L24-L50 "scan_until_nul")). No terminator within the scanned length is `NotTerminated` ([`src/usercopy/string_scan.rs:51`](../../src/usercopy/string_scan.rs#L51 "NotTerminated")).
 
 ## The buffer of a copy
 
