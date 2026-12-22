@@ -59,3 +59,18 @@ fn every_short_buffer_is_refused() {
         assert!(decode_request(&full[..len]).is_none());
     }
 }
+
+#[test]
+fn a_header_one_bit_off_its_magic_or_version_is_refused() {
+    let mut good = [0u8; HDR_LEN];
+    good[..4].copy_from_slice(&MAGIC);
+    good[4..6].copy_from_slice(&1u16.to_le_bytes());
+    assert!(decode_request(&good).is_some());
+    for at in 0..6 {
+        for bit in 0..8 {
+            let mut h = good;
+            h[at] ^= 1 << bit;
+            assert!(decode_request(&h).is_none(), "octet {at} bit {bit}");
+        }
+    }
+}

@@ -33,7 +33,7 @@ One concern per test file ([`src/tests/mod.rs`](src/tests/mod.rs#L23 "model")).
 | Receive | only a DD and EOP descriptor with no error and 0 < length <= 1514 yields a frame; pieces of a long frame are let go | [rx](src/tests/rx_fuzz.rs#L37 "consume_passes_only_whole_bounded_error_free_frames"), [pieces](src/tests/rx_piece_tests.rs#L32 "every_piece_of_a_long_frame_is_let_go_through_its_end") |
 | Batch | a batch stops at its frame and byte limits | [batch](src/tests/rx_batch_limit_tests.rs#L16 "a_full_ring_comes_in_as_few_batches_as_the_frame_limit_allows") |
 | Transmit | descriptors match `e1000_82575.h`; a short frame is padded to 17 bytes; the ring wraps cleanly over thousands of laps | [encode](src/tests/tx_encode_tests.rs#L24 "bits_are_the_e1000_82575_h_values"), [pad](src/tests/tx_pad_tests.rs#L26 "a_bare_header_is_padded_to_seventeen_bytes"), [wrap](src/tests/tx_wrap_tests.rs#L28 "many_laps_of_post_complete_reclaim_wrap_cleanly") |
-| Requests | hostile buffers never panic; only an NNET version 1 header decodes | [decode](src/tests/decode_fuzz.rs#L32 "hostile_buffers_never_panic_and_only_a_good_header_decodes") |
+| Requests | hostile buffers never panic; only an NNET version 1 header decodes, and one bit off either is refused | [decode](src/tests/decode_fuzz.rs#L32 "hostile_buffers_never_panic_and_only_a_good_header_decodes") |
 | Console | every error line quotes the bound the code waits | [text](src/tests/timeout_text_tests.rs#L32 "quoted_bounds_match_the_waits") |
 
 The fuzz targets `igb_rx`, `igb_rx_model`, `igb_rx_reply` and
@@ -46,7 +46,7 @@ The fuzz targets `igb_rx`, `igb_rx_model`, `igb_rx_reply` and
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/igb_proofs/Cargo.toml
 ```
 
-Run on 2026-12-21: 85 tests passed, 0 failed.
+Run on 2026-12-22: 86 tests passed, 0 failed.
 
 ## Limits
 

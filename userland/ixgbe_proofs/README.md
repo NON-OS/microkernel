@@ -10,7 +10,7 @@ on it with the `fuzzing` feature ([`Cargo.toml`](Cargo.toml)).
 
 ## What it proves
 
-56 `#[test]` functions, among them:
+57 `#[test]` functions, among them:
 
 - the id table against Linux names and order, and the parts left out
   (82598, X550EM, VFs, igb and igc) (`id_tests`, `part_tests`);
