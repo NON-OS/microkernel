@@ -26,7 +26,7 @@ fn asked_rows() -> (Plan, WorkCache, nonos_settle_proto::Listed) {
     let (entry, release) = listing();
     let f = followed(&entry);
     let (mut plan, mut work) = (Plan::default(), WorkCache::default());
-    assert_eq!(plan.next(&[f.clone()], &mut work, NOW), Some(Ask::Listing(f.clone())));
+    assert_eq!(plan.next(std::slice::from_ref(&f), &mut work, NOW), Some(Ask::Listing(f.clone())));
     let l = listed(&entry, &release);
     plan.on_listing(&f, Some(vec![l.clone()]), NOW);
     (plan, work, l)
