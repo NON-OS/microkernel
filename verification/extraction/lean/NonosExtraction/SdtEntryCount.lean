@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_sdt_entry_count
 
 /-- [nonos_x_sdt_entry_count::entry_count::sdt_entry_count]:
-    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 29:0-34:1
+    Source: 'src/../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 32:0-37:1
     Visibility: public -/
 def entry_count.sdt_entry_count
   (table_length : Std.Usize) (header_size : Std.Usize) (entry_size : Std.Usize)

@@ -46,7 +46,7 @@ structure arch.x86_64.acpi.tables.mcfg_types.Mcfg where
   reserved : Std.U64
 
 /-- [nonos_x_x86_64_acpi_tables_mcfg_types::arch::x86_64::acpi::tables::sdt::entry_count::sdt_entry_count]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 29:0-34:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs', lines 32:0-37:1
     Visibility: public -/
 def arch.x86_64.acpi.tables.sdt.entry_count.sdt_entry_count
   (table_length : Std.Usize) (header_size : Std.Usize) (entry_size : Std.Usize)
