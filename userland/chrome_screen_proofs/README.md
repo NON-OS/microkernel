@@ -1,12 +1,13 @@
 # chrome_screen_proofs
 
-The window chrome of the toolkit, held at every display scale. The title bar is `TITLEBAR_H` at the display scale ([`frame_rect.rs:54`](../toolkit/src/decorations/frame_rect.rs#L54 "titlebar_h_at")), and a tab placed in the bar's widget area is `TABS_H` tall.
+The window chrome of the toolkit, held at every display scale and every text size. The title bar grows with the chosen text size ([`frame_rect.rs:57`](../toolkit/src/decorations/frame_rect.rs#L57 "titlebar_h_at")), the title is centred by the line it is drawn on ([`title.rs:52`](../toolkit/src/decorations/title.rs#L52 "line_height")), and a tab is at least its label line tall ([`geometry.rs:53`](../toolkit/src/widgets/tabs/geometry.rs#L53 "line_height")).
 
 ## What it proves
 
 | Property | Test |
 |---|---|
 | At scales 1, 1.25, 1.5 and 2 and the usual text size, the bar is `TITLEBAR_H` at the scale, and a tab placed in the bar widget area is `TABS_H` tall and stays inside the area | [`usual_size.rs:29`](tests/usual_size.rs#L29 "at_the_usual_text_size") |
+| At those scales and every text size step, the title line fits the bar, and a tab placed in the bar widget area holds its label line and stays inside the area | [`text_size.rs:38`](tests/text_size.rs#L38 "the_title_bar") |
 
 ## Run it
 
@@ -14,9 +15,9 @@ The window chrome of the toolkit, held at every display scale. The title bar is 
 cargo test --manifest-path userland/chrome_screen_proofs/Cargo.toml
 ```
 
-Run on 2026-12-23 on x86_64 Linux: 1 passed.
+Run on 2026-12-23 on x86_64 Linux: 2 passed. Against the toolkit before the bar and tabs grew, the every-size test fails at the fifth text step: a 23 px label in a 22 px tab at scale 1.
 
 ## Limits
 
 - It measures the geometry the painters use, not drawn pixels.
-- It holds the usual text size only; the larger sizes come with the change that grows the bar.
+- A window keeps its size when the text size grows, so its content area is shorter by what the bar grew.

@@ -17,6 +17,7 @@
 use super::metrics::{BORDER_PX, FRAME_RADIUS, SHADOW_MARGIN, TITLEBAR_H};
 use super::rect::Rect;
 use super::scale::{at, ONE};
+use crate::font::ttf::text_scale;
 
 /* Each measure has a form at one to one, which every caller outside the app
  * runtime uses, and an `_at` form for `quarters` of display scale. */
@@ -50,9 +51,13 @@ pub fn border_at(quarters: u32) -> u32 {
     at(BORDER_PX, quarters)
 }
 
-/// The title bar's height.
+/// The title bar's height: `TITLEBAR_H` at the display scale, grown by the
+/// chosen text size, so the title and the text of a widget in the bar (a tab
+/// strip) still fit at the largest size.
 pub fn titlebar_h_at(quarters: u32) -> u32 {
-    at(TITLEBAR_H, quarters)
+    let base = at(TITLEBAR_H, quarters);
+    let grown = u64::from(base) * u64::from(text_scale::scale()) / u64::from(text_scale::ONE);
+    u32::try_from(grown).unwrap_or(u32::MAX).max(base)
 }
 
 pub fn frame_rect(w: u32, h: u32, maximized: bool) -> Rect {
