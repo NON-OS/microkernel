@@ -53,6 +53,9 @@ mod ring_sim;
 mod ring_sim_ops;
 mod ring_tests;
 mod ring_wire_tests;
+#[path = "../../capsule_driver_bt_usb/src/run/search.rs"]
+mod search;
+mod search_tests;
 pub mod settings;
 mod signal_tests;
 #[path = "../../nonos_bt_smp_proofs/src/sim/mod.rs"]

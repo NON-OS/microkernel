@@ -75,9 +75,11 @@ apart ([`private.rs:17-21`](../src/link/private.rs#L17-L21 "privacy")).
 Started at boot wherever an xHCI controller is
 ([`drivers_bt.rs:26-35`](../../../src/userspace/init/spawn_plan/drivers_bt.rs#L26-L35 "feature")): the kernel enumerates no USB device,
 so whether a Bluetooth controller is there is known only once this capsule looks
-([`drivers_bt.rs:18-21`](../../../src/userspace/init/spawn_plan/drivers_bt.rs#L18-L21 "Bluetooth")). Every second the free root ports
-are looked at ([`drive.rs:28`](../src/run/drive.rs#L28 "SEARCH_MS")); a controller is bound, brought up, and runs links one after
+([`drivers_bt.rs:18-21`](../../../src/userspace/init/spawn_plan/drivers_bt.rs#L18-L21 "Bluetooth")). While none is bound the free root ports
+are looked at after 1 s, then after twice as long each time, at most once a minute, since the USB host sends no word when a
+device is plugged in ([`search.rs:24-26`](../src/run/search.rs#L24-L26 "MOST_MS"), [`search.rs:52-53`](../src/run/search.rs#L52-L53 "wait_ms"),
+[`drive.rs:40`](../src/run/drive.rs#L40 "missed")); a controller is bound, brought up, and runs links one after
 another until a USB transfer fails or the controller stops answering. Its slot is then given back and the ports are
-looked at again ([`drive.rs:30-52`](../src/run/drive.rs#L30-L52 "run")); a port that fails three binds is skipped
+looked at again ([`drive.rs:28-52`](../src/run/drive.rs#L28-L52 "run")); a port that fails three binds is skipped
 ([`book.rs:28`](../../nonos_usbnet/src/scan/book.rs#L28 "TRIES")) until it reconnects or every port is retried, once a minute
 ([`finder.rs:30`](../src/run/finder.rs#L30 "RETRY_ALL_MS")).

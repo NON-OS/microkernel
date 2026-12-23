@@ -30,6 +30,7 @@ mod kept;
 mod links;
 mod probe;
 mod say;
+mod search;
 mod serve;
 
 pub use desk::Desk;

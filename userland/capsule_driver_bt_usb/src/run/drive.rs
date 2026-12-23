@@ -23,25 +23,25 @@ use super::bonds;
 use super::controller::controller;
 use super::finder::Finder;
 use super::say::{reason, say};
-
-/// Between two looks at the ports while no controller is bound.
-const SEARCH_MS: u64 = 1_000;
+use super::search::Search;
 
 pub fn run() -> ! {
     let (mut env, irk) = bonds::environment();
     let mut finder = Finder::new();
+    let mut search = Search::new();
     say(&[b"started, looking for a controller"]);
     let mut told = false;
     loop {
         let Some((bound, port)) = finder.pass(&env.desk) else {
             // Said once a search: a machine with no controller stays quiet.
             if !core::mem::replace(&mut told, true) {
-                say(&[b"no controller yet; looking each second"]);
+                say(&[b"no controller yet; looking less often, up to once a minute"]);
             }
-            env.desk.wait(SEARCH_MS);
+            env.desk.wait(search.missed());
             continue;
         };
         told = false;
+        search.reset();
         let (xhci, slot) = (bound.pipes.bus.xhci, bound.pipes.bus.slot);
         let why = controller(bound, &irk, &mut env);
         env.desk.board().controller = false;
