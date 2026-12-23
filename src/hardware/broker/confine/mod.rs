@@ -71,6 +71,7 @@ pub use acs_span::Port;
 pub(super) use attach::{attach, untranslated};
 pub(super) use detach::detach;
 pub(super) use detach_all::detach_all;
+pub(super) use gates::reach_places;
 crate::arch::acpi_only! {
     mod held_by;
     pub(super) use held_by::held_by;

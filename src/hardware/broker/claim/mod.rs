@@ -19,6 +19,7 @@
 //! `release`, lookups and `quiesce_all`.
 
 mod boot_blocked;
+mod boot_blocked_rule;
 mod claim;
 mod claimed;
 mod enter;

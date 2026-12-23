@@ -14,21 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A claim refused for a PCI function the boot DMA pass blocked
-//! (arch/x86_64/dma_pass): it stays out of every domain for the boot, so
-//! no capsule's claim moves it into one.
+//! A claim refused for a PCI function the boot DMA pass kept out of every
+//! domain, or one whose requester id, aliases or group reach such a
+//! function (boot_blocked_rule.rs).
 
+use super::boot_blocked_rule::claim_refused;
 use crate::hardware::broker::pci_index;
 
 pub(super) fn boot_blocked(device_id: u64) -> bool {
     let Some(h) = pci_index::lookup(device_id) else { return false };
     let a = h.address;
-    let key = (a.segment, a.bus, (a.device << 3) | (a.function & 7));
-    #[cfg(target_arch = "x86_64")]
-    return crate::arch::x86_64::dma_pass::kept::blocked(key);
-    #[cfg(not(target_arch = "x86_64"))]
-    return {
-        let _ = key;
-        false
-    };
+    let own = (a.segment, a.bus, (a.device << 3) | (a.function & 7));
+    let r = crate::drivers::pci::vmd::dma_requester(a);
+    let requester = (r.segment, r.bus, (r.device << 3) | (r.function & 7));
+    let (aliases, group) = crate::hardware::broker::confine::reach_places(device_id);
+    claim_refused(own, requester, &aliases, &group, blocked)
+}
+
+#[cfg(target_arch = "x86_64")]
+fn blocked(key: (u16, u8, u8)) -> bool {
+    crate::arch::x86_64::dma_pass::kept::blocked(key)
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn blocked(_: (u16, u8, u8)) -> bool {
+    false
 }
