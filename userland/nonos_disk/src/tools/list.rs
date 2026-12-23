@@ -30,9 +30,6 @@ impl ToolsCopy {
     pub(super) fn clear(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         sink.write_at(self.place(0, LIST_LEN)?, &[0u8; LIST_LEN])?;
         sink.flush()?;
-        if self.plan.bundles.is_empty() {
-            return Ok(Phase::ListTail);
-        }
         Ok(Phase::Body { b: 0, offset: 0 })
     }
 

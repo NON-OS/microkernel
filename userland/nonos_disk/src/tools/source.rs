@@ -45,7 +45,9 @@ impl Listed {
 /// The kernel calls an installer copies the region through. An error is
 /// the negative errno of the call; the copy stops at the first.
 pub trait ToolsSource {
-    /// The bundle at `index`, `None` past the last.
+    /// The bundle at `index`; `None` exactly when `index` is past the last,
+    /// and any other failure an error, so a failed listing never shortens
+    /// the region.
     fn listed(&mut self, index: u64) -> Result<Option<Listed>, i64>;
     /// All of `out` from `offset` of the body of bundle `index`, each
     /// byte checked against its chunk hash; never short.

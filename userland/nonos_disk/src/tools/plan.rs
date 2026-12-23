@@ -51,7 +51,8 @@ pub struct ToolsPlan {
 impl ToolsPlan {
     /// The region of what `source` lists, for a partition of
     /// `partition_bytes`; `None` when it lists no bundle, so no region is
-    /// written. Reads only the header of each bundle.
+    /// written and a region already on the target is left to its caller.
+    /// Reads only the header of each bundle.
     pub fn read(
         source: &mut dyn ToolsSource,
         partition_bytes: u64,
