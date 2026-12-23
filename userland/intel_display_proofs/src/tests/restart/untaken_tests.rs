@@ -67,6 +67,7 @@ fn firmware_s_plane_another_size_than_its_pipe_is_still_refused() {
     m.set(crate::engine::regs::pipe_src(Pipe::A), (1023 << 16) | 767);
     let out = read_output(&mut m, &GEN9, Pipe::A).unwrap();
     let a: Vec<u64> = (0..768).map(|i| 0x5000_0000 + i * 4096).collect();
-    let got = Scanout::start(&mut m, &out, TOTAL, [&a, &a], TOTAL / 2, &crate::model::Polls::new(50));
+    let got =
+        Scanout::start(&mut m, &out, TOTAL, [&a, &a], TOTAL / 2, &crate::model::Polls::new(50));
     assert_eq!(got.err(), Some(Error::Layout), "only a leftover is drawn over at another size");
 }

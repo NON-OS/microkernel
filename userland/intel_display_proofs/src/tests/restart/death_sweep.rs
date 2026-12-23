@@ -19,13 +19,13 @@
 use super::death_kit::{rig, steps};
 use super::kit::restart;
 use super::restart_tests::reaches_only_ours;
-use crate::engine::pipe::Transcoder;
 use crate::engine::access::Mmio;
+use crate::engine::pipe::Transcoder;
 use crate::engine::regs::trans_conf;
 use crate::model::confine::names;
 use crate::tests::confine::kit::{confined, FIRMWARE};
-use crate::tests::deaths::kit_held::held;
 use crate::tests::deaths::kit::{run, Wrong};
+use crate::tests::deaths::kit_held::held;
 use crate::tests::wire_rig::Rig;
 
 /// Restarts that took the output whole, and ones left dark.
