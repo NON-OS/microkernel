@@ -14,7 +14,7 @@ from .diff import NAMES, shown
 from .file import ConfigError, load, render, write
 
 STARTS = (("full", "Full system", "every capsule, driver and app"),
-          ("qemu", "Desktop", "the graphical desktop that boots under QEMU"),
+          ("qemu", "Desktop", "the desktop to try under QEMU, not to install"),
           ("minimal", "Minimal", "core system only, no desktop or drivers"),
           ("microkernel-terminal-only", "Terminal", "core plus a single full-screen terminal"))
 
