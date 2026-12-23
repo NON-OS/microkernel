@@ -96,3 +96,18 @@ fn the_counted_lines_read_as_sentences_and_name_aml_wmi_and_osc_beside_what_they
         assert!(!text(w).contains('=') && !text(w).contains("intel_"), "{}", text(w));
     }
 }
+
+#[test]
+fn a_hotkey_event_says_it_is_a_hotkey_and_that_nothing_is_done_with_it() {
+    for w in [KEY_UNLISTED, KEY_EVENT, KEY_HID, KEY_BUTTON] {
+        let t = text(w);
+        assert!(t.contains("nothing is done with it"), "{t}");
+        assert!(!t.contains('=') && !t.contains("0x") && !t.contains("WMI"), "{t}");
+    }
+    assert!(text(KEY_UNLISTED).starts_with(": a hotkey"));
+    for w in [KEY_EVENT, KEY_HID, KEY_BUTTON, EVENT_LISTED] {
+        assert!(text(w).starts_with(" (") && text(w).ends_with(')'), "{}", text(w));
+    }
+    assert!(text(KEY_HID).contains("Intel hotkey device"));
+    assert!(text(KEY_BUTTON).contains("Intel button device"));
+}

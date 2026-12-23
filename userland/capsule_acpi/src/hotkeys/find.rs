@@ -46,7 +46,7 @@ fn events(aml: &mut Aml, host: &mut CapsuleHost, d: &DeviceInfo) -> Mapper {
     for e in &events {
         let l = Line::new(b"wmi ").str(path(aml, d.id).as_bytes()).str(b" event ");
         let l = l.hex(u64::from(e.id[0])).str(b" ");
-        l.str(guid_text(&e.guid).as_bytes()).end();
+        l.str(guid_text(&e.guid).as_bytes()).str(crate::boot::plain_words::EVENT_LISTED).end();
     }
     Mapper { id: d.id, events }
 }
