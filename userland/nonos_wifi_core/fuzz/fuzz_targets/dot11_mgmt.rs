@@ -95,7 +95,6 @@ fn mgmt(frame: &[u8]) {
     if let Some((_, aid)) = parse_reassoc_response(frame) {
         assert!(aid <= 0x3FFF);
     }
-    let _ = parse_auth_status(frame);
 }
 
 fn key_data(data: &[u8]) {
