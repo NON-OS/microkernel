@@ -61,5 +61,14 @@
     "test": "",
     "args": [],
     "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "madt-record-exact-size-refused",
+    "file": "src/arch/x86_64/acpi/parser/madt/record.rs",
+    "old": "if s.len() < mem::size_of::<T>() {",
+    "new": "if s.len() <= mem::size_of::<T>() {",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
   }
 ]
