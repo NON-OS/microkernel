@@ -40,7 +40,7 @@ the backing ([`userland/capsule_wallpaper/src/setup/prime/register.rs:41-57`](sr
 
 First paint fills `0xFF0A0B0D` and decodes the built-in
 `nonos-data/wallpapers/nonos-chip.jpg` on a worker thread, or inline when
-no worker starts ([`userland/capsule_wallpaper/src/first_paint/job.rs:26-45`](src/first_paint/job.rs#L26-L45 "DEFAULT_ARGB"), [`userland/capsule_wallpaper/src/first_paint/embedded.rs:22-23`](src/first_paint/embedded.rs#L22-L23 "EMBEDDED"), [`userland/capsule_wallpaper/src/first_paint/step.rs:31-40`](src/first_paint/step.rs#L31-L40 "start")).
+no worker starts ([`userland/capsule_wallpaper/src/first_paint/job.rs:26-45`](src/first_paint/job.rs#L26-L45 "DEFAULT_ARGB"), [`userland/capsule_wallpaper/src/first_paint/embedded.rs:22`](src/first_paint/embedded.rs#L22 "EMBEDDED"), [`userland/capsule_wallpaper/src/first_paint/step.rs:31-40`](src/first_paint/step.rs#L31-L40 "start")).
 It then submits the surface at z 0 with a 250 ms budget; a timeout counts as
 taken, a refusal is retried with a backoff from 8 to 256 loop turns
 ([`userland/capsule_wallpaper/src/server/scene/register.rs:38-76`](src/server/scene/register.rs#L38-L76 "first_submit"), [`userland/capsule_wallpaper/src/state/backoff.rs:24-26`](src/state/backoff.rs#L24-L26 "MAX_WAIT"), [`userland/capsule_wallpaper/src/state/submit_rule.rs:32-37`](src/state/submit_rule.rs#L32-L37 "taken")).
@@ -94,7 +94,7 @@ fixed maximum size.
 ## Images and tests
 
 `nonos-capsule-wallpaper` is in `microkernel-desktop-offline` and every desktop
-built on it ([`Cargo.toml:1199`](../../Cargo.toml#L1199 "nonos-capsule-wallpaper")). `wallpaper_catalog_proofs` includes the catalog client,
+built on it ([`Cargo.toml:241`](../../Cargo.toml#L241 "nonos-capsule-wallpaper")). `wallpaper_catalog_proofs` includes the catalog client,
 JPEG decode, blit, fill, first paint, backoff, submit rule and subscriber job of
 this capsule by `#[path]` ([`userland/wallpaper_catalog_proofs/src/lib.rs:42-71`](../wallpaper_catalog_proofs/src/lib.rs#L42-L71 "path")); `service_header_proofs`
 includes its protocol ([`userland/service_header_proofs/src/lib.rs:38`](../service_header_proofs/src/lib.rs#L38 "capsule_wallpaper")).

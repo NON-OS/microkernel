@@ -111,7 +111,7 @@ Only Standard and Hardened let a network driver or service start (`network`, [`s
 
 ## The configurator of the `mk/` targets
 
-`tools/nonos-config`, which `make nonos-mk-menuconfig` opens, writes `.nonos-config` for `make image` and `make nonos-mk-from-config` (`FROM_CONFIG_FEATURES`, [`mk/20-build.mk:1406-1432`](../../mk/20-build.mk#L1406-L1432 "FROM_CONFIG_FEATURES")). It does not read `nonos.toml`, and the flake does not read `.nonos-config`.
+`tools/nonos-config`, which `make nonos-mk-menuconfig` opens, writes `.nonos-config` for `make image` and `make nonos-mk-from-config` (`FROM_CONFIG_FEATURES`, [`mk/20-build.mk:1444-1470`](../../mk/20-build.mk#L1444-L1470 "FROM_CONFIG_FEATURES")). It does not read `nonos.toml`, and the flake does not read `.nonos-config`.
 
 ## See also
 
