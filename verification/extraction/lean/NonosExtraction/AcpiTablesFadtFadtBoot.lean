@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_acpi_tables_fadt_fadt_boot
 
 /-- [nonos_x_acpi_tables_fadt_fadt_boot::arch::x86_64::acpi::tables::sdt::generic_address::GenericAddress]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 21:0-27:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/sdt/generic_address.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.sdt.generic_address.GenericAddress where
   address_space : Std.U8
