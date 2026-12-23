@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the UVC descriptor walk, probe reader, frame bound and
-# payload assembler of nonos_uvc, through uvc_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+# Fuzz targets for the UVC descriptor walk, probe reader, frame bound and
+# payload assembler of nonos_uvc, and for the camera wire of capsule_driver_uvc. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "uvc_proofs-fuzz"
@@ -33,6 +33,13 @@ nonos_uvc = { path = "../../nonos_uvc" }
 [[bin]]
 name = "uvc_stream"
 path = "fuzz_targets/uvc_stream.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "uvc_wire"
+path = "fuzz_targets/uvc_wire.rs"
 test = false
 doc = false
 bench = false
