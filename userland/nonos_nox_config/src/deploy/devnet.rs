@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The local test chain (P5, development images only): an anvil fork of
-//! mainnet at block 26,578,595, run as chain 31337, as
-//! nox/vyper/tools/devnet.py brings it up. NOX is the forked mainnet token,
-//! on its final implementation. The other contracts are the Vyper set,
+//! The local test chain (P5, development images only): a plain anvil node
+//! whose genesis is mainnet block 26,578,595, run as chain 31337, as
+//! nox/vyper/tools/devnet.py brings it up. NOX is the mainnet token on its
+//! final implementation, copied in at its own address
+//! (nox/vyper/tools/nox_seed.json). The other contracts are the Vyper set,
 //! sent by the first local account from nonce 0 exactly as
 //! nox/vyper/tools/deploy_plan.py plans it, one block each from 26,578,596:
 //! NoxV4Openings, NoxV4Verifier and NoxQuoteCheck (no slot here), then

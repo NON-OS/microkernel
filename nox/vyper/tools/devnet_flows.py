@@ -4,12 +4,13 @@
 # Copyright (C) 2026 NONOS Contributors
 """Every flow of the Vyper set, end to end on one local anvil node.
 
-The node is the devnet of tools/devnet.py: a fresh fork of Ethereum mainnet
-at block 26,578,595, chain 31337, hardfork osaka, so the token is the live
-$NOX and P256VERIFY is the precompile of the node itself:
+The node is the devnet of tools/devnet.py at block 26,578,595, chain 31337,
+hardfork osaka: a plain node that tools/devnet.py copies mainnet $NOX into,
+or a fork of mainnet, so the token is the live $NOX and P256VERIFY is the
+precompile of the node itself:
 
   anvil --port 8545 --chain-id 31337 --hardfork osaka \\
-      --fork-url <mainnet RPC> --fork-block-number 26578595
+      --number 26578595 --timestamp 1796649587
   python3 -I nox/vyper/tools/devnet_flows.py http://127.0.0.1:8545 [--out FILE]
 
 Every transaction goes to that node at 127.0.0.1 and nowhere else. The

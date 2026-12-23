@@ -3,21 +3,22 @@
 `nox/vyper/tools/devnet_flows.py` runs every flow of the set, end to end, on one
 local anvil node, and checks the books after each. It is the repeatable
 proof that the thirteen contracts work together as deployed: nothing is
-mocked on the chain side. The token is the live $NOX of the forked
-mainnet state, P256VERIFY is the precompile of the node (hardfork osaka,
-EIP-7951), and the TPM is a real TPM 2.0 implementation (swtpm) driven
-with tpm2-tools.
+mocked on the chain side. The token is the live $NOX as mainnet held it
+at block 26,578,595, P256VERIFY is the precompile of the node (hardfork
+osaka, EIP-7951), and the TPM is a real TPM 2.0 implementation (swtpm)
+driven with tpm2-tools.
 
 ```sh
 anvil --port 8545 --chain-id 31337 --hardfork osaka \
-    --fork-url <mainnet RPC> --fork-block-number 26578595
+    --number 26578595 --timestamp 1796649587
 python3 -I nox/vyper/tools/devnet_flows.py http://127.0.0.1:8545 [--out FILE]
 ```
 
-The tool takes only a node at 127.0.0.1 and refuses any other URL. The
-fork endpoint is read, never written: anvil fetches the state of block
-26,578,595 from it and every transaction lands on the local node. The
-run needs `anvil`, `swtpm`, `swtpm_setup` and the tpm2-tools on `PATH`
+The tool takes only a node on this host and refuses any other URL. On
+this plain node `$NOX` is copied in from `nox/vyper/tools/nox_seed.json`
+first, as `nox/vyper/tools/devnet.py` does, and nothing leaves the host.
+A fork of mainnet at that block (`--fork-url`, `--fork-block-number`) is
+also accepted: its endpoint is read, never written. The run needs `anvil`, `swtpm`, `swtpm_setup` and the tpm2-tools on `PATH`
 and takes two to three minutes.
 
 ## What is deployed
@@ -30,7 +31,7 @@ against the node after the thirteenth transaction.
 
 The block hash history (EIP-2935) and beacon root (EIP-4788) system
 contracts are emptied on the node. Every block writes a slot of each,
-which a fork first reads from its endpoint; no contract of the set calls
+which a fork would first read from its endpoint; no contract of the set calls
 either, and with both empty an epoch of 7,200 blocks is mined in seconds.
 
 ## The flows
