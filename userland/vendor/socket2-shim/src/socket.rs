@@ -113,9 +113,9 @@ impl Socket {
 
     /// The peer's address is not reported by net.sockets, so it comes back
     /// empty (`as_socket()` is `None`).
-    /// net.sockets answers an accept with no connection waiting at once
-    /// (status 6, or 17 once the service names it), so a blocking accept waits
-    /// and asks again and a nonblocking one answers WouldBlock.
+    /// net.sockets answers an accept with no connection waiting at once with
+    /// `NO_TRANSPORT` (6), so a blocking accept waits and asks again and a
+    /// nonblocking one answers `WouldBlock`; 17 is `BAD_WAITER`, never an accept.
     pub fn accept(&self) -> io::Result<(Socket, SockAddr)> {
         let handle = handle_of(self.as_raw_fd())?;
         let mut nap = 1u64;
