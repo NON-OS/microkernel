@@ -11,7 +11,8 @@ use crate::hardware::broker::irq::types::IrqBindRequest;
 use crate::irq_bench_chip::CHIP;
 
 /// A device id, its holder and the line its record names.
-pub const DEVICES: [(u64, u32, u32); 3] = [(1, 71, SSD), (2, 72, USB), (3, 73, TICK)];
+pub const DEVICES: [(u64, u32, u32); 4] = [(1, 71, SSD), (2, 72, USB), (3, 73, TICK), (4, 74, SPI)];
+pub const SPI: u32 = 41;
 /// Lines of the M5: ans 1143, usb-drd0 1511 (docs/hardware/apple-m5-j813-adt.tsv).
 pub const SSD: u32 = 1179;
 pub const USB: u32 = 1547;
@@ -73,6 +74,7 @@ pub mod setup {
 }
 
 pub mod gic {
+    use crate::hardware::broker::irq::aarch64::poll;
     use std::sync::Mutex;
 
     pub static CALLS: Mutex<Vec<(&str, u32)>> = Mutex::new(Vec::new());
@@ -80,7 +82,15 @@ pub mod gic {
     pub fn enable_irq(line: u32) {
         CALLS.lock().unwrap().push(("enable", line));
     }
+    /// The holder and grant whose count `disable_irq` reads, and what it read.
+    pub static WATCH: Mutex<Option<(u32, u64)>> = Mutex::new(None);
+    pub static SEQ_AT_MASK: Mutex<Option<u64>> = Mutex::new(None);
+
     pub fn disable_irq(line: u32) {
+        if let Some((pid, grant)) = *WATCH.lock().unwrap() {
+            let seq = poll::poll(pid, grant).unwrap().seq;
+            *SEQ_AT_MASK.lock().unwrap() = Some(seq);
+        }
         CALLS.lock().unwrap().push(("disable", line));
     }
     pub fn configure_spi(line: u32, _edge: bool) -> Result<(), &'static str> {

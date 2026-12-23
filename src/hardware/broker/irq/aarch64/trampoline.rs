@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 IRQ trampoline `handle`: bumps the pending count of the grant, masks
-//! a line until `MkIrqAck`, and try-wakes the waiting process.
+//! aarch64 IRQ trampoline `handle`: masks a line until `MkIrqAck`,
+//! bumps the pending count of the grant, and try-wakes the waiting process.
 
 use core::sync::atomic::Ordering;
 
@@ -28,15 +28,17 @@ use super::pending_find;
 // per-grant pending counter and wakes the waiter of the grant.
 pub(super) fn handle(intid: u32) {
     let Some(e) = pending_find::find_by_intid(intid) else { return };
+    // A line stays asserted until the device is serviced, so it is masked
+    // until `MkIrqAck`; a message is an edge, and masking an LPI is a
+    // command to the ITS, which no interrupt handler waits on. Masked before it
+    // is counted: a driver that polls acknowledges as soon as the count moves,
+    // and a mask landing after that would never be undone.
+    if !e.message.load(Ordering::Acquire) {
+        lines::mask(intid);
+    }
     let prev = e.pending.fetch_add(1, Ordering::AcqRel);
     if prev == u64::MAX {
         e.overflow.fetch_add(1, Ordering::Relaxed);
-    }
-    // A line stays asserted until the device is serviced, so it is masked
-    // until `MkIrqAck`; a message is an edge, and masking an LPI is a
-    // command to the ITS, which no interrupt handler waits on.
-    if !e.message.load(Ordering::Acquire) {
-        lines::mask(intid);
     }
     // Try only: the code this interrupt cut into may hold the waiter
     // scheduler state. A wake that cannot land now goes back for the
