@@ -219,8 +219,8 @@
     ".cargo-ok": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
    },
    "changed": {
-    "Cargo.lock": "9b43938ce405e85ab39aac549bfbb070a6a6c86599aa6d9c8c514d423ef36189",
-    "Cargo.toml": "ed943d7ba1bbee81ad8d8d19d1cbf7eefabc6a82c72ba93506dbb32734bf3fe8"
+    "Cargo.lock": "5ad8bd64c5388bd06d25f9b7d3a8f364167f9de211fee49d84681dfb2c45d8f4",
+    "Cargo.toml": "fe60587bf74463875168d27ebe39727ffc148f87275256aa5d98445523c8e3bd"
    },
    "crate": "tokei",
    "sha256": "e4de7875c0c312f30e090edb0da5df9f6586033132d36d94c8f9133e82826797",
