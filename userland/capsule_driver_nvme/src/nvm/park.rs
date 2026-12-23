@@ -21,7 +21,7 @@
 //! interrupt, as the waits of the xHCI driver do, or, with no vector bound, one
 //! yield. A command that completes within the round never parks.
 
-use nonos_libc::{slice::into::irq_wait_into, mk_yield};
+use nonos_libc::{mk_yield, slice::into::irq_wait_into};
 
 use crate::clock::{self, Budget};
 

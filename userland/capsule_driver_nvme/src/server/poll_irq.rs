@@ -22,9 +22,7 @@ use crate::setup::Driver;
 
 pub(super) fn poll_irq(driver: &Driver, last: &mut u64) {
     let mut irq = IrqPollOut { seq: 0, overflow: 0 };
-    if irq_poll_into(driver.device.handles.irq_grant_id(), &mut irq) >= 0
-        && irq.seq != *last
-    {
+    if irq_poll_into(driver.device.handles.irq_grant_id(), &mut irq) >= 0 && irq.seq != *last {
         *last = irq.seq;
         let _ = mk_irq_ack(driver.device.handles.irq_grant_id());
     }

@@ -40,10 +40,10 @@ mod park_tests;
 mod prp;
 #[cfg(test)]
 mod prp_tests;
-#[cfg(test)]
-mod read_at_tests;
 #[path = "../../../capsule_driver_nvme/src/nvm/queue.rs"]
 mod queue;
+#[cfg(test)]
+mod read_at_tests;
 #[path = "../../../capsule_driver_nvme/src/nvm/restart.rs"]
 mod restart;
 #[path = "../../../capsule_driver_nvme/src/nvm/retry.rs"]
