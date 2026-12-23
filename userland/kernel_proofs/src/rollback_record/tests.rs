@@ -108,7 +108,7 @@ const API: &str = include_str!("../../../../src/boot/handoff/api/rollback.rs");
 #[test]
 fn the_kernel_reads_the_record_only_through_the_rule() {
     let api: String = API.chars().filter(|c| !c.is_whitespace()).collect();
-    assert!(api.contains("from_raw_parts(virt.as_u64()as*constu8,ROLLBACK_LEN)"));
+    assert!(api.contains("from_raw_parts(virtas*constu8,ROLLBACK_LEN)"));
     assert!(api.contains("Some(read(bytes))"));
     let shadow: String = SHADOW.chars().filter(|c| !c.is_whitespace()).collect();
     assert!(shadow.contains(

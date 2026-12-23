@@ -18,22 +18,24 @@
 //! rule in types/rollback_rule.rs: none when the loader sent none.
 
 use super::super::types::rollback::{MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
-use super::super::types::rollback_rule::{read, RollbackFacts, RollbackRefusal};
+use super::super::types::rollback_rule::{place, read, RollbackFacts, RollbackRefusal};
 use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
-use crate::syscall::microkernel::install_source_modules::find;
+use crate::syscall::microkernel::install_source_modules::find_kind;
 
+/// None only when the loader listed no rollback module; one that is empty
+/// or lies outside mapped memory is refused.
 pub fn rollback_facts() -> Option<Result<RollbackFacts, RollbackRefusal>> {
-    let m = find(u64::from(MODULE_KIND_ROLLBACK))?;
-    if m.size != ROLLBACK_LEN as u64 {
-        return Some(Err(RollbackRefusal::Length));
-    }
-    phys_to_virt(PhysAddr::new(m.base.checked_add(m.size - 1)?))?;
-    let virt = phys_to_virt(PhysAddr::new(m.base))?;
+    let m = find_kind(u64::from(MODULE_KIND_ROLLBACK))?;
+    let translate = |p: u64| phys_to_virt(PhysAddr::new(p)).map(|v| v.as_u64());
+    let virt = match place(m.base, m.size, translate) {
+        Ok(v) => v,
+        Err(e) => return Some(Err(e)),
+    };
     // SAFETY: the loader wrote this record into loader
     // memory before the jump, the kernel never frees loader memory, both ends
     // were just checked to lie under the directmap, and bytes have no
     // alignment.
-    let bytes = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const u8, ROLLBACK_LEN) };
+    let bytes = unsafe { core::slice::from_raw_parts(virt as *const u8, ROLLBACK_LEN) };
     Some(read(bytes))
 }

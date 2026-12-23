@@ -33,6 +33,16 @@ use crate::memory::unified::phys_to_virt;
 /* A boot media record of any other length is not the layout of the loader, and
  * is not handed to the installer to be misread. */
 pub fn find(kind: u64) -> Option<Module> {
+    table()?.iter().copied().find(|m| m.kind as u64 == kind && m.size > 0 && well_formed(m))
+}
+
+/// The first recorded module of `kind` whatever its size: for a record whose
+/// absence and emptiness mean different things.
+pub fn find_kind(kind: u64) -> Option<Module> {
+    table()?.iter().copied().find(|m| m.kind as u64 == kind)
+}
+
+fn table() -> Option<&'static [Module]> {
     let handoff = get_handoff()?;
     let count = handoff.modules.count as usize;
     // The count of the loader, multiplied checked: a corrupt one is no record.
@@ -47,8 +57,7 @@ pub fn find(kind: u64) -> Option<Module> {
     // SAFETY: the loader wrote this array into loader
     // memory before the jump, the kernel never frees loader memory, and both
     // ends of the array were just checked to lie under the directmap.
-    let modules = unsafe { core::slice::from_raw_parts(virt.as_u64() as *const Module, count) };
-    modules.iter().copied().find(|m| m.kind as u64 == kind && m.size > 0 && well_formed(m))
+    Some(unsafe { core::slice::from_raw_parts(virt.as_u64() as *const Module, count) })
 }
 
 fn well_formed(m: &Module) -> bool {
