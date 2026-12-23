@@ -28,6 +28,8 @@ pub const STATUS_NO_BATTERY: i64 = -19;
 /// The report word's bits (`power_report.rs`, form 1).
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
+const AC_ONLINE: i64 = 1 << 11;
+const AC_KNOWN: i64 = 1 << 12;
 
 /// What the kernel said of the battery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,6 +40,9 @@ pub enum Battery {
     Percent(u8),
     /// A charge reading while firmware says it charges.
     Charging(u8),
+    /// A charge reading on the charger, firmware saying it does not
+    /// charge: a full battery, or one held below full.
+    PluggedIn(u8),
     /// The firmware declares no battery.
     None,
     /// A battery, or maybe one, whose charge cannot be read.
@@ -53,6 +58,7 @@ pub fn battery(rc: i64) -> Battery {
         (w, _) if w & PRESENT == 0 => Battery::None,
         (_, p) if p > 100 => Battery::Unreadable,
         (w, p) if w & CHARGING != 0 => Battery::Charging(p as u8),
+        (w, p) if w & (AC_KNOWN | AC_ONLINE) == AC_KNOWN | AC_ONLINE => Battery::PluggedIn(p as u8),
         (_, p) => Battery::Percent(p as u8),
     }
 }
@@ -70,6 +76,8 @@ pub fn battery_said(b: Battery) -> (Option<u8>, &'static str, Tone) {
         // Firmware can keep the charging bit set on a full battery.
         Battery::Charging(100) => (Some(100), "%, full", Tone::Ok),
         Battery::Charging(p) => (Some(p), "%, charging", Tone::Ok),
+        Battery::PluggedIn(100) => (Some(100), "%, full", Tone::Ok),
+        Battery::PluggedIn(p) => (Some(p), "%, plugged in, not charging", Tone::Ok),
         Battery::None => (None, "No battery", Tone::Idle),
         Battery::Unreadable => (None, "A battery whose charge cannot be read", Tone::Warn),
     }

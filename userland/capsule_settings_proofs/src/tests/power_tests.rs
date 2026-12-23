@@ -27,6 +27,8 @@ use crate::settings::state::power::{
 
 const PRESENT: i64 = 1 << 8;
 const CHARGING: i64 = 1 << 9;
+const AC_ONLINE: i64 = 1 << 11;
+const AC_KNOWN: i64 = 1 << 12;
 
 #[test]
 fn the_battery_reads_as_the_kernel_says() {
@@ -74,9 +76,28 @@ fn a_full_battery_says_full_even_with_the_charging_bit() {
 }
 
 #[test]
+fn a_battery_on_the_charger_that_does_not_charge_says_so_and_never_warns() {
+    let held = battery(PRESENT | AC_KNOWN | AC_ONLINE | 5);
+    assert_eq!(held, Battery::PluggedIn(5));
+    assert_eq!(battery_said(held), (Some(5), "%, plugged in, not charging", Tone::Ok));
+    let full = battery(PRESENT | AC_KNOWN | AC_ONLINE | 100);
+    assert_eq!(battery_said(full), (Some(100), "%, full", Tone::Ok));
+}
+
+#[test]
+fn the_ac_bit_counts_only_when_the_adapter_was_read() {
+    assert_eq!(battery(PRESENT | AC_ONLINE | 5), Battery::Percent(5), "AC not known");
+    assert_eq!(battery(PRESENT | AC_KNOWN | 5), Battery::Percent(5), "known, off the charger");
+    assert_eq!(battery_said(battery(PRESENT | AC_KNOWN | 5)).2, Tone::Warn);
+    let charging = battery(PRESENT | CHARGING | AC_KNOWN | AC_ONLINE | 40);
+    assert_eq!(charging, Battery::Charging(40), "the charging bit wins");
+    assert_eq!(battery(AC_KNOWN | AC_ONLINE | 0xFF), Battery::None, "no battery, on AC");
+}
+
+#[test]
 fn every_battery_line_fits_the_row() {
     for p in 0..=100u8 {
-        for b in [Battery::Percent(p), Battery::Charging(p)] {
+        for b in [Battery::Percent(p), Battery::Charging(p), Battery::PluggedIn(p)] {
             let (n, words, _) = battery_said(b);
             assert!(n.map_or(0, |_| 3) + words.len() <= 72, "{b:?}: {words}");
         }
