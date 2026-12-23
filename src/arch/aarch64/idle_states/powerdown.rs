@@ -64,7 +64,11 @@ pub(super) fn enter(cpu: usize, param: u32) -> Result<bool, PsciError> {
     // SAFETY: as above. A resume has disarmed it already; a return has not.
     unsafe { (*ctx).words[MAGIC] = 0 };
     match ret {
-        RESUMED => Ok(true),
+        RESUMED => {
+            // Not in the context: the value is the same on every CPU.
+            crate::arch::aarch64::cpu::close_to_el0();
+            Ok(true)
+        }
         other => PsciError::from_ret(other as i32).map(|()| false),
     }
 }

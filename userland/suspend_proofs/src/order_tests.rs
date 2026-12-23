@@ -71,5 +71,26 @@ fn rust_arms_the_context_before_the_call_and_disarms_it_after() {
     let disarm = code.iter().position(|l| l.contains("(*ctx).words[MAGIC] = 0")).unwrap();
     assert!(arm < call && call < disarm);
     assert!(code[arm + 1].contains("words[MPIDR] = mpidr_affinity()"));
-    assert!(code.contains(&"RESUMED => Ok(true),"));
+    // What the context does not hold is set as every CPU sets it.
+    let resumed = code.iter().position(|l| *l == "RESUMED => {").unwrap();
+    let closed = code.iter().position(|l| l.ends_with("cpu::close_to_el0();")).unwrap();
+    let up = code.iter().position(|l| *l == "Ok(true)").unwrap();
+    assert!(resumed < closed && closed < up);
+    let init = include_str!("../../../src/arch/aarch64/cpu/init.rs");
+    assert!(init.contains("    close_to_el0();"));
+}
+
+#[test]
+fn no_register_el0_is_kept_out_of_is_left_as_reset() {
+    // Written whole: a value read back first carries what reset left in it.
+    let timer = include_str!("../../../src/arch/aarch64/timer/control.rs");
+    let closed = include_str!("../../../src/arch/aarch64/cpu/el0_access.rs");
+    assert!(timer.contains("const EL0_COUNTERS: u64 = 0b11;"));
+    assert!(timer.contains(r#""msr cntkctl_el1, {}", "isb", in(reg) EL0_COUNTERS"#));
+    assert!(closed.contains("const MDSCR_TDCC: u64 = 1 << 12;"));
+    assert!(closed.contains(r#""msr mdscr_el1, {}""#) && closed.contains("in(reg) MDSCR_TDCC"));
+    assert!(closed.contains(r#""msr pmuserenr_el0, xzr""#));
+    for register in ["cntkctl_el1", "mdscr_el1", "pmuserenr_el0"] {
+        assert!(![timer, closed].iter().any(|f| f.contains(&format!(", {register}"))));
+    }
 }
