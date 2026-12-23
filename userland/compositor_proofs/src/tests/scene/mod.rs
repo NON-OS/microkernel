@@ -39,6 +39,7 @@ mod damage_cover;
 mod damage_edge_tests;
 mod damage_full_tests;
 mod damage_tests;
+mod drag_full_tests;
 mod flip_submit_tests;
 mod foreign_attach;
 mod foreign_cursor_tests;
