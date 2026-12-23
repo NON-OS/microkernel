@@ -26,12 +26,14 @@ use super::machine::{Step, CALL_MS};
 
 /// The driver to join with, or the step the pass ends on.
 pub(super) fn ready() -> Result<Driver, Step> {
+    // First, as the one look that asks no other capsule: with no card the
+    // pass ends here.
+    let Some(driver) = find() else { return Err(Step::NoCard) };
     let Some(policy) = nonos_policy_client::lookup() else { return Err(Step::NotYet) };
     let get = |f| nonos_policy_client::get_bool_within(policy, f, CALL_MS);
     if get(Field::Persistent) != Some(true) || get(Field::WifiRadio) == Some(false) {
         return Err(Step::NotYet);
     }
-    let Some(driver) = find() else { return Err(Step::NotYet) };
     if !driver.joins() {
         return Err(Step::Done);
     }

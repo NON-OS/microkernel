@@ -39,6 +39,8 @@ mod codes;
 mod consts;
 #[path = "machine/due.rs"]
 mod due;
+#[path = "machine/no_card.rs"]
+mod no_card;
 #[path = "machine/rejoin.rs"]
 mod rejoin;
 #[path = "machine/seen.rs"]

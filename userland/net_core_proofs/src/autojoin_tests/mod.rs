@@ -16,6 +16,7 @@
 
 mod codes;
 mod leave;
+mod no_card;
 mod outcome;
 mod refuse;
 mod rejoin;

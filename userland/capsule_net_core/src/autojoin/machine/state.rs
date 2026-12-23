@@ -30,6 +30,11 @@ pub struct Machine {
     pub(super) rounds: u8,
     pub(super) empty_passes: u8,
     pub(super) link: Rejoin,
+    /// The wait after the last pass that found no Wi-Fi card, 0 when the last
+    /// pass found one.
+    pub(super) no_card_ms: i64,
+    /// Whether the plain line for no Wi-Fi card was said this boot.
+    pub(super) no_card_said: bool,
 }
 
 impl Machine {
@@ -42,6 +47,8 @@ impl Machine {
             rounds: 0,
             empty_passes: 0,
             link: Rejoin::NEW,
+            no_card_ms: 0,
+            no_card_said: false,
         }
     }
 

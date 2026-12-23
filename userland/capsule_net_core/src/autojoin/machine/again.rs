@@ -28,7 +28,10 @@ impl Machine {
                 self.next_ms = now_ms.saturating_add(WATCH_EVERY_MS);
             }
             Step::Refused(_) | Step::Done => self.give_up(),
-            Step::NotYet | Step::NoneInRange | Step::Answered { joined: false, .. } => {
+            Step::NotYet
+            | Step::NoCard
+            | Step::NoneInRange
+            | Step::Answered { joined: false, .. } => {
                 self.link.left = self.link.left.saturating_sub(1);
                 if self.link.left == 0 {
                     return self.give_up();
