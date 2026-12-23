@@ -20,24 +20,12 @@
 //! machine's processors, and nothing on x86.
 
 use super::super::state::TableRegistry;
+use super::raw_table::bytes;
 use super::srat_entry::{entries, SratEntry};
 use crate::arch::x86_64::acpi::data::NumaMemoryRegion;
-use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES, SIG_SRAT};
 
 pub fn parse_srat(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_SRAT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
-    // SAFETY: the registry holds tables firmware published and the directmap
-    // covers them; the header is read before the length it carries is
-    // trusted, and the checksum is checked over that length.
-    let table = unsafe {
-        let header = core::ptr::read_volatile(addr as *const SdtHeader);
-        if !header.validate_checksum(addr as *const u8) {
-            return;
-        }
-        let len = u64::from(header.length).min(MAX_TABLE_BYTES) as usize;
-        core::slice::from_raw_parts(addr as *const u8, len)
-    };
+    let Some(table) = bytes(registry, b"SRAT") else { return };
     for e in entries(table) {
         apply(registry, e);
     }

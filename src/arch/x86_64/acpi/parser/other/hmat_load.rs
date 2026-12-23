@@ -20,26 +20,13 @@
 use super::super::state::TableRegistry;
 use super::hmat_entry::{structures, Hmat};
 use super::hmat_query::{query, HmatValue};
-use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
+use super::raw_table::bytes;
 use spin::RwLock;
-
-const SIG_HMAT: u32 = u32::from_le_bytes(*b"HMAT");
 
 static HMAT: RwLock<Option<Hmat>> = RwLock::new(None);
 
 pub fn parse_hmat(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_HMAT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
-    // SAFETY: as for SRAT and SLIT: the directmap covers what firmware
-    // published, and the length is trusted only once the checksum holds.
-    let table = unsafe {
-        let header = core::ptr::read_volatile(addr as *const SdtHeader);
-        if !header.validate_checksum(addr as *const u8) {
-            return;
-        }
-        let len = u64::from(header.length).min(MAX_TABLE_BYTES) as usize;
-        core::slice::from_raw_parts(addr as *const u8, len)
-    };
+    let Some(table) = bytes(registry, b"HMAT") else { return };
     *HMAT.write() = Some(structures(table));
 }
 
