@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Classic McEliece 348864 parameters: n, k, t, m, key, ciphertext and
-//! shared secret sizes, the field size and `mceliece_param_name`.
+//! shared secret sizes and the field size.
 
 pub const MCELIECE_N: usize = 3488;
 pub const MCELIECE_K: usize = 2720;
@@ -28,7 +28,3 @@ pub const MCELIECE_CIPHERTEXT_BYTES: usize = MCELIECE_N / 8;
 pub const MCELIECE_SHARED_SECRET_BYTES: usize = 32;
 
 pub(crate) const FIELD_SIZE: usize = 1 << MCELIECE_M;
-
-pub const fn mceliece_param_name() -> &'static str {
-    "McEliece348864"
-}

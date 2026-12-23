@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! NTRU-HPS-4096-821 parameters: n, q, key, ciphertext and shared
-//! secret sizes, the ternary weight and `ntru_param_name`.
+//! secret sizes and the ternary weight.
 
 pub const NTRU_N: usize = 821;
 pub const NTRU_Q: u16 = 4096;
@@ -27,7 +27,3 @@ pub const NTRU_CIPHERTEXT_BYTES: usize = (NTRU_N * NTRU_LOG_Q).div_ceil(8);
 pub const NTRU_SHARED_SECRET_BYTES: usize = 32;
 
 pub(crate) const NTRU_WEIGHT: usize = 286;
-
-pub const fn ntru_param_name() -> &'static str {
-    "NTRU-HPS-4096-821"
-}

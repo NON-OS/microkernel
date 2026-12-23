@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 extern crate alloc;
-use alloc::vec::Vec;
 use core::ptr;
 
 // PQClean C-side glue (`nonos_malloc`, `nonos_free`, `nonos_panic`,
@@ -124,14 +123,4 @@ pub fn kyber_decaps(
     let rc = unsafe { ffi::decaps(ss.as_mut_ptr(), ct.bytes.as_ptr(), sk.bytes.as_ptr()) };
     ok(rc)?;
     Ok(ss)
-}
-
-pub fn kyber_serialize_public_key(pk: &KyberPublicKey) -> Vec<u8> {
-    pk.bytes.to_vec()
-}
-pub fn kyber_serialize_secret_key(sk: &KyberSecretKey) -> Vec<u8> {
-    sk.bytes.to_vec()
-}
-pub fn kyber_serialize_ciphertext(ct: &KyberCiphertext) -> Vec<u8> {
-    ct.bytes.to_vec()
 }

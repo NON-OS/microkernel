@@ -43,7 +43,3 @@ pub const SPHINCS_PK_BYTES: usize = 2 * SPHINCS_N;
 pub const SPHINCS_SIG_BYTES: usize = SPHINCS_N
     + SPHINCS_FORS_SIG_BYTES
     + SPHINCS_D * (SPHINCS_WOTS_SIG_BYTES + (SPHINCS_H / SPHINCS_D) * SPHINCS_N);
-
-pub const fn sphincs_param_name() -> &'static str {
-    "SPHINCS+-128s-simple"
-}

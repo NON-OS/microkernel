@@ -31,9 +31,8 @@ pub use super::super::pqc::sphincs;
 
 #[cfg(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024"))]
 pub use super::super::pqc::kyber::{
-    kyber_decaps, kyber_encaps, kyber_keygen, kyber_serialize_ciphertext,
-    kyber_serialize_public_key, kyber_serialize_secret_key, KyberCiphertext, KyberKeyPair,
-    KyberPublicKey, KyberSecretKey, CIPHERTEXT_BYTES as KYBER_CT_BYTES, KYBER_PARAM_NAME,
+    kyber_decaps, kyber_encaps, kyber_keygen, KyberCiphertext, KyberKeyPair, KyberPublicKey,
+    KyberSecretKey, CIPHERTEXT_BYTES as KYBER_CT_BYTES, KYBER_PARAM_NAME,
     PUBLICKEY_BYTES as KYBER_PUB_BYTES, SECRETKEY_BYTES as KYBER_SK_BYTES,
 };
 
