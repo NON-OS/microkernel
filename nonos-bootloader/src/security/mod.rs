@@ -66,6 +66,6 @@ pub use tpm_nv::{
     commit_floor, next_save, read_floor, read_pcr4, release_policy, save_counter, seal_settings,
     start_drive_floors, tpm_counter_selftest, Approvals, BaseDeleted, Policy, RC_NO_TPM,
 };
-pub use tpm_types::{EV_POST_CODE, PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL};
+pub use tpm_types::{EV_POST_CODE, PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL, PCR_SETUP};
 pub use types::SecurityContext;
 pub use verify::{verify_kernel_signature_advanced, verify_signature};

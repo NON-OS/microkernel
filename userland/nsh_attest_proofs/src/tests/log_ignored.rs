@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the replay leaves alone: events of different PCRs may interleave,
-//! and `EV_NO_ACTION` events and PCR 8, which the loader extends outside the
-//! log, are not replayed.
+//! and `EV_NO_ACTION` events, PCR 8, which the loader extends outside the
+//! log, and PCR 12, the kernel setup choices of one machine, are not replayed.
 
 use super::passes;
 use crate::build::tcg::{EV_APP, EV_NO_ACTION};
@@ -47,4 +47,13 @@ fn no_action_events_and_the_loader_s_pcr_in_the_log_are_not_replayed() {
     s.log.bytes.extend(event(4, EV_NO_ACTION, &zeros, b"a note"));
     s.log.ext(8, 0x0D, digest(b"loader's own measurement"));
     passes(s);
+}
+
+#[test]
+fn the_setup_choices_of_a_machine_do_not_fail_it() {
+    for choice in [&b"network off"[..], b"network on"] {
+        let mut s = Spec::default();
+        s.log.ext(12, 0x01, digest(choice));
+        passes(s);
+    }
 }

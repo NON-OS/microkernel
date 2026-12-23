@@ -16,5 +16,7 @@
 
 pub const PCR_BOOTLOADER: u32 = 8;
 pub const PCR_KERNEL: u32 = 9;
+/// The kernel setup choices of this machine (setup/measure.rs).
+pub const PCR_SETUP: u32 = 12;
 pub const PCR_CAPSULE: u32 = 14;
 pub const EV_POST_CODE: u32 = 0x00000001;
