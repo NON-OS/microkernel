@@ -1,3 +1,7 @@
+# Every file is checked out as committed: a Git for Windows that turns line
+# endings into CRLF would break each script and change what the build hashes.
+* -text
+
 nonos-ci/run-static-checks.sh merge=union
 
 *.S linguist-language=Assembly
