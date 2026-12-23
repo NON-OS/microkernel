@@ -47,7 +47,7 @@ impl Store {
 
     /// `make_link` with `trees` for the hidden trees, so a test can set a
     /// tree where none stands today; every request passes `hidden_trees`.
-    pub fn make_link_among<'a>(
+    pub(crate) fn make_link_among<'a>(
         &mut self,
         path: &str,
         target: &str,

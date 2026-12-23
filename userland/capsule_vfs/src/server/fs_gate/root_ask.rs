@@ -55,3 +55,9 @@ pub(super) fn tool_held(req: &Request<'_>, sender_pid: u32) -> bool {
 pub(in crate::server) fn request_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
     super::caller_root::caller_root(payload, sender_pid, kernel_root)
 }
+
+/// The root a link op hands the store: `request_root`, held shut to every
+/// rooted caller as the gate is (caller_root.rs `shut_to_rooted`).
+pub(in crate::server) fn link_root(payload: &[u8], sender_pid: u32) -> CallerRoot {
+    super::caller_root::shut_to_rooted(request_root(payload, sender_pid))
+}

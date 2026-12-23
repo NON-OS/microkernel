@@ -114,12 +114,12 @@ fn mutates(op: u16) -> bool {
     )
 }
 
-/// The link ops, each with the root of its caller, asked again since the
-/// store takes no default (fs_gate caller_root.rs).
+/// The link ops, with the root of the caller held shut as the gate is.
 fn links(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    let root = || super::fs_gate::request_root(req.payload, sender_pid);
+    let root = || super::fs_gate::link_root(req.payload, sender_pid);
     match req.op {
         OP_SYMLINK => handlers::symlink(store, req, sender_pid, root),
-        _ => handlers::readlink(store, req, sender_pid, root),
+        OP_READLINK => handlers::readlink(store, req, sender_pid, root),
+        _ => encode_response(req.op, req.flags, req.request_id, EINVAL, &[]),
     }
 }
