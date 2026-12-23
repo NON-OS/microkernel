@@ -103,7 +103,7 @@ class Targets(unittest.TestCase):
         self.assertNotIn(HANDED, r.stdout, "a check that fails stops the build")
 
     def test_each_target_without_nix_names_it_and_stops(self):
-        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows"):
+        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice"):
             r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", path=self.no_nix)
             self.assertIn(f"make {target}: missing nix", r.stdout, target)
             self.assertNotIn(HANDED, r.stdout, target)
@@ -149,6 +149,14 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines()[:2], ["asked test-rows", f"{HANDED} rows --out out/here"])
         self.assertIn(f"{HANDED} rows --out target/rows", make("test-rows", "NEED=echo asked", path=self.path).stdout)
 
+    def test_twice_builds_the_profile_asked_twice_in_the_flake(self):
+        r = make("twice", "NEED=echo asked", "PROFILE=city", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.splitlines()[:2],
+                         ["asked twice", f"{HANDED} nix develop --command python3 tools/nonos-image-twice --profile city"])
+        self.assertIn(f"{HANDED} nix develop --command python3 tools/nonos-image-twice\n",
+                      make("twice", "NEED=echo asked", "PROFILE=", path=self.path).stdout + "\n")
+
     def test_gate_off_a_kvm_host_names_the_device(self):
         r = make("gate", f"KVM_DEV={self.missing}", path=self.path)
         self.assertNotEqual(r.returncode, 0)
@@ -161,7 +169,7 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines()[:2], ["asked gate", f"{HANDED} gate abc123"])
 
     def test_a_refusal_never_falls_through_to_the_work(self):
-        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows"):
+        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows", "twice"):
             r = make(target, "NEED=false", path=self.path)
             self.assertNotEqual(r.returncode, 0, target)
             self.assertNotIn(HANDED, r.stdout, target)

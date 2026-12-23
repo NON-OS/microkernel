@@ -15,20 +15,26 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Build a development image twice from one checkout and say whether the two
-are the same bytes; when not, name each region that differs.
+are the same bytes; when not, name what differs.
 
     tools/nonos-image-twice [--profile city]       build twice, then compare
     tools/nonos-image-twice --no-network           each build with no network
     tools/nonos-image-twice --compare A.img B.img  compare two images
 
-A region is the GPT's primary header or entry array, a partition by its
-name, or "outside every partition" (the store at LBA 256 and the backup
-table among it). Inside a differing FAT partition, the ESP, each file is
-named with the field that differs. Exit 0 when the images match, 1 when
-they do not."""
+Between the two seals every derivation of the image this machine built is
+built a second time from the same inputs, by Nix, which names each output
+that comes out other bytes and here each file in it (rebuild.py); without
+that the second seal would take every artifact from the store and compare
+the first build with itself. Then the second seal runs and the two images
+are compared. A region is the GPT's primary header or entry array, a
+partition by its name, or "outside every partition" (the store at LBA 256
+and the backup table among it). Inside a differing FAT partition, the ESP,
+each file is named with the field that differs. Exit 0 when every
+derivation and the images match, 1 when anything does not."""
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import struct
@@ -38,8 +44,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_image_twice import diff  # noqa: E402
+from nonos_image_twice import diff, rebuild  # noqa: E402
 SECTOR, BLOCK = 512, 4096
+TREE = ROOT / "target/dev/tree"
+CACHE = "https://cache.nixos.org"
+NIX = ["nix", "--extra-experimental-features", "nix-command flakes"]
 
 
 def sha(path):
@@ -88,6 +97,10 @@ def differing(a, b):
 
 
 def compare(a, b):
+    for p in (a, b):
+        if not os.path.isfile(p) or os.path.getsize(p) == 0:
+            print(f"image-twice: {p}: no image, or an empty one: nothing to compare")
+            return 1
     if sha(a) == sha(b):
         print(f"image-twice: the same bytes, sha256 {sha(a)}")
         return 0
@@ -125,7 +138,51 @@ def command(profile, no_network=False):
 def build(profile, no_network=False):
     """One development image; its path, copied out of the copy's tree."""
     subprocess.run(command(profile, no_network), cwd=ROOT, check=True)
-    return ROOT / f"target/dev/tree/target/release/{profile}-dev/nonos.img"
+    return TREE / f"target/release/{attr(profile)}/nonos.img"
+
+
+def attr(profile):
+    """The flake attribute the development image of `profile` is sealed from."""
+    return "dev" if profile == "dev" else f"{profile}-dev"
+
+
+def entries(paths, store=None):
+    """{path: its store entry, or None}, from this store or another."""
+    out = {}
+    for i in range(0, len(paths), 400):
+        cmd = [*NIX, "path-info", "--json", "--json-format", "1", *(["--store", store] if store else []), *paths[i:i + 400]]
+        r = subprocess.run(cmd, cwd=TREE, capture_output=True, text=True, check=False)
+        try:
+            out.update(json.loads(r.stdout))
+        except ValueError:
+            raise SystemExit(f"image-twice: no answer from {store or 'the store'} on what it holds:\n{r.stderr.strip()}")
+    return out
+
+
+def again(name):
+    """Build every derivation of the image a second time; 0 when each gives
+    the same bytes, 1 naming each that does not."""
+    run = lambda *cmd: subprocess.run(cmd, cwd=TREE, capture_output=True, text=True, check=True).stdout
+    g = rebuild.graph(json.loads(run(*NIX, "derivation", "show", "-r", f".#{name}")))
+    root = run(*NIX, "eval", "--raw", f".#{name}.drvPath").strip()
+    outs = sorted({o for _, paths, fixed, _ in g.values() if not fixed for o in paths})
+    check, first = rebuild.plan(g, [root], entries(outs), lambda ps: entries(ps, CACHE))
+    if not check:
+        print(f"image-twice: nothing of {name} to build again: its own derivation was not found built here")
+        return 1
+    print(f"image-twice: building the {len(check)} derivations of {name} this machine built a second time")
+    if first:
+        subprocess.run(["nix-store", "--realise", *first], cwd=TREE, check=True, stdout=subprocess.DEVNULL)
+    r = subprocess.run(["nix-store", "--realise", "--check", "--keep-going", "--keep-failed", *check],
+                       cwd=TREE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    pairs = rebuild.differing(r.stderr)
+    for out, second in pairs:
+        print(f"image-twice: {out} came out other bytes when built again")
+        for line in rebuild.named(out, second):
+            print(f"  {line}")
+    if r.returncode and not pairs:
+        print(f"image-twice: the second build failed:\n{r.stderr.strip()}")
+    return 1 if r.returncode or pairs else 0
 
 
 def main(argv=None):
@@ -137,11 +194,13 @@ def main(argv=None):
     if a.compare:
         return compare(*a.compare)
     (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
-    held = [shutil.copyfile(build(a.profile, a.no_network), keep / f"{n}.img") and key_hashes()
-            for n in ("first", "second")]
+    held = [shutil.copyfile(build(a.profile, a.no_network), keep / "first.img") and key_hashes()]
+    built = again(attr(a.profile))
+    held.append(shutil.copyfile(build(a.profile, a.no_network), keep / "second.img") and key_hashes())
     for k in sorted(k for k in set(held[0]) | set(held[1]) if held[0].get(k) != held[1].get(k)):
         print(f"image-twice: key {k} differs between the builds")
-    return compare(keep / "first.img", keep / "second.img")
+    same = compare(keep / "first.img", keep / "second.img")
+    return 1 if built or same else 0
 
 
 if __name__ == "__main__":
