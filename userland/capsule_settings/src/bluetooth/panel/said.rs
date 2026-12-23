@@ -40,6 +40,19 @@ pub fn controller(p: &Panel) -> (&'static str, Tone) {
     }
 }
 
+/// The controller row when it reads otherwise than when it was last said on
+/// serial, taken as said: so a boot check sees what this machine lacks once
+/// the page has looked, and the log gets one line a change, not one a poll.
+/// Nothing is said before the page has asked ("--").
+pub fn controller_news(p: &mut Panel) -> Option<&'static str> {
+    let (text, _) = controller(p);
+    if text == "--" || p.said_controller == Some(text) {
+        return None;
+    }
+    p.said_controller = Some(text);
+    Some(text)
+}
+
 /// The link, as LINK's state and flags give it.
 pub fn status(p: &Panel) -> (&'static str, Tone) {
     let Some(l) = p.link.filter(|_| p.reach == Reach::Answered) else { return controller(p) };

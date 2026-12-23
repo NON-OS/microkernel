@@ -41,4 +41,4 @@ pub use left::{level_of, poll_ms, window};
 pub use notice::{refused, unreached};
 pub use reach::Reach;
 pub use request::{Request, Step};
-pub use said::{controller, scanning, status};
+pub use said::{controller, controller_news, scanning, status};

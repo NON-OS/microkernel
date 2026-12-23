@@ -36,7 +36,10 @@ impl Panel {
     /// if it still held.
     pub fn lost(&mut self, reach: Reach) {
         let (cursor, notice, id) = (self.cursor, self.notice, self.request_id);
+        // Kept, so a service that stays away is said on serial once, not
+        // on every look.
+        let said_controller = self.said_controller;
         self.digits.clear();
-        *self = Self { reach, cursor, notice, request_id: id, ..Self::new() };
+        *self = Self { reach, cursor, notice, request_id: id, said_controller, ..Self::new() };
     }
 }

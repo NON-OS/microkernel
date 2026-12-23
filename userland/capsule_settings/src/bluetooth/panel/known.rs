@@ -45,6 +45,8 @@ pub struct Panel {
     pub window_from_ms: Option<i64>,
     /// When BONDS and BATTERY were last asked.
     pub listed_ms: Option<i64>,
+    /// The controller row as last said on serial (`controller_news`).
+    pub said_controller: Option<&'static str>,
     pub request_id: u32,
 }
 
@@ -65,6 +67,7 @@ impl Panel {
             notice: None,
             window_from_ms: None,
             listed_ms: None,
+            said_controller: None,
             request_id: 0,
         }
     }
