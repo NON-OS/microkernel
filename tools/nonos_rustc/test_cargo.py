@@ -4,8 +4,8 @@
 """cargo in the process of rustc-test (userland/nonos_rustc/cargo.md): the
 streams of one call of rustc on files and put back (drive/streams.rs), a
 panic of the compiler turned into an exit code before it reaches them, the
-one question of a build script rustc-test answers, patch 0005, and the
-check of test/host.sh that nothing starts rustc or cargo."""
+one question of a build script rustc-test answers, patches 0005 and
+0009, and the check of test/host.sh that nothing starts rustc or cargo."""
 
 import subprocess
 import tempfile
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUSTC = ROOT / "userland/nonos_rustc"
 DRIVE = RUSTC / "drive"
 PATCH = RUSTC / "patches/0005-rustc-probes-in-process-for-a-host-with-no-children.patch"
+SPAWN = RUSTC / "patches/0009-build-scripts-by-posix-spawn-for-a-host-with-no-fork.patch"
 
 
 class Cargo(unittest.TestCase):
@@ -112,6 +113,19 @@ class Cargo(unittest.TestCase):
         self.assertIn("-            let output = cmd.output()?;\n+            let output = probe_output(cmd)?;", patch)
         self.assertIn("+        let output = crate::util::rustc::probe_exec_with_output(&process)", patch)
         self.assertIn("+        Some(probe) => probe(cmd),\n+        None => cmd.output(),", patch)
+
+    def test_a_build_script_starts_with_no_hook_of_the_jobserver(self):
+        # The pre_exec hook of the jobserver turns std from posix_spawn to
+        # fork, whose first call, a SOCK_SEQPACKET pair, the NONOS C
+        # library refuses ESOCKTNOSUPPORT.
+        patch = SPAWN.read_text()
+        self.assertIn("-        .inherit_jobserver(&build_runner.jobserver);", patch)
+        self.assertIn("+    if SPAWN_WITHOUT_FORK.get().is_none() {\n"
+                      "+        cmd.inherit_jobserver(&build_runner.jobserver);\n+    }", patch)
+        self.assertIn("+pub use self::custom_build::SPAWN_WITHOUT_FORK;", patch)
+        lib = (DRIVE / "cargo_lib.rs").read_text()
+        flag = lib.index("cargo::core::compiler::SPAWN_WITHOUT_FORK\n        .set(())")
+        self.assertLess(flag, lib.index("compile(cfg, Shell::from_write("))
 
     def test_the_reference_fails_when_rustc_or_cargo_starts(self):
         host = (RUSTC / "test/host.sh").read_text()

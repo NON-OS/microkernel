@@ -1,0 +1,49 @@
+Build scripts started by posix_spawn on a host with no fork.
+
+cargo hands each build script its jobserver, and the jobserver clears
+close-on-exec on its pipe with a pre_exec hook. A hook turns Command from
+posix_spawn to fork and exec, which NONOS does not have: the spawn fails
+at the socket pair of that route (ESOCKTNOSUPPORT). rustc-test, which
+holds cargo as a library and runs one job, sets this flag; a build script
+then starts by posix_spawn, and a child inherits no descriptor of its
+parent there anyway. Unset, cargo hands the jobserver as before.
+
+--- a/src/tools/cargo/src/cargo/core/compiler/custom_build.rs
++++ b/src/tools/cargo/src/cargo/core/compiler/custom_build.rs
+@@ -66,6 +66,13 @@
+ /// [the doc]: https://doc.rust-lang.org/nightly/cargo/reference/build-scripts.html#cargo-warning
+ const NEW_CARGO_WARNING_SYNTAX: &str = "cargo::warning=";
+ 
++/// Set by a program that holds cargo as a library on a host with no fork,
++/// where a child starts by posix_spawn alone. A build script is then not
++/// handed the jobserver: the hook that would clear close-on-exec on its
++/// pipe in the child turns `Command` from posix_spawn to fork and exec.
++/// Unset, cargo hands it as before.
++pub static SPAWN_WITHOUT_FORK: std::sync::OnceLock<()> = std::sync::OnceLock::new();
++
+ #[derive(Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum Severity {
+     Error,
+@@ -373,8 +380,10 @@
+         )
+         .env("HOST", &bcx.host_triple())
+         .env("RUSTC", &bcx.rustc().path)
+-        .env("RUSTDOC", &*bcx.gctx.rustdoc()?)
+-        .inherit_jobserver(&build_runner.jobserver);
++        .env("RUSTDOC", &*bcx.gctx.rustdoc()?);
++    if SPAWN_WITHOUT_FORK.get().is_none() {
++        cmd.inherit_jobserver(&build_runner.jobserver);
++    }
+ 
+     // Find all artifact dependencies and make their file and containing directory discoverable using environment variables.
+     for (var, value) in artifact::get_env(build_runner, unit, dependencies)? {
+--- a/src/tools/cargo/src/cargo/core/compiler/mod.rs
++++ b/src/tools/cargo/src/cargo/core/compiler/mod.rs
+@@ -83,6 +83,7 @@
+ pub use self::compile_kind::{CompileKind, CompileKindFallback, CompileTarget};
+ pub use self::crate_type::CrateType;
+ pub use self::custom_build::LinkArgTarget;
++pub use self::custom_build::SPAWN_WITHOUT_FORK;
+ pub use self::custom_build::{BuildOutput, BuildScriptOutputs, BuildScripts, LibraryPath};
+ pub(crate) use self::fingerprint::DirtyReason;
+ pub use self::fingerprint::RustdocFingerprint;

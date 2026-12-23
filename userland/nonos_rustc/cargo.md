@@ -19,10 +19,19 @@ the hook of patch 0005 (`drive/cargo_exec.rs`), rustc with
 so the build scripts and run steps record the refusal until the review of
 `adr/0006-clang-lld-image-bound-rustc.md`.
 
+cargo starts a build script by posix_spawn, as the run steps start
+theirs. It would hand the script its jobserver, whose pre_exec hook turns
+std to fork and exec, and the first call of that route, a
+`SOCK_SEQPACKET` socket pair, fails ESOCKTNOSUPPORT on the NONOS C
+library ([`unix.c:36`](../nonos_musl/overlay/src/nonos/unix.c#L36 "ESOCKTNOSUPPORT")),
+which has no fork. So rustc-test sets the flag of patch 0009
+([`cargo_lib.rs:74`](drive/cargo_lib.rs#L74 "SPAWN_WITHOUT_FORK")) and
+the script gets no jobserver; with one job it needs none.
+
 ## What cargo sees
 
 cargo is given four variables of its own
-([`cargo_lib.rs:95`](drive/cargo_lib.rs#L95 "set_env")): `RUSTC` and
+([`cargo_lib.rs:100`](drive/cargo_lib.rs#L100 "set_env")): `RUSTC` and
 `CARGO`, rustc-test itself, the program each command must name (on NONOS,
 with no `/proc/self/exe`, the image of argv[0], `drive/program.rs`);
 `CARGO_HOME` under `out/`; and the rustflags. A build script still inherits the variables of the process,
@@ -33,7 +42,7 @@ before cargo starts when the process holds a variable step 2 refuses,
 ([`cargo_lib.rs:52`](drive/cargo_lib.rs#L52 "check")), and when it hands
 down a jobserver, which would run more than one job, or the crate asks
 for build-std, whose probe is a child
-([`cargo_lib.rs:98`](drive/cargo_lib.rs#L98 "jobserver")).
+([`cargo_lib.rs:103`](drive/cargo_lib.rs#L103 "jobserver")).
 
 A build script that starts `$RUSTC` or `$CARGO` is refused EPERM on NONOS.
 On Linux rustc-test answers `--version` alone, as rustc would, and gives
