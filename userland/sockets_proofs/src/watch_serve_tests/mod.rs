@@ -27,6 +27,7 @@ use crate::watch::serve;
 use crate::watch::table::Ready;
 
 mod arm;
+mod loopback;
 mod retry;
 mod watch;
 mod world;
