@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MADT processor, IO-APIC, interrupt override and NMI structures,
+//! each read out of its bytes and recorded in the table registry.
+
 use super::record::record;
 
 use super::super::state::TableRegistry;
