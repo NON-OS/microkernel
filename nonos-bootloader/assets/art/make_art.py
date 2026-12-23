@@ -17,8 +17,7 @@
 file (source/*.jpg) into the NXA files src/display/tui/nxa.rs decodes:
 
     menu.nxa    the boot menu
-    load.nxa    the loading screen, its mark unlit
-    mark.nxa    the rectangle of the loading screen at MARK, its mark lit
+    load.nxa    the loading and refusal screens, the mark unlit
     setup.nxa   kernel setup
 
 The output is a function of the sources and this file, so
@@ -38,12 +37,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Every byte of art the loader embeds, all files together.
 BUDGET = 640 * 1024
 # The quality of the DCT coefficients, as in the IJG scale.
-QUALITY = 40
+QUALITY = 70
 SIZE = (1920, 1080)
-# The rectangle the mark lights in: left, top, right, bottom. MARK in
-# src/display/tui/screen/load.rs is the same one.
-MARK = (660, 300, 1260, 660)
-
 ZZ = np.array([0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48,
                41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15,
                23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63])
@@ -88,10 +83,10 @@ class Bits:
         return bytes(self.out)
 
 
-def load(name, size=SIZE):
+def load(name):
     im = Image.open(os.path.join(HERE, "source", name)).convert("RGB")
-    if im.size != size:
-        sys.exit(f"make_art: {name} is {im.size}, not {size}")
+    if im.size != SIZE:
+        sys.exit(f"make_art: {name} is {im.size}, not {SIZE}")
     return np.asarray(im)
 
 
@@ -154,9 +149,7 @@ def image(rgb):
 
 
 def build():
-    mark = (MARK[2] - MARK[0], MARK[3] - MARK[1])
-    return {"menu.nxa": image(load("menu.jpg")), "load.nxa": image(load("load.jpg")),
-            "mark.nxa": image(load("mark.jpg", mark)), "setup.nxa": image(load("setup.jpg"))}
+    return {f"{n}.nxa": image(load(f"{n}.jpg")) for n in ("menu", "load", "setup")}
 
 
 def fixture():
