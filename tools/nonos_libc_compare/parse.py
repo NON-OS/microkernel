@@ -36,10 +36,11 @@ VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 RESULT = re.compile(PREFIX + r"RESULT (\S+) (PASS|FAIL|SKIP|ENV_CHANGED|NO_TESTS|INTERRUPTED|ERROR|HUNG|CRASH)\b")
 RESULT_KIND = {"NO_TESTS": "skip", "HUNG": "timeout"}
 STARTED = re.compile(PREFIX + r"RUN \d+ (\S+)\s*$")
+# go-std ends its SUMMARY with the batch it ran: "(batch K)".
 SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+) pass (\d+) fail (\d+) "
-                     r"crash (\d+) timeout (\d+) skip (\d+)\s*$")
+                     r"crash (\d+) timeout (\d+) skip (\d+)(?: \(batch \d+\))?\s*$")
 SUMMARY_LINE = re.compile(PREFIX + r"SUMMARY\b")
-SUMMARY_REPLAY = re.compile(PREFIX + r"SUMMARY already complete in this boot\s*$")
+SUMMARY_REPLAY = re.compile(PREFIX + r"SUMMARY already complete in this boot(?: \(batch \d+\))?\s*$")
 SUMMARY_KINDS = ("pass", "fail", "crash", "timeout", "skip")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
