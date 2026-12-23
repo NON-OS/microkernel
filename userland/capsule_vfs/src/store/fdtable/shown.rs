@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::collections::BTreeMap;
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::borrow::Borrow;
 
@@ -37,6 +38,15 @@ impl Store {
     pub(super) fn shown<'a>(&'a self, within: &str) -> impl Iterator<Item = &'a File> + 'a {
         let inside = hidden(within);
         self.files.iter().filter(move |f| inside || !hidden(&f.name))
+    }
+
+    /// The link names a walk that starts at `within` may show, by the rule
+    /// of `shown`: a link in a hidden tree only to a walk that starts inside
+    /// it, so a listing of /tmp or / names no run, boot word or name a
+    /// child chose.
+    pub(super) fn shown_links<'a>(&'a self, within: &str) -> impl Iterator<Item = &'a str> + 'a {
+        let inside = hidden(within);
+        self.links.keys().map(String::as_str).filter(move |name| inside || !hidden(name))
     }
 
     /// What follows `name` in its entry: a NUL for a link `viewer` made when
