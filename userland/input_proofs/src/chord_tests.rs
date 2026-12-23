@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests that Ctrl+Alt+Esc is the reserved chord, and nothing less is.
+
 use crate::router_chord::is_reserved_chord;
 
 const KEY_DOWN: u16 = 0;

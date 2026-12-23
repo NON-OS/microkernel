@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! How the driver finds its device in the firmware tables, mounted from its
+//! own files.
+
 #[path = "../../../capsule_driver_spi_hid/src/acpi/at.rs"]
 mod at;
 #[path = "../../../capsule_driver_spi_hid/src/acpi/parse.rs"]
