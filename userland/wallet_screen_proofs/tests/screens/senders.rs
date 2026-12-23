@@ -34,7 +34,7 @@ fn from_row(state: &wallet_screen_proofs::wallet::state::State) -> String {
 }
 
 #[test]
-fn the_pool_account_signs_a_settle_and_the_open_one_the_rest() {
+fn the_settle_account_signs_a_settle_and_the_open_one_the_rest() {
     let s = review();
     let pool = signer(&s, Sender::Settle).expect("the settle account");
     assert_eq!((pool.id, pool.address), (9, SETTLE_ACCOUNT));
@@ -43,7 +43,7 @@ fn the_pool_account_signs_a_settle_and_the_open_one_the_rest() {
 }
 
 #[test]
-fn a_settle_is_reviewed_as_sent_from_the_pool_account() {
+fn a_settle_is_reviewed_as_sent_from_the_settle_account() {
     let s = review();
     assert_eq!(from_row(&s), checksummed_text(&SETTLE_ACCOUNT));
     let mut withdraw = review();
@@ -81,7 +81,7 @@ fn settle_plan() -> wallet_screen_proofs::wallet::send::Plan {
 }
 
 #[test]
-fn a_settle_takes_the_pool_accounts_nonce_and_eth() {
+fn a_settle_takes_the_settle_accounts_nonce_and_eth() {
     use wallet_screen_proofs::wallet::send::sent::{Fate, Sent};
     use wallet_screen_proofs::wallet::send::{finish, Own};
     let mut s = review();
