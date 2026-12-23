@@ -32,6 +32,9 @@ pub mod reloc_bounds;
 pub mod security;
 pub mod setup;
 
+/// How a countdown of the loader counts the time (ledger/passed.rs).
+#[path = "../../src/display/boot/ledger/passed.rs"]
+pub mod ledger_passed;
 #[cfg(test)]
 mod refusal;
 /// The terminal of the boot screens (src/display/tui), the real source.

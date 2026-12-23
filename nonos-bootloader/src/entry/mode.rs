@@ -34,5 +34,7 @@ pub fn select_security_mode(
     } else {
         bootmenu::run(st, security)
     };
-    Ok((resolve_action(st, action)?, BootIntent::of(action)))
+    bootmenu::menu_left();
+    let mode = nonos_boot::setup::harden(resolve_action(st, action)?);
+    Ok((mode, BootIntent::of(action)))
 }

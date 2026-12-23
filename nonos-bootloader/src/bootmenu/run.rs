@@ -16,7 +16,7 @@
 
 use uefi::prelude::*;
 
-use super::entries::{Pick, ENTRIES};
+use super::entries::{index_of, Pick, ENTRIES};
 use super::input::poll;
 use super::keys::{apply, default_index};
 use super::nav::Nav;
@@ -27,17 +27,31 @@ use crate::display::look::toggle;
 use crate::display::scenes;
 use crate::display::term::lines;
 use crate::menu::MenuAction;
-use crate::{loader::file::boot_device, security::SecurityContext};
+use crate::security::{SecurityContext, SecurityPolicy};
+use crate::{loader::file::boot_device, setup};
 
-const TIMEOUT_S: u32 = 10;
 const TICK_US: usize = 50_000;
 const TICKS_PER_S: u32 = 20;
 
 /// What a boot that shows no menu does: the default entry.
 pub fn default_action() -> MenuAction {
-    match ENTRIES[default_index()].action {
+    match ENTRIES[start_index()].action {
         Pick::Run(action) => action,
         Pick::DeviceMemory => MenuAction::Boot(crate::menu::SecurityMode::Standard),
+    }
+}
+
+/*
+ * The entry kernel setup named to start by itself. A hardened build starts
+ * Hardened and nothing else: the entries of setup have the checks of
+ * Standard, so naming one there would only be refused later.
+ */
+fn start_index() -> usize {
+    match setup::default_action() {
+        Some(action) if SecurityPolicy::from_build() != SecurityPolicy::Hardened => {
+            index_of(action)
+        }
+        _ => default_index(),
     }
 }
 
@@ -50,13 +64,13 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     if !scenes::usable() && !lines::any() {
         return MenuAction::Timeout;
     }
-    let default = default_index();
+    let (default, wait_s) = (start_index(), setup::default_wait_s());
     let consent = dma_consent(st.runtime_services());
-    let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
+    let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), consent);
     let (mut ticks, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
     loop {
         if counting {
-            let left = TIMEOUT_S.saturating_sub(ticks / TICKS_PER_S);
+            let left = wait_s.saturating_sub(ticks / TICKS_PER_S);
             if left == 0 {
                 if let Pick::Run(action) = ENTRIES[default].action {
                     return action;
@@ -90,6 +104,14 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
                 dirty = Some(Dirty::Menu);
             }
             None => {}
+        }
+        /* On an entry that starts nothing, the one that starts by itself. */
+        if let Nav::Setup = nav {
+            setup::ask();
+            return match ENTRIES[f.sel].action {
+                Pick::Run(MenuAction::Shutdown) | Pick::DeviceMemory => default_action(),
+                Pick::Run(action) => action,
+            };
         }
         if let Nav::Detail = nav {
             f.detail = !f.detail;

@@ -15,16 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Kernel setup: the choices a person makes for this machine, after the
-//! loader has checked the kernel and before the kernel starts. `table` holds
-//! every line, `machine` what a boot locks, `model` the values being edited,
-//! `flow` what a key does and `saved` the record between boots; none of them
-//! touches the firmware.
+//! loader has checked the kernel and before the kernel starts
+//! (docs/boot/kernel-setup.md). `table` holds every line, `machine` what a
+//! boot locks, `model` the values being edited, `flow` what a key does and
+//! `saved` the record between boots; none of them touches the firmware. The
+//! rest reads and writes it.
 
-pub mod facts;
+mod choose;
+mod early;
+mod facts;
 pub mod flow;
-pub mod iommu;
+mod iommu;
+mod keys;
 pub mod machine;
 pub mod model;
-pub mod review;
+mod review;
+mod run;
 pub mod saved;
+mod screen;
+mod store;
 pub mod table;
+
+pub use choose::{choose, Chosen};
+pub use early::{ask, asked, default_action, default_wait_s, early, harden, menu_always};

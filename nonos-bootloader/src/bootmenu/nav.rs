@@ -28,6 +28,8 @@ pub enum Nav {
     Look(u8),
     /// Tab: open or close the detail of the selected entry.
     Detail,
+    /// K: start the selected entry, with kernel setup before the kernel.
+    Setup,
     /// A key that only stops the countdown.
     Stop,
     None,

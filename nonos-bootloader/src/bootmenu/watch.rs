@@ -21,7 +21,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use uefi::prelude::*;
-use uefi::proto::console::text::Input;
+use uefi::proto::console::text::{Input, Key};
 
 use super::start_rule::{start_for, Start, QUIET_EVERYWHERE};
 use crate::boot_entry::{menu_next, write_menu_next};
@@ -31,6 +31,7 @@ use crate::log::get_boot_services;
 
 static QUIET: AtomicBool = AtomicBool::new(false);
 static ASKED: AtomicBool = AtomicBool::new(false);
+static LEFT: AtomicBool = AtomicBool::new(false);
 
 /// Decide how this boot starts and draw quietly from now on if it starts
 /// quietly. A refusal recorded by the last boot is read and cleared here.
@@ -40,7 +41,8 @@ pub fn plan(st: &SystemTable<Boot>) -> Start {
     if refused {
         let _ = write_menu_next(rt, false);
     }
-    let start = start_for(boot_device(st.boot_services()), refused, QUIET_EVERYWHERE);
+    let first = refused || crate::setup::menu_always();
+    let start = start_for(boot_device(st.boot_services()), first, QUIET_EVERYWHERE);
     let quiet = start == Start::Quiet;
     QUIET.store(quiet, Ordering::Relaxed);
     set_quiet(quiet);
@@ -52,16 +54,28 @@ pub fn started_quiet() -> bool {
     QUIET.load(Ordering::Relaxed)
 }
 
+fn is_setup(key: Key) -> bool {
+    matches!(key, Key::Printable(c) if matches!(char::from(c), 'k' | 'K'))
+}
+
 /// Whether a key asked for the menu during a quiet boot.
 pub fn asked() -> bool {
     ASKED.load(Ordering::Relaxed)
 }
 
-/// Read one key from the buffer, if a quiet boot is running and none has
-/// asked yet. Called as each stage changes, so a key pressed at any time,
-/// before the loader started too, is seen within a stage.
+/// The menu has been left: keys belong to the checks from here on.
+pub fn menu_left() {
+    LEFT.store(true, Ordering::Relaxed);
+}
+
+/// Read one key from the buffer while the checks run. K asks for kernel
+/// setup; on a quiet boot any other key asks for the menu. Called as each
+/// stage changes, so a key pressed at any time, before the loader started
+/// too, is seen within a stage. Before the menu has run on a boot that shows
+/// it, the keys are left for the menu.
 pub fn watch() {
-    if !started_quiet() || asked() {
+    let menu = started_quiet() && !asked();
+    if !menu && !(LEFT.load(Ordering::Relaxed) && !crate::setup::asked()) {
         return;
     }
     let ptr = get_boot_services();
@@ -74,7 +88,10 @@ pub fn watch() {
     let bs: &BootServices = unsafe { &*ptr };
     let Ok(handle) = bs.get_handle_for_protocol::<Input>() else { return };
     let Ok(mut input) = bs.open_protocol_exclusive::<Input>(handle) else { return };
-    if matches!(input.read_key(), Ok(Some(_))) {
+    let Ok(Some(key)) = input.read_key() else { return };
+    if is_setup(key) {
+        crate::setup::ask();
+    } else if menu {
         ASKED.store(true, Ordering::Relaxed);
         draw_log_card();
     }
