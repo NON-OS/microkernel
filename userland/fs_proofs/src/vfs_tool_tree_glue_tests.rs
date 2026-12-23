@@ -112,7 +112,7 @@ fn dispatch_asks_the_tool_gate_before_any_handler() {
     assert!(refusal.contains("root_ask::tool_held(req, sender_pid)") && refusal.contains("ENOENT"));
     let held = &ASK[ASK.find("pub(super) fn tool_held(").expect("tool_held moved")..];
     assert!(held.contains("tool_tree::tool_served(req.op, req.payload, sender_pid, normalize,"));
-    assert!(held.contains("with_root(pid, |root| root.map(String::from)).flatten()"));
+    assert!(held.contains("kernel_root(pid).ok().flatten()"));
 }
 
 fn pair(path: &str) -> Vec<u8> {

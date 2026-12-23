@@ -13,9 +13,9 @@ The owner of an owned tree is whoever holds its name when vfs asks
 ([`owned.rs:31`](../userland/capsule_vfs/src/server/fs_gate/owned.rs#L31 "owns"),
 [`fs_gate.rs:119`](../userland/capsule_vfs/src/server/fs_gate.rs#L119 "service_owner")).
 Outside the tool trees, sender 0 is held to no root
-([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "sender_pid == 0")),
+([`caller_root.rs:91`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L91 "sender == 0")),
 and a sender with no root reaches the rest of the store
-([`root_ask.rs:45`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L45 "Some(None) => true")).
+([`caller_root.rs:95`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L95 "Ok(None) => true")).
 Inside them, since this unit, sender 0 is held to the root of the pid it
 names, pid 0 to none
 ([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")),

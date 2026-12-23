@@ -24,6 +24,7 @@
 //! is asked on every request: a cached verdict would outlive the holder
 //! exit and follow its pid to whatever process is handed that pid next.
 
+mod caller_root;
 pub(super) mod guard;
 mod owned;
 mod paths;

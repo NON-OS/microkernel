@@ -60,7 +60,7 @@ its tests, its reverts, what is built and what is open.
   and prints the line
   ([`mkdir.rs:110`](../userland/capsule_vfs/src/server/handlers/mkdir.rs#L110 "reclaim_line")).
   The root is the one
-  [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L66 "caller_root")
+  [`caller_root`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L58 "caller_root")
   asks the kernel for through the pure
   [`caller_root_with`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L99 "caller_root_with"),
   handed in by

@@ -31,7 +31,7 @@ a child of such a run at `<run>/child/<k>`, or a local build. The rooted
 gate lets it make only the ops it lists
 ([`rooted_ops.rs:26`](../userland/capsule_vfs/src/server/fs_gate/rooted_ops.rs#L26 "rooted_op")),
 and `OP_SYMLINK` and `OP_READLINK` are not among them, so both are refused
-EACCES ([`fs_gate.rs:62`](../userland/capsule_vfs/src/server/fs_gate.rs#L62 "EACCES")).
+EACCES ([`fs_gate.rs:63`](../userland/capsule_vfs/src/server/fs_gate.rs#L63 "EACCES")).
 The store would refuse them anyway: a link stands only strictly below
 `/tmp/` and outside the tool trees
 ([`links.rs:46`](../userland/capsule_vfs/src/store/fdtable/links.rs#L46 "link_place")),
@@ -94,7 +94,7 @@ page: four answers tighten, none widens.
 
 - **root**: the normalized path the kernel answers for the caller of a
   request: the sender, or for the client of the kernel (sender 0) the pid
-  it names ([`root_ask.rs:66`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L66 "caller_root")).
+  it names ([`root_ask.rs:58`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L58 "caller_root")).
 - **tool tree**: an entry of `TOOL_TREES`, a child of `/tmp` with no owner,
   where the runs of one tool live; a run is `<tree>/<boot>.<n>`.
 - **at or below** and **strictly below**: by whole components, as

@@ -113,6 +113,7 @@ fn the_create_of_an_implicit_run_keeps_its_own_files() {
 #[test]
 fn dispatch_hands_mkdir_the_root_of_the_caller() {
     assert!(DISPATCH.contains("super::fs_gate::caller_root(payload, sender_pid)"));
-    assert!(ASK.contains("super::reach::caller_root_with(payload, sender_pid, |pid| {"));
-    assert!(ASK.contains("with_root(pid, |root| root.map(String::from)).flatten()"));
+    assert!(ASK.contains(
+        "super::reach::caller_root_with(payload, sender_pid, |pid| kernel_root(pid).ok().flatten())"
+    ));
 }

@@ -11,7 +11,7 @@ The first revision held cc-test to `/tmp/cc`. That kept the children of
 the tool in; it kept no one out. vfs makes one shared `/tmp`
 ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")),
 a sender with no root reaches the whole store
-([`root_ask.rs:45`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L45 "Some(None) => true")),
+([`caller_root.rs:95`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L95 "Ok(None) => true")),
 and many programs hold FileSystem with no root, the tools among them
 ([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")).
 cc-test writes the toolchain it carries, the sources and its outputs
@@ -37,7 +37,7 @@ input of the choosing of another program.
    client of the kernel (0) acting for such a pid
    ([`reach.rs:88`](../userland/capsule_vfs/src/server/fs_gate/reach.rs#L88 "caller_of"))
    held to the root of that named pid. vfs holds sender 0 to no root
-   today ([`root_ask.rs:40`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "sender_pid == 0")),
+   today ([`caller_root.rs:91`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L91 "sender == 0")),
    so for a tool tree the gate asks the root of the named pid and admits
    a path inside it alone: a request made for a child of one run reaches
    no other run. Holding `tool.cc-test` on 5262 reaches nothing, and only
