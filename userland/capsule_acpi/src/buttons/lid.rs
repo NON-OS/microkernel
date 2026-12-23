@@ -21,6 +21,7 @@
 //! (the shell's input busy) is made again at the next reading. Any lid
 //! open reads as open.
 
+use super::lid_rule::{combined, due, next, tell};
 use super::state::Buttons;
 use crate::boot::evaluate;
 use crate::host::CapsuleHost;
@@ -31,32 +32,27 @@ use alloc::vec::Vec;
 use nonos_aml::button::lid_open;
 use nonos_aml::load::Aml;
 
-/// Often enough for a lock that follows the lid; _LID is one EC read.
-const LID_POLL_MS: u64 = 2_000;
-
 pub fn tick(b: &mut Buttons, aml: &mut Aml, host: &mut CapsuleHost) {
     let now = now_ms();
-    if b.lids.is_empty() || now < b.next_lid_ms {
+    if !due(!b.lids.is_empty(), now, b.next_lid_ms) {
         return;
     }
-    b.next_lid_ms = now.saturating_add(LID_POLL_MS);
+    b.next_lid_ms = next(now);
     read_lid(b, aml, host);
 }
 
 pub fn read_lid(b: &mut Buttons, aml: &mut Aml, host: &mut CapsuleHost) {
-    let mut open = None;
+    let mut readings = Vec::new();
     for &lid in &b.lids {
         let Some(id) = aml.ns.child(lid, *b"_LID") else { continue };
         let r = evaluate(aml, host, id, Vec::new());
         let o = r.as_ref().ok().and_then(lid_open);
         trace(r.is_err(), o, b.lid_open.is_none() || o != b.lid_open);
-        if let Some(o) = o {
-            open = Some(open.unwrap_or(false) || o);
-        }
+        readings.push(o);
     }
-    let Some(o) = open else { return };
-    if b.lid_open != open && acpi_event(LID, u64::from(o)).is_ok() {
-        b.lid_open = open;
+    let Some(o) = tell(b.lid_open, combined(readings)) else { return };
+    if acpi_event(LID, u64::from(o)).is_ok() {
+        b.lid_open = Some(o);
         Line::new(b"lid ").str(if o { b"open" } else { b"closed" }).end();
     }
 }

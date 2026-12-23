@@ -1,0 +1,43 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! When the lids are read and what the kernel is told, apart from _LID and
+//! the kernel call, so the rule can be held on a host.
+
+/// Often enough for a lock that follows the lid; _LID is one EC read.
+pub const LID_POLL_MS: u64 = 2_000;
+
+/// Whether a reading is due at `now`: there is a lid, and its time came.
+pub const fn due(lids: bool, now: u64, next_ms: u64) -> bool {
+    lids && now >= next_ms
+}
+
+/// When the reading after one at `now` is due.
+pub const fn next(now: u64) -> u64 {
+    now.saturating_add(LID_POLL_MS)
+}
+
+/// The lids' state from each one's reading: open if any reads open,
+/// closed if every one that could be read reads closed, None if none could.
+pub fn combined(readings: impl IntoIterator<Item = Option<bool>>) -> Option<bool> {
+    readings.into_iter().flatten().reduce(|a, b| a || b)
+}
+
+/// What to tell the kernel, which has `told`: the state read, if it is one
+/// the kernel does not have.
+pub fn tell(told: Option<bool>, read: Option<bool>) -> Option<bool> {
+    read.filter(|&o| told != Some(o))
+}

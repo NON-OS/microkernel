@@ -19,6 +19,7 @@
 
 mod find;
 mod lid;
+mod lid_rule;
 mod notify;
 mod state;
 
