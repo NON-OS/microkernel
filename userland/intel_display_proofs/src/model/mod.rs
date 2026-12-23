@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The modelled display hardware the tests drive: registers, buses, cables,
+//! clocks and sinks.
+
 pub mod aux_hw;
 pub mod bus;
 pub mod cable;
