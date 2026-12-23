@@ -1,0 +1,110 @@
+[
+  {
+    "name": "madt-walk-declared-length-ignored",
+    "file": "src/arch/x86_64/acpi/parser/madt/walk.rs",
+    "old": "let t = &t[..(declared as usize).min(t.len())];",
+    "new": "let t = &t[..t.len().max(declared as usize * 0)];",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "madt-walk-one-byte-structure",
+    "file": "src/arch/x86_64/acpi/parser/madt/walk.rs",
+    "old": ".filter(|_| len >= 2)?;",
+    "new": ".filter(|_| len >= 1)?;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "madt-walk-structure-cap-lifted",
+    "file": "src/arch/x86_64/acpi/parser/madt/walk.rs",
+    "old": ".take(MAX_STRUCTURES)",
+    "new": ".take(MAX_STRUCTURES + 1)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-walk-short-structure",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+    "old": ".filter(|_| len >= 8) else { break };",
+    "new": ".filter(|_| len >= 1) else { break };",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-walk-type-low-byte",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+    "old": "match u16::from_le_bytes([h[0], h[1]]) {",
+    "new": "match u16::from(h[0]) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "hmat-walk-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+    "old": "if n >= MAX_STRUCTURES {",
+    "new": "if n > MAX_STRUCTURES {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "slit-zero-localities",
+    "file": "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+    "old": "(1..=MAX_LOCALITIES).contains(n)",
+    "new": "(0..=MAX_LOCALITIES).contains(n)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "slit-max-localities-refused",
+    "file": "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+    "old": "(1..=MAX_LOCALITIES).contains(n)",
+    "new": "(1..MAX_LOCALITIES).contains(n)",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "slit-local-above-ten",
+    "file": "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+    "old": "{ *d == LOCAL } else",
+    "new": "{ *d >= LOCAL } else",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "slit-remote-at-ten",
+    "file": "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+    "old": "{ *d > LOCAL }",
+    "new": "{ *d >= LOCAL }",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-walk-one-byte-entry",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
+    "old": ".filter(|_| len >= 2) else { break };",
+    "new": ".filter(|_| len >= 1) else { break };",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "srat-walk-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
+    "old": "if out.len() < MAX_ENTRIES {",
+    "new": "if out.len() <= MAX_ENTRIES {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
