@@ -19,7 +19,7 @@
 //! either a remapping table that would serve the other's vectors.
 
 use super::fixture::ivrs;
-use super::ivhd_alias::{aliased, aliases, Alias, MAX_ALIASES};
+use super::ivhd_alias::{aliased, aliases, arriving_as, Alias, MAX_ALIASES};
 
 fn read(table: &[u8]) -> (Vec<Alias>, bool) {
     let mut out = [Alias { first: 0, last: 0, alias: 0 }; MAX_ALIASES];
@@ -72,4 +72,16 @@ fn a_plain_start_closes_an_open_alias_and_too_many_say_so() {
     let (got, lost) = read(&ivrs(0x10, &many));
     assert_eq!(got.len(), MAX_ALIASES);
     assert!(lost);
+}
+
+#[test]
+fn an_id_a_blocked_device_arrives_as_is_found() {
+    // A PCIe-to-PCI bridge's devices 0x0300..=0x03ff arrive as 0x0300.
+    let list = [Alias { first: 0x0301, last: 0x03FF, alias: 0x0300 }];
+    assert!(arriving_as(&list, 0x0300, |s| s == 0x0342), "a blocked device behind it");
+    assert!(!arriving_as(&list, 0x0300, |s| s == 0x0500), "one elsewhere");
+    assert!(!arriving_as(&list, 0x0342, |s| s == 0x0342), "not toward its own id");
+    assert!(!arriving_as(&list, 0x0500, |s| s == 0x0342), "an id none arrives as");
+    let self_alias = [Alias { first: 0x10, last: 0x10, alias: 0x10 }];
+    assert!(!arriving_as(&self_alias, 0x10, |_| true), "an id is not its own source");
 }

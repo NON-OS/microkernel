@@ -35,3 +35,13 @@ fn bring_up_starts_each_function_as_the_boot_pass_left_it() {
     assert_eq!(text.matches("ranges=").count(), 0, "never replaced after it is chosen");
     assert_eq!(text.matches("letmutranges").count(), 1, "and chosen once");
 }
+
+#[test]
+fn amd_vi_gives_no_reserved_memory_to_a_kept_out_function_or_its_alias() {
+    let reserved = include_str!("../../../../src/arch/x86_64/iommu/amd_vi/reserved.rs");
+    let text: String = reserved.chars().filter(|c| !c.is_whitespace()).collect();
+    let skip = "ifblocked(id)||amd_iommu_arriving_as(id,blocked).unwrap_or_else(kept::any_blocked){continue;}";
+    let at = text.find(skip).expect("the skip");
+    assert!(at < text.find("letranges:Vec<Reserved>").expect("the ranges"));
+    assert!(text.contains("fnblocked(id:u16)->bool{kept::blocked((0,(id>>8)asu8,idasu8))}"));
+}

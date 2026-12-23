@@ -27,16 +27,18 @@ use alloc::vec::Vec;
 
 use super::domain::{attach, create_domain, destroy_domain, map_range};
 use super::error::AmdViError;
-use crate::arch::x86_64::acpi::parser::other::amd_reserved_for;
 use crate::arch::x86_64::acpi::parser::other::ivmd::Reserved;
+use crate::arch::x86_64::acpi::parser::other::{amd_iommu_arriving_as, amd_reserved_for};
+use crate::arch::x86_64::dma_pass::kept;
 
 /// How many of `ids` were given reserved memory; the rest stay blocked.
 pub(super) fn give_reserved(ids: impl Iterator<Item = u16>) -> usize {
     let mut made: Vec<(Vec<Reserved>, u16)> = Vec::new();
     let mut given = 0;
     for id in ids {
-        // Kept out of every domain by the boot DMA pass: no reserved memory.
-        if crate::arch::x86_64::dma_pass::kept::blocked((0, (id >> 8) as u8, id as u8)) {
+        // Kept out of every domain by the boot DMA pass, or the id a kept-out
+        // function's DMA arrives under: no reserved memory.
+        if blocked(id) || amd_iommu_arriving_as(id, blocked).unwrap_or_else(kept::any_blocked) {
             continue;
         }
         let ranges: Vec<Reserved> = amd_reserved_for(id).into_iter().collect();
@@ -61,6 +63,10 @@ pub(super) fn give_reserved(ids: impl Iterator<Item = u16>) -> usize {
         }
     }
     given
+}
+
+fn blocked(id: u16) -> bool {
+    kept::blocked((0, (id >> 8) as u8, id as u8))
 }
 
 fn domain_holding(ranges: &[Reserved]) -> Result<u16, AmdViError> {

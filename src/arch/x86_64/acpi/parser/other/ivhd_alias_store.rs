@@ -20,7 +20,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 use spin::Mutex;
 
-use super::ivhd_alias::{aliased, aliases, Alias, MAX_ALIASES};
+use super::ivhd_alias::{aliased, aliases, arriving_as, Alias, MAX_ALIASES};
 use super::ivhd_special::specials;
 
 static ALIASES: Mutex<heapless::Vec<Alias, MAX_ALIASES>> = Mutex::new(heapless::Vec::new());
@@ -48,4 +48,11 @@ pub fn amd_iommu_aliased(id: u16) -> bool {
 /// Whether an I/O APIC or HPET sends its interrupts under requester id `id`.
 pub fn amd_iommu_special(id: u16) -> bool {
     SPECIALS_LOST.load(Ordering::Acquire) || SPECIALS.lock().contains(&id)
+}
+
+/// Whether another requester id that is `hit` arrives as `id`; None when
+/// more aliases were found than kept, so it cannot be told.
+pub fn amd_iommu_arriving_as(id: u16, hit: impl Fn(u16) -> bool) -> Option<bool> {
+    let lost = LOST.load(Ordering::Acquire);
+    (!lost).then(|| arriving_as(&ALIASES.lock(), id, hit))
 }
