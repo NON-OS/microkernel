@@ -32,7 +32,7 @@ static BOOK: Mutex<Book> = Mutex::new(Book::new());
 /// A table frame of the pool, or None when it cannot grow (table_book.rs).
 pub(super) fn take() -> Option<PhysAddr> {
     let undo = |base: u64| _ = crate::memory::phys::free_contiguous(base, 512);
-    take_or_grow(&mut BOOK.lock(), grow, undo).map(PhysAddr::new)
+    take_or_grow(|| BOOK.lock(), grow, undo).map(PhysAddr::new)
 }
 
 /// Whether `pa` was a pool frame in use, now free again.

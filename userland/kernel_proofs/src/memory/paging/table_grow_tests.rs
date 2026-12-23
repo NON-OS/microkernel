@@ -19,6 +19,7 @@
 
 use super::table_book::{Book, BLOCK, FRAMES, MAX_BLOCKS};
 use super::table_grow::{carve, take_or_grow};
+use std::cell::RefCell;
 
 #[test]
 fn a_block_is_carved_from_an_unaligned_run() {
@@ -34,21 +35,25 @@ fn a_block_is_carved_from_an_unaligned_run() {
 
 #[test]
 fn a_table_is_refused_when_the_pool_cannot_grow_never_taken_elsewhere() {
-    let mut b = Book::new();
+    let b = RefCell::new(Book::new());
     let mut undone = Vec::new();
-    assert_eq!(take_or_grow(&mut b, || None, |x| undone.push(x)), None, "no free run");
-    assert!(b.blocks().is_empty());
-    assert_eq!(take_or_grow(&mut b, || Some(0x20_3000), |x| undone.push(x)), None, "unaligned");
+    assert_eq!(take_or_grow(|| b.borrow_mut(), || None, |x| undone.push(x)), None, "no free run");
+    assert!(b.borrow().blocks().is_empty());
+    assert_eq!(
+        take_or_grow(|| b.borrow_mut(), || Some(0x20_3000), |x| undone.push(x)),
+        None,
+        "unaligned"
+    );
     assert_eq!(undone, vec![0x20_3000], "the refused block is given back");
-    let got = take_or_grow(&mut b, || Some(0x40_0000), |_| panic!("kept"));
+    let got = take_or_grow(|| b.borrow_mut(), || Some(0x40_0000), |_| panic!("kept"));
     assert_eq!(got, Some(0x40_0000));
     for _ in 1..FRAMES {
-        assert!(take_or_grow(&mut b, || panic!("a frame is free"), |_| ()).is_some());
+        assert!(take_or_grow(|| b.borrow_mut(), || panic!("a frame is free"), |_| ()).is_some());
     }
     let mut asked = 0;
     assert_eq!(
         take_or_grow(
-            &mut b,
+            || b.borrow_mut(),
             || {
                 asked += 1;
                 None
@@ -69,5 +74,16 @@ fn a_full_book_refuses_without_asking_to_grow() {
             b.take();
         }
     }
-    assert_eq!(take_or_grow(&mut b, || panic!("never grown past its limit"), |_| ()), None);
+    let b = RefCell::new(b);
+    assert_eq!(
+        take_or_grow(|| b.borrow_mut(), || panic!("never grown past its limit"), |_| ()),
+        None
+    );
+}
+
+#[test]
+fn the_book_is_not_lent_while_the_pool_grows() {
+    let b = RefCell::new(Book::new());
+    let grow = || b.try_borrow_mut().is_ok().then_some(0x40_0000);
+    assert_eq!(take_or_grow(|| b.borrow_mut(), grow, |_| panic!("kept")), Some(0x40_0000));
 }

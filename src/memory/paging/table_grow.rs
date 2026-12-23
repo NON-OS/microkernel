@@ -19,6 +19,7 @@
 //! by one block, never a frame from outside it.
 
 use super::table_book::{Book, Taken, BLOCK};
+use core::ops::DerefMut;
 
 /// The 2 MiB-aligned block inside a run of `frames` 4 KiB frames from
 /// `start`, and the head and tail of the run around it, base and frames
@@ -30,22 +31,25 @@ pub fn carve(start: u64, frames: u64) -> Option<(u64, (u64, u64), (u64, u64))> {
     Some((base, (start, (base - start) / 4096), (top, (end - top) / 4096)))
 }
 
-/// A table frame from `book`, growing it with `grow` (a fresh 2 MiB block,
-/// or None) when every block is in use. None when it cannot grow: the book
-/// is full, `grow` has no block, or the block is refused, which `undo`
-/// then gives back. Never a frame from outside the book.
-pub fn take_or_grow(
-    book: &mut Book,
+/// A table frame from the book `book()` lends, growing it with `grow` (a
+/// fresh 2 MiB block, or None) when every block is in use. `grow` runs
+/// with the book not lent, so it may wait on other CPUs. None when it
+/// cannot grow: the book is full, `grow` has no block, or the block is
+/// refused, which `undo` then gives back. Never a frame from outside it.
+pub fn take_or_grow<G: DerefMut<Target = Book>>(
+    mut book: impl FnMut() -> G,
     mut grow: impl FnMut() -> Option<u64>,
     mut undo: impl FnMut(u64),
 ) -> Option<u64> {
     loop {
-        match book.take() {
+        let taken = book().take();
+        match taken {
             Taken::Frame(pa) => return Some(pa),
             Taken::Full => return None,
             Taken::Grow => {
                 let base = grow()?;
-                if !book.add(base) {
+                let added = book().add(base);
+                if !added {
                     undo(base);
                     return None;
                 }
