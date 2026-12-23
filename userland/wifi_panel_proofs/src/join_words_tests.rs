@@ -39,3 +39,29 @@ fn a_card_or_access_point_failure_says_what_to_do() {
         assert!(all.contains(&want), "{want}");
     }
 }
+
+const STAGES: &str = include_str!("../../nonos_wifi_client/src/driver/stage_kind.rs");
+
+#[test]
+fn every_stage_line_fits_the_panel_and_says_no_hardware_word() {
+    let all: Vec<&str> = STAGES
+        .lines()
+        .filter(|l| l.contains("DriverStage::") && l.contains("=> \""))
+        .map(|l| l.split('"').nth(1).expect("a quoted line"))
+        .collect();
+    assert!(all.len() >= 12, "the stages, each on its line");
+    for line in all {
+        assert!(line.len() <= 72, "{line}");
+        let low = line.to_ascii_lowercase();
+        for word in ["register", "dma", "mmio", "drawn", "read back"] {
+            assert!(!low.contains(word), "{line}: {word}");
+        }
+    }
+    for want in [
+        "The card did not answer; turn the computer off and on",
+        "Not enough memory for the Wi-Fi card; restart the computer",
+        "No private Wi-Fi address could be made; restart the computer",
+    ] {
+        assert!(STAGES.contains(want), "{want}");
+    }
+}

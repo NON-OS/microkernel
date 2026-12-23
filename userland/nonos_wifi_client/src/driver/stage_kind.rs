@@ -58,11 +58,13 @@ impl DriverStage {
             DriverStage::Ready => "Ready",
             DriverStage::NotClaimed => "The card could not be claimed",
             DriverStage::PowerFailed => "The card did not power on",
-            DriverStage::DeadMmio => "The card's registers read back dead",
+            DriverStage::DeadMmio => "The card did not answer; turn the computer off and on",
             DriverStage::FirmwareFailed => "The card's firmware did not load",
-            DriverStage::NoDma => "No DMA memory for the radio",
+            DriverStage::NoDma => "Not enough memory for the Wi-Fi card; restart the computer",
             DriverStage::EfuseFailed => "The card's calibration did not read",
-            DriverStage::NoStationAddress => "No random address could be drawn",
+            DriverStage::NoStationAddress => {
+                "No private Wi-Fi address could be made; restart the computer"
+            }
             DriverStage::NoAirPath => "This card is not supported; use Ethernet or USB tethering",
             DriverStage::Restarting => "The card's firmware stopped; restarting it",
             DriverStage::PackageMissing => "The firmware package is missing from the boot medium",

@@ -17452,6 +17452,7 @@
    "userland/nonos_wifi_client/src/driver/ap_words.rs",
    "userland/nonos_wifi_client/src/driver/fw_step.rs",
    "userland/nonos_wifi_client/src/driver/intel_step.rs",
+   "userland/nonos_wifi_client/src/driver/join_text.rs",
    "userland/nonos_wifi_client/src/driver/reply.rs",
    "userland/nonos_wifi_client/src/driver/rf_kill.rs",
    "userland/nonos_wifi_client/src/driver/stage_kind.rs",
