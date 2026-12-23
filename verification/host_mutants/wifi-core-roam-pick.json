@@ -1,0 +1,110 @@
+[
+ {
+  "name": "wifi-roam-current-taken",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "        h.bssid != current.0\n            && !w.barred",
+  "new": "        true\n            && !w.barred",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-barred-taken",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "            && !w.barred.contains(&h.bssid)\n",
+  "new": "",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-no-hysteresis",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "i16::from(h.rssi_dbm) >= current.1.saturating_add(HYSTERESIS_DB)",
+  "new": "i16::from(h.rssi_dbm) >= current.1",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-hysteresis-strict",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "i16::from(h.rssi_dbm) >= current.1.saturating_add(HYSTERESIS_DB)",
+  "new": "i16::from(h.rssi_dbm) > current.1.saturating_add(HYSTERESIS_DB)",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-hysteresis-four",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "pub const HYSTERESIS_DB: i16 = 8;",
+  "new": "pub const HYSTERESIS_DB: i16 = 4;",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-other-ssid",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "b.ssid == w.ssid && b.bssid == h.bssid",
+  "new": "b.bssid == h.bssid",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-beacon-bssid-unchecked",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "b.ssid == w.ssid && b.bssid == h.bssid",
+  "new": "b.ssid == w.ssid",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-selection-unchecked",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "            && offered(&h.beacon, w.policy).as_ref() == Some(w.runs)\n",
+  "new": "",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-selection-any",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "offered(&h.beacon, w.policy).as_ref() == Some(w.runs)",
+  "new": "offered(&h.beacon, w.policy).is_some()",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-group-mgmt-unchecked",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "            && group_mgmt_of(&h.beacon) == w.group_mgmt\n",
+  "new": "",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-weakest",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "max_by_key(|&i| heard[i].rssi_dbm)",
+  "new": "min_by_key(|&i| heard[i].rssi_dbm)",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-roam-first",
+  "file": "userland/nonos_wifi_core/src/softmac/roam/pick.rs",
+  "old": "max_by_key(|&i| heard[i].rssi_dbm)",
+  "new": "min_by_key(|&i| i)",
+  "test": "roam::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
