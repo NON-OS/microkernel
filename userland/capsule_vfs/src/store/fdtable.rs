@@ -26,6 +26,8 @@ mod held;
 mod ino;
 mod install;
 mod journal;
+mod link_moves;
+mod links;
 mod lock;
 mod lookup;
 mod mkdir;

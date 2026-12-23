@@ -33,10 +33,11 @@ fn alive(pid: u32) -> bool {
     mk_pid_alive(pid)
 }
 
-/// Close every handle whose owner has ended.
+/// Close every handle whose owner has ended, and drop its links.
 pub(super) fn reap_now(store: &mut Store) {
     let _ = store.close_ended(alive);
     let _ = store.drop_private_of_ended(alive);
+    let _ = store.drop_links_of_ended(alive);
 }
 
 pub(super) fn reap_if_due(store: &mut Store) {

@@ -23,7 +23,7 @@ use super::guard::{guarded, touches};
 use super::owned::{holds_owned, tree_of, Tree};
 use super::paths::named;
 use super::scope::{scope, Scope};
-use crate::protocol::{OP_OPEN, OP_RENAME, OP_TRUNCATE};
+use crate::protocol::{OP_OPEN, OP_RENAME, OP_SYMLINK, OP_TRUNCATE};
 
 /// Whether a request `op` with payload `rest` (past the caller pid) is
 /// served. An op scope.rs does not know is not. Every path it names is
@@ -67,7 +67,7 @@ pub fn owned_reaches(
 ) -> bool {
     let Some(scope) = scope(op) else { return false };
     let whole = scope == Scope::Subtree || op == OP_RENAME;
-    let as_file = op == OP_OPEN || op == OP_TRUNCATE;
+    let as_file = op == OP_OPEN || op == OP_TRUNCATE || op == OP_SYMLINK;
     let refused = |raw: &&[u8]| {
         // A path that does not normalize is refused here, not left to its
         // handler: a handler that folded `..` its own way would reach a tree

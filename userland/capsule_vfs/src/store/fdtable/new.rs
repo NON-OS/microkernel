@@ -25,7 +25,7 @@ impl Store {
             fds.push(None);
         }
         let (journal, pkg, bundles) = (Vec::new(), Default::default(), Default::default());
-        Self { files: Vec::new(), fds, journal, pkg, bundles }
+        Self { files: Vec::new(), fds, journal, pkg, bundles, links: Vec::new() }
     }
 }
 

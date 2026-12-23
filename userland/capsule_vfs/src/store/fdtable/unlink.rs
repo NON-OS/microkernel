@@ -20,11 +20,17 @@ use super::types::{Store, StoreError, StoreResult};
 
 impl Store {
     pub fn unlink(&mut self, path: &str) -> StoreResult<()> {
+        if self.unlink_link(path) {
+            return Ok(());
+        }
         let idx = self.find(path).ok_or(StoreError::NotFound)?;
         if self.files[idx].is_dir {
             let mut prefix = String::from(path);
             prefix.push('/');
-            if self.files.iter().any(|f| f.name.starts_with(prefix.as_str())) {
+            let below = |name: &str| name.starts_with(prefix.as_str());
+            if self.files.iter().any(|f| below(&f.name))
+                || self.links.iter().any(|l| below(&l.name))
+            {
                 return Err(StoreError::NotEmpty);
             }
         }

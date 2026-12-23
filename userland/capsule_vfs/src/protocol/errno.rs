@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub const EPERM: i32 = -1;
 pub const ENOENT: i32 = -2;
 pub const EIO: i32 = -5;
 pub const EBADF: i32 = -9;
@@ -36,6 +37,7 @@ pub const EROFS: i32 = -30;
 /// A name longer than a bundle of `/toolchains` can hold.
 pub const ENAMETOOLONG: i32 = -36;
 pub const ENOTEMPTY: i32 = -39;
+pub const ELOOP: i32 = -40;
 pub const EMSGSIZE: i32 = -90;
 /// The store on the disk does not decode: Linux "structure needs
 /// cleaning", which its filesystems answer for on-disk corruption.

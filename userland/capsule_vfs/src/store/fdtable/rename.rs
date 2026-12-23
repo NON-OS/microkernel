@@ -16,6 +16,7 @@
 
 use alloc::string::String;
 
+use super::links::link_place;
 use super::rename_rule::{decide, Is, Refused, Rename};
 use super::types::{Store, StoreError, StoreResult};
 
@@ -24,11 +25,29 @@ impl Store {
     /// name is replaced in the same request, so no other client sees it
     /// missing in between. A directory takes its entries with it.
     pub fn rename(&mut self, old: &str, new: &str) -> StoreResult<()> {
+        if self.link_at(old).is_some() {
+            return self.rename_link(old, new);
+        }
+        // A tree that holds links keeps them only where links may stand.
+        let moved = |l: &super::links::Link| match l.name.strip_prefix(old) {
+            Some(rest) if rest.starts_with('/') => !link_place(&[new, rest].concat()),
+            _ => false,
+        };
+        if self.links.iter().any(moved) {
+            return Err(StoreError::NotPermitted);
+        }
+        let new_at = self.find(new);
+        // A directory with no entry of its own that only links hold up.
+        if new_at.is_none() && self.links.iter().any(|l| super::rename_rule::inside(&l.name, new)) {
+            return Err(StoreError::NotEmpty);
+        }
+        // A link at `new` is replaced as a file is, and only once it may be.
+        let new_link = self.link_at(new).is_some();
         let is =
             |at: Option<usize>| at.map(|i| if self.files[i].is_dir { Is::Dir } else { Is::File });
-        let new_at = self.find(new);
+        let new_is = if new_link { Some(Is::File) } else { is(new_at) };
         let new_has_entries = new_at.is_some() && self.has_entries(new);
-        match decide(old, new, is(self.find(old)), is(new_at), new_has_entries) {
+        match decide(old, new, is(self.find(old)), new_is, new_has_entries) {
             Ok(Rename::Nothing) => Ok(()),
             Ok(Rename::Move) => {
                 // Into a directory that is there, as create and mkdir go.
@@ -38,7 +57,9 @@ impl Store {
             }
             Ok(Rename::Replace) => {
                 // Its handles are closed and its bytes wiped, as unlink does.
-                if let Some(at) = new_at {
+                if new_link {
+                    self.unlink_link(new);
+                } else if let Some(at) = new_at {
                     self.remove_at(at);
                 }
                 self.move_names(old, new);
@@ -55,8 +76,9 @@ impl Store {
     }
 
     /// True when anything is named below the directory `dir`.
-    fn has_entries(&self, dir: &str) -> bool {
-        self.files.iter().any(|f| super::rename_rule::inside(&f.name, dir))
+    pub(super) fn has_entries(&self, dir: &str) -> bool {
+        let inside = |name: &str| super::rename_rule::inside(name, dir);
+        self.files.iter().any(|f| inside(&f.name)) || self.links.iter().any(|l| inside(&l.name))
     }
 
     /// `old` and everything below it take `new` name. The caller has
@@ -70,6 +92,9 @@ impl Store {
                 renamed.push_str(&f.name[old.len()..]);
                 f.name = renamed;
             }
+        }
+        for l in self.links.iter_mut().filter(|l| super::rename_rule::inside(&l.name, old)) {
+            l.name = [new, &l.name[old.len()..]].concat();
         }
     }
 

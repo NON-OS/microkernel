@@ -40,4 +40,6 @@ pub enum StoreError {
     OwnerHandles,
     /// Every handle of a read-only tree is open.
     AllHandles,
+    /// A link where links may not stand (links.rs).
+    NotPermitted,
 }

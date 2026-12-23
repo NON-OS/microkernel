@@ -49,6 +49,16 @@ mod journal_tests;
 mod journal_touch_wire_tests;
 #[path = "journal_wire_tests.rs"]
 mod journal_wire_tests;
+#[path = "vfs_link_gate_tests.rs"]
+mod link_gate_tests;
+#[path = "vfs_link_stage_tests.rs"]
+mod link_stage_tests;
+#[path = "vfs_link_tests.rs"]
+mod link_tests;
+#[path = "vfs_link_tree_tests.rs"]
+mod link_tree_tests;
+#[path = "vfs_link_wire.rs"]
+mod link_wire;
 #[path = "listing_tests.rs"]
 mod listing_tests;
 #[path = "net_tests.rs"]
