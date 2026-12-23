@@ -1,0 +1,37 @@
+[package]
+name = "tokio-suite"
+version = "0.0.0"
+edition = "2021"
+publish = false
+autotests = false
+
+# The test target is the program; the library only gives the package a
+# target cargo requires.
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[[test]]
+name = "tokio-test"
+path = "tests/tokio_test.rs"
+
+# The runner held to its records by userland/nonos_tokio/check.sh.
+[[test]]
+name = "runner-fixture"
+path = "tests/fixture.rs"
+
+# Every feature of tokio but parking_lot, with test-util as the tests of
+# tokio take it, so the crates are those of tokio-smoke, whose lock this
+# package takes.
+[dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "io-std", "time", "sync", "macros", "fs", "process", "signal", "test-util"] }
+
+# The test files of tokio gate themselves on the features of tokio, which
+# here are read as features of this package.
+[features]
+default = ["full"]
+full = ["sync", "macros", "process"]
+sync = []
+macros = []
+process = []
