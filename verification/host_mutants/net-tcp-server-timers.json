@@ -1,0 +1,186 @@
+[
+ {
+  "name": "net-tcp-server-rtx-early",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "        if !e.retx.due(now, e.rtt.rto_ms() as u64) {\n            continue;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-seq",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "            tcb.send.nxt = seg.seq;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-count",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "            seg.xmits = seg.xmits.saturating_add(1);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-abort-late",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "if seg.xmits > MAX_RETX {",
+  "new": "if seg.xmits > MAX_RETX + 1 {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-no-restart",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "        e.retx.restart(now);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-no-cc",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "        e.cc.on_rto();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-no-backoff",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "        e.rtt.backoff();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rtx-abort-timers",
+  "file": "userland/capsule_net_tcp/src/server/retransmit.rs",
+  "old": "        t.remove_by_handle(h);\n        t.timers.cancel_all(h);",
+  "new": "        t.remove_by_handle(h);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-any-state",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "let sending = matches!(e.tcb.state, State::Established | State::CloseWait);",
+  "new": "let sending = true;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-closewait",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "State::Established | State::CloseWait);",
+  "new": "State::Established);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-idle-kept",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "            e.persist = Persist::IDLE;\n            continue;",
+  "new": "            continue;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-first-now",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "e.persist = Persist { due_ms: now.saturating_add(wait), wait_ms: wait, unanswered: 0 };",
+  "new": "e.persist = Persist { due_ms: now.max(1), wait_ms: wait, unanswered: 0 };",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-early",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "        if now < e.persist.due_ms {\n            continue;\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-abort-late",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "if e.persist.unanswered >= MAX_RETX {",
+  "new": "if e.persist.unanswered > MAX_RETX {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-probe-una",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "probe.send.nxt = probe_seq(e.tcb.send.una);",
+  "new": "probe.send.nxt = e.tcb.send.nxt;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-no-backoff",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "let wait = next_wait(e.persist.wait_ms, rto);",
+  "new": "let wait = next_wait(0, rto);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-per-uncounted",
+  "file": "userland/capsule_net_tcp/src/server/persist.rs",
+  "old": "unanswered: e.persist.unanswered.saturating_add(1),",
+  "new": "unanswered: e.persist.unanswered,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-reap-always",
+  "file": "userland/capsule_net_tcp/src/server/orphans.rs",
+  "old": "if last != 0 && now >= last && now - last < REAP_GAP_MS {",
+  "new": "if false {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-reap-gap-past",
+  "file": "userland/capsule_net_tcp/src/server/orphans.rs",
+  "old": "now - last < REAP_GAP_MS",
+  "new": "now - last <= REAP_GAP_MS",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-reap-no-rst",
+  "file": "userland/capsule_net_tcp/src/server/orphans.rs",
+  "old": "        let _ = tcp_tx::send_rst(t.local, t.remote, t.send.nxt, t.recv.nxt);\n",
+  "new": "        let _ = t;\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-room-any-state",
+  "file": "userland/capsule_net_tcp/src/server/room.rs",
+  "old": "    if !matches!(e.tcb.state, State::Established | State::FinWait1 | State::FinWait2) {\n        return;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-room-always",
+  "file": "userland/capsule_net_tcp/src/server/room.rs",
+  "old": "    if !worth_announcing(e.tcb.recv.wnd, room, MSS, RWND_MAX) {\n        return;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-room-unrecorded",
+  "file": "userland/capsule_net_tcp/src/server/room.rs",
+  "old": "    e.tcb.recv.wnd = room;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
