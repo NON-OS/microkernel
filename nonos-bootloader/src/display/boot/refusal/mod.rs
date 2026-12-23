@@ -23,4 +23,4 @@ mod policy;
 
 pub use advice::advice;
 pub use draw::draw_card;
-pub use hold::hold;
+pub use hold::{hold, HOLD_S};
