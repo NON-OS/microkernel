@@ -18,7 +18,8 @@
 //! on a tree and a path a guest chose: up to eight links, each a name and a
 //! target, then a root and a path, all from the input. Every walk ends,
 //! ends under its root, and leaves no empty name, `.` or `..` in what it
-//! returns, however the links loop or climb.
+//! returns, however the links loop or climb; it is refused only as a loop
+//! or a name too long, and never so when it has no links and fits.
 
 #![no_main]
 
@@ -55,11 +56,24 @@ fuzz_target!(|data: &[u8]| {
     let root = if root.is_empty() { b"/".to_vec() } else { root };
     let path = parts.next().unwrap_or(b"").to_vec();
     let mut steps = 0usize;
-    let got = walk_with(|at| links.get(at).cloned(), &root, path, data.len() % 2 == 0, |_| {
-        steps += 1;
-        Ok(())
-    })
-    .expect("no step refused");
+    // Short enough that no walk without links can reach PATH_MAX.
+    let short = links.is_empty() && root.len() + path.len() < 4096;
+    let got = walk_with(
+        |at| links.get(at).cloned(),
+        &root,
+        path,
+        data.len() % 2 == 0,
+        |_| {
+            steps += 1;
+            Ok(())
+        },
+    );
+    // The walk refuses only a loop (ELOOP) or a name too long (ENAMETOOLONG),
+    // and neither for a short walk without links.
+    let got = match got {
+        Ok(got) => got,
+        Err(e) => return assert!((e == 40 || e == 36) && !short, "refused with {e}"),
+    };
     assert!(names(&got).starts_with(&names(&root)), "the walk left its root");
     assert!(names(&got).iter().all(|n| *n != b"." && *n != b".."), "a dot name left");
     assert_eq!(got.first(), Some(&b'/'));
