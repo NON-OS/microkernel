@@ -27,12 +27,20 @@ mod one_writer_tests;
 pub mod table_book;
 #[cfg(test)]
 mod table_book_tests;
+#[path = "../../../../../src/memory/paging/table_copy.rs"]
+pub mod table_copy;
+#[cfg(test)]
+mod table_copy_mem;
+#[cfg(test)]
+mod table_copy_tests;
 #[path = "../../../../../src/memory/paging/table_grow.rs"]
 pub mod table_grow;
 #[cfg(test)]
 mod table_grow_tests;
 #[cfg(test)]
 mod table_sites_tests;
+#[cfg(test)]
+mod table_takeover_tests;
 #[path = "../../../../../src/memory/paging/table_window.rs"]
 pub mod table_window;
 #[cfg(test)]
