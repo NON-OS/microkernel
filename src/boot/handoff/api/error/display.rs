@@ -35,6 +35,9 @@ impl core::fmt::Display for HandoffError {
             Self::FramebufferGeometry { reason } => {
                 write!(f, "Framebuffer geometry rejected: {}", reason.as_str())
             }
+            Self::DmaRecord { refusal } => {
+                write!(f, "DMA hand-off refused: {}", refusal.as_str())
+            }
             _ => write!(f, "{}", self.as_str()),
         }
     }

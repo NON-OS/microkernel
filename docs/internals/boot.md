@@ -1,6 +1,6 @@
 # boot and entry
 
-`src/boot/` takes the handoff the UEFI loader passes, refuses one whose shape, magic, version, pointers or content checks fail, brings up the x86_64 pre-kernel systems, and owns the two ways a boot ends early: `boot::stop` for a step that cannot go on and the kernel panic handler. `src/entry/` holds the last-resort handlers the boot path installs: out of memory, no framebuffer, the boot seed and the security-status log. A handoff is accepted once, and nothing after `init_handoff` reads a handoff that has not passed every check ([`src/boot/handoff/api/init.rs:51`](../../src/boot/handoff/api/init.rs#L51 "init_handoff")).
+`src/boot/` takes the handoff the UEFI loader passes, refuses one whose shape, magic, version, pointers or content checks fail, brings up the x86_64 pre-kernel systems, and owns the two ways a boot ends early: `boot::stop` for a step that cannot go on and the kernel panic handler. `src/entry/` holds the last-resort handlers the boot path installs: out of memory, no framebuffer, the boot seed and the security-status log. A handoff is accepted once, and nothing after `init_handoff` reads a handoff that has not passed every check ([`src/boot/handoff/api/init.rs:52`](../../src/boot/handoff/api/init.rs#L52 "init_handoff")).
 
 Neither module holds the first instruction. On x86_64 that is `_start` in `src/arch/x86_64/asm/start.S`, which jumps to `kernel_entry` with the handoff pointer in `rdi` ([`src/nonos_main.rs:56`](../../src/nonos_main.rs#L56 "kernel_entry")).
 
@@ -28,13 +28,14 @@ flowchart LR
 
 ## Accepting the handoff
 
-`kernel_entry` first paints a breadcrumb bar from the raw handoff if the pointer is `plausible` (non-null, 8-byte aligned, canonical), writes `R` to COM1, and then calls `init_handoff` ([`src/boot/handoff/api/init.rs:47`](../../src/boot/handoff/api/init.rs#L47 "plausible")). `init_handoff` checks, in order, and returns the first `HandoffError` ([`src/boot/handoff/api/error/handoff_error.rs:24`](../../src/boot/handoff/api/error/handoff_error.rs#L24 "HandoffError")):
+`kernel_entry` first paints a breadcrumb bar from the raw handoff if the pointer is `plausible` (non-null, 8-byte aligned, canonical), writes `R` to COM1, and then calls `init_handoff` ([`src/boot/handoff/api/init.rs:48`](../../src/boot/handoff/api/init.rs#L48 "plausible")). `init_handoff` checks, in order, and returns the first `HandoffError` ([`src/boot/handoff/api/error/handoff_error.rs:25`](../../src/boot/handoff/api/error/handoff_error.rs#L25 "HandoffError")):
 
 1. the pointer is plausible (`NullPointer`);
 2. `magic` is `HANDOFF_MAGIC` and `version` is `HANDOFF_VERSION` (3), and `size` is the size of `BootHandoffV1` ([`src/boot/handoff/types/constants.rs:22`](../../src/boot/handoff/types/constants.rs#L22 "HANDOFF_VERSION"));
 3. the framebuffer, memory map and RSDP addresses are below 2^48 (`InvalidData`);
 4. `validate_security`: the RNG seed is not all zero (`WeakEntropy`), then the memory map, framebuffer geometry and entry point ([`src/boot/handoff/api/security/orchestrator.rs:25`](../../src/boot/handoff/api/security/orchestrator.rs#L25 "validate_security"), [`src/boot/handoff/api/security/entropy.rs:25`](../../src/boot/handoff/api/security/entropy.rs#L25 "WeakEntropy"));
-5. no handoff was accepted before (`AlreadyInitialized`).
+5. with `DMA_HANDOFF` set, the DMA record holds every rule of `dma_rule::check` (`DmaRecord`); the loader of this release leaves the flag clear ([`src/boot/handoff/types/dma_rule.rs:33`](../../src/boot/handoff/types/dma_rule.rs#L33 "check"));
+6. no handoff was accepted before (`AlreadyInitialized`).
 
 A null pointer or any refusal ends in `vga_fallback`, which writes the legacy text buffer at `0xB8000` and halts ([`src/entry/fallback.rs:17`](../../src/entry/fallback.rs#L17 "vga_fallback")).
 
@@ -63,7 +64,7 @@ Then `kernel_entry` logs the security status, converts the handoff with `KernelH
 
 | Item | Where |
 |---|---|
-| `BootHandoffV1`, `is_valid` | [`src/boot/handoff/types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1"), [`src/boot/handoff/types/handoff.rs:50`](../../src/boot/handoff/types/handoff.rs#L50 "is_valid") |
+| `BootHandoffV1`, `is_valid` | [`src/boot/handoff/types/handoff.rs:29`](../../src/boot/handoff/types/handoff.rs#L29 "BootHandoffV1"), [`src/boot/handoff/types/handoff.rs:52`](../../src/boot/handoff/types/handoff.rs#L52 "is_valid") |
 | `get_handoff` | [`api/query.rs:28`](../../src/boot/handoff/api/query.rs#L28 "get_handoff") |
 | `KernelHandoff<'a>` | [`kernel_handoff/handoff.rs:30`](../../src/boot/handoff/kernel_handoff/handoff.rs#L30 "KernelHandoff") |
 | `from_x86_64` | [`kernel_handoff/x86_64/from.rs:29`](../../src/boot/handoff/kernel_handoff/x86_64/from.rs#L29 "from_x86_64") |

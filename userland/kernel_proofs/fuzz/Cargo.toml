@@ -173,6 +173,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "dma_handoff"
+path = "fuzz_targets/dma_handoff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "gpt_table"
 path = "fuzz_targets/gpt_table.rs"
 test = false

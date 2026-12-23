@@ -43,6 +43,7 @@ bash nonos-ci/fuzz-run.sh userland/kernel_proofs syscall_gate 10 true
 
 | input | reader | target |
 |---|---|---|
+| the DMA record of the boot hand-off and the framebuffer beside it | `src/boot/handoff/types/dma_rule.rs` `check` (taken only under its magic, with a count inside the table, only scanout and unstopped endpoints, none listed twice, nothing unstopped under Hardened, no entry trusted under overflow, and a scanout that is the framebuffer rounded out to pages with an owner listed) | `userland/kernel_proofs` `dma_handoff` |
 | syscall number, capability bits, pointer arguments | `src/syscall/abi` decode, `src/syscall/contract/cap_table`, `src/usercopy/policy.rs` | `userland/kernel_proofs` `syscall_gate` |
 | MkPeerReadRows row, count and stride | `src/process/foreign/peer_rows_shape.rs` `Rows` (the layout the syscall checks before any guest page) | `userland/kernel_proofs` `peer_rows` |
 | MkPeerPin surface shape and the guest pages a walk found | `src/kernel_core/surface_registry/pin/pin_rule.rs` `pin_pages`, `pin_frames`, `in_grant` (the shape, then each page: mapped, the guest, never executable) | `userland/kernel_proofs` `peer_pin` |
