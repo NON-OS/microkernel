@@ -5,10 +5,10 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
 ## The sources
 
 - The menu
-  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:64`](../../nonos-bootloader/src/bootmenu/run.rs#L64 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
+  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:66`](../../nonos-bootloader/src/bootmenu/run.rs#L66 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
   - The entries, in order: `ENTRIES`, [`nonos-bootloader/src/bootmenu/entries.rs:41-70`](../../nonos-bootloader/src/bootmenu/entries.rs#L41-L70 "ENTRIES").
   - The default entry: `default_index`, [`nonos-bootloader/src/bootmenu/keys.rs:42-47`](../../nonos-bootloader/src/bootmenu/keys.rs#L42-L47 "default_index").
-  - The countdown: `WAITS_S`, [`nonos-bootloader/src/setup/table.rs:302`](../../nonos-bootloader/src/setup/table.rs#L302 "WAITS_S"), as kernel setup chose it.
+  - The countdown: `WAITS_S`, [`nonos-bootloader/src/setup/table.rs:350`](../../nonos-bootloader/src/setup/table.rs#L350 "WAITS_S"), as kernel setup chose it.
   - Quiet or menu first: `start_for` and `QUIET_EVERYWHERE`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
   - The keys: `special` and `printable`, [`nonos-bootloader/src/bootmenu/input.rs:47-58`](../../nonos-bootloader/src/bootmenu/input.rs#L47-L58 "printable"), and `apply`, [`nonos-bootloader/src/bootmenu/keys.rs:23-35`](../../nonos-bootloader/src/bootmenu/keys.rs#L23-L35 "apply").
   - The facts of the machine: `Machine`, [`nonos-bootloader/src/bootmenu/model.rs:66`](../../nonos-bootloader/src/bootmenu/model.rs#L66 "Machine").
