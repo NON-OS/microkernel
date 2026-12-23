@@ -7,7 +7,7 @@ use std::net::SocketAddr;
 const SK_NAME: &[u8] = b"net.sockets";
 const SK_MAGIC: u32 = 0x4E53_4B54;
 pub(crate) const BODY: usize = 20;
-const CALL_MS: u64 = 2_000;
+pub(crate) const CALL_MS: u64 = 2_000;
 /// A blocking connect or accept waits this long for the stack.
 pub(crate) const BLOCKING_MS: u64 = 30_000;
 
