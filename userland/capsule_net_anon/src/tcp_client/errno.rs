@@ -41,3 +41,8 @@ pub const RX_EMPTY: u16 = 11;
  */
 pub const NOT_UP: u16 = 5;
 pub const NO_ROUTE: u16 = 12;
+
+/// Whether a call's error is one of those two refusals.
+pub fn network_down(errno: u16) -> bool {
+    errno == E_ERRNO + NOT_UP || errno == E_ERRNO + NO_ROUTE
+}

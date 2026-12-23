@@ -52,6 +52,7 @@ mod isolation_key_tests;
 mod isolation_room_tests;
 mod isolation_tests;
 mod log_tests;
+mod no_network_tests;
 mod onion_isolation_tests;
 mod pow_tests;
 mod retry_tests;

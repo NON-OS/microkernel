@@ -20,11 +20,9 @@ use crate::path::guard_pick::draw_guard;
 use crate::path::Relay;
 use crate::trace;
 
+use super::guard_rule::exhausted;
 use super::roll::roll;
 use super::state::Manager;
-
-/// Failed connections before the guard is replaced.
-const GUARD_ATTEMPTS: u8 = 3;
 
 const GUARD_RETRY_SECONDS: u64 = 5;
 
@@ -49,7 +47,7 @@ impl Guard {
 
     /// Whether it has failed often enough to be replaced.
     pub fn exhausted(&self) -> bool {
-        self.failures >= GUARD_ATTEMPTS
+        exhausted(self.failures)
     }
 }
 

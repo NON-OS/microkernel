@@ -24,5 +24,7 @@ pub mod body_room;
 pub mod body_step;
 #[path = "../../capsule_net_anon/src/manager/cert_rule.rs"]
 pub mod cert_rule;
+#[path = "../../capsule_net_anon/src/manager/guard_rule.rs"]
+pub mod guard_rule;
 #[path = "../../capsule_net_anon/src/manager/refresh_rule.rs"]
 pub mod refresh_rule;

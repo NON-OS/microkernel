@@ -20,6 +20,7 @@ use crate::link::LinkError;
 
 pub(super) fn stage_of(cause: LinkError) -> &'static [u8] {
     match cause {
+        LinkError::NoNetwork => b"no network to reach the guard",
         LinkError::Connect => b"guard would not take a connection",
         LinkError::Tls => b"guard TLS failed",
         LinkError::Protocol => b"guard broke cell framing",

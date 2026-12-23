@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The link to the guard, as two queues.
 //!
 //! The capsule's real link is TLS over net.tcp. Here every cell it sends is
@@ -44,6 +43,7 @@ pub struct Link {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LinkError {
+    NoNetwork,
     Connect,
     Tls,
     Protocol,
