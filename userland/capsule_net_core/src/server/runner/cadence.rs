@@ -50,8 +50,16 @@ const ATTENTIVE: u32 = 8;
 /// pay the full cost on the next. Holding briefly covers the gap.
 const LINGER: u32 = 64;
 
-/// How long to wait for the next request.
-pub fn next_wait(busy: &AtomicU32) -> u64 {
+/// What to wait with no link bound: until the next probe, a second on
+/// (`turn::PROBE_EVERY_MS`). A request still ends the wait when it arrives;
+/// with no card there is nothing else to look at.
+pub const NO_CARD_MS: u64 = 1000;
+
+/// How long to wait for the next request; `bound` when a link is bound.
+pub fn next_wait(busy: &AtomicU32, bound: bool) -> u64 {
+    if !bound {
+        return NO_CARD_MS;
+    }
     match busy.load(Ordering::Relaxed) {
         0 => QUIET_MS,
         n if n > LINGER - ATTENTIVE => BUSY_MS,

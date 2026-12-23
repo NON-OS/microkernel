@@ -51,8 +51,10 @@ pub fn attentive() -> bool {
     BUSY.load(Ordering::Relaxed) > 0
 }
 
-pub fn receive(rx: &mut [u8], sender_pid: &mut u32) -> i64 {
-    let wait = next_wait(&BUSY);
+/// One request, waited for as `next_wait` says; `bound` when a link is
+/// bound.
+pub fn receive(rx: &mut [u8], sender_pid: &mut u32, bound: bool) -> i64 {
+    let wait = next_wait(&BUSY, bound);
     let mut meta = IpcReqMeta::default();
     let n = ipc_recv_req(SERVICE_INBOX, &mut rx[..], wait, &mut meta);
     *sender_pid = meta.sender;

@@ -7,14 +7,14 @@ use crate::cadence::{next_wait, note_idle, note_work};
 #[test]
 fn a_quiet_loop_waits_the_long_wait() {
     let b = fresh();
-    assert_eq!(next_wait(&b), 50);
+    assert_eq!(next_wait(&b, true), 50);
 }
 
 #[test]
 fn work_arriving_makes_the_loop_attentive() {
     let b = fresh();
     note_work(&b);
-    assert_eq!(next_wait(&b), 2);
+    assert_eq!(next_wait(&b, true), 2);
 }
 
 /// The property that matters: after one packet, the loop must not spend the
@@ -28,7 +28,7 @@ fn one_packet_does_not_buy_the_whole_window_at_full_rate() {
     let mut fast = 0;
     let mut total_ms = 0u64;
     for _ in 0..64 {
-        let w = next_wait(&b);
+        let w = next_wait(&b, true);
         if w == 2 {
             fast += 1;
         }

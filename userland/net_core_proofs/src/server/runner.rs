@@ -18,7 +18,7 @@
 //! keeps of the request it took. The dispatch and the turn stay out.
 
 #[path = "../../../capsule_net_core/src/server/runner/cadence.rs"]
-mod cadence;
+pub mod cadence;
 #[path = "../../../capsule_net_core/src/server/runner/receive.rs"]
 pub mod receive;
 #[cfg(test)]

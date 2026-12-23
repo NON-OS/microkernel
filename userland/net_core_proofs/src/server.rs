@@ -37,6 +37,8 @@ mod passive_body_tests;
 pub mod turn;
 // The receive half of the loop, and the request id it keeps.
 #[cfg(test)]
+mod idle_tests;
+#[cfg(test)]
 mod reply_to_tests;
 pub mod runner;
 #[cfg(test)]
