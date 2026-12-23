@@ -24,10 +24,11 @@ use super::guide::Guide;
 use super::text::{text, Ink};
 use crate::paint::metrics::Metrics;
 
-const ROWS: [(&[u8], &[u8]); 5] = [
+const ROWS: [(&[u8], &[u8]); 6] = [
     (b"left, right, A D", b"run along the street"),
     (b"E, up, W", b"use what is here"),
     (b"Ctrl+`", b"the console, and back"),
+    (b"any other key", b"typed at the prompt"),
     (b"Esc", b"close, or skip the walkthrough"),
     (b"F1", b"this card"),
 ];

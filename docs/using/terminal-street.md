@@ -14,6 +14,7 @@ The Terminal first opens on a street, not a prompt: a neon city at dusk in pixel
 | `` Ctrl+` `` | step into the shell, or back out to the street, from anywhere |
 | `F1` | the card of keys |
 | `Esc` | close what is open, or skip the walkthrough |
+| any other letter, digit or sign | step into the shell at once and type it at the prompt, so a command typed on the street is not lost ([`keys.rs:60`](../../userland/capsule_terminal/src/world/keys.rs#L60 "for_the_shell")) |
 
 The switch at the left of the title bar, `WORLD` and `CONSOLE`, does what `` Ctrl+` `` does and always says which is in front ([`mode_switch.rs:27`](../../userland/capsule_terminal/src/paint/mode_switch.rs#L27 "SEGMENTS")). Stepping in, a frame grows from the console to the whole window in 280 ms, and stepping out it shrinks back; with motion turned off in Settings the step lands at once, without the frame ([`userland/capsule_terminal/src/world/door_time.rs:25-26`](../../userland/capsule_terminal/src/world/door_time.rs#L25-L26 "motion")).
 
