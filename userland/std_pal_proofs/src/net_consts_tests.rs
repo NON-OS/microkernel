@@ -8,7 +8,7 @@ use crate::net_status::consts::*;
 const ABI: &str = include_str!("../../../abi/services.toml");
 
 /// The lines of `[name]`, up to the next table.
-fn section(name: &str) -> &'static str {
+pub(crate) fn section(name: &str) -> &'static str {
     let head = format!("\n[{name}]\n");
     ABI.split(head.as_str()).nth(1).expect("section").split("\n[").next().expect("body")
 }
