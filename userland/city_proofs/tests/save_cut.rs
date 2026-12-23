@@ -20,7 +20,7 @@
 
 use std::collections::BTreeMap;
 
-use city_proofs::city::save_steps::{part_of, save_steps, Files};
+use city_proofs::city::save_steps::{due, part_of, save_steps, Files};
 
 const DIR: &[u8] = b"/home/.city";
 const PATH: &[u8] = b"/home/.city/00ff.nevl";
@@ -140,4 +140,18 @@ fn the_first_save_makes_its_folder_and_an_amnesic_boot_does_not_persist() {
     // make_dir, write, rename: the fourth call would be persist.
     assert!(save_steps(&mut d, DIR, PATH, NEW, false).is_ok());
     assert_eq!(d.files.get(PATH).map(Vec::as_slice), Some(NEW));
+}
+
+/// The tick saves a log that has grown once every half minute; closing the
+/// window saves one that has grown at once, so the last seconds of play are
+/// kept; a log that has not grown is never saved again.
+#[test]
+fn a_grown_log_is_saved_on_the_half_minute_and_as_the_window_closes() {
+    const EVERY: u64 = 30_000;
+    let at = |now| (10_000, now, EVERY);
+    assert!(!due(500, 400, at(10_000 + EVERY - 1), false), "too soon on the tick");
+    assert!(due(500, 400, at(10_000 + EVERY), false), "on the half minute");
+    assert!(due(500, 400, at(10_001), true), "a second after a save, closing");
+    assert!(!due(400, 400, at(10_000 + EVERY), false), "not grown, on the tick");
+    assert!(!due(400, 400, at(10_001), true), "not grown, closing");
 }

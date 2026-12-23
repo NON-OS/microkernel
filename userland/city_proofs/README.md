@@ -20,7 +20,8 @@ The city drawn on the host through the shipping code (`nonos_city`).
 - `tests/save_cut.rs`: a save cut off at each of its steps keeps the last
   good save (`capsule_city/src/city/save_steps.rs`). The save's name holds
   the last good log or the new one, whole, and the recordings list holds it
-  once, never the part being written.
+  once, never the part being written. A log that grew is saved every half
+  minute, and at once as the window closes.
 - `tests/frames/bounds.rs`: frames down to 1x1 and padded strides draw
   without touching the padding. A frame that does not fit is refused.
 - `tests/frames/neon_hash.rs`: the neon and ASCII looks of the fixture,

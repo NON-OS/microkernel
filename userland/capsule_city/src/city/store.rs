@@ -24,7 +24,7 @@ use nonos_app_skeleton::clients::vfs;
 use nonos_eventlog::LogHeader;
 use nonos_libc::{mk_getpid, mk_keeping};
 
-use super::save_steps::{save_steps, Files};
+use super::save_steps::{due, save_steps, Files};
 
 pub const DIR: &[u8] = b"/home/.city";
 pub const SAVE_EVERY_MS: u64 = 30_000;
@@ -62,7 +62,16 @@ impl Store {
     /// Saves `log` if it grew and the last save is old enough. A save that
     /// fails is named, and tried again at the next look.
     pub fn tend(&mut self, log: &[u8], now: u64) -> Result<(), &'static str> {
-        if log.len() != self.saved_len && now >= self.saved_at + SAVE_EVERY_MS {
+        self.save_if(log, now, false)
+    }
+
+    /// Saves `log` as the window closes, if it grew since the last save.
+    pub fn closing(&mut self, log: &[u8], now: u64) -> Result<(), &'static str> {
+        self.save_if(log, now, true)
+    }
+
+    fn save_if(&mut self, log: &[u8], now: u64, closing: bool) -> Result<(), &'static str> {
+        if due(log.len(), self.saved_len, (self.saved_at, now, SAVE_EVERY_MS), closing) {
             save(log)?;
             self.saved_len = log.len();
             self.saved_at = now;
