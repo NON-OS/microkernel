@@ -53,11 +53,12 @@ def args(packages=None, models=None):
     return out
 
 
-def iommu(packages=None, models=None, asked=None, dev_chain=None):
+def iommu(packages=None, models=None, asked=None, dev_chain=None, target=None):
     """The IOMMU lane the machine runs: the one asked for, else intel when a
-    drive is attached or the local test chain is forwarded, else none. The
-    chain is reached through the network card, and the kernel lets a card
-    beside the boot disk and the display claim its DMA only behind an IOMMU."""
+    drive or an install target is attached or the local test chain is
+    forwarded, else none. The kernel lets a card beside the boot disk and
+    the display claim its DMA only behind an IOMMU, so without one a second
+    storage controller is never brought up."""
     if asked is not None:
         return asked
-    return "intel" if packages or models or dev_chain else None
+    return "intel" if packages or models or dev_chain or target else None
