@@ -30,6 +30,7 @@ mod load_rule;
 mod osc;
 mod osc_host;
 mod pass;
+mod plain_words;
 mod report;
 mod report_prt;
 mod say;

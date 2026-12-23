@@ -40,6 +40,8 @@ pub mod native;
 pub mod off_rule;
 #[path = "../../capsule_acpi/src/boot/pass.rs"]
 pub mod pass;
+#[cfg(test)]
+mod plain_words_tests;
 #[path = "../../capsule_acpi/src/server/policy.rs"]
 pub mod policy;
 #[path = "props.rs"]

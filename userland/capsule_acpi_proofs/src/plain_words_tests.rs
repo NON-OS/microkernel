@@ -1,0 +1,80 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The ACPI service's first lines in plain words (boot/plain_words.rs):
+//! each says what is missing or found and what a person loses by it, and
+//! leans on a table's short name only beside what the table is.
+
+#[path = "../../capsule_acpi/src/boot/plain_words.rs"]
+mod plain_words;
+
+use plain_words::*;
+
+const ALL: [&[u8]; 10] = [
+    NO_FADT,
+    NO_DSDT,
+    MODE_ENTERED,
+    MODE_ALREADY,
+    MODE_NOT_ENTERED,
+    FADT_UNREADABLE,
+    PORTS_REFUSED,
+    NO_EVENTS,
+    NO_EC,
+    EC_FOUND,
+];
+
+fn text(b: &[u8]) -> &str {
+    core::str::from_utf8(b).unwrap()
+}
+
+#[test]
+fn each_line_is_its_own_and_starts_with_a_capital() {
+    for (i, a) in ALL.iter().enumerate() {
+        assert!(text(a).starts_with(|c: char| c.is_ascii_uppercase()), "{}", text(a));
+        assert!(ALL[i + 1..].iter().all(|b| b != a), "{}", text(a));
+    }
+}
+
+#[test]
+fn a_table_or_mode_is_named_beside_what_it_is() {
+    for (line, short, plain) in [
+        (NO_FADT, "(FADT)", "power table"),
+        (NO_DSDT, "(DSDT)", "device table"),
+        (FADT_UNREADABLE, "(FADT)", "power table"),
+        (NO_EVENTS, "(SCI)", "event interrupt"),
+        (MODE_NOT_ENTERED, "ACPI mode", "power events"),
+    ] {
+        let t = text(line);
+        assert!(t.contains(short) && t.contains(plain), "{t}");
+    }
+}
+
+#[test]
+fn what_is_lost_is_said_where_something_is_lost() {
+    for line in [NO_FADT, FADT_UNREADABLE, PORTS_REFUSED, NO_EVENTS] {
+        assert!(text(line).contains("power button, lid and battery"), "{}", text(line));
+    }
+    assert!(text(NO_DSDT).contains("battery, lid and buttons stay unknown"));
+}
+
+#[test]
+fn no_line_leans_on_a_register_or_object_name() {
+    for line in ALL {
+        for word in ["GPE", "_PRW", "_L", "SLP_", "PM1", "errno"] {
+            assert!(!text(line).contains(word), "{}: {word}", text(line));
+        }
+    }
+}

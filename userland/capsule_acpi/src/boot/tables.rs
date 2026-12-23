@@ -37,10 +37,12 @@ pub struct Tables {
 pub fn fetch() -> Option<Tables> {
     let Ok(fadt) = table(*b"FACP", 0) else {
         Line::new(b"no FADT; nothing to run").end();
+        Line::new(super::plain_words::NO_FADT).end();
         return None;
     };
     let Ok(dsdt) = table(*b"DSDT", 0) else {
         Line::new(b"no DSDT; nothing to run").end();
+        Line::new(super::plain_words::NO_DSDT).end();
         return None;
     };
     let mut blocks = alloc::vec![dsdt];

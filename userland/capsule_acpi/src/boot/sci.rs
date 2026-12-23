@@ -49,11 +49,13 @@ pub fn enter(fadt: &[u8], host: &mut CapsuleHost) -> Mode {
         Ok(_) => return Mode::Reduced,
         Err(_) => {
             Line::new(b"FADT unreadable; no SCI").end();
+            Line::new(super::plain_words::FADT_UNREADABLE).end();
             return Mode::Off;
         }
     };
     if !grant_ports(&f) {
         Line::new(b"event ports refused").end();
+        Line::new(super::plain_words::PORTS_REFUSED).end();
         return Mode::Off;
     }
     host.pm1_cnt = f.pm1a_cnt.map(|a| Pm1Cnt { a, b: f.pm1b_cnt });
@@ -95,6 +97,7 @@ pub fn start(
     let sci = events.as_ref().and_then(|_| claim_and_bind());
     if sci.is_none() {
         Line::new(b"SCI not bound; events are not served").end();
+        Line::new(super::plain_words::NO_EVENTS).end();
     } else {
         crate::power::off::take_button(fadt);
     }

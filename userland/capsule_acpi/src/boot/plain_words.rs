@@ -1,0 +1,40 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the ACPI service's first lines mean, in words a person reads, said
+//! after each: the counted lines stay as the tools read them. Pure: the
+//! host proofs mount this file as it is.
+
+pub(crate) const NO_FADT: &[u8] = b"No power table (FADT) from the firmware: the ACPI service has \
+    nothing to run, and the power button, lid and battery stay with the firmware";
+pub(crate) const NO_DSDT: &[u8] =
+    b"No device table (DSDT) from the firmware: the ACPI service has \
+    nothing to run, and the battery, lid and buttons stay unknown";
+pub(crate) const MODE_ENTERED: &[u8] =
+    b"The firmware handed its power events to NONOS when asked (ACPI mode)";
+pub(crate) const MODE_ALREADY: &[u8] =
+    b"The firmware had already handed its power events to NONOS (ACPI mode)";
+pub(crate) const MODE_NOT_ENTERED: &[u8] = b"The firmware kept its power events (ACPI mode not \
+    entered): the power button, lid and battery events may not reach NONOS";
+pub(crate) const FADT_UNREADABLE: &[u8] = b"The power table (FADT) does not read: the power \
+    button, lid and battery events are not served";
+pub(crate) const PORTS_REFUSED: &[u8] = b"The ports the power events come through were refused \
+    to the ACPI service: the power button, lid and battery events are not served";
+pub(crate) const NO_EVENTS: &[u8] = b"The firmware's event interrupt (SCI) could not be taken: \
+    the power button, lid and battery events are not served";
+pub(crate) const NO_EC: &[u8] = b"No embedded controller: the firmware lists none";
+pub(crate) const EC_FOUND: &[u8] = b"Embedded controller found: the ACPI service answers its \
+    queries; battery, lid and hotkey events often come through it";
