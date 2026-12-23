@@ -969,6 +969,10 @@
       "target": "usb_msc_reply"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "virtio_blk_reply"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },

@@ -150,6 +150,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "virtio_blk_reply"
+path = "fuzz_targets/virtio_blk_reply.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 
 [[bin]]
