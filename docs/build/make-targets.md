@@ -26,6 +26,7 @@ make -n build
 | `make image` | the image .nonos-config describes (make menu writes it), signed with the local development key |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
 | `make full` | the full system, the development twin of the standard profile with every driver, sealed with throwaway keys |
+| `make test-image` | the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive |
 
 **Boot**
 
@@ -47,6 +48,7 @@ make -n build
 |---|---|
 | `make check` | every proof crate and static check, with the record in receipts/ |
 | `make gate` | the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh |
+| `make test-rows` | every row waiting for a boot, walked on the test image in the fewest boots, one result per row (ROWS_OUT=) |
 | `make selftest` | the capsule, attest and linux attack boots, and the verdict on every attempt |
 | `make selftest-capsule` | one lane of the self-test alone |
 | `make selftest-attest` | one lane of the self-test alone |

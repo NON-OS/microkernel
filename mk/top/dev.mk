@@ -35,6 +35,20 @@ full:
 boot-full:
 	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
+# The shared test image: the full system's twin with Tide, the image viewer,
+# every runtime runner a row names and the packages drive, stamped by sha256
+# (tools/nonos_test_image). It is written where make full writes, and the
+# rows run only on the image the stamp names.
+ROWS_OUT ?= target/rows
+ROWS ?= python3 tools/nonos-drive-rows
+## Build: the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive
+test-image:
+	@$(NEED) test-image && $(NIX) develop --command python3 tools/nonos-test-image
+
+## Test: every row waiting for a boot, walked on the test image in the fewest boots, one result per row (ROWS_OUT=)
+test-rows:
+	@$(NEED) test-rows && $(ROWS) --out "$(ROWS_OUT)"
+
 # The self-test: the development image of the selftest profile and the attest
 # and Linux guest lanes of make, each boot bounded, then the checker of the
 # attack suite over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.

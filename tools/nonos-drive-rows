@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Walk every row waiting for a boot on the test image, in the fewest boots.
+
+    tools/nonos-drive-rows --plan                  the boots and the rows of each, booting nothing
+    tools/nonos-drive-rows --out DIR [--only ID]   boot the test image and walk the rows
+
+The rows are tools/nonos_test_image/rows.toml; how they share boots is in
+tools/nonos_test_image/rows.py, how a lost machine is handled in walk.py.
+It runs only on the image target/dev/test-image.json names (make
+test-image). DIR gets a folder per boot, results.jsonl with one line per
+row, and walk.json: the image and registry by sha256, the commit, the plan
+and the counts. The exit status is 0 only when every row passed."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_test_image as ti  # noqa: E402
+from nonos_drive.batch import stamp  # noqa: E402
+from nonos_test_image.rows import RegistryError, load, plan, unlisted  # noqa: E402
+from nonos_test_image.walk import summary, walk  # noqa: E402
+
+QMP = ROOT / "target/qemu/qmp.sock"
+
+
+def fresh(machine):
+    """The QEMU options of a boot, always with a new data disk and TPM: no
+    row reads what an earlier boot left behind."""
+    return list(machine) + ([] if "--fresh" in machine else ["--fresh"])
+
+
+def describe(boots):
+    return [{"boot": i + 1, "machine": list(b.machine), "prelude_steps": len(b.prelude) if any(r.body for r in b.rows) else 0,
+             "rows": [r.id for r in b.rows]} for i, b in enumerate(boots)]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plan", action="store_true", help="print the boots and their rows, and boot nothing")
+    ap.add_argument("--out", type=Path, help="the folder of the walk")
+    ap.add_argument("--only", action="append", default=[], metavar="ID", help="walk this row alone (repeatable)")
+    a = ap.parse_args(argv)
+    try:
+        rows, skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+    except RegistryError as e:
+        print(f"nonos-drive-rows: {e}", file=sys.stderr)
+        return 1
+    missing = unlisted(ROOT, rows, skipped)
+    if missing:
+        print(f"nonos-drive-rows: {missing[0]} is neither a row nor left out in {ti.REGISTRY}", file=sys.stderr)
+        return 1
+    unknown = sorted(set(a.only) - {r.id for r in rows})
+    if unknown:
+        print(f"nonos-drive-rows: no row {unknown[0]} in {ti.REGISTRY}", file=sys.stderr)
+        return 1
+    if a.only:
+        rows = [r for r in rows if r.id in a.only]
+    boots = plan(rows)
+    if a.plan:
+        for b in describe(boots):
+            print(f"boot {b['boot']}: {' '.join(b['machine']) or 'the default machine'}, "
+                  f"{len(b['rows'])} rows: {' '.join(b['rows'])}")
+        print(f"{len(rows)} rows in {len(boots)} boots; left out: {len(skipped)}")
+        return 0
+    if not a.out:
+        ap.error("--out is needed to walk the rows")
+    if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):
+        ap.error(f"--out {a.out}: not an empty folder; the files of an earlier walk would be read as this one's")
+    try:
+        img, drive = ti.check(ROOT, ti.read(ROOT))
+    except ti.StampError as e:
+        print(f"nonos-drive-rows: {e}", file=sys.stderr)
+        return 1
+    sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+    from qmp import Qmp
+    from nonos_drive import machine
+    from nonos_drive.step import run
+
+    def open_boot(boot, n, folder):
+        folder = Path(folder)
+        serial = folder / "serial.log"
+        serial.write_text("")
+        QMP.unlink(missing_ok=True)
+        args = fresh(boot.machine) + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
+        qemu = machine.start(ROOT, str(img.relative_to(ROOT)), folder, serial, args)
+        try:
+            q = Qmp(str(QMP), wait=600)
+        except Exception:
+            machine.stop(qemu)
+            raise
+
+        def close():
+            try:
+                q.quit()
+            except Exception:
+                pass
+            machine.stop(qemu)
+        return q, str(serial), close
+
+    a.out.mkdir(parents=True, exist_ok=True)
+    reg = ROOT / ti.REGISTRY
+    head = {"image": ti.IMAGE, "image_sha256": ti.sha256(img), "registry_sha256": hashlib.sha256(reg.read_bytes()).hexdigest(),
+            "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+            "plan": describe(boots), "left_out": skipped, "started": stamp(time.time())}
+    with open(a.out / "results.jsonl", "w") as results:
+        records = walk(boots, open_boot, run, results, a.out)
+    counts, ok = summary(records)
+    head.update(finished=stamp(time.time()), counts=counts, ok=ok,
+                boots=max((r["boot"] for r in records), default=0))
+    (a.out / "walk.json").write_text(json.dumps(head, indent=1, sort_keys=True) + "\n")
+    print(f"nonos-drive-rows: {', '.join(f'{n} {k}' for k, n in sorted(counts.items()))} "
+          f"in {head['boots']} boots; {a.out}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

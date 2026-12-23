@@ -1,0 +1,95 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The shared test image: one development image that every row waiting for
+a boot runs on, so that one boot closes many rows.
+
+It is the standard profile's development twin, with first-boot setup, Docs
+and the media apps the standard kernel already carries, and on top: Tide
+(--tide), the image viewer, every runtime runner a row of rows.toml names,
+and the packages drive of --rust-drive for /pkg. The runner features are
+read from the rows, never listed here, so the image holds what the rows
+need. tools/nonos-test-image builds it and writes a stamp beside it: the
+image's sha256 and what it was built with. tools/nonos-drive-rows runs only
+on an image whose sha256 the stamp names."""
+
+import hashlib
+import json
+from pathlib import Path
+
+PROFILE = "standard"
+ATTR = f"{PROFILE}-dev"
+IMAGE = f"target/dev/tree/target/release/{ATTR}/nonos.img"
+DRIVE = "target/dev/tree/target/dev/pkg-rust.img"
+STAMP = "target/dev/test-image.json"
+# Beside what the rows name: apps of the image a person opens by hand.
+EXTRA = ("nonos-capsule-image-viewer",)
+REGISTRY = "tools/nonos_test_image/rows.toml"
+
+
+class StampError(ValueError):
+    pass
+
+
+def features(rows):
+    """Every kernel feature the test image adds to its profile's twin."""
+    return sorted(set(EXTRA).union(*(r.features for r in rows)))
+
+
+def drive_needed(rows):
+    return any(r.drive for r in rows)
+
+
+def build_args(rows):
+    """The arguments of tools/nonos-dev-image that build the test image."""
+    args = ["--profile", PROFILE, "--tide"]
+    if drive_needed(rows):
+        args.append("--rust-drive")
+    for f in features(rows):
+        args += ["--with-feature", f]
+    return args
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def stamp(root, rows, commit):
+    """The record of a test image just built, as written beside it."""
+    root = Path(root)
+    return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit,
+            "args": build_args(rows), "features": features(rows),
+            "drive": DRIVE if drive_needed(rows) else None}
+
+
+def check(root, record):
+    """The image the stamp names, and its packages drive (or None), when the
+    image on disk is the one the stamp was written for; StampError otherwise."""
+    root = Path(root)
+    if not isinstance(record, dict) or not isinstance(record.get("sha256"), str):
+        raise StampError(f"{STAMP}: not a test image stamp; run make test-image")
+    img = root / IMAGE
+    if not img.is_file():
+        raise StampError(f"no {IMAGE}; run make test-image")
+    if sha256(img) != record["sha256"]:
+        raise StampError(f"{IMAGE} is not the test image {STAMP} names (make full builds the same path); "
+                         "run make test-image")
+    drive = record.get("drive")
+    if drive is not None:
+        if drive != DRIVE or not (root / DRIVE).is_file():
+            raise StampError(f"no packages drive at {DRIVE}; run make test-image")
+        return img, root / DRIVE
+    return img, None
+
+
+def read(root):
+    try:
+        return json.loads((Path(root) / STAMP).read_text())
+    except FileNotFoundError:
+        raise StampError(f"no {STAMP}; run make test-image") from None
+    except ValueError as e:
+        raise StampError(f"{STAMP}: {e}") from None

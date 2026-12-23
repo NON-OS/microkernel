@@ -2,8 +2,8 @@
  {
   "name": "no-nix",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    if target in (\"image\", \"full\", \"boot-full\", \"gate\") and not f.nix:",
-  "new": "    if target in (\"image\", \"full\", \"boot-full\") and not f.nix:"
+  "old": "    if not f.nix:\n",
+  "new": "    if target != \"gate\" and not f.nix:\n"
  },
  {
   "name": "no-config",
@@ -14,8 +14,8 @@
  {
   "name": "no-full-image",
   "file": "tools/nonos_need/__init__.py",
-  "old": "        if not f.full_image:",
-  "new": "        if False:"
+  "old": "    if target == \"boot-full\" and not f.full_image:",
+  "new": "    if False:"
  },
  {
   "name": "kvm-stops-boot",
@@ -64,5 +64,23 @@
   "file": "tools/nonos_need/__main__.py",
   "old": "    return 2 if any(l.startswith(\"missing\") for l in lines) else 0",
   "new": "    return 2 if lines else 0"
+ },
+ {
+  "name": "no-test-image",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"test-rows\" and not f.test_image:",
+  "new": "    if False:"
+ },
+ {
+  "name": "test-rows-no-kvm-note",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target in (\"boot-full\", \"test-rows\"):",
+  "new": "    if target == \"boot-full\":"
+ },
+ {
+  "name": "stamp-not-read",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        test_image=os.path.isfile(os.path.join(root, TEST_STAMP)),",
+  "new": "        test_image=True,"
  }
 ]

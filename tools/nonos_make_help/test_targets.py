@@ -30,6 +30,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HANDED = "handed over:"
 FULL_IMAGE = "target/dev/tree/target/release/standard-dev/nonos.img"
+TEST_STAMP = "target/dev/test-image.json"
 
 
 def stand_ins(tools=("nix", "git")):
@@ -49,7 +50,7 @@ def make(*args, path=None):
     if path is not None:
         env["PATH"] = path
     cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate",
-           f"NIX=echo {HANDED} nix", *args]
+           f"NIX=echo {HANDED} nix", f"ROWS=echo {HANDED} rows", *args]
     return subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
 
 
@@ -86,7 +87,7 @@ class Targets(unittest.TestCase):
         self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-from-config", r.stdout)
 
     def test_each_target_without_nix_names_it_and_stops(self):
-        for target in ("image", "full", "boot-full", "gate"):
+        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows"):
             r = make(target, f"NONOS_CONFIG_FILE={self.there}", f"KVM_DEV={self.there}", path=self.no_nix)
             self.assertIn(f"make {target}: missing nix", r.stdout, target)
             self.assertNotIn(HANDED, r.stdout, target)
@@ -113,6 +114,25 @@ class Targets(unittest.TestCase):
         self.assertIn("SMP=0", make("boot-full", "NEED=echo asked", "SMP=0", path=self.path).stdout,
                       "a machine no boot takes is refused before anything is asked")
 
+    def test_the_test_image_is_built_by_its_own_tool_in_the_flake(self):
+        r = make("test-image", "NEED=echo asked", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.splitlines()[:2],
+                         ["asked test-image", f"{HANDED} nix develop --command python3 tools/nonos-test-image"])
+
+    def test_the_rows_without_the_stamp_say_to_build_the_test_image(self):
+        if os.path.exists(os.path.join(ROOT, TEST_STAMP)):
+            self.skipTest("this checkout holds a test image stamp")
+        r = make("test-rows", path=self.path)
+        self.assertIn(f"make test-rows: missing {TEST_STAMP}: run make test-image first", r.stdout)
+        self.assertNotIn(HANDED, r.stdout)
+
+    def test_the_rows_are_walked_into_the_folder_asked(self):
+        r = make("test-rows", "NEED=echo asked", "ROWS_OUT=out/here", path=self.path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.splitlines()[:2], ["asked test-rows", f"{HANDED} rows --out out/here"])
+        self.assertIn(f"{HANDED} rows --out target/rows", make("test-rows", "NEED=echo asked", path=self.path).stdout)
+
     def test_gate_off_a_kvm_host_names_the_device(self):
         r = make("gate", f"KVM_DEV={self.missing}", path=self.path)
         self.assertNotEqual(r.returncode, 0)
@@ -125,7 +145,7 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines()[:2], ["asked gate", f"{HANDED} gate abc123"])
 
     def test_a_refusal_never_falls_through_to_the_work(self):
-        for target in ("image", "full", "boot-full", "gate"):
+        for target in ("image", "full", "boot-full", "gate", "test-image", "test-rows"):
             r = make(target, "NEED=false", path=self.path)
             self.assertNotEqual(r.returncode, 0, target)
             self.assertNotIn(HANDED, r.stdout, target)
