@@ -540,6 +540,10 @@
     },
     {
       "crate": "userland/nvme_proofs",
+      "target": "nvme_wire"
+    },
+    {
+      "crate": "userland/nvme_proofs",
       "target": "nvme_identify"
     },
     {
