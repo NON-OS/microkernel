@@ -81,7 +81,7 @@ These were run on 2026-12-20 and passed: `nonos-wallpaper-pack check` and `nonos
 | tool | what it does | run by | example |
 |---|---|---|---|
 | `tools/nonos-app` | installs a crates.io program as a signed, attested tool capsule, with `add`, `regen`, `list` and `pack`; `add` also makes the publisher keys of the tool (`tools/nonos-app:6-15`) | by hand | `tools/nonos-app list` |
-| `tools/nonos-config` | asks which capsule and driver features to build on the base `BASE_FEATURES` names, and writes `.nonos-config`; `--seed`, `--add`, `--remove` and `--components` run it without prompts (`tools/nonos-config:18-40`) | `make nonos-mk-menuconfig`; `make nonos-mk-from-config` builds from the file (`FROM_CONFIG_DEPS`, [`mk/20-build.mk:1426-1447`](../../mk/20-build.mk#L1426-L1447 "FROM_CONFIG_DEPS")) | `make nonos-mk-menuconfig` |
+| `tools/nonos-config` | chooses the components of an image of your own and writes `.nonos-config`, by flags or by questions ([configure-by-script.md](configure-by-script.md)) | `make nonos-mk-menuconfig`; `make nonos-mk-from-config` builds from the file (`FROM_CONFIG_DEPS`, [`mk/20-build.mk:1426-1447`](../../mk/20-build.mk#L1426-L1447 "FROM_CONFIG_DEPS")) | `make nonos-mk-menuconfig` |
 
 `tools/nonos-app list` was run on 2026-12-20 and printed the 9 tools in `userland/apps.list` with their service and reply ports, the first `grex` on 4900 and 4901 and the last `cpython` on 5212 and 5213. [Userland](../userland/README.md) describes the tool capsules.
 

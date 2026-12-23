@@ -1,0 +1,254 @@
+[
+ {
+  "name": "wanted-shallow",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "                    todo.append(n)\n",
+  "new": "                    pass\n"
+ },
+ {
+  "name": "one-of-ignored",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "            if one and not any(o in on or o in out for o in one):",
+  "new": "            if False:"
+ },
+ {
+  "name": "needed-by-any-of",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "(slug in one and not any(o in rest for o in one))",
+  "new": "(slug in one)"
+ },
+ {
+  "name": "full-takes-all",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "            return frozenset(self.metas) - set(NOT_IN_FULL)",
+  "new": "            return frozenset(self.metas)"
+ },
+ {
+  "name": "store-capsule-offered",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "for s, m in there.items() if m.feature in table}",
+  "new": "for s, m in there.items()}"
+ },
+ {
+  "name": "seed-without-required",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "in drop} | self.mandatory",
+  "new": "in drop}"
+ },
+ {
+  "name": "smp-unbounded",
+  "file": "tools/nonos_config/choice.py",
+  "old": "1 <= int(choice.smp) <= MAX_CPUS",
+  "new": "1 <= int(choice.smp)"
+ },
+ {
+  "name": "smp-zero",
+  "file": "tools/nonos_config/choice.py",
+  "old": "1 <= int(choice.smp) <= MAX_CPUS",
+  "new": "int(choice.smp) <= MAX_CPUS"
+ },
+ {
+  "name": "iommu-any",
+  "file": "tools/nonos_config/choice.py",
+  "old": "    if choice.iommu not in IOMMUS:",
+  "new": "    if False:"
+ },
+ {
+  "name": "gpu-any",
+  "file": "tools/nonos_config/choice.py",
+  "old": "    if choice.gpu not in GPUS:",
+  "new": "    if False:"
+ },
+ {
+  "name": "unknown-component",
+  "file": "tools/nonos_config/choice.py",
+  "old": "for s in sorted(choice.on - set(cat.metas))]",
+  "new": "for s in ()]"
+ },
+ {
+  "name": "dev-in-features",
+  "file": "tools/nonos_config/choice.py",
+  "old": "    return list(BASE_FEATURES) + mine +",
+  "new": "    return list(BASE_FEATURES) + sorted(choice.dev) + mine +"
+ },
+ {
+  "name": "extra-dropped",
+  "file": "tools/nonos_config/choice.py",
+  "old": " + [f for f in choice.extra if f not in mine]",
+  "new": ""
+ },
+ {
+  "name": "unsorted-features",
+  "file": "tools/nonos_config/choice.py",
+  "old": "for s in sorted(choice.on) if s in cat.metas]\n    return list",
+  "new": "for s in sorted(choice.on, reverse=True) if s in cat.metas]\n    return list"
+ },
+ {
+  "name": "twice-taken",
+  "file": "tools/nonos_config/file.py",
+  "old": "        elif m.group(1) in out:",
+  "new": "        elif False:"
+ },
+ {
+  "name": "unknown-key-taken",
+  "file": "tools/nonos_config/file.py",
+  "old": "        elif m.group(1) not in KEYS:",
+  "new": "        elif False:"
+ },
+ {
+  "name": "make-syntax-taken",
+  "file": "tools/nonos_config/file.py",
+  "old": "        elif \"$\" in m.group(2):",
+  "new": "        elif False:"
+ },
+ {
+  "name": "junk-line-skipped",
+  "file": "tools/nonos_config/file.py",
+  "old": "            bad.append(f\"line {n}: not NAME := VALUE: {line.strip()[:60]}\")",
+  "new": "            pass"
+ },
+ {
+  "name": "stale-silent",
+  "file": "tools/nonos_config/file.py",
+  "old": "    if profile == \"custom\" and not stale and",
+  "new": "    if False and"
+ },
+ {
+  "name": "trailing-space",
+  "file": "tools/nonos_config/file.py",
+  "old": ".rstrip() + \"\\n\" for k, v",
+  "new": " + \"\\n\" for k, v"
+ },
+ {
+  "name": "read-only-replaced",
+  "file": "tools/nonos_config/file.py",
+  "old": "            if not os.stat(path).st_mode & 0o222 or not os.access(path, os.W_OK):",
+  "new": "            if False:"
+ },
+ {
+  "name": "same-text-rewritten",
+  "file": "tools/nonos_config/file.py",
+  "old": "            if read_text(path) == text:",
+  "new": "            if False:"
+ },
+ {
+  "name": "link-replaced",
+  "file": "tools/nonos_config/file.py",
+  "old": "    path = os.path.realpath(path)\n",
+  "new": ""
+ },
+ {
+  "name": "mode-lost",
+  "file": "tools/nonos_config/file.py",
+  "old": "            os.chmod(tmp, mode)\n",
+  "new": ""
+ },
+ {
+  "name": "diff-one-way",
+  "file": "tools/nonos_config/diff.py",
+  "old": "[Change(\"add\", kind, s) for s in sorted(b - a)] + ",
+  "new": ""
+ },
+ {
+  "name": "check-exit",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        return 1 if lines else 0",
+  "new": "        return 0"
+ },
+ {
+  "name": "diff-exit",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        return 3 if found else 0",
+  "new": "        return 0"
+ },
+ {
+  "name": "stale-passes-check",
+  "file": "tools/nonos_config/cli.py",
+  "old": "for s in run.stale]\n",
+  "new": "for s in ()]\n"
+ },
+ {
+  "name": "two-actions",
+  "file": "tools/nonos_config/cli.py",
+  "old": "    if len(acts) > 1:",
+  "new": "    if False:"
+ },
+ {
+  "name": "required-off",
+  "file": "tools/nonos_config/cli.py",
+  "old": "                if held:",
+  "new": "                if False:"
+ },
+ {
+  "name": "add-from-full",
+  "file": "tools/nonos_config/cli.py",
+  "old": "n in (\"--seed\", \"--components\", \"--add\") for n",
+  "new": "n in (\"--seed\", \"--components\") for n"
+ },
+ {
+  "name": "keep-ignored",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        if \"--keep\" in self.names or (reads",
+  "new": "        if (reads"
+ },
+ {
+  "name": "needs-ignored",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        if \"--with-needs\" in self.names:",
+  "new": "        if False:"
+ },
+ {
+  "name": "dry-run-writes",
+  "file": "tools/nonos_config/cli.py",
+  "old": "    elif name == \"--dry-run\" or value == \"-\":",
+  "new": "    elif value == \"-\":"
+ },
+ {
+  "name": "usage-exit",
+  "file": "tools/nonos_config/cli.py",
+  "old": "\" (see --help)\"], 64)",
+  "new": "\" (see --help)\"], 1)"
+ },
+ {
+  "name": "silence-writes",
+  "file": "tools/nonos_config/prompts.py",
+  "old": "    if not q.answers:",
+  "new": "    if False:"
+ },
+ {
+  "name": "no-writes",
+  "file": "tools/nonos_config/prompts.py",
+  "old": "    if q.ask(\"Write it? (y/n)\", \"y\")[:1] not in (\"y\", \"Y\"):",
+  "new": "    if False:"
+ },
+ {
+  "name": "prompt-needs",
+  "file": "tools/nonos_config/prompts.py",
+  "old": "    return c.but(on=c.on | {s, *also})",
+  "new": "    return c.but(on=c.on | {s})"
+ },
+ {
+  "name": "rollback-unbounded",
+  "file": "tools/nonos_config/choice.py",
+  "old": " and int(choice.rollback) <= MAX_ROLLBACK",
+  "new": ""
+ },
+ {
+  "name": "flags-far-seed",
+  "file": "tools/nonos_config/flags.py",
+  "old": "best = min(seeds",
+  "new": "best = max(seeds"
+ },
+ {
+  "name": "flags-drop-values",
+  "file": "tools/nonos_config/flags.py",
+  "old": "        if getattr(choice, field) != getattr(default, field):",
+  "new": "        if False:"
+ },
+ {
+  "name": "seed-keeps-dropped",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": " - {self.by_feature.get(f) for f in drop} | self.mandatory",
+  "new": " | self.mandatory"
+ }
+]
