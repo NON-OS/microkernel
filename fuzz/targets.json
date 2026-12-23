@@ -381,6 +381,10 @@
       "target": "xhci_event_ring"
     },
     {
+      "crate": "userland/xhci_proofs",
+      "target": "xhci_frame"
+    },
+    {
       "crate": "userland/iwlwifi_proofs",
       "target": "iwlwifi_rx"
     },

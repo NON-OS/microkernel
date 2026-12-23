@@ -14,9 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A request off the wire: the header held to its magic, version and length.
+//! A request off the wire: the header held to its magic, version and length,
+//! and the body it names.
 
 use super::header::{Request, HDR_LEN, MAGIC, VERSION};
+use super::limits::MAX_REQUEST_PAYLOAD_LEN;
+
 pub fn decode_request(buf: &[u8]) -> Option<Request> {
     if buf.len() < HDR_LEN {
         return None;
@@ -34,4 +37,12 @@ pub fn decode_request(buf: &[u8]) -> Option<Request> {
     let request_id = u32::from_le_bytes(buf[12..16].try_into().ok()?);
     let payload_len = u32::from_le_bytes(buf[16..20].try_into().ok()?);
     Some(Request { op, flags, request_id, payload_len })
+}
+
+/// The body of the request `req` read from `buf`, the bytes it came in: the
+/// bytes after the header, only when the header names exactly them and no
+/// more than any request carries.
+pub fn request_body<'a>(req: &Request, buf: &'a [u8]) -> Option<&'a [u8]> {
+    let len = req.payload_len as usize;
+    (HDR_LEN + len == buf.len() && len <= MAX_REQUEST_PAYLOAD_LEN).then(|| &buf[HDR_LEN..])
 }
