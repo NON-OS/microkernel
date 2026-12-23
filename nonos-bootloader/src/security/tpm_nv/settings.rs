@@ -75,3 +75,8 @@ pub fn floor_state(bs: &BootServices) -> Option<PairState> {
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
     Some(pair_state_with(submit, &key, BOOT))
 }
+
+/// Whether the TPM keeps a floor, without which Hardened and Air-Gapped stop.
+pub fn floor_kept(bs: &BootServices) -> bool {
+    matches!(floor_state(bs), Some(PairState::Kept(_)))
+}

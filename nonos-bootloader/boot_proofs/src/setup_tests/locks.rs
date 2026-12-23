@@ -24,15 +24,16 @@ use crate::setup::table::{CONTRAST, DMA, LARGE, SLOTS};
 
 fn machines() -> impl Iterator<Item = Machine> {
     /* Raised belongs to Standard alone, so the rest leave it out. */
-    (0u32..256 * 5).filter(|n| *n < 256 || n & 1 << 6 == 0).map(|n| {
+    (0u32..512 * 5).filter(|n| *n < 512 || n & 1 << 6 == 0).map(|n| {
         let bit = |b: u32| n & (1 << b) != 0;
         Machine {
             hardened_build: bit(0),
-            entry: ENTRIES[(n / 256) as usize],
+            entry: ENTRIES[(n / 512) as usize],
             raised: bit(6),
             installing: false,
             emulation: bit(7),
             meets_hardened: bit(1),
+            floor: bit(8),
             iommu: bit(2),
             from_usb: bit(3),
             starts_cores: bit(4),
@@ -122,11 +123,13 @@ fn the_policy_is_locked_by_the_build_the_entry_and_the_machine() {
     let needs = fixed(0, b"Hardened needs Secure Boot, a TPM and an IOMMU");
     assert_eq!(at(Machine { meets_hardened: false, ..m }), needs);
     assert_eq!(at(Machine { iommu: false, ..m }), needs);
+    let floor = fixed(0, b"Hardened needs the rollback floor kept in the TPM");
+    assert_eq!(at(Machine { floor: false, ..m }), floor);
 }
 
 #[test]
 fn a_kept_hardened_can_be_taken_off_a_machine_that_no_longer_meets_it() {
-    let m = Machine { meets_hardened: false, ..laptop() };
+    let m = Machine { meets_hardened: false, floor: false, ..laptop() };
     let mut v = defaults();
     v[rec::POLICY] = 1;
     assert_eq!(why(&m, rec::POLICY, &v), None);

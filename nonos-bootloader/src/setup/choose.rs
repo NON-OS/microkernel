@@ -43,7 +43,9 @@ use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::file::{boot_device, BootDevice};
 use crate::log::logger::log_info;
 use crate::menu::{BootIntent, SecurityMode};
-use crate::security::{floor_state, tpm_present, PairState, SecurityContext, SecurityPolicy};
+use crate::security::{
+    floor_kept, floor_state, tpm_present, PairState, SecurityContext, SecurityPolicy,
+};
 
 /// What this boot runs with.
 pub struct Chosen {
@@ -182,6 +184,7 @@ fn machine(
             && sec.platform_key_present
             && sec.signature_database_valid
             && sec.measured_boot_active,
+        floor: floor_kept(bs),
         iommu: super::iommu::listed(crate::handoff::get_acpi_rsdp(st)),
         from_usb: boot_device(bs) == BootDevice::UsbStick,
         starts_cores: cfg!(target_arch = "x86_64"),
