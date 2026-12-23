@@ -44,6 +44,15 @@ pub(crate) struct Disk {
     /// A multi-sector write lands all but its last sector and says so, as a
     /// device that took less than it was handed would.
     pub(crate) short_writes: bool,
+    pub(crate) log: Option<Vec<Event>>,
+}
+
+/// What the disk took, in order, while `record` is on: each sector written
+/// and each flush the kernel puts between them.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Event {
+    Write(u64, [u8; SECTOR]),
+    Flush,
 }
 
 impl Disk {
@@ -56,6 +65,7 @@ impl Disk {
             power: None,
             landed: 0,
             short_writes: false,
+            log: None,
         }
     }
 
@@ -75,6 +85,15 @@ impl Disk {
         sector.copy_from_slice(bytes);
         self.image.0.insert(lba, sector);
         self.landed += 1;
+        if let Some(log) = self.log.as_mut() {
+            log.push(Event::Write(lba, sector));
+        }
+    }
+
+    pub(crate) fn flush(&mut self) {
+        if let Some(log) = self.log.as_mut() {
+            log.push(Event::Flush);
+        }
     }
 }
 
@@ -157,4 +176,14 @@ pub fn restore(image: &Image) {
         d.power = None;
         d.landed = 0;
     });
+}
+
+/// Log every sector the disk takes and every flush from here on.
+pub fn record() {
+    DISK.with(|d| d.borrow_mut().log = Some(Vec::new()));
+}
+
+/// The log since `record`, which stops.
+pub fn take_log() -> Vec<Event> {
+    DISK.with(|d| d.borrow_mut().log.take().unwrap_or_default())
 }

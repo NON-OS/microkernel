@@ -26,11 +26,15 @@ pub use crate::vfs_blk as blk;
 #[cfg(test)]
 mod fixture;
 #[cfg(test)]
+mod landing;
+#[cfg(test)]
 mod run;
 #[cfg(test)]
 mod shell_roots;
 #[cfg(test)]
 mod tests_append;
+#[cfg(test)]
+mod tests_cache;
 #[cfg(test)]
 mod tests_corrupt;
 #[cfg(test)]
