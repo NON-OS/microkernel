@@ -64,8 +64,6 @@ pub fn switch_to(state: &mut State, at: u8) -> Result<bool, &'static str> {
     crate::wallet::shield::open::forget_network(state);
     if crate::wallet::chain::current().shield {
         crate::wallet::shield::open::ensure(state);
-    } else {
-        state.acct.receive_private = false;
     }
     Ok(true)
 }

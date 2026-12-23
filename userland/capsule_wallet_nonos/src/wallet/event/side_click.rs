@@ -52,6 +52,9 @@ pub(super) fn column(state: &mut State, press: Press) -> Option<EventOutcome> {
 /// Open `place` on the side on show.
 pub(super) fn enter(state: &mut State, place: Place) -> EventOutcome {
     let (view, shield) = place.view(state.side);
+    if place == Place::Receive && state.side == Side::Private {
+        crate::wallet::shield::pool_address::fetch(state);
+    }
     let out = go(state, view);
     if let Some(screen) = shield {
         return crate::wallet::screen::shield::click::click(state, Press::Go(screen));

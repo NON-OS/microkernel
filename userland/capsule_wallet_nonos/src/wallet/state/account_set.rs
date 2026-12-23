@@ -39,8 +39,6 @@ pub struct AccountSet {
     /// WORDS_*: the shield opens from the words, and from the key only for
     /// a wallet known to have come from one.
     pub words: u8,
-    /// Receive shows the private nox1 address, else the public 0x one.
-    pub receive_private: bool,
 }
 
 impl AccountSet {
@@ -55,8 +53,6 @@ impl AccountSet {
             scan: None,
             retry_at: 0,
             words: super::types::WORDS_UNREAD,
-            /* Mainnet is picked at start, and it has no shield pool. */
-            receive_private: false,
         }
     }
 }

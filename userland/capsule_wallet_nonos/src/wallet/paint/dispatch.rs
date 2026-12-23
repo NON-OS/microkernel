@@ -71,7 +71,7 @@ fn screen_for(state: &State, fb: &mut PaintBuffer) {
         (VIEW_METER, true) => screen::meter::show(state, fb),
         (VIEW_PUBLISHER, true) => screen::publisher::show(state, fb),
         (VIEW_PURCHASE, true) => screen::purchase::show(state, fb),
-        (VIEW_RECEIVE, true) => screen::receive::receive(state, fb),
+        (VIEW_RECEIVE, true) => screen::side::receive::receive(state, fb),
         (VIEW_SEND, true) => screen::pay::show(state, fb),
         (VIEW_SHIELD, true) => screen::shield::show::show(state, fb),
         (VIEW_SWAP, true) => screen::swap::show::show(state, fb),

@@ -14,49 +14,45 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The receive screen, as presses.
+//! The receive screen, as presses: Copy takes the address of the side on
+//! show, never the other side's in its place (the Private side's is the
+//! pool account's, with its fingerprint said); a fresh account is offered
+//! on the Ethereum side once the open one has paid in public.
 
 use nonos_app_skeleton::EventOutcome;
 
 use super::etna_click::go;
 use crate::wallet::copy::copy_address;
 use crate::wallet::screen;
+use crate::wallet::screen::accounts::click::{added, busy, BUSY};
 use crate::wallet::screen::hits::Press;
+use crate::wallet::screen::side::receive::{copyable, fresh_offered};
+use crate::wallet::state::side::Side;
 use crate::wallet::state::{State, VIEW_HOME};
 
 pub(super) fn receive(state: &mut State, press: Press) -> EventOutcome {
     match press {
-        Press::Footer(0) => {
-            let private = state.acct.receive_private && crate::wallet::shield::open::here();
-            let copied = match (&state.shield_ui.nox1, private) {
-                (Some(nox1), true) => copy_address(nox1),
-                /* The private address is shown as not ready: the public one
-                 * is never copied in its place. */
-                (None, true) => {
-                    state.status = b"the private address is not ready yet";
-                    return EventOutcome::Repaint;
-                }
-                _ => copy_address(&screen::receive_address::address_text(state)),
+        Press::Footer(0) if !copyable(state) => {
+            state.status = match state.side {
+                Side::Private => b"the private address is not ready yet",
+                Side::Ethereum => b"the address is not ready yet",
             };
-            state.status = match copied {
+        }
+        Press::Footer(0) => {
+            if state.side == Side::Private {
+                crate::wallet::shield::pool_address::copy_pool(state);
+                return EventOutcome::Repaint;
+            }
+            state.status = match copy_address(&screen::receive_address::address_text(state)) {
                 Ok(()) => b"address copied",
                 Err(why) => why,
             };
-            EventOutcome::Repaint
         }
-        Press::Footer(1) if !crate::wallet::chain::current().shield => {
-            state.status = b"the shield runs on Sepolia only, switch in Settings";
-            EventOutcome::Repaint
-        }
-        Press::Footer(1) => {
-            state.acct.receive_private = !state.acct.receive_private;
-            if state.acct.receive_private {
-                crate::wallet::shield::open::ensure(state);
-            }
-            state.scroll = 0;
-            EventOutcome::Repaint
-        }
-        Press::Back => go(state, VIEW_HOME),
-        _ => EventOutcome::Idle,
+        Press::Footer(1) if fresh_offered(state) && busy(state) => state.failure = Some(BUSY),
+        Press::Footer(1) if fresh_offered(state) => added(state),
+        Press::Dismiss => state.failure = None,
+        Press::Back => return go(state, VIEW_HOME),
+        _ => return EventOutcome::Idle,
     }
+    EventOutcome::Repaint
 }
