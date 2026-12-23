@@ -36,11 +36,8 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
         None => None,
     };
     let shadow = read_floor_shadow(st.boot_services());
-    log_info_st(
-        st,
-        "rollback",
-        &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index),
-    );
+    let found = |v: Option<u64>| if v.is_some() { "read" } else { "none" };
+    log_info_st(st, "rollback", &format!("tpm floor {}, shadow {}", found(tpm), found(shadow)));
     match floor_rule(tpm, shadow, mode.requires_tpm()) {
         Floor::Held(floor) => held(st, mode, floor, index),
         Floor::ShadowOnly(floor) => {
@@ -100,7 +97,6 @@ fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
 fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64) {
     let seen = Text::new().dec(index).push(if index < floor { b" < " } else { b" \xB3 " });
     live::note(ROLLBACK, seen.dec(floor));
-    log_info_st(st, "rollback", &format!("floor {} index {}", floor, index));
     if index < floor && mode.requires_signature() {
         log_error("rollback", "rollback index below the floor");
         let msg = format!("Rollback: floor {} above image index {}", floor, index);

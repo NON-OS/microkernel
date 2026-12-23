@@ -40,9 +40,9 @@ pub fn run_security_checks(st: &mut SystemTable<Boot>, gop: bool) -> SecurityCon
     security.umip_available = cfg!(target_arch = "x86_64").then_some(hw_caps.cpu.umip);
     verify_chain(&security, st);
     match tpm_counter_selftest(st.boot_services()) {
-        Ok(value) => {
+        Ok(_) => {
             security.tpm_counter_ok = true;
-            log_info("tpm-counter", &format!("NV counter answers, value {}", value))
+            log_info("tpm-counter", "NV counter answers")
         }
         Err(rc) if rc == RC_NO_TPM => log_info("tpm-counter", "no TPM present, selftest skipped"),
         Err(rc) => log_warn("tpm-counter", &format!("selftest rc=0x{:08x}", rc)),
