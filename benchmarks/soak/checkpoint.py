@@ -21,6 +21,7 @@ migration; the next piece starts QEMU taking that file in and resumes the
 guest where it was, so its uptime, its programs and the soak load go on.
 What the pieces have run so far is kept beside it in soak.json."""
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -85,3 +86,11 @@ def suspend(q, out, wait=600, clock=time.monotonic, sleep=time.sleep):
             raise SystemExit(f"soak: saving the guest failed: {got.get('error-desc', 'no reason given')}")
         sleep(1)
     raise SystemExit("soak: saving the guest did not finish")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()

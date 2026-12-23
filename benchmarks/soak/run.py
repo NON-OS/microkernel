@@ -24,7 +24,6 @@ With --piece-hours, each call runs one piece and the next call, with the
 same OUT, resumes the guest where the last left it (checkpoint.py)."""
 
 import argparse
-import hashlib
 import re
 import os
 import sys
@@ -38,6 +37,7 @@ sys.path.insert(0, os.path.join(ROOT, "userland/capsule_install/e2e"))
 sys.path.insert(0, HERE)
 
 import checkpoint  # noqa: E402
+import fresh  # noqa: E402
 from judge import line  # noqa: E402
 from loop import soak  # noqa: E402
 from nonos_drive import machine  # noqa: E402
@@ -47,18 +47,11 @@ from qmp import Qmp  # noqa: E402
 QMP = Path(ROOT) / "target/qemu/qmp.sock"
 
 
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--image", required=True)
     ap.add_argument("--steps", required=True, help="one cycle of the load, a nonos-drive steps file")
+    ap.add_argument("--setup", help="steps run once, on the first piece, before the first cycle")
     ap.add_argument("--hours", type=float, default=24.0, help="hours of the whole soak")
     ap.add_argument("--piece-hours", type=float, help="hours of this call, the soak resumed by the next")
     ap.add_argument("--fail-text", action="append", default=[],
@@ -70,7 +63,7 @@ def main():
     serial = out / "serial.log"
     done = checkpoint.load(out)
     hours, last = checkpoint.plan(done, a.hours, a.piece_hours or a.hours)
-    image_sha = sha256(a.image)
+    image_sha = checkpoint.sha256(a.image)
     if done and done["image"] != image_sha:
         sys.exit("soak: the image is not the one the earlier pieces ran")
     if not done:
@@ -96,8 +89,12 @@ def main():
         q = Qmp(str(QMP), wait=600)
         if done:
             checkpoint.resume(q)
-        got = soak(q, steps, lambda q, s: step(q, s, out, str(serial)),
-                   lambda: serial.read_text(errors="replace"), hours, a.fail_text, note)
+        text = lambda: serial.read_text(errors="replace")
+        base = lambda q, s: step(q, s, out, str(serial))
+        once = [] if done or not a.setup else [l.strip() for l in Path(a.setup).read_text().splitlines()]
+        stuck = next((s for s in once if s and not s.startswith("#") and not base(q, s)), None)
+        got = line(False, 0.0, 0, f"setup stopped at step {stuck!r}") if stuck else \
+            soak(q, steps, fresh.step(base, text), text, hours, a.fail_text, note)
         h, c = (float(x) for x in re.search(r"hours=([\d.]+) cycles=(\d+)", got).groups())
         total = before[0] + h, before[1] + int(c)
         record = {"hours": total[0], "cycles": total[1], "pieces": piece, "image": image_sha}

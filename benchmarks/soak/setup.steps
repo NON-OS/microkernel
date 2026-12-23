@@ -1,0 +1,12 @@
+# Run once, on the first piece of a soak, before the first cycle: the boot
+# to the live session, as every nonos-media scene begins, the installer
+# offer put aside, and the Terminal opened for the cycles to use.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+key:ctrl+alt+t
+wait:6
