@@ -5,12 +5,11 @@ extern crate alloc;
 
 pub mod apple;
 pub mod dart;
+pub mod hardware;
 
 // The interrupt broker of the kernel over a model AIC, at the paths its files name.
 #[cfg(test)]
 pub mod arch;
-#[cfg(test)]
-pub mod hardware;
 #[cfg(test)]
 pub mod irq_bench;
 #[cfg(test)]
@@ -82,6 +81,14 @@ mod rtkit_boot_tests;
 mod rtkit_session_tests;
 #[cfg(test)]
 mod rtkit_tests;
+#[cfg(test)]
+mod smc_battery_tests;
+#[cfg(test)]
+mod smc_inline_tests;
+#[cfg(test)]
+mod smc_model;
+#[cfg(test)]
+mod smc_poll_tests;
 #[cfg(test)]
 mod smc_power_tests;
 #[cfg(test)]

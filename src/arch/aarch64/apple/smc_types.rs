@@ -18,6 +18,8 @@
 
 pub const ENDPOINT: u8 = 0x20;
 pub const SHMEM_SIZE: u64 = 0x1000;
+/// The most bytes an answer carries itself, with no shared buffer.
+pub const INLINE_MAX: usize = 4;
 /// The most bytes one key read or write carries.
 pub const SIZE_MAX: usize = 255;
 pub const MSG_READ_KEY: u8 = 0x10;
@@ -48,6 +50,8 @@ pub enum SmcError {
     /// A command is already out.
     Busy,
     Size,
+    /// The command passes through the shared buffer, and there is none.
+    NoBuffer,
     /// No answer came in time.
     TimedOut,
     /// The SMC refused, with this result.
@@ -60,6 +64,8 @@ pub enum Inbound {
     Ready {
         shmem_offset: u64,
     },
+    /// Initialized, with the shared buffer at an address no window is known for.
+    Unplaced,
     /// The answer of the outstanding command: its size and the data word.
     Answer {
         size: u8,
