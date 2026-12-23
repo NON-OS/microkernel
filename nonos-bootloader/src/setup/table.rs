@@ -55,15 +55,18 @@ pub enum Kind {
     Fact(Fact),
 }
 
+/// A value: its word, and what the machine does while it is chosen.
+pub type Value = (&'static [u8], &'static [u8]);
+
 pub struct Line {
     pub kind: Kind,
     /// A stable name, for logs and tests.
     pub key: &'static str,
     pub label: &'static [u8],
+    /// What a fact says. Empty for a choice, whose values say it.
     pub help: &'static [u8],
-    /// The words of each value, in the order of the numbers kept. Empty for
-    /// a fact.
-    pub values: &'static [&'static [u8]],
+    /// Each value in the order of the numbers kept. Empty for a fact.
+    pub values: &'static [Value],
     pub default: u8,
 }
 
@@ -76,34 +79,40 @@ const fn choice(
     slot: usize,
     key: &'static str,
     label: &'static [u8],
-    values: &'static [&'static [u8]],
-    help: &'static [u8],
+    values: &'static [Value],
 ) -> Line {
     let default = if slot < rec::CHOICES { rec::DEFAULTS.get(slot) } else { 0 };
-    Line { kind: Kind::Choice(slot), key, label, help, values, default }
+    Line { kind: Kind::Choice(slot), key, label, help: b"", values, default }
 }
 
 const fn fact(f: Fact, key: &'static str, label: &'static [u8], help: &'static [u8]) -> Line {
     Line { kind: Kind::Fact(f), key, label, help, values: &[], default: 0 }
 }
 
-const ON_OFF: &[&[u8]] = &[b"On", b"Off"];
-const OFF_ON: &[&[u8]] = &[b"Off", b"On"];
-
 const SECURITY: &[Line] = &[
     choice(
         rec::POLICY,
         "security.policy",
         b"Security policy",
-        &[b"Standard", b"Hardened"],
-        b"Hardened refuses to start without Secure Boot, a TPM and an IOMMU.",
+        &[
+            (b"Standard", b"N\xD8NOS starts when the kernel is signed, attested and current."),
+            (
+                b"Hardened",
+                b"N\xD8NOS also refuses to start without Secure Boot, a TPM and an IOMMU.",
+            ),
+        ],
     ),
     choice(
         DMA,
         "security.dma",
         b"DMA protection",
-        &[b"On", b"Off for one disk and one display"],
-        b"Off lets one disk and one display reach all memory. Only for a machine with no IOMMU.",
+        &[
+            (b"On", b"Devices reach only memory they are given. With no IOMMU, N\xD8NOS stops."),
+            (
+                b"Off for one disk and one display",
+                b"One disk and one display reach all memory. Only for a machine with no IOMMU.",
+            ),
+        ],
     ),
     fact(
         Fact::SelfAttestation,
@@ -130,36 +139,40 @@ const PRIVACY: &[Line] = &[
         rec::STORAGE,
         "privacy.storage",
         b"What is kept",
-        &[b"What you chose in N\xD8NOS", b"Nothing"],
-        b"Nothing: every write to a disk is refused until the machine restarts.",
+        &[
+            (
+                b"What you chose in N\xD8NOS",
+                b"N\xD8NOS writes to a disk only once you turned keeping on in N\xD8NOS.",
+            ),
+            (b"Nothing", b"N\xD8NOS refuses every write to a disk and starts no installer until the next start."),
+        ],
     ),
     choice(
         rec::USB_DISKS,
         "privacy.usb_disks",
         b"USB disks",
-        ON_OFF,
-        b"Off: the USB disk driver does not start.",
+        &[(b"On", b"USB disks can be used."), (b"Off", b"The USB disk driver does not start.")],
     ),
     choice(
         rec::SOUND,
         "privacy.sound",
         b"Sound and microphones",
-        ON_OFF,
-        b"Off: no sound driver starts, for playing or for recording.",
+        &[
+            (b"On", b"Sound can be played and recorded."),
+            (b"Off", b"No sound driver starts, for playing or for recording."),
+        ],
     ),
     choice(
         rec::CAMERA,
         "privacy.camera",
         b"Camera",
-        ON_OFF,
-        b"Off: the camera driver does not start.",
+        &[(b"On", b"The camera can be used."), (b"Off", b"The camera driver does not start.")],
     ),
     choice(
         rec::BLUETOOTH,
         "privacy.bluetooth",
         b"Bluetooth",
-        ON_OFF,
-        b"Off: the Bluetooth driver does not start.",
+        &[(b"On", b"Bluetooth can be used."), (b"Off", b"The Bluetooth driver does not start.")],
     ),
 ];
 
@@ -167,16 +180,24 @@ const NETWORK: &[Line] = &[choice(
     rec::NETWORK,
     "network.access",
     b"Network",
-    &[b"Off", b"Wired only", b"Wired and Wi-Fi"],
-    b"Off: no network driver or service starts, and no program may use a network.",
+    &[
+        (b"Off", b"No network driver or service starts, and no program may use a network."),
+        (b"Wired only", b"Wired network drivers start. Wi-Fi drivers do not."),
+        (b"Wired and Wi-Fi", b"Wired and Wi-Fi network drivers start."),
+    ],
 )];
 
 const HARDWARE: &[Line] = &[choice(
     rec::CORES,
     "hardware.cores",
     b"Processor cores",
-    &[b"All", b"1", b"2", b"4", b"8"],
-    b"How many cores the kernel starts. The others stay off.",
+    &[
+        (b"All", b"The kernel starts every processor core."),
+        (b"1", b"The kernel starts one core. The others stay off."),
+        (b"2", b"The kernel starts up to two cores. The others stay off."),
+        (b"4", b"The kernel starts up to four cores. The others stay off."),
+        (b"8", b"The kernel starts up to eight cores. The others stay off."),
+    ],
 )];
 
 const DISPLAY: &[Line] = &[
@@ -184,22 +205,31 @@ const DISPLAY: &[Line] = &[
         rec::MODE,
         "display.mode",
         b"Resolution",
-        &[b"Native", b"1920 \xD7 1080", b"1280 \xD7 720", b"1024 \xD7 768", b"800 \xD7 600"],
-        b"A new resolution goes back by itself after 15 seconds unless you keep it.",
+        &[
+            (b"Native", b"The resolution the display starts with."),
+            (b"1920 \xD7 1080", b"1920 by 1080 pixels, from the start screens on."),
+            (b"1280 \xD7 720", b"1280 by 720 pixels, from the start screens on."),
+            (b"1024 \xD7 768", b"1024 by 768 pixels, from the start screens on."),
+            (b"800 \xD7 600", b"800 by 600 pixels, from the start screens on."),
+        ],
     ),
     choice(
         LARGE,
         "display.large_text",
         b"Large text",
-        OFF_ON,
-        b"Larger text on the start screens.",
+        &[
+            (b"Off", b"The start screens use text of normal size."),
+            (b"On", b"The start screens use larger text."),
+        ],
     ),
     choice(
         CONTRAST,
         "display.contrast",
         b"High contrast",
-        OFF_ON,
-        b"White on black on the start screens.",
+        &[
+            (b"Off", b"The start screens show their pictures."),
+            (b"On", b"The start screens stand on plain black, with no pictures."),
+        ],
     ),
 ];
 
@@ -208,22 +238,38 @@ const BOOT: &[Line] = &[
         rec::ENTRY,
         "boot.entry",
         b"Starts by itself",
-        &[b"Standard", b"Safe Mode", b"Air-Gapped", b"Recovery"],
-        b"The menu entry that starts when no key is pressed.",
+        &[
+            (b"Standard", b"Standard starts when no key is pressed."),
+            (b"Safe Mode", b"Safe Mode starts when no key is pressed: no network and no sound."),
+            (b"Air-Gapped", b"Air-Gapped starts when no key is pressed: no network."),
+            (
+                b"Recovery",
+                b"Recovery starts when no key is pressed: a terminal and files, no network.",
+            ),
+        ],
     ),
     choice(
         rec::START,
         "boot.menu",
         b"Boot menu",
-        &[b"When a key is pressed", b"Always"],
-        b"On an internal disk the menu opens on a key. From any other disk it always opens.",
+        &[
+            (
+                b"When a key is pressed",
+                b"The menu opens on a key. From a disk that is not internal, it always opens.",
+            ),
+            (b"Always", b"The menu opens on every start."),
+        ],
     ),
     choice(
         rec::WAIT,
         "boot.wait",
         b"Menu waits",
-        &[b"3 s", b"5 s", b"10 s", b"30 s"],
-        b"How long the menu waits for a key.",
+        &[
+            (b"3 s", b"The menu waits 3 seconds for a key."),
+            (b"5 s", b"The menu waits 5 seconds for a key."),
+            (b"10 s", b"The menu waits 10 seconds for a key."),
+            (b"30 s", b"The menu waits 30 seconds for a key."),
+        ],
     ),
 ];
 
@@ -232,8 +278,13 @@ const DIAGNOSTICS: &[Line] = &[
         rec::SERIAL,
         "diagnostics.serial",
         b"Kernel serial log",
-        ON_OFF,
-        b"Off: the kernel writes to the serial port only when it stops on an error.",
+        &[
+            (b"On", b"The kernel writes its log to the serial port."),
+            (
+                b"Off",
+                b"The serial port gets only an error the kernel stops on, and a confirmation code.",
+            ),
+        ],
     ),
     fact(
         Fact::SecureBoot,

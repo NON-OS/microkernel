@@ -22,7 +22,7 @@ use crate::handoff::types::setup as rec;
 use crate::setup::machine::Machine;
 use crate::setup::model::{mode_size, Change, Model};
 use crate::setup::review::review;
-use crate::setup::table::{Kind, DMA, SECTIONS};
+use crate::setup::table::{line_of, Kind, DMA, SECTIONS, SLOTS};
 use crate::tui::setup::{Cursor, Source};
 use crate::tui::text::Sink;
 
@@ -55,6 +55,36 @@ fn a_step_goes_round_the_values_both_ways() {
     assert_eq!(seen, [&b"Off"[..], b"Wired only", b"Wired and Wi-Fi", b"Off"]);
     assert!(step(&mut m, rec::NETWORK, false) && step(&mut m, rec::NETWORK, false));
     assert_eq!(value(&m, rec::NETWORK), b"Wired and Wi-Fi");
+}
+
+/// On every machine that leaves a choice open, each value shows its own word
+/// and its own line, reached by keys as well as read back.
+#[test]
+fn the_line_under_a_row_belongs_to_the_value_shown() {
+    let open = Machine { iommu: false, modes: [true; 5], native: (0, 0), ..laptop() };
+    for slot in (0..SLOTS).filter(|&s| line_of(s).is_some()) {
+        let (s, r) = place(slot);
+        let machine = if slot == rec::POLICY { Machine { iommu: true, ..open } } else { open };
+        let mut m = model(machine);
+        let values = SECTIONS[s].lines[r].values;
+        for _ in values {
+            let row = m.row(s, r);
+            assert_eq!(row.lock, None, "slot {slot}");
+            let shown = m.effective()[slot] as usize;
+            assert_eq!((row.value, row.help), values[shown], "slot {slot}");
+            assert!(m.step(s, r, true));
+        }
+    }
+    let native = model(laptop());
+    let (s, r) = place(rec::MODE);
+    assert_eq!(native.row(s, r).help, SECTIONS[s].lines[r].values[0].1);
+    let built = model(Machine { hardened_build: true, ..laptop() });
+    let (s, r) = place(rec::ENTRY);
+    let row = built.row(s, r);
+    assert_eq!(
+        (row.value, row.help),
+        (&b"Hardened"[..], &b"Hardened starts when no key is pressed."[..])
+    );
 }
 
 #[test]

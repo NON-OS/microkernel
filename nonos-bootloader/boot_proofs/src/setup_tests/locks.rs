@@ -117,7 +117,7 @@ fn the_policy_is_locked_by_the_build_the_entry_and_the_machine() {
     let at = |m: Machine| why(&m, rec::POLICY, &v);
     assert_eq!(at(Machine { hardened_build: true, ..m }), fixed(1, b"Fixed by this build"));
     assert_eq!(at(Machine { entry: Entry::Hardened, ..m }), fixed(1, b"Chosen in the boot menu"));
-    let needs = fixed(0, b"Needs Secure Boot, a TPM and an IOMMU");
+    let needs = fixed(0, b"Hardened needs Secure Boot, a TPM and an IOMMU");
     assert_eq!(at(Machine { meets_hardened: false, ..m }), needs);
     assert_eq!(at(Machine { iommu: false, ..m }), needs);
 }
@@ -136,12 +136,12 @@ fn dma_off_is_refused_where_it_may_never_be() {
     let m = Machine { iommu: false, ..laptop() };
     let mut v = defaults();
     let entry = |entry| Machine { entry, ..m };
-    assert_eq!(why(&entry(Entry::Hardened), DMA, &v), fixed(0, b"Hardened never allows it"));
-    assert_eq!(why(&entry(Entry::AirGapped), DMA, &v), fixed(0, b"Air-Gapped never allows it"));
+    assert_eq!(why(&entry(Entry::Hardened), DMA, &v), fixed(0, b"Hardened never turns it off"));
+    assert_eq!(why(&entry(Entry::AirGapped), DMA, &v), fixed(0, b"Air-Gapped never turns it off"));
     let build = Machine { hardened_build: true, ..m };
-    assert_eq!(why(&build, DMA, &v), fixed(0, b"Hardened never allows it"));
+    assert_eq!(why(&build, DMA, &v), fixed(0, b"Hardened never turns it off"));
     v[rec::POLICY] = 1;
-    assert_eq!(why(&m, DMA, &v), fixed(0, b"Hardened never allows it"));
+    assert_eq!(why(&m, DMA, &v), fixed(0, b"Hardened never turns it off"));
 }
 
 #[test]

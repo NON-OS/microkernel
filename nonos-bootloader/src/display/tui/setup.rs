@@ -25,6 +25,7 @@
 pub struct Row<'a> {
     pub name: &'a [u8],
     pub value: &'a [u8],
+    /// What `value` means, and no other value of the row.
     pub help: &'a [u8],
     /// Why the row cannot change here (fixed by the seal, release only,
     /// forced by the hardware); None when it can.

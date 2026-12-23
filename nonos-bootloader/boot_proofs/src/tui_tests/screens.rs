@@ -216,7 +216,7 @@ const ROWS: [Row<'static>; 5] = [
     Row {
         name: b"Security policy",
         value: b"Standard",
-        help: b"Hardened refuses to start without Secure Boot, a TPM and an IOMMU.",
+        help: b"N\xD8NOS starts when the kernel is signed, attested and current.",
         lock: None,
         changed: false,
     },
