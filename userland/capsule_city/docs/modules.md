@@ -26,7 +26,7 @@ at the machine to the heads-up display.
     E (Esc also leaves). It is the neon street of the terminal, in its art,
     drawn by `city_scene`: every file a tower lit by its tests and by work
     at its door, every agent running where its records send it.
-    - Left and Right, or A and D, walk while held, paced by the clock
+    - Left and Right walk while held, paced by the clock
       (`userland/capsule_city/src/city/feet.rs`).
     - Tab goes to stand just behind the next agent.
     - The agent within two strides is picked as the user walks, and H

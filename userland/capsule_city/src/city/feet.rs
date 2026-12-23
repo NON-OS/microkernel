@@ -16,8 +16,9 @@
 //! The user on foot in Street: which walking keys are held, and each
 //! tick step from them, so walking lasts as long as a key is down and
 //! keeps one pace at any frame rate; and the user taken to stand just
-//! behind an agent. Up, Down, W and S are held too, so they never switch
-//! the mode under a walking owner.
+//! behind an agent. Left and Right walk; Up, Down, W and S are held too,
+//! so they never switch the mode under a walking owner. A and D stay the
+//! Agora and the look, as the key line says in every mode.
 
 use city_scene::people::{Figure, Owner};
 use city_scene::street::Street;
@@ -53,8 +54,8 @@ impl Feet {
     pub fn key(&mut self, code: u32, down: bool) -> bool {
         let letter = char::from_u32(code).map(|c| c.to_ascii_lowercase());
         let side = match (code, letter) {
-            (KEY_LEFT, _) | (_, Some('a')) => 0,
-            (KEY_RIGHT, _) | (_, Some('d')) => 1,
+            (KEY_LEFT, _) => 0,
+            (KEY_RIGHT, _) => 1,
             (KEY_UP | KEY_DOWN, _) | (_, Some('w' | 's')) => return true,
             _ => return false,
         };
