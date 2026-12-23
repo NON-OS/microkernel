@@ -68,6 +68,12 @@ pub mod shell_switch;
 #[path = "../../capsule_desktop_shell/src/render/switch/geometry.rs"]
 pub mod switch_geometry;
 
+// The serial line the shell says when a window closes.
+#[cfg(test)]
+mod close_line_tests;
+#[path = "../../capsule_desktop_shell/src/server/close_line.rs"]
+pub mod shell_close_line;
+
 // The colours of the shell, from the roles of the theme.
 pub mod shell_palette;
 
