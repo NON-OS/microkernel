@@ -1,0 +1,42 @@
+[
+ {
+  "name": "net-nym-hs-refusal-read-as-data",
+  "file": "userland/capsule_net_nym/src/gateway_client/handshake/frame.rs",
+  "old": "    if tag == \"handshakeError\" {\n        return Err(HandshakeFrameError::Refused);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-hs-untyped-frame-taken",
+  "file": "userland/capsule_net_nym/src/gateway_client/handshake/frame.rs",
+  "old": "        .ok_or(HandshakeFrameError::Malformed)?;\n",
+  "new": "        .unwrap_or_default();\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-hs-material-any-length",
+  "file": "userland/capsule_net_nym/src/gateway_client/handshake/material.rs",
+  "old": "        if bytes.len() != MATERIAL_BYTES {\n",
+  "new": "        if bytes.len() < MATERIAL_BYTES {\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-hs-nonce-from-front",
+  "file": "userland/capsule_net_nym/src/gateway_client/handshake/material.rs",
+  "old": "        nonce.copy_from_slice(&bytes[split..]);\n",
+  "new": "        nonce.copy_from_slice(&bytes[..NONCE_BYTES]);\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-hs-nonce-before-seal",
+  "file": "userland/capsule_net_nym/src/gateway_client/handshake/material.rs",
+  "old": "        out.extend_from_slice(&self.sealed);\n        out.extend_from_slice(&self.nonce);\n",
+  "new": "        out.extend_from_slice(&self.nonce);\n        out.extend_from_slice(&self.sealed);\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ }
+]
