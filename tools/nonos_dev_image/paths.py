@@ -50,14 +50,14 @@ def build_limits(cpus, mem_gib):
 
 def nix_config():
     """NIX_CONFIG with the limits of this machine after whatever it already
-    holds; NONOS_BUILD_JOBS and NONOS_BUILD_CORES override them."""
+    holds; NONOS_BUILD_JOBS, or the JOBS of make, and NONOS_BUILD_CORES
+    override them."""
     try:
-        with open("/proc/meminfo") as f:
-            kb = int(next(l for l in f if l.startswith("MemTotal:")).split()[1])
-        jobs, cores = build_limits(os.cpu_count() or 1, kb / (1 << 20))
-    except (OSError, StopIteration, ValueError):
+        mem_gib = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / (1 << 30)
+        jobs, cores = build_limits(os.cpu_count() or 1, mem_gib)
+    except (OSError, ValueError):
         jobs, cores = 1, os.cpu_count() or 1
-    jobs = os.environ.get("NONOS_BUILD_JOBS", jobs)
+    jobs = os.environ.get("NONOS_BUILD_JOBS") or os.environ.get("JOBS") or jobs
     cores = os.environ.get("NONOS_BUILD_CORES", cores)
     have = os.environ.get("NIX_CONFIG", "")
     return (have + "\n" if have else "") + f"max-jobs = {jobs}\ncores = {cores}"

@@ -63,6 +63,15 @@ class Limits(unittest.TestCase):
         self.assertTrue(cfg.startswith("store = /tmp/budget-store\n"))
         self.assertIn("max-jobs = 3", cfg)
 
+    def test_the_jobs_of_make_hold_here_too(self):
+        with mock.patch.dict(os.environ, {"JOBS": "1", "NIX_CONFIG": ""}):
+            self.assertIn("max-jobs = 1\n", self.m.nix_config())
+
+    def test_the_memory_is_read_on_a_machine_without_proc(self):
+        with mock.patch("os.sysconf", side_effect={"SC_PAGE_SIZE": 16384, "SC_PHYS_PAGES": 1 << 19}.get), \
+                mock.patch("os.cpu_count", return_value=4), mock.patch.dict(os.environ, {"NIX_CONFIG": "", "JOBS": ""}):
+            self.assertEqual(self.m.nix_config(), "max-jobs = 2\ncores = 2")
+
 
 if __name__ == "__main__":
     unittest.main()
