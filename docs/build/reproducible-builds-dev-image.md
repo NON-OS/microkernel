@@ -56,7 +56,7 @@ any that differs.
 `tools/nonos-repro-twice` builds twice, from two `git archive` trees of
 one commit, what needs no key: every capsule cargo builds from source with
 no std
-([`tools/nonos_repro_twice/__init__.py:41`](../../tools/nonos_repro_twice/__init__.py#L41 "capsules")).
+([`tools/nonos_repro_twice/__init__.py:42`](../../tools/nonos_repro_twice/__init__.py#L42 "capsules")).
 The first build runs with `SOURCE_DATE_EPOCH` unset, the second with the
 commit time, each with its own time zone, locale and umask, and the second
 starts with no cargo state of the first. It prints
@@ -64,14 +64,17 @@ starts with no cargo state of the first. It prints
 and the same, and names each file that did not.
 
 Both trees sit at one path, as the flake builds every derivation at one
-path ([`tools/nonos-repro-twice:49`](../../tools/nonos-repro-twice#L49 "TREES")).
+path ([`tools/nonos-repro-twice:50`](../../tools/nonos-repro-twice#L50 "TREES")).
 Cargo names each path dependency outside a capsule's own workspace, such as
 `../libc`, by its absolute path, so two checkouts at different paths give
-different crate hashes and some capsules other bytes; `--apart` builds the
+different crate hashes and most capsules other bytes; `--apart` builds the
 second tree at another path and shows which.
 
 The kernel ELF is built too when `NONOS_SIGNING_KEY` names a key file,
-since a release kernel signs its manifest as it builds. The loader embeds
+since a release kernel signs its manifest as it builds. Both kernels take the
+commit time as `SOURCE_DATE_EPOCH`, as make and nix give it: the manifest
+holds that time, and a kernel built without it holds 0
+([`tools/nonos_repro_twice/__init__.py:71-78`](../../tools/nonos_repro_twice/__init__.py#L71-L78 "kernel_env")). The loader embeds
 the public keys and the kernel attest root, so it and the sealed image are
 compared on the machine that holds the keys, with `make twice` above:
 
