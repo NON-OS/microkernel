@@ -25,6 +25,7 @@ use super::map_directmap::map_directmap;
 use super::map_framebuffer::map_framebuffer_identity;
 use super::map_identity::map_identity_low;
 use super::map_kernel_text::map_kernel_text;
+use super::map_own::{map_own, Own};
 use super::table::PageTable;
 use super::verify::verify_kernel_pml4;
 
@@ -41,8 +42,9 @@ use super::verify::verify_kernel_pml4;
 // `fb` is the handoff framebuffer as (phys base, frame bytes); a frame
 // above the low window gets its own identity mapping (map_framebuffer).
 //
-// `own` is the image of the loader, the one part of the low window that runs
-// under an upper-half kernel (hold_wx).
+// `own` is the image of the loader and its stack, mapped where they lie past
+// the low window (map_own); under an upper-half kernel the image is the one
+// part of the low half that runs (hold_wx).
 //
 // Returns the new PML4's physical address. Caller switches CR3 to
 // this value via `switch_to_kernel_pml4` after ExitBootServices has
@@ -51,7 +53,7 @@ pub fn build_kernel_pml4(
     bs: &BootServices,
     image: &KernelImage,
     fb: Option<(u64, u64)>,
-    own: (u64, u64),
+    own: Own,
 ) -> Result<u64, &'static str> {
     let pml4_phys = alloc_pt_frame(bs)?;
     let pml4 = PageTable::from_phys(pml4_phys);
@@ -61,10 +63,11 @@ pub fn build_kernel_pml4(
     if let Some((base, len)) = fb {
         map_framebuffer_identity(bs, pml4, base, len)?;
     }
+    map_own(bs, pml4, own)?;
     map_directmap(bs, pml4)?;
     map_kernel_text(bs, pml4, image)?;
     if image.is_upper_half() {
-        hold_wx(bs, pml4, image, own)?;
+        hold_wx(bs, pml4, image, own.image)?;
     }
     verify_kernel_pml4(pml4, image.is_upper_half())?;
 

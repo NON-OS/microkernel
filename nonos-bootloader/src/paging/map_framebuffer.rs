@@ -17,7 +17,7 @@
 use uefi::table::boot::BootServices;
 
 use super::constants::{PTE_NX, PTE_PCD, PTE_RW};
-use super::fb_window::framebuffer_tail;
+use super::fb_window::past_window;
 use super::mapper::map_4k_run;
 use super::table::PageTable;
 
@@ -38,7 +38,7 @@ pub fn map_framebuffer_identity(
     base: u64,
     len: u64,
 ) -> Result<(), &'static str> {
-    match framebuffer_tail(base, len) {
+    match past_window(base, len) {
         Some((start, size)) => map_4k_run(bs, pml4, start, start, size, PTE_RW | PTE_PCD | PTE_NX),
         None => Ok(()),
     }

@@ -19,17 +19,17 @@
 use uefi::prelude::*;
 
 use super::validate::JumpAddresses;
-use crate::arch::x86_64::cpu::{five_level_paging, stack_pointer};
+use crate::arch::x86_64::cpu::five_level_paging;
 use crate::handoff::prepare::fatal_handoff;
-use crate::paging::{Leaving, PageTable};
+use crate::paging::{Leaving, Own, PageTable};
 
 /// Refuse the boot, in words, when the jump to `to` through the tables at
 /// `root` could not arrive.
-pub fn require_way_out(st: &SystemTable<Boot>, root: u64, own: (u64, u64), to: &JumpAddresses) {
+pub fn require_way_out(st: &SystemTable<Boot>, root: u64, own: Own, to: &JumpAddresses) {
     let leaving = Leaving {
         five_level: five_level_paging(),
-        image: own,
-        stack: stack_pointer(),
+        image: own.image,
+        stack: own.stack,
         entry: to.entry,
         kernel_stack: to.stack,
         handoff: to.handoff,

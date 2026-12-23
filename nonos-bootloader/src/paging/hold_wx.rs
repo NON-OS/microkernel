@@ -20,7 +20,7 @@
 
 use uefi::table::boot::BootServices;
 
-use super::constants::{DIRECTMAP_BASE, IDENTITY_LOW_BYTES, PTE_RW};
+use super::constants::{DIRECTMAP_BASE, PTE_RW};
 use super::fb_window::within_window;
 use super::frame::alloc_pt_frame;
 use super::narrow::{narrow, Narrow};
@@ -28,8 +28,7 @@ use super::seg_flags::pte_flags_from_pf;
 use super::table::PageTable;
 use crate::loader::image::KernelImage;
 
-/// `own` is the image of the loader, base and size. One outside the low window
-/// is left for the check of leaving.rs to refuse.
+/// `own` is the image of the loader, base and size, mapped where it lies.
 pub fn hold_wx(
     bs: &BootServices,
     pml4: PageTable,
@@ -47,9 +46,6 @@ pub fn hold_wx(
             }
         }
     }
-    if own.0.saturating_add(own.1) <= IDENTITY_LOW_BYTES {
-        // SAFETY: the same root, built by the loader and not yet used by the CPU.
-        unsafe { narrow(pml4, own.0, own.1, Narrow::Runs, &mut frame)? };
-    }
-    Ok(())
+    // SAFETY: the same root, built by the loader and not yet used by the CPU.
+    unsafe { narrow(pml4, own.0, own.1, Narrow::Runs, &mut frame) }
 }
