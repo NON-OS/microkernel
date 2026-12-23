@@ -18,6 +18,7 @@
 #include "fake.h"
 #include "fake_mem.h"
 #include "fake_root.h"
+#include "fake_links.h"
 
 #define VFS_MAGIC 0x4E4F5646u
 #define SK_MAGIC 0x4E534B54u
@@ -658,8 +659,7 @@ long __nonos_ipc_call(uint32_t port, const void *txv, size_t tx_len, void *rxv, 
 	fake_calls++;
 	uint16_t op; memcpy(&op, tx + 6, 2);
 	int sk = port == PORT_SK;
-	int32_t st = sk ? sockets(op, tx + 20, tx_len - 20, body, &blen)
-	                : vfs(op, tx + 20, tx_len - 20, body, &blen);
+	int32_t st = sk ? sockets(op, tx + 20, tx_len - 20, body, &blen) : fake_links_call(tx, tx_len, body, &blen, vfs);
 	if (take_lie(sk, op, &l)) {
 		if (l.set_status) st = l.status;
 		if (l.count_delta && blen == 4) put32(body, get32(body) + l.count_delta);
