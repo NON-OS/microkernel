@@ -51,7 +51,7 @@ fn install(fault: Fault) -> Install<'static, TestTarget<FailDisk>> {
 
 fn stopped(mut install: Install<'static, TestTarget<FailDisk>>) -> WriteError {
     let mut stick = tools_stick::stick();
-    let e = install_run::run(&mut install, &mut stick).err().expect("the install stops");
+    let e = install_run::run(&mut install, &mut stick).expect_err("the install stops");
     assert_eq!(install.step(&mut stick, 1 << 22).err(), Some(e), "for good");
     e
 }

@@ -41,7 +41,7 @@ impl ToolsCopy {
         let len = u64::try_from(len).map_err(|_| ToolsError::Overflow)?;
         let end = offset.checked_add(len).ok_or(ToolsError::Overflow)?;
         let sector = SECTOR_SIZE as u64;
-        let off_sector = offset % sector != 0 || end % sector != 0;
+        let off_sector = !offset.is_multiple_of(sector) || !end.is_multiple_of(sector);
         if end > self.partition || off_sector {
             return Err(ToolsError::Outside { offset });
         }
@@ -68,4 +68,4 @@ impl ToolsCopy {
     }
 }
 
-const _: () = assert!(LIST_LEN % SECTOR_SIZE == 0);
+const _: () = assert!(LIST_LEN.is_multiple_of(SECTOR_SIZE));
