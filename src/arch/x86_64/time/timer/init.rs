@@ -51,6 +51,7 @@ pub fn init() {
     }
     ACTIVE_TIMERS.lock().clear();
     TIMER_INITIALIZED.store(true, Ordering::SeqCst);
+    say_rate(tsc_freq);
     if let Some(logger) = crate::log::logger::try_get_logger() {
         if let Some(log_mgr) = logger.lock().as_mut() {
             log_mgr.log(
@@ -70,4 +71,15 @@ fn calibrate_tsc_frequency() -> u64 {
         return hz;
     }
     crate::arch::x86_64::time::tsc::calibrate_with_pit().map(|(hz, _)| hz).unwrap_or(0)
+}
+
+/// `[TIMER] TSC 2995 MHz, invariant`: the rate the timer converts by, and
+/// whether the TSC keeps that rate as the core changes frequency (CPUID
+/// 80000007h EDX bit 8). The TSC is the kernel's only clock, so a part
+/// without it may drift, and the line says so.
+fn say_rate(hz: u64) {
+    let invariant = crate::arch::x86_64::time::tsc::detect_features().invariant_tsc;
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[TIMER] TSC ").dec(hz / 1_000_000).str(b" MHz, ");
+    l.str(if invariant { b"invariant" } else { b"not invariant: the clock may drift" }).end();
 }
