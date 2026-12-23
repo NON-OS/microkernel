@@ -2,7 +2,7 @@
 //! The theme picker: Up and Down show each theme, wrapping; Enter keeps the
 //! one on show; Esc goes back to the one it opened on; other keys do nothing.
 
-use super::choice::{by_name, COUNT};
+use super::choice::{by_name, next, COUNT, SYSTEM};
 use super::theme_pick::{Key, Pick, Then, NAMES};
 
 #[test]
@@ -38,4 +38,14 @@ fn enter_keeps_and_esc_goes_back() {
 #[test]
 fn a_theme_number_out_of_range_opens_on_the_first() {
     assert_eq!(Pick::open(9, COUNT), Pick { from: 0, at: 0 });
+}
+
+#[test]
+fn the_toggle_steps_through_every_theme_and_back_to_system() {
+    let mut c = SYSTEM;
+    for want in 1..COUNT {
+        c = next(c);
+        assert_eq!(c, want);
+    }
+    assert_eq!(next(c), SYSTEM, "after the last comes System");
 }
