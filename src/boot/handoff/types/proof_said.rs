@@ -34,6 +34,12 @@ pub const fn proof_said(verified: u8, proof: u8) -> u8 {
     }
 }
 
+/// Whether a kernel may start its first program on `said`. A release goes on
+/// with a STARK alone; any other kernel goes on and shows what it was told.
+pub const fn may_start(said: u8, release: bool) -> bool {
+    !release || said == PROOF_STARK
+}
+
 /// The line of the boot log for `proof_said`.
 pub const fn proof_line(said: u8) -> &'static [u8] {
     match said {

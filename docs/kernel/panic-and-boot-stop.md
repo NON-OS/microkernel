@@ -60,13 +60,15 @@ One more step stops without a band. If the hardware reports memory encryption an
 
 Two cases show nothing on the panel. A stop between the removal of the low identity map in `init_vm_and_protection` and the framebuffer mapping later in kernel init has no framebuffer it may write to. A machine whose loader passed no framebuffer has none at all. In both cases the serial console is the only record; see [logging](logging.md).
 
-## The two refusals before init
+## The three refusals before init
 
-`microkernel_main` checks two things before it creates the first process. Nothing has been started yet, so there is nothing to undo.
+`microkernel_main` checks three things before it creates the first process. Nothing has been started yet, so there is nothing to undo.
 
 If the person chose to install from the boot menu and the image was built without first-boot setup or without the installer capsule, `HAS_INSTALLER` is false ([`src/kernel_core/init/entry/install_refusal.rs:28-29`](../../src/kernel_core/init/entry/install_refusal.rs#L28-L29 "HAS_INSTALLER")). `refuse_install_without_installer` then shows `Install NONOS: this image has no installer`, says that nothing was written to any disk and that the person should restart and choose another entry, and halts ([`src/kernel_core/init/entry/install_refusal.rs:38-51`](../../src/kernel_core/init/entry/install_refusal.rs#L38-L51 "refuse_install_without_installer")).
 
-If the check of the kernel itself of the bootloader refused it, or the boot carried no [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or loader [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) to check, `refuse_unchecked_loader` shows `The bootloader failed the kernel check` or `The bootloader could not be checked`, says that no program was started, and halts ([`src/kernel_core/init/entry/loader_refusal.rs:31-52`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L52 "refuse_unchecked_loader")). How that check works is on [boot chain and signatures](../security/boot-chain-and-signatures.md).
+If the check of the kernel itself of the bootloader refused it, or the boot carried no [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or loader [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer) to check, `refuse_unchecked_loader` shows `The bootloader failed the kernel check` or `The bootloader could not be checked`, says that no program was started, and halts ([`src/kernel_core/init/entry/loader_refusal.rs:34-55`](../../src/kernel_core/init/entry/loader_refusal.rs#L34-L55 "refuse_unchecked_loader")). How that check works is on [boot chain and signatures](../security/boot-chain-and-signatures.md).
+
+A release kernel (`nonos-release`) also needs the word of its loader that the [STARK proof](../overview/glossary-stark-proof.md#stark-proof) of the kernel held (`zk.proof`, [boot handoff](boot-handoff-structure.md)). Without it `refuse_unproven_kernel` shows `The STARK proof of this kernel was not checked`, says that no program was started, and halts (`src/kernel_core/init/entry/loader_refusal.rs`). That finds a development or an older loader in front of a release. It cannot find a loader that lies about what it checked; the check of the loader itself, just above, is for that. Any other kernel goes on and shows `path only`. The first stage on Apple silicon does not write `zk` yet, so a kernel it starts could not be built with `nonos-release`; no profile does.
 
 A refused handoff stops even earlier, before the kernel trusts any framebuffer. That case is on [boot handoff](boot-handoff.md).
 

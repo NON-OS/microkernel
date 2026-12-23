@@ -29,6 +29,7 @@ fn the_screens_are_shown_only_by_a_machine_that_halts() {
         ("boot/stop.rs", "pub fn stop_with(", "show_notice("),
         ("kernel_core/init/entry/install_refusal.rs", "fn refuse_install", "show_notice("),
         ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unchecked_loader(", "show_notice("),
+        ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unproven_kernel(", "show_notice("),
     ];
     let shown: Vec<String> =
         ["panic_screen(", "show_notice("].into_iter().flat_map(naming).collect();

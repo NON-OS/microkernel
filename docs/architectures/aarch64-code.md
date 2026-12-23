@@ -43,7 +43,7 @@ The modules of the aarch64 backend, and the point where a boot stops today.
 
 ## Where a boot stops today
 
-A boot started without a NONOS loader, as the QEMU `-kernel` starts it, comes up to the kernel check of the bootloader and stops there. `check_bootloader` needs the loader boot-root record and boot trailer, and either a TCG log with a TPM to read or the image of the loader itself (`decide`, [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide")). With no loader there is none of them, so the verdict is `NoEvidence`, and `refuse_unchecked_loader` starts no userspace ([`src/kernel_core/init/entry/loader_refusal.rs:31-52`](../../src/kernel_core/init/entry/loader_refusal.rs#L31-L52 "refuse_unchecked_loader")). The serial log then ends with:
+A boot started without a NONOS loader, as the QEMU `-kernel` starts it, comes up to the kernel check of the bootloader and stops there. `check_bootloader` needs the loader boot-root record and boot trailer, and either a TCG log with a TPM to read or the image of the loader itself (`decide`, [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide")). With no loader there is none of them, so the verdict is `NoEvidence`, and `refuse_unchecked_loader` starts no userspace ([`src/kernel_core/init/entry/loader_refusal.rs:34-55`](../../src/kernel_core/init/entry/loader_refusal.rs#L34-L55 "refuse_unchecked_loader")). The serial log then ends with:
 
 ```
 [BOOT-ATTEST] bootloader not checked: no boot-root record or trailer
