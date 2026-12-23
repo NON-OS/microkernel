@@ -214,5 +214,47 @@
   "file": "tools/nonos_need/__main__.py",
   "old": "os.environ.get(\"NONOS_IMAGE_LOCK\") == \"held\"",
   "new": "False"
+ },
+ {
+  "name": "systemd-not-asked",
+  "file": "tools/nonos_need/install.py",
+  "old": "if not f.systemd:",
+  "new": "if False:"
+ },
+ {
+  "name": "selinux-not-asked",
+  "file": "tools/nonos_need/install.py",
+  "old": "if f.selinux:",
+  "new": "if False:"
+ },
+ {
+  "name": "mac-as-linux",
+  "file": "tools/nonos_need/install.py",
+  "old": "if f.host.startswith(\"Darwin-\"):",
+  "new": "if False:"
+ },
+ {
+  "name": "installer-for-any-system",
+  "file": "tools/nonos_need/install.py",
+  "old": "if not f.host.startswith(\"Linux-\"):",
+  "new": "if False:"
+ },
+ {
+  "name": "installer-over-http",
+  "file": "tools/nonos_need/install.py",
+  "old": "--proto '=https' ",
+  "new": ""
+ },
+ {
+  "name": "selinux-only-reporting",
+  "file": "tools/nonos_need/facts.py",
+  "old": "f.read().strip() == \"1\"",
+  "new": "bool(f.read())"
+ },
+ {
+  "name": "systemd-assumed",
+  "file": "tools/nonos_need/facts.py",
+  "old": "systemd=os.path.isdir(SYSTEMD)",
+  "new": "systemd=True"
  }
 ]

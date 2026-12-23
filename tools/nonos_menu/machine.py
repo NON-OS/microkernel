@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import nonos_need as need
 from nonos_config.verdict import refused
 from nonos_doctor import FLAKE, judge, machine_lines
+from nonos_need.install import install_nix
 from nonos_own_image import guards
 
 from .devices import devices
@@ -35,6 +36,7 @@ class Machine:
     said: str = ""                                 # what nix said against it
     built: str = ""                                # the sha256 of the choice of the last own image
     read: bool = False
+    install: tuple = ((), "")                      # the command that installs Nix here, and why this one
     devices: object = None                         # [Device] of this computer, None where it lists none
 
     def state(self, target):
@@ -98,7 +100,7 @@ class Reader:
         if targets["usb"]["state"] == "first" and written(self.root):
             targets["usb"].update(state="yes", first=[])        # the menu asks which image
         self.now = Machine(lines, targets, flake, said,
-                           proof(self.root).get("config_sha256", ""), True, devices(self.root, self.cat) if self.cat else None)
+                           proof(self.root).get("config_sha256", ""), True, install_nix(f), devices(self.root, self.cat) if self.cat else None)
         self.wake()
 
     def _flake(self):

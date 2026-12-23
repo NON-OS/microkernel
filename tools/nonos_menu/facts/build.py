@@ -6,7 +6,8 @@
 import os
 import shlex
 
-from nonos_need import INSTALL_NIX, NIX
+from nonos_need import NIX
+from nonos_need.install import ADDRESS
 
 from . import Page, Row
 from .problem import less, problems, refused
@@ -111,8 +112,10 @@ def lacking(app, target):
     text = []
     for line in app.machine.says(target)[:app.machine.lacking(target)]:
         if line == NIX:
-            text += [("Every tool of the build comes from Nix. Type this in a terminal, then open a new one.", "dim"), *((part, "soft") for part in INSTALL_NIX),
-                     ("It is the installer of nixos.org/download, which says what it does.", "dim")]
+            command, why = app.machine.install
+            text.append(("Every tool of the build comes from Nix. " + ("Type this in a terminal, then open a new one." if command else "Install it from:"), "dim"))
+            text += [(part, "soft") for part in command]
+            text += [(why, "dim")] * bool(why) + [(ADDRESS, "soft" if not command else "dim")]
         else:
             text.append((line[:1].upper() + line[1:] + ("" if line.endswith(".") else "."), "soft"))
     return Page("This computer is not ready", text=text)

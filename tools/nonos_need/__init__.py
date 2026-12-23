@@ -24,6 +24,7 @@ once, and the tests hand the rules made-up facts. A line that starts with
 says the same rules of every target at once (tools/nonos_doctor)."""
 
 from .facts import FULL_IMAGE, TEST_STAMP, Facts, found, gather
+from .install import ADDRESS
 
 # tools/kvm-host/gate.sh stops below this many GB free (NONOS_GATE_MIN_FREE_GB).
 GATE_FREE_GB = 70
@@ -47,9 +48,7 @@ BUILDS = {"build": BUILD_FREE_GB, "check": CHECK_FREE_GB, "image": BUILD_FREE_GB
 BOOTS = ("boot", "dev-boot", "boot-full", "boot-image", "test-rows")
 TARGETS = (*BUILDS, *BOOTS, "gate", "usb")
 
-# Two lines that are one command when both are copied, for a page 62 wide.
-INSTALL_NIX = ("sh <(curl --proto =https -L \\", "  https://nixos.org/nix/install) --daemon")
-NIX = ("nix: every build runs in the flake; install Nix (https://nixos.org/download), "
+NIX = (f"nix: every build runs in the flake; install Nix ({ADDRESS}), "
        "open a new terminal and see docs/build/README.md")
 # What has to be made first, by a make target: (the fact, the line).
 FIRST = {

@@ -27,6 +27,8 @@ OWN_KEYS = ".nonos-keys/kernel_mldsa65.seed"
 # The disk of a WSL2 distribution is one file on this drive of Windows, which
 # grows as the build writes and does not shrink by itself.
 WINDOWS_DRIVE = "/mnt/c"
+# There while systemd runs the machine, as sd_booted(3) asks it.
+SYSTEMD = "/run/systemd/system"
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,8 @@ class Facts:
     own_keys: bool = False          # the development keys make image signs with
     wsl: bool = False
     container: bool = False
+    systemd: bool = True            # systemd runs the services here
+    selinux: bool = False           # SELinux refuses, not only reports
     windows_files: bool = False     # the checkout is on a Windows drive, seen from WSL2
     space_in_path: bool = False
 
@@ -103,6 +107,15 @@ def in_wsl():
         return False
 
 
+def enforcing(path="/sys/fs/selinux/enforce"):
+    """Whether SELinux is on and refuses what its policy does not allow."""
+    try:
+        with open(path, encoding="ascii") as f:
+            return f.read().strip() == "1"
+    except (OSError, ValueError):
+        return False
+
+
 def images(root, folder):
     """The images sealed below `folder`, one a profile, by name."""
     base = os.path.join(root, folder)
@@ -151,6 +164,8 @@ def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
         own_keys=there(OWN_KEYS),
         wsl=wsl,
         container=there("/.dockerenv") or there("/run/.containerenv"),
+        systemd=os.path.isdir(SYSTEMD),
+        selinux=enforcing(),
         windows_files=wsl and os.path.abspath(root).startswith("/mnt/"),
         space_in_path=any(c.isspace() for c in os.path.abspath(root)),
     )

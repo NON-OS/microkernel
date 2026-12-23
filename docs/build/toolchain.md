@@ -12,7 +12,7 @@ The build needs Nix. Beyond it, you need `git` to fetch the source and GNU `make
 | macOS on Apple silicon | install Nix; the `git`, `make` and `python3` of the Command Line Tools are enough |
 | Windows | WSL2 with a Linux distribution in it, then the Linux steps; or the devcontainer |
 
-The flake evaluates for the hosts its `systems` list names: `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (`flake.nix:38-39`). An Intel Mac is not a host, because nixpkgs no longer builds for it. `make` reads the host first and says so before it starts anything, and in a Windows shell outside WSL2 it names WSL2 (`HOSTS`, [`mk/top/host.mk:7-22`](../../mk/top/host.mk#L7-L22 "HOSTS")). CI builds on Windows inside WSL2 with Ubuntu 24.04, installing only `curl`, `xz-utils`, `git`, `make` and `ca-certificates` before Nix (`additional-packages`, [`.github/workflows/ci-build.yml:122`](../../.github/workflows/ci-build.yml#L122 "additional-packages")).
+The flake evaluates for the hosts its `systems` list names: `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (`flake.nix:38-39`). An Intel Mac is not a host, because nixpkgs no longer builds for it. `make` reads the host first and says so before it starts anything, and in a Windows shell outside WSL2 it names WSL2 (`HOSTS`, [`mk/top/host.mk:7-22`](../../mk/top/host.mk#L7-L22 "HOSTS")). CI builds on Windows inside WSL2 with Ubuntu 24.04, installing only `curl`, `xz-utils`, `git`, `make` and `ca-certificates` before Nix (`additional-packages`, [`.github/workflows/ci-build.yml:124`](../../.github/workflows/ci-build.yml#L124 "additional-packages")).
 
 The devcontainer in `.devcontainer/` is a pinned Debian bookworm image with `git`, `make`, `curl` and Nix; every build tool still comes from the flake (`apt-get`, `.devcontainer/Dockerfile:6-10`). It runs `privileged`, because the Nix sandbox needs namespaces a default container does not grant (`.devcontainer/devcontainer.json:5`).
 
@@ -39,10 +39,10 @@ It prints a line for the host, Nix, the free disk, the memory, the CPUs and hard
 
 | what a target needs | value |
 |---|---|
-| free disk of a first build | 35 GB, where the checkout and `/nix` are, and on drive `C:` under WSL2 (`BUILD_FREE_GB`, [`tools/nonos_need/__init__.py:34`](../../tools/nonos_need/__init__.py#L34 "BUILD_FREE_GB")) |
-| free disk of a first `make check` | 60 GB, or 25 GB after a build (`CHECK_FREE_GB`, [`tools/nonos_need/__init__.py:35-37`](../../tools/nonos_need/__init__.py#L35-L37 "CHECK_FREE_GB")) |
-| memory | 4 GB; below 8 GB, `JOBS=1` builds one thing at a time (`LEAST_MEM_GB`, [`tools/nonos_need/__init__.py:39-40`](../../tools/nonos_need/__init__.py#L39-L40 "LEAST_MEM_GB")) |
-| a path | without a space for `make image`, whose lane make itself builds (`space_in_path`, [`tools/nonos_need/__init__.py:78`](../../tools/nonos_need/__init__.py#L78 "space_in_path")) |
+| free disk of a first build | 35 GB, where the checkout and `/nix` are, and on drive `C:` under WSL2 (`BUILD_FREE_GB`, [`tools/nonos_need/__init__.py:35`](../../tools/nonos_need/__init__.py#L35 "BUILD_FREE_GB")) |
+| free disk of a first `make check` | 60 GB, or 25 GB after a build (`CHECK_FREE_GB`, [`tools/nonos_need/__init__.py:36-38`](../../tools/nonos_need/__init__.py#L36-L38 "CHECK_FREE_GB")) |
+| memory | 4 GB; below 8 GB, `JOBS=1` builds one thing at a time (`LEAST_MEM_GB`, [`tools/nonos_need/__init__.py:40-41`](../../tools/nonos_need/__init__.py#L40-L41 "LEAST_MEM_GB")) |
+| a path | without a space for `make image`, whose lane make itself builds (`space_in_path`, [`tools/nonos_need/__init__.py:77`](../../tools/nonos_need/__init__.py#L77 "space_in_path")) |
 
 The disk figures come from one WSL2 build, which held 32 GB when it ended; `NONOS_MIN_FREE_GB=0` starts a target below them. Each target asks the same rules before it starts, so none stops for a missing tool or a full disk after an hour. `make doctor FOR=usb` judges one target, and `make doctor JSON=1` prints the whole report for a script. `tools/nonos-doctor` exits 0 when each target asked for can start, 1 when the machine lacks something, 3 when another target comes first and 64 on a wrong word ([`tools/nonos_doctor/__main__.py:8-12`](../../tools/nonos_doctor/__main__.py#L8-L12 "exit status")); `make` turns any of those but 0 into its own 2.
 
@@ -79,7 +79,7 @@ NONOS targets are custom target files, built with `-Zbuild-std`:
 
 The kernel target links with `rust-lld`, aborts on panic, disables the red zone and uses the `kernel` code model with static relocation (`linker`, `x86_64-nonos.json:15-32`). The x86_64 user target builds position independent executables and keeps the red zone (`relocation`, [`userland/x86_64-nonos-user.json:30-40`](../../userland/x86_64-nonos-user.json#L30-L40 "relocation")).
 
-The flake builds the kernel for `x86_64-nonos.json` with `-Zbuild-std=core,alloc` and `compiler-builtins-mem` (`cargo`, [`tools/nix/image.nix:137-141`](../../tools/nix/image.nix#L137-L141 "kernelBlobsDropTest")), every capsule for the `x86_64-nonos-user` target (`userTarget`, [`tools/nix/capsules.nix:11`](../../tools/nix/capsules.nix#L11 "userTarget")), and the loader for `x86_64-unknown-uefi` (`cargo`, [`tools/nix/image.nix:161-162`](../../tools/nix/image.nix#L161-L162 "name")). The tree has no riscv64 kernel target file; [the architectures pages](../architectures/README.md) say what each architecture runs.
+The flake builds the kernel for `x86_64-nonos.json` with `-Zbuild-std=core,alloc` and `compiler-builtins-mem` (`cargo`, [`tools/nix/image.nix:167-171`](../../tools/nix/image.nix#L167-L171 "kernelBlobsDropTest")), every capsule for the `x86_64-nonos-user` target (`userTarget`, [`tools/nix/capsules.nix:11`](../../tools/nix/capsules.nix#L11 "userTarget")), and the loader for `x86_64-unknown-uefi` (`cargo`, [`tools/nix/image.nix:191-192`](../../tools/nix/image.nix#L191-L192 "name")). The tree has no riscv64 kernel target file; [the architectures pages](../architectures/README.md) say what each architecture runs.
 
 ## Other compilers and tools
 
@@ -108,7 +108,7 @@ It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and 
 
 ## Hardware virtualization
 
-A QEMU boot uses KVM when `/dev/kvm` opens read and write, on an x86_64 host, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`boot_notes`, [`tools/nonos_need/__init__.py:111`](../../tools/nonos_need/__init__.py#L111 "Apple silicon")). Under TCG the runner gives each guest CPU its own host thread.
+A QEMU boot uses KVM when `/dev/kvm` opens read and write, on an x86_64 host, and the TCG emulator otherwise (`accel`, [`tools/nonos_qemu/machine.py:26-36`](../../tools/nonos_qemu/machine.py#L26-L36 "accel")). The runner would also pick the macOS hypervisor on an Intel Mac, but the flake does not evaluate on one. Apple silicon runs only arm64 guests in its hypervisor, so an x86_64 NONOS guest is emulated there, and `make doctor` says so (`boot_notes`, [`tools/nonos_need/__init__.py:110`](../../tools/nonos_need/__init__.py#L110 "Apple silicon")). Under TCG the runner gives each guest CPU its own host thread.
 
 ## See also
 
