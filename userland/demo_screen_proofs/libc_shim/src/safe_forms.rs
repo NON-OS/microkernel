@@ -101,6 +101,11 @@ pub mod slice {
             crate::mk_surface_register(d)
         }
     }
+    pub mod into {
+        pub fn surface_attach_into(_handle: u64, _out: &mut crate::SurfaceDescriptor) -> i64 {
+            -38
+        }
+    }
     pub mod display {
         pub fn display_size(d: u32) -> Result<(u32, u32), i64> {
             let (mut w, mut h) = (0u32, 0u32);
