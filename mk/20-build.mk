@@ -1441,24 +1441,25 @@ nonos-mk-menuconfig:
 # with just the chosen features, then sign, attest, and package the ESP. Fails
 # clearly if no config has been written yet.
 nonos-mk-from-config: $(FROM_CONFIG_DEPS) nonos-mk-check-deps nonos-mk-ensure-signing-key
-	@test -f .nonos-config || { echo "no .nonos-config; run 'make menuconfig' first"; exit 1; }
-	@echo "Building from .nonos-config ($(NONOS_PROFILE), rollback index $(NONOS_ROLLBACK_INDEX))..."
-	$(call nonos_kernel_build,$(NONOS_PROFILE) from .nonos-config,$(FROM_CONFIG_FEATURES))
+	@test -f "$(NONOS_CONFIG_FILE)" || { echo "no $(NONOS_CONFIG_FILE); run make menu first"; exit 1; }
+	@echo "Building from $(NONOS_CONFIG_FILE) ($(NONOS_PROFILE), rollback index $(NONOS_ROLLBACK_INDEX))..."
+	$(call nonos_kernel_build,$(NONOS_PROFILE) from $(NONOS_CONFIG_FILE),$(FROM_CONFIG_FEATURES))
 	@$(MAKE) --no-print-directory nonos-mk-esp
 	@echo
 	@echo "Bootable image ready: $(ESP_DIR)"
-	@echo "Boot it with:  make qemu-from-config"
+	@echo "Boot it with:  make boot-image"
 
-# Boot the image from-config just packaged, without rebuilding a different one.
+# Boot the image from-config just packaged, without rebuilding a different one:
+# with its serial log in a file and no screen, or WINDOW=1 in a window.
 nonos-mk-run-from-config: $(QEMU_BLK_IMG) $(QEMU_OVMF_VARS_RW)
-	@test -f $(ESP_DIR)/EFI/nonos/kernel.bin || { echo "no image; run 'make from-config' first"; exit 1; }
+	@test -f $(ESP_DIR)/EFI/nonos/kernel.bin || { echo "no image; run make image first"; exit 1; }
 	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
-	@echo "Booting the from-config image in QEMU (serial log: $(QEMU_SERIAL_LOG))..."
+	@echo "Booting the from-config image in QEMU ($(if $(WINDOW),quit: Ctrl+A then X,serial log: $(QEMU_SERIAL_LOG)))..."
 	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
 		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
-		-serial "file:$(QEMU_SERIAL_LOG)" -display none -no-reboot
+		$(if $(WINDOW),-serial mon:stdio -vga none -display $(QEMU_DISPLAY),-serial "file:$(QEMU_SERIAL_LOG)" -display none) -no-reboot
 
 .PHONY: nonos-mk-run-from-config
 
