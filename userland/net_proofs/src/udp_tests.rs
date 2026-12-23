@@ -21,6 +21,9 @@ use crate::udp::{build, parse, BuildRequest, HDR_LEN};
 extern crate alloc;
 use alloc::vec::Vec;
 
+#[path = "udp_wire_tests.rs"]
+mod wire;
+
 fn xorshift(state: &mut u32) -> u32 {
     *state ^= *state << 13;
     *state ^= *state >> 17;
