@@ -1,4 +1,5 @@
-// What a net.sockets status means to a socket2 caller.
+// What a net.sockets status means to a socket2 caller, and to a mio one at
+// a bind (mio sys/nonos/refusal.rs).
 
 use std::io;
 
