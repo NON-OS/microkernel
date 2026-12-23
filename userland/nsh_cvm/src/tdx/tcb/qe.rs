@@ -61,8 +61,14 @@ fn read(n: &Node<'_>) -> Option<QeIdentity> {
 
 /// The QE Identity in `doc`, signed under `chain`, current at `now` and at
 /// evaluation `min_evaluation` or later; None otherwise.
-pub fn open_qe(doc: &[u8], chain: &[u8], now: u64, min_evaluation: u32) -> Option<QeIdentity> {
-    let id = signed(doc, chain, now, b"enclaveIdentity", read)?;
+pub fn open_qe(
+    doc: &[u8],
+    chain: &[u8],
+    crls: &[&[u8]],
+    now: u64,
+    min_evaluation: u32,
+) -> Option<QeIdentity> {
+    let id = signed(doc, chain, crls, now, b"enclaveIdentity", read)?;
     current(id.issued, id.next_update, id.evaluation, now, min_evaluation).then_some(id)
 }
 

@@ -27,7 +27,7 @@ use nsh_cvm::tdx::TcbGrade::{self, OutOfDate as Old, Unaccepted as No, UpToDate 
 const SEAM: ([u8; 48], [u8; 8]) = ([0; 48], [0; 8]);
 
 fn info() -> TcbInfo {
-    open(TCB_V5, TCB_CHAIN, TDX_NOW, 0).unwrap()
+    open(TCB_V5, TCB_CHAIN, &INTEL_CRLS, TDX_NOW, 0).unwrap()
 }
 
 fn svn(head: &[u8]) -> [u8; 16] {

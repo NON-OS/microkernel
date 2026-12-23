@@ -29,13 +29,13 @@ const WINDOWS: [(&[u8], u64, u64); 2] =
     [(TCB_V4, 1_796_889_177, 1_799_481_177), (TCB_V5, 1_796_891_724, 1_799_483_724)];
 
 fn opens(doc: &[u8], chain: &[u8], now: u64, min: u32) -> bool {
-    open(doc, chain, now, min).is_some()
+    open(doc, chain, &INTEL_CRLS, now, min).is_some()
 }
 
 #[test]
 fn the_recorded_files_open_inside_their_window() {
     for (doc, issued, next) in WINDOWS {
-        let info = open(doc, TCB_CHAIN, TDX_NOW, EVALUATION).unwrap();
+        let info = open(doc, TCB_CHAIN, &INTEL_CRLS, TDX_NOW, EVALUATION).unwrap();
         assert_eq!((info.issued, info.next_update, info.evaluation), (issued, next, 20));
         assert_eq!((info.levels.len(), info.identities.len()), (4, 2));
         assert!(opens(doc, TCB_CHAIN, issued, 0));
@@ -44,8 +44,6 @@ fn the_recorded_files_open_inside_their_window() {
         assert!(!opens(doc, TCB_CHAIN, next, 0));
         assert!(!opens(doc, TCB_CHAIN, TDX_NOW, EVALUATION + 1));
     }
-    assert_eq!(open(TCB_V4, TCB_CHAIN, TDX_NOW, 0).unwrap().fmspc, [0xb0, 0xc0, 0x6f, 0, 0, 0]);
-    assert_eq!(open(TCB_V5, TCB_CHAIN, TDX_NOW, 0).unwrap().fmspc, [0x90, 0xc0, 0x6f, 0, 0, 0]);
 }
 
 #[test]

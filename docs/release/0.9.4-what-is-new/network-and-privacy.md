@@ -61,7 +61,7 @@ flowchart LR
 - Session frames are padded to one of three bucket sizes; a keystroke, its echo and a KEEPALIVE all take the smallest, so frame length does not show what was typed. [`userland/nsh_wire/src/pad.rs:30`](../../../userland/nsh_wire/src/pad.rs#L30 "BUCKETS")
 - The client dials a host from a signed `nsh-client-policy/1` file at the address it names, with no name lookup, and refuses a file older than the serial it kept. [`userland/nsh_client/src/connect/serial.rs:32`](../../../userland/nsh_client/src/connect/serial.rs#L32 "kept")
 - `nsh_ek` checks the EK chain to pinned TPM vendor roots and makes the credential that proves the attestation key lives in that TPM; a juror of a NOX TPM challenge runs the same check. [`userland/nsh_ek/src/chain.rs:79`](../../../userland/nsh_ek/src/chain.rs#L79 "check_ek"), [`userland/nsh_ek/src/make.rs:74`](../../../userland/nsh_ek/src/make.rs#L74 "make_credential")
-- `nsh_cvm` checks an AMD SEV-SNP report or an Intel TDX quote against the pinned vendor root, its revocation lists and the signed TCB levels. [`userland/nsh_cvm/src/snp/chain.rs:45`](../../../userland/nsh_cvm/src/snp/chain.rs#L45 "endorse"), [`userland/nsh_cvm/src/tdx/tcb/open.rs:77`](../../../userland/nsh_cvm/src/tdx/tcb/open.rs#L77 "open")
+- `nsh_cvm` checks an AMD SEV-SNP report or an Intel TDX quote against the pinned vendor root, its revocation lists and the signed TCB levels. [`userland/nsh_cvm/src/snp/chain.rs:45`](../../../userland/nsh_cvm/src/snp/chain.rs#L45 "endorse"), [`userland/nsh_cvm/src/tdx/tcb/open.rs:86`](../../../userland/nsh_cvm/src/tdx/tcb/open.rs#L86 "open")
 
 ### Measuring privacy
 
