@@ -8,14 +8,14 @@ Pick an entry in the NONOS boot menu: what each of its eight entries does, and h
 
 ## The menu
 
-1. Start the machine from the stick. The menu opens with a countdown of 10 seconds on the default entry. On an installed machine, press any key while the Ø fills.
+1. Start the machine from the stick. The menu opens with a countdown of 10 seconds on the default entry, unless kernel setup chose another wait. On an installed machine, press any key while the Ø fills.
 2. Choose an entry with Up and Down, or press its number.
 3. Press Enter.
 
 How a boot starts depends on the disk the loader is read from:
 
 - From a USB stick, or from a disk the loader cannot name (a virtual machine disk, an SD card), the menu opens first, before anything is checked.
-- From an internal NVMe or SATA disk, an installed machine, the boot starts quietly: the Ø, which fills as the checks pass, and `Any key opens the boot menu`. The checks start at once. A key pressed at any time before the handoff turns the line to `The boot menu opens when the checks are done`, and the menu opens once the kernel is loaded and checked, before the rollback floor is committed. An entry that runs under another mode than the default runs the policy and the checks again under that mode. Without a key, the default entry boots with no wait.
+- From an internal NVMe or SATA disk, an installed machine, the boot starts quietly: the Ø, which fills as the checks pass, and `Any key opens the boot menu`. The checks start at once. `K` opens kernel setup there. Any other key pressed at any time before the handoff turns the line to `The boot menu opens when the checks are done`, and the menu opens once the kernel is loaded and checked, before the rollback floor is committed. An entry that runs under another mode than the default runs the policy and the checks again under that mode. Without a key, the default entry boots with no wait.
 - A loader built with the `quiet-boot` feature, for release media, starts quietly from every disk, the stick included, and keeps the menu one key away.
 - After a refused boot, the next boot opens the menu first wherever it starts from, so another entry can be chosen before the same refusal comes round again.
 
@@ -34,11 +34,11 @@ The entries, in order ([`ENTRIES`](../../nonos-bootloader/src/bootmenu/entries.r
 | 7 | No DMA protection | Devices may read and write all memory. Only with no IOMMU. Enter switches it. |
 | 8 | Shut down | Power off. |
 
-The default entry is Standard, or Hardened on an image whose build floor is Hardened. The countdown runs on it, and the foot of the menu shows it, for example `Standard starts in 10 s`. Any key stops the countdown, and the line goes away.
+The default entry is Standard, or the one chosen in kernel setup, and always Hardened on an image whose build floor is Hardened. The countdown runs on it, and the foot of the menu shows it, for example `Standard starts in 10 s`. Any key stops the countdown, and the line goes away.
 
 No DMA protection boots nothing. Enter switches the setting, reads it back
 from the firmware, and the menu stays open (`Pick::DeviceMemory`,
-[`nonos-bootloader/src/bootmenu/run.rs:83-86`](../../nonos-bootloader/src/bootmenu/run.rs#L83-L86 "DeviceMemory")).
+[`nonos-bootloader/src/bootmenu/run.rs:96-99`](../../nonos-bootloader/src/bootmenu/run.rs#L96-L99 "DeviceMemory")).
 The loader keeps it in a firmware variable that only boot services can read or
 write, so no running system can grant it to itself
 ([`nonos-bootloader/src/boot_entry/vars.rs:18-23`](../../nonos-bootloader/src/boot_entry/vars.rs#L18-L23 "DMA")).
@@ -50,13 +50,14 @@ a machine with no IOMMU in service: see
 
 | Key | What it does |
 |---|---|
-| Up and Down, or `w`, `s`, `k`, `j` | move the selection, wrapping at either end |
+| Up and Down, or `w` and `s` | move the selection, wrapping at either end |
 | Home or Page Up | the first entry |
 | End or Page Down | the last entry |
 | `1` to `8` | jump to that entry |
 | Enter | start the selected entry, or switch No DMA protection |
 | Tab | open or close the detail of the entry, in the text menu |
 | `t`, `c` | larger text, high contrast; kept for the next boot |
+| `k` | open [kernel setup](../boot/kernel-setup.md) once the kernel is checked |
 | Escape, or any other key | hold the countdown |
 
 ### What the menu tells you before you choose

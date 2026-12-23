@@ -5,12 +5,12 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
 ## The sources
 
 - The menu
-  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:51-54`](../../nonos-bootloader/src/bootmenu/run.rs#L51-L54 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
+  - No display boots Standard: `MenuAction::Timeout`, [`nonos-bootloader/src/bootmenu/run.rs:64`](../../nonos-bootloader/src/bootmenu/run.rs#L64 "Timeout"), [`nonos-bootloader/src/entry/action.rs:28`](../../nonos-bootloader/src/entry/action.rs#L28 "Timeout").
   - The entries, in order: `ENTRIES`, [`nonos-bootloader/src/bootmenu/entries.rs:41-70`](../../nonos-bootloader/src/bootmenu/entries.rs#L41-L70 "ENTRIES").
   - The default entry: `default_index`, [`nonos-bootloader/src/bootmenu/keys.rs:42-47`](../../nonos-bootloader/src/bootmenu/keys.rs#L42-L47 "default_index").
-  - The countdown: `TIMEOUT_S`, `nonos-bootloader/src/bootmenu/run.rs`.
+  - The countdown: `WAITS_S`, [`nonos-bootloader/src/setup/table.rs:299`](../../nonos-bootloader/src/setup/table.rs#L299 "WAITS_S"), as kernel setup chose it.
   - Quiet or menu first: `start_for` and `QUIET_EVERYWHERE`, `nonos-bootloader/src/bootmenu/start_rule.rs`; the plan and the key watch, `nonos-bootloader/src/bootmenu/watch.rs`; the menu after the checks, `nonos-bootloader/src/entry/late.rs`; the request a refusal leaves, `NonosMenuNext`, `nonos-bootloader/src/boot_entry/vars.rs`.
-  - The keys: `special` and `printable`, [`nonos-bootloader/src/bootmenu/input.rs:37-58`](../../nonos-bootloader/src/bootmenu/input.rs#L37-L58 "printable"), and `apply`, [`nonos-bootloader/src/bootmenu/keys.rs:23-35`](../../nonos-bootloader/src/bootmenu/keys.rs#L23-L35 "apply").
+  - The keys: `special` and `printable`, [`nonos-bootloader/src/bootmenu/input.rs:47-58`](../../nonos-bootloader/src/bootmenu/input.rs#L47-L58 "printable"), and `apply`, [`nonos-bootloader/src/bootmenu/keys.rs:23-35`](../../nonos-bootloader/src/bootmenu/keys.rs#L23-L35 "apply").
   - The facts of the machine: `Machine`, [`nonos-bootloader/src/bootmenu/model.rs:62`](../../nonos-bootloader/src/bootmenu/model.rs#L62 "Machine").
   - What the verdict can name: `missing`, [`nonos-bootloader/src/display/tui/model.rs:89-103`](../../nonos-bootloader/src/display/tui/model.rs#L89-L103 "missing").
 - What each entry changes
@@ -23,7 +23,7 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
   - Hardened is Standard to the kernel: `network` and `minimal`, [`src/boot/handoff/api/profile.rs:50-58`](../../src/boot/handoff/api/profile.rs#L50-L58 "minimal").
   - What the spawn gate refuses: `NETWORK_TOOLS`, the card table and `NOT_SAFE`, [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:24-44`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L24-L44 "NOT_SAFE"); every audio capsule on `NOT_SAFE` is proven by `userland/kernel_proofs/src/safe_mode/mod.rs`.
   - The Network capability dropped: `caps`, [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:24-31`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L24-L31 "NOT_SAFE").
-  - The `[PROFILE]` log line: `check`, [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-46`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L46 "check").
+  - The `[PROFILE]` log line: `check`, [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:32-48`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L32-L48 "check").
   - Apps kept off by mode: `withheld`, [`src/userspace/init/app_choice/profile.rs:36-43`](../../src/userspace/init/app_choice/profile.rs#L36-L43 "withheld").
   - Recovery skips setup and opens a Terminal: `skips_setup`, [`src/userspace/init/spawn_plan/wizard_plan.rs:30-51`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L51 "skips_setup").
   - Install boots the Standard kernel: `BootIntent`, [`nonos-bootloader/src/menu/types/intent.rs:27-39`](../../nonos-bootloader/src/menu/types/intent.rs#L27-L39 "BootIntent"), and `resolve_action`, [`nonos-bootloader/src/entry/action.rs:22-45`](../../nonos-bootloader/src/entry/action.rs#L22-L45 "resolve_action").

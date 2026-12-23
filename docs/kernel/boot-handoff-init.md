@@ -46,7 +46,7 @@ Inside `init_core_systems`, just before `init_platform_baseline` draws the boot 
 
 ## Microkernel init
 
-`microkernel_init` is an ordered list of stages, each in its own file with the reason for its place ([`src/kernel_core/init/entry/microkernel_init.rs:33-89`](../../src/kernel_core/init/entry/microkernel_init.rs#L33-L89 "microkernel_init")):
+`microkernel_init` is an ordered list of stages, each in its own file with the reason for its place ([`src/kernel_core/init/entry/microkernel_init.rs:33-43`](../../src/kernel_core/init/entry/microkernel_init.rs#L33-L43 "microkernel_init")):
 
 | Stage | What it does |
 |---|---|

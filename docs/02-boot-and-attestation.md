@@ -4,7 +4,7 @@ The loader, `nonos-bootloader`, is a UEFI application. Before it jumps to the
 kernel it checks the signature of the kernel image, the rollback floor and
 the membership of the kernel measurement under the boot root, measures the
 admitted kernel into the TPM, and hands the verdicts to the kernel. One
-function runs the steps in order ([`nonos-bootloader/src/entry/pipeline.rs:28`](../nonos-bootloader/src/entry/pipeline.rs#L28 "run_verified_boot")).
+function runs the steps in order ([`nonos-bootloader/src/entry/pipeline.rs:29`](../nonos-bootloader/src/entry/pipeline.rs#L29 "run_verified_boot")).
 
 ## 2.1 The steps
 
@@ -50,7 +50,7 @@ The boot menu does not offer it.
 ## 2.3 Attestation
 
 `attest_kernel` resets the machine in every mode, Development included, when
-the kernel measurement is not enrolled under the boot root ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:57`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L57 "fatal_reset")).
+the kernel measurement is not enrolled under the boot root ([`kernel_gate.rs:53`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L53 "fatal_reset")).
 An image without a production footer carries no trailer, so it never boots.
 A release loader checks the Merkle path and the STARK proof of a v4
 trailer. A loader built with `dev-attest`, which every `dev-mode` loader is,
@@ -61,9 +61,9 @@ The proof system is [STARK attestation](security/stark-attestation.md).
 ## 2.4 Measured boot
 
 When measured boot is active, the admitted kernel is measured into PCR 9 ([`pcr.rs:18`](../nonos-bootloader/src/security/tpm_types/pcr.rs#L18 "PCR_KERNEL")):
-SHA-256 of the 32-byte kernel hash followed by the 32-byte kernel root ([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:74`](../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L74 "measure_admitted_kernel")).
-A late menu choice that changes the mode runs the checks again and extends
-PCR 9 a second time. A failed or skipped extend is not fatal; a key sealed
+SHA-256 of the 32-byte kernel hash followed by the 32-byte kernel root ([`kernel_pcr.rs:37`](../nonos-bootloader/src/boot/attestation/kernel_pcr.rs#L37 "measure_kernel")).
+A late choice that changes the mode runs the checks again; the kernel is
+measured once, after the last of them. A failed or skipped extend is not fatal; a key sealed
 to the release value of PCR 9 then does not unseal.
 
 ## 2.5 The rollback floor

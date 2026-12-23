@@ -4,7 +4,7 @@ Answer the fourteen steps of first-boot setup, in order: what each answer change
 
 ## What starts before setup
 
-After the boot menu, the loader checks the kernel, shows each check as it passes and hands over. The kernel starts the compositor and the input router, and setup runs on them before any desktop app.
+After the boot menu, the loader checks the kernel, shows each check as it passes, opens [kernel setup](../boot/kernel-setup.md) when this machine has no saved choices, and hands over. The kernel starts the compositor and the input router, and setup runs on them before any desktop app.
 
 Setup does not run:
 
@@ -40,7 +40,7 @@ The rail on the left names the six phases the steps belong to, and the last line
    - `Install to this computer`: opens the installer when setup ends. Your answers are held in memory, and the installer writes them into the [package store](../overview/glossary-linux-personality.md#store) of the disk it installs, so setup does not run there. The disk this boot came from keeps none of them: started from the stick again, NONOS is amnesic and runs setup.
 
    After the `Install NØNOS` entry of the boot menu, this step starts on Install.
-7. Network. The first row is `No network`, the default. Under it come up to six Wi-Fi networks the card has heard, strongest first. The list refreshes every 2 seconds, and `s` looks again.
+7. Network. While [kernel setup](../boot/kernel-setup.md) has the network off, as it starts, no card is found and this step can only be skipped. The first row is `No network`, the default. Under it come up to six Wi-Fi networks the card has heard, strongest first. The list refreshes every 2 seconds, and `s` looks again.
    - Enter on an open network sends the join at once, but the join fails: the drivers' join engine refuses a network with no RSN element.
    - A secured network asks for its passphrase: 8 to 63 characters, or a 64-digit hex key, shown as dots. Tab shows it, Escape clears it, Enter joins. A join takes up to 30 seconds. A failed join says why and wipes what you typed.
    - With the Install mode chosen, `r` remembers the joined network, sealed with a key the [TPM](../overview/glossary-stark-proof.md#tpm) derives. It is kept in the stick store, and the installer does not carry it to the disk it writes, so join again from Settings once the installed system boots. An open network is never kept. When a network cannot be, the review says why after Enter.
