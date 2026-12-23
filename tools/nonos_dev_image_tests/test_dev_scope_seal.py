@@ -78,7 +78,7 @@ class SealHarness(unittest.TestCase):
 
         stubs = [mock.patch.object(seal, n) for n in ("preflight", "Tools", "market", "market_inputs", "release_set")]
         stubs += [mock.patch.object(seal, "nix_json", return_value=cfg), mock.patch.object(seal, "nix_build", return_value="/out"),
-                  mock.patch.object(seal.go_tests, "prepare", return_value=[]),
+                  mock.patch.object(seal.go_tests, "prepare", return_value=[]), mock.patch.object(seal.go_std, "prepare", return_value=[]),
                   mock.patch.object(seal, "current_capsules", return_value=(str(farm), False)),
                   mock.patch.object(dev_scope, "nix_json", return_value=["echo"]),
                   mock.patch.object(store_fit, "store_fits", side_effect=recorder),

@@ -22,7 +22,7 @@ import json
 import os
 import sys
 
-from . import capsules, chain, dev_scope, floor_gate, go_tests, market, market_inputs, media, release_set, store_fit, sums, toolchains, verify
+from . import capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set, store_fit, sums, toolchains, verify
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -68,9 +68,9 @@ def main():
     say("[2/6] capsules")
     if capsules.DEVELOPMENT:
         capsules.ATTR, capsules.SCOPE = attr, dev_scope.slugs(step, attr)
-    # The Go standard library tests a development image carries: named
-    # before the capsules are checked, since they are enrolled with them.
-    go_entries = go_tests.prepare(step, cfg, out, nix_build)
+    # The Go standard library tests and go-std batches a development image
+    # carries: named before the capsules are checked, as enrolled with them.
+    go_entries = go_tests.prepare(step, cfg, out, nix_build) + go_std.prepare(step, cfg, out, nix_build, nix_json)
     capsules_out, kept = current_capsules(step, tools)
     release_set.refuse(capsules_out, cfg["release"])
     if capsules.DEVELOPMENT:
