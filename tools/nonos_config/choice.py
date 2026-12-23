@@ -16,6 +16,7 @@ from .jobs import broken
 
 # The index of a signed image is 32 bits (footer.rs of the loader).
 MAX_ROLLBACK = 2 ** 32 - 1
+FEATURE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_+.-]*\Z")
 NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,30}[A-Za-z0-9._-])?\Z")
 # The development IOMMU opt-ins, for make dev-image alone: the kernel refuses
 # both beside nonos-production (src/memory/iommu/dev_unconfined.rs and
@@ -83,6 +84,7 @@ def faults(choice, cat):
         out.append(f"the name must be 1 to 32 letters, digits, spaces, dots, - or _: {choice.name}")
     if choice.loader not in options.LOADERS:
         out.append(f"the loader must be {', '.join(options.LOADERS[:-1])} or {options.LOADERS[-1]}: {choice.loader}")
+    out += [f"no kernel feature can have this name: {f}" for f in choice.extra if not FEATURE.match(f)]
     out += [f"no such option: {o}{near(o, options.NAMES)}" for o in sorted(choice.options - set(options.NAMES))]
     out += [f"no such development opt-in: {o}{near(o, DEV_OPTINS)}" for o in sorted(choice.dev - set(DEV_OPTINS))]
     return out
