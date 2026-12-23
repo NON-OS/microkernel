@@ -64,6 +64,6 @@ pub use operations_exec::enumerate_all_processes;
 pub use types::Process;
 
 pub use api::{
-    current_uid, exit_status, get_parent_pid, get_process, list_all_pids,
-    terminate_current_with_signal, terminate_process_on_fault, with_process, with_process_mut,
+    exit_status, get_parent_pid, get_process, list_all_pids, terminate_current_with_signal,
+    terminate_process_on_fault, with_process, with_process_mut,
 };

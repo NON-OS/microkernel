@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Process queries and changes by pid: PCB lookup and closures, pid
-//! listing, uid and parent, exit status, and fault and signal termination.
+//! listing, parent, exit status, and fault and signal termination.
 
 extern crate alloc;
 
-use super::core::{current_pid, get_process_table, ProcessControlBlock, ProcessState};
+use super::core::{get_process_table, ProcessControlBlock, ProcessState};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
@@ -55,10 +55,6 @@ pub fn terminate_current_with_signal(signo: u8) -> ! {
 /// it with `128 + signo` (see `process::exit::end_group_on_fault`).
 pub fn terminate_process_on_fault(signo: u8) -> ! {
     crate::process::exit::end_group_on_fault(signo)
-}
-
-pub fn current_uid() -> u32 {
-    get_process(current_pid().unwrap_or(1)).map(|p| p.creds.lock().uid).unwrap_or(0)
 }
 
 pub fn get_parent_pid(pid: u32) -> Option<u32> {
