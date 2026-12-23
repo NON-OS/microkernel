@@ -37,6 +37,9 @@ use nonos_libc::{heap_init, mk_exit};
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
+        let _ = nonos_libc::slice::bytes::debug_line(
+            b"[WM] no memory for its heap: no window can open (exit 1)\n",
+        );
         mk_exit(1);
     }
     let ctx = wait_for_setup::wait_for_setup();
