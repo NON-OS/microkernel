@@ -21,6 +21,8 @@ mod asc_mailbox_tests;
 #[cfg(test)]
 mod coproc_memory_tests;
 #[cfg(test)]
+mod dart_refused_tests;
+#[cfg(test)]
 mod dart_set_tests;
 #[cfg(test)]
 mod dart_table_tests;

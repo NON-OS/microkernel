@@ -23,6 +23,7 @@ pub mod backend;
 mod described;
 pub mod geometry;
 pub mod pte;
+pub mod refused;
 pub mod regs;
 pub mod set;
 mod set_domains;
