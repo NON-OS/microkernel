@@ -33,10 +33,11 @@ use super::Tree;
 /// (capsule_wallet_nonos/src/wallet/vault/path.rs and publish/files.rs),
 /// because `/data/wallet.` is not a component and a prefix on it would
 /// sweep in names the wallet never made.
-pub const OWNED: [Tree; 15] = [
+pub const OWNED: [Tree; 16] = [
     Tree { path: "/data/wallet.vault", owners: WALLET },
     Tree { path: "/data/wallet.words", owners: WALLET },
     Tree { path: "/data/wallet.accounts", owners: WALLET },
+    Tree { path: "/data/wallet.history", owners: WALLET },
     Tree { path: "/data/wallet.kind", owners: WALLET },
     Tree { path: "/data/wallet.network", owners: WALLET },
     Tree { path: "/data/wallet.attests", owners: WALLET },
