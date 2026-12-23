@@ -5,7 +5,7 @@ Outside Development mode, the kernel and every capsule signed for distribution m
 | Primitive | Where it is used | Post-quantum or classical | Code |
 |---|---|---|---|
 | Ed25519 and ML-DSA-65, both required | NONOS ID certificates and capsule manifests, at spawn | post-quantum while ML-DSA-65 holds | [`policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY") |
-| Ed25519 and ML-DSA-65, both required | the kernel image, checked by the loader | post-quantum while ML-DSA-65 holds | [`signature_hybrid.rs:41`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid") |
+| Ed25519 and ML-DSA-65, both required | the kernel image, checked by the loader | post-quantum while ML-DSA-65 holds | [`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:45`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L45 "signature_valid") |
 | Poseidon path and STARK proof (v4 trailer) | the kernel and loader slots | hash-based | [`membership.rs:71`](../../nonos-boot-measure/src/gate/membership.rs#L71 "parse_v4") |
 | Poseidon path, no proof (v5 trailer) | every capsule, at spawn | hash-based | [`path.rs:72`](../../src/security/capsule_attest/path.rs#L72 "MAGIC_V5") |
 | Keyed BLAKE3 tag | a program built on this machine | symmetric, no public key | [`trailer.rs:43`](../../src/security/local_build/trailer.rs#L43 "tag") |

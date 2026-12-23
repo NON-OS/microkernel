@@ -21,7 +21,7 @@ Part of [Threat model](threat-model.md).
 - An older signed kernel on a machine with no TPM, where every entry but
   Hardened and Air-Gapped boots with rollback protection off
   (`Floor::Unprotected` in
-  [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:60-66`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L60-L66 "Unprotected")), or on one whose
+  [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:67-73`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L67-L73 "Unprotected")), or on one whose
   TPM was cleared, which starts the floor again at 0.
 - A changed loader on a machine with no TPM, or one that hands the kernel no TCG
   log: the kernel check of it then rests on the word of the loader itself (`decide` in

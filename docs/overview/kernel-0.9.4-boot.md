@@ -25,12 +25,12 @@ flowchart TD
 
 1. The firmware calls `efi_main`, which hands over to the verified boot
    sequence: load, crypto check, attestation, ELF parse, rollback commit,
-   handoff ([`nonos-bootloader/src/main.rs:27`](../../nonos-bootloader/src/main.rs#L27 "efi_main"), [`nonos-bootloader/src/entry/pipeline.rs:29`](../../nonos-bootloader/src/entry/pipeline.rs#L29 "run_verified_boot")).
+   handoff ([`nonos-bootloader/src/main.rs:27`](../../nonos-bootloader/src/main.rs#L27 "efi_main"), [`nonos-bootloader/src/entry/pipeline.rs:31`](../../nonos-bootloader/src/entry/pipeline.rs#L31 "run_verified_boot")).
 2. `verify_kernel_crypto` checks the size and footer, hashes the kernel,
    checks the signature and then the attestation trailer
    ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")).
    A hybrid signature is valid only when both halves are
-   ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:41`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid")).
+   ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:45`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L45 "signature_valid")).
 3. `attests_under` refuses a zero root, parses the v4 trailer, folds the
    depth-8 path and checks the STARK proof of the same slot
    ([`nonos-bootloader/src/kernel_verify/self_attest_check.rs:20`](../../nonos-bootloader/src/kernel_verify/self_attest_check.rs#L20 "attests_under"), [`nonos-bootloader/src/kernel_verify/self_attest.rs:20`](../../nonos-bootloader/src/kernel_verify/self_attest.rs#L20 "DEPTH")).

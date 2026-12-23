@@ -11,10 +11,10 @@ whether 0.9.4 ships are in [the 0.9.4 release table](../release/0.9.4/README.md)
 The kernel is a capability microkernel in Rust that runs in ring 0; drivers,
 services and apps run in ring 3 as signed capsules ([the architecture](architecture.md)).
 The UEFI loader admits a kernel only when its hybrid Ed25519 and ML-DSA-65
-signature ([signature_hybrid.rs:41](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "signature_valid"))
+signature ([`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:45`](../../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L45 "signature_valid"))
 and its attestation trailer ([kernel_gate.rs:34](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L34 "attest_kernel"))
 both hold, and resets the machine otherwise
-([kernel_gate.rs:62](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L62 "fatal_reset")).
+([`nonos-bootloader/src/boot/attestation/kernel_gate.rs:53`](../../nonos-bootloader/src/boot/attestation/kernel_gate.rs#L53 "fatal_reset")).
 The kernel admits a capsule only when its signed manifest, its publisher
 certificate ([`src/security/capsule_manifest/verify/publisher.rs:34`](../../src/security/capsule_manifest/verify/publisher.rs#L34 "verify_with_publisher_measured")),
 the image capability ceiling ([rule.rs:27](../../src/security/image_ceiling/rule.rs#L27 "gate"))
