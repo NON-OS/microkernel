@@ -31,6 +31,9 @@ use crate::rlp::{list_items, single, Item};
 /// honest proof is longer.
 pub const MAX_NODES: usize = KEY_NIBBLES + 1;
 
+/// The node of the empty trie: RLP of the empty string.
+const EMPTY_NODE: &[u8] = &[0x80];
+
 /// The value at `key` under `root`, or None where the proof shows it absent.
 /// `key` is the hashed path: keccak-256 of an address or a storage slot.
 pub fn verify<'a>(
@@ -41,7 +44,10 @@ pub fn verify<'a>(
     if proof.len() > MAX_NODES {
         return Err(ProofError::Length);
     }
-    if proof.is_empty() && *root == EMPTY_ROOT {
+    // The empty trie holds no key. A node may prove it with no node or with
+    // the one node that hashes to EMPTY_ROOT, the empty string 0x80, as
+    // anvil and reth answer an account without storage.
+    if *root == EMPTY_ROOT && (proof.is_empty() || proof == [EMPTY_NODE]) {
         return Ok(None);
     }
     let (mut next, mut used, mut depth) = (Next::Hash(*root), 0usize, 0usize);

@@ -76,5 +76,4 @@ fn an_address_with_nothing_at_it_is_the_empty_account_by_proof() {
 #[test]
 fn an_empty_storage_root_needs_no_nodes() {
     assert_eq!(storage(&EMPTY_ROOT, &[7; 32], &[]), Ok([0; 32]));
-    assert!(storage(&EMPTY_ROOT, &[7; 32], &[&hex("0x80")]).is_err(), "a node past an empty root");
 }
