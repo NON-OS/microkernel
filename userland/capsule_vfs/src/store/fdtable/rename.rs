@@ -30,7 +30,7 @@ impl Store {
     }
 
     /// `rename` with `trees` for the hidden trees, as `make_link_among`.
-    pub fn rename_among<'a>(
+    pub(crate) fn rename_among<'a>(
         &mut self,
         old: &str,
         new: &str,

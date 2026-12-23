@@ -86,3 +86,14 @@ pub fn held_by(
         Err(Unanswered) => false,
     }
 }
+
+/// The root a link handler hands the store while the gate is shut to
+/// rooted callers: `Unrooted` as asked, any other root `Unknown`, which the
+/// store refuses. The handler asks the kernel again after the gate, so a
+/// pid that ended and was reused in between makes no rooted link.
+pub fn shut_to_rooted(root: CallerRoot) -> CallerRoot {
+    match root {
+        CallerRoot::Unrooted => CallerRoot::Unrooted,
+        CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown => CallerRoot::Unknown,
+    }
+}

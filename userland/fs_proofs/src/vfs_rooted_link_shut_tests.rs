@@ -20,7 +20,7 @@
 //! pass of dispatch and the real handlers.
 
 use super::admit::admit;
-use super::caller_root::{caller_root, held_by, kernel_root, CallerRoot};
+use super::caller_root::{caller_root, held_by, kernel_root, shut_to_rooted, CallerRoot};
 use super::links::{readlink, symlink};
 use super::tests::pair;
 use crate::protocol::{encode_response, Request, EACCES, HDR_LEN, OP_READLINK, OP_SYMLINK};
@@ -45,7 +45,7 @@ fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, 
         let held = held_by(r.op, r.payload, sender, crate::normalize, kernel_root);
         (!held).then(|| encode_response(r.op, r.flags, r.request_id, EACCES, &[]))
     };
-    let root = || caller_root(&payload, sender, kernel_root);
+    let root = || shut_to_rooted(caller_root(&payload, sender, kernel_root));
     let rx = match admit(s, &req, gate, || Ok(pid)) {
         Err(reply) => reply,
         Ok(Some(_)) => panic!("no link on the way of {parts:?}"),
@@ -58,7 +58,7 @@ fn send(s: &mut Store, op: u16, sender: u32, pid: u32, parts: &[&str]) -> (i32, 
 
 /// The kernel of the test, `R`, and a link at `/tmp/own<pid>` by each pid.
 fn store() -> Store {
-    [(ROOTED, Ok(R.as_bytes())), (UNKNOWN, Err(ESRCH))].map(|(p, a)| set_file_root(p, a));
+    let _ = [(ROOTED, Ok(R.as_bytes())), (UNKNOWN, Err(ESRCH))].map(|(p, a)| set_file_root(p, a));
     let mut s = Store::new();
     ["/tmp", "/tmp/rustc", R, "/tmp/d"].iter().for_each(|d| s.mkdir(d, 0).expect("mkdir"));
     for pid in [0, ROOTED, UNKNOWN, UNROOTED] {
