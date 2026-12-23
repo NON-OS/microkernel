@@ -3,6 +3,7 @@
 
 mod adt_dart_instance_tests;
 mod adt_dart_iommus_tests;
+mod adt_dart_m5_tests;
 mod adt_dart_tests;
 mod adt_mtp_tests;
 mod adt_smc_tests;
