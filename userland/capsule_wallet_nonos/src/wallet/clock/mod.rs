@@ -17,4 +17,4 @@
 mod unix;
 mod wall;
 
-pub use wall::now_s;
+pub use wall::{known_s, now_s};

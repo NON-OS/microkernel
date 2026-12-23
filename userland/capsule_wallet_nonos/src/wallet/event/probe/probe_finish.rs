@@ -75,7 +75,11 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
                 crate::wallet::send::sender::ours(&address, &state.acct.address, settle.as_ref());
             let here = ours && chain == crate::wallet::chain::current().id;
             let changed = match followed {
-                Some(f) if here => followed_now(state, f),
+                Some(f) if here => {
+                    let changed = followed_now(state, f);
+                    crate::wallet::history::keep(state);
+                    changed
+                }
                 _ => false,
             };
             /* The account is read in the same refresh, as it always was. */

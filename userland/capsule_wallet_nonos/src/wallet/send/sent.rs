@@ -30,9 +30,9 @@ pub const CONFIRMATIONS: u64 = 12;
 /// How long a payment no node holds, and no block has, is waited for before
 /// it is said to be dropped and its nonce is free again.
 pub const DROP_MS: i64 = 30 * 60 * 1000;
-/// Settled entries kept, newest first, for the screens; waiting ones are
-/// always kept.
-const SETTLED_KEPT: usize = 16;
+/// The most entries kept: the oldest settled one goes for a new one, and a
+/// waiting one is always kept.
+pub const SENT_MAX: usize = 96;
 /// Readings in a row that show its nonce used and no receipt before it is
 /// said to be replaced: one node's receipt index can lag its blocks.
 pub const REPLACED_AFTER: u8 = 3;
@@ -57,7 +57,11 @@ pub struct Sent {
     pub from: [u8; 20],
     pub nonce: u64,
     pub hash: [u8; 32],
+    /// When it went, by this boot's uptime.
     pub at_ms: i64,
+    /// The same in unix seconds: None while the clock was not set, and 0 for
+    /// one of an earlier boot whose clock was not.
+    pub at_s: Option<u64>,
     /// The most ETH it can take: its value and its fee cap.
     pub eth_cost: u128,
     /// The token it moves, as the send screen numbers assets, and how much.
@@ -80,4 +84,6 @@ pub struct Ledger {
     /// replaced, and the host that said it: held waiting until another host
     /// says the same, so one node cannot free a nonce or call a payment gone.
     pub doubts: Vec<([u8; 32], &'static str)>,
+    /// Settled entries that went to keep it at its size.
+    pub dropped: u32,
 }

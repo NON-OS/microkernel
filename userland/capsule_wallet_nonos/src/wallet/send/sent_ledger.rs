@@ -21,17 +21,43 @@ impl Ledger {
     pub fn record(&mut self, sent: Sent) {
         self.list.retain(|s| s.hash != sent.hash);
         self.list.push(sent);
-        let settled = self.list.iter().filter(|s| !s.fate.open()).count();
-        let mut drop = settled.saturating_sub(SETTLED_KEPT);
-        self.list.retain(|s| {
-            if drop > 0 && !s.fate.open() {
-                drop -= 1;
-                return false;
-            }
-            true
-        });
+        self.cut();
         let list = &self.list;
         self.doubts.retain(|(h, _)| list.iter().any(|s| s.hash == *h && s.fate.open()));
+    }
+
+    /* The oldest settled entries go while there are more than are kept. */
+    fn cut(&mut self) {
+        let mut over = self.list.len().saturating_sub(SENT_MAX);
+        let before = self.list.len();
+        self.list.retain(|s| {
+            let goes = over > 0 && !s.fate.open();
+            over -= usize::from(goes);
+            !goes
+        });
+        self.dropped = self.dropped.saturating_add((before - self.list.len()) as u32);
+    }
+
+    /// Take back what an earlier boot sent, `rows` oldest first, before what
+    /// this one sent. A waiting one is followed again, and dated on this
+    /// boot's uptime, `now_ms`, from its day and today's, `now_s`.
+    pub fn restore(&mut self, rows: Vec<(Sent, bool)>, now_ms: i64, now_s: u64) {
+        let mut list = Vec::with_capacity(rows.len() + self.list.len());
+        for (mut s, publisher) in rows {
+            if self.get(&s.hash).is_some() {
+                continue;
+            }
+            let day = s.at_s.filter(|d| *d != 0 && now_s != 0);
+            let ago = day.map_or(0, |d| now_s.saturating_sub(d)).min(i64::MAX as u64 / 2000);
+            s.at_ms = now_ms.saturating_sub(ago as i64 * 1000);
+            if publisher && !self.publisher.contains(&s.hash) {
+                self.publisher.push(s.hash);
+            }
+            list.push(s);
+        }
+        list.append(&mut self.list);
+        self.list = list;
+        self.cut();
     }
 
     pub(super) fn of<'a>(

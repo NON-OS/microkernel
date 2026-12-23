@@ -29,22 +29,14 @@ use super::load_ops::{open_existing, Opened};
 use super::path::VAULT_DIR;
 use super::persist::persist;
 use super::save_ops::{close, mkdir, open_created, write_all};
-use super::vfs::{call, HDR_LEN, OP_READ, OP_RENAME};
+use super::vfs::{call, OP_RENAME};
 
 pub struct Vfs;
 
 /// The file at `fd` to one byte past the longest backup, so a longer one
 /// is known for that.
 fn read_up_to(fd: u32) -> Option<Vec<u8>> {
-    let pid = mk_getpid();
-    let mut body = Vec::with_capacity(12);
-    body.extend_from_slice(&pid.to_le_bytes());
-    body.extend_from_slice(&fd.to_le_bytes());
-    body.extend_from_slice(&(MAX_FILE as u32 + 1).to_le_bytes());
-    let mut rx = vec![0u8; HDR_LEN + 8 + MAX_FILE + 1];
-    let Answer::Ok(total) = call(OP_READ, &body, &mut rx) else { return None };
-    let data = rx.get(HDR_LEN + 4..total)?;
-    Some(data.to_vec())
+    super::load_read::read_most(fd, MAX_FILE + 1)
 }
 
 /// Whether a file is at `path` now.

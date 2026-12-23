@@ -22,12 +22,12 @@
  */
 
 use crate::accounts_file::{
-    decode, encode, free_branch, List, BRANCH, FILE_LEN, MAX_ACCOUNTS, OLD_LEN,
+    decode, encode, free_branch, List, BRANCH, FILE_LEN, MAX_ACCOUNTS, OLD_LEN, V2_LEN,
 };
 
 fn list(count: u8, open: u8) -> List {
     let paths = core::array::from_fn(|p| if p + 1 < count as usize { p as u8 + 1 } else { 0 });
-    List { count, open, shown: 0, paths }
+    List { count, open, shown: 0, paths, history: 0 }
 }
 
 #[test]
@@ -45,11 +45,12 @@ fn every_list_the_wallet_can_hold_reads_back() {
 
 #[test]
 fn both_paths_of_one_index_and_any_order_are_kept() {
-    let l = List { count: 3, open: 2, shown: 0, paths: [1, 1 | BRANCH, 0, 0, 0, 0, 0] };
+    let l = List { count: 3, open: 2, shown: 0, paths: [1, 1 | BRANCH, 0, 0, 0, 0, 0], history: 7 };
     assert_eq!(decode(&encode(&l)), Some(l));
     assert_eq!(l.path(1), (1, false));
     assert_eq!(l.path(2), (1, true));
-    let gaps = List { count: 3, open: 0, shown: 0, paths: [3 | BRANCH, 7, 0, 0, 0, 0, 0] };
+    let gaps =
+        List { count: 3, open: 0, shown: 0, paths: [3 | BRANCH, 7, 0, 0, 0, 0, 0], history: 0 };
     assert_eq!(decode(&encode(&gaps)), Some(gaps));
     assert_eq!(gaps.path(0), (0, false), "account 0 has one path");
 }
@@ -152,4 +153,14 @@ fn only_the_scan_leaves_the_settle_path_out() {
     }
     let scan = include_str!("../../capsule_wallet_nonos/src/wallet/accounts/scan_run.rs");
     assert_eq!(scan.matches("is_settle_path").count(), 1, "only a new address found");
+}
+
+#[test]
+fn a_version_2_file_opens_with_no_history_owed() {
+    let whole = encode(&List { history: 9, ..list(3, 1) });
+    let mut old: [u8; V2_LEN] = *whole.first_chunk().expect("longer");
+    old[3] = 2;
+    assert_eq!(decode(&old), Some(list(3, 1)));
+    old[3] = 3;
+    assert_eq!(decode(&old), None, "a version 3 cut short");
 }

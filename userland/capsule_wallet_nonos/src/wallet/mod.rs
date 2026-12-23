@@ -26,6 +26,7 @@ mod copy;
 pub mod etna;
 pub mod event;
 mod hex_id;
+pub mod history;
 pub mod intent;
 mod ipc;
 pub mod look;

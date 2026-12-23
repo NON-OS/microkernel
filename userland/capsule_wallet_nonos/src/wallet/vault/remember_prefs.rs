@@ -18,7 +18,7 @@
 
 use super::super::kind::{self, Record};
 use super::super::load::{load_file, Stored};
-use super::super::path::{ACCOUNTS_PATH, KIND_PATH, NETWORK_PATH};
+use super::super::path::{ACCOUNTS_PATH, HISTORY_PATH, KIND_PATH, NETWORK_PATH};
 use super::super::save::save_file;
 use super::super::unsealed::Unsealed;
 use crate::wallet::accounts::file;
@@ -51,13 +51,16 @@ pub fn remember_accounts(list: &file::List) -> Result<(), Unsealed> {
     save_file(ACCOUNTS_PATH, &file::encode(list))
 }
 
-/* The list kept, in either version of the file. */
+/* The list kept, in any version of the file. */
 pub fn recall_accounts() -> Option<file::List> {
     match load_file::<{ file::FILE_LEN }>(ACCOUNTS_PATH) {
         Stored::Blob(b) => file::decode(&b),
-        _ => match load_file::<{ file::OLD_LEN }>(ACCOUNTS_PATH) {
+        _ => match load_file::<{ file::V2_LEN }>(ACCOUNTS_PATH) {
             Stored::Blob(b) => file::decode(&b),
-            _ => None,
+            _ => match load_file::<{ file::OLD_LEN }>(ACCOUNTS_PATH) {
+                Stored::Blob(b) => file::decode(&b),
+                _ => None,
+            },
         },
     }
 }
@@ -75,4 +78,9 @@ pub fn recall_network() -> Option<bool> {
         Stored::Blob([1]) => Some(true),
         _ => None,
     }
+}
+
+/* The sealed history, written and persisted as it is. */
+pub fn save_history(sealed: &[u8]) -> Result<(), Unsealed> {
+    save_file(HISTORY_PATH, sealed)
 }

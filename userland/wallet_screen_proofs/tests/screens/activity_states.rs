@@ -19,6 +19,10 @@
 //! one that reverted beside one that was dropped.
 
 use wallet_screen_proofs::wallet::chain;
+use wallet_screen_proofs::wallet::history::book::Amiss;
+use wallet_screen_proofs::wallet::history::{Kept, Seen, Way};
+use wallet_screen_proofs::wallet::screen::hits::Press;
+use wallet_screen_proofs::wallet::screen::side::activity;
 use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Payee, Sent};
 use wallet_screen_proofs::wallet::state::shield_ui::Kind;
 use wallet_screen_proofs::wallet::state::side::Side;
@@ -29,6 +33,8 @@ use crate::side_states::{opened, routed};
 
 /// The fixed clock of the screen proofs' libc, less `s` seconds.
 const NOW_MS: i64 = 8_049_000;
+/// Its day, in unix seconds.
+const NOW_S: u64 = 1_792_836_000;
 
 pub fn sent(n: u8, ago_s: i64, act: Act, sum: (u8, u128), fate: Fate) -> Sent {
     let (fee_cap, token) = (12_345_678_901_234_567, (sum.0 != 0).then_some(sum));
@@ -42,6 +48,7 @@ pub fn sent(n: u8, ago_s: i64, act: Act, sum: (u8, u128), fate: Fate) -> Sent {
         nonce: u64::from(n),
         hash: [n.wrapping_mul(37).wrapping_add(11); 32],
         at_ms: NOW_MS - ago_s * 1000,
+        at_s: None,
         eth_cost: fee_cap,
         token,
         did: Did { act, asset: sum.0, amount: sum.1, to, fee_cap },
@@ -102,10 +109,59 @@ pub fn failed() -> State {
     s
 }
 
-/// Activity has nothing to press beyond the column.
+/// Received in public, by a private payment and in tokens, beside what was
+/// sent on an earlier day; older rows dropped.
+pub fn received() -> State {
+    let mut s = filled();
+    (s.vault.saved, s.history.kept, s.history.dropped) = (true, Kept::Disk, 12);
+    let day = |ago: u64| NOW_S - ago;
+    let row = |way, asset, amount, block, ago, hash| Seen {
+        chain: chain::current().id,
+        me: [0x5a; 20],
+        way,
+        asset,
+        amount,
+        block,
+        at_s: day(ago),
+        hash: [hash; 32],
+    };
+    s.history.seen = Vec::from([
+        row(Way::PoolPrivate(12), 0, ODD.1, 26_628_101, 5_340, 0),
+        row(Way::PoolPublic(4), 1, 40_000_000_000_000_000_000, 26_600_004, 342_000, 0),
+        row(Way::TokenIn([0x3c; 20]), 2, 25_500_000, 26_500_000, 1_542_540, 0x4d),
+        row(Way::TokenOut([0x21; 20]), 2, 9_000_000, 26_400_000, 2_742_540, 0x5e),
+    ]);
+    let mut old = sent(8, 0, Act::Pay, ODD, Fate::Confirmed { ok: true });
+    old.at_s = Some(day(200_000));
+    s.broadcast.sent.list.push(old);
+    s
+}
+
+/// The history on the disk is an older copy, and Forget was pressed once.
+pub fn older() -> State {
+    let mut s = filled();
+    (s.vault.saved, s.history.amiss) = (true, Some(Amiss::Older));
+    s
+}
+
+/// Forget the history is the one press; it asks once more, says so, and
+/// then every settled row is gone and the one on its way stays.
 pub fn activity_presses() {
-    assert_eq!(presses(&filled()), column(Side::Ethereum));
-    assert_eq!(presses(&failed()), column(Side::Private));
+    let forget = vec![Press::Footer(0)];
+    assert_eq!(presses(&empty()), column(Side::Ethereum), "nothing to forget");
+    assert_eq!(presses(&failed()), [column(Side::Private), forget.clone()].concat());
+    let mut s = received();
+    s.vault.saved = false;
+    assert_eq!(presses(&s), [column(Side::Ethereum), forget].concat());
+    assert_eq!(activity::listed(&s).len(), 8);
+    crate::side_keys::click(&mut s, Press::Footer(0));
+    assert_eq!(activity::listed(&s).len(), 8, "the first press only asks");
+    assert!(s.failure.is_some());
+    crate::side_keys::click(&mut s, Press::Footer(0));
+    assert_eq!(s.failure, None);
+    let left = activity::listed(&s).len();
+    assert_eq!((left, s.history.seen.len(), s.history.dropped), (2, 0, 0));
+    assert!(s.broadcast.sent.list.iter().all(|x| x.fate.open()));
 }
 
 /// What is signed for the pool is recorded as the person asked it: the call

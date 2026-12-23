@@ -60,6 +60,10 @@ nonos_inflate = { path = "../inflate" }
 name = "screens"
 path = "tests/screens/main.rs"
 
+[[test]]
+name = "history"
+path = "tests/history/main.rs"
+
 
 [features]
 # The Local dev chain network of the capsule, named so its cfg reads.

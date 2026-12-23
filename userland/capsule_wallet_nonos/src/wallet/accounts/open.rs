@@ -50,6 +50,13 @@ pub fn save(state: &State) -> bool {
     crate::wallet::vault::remember_accounts(&listed(state)).is_ok()
 }
 
+/* The mark of the history file set, and nothing else of the list changed:
+ * accounts still owed to this window stay named on the disk. */
+pub fn save_mark(state: &State, mark: u64) -> bool {
+    let list = state.acct.owed.unwrap_or_else(|| listed(state));
+    crate::wallet::vault::remember_accounts(&super::file::List { history: mark, ..list }).is_ok()
+}
+
 /* The list as the file keeps it: count, open, the path of each account
  * after the first, and the accounts that signed. */
 pub fn listed(state: &State) -> crate::wallet::accounts::file::List {
@@ -60,7 +67,7 @@ pub fn listed(state: &State) -> crate::wallet::accounts::file::List {
         *slot = a.index | if a.branched { BRANCH } else { 0 };
     }
     let shown = (state.acct.shown | SIGNED.load(Ordering::Relaxed)) & !(0xFFu16 << count) as u8;
-    List { count, open: state.acct.open.min(count - 1), shown, paths }
+    List { count, open: state.acct.open.min(count - 1), shown, paths, history: state.history.mark }
 }
 
 /* The open account asks the keyring for a signature: its public key will be

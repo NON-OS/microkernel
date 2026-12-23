@@ -17,8 +17,10 @@
  * The account file: which accounts of the phrase are in use and which one
  * is open; for each account after the first, its index and whether it sits
  * on its own hardened branch m/44'/60'/i'/0/0 or on m/44'/60'/0'/0/i; and
- * which have signed anything, so their public key is known. Version 1, six
- * bytes, is read as accounts 1, 2, ... on the old path with nothing signed.
+ * which have signed anything, so their public key is known; then the mark of
+ * the history file (history/book.rs). Version 1, six bytes, is read as
+ * accounts 1, 2, ... on the old path with nothing signed; version 2 has no
+ * mark.
  * Pure, so the wallet proofs run it on the host.
  */
 
@@ -26,7 +28,9 @@
 pub const MAX_ACCOUNTS: u8 = 8;
 /// The highest index the keyring derives (words_own.rs MAX_ACCOUNT_INDEX).
 pub const MAX_INDEX: u8 = 7;
-pub const FILE_LEN: usize = 7 + 7;
+pub const FILE_LEN: usize = 7 + 7 + 8;
+/// The lengths of version 2 and version 1.
+pub const V2_LEN: usize = 7 + 7;
 pub const OLD_LEN: usize = 6;
 /// The bit of a path byte that says the account is on its own branch.
 pub const BRANCH: u8 = 0x80;
@@ -40,6 +44,7 @@ pub struct List {
     pub open: u8,
     pub shown: u8,
     pub paths: [u8; 7],
+    pub history: u64,
 }
 
 impl List {
@@ -54,21 +59,28 @@ impl List {
 
 pub fn encode(l: &List) -> [u8; FILE_LEN] {
     let mut out = [0u8; FILE_LEN];
-    out[..7].copy_from_slice(&[MAGIC[0], MAGIC[1], MAGIC[2], 2, l.count, l.open, l.shown]);
-    out[7..].copy_from_slice(&l.paths);
+    out[..7].copy_from_slice(&[MAGIC[0], MAGIC[1], MAGIC[2], 3, l.count, l.open, l.shown]);
+    out[7..14].copy_from_slice(&l.paths);
+    out[14..].copy_from_slice(&l.history.to_le_bytes());
     out
 }
 
-/* The list, or nothing for bytes that are not one of either version. */
+/* The list, or nothing for bytes that are not one of the versions. */
 pub fn decode(bytes: &[u8]) -> Option<List> {
     let l = match bytes {
         [m0, m1, m2, 1, count, open] if [*m0, *m1, *m2] == MAGIC => {
             let paths =
                 core::array::from_fn(|p| if p + 1 < usize::from(*count) { p as u8 + 1 } else { 0 });
-            List { count: *count, open: *open, shown: 0, paths }
+            List { count: *count, open: *open, shown: 0, paths, history: 0 }
         }
         [m0, m1, m2, 2, count, open, shown, rest @ ..] if [*m0, *m1, *m2] == MAGIC => {
-            List { count: *count, open: *open, shown: *shown, paths: rest.try_into().ok()? }
+            let paths = rest.try_into().ok()?;
+            List { count: *count, open: *open, shown: *shown, paths, history: 0 }
+        }
+        [m0, m1, m2, 3, count, open, shown, rest @ ..] if [*m0, *m1, *m2] == MAGIC => {
+            let (paths, mark) = rest.split_first_chunk::<7>()?;
+            let history = u64::from_le_bytes(mark.try_into().ok()?);
+            List { count: *count, open: *open, shown: *shown, paths: *paths, history }
         }
         _ => return None,
     };

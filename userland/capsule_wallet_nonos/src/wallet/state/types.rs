@@ -47,6 +47,8 @@ pub struct State {
     pub broadcast: super::broadcast::BroadcastState,
     /// The route, its rails and the refresh under way (`net_view`).
     pub net: super::net_view::Network,
+    /// What this wallet sent and received, kept on the disk (history/).
+    pub history: crate::wallet::history::Held,
     /// The swap form (`swap_form`).
     pub swap: super::swap_form::SwapForm,
     /// The stake form (`stake_form`).

@@ -25,9 +25,11 @@
 //! Anything that is not exactly one blob long is refused here rather than sent
 //! to the keyring, which keeps a corrupt file from costing a TPM round trip.
 
+use alloc::vec::Vec;
+
 use super::format::BLOB_LEN;
 use super::load_ops::{open_existing, Opened};
-use super::load_read::{read_exact, Unread};
+use super::load_read::{read_exact, read_most, Unread};
 use super::path::VAULT_PATH;
 use super::save_ops::close;
 
@@ -66,4 +68,17 @@ pub fn load_file<const N: usize>(path: &[u8]) -> Stored<N> {
          */
         Err(Unread::NotABlob) => Stored::None,
     }
+}
+
+/// A long file whole, up to `most` bytes: empty when there is none, and
+/// None when the store did not answer.
+pub fn load_whole(path: &[u8], most: usize) -> Option<Vec<u8>> {
+    let fd = match open_existing(path) {
+        Opened::Fd(fd) => fd,
+        Opened::Absent => return Some(Vec::new()),
+        Opened::Silent => return None,
+    };
+    let bytes = read_most(fd, most);
+    close(fd);
+    bytes
 }

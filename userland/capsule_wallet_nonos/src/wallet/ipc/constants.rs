@@ -33,6 +33,7 @@ pub const OP_SHIELD_MATERIAL: u16 = 26;
 pub const OP_SHIELD_SEAL: u16 = 27;
 pub const OP_SHIELD_OPEN: u16 = 28;
 pub const OP_WALLET_DERIVE: u16 = 29;
+pub const OP_HISTORY_KEY: u16 = 75;
 pub const HDR_LEN: usize = 8;
 
 // Must match `capsule_keyring/src/protocol/types.rs`.
@@ -55,6 +56,7 @@ const _: () = {
         OP_SHIELD_SEAL,
         OP_SHIELD_OPEN,
         OP_WALLET_DERIVE,
+        OP_HISTORY_KEY,
     ];
     let mut i = 0;
     while i < ops.len() {

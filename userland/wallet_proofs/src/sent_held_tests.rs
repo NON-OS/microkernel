@@ -34,13 +34,14 @@ fn waiting_payments_hold_back_what_they_may_spend() {
 fn settled_payments_are_trimmed_and_waiting_ones_never() {
     let mut l = Ledger::default();
     l.record(sent(MAINNET, 0, 200));
-    for i in 1..40u8 {
+    for i in 1..=100u8 {
         let mut s = sent(MAINNET, u64::from(i), i);
         s.fate = Fate::Confirmed { ok: true };
         l.record(s);
     }
-    assert!(l.list.len() <= 17);
+    assert_eq!((l.list.len(), l.dropped), (SENT_MAX, 5));
     assert!(l.get(&[200; 32]).is_some(), "the waiting one is kept");
+    assert!(l.get(&[5; 32]).is_none() && l.get(&[6; 32]).is_some(), "the oldest went");
 }
 
 #[test]

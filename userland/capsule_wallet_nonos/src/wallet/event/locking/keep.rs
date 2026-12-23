@@ -40,6 +40,7 @@ pub fn keep(state: &mut State, came: Came) {
     crate::wallet::state::forget_live(state);
     crate::wallet::shield::open::forget_account(state);
     crate::wallet::accounts::reset_root(state);
+    crate::wallet::history::renew(state);
     state.acct.words = if from_key { WORDS_NONE } else { WORDS_HELD };
     /* A boot that keeps nothing writes nothing: a cleared vault would still
      * reach the stick there, and the new one never would. */
@@ -49,6 +50,7 @@ pub fn keep(state: &mut State, came: Came) {
         Kept::Live
     };
     settle(state, came, kept);
+    crate::wallet::history::begin(state);
 }
 
 const BESIDE: &str =
@@ -61,6 +63,7 @@ pub fn keep_beside(state: &mut State) {
     crate::wallet::state::forget_live(state);
     crate::wallet::shield::open::forget_account(state);
     crate::wallet::accounts::reset_root(state);
+    crate::wallet::history::renew(state);
     state.acct.words = WORDS_HELD;
     (state.vault.saved, state.vault.marked) = (false, false);
     state.vault.kept_note = Some(BESIDE);

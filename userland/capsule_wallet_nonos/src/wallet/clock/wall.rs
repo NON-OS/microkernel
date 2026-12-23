@@ -25,3 +25,8 @@ use super::unix::unix_s;
 pub fn now_s() -> u64 {
     unix_s(mk_time_millis())
 }
+
+/// Now in unix seconds, or None until the clock is set.
+pub fn known_s() -> Option<u64> {
+    Some(now_s()).filter(|s| *s != 0)
+}
