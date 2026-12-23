@@ -37,17 +37,24 @@ pub struct Scene<'a, K: SurfaceKernel> {
 }
 
 /// Compose `rect` of `dst`: the background, every visible layer bottom to
-/// top, then the arrow cursor at `cursor` when it is shown.
+/// top, then the arrow cursor at `cursor` when it is shown. From the top
+/// layer that covers `rect` with opaque pixels (`covers`) up: nothing under
+/// it shows, so the background and the layers under it are not drawn.
 pub fn compose<K: SurfaceKernel>(
     dst: Surface,
     rect: Rect,
     s: Scene<'_, K>,
     cursor: Option<(u32, u32)>,
 ) {
-    sw_blitter::fill_rect(dst, rect, BACKGROUND_ARGB);
     let mut layers = [(Layer::default(), Surface::default(), None); MAX_ATTACH];
     let count = visible_layers(s.scene, s.attach, s.kernel, s.damage, &mut layers);
-    for (layer, src, content) in layers.iter().take(count).filter(|(l, _, _)| l.z < s.ceiling) {
+    let drawn = &layers[..count];
+    let under = drawn.iter().rposition(|(l, src, _)| l.z < s.ceiling && covers(l, src, rect));
+    if under.is_none() {
+        sw_blitter::fill_rect(dst, rect, BACKGROUND_ARGB);
+    }
+    let from = under.unwrap_or(0);
+    for (layer, src, content) in drawn[from..].iter().filter(|(l, _, _)| l.z < s.ceiling) {
         sw_blitter::composite_layer(dst, *src, layer.x, layer.y, layer.width, layer.height, rect);
         if let Some(c) = content {
             super::content::draw(dst, layer, *c, rect);
@@ -59,4 +66,25 @@ pub fn compose<K: SurfaceKernel>(
         let size = (dst.width, dst.height);
         crate::frame_pacer::cursor::blit_shape(dst.base_va, dst.stride, size, (x, y), code, rect);
     }
+}
+
+/// Whether `layer`, drawn from `src`, puts an opaque pixel on every pixel of
+/// `rect`: its last present said every pixel is opaque (state/hidden.rs
+/// takes the same word), its surface was painted, and the part of the
+/// surface it draws, at most the layer's box, holds the whole of `rect`.
+pub fn covers(layer: &Layer, src: &Surface, rect: Rect) -> bool {
+    let (w, h) = (layer.width.min(src.width) as u64, layer.height.min(src.height) as u64);
+    let (x0, y0) = (layer.x as u64, layer.y as u64);
+    let (r0, r1) = (
+        (rect.x as u64, rect.y as u64),
+        (rect.x as u64 + rect.width as u64, rect.y as u64 + rect.height as u64),
+    );
+    layer.opaque
+        && layer.miss_count == 0
+        && rect.width > 0
+        && rect.height > 0
+        && x0 <= r0.0
+        && y0 <= r0.1
+        && x0 + w >= r1.0
+        && y0 + h >= r1.1
 }

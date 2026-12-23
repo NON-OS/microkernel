@@ -60,6 +60,7 @@ mod indicator_tests;
 mod move_damage_tests;
 pub(crate) mod multi_rig;
 mod multi_window_tests;
+mod opaque_cull_tests;
 mod raise_tests;
 mod raw_net_light_tests;
 mod repaint_area_tests;
