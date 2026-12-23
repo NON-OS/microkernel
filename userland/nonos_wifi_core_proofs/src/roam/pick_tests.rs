@@ -73,3 +73,20 @@ fn a_beacon_that_names_another_bssid_than_it_was_heard_from_is_not_chosen() {
     h.beacon = beacon_of(ap(7), HOME, 3, &RSNE_PSK);
     assert_eq!(picks((ap(1), -90), &runs(), &[h]), None);
 }
+
+#[test]
+fn a_barred_ap_or_one_with_another_group_management_cipher_is_not_chosen() {
+    let policy = nonos_wifi_core::softmac::roam::roam_policy(
+        &runs(),
+        nonos_wifi_core::rsn::Ciphers::CCMP_128_ONLY,
+    );
+    let runs = runs();
+    let found = [heard(2, HOME, -40, &RSNE_PSK)];
+    let barred = Want { ssid: HOME, runs: &runs, group_mgmt: None, policy, barred: &[ap(2)] };
+    assert_eq!(pick((ap(1), -90), &barred, &found), None, "a roam already failed to it");
+    // The same RSNE naming BIP-CMAC-128 after an empty PMKID list.
+    let mut with_bip = RSNE_PSK.to_vec();
+    with_bip[1] += 6;
+    with_bip.extend_from_slice(&[0, 0, 0x00, 0x0f, 0xac, 6]);
+    assert_eq!(picks((ap(1), -90), &runs, &[heard(2, HOME, -40, &with_bip)]), None, "BIP");
+}
