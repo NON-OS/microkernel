@@ -24,6 +24,7 @@
 //! accepts this memory, that the firmware answers like this) is left to a
 //! boot; the order, the bounds and the parsing are proven here.
 
+mod again;
 mod alive;
 pub(crate) mod answers;
 mod early;
