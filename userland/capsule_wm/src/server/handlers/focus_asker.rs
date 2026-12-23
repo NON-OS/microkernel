@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{slice::bytes::proc_stat_into, mk_thread_group, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{mk_thread_group, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 use crate::focus::{may_take, Asker, Holder};
 use crate::state::Context;
