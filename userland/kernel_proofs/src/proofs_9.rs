@@ -20,42 +20,36 @@
 #[path = "argv_before_run_tests.rs"]
 #[cfg(test)]
 mod argv_before_run_tests;
-#[path = "capsule_verify_same_tests.rs"]
-#[cfg(test)]
-mod capsule_verify_same_tests;
-#[path = "frame_free_order_tests.rs"]
-#[cfg(test)]
-mod frame_free_order_tests;
-#[path = "log_wipe_tests.rs"]
-#[cfg(test)]
-mod log_wipe_tests;
-#[path = "dev_root_code_tests.rs"]
-#[cfg(test)]
-mod dev_root_code_tests;
-/// Which kept exit status goes when the log is full (NKA-2026-047).
-#[path = "reap_evict/mod.rs"]
-pub mod reap_evict;
-/// One SMMU stream, one domain (NKA-2026-081).
-#[path = "smmu_stream/mod.rs"]
-pub mod smmu_stream;
-/// Enrolment closes after a few wrong codes (NKA-2026-073).
-#[path = "dev_root_misses/mod.rs"]
-pub mod dev_root_misses;
 /// How large each artifact of a capsule load or spawn may be (NKA-2026-051).
 #[path = "artifact_bounds/mod.rs"]
 pub mod artifact_bounds;
-/// The demand-fault budget, one per thread group (NKA-2026-052).
-#[path = "demand_book/mod.rs"]
-pub mod demand_book;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;
+#[path = "capsule_verify_same_tests.rs"]
+#[cfg(test)]
+mod capsule_verify_same_tests;
+/// The demand-fault budget, one per thread group (NKA-2026-052).
+#[path = "demand_book/mod.rs"]
+pub mod demand_book;
+/// Enrolment closes after a few wrong codes (NKA-2026-073).
+/// An enrolment is answered by its 32-bit code alone.
+#[path = "dev_root_answer/mod.rs"]
+pub mod dev_root_answer;
+#[path = "dev_root_code_tests.rs"]
+#[cfg(test)]
+mod dev_root_code_tests;
+#[path = "dev_root_misses/mod.rs"]
+pub mod dev_root_misses;
 /// The lazily granted spans of a Linux guest (process/foreign/lazy).
 #[path = "foreign_lazy/mod.rs"]
 pub mod foreign_lazy;
 /// MkForeignWait returns once a message comes to the inbox of its caller.
 #[path = "foreign_wake/mod.rs"]
 pub mod foreign_wake;
+#[path = "frame_free_order_tests.rs"]
+#[cfg(test)]
+mod frame_free_order_tests;
 /// Small blocks kept by size in front of the hole lists of the kernel heap.
 #[path = "heap_bins/mod.rs"]
 pub mod heap_bins;
@@ -68,18 +62,27 @@ pub mod kept_name;
 /// The console lines of the kernel kept for `log`, never on a hardened image.
 #[path = "log_tail/mod.rs"]
 pub mod log_tail;
+#[path = "log_wipe_tests.rs"]
+#[cfg(test)]
+mod log_wipe_tests;
 /// The syscall set of a family, said for the measuring of the project on a debug build.
 #[path = "measure_line/mod.rs"]
 pub mod measure_line;
 /// The peer calls of a guest hold its own lock, not one over every guest.
 #[path = "peer_stripe/mod.rs"]
 pub mod peer_stripe;
+/// Which kept exit status goes when the log is full (NKA-2026-047).
+#[path = "reap_evict/mod.rs"]
+pub mod reap_evict;
 /// A Linux guest named on a release console only as "foreign".
 #[path = "serial_who/mod.rs"]
 pub mod serial_who;
 /// The run a SERVES capsule launched ends with the process of that capsule.
 #[path = "served_run/mod.rs"]
 pub mod served_run;
+/// One SMMU stream, one domain (NKA-2026-081).
+#[path = "smmu_stream/mod.rs"]
+pub mod smmu_stream;
 /// The lock of the paging manager, handed over in the order it was asked for.
 #[path = "ticket_lock/mod.rs"]
 pub mod ticket_lock;
@@ -131,7 +134,7 @@ pub mod boot_hold;
 /// The signed IPC peer list of a capsule, at spawn and at every send (INT-2026-001).
 #[path = "ipc_peer_list/mod.rs"]
 pub mod ipc_peer_list;
-#[path = "thought_kv/mod.rs"]
-pub mod thought_kv;
 #[path = "thought_grant/mod.rs"]
 pub mod thought_grant;
+#[path = "thought_kv/mod.rs"]
+pub mod thought_kv;

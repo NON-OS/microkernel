@@ -24,7 +24,7 @@
 //!
 //! The effect ends at the next boot, like everything else here.
 
-use super::errnos::ERRNO_FAULT;
+use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::capabilities::caps_to_bits;
 use crate::security::dev_roots::{confirm_dev_root, request_dev_root, Authority};
 use crate::syscall::caps::current_caps_or_default;
@@ -58,10 +58,12 @@ pub fn sys_dev_root_request(root_ptr: u64) -> i64 {
 pub fn sys_dev_root_confirm(answer: u64) -> i64 {
     let caps = caps_to_bits(&current_caps_or_default().permissions);
     /*
-     * Narrowed before use: a 64-bit argument cannot be allowed to compare
-     * equal to a 32-bit challenge by carrying bits the challenge never had.
+     * An answer is the 32-bit code the console showed: one with any bit above
+     * them is no answer, refused before the pending enrolment is touched.
      */
-    let answer = answer as u32;
+    let Ok(answer) = u32::try_from(answer) else {
+        return ERRNO_INVAL;
+    };
     match confirm_dev_root(caps, answer) {
         Ok(Authority::Developer(slot)) => slot as i64,
         /*
