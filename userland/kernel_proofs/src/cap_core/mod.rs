@@ -110,3 +110,5 @@ mod wait_inv;
 mod walk_ops;
 #[cfg(test)]
 mod walk_tests;
+#[cfg(test)]
+mod walk_world;
