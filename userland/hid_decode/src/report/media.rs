@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The media keys of a Consumer Control or System Control collection: Mute,
-//! Volume Up and Down, and Power, each either a bit of its own or a value
+//! Volume Up and Down, Power and Sleep, each either a bit of its own or a value
 //! some array slot holds while the key is down. A keyboard sends these on
 //! an interface of their own, so without it they did nothing over USB.
 
@@ -24,18 +24,27 @@ use super::layout::{Slots, NONE};
 
 /// Each media key as (usage page << 16 | usage), with the keyboard usage
 /// the driver posts it as, which the keycode map already gives a code.
-pub const MEDIA_KEYS: [(u32, u8); 4] =
-    [(0x000C_00E2, 0x7F), (0x000C_00E9, 0x80), (0x000C_00EA, 0x81), (0x0001_0081, 0x66)];
+/// Sleep, the consumer key and the system one, has no keyboard page usage;
+/// it comes out as 0xF8, which Linux's hid-input reads as Sleep too (as
+/// recalled, unverified).
+pub const MEDIA_KEYS: [(u32, u8); 6] = [
+    (0x000C_00E2, 0x7F),
+    (0x000C_00E9, 0x80),
+    (0x000C_00EA, 0x81),
+    (0x0001_0081, 0x66),
+    (0x000C_0032, 0xF8),
+    (0x0001_0082, 0xF8),
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Media {
     pub id: u8,
     pub app: u16,
     /// MEDIA_KEYS[i] is the bit at bits[i].
-    pub bits: [u16; 4],
+    pub bits: [u16; MEDIA_KEYS.len()],
     pub slots: Option<Slots>,
     /// MEDIA_KEYS[i] is down while a slot holds values[i].
-    pub values: [Option<i64>; 4],
+    pub values: [Option<i64>; MEDIA_KEYS.len()],
 }
 
 impl Media {
@@ -68,7 +77,13 @@ pub fn take(part: &mut Option<Media>, inp: &Input) {
 }
 
 fn mine<'a>(part: &'a mut Option<Media>, inp: &Input) -> Option<&'a mut Media> {
-    let new = Media { id: inp.id, app: inp.app, bits: [NONE; 4], slots: None, values: [None; 4] };
+    let new = Media {
+        id: inp.id,
+        app: inp.app,
+        bits: [NONE; MEDIA_KEYS.len()],
+        slots: None,
+        values: [None; MEDIA_KEYS.len()],
+    };
     let m = part.get_or_insert(new);
     (m.id == inp.id && m.app == inp.app).then_some(m)
 }

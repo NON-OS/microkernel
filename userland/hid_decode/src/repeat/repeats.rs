@@ -17,7 +17,8 @@
 //! Which keys repeat when held.
 
 /// Whether a held usage repeats: every key but the locks, Print Screen,
-/// Pause, Power and Mute, which act once per press. Mute held would flip the
+/// Pause, Power and Mute, which act once per press, as Sleep (0xF8, past
+/// the range) does. Mute held would flip the
 /// sound at the repeat rate; Volume Up and Down repeat, a step each.
 pub fn repeats(key: u8) -> bool {
     matches!(key, 0x04..=0xA4) && !matches!(key, 0x39 | 0x46 | 0x47 | 0x48 | 0x53 | 0x66 | 0x7f)
