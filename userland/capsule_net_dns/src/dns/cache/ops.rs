@@ -49,6 +49,11 @@ impl Cache {
         self.entries[idx] = Some(entry);
     }
 
+    /// Forget every answer.
+    pub fn clear(&mut self) {
+        self.entries = [None; ENTRY_CAP];
+    }
+
     pub fn tick(&mut self, now_ms: u64) {
         for slot in self.entries.iter_mut() {
             if slot.as_ref().is_some_and(|e| now_ms >= e.expires_ms) {
