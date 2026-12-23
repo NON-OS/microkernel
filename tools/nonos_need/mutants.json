@@ -1,0 +1,68 @@
+[
+ {
+  "name": "no-nix",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target in (\"image\", \"full\", \"boot-full\", \"gate\") and not f.nix:",
+  "new": "    if target in (\"image\", \"full\", \"boot-full\") and not f.nix:"
+ },
+ {
+  "name": "no-config",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"image\" and not f.config:",
+  "new": "    if False:"
+ },
+ {
+  "name": "no-full-image",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        if not f.full_image:",
+  "new": "        if False:"
+ },
+ {
+  "name": "kvm-stops-boot",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "            notes.append(f\"note {kvm_dev} is not usable here",
+  "new": "            missing.append(f\"missing {kvm_dev} is not usable here"
+ },
+ {
+  "name": "gate-without-kvm",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        if not f.kvm:\n            missing.append(f\"missing {kvm_dev}",
+  "new": "        if False:\n            missing.append(f\"missing {kvm_dev}"
+ },
+ {
+  "name": "gate-without-git",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        if not f.git:",
+  "new": "        if False:"
+ },
+ {
+  "name": "gate-dirty",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        if not f.clean:",
+  "new": "        if False:"
+ },
+ {
+  "name": "floor-off-by-one",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        if f.free_gb < min_free_gb:",
+  "new": "        if f.free_gb <= min_free_gb:"
+ },
+ {
+  "name": "notes-first",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    return missing + notes",
+  "new": "    return notes + missing"
+ },
+ {
+  "name": "unknown-target",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target not in TARGETS:\n        raise ValueError",
+  "new": "    if False:\n        raise ValueError"
+ },
+ {
+  "name": "exit-on-note",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "    return 2 if any(l.startswith(\"missing\") for l in lines) else 0",
+  "new": "    return 2 if lines else 0"
+ }
+]

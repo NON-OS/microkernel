@@ -6079,6 +6079,19 @@ for suite in nonos_city_gate nonos_data_plan nonos_doctor nonos_make_help nonos_
     fi
 done
 unset suite suite_out
+
+# What a make target lacks: each rule of tools/nonos-need, every mix of the
+# facts it reads, and the mutant of each rule fails its suite
+# (tools/nonos_need/mutants.json).
+if need_out="$( (cd tools && python3 -m unittest -q nonos_need.test_need \
+    nonos_need.test_mutants) 2>&1)"; then
+    note ok "make image, full, boot-full and gate name what this machine lacks before they start (nonos_need)"
+else
+    tail -n 8 <<< "${need_out}" >&2
+    fail_with "nonos_need: a make target starts without what it needs, or stops for what it does not"
+fi
+unset need_out
+
 if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
     && python3 scripts/check_tool_suites.py 2>&1)"; then
     note ok "every tools/ test file runs in a lane (check_tool_suites)"

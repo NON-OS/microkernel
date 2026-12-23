@@ -15,14 +15,16 @@ menu:
 # or hand over without a build, a boot or a gate.
 KVM_DEV ?= /dev/kvm
 GATE ?= tools/kvm-host/gate.sh
+# What a target lacks, named before it starts (tools/nonos_need); without
+# python3 on the host there is nothing to ask, and the flake shell has it.
+# make passes NONOS_CONFIG_FILE and KVM_DEV given on its command line on to it.
+NEED ?= $(if $(shell command -v python3 2>/dev/null),python3 tools/nonos-need,true)
 
 # Each recipe is one shell line, so a refusal cannot fall through to the work.
 ## Build: the image .nonos-config describes (make menu writes it), signed with the local development key
 image:
-	@if [ -f "$(NONOS_CONFIG_FILE)" ]; then $(MAKE) --no-print-directory nonos-mk-from-config; \
-	else echo "make image: no $(NONOS_CONFIG_FILE); run make menu first"; exit 2; fi
+	@$(NEED) image && $(MAKE) --no-print-directory nonos-mk-from-config
 
 ## Test: the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh
 gate:
-	@if [ -r "$(KVM_DEV)" ] && [ -w "$(KVM_DEV)" ]; then $(GATE) $(or $(COMMIT),$$(git rev-parse HEAD)); \
-	else echo "make gate: runs on a KVM host; $(KVM_DEV) is not readable and writable here"; exit 2; fi
+	@$(NEED) gate && $(GATE) $(or $(COMMIT),$$(git rev-parse HEAD))
