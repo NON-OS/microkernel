@@ -47,6 +47,14 @@ def _path_deps(crate):
     return out
 
 
+@functools.cache
+def _crate_of(d):
+    """The nearest directory with a manifest, from `d` up, or None."""
+    if (d / "Cargo.toml").exists():
+        return d
+    return None if d == d.parent else _crate_of(d.parent)
+
+
 def _named(src):
     """Paths `src` names, resolved against its directory or those of the crate."""
     try:
@@ -54,8 +62,10 @@ def _named(src):
     except OSError:
         return []
     named = [src.parent / p for p in PATH_ATTR.findall(text) + INCLUDE.findall(text)]
-    crate = next((d for d in src.parents if (d / "Cargo.toml").exists()), src.parent)
-    named += [Path(str(crate) + p) for p in MANIFEST.findall(text)]
+    manifest = MANIFEST.findall(text)
+    if manifest:
+        crate = _crate_of(src.parent) or src.parent
+        named += [Path(str(crate) + p) for p in manifest]
     return [p.resolve() for p in named]
 
 
