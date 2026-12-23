@@ -43,10 +43,10 @@ The code behind [Update](update.md), section by section.
   - The USB storage driver serves sectors: `capsule_driver_usb_msc` in [`userland/capsule_driver_usb_msc/README.md:5-8`](../../userland/capsule_driver_usb_msc/README.md#L5-L8 "capsule_driver_usb_msc").
 - The rollback floor
   - The index, `rollback_index`, 1 by default and raised only for a security release: `nonos.toml:27-29` and [`tools/nix/config.nix:250`](../../tools/nix/config.nix#L250 "rollback_index"), signed in by `sign_kernel` in [`tools/nonos_seal/chain.py:65-70`](../../tools/nonos_seal/chain.py#L65-L70 "sign_kernel").
-  - Each verified boot raises the floor: `commit_rollback` in [`nonos-bootloader/src/boot/crypto/rollback/commit.rs:28-49`](../../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L28-L49 "commit_rollback").
-  - A kernel below the floor is refused: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L40 "enforce_floor").
-  - The title `This kernel is older than allowed`: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-26`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L26 "PLATFORM").
-  - Without a TPM, Hardened and Air-Gapped refused and the rest warned: `Floor::Refuse` and `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:60-77`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L60-L77 "Unprotected").
+  - Each verified boot raises the floor: `commit_rollback` in [`nonos-bootloader/src/boot/crypto/rollback/commit.rs:29-50`](../../nonos-bootloader/src/boot/crypto/rollback/commit.rs#L29-L50 "commit_rollback").
+  - A kernel below the floor is refused: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-53`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L53 "enforce_floor").
+  - The title `This kernel is older than allowed`: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-67`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L67 "PLATFORM").
+  - Without a TPM, Hardened and Air-Gapped refused and the rest warned: `Floor::Refuse` and `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:57-78`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L57-L78 "Unprotected").
 - Firmware changes and the data volume
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24-27`](../../src/security/tpm/machine_key/pcrs.rs#L24-L27 "BOUND_PCRS").
   - A newer kernel opens no older volume, by design: the note of the boot tool above `serial` in [`tools/nonos_qemu/__main__.py:50-52`](../../tools/nonos_qemu/__main__.py#L50-L52 "serial").

@@ -62,7 +62,7 @@ Air-Gapped also needs a TPM, though the menu does not list it there ([Boot modes
 
 ## The loader stops
 
-A loader refusal shows a title, what happened, what to do, and the reason of the loader in amber. Beside it stand the checks, the one that refused in amber too. The title comes from the start of the reason. The titles this release shows ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L24 "title"), [platform.rs](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21 "PLATFORM")):
+A loader refusal shows a title, what happened, what to do, and the reason of the loader in amber. Beside it stand the checks, the one that refused in amber too. The title comes from the start of the reason. The titles this release shows ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L24 "title"), [`nonos-bootloader/src/display/boot/refusal/platform.rs:28`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L28 "PLATFORM")):
 
 | Title | Meaning | What to do |
 |---|---|---|
@@ -80,7 +80,11 @@ A loader refusal shows a title, what happened, what to do, and the reason of the
 Three reasons, as the screen gives them:
 
 - `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory`, under `Boot stopped`. The processor lacks a feature NONOS needs. If the firmware can turn NX off, check that it is on.
-- `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`, under `Boot stopped`, and the same for Hardened. Turn the TPM on, or pick another entry.
+- `No TPM 2.0`, on Hardened and Air-Gapped. Turn the TPM on, or pick another entry.
+- `No rollback floor in the TPM`, on the same entries. The release does not cover the way this machine boots. Start Standard once: a release that approves the machine then starts the floor.
+- `The TPM does not answer`. Power off fully, wait a minute and try again, then turn the TPM off and on in the firmware settings or update the firmware. Recovery starts without it.
+- `The place of the rollback record is taken`, `The rollback record cannot be read` and `The rollback record was deleted`. The TPM is there, and the place of the record of the oldest allowed release is used by another system or a loader with another release key, does not read, or was deleted. Power off fully and try again. The repair is to clear the TPM in the firmware settings. A clear ends every key in the TPM, so first have ready the passphrase or the recovery words, and the recovery key of any other system on the machine, such as BitLocker. Recovery starts without the record in the first two cases.
+- `This loader has no release key`, on Hardened and Air-Gapped. The loader was built without the key that guards the record. Use a release whose loader has it, or pick another entry.
 - `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped ([raise.rs](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L42 "msg")). The TPM did not take the new floor. Because the reason starts with `Rollback`, the screen title reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
 
 The loader also has titles for each missing Secure Boot key, the TPM and the random source, but in this release every policy refusal reaches the screen as `Security policy enforcement failed`, so those titles are not shown.

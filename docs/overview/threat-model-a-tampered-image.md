@@ -18,7 +18,7 @@ signatures](../security/boot-chain-and-signatures.md) and [Rollback
 protection](../security/rollback-protection.md) cover that path. On a machine
 whose TPM holds the [rollback floor](glossary-peer-list.md#rollback-floor), the loader
 also refuses an older signed kernel (`enforce_floor` in
-[`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-40`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L40 "enforce_floor")). Before init the
+[`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-53`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L53 "enforce_floor")). Before init the
 kernel checks the loader against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that fails
 (`refuse_unchecked_loader` in

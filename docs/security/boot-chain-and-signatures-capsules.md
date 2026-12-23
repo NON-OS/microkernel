@@ -47,7 +47,10 @@ At build time `capsule-sign sign-id-cert` signs each certificate with the two tr
 | Loader | invalid signature | `Signature invalid`, then `[FATAL] kernel signature invalid` |
 | Loader | a signed kernel whose trailer does not verify, in any mode | `Kernel self-attestation invalid`, then `[FATAL] kernel self-attestation invalid` |
 | Loader | rollback index below the TPM floor | `Rollback: tpm floor N above image index M`, then `[FATAL] rollback index below TPM floor` |
-| Loader | Hardened or Air-Gapped, and no floor could be read | `Hardened needs a TPM: its rollback floor keeps an older signed kernel from booting` (or `Air-Gapped`), then `[FATAL] profile requires a TPM rollback floor` |
+| Loader | Hardened or Air-Gapped, and no floor could be read | `TPM rollback floor missing` and why, on screen and after `[FATAL]` |
+| Loader | Any signed mode but Recovery, and the TPM record is of another system or release key, or cannot be read | `TPM rollback record of another system or release key` or `TPM rollback record unreadable` |
+| Loader | Any signed mode but Recovery with a floor shadow, and Hardened or Air-Gapped always, when the TPM does not answer | `TPM does not answer` |
+| Loader | Any signed mode, and the base of the TPM record was deleted or put back empty | `TPM rollback record deleted`, and `; the one on the disk remains` when there is one |
 | Loader | in Development, a kernel that is not enrolled | `kernel attestation required`, then `[FATAL] kernel self-attestation missing` |
 | Kernel | the loader failed the check of the kernel | the notice `The bootloader failed the kernel check`; no program starts |
 | Kernel | no boot-root record or no loader trailer | the notice `The bootloader could not be checked`; no program starts |
