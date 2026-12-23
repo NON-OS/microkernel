@@ -14,6 +14,8 @@ pub mod arch;
 pub mod sdt_entry_count;
 
 #[cfg(test)]
+mod aml_block_len_tests;
+#[cfg(test)]
 mod bus_fake;
 #[cfg(test)]
 mod controller_crs_tests;

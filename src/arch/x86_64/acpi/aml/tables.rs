@@ -18,18 +18,17 @@
 
 use alloc::vec::Vec;
 use core::ptr;
+use core::sync::atomic::{AtomicBool, Ordering};
+
+use super::block_len::{aml_len, why, HEADER as SDT_HEADER_LEN};
 
 use crate::arch::x86_64::acpi::parser::phys::directmap;
 use crate::arch::x86_64::acpi::parser::state::TABLES;
 use crate::arch::x86_64::acpi::tables::SdtHeader;
 
-/// Size of the standard SDT header that precedes every AML block.
-const SDT_HEADER_LEN: usize = 36;
-
-/// Reject any AML block claiming to be larger than this. Real DSDT/SSDT tables
-/// on laptops are tens to low hundreds of kilobytes; anything past 2 MiB is a
-/// corrupt length field and must not be trusted for a copy.
-const MAX_AML_LEN: usize = 2 * 1024 * 1024;
+/// Set once the blocks have been read the first time, at boot, so a block
+/// that is not read is said once, not on every later scan.
+static SAID: AtomicBool = AtomicBool::new(false);
 
 /// Return the DSDT AML bytecode as an owned copy.
 ///
@@ -38,14 +37,14 @@ const MAX_AML_LEN: usize = 2 * 1024 * 1024;
 /// with X_DSDT preferred over the 32-bit DSDT field when nonzero.
 ///
 /// Returns `None` on any failure (missing FADT, unmapped physical address,
-/// implausible length). Never panics.
-pub fn dsdt_aml() -> Option<Vec<u8>> {
+/// implausible length), and says which once when `say`. Never panics.
+fn dsdt(say: bool) -> Option<Vec<u8>> {
     let dsdt_phys = { TABLES.read().as_ref()?.data.fadt?.dsdt };
     if dsdt_phys == 0 {
         return None;
     }
 
-    copy_aml_block(dsdt_phys)
+    copy_aml_block(dsdt_phys, b"DSDT", say)
 }
 
 /// Copy the AML payload of an SDT located at `phys`.
@@ -53,23 +52,29 @@ pub fn dsdt_aml() -> Option<Vec<u8>> {
 /// Reads the 36-byte SDT header, validates the declared length, and copies the
 /// `length - 36` bytes of AML that follow. Returns `None` if the physical
 /// address does not map, if the length is smaller than a header, or if the
-/// length exceeds `MAX_AML_LEN`.
-fn copy_aml_block(phys: u64) -> Option<Vec<u8>> {
-    let virt = directmap(phys)?;
+/// length exceeds `MAX_AML_LEN` (`block_len`), and says which, once.
+fn copy_aml_block(phys: u64, name: &[u8; 4], say: bool) -> Option<Vec<u8>> {
+    let name = core::str::from_utf8(name).unwrap_or("????");
+    let Some(virt) = directmap(phys) else {
+        if say {
+            crate::log_warn!("[ACPI] {} not read: unmapped", name);
+        }
+        return None;
+    };
 
     // SAFETY: `virt` is a direct-map address for a firmware ACPI table, and
     // only its fixed 36-byte header is read, by value; the parser validated
     // earlier that a table exists at this physical address.
     let header = unsafe { ptr::read_volatile(virt as *const SdtHeader) };
-    let total = header.length as usize;
-    if total < SDT_HEADER_LEN || total > MAX_AML_LEN {
-        return None;
-    }
-
-    let aml_len = total - SDT_HEADER_LEN;
-    if aml_len == 0 {
-        return None;
-    }
+    let aml_len = match aml_len(header.length) {
+        Ok(n) => n,
+        Err(r) => {
+            if say {
+                crate::log_warn!("[ACPI] {} not read: {}", name, why(r));
+            }
+            return None;
+        }
+    };
 
     let aml_start = virt.checked_add(SDT_HEADER_LEN as u64)?;
 
@@ -92,8 +97,9 @@ fn copy_aml_block(phys: u64) -> Option<Vec<u8>> {
 /// the root table pointed at, in root-table order. A block whose address
 /// does not map or whose declared length is implausible is left out.
 pub fn aml_blocks() -> Vec<Vec<u8>> {
+    let say = !SAID.swap(true, Ordering::Relaxed);
     let mut blocks = Vec::new();
-    if let Some(dsdt) = dsdt_aml() {
+    if let Some(dsdt) = dsdt(say) {
         blocks.push(dsdt);
     }
     // Every SSDT the root table pointed at. The parser records their physical
@@ -105,7 +111,7 @@ pub fn aml_blocks() -> Vec<Vec<u8>> {
         None => Vec::new(),
     };
     for phys in ssdt_phys {
-        if let Some(ssdt) = copy_aml_block(phys) {
+        if let Some(ssdt) = copy_aml_block(phys, b"SSDT", say) {
             blocks.push(ssdt);
         }
     }
