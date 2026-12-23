@@ -16,20 +16,31 @@
 
 // Recursive directory removal. The store has no native form, so walk it:
 // remove every child (recursing into subdirectories) and then the
-// now-empty directory.
+// now-empty directory. A listing marks no link a directory, so the walk
+// unlinks each link it meets and never enters the tree a link names.
 
 use super::rmdir::rmdir;
+use super::stat::lstat;
 use super::unlink::unlink;
 use crate::io;
 use crate::path::Path;
 use crate::sys::fs::nonos::dir::readdir;
 
 pub fn remove_dir_all(path: &Path) -> io::Result<()> {
+    // A link named here goes alone, as the unix std removes it: reading the
+    // directory through it would empty the tree it names.
+    if lstat(path)?.file_type().is_symlink() {
+        return unlink(path);
+    }
+    remove_tree(path)
+}
+
+fn remove_tree(path: &Path) -> io::Result<()> {
     for entry in readdir(path)? {
         let entry = entry?;
         let child = path.join(&entry.name);
         if entry.is_dir {
-            remove_dir_all(&child)?;
+            remove_tree(&child)?;
         } else {
             unlink(&child)?;
         }
