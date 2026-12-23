@@ -8,8 +8,9 @@ a terminal, so a test drives it key by key."""
 import os
 
 from nonos_config import file, store
-from nonos_config.choice import Choice, notes
+from nonos_config.choice import notes, of_seed
 from nonos_config.diff import changes
+from nonos_config.jobs import broken, mended
 
 from .machine import Machine
 
@@ -25,15 +26,15 @@ class App:
         self._refused, self._machine = refused or (lambda *_: []), machine or Machine
         self._names = names or (lambda: store.names(root))
         self.page, self.at, self.top = 0, {}, {}        # the page; per list its row and its first row
-        self.history, self.message, self.bad = [], "", False
+        self.history, self.future, self.message, self.bad = [], [], "", False
         self.asking = None              # a Prompt or a Question while one is open
         self.help = self.quit = False
         self.action = None              # (words of a command, its target) for the loop to run
         self.results = {}               # {target: exit status} of this session
-        self.query, self.only = "", "all"
+        self.query, self.only, self.opened = "", "all", frozenset()
         self.verdict = {}
         self.problems, self.saved = [], None
-        self.choice = Choice(cat.seed("full"))
+        self.choice = of_seed(cat, "full")
         self.reload()
 
     @property
@@ -84,7 +85,12 @@ class App:
         return self.verdict[self.choice]
 
     def notes(self):
-        return notes(self.choice, self.cat)
+        said = {b.text for b in self.broken()}
+        return [n for n in notes(self.choice, self.cat) if n not in said]
+
+    def broken(self):
+        """What of the choice does not work, or works less."""
+        return broken(self.choice, self.cat)
 
     # what changes it
 
@@ -95,15 +101,31 @@ class App:
         """Take a new choice; the one before it can be had back."""
         if choice != self.choice:
             self.history.append(self.choice)
+            self.future = []
             self.choice = choice
         self.say(said)
 
     def undo(self):
         if self.history:
+            self.future.append(self.choice)
             self.choice = self.history.pop()
-            self.say("undone")
+            self.say("undone; U brings it back")
         else:
             self.say("nothing to undo")
+
+    def redo(self):
+        if self.future:
+            self.history.append(self.choice)
+            self.choice = self.future.pop()
+            self.say("done as before")
+        else:
+            self.say("nothing to bring back")
+
+    def mend(self):
+        """Turn on all that puts right what does not work."""
+        good = mended(self.choice, self.cat)
+        n = len(changes(self.choice, good))
+        self.change(good, f"{n} change{'s' * (n != 1)} made; u brings the choice before it back" if n else "nothing to put right")
 
     def turn(self, slug):
         """Turn a component on with what it needs, or off."""

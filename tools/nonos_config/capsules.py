@@ -15,118 +15,64 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """Each capsule as the tree states it: its Capsule.mk (feature, handle,
-capability mask, development only), the first sentence of the Role of its
-README, the capsules its Cargo feature turns on, and the bus a driver sits
-on; and the build profiles of the flake. Nothing here is guessed: a field the
-tree does not hold is empty."""
+capability mask, what a person gets from it, the services it needs and what
+it gives); and the build profiles of the flake. Nothing here is guessed: a
+field the tree does not hold is empty."""
 
 import os
 import re
 
 FIELD = re.compile(r"^(CAPSULE_[A-Z_]+)\s*:?=\s*(.*?)\s*$")
-
-# The bus each driver capsule sits on, by its slug, and what a device on that
-# bus needs before it can do anything: a host controller of the bus. The kernel
-# refuses the device driver without one ("no USB host present",
-# src/userspace/init/spawn_plan/drivers_usb.rs; "no SPI host to ask",
-# drivers_spi.rs). A driver not listed sits on PCI or the platform.
-BUSES = (
-    ("USB host controllers", ("driver-xhci", "driver-ehci", "driver-ohci", "driver-uhci")),
-    ("USB devices", ("driver-usb-hub", "driver-usb-hid", "driver-usb-msc", "driver-usb-audio",
-                     "driver-usb-mic", "driver-uvc", "driver-bt-usb", "driver-ccid", "driver-fido",
-                     "driver-cdc-acm", "driver-cdc-ecm", "driver-cdc-ncm", "driver-rndis",
-                     "driver-ax88179", "driver-rtl8153")),
-    ("VirtIO", ("driver-virtio-blk", "driver-virtio-net", "driver-virtio-gpu", "driver-virtio-input",
-                "driver-virtio-rng", "driver-virtio-scsi")),
-    ("Hypervisor devices", ("driver-vmbus", "driver-netvsc", "driver-storvsc", "driver-vmmdev",
-                            "driver-vmmouse", "driver-vmware-svga", "driver-vmxnet3", "driver-pvscsi")),
-    ("I2C, SPI, GPIO, SMBus", ("driver-i2c-pci", "driver-i2c-hid", "driver-spi", "driver-spi-hid",
-                               "driver-gpio", "driver-smbus")),
-    ("Display", ("driver-bga", "driver-bootfb", "driver-intel-display")),
-    ("Platform", ("driver-ps2-input",)),
-)
-OTHER_BUS = "PCI devices"
-# A device driver of these buses needs one host of the bus on, the first by default.
-NEEDS_HOST = {
-    "USB devices": ("USB host controllers", ("driver-xhci", "driver-ehci", "driver-ohci", "driver-uhci")),
-}
-NEEDS_ONE_OF = {"driver-i2c-hid": ("driver-i2c-pci",), "driver-spi-hid": ("driver-spi",)}
-
-
-def bus_of(slug):
-    for name, slugs in BUSES:
-        if slug in slugs:
-            return name
-    return OTHER_BUS
-
-
-def needs_one_of(slug):
-    """The capsules one of which `slug` needs on, by its bus, or ()."""
-    host = NEEDS_HOST.get(bus_of(slug))
-    if host and slug not in host[1]:
-        return host[1]
-    return NEEDS_ONE_OF.get(slug, ())
+# A driver by the first thing it gives, in the order of the lists.
+DRIVERS = (("display", "Screens"), ("keyboard", "Keyboards and mice"), ("pointer", "Keyboards and mice"),
+           ("disk", "Disks and cards"), ("wifi", "Wi-Fi"), ("nic", "Wired network"), ("usb-host", "USB ports"), ("sound", "Sound"))
+OTHER_DRIVERS = "Buses and other devices"
+KINDS = ("test", "runtime", "tool", "app")
 
 
 class Meta:
-    """One capsule as its directory states it. `about` may be a function, so
-    that a README is read only when its text is asked for."""
+    """One capsule as its Capsule.mk declares it."""
 
-    def __init__(self, slug, directory, fields, about=""):
+    def __init__(self, slug, directory, fields):
         self.slug = slug
         self.dir = directory
         self.feature = fields.get("CAPSULE_FEATURE", "")
         self.handle = fields.get("CAPSULE_HANDLE", "")
         self.caps = fields.get("CAPSULE_REQUIRED_CAPS", "")
+        self.optional_caps = fields.get("CAPSULE_OPTIONAL_CAPS", "")
         self.dev_only = fields.get("CAPSULE_DEV_ONLY", "") == "1"
-        self._about = fields.get("CAPSULE_METADATA") or about
+        self.about = fields.get("CAPSULE_SUMMARY", "")
+        self.kind = fields.get("CAPSULE_KIND", "")
+        # Each need as the names of which one will do.
+        self.needs = tuple(tuple(n.split("|")) for n in fields.get("CAPSULE_NEEDS", "").split())
+        self.wants = tuple(tuple(n.split("|")) for n in fields.get("CAPSULE_WANTS", "").split())
+        self.provides = tuple(fields.get("CAPSULE_PROVIDES", "").split())
+        ports = [fields.get("CAPSULE_SERVICE_ENDPOINT", "")] + fields.get("CAPSULE_INSTANCE_ENDPOINTS", "").split()
+        self.serves = tuple(dict.fromkeys([self.handle] + [p.split(":")[2] for p in ports if p.startswith("service:")]))
+        self.idle_beside = tuple(fields.get("CAPSULE_IDLE_BESIDE", "").split())
+        self.peers = tuple(fields.get("CAPSULE_IPC_PEERS", "").split())
         self.source = f"{directory}/Capsule.mk"
 
     @property
-    def about(self):
-        if callable(self._about):
-            self._about = self._about()
-        return self._about
-
-    @property
     def group(self):
-        """system, driver, network or app, by its handle and its slug."""
+        """test or runtime as declared; else app, driver, network or system,
+        by the handle and the slug."""
+        if self.kind in ("test", "runtime"):
+            return self.kind
         if self.handle.startswith("app."):
             return "app"
         return "driver" if self.slug.startswith("driver-") else "network" if self.slug.startswith("net-") else "system"
 
+    @property
+    def reach(self):
+        """Whether a person can use the machine through it: a window, or a login from afar."""
+        return "remote-login" in self.provides or self.group == "app" and ("compositor",) in self.needs
 
-LINK = r'\((?:[^()"]|"[^"]*")*\)'
-
-
-def unlinked(text):
-    """Prose without its links: a citation of a line goes, other text stays."""
-    text = re.sub(r",?\s*\[[^\]]*:\d[\d-]*\]" + LINK, "", text)
-    return re.sub(r"\s*\(\s*\)", "", re.sub(r"\[([^\]]*)\]" + LINK, r"\1", text))
-
-
-def role_sentence(readme):
-    """The first sentence of the Role section of a README, or ''."""
-    try:
-        with open(readme, encoding="utf-8") as f:
-            text = f.read()
-    except OSError:
-        return ""
-    m = re.search(r"^## Role\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not m:
-        return ""
-    # The first paragraph of prose: no code block, table, list or heading.
-    section = re.sub(r"```.*?```", "", m.group(1), flags=re.S)
-    for block in re.split(r"\n\s*\n", section):
-        block = block.strip()
-        if block and not block.startswith(("|", "-", "*", "#", "<", ">")):
-            para = unlinked(" ".join(block.replace("`", "").split()))
-            end = re.search(r"(?<=[a-z0-9)\]])\.(\s|$)", para)
-            sentence = para[:end.start() + 1] if end else para
-            if len(sentence) > 240:
-                sentence = sentence[:240].rsplit(" ", 1)[0].rstrip(",;:(") + " \u2026"
-            return sentence
-    return ""
+    @property
+    def section(self):
+        """The part of its group a driver is listed in."""
+        gives = "wifi" if "wifi" in self.provides else next(iter(self.provides), "")
+        return dict(DRIVERS).get(gives, OTHER_DRIVERS)
 
 
 def read_capsules(root):
@@ -145,8 +91,7 @@ def read_capsules(root):
                     fields[m.group(1)] = m.group(2)
         slug = fields.get("CAPSULE_SLUG")
         if slug and "$" not in slug:
-            readme = os.path.join(base, d, "README.md")
-            out[slug] = Meta(slug, f"userland/{d}", fields, lambda readme=readme: role_sentence(readme))
+            out[slug] = Meta(slug, f"userland/{d}", fields)
     return out
 
 
@@ -158,17 +103,35 @@ def version(root):
         return ""
 
 
+def _nix(root):
+    try:
+        with open(os.path.join(root, "tools/nix/config.nix"), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def nix_markers(root):
+    """The kernel features the source tests by name, so that turning their
+    members on alone does not do what they do (tools/nix/config.nix, markers)."""
+    m = re.search(r"^  markers = \[([^\]]*)\]", _nix(root), re.M)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
 def nix_profiles(root):
     """The profiles of tools/nix/config.nix: [(name, about, loader, kernel
     features, features it drops)]."""
+    text = _nix(root)
     try:
-        with open(os.path.join(root, "tools/nix/config.nix"), encoding="utf-8") as f:
-            text = f.read()
         body = text[text.index("  profiles = {"):text.index("  defaults = {")]
-    except (OSError, ValueError):
+    except ValueError:
         return []
     quoted = lambda s: re.findall(r'"([^"]+)"', s)
-    lists = {m.group(1): quoted(m.group(2)) for m in re.finditer(r"^  (\w+Features) =[^;]*?\[(.*?)\]", text, re.M | re.S)}
+    lists = {m.group(1): m.group(2) for m in re.finditer(r"^  (\w+Features) = ([^;]*);", text, re.M)}
+
+    def named(words):
+        """The features of a list expression: its own and those of the lists it adds."""
+        return quoted(words) + [f for w in re.findall(r"\w+Features", words) if w in lists for f in named(lists[w])]
     out = []
     for m in re.finditer(r"^    ([a-z][a-z0-9-]*) = \{(.*?)^    \};", body, re.M | re.S):
         blk = m.group(2)
@@ -177,6 +140,5 @@ def nix_profiles(root):
         kernel = re.search(r"kernel = \[([^\]]*)\]", blk)
         drop = re.search(r"drop = ([^;]*);", blk)
         if about and loader and kernel and drop:
-            dropped = quoted(drop.group(1)) + [f for w in re.findall(r"\w+Features", drop.group(1)) for f in lists.get(w, ())]
-            out.append((m.group(1), about.group(1), loader.group(1), quoted(kernel.group(1)), dropped))
+            out.append((m.group(1), about.group(1), loader.group(1), quoted(kernel.group(1)), named(drop.group(1))))
     return out

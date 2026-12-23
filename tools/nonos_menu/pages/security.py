@@ -19,7 +19,7 @@ ROWS = (
          "Every image is built this way. There is no switch for it.")),
     Row("rollback", "Anti-rollback index", (),
         ("The floor a signed image must meet: the TPM counter refuses any image with a lower index.",
-         "Raising it retires every older image for good, on each machine that boots the new one."), 0, MAX_ROLLBACK),
+         "Raising it retires every older image for good, on each machine that boots the new one."), 1, MAX_ROLLBACK),
     Row("dev:unconfined-dma", "Unconfined DMA", ONOFF,
         ("A device that no IOMMU domain confines may still be claimed.",), danger="For make dev-image alone. The kernel refuses it "
         "in a production image, and make image leaves it out."),

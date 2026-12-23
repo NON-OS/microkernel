@@ -12,10 +12,12 @@ import tempfile
 
 from .catalogue import BASE_FEATURES
 from .choice import Choice, faults, features, near
+from .options import DEFAULT as USUAL, NAMES
 
 DEFAULT = ".nonos-config"
 KEYS = ("NONOS_PROFILE", "NONOS_CUSTOM_SLUGS", "NONOS_CUSTOM_FEATURES", "NONOS_ATTEST", "NONOS_STARK_KERNEL_ATTEST",
-        "NONOS_ROLLBACK_INDEX", "NONOS_BOOT_SMP", "NONOS_BOOT_IOMMU", "NONOS_BOOT_GPU", "NONOS_DEV_FEATURES")
+        "NONOS_ROLLBACK_INDEX", "NONOS_BOOT_SMP", "NONOS_BOOT_IOMMU", "NONOS_BOOT_GPU", "NONOS_DEV_FEATURES",
+        "BOOTLOADER_POLICY")
 LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?::|\?)?=\s*(.*?)\s*\Z")
 DEV = "nonos-dev-"
 HEAD = """# The components of a NONOS image of your own, written by make menu or
@@ -77,15 +79,20 @@ def choice_of(cfg, cat):
     gone = sorted(on & cat.store_only)
     on -= cat.store_only
     bad += [f"no such development opt-in: {f}" for f in dev if not f.startswith(DEV)]
-    known = {m.feature for m in cat.metas.values()} | {"nonos-capsule-" + s for s in gone} | set(BASE_FEATURES)
+    known = {m.feature for m in cat.metas.values()} | {"nonos-capsule-" + s for s in gone} | set(BASE_FEATURES) | set(NAMES)
+    known |= {m for some in cat.markers.values() for m in some}
+    options, loader = cat.seed_with(profile) if profile != "custom" and not bad else (USUAL, "")
+    if profile == "custom" and "NONOS_CUSTOM_FEATURES" in cfg:
+        options = frozenset(asked) & set(NAMES)
     c = Choice(on | cat.mandatory, cfg.get("NONOS_ATTEST") or "1", cfg.get("NONOS_STARK_KERNEL_ATTEST") or "1",
                cfg.get("NONOS_ROLLBACK_INDEX") or "1", cfg.get("NONOS_BOOT_SMP", ""),
                cfg.get("NONOS_BOOT_IOMMU") or "off", cfg.get("NONOS_BOOT_GPU") or "virtio-gpu",
                frozenset(f[len(DEV):] for f in dev if f.startswith(DEV)),
-               tuple(dict.fromkeys(f for f in asked if f not in known)))
+               tuple(dict.fromkeys(f for f in asked if f not in known)), options,
+               cfg.get("BOOTLOADER_POLICY") or loader or "standard-qemu")
     bad += faults(c, cat)
     clean = Choice(c.on & set(cat.metas))
-    for field in ("attest", "kernel_attest", "rollback", "smp", "iommu", "gpu", "dev", "extra"):
+    for field in ("attest", "kernel_attest", "rollback", "smp", "iommu", "gpu", "dev", "extra", "options", "loader"):
         with_it = clean.but(**{field: getattr(c, field)})
         if not faults(with_it, cat):
             clean = with_it
@@ -101,7 +108,7 @@ def render(choice, cat):
     """The bytes of the file for `choice`, as text."""
     cells = ("custom", " ".join(sorted(choice.on)), ",".join(features(choice, cat)), str(int(choice.attest)),
              str(int(choice.kernel_attest)), choice.rollback, choice.smp, choice.iommu, choice.gpu,
-             " ".join(DEV + o for o in sorted(choice.dev)))
+             " ".join(DEV + o for o in sorted(choice.dev)), choice.loader)
     return HEAD + "".join(f"{k} := {v}".rstrip() + "\n" for k, v in zip(KEYS, cells))
 
 

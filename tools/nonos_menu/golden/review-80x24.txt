@@ -1,27 +1,27 @@
-  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  3 unsaved
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  2 unsaved
 ────────────────────────────────────────────────────────━━━━━━──────────────────
 
   Review   what make image builds once this is in .nonos-config
 
   Verdict
-  The kernel refuses this choice:
-  raw sockets are for lab images (src/sample.rs:1)
+  ● The kernel takes this choice: make image can build it.
 
-  Changes
-  + lab-probe
-  + net-raw
+  What works   f puts it right
+  ○ Terminal does not work: it needs compositor.
+  ○ It does not start in QEMU: the IOMMU is off, and this image never starts
+    without one.
+  ◇ Vfs does less without a disk driver: your files are gone when the machine
+    turns off.
+
+  Saving changes
+  − compositor
   · CPUs of a boot  4 → 8
 
-  The same without the menu
-  tools/nonos-config --seed qemu --add lab-probe,net-raw --boot-smp 8
-  make image
 
 
 
 
-
-
-  s save   ↑↓ scroll   u undo   w write under a name   ? keys   q quit
+  enter save and go on   s save   f put it right   ↑↓ scroll   ? keys   q quit
 --------------------------------------------------------------------------------
   ttttt  ddddd  ddddddd  dddddddddd  ddddddd  dddddddd  bbbbbb  ddd  a aaaaaaa
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrr
@@ -29,21 +29,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbrrrrrrrrrrrrrrrrrr
   tttttt   dddd dddd ddddd dddddd dddd dddd dd dd ddddddddddddd
 
   ttttttt
-  www wwwwww wwwwwww wwww wwwwwww
-  ... ....... ... ... ... ...... .................
+  a aaa aaaaaa aaaaa aaaa aaaaaaa aaaa aaaaa aaa aaaaa aaa
 
-  ttttttt
-  a aaaaaaaaa
-  a aaaaaaa
+  tttt ttttt   k kkkk kk kkkkk
+  w wwwwwwww wwww www wwwww ww wwwww wwwwwwwwwww
+  w ww wwww www wwwww ww wwwww www wwwww ww wwww www wwww wwwww wwwww wwwwww
+    wwwwwww wwww
+  . ... .... .... ....... . .... ....... .... ..... ... .... .... ... .......
+    ..... ....
+
+  tttttt ttttttt
+  . ..........
   . .... .. . ....  . . .
 
-  ttt tttt ttttttt ttt tttt
-  .................. ...... .... ..... ................. .......... .
-  .... .....
 
 
 
 
-
-
-  k dddd   kk dddddd   k dddd   k ddddd ddddd d dddd   k dddd   k dddd
+  kkkkk dddd ddd dd dd   k dddd   k ddd dd ddddd   kk dddddd   k dddd   k dddd

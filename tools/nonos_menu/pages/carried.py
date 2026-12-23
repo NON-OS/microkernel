@@ -4,11 +4,9 @@
 """The components of a set by name, in columns under their groups, for a
 window with room for them."""
 
-from nonos_config.catalogue import GROUPS
-
 from ..draw import MARGIN
 
-SHORT = {"system": "System", "driver": "Drivers", "network": "Network", "app": "Applications"}
+SHORT = {"system": "System", "driver": "Drivers", "network": "Network", "app": "Applications", "runtime": "Runtimes", "test": "Tests"}
 COLUMNS = {"system": 2, "driver": 2, "network": 1, "app": 2}
 
 
@@ -20,7 +18,7 @@ def carried(cv, app, title, on, y, end):
     if on != have:
         cv.put(y, end_x + 3, "+ turned on   − turned off", "dim")
     y, x, column = y + 2, MARGIN, (cv.w - 2 * MARGIN) // sum(COLUMNS.values())
-    for group, _ in GROUPS:
+    for group in COLUMNS:
         slugs, columns = app.cat.group(group), COLUMNS[group]
         rows = [(("  " if s in have else "+ ") if s in on else "− ", s) for s in slugs if s in on | have]
         if on == have:

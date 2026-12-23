@@ -1,35 +1,35 @@
-  NØNOS 0.0.0       1 Start     2 Profile     3 Components     4 Machine     5 Security     6 Review     7 Run                                       3 unsaved
+  NØNOS 0.0.0       1 Start     2 Profile     3 Components     4 Machine     5 Security     6 Review     7 Run                                       2 unsaved
 ────────────────────────────────────────────────━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  Components   6 of 13 on                                                                                   ● on   ○ off   ◆ required, always on   + − changed
+  Components   3 of 17 on                                                                                   ● on   ○ off   ◆ required, always on   + − changed
 
-    System capsules           3/4   System capsules                                                           driver-ehci   on
-  ›  USB host controllers     1/2     ○ clock              Keeps the time of day for every other capsule.     capsule_driver_ehci is the USB 2 host-controller
-     USB devices              0/1   + ● lab-probe          The lab probe asks net.raw for raw sockets.        capsule.
-     VirtIO                   0/1     ◆ policy             Decides what each capsule may ask for.
-     PCI devices              0/1     ◆ vfs                File store of the desktop, the vfs_pool servic…    Service       driver.ehci0
-    Network stack             1/2   Drivers: USB host controllers                                             Capabilities  0x18
-    Applications              1/2   + ● driver-ehci        USB 2 host-controller capsule.                     Feature       nonos-capsule-driver-ehci
-                                      ○ driver-xhci        USB 3 host-controller capsule.                     From          userland/capsule_driver_ehci/Capsu
-                                    Drivers: USB devices                                                                    le.mk
-                                      ○ driver-usb-hid     USB HID class capsule.                             In profiles   none
-                                    Drivers: VirtIO
-                                      ○ driver-virtio-net  Network card of a virtual machine.
-                                    Drivers: PCI devices
-                                      ○ driver-nvme        Reads and writes NVMe disks.
-                                    Network stack
-                                      ○ net-dns            Answers names with addresses.
-                                    + ● net-raw            Hands out raw sockets.
-                                    Applications
-                                      ○ browser            Shows web pages, and asks net.dns for names.
-                                      ● terminal           Terminal of the desktop.
-
-
-
-
-
-
-
+    System                     2/4   System                                                                      driver-bga   off
+  › Screens                    0/1     ○ clock             Clock, alarms, timer and stopwatch.                   The screen on QEMU, Bochs and VirtualBox.
+    Keyboards and mice         0/1   − ○ compositor        Puts every window on the screen.
+    Disks and cards            0/1     ◆ policy            Keeps your settings and what each program may do.     In profiles  qemu, server
+    Wired network              0/1     ◆ vfs               Keeps your files, on a disk or in memory.             Service      driver.bga0
+    USB ports                  0/2   Screens                                                                     Feature      nonos-capsule-driver-bga
+    Network                    0/3   − ○ driver-bga        The screen on QEMU, Bochs and VirtualBox.             From         userland/capsule_driver_bga/Caps
+    Applications               1/2   Keyboards and mice                                                                       ule.mk
+    Languages and runtimes     0/1     ○ driver-usb-hid    USB keyboards and mice.
+    Tests and probes           0/1   Disks and cards
+                                       ○ driver-nvme       Reads and writes NVMe disks.
+                                     Wired network
+                                       ○ driver-virtio-net The network of a QEMU or KVM virtual machine.
+                                     USB ports
+                                       ○ driver-ehci       USB 2.0 ports on machines without USB 3.
+                                       ○ driver-xhci       USB 3 ports, and every USB port of a newer machine.
+                                     Network
+                                       ○ net-core          The network: addresses, names and connections.
+                                       ○ net-dns           Looks up names (only without net-core).
+                                       ○ net-raw           Raw packets on a lab network, for research alone.
+                                     Applications
+                                       ○ browser           A web browser that can go through Tor or Nym.
+                                       ● terminal          A Terminal with the NONOS shell and its tools.
+                                     Languages and runtimes
+                                       ○ wasm              Runs WebAssembly programs.
+                                     Tests and probes
+                                         1 components, 0 on; enter opens the group
 
 
 
@@ -52,33 +52,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrr
 
   tttttttttt   d dd dd dd                                                                                   d dd   d ddd   d ddddddddd dddddd dd   d d ddddddd
 
-    dddddd dddddddd           ddd   aaaaaa aaaaaaaa                                                           ttttttttttt   aa
-  a  aaa aaaa aaaaaaaaaaa     aaa     d ddddd              ddddd ddd dddd dd ddd ddd ddddd ddddd dddddddd     ................... .. ... ... . ...............
-     ddd ddddddd              ddd   k a .........          ddd ddd ddddd dddd ddddddd ddd ddd dddddddd        ........
-     dddddd                   ddd     d ......             ddddddd dddd dddd ddddddd ddd ddd dddd
-     ddd ddddddd              ddd     d ...                dddd ddddd dd ddd dddddddd ddd dddddddd ddddddd    ddddddd       ............
-    ddddddd ddddd             ddd   aaaaaaaa aaa aaaa aaaaaaaaaaa                                             dddddddddddd  ....
-    dddddddddddd              ddd   KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSS   ddddddd       .........................
-                                      d ddddddddddd        ddd d ddddddddddddddd dddddddd                     dddd          ..................................
-                                    aaaaaaaa aaa aaaaaaa                                                                    .....
-                                      d dddddddddddddd     ddd ddd ddddd dddddddd                             dd dddddddd   ....
-                                    aaaaaaaa aaaaaa
-                                      d ddddddddddddddddd  ddddddd dddd dd d ddddddd dddddddd
-                                    aaaaaaaa aaa aaaaaaa
-                                      d ddddddddddd        ddddd ddd dddddd dddd dddddd
-                                    aaaaaaa aaaaa
-                                      d ddddddd            ddddddd ddddd dddd dddddddddd
-                                    k a .......            ddddd ddd ddd dddddddd
-                                    aaaaaaaaaaaa
-                                      d ddddddd            ddddd ddd dddddd ddd dddd ddddddd ddd dddddd
-                                      a ........           dddddddd dd ddd dddddddd
-
-
-
-
-
-
-
+    dddddd                     ddd   aaaaaa                                                                      tttttttttt   ddd
+  a aaaaaaa                    aaa     d ddddd             dddddd ddddddd ddddd ddd dddddddddd                   ... ...... .. ..... ..... ... ...........
+    ddddddddd ddd dddd         ddd   k d dddddddddd        dddd ddddd dddddd dd ddd ddddddd
+    ddddd ddd ddddd            ddd     d ......            ddddd dddd dddddddd ddd dddd dddd ddddddd ddd ddd     dd dddddddd  ..... ......
+    ddddd ddddddd              ddd     d ...               ddddd dddd dddddd dd d dddd dd dd ddddddd             ddddddd      ddddddddddd
+    ddd ddddd                  ddd   aaaaaaa                                                                     ddddddd      dddddddddddddddddddddddd
+    ddddddd                    ddd   KSDSDDDDDDDDDDSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSS   dddd         dddddddddddddddddddddddddddddddd
+    dddddddddddd               ddd   aaaaaaaaa aaa aaaa                                                                       dddddd
+    ddddddddd ddd dddddddd     ddd     d dddddddddddddd    ddd ddddddddd ddd ddddd
+    ddddd ddd dddddd           ddd   aaaaa aaa aaaaa
+                                       d ddddddddddd       ddddd ddd dddddd dddd dddddd
+                                     aaaaa aaaaaaa
+                                       d ddddddddddddddddd ddd ddddddd dd d dddd dd ddd ddddddd dddddddd
+                                     aaa aaaaa
+                                       d ddddddddddd       ddd ddd ddddd dd dddddddd ddddddd ddd dd
+                                       d ddddddddddd       ddd d dddddd ddd ddddd ddd dddd dd d ddddd dddddddd
+                                     aaaaaaa
+                                       d dddddddd          ddd dddddddd dddddddddd ddddd ddd dddddddddddd
+                                       d ddddddd           ddddd dd ddddd ddddd ddddddd dddddddddd
+                                       d ddddddd           ddd ddddddd dd d ddd dddddddd ddd dddddddd dddddd
+                                     aaaaaaaaaaaa
+                                       d ddddddd           d ddd ddddddd dddd ddd dd ddddddd ddd dd dddd
+                                       a ........          d dddddddd dddd ddd ddddd ddddd ddd ddd dddddd
+                                     aaaaaaaaa aaa aaaaaaaa
+                                       d dddd              dddd ddddddddddd ddddddddd
+                                     aaaaa aaa aaaaaa
+                                         d ddddddddddd d ddd ddddd ddddd ddd ddddd
 
 
 

@@ -17,7 +17,7 @@
                                 make dev-image takes none, and USB_IMG= names the
                                 image it prints                                            Your configuration
 
-                                                                                           Components     3 of 13
+                                                                                           Components     5 of 17
                                                                                            CPUs           4
                                                                                            IOMMU          off
                                                                                            Display        virtio-gpu
@@ -25,9 +25,9 @@
 
   What your image carries
 
-  System  2 of 4                              Drivers  0 of 5                             Network  0 of 2       Applications  1 of 2
-  policy                vfs                                                                                     terminal
-
+  System  3 of 4                              Drivers  1 of 6                             Network  0 of 3       Applications  1 of 2
+  compositor            vfs                   bga                                                               terminal
+  policy
 
 
 
@@ -75,8 +75,8 @@ rrrrrrrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   tttt tttt ttttt ttttttt
 
   aaaaaa  d dd d                              aaaaaaa  d dd d                             aaaaaaa  d dd d       aaaaaaaaaaaa  d dd d
-  ......                ...                                                                                     ........
-
+  ..........            ...                   ...                                                               ........
+  ......
 
 
 

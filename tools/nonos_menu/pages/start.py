@@ -102,7 +102,7 @@ def configuration(cv, app, x, y, width):
     cv.put(y, x, "Your configuration", "title")
     y += 1 + (cv.h >= 40)
     c, cat = app.choice, app.cat
-    short = {"system": "System", "driver": "Drivers", "network": "Network", "app": "Applications"}
+    short = {"system": "System", "driver": "Drivers", "network": "Network", "app": "Applications", "runtime": "Runtimes", "test": "Tests"}
     rows = [("Components", f"{len(c.on)} of {len(cat.metas)}", "text")]
     if cv.w >= 110 and cv.h < 40:
         for group, _ in GROUPS:

@@ -6,7 +6,7 @@
 
 import json
 
-from . import capsules
+from .capabilities import held
 from .catalogue import GROUPS
 from .choice import features, notes
 from .diff import NAMES, shown
@@ -20,11 +20,15 @@ def dumps(**fields):
 
 def component(cat, slug):
     m = cat.metas[slug]
+    strong, rest = held(m.caps, cat.caps)
     return {
         "slug": slug, "feature": m.feature, "service": m.handle, "group": m.group, "about": m.about, "source": m.source,
-        "bus": capsules.bus_of(slug) if m.group == "driver" else None, "capabilities": m.caps or None,
+        "bus": m.section if m.group == "driver" else None, "capabilities": m.caps or None,
         "required": slug in cat.mandatory, "development_only": m.dev_only,
-        "needs": list(cat.needs[slug]), "needs_one_of": list(cat.one_of(slug)),
+        "needs": list(cat.needs[slug]) + [cat.first(n)[0] for n in m.needs if len(cat.meets(n)) == 1],
+        "needs_one_of": next((cat.meets(n) for n in m.needs if len(cat.meets(n)) > 1), []),
+        "needs_words": [cat.call(n) for n in m.needs], "works_with_less_without": [cat.call(n) for n in m.wants],
+        "may": {"strong": strong, "other": rest},
     }
 
 
@@ -48,6 +52,7 @@ def config(choice, cat):
         "components": sorted(choice.on), "features": features(choice, cat), "extra_features": list(choice.extra),
         "rollback_index": int(choice.rollback),
         "boot": {"cpus": int(choice.smp) if choice.smp else None, "iommu": choice.iommu, "display": choice.gpu},
+        "options": sorted(choice.options), "loader": choice.loader,
         "development_optins": sorted(choice.dev),
     }
 
@@ -70,6 +75,7 @@ def show_text(choice, cat, source):
         out += [line] if line.strip() else ["  none"]
     out.append("")
     out += [f"{name:<26} {shown(field, getattr(choice, field))}" for field, name in NAMES.items()]
+    out.append(f"{'options':<26} {' '.join(sorted(choice.options)) or 'none'}")
     out.append(f"{'development opt-ins':<26} {' '.join(sorted(choice.dev)) or 'none'}")
     return "\n".join(out + [f"note: {n}" for n in notes(choice, cat)])
 

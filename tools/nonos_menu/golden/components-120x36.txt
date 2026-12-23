@@ -1,35 +1,35 @@
-  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            3 unsaved
+  NØNOS 0.0.0    Start   Profile   Components   Machine   Security   Review   Run                            2 unsaved
 ───────────────────────────────────━━━━━━━━━━───────────────────────────────────────────────────────────────────────────
 
-  Components   6 of 13 on                                           ● on   ○ off   ◆ required, always on   + − changed
+  Components   3 of 17 on                                           ● on   ○ off   ◆ required, always on   + − changed
 
-    System capsules       3/4   System capsules                                     driver-ehci   on
-  ›  USB host controllers 1/2     ○ clock              Keeps the time of day fo…    capsule_driver_ehci is the USB 2
-     USB devices          0/1   + ● lab-probe          The lab probe asks net.r…    host-controller capsule.
-     VirtIO               0/1     ◆ policy             Decides what each capsul…
-     PCI devices          0/1     ◆ vfs                File store of the deskto…    Service       driver.ehci0
-    Network stack         1/2   Drivers: USB host controllers                       Capabilities  0x18
-    Applications          1/2   + ● driver-ehci        USB 2 host-controller ca…    Feature       nonos-capsule-driver
-                                  ○ driver-xhci        USB 3 host-controller ca…                  -ehci
-                                Drivers: USB devices                                From          userland/capsule_dri
-                                  ○ driver-usb-hid     USB HID class capsule.                     ver_ehci/Capsule.mk
-                                Drivers: VirtIO                                     In profiles   none
-                                  ○ driver-virtio-net  Network card of a virtua…
-                                Drivers: PCI devices
-                                  ○ driver-nvme        Reads and writes NVMe di…
-                                Network stack
-                                  ○ net-dns            Answers names with addre…
-                                + ● net-raw            Hands out raw sockets.
-                                Applications
-                                  ○ browser            Shows web pages, and ask…
-                                  ● terminal           Terminal of the desktop.
-
-
-
-
-
-
-
+  System                                                                      driver-bga   off
+    ○ clock             Clock, alarms, timer and stopwatch.                   The screen on QEMU, Bochs and
+  − ○ compositor        Puts every window on the screen.                      VirtualBox.
+    ◆ policy            Keeps your settings and what each program may do.
+    ◆ vfs               Keeps your files, on a disk or in memory.             In profiles  qemu, server
+  Screens                                                                     Service      driver.bga0
+  − ○ driver-bga        The screen on QEMU, Bochs and VirtualBox.             Feature      nonos-capsule-driver-bga
+  Keyboards and mice                                                          From         userland/capsule_driver_bga
+    ○ driver-usb-hid    USB keyboards and mice.                                            /Capsule.mk
+  Disks and cards
+    ○ driver-nvme       Reads and writes NVMe disks.
+  Wired network
+    ○ driver-virtio-net The network of a QEMU or KVM virtual machine.
+  USB ports
+    ○ driver-ehci       USB 2.0 ports on machines without USB 3.
+    ○ driver-xhci       USB 3 ports, and every USB port of a newer machine.
+  Network
+    ○ net-core          The network: addresses, names and connections.
+    ○ net-dns           Looks up names (only without net-core).
+    ○ net-raw           Raw packets on a lab network, for research alone.
+  Applications
+    ○ browser           A web browser that can go through Tor or Nym.
+    ● terminal          A Terminal with the NONOS shell and its tools.
+  Languages and runtimes
+    ○ wasm              Runs WebAssembly programs.
+  Tests and probes
+      1 components, 0 on; enter opens the group
 
 
 
@@ -40,33 +40,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
   tttttttttt   d dd dd dd                                           d dd   d ddd   d ddddddddd dddddd dd   d d ddddddd
 
-    dddddd dddddddd       ddd   aaaaaa aaaaaaaa                                     ttttttttttt   aa
-  a  aaa aaaa aaaaaaaaaaa aaa     d ddddd              ddddd ddd dddd dd ddd ddd    ................... .. ... ... .
-     ddd ddddddd          ddd   k a .........          ddd ddd ddddd dddd dddddd    ............... ........
-     dddddd               ddd     d ......             ddddddd dddd dddd ddddddd
-     ddd ddddddd          ddd     d ...                dddd ddddd dd ddd ddddddd    ddddddd       ............
-    ddddddd ddddd         ddd   aaaaaaaa aaa aaaa aaaaaaaaaaa                       dddddddddddd  ....
-    dddddddddddd          ddd   KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDS   ddddddd       ....................
-                                  d ddddddddddd        ddd d ddddddddddddddd ddd                  .....
-                                aaaaaaaa aaa aaaaaaa                                dddd          ....................
-                                  d dddddddddddddd     ddd ddd ddddd dddddddd                     ...................
-                                aaaaaaaa aaaaaa                                     dd dddddddd   ....
-                                  d ddddddddddddddddd  ddddddd dddd dd d ddddddd
-                                aaaaaaaa aaa aaaaaaa
-                                  d ddddddddddd        ddddd ddd dddddd dddd ddd
-                                aaaaaaa aaaaa
-                                  d ddddddd            ddddddd ddddd dddd dddddd
-                                k a .......            ddddd ddd ddd dddddddd
-                                aaaaaaaaaaaa
-                                  d ddddddd            ddddd ddd dddddd ddd dddd
-                                  a ........           dddddddd dd ddd dddddddd
-
-
-
-
-
-
-
+  aaaaaa                                                                      tttttttttt   ddd
+    d ddddd             dddddd ddddddd ddddd ddd dddddddddd                   ... ...... .. ..... ..... ...
+  k d dddddddddd        dddd ddddd dddddd dd ddd ddddddd                      ...........
+    d ......            ddddd dddd dddddddd ddd dddd dddd ddddddd ddd ddd
+    d ...               ddddd dddd dddddd dd d dddd dd dd ddddddd             dd dddddddd  ..... ......
+  aaaaaaa                                                                     ddddddd      ddddddddddd
+  KSDSDDDDDDDDDDSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSS   ddddddd      dddddddddddddddddddddddd
+  aaaaaaaaa aaa aaaa                                                          dddd         ddddddddddddddddddddddddddd
+    d dddddddddddddd    ddd ddddddddd ddd ddddd                                            ddddddddddd
+  aaaaa aaa aaaaa
+    d ddddddddddd       ddddd ddd dddddd dddd dddddd
+  aaaaa aaaaaaa
+    d ddddddddddddddddd ddd ddddddd dd d dddd dd ddd ddddddd dddddddd
+  aaa aaaaa
+    d ddddddddddd       ddd ddd ddddd dd dddddddd ddddddd ddd dd
+    d ddddddddddd       ddd d dddddd ddd ddddd ddd dddd dd d ddddd dddddddd
+  aaaaaaa
+    d dddddddd          ddd dddddddd dddddddddd ddddd ddd dddddddddddd
+    d ddddddd           ddddd dd ddddd ddddd ddddddd dddddddddd
+    d ddddddd           ddd ddddddd dd d ddd dddddddd ddd dddddddd dddddd
+  aaaaaaaaaaaa
+    d ddddddd           d ddd ddddddd dddd ddd dd ddddddd ddd dd dddd
+    a ........          d dddddddd dddd ddd ddddd ddddd ddd ddd dddddd
+  aaaaaaaaa aaa aaaaaaaa
+    d dddd              dddd ddddddddddd ddddddddd
+  aaaaa aaa aaaaaa
+      d ddddddddddd d ddd ddddd ddddd ddd ddddd
 
 
 

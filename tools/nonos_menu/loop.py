@@ -44,6 +44,8 @@ def press(app, key):
         app.save()
     elif key == "u":
         app.undo()
+    elif key == "U":
+        app.redo()
     elif key == "w":
         ask_name(app)
     elif key == "?":

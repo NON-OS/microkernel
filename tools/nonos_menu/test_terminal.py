@@ -160,7 +160,7 @@ class Menu(unittest.TestCase):
         self.send(b"q")
         self.left(0)
         with open(os.path.join(self.dir, ".nonos-config"), encoding="utf-8") as f:
-            self.assertIn("NONOS_CUSTOM_SLUGS := clock policy terminal vfs\n", f.read())
+            self.assertIn("NONOS_CUSTOM_SLUGS := clock compositor driver-bga policy terminal vfs\n", f.read())
 
     def test_a_new_window_size_is_drawn_whole(self):
         self.start()

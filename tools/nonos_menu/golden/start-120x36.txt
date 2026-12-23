@@ -15,17 +15,17 @@
                                 the City, to work on                 ● an x86_64 guest runs on the CPU itself (KVM)
   ● make dev-boot    ready      the development image
   ● make check       ready      every proof crate and static         Your configuration
-                                check                                Components     3 of 13
-  ◇ make usb         not yet    a sealed image: make seal takes        System       2 of 4
-                                the release keys; make                 Drivers      0 of 5
-                                dev-image takes none, and USB_…        Network      0 of 2
+                                check                                Components     5 of 17
+  ◇ make usb         not yet    a sealed image: make seal takes        System       3 of 4
+                                the release keys; make                 Drivers      1 of 6
+                                dev-image takes none, and USB_…        Network      0 of 3
                                                                        Applications 1 of 2
+                                                                       Runtimes     0 of 1
+                                                                       Tests        0 of 1
                                                                      CPUs           4
                                                                      IOMMU          off
                                                                      Display        virtio-gpu
                                                                      Rollback       1
-
-
 
 
 
@@ -57,12 +57,12 @@ rrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                 ... ....... ..... ....                 ddddddd      d dd d
                                 ......... ..... ..... ... .....        ddddddd      d dd d
                                                                        dddddddddddd d dd d
+                                                                       dddddddd     d dd d
+                                                                       ddddd        d dd d
                                                                      dddd           .
                                                                      ddddd          ...
                                                                      ddddddd        ..........
                                                                      dddddddd       .
-
-
 
 
 

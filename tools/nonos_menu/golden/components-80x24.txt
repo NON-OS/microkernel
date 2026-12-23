@@ -1,21 +1,21 @@
-  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  3 unsaved
+  NØNOS  Start  Profile  Components  Machine  Security  Review  Run  2 unsaved
 ─────────────────────────━━━━━━━━━━─────────────────────────────────────────────
 
-  Components   6 of 13 on
-                                                                          ↓ 11
-  System capsules
-    ○ clock              Keeps the time of day for every other capsule.
-  + ● lab-probe          The lab probe asks net.raw for raw sockets.
-    ◆ policy             Decides what each capsule may ask for.
-    ◆ vfs                File store of the desktop, the vfs_pool service.
-  Drivers: USB host controllers
-  + ● driver-ehci        USB 2 host-controller capsule.
-    ○ driver-xhci        USB 3 host-controller capsule.
-  Drivers: USB devices
+  Components   3 of 17 on
+                                                                       ↓ 18
+  System
+    ○ clock             Clock, alarms, timer and stopwatch.
+  − ○ compositor        Puts every window on the screen.
+    ◆ policy            Keeps your settings and what each program may do.
+    ◆ vfs               Keeps your files, on a disk or in memory.
+  Screens
+  − ○ driver-bga        The screen on QEMU, Bochs and VirtualBox.
+  Keyboards and mice
+    ○ driver-usb-hid    USB keyboards and mice.
 
-  driver-ehci   on
-  capsule_driver_ehci is the USB 2 host-controller capsule.
-  Service       driver.ehci0
+  driver-bga   off
+  The screen on QEMU, Bochs and VirtualBox.
+
 
 
 
@@ -27,20 +27,20 @@
 rrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 
   tttttttttt   d dd dd dd
-                                                                          d dd
-  aaaaaa aaaaaaaa
-    d ddddd              ddddd ddd dddd dd ddd ddd ddddd ddddd dddddddd
-  k a .........          ddd ddd ddddd dddd ddddddd ddd ddd dddddddd
-    d ......             ddddddd dddd dddd ddddddd ddd ddd dddd
-    d ...                dddd ddddd dd ddd dddddddd ddd dddddddd dddddddd
-  aaaaaaaa aaa aaaa aaaaaaaaaaa
-  KSASSSSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSS
-    d ddddddddddd        ddd d ddddddddddddddd dddddddd
-  aaaaaaaa aaa aaaaaaa
+                                                                       d dd
+  aaaaaa
+    d ddddd             dddddd ddddddd ddddd ddd dddddddddd
+  k d dddddddddd        dddd ddddd dddddd dd ddd ddddddd
+    d ......            ddddd dddd dddddddd ddd dddd dddd ddddddd ddd ddd
+    d ...               ddddd dddd dddddd dd d dddd dd dd ddddddd
+  aaaaaaa
+  KSDSDDDDDDDDDDSSSSSSSSDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDSSSSSSSSSS
+  aaaaaaaaa aaa aaaa
+    d dddddddddddddd    ddd ddddddddd ddd ddddd
 
-  ttttttttttt   aa
-  ................... .. ... ... . ............... ........
-  ddddddd       ............
+  tttttttttt   ddd
+  ... ...... .. ..... ..... ... ...........
+
 
 
 

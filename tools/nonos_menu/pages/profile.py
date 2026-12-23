@@ -8,6 +8,7 @@ import os
 
 from nonos_config import file, store
 from nonos_config.catalogue import GROUPS
+from nonos_config.options import OPTIONS
 
 from ..ask import Prompt
 from ..draw import MARGIN, heading, pairs, paragraph, scroll_mark
@@ -82,13 +83,13 @@ def detail(cv, app, item, x, y, width, wide):
             cv.put(y, x + 14, value, "text", width - 14)
             y += 1
     if wide and not named:
-        flake = next((p for p in app.cat.profiles if p[0] == name), None)
-        if flake:
-            y = pairs(cv, y + 1, x, [("Loader", flake[2], "text"), ("As it is", f"make dev-image PROFILE={name}", "text")],
-                      width)
-            beside = app.cat.beside(name)
-            left = f" It leaves out {' and '.join(beside)}, which only the profile itself has." if beside else ""
-            y = paragraph(cv, y + 1, x, "A choice started from it takes its components, not its loader." + left, width, "dim")
+        with_it, loader = app.cat.seed_with(name)
+        labels = ", ".join(o.label for o in OPTIONS if o.feature in with_it)
+        y = pairs(cv, y + 1, x, [("Loader", loader, "text"), ("Options", labels or "none", "text")], width)
+        beside = app.cat.beside(name)
+        if beside:
+            y = pairs(cv, y, x, [("Not taken", ", ".join(beside), "danger")], width)
+            y = paragraph(cv, y, x + 14, f"Only make dev-image PROFILE={name} builds it as it is.", width - 14, "dim")
     return y
 
 
@@ -101,9 +102,15 @@ def key(app, name):
         if named:
             take(app, word)
         else:
-            app.change(app.choice.but(on=app.cat.seed(word)), f"started from {word}; u brings the choice before it back")
+            app.change(app.choice.but(on=app.cat.seed(word), **seeded(app, word)), f"started from {word}; u brings the choice before it back")
         return True
     return False
+
+
+def seeded(app, word):
+    """The options and the loader a profile brings beside its components."""
+    with_it, loader = app.cat.seed_with(word)
+    return {"options": with_it, "loader": loader}
 
 
 def ask_name(app):
