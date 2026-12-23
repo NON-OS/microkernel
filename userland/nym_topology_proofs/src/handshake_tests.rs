@@ -56,4 +56,6 @@ fn only_the_material_length_splits_into_key_and_material() {
         assert!(parse_gateway_material(&vec![1u8; len]).is_none(), "{len} bytes");
     }
     assert!(Material::from_bytes(&reply[..91]).is_none());
+    let long = [&reply[32..], &[0u8][..]].concat();
+    assert!(Material::from_bytes(&long).is_none(), "material one byte long is not material");
 }
