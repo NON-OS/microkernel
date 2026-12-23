@@ -12,9 +12,9 @@ The code behind [Requirements](requirements.md), section by section.
 - Secure Boot and the TPM
   - The menu raises the floor of the build and never lowers it: `policy_of` in [`nonos-bootloader/src/bootmenu/ready.rs:28-37`](../../nonos-bootloader/src/bootmenu/ready.rs#L28-L37 "policy_of").
   - `hardened` and `airgapped` use the production loader policy: `loader` in [`tools/nix/config.nix:115-128`](../../tools/nix/config.nix#L115-L128 "loader").
-  - The build floor beside the Secure Boot and TPM state: `Machine` in [`nonos-bootloader/src/bootmenu/model.rs:62`](../../nonos-bootloader/src/bootmenu/model.rs#L62 "Machine").
+  - The build floor beside the Secure Boot and TPM state: `Machine` in [`nonos-bootloader/src/bootmenu/model.rs:63`](../../nonos-bootloader/src/bootmenu/model.rs#L63 "Machine").
   - The loader signed with the db key alone, and the `--release` stop: `secure_boot` in [`tools/nonos_seal/chain.py:97-104`](../../tools/nonos_seal/chain.py#L97-L104 "secure_boot") and [`tools/nonos_seal/__main__.py:91`](../../tools/nonos_seal/__main__.py#L91 "kernel_bin").
-  - The rollback counter in the text menu: `tpm_counter_ok` in [`nonos-bootloader/src/bootmenu/model.rs:67`](../../nonos-bootloader/src/bootmenu/model.rs#L67 "tpm_counter_ok").
+  - The rollback counter in the text menu: `tpm_counter_ok` in [`nonos-bootloader/src/bootmenu/model.rs:68`](../../nonos-bootloader/src/bootmenu/model.rs#L68 "tpm_counter_ok").
   - No floor without a TPM, and its note: `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63-69`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63-L69 "Unprotected").
   - The loader word only: `decide` in [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide"), and its log line, `SelfReported` in [`src/security/boot/loader_check/log.rs:30-31`](../../src/security/boot/loader_check/log.rs#L30-L31 "SelfReported").
   - The data volume key from the TPM: `derive_for_kernel` in [`src/security/tpm/machine_key/kernel_label.rs:37-41`](../../src/security/tpm/machine_key/kernel_label.rs#L37-L41 "derive_for_kernel").

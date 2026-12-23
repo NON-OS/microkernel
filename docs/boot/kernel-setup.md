@@ -8,7 +8,7 @@ Kernel setup is the screen between the checks of the loader and the start of the
 2. Setup opens by itself while no settings are saved, or when the saved ones are refused, and waits 10 seconds for a key ([`nonos-bootloader/src/setup/flow.rs:34`](../../nonos-bootloader/src/setup/flow.rs#L34 "OPEN_S")). Without one the boot goes on with the defaults, so a machine nobody is at always starts. A visit to the boot menu that only switched DMA protection does not count as saved settings.
 3. Later it opens when K is pressed in the boot menu or during the checks ([`nonos-bootloader/src/bootmenu/watch.rs:57`](../../nonos-bootloader/src/bootmenu/watch.rs#L57 "is_setup")). It then waits for the person.
 
-A boot that times out saves nothing, so setup opens again on the next one. A `dev-qemu` loader never opens it by itself and starts with the network on ([`nonos-bootloader/src/setup/choose.rs:87`](../../nonos-bootloader/src/setup/choose.rs#L87 "by_itself")).
+A boot that times out saves nothing, so setup opens again on the next one. A `dev-qemu` loader never opens it by itself and starts with the network on ([`nonos-bootloader/src/setup/choose.rs:89`](../../nonos-bootloader/src/setup/choose.rs#L89 "by_itself")).
 
 ## Keys
 
@@ -39,10 +39,10 @@ The defaults come first. The line under an option says what its chosen value doe
 | Processor cores | All, 1, 2, 4, 8 | how many cores the kernel starts on x86_64 ([`src/smp/init/ap_start.rs:61`](../../src/smp/init/ap_start.rs#L61 "cores")) |
 | Resolution | Native, 1920 × 1080, 1280 × 720, 1024 × 768, 800 × 600 | the display mode, among those the firmware offers ([`nonos-bootloader/src/display/gop/change.rs:65`](../../nonos-bootloader/src/display/gop/change.rs#L65 "set")) |
 | Large text, high contrast | Off, On | the look of the start screens ([`nonos-bootloader/src/boot_entry/look.rs:38`](../../nonos-bootloader/src/boot_entry/look.rs#L38 "write_look")) |
-| Starts by itself, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:51`](../../nonos-bootloader/src/bootmenu/run.rs#L51 "start_index")) |
+| Starts by itself, boot menu, menu waits | Standard, on a key, 10 s | the boot menu ([`nonos-bootloader/src/bootmenu/run.rs:52`](../../nonos-bootloader/src/bootmenu/run.rs#L52 "start_index")) |
 | Kernel serial log | On, Off | lines stay in memory; a stop on an error and a confirmation code are still written ([`src/sys/serial/core.rs:79`](../../src/sys/serial/core.rs#L79 "quiet")) |
 
-The Install entry of the boot menu writes to the disk a person names, so keeping nothing waits for the next start there, and both screens say so ([`nonos-bootloader/src/setup/machine.rs:112`](../../nonos-bootloader/src/setup/machine.rs#L112 "installing")). In any other boot the dock and first-boot setup say why the installer is off.
+The Install entry of the boot menu writes to the disk a person names, so keeping nothing waits for the next start there, and both screens say so ([`nonos-bootloader/src/setup/machine.rs:117`](../../nonos-bootloader/src/setup/machine.rs#L117 "installing")). In any other boot the dock and first-boot setup say why the installer is off.
 
 With the network off the desktop hides the Browser and the Store ([`src/userspace/init/app_choice/profile.rs:38`](../../src/userspace/init/app_choice/profile.rs#L38 "unreachable")). The Recovery, Safe Mode and Air-Gapped entries have no network whatever is chosen here.
 
@@ -50,16 +50,16 @@ A new resolution asks to be kept, and goes back after 15 seconds without an answ
 
 ## What is locked
 
-The kernel signature, the kernel proof and its root are not options: they stand in white, with a cyan square when they held and an amber dash when they did not ([`nonos-bootloader/src/setup/facts.rs:53`](../../nonos-bootloader/src/setup/facts.rs#L53 "kind")). A locked option is dimmed and shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:93`](../../nonos-bootloader/src/setup/machine.rs#L93 "lock")).
+The kernel signature, the kernel proof and its root are not options: they stand in white, with a cyan square when they held and an amber dash when they did not ([`nonos-bootloader/src/setup/facts.rs:53`](../../nonos-bootloader/src/setup/facts.rs#L53 "kind")). A locked option is dimmed and shows its value and the reason ([`nonos-bootloader/src/setup/machine.rs:95`](../../nonos-bootloader/src/setup/machine.rs#L95 "lock")).
 
 - Kernel self-attestation, the rollback floor and the release keys are shown and never changed here.
 - On a loader built for Hardened, or under the Hardened entry, the policy is fixed at Hardened.
-- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU.
+- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU, and where that TPM keeps the rollback floor. A TPM with no floor yet gets one on a Standard start of a release that approves the machine; until then the loader refuses Hardened ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:57`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L57 "needs a TPM")).
 - DMA protection stays on under Hardened, also when only the saved policy asks for it, and under Air-Gapped.
 
 Beside an IOMMU the line is not locked, because the kernel can find the IOMMU unusable and then needs the answer of a person. It reads "Off if the IOMMU cannot be used".
 
-A saved Hardened policy holds for the Standard entry too. The menu then marks Standard as ready only where Hardened would start, and a refusal says to press K in the boot menu ([`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "SAVED_POLICY")). Standard chosen in setup after that counts from the next start.
+A saved Hardened policy holds for the Standard entry too. The menu then marks Standard as ready only where Hardened would start, and a refusal says to press K in the boot menu ([`nonos-bootloader/src/display/boot/refusal/policy.rs:29`](../../nonos-bootloader/src/display/boot/refusal/policy.rs#L29 "SAVED_POLICY")). A TPM that lost its floor, as after a clear, is one of those cases, and it is named at the entry and on the refusal. Standard chosen in setup counts from the next start when this one was already checked as Hardened.
 
 No serial number, network address or TPM key is shown on any line ([`nonos-bootloader/src/setup/facts.rs:41`](../../nonos-bootloader/src/setup/facts.rs#L41 "word")).
 
@@ -103,7 +103,7 @@ On a machine with a TPM the loader extends PCR 12 with the record and the DMA se
 
 ## Tests
 
-The model, the locks, the timeouts and both records are tested on the host from the loader source (`nonos-bootloader/boot_proofs/src/setup_tests`), the seal on a software TPM (`userland/tpm_enroll_proofs`), and what the kernel refuses in `userland/recovery_proofs`. Each rule has a mutant that a test must catch (`verification/host_mutants/kernel-setup.json`), and `setup_records` fuzzes the two parsers. On 2026-12-23 the eight sections were booted in QEMU without KVM, with OVMF, a software TPM and a stand-in kernel: two choices were changed and saved, and the next boot read them back as sealed to the machine. Not booted: a machine with Secure Boot on, where Hardened can be chosen, a real TPM, and the full NØNOS kernel acting on the choices.
+The model, the locks, the timeouts and both records are tested on the host from the loader source (`nonos-bootloader/boot_proofs/src/setup_tests`), the seal on a software TPM (`userland/tpm_enroll_proofs`), and what the kernel refuses in `userland/recovery_proofs`. Each rule has a mutant that a test must catch (`verification/host_mutants/kernel-setup.json`), and `setup_records` fuzzes the two parsers. On 2026-12-23 the eight sections were booted in QEMU without KVM, with OVMF, a software TPM and a stand-in kernel. With Secure Boot on, under the sample keys of the OVMF package, Hardened was saved, the kernel was checked again and started, and the next Standard start was checked as Hardened. With the TPM emptied that start was refused, and K brought Standard back. Not booted: a real machine with a real TPM, and the full NØNOS kernel acting on the choices.
 
 ## See also
 
