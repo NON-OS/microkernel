@@ -1,0 +1,122 @@
+[
+ {
+  "name": "net-sockets-loopback-dgram-bound-any-kind",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": ".first(|s| s.kind == Kind::Datagram && s.bound &&",
+  "new": ".first(|s| s.bound &&",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-bound-unbound",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "s.kind == Kind::Datagram && s.bound && s.local",
+  "new": "s.kind == Kind::Datagram && s.local",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-bound-any-port",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "s.local.is_some_and(|l| l.port == port))",
+  "new": "s.local.is_some())",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-no-fit",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "    if !dgram_fits(q.held.len(), q.bytes, payload.len()) {\n",
+  "new": "    if false {\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-sender-addr",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "d.extend_from_slice(&[127, 0, 0, 1]);",
+  "new": "d.extend_from_slice(&[0, 0, 0, 0]);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-sender-port",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "d.extend_from_slice(&from.to_le_bytes());",
+  "new": "d.extend_from_slice(&from.to_be_bytes());",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-bytes-uncounted",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "    q.bytes += payload.len();\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-order",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "q.held.push_back(d);",
+  "new": "q.held.push_front(d);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-deliver-unannounced",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "    crate::watch::tell(key, crate::watch::table::READ);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-take-bytes-kept",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "    q.bytes -= d.len() - 6;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-take-uncut",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "let n = d.len().min(out.len());",
+  "new": "let n = d.len();",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-waiting-empty",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "q.key == key && !q.held.is_empty()",
+  "new": "q.key == key",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-forget-nothing",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "QUEUES.lock().retain(|q| q.key != key);",
+  "new": "QUEUES.lock().retain(|_| true);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-forget-all",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "QUEUES.lock().retain(|q| q.key != key);",
+  "new": "QUEUES.lock().retain(|_| false);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-loopback-any",
+  "file": "userland/capsule_net_sockets/src/loopback/mod.rs",
+  "old": "    ip[0] == 127\n",
+  "new": "    ip[0] == 127 || ip[0] == 0\n",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ }
+]
