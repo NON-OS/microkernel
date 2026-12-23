@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Walk the one test image whole and judge it: every row, then every boot.
+
+    tools/nonos-full-walk --plan              each area and its rows, booting nothing
+    tools/nonos-full-walk --out DIR           walk every row (tools/nonos-drive-rows), then judge
+    tools/nonos-full-walk --judge DIR         judge a walk already made
+
+The walk passes only when every row passed and no boot printed a crash line
+anywhere in its serial log (tools/nonos_full_walk). DIR/full-walk.md holds
+the verdict, row by row, with each crash line and its boot; the exit status
+is 0 only on a pass."""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_full_walk as fw  # noqa: E402
+from nonos_test_image.rows import load  # noqa: E402
+
+REGISTRY = ROOT / "tools/nonos_test_image/rows.toml"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--plan", action="store_true")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--judge", type=Path)
+    a = ap.parse_args(argv)
+    rows, _ = load(ROOT, REGISTRY.read_text())
+    if a.plan:
+        print(fw.coverage([r.id for r in rows], fw.areas()), end="")
+        return 0
+    out = a.judge or a.out
+    if out is None:
+        ap.error("give --plan, --out DIR or --judge DIR")
+    if a.out:
+        subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--out", str(a.out)], check=False)
+    ok, text = fw.verdict(out)
+    text += "\n" + fw.coverage([r.id for r in rows], fw.areas())
+    (out / "full-walk.md").write_text(text)
+    print(text, end="")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
