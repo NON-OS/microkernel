@@ -66,6 +66,18 @@ trees again, and stops before any build when their records differ from it
 (`tools/nonos_seal/toolchains.py`). A sealed image takes the same
 `--toolchain` arguments: `nix run .#seal -- --toolchain ...`.
 
+To install that image with its toolchains, boot it beside a blank disk large
+enough for the tools partition, 9 GiB at least (`MIN_DISK_SECTORS` and
+`TOOLS_SECTORS` in `userland/nonos_disk/src/layout/sizes.rs`):
+
+```sh
+nix run .#qemu -- --image <the dev image> --install-target 16
+```
+
+Install from the window ([`docs/install/install-to-disk.md`](../../docs/install/install-to-disk.md))
+or with `install-cli write <word>` ([`userland/tool_install/README.md`](../../userland/tool_install/README.md)),
+then boot the written disk alone with `nix run .#qemu -- --installed`.
+
 ## What it refuses
 
 - A link, a device, a socket or a name that is not UTF-8 anywhere in the
