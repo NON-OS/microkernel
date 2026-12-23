@@ -29,6 +29,8 @@ pub mod lpit_decode;
 pub mod lpit_entry;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/parser/other/mcfg_decode.rs"]
 pub mod mcfg_decode;
+#[path = "../../../../../../../../src/arch/x86_64/acpi/parser/other/missing.rs"]
+pub mod missing;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/parser/other/slit_matrix.rs"]
 pub mod slit_matrix;
 #[path = "../../../../../../../../src/arch/x86_64/acpi/parser/other/srat_decode.rs"]

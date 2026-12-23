@@ -49,6 +49,11 @@ pub fn parse_slit(registry: &mut TableRegistry) {
     *DISTANCES.write() = matrix(table);
 }
 
+/// Whether a SLIT gave a distance matrix that reads.
+pub(super) fn has_distances() -> bool {
+    DISTANCES.read().is_some()
+}
+
 /// SLIT's distance between two localities (proximity domains).
 pub fn numa_distance(from: u32, to: u32) -> Option<u8> {
     let d = DISTANCES.read();

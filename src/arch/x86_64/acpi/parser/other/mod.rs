@@ -42,6 +42,7 @@ mod lpit_decode;
 pub mod lpit_entry;
 mod lpit_load;
 mod mcfg;
+mod missing;
 mod numa_extra;
 mod parse_all;
 mod pcct_load;

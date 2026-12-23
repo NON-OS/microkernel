@@ -22,6 +22,7 @@ mod fadt;
 mod hmat;
 mod lpit;
 mod madt_mcfg;
+mod missing;
 mod numa;
 mod power;
 mod random;
