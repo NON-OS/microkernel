@@ -83,7 +83,7 @@ fn each_bundle_is_flushed_before_it_is_read_back() {
 fn nothing_lands_outside_the_region() {
     let (mut s, t, _) = copied();
     let plan = ToolsPlan::read(&mut s, partition_bytes()).expect("plan").expect("bundles");
-    let end = FIRST + plan.len.div_ceil(SECTOR_SIZE as u64);
+    let end = FIRST + plan.region_len().div_ceil(SECTOR_SIZE as u64);
     for (lba, len) in t.writes() {
         assert!(lba >= FIRST && lba + (len / SECTOR_SIZE) as u64 <= end, "write at {lba}");
     }
