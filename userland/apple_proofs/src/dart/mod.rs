@@ -11,10 +11,14 @@ pub mod refused;
 pub mod regs;
 #[path = "../../../../src/arch/aarch64/iommu/dart/set.rs"]
 pub mod set;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set_domain.rs"]
+pub mod set_domain;
 #[path = "../../../../src/arch/aarch64/iommu/dart/set_domains.rs"]
 mod set_domains;
 #[path = "../../../../src/arch/aarch64/iommu/dart/set_map.rs"]
 mod set_map;
+#[path = "../../../../src/arch/aarch64/iommu/dart/set_off.rs"]
+mod set_off;
 #[path = "../../../../src/arch/aarch64/iommu/dart/set_unit.rs"]
 pub mod set_unit;
 #[path = "../../../../src/arch/aarch64/iommu/dart/table.rs"]

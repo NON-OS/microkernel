@@ -14,50 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Domains made, bound, joined and taken apart (set.rs).
+//! Domains made and joined (set.rs); set_off.rs takes them apart.
 
 use super::set::{DartSet, Domain, SetError};
 use super::table::{Space, Tables};
 use super::unit::{Dart, DartError, DartRegs};
 
 impl<R: DartRegs + Copy> DartSet<R> {
-    /// A fresh domain, bound to no DART yet: its slot.
+    /// A fresh domain, with no tables and no stream yet: its slot.
     pub fn allocate(&mut self) -> Result<usize, SetError> {
         let at = self.domains.iter().position(Option::is_none).ok_or(SetError::Exhausted)?;
-        self.domains[at] = Some(Domain { bound: None, streams: [0; 4] });
+        self.domains[at] = Some(Domain::EMPTY);
         Ok(at)
     }
 
-    fn domain(&self, at: usize) -> Result<Domain, SetError> {
+    pub(super) fn domain(&self, at: usize) -> Result<Domain, SetError> {
         self.domains.get(at).copied().flatten().ok_or(SetError::NoDomain)
     }
 
-    /// Every stream of the domain off and flushed, then its tables freed.
-    /// A stream that will not go off keeps the domain and its tables, so
-    /// nothing the DART may still walk is ever reused.
-    pub fn free<T: Tables>(&mut self, at: usize, t: &mut T) -> Result<(), SetError> {
-        let mut d = self.domain(at)?;
-        if let Some((u, space)) = d.bound {
-            if let Some(dart) = self.units[u].dart.as_mut() {
-                for sid in 0..=u8::MAX {
-                    if !d.holds(sid) {
-                        continue;
-                    }
-                    let gone = dart.detach(sid);
-                    d.set(sid, gone.is_err());
-                    self.domains[at] = Some(d);
-                    gone.map_err(SetError::Dart)?;
-                }
-            }
-            space.free_tables(t);
-        }
-        self.domains[at] = None;
-        Ok(())
-    }
-
     /// Translate stream `sid` of the DART `phandle` names through the
-    /// domain. The first attach binds the domain to that DART and builds
-    /// its root; the DART is reset when its first device attaches.
+    /// domain. The first attach builds its root for the walk of that DART;
+    /// another DART joins only when it walks the same tables. A DART is
+    /// reset when its first device attaches. A stream whose flush sticks is
+    /// turned off again before this returns.
     pub fn attach<T: Tables>(
         &mut self,
         at: usize,
@@ -66,22 +45,26 @@ impl<R: DartRegs + Copy> DartSet<R> {
         t: &mut T,
     ) -> Result<(), SetError> {
         let mut d = self.domain(at)?;
+        if d.failed {
+            return Err(SetError::Failed);
+        }
         let u = self.unit(phandle).ok_or(SetError::NoUnit)?;
-        if u32::from(sid) >= self.units[u].geometry.streams {
+        let geometry = self.units[u].geometry;
+        if u32::from(sid) >= geometry.streams {
             return Err(SetError::Dart(DartError::NoStream(sid)));
         }
-        let held = |(i, o): (usize, &Option<Domain>)| {
-            i != at && o.is_some_and(|o| o.bound.is_some_and(|b| b.0 == u) && o.holds(sid))
-        };
+        let held = |(i, o): (usize, &Option<Domain>)| i != at && o.is_some_and(|o| o.holds(u, sid));
         if self.domains.iter().enumerate().any(held) {
             return Err(SetError::Held);
         }
-        let space = match d.bound {
-            Some((bu, _)) if bu != u => return Err(SetError::OtherUnit),
-            Some((_, space)) => space,
+        if !d.has_room(u) || d.space.is_some_and(|s| !s.geometry.same_walk(&geometry)) {
+            return Err(SetError::OtherUnit);
+        }
+        let space = match d.space {
+            Some(space) => space,
             None => {
-                let space = Space::new(self.units[u].geometry, t).ok_or(SetError::NoMemory)?;
-                d.bound = Some((u, space));
+                let space = Space::new(geometry, t).ok_or(SetError::NoMemory)?;
+                d.space = Some(space);
                 self.domains[at] = Some(d);
                 space
             }
@@ -91,28 +74,15 @@ impl<R: DartRegs + Copy> DartSet<R> {
             unit.dart = Some(Dart::reset(unit.regs).map_err(SetError::Dart)?);
         }
         let dart = unit.dart.as_mut().ok_or(SetError::NoUnit)?;
-        // A flush that sticks comes after the stream was turned on: it is
-        // those of the domain, so freeing the domain turns it off again.
         let r = dart.attach(sid, &space);
         if matches!(r, Ok(()) | Err(DartError::FlushStuck(_))) {
-            d.set(sid, true);
+            d.add(u, sid);
             self.domains[at] = Some(d);
         }
-        r.map_err(SetError::Dart)
-    }
-
-    /// Stop stream `sid` translating through the domain. A stream the
-    /// domain does not hold changes nothing: it is another or that of no one.
-    pub fn detach(&mut self, at: usize, phandle: u32, sid: u8) -> Result<(), SetError> {
-        let mut d = self.domain(at)?;
-        let u = self.unit(phandle).ok_or(SetError::NoUnit)?;
-        if d.bound.map(|b| b.0) != Some(u) || !d.holds(sid) {
-            return Ok(());
+        if r.is_err() && d.holds(u, sid) {
+            // One that will not go off stays with the domain, for `free`.
+            let _ = self.off(at, u, sid);
         }
-        let dart = self.units[u].dart.as_mut().ok_or(SetError::NoUnit)?;
-        dart.detach(sid).map_err(SetError::Dart)?;
-        d.set(sid, false);
-        self.domains[at] = Some(d);
-        Ok(())
+        r.map_err(SetError::Dart)
     }
 }

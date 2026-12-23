@@ -21,9 +21,9 @@
 
 use super::geometry::PAGE;
 use super::pte::Access;
-use super::set::{DartSet, SetError, Unit};
+use super::set::{DartSet, SetError};
 use super::table::{Space, Stale, Tables};
-use super::unit::{DartError, DartRegs};
+use super::unit::DartRegs;
 
 fn pages(iova: u64, pa: u64, len: u64) -> Result<u64, SetError> {
     if len == 0 || !(iova | pa | len).is_multiple_of(PAGE) {
@@ -34,22 +34,20 @@ fn pages(iova: u64, pa: u64, len: u64) -> Result<u64, SetError> {
     Ok(len / PAGE)
 }
 
-/// Out of every TLB that may hold it. A DART not reset yet has no stream
-/// attached, so nothing holds it.
-fn retire<R: DartRegs + Copy>(unit: &Unit<R>, stale: Stale) -> Result<(), DartError> {
-    match &unit.dart {
-        Some(dart) => dart.retire(stale).map(|_| ()).map_err(|(e, _kept)| e),
-        None => {
-            drop(stale);
-            Ok(())
-        }
-    }
-}
-
 impl<R: DartRegs + Copy> DartSet<R> {
-    fn bound(&self, at: usize) -> Result<(usize, Space), SetError> {
-        let d = self.domains.get(at).copied().flatten().ok_or(SetError::NoDomain)?;
-        d.bound.ok_or(SetError::Unbound)
+    fn tables(&self, at: usize) -> Result<Space, SetError> {
+        self.domain(at)?.space.ok_or(SetError::Unbound)
+    }
+
+    /// Out of the TLB of every stream of the domain, on every DART it
+    /// serves: each is flushed, also after one stuck. A DART the domain has
+    /// no stream on holds nothing of it.
+    fn retire(&self, at: usize, stale: Stale) -> Result<(), SetError> {
+        let reach = self.domain(at)?.reach;
+        let darts = reach.iter().flatten().filter_map(|r| self.units[r.unit].dart.as_ref());
+        darts
+            .fold(Ok(()), |answer, dart| answer.and(dart.flush_root(stale.root)))
+            .map_err(SetError::Dart)
     }
 
     /// Map `[pa, pa + len)` at device address `iova`. All of it, or none:
@@ -62,7 +60,10 @@ impl<R: DartRegs + Copy> DartSet<R> {
         access: Access,
         t: &mut T,
     ) -> Result<(), SetError> {
-        let (u, space) = self.bound(at)?;
+        let space = self.tables(at)?;
+        if self.domain(at)?.failed {
+            return Err(SetError::Failed);
+        }
         for i in 0..pages(iova, pa, len)? {
             if let Err(e) = space.map(t, iova + i * PAGE, pa + i * PAGE, access) {
                 return match self.unmap(at, iova, i * PAGE, t) {
@@ -72,14 +73,17 @@ impl<R: DartRegs + Copy> DartSet<R> {
             }
         }
         // The tables are stored before the caller hands the address out.
-        self.units[u].regs.barrier();
+        for r in self.domain(at)?.reach.iter().flatten() {
+            self.units[r.unit].regs.barrier();
+        }
         Ok(())
     }
 
     /// Unmap `[iova, iova + len)`; `Ok` once the TLB of no stream holds any of
     /// it. Pages with nothing mapped are passed over and reported after the
-    /// rest are out. A flush that sticks stops at once: what is left stays
-    /// mapped and the caller keeps the memory behind it.
+    /// rest are out. A flush that sticks stops at once and turns the streams
+    /// of the domain off: what is left stays mapped and the caller keeps the
+    /// memory behind it.
     pub fn unmap<T: Tables>(
         &mut self,
         at: usize,
@@ -87,14 +91,19 @@ impl<R: DartRegs + Copy> DartSet<R> {
         len: u64,
         t: &mut T,
     ) -> Result<(), SetError> {
-        let (u, space) = self.bound(at)?;
+        let space = self.tables(at)?;
         if len == 0 {
             return Ok(());
         }
         let mut missing = false;
         for i in 0..pages(iova, 0, len)? {
             match space.unmap(t, iova + i * PAGE) {
-                Some(stale) => retire(&self.units[u], stale).map_err(SetError::Dart)?,
+                Some(stale) => {
+                    if let Err(e) = self.retire(at, stale) {
+                        self.fail(at);
+                        return Err(e);
+                    }
+                }
                 None => missing = true,
             }
         }

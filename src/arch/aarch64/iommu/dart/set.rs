@@ -18,9 +18,10 @@
 //! the IOMMU contract of kernel sees them (memory::iommu). Pure over `DartRegs`
 //! and `Tables`, tested against models in userland/apple_proofs.
 //!
-//! A domain takes the walk of the first DART a device of it attaches to and
-//! serves that DART alone: its tables are built for the geometry of that DART,
-//! and a device behind another DART is refused. A map before that first
+//! A domain has one set of tables, built for the walk of the first DART a
+//! device of it attaches to. A device behind two DARTs has both walk those
+//! same tables, so they cannot differ; a DART of another walk is refused. A
+//! flush that sticks turns every stream of the domain off. A map before the first
 //! attach has no tables to go in, and is refused. A DART is probed at boot
 //! without a write, and reset (every stream off) only when its first device
 //! attaches, so a DART firmware still uses keeps its streams until then.
@@ -28,6 +29,7 @@
 extern crate alloc;
 use alloc::vec::Vec;
 
+pub use super::set_domain::Domain;
 pub use super::set_unit::Unit;
 use super::table::{MapError, Space};
 use super::unit::{DartError, DartRegs};
@@ -43,8 +45,11 @@ pub enum SetError {
     NoDomain,
     /// No DART in service has that phandle.
     NoUnit,
-    /// The domain serves another DART.
+    /// The DART walks other tables than those of the domain, or the domain
+    /// serves as many DARTs as it can.
     OtherUnit,
+    /// A flush stuck under the domain: it takes no more devices or maps.
+    Failed,
     /// Another domain holds the stream.
     Held,
     /// The domain has no tables yet: no device has attached to it.
@@ -59,25 +64,6 @@ pub enum SetError {
     NoMemory,
     Map(MapError),
     Dart(DartError),
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Domain {
-    /// The DART it serves and its tables, from its first attach on.
-    pub(super) bound: Option<(usize, Space)>,
-    /// The streams of that DART attached to it, one bit each.
-    pub(super) streams: [u64; 4],
-}
-
-impl Domain {
-    pub(super) fn holds(&self, sid: u8) -> bool {
-        self.streams[usize::from(sid / 64)] & (1 << (sid % 64)) != 0
-    }
-
-    pub(super) fn set(&mut self, sid: u8, on: bool) {
-        let (word, bit) = (usize::from(sid / 64), 1u64 << (sid % 64));
-        self.streams[word] = if on { self.streams[word] | bit } else { self.streams[word] & !bit };
-    }
 }
 
 pub struct DartSet<R: DartRegs + Copy> {
@@ -101,7 +87,7 @@ impl<R: DartRegs + Copy> DartSet<R> {
 
     /// The space the streams of a bound domain walk.
     pub fn space(&self, at: usize) -> Option<Space> {
-        Some(self.domains.get(at).copied().flatten()?.bound?.1)
+        self.domains.get(at).copied().flatten()?.space
     }
 
     /// The narrowest device address width of the DARTs in service.
