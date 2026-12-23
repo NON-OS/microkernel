@@ -20,5 +20,9 @@ nonos_libc = { package = "virtio_blk_proofs_libc_shim", path = "libc_shim" }
 # The driver state holds the modern transport's register regions.
 nonos_virtio = { path = "../nonos_virtio" }
 
+[features]
+# The device model and rig, for the fuzz targets.
+fuzzing = []
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

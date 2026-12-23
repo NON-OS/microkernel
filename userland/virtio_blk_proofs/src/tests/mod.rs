@@ -18,46 +18,77 @@
 //! that answers late, short or out of turn, a scripted interrupt line and
 //! clock; and the orders in its source that only a boot runs.
 
-mod bench;
-mod device;
-mod frames;
-mod legacy_dev;
-mod legacy_ports;
-mod legacy_serve;
-mod model;
-mod rig;
-mod script;
-mod served;
-mod source;
+pub mod bench;
+pub mod device;
+pub mod frames;
+pub mod legacy_dev;
+pub mod legacy_ports;
+pub mod legacy_serve;
+pub mod model;
+pub mod rig;
+pub mod script;
+pub mod served;
+pub mod source;
 
+#[cfg(test)]
 mod abi_tests;
+#[cfg(test)]
 mod barrier_tests;
+#[cfg(test)]
 mod bringup_tests;
+#[cfg(test)]
 mod chain_tests;
+#[cfg(test)]
 mod clock_tests;
+#[cfg(test)]
 mod data_tests;
+#[cfg(test)]
 mod discover_tests;
+#[cfg(test)]
 mod fields_tests;
+#[cfg(test)]
 mod instance_tests;
+#[cfg(test)]
 mod irq_tests;
+#[cfg(test)]
 mod legacy_len_tests;
+#[cfg(test)]
 mod legacy_tests;
+#[cfg(test)]
 mod order_tests;
+#[cfg(test)]
 mod parse_bounds_tests;
+#[cfg(test)]
 mod parse_read_tests;
+#[cfg(test)]
 mod parse_write_tests;
+#[cfg(test)]
 mod recover_tests;
+#[cfg(test)]
 mod regs_tests;
+#[cfg(test)]
 mod reset_tests;
+#[cfg(test)]
 mod rollback_tests;
+#[cfg(test)]
 mod rules_tests;
+#[cfg(test)]
 mod size_tests;
+#[cfg(test)]
 mod slice_tests;
+#[cfg(test)]
 mod status_tests;
+#[cfg(test)]
 mod streak_span_tests;
+#[cfg(test)]
 mod streak_tests;
+#[cfg(test)]
 mod teardown_tests;
+#[cfg(test)]
 mod used_tests;
+#[cfg(test)]
 mod wait_tests;
+#[cfg(test)]
 mod wire_tests;
+#[cfg(test)]
 mod wrap_tests;

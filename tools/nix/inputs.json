@@ -17281,7 +17281,9 @@
   "signed": []
  },
  "userland/virtio_blk_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/virtio_blk_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",

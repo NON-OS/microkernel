@@ -61,8 +61,9 @@ pub mod vectors;
 
 #[cfg(test)]
 mod capacity_tests;
-#[cfg(test)]
-mod tests;
+/// The device model and rig, for the tests and the fuzz targets.
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod tests;
 
 #[cfg(kani)]
 mod kani;
