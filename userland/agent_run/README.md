@@ -27,6 +27,11 @@ A box that ends before the sealed test does (killed at its time limit, or
 dead) costs the try, not the run: the log keeps a box record with its exit,
 and the next ask is told why.
 
+`watch.rs` holds the box to its limits from the parent, with the kernel's own
+calls: it waits a slice at a time (MkWait), drains what the box printed
+(MkProcOutput), and kills it (MkKill) at its time limit or once it has printed
+past its output limit. `tests/watch.rs` holds it against stand-in boxes.
+
 `tide.rs` asks engine.tide through three ports of its own: the IPC call,
 the tokenizer of the model, and a clock. Each failure ends the ask with one
 line the run keeps: the model is missing, the engine is busy or out of

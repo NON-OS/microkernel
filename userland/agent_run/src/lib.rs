@@ -37,6 +37,7 @@ pub mod run;
 pub mod sealed;
 pub mod tide;
 mod tide_wire;
+pub mod watch;
 
 pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
 pub use run::{Ended, Run, Step};
