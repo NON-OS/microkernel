@@ -22,6 +22,8 @@
 mod bounds_tests;
 #[cfg(test)]
 mod caller_edge_tests;
+#[cfg(test)]
+mod close_load_tests;
 #[path = "../../../../src/capabilities/core/mod.rs"]
 pub mod core_rule;
 #[cfg(test)]
