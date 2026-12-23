@@ -7,7 +7,7 @@
 //! says so in one line when that network is not running.
 
 use crate::route_choice::choice;
-use nonos_policy_proto::route::{TOR, DIRECT, NYM};
+use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use crate::direct_gate::{refusal_line, NSLOOKUP, PING, PULL_OFF_DIRECT, PUSH};
 use crate::direct_only::direct_refused;
@@ -19,11 +19,13 @@ fn every_default() -> impl Iterator<Item = Option<u8>> {
 #[test]
 fn only_direct_lets_them_run() {
     for default in every_default() {
-        for (command, what) in
-            [(&b"ping"[..], PING), (b"nslookup", NSLOOKUP), (b"push", PUSH)]
-        {
+        for (command, what) in [(&b"ping"[..], PING), (b"nslookup", NSLOOKUP), (b"push", PUSH)] {
             let line = refusal_line(command, what, direct_refused(choice(default)));
-            assert_eq!(line.is_none(), default == Some(DIRECT) && cfg!(feature = "direct-route"), "{default:?}");
+            assert_eq!(
+                line.is_none(),
+                default == Some(DIRECT) && cfg!(feature = "direct-route"),
+                "{default:?}"
+            );
         }
     }
 }

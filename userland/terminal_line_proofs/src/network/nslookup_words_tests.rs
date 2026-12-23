@@ -51,3 +51,11 @@ fn nslookup_says_the_reason_net_dns_gave() {
     assert!(NSLOOKUP.contains("nslookup_words::failed(Some(code))"));
     assert!(NSLOOKUP.contains("nslookup_words::failed(None)"));
 }
+
+/// A name with only an IPv6 address gets no IPv4 one, and the line says why
+/// in words.
+#[test]
+fn a_name_with_no_ipv4_address_says_ipv6_is_not_supported_yet() {
+    let said = core::str::from_utf8(failed(Some(10))).expect("utf-8");
+    assert!(said.ends_with("This system uses IPv4; IPv6 isn't supported yet."), "{said}");
+}

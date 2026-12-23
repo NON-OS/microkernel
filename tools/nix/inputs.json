@@ -12070,6 +12070,7 @@
    ".cargo",
    "src/services/registry/nics.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_net_core/Cargo.toml",
    "userland/capsule_net_core/src",
    "userland/capsule_net_ip/src/server/carry.rs",
    "userland/capsule_net_ip/src/server/handlers/poll_packet/poll.rs",

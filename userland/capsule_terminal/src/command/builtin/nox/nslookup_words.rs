@@ -20,6 +20,11 @@
 /// No name lookup service on this boot.
 pub const NO_LOOKUP: &[u8] = b"nslookup: names cannot be looked up on this boot";
 
+/// No IPv4 address for the name: a name with only an IPv6 address ends here
+/// too.
+const NO_IPV4: &[u8] = b"nslookup: no IPv4 address was found for that name. \
+This system uses IPv4; IPv6 isn't supported yet.";
+
 /// The line for a lookup net.dns answered with `code`, or that went
 /// unanswered (`None`).
 pub fn failed(code: Option<u16>) -> &'static [u8] {
@@ -27,7 +32,7 @@ pub fn failed(code: Option<u16>) -> &'static [u8] {
         None => b"nslookup: the name service did not answer",
         Some(6) => b"nslookup: the network's name server did not answer",
         Some(9) => b"nslookup: that is not a name that can be looked up",
-        Some(10) => b"nslookup: no address was found for that name",
+        Some(10) => NO_IPV4,
         Some(11) => b"nslookup: this computer has no network address yet, so nothing was asked",
         Some(12) => b"nslookup: names are looked up only on the Direct network",
         Some(_) => b"nslookup: the name could not be looked up",

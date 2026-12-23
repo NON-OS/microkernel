@@ -91,3 +91,13 @@ fn the_apps_block_says_which_apps_can_use_the_network() {
     let block = NETWORK.iter().find(|b| b.title == "Each app's network").expect("the block");
     assert_eq!(block.note, Some(APPS_NOTE));
 }
+
+/// The status block says IPv6 is not used, in words a person reads without
+/// knowing what a stack is.
+#[test]
+fn the_status_block_says_ipv6_is_not_supported_yet() {
+    use settings_screen_proofs::settings::schema::blocks::network::{NETWORK, STATUS_NOTE};
+    assert!(STATUS_NOTE.ends_with("This system uses IPv4; IPv6 isn't supported yet."));
+    let block = NETWORK.iter().find(|b| b.title == "Network status").expect("the block");
+    assert_eq!(block.note, Some(STATUS_NOTE));
+}
