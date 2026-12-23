@@ -1,0 +1,50 @@
+== first
+RUN 0 cases/a_passes
+PASS cases/a_passes
+RUN 1 cases/b_fails
+FAIL cases/b_fails (assertion `left == right` failed: one and one at tests/fixture/cases.rs:23)
+status 134
+== resume
+RUN 2 cases/c_ignored
+SKIP cases/c_ignored: marked #[ignore]
+RUN 3 cases/d_must_panic
+SKIP cases/d_must_panic: it must panic and go on, and a NONOS program aborts on a panic
+RUN 4 cases/e_ends
+status 3
+== resume
+CRASH cases/e_ends (it ended the process or was stopped)
+RUN 5 cases/f_passes
+PASS cases/f_passes
+RUN 6 cases/g_fails_on_a_thread
+FAIL cases/g_fails_on_a_thread (on a thread at tests/fixture/cases.rs:12)
+status 134
+== resume
+SUMMARY total 7 pass 2 fail 2 crash 1 timeout 0 skip 2
+status 0
+== again
+SUMMARY already complete in this boot
+status 0
+== from
+RUN 5 cases/f_passes
+PASS cases/f_passes
+RUN 6 cases/g_fails_on_a_thread
+FAIL cases/g_fails_on_a_thread (on a thread at tests/fixture/cases.rs:12)
+status 134
+== past
+SUMMARY total 7 pass 0 fail 0 crash 0 timeout 0 skip 0
+status 0
+== batch
+RUN 0 cases/a_passes
+PASS cases/a_passes
+BATCH stops before 1 cases/b_fails: run tokio-test resume
+status 0
+== bad state
+RUN 0 cases/a_passes
+PASS cases/a_passes
+BATCH stops before 1 cases/b_fails: run tokio-test resume
+status 0
+== extra word
+RUN 0 cases/a_passes
+PASS cases/a_passes
+BATCH stops before 1 cases/b_fails: run tokio-test resume
+status 0

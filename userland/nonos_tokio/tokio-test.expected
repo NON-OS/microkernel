@@ -1,0 +1,356 @@
+RUN 0 files/fs/fs_canonicalize_dir/canonicalize_root_dir_unix
+PASS files/fs/fs_canonicalize_dir/canonicalize_root_dir_unix
+RUN 1 files/io/duplex_stream/write_vectored
+PASS files/io/duplex_stream/write_vectored
+RUN 2 files/io/duplex_stream/write_vectored_and_shutdown
+PASS files/io/duplex_stream/write_vectored_and_shutdown
+RUN 3 files/io/io_async_read/assert_obj_safe
+PASS files/io/io_async_read/assert_obj_safe
+RUN 4 files/io/io_mem_stream/across_tasks
+PASS files/io/io_mem_stream/across_tasks
+RUN 5 files/io/io_mem_stream/disconnect
+PASS files/io/io_mem_stream/disconnect
+RUN 6 files/io/io_mem_stream/disconnect_reader
+PASS files/io/io_mem_stream/disconnect_reader
+RUN 7 files/io/io_mem_stream/duplex_is_cooperative
+PASS files/io/io_mem_stream/duplex_is_cooperative
+RUN 8 files/io/io_mem_stream/max_write_size
+PASS files/io/io_mem_stream/max_write_size
+RUN 9 files/io/io_mem_stream/ping_pong
+PASS files/io/io_mem_stream/ping_pong
+RUN 10 files/io/io_repeat/repeat_poll_read_is_cooperative
+PASS files/io/io_repeat/repeat_poll_read_is_cooperative
+RUN 11 files/io/io_sink/sink_poll_flush_is_cooperative
+PASS files/io/io_sink/sink_poll_flush_is_cooperative
+RUN 12 files/io/io_sink/sink_poll_shutdown_is_cooperative
+PASS files/io/io_sink/sink_poll_shutdown_is_cooperative
+RUN 13 files/io/io_sink/sink_poll_write_is_cooperative
+PASS files/io/io_sink/sink_poll_write_is_cooperative
+RUN 14 files/io/io_util_empty/empty_buf_reads_are_cooperative
+PASS files/io/io_util_empty/empty_buf_reads_are_cooperative
+RUN 15 files/io/io_util_empty/empty_read_is_cooperative
+PASS files/io/io_util_empty/empty_read_is_cooperative
+RUN 16 files/io/io_util_empty/empty_seek
+PASS files/io/io_util_empty/empty_seek
+RUN 17 files/io/io_write_int/write_int_should_err_if_write_count_0
+PASS files/io/io_write_int/write_int_should_err_if_write_count_0
+RUN 18 files/macros/macros_rename_test/crate_path_test
+PASS files/macros/macros_rename_test/crate_path_test
+RUN 19 files/macros/macros_rename_test/crate_rename_main
+PASS files/macros/macros_rename_test/crate_rename_main
+RUN 20 files/macros/macros_rename_test/crate_rename_test
+PASS files/macros/macros_rename_test/crate_rename_test
+RUN 21 files/net/tcp_into_split/drop_write
+PASS files/net/tcp_into_split/drop_write
+RUN 22 files/net/tcp_into_split/reunite
+PASS files/net/tcp_into_split/reunite
+RUN 23 files/net/tcp_into_split/split
+PASS files/net/tcp_into_split/split
+RUN 24 files/net/tcp_split/split
+PASS files/net/tcp_split/split
+RUN 25 files/other/coop_budget/coop_budget_udp_send_recv
+PASS files/other/coop_budget/coop_budget_udp_send_recv
+RUN 26 files/other/coop_budget/test_has_budget_remaining
+PASS files/other/coop_budget/test_has_budget_remaining
+RUN 27 files/other/unwindsafe/join_handle_is_unwind_safe
+PASS files/other/unwindsafe/join_handle_is_unwind_safe
+RUN 28 files/other/unwindsafe/net_types_are_unwind_safe
+PASS files/other/unwindsafe/net_types_are_unwind_safe
+RUN 29 files/other/unwindsafe/notify_is_unwind_safe
+PASS files/other/unwindsafe/notify_is_unwind_safe
+RUN 30 files/other/unwindsafe/unix_net_types_are_unwind_safe
+PASS files/other/unwindsafe/unix_net_types_are_unwind_safe
+RUN 31 files/process/process_arg0/arg0
+PASS files/process/process_arg0/arg0
+RUN 32 files/process/process_change_of_runtime/process_spawned_and_wait_in_different_runtime
+PASS files/process/process_change_of_runtime/process_spawned_and_wait_in_different_runtime
+RUN 33 files/process/process_change_of_runtime/process_spawned_outside_runtime
+SKIP files/process/process_change_of_runtime/process_spawned_outside_runtime: it must panic and go on, and a NONOS program aborts on a panic
+RUN 34 files/process/process_kill_after_wait/kill_after_wait
+PASS files/process/process_kill_after_wait/kill_after_wait
+RUN 35 files/rt/rt_common_before_park/before_park_does_not_stall_spawned_timer
+PASS files/rt/rt_common_before_park/before_park_does_not_stall_spawned_timer
+RUN 36 files/rt/rt_common_before_park/before_park_spawns_task
+PASS files/rt/rt_common_before_park/before_park_spawns_task
+RUN 37 files/rt/rt_common_before_park/before_park_wakes_block_on_task
+PASS files/rt/rt_common_before_park/before_park_wakes_block_on_task
+RUN 38 files/rt/rt_common_before_park/wake_from_other_thread_block_on
+PASS files/rt/rt_common_before_park/wake_from_other_thread_block_on
+RUN 39 files/rt/rt_metrics/global_queue_depth_current_thread
+PASS files/rt/rt_metrics/global_queue_depth_current_thread
+RUN 40 files/rt/rt_metrics/global_queue_depth_multi_thread
+PASS files/rt/rt_metrics/global_queue_depth_multi_thread
+RUN 41 files/rt/rt_metrics/num_alive_tasks
+PASS files/rt/rt_metrics/num_alive_tasks
+RUN 42 files/rt/rt_metrics/num_workers
+PASS files/rt/rt_metrics/num_workers
+RUN 43 files/rt/rt_metrics/worker_park_count
+PASS files/rt/rt_metrics/worker_park_count
+RUN 44 files/rt/rt_metrics/worker_park_unpark_count
+PASS files/rt/rt_metrics/worker_park_unpark_count
+RUN 45 files/rt/rt_metrics/worker_total_busy_duration
+PASS files/rt/rt_metrics/worker_total_busy_duration
+RUN 46 files/rt/rt_shutdown_err/test_is_not_rt_shutdown_err
+PASS files/rt/rt_shutdown_err/test_is_not_rt_shutdown_err
+RUN 47 files/rt/rt_shutdown_err/test_is_rt_shutdown_err
+PASS files/rt/rt_shutdown_err/test_is_rt_shutdown_err
+RUN 48 files/rt/rt_shutdown_err/test_join_error_cancelled
+PASS files/rt/rt_shutdown_err/test_join_error_cancelled
+RUN 49 files/rt/rt_shutdown_err/test_join_error_panic
+SKIP files/rt/rt_shutdown_err/test_join_error_panic: marked #[ignore]
+RUN 50 files/rt/rt_shutdown_err/test_other_error_kinds_and_strings
+PASS files/rt/rt_shutdown_err/test_other_error_kinds_and_strings
+RUN 51 files/rt/rt_spawn_blocking/issue_8056_regression_test
+PASS files/rt/rt_spawn_blocking/issue_8056_regression_test
+RUN 52 files/rt/rt_time_start_paused/test_start_paused
+PASS files/rt/rt_time_start_paused/test_start_paused
+RUN 53 files/sync/sync_broadcast_weak/downgrade_drop_upgrade
+PASS files/sync/sync_broadcast_weak/downgrade_drop_upgrade
+RUN 54 files/sync/sync_broadcast_weak/downgrade_upgrade_sender_failure
+PASS files/sync/sync_broadcast_weak/downgrade_upgrade_sender_failure
+RUN 55 files/sync/sync_broadcast_weak/sender_strong_and_weak_conut
+PASS files/sync/sync_broadcast_weak/sender_strong_and_weak_conut
+RUN 56 files/sync/sync_broadcast_weak/sender_strong_count_when_cloned
+PASS files/sync/sync_broadcast_weak/sender_strong_count_when_cloned
+RUN 57 files/sync/sync_broadcast_weak/sender_strong_count_when_dropped
+PASS files/sync/sync_broadcast_weak/sender_strong_count_when_dropped
+RUN 58 files/sync/sync_broadcast_weak/sender_weak_count_when_downgraded
+PASS files/sync/sync_broadcast_weak/sender_weak_count_when_downgraded
+RUN 59 files/sync/sync_broadcast_weak/sender_weak_count_when_dropped
+PASS files/sync/sync_broadcast_weak/sender_weak_count_when_dropped
+RUN 60 files/sync/sync_broadcast_weak/test_rx_is_closed_when_dropping_all_senders_except_weak_senders
+PASS files/sync/sync_broadcast_weak/test_rx_is_closed_when_dropping_all_senders_except_weak_senders
+RUN 61 files/sync/sync_broadcast_weak/test_tx_count_weak_sender
+PASS files/sync/sync_broadcast_weak/test_tx_count_weak_sender
+RUN 62 files/sync/sync_broadcast_weak/weak_sender
+PASS files/sync/sync_broadcast_weak/weak_sender
+RUN 63 files/sync/sync_errors/mpsc_error_bound
+PASS files/sync/sync_errors/mpsc_error_bound
+RUN 64 files/sync/sync_errors/oneshot_error_bound
+PASS files/sync/sync_errors/oneshot_error_bound
+RUN 65 files/sync/sync_errors/watch_error_bound
+PASS files/sync/sync_errors/watch_error_bound
+RUN 66 files/sync/sync_mpsc_weak/actor_weak_sender
+PASS files/sync/sync_mpsc_weak/actor_weak_sender
+RUN 67 files/sync/sync_mpsc_weak/actor_weak_unbounded_sender
+PASS files/sync/sync_mpsc_weak/actor_weak_unbounded_sender
+RUN 68 files/sync/sync_mpsc_weak/downgrade_drop_upgrade
+PASS files/sync/sync_mpsc_weak/downgrade_drop_upgrade
+RUN 69 files/sync/sync_mpsc_weak/downgrade_drop_upgrade_unbounded
+PASS files/sync/sync_mpsc_weak/downgrade_drop_upgrade_unbounded
+RUN 70 files/sync/sync_mpsc_weak/downgrade_get_permit_upgrade_no_senders
+PASS files/sync/sync_mpsc_weak/downgrade_get_permit_upgrade_no_senders
+RUN 71 files/sync/sync_mpsc_weak/downgrade_upgrade_get_permit_no_senders
+PASS files/sync/sync_mpsc_weak/downgrade_upgrade_get_permit_no_senders
+RUN 72 files/sync/sync_mpsc_weak/downgrade_upgrade_sender_failure
+PASS files/sync/sync_mpsc_weak/downgrade_upgrade_sender_failure
+RUN 73 files/sync/sync_mpsc_weak/downgrade_upgrade_sender_success
+PASS files/sync/sync_mpsc_weak/downgrade_upgrade_sender_success
+RUN 74 files/sync/sync_mpsc_weak/downgrade_upgrade_unbounded_sender_failure
+PASS files/sync/sync_mpsc_weak/downgrade_upgrade_unbounded_sender_failure
+RUN 75 files/sync/sync_mpsc_weak/downgrade_upgrade_unbounded_sender_success
+PASS files/sync/sync_mpsc_weak/downgrade_upgrade_unbounded_sender_success
+RUN 76 files/sync/sync_mpsc_weak/sender_strong_and_weak_conut
+PASS files/sync/sync_mpsc_weak/sender_strong_and_weak_conut
+RUN 77 files/sync/sync_mpsc_weak/sender_strong_count_when_cloned
+PASS files/sync/sync_mpsc_weak/sender_strong_count_when_cloned
+RUN 78 files/sync/sync_mpsc_weak/sender_strong_count_when_dropped
+PASS files/sync/sync_mpsc_weak/sender_strong_count_when_dropped
+RUN 79 files/sync/sync_mpsc_weak/sender_weak_count_when_downgraded
+PASS files/sync/sync_mpsc_weak/sender_weak_count_when_downgraded
+RUN 80 files/sync/sync_mpsc_weak/sender_weak_count_when_dropped
+PASS files/sync/sync_mpsc_weak/sender_weak_count_when_dropped
+RUN 81 files/sync/sync_mpsc_weak/test_msgs_dropped_on_rx_drop
+PASS files/sync/sync_mpsc_weak/test_msgs_dropped_on_rx_drop
+RUN 82 files/sync/sync_mpsc_weak/test_msgs_dropped_on_unbounded_rx_drop
+PASS files/sync/sync_mpsc_weak/test_msgs_dropped_on_unbounded_rx_drop
+RUN 83 files/sync/sync_mpsc_weak/test_rx_is_closed_when_dropping_all_senders_except_weak_senders
+PASS files/sync/sync_mpsc_weak/test_rx_is_closed_when_dropping_all_senders_except_weak_senders
+RUN 84 files/sync/sync_mpsc_weak/test_rx_unbounded_is_closed_when_dropping_all_senders_except_weak_senders
+PASS files/sync/sync_mpsc_weak/test_rx_unbounded_is_closed_when_dropping_all_senders_except_weak_senders
+RUN 85 files/sync/sync_mpsc_weak/test_tx_count_weak_sender
+PASS files/sync/sync_mpsc_weak/test_tx_count_weak_sender
+RUN 86 files/sync/sync_mpsc_weak/test_tx_count_weak_unbounded_sender
+PASS files/sync/sync_mpsc_weak/test_tx_count_weak_unbounded_sender
+RUN 87 files/sync/sync_mpsc_weak/unbounded_sender_strong_and_weak_conut
+PASS files/sync/sync_mpsc_weak/unbounded_sender_strong_and_weak_conut
+RUN 88 files/sync/sync_mpsc_weak/unbounded_sender_strong_count_when_cloned
+PASS files/sync/sync_mpsc_weak/unbounded_sender_strong_count_when_cloned
+RUN 89 files/sync/sync_mpsc_weak/unbounded_sender_strong_count_when_dropped
+PASS files/sync/sync_mpsc_weak/unbounded_sender_strong_count_when_dropped
+RUN 90 files/sync/sync_mpsc_weak/unbounded_sender_weak_count_when_downgraded
+PASS files/sync/sync_mpsc_weak/unbounded_sender_weak_count_when_downgraded
+RUN 91 files/sync/sync_mpsc_weak/unbounded_sender_weak_count_when_dropped
+PASS files/sync/sync_mpsc_weak/unbounded_sender_weak_count_when_dropped
+RUN 92 files/sync/sync_mpsc_weak/weak_sender
+PASS files/sync/sync_mpsc_weak/weak_sender
+RUN 93 files/sync/sync_mpsc_weak/weak_unbounded_sender
+PASS files/sync/sync_mpsc_weak/weak_unbounded_sender
+RUN 94 files/sync/sync_once_cell/drop_cell
+PASS files/sync/sync_once_cell/drop_cell
+RUN 95 files/sync/sync_once_cell/drop_cell_new_with
+PASS files/sync/sync_once_cell/drop_cell_new_with
+RUN 96 files/sync/sync_once_cell/drop_into_inner
+PASS files/sync/sync_once_cell/drop_into_inner
+RUN 97 files/sync/sync_once_cell/drop_into_inner_new_with
+PASS files/sync/sync_once_cell/drop_into_inner_new_with
+RUN 98 files/sync/sync_once_cell/from
+PASS files/sync/sync_once_cell/from
+RUN 99 files/sync/sync_once_cell/get_or_init
+PASS files/sync/sync_once_cell/get_or_init
+RUN 100 files/sync/sync_once_cell/get_or_init_panic
+PASS files/sync/sync_once_cell/get_or_init_panic
+RUN 101 files/sync/sync_once_cell/get_or_try_init
+PASS files/sync/sync_once_cell/get_or_try_init
+RUN 102 files/sync/sync_once_cell/get_uninit
+PASS files/sync/sync_once_cell/get_uninit
+RUN 103 files/sync/sync_once_cell/set_and_get
+PASS files/sync/sync_once_cell/set_and_get
+RUN 104 files/sync/sync_once_cell/set_twice
+PASS files/sync/sync_once_cell/set_twice
+RUN 105 files/sync/sync_once_cell/set_while_initializing
+PASS files/sync/sync_once_cell/set_while_initializing
+RUN 106 files/sync/sync_semaphore/acquire
+PASS files/sync/sync_semaphore/acquire
+RUN 107 files/sync/sync_semaphore/add_max_amount_permits
+PASS files/sync/sync_semaphore/add_max_amount_permits
+RUN 108 files/sync/sync_semaphore/add_more_than_max_amount_permits1
+SKIP files/sync/sync_semaphore/add_more_than_max_amount_permits1: it must panic and go on, and a NONOS program aborts on a panic
+RUN 109 files/sync/sync_semaphore/add_more_than_max_amount_permits2
+SKIP files/sync/sync_semaphore/add_more_than_max_amount_permits2: it must panic and go on, and a NONOS program aborts on a panic
+RUN 110 files/sync/sync_semaphore/add_permits
+PASS files/sync/sync_semaphore/add_permits
+RUN 111 files/sync/sync_semaphore/add_permits_closed
+PASS files/sync/sync_semaphore/add_permits_closed
+RUN 112 files/sync/sync_semaphore/add_permits_open
+PASS files/sync/sync_semaphore/add_permits_open
+RUN 113 files/sync/sync_semaphore/forget
+PASS files/sync/sync_semaphore/forget
+RUN 114 files/sync/sync_semaphore/forget_closed
+PASS files/sync/sync_semaphore/forget_closed
+RUN 115 files/sync/sync_semaphore/forget_open
+PASS files/sync/sync_semaphore/forget_open
+RUN 116 files/sync/sync_semaphore/merge
+PASS files/sync/sync_semaphore/merge
+RUN 117 files/sync/sync_semaphore/merge_unrelated_permits
+SKIP files/sync/sync_semaphore/merge_unrelated_permits: it must panic and go on, and a NONOS program aborts on a panic
+RUN 118 files/sync/sync_semaphore/no_panic_at_maxpermits
+PASS files/sync/sync_semaphore/no_panic_at_maxpermits
+RUN 119 files/sync/sync_semaphore/no_permits
+PASS files/sync/sync_semaphore/no_permits
+RUN 120 files/sync/sync_semaphore/panic_when_exceeds_maxpermits
+SKIP files/sync/sync_semaphore/panic_when_exceeds_maxpermits: it must panic and go on, and a NONOS program aborts on a panic
+RUN 121 files/sync/sync_semaphore/split
+PASS files/sync/sync_semaphore/split
+RUN 122 files/sync/sync_semaphore/stress_test
+PASS files/sync/sync_semaphore/stress_test
+RUN 123 files/sync/sync_semaphore/try_acquire
+PASS files/sync/sync_semaphore/try_acquire
+RUN 124 files/sync/sync_semaphore_owned/acquire
+PASS files/sync/sync_semaphore_owned/acquire
+RUN 125 files/sync/sync_semaphore_owned/acquire_many
+PASS files/sync/sync_semaphore_owned/acquire_many
+RUN 126 files/sync/sync_semaphore_owned/add_permits
+PASS files/sync/sync_semaphore_owned/add_permits
+RUN 127 files/sync/sync_semaphore_owned/forget
+PASS files/sync/sync_semaphore_owned/forget
+RUN 128 files/sync/sync_semaphore_owned/merge
+PASS files/sync/sync_semaphore_owned/merge
+RUN 129 files/sync/sync_semaphore_owned/merge_unrelated_permits
+SKIP files/sync/sync_semaphore_owned/merge_unrelated_permits: it must panic and go on, and a NONOS program aborts on a panic
+RUN 130 files/sync/sync_semaphore_owned/split
+PASS files/sync/sync_semaphore_owned/split
+RUN 131 files/sync/sync_semaphore_owned/stress_test
+PASS files/sync/sync_semaphore_owned/stress_test
+RUN 132 files/sync/sync_semaphore_owned/try_acquire
+PASS files/sync/sync_semaphore_owned/try_acquire
+RUN 133 files/sync/sync_semaphore_owned/try_acquire_many
+PASS files/sync/sync_semaphore_owned/try_acquire_many
+RUN 134 files/sync/sync_set_once/drop_cell
+PASS files/sync/sync_set_once/drop_cell
+RUN 135 files/sync/sync_set_once/drop_cell_new_with
+PASS files/sync/sync_set_once/drop_cell_new_with
+RUN 136 files/sync/sync_set_once/drop_into_inner
+PASS files/sync/sync_set_once/drop_into_inner
+RUN 137 files/sync/sync_set_once/drop_into_inner_new_with
+PASS files/sync/sync_set_once/drop_into_inner_new_with
+RUN 138 files/sync/sync_set_once/from
+PASS files/sync/sync_set_once/from
+RUN 139 files/sync/sync_set_once/get_uninit
+PASS files/sync/sync_set_once/get_uninit
+RUN 140 files/sync/sync_set_once/into_inner_int_empty_setonce
+PASS files/sync/sync_set_once/into_inner_int_empty_setonce
+RUN 141 files/sync/sync_set_once/is_none_initializing
+PASS files/sync/sync_set_once/is_none_initializing
+RUN 142 files/sync/sync_set_once/is_some_initializing
+PASS files/sync/sync_set_once/is_some_initializing
+RUN 143 files/sync/sync_set_once/set_and_get
+PASS files/sync/sync_set_once/set_and_get
+RUN 144 files/sync/sync_set_once/set_and_wait
+PASS files/sync/sync_set_once/set_and_wait
+RUN 145 files/sync/sync_set_once/set_and_wait_multiple_threads
+PASS files/sync/sync_set_once/set_and_wait_multiple_threads
+RUN 146 files/sync/sync_set_once/set_and_wait_threads
+PASS files/sync/sync_set_once/set_and_wait_threads
+RUN 147 files/sync/sync_set_once/set_twice
+PASS files/sync/sync_set_once/set_twice
+RUN 148 files/task/task_id/task_id_block_in_place_block_on_spawn
+PASS files/task/task_id/task_id_block_in_place_block_on_spawn
+RUN 149 files/task/task_id/task_id_collision_current_thread
+PASS files/task/task_id/task_id_collision_current_thread
+RUN 150 files/task/task_id/task_id_collision_multi_thread
+PASS files/task/task_id/task_id_collision_multi_thread
+RUN 151 files/task/task_id/task_id_future_destructor_abort
+PASS files/task/task_id/task_id_future_destructor_abort
+RUN 152 files/task/task_id/task_id_future_destructor_completion
+PASS files/task/task_id/task_id_future_destructor_completion
+RUN 153 files/task/task_id/task_id_inside_block_on_panic_caller
+SKIP files/task/task_id/task_id_inside_block_on_panic_caller: marked #[ignore]
+RUN 154 files/task/task_id/task_id_nested_spawn_local
+PASS files/task/task_id/task_id_nested_spawn_local
+RUN 155 files/task/task_id/task_id_output_destructor_handle_dropped_after_completion
+PASS files/task/task_id/task_id_output_destructor_handle_dropped_after_completion
+RUN 156 files/task/task_id/task_id_output_destructor_handle_dropped_before_completion
+PASS files/task/task_id/task_id_output_destructor_handle_dropped_before_completion
+RUN 157 files/task/task_id/task_id_outside_task_panic_caller
+SKIP files/task/task_id/task_id_outside_task_panic_caller: marked #[ignore]
+RUN 158 files/task/task_id/task_id_spawn
+task id: 10311
+PASS files/task/task_id/task_id_spawn
+RUN 159 files/task/task_id/task_id_spawn_blocking
+task id: 10312
+PASS files/task/task_id/task_id_spawn_blocking
+RUN 160 files/task/task_id/task_id_spawn_local
+task id: 10313
+PASS files/task/task_id/task_id_spawn_local
+RUN 161 files/task/task_id/task_ids_match_current_thread
+PASS files/task/task_id/task_ids_match_current_thread
+RUN 162 files/task/task_id/task_ids_match_multi_thread
+PASS files/task/task_id/task_ids_match_multi_thread
+RUN 163 files/task/task_id/task_try_id_inside_block_on
+PASS files/task/task_id/task_try_id_inside_block_on
+RUN 164 files/task/task_id/task_try_id_outside_task
+PASS files/task/task_id/task_try_id_outside_task
+RUN 165 files/task/task_local/get_value
+PASS files/task/task_local/get_value
+RUN 166 files/task/task_local/local
+PASS files/task/task_local/local
+RUN 167 files/task/task_local/poll_after_take_value_should_fail
+PASS files/task/task_local/poll_after_take_value_should_fail
+RUN 168 files/task/task_local/take_value
+PASS files/task/task_local/take_value
+RUN 169 files/task/task_local/task_local_available_on_abort
+PASS files/task/task_local/task_local_available_on_abort
+RUN 170 files/task/task_local/task_local_available_on_completion_drop
+PASS files/task/task_local/task_local_available_on_completion_drop
+RUN 171 files/time/test_clock/advancing_time_when_time_is_not_frozen_panics
+SKIP files/time/test_clock/advancing_time_when_time_is_not_frozen_panics: it must panic and go on, and a NONOS program aborts on a panic
+RUN 172 files/time/test_clock/can_pause_after_resume
+PASS files/time/test_clock/can_pause_after_resume
+RUN 173 files/time/test_clock/freezing_time_while_frozen_panics
+SKIP files/time/test_clock/freezing_time_while_frozen_panics: it must panic and go on, and a NONOS program aborts on a panic
+RUN 174 files/time/test_clock/resume_lets_time_move_forward_instead_of_resetting_it
+PASS files/time/test_clock/resume_lets_time_move_forward_instead_of_resetting_it
+RUN 175 files/time/test_clock/resuming_time_when_not_frozen_panics
+SKIP files/time/test_clock/resuming_time_when_not_frozen_panics: it must panic and go on, and a NONOS program aborts on a panic
+SUMMARY total 176 pass 164 fail 0 crash 0 timeout 0 skip 12
