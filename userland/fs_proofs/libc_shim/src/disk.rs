@@ -187,3 +187,8 @@ pub fn record() {
 pub fn take_log() -> Vec<Event> {
     DISK.with(|d| d.borrow_mut().log.take().unwrap_or_default())
 }
+
+/// Count landed sectors from zero again, keeping the image.
+pub fn reset_landed() {
+    DISK.with(|d| d.borrow_mut().landed = 0);
+}
