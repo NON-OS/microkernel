@@ -19,9 +19,10 @@ true, so this never refuses what the compiler would build; the tests hold it
 to the guards of the tree by name."""
 
 import re
-import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import cargo
 
 # The kernel's build: x86_64, no OS, 64-bit, a release build that is not a test.
 TARGET = {"target_arch": "x86_64", "target_os": "none", "target_pointer_width": "64"}
@@ -300,9 +301,13 @@ def sites(root):
 
 # --- features ------------------------------------------------------------------
 
+def table_of(root):
+    return cargo.features((Path(root) / "Cargo.toml").read_text(encoding="utf-8"))
+
+
 def closure(root, names):
     """The features a build of `names` turns on, by Cargo.toml."""
-    table = tomllib.loads((Path(root) / "Cargo.toml").read_text())["features"]
+    table = table_of(root)
     seen, todo = set(), [n for n in names if n]
     while todo:
         n = todo.pop()
@@ -314,7 +319,7 @@ def closure(root, names):
 
 
 def unknown(root, names):
-    table = tomllib.loads((Path(root) / "Cargo.toml").read_text())["features"]
+    table = table_of(root)
     return [n for n in names if n and n not in table]
 
 

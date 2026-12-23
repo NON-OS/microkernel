@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 COPY = ("tools/nonos_own_image/__init__.py", "tools/nonos_own_image/guards.py",
+        "tools/nonos_own_image/cargo.py", "tools/nonos_own_image/test_cargo.py",
         "tools/nonos_own_image/test_guards.py", "tools/nonos_own_image/test_own.py",
         "tools/nonos-own-image", "tools/nix/profiles.json", "Cargo.toml")
 # Read by the suite, never mutated.
@@ -40,7 +41,7 @@ LINKED = ("src",)
 def suite(tree: Path) -> int:
     try:
         return subprocess.run([sys.executable, "-m", "unittest", "nonos_own_image.test_guards",
-                               "nonos_own_image.test_own"],
+                               "nonos_own_image.test_own", "nonos_own_image.test_cargo"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

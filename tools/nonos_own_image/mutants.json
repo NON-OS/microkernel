@@ -184,5 +184,35 @@
   "file": "tools/nonos_own_image/__init__.py",
   "old": "    if not rec.is_file():\n        return [f\"no {RECORD}",
   "new": "    if False:\n        return [f\"no {RECORD}"
+ },
+ {
+  "name": "cargo-comment-in-a-string",
+  "file": "tools/nonos_own_image/cargo.py",
+  "old": "            quote = None if ch == quote else quote\n",
+  "new": "            quote = None\n"
+ },
+ {
+  "name": "cargo-duplicate-ok",
+  "file": "tools/nonos_own_image/cargo.py",
+  "old": "            if name in table:",
+  "new": "            if False:"
+ },
+ {
+  "name": "cargo-unread-line-skipped",
+  "file": "tools/nonos_own_image/cargo.py",
+  "old": "                raise CargoError(f\"Cargo.toml:{n}: not a feature: {rest.strip()}\")",
+  "new": "                continue"
+ },
+ {
+  "name": "cargo-any-table",
+  "file": "tools/nonos_own_image/cargo.py",
+  "old": "inside = rest.strip() == \"[features]\"",
+  "new": "inside = True"
+ },
+ {
+  "name": "cargo-never-closes-ok",
+  "file": "tools/nonos_own_image/cargo.py",
+  "old": "    if name is not None:\n        raise",
+  "new": "    if False:\n        raise"
  }
 ]

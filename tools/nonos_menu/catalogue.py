@@ -23,10 +23,7 @@ left out of the help pane."""
 import os
 import re
 
-try:
-    import tomllib
-except ImportError:  # Python before 3.11: no feature graph, no Cargo needs.
-    tomllib = None
+from nonos_own_image.cargo import features as cargo_features
 
 FIELD = re.compile(r"^(CAPSULE_[A-Z_]+)\s*:?=\s*(.*?)\s*$")
 
@@ -133,10 +130,8 @@ def read_capsules(root):
 
 def cargo_needs(root, features):
     """{feature: [features it turns on]} among `features`, from Cargo.toml."""
-    if tomllib is None:
-        return {}
-    with open(os.path.join(root, "Cargo.toml"), "rb") as f:
-        table = tomllib.load(f).get("features", {})
+    with open(os.path.join(root, "Cargo.toml"), encoding="utf-8") as f:
+        table = cargo_features(f.read())
     want = set(features)
     return {f: [d for d in table.get(f, []) if d in want] for f in features}
 
