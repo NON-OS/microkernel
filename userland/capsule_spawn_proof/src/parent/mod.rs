@@ -21,6 +21,7 @@ mod create_meta;
 mod file_meta;
 mod files;
 mod limits;
+mod links;
 mod mappings;
 mod output;
 mod refusals;
@@ -31,6 +32,7 @@ mod stdin;
 mod store;
 mod tcp;
 mod tree;
+mod vfs_link;
 
 pub use run::run;
 pub(crate) use run::SELF;
