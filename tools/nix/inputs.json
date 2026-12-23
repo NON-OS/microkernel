@@ -4715,6 +4715,7 @@
  "userland/capsule_install": {
   "exclude": [
    "userland/nonos_disk/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4775,6 +4776,7 @@
    "userland/nonos_surface/src/swapchain.rs",
    "userland/nonos_surface/src/swapchain_damage.rs",
    "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/nonos_toolchain_bundle",
    "userland/nonos_wallpapers",
    "userland/policy_client",
    "userland/policy_proto",
@@ -11822,7 +11824,8 @@
  },
  "userland/nonos_disk": {
   "exclude": [
-   "userland/nonos_disk/fuzz"
+   "userland/nonos_disk/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz"
   ],
   "include": [
    ".cargo",
@@ -11868,6 +11871,7 @@
    "userland/nonos_disk",
    "userland/nonos_disk_map",
    "userland/nonos_hash",
+   "userland/nonos_toolchain_bundle",
    "userland/nonos_wallpapers",
    "userland/policy_proto"
   ],
@@ -15472,7 +15476,8 @@
  },
  "userland/tool_install": {
   "exclude": [
-   "userland/nonos_disk/fuzz"
+   "userland/nonos_disk/fuzz",
+   "userland/nonos_toolchain_bundle/fuzz"
   ],
   "include": [
    ".cargo",
@@ -15521,6 +15526,7 @@
    "userland/nonos_disk",
    "userland/nonos_disk_map",
    "userland/nonos_hash",
+   "userland/nonos_toolchain_bundle",
    "userland/nonos_wallpapers",
    "userland/policy_proto",
    "userland/tool_install"
