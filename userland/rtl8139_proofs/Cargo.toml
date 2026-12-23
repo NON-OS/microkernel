@@ -13,6 +13,10 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The modelled part, for the fuzz crate beside this one.
+fuzzing = []
+
 [dependencies]
 # The bring-up proofs: the station address is drawn through nonos_mac, and
 # the port I/O, entropy and release calls are answered by the shim.

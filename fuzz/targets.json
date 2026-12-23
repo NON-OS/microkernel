@@ -343,6 +343,10 @@
       "target": "net_raw_hear"
     },
     {
+      "crate": "userland/rtl8139_proofs",
+      "target": "rtl8139_rx"
+    },
+    {
       "crate": "userland/rtl8169_proofs",
       "target": "rtl8169_rx"
     },

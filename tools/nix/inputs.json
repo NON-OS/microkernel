@@ -14286,7 +14286,9 @@
   "signed": []
  },
  "userland/rtl8139_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/rtl8139_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_driver_rtl8139/src",
