@@ -16,6 +16,8 @@
 
 //! The send tests: accounts, pasted addresses, amounts, fees, the sent record, sends.
 
+#[path = "accounts_branch_tests.rs"]
+mod accounts_branch_tests;
 #[path = "accounts_file_tests.rs"]
 mod accounts_file_tests;
 #[path = "address_paste_tests.rs"]

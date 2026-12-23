@@ -48,9 +48,7 @@ impl Records for Disk<'_> {
     }
 
     fn accounts(&mut self) -> Result<(), Unsealed> {
-        let s = self.state;
-        let count = s.acct.list.len().max(1) as u8;
-        crate::wallet::vault::remember_accounts(count, s.acct.open.min(count - 1))
+        crate::wallet::vault::remember_accounts(&crate::wallet::accounts::listed(self.state))
     }
 
     fn vault(&mut self) -> Result<(), Unsealed> {

@@ -13,28 +13,50 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
 /*
- * The account file: which accounts of the phrase are in use and which one
- * is open, as six bytes. Pure, so the wallet proofs run it on the host.
+ * The account file: which accounts of the phrase are in use, which one is
+ * open, which sit on their own hardened branch m/44'/60'/i'/0/0 rather than
+ * m/44'/60'/0'/0/i, and which have signed anything, so their public key is
+ * known. Version 1, six bytes, is read as every account on the old path
+ * with nothing signed. Pure, so the wallet proofs run it on the host.
  */
 
 /* Account 0 and up to seven more: the keyring's share for one owner. */
 pub const MAX_ACCOUNTS: u8 = 8;
-pub const FILE_LEN: usize = 6;
+pub const FILE_LEN: usize = 8;
+pub const OLD_LEN: usize = 6;
 const MAGIC: [u8; 3] = *b"NXA";
-const VERSION: u8 = 1;
 
-pub fn encode(count: u8, open: u8) -> [u8; FILE_LEN] {
-    [MAGIC[0], MAGIC[1], MAGIC[2], VERSION, count, open]
+/// The list as kept: bit i of `branched` and `shown` is account i.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct List {
+    pub count: u8,
+    pub open: u8,
+    /// Accounts on their own branch. Account 0 is the same key either way.
+    pub branched: u8,
+    /// Accounts that signed something, so their public key is public.
+    pub shown: u8,
 }
 
-/* The count and the open account, or nothing for a file that is not one. */
-pub fn decode(bytes: &[u8; FILE_LEN]) -> Option<(u8, u8)> {
-    let (count, open) = (bytes[4], bytes[5]);
-    let ok = bytes[..3] == MAGIC
-        && bytes[3] == VERSION
-        && (1..=MAX_ACCOUNTS).contains(&count)
-        && open < count;
-    ok.then_some((count, open))
+pub fn encode(l: &List) -> [u8; FILE_LEN] {
+    [MAGIC[0], MAGIC[1], MAGIC[2], 2, l.count, l.open, l.branched, l.shown]
+}
+
+/* The list, or nothing for bytes that are not one of either version. */
+pub fn decode(bytes: &[u8]) -> Option<List> {
+    let l = match bytes {
+        [m0, m1, m2, 1, count, open] if [*m0, *m1, *m2] == MAGIC => {
+            List { count: *count, open: *open, branched: 0, shown: 0 }
+        }
+        [m0, m1, m2, 2, count, open, branched, shown] if [*m0, *m1, *m2] == MAGIC => {
+            List { count: *count, open: *open, branched: *branched, shown: *shown }
+        }
+        _ => return None,
+    };
+    let past = 0xFFu16 << l.count.min(8);
+    let ok = (1..=MAX_ACCOUNTS).contains(&l.count)
+        && l.open < l.count
+        && l.branched & 1 == 0
+        && u16::from(l.branched | l.shown) & past == 0;
+    ok.then_some(l)
 }

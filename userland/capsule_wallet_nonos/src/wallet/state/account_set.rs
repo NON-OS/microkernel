@@ -28,8 +28,10 @@ pub struct AccountSet {
     pub list: Vec<Account>,
     pub open: u8,
     /// The account list read at boot, while some of its accounts are not
-    /// derived yet: how many, and which was open.
-    pub owed: Option<(u8, u8)>,
+    /// derived yet: how many, which was open, and the path of each.
+    pub owed: Option<crate::wallet::accounts::file::List>,
+    /// Bit i: account i signed something, so its public key is public.
+    pub shown: u8,
     /// When the owed accounts are asked for again (uptime ms).
     pub retry_at: i64,
     /// WORDS_*: the shield opens from the words, and from the key only for
@@ -47,6 +49,7 @@ impl AccountSet {
             list: Vec::new(),
             open: 0,
             owed: None,
+            shown: 0,
             retry_at: 0,
             words: super::types::WORDS_UNREAD,
             /* Mainnet is picked at start, and it has no shield pool. */

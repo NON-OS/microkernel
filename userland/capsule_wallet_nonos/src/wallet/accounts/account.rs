@@ -32,14 +32,21 @@ pub struct Account {
     pub index: u8,
     pub id: u32,
     pub address: [u8; 20],
+    /// On its own branch m/44'/60'/index'/0/0, not m/44'/60'/0'/0/index.
+    pub branched: bool,
 }
 
 /* A new phrase or key became account 0: forget the old list. */
 pub fn reset_root(state: &mut State) {
-    state.acct.list =
-        Vec::from([Account { index: 0, id: state.vault.wallet_id, address: state.acct.address }]);
+    state.acct.list = Vec::from([Account {
+        index: 0,
+        id: state.vault.wallet_id,
+        address: state.acct.address,
+        branched: false,
+    }]);
     state.acct.open = 0;
     state.acct.owed = None;
+    state.acct.shown = 0;
 }
 
 pub fn root_id(state: &State) -> u32 {
@@ -52,10 +59,11 @@ pub fn ensure_root(state: &mut State) {
     }
 }
 
-pub(super) fn derive(state: &State, index: u8) -> Result<Account, i32> {
+pub(super) fn derive(state: &State, index: u8, branched: bool) -> Result<Account, i32> {
     let now = mk_time_millis().max(0) as u64;
     let (port, owner) = (state.vault.keyring_port, state.vault.owner_pid);
-    let id = derive_account(port, owner, root_id(state), index as u32, now, now + LIFETIME_MS)?;
+    let (root, life) = (root_id(state), (now, now + LIFETIME_MS));
+    let id = derive_account(port, owner, root, index as u32, branched, life)?;
     let address = wallet_address(port, owner, id)?;
-    Ok(Account { index, id, address })
+    Ok(Account { index, id, address, branched })
 }

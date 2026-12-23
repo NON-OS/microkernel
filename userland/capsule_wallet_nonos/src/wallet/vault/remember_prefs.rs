@@ -37,14 +37,18 @@ pub fn recall_kind() -> Option<bool> {
     }
 }
 
-pub fn remember_accounts(count: u8, open: u8) -> Result<(), Unsealed> {
-    save_file(ACCOUNTS_PATH, &file::encode(count, open))
+pub fn remember_accounts(list: &file::List) -> Result<(), Unsealed> {
+    save_file(ACCOUNTS_PATH, &file::encode(list))
 }
 
-pub fn recall_accounts() -> Option<(u8, u8)> {
+/* The list kept, in either version of the file. */
+pub fn recall_accounts() -> Option<file::List> {
     match load_file::<{ file::FILE_LEN }>(ACCOUNTS_PATH) {
         Stored::Blob(b) => file::decode(&b),
-        _ => None,
+        _ => match load_file::<{ file::OLD_LEN }>(ACCOUNTS_PATH) {
+            Stored::Blob(b) => file::decode(&b),
+            _ => None,
+        },
     }
 }
 
