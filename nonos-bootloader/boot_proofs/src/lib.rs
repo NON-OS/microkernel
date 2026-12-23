@@ -31,6 +31,8 @@ pub mod paging;
 pub mod reloc_bounds;
 pub mod security;
 
+#[cfg(test)]
+mod refusal;
 /// The terminal of the boot screens (src/display/tui), the real source.
 #[path = "../../src/display/tui/mod.rs"]
 pub mod tui;
