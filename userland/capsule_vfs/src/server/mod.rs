@@ -19,7 +19,6 @@ mod dispatch;
 mod fs_gate;
 mod gates;
 pub mod generation;
-mod grow;
 mod handlers;
 mod link_follow;
 mod link_rules;

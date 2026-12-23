@@ -14,33 +14,51 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The heap vfs starts on (capsule_vfs main.rs): the floor when memory
-//! allows, a smaller first budget when it is short, largest first, and none
-//! only when not the heap of even the least budget can be made.
+//! The heap vfs starts on (capsule_vfs main.rs): the whole share of the
+//! machine as its cap when the floor of that heap can be made, which maps
+//! no more than the floor; a smaller budget only when it cannot, largest
+//! first; and none only when not even the least can be made.
 
-use crate::store::budget_size::{first_heap, DATA_BYTES_MAX, HEAP_BESIDE, START_BUDGETS};
+use crate::store::budget_size::{first_heap, for_ram, start_budgets, DATA_BYTES_MAX, HEAP_BESIDE};
+
+const MAIN: &str = include_str!("../../../capsule_vfs/src/main.rs");
+const RUNNER: &str = include_str!("../../../capsule_vfs/src/server/runner.rs");
 
 #[test]
-fn the_floor_when_memory_allows() {
-    assert_eq!(first_heap(|_| true), Some(DATA_BYTES_MAX));
+fn the_share_of_the_machine_when_its_heap_is_made() {
+    let wanted = for_ram(6 << 30);
+    assert_eq!(first_heap(wanted, |_| true), Some(wanted));
+    assert_eq!(first_heap(0, |_| true), Some(DATA_BYTES_MAX), "never below the floor");
 }
 
 #[test]
 fn a_shortage_takes_the_largest_budget_whose_heap_fits_asking_largest_first() {
-    // The linux lane: three 64 MiB pieces mapped, the fourth refused.
+    let wanted = for_ram(8 << 30);
     let room = 3 * (64 << 20);
     let mut asked = Vec::new();
-    let got = first_heap(|bytes| {
+    let got = first_heap(wanted, |bytes| {
         asked.push(bytes);
         bytes <= room
     });
     assert_eq!(got, Some(32 << 20));
-    let want: Vec<usize> = START_BUDGETS.iter().map(|b| b + HEAP_BESIDE).collect();
+    let want: Vec<usize> = start_budgets(wanted).iter().map(|b| b + HEAP_BESIDE).collect();
     assert_eq!(asked, want, "largest first, each asked once");
     assert!(asked.windows(2).all(|w| w[0] > w[1]));
 }
 
 #[test]
 fn none_when_not_even_the_least_fits() {
-    assert_eq!(first_heap(|bytes| bytes < HEAP_BESIDE + (32 << 20)), None);
+    assert_eq!(first_heap(DATA_BYTES_MAX, |bytes| bytes < HEAP_BESIDE + (32 << 20)), None);
+}
+
+/// The budget is in force from the start, and nothing maps the heap ahead
+/// of use: no growth step is left in the receive loop.
+#[test]
+fn the_budget_is_set_once_and_no_piece_is_mapped_ahead() {
+    let first = MAIN.find("first_heap(wanted, |bytes| heap_init_sized(bytes).is_ok())");
+    let set = MAIN.find("    set(budget);\n    if budget < DATA_BYTES_MAX {");
+    assert!(matches!((first, set), (Some(f), Some(s)) if f < s));
+    for gone in ["heap_grow", "Grow::new", "grow.on_idle()"] {
+        assert!(!RUNNER.contains(gone) && !MAIN.contains(gone), "{gone}");
+    }
 }

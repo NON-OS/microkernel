@@ -14,11 +14,11 @@ name carries a `u8` length prefix, so a name normalized to 256 bytes
 a list reply is a run of such records, a `/` after a directory. With
 `LIST_LINKS` in its flags byte, alone or with `LIST_CHILDREN`, each link the
 caller made ends in a NUL that the length counts
-([`src/store/fdtable/shown.rs:55`](../src/store/fdtable/shown.rs#L55 "mark"));
+([`userland/capsule_vfs/src/store/fdtable/shown.rs:57`](../src/store/fdtable/shown.rs#L57 "mark"));
 to any other caller a link stays a plain name, as only its maker follows it,
 and a name holding NUL is left out, so the NUL is only ever the mark. The
 flag is asked for, and an unknown bit is `EINVAL`
-([`src/server/handlers/list.rs:87`](../src/server/handlers/list.rs#L87 "asked")),
+([`userland/capsule_vfs/src/server/handlers/list.rs:108`](../src/server/handlers/list.rs#L108 "asked")),
 so a reader that knows no mark never meets one.
 
 ## State ownership
@@ -35,8 +35,11 @@ data volume is the kernel (`src/fs/blockfs_volume`), those of not this capsule.
   handles, so no client can refuse every other open on the machine.
 - hold one owner to `NAMES_PER_OWNER` (512, a quarter of `MAX_FILES` 2048)
   names, one file to `MAX_FILE_BYTES` (64 MiB), and every file together to
-  `DATA_BYTES_MAX` (160 MiB), reserved fallibly so a large write is refused
+  a quarter of memory, at least `DATA_BYTES_MAX` (160 MiB) and at most 4 GiB
+  ([`src/store/fdtable/budget_size.rs`](../src/store/fdtable/budget_size.rs)), reserved fallibly so a large write is refused
   with `ENOSPC` instead of aborting the store ([`src/store/fdtable/budget.rs`](../src/store/fdtable/budget.rs)).
+  The heap is bound with that cap and maps only its floor: pages are backed
+  as files use them, never ahead.
   pid 0 is held to none of these.
 - close the handles of a client that ended without closing them: looked for
   every two seconds while requests arrive, and at once when an open finds no
@@ -76,7 +79,7 @@ the store on-disk layout and its tests. build and sign with
 
 [`src/protocol/types.rs`](../src/protocol/types.rs) fixes the ops, magic and limits; [`src/protocol/encode.rs`](../src/protocol/encode.rs)
 fixes the reply layout; [`src/store/fdtable/budget.rs`](../src/store/fdtable/budget.rs) fixes the shares and the
-160 MiB cap; `userland/nonos_disk_map/src/container.rs` fixes the on-disk
+160 MiB floor of the budget; `userland/nonos_disk_map/src/container.rs` fixes the on-disk
 container (`NONOSTR1`, LBA 256, 512 entries, 96 and 20 MiB). every number,
 op, endpoint and cap in [the parts of this README](../README.md#parts) is set in those files, and `userland/fs_proofs`
 exercises the store, the gate and the torn-write ordering end to end on the
