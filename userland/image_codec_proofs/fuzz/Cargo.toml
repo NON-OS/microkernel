@@ -31,6 +31,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 image_codec_proofs = { path = ".." }
+# The JPEG coefficient decoder the browser and the audio player use.
+nonos_toolkit = { path = "../../toolkit", default-features = false }
 
 [[bin]]
 name = "image_decode"
@@ -42,6 +44,13 @@ bench = false
 [[bin]]
 name = "image_request"
 path = "fuzz_targets/image_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jpeg_coef"
+path = "fuzz_targets/jpeg_coef.rs"
 test = false
 doc = false
 bench = false

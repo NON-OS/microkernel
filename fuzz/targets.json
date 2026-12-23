@@ -645,6 +645,11 @@
       "target": "image_request"
     },
     {
+      "crate": "userland/image_codec_proofs",
+      "target": "jpeg_coef",
+      "seed": true
+    },
+    {
       "crate": "userland/capsule_wayland_proofs",
       "target": "wayland_session"
     },

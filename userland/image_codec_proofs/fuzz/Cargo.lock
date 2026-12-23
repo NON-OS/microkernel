@@ -85,6 +85,7 @@ version = "0.0.0"
 dependencies = [
  "image_codec_proofs",
  "libfuzzer-sys",
+ "nonos_toolkit",
 ]
 
 [[package]]
