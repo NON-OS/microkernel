@@ -30,5 +30,13 @@
   "new": "EntryKind::Toggle { on: f.setup.dma_consent }",
   "test": "the_lines_say_the_consent",
   "crate": "userland/boot_screen_proofs"
+ },
+ {
+  "name": "path-only-proof-passes",
+  "file": "nonos-bootloader/src/display/boot/ledger/live.rs",
+  "old": "        event(PROOF, StageStatus::Unchecked);",
+  "new": "        event(PROOF, StageStatus::Success);",
+  "test": "a_proof_with_no_stark",
+  "crate": "userland/boot_screen_proofs"
  }
 ]

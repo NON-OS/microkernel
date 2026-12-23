@@ -68,6 +68,46 @@ fn a_boot_that_passes_every_check_is_verified() {
     });
 }
 
+/// A boot whose proof was checked to the path alone or with its STARK, and a
+/// later stage that says the proof is done.
+fn proved(path_only: bool) -> ([bool; 5], Vec<String>) {
+    let shot = shoot(1920, 1080, 0, || {
+        start();
+        pass(MEASURE);
+        pass(SIGNATURE);
+        live::event(PROOF, Running);
+        live::proved(path_only, &[0x5A; 32]);
+        live::event(PROOF, Success);
+        pass(ROLLBACK);
+        pass(IMAGE);
+        settle();
+    });
+    (squares(&shot), take())
+}
+
+/// A development loader checks the path to the root and no STARK: the line
+/// takes the dash and keeps it.
+#[test]
+fn a_proof_with_no_stark_checked_is_not_a_pass() {
+    alone("live::a_proof_with_no_stark_checked_is_not_a_pass", || {
+        let (squares, lines) = proved(true);
+        assert_eq!(squares.iter().filter(|&&s| !s).count(), 1, "{squares:?}");
+        assert!(has(&lines, &["PROOF", "not checked", "path only, no STARK"]), "{lines:?}");
+        assert!(has(&lines, &["checked", "4 of 5 passed"]), "{lines:?}");
+        assert!(!has(&lines, &["verified"]), "{lines:?}");
+    });
+}
+
+#[test]
+fn a_proof_with_its_stark_checked_is_a_pass() {
+    alone("live::a_proof_with_its_stark_checked_is_a_pass", || {
+        let (squares, lines) = proved(false);
+        assert_eq!(squares, [true; 5]);
+        assert!(has(&lines, &["PROOF", "passed", "5a5a"]), "{lines:?}");
+        assert!(has(&lines, &["verified", "5 of 5 passed"]), "{lines:?}");
+    });
+}
+
 /// The kernel follows the verdict at once, however slow the display is.
 #[test]
 fn the_kernel_starting_is_on_the_display_before_the_verdict_is_told() {

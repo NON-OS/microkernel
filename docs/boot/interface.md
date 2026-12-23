@@ -39,7 +39,7 @@ The mark fills clockwise from the top as checks pass, one part for each of the f
 
 ## A refusal
 
-The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:115`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L115 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:174`](../../nonos-bootloader/src/display/tui/model.rs#L174 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
+The scene stays and the mark turns amber at the check that refused ([`nonos-bootloader/src/display/boot/ledger/live.rs:127`](../../nonos-bootloader/src/display/boot/ledger/live.rs#L127 "refused")). The words say what happened, what to do, and the reason the loader gave ([`nonos-bootloader/src/display/tui/model.rs:174`](../../nonos-bootloader/src/display/tui/model.rs#L174 "Refusal")). The machine restarts after 30 seconds, or at any key. Nothing on this screen continues the boot.
 
 ## Kernel setup
 
