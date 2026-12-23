@@ -83,4 +83,12 @@ pub trait Air {
 pub trait AirExt: Air + Sync {
     /// The transition constraints over the extension field, layout as `transition`.
     fn transition_ext(&self, window: &[Fp2], periodic: &[Fp2]) -> Vec<Fp2>;
+
+    /// The same constraints on a base-field window, when they are the same
+    /// polynomial as `transition_ext` (one generic body for both): the prover
+    /// then evaluates the composition in the base field and lifts only the sum.
+    /// None, the default, keeps the extension-field evaluation.
+    fn transition_base(&self, _window: &[Fp], _periodic: &[Fp]) -> Option<Vec<Fp>> {
+        None
+    }
 }
