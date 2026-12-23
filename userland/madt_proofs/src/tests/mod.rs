@@ -19,5 +19,6 @@
 
 mod build;
 mod processors;
+mod profile;
 mod random;
 mod routing;

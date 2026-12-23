@@ -1,0 +1,56 @@
+[
+  {
+    "name": "fadt-profile-desktop-as-mobile",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "1 => Self::Desktop,",
+    "new": "1 => Self::Mobile,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "fadt-profile-workstation-as-desktop",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "3 => Self::Workstation,",
+    "new": "3 => Self::Desktop,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "fadt-profile-tablet-unspecified",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "8 => Self::Tablet,",
+    "new": "8 => Self::Unspecified,",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "fadt-profile-soho-not-server",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "Self::EnterpriseServer | Self::SohoServer | Self::PerformanceServer",
+    "new": "Self::EnterpriseServer | Self::PerformanceServer",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "fadt-profile-tablet-not-mobile",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "matches!(self, Self::Mobile | Self::Tablet)",
+    "new": "matches!(self, Self::Mobile)",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  },
+  {
+    "name": "fadt-profile-workstation-a-server",
+    "file": "src/arch/x86_64/acpi/tables/fadt/profile.rs",
+    "old": "Self::EnterpriseServer | Self::SohoServer | Self::PerformanceServer",
+    "new": "Self::EnterpriseServer | Self::SohoServer | Self::PerformanceServer | Self::Workstation",
+    "test": "",
+    "args": [],
+    "crate": "userland/madt_proofs"
+  }
+]
