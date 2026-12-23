@@ -94,6 +94,9 @@ pub mod own_inboxes;
 /// Each CPU has a just-restored flag of its own.
 #[path = "restored_slot_tests.rs"]
 mod restored_slot_tests;
+/// The rollback record, version 2, and the rule the kernel reads it by.
+#[path = "rollback_record/mod.rs"]
+pub mod rollback_record;
 /// Init's driver stages come up in the order their declared needs give.
 #[path = "spawn_order/mod.rs"]
 pub mod spawn_order;
