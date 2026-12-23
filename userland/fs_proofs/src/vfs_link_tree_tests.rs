@@ -17,7 +17,7 @@
 //! What removal, rename, copy and persist do with a link
 //! (store/fdtable/link_moves.rs and the tree ops that ask it).
 
-use crate::store::children_tests::names;
+use crate::store::unit_tests::children_tests::names;
 use crate::vfs_store::{OpenMode, Store, StoreError};
 
 const MAKER: u32 = 7;
