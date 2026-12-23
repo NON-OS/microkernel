@@ -1,0 +1,90 @@
+[
+ {
+  "name": "net-anon-path-same-relay-twice",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        t.identity == relay.rsa_identity\n            || same_16(t.address, relay.address)\n            || t.family.shares(&relay.family)\n",
+  "new": "        same_16(t.address, relay.address)\n            || t.family.shares(&relay.family)\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-path-one-16-twice",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        t.identity == relay.rsa_identity\n            || same_16(t.address, relay.address)\n            || t.family.shares(&relay.family)\n",
+  "new": "        t.identity == relay.rsa_identity\n            || t.family.shares(&relay.family)\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-path-one-family-twice",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        t.identity == relay.rsa_identity\n            || same_16(t.address, relay.address)\n            || t.family.shares(&relay.family)\n",
+  "new": "        t.identity == relay.rsa_identity\n            || same_16(t.address, relay.address)\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-path-same-8-excluded",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "    a[0] == b[0] && a[1] == b[1]\n",
+  "new": "    a[0] == b[0]\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-path-hop-without-family",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        Taken { identity: relay.rsa_identity, address: relay.address, family: relay.family }\n",
+  "new": "        Taken { identity: relay.rsa_identity, address: relay.address, family: Family::NONE }\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-guard-unstable",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        Position::Guard => relay.flags.guard && relay.flags.stable && relay.flags.fast,\n",
+  "new": "        Position::Guard => relay.flags.guard && relay.flags.fast,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-guard-slow",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        Position::Guard => relay.flags.guard && relay.flags.stable && relay.flags.fast,\n",
+  "new": "        Position::Guard => relay.flags.guard && relay.flags.stable,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-middle-slow",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        Position::Middle => relay.flags.fast,\n",
+  "new": "        Position::Middle => true,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-exit-policy-unread",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "        Position::Exit => relay.flags.exit && relay.flags.fast && lets_out(relay),\n",
+  "new": "        Position::Exit => relay.flags.exit && relay.flags.fast,\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-authority-in-path",
+  "file": "userland/capsule_net_anon/src/path/select/eligible.rs",
+  "old": "    if !relay.usable() || relay.flags.authority {\n",
+  "new": "    if !relay.usable() {\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ },
+ {
+  "name": "net-anon-family-shares-nothing",
+  "file": "userland/capsule_net_anon/src/path/relay.rs",
+  "old": "        self.ids().iter().any(|id| other.ids().contains(id))\n",
+  "new": "        false\n",
+  "test": "",
+  "crate": "userland/anon_ntor_proofs"
+ }
+]
