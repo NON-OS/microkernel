@@ -67,12 +67,6 @@ src/crypto/hash/unified/hkdf_sha384.rs:30 hkdf_expand_sha384
 src/crypto/hash/unified/hmac_sha384.rs:62 hmac_sha384_verify
 src/crypto/hash/unified/sha256.rs:100 sha256_hash
 src/crypto/hash/unified/sha3.rs:22 sha3_256_hash
-src/crypto/pqc/kyber.rs:129 kyber_serialize_public_key
-src/crypto/pqc/kyber.rs:140 kyber_serialize_secret_key
-src/crypto/pqc/kyber.rs:151 kyber_serialize_ciphertext
-src/crypto/pqc/mceliece/constants.rs:32 mceliece_param_name
-src/crypto/pqc/ntru/constants.rs:31 ntru_param_name
-src/crypto/pqc/sphincs/constants.rs:47 sphincs_param_name
 src/crypto/random_api/basic.rs:38 get_bytes_checked
 src/crypto/symmetric/aes/decrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/encrypt.rs:69 decrypt_block
