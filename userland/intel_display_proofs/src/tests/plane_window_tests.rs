@@ -28,16 +28,31 @@ fn every_row_lies_in_the_window_of_every_plane_taken() {
     for width in [0u32, 1, 2, 63, 64, 1024, 1920, 4095, 4096, 8192] {
         for rows in [0u32, 1, 2, 3, 767, 1080] {
             let row = u64::from(width) * 4;
-            for stride in [0, 4, 64, row.saturating_sub(4) as u32, row as u32, row as u32 + 4, row as u32 + 4096, 1 << 16] {
+            for stride in [
+                0,
+                4,
+                64,
+                row.saturating_sub(4) as u32,
+                row as u32,
+                row as u32 + 4,
+                row as u32 + 4096,
+                1 << 16,
+            ] {
                 let got = plane_window(width, rows, stride);
                 let ok = width > 0 && rows > 0 && u64::from(stride) >= row;
                 assert_eq!(got.is_some(), ok, "{width}x{rows} stride {stride}");
                 let Some(len) = got else { continue };
                 assert_eq!(len % 4096, 0);
                 for y in 0..u64::from(rows) {
-                    assert!(y * u64::from(stride) + row <= len, "{width}x{rows} stride {stride} row {y}");
+                    assert!(
+                        y * u64::from(stride) + row <= len,
+                        "{width}x{rows} stride {stride} row {y}"
+                    );
                 }
-                assert!(len < u64::from(rows - 1) * u64::from(stride) + row + 4096, "no more than a page past the last row");
+                assert!(
+                    len < u64::from(rows - 1) * u64::from(stride) + row + 4096,
+                    "no more than a page past the last row"
+                );
             }
         }
     }
@@ -46,7 +61,10 @@ fn every_row_lies_in_the_window_of_every_plane_taken() {
 #[test]
 fn the_audit_plane_is_refused() {
     assert_eq!(plane_window(8192, 1080, 64), None);
-    assert_eq!(plane_window(1920, 1080, 7680), Some((1079 * 7680 + 7680u64).next_multiple_of(4096)));
+    assert_eq!(
+        plane_window(1920, 1080, 7680),
+        Some((1079 * 7680 + 7680u64).next_multiple_of(4096))
+    );
 }
 
 #[test]

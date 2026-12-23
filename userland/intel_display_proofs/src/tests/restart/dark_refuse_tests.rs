@@ -31,8 +31,12 @@ type Spoil = (&'static str, fn(&mut Gen9));
 fn each_reading_refuses_alone() {
     let cases: [Spoil; 7] = [
         ("the pipe not its timing's size", |m| m.set(regs::pipe_src(Pipe::A), (1023 << 16) | 767)),
-        ("a layout never programmed", |m| m.set(r::plane_ctl(Pipe::A, 1), m.get(r::plane_ctl(Pipe::A, 1)) | 1 << 10)),
-        ("the plane on", |m| m.set(r::plane_ctl(Pipe::A, 1), m.get(r::plane_ctl(Pipe::A, 1)) | ENABLE)),
+        ("a layout never programmed", |m| {
+            m.set(r::plane_ctl(Pipe::A, 1), m.get(r::plane_ctl(Pipe::A, 1)) | 1 << 10)
+        }),
+        ("the plane on", |m| {
+            m.set(r::plane_ctl(Pipe::A, 1), m.get(r::plane_ctl(Pipe::A, 1)) | ENABLE)
+        }),
         ("the transcoder stopped", stopped),
         ("past the table's end", |m| m.set(r::plane_surflive(Pipe::A, 1), (TOTAL - 64) * 4096)),
         ("below the upper half", |m| m.set(r::plane_surflive(Pipe::A, 1), (TOTAL / 2 - 64) * 4096)),

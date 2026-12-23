@@ -38,7 +38,8 @@ pub fn steps(work: fn(&mut Rig)) -> Vec<u32> {
     work(&mut d);
     let m = model.borrow();
     let n = m.watch.steps - before;
-    let mut at: Vec<u32> = m.watch.regs_at.iter().filter(|&&k| k > before).map(|k| k - before).collect();
+    let mut at: Vec<u32> =
+        m.watch.regs_at.iter().filter(|&&k| k > before).map(|k| k - before).collect();
     at.extend((1..=n).step_by((n as usize / 8).max(1)));
     at.sort_unstable();
     at.dedup();

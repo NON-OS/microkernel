@@ -43,7 +43,18 @@ pub fn rig() -> (Rig, Rc<RefCell<Gen9>>) {
     let shared = Shared(model.clone());
     let len = scan.pages as usize * 4096;
     let (iova, next) = ([a[0], b[0]], Some(0x4000_0000));
-    let frames = ModelFrames { model: shared.clone(), iova, len, fences: 0, was: None, lendable: Vec::new(), refuse: None, lent: Vec::new(), given: Vec::new(), next };
+    let frames = ModelFrames {
+        model: shared.clone(),
+        iova,
+        len,
+        fences: 0,
+        was: None,
+        lendable: Vec::new(),
+        refuse: None,
+        lent: Vec::new(),
+        given: Vec::new(),
+        next,
+    };
     let heads =
         [Some(taken(out, scan, frames, (Panel::default(), None), (0, TOTAL))), None, None, None];
     (Intel::new(shared, Ticks::new(), &GEN9, heads, NoPark), model)
@@ -59,7 +70,20 @@ pub fn taken(
 ) -> Head<ModelFrames> {
     let (bases, generation, flags, cursor, plug) = (frames.iova, 1, SCANNING_OUT, None, Plug::In);
     let direct = Default::default();
-    Head { out, scan, frames, panel, modeset, bases, generation, flags, window, cursor, plug, direct }
+    Head {
+        out,
+        scan,
+        frames,
+        panel,
+        modeset,
+        bases,
+        generation,
+        flags,
+        window,
+        cursor,
+        plug,
+        direct,
+    }
 }
 
 /// A shadow of the output's size, every pixel `px`.
