@@ -64,7 +64,7 @@ pub enum Signed {
     Checked(Box<Checked>),
 }
 
-/// A document this old no longer speaks for now, whatever it says.
+/// A document this old no longer speaks for the present, whatever it says.
 pub const LAPSES_MS: u64 = 300_000;
 /// It is asked for again a minute before that.
 const RENEW_MS: u64 = 240_000;
