@@ -98,6 +98,15 @@ class StagePlan(unittest.TestCase):
         self.assertEqual(args, ["--log", cap.log, "--log", self.b.log, "--boot", "capsule", "--boot", "stage"])
         self.assertEqual(check.args([self.b])[-4:], ["--boot", "capsule", "--boot", "stage"])
 
+    def test_a_build_that_left_no_log_directory_is_judged_a_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "never", "made")
+            (b,) = boots.plan(["stage"], self.root, out)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc = check.judge([b], out, False)
+            self.assertNotEqual(rc, 0)
+            self.assertTrue(os.path.exists(os.path.join(out, "report.txt")))
+
 
 if __name__ == "__main__":
     unittest.main()
