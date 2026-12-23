@@ -1,0 +1,19 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Stands in for nonos_libc under the mounted driver files: the stand-in of
+# the USB keyboard proofs, and the read call of the kernel over its relay.
+[package]
+name = "apple_hid_proofs_libc_shim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "nonos_libc"
+path = "src/lib.rs"
+
+[dependencies]
+apple_proofs = { path = "../../apple_proofs" }
+usb_shim = { package = "usb_proofs_libc_shim", path = "../../usb_proofs/libc_shim" }

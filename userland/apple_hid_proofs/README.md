@@ -1,0 +1,44 @@
+# apple_hid_proofs
+
+Host proofs of [`capsule_driver_apple_hid`](../capsule_driver_apple_hid/README.md), the driver of the built-in keyboard of an Apple silicon Mac. The capsule files are mounted by `#[path]` ([`lib.rs`](src/lib.rs#L12 "hid_record")). They read the relay of the kernel through its own call: the libc stand-in runs the handler of `MkAppleHidRead` that [`apple_proofs`](../apple_proofs/README.md) mounts ([`read.rs`](libc_shim/src/read.rs#L21 "mk_apple_hid_read")). The flake runs the crate as `proofs-apple_hid_proofs`.
+
+## What it holds
+
+| File | Role |
+|---|---|
+| [`model/keyboard.rs`](src/model/keyboard.rs#L12 "KEYBOARD") | the descriptors of a keyboard with media keys and of a trackpad, and the reports of the keyboard |
+| [`model/mac.rs`](src/model/mac.rs#L16 "Mac") | MTP offering records to the relay, and the driver taking its turns |
+| `*_tests.rs` | the tests below |
+
+## What it proves
+
+| Property | Test |
+|---|---|
+| Every key goes down once and up once, in the order reported, with the code it went down with | [`keys_tests.rs:13`](src/keys_tests.rs#L13 "keys_go_down_and_up_in_the_order_reported"), [`:25`](src/keys_tests.rs#L25 "a_modifier_shapes_the_key_and_marks_the_event") |
+| Six keys are held at once; a seventh disturbs none; letters and media keys are held apart | [`keys_tests.rs:39`](src/keys_tests.rs#L39 "six_keys_are_held_at_once_and_a_seventh_disturbs_none"), [`:70`](src/keys_tests.rs#L70 "a_media_key_and_a_letter_do_not_release_each_other") |
+| A held key repeats until it is let go; a burst longer than a turn is taken whole | [`keys_tests.rs:53`](src/keys_tests.rs#L53 "a_held_key_repeats_until_it_is_let_go"), [`:83`](src/keys_tests.rs#L83 "a_burst_longer_than_a_turn_is_all_taken_in_order") |
+| A record missing from the sequence releases every key before the next is read, and none is seen where none is | [`gap_tests.rs:17`](src/gap_tests.rs#L17 "a_gap_releases_every_key_before_the_next_record"), [`:33`](src/gap_tests.rs#L33 "no_gap_is_seen_where_none_is_or_where_the_sequence_wraps") |
+| A report or a record cut at any byte, or out of form, releases every key, and the next is read | [`gap_tests.rs:45`](src/gap_tests.rs#L45 "a_report_too_short_releases_every_key"), [`:59`](src/gap_tests.rs#L59 "a_media_report_too_short_releases_every_key"), [`:67`](src/gap_tests.rs#L67 "a_record_cut_or_out_of_form_releases_every_key") |
+| The longest record is read whole | [`gap_tests.rs:87`](src/gap_tests.rs#L87 "the_longest_record_is_read_whole_and_the_next_follows") |
+| The trackpad, an interface never described and a report ID with no key are counted and touch no held key | [`interface_tests.rs:13`](src/interface_tests.rs#L13 "the_trackpad_is_left_out_and_does_not_touch_a_held_key"), [`:31`](src/interface_tests.rs#L31 "an_interface_never_described_is_counted_and_not_read"), [`:40`](src/interface_tests.rs#L40 "a_report_id_the_descriptor_gives_no_keys_is_counted_and_not_read") |
+| A descriptor cut short binds nothing; one interface never releases the keys of another; a new descriptor releases those of its own | [`interface_tests.rs:50`](src/interface_tests.rs#L50 "a_descriptor_that_cannot_be_read_binds_nothing"), [`:65`](src/interface_tests.rs#L65 "two_keyboards_hold_their_keys_apart"), [`:75`](src/interface_tests.rs#L75 "a_new_descriptor_releases_the_keys_of_its_interface") |
+| A relay not up is waited for; one that closes mid-press releases the key and ends its repeat | [`relay_tests.rs:11`](src/relay_tests.rs#L11 "a_relay_not_up_yet_is_waited_for"), [`:23`](src/relay_tests.rs#L23 "a_relay_that_closes_mid_press_releases_the_key_and_ends_its_repeat") |
+| A relay opened again is read from its own descriptors, seen closed or not | [`relay_tests.rs:35`](src/relay_tests.rs#L35 "a_relay_opened_again_is_read_from_its_own_descriptors"), [`:46`](src/relay_tests.rs#L46 "a_relay_opened_again_between_two_turns_releases_and_forgets") |
+| A read refused releases every key and is said once | [`relay_tests.rs:61`](src/relay_tests.rs#L61 "a_read_that_fails_releases_every_key_and_is_said_once") |
+| The console hears counts and an errno, nothing of a key | [`quiet_tests.rs:11`](src/quiet_tests.rs#L11 "typing_says_nothing_and_a_close_says_counts_alone") |
+
+The call itself, its owner, its errnos and what it does with the record, is proved in [`hid_call/tests.rs`](../apple_proofs/src/hid_call/tests.rs#L28 "the_owner_takes_one_whole_record_a_call_in_order").
+
+## Run it
+
+```sh
+cargo test --manifest-path userland/apple_hid_proofs/Cargo.toml
+```
+
+Run on 2026-12-23: 24 passed, 0 failed.
+
+## Limits
+
+- No descriptor or report of an M5 was read. The keyboard is laid out as those Asahi Linux drives, under numbers of the model.
+- The layout policy, which the driver asks the policy store for over IPC, is replaced by the US layout.
+- The loop around a turn and the start of the capsule are not run here.
