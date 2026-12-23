@@ -34,7 +34,7 @@ Each state is drawn into the content area the runner gives the window on a 1920x
 ## Limits
 
 - The frames prove layout and rendering of the fixed demo machine only: 9 processes, no rates, since a window open for one sample has none to show.
-- The goldens hold on x86_64 only ([`checks.nix:39`](../../tools/nix/checks.nix#L39 "processes_screen_proofs")).
+- The goldens hold on x86_64 only ([`checks.nix:40`](../../tools/nix/checks.nix#L40 "processes_screen_proofs")).
 
 - `rows.rs` holds which processes are listed, not what each row says of them (name, rates, authority).
 - The City reads the same table once a second (`capsule_city/src/city/app.rs`), so the two can still differ for up to a second; this crate covers the process manager only.

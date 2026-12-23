@@ -42,10 +42,11 @@ QEMU has no Apple machine, so each check plays iBoot: an ADT and boot arguments 
 | `make nonos-mk-apple-stage1` | builds `target/apple-stage1/boot.bin` from keys a person names; it never makes a key ([`mk/20-build.mk:1850`](../../mk/20-build.mk#L1850 "nonos-mk-apple-stage1")) | through the next row |
 | `make nonos-mk-apple-stage1-check` | three load addresses, E2H clear and set, a stop at 0x50 with no kernel, a test kernel admitted and entered (0x58), ten mutants each refused ([`mk/20-build.mk:1958`](../../mk/20-build.mk#L1958 "nonos-mk-apple-stage1-check")) | `apple-stage1` job ([`ci-boot-aarch64.yml:224`](../../.github/workflows/ci-boot-aarch64.yml#L224 "nonos-mk-apple-stage1-check")) |
 | `make nonos-mk-apple-kernel-check` | the real kernel carried by the stage: the tree taken, the AIC3 found, TTBR1, the AIC3 up with 896 interrupts, its console on the panel ([`check_apple_kernel.py:48`](../../scripts/check_apple_kernel.py#L48 "SAYS")) | none |
+| `make nonos-mk-apple-bench BENCH_ACCEL=tcg` | the kernel past its first Apple IPI, on emulated cores with the Apple registers patched out: its check of the stage, init past its spawns, the core still in the kernel ([bench.md](bench.md)) | its suites only |
 | `make nonos-mk-apple-boot-object` | appends a checked kernel and the stage evidence to the stage, from public material only ([`mk/20-build.mk:1886`](../../mk/20-build.mk#L1886 "nonos-mk-apple-boot-object")) | none |
 | `apple-aic`, `high-ram`, `tera-ram` cells | the kernel finds an AIC3 by its generic name, and runs with RAM from 4 GiB and from 1 TiB ([aarch64](../architectures/aarch64-ci.md#what-ci-checks)) | `ci-boot-aarch64.yml` |
 
-Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2067`](../../mk/20-build.mk#L2067 "QEMU")).
+Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2069`](../../mk/20-build.mk#L2069 "QEMU")).
 
 ## Device runs
 
@@ -75,6 +76,7 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 | [release-signing.md](release-signing.md) | Building and signing a release `boot.bin` and installer, and which keys each step reads |
 | [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md) | Row A1: what the stage must show on the panel before it stops at 0x50, and how the run is filed |
 | [m5-runs.md](m5-runs.md) | The seven runs only the M5 can make, in order, and what each files |
+| [bench.md](bench.md) | The bench: the stage and the kernel on Apple cores under macOS, which is not a run on the bare M5 |
 | [macos-intact.md](macos-intact.md) | Row A-16: the `bputil -d` fields that must read the same before and after the install |
 | [rollback.md](rollback.md) | Rollback protection without a TPM: the compiled floor of the stage and the recorded floor of the boot area |
 | [support.md](support.md) | Each part of the M5, what the tree holds for it, and what it still needs |

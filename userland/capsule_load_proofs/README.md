@@ -57,7 +57,7 @@ nix build .#checks.x86_64-linux.proofs-capsule_load_proofs -L
 `.github/workflows/verify.yml` does not name this crate. It is still a Nix check: every
 `*_proofs` directory under `userland` with a `Cargo.lock` is a lane, named `proofs-<dir>`
 ([`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs"),
-[`tools/nix/checks.nix:118`](../../tools/nix/checks.nix#L118 "laneName")). Its Nix inputs are
+[`tools/nix/checks.nix:120`](../../tools/nix/checks.nix#L120 "laneName")). Its Nix inputs are
 the crate and the one kernel file
 ([`tools/nix/inputs.json:5064-5070`](../../tools/nix/inputs.json#L5064-L5070 "validity_clock.rs")).
 

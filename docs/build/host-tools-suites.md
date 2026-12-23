@@ -34,7 +34,8 @@ All the flake rows sit in the `static-hygiene` check
 | Tool | What it does | Who runs it |
 |---|---|---|
 | `tools/nonos-fat-fill` | copies a directory tree into a FAT volume in byte order of the names, since `mcopy -s` walks the host directory order and so gave another image hash and other 8.3 short names on another machine | the ISO boot image ([`mk/30-image.mk:31`](../../mk/30-image.mk#L31 "nonos-fat-fill")) and the USB image ([`mk/21-usb-image.mk:24`](../../mk/21-usb-image.mk#L24 "nonos-fat-fill")) |
-| `tools/nonos-apple-premmu` | reads the built aarch64 kernel and refuses any instruction an Apple core faults on before its MMU is on: an exclusive or LSE atomic, DC ZVA, an SMC or HVC ([README](../../tools/nonos-apple-premmu/README.md)) | `make nonos-mk-apple-kernel-check` ([`mk/20-build.mk:2040-2041`](../../mk/20-build.mk#L2040-L2041 "nonos_apple_premmu.py")) |
+| `tools/nonos-apple-premmu` | reads the built aarch64 kernel and refuses any instruction an Apple core faults on before its MMU is on: an exclusive or LSE atomic, DC ZVA, an SMC or HVC ([README](../../tools/nonos-apple-premmu/README.md)) | `make nonos-mk-apple-kernel-check` ([`mk/20-build.mk:2042-2043`](../../mk/20-build.mk#L2042-L2043 "nonos_apple_premmu.py")) |
+| `tools/nonos-apple-bench` | builds a boot object patched for a guest, boots it on Apple cores under macOS and reads the panel back as text ([the page](../apple/bench.md)) | `make nonos-mk-apple-bench` ([`mk/20-build.mk:2092`](../../mk/20-build.mk#L2092 "tools/nonos-apple-bench")) |
 | `tools/nonos-dev-check` | checks an app folder on the host with the same code the Terminal runs before `nonos dev build`, and says what that build will say ([README](../../tools/nonos-dev-check/README.md)) | its own test lane ([`tools/nix/test-lanes.json:20`](../../tools/nix/test-lanes.json#L20 "nonos-dev-check")) |
 
 Each row was read from the tool and the line that calls it on 2026-12-20. None

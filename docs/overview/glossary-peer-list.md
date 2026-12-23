@@ -39,7 +39,7 @@ machine. `nix flake check` runs each one that has a `Cargo.lock` as
 `proofs-<name>`: the tests in release with overflow checks on, then clippy with
 warnings denied, except for the crates still listed as not lint clean. Explained
 in [Tests and proofs](../contributing/tests-and-proofs-proof-crates.md#proof-crates). Code:
-[`tools/nix/checks.nix:118`](../../tools/nix/checks.nix#L118 "proofs-").
+[`tools/nix/checks.nix:120`](../../tools/nix/checks.nix#L120 "proofs-").
 
 ## Publisher
 

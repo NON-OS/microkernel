@@ -37,5 +37,5 @@ Each screen is drawn into the content area the runner gives the window on a 1920
 
 - The window refresh is never run: its store calls go through the real libc of `app_skeleton`, which has no store to reach on the host.
 - The frames prove layout and rendering of fixed states only. The folder sizes and place counts a sync would ask the store for are not asked, so the info panel and the home show none ([`files.rs:50`](tests/screens/files.rs#L50 "sync")).
-- The goldens hold on x86_64 only ([`checks.nix:39`](../../tools/nix/checks.nix#L39 "files_screen_proofs")).
+- The goldens hold on x86_64 only ([`checks.nix:40`](../../tools/nix/checks.nix#L40 "files_screen_proofs")).
 - The census reads `mod` lines only; a module the capsule mounts by `#[path]` inside another file is mounted with that file.

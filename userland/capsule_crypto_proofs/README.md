@@ -50,7 +50,7 @@ cd userland/capsule_crypto_proofs && cargo test --release
 nix build .#checks.x86_64-linux.proofs-capsule_crypto_proofs -L
 ```
 
-`nix flake check` runs it as `proofs-capsule_crypto_proofs`: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="). The lane runs `cargo test --release` with overflow checks on and one test thread [`tools/nix/checks.nix:145-149`](../../tools/nix/checks.nix#L145-L149 "export RUST_TEST_THREADS=1"), then clippy with `-D warnings` over all targets [`tools/nix/checks.nix:110`](../../tools/nix/checks.nix#L110 "cargo clippy --frozen --release --all-targets"). See [the flake checks page](../../docs/build/nix-flake-checks.md).
+`nix flake check` runs it as `proofs-capsule_crypto_proofs`: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="). The lane runs `cargo test --release` with overflow checks on and one test thread [`tools/nix/checks.nix:145-149`](../../tools/nix/checks.nix#L145-L149 "export RUST_TEST_THREADS=1"), then clippy with `-D warnings` over all targets [`tools/nix/checks.nix:112`](../../tools/nix/checks.nix#L112 "cargo clippy --frozen --release --all-targets"). See [the flake checks page](../../docs/build/nix-flake-checks.md).
 
 ## Not covered
 
