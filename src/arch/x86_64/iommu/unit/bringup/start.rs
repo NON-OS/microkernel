@@ -34,3 +34,20 @@ pub const fn start_for(reserved: bool, had: bool) -> Start {
         Start::Blocked
     }
 }
+
+/// The reserved ranges a function starts with: none when the boot DMA pass
+/// blocked it, the pass's ranges (its RMRRs and scanout) when it owns the
+/// framebuffer, and the RMRRs firmware named for it otherwise.
+pub fn ranges_for<'a>(
+    blocked: bool,
+    owned: &'a [(u64, u64)],
+    firmware: &'a [(u64, u64)],
+) -> &'a [(u64, u64)] {
+    if blocked {
+        &[]
+    } else if !owned.is_empty() {
+        owned
+    } else {
+        firmware
+    }
+}
