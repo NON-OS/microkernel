@@ -22,7 +22,8 @@
 //!    restores; one that stops later and before 6 leaves no table, old or
 //!    new;
 //! 2. the ESP's volume, every byte;
-//! 3. the data volume's header ring and the key header, zeroed;
+//! 3. the list of the tools partition, the data volume's header ring and
+//!    the key header, zeroed;
 //! 4. the store, its header sector last;
 //! 5. the disk plan;
 //! 6. the partition table, backup first, primary header last.

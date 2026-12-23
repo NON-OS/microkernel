@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sectors the kernel reads at boot: the data volume's header ring and
-//! the key header zeroed, the store, and the disk plan. An update writes
-//! the store alone (`queue_keep`).
+//! The sectors the kernel reads at boot: the list of the tools partition,
+//! the data volume's header ring and the key header zeroed, the store, and
+//! the disk plan. An update writes the store alone (`queue_keep`).
 
 use alloc::rc::Rc;
 use alloc::vec::Vec;
 
 use nonos_disk_map::{HEADER_RING_SECTORS, KEY_LBA, PLAN_LBA, STORE_BASE_LBA};
+use nonos_toolchain_bundle::LIST_LEN;
 
 use super::job::Job;
 use super::plan::Plan;
@@ -29,6 +30,13 @@ use crate::plan_sector::plan_sector;
 use crate::sink::SECTOR_SIZE;
 
 pub fn state_jobs<'a>(plan: &Plan<'a>, jobs: &mut Vec<Job<'a>>) {
+    if let Some(tools) = plan.layout.tools {
+        /*
+         * A new partition over old bytes names no bundle: the list, which
+         * the copy writes last (adr/0024), is zero until it does.
+         */
+        jobs.push(Job::owned(tools.first, alloc::vec![0u8; LIST_LEN]));
+    }
     let zeros = Rc::new(alloc::vec![0u8; HEADER_RING_SECTORS as usize * SECTOR_SIZE]);
     /*
      * The kernel formats a volume only over a ring of zeros. Any other ring,
