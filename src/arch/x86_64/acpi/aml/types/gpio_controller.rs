@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A platform GPIO controller found in the AML namespace by its _HID, with
+//! its community windows and interrupt.
+
 /// Community windows a GPIO controller record can carry: the broker record
 /// has six bars and the sixth names the `_HID`, and no Intel PCH is known
 /// to list more than five communities (recalled: unverified).

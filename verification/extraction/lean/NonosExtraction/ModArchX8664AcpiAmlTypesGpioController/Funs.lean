@@ -38,14 +38,14 @@ def core.option.Option.Insts.CoreFmtDebug {T : Type} (fmtDebugInst :
 }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GPIO_MAX_WINDOWS]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 20:0-20:38
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 23:0-23:38
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.aml.types.gpio_controller.GPIO_MAX_WINDOWS : Std.Usize :=
   5#usize
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}::fmt]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 26:9-26:14
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 29:9-29:14
     Visibility: public -/
 def
   arch.x86_64.acpi.aml.types.gpio_controller.GpioController.Insts.CoreFmtDebug.fmt
@@ -81,7 +81,7 @@ def
     values
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 26:9-26:14 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 29:9-29:14 -/
 @[reducible]
 def
   arch.x86_64.acpi.aml.types.gpio_controller.GpioController.Insts.CoreFmtDebug
@@ -92,7 +92,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}::clone]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 26:16-26:21
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 29:16-29:21
     Visibility: public -/
 def
   arch.x86_64.acpi.aml.types.gpio_controller.GpioController.Insts.CoreCloneClone.clone
@@ -102,7 +102,7 @@ def
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 26:16-26:21 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 29:16-29:21 -/
 @[reducible]
 def
   arch.x86_64.acpi.aml.types.gpio_controller.GpioController.Insts.CoreCloneClone
@@ -113,7 +113,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}]
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 26:23-26:27 -/
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 29:23-29:27 -/
 @[reducible]
 def
   arch.x86_64.acpi.aml.types.gpio_controller.GpioController.Insts.CoreMarkerCopy
@@ -124,7 +124,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}::new]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 53:4-57:5
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 56:4-60:5
     Visibility: public -/
 def arch.x86_64.acpi.aml.types.gpio_controller.GpioController.new
   (hid : Array Std.U8 8#usize) :
@@ -146,7 +146,7 @@ def arch.x86_64.acpi.aml.types.gpio_controller.GpioController.new
     }
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}::push_window]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 60:4-65:5
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 63:4-68:5
     Visibility: public -/
 def arch.x86_64.acpi.aml.types.gpio_controller.GpioController.push_window
   (self : arch.x86_64.acpi.aml.types.gpio_controller.GpioController)
@@ -169,7 +169,7 @@ def arch.x86_64.acpi.aml.types.gpio_controller.GpioController.push_window
     ok (true, { self with windows := a, window_count := i })
 
 /-- [nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::{nonos_m_arch_x86_64_acpi_aml_types_gpio_controller::arch::x86_64::acpi::aml::types::gpio_controller::GpioController}::is_valid]:
-    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 68:4-70:5
+    Source: 'src/arch/x86_64/acpi/aml/types/../../../../../../../../../../src/arch/x86_64/acpi/aml/types/gpio_controller.rs', lines 71:4-73:5
     Visibility: public -/
 def arch.x86_64.acpi.aml.types.gpio_controller.GpioController.is_valid
   (self : arch.x86_64.acpi.aml.types.gpio_controller.GpioController) :
