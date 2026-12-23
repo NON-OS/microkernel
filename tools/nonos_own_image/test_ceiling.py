@@ -87,13 +87,22 @@ class Ceiling(unittest.TestCase):
         for args in (["ceiling", "--features", "microkernel-core"], ["check", "--out", "x"]):
             self.assertEqual(subprocess.run(tool + args, capture_output=True, check=False).returncode, 2)
 
-    def test_the_kernel_build_bakes_the_ceiling_of_its_own_features(self):
-        text = (ROOT / "mk/20-build.mk").read_text()
-        body = re.search(r"^define nonos_kernel_build$(.*?)^endef$", text, re.S | re.M)[1]
-        wrote = body.index("nonos-own-image ceiling --features $(2) --out $(IMAGE_CEILING)")
-        given = body.index("export NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))")
-        self.assertLess(wrote, given)
-        self.assertLess(given, body.index("$(CARGO) build"))
+    def test_each_kernel_of_capsules_bakes_the_ceiling_of_its_own_features(self):
+        text = (ROOT / "mk/20-build.mk").read_text().replace("$(_boot_comma)", ",")
+        named = re.search(r"^nonos_with_ceiling = (.*?)\n\n", text, re.M | re.S).group(1)
+        self.assertIn("ceiling --features $(1) --out $(IMAGE_CEILING) &&", named)
+        self.assertIn("export NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))", named)
+        found = []
+        for line in re.sub(r"\\\n\s*", " ", text).splitlines():
+            asked = re.search(r"KERNEL_BUILD_FLAGS\).*--features (\S+)|TARGET_TRIPLE\).*--features (\S+)", line)
+            if not asked:
+                continue
+            features = (asked.group(1) or asked.group(2)).replace("$(NONOS_SMP_FEATURE)", "")
+            if features in ("$(2)", "$(ARM_KERNEL_FEATURES)") or ceiling.carried(ROOT, features.split(","))[0]:
+                self.assertIn(f"$(call nonos_with_ceiling,{features})", line)
+                found.append(features)
+        self.assertEqual(sorted(found), ["$(2)", "$(ARM_KERNEL_FEATURES)", "microkernel-desktop-base,nonos-arch-preview",
+                                         "microkernel-terminal-only", "nonos-ntp-smoketest"])
 
 
 if __name__ == "__main__":
