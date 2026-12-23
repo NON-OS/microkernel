@@ -1,0 +1,137 @@
+[
+ {
+  "name": "bt-h5-out-replies-skipped",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "self.replies.pop_front().or_else(|| self.link.due(now))",
+  "new": "self.link.due(now)",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-link-due-skipped",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "self.replies.pop_front().or_else(|| self.link.due(now))",
+  "new": "self.replies.pop_front()",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-asleep-ignored",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "if self.peer_asleep && !self.rel.unacked.is_empty() {",
+  "new": "if false {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-asleep-idle-wakes",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "if self.peer_asleep && !self.rel.unacked.is_empty() {",
+  "new": "if self.peer_asleep {",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-wake-every-look",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let due = self.woke_at.is_none_or(|t| now.saturating_sub(t) >= RESEND_MS);",
+  "new": "let due = true;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-wake-once",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let due = self.woke_at.is_none_or(|t| now.saturating_sub(t) >= RESEND_MS);",
+  "new": "let due = self.woke_at.is_none();",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-wake-one-late",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "now.saturating_sub(t) >= RESEND_MS",
+  "new": "now.saturating_sub(t) > RESEND_MS",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-wake-time-kept",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "self.woke_at = due.then_some(now).or(self.woke_at);",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-reliable-unmarked",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "return self.frame(true, seq, kind, &payload);",
+  "new": "return self.frame(false, seq, kind, &payload);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-reliable-skipped",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "        if let Some((seq, kind, payload)) = self.rel.next_out(now, retx_ms) {\n            return self.frame(true, seq, kind, &payload);\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-bare-ack-never",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "self.rel.ack_due.then(|| self.frame(false, 0, ACK, &[])).flatten()",
+  "new": "None",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-send-before-active",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let room = self.active() && self.rel.room(self.link.agreed.window);",
+  "new": "let room = self.rel.room(self.link.agreed.window);",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-send-past-window",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let room = self.active() && self.rel.room(self.link.agreed.window);",
+  "new": "let room = self.active();",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-crc-never",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let dic = self.active() && self.link.agreed.crc;",
+  "new": "let dic = false;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ },
+ {
+  "name": "bt-h5-out-ack-number-zero",
+  "file": "userland/nonos_bt_hci/src/uart/h5/out.rs",
+  "old": "let ack = self.rel.expect;",
+  "new": "let ack = 0;",
+  "test": "",
+  "args": [],
+  "crate": "userland/nonos_bt_hci_proofs"
+ }
+]
