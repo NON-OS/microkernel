@@ -1,0 +1,114 @@
+[
+ {
+  "name": "net-tcp-timer-rearm-dup",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": "            if e.handle == handle && e.kind == kind {\n                e.deadline_ms = deadline_ms;",
+  "new": "            if false {\n                e.deadline_ms = deadline_ms;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-rearm-any-kind",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": "            if e.handle == handle && e.kind == kind {\n                e.deadline_ms",
+  "new": "            if e.handle == handle {\n                e.deadline_ms",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-cancel-all",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": "self.entries.retain(|e| e.handle != handle);",
+  "new": "self.entries.clear();",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-deadline-any-kind",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": ".find(|e| e.handle == handle && e.kind == kind).map",
+  "new": ".find(|e| e.handle == handle).map",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-next-max",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": ".map(|e| e.deadline_ms).min()",
+  "new": ".map(|e| e.deadline_ms).max()",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-due-early",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": ".filter(|e| e.deadline_ms <= now_ms)",
+  "new": ".filter(|e| e.deadline_ms < now_ms)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-timer-due-kept",
+  "file": "userland/capsule_net_tcp/src/state/timers.rs",
+  "old": "self.entries.retain(|e| e.deadline_ms > now_ms);",
+  "new": "self.entries.retain(|_| true);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-timer-restart-on-push",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "self.timer_ms.get_or_insert(seg.sent_ms);",
+  "new": "self.timer_ms = Some(seg.sent_ms);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-due-early",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "now >= at.saturating_add(rto_ms)",
+  "new": "now > at.saturating_add(rto_ms)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-restart-empty",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "        if !self.segs.is_empty() {\n            self.timer_ms = Some(now);",
+  "new": "        if true {\n            self.timer_ms = Some(now);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-fin-free",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "let fin = if front.flags & FLAG_FIN != 0 { 1 } else { 0 };",
+  "new": "let fin = 0;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-partial",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "if seq::leq(end, una) {",
+  "new": "if seq::leq(front.seq, una) {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-ack-timer-kept",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "            self.timer_ms = if self.segs.is_empty() { None } else { Some(now) };",
+  "new": "            self.timer_ms = if self.segs.is_empty() { None } else { self.timer_ms };",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-retx-ack-timer-runs",
+  "file": "userland/capsule_net_tcp/src/state/retx.rs",
+  "old": "            self.timer_ms = if self.segs.is_empty() { None } else { Some(now) };",
+  "new": "            self.timer_ms = Some(now);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
