@@ -26,9 +26,9 @@ use crate::display::text::Text;
 use crate::display::{log_warn, show_error_screen};
 use crate::handoff::types::HeldTo;
 use crate::loader::file::read_floor_shadow;
-use crate::log::logger::{log_error, log_info_st};
+use crate::log::logger::{log_error, log_info_st, log_warn_st};
 use crate::menu::SecurityMode;
-use crate::security::{audit, floor_rule, read_floor, AuditEvent, BaseDeleted, Floor};
+use crate::security::{audit, disk_alone, floor_rule, read_floor, AuditEvent, Floor, NoFloor};
 use alloc::format;
 
 pub(super) fn enforce_floor(
@@ -37,78 +37,65 @@ pub(super) fn enforce_floor(
     gop: bool,
     index: u64,
 ) -> HeldTo {
-    let tpm = match super::policy::floor_policy(st).map(|p| read_floor(st.boot_services(), &p)) {
-        Some(Ok(floor)) => floor,
-        Some(Err(BaseDeleted)) => {
-            deleted_base(st, mode, gop);
-            return HeldTo::default();
-        }
-        None => None,
-    };
+    let policy = super::policy::floor_policy(st);
     let shadow = read_floor_shadow(st.boot_services());
+    let read = read_floor(st.boot_services(), policy.as_ref());
+    let words = read.words(shadow);
+    let recovery = mode == SecurityMode::Recovery;
+    let tpm = match read.for_rule(mode.requires_signature(), recovery, shadow) {
+        Ok(floor) => floor,
+        Err(why) => stopped(st, &why),
+    };
+    let disk = disk_alone(tpm, shadow);
+    if disk {
+        log_warn_st(st, "rollback", words.log);
+        log_warn_st(st, "rollback", "held to the record on the disk alone");
+        audit(AuditEvent::PolicyEnforced, 0, b"rollback floor from the shadow only");
+        if gop {
+            log_warn(words.panel);
+            log_warn(b"Rollback is held by the record on the disk alone");
+        }
+    }
     let found = |v: Option<u64>| if v.is_some() { "read" } else { "none" };
     log_info_st(st, "rollback", &format!("tpm floor {}, shadow {}", found(tpm), found(shadow)));
     let rule = floor_rule(tpm, shadow, mode.requires_tpm());
     match rule {
-        Floor::Held(floor) => held(st, mode, floor, index),
-        Floor::ShadowOnly(floor) => {
-            log_info_st(st, "rollback", "no TPM floor: held to the data volume's shadow");
-            audit(AuditEvent::PolicyEnforced, 0, b"rollback floor from the shadow only");
-            if gop {
-                log_warn(b"No TPM floor: rollback held by the record on the disk alone");
-            }
-            held(st, mode, floor, index);
-        }
+        Floor::Held(floor) | Floor::ShadowOnly(floor) => held(st, mode, floor, index, disk),
         Floor::Refuse => {
-            log_error("rollback", "this profile needs a TPM rollback floor; none could be read");
-            let msg = format!(
-                "{} needs a TPM: its rollback floor keeps an older signed kernel from booting",
-                mode.label()
-            );
-            show_error_screen(msg.as_bytes());
-            live::event(ROLLBACK, crate::display::StageStatus::Failed);
-            fatal_reset(st, "profile requires a TPM rollback floor");
+            log_error("rollback", "this profile needs a TPM rollback floor");
+            stopped(st, &words);
         }
         Floor::Unprotected => {
-            log_info_st(st, "rollback", "no TPM floor: an older signed kernel would boot");
+            log_warn_st(st, "rollback", words.log);
+            log_warn_st(st, "rollback", "no TPM floor: an older signed kernel would boot");
             live::note(ROLLBACK, Text::new().dec(index).push(b", no TPM floor"));
             live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
-            audit(AuditEvent::PolicyEnforced, 0, b"rollback floor off: no TPM counter");
+            audit(AuditEvent::PolicyEnforced, 0, b"rollback floor off");
             if gop {
-                log_warn(b"No TPM: rollback protection is off");
+                log_warn(words.panel);
+                log_warn(b"Rollback protection is off");
             }
         }
     }
     held_to(rule)
 }
 
-/*
- * The base of the pair was deleted while its counter stays (NKA-2026-006): the
- * floor is not begun again at 0. A profile that signs its kernel stops here;
- * a TPM clear in the firmware deletes both, and the next boot starts the pair
- * again, held to the floor shadow of the data volume.
- */
-fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
-    log_error("rollback", "the tpm floor base was deleted; its counter remains");
-    audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base deleted");
-    if !mode.requires_signature() {
-        live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
-        if gop {
-            log_warn(b"The TPM rollback floor was tampered with: rollback protection is off");
-        }
-        return;
-    }
-    show_error_screen(
-        b"The rollback record in the TPM was deleted. Clear the TPM in the firmware setup to start it again; the record on the disk keeps older kernels out.",
-    );
+/* A floor may have been lost, or the profile needs one: the boot stops, and
+ * the card says what to do (refusal/platform.rs). */
+fn stopped(st: &mut SystemTable<Boot>, why: &NoFloor) -> ! {
+    log_error("rollback", why.log);
+    audit(AuditEvent::PolicyEnforced, 0, b"no rollback floor in the tpm");
+    show_error_screen(why.stop.as_bytes());
     live::event(ROLLBACK, crate::display::StageStatus::Failed);
-    fatal_reset(st, "rollback floor base deleted");
+    fatal_reset(st, why.stop)
 }
 
-/* The index of the image against `floor`, refused below it when the profile signs. */
-fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64) {
+/* The index of the image against `floor`, refused below it when the profile
+ * signs. A floor the disk alone holds is no check passed. */
+fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64, disk: bool) {
     let seen = Text::new().dec(index).push(if index < floor { b" < " } else { b" \xB3 " });
-    live::note(ROLLBACK, seen.dec(floor));
+    let seen = seen.dec(floor).push(if disk { b", disk only" } else { b"" });
+    live::note(ROLLBACK, seen);
     if index < floor && mode.requires_signature() {
         log_error("rollback", "rollback index below the floor");
         let msg = format!("Rollback: floor {} above image index {}", floor, index);
@@ -116,7 +103,7 @@ fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64) 
         live::event(ROLLBACK, crate::display::StageStatus::Failed);
         fatal_reset(st, "rollback index below the floor");
     }
-    let status = if index < floor {
+    let status = if index < floor || disk {
         crate::display::StageStatus::Unchecked
     } else {
         crate::display::StageStatus::Success

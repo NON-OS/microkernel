@@ -67,14 +67,14 @@ fn increment(submit: &mut impl Submit, policy: &Policy, counter: u32) -> bool {
 }
 
 /// `index` ready for use, and whether it was written: the loader
-/// definition, defined now if absent. `None` for a squatted index or a define
-/// the TPM refused, for instance when another system holds the owner
-/// authorisation.
-pub(super) fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
+/// definition, defined now if absent. What was found instead for a squatted
+/// index or a define the TPM refused, for instance when another system holds
+/// the owner authorisation.
+pub(super) fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Result<bool, Found> {
     match found(submit, index, public) {
-        Found::Ours { written } => Some(written),
-        Found::Absent if ran(submit, &define(public)) => Some(false),
-        _ => None,
+        Found::Ours { written } => Ok(written),
+        Found::Absent if ran(submit, &define(public)) => Ok(false),
+        other => Err(other),
     }
 }
 
@@ -129,7 +129,11 @@ pub(super) fn base(submit: &mut impl Submit, policy: &Policy, written: bool, val
 pub fn floor_and_base_with(submit: impl Submit, policy: &Policy) -> Option<(u64, bool)> {
     match pair_read_with(submit, policy, BOOT) {
         PairRead::Floor { floor, set } => Some((floor, set)),
-        PairRead::BaseDeleted | PairRead::Unreadable => None,
+        PairRead::NotStarted
+        | PairRead::Taken
+        | PairRead::Broken
+        | PairRead::Silent
+        | PairRead::BaseDeleted => None,
     }
 }
 

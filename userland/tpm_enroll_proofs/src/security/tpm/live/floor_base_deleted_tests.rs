@@ -37,14 +37,14 @@ fn submit(cmd: &[u8], out: &mut [u8]) -> Option<usize> {
 /// Every base the name check can find, beside a counter written or not.
 #[test]
 fn the_rule_over_every_base_and_counter() {
-    let bases = [Found::Absent, Found::Ours { written: false }, Found::Ours { written: true }, Found::Foreign];
+    let bases = [Found::Absent, Found::Ours { written: false }, Found::Ours { written: true }, Found::Foreign, Found::Firmware, Found::Silent];
     for counter_written in [false, true] {
         for base in bases {
             let want = match (base, counter_written) {
                 (Found::Ours { written }, _) => BaseStart::Use { written },
                 (Found::Absent, true) => BaseStart::Deleted,
                 (Found::Absent, false) => BaseStart::Define,
-                (Found::Foreign, _) => BaseStart::Unusable,
+                (Found::Foreign | Found::Firmware | Found::Silent, _) => BaseStart::Unusable,
             };
             assert_eq!(base_start(counter_written, base), want, "{counter_written} {base:?}");
         }
@@ -80,7 +80,7 @@ fn a_new_tpm_defines_the_base_before_the_counter_is_written() {
         panic!("swtpm is needed: this test proves the define order");
     };
     let other = super::floor_release::policy(7, &[[0xEE; 32]]);
-    assert_eq!(pair_read_with(submit, &other, BOOT), PairRead::Unreadable, "an unapproved loader cannot start it");
+    assert_eq!(pair_read_with(submit, &other, BOOT), PairRead::NotStarted, "an unapproved loader cannot start it");
     assert!(attempt(&t, "tpm2_nvreadpublic", &["0x01000023"]), "but the base is defined already");
     assert_eq!(pair_read_with(submit, &here(&t), BOOT), PairRead::Floor { floor: 0, set: true }, "not a deleted base");
 }

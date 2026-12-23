@@ -62,6 +62,7 @@ pub const WRITEDEFINE: u32 = 1 << 13;
 pub const AUTHREAD: u32 = 1 << 18;
 pub const NO_DA: u32 = 1 << 25;
 pub const WRITTEN: u32 = 1 << 29;
+pub const PLATFORMCREATE: u32 = 1 << 30;
 
 /// The counter: COUNTER | POLICYWRITE | AUTHREAD | NO_DA.
 pub const COUNTER_ATTRIBUTES: u32 = NT_COUNTER | POLICYWRITE | AUTHREAD | NO_DA;

@@ -87,8 +87,11 @@ pub fn event(i: usize, status: StageStatus) {
     match status {
         StageStatus::Pending => return,
         StageStatus::Unchecked => {
+            let said = live.ledger.lines[i].status == Status::Unchecked;
             live.ledger.lines[i].status = Status::Unchecked;
-            mirror::settled(&live.ledger, i, clock::elapsed());
+            if !said {
+                mirror::settled(&live.ledger, i, clock::elapsed());
+            }
         }
         /* Told again that it runs: the time it took so far stands. */
         StageStatus::Running if live.ledger.lines[i].status == Status::Running => return,

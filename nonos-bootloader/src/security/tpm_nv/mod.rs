@@ -45,7 +45,7 @@ mod wire;
 pub use approvals::Approvals;
 pub use authorize::Policy;
 pub use consts::RC_NO_TPM;
-pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors, BaseDeleted};
+pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors};
 pub use pair_state::PairState;
 pub use pcr4_note::pcr4_note;
 pub use policy_key::release_policy;
