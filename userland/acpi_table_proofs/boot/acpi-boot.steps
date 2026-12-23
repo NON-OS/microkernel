@@ -1,0 +1,70 @@
+# The firmware tables on the test image (make test-image), driven with
+# tools/nonos-drive. It needs no nonos-capsule-* feature. It walks to the
+# Terminal's console as userland/nonos_musl/test/libc-test.steps does, up
+# to its first Ctrl+` (setup by keys with a throwaway passphrase this
+# disposable image alone ever sees, then the unlock), and there types
+# `log` for what the boot said before the console opened: the CPUs the
+# MADT gave, the power button, the tables refused or kept on a bad sum,
+# and the census. `log` says each line it shows again on serial as
+# `[LOG] <line>`, so the row's own span of the serial log holds them.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:log SMP-PROOF ACPI CENSUS
+key:ret
+until:[LOG] [CENSUS] summary:120
+wait:3
+shot:acpi-log
