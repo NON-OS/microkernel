@@ -31,13 +31,14 @@ fn a_described_device_is_confined_or_refused() {
     order(
         &code("hardware/broker/confine/streams.rs"),
         &[
-            "let address = |sid: u32| crate::arch::iommu_stream(unit, sid);",
-            "let covered = |sid: u32| address(sid).is_some_and(translates);",
-            "match verdict(&iommus, in_service, covered) {",
+            "let shares = crate::arch::iommu_unit_shares_tables;",
+            "let address = crate::arch::iommu_stream;",
+            "address(unit, sid).is_some_and(translates);",
+            "match verdict(&iommus, in_service, shares, covered) {",
             "Verdict::Refuse(why) => {",
             "Err(Refused)",
-            "for sid in iommus.sids() {",
-            "let attached = address(*sid).map(|stream| {",
+            "for &(unit, sid) in iommus.entries() {",
+            "let attached = address(unit, sid).map(|stream| {",
             "attach_one(pid, device_id, stream, (true, port_only), (&[], &[]))",
             "if !matches!(attached, Some(Ok(_))) {",
             "detach(pid, device_id);",
@@ -58,6 +59,15 @@ fn a_described_device_is_confined_or_refused() {
     let unit = code("arch/iommu_unit.rs");
     assert!(unit.contains("in_service_phandle() == Some(unit)"));
     assert!(unit.contains("|| crate::arch::aarch64::iommu::dart::backend::in_service(unit);"));
+    // Only a DART shares its tables with another unit.
+    order(
+        &unit,
+        &[
+            "fn iommu_unit_shares_tables(unit: u32) -> bool {",
+            "return crate::arch::aarch64::iommu::dart::backend::in_service(unit);",
+            "false",
+        ],
+    );
     // A DART stream is named with its DART, never by the stream alone.
     order(
         &unit,

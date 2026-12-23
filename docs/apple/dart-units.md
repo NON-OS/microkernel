@@ -74,8 +74,10 @@ and differ on the first:
 
 The stage describes each DART window of such a node as its own DART in
 the kernel tree, with its own phandle. The kernel `iommus` reader
-takes one unit and refuses a list of several
-([`read.rs:56`](../../src/arch/fdt/find/iommus/read.rs#L56 "Unreadable")), so a device behind such a DART gets no DMA (below).
+keeps each stream with its unit ([`read.rs:42`](../../src/arch/fdt/find/iommus/read.rs#L42 "iommus")), and a claim is
+granted DMA behind two units only when both are DARTs in service that
+cover their streams ([`verdict.rs:35`](../../src/hardware/broker/confine/verdict.rs#L35 "verdict")). The stage writes
+no `iommus` for a device behind such a node, so it gets no DMA.
 
 ## Domains
 

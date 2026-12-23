@@ -17,10 +17,14 @@ const LEFT_OUT: u32 = 0x1ff;
 fn a_device_behind_a_left_out_dart_is_refused_dma_never_unconfined() {
     let in_service = |u: u32| IN_SERVICE.contains(&u);
     for count in 1..=MAX_DESCRIBED_STREAMS as u8 {
-        let mut sids = [0u32; MAX_DESCRIBED_STREAMS];
-        sids.iter_mut().enumerate().for_each(|(i, s)| *s = i as u32);
-        let d = DescribedIommus::Streams { unit: LEFT_OUT, sids, count };
-        let got = verdict(&d, in_service, |_| true);
-        assert_eq!(got, Verdict::Refuse(b"refused: its IOMMU is not one in service"));
+        // Alone, and as any one of the units of a device behind several.
+        for left_out in 0..count as usize {
+            let mut entries = [(IN_SERVICE[0], 0u32); MAX_DESCRIBED_STREAMS];
+            entries.iter_mut().enumerate().for_each(|(i, e)| e.1 = i as u32);
+            entries[left_out].0 = LEFT_OUT;
+            let d = DescribedIommus::Streams { entries, count };
+            let got = verdict(&d, in_service, |_| true, |_, _| true);
+            assert_eq!(got, Verdict::Refuse(b"refused: its IOMMU is not one in service"));
+        }
     }
 }

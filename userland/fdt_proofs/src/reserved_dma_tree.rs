@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! A tree with reserved DMA ranges, built to order: a GIC, an SMMU with one
+//! A tree with reserved DMA ranges, built to order: a GIC, two SMMUs with one
 //! stream cell, an ECAM host bridge with one function under it, a platform
 //! device, and `/reserved-memory` children whose `iommu-addresses` name them.
 
@@ -12,6 +12,9 @@ pub const BRIDGE: u32 = 3;
 pub const FUNCTION: u32 = 4;
 pub const PLATFORM: u32 = 5;
 pub const BARE: u32 = 6;
+pub const SMMU2: u32 = 7;
+/// A device with a stream on each SMMU.
+pub const PAIR: u32 = 8;
 
 /// One `/reserved-memory` child: its `reg` (base, size), if any, and its
 /// raw `iommu-addresses`. Child `i` is phandle `100 + i`.
@@ -45,6 +48,9 @@ pub fn tree_naming(children: &[Child], domain: Option<u32>, unnamed: &[usize]) -
     b = b.prop("phandle", &cells(&[FUNCTION])).prop("memory-region", &back).end().end();
     b = b.begin("display").prop("phandle", &cells(&[PLATFORM]));
     b = b.prop("iommus", &cells(&[SMMU, 0x10, SMMU, 0x11])).prop("memory-region", &back).end();
+    b = b.begin("smmu2").prop("#iommu-cells", &cells(&[1])).prop("phandle", &cells(&[SMMU2])).end();
+    b = b.begin("usb").prop("phandle", &cells(&[PAIR])).prop("memory-region", &back);
+    b = b.prop("iommus", &cells(&[SMMU, 0x10, SMMU2, 0x11])).end();
     b = b.begin("bare").prop("phandle", &cells(&[BARE])).prop("memory-region", &back).end();
     b = b.begin("reserved-memory").prop("#address-cells", &cells(&[2]));
     b = b.prop("#size-cells", &cells(&[2])).prop("ranges", &[]);

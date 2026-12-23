@@ -34,14 +34,11 @@ pub(super) fn attach_streams(
     port_only: bool,
 ) -> Result<(), Refused> {
     let in_service = crate::arch::iommu_unit_in_service;
+    let shares = crate::arch::iommu_unit_shares_tables;
     // A DART names its streams with itself; the verdict covers every one.
-    let unit = match iommus {
-        DescribedIommus::Streams { unit, .. } => unit,
-        _ => 0,
-    };
-    let address = |sid: u32| crate::arch::iommu_stream(unit, sid);
-    let covered = |sid: u32| address(sid).is_some_and(translates);
-    match verdict(&iommus, in_service, covered) {
+    let address = crate::arch::iommu_stream;
+    let covered = |unit: u32, sid: u32| address(unit, sid).is_some_and(translates);
+    match verdict(&iommus, in_service, shares, covered) {
         Verdict::Unconfined => {
             say(b"unconfined: no iommus, so no DMA grant but under the opt-in");
             Ok(())
@@ -51,8 +48,8 @@ pub(super) fn attach_streams(
             Err(Refused)
         }
         Verdict::Attach => {
-            for sid in iommus.sids() {
-                let attached = address(*sid).map(|stream| {
+            for &(unit, sid) in iommus.entries() {
+                let attached = address(unit, sid).map(|stream| {
                     attach_one(pid, device_id, stream, (true, port_only), (&[], &[]))
                 });
                 if !matches!(attached, Some(Ok(_))) {

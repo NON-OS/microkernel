@@ -1,6 +1,6 @@
 # stream_confine_proofs
 
-Host proofs for the kernel rule that confines a device described by the firmware tree through its `iommus` streams. The kernel verdict and described `iommus` type are mounted unchanged ([`lib.rs`](src/lib.rs#L2 "confining")); the proofs show that a device behind a unit is never left unconfined: it is attached only when the unit in service covers every stream, and refused otherwise. It is a test crate only.
+Host proofs for the kernel rule that confines a device described by the firmware tree through its `iommus` streams. The kernel verdict and described `iommus` type are mounted unchanged ([`lib.rs`](src/lib.rs#L2 "confining")); the proofs show that a device behind a unit is never left unconfined: it is attached only when every unit named is in service and covers its stream, and refused otherwise. It is a test crate only.
 
 ## What it holds
 
@@ -19,7 +19,7 @@ The crate adds its own model and tests:
 
 ## What it proves
 
-- [`verdict_tests.rs`](src/verdict_tests.rs#L2 "description") (1 test): over every description of up to four streams, every unit and every choice of unit in service and streams covered: unconfined only without `iommus`, attached only when the unit in service covers every stream, refused otherwise
+- [`verdict_tests.rs`](src/verdict_tests.rs#L2 "description") (2 tests): over every description of up to four streams on two units and every choice of units in service, units that share tables and streams covered: unconfined only without `iommus`; attached only when each unit is in service and covers its stream, and two units both share tables; refused otherwise, as is a count past the streams kept
 - [`order_tests.rs`](src/order_tests.rs#L2 "described") (2 tests): read from the kernel source: a claim is dispatched by kind, takes every stream or none, is refused rather than unconfined when its unit is not in service, and a release takes every stream out
 - [`dart_left_out_tests.rs`](src/dart_left_out_tests.rs#L2 "several") (1 test): a device behind a DART the first boot stage left out of the kernel tree gets no DMA: the claim is refused, never left unconfined
 

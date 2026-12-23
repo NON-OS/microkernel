@@ -30,6 +30,19 @@ pub(crate) fn iommu_unit_in_service(unit: u32) -> bool {
     }
 }
 
+/// True when the domain of a device may span `unit` and others like it: a
+/// DART in service, whose set walks one set of tables from several DARTs. An
+/// SMMU domain is on one unit.
+pub(crate) fn iommu_unit_shares_tables(unit: u32) -> bool {
+    #[cfg(target_arch = "aarch64")]
+    return crate::arch::aarch64::iommu::dart::backend::in_service(unit);
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        let _ = unit;
+        false
+    }
+}
+
 /// How the IOMMU contract names stream `sid` of `unit`: the stream of a DART is
 /// its phandle and the stream, since each DART numbers its own from zero;
 /// any other unit is the stream alone. None for a DART stream past 255.

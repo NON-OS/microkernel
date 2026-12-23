@@ -5,7 +5,7 @@
 
 use crate::arch::fdt::find::reserved_dma::{Owner, TreeRange};
 use crate::memory::iommu::reserved::ReservedRange;
-use crate::reserved_dma_tree::{read, tree, BARE, BRIDGE, FUNCTION, PLATFORM};
+use crate::reserved_dma_tree::{read, tree, BARE, BRIDGE, FUNCTION, PAIR, PLATFORM};
 
 const fn range(iova: u64, phys: u64, len: u64) -> ReservedRange {
     ReservedRange { iova, phys, len }
@@ -53,6 +53,10 @@ fn what_cannot_be_keyed_is_left_out_and_said() {
     let (got, unkeyed) = read(&tree(&bare, None)).unwrap();
     assert!(got.is_empty());
     assert_eq!(unkeyed, Some(&b"a device with no iommus to key it by"[..]));
+    let pair = [(Some((0x9000_0000, 0x1000)), vec![PAIR, 0, 0x9000_0000, 0, 0x1000])];
+    let (got, unkeyed) = read(&tree(&pair, None)).unwrap();
+    assert!(got.is_empty());
+    assert_eq!(unkeyed, Some(&b"iommus naming more than one IOMMU"[..]));
     let bridge = [(Some((0xb000_0000, 0x2000)), vec![BRIDGE, 0, 0xb000_0000, 0, 0x2000])];
     let (got, unkeyed) = read(&tree(&bridge, Some(1))).unwrap();
     assert!(got.is_empty());

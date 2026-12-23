@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Iommus` and `iommus`: a device node `iommus` property decoded into one
-//! IOMMU unit and its stream ids, or marked `Unreadable` with the reason.
+//! `Iommus` and `iommus`: a device node `iommus` property decoded into its
+//! streams, each with its unit, or marked `Unreadable` with the reason.
 
 use crate::arch::fdt::endian::be_u32;
 use crate::arch::fdt::error::FdtError;
@@ -28,15 +28,17 @@ use super::limits::MAX_STREAMS;
 pub enum Iommus {
     /// No `iommus`: nothing in the tree says a unit translates its DMA.
     None,
-    /// The unit, by phandle, and the stream ids of the device on it.
-    Streams { unit: u32, sids: [u32; MAX_STREAMS], count: u8 },
+    /// The streams of the device: the unit, by phandle, and the stream id
+    /// on it. Each unit numbers its own streams.
+    Streams { entries: [(u32, u32); MAX_STREAMS], count: u8 },
     /// An `iommus` the kernel cannot honour, and why.
     Unreadable(&'static [u8]),
 }
 
 /// `device` `iommus`. A phandle naming no node refuses the read; entries
-/// the kernel cannot honour (cells other than one, two units, more streams
-/// than kept) are `Unreadable`, never cut short.
+/// the kernel cannot honour (cells other than one, a stream named twice,
+/// more streams than kept) are `Unreadable`, never cut short. Whether the
+/// units may serve one device together is for the claim to say.
 pub fn iommus(fdt: &Fdt, device: &NodeRef) -> Result<Iommus, FdtError> {
     let Some(prop) = fdt.property(device, b"iommus")? else {
         return Ok(Iommus::None);
@@ -44,22 +46,22 @@ pub fn iommus(fdt: &Fdt, device: &NodeRef) -> Result<Iommus, FdtError> {
     if prop.data.is_empty() || prop.data.len() % 8 != 0 {
         return Ok(Iommus::Unreadable(b"iommus entries that are not one cell each"));
     }
-    let (mut sids, mut count, mut unit) = ([0u32; MAX_STREAMS], 0usize, None);
+    let (mut entries, mut count) = ([(0u32, 0u32); MAX_STREAMS], 0usize);
     for at in (0..prop.data.len()).step_by(8) {
-        let phandle = be_u32(prop.data, at)?;
-        let node = fdt.by_phandle(phandle)?;
+        let entry = (be_u32(prop.data, at)?, be_u32(prop.data, at + 4)?);
+        let node = fdt.by_phandle(entry.0)?;
         let cells = fdt.property(&node, b"#iommu-cells")?.map(|c| c.cell_count()).transpose()?;
         if cells != Some(1) {
             return Ok(Iommus::Unreadable(b"iommus entries that are not one cell each"));
         }
-        if *unit.get_or_insert(phandle) != phandle {
-            return Ok(Iommus::Unreadable(b"iommus naming more than one IOMMU"));
+        if entries[..count].contains(&entry) {
+            return Ok(Iommus::Unreadable(b"iommus naming one stream twice"));
         }
-        let Some(slot) = sids.get_mut(count) else {
+        let Some(slot) = entries.get_mut(count) else {
             return Ok(Iommus::Unreadable(b"more stream ids than kept"));
         };
-        *slot = be_u32(prop.data, at + 4)?;
+        *slot = entry;
         count += 1;
     }
-    Ok(Iommus::Streams { unit: unit.unwrap_or(0), sids, count: count as u8 })
+    Ok(Iommus::Streams { entries, count: count as u8 })
 }

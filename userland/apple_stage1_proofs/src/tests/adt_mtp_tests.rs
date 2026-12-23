@@ -74,10 +74,10 @@ fn mtp_is_read_as_the_m5_lays_it_out_and_written_behind_its_dart() {
     };
     for prefix in [&b"mailbox@"[..], b"input@"] {
         let n = named(prefix);
-        let Iommus::Streams { unit, sids, count } = kernel_iommus(&fdt, &n).unwrap() else {
+        let Iommus::Streams { entries, count } = kernel_iommus(&fdt, &n).unwrap() else {
             panic!("no iommus")
         };
-        assert_eq!((unit, sids[0], count), (PHANDLE_BASE, 0, 1), "behind MTP's DART");
+        assert_eq!((entries[0], count), ((PHANDLE_BASE, 0), 1), "behind MTP's DART");
     }
     let got = kernel_mtp(&fdt).unwrap();
     let want_k = MtpInfo {

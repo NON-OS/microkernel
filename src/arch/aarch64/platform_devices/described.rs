@@ -50,7 +50,7 @@ pub(super) fn described_from(p: &PlatformDevice) -> Option<Described> {
         coherent: p.coherent,
         iommus: match p.iommus {
             Iommus::None => DescribedIommus::None,
-            Iommus::Streams { unit, sids, count } => DescribedIommus::Streams { unit, sids, count },
+            Iommus::Streams { entries, count } => DescribedIommus::Streams { entries, count },
             Iommus::Unreadable(why) => DescribedIommus::Unreadable(why),
         },
     })
