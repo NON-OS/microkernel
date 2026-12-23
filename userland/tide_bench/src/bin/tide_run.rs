@@ -94,6 +94,7 @@ fn main() {
         let t = Tide { pool: &threads, kernels, cfg: &cfg, refs: &refs, plan: &plan, hooks };
         let mut kvs = [KvCache::f16(&cfg)];
         let done = generate(&prompt, n, |rows, tokens| {
+            keep.next_wave(n);
             wave(&t, &mut io, rows, tokens, &mut kvs, &[rows.len() - 1])
                 .unwrap_or_else(|e| fail(format!("{e:?}")))
         });

@@ -31,6 +31,11 @@ impl<'a> Memory<'a> {
     pub fn new(file: &'a [u8]) -> Memory<'a> {
         Memory { file, queued: VecDeque::new(), read: 0, most_in_flight: 0 }
     }
+
+    /// Spans started and not yet taken.
+    pub fn waiting(&self) -> usize {
+        self.queued.len()
+    }
 }
 
 impl Prefetch for Memory<'_> {
