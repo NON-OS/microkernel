@@ -20,8 +20,27 @@
  * bit in the kept set. wallpaper_catalog_proofs checks the list against the
  * catalog's pins, so a picture added to one and not the other fails there.
  */
-pub const WALLPAPER_LABELS: &[&[u8]] =
-    &[b"Canyon neon", b"Canyon real", b"Canyon real soft", b"Neon sign"];
+pub const WALLPAPER_LABELS: &[&[u8]] = &[
+    b"Canyon neon",
+    b"Canyon real",
+    b"Canyon real soft",
+    b"Neon sign",
+    b"Chip",
+    b"Gallery",
+    b"Sea",
+    b"Desert",
+    b"Fibre",
+    b"Silk",
+    b"Wolf",
+    b"Monolith",
+    b"Monolith hall",
+    b"Processor night",
+    b"Server hall",
+    b"Metro",
+    b"Street magenta",
+    b"Street violet",
+    b"Street red",
+];
 
 /*
  * The catalog's era. Era 1 was the 63 pictures of 0.9.2; this is era 2. A
@@ -36,4 +55,4 @@ pub const CATALOG_ERA: u8 = 2;
  * default, setup's first choice, and the picture the wallpaper service links
  * in for its first frame (wallpaper_catalog_proofs pins all three to it).
  */
-pub const WALLPAPER_DEFAULT: u8 = 0;
+pub const WALLPAPER_DEFAULT: u8 = 4;

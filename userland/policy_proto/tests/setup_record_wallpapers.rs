@@ -41,17 +41,18 @@ fn the_set_round_trips_in_version_7() {
 #[test]
 fn a_set_the_store_would_refuse_is_refused() {
     // None kept, one past the collection, and a desktop wallpaper not kept.
-    for (wallpaper, set) in [(0, 0), (0, 1 | (1 << 4)), (2, 1 << 3), (4, 1 << 4)] {
+    let past = WALLPAPER_LABELS.len() as u8;
+    for (wallpaper, set) in [(0, 0), (0, 1 | (1 << past)), (2, 1 << 3), (past, 1 << past)] {
         assert_eq!(check_record(&record(wallpaper, set).encode()), Err(Refused::Wallpapers));
     }
 }
 
 #[test]
 fn the_set_covers_exactly_the_collection() {
-    assert_eq!(WALLPAPER_LABELS.len(), 4);
-    assert_eq!(ALL, 0b1111);
-    assert!(valid(ALL) && valid(1) && !valid(0) && !valid(1 << 4));
-    assert!(kept(ALL, 3) && !kept(ALL, 4) && !kept(1, 64));
+    assert_eq!(WALLPAPER_LABELS.len(), 19);
+    assert_eq!(ALL, (1 << 19) - 1);
+    assert!(valid(ALL) && valid(1) && !valid(0) && !valid(1 << 19));
+    assert!(kept(ALL, 18) && !kept(ALL, 19) && !kept(1, 64));
     assert!(kept(ALL, WALLPAPER_DEFAULT));
 }
 
