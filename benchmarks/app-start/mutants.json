@@ -1,0 +1,21 @@
+[
+ {"name": "upper-case-typed", "file": "walk.py", "old": " or c.isupper():", "new": ":"},
+ {"name": "press-too-few", "file": "walk.py", "old": "if n >= step[\"min\"]:", "new": "if n >= 1:"},
+ {"name": "pixel-row-by-height", "file": "walk.py", "old": "at = 3 * (int(parts[1].split()[0]) * y + x)", "new": "at = 3 * (int(parts[1].split()[1]) * y + x)"},
+ {"name": "caret-counts", "file": "walk.py", "old": "still = step.get(\"still\", 200)", "new": "still = step.get(\"still\", 0)"},
+ {"name": "title-ignored", "file": "walk.py", "old": "new_title = \"title\" not in step or", "new": "new_title = True or"},
+ {"name": "flicker-taken", "file": "walk.py", "old": "elif t - run_from >= step[\"settle\"]:", "new": "elif t - run_from >= 0:"},
+ {"name": "time-at-settle-end", "file": "walk.py", "old": "return run_from - start", "new": "return t - start"},
+ {"name": "change-not-restarted", "file": "walk.py", "old": "elif last is None or differs(frame, last, step[\"box\"], still):", "new": "elif last is None:"},
+ {"name": "no-retry", "file": "walk.py", "old": "tries < step.get(\"retry\", 0)", "new": "tries < 0"},
+ {"name": "retry-from-old-frame", "file": "walk.py", "old": "tries, before = tries + 1, g.frame()", "new": "tries = tries + 1"},
+ {"name": "retry-not-labelled", "file": "walk.py", "old": "(\", sent again\" if tries else \"\")", "new": "\"\""},
+ {"name": "optional-ends-walk", "file": "walk.py", "old": "                if step.get(\"optional\"):\n                    continue\n", "new": ""},
+ {"name": "press-not-clicked", "file": "walk.py", "old": "                g.send(g.found, dims)\n", "new": ""},
+ {"name": "action-frame-after", "file": "walk.py", "old": "        before, last = g.frame(), step\n        act(g, step, dims)\n", "new": "        last = step\n        act(g, step, dims)\n        before = g.frame()\n"},
+ {"name": "find-any-channel", "file": "screen.py", "old": "if all(abs(row[i + c] - want[c]) <= near", "new": "if any(abs(row[i + c] - want[c]) <= near"},
+ {"name": "find-centre-off-box", "file": "screen.py", "old": "(x0 + xs // n, sum(ys) // n)", "new": "(xs // n, sum(ys) // n)"},
+ {"name": "differs-at-still", "file": "screen.py", "old": "            if n > still:\n", "new": "            if n >= still:\n"},
+ {"name": "differs-by-row", "file": "screen.py", "old": "n += sum(ra[i:i + 3] != rb[i:i + 3] for i in range(0, len(ra), 3))", "new": "n += 1"},
+ {"name": "click-axis-off", "file": "screen.py", "old": "x * 32767 // max(width - 1, 1)", "new": "x * 32767 // max(width, 1)"}
+]

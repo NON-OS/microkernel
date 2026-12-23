@@ -111,10 +111,11 @@ in [results.md](results.md).
 
 ## Check it yourself
 
+Each rule of the walk and the screen readers (`mutants.json`) is broken in
+turn in a copy of the directory, and the tests must fail every time.
+
 ```sh
-python3 -m unittest benchmarks/app-start/test_explore.py benchmarks/app-start/test_screen.py \
-  benchmarks/app-start/test_walk.py benchmarks/app-start/test_caret.py benchmarks/app-start/test_setup.py \
-  benchmarks/app-start/test_retry.py benchmarks/app-start/test_apps.py benchmarks/app-start/test_run.py
+python3 -m unittest discover -s benchmarks/app-start -p 'test_*.py'
 bash benchmarks/app-start/fetch_pins.sh <pins>
 python3 benchmarks/app-start/explore.py --pins <pins> --minutes 20 --every 5
 python3 benchmarks/app-start/run.py --pins <pins> --reps 5 [--apps none]
