@@ -14,7 +14,8 @@
 # name from WORK/pack, the images a development kernel carries. In order:
 #
 #   syscall tests                 tool names, child roots, no fifth child,
-#                                 no start unnamed, route Pipe, ENOMEM, EAGAIN
+#                                 no start unnamed, route Pipe, ENOMEM, EAGAIN,
+#                                 file and socket calls from a synctest bubble
 #   go version                    its line must be the expected one
 #   go env, a hostile environment the runner fixes it before the tool reads it
 #   go build, go.env names CC     refused: no program it names starts, EPERM
@@ -33,11 +34,9 @@
 # not go-build.expected or anything went unanswered. A run here predicts a
 # booted run and is not one.
 set -euo pipefail
-OUT="$(cd "$1" && pwd)" TOOLS="$(cd "$2" && pwd)" WORK="$3"
+OUT="$(cd "$1" && pwd)" TOOLS="$(cd "$2" && pwd)" WORK="$(mkdir -p "$3" && cd "$3" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-mkdir -p "$WORK"
-WORK="$(cd "$WORK" && pwd)"
 STORE="$WORK/store" RUN=/tmp/go/1.1 FULL=/tmp/go/2.1
 BUILD="$RUN/child/build"
 # The store, the pruned run and the whole one, and the packs.
@@ -59,10 +58,11 @@ GO=("--file-root" "$RUN" "--pack" "$WORK/pack" "--cwd" "$BUILD/work/hello" "$BUI
 fail() { echo "probe.sh: $1" >&2; tail -n 20 "$WORK/$2.out" >&2; exit 1; }
 
 # The rooted start of the library (patch 0024), by its own tests.
-(cd "$OUT/go/src" && GOOS=nonos GOARCH=amd64 GOFLAGS= GOCACHE="$WORK/gocache" \
-	"$OUT/go/bin/go" test -c -o "$STORE/syscall.test.elf" syscall)
-for r in "$RUN" ""; do probe syscall 300 ${r:+--file-root "$r"} --cwd / /syscall.test \
-	-test.run 'ToolName|RootOfAChild|FifthChild|TreeNames|NamedOnly|Spawn|StdoutWrite' || fail "syscall tests, root ${r:-none}" syscall; done
+(cd "$OUT/go/src" && for p in syscall internal/syscall/nonos; do GOOS=nonos GOARCH=amd64 GOFLAGS= \
+	GOCACHE="$WORK/gocache" "$OUT/go/bin/go" test -c -o "$STORE/${p##*/}.test.elf" "$p"; done)
+for r in "$RUN" ""; do probe syscall 300 ${r:+--file-root "$r"} --env TMPDIR="$RUN/child" --cwd / /syscall.test -test.run \
+	'ToolName|RootOfAChild|FifthChild|TreeNames|NamedOnly|Spawn|StdoutWrite|FileCall|FileServer' || fail "syscall tests, root ${r:-none}" syscall; done
+probe nonos 300 --cwd / /nonos.test -test.run 'Sock' || fail "socket calls from a synctest bubble" nonos
 probe version 300 "${GO[@]}" version || fail "go version failed" version
 # The environment the run was started with is gone before the go tool reads
 # it, and what go.env of the tree names (CC, GOCACHEPROG) is never started.

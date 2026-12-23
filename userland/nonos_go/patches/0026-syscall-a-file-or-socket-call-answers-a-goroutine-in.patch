@@ -1,0 +1,278 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Wed, 23 Dec 2026 00:30:00 +0000
+Subject: [PATCH] syscall: a file or socket call answers a goroutine in a
+ bubble
+
+The vfs thread and the socket thread were started by the first call,
+and answered each caller on a channel the caller made. A caller in a
+testing/synctest bubble owns that channel, so the reply, sent from
+outside the bubble, was a fatal error, and a first call made from a
+bubble gave the bubble the serving goroutine itself.
+
+Both are now started at init and take their thread with the first
+request. A caller holds its bubble with internal/synctest.Acquire, as
+syscall/js does, and the reply is sent as a member of the bubble: the
+bubble stays busy during the call, as in a system call, so its clock
+does not jump while a file is read.
+---
+ src/internal/syscall/nonos/net.go           | 29 ++++++----
+ src/internal/syscall/nonos/synctest_test.go | 47 ++++++++++++++++
+ src/syscall/fs_nonos.go                     | 33 +++++++----
+ src/syscall/synctest_nonos_test.go          | 61 +++++++++++++++++++++
+ 4 files changed, 146 insertions(+), 24 deletions(-)
+ create mode 100644 src/internal/syscall/nonos/synctest_test.go
+ create mode 100644 src/syscall/synctest_nonos_test.go
+
+diff --git a/src/internal/syscall/nonos/net.go b/src/internal/syscall/nonos/net.go
+index 8384c3e..e0324a4 100644
+--- a/src/internal/syscall/nonos/net.go
++++ b/src/internal/syscall/nonos/net.go
+@@ -18,6 +18,7 @@ package nonos
+ 
+ import (
+ 	"internal/byteorder"
++	"internal/synctest"
+ 	"runtime"
+ 	"sync"
+ 	"syscall"
+@@ -247,6 +248,7 @@ type request struct {
+ 	replyCap  int
+ 	timeoutMs int
+ 	done      chan reply
++	bubble    *synctest.Bubble
+ }
+ 
+ type reply struct {
+@@ -255,26 +257,29 @@ type reply struct {
+ 	err    error
+ }
+ 
+-var (
+-	threadStart sync.Once
+-	requests    chan *request
+-)
++// The serving goroutine and its channel are made at init, as those of
++// the vfs thread are (syscall/fs_nonos.go), so no testing/synctest
++// bubble owns them.
++var requests = make(chan *request)
++
++func init() { go serve() }
+ 
++// serve takes its thread only with the first request.
+ func serve() {
++	r := <-requests
+ 	runtime.LockOSThread()
+-	for r := range requests {
++	for ; ; r = <-requests {
+ 		st, body, err := sockets.call(r.op, r.body, r.replyCap, r.timeoutMs)
+-		r.done <- reply{st, body, err}
++		r.bubble.Run(func() { r.done <- reply{st, body, err} })
+ 	}
+ }
+ 
+-// sockCall makes one net.sockets call on the socket thread.
++// sockCall makes one net.sockets call on the socket thread; a caller in
++// a bubble holds it busy until the reply.
+ func sockCall(op uint16, body []byte, replyCap int, timeoutMs int) (uint16, []byte, error) {
+-	threadStart.Do(func() {
+-		requests = make(chan *request)
+-		go serve()
+-	})
+-	r := &request{op: op, body: body, replyCap: replyCap, timeoutMs: timeoutMs, done: make(chan reply, 1)}
++	bubble := synctest.Acquire()
++	defer bubble.Release()
++	r := &request{op: op, body: body, replyCap: replyCap, timeoutMs: timeoutMs, done: make(chan reply, 1), bubble: bubble}
+ 	requests <- r
+ 	rp := <-r.done
+ 	return rp.status, rp.body, rp.err
+diff --git a/src/internal/syscall/nonos/synctest_test.go b/src/internal/syscall/nonos/synctest_test.go
+new file mode 100644
+index 0000000..bb998f1
+--- /dev/null
++++ b/src/internal/syscall/nonos/synctest_test.go
+@@ -0,0 +1,47 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package nonos
++
++import (
++	"runtime"
++	"strings"
++	"syscall"
++	"testing"
++	"testing/synctest"
++)
++
++// TestSockCallInsideSynctestBubble: a socket call from a bubble gets its
++// reply from the socket thread, and so does one from outside after it.
++// The port named is one no service holds, which answers ESRCH at once.
++func TestSockCallInsideSynctestBubble(t *testing.T) {
++	call := func() error {
++		sockets.mu.Lock()
++		sockets.port = 0x7ffe
++		sockets.mu.Unlock()
++		_, _, err := sockCall(opSocket, make([]byte, 4), 4, callMs)
++		return err
++	}
++	synctest.Test(t, func(t *testing.T) {
++		if err := call(); err != syscall.ENETDOWN {
++			t.Errorf("sockCall in the bubble = %v, want ENETDOWN", err)
++		}
++	})
++	if err := call(); err != syscall.ENETDOWN {
++		t.Errorf("sockCall outside the bubble = %v, want ENETDOWN", err)
++	}
++}
++
++// TestSockServerStartedAtInit: the socket goroutine is made by the init
++// of this package, never by a first call, which a bubble could own.
++func TestSockServerStartedAtInit(t *testing.T) {
++	buf := make([]byte, 1<<20)
++	all := string(buf[:runtime.Stack(buf, true)])
++	if !strings.Contains(all, "internal/syscall/nonos.serve()") ||
++		!strings.Contains(all, "created by internal/syscall/nonos.init.") {
++		t.Errorf("no socket goroutine made by the init of the package in:\n%s", all)
++	}
++}
+diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
+index 37967fd..87307ad 100644
+--- a/src/syscall/fs_nonos.go
++++ b/src/syscall/fs_nonos.go
+@@ -26,6 +26,7 @@ package syscall
+ import (
+ 	"internal/byteorder"
+ 	"internal/stringslite"
++	"internal/synctest"
+ 	"runtime"
+ 	"sync"
+ 	"unsafe"
+@@ -220,6 +221,7 @@ type vfsRequest struct {
+ 	body     []byte
+ 	replyCap int
+ 	done     chan vfsReply
++	bubble   *synctest.Bubble
+ }
+ 
+ type vfsReply struct {
+@@ -227,30 +229,37 @@ type vfsReply struct {
+ 	err error
+ }
+ 
+-var (
+-	vfsStart    sync.Once
+-	vfsRequests chan *vfsRequest
+-)
++// The serving goroutine and its channel are made at init, never by a
++// first call: one made inside a testing/synctest bubble would belong to
++// it, and a call from outside the bubble would be a fatal error.
++var vfsRequests = make(chan *vfsRequest)
++
++func init() { go vfsServe() }
+ 
++// vfsServe takes its thread only with the first request, so a program
++// that opens no file holds no thread for it.
+ func vfsServe() {
++	r := <-vfsRequests
+ 	runtime.LockOSThread()
+ 	self := uint32(Getpid()) // this thread's pid, which vfs_pool checks
+-	for r := range vfsRequests {
++	for ; ; r = <-vfsRequests {
+ 		byteorder.LEPutUint32(r.body, self)
+ 		rx, err := vfsDo(r.op, r.body, r.replyCap)
+-		r.done <- vfsReply{rx, err}
++		// The reply channel of a caller in a bubble belongs to that
++		// bubble: the send is made as a member of it.
++		r.bubble.Run(func() { r.done <- vfsReply{rx, err} })
+ 	}
+ }
+ 
+ // vfsCall sends one request, made on the vfs thread, and answers the
+ // reply's body. Every request body starts with the caller's pid, which
+-// the vfs thread fills in.
++// the vfs thread fills in. A caller in a bubble holds it busy until the
++// reply, as a system call would: the bubble clock does not move while
++// the file is read.
+ func vfsCall(op uint16, body []byte, replyCap int) ([]byte, error) {
+-	vfsStart.Do(func() {
+-		vfsRequests = make(chan *vfsRequest)
+-		go vfsServe()
+-	})
+-	r := &vfsRequest{op: op, body: body, replyCap: replyCap, done: make(chan vfsReply, 1)}
++	bubble := synctest.Acquire()
++	defer bubble.Release()
++	r := &vfsRequest{op: op, body: body, replyCap: replyCap, done: make(chan vfsReply, 1), bubble: bubble}
+ 	vfsRequests <- r
+ 	reply := <-r.done
+ 	return reply.rx, reply.err
+diff --git a/src/syscall/synctest_nonos_test.go b/src/syscall/synctest_nonos_test.go
+new file mode 100644
+index 0000000..896e5af
+--- /dev/null
++++ b/src/syscall/synctest_nonos_test.go
+@@ -0,0 +1,61 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall_test
++
++import (
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"testing"
++	"testing/synctest"
++	"time"
++)
++
++// TestFileCallInsideSynctestBubble: a file call from a bubble is served
++// and answered, and a call from outside the bubble after it is too. The
++// reply of the vfs thread to a caller in a bubble was a send on a channel
++// of that bubble from outside it, a fatal error.
++func TestFileCallInsideSynctestBubble(t *testing.T) {
++	name := filepath.Join(t.TempDir(), "bubble")
++	synctest.Test(t, func(t *testing.T) {
++		if err := os.WriteFile(name, []byte("in the bubble"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	})
++	got, err := os.ReadFile(name)
++	if err != nil || string(got) != "in the bubble" {
++		t.Fatalf("ReadFile outside the bubble = %q, %v", got, err)
++	}
++}
++
++// TestFileCallHoldsBubbleClock: while a goroutine of a bubble waits for
++// the vfs thread, the bubble is busy, as in a system call, so its clock
++// does not jump to the next timer.
++func TestFileCallHoldsBubbleClock(t *testing.T) {
++	dir := t.TempDir()
++	synctest.Test(t, func(t *testing.T) {
++		time.AfterFunc(time.Hour, func() {})
++		start := time.Now()
++		for range 20 {
++			if _, err := os.ReadDir(dir); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if d := time.Since(start); d != 0 {
++			t.Errorf("the bubble clock moved %v during file calls", d)
++		}
++	})
++}
++
++// TestFileServerStartedAtInit: the vfs goroutine is made by the init of
++// package syscall, never by a first call, which a bubble could own.
++func TestFileServerStartedAtInit(t *testing.T) {
++	buf := make([]byte, 1<<20)
++	all := string(buf[:runtime.Stack(buf, true)])
++	if !strings.Contains(all, "syscall.vfsServe()") || !strings.Contains(all, "created by syscall.init.") {
++		t.Errorf("no vfs goroutine made by the init of syscall in:\n%s", all)
++	}
++}
