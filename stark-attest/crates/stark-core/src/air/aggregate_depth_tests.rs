@@ -23,7 +23,7 @@
 use super::aggregate::{digest_from_bytes, parse_header, AGGREGATE_MAGIC, ENTRY, HEADER, NODE};
 use super::aggregate_verify::verify_aggregate;
 use super::poseidon::{Poseidon, RATE};
-use crate::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use crate::attest_params::LOG_ROUNDS;
 use crate::field::{Fp, P};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -47,15 +47,7 @@ fn a_depth_past_64_is_refused_and_never_panics() {
     let b = blob(1, 67, 2235 - (HEADER + ENTRY + 67 * NODE));
     assert_eq!(b.len(), 2235);
     let hasher = Poseidon::new(LOG_ROUNDS, [Fp::ZERO; RATE]);
-    let r = verify_aggregate(
-        &hasher,
-        LOG_ROUNDS,
-        [Fp::ZERO; RATE],
-        &b,
-        N_QUERIES,
-        GRIND_BITS,
-        EXTRA_BLOWUP_BITS,
-    );
+    let r = verify_aggregate(&hasher, LOG_ROUNDS, [Fp::ZERO; RATE], &b);
     assert!(r.is_none());
     for depth in [65u8, 128, 255] {
         assert!(parse_header(&blob(1, depth, 0)).is_none(), "depth {depth}");

@@ -24,13 +24,13 @@
 //! Layout, all integers big-endian:
 //!
 //! ```text
-//!   magic   8   "NZKAGGR1"
+//!   magic   8   "NZKAGGR2"
 //!   epoch   8   policy epoch
 //!   count   2   enrolled capsules
 //!   depth   1   policy tree depth
 //!   entry   count * (32 measurement + 8 capabilities)
 //!   paths   count * depth * 32
-//!   proof   the shared-root STARK over the whole batch
+//!   proof   the shared-root STARK over the whole batch, NOX profile
 //! ```
 //!
 //! Directions are not carried: an entry's index is its position, so the verifier
@@ -42,7 +42,7 @@ use super::super::field::{Fp, P};
 use super::poseidon::RATE;
 use alloc::vec::Vec;
 
-pub const AGGREGATE_MAGIC: &[u8; 8] = b"NZKAGGR1";
+pub const AGGREGATE_MAGIC: &[u8; 8] = b"NZKAGGR2";
 
 /// Bytes before the entry table.
 pub const HEADER: usize = 8 + 8 + 2 + 1;

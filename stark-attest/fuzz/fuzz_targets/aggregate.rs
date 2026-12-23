@@ -4,7 +4,7 @@
 #![no_main]
 use libfuzzer_sys::fuzz_target;
 use nonos_stark::air::{verify_aggregate, Poseidon, RATE};
-use nonos_stark::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use nonos_stark::attest_params::LOG_ROUNDS;
 use nonos_stark::field::Fp;
 
 fuzz_target!(|data: &[u8]| {
@@ -18,13 +18,5 @@ fuzz_target!(|data: &[u8]| {
         *lane = Fp::from_u64(u64::from_le_bytes(w));
     }
     let hasher = Poseidon::new(LOG_ROUNDS, [Fp::ZERO; RATE]);
-    let _ = verify_aggregate(
-        &hasher,
-        LOG_ROUNDS,
-        root,
-        &data[32..],
-        N_QUERIES,
-        GRIND_BITS,
-        EXTRA_BLOWUP_BITS,
-    );
+    let _ = verify_aggregate(&hasher, LOG_ROUNDS, root, &data[32..]);
 });

@@ -16,7 +16,7 @@
 
 //! The boot aggregate of the development twin: every capsule manifest of a
 //! trust set, sorted by name as the kernel build lists them
-//! (build_boot_aggregate.rs), measured and proved in one format 7 STARK with
+//! (build_boot_aggregate.rs), measured and proved in one NOX profile STARK with
 //! the kernel's own measurement code (src/security/boot_aggregate/check.rs).
 //! The root is the tree of those manifests and is built into the kernel
 //! beside the proof, so a boot shows the table matches the manifests it
@@ -26,7 +26,7 @@
 use std::path::Path;
 
 use nonos_stark_set::air::{build_aggregate, MeasuredSet};
-use nonos_stark_set::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use nonos_stark_set::attest_params::LOG_ROUNDS;
 
 #[path = "aggregate_key.rs"]
 mod aggregate_key;
@@ -70,16 +70,7 @@ pub fn build(manifests: &[&[u8]]) -> Option<Built> {
     let h = check::hasher();
     let set = MeasuredSet::commit(&h, manifests);
     let caps = vec![0u64; manifests.len()];
-    let blob = build_aggregate(
-        &h,
-        LOG_ROUNDS,
-        &set,
-        &caps,
-        EPOCH,
-        N_QUERIES,
-        GRIND_BITS,
-        EXTRA_BLOWUP_BITS,
-    )?;
+    let blob = build_aggregate(&h, LOG_ROUNDS, &set, &caps, EPOCH)?;
     Some(Built { blob, root: check::digest_bytes(set.root()) })
 }
 

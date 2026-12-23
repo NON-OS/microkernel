@@ -6,7 +6,7 @@
 //! here, and at every byte in the ignored run below.
 
 use crate::crypto::stark::air::{build_aggregate, verify_aggregate, MeasuredSet, Poseidon, RATE};
-use crate::crypto::stark::attest_params::{EXTRA_BLOWUP_BITS, GRIND_BITS, LOG_ROUNDS, N_QUERIES};
+use crate::crypto::stark::attest_params::LOG_ROUNDS;
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;
 
@@ -22,14 +22,12 @@ fn enrolled() -> (Poseidon, [Fp; RATE], Vec<u8>) {
     let refs: Vec<&[u8]> = imgs.iter().map(|v| v.as_slice()).collect();
     let set = MeasuredSet::commit(&h, &refs);
     let caps: Vec<u64> = (0..ENROLLED as u64).map(|i| 0x11 | (i << 40)).collect();
-    let blob =
-        build_aggregate(&h, LOG_ROUNDS, &set, &caps, 7, N_QUERIES, GRIND_BITS, EXTRA_BLOWUP_BITS)
-            .expect("the set should enroll");
+    let blob = build_aggregate(&h, LOG_ROUNDS, &set, &caps, 7).expect("the set should enroll");
     (h, set.root(), blob)
 }
 
 fn holds(h: &Poseidon, root: [Fp; RATE], blob: &[u8]) -> bool {
-    verify_aggregate(h, LOG_ROUNDS, root, blob, N_QUERIES, GRIND_BITS, EXTRA_BLOWUP_BITS).is_some()
+    verify_aggregate(h, LOG_ROUNDS, root, blob).is_some()
 }
 
 /// Positions of `blob` where flipping the low or the high bit still verifies.
@@ -93,20 +91,13 @@ fn a_longer_blob_is_refused() {
 }
 
 #[test]
-fn a_blob_verifies_only_under_its_own_parameters() {
-    let (h, root, blob) = enrolled();
-    let q = N_QUERIES;
-    let (g, e) = (GRIND_BITS, EXTRA_BLOWUP_BITS);
-    for (r, q, g, e) in [
-        (LOG_ROUNDS + 1, q, g, e),
-        (LOG_ROUNDS, q - 1, g, e),
-        (LOG_ROUNDS, q + 1, g, e),
-        (LOG_ROUNDS, q, g, e + 1),
-        (LOG_ROUNDS, q, g, e - 1),
-    ] {
-        let h2 = Poseidon::new(r, [Fp::ZERO; RATE]);
-        let hh = if r == LOG_ROUNDS { &h } else { &h2 };
-        let ok = verify_aggregate(hh, r, root, &blob, q, g, e).is_some();
-        assert!(!ok, "the blob verified under rounds {r}, queries {q}, grind {g}, blowup {e}");
+fn a_blob_verifies_only_under_its_own_rounds() {
+    let (_, root, blob) = enrolled();
+    for r in [LOG_ROUNDS - 1, LOG_ROUNDS + 1] {
+        let h = Poseidon::new(r, [Fp::ZERO; RATE]);
+        assert!(
+            verify_aggregate(&h, r, root, &blob).is_none(),
+            "the blob verified under {r} rounds"
+        );
     }
 }

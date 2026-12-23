@@ -24,7 +24,7 @@ use crate::aggregate::rule::{Refusal, Verdict};
 
 #[test]
 fn the_record_says_each_verdict_apart() {
-    let t = Taken { measured: 5, bits: 128, measure_us: 7, verify_us: 9 };
+    let t = Taken { measured: 5, bits: crate::aggregate::check::BITS, measure_us: 7, verify_us: 9 };
     let r = |v| encode(Some(v), t);
     assert_eq!(r(Verdict::Passed { count: 5 })[1], PASSED);
     assert_eq!(r(Verdict::Unproven)[1], UNPROVEN);
@@ -35,7 +35,7 @@ fn the_record_says_each_verdict_apart() {
     assert_eq!((d[1], d[2], u16::from_le_bytes([d[8], d[9]])), (REFUSED, REFUSED_DIGEST, 3));
     assert_eq!(encode(None, t)[1], 0, "not yet run");
     let p = r(Verdict::Passed { count: 5 });
-    assert_eq!((p[3], u16::from_le_bytes([p[4], p[5]]), p[16]), (7, 128, 9));
+    assert_eq!((p[3], u16::from_le_bytes([p[4], p[5]]), p[16]), (8, 208, 9));
 }
 
 #[test]
