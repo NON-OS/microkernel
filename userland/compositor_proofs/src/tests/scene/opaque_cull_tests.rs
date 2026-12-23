@@ -140,3 +140,82 @@ fn a_layer_covers_only_with_opaque_pixels_over_all_of_the_rect() {
     assert!(!covers(&l, &small, inside), "a surface narrower than its box leaves the rest undrawn");
     assert!(!covers(&l, &src, Rect { width: 0, ..inside }), "an empty rect is covered by nothing");
 }
+
+/// One frame of `rect` composed now and by the compose that drew every layer.
+fn frame_and_reference(
+    scene: &mut SceneTable,
+    attach: &mut AttachCache,
+    kernel: &mut MemKernel,
+    rect: Rect,
+) -> (Vec<u32>, Vec<u32>) {
+    let (mut got, mut want) =
+        (vec![0x1234_5678u32; (W * H) as usize], vec![0x1234_5678u32; (W * H) as usize]);
+    let mut damage = DamageAccumulator::new();
+    let s = Scene { scene, attach, kernel, damage: &mut damage, ceiling: u32::MAX };
+    compose(screen(&mut got), rect, s, None);
+    every_layer(screen(&mut want), rect, scene, attach, kernel);
+    (got, want)
+}
+
+fn wall(scene: &SceneTable) -> Layer {
+    *scene.layers().find(|l| l.owner_pid == 1).expect("the wallpaper")
+}
+
+/// A wallpaper that commits its whole surface and never presents: read for
+/// opacity on the first frame it covers, opaque while every alpha byte is
+/// 255, and not once a commit leaves one pixel less.
+#[test]
+fn a_layer_drawn_whole_is_read_for_opacity_once() {
+    let (mut scene, mut attach, mut kernel) =
+        (SceneTable::new(), AttachCache::new(), MemKernel::default());
+    kernel.register(1, W, H, |x, y| 0xFF00_0000 | (x * 3 + y * 5) & 0xFF_FFFF);
+    submit_layer(&mut scene, layer(1, 0, 0, W, H, 0)).expect("room");
+    kernel.register(2, 20, 10, |x, _| 0x8040_6080 | x);
+    submit_layer(&mut scene, layer(2, 30, 20, 20, 10, 2)).expect("room");
+    let whole = Rect { x: 0, y: 0, width: W, height: H };
+    // A commit of all of it: read on the next frame that it covers.
+    scene.drew(1, |_| true, |l| l.width == W);
+    assert!(wall(&scene).unread && !wall(&scene).opaque);
+    let rect = Rect { x: 25, y: 15, width: 30, height: 20 };
+    let (got, want) = frame_and_reference(&mut scene, &mut attach, &mut kernel, rect);
+    assert!(got == want, "the frame after the read");
+    assert!(wall(&scene).opaque && !wall(&scene).unread, "read once, opaque");
+    let (got, want) = frame_and_reference(&mut scene, &mut attach, &mut kernel, whole);
+    assert!(got == want, "a frame from the cover up");
+    // One translucent pixel, committed whole: read again, not opaque.
+    kernel.pixels(1).expect("surface")[(10 * W + 40) as usize] = 0x80FF_0000;
+    scene.drew(1, |_| true, |l| l.width == W);
+    let (got, want) = frame_and_reference(&mut scene, &mut attach, &mut kernel, whole);
+    assert!(got == want, "the pixel mixed over the background, as before");
+    assert!(!wall(&scene).opaque && !wall(&scene).unread);
+    // A commit of a part says nothing to read: not opaque until a whole one.
+    kernel.pixels(1).expect("surface")[(10 * W + 40) as usize] = 0xFFFF_0000;
+    scene.drew(1, |_| true, |_| false);
+    let (got, want) = frame_and_reference(&mut scene, &mut attach, &mut kernel, whole);
+    assert!(got == want);
+    assert!(!wall(&scene).opaque && !wall(&scene).unread, "a part is not read");
+}
+
+/// A layer that is translucent somewhere, committed whole, is read and never
+/// taken as a cover; one that is not over the rectangle is not read at all.
+#[test]
+fn a_translucent_layer_is_read_and_drawn_as_before() {
+    for seed in 1..=60u64 {
+        let mut rng = Rng::new(seed);
+        let (mut scene, mut attach, mut kernel) =
+            (SceneTable::new(), AttachCache::new(), MemKernel::default());
+        let hole = (rng.below(W), rng.below(H));
+        kernel.register(
+            1,
+            W,
+            H,
+            move |x, y| if (x, y) == hole { 0x0000_0000 } else { 0xFF10_2030 ^ (x + y) },
+        );
+        submit_layer(&mut scene, layer(1, 0, 0, W, H, 0)).expect("room");
+        scene.drew(1, |_| true, |_| true);
+        let rect = Rect { x: rng.below(W - 8), y: rng.below(H - 8), width: 8, height: 8 };
+        let (got, want) = frame_and_reference(&mut scene, &mut attach, &mut kernel, rect);
+        assert!(got == want, "seed {seed}");
+        assert!(!wall(&scene).opaque, "seed {seed}: a hole at {hole:?} is not opaque");
+    }
+}

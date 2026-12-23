@@ -40,6 +40,7 @@ impl Desk {
             cursor: None,
             content: Default::default(),
             opaque: false,
+            unread: false,
         };
         for r in
             submit_layer(&mut self.scene, layer).expect("room for the layer").into_iter().flatten()

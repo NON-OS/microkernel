@@ -92,6 +92,7 @@ fn layer(who: (u32, u64), r: Rect, z: u32) -> Layer {
         cursor: None,
         content: Default::default(),
         opaque: false,
+        unread: false,
     }
 }
 
@@ -139,6 +140,9 @@ pub fn desk(width: u32, height: u32) -> Desk {
     let screen = Rect { x: 0, y: 0, width, height };
     d.kernel.register(WALL.1, width, height, |x, y| 0xFF00_0000 | (x & 0xFF) << 16 | (y & 0xFF));
     d.submit(layer(WALL, screen, 0));
+    // The wallpaper commits all of its surface once painted, and never
+    // presents, as capsule_wallpaper does; the compositor reads its pixels.
+    d.scene.drew(WALL.0, |_| true, |_| true);
     let w = window_rect(width, height);
     d.kernel.register(WINDOW.1, w.width, w.height, window_px);
     d.submit(layer(WINDOW, w, 2));
