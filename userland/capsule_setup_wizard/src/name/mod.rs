@@ -21,5 +21,5 @@
 mod rules;
 mod state;
 
-pub use rules::{check, NAME_MAX};
+pub use rules::check;
 pub use state::NameState;
