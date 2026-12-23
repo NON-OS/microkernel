@@ -223,10 +223,6 @@ steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
 pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
 
 [[skip]]
-steps = "userland/acpi_table_proofs/boot/acpi-boot.steps"
-why = "waits for its shared-boot row"
-
-[[skip]]
 steps = "userland/nonos_cpython/test/pip-sdist.steps"
 why = "waits for its row, from the lane that wrote it"
 
@@ -307,3 +303,12 @@ id = "battery-low"
 steps = "userland/capsule_settings/test/battery-low.steps"
 pass = ["line:[SETTINGS] Power: battery 5%, low: plug in the charger"]
 machine = ["--lane", "battery=low"]
+
+# The firmware tables, read back with `log` at the console: every CPU the
+# MADT lists came up, the power button said what it is, no table was kept on
+# a bad sum or refused, and the census reports the battery, AC adapter, lid
+# and thermal zones the default machine's tables declare none of as absent.
+[[row]]
+id = "acpi-boot"
+steps = "userland/acpi_table_proofs/boot/acpi-boot.steps"
+pass = ["regex:\\[LOG\\] \\[SMP-PROOF\\] cpu_count=([2-9]|[1-9][0-9]+) PASS", "none:[SMP-PROOF] FAIL", "line:[LOG] [ACPI] power button: ", "none:[ACPI] MADT checksum or length mismatch", "none:[ACPI] FADT checksum mismatch", "none:[ACPI] XSDT checksum mismatch", "none:[ACPI] RSDT checksum mismatch", "none:refused, not read:", "line:[LOG] [CENSUS] battery absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] ac absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] lid absent expected=0 up=0 why=firmware declares none", "line:[LOG] [CENSUS] thermal absent expected=0 up=0 why=firmware declares none"]
