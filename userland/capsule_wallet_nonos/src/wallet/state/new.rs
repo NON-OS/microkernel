@@ -54,5 +54,6 @@ pub fn new_state() -> State {
         focus: super::focus::Focus::default(),
         backup: crate::wallet::backup::Flow::default(),
         restore: crate::wallet::backup::Restore::default(),
+        remove: crate::wallet::remove::Remove::default(),
     }
 }

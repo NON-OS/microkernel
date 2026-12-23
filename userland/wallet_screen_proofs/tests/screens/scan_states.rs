@@ -39,7 +39,7 @@ fn begun() -> State {
     s
 }
 
-fn account(index: u8) -> Account {
+pub fn account(index: u8) -> Account {
     Account { index, id: index.into(), address: [0x50 + index; 20], branched: index > 0 }
 }
 

@@ -133,7 +133,7 @@ pub fn bar(state: &State) -> Option<(Press, u32)> {
             let p = state.meter.purchase.as_deref()?;
             crate::wallet::screen::purchase::consent::lines(p).is_some()
         }
-        s => s.review(),
+        s => s.review() || s == Shown::Remove,
     };
     share(state, press).filter(|_| !fills).map(|k| (press, k))
 }

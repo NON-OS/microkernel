@@ -64,6 +64,9 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
             return out;
         }
     }
+    if let Some(out) = crate::wallet::remove::press::key(state, code) {
+        return out;
+    }
     if let Some(out) = screen::custody::click::key(state, code) {
         return out;
     }

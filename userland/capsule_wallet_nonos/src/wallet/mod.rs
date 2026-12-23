@@ -39,6 +39,7 @@ pub mod order;
 pub mod paint;
 pub mod publish;
 mod publisher;
+pub mod remove;
 mod rpc;
 pub mod screen;
 pub mod send;

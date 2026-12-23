@@ -55,6 +55,8 @@ pub enum Shown {
     AttestReview,
     /// The private key asked for, still hidden: Show the key.
     Export,
+    /// The wallet about to be taken off this computer: its button.
+    Remove,
 }
 
 impl Shown {
@@ -74,7 +76,8 @@ pub fn moves(shown: Shown, press: Option<Press>) -> bool {
         (Consent | Meter, Some(Press::Footer(1))) => true,
         (Budget | Escrow, Some(Press::Footer(1))) => true,
         (
-            PayReview | StakeReview | ShieldReview | PublisherReview | AttestReview | Export,
+            PayReview | StakeReview | ShieldReview | PublisherReview | AttestReview | Export
+            | Remove,
             Some(Press::Footer(0)),
         ) => true,
         (TakeBack(at), Some(Press::Footer(n))) => n == at,

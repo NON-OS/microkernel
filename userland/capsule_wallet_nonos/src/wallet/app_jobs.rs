@@ -62,7 +62,9 @@ impl Wallet {
         }
         // The backup's file, asked of the keyring after every tick while it
         // is made: the call answers at once, so the screen never waits.
-        if crate::wallet::backup::tick(&mut self.state) {
+        if crate::wallet::remove::press::tick(&mut self.state)
+            || crate::wallet::backup::tick(&mut self.state)
+        {
             return Some(true);
         }
         if self.state.shield_ui.waiting.is_some() || self.state.shield_ui.opened {

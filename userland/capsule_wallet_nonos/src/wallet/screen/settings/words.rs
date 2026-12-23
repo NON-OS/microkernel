@@ -21,7 +21,7 @@ use nonos_nox_config::{address, Contract};
 use crate::wallet::publisher::Market;
 
 /// The rows of the key list, in press order.
-pub const ROWS: [&str; 8] = [
+pub const ROWS: [&str; 9] = [
     "Show the private key",
     "Restore from recovery words",
     "Import a private key",
@@ -30,10 +30,11 @@ pub const ROWS: [&str; 8] = [
     "Publish a listing: sign its binding and attests",
     "Save an encrypted backup of the words",
     "Restore from a backup file",
+    "Remove this wallet from this computer",
 ];
 
-const METER: usize = 4;
-const PUBLISH: usize = 5;
+pub const METER: usize = 4;
+pub const PUBLISH: usize = 5;
 
 /// Whether row `i` is on the list where `has` says which contracts are
 /// pinned: the meter only where one takes what it pays, publishing only
@@ -44,6 +45,11 @@ pub fn listed(i: usize, has: impl Fn(Contract) -> bool) -> bool {
         PUBLISH => Market::serving(has) != Market::None,
         _ => true,
     }
+}
+
+/// The same on any network this wallet offers.
+pub fn offered(i: usize) -> bool {
+    crate::wallet::chain::NETWORKS.iter().any(|n| listed(i, |c| address(n.id, c).is_ok()))
 }
 
 /// The same on the network picked.

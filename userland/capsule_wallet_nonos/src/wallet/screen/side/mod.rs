@@ -45,6 +45,7 @@ mod pool_words;
 mod proving;
 pub mod receive;
 mod receive_col;
+pub mod remove;
 pub mod restore;
 pub mod review_box;
 pub mod review_call;
