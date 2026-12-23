@@ -10,7 +10,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from . import dev_chain, disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
+from . import dev_chain, disk, extra, install_target, iommu, lanes, machine, pkg_drive, siblings, tpm
 from .capture import Capture
 from .watch import launch
 
@@ -52,9 +52,8 @@ def _run(a, target_dir, size, qmp, delayed=None):
             disk.prepare(source, *boot, a.fresh, disk.resolve(a.model, a.mem), a.keep_machine,
                          a.extra)
     target = os.path.join(target_dir, "install-target.img")
-    if a.install_target and not os.path.exists(target):
-        with open(target, "wb") as f:
-            f.truncate(machine.INSTALL_TARGET_GB << 30)
+    if a.install_target and (stop := install_target.attach(target, a.install_target)):
+        sys.exit(stop)
     if a.installed and not os.path.exists(target):
         sys.exit("no install target yet: boot with --install-target and install first")
     if a.usb_data and (a.stick or a.installed):
