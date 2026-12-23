@@ -51,6 +51,8 @@ fn the_exit_summary_respects_its_verb() {
     assert!(microdesc::policy::exits_web(b"reject 23,25,465,587"));
     assert!(!microdesc::policy::exits_web(b"reject 23,80,443"));
     assert!(!microdesc::policy::exits_web(b"reject 1-65535"));
+    assert!(!microdesc::policy::exits_web(b"reject 443"), "80 alone is not the web");
+    assert!(!microdesc::policy::exits_web(b"reject 22,80"), "nor 443 alone");
     assert!(microdesc::policy::exits_web(b"accept 80,443"));
     assert!(!microdesc::policy::exits_web(b"accept 80"), "443 is required as well");
     assert!(microdesc::policy::exits_web(b"accept 79-444"));
