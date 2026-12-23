@@ -22,7 +22,7 @@
 
 use super::model::{Outcome, Status, LINES};
 use super::state::{IMAGE, LIVE, MEASURE, PROOF, SIGNATURE};
-use super::{clock, draw_band, draw_ledger};
+use super::{clock, draw_band, draw_ledger, mirror};
 use crate::display::boot::stage::StageStatus;
 use crate::display::constants::{
     STAGE_BLAKE3_HASH, STAGE_ED25519_VERIFY, STAGE_ELF_PARSE, STAGE_ZK_VERIFY,
@@ -44,7 +44,21 @@ pub fn start() {
     let t = Text::new().push(version_label().as_bytes()).push(b" \xB7 GOP ");
     live.ledger.telemetry = t.dec(w as u64).push(b"\x02").dec(h as u64);
     live.on = true;
+    live.mirror = true;
+    mirror::heading();
     draw_ledger(&live.ledger);
+}
+
+/// Follow the checks for the serial mirror alone, when the ledger is not
+/// the boot screen: a quiet boot, or no display.
+pub fn track() {
+    let mut live = LIVE.lock();
+    if live.on || live.mirror {
+        return;
+    }
+    *live = super::state::INITIAL;
+    live.mirror = true;
+    mirror::heading();
 }
 
 /// Redraw the whole ledger, after another screen covered it.
@@ -75,9 +89,10 @@ pub fn stage(stage: u8, status: StageStatus) {
 /// Line `i` takes `status`, and the band is drawn again.
 pub fn event(i: usize, status: StageStatus) {
     let mut live = LIVE.lock();
-    if !live.on || i >= LINES {
+    if !(live.on || live.mirror) || i >= LINES {
         return;
     }
+    let on = live.on;
     if live.ledger.outcome != Outcome::Running {
         return;
     }
@@ -90,21 +105,29 @@ pub fn event(i: usize, status: StageStatus) {
         StageStatus::Unchecked => live.ledger.lines[i].status = Status::Unchecked,
         StageStatus::Running => {
             live.ledger.lines[i].status = Status::Running;
-            draw_band(&live.ledger);
+            if on {
+                draw_band(&live.ledger);
+            }
             live.started[i] = clock::mark();
             return;
         }
         StageStatus::Success => {
             live.ledger.lines[i].ms = clock::since(live.started[i]);
             live.ledger.lines[i].status = Status::Passed;
+            mirror::settled(&live.ledger, i, clock::elapsed());
         }
         StageStatus::Failed => {
             live.ledger.lines[i].status = Status::Refused;
             live.ledger.outcome = Outcome::Refused(i);
+            let at = clock::elapsed();
+            mirror::settled(&live.ledger, i, at);
+            mirror::verdict(&live.ledger, at);
         }
         StageStatus::Pending => {}
     }
-    draw_band(&live.ledger);
+    if on {
+        draw_band(&live.ledger);
+    }
 }
 
 /// The value line `i` found, shown when it passes.

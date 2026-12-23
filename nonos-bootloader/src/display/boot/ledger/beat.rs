@@ -20,8 +20,9 @@
 
 use super::clock;
 use super::draw_band;
+use super::mirror;
 use super::model::{Outcome, LINES};
-use super::state::LIVE;
+use super::state::{Live, LIVE};
 
 /// Frames of the light, 20 ms apart: 600 ms.
 const FRAMES: u32 = 30;
@@ -32,14 +33,13 @@ const FRAME_US: usize = 20_000;
 pub fn verified(stall: impl Fn(usize)) -> bool {
     let mut frame = {
         let mut live = LIVE.lock();
+        let settles = settle_in(&mut live);
         if !live.on {
             return false;
         }
-        if live.ledger.outcome != Outcome::Running || live.ledger.passed() != LINES {
+        if !settles {
             return true;
         }
-        live.ledger.elapsed_ms = clock::elapsed();
-        live.ledger.outcome = Outcome::Verified;
         live.ledger
     };
     let still = crate::display::look::still();
@@ -53,4 +53,22 @@ pub fn verified(stall: impl Fn(usize)) -> bool {
     frame.sweep = None;
     draw_band(&frame);
     true
+}
+
+/// The verdict once every check has passed, for the serial mirror, with
+/// nothing drawn: the boots that show no ledger (quiet, or no display).
+pub fn settle() {
+    settle_in(&mut LIVE.lock());
+}
+
+/// Take the verdict when every check has passed and none was taken yet.
+/// Returns whether it was taken now.
+fn settle_in(live: &mut Live) -> bool {
+    let settles = live.ledger.outcome == Outcome::Running && live.ledger.passed() == LINES;
+    if settles && (live.on || live.mirror) {
+        live.ledger.elapsed_ms = clock::elapsed();
+        live.ledger.outcome = Outcome::Verified;
+        mirror::verdict(&live.ledger, live.ledger.elapsed_ms);
+    }
+    settles
 }

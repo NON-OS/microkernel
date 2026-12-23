@@ -38,12 +38,16 @@ const fn line(label: &'static [u8]) -> Line {
 
 pub(super) struct Live {
     pub on: bool,
+    /// The checks are followed for the serial mirror, with or without a
+    /// screen: on a quiet boot and on a machine with no display too.
+    pub mirror: bool,
     pub ledger: Ledger,
     pub started: [u64; LINES],
 }
 
 pub(super) const INITIAL: Live = Live {
     on: false,
+    mirror: false,
     ledger: Ledger {
         lines: [
             line(b"MEASURE"),
