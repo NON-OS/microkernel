@@ -229,6 +229,9 @@
   "tokio-smoke": {
    "own": "no crates.io release; NONOS code"
   },
+  "tokio-suite": {
+   "own": "no crates.io release; NONOS code"
+  },
   "tools-2048": {
    "added": {
     "Cargo.lock": "d16d3902846f30d43ff38c2abdc5d1bf268b05bf0f4abbcaa91303525379c323",
