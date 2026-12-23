@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a table entry is one NONOS wrote: its name is one of the four
+//! Whether a table entry is one NONOS wrote: its name is one of the names
 //! this writer gives its partitions. Entry 0 of a disk written before the
 //! store had a partition of its own is `NONOS-ESP`, which counts too.
 

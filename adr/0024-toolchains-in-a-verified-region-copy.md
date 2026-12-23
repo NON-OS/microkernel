@@ -63,7 +63,7 @@ the gaps, are not read back; the kernel reads none of them.
 | Part | What | State |
 |---|---|---|
 | T6a | the copy, `userland/nonos_disk/src/tools`, and its source over the two calls, `userland/nonos_blk_client/src/tools.rs` | built, host tests |
-| T6b | the installed layout: `NONOS-TOOLS` between the data volume and the ESP, sized to the ceiling, in the table only when the stick lists a bundle | not built |
+| T6b | the installed layout ([layout](0024-toolchains-in-a-verified-region-layout.md)): `NONOS-TOOLS` between the data volume and the ESP, sized to the ceiling, in the table only when the stick lists a bundle | built, host tests |
 | T6c | the installers: the check that the running kernel is the kernel written to the ESP, the copy before the table, the kept disk refused as a target | not built |
 | T6d | the update: the list zeroed, the bundles, the list, then the ESP | not built |
 

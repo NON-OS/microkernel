@@ -105,7 +105,7 @@ second slot is kept: a toolchain is not needed to boot.
 
 The layout today ([`lib.rs:17`](../userland/nonos_disk/src/lib.rs#L17 "A whole NONOS disk"))
 gains one partition, which the update path learns to write
-([`lib.rs:33`](../userland/nonos_disk/src/lib.rs#L33 "update")). A disk
+([`lib.rs:35`](../userland/nonos_disk/src/lib.rs#L35 "update")). A disk
 installed before this release has no region until it is installed again,
 since making room would shrink a volume that holds data.
 
