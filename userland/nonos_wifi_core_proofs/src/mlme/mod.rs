@@ -26,6 +26,7 @@ pub mod frames;
 mod fuzz_judge;
 mod fuzz_sae;
 mod join_tests;
+mod leave_parse_tests;
 mod network_tests;
 mod refusal_tests;
 mod rekey_seed;
