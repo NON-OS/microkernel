@@ -23,7 +23,7 @@
 
 use std::path::Path;
 
-use nox_shield_core::evm::network::Network;
+use nox_shield_core::evm::network::MAINNET;
 use nox_shield_core::net::rpc::ask_over_tor;
 use nox_shield_core::net::tor::Tor;
 use shield_pool_wallet::Chain;
@@ -35,6 +35,8 @@ use shield_pool_wallet::Chain;
 const DEVNET_HOSTS: &[&str] =
     &[nonos_route_link::DEVNET_RPC_HOST, nonos_route_link::DEVNET_RPC_HOST];
 
+pub(super) const NOT_THERE: &str = "The pool is read on Ethereum mainnet.";
+
 /// The read hosts of the chain with this id, or none for a chain the
 /// pool is not read on.
 pub(super) fn hosts(chain_id: u64) -> Option<&'static [&'static str]> {
@@ -42,11 +44,7 @@ pub(super) fn hosts(chain_id: u64) -> Option<&'static [&'static str]> {
     if chain_id == nonos_nox_config::DEVNET {
         return Some(DEVNET_HOSTS);
     }
-    [Network::Mainnet, Network::Sepolia]
-        .iter()
-        .map(|n| n.chain())
-        .find(|c| c.chain_id == chain_id)
-        .map(|c| c.rpcs)
+    (MAINNET.chain_id == chain_id).then_some(MAINNET.rpcs)
 }
 
 pub(super) struct Node {
@@ -58,7 +56,7 @@ pub(super) struct Node {
 
 impl Node {
     pub(super) fn of(chain_id: u64) -> Result<Node, String> {
-        let hosts = hosts(chain_id).ok_or("The pool is read on Ethereum mainnet or Sepolia.")?;
+        let hosts = hosts(chain_id).ok_or(NOT_THERE)?;
         let tor = Tor::start(Path::new("")).map_err(|e| e.to_string())?;
         Ok(Node { tor, hosts, at: 0 })
     }

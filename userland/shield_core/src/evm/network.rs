@@ -4,7 +4,9 @@
 mod chains;
 
 use crate::net::tor::Purpose;
-use chains::{MAINNET, SEPOLIA};
+use chains::SEPOLIA;
+
+pub use chains::MAINNET;
 
 /// A network a screen can select.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]

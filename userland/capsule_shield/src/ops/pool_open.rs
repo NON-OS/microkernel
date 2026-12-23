@@ -33,7 +33,7 @@ pub fn pool_open(f: &[&str]) -> Answer {
     let address = unhex(pool).and_then(|b| <[u8; 20]>::try_from(b).ok());
     let Some(address) = address else { return refuse("The pool is a 0x address.") };
     if super::pool_node::hosts(chain_id).is_none() {
-        return refuse("The pool is read on Ethereum mainnet or Sepolia.");
+        return refuse(super::pool_node::NOT_THERE);
     }
     // Only the pinned pool; its code is asked before the first read.
     let pool = Pool { chain_id, address };

@@ -35,7 +35,10 @@ where
         if matches!(state, State::Done(_)) { "done" } else { "failed" }
     ));
     // A state request asked once this job is seen done reads it fresh.
-    crate::ops::remember();
+    // Only the older pool keeps a store to read.
+    if nonos_nox_config::SEPOLIA_SHIELD {
+        crate::ops::remember();
+    }
     crate::steps::serial(&format!("job {name}: state read"));
     if let Ok(mut slot) = SLOT.lock() {
         *slot = Some(Job { name, state });
