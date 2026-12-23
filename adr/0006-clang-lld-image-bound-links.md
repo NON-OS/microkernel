@@ -38,7 +38,7 @@ The store would refuse them anyway: a link stands only strictly below
 and every run root lies in a tool tree
 ([`tool_trees.rs:26`](../userland/capsule_vfs/src/store/owned/tool_trees.rs#L26 "TOOL_TREES")).
 The ABI says the same
-([`services.toml:82`](../abi/services.toml#L82 "SYMLINK")).
+([`services.toml:89`](../abi/services.toml#L89 "SYMLINK")).
 
 Toolchains make links in their own build directories: cargo for some
 uplifted outputs, build scripts that lay out a vendored tree, the go tool
