@@ -19,5 +19,6 @@
 //! source the loader screens and the desktop draw from too.
 
 pub use nonos_brand_spec::palette::{
-    BAD, CYAN, CYAN_SOFT, GROUND, RAISED as CARD, RULE, SURFACE as INK, TEXT, TEXT_2, TEXT_3, WARN,
+    BAD, CYAN, CYAN_SOFT, GROUND, HILITE, RAISED as CARD, RULE, SURFACE as INK, TEXT, TEXT_2,
+    TEXT_3, WARN,
 };

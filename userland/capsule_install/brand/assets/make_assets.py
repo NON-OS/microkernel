@@ -17,7 +17,8 @@
 (nonos-bootloader/assets): Geist cut to static Regular and Medium
 TrueType (the toolkit's rasteriser reads static faces), JetBrains Mono, and
 the official Ø (nonos-icon-cyan.svg) as 8-bit coverage with its glow, each
-"NXM1", width and height as u16 LE, then the bytes. Needs fontTools, brotli,
+"NXM1", width and height as u16 LE, then the bytes; and the logo with its
+wordmark (paper/logo/nonos-logo-white.svg) as coverage alone. Needs fontTools, brotli,
 Pillow and rsvg-convert; the outputs are committed."""
 
 import argparse
@@ -52,6 +53,13 @@ def mark(svg, px, out):
             f.write(b"NXM1" + struct.pack("<HH", img.width, img.height) + img.tobytes())
 
 
+def logo(svg, px, out):
+    png = subprocess.run(["rsvg-convert", "-h", str(px), svg], check=True, capture_output=True).stdout
+    a = Image.open(io.BytesIO(png)).getchannel("A")
+    with open(out, "wb") as f:
+        f.write(b"NXM1" + struct.pack("<HH", a.width, a.height) + a.tobytes())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--loader", default=LOADER)
@@ -61,6 +69,7 @@ def main():
     shutil.copy(f"{a.loader}/fonts/JetBrainsMono-Regular.ttf", "JetBrainsMono-Regular.ttf")
     for px in (56, 96, 150):
         mark(f"{a.loader}/brand/nonos-icon-cyan.svg", px, f"mark-{px}.nxm")
+    logo("../../../../paper/logo/nonos-logo-white.svg", 132, "logo-132.nxm")
 
 
 if __name__ == "__main__":
