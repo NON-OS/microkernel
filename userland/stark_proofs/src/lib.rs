@@ -34,6 +34,8 @@ mod fri_poseidon_tests;
 #[cfg(test)]
 mod fri_tests;
 #[cfg(test)]
+mod keccak_tests;
+#[cfg(test)]
 mod merkle_tests;
 #[cfg(test)]
 mod ntt_tests;

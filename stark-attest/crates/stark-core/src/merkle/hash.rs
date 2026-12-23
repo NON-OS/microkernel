@@ -41,10 +41,11 @@ pub(super) fn hash_leaf(leaf: Fp) -> [u8; 32] {
 /// domain, so a folded FRI layer commits like a base layer but can never be
 /// confused with one, an internal node, or a differently-shaped leaf.
 pub(super) fn hash_leaf_ext(leaf: Fp2) -> [u8; 32] {
-    let mut buf = Vec::with_capacity(DOM_LEAF_EXT.len() + 16);
-    buf.extend_from_slice(DOM_LEAF_EXT);
-    buf.extend_from_slice(&leaf.c0.value().to_le_bytes());
-    buf.extend_from_slice(&leaf.c1.value().to_le_bytes());
+    const D: usize = DOM_LEAF_EXT.len();
+    let mut buf = [0u8; D + 16];
+    buf[..D].copy_from_slice(DOM_LEAF_EXT);
+    buf[D..D + 8].copy_from_slice(&leaf.c0.value().to_le_bytes());
+    buf[D + 8..].copy_from_slice(&leaf.c1.value().to_le_bytes());
     keccak256(&buf)
 }
 
@@ -77,9 +78,10 @@ pub fn hash_leaf_wide_periodic(row: &[Fp]) -> [u8; 32] {
 
 /// Hash two child digests into their parent, with a distinct domain tag.
 pub(super) fn hash_node(left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
-    let mut buf = Vec::with_capacity(DOM_NODE.len() + 64);
-    buf.extend_from_slice(DOM_NODE);
-    buf.extend_from_slice(left);
-    buf.extend_from_slice(right);
+    const D: usize = DOM_NODE.len();
+    let mut buf = [0u8; D + 64];
+    buf[..D].copy_from_slice(DOM_NODE);
+    buf[D..D + 32].copy_from_slice(left);
+    buf[D + 32..].copy_from_slice(right);
     keccak256(&buf)
 }
