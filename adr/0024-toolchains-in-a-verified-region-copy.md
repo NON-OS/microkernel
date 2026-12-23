@@ -1,9 +1,9 @@
 # ADR 0024, copy: how an installer writes the region
 
 Part of [ADR 0024](0024-toolchains-in-a-verified-region.md). Proposed.
-Unit T6 of the [plan](0024-toolchains-in-a-verified-region-plan.md); its
-first part, the copy, is built and tested on the host, and nothing of it
-runs in an installer yet.
+Unit T6 of the [plan](0024-toolchains-in-a-verified-region-plan.md); the
+copy, the layout and the gate are built and tested on the host, and
+nothing of them runs in an installer yet.
 
 ## Who writes, and with what
 
@@ -64,13 +64,48 @@ the gaps, are not read back; the kernel reads none of them.
 |---|---|---|
 | T6a | the copy, `userland/nonos_disk/src/tools`, and its source over the two calls, `userland/nonos_blk_client/src/tools.rs` | built, host tests |
 | T6b | the installed layout ([layout](0024-toolchains-in-a-verified-region-layout.md)): `NONOS-TOOLS` between the data volume and the ESP, sized to the ceiling, in the table only when the stick lists a bundle | built, host tests |
-| T6c | the installers: the check that the running kernel is the kernel written to the ESP, the copy before the table, the kept disk refused as a target | not built |
+| T6c | the gate ([the kernel identity](#the-kernel-identity)): the running kernel is the kernel written to the ESP, the target on no backend of the kept disk | built, host tests |
+| T6c, installers | both installers asking the gate, the copy before the table | not built |
 | T6d | the update: the list zeroed, the bundles, the list, then the ESP | not built |
 
-`MkAttestStatus` already gives any caller the hash the loader took of the
-kernel. T6c decides, under its review, whether the call the
-[region](0024-toolchains-in-a-verified-region-region.md) page names for
-the installers alone is still needed.
+## The kernel identity
+
+Decided under the T6c review: the installers take the measurement from
+`MkAttestStatus`, which already gives any caller the hash the loader took
+of the kernel ([`attest.rs:56`](../src/syscall/microkernel/attest.rs#L56 "kernel_blake3")),
+and parse the footer of the kernel file themselves. No new call.
+
+- A call for the two installers alone would serve the same handoff value.
+  It adds kernel code, an ABI and a grant, and no trust: the value is
+  public, shown by the install and about screens.
+- A call where the kernel hashes the file and answers would put a parse
+  and a hash of the whole kernel into a syscall, and the installer would
+  still trust its own copy of the bytes it writes.
+- The parse is the reader the kernel uses for its boot slot, mounted
+  ([`footer.rs:36`](../src/security/boot/slots/footer.rs#L36 "regions")), which
+  the boot slot tests and a fuzz target hold to the loader parser
+  ([`footer_mutation_tests.rs:24`](../userland/boot_slots_proofs/src/slots/footer_mutation_tests.rs#L24 "every_footer_byte_changed_is_read_as_the_loader_reads_it")).
+  Equal hashes mean the installer hashed the bytes the loader hashed; a
+  wrong parse can only refuse.
+
+The gate ([`gate.rs:54`](../userland/nonos_disk/src/tools/gate.rs#L54 "tools_gate"))
+judges the very slice the install writes to the ESP. It gives a target a
+tools partition when the kernel span of that file hashes to the
+measurement, and when the in-use record names the kept disk and the target
+is on another backend. The record names instance 0 and no unit, so every
+disk of the backend of the kept disk is refused, not one told apart by a
+count. A file with no footer, a failed `MkAttestStatus`, no record, or a
+driver the record has no code for: no tools partition, and the install
+goes on without one. The installer asks when it plans and again before
+the copy, and lays out the partition only when both pass; a refusal at
+the copy drops it from the table, which is not yet written.
+
+The gate guards against an installer that pairs a region with another
+kernel by mistake. The boundary stays the chunk check: a kernel serves
+only bundles its own roots hold, whoever wrote them. The signature, proof
+and footer of the file written are held by the loader of the target at
+its boot, not by the gate. An old kernel that boots passes the gate as a
+new one does; which kernels boot is the loader rule.
 
 ## Open
 

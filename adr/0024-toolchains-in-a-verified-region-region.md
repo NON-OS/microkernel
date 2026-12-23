@@ -79,8 +79,8 @@ without the footer, or the whole file when it has none
 ([`verify.rs:56`](../nonos-bootloader/src/kernel_verify/verify.rs#L56 "compute_and_display_hash"),
 [`hash.rs:46`](../nonos-bootloader/src/boot/crypto/hash.rs#L46 "kernel_hash")).
 The installer hashes the same span of the file it writes, with the same
-parser, and compares it with that hash, which a new call of T6 gives the
-two installers alone. The installer refuses to
+parser, and compares it with that hash, which `MkAttestStatus` gives
+([copy](0024-toolchains-in-a-verified-region-copy.md#the-kernel-identity)). It refuses to
 write a region otherwise, so the region and the kernel always come from
 one image.
 
