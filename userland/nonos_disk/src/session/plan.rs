@@ -22,7 +22,7 @@
 use super::ids::{Ids, ENTROPY_BYTES};
 use crate::fat32::{check_volume, place_with, plan as plan_geometry, Geometry, Placed};
 use crate::image::NonosImage;
-use crate::layout::Layout;
+use crate::layout::{Layout, TOOLS_SECTORS};
 use crate::sink::SECTOR_SIZE;
 use crate::store::StoreImage;
 use crate::writer::WriteError;
@@ -45,16 +45,40 @@ pub struct Plan<'a> {
 
 impl<'a> Plan<'a> {
     /// `entropy` seeds the disk GUID, the partition GUIDs and the volume id.
+    /// The disk has no tools partition.
     pub fn new(
         total_sectors: u64,
         image: &NonosImage<'a>,
         store: StoreImage,
         entropy: [u8; ENTROPY_BYTES],
     ) -> Result<Plan<'a>, WriteError> {
+        Self::laid(total_sectors, image, store, entropy, 0)
+    }
+
+    /// As `new`, with a tools partition of the region ceiling between the
+    /// data volume and the ESP (adr/0024), its list zeroed by the install.
+    pub fn with_tools(
+        total_sectors: u64,
+        image: &NonosImage<'a>,
+        store: StoreImage,
+        entropy: [u8; ENTROPY_BYTES],
+    ) -> Result<Plan<'a>, WriteError> {
+        Self::laid(total_sectors, image, store, entropy, TOOLS_SECTORS)
+    }
+
+    fn laid(
+        total_sectors: u64,
+        image: &NonosImage<'a>,
+        store: StoreImage,
+        entropy: [u8; ENTROPY_BYTES],
+        tools: u64,
+    ) -> Result<Plan<'a>, WriteError> {
         let needed = image.total_bytes().div_ceil(SECTOR_SIZE as u64) + TABLE_SLACK_SECTORS;
-        let too_small =
-            WriteError::DiskTooSmall { total_sectors, needed_sectors: Layout::needed(needed, 0) };
-        let layout = Layout::plan(total_sectors, needed, 0).ok_or(too_small)?;
+        let too_small = WriteError::DiskTooSmall {
+            total_sectors,
+            needed_sectors: Layout::needed(needed, tools),
+        };
+        let layout = Layout::plan(total_sectors, needed, tools).ok_or(too_small)?;
         let geometry =
             plan_geometry(layout.esp.sectors).map_err(|e| WriteError::Volume(e.into()))?;
         let placed = place_with(&image.tree(), geometry.cluster_bytes());
