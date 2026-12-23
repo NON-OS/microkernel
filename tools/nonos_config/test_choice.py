@@ -133,6 +133,12 @@ class Jobs(unittest.TestCase):
             with self.assertRaises(KeyError):
                 CAT.seed(name)
 
+    def test_no_seed_brings_the_proof_of_a_development_kernel(self):
+        cat = catalogue((("proof-io", "proof_io", "Shows programs run.", (), {"KIND": "test"}),))
+        cat.table["microkernel-clock"] = ["nonos-capsule-proof-io", "nonos-capsule-clock"]
+        self.assertEqual(cat.seed("microkernel-clock"), {"vfs", "policy", "clock"})
+        self.assertNotIn("proof-io", cat.seed("full") | cat.mandatory)
+
     def test_a_profile_brings_its_options_and_its_loader(self):
         self.assertEqual(CAT.seed_with("server"), (frozenset({"nonos-log-tail"}), "production"))
         self.assertEqual(CAT.seed_with("qemu"), (frozenset({"capsule-serial-debug"}), "standard-qemu"))

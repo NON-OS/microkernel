@@ -17,7 +17,11 @@ GROUPS = (("system", "System"), ("driver", "Drivers"), ("network", "Network"), (
 # The component every desktop has, and nothing but a desktop.
 DESKTOP = "desktop-shell"
 BASE_FEATURES = ("microkernel-core", "nonos-production")
-MANDATORY = ("proof-io", "ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
+MANDATORY = ("ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
+# Proves on the serial line that a kernel for development starts programs; its
+# line needs capsule-serial-debug, so elsewhere it would lie unused. The sets of
+# Cargo.toml bring it with nearly every driver, and no seed does.
+PROOF = "proof-io"
 SEEDS = (("full", "every component but the tests"), ("minimal", "the required components alone"))
 # What a driver may give, as CAPSULE_PROVIDES names it, in words.
 CLASSES = {"display": "a screen driver", "keyboard": "a keyboard driver", "pointer": "a mouse or touchpad driver",
@@ -153,7 +157,7 @@ class Catalogue:
             kernel = [name]
         if kernel is None:
             raise KeyError(name)
-        return self.of_features(kernel) - {self.by_feature.get(f) for f in drop} | self.mandatory
+        return self.of_features(kernel) - {self.by_feature.get(f) for f in drop} - {PROOF} | self.mandatory
 
     def desktop_named(self, name):
         """The component a microkernel-* feature is named after where the

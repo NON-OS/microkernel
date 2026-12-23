@@ -18,7 +18,7 @@ It says for each target whether this machine can run it, and what to do where it
 make menu
 ```
 
-The menu asks what you are building: a desktop, a private laptop, a server, an air-gapped machine, a small system, or everything ([`tools/nonos_config/goals.py:24`](../../tools/nonos_config/goals.py#L24 "GOALS")). Each is a whole choice, and Enter takes it. Your last choice and the ones you gave a name open from the same page. The choice is saved to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). Eight components stay on whatever you choose, because a system without them has no trust root, storage or policy ([`tools/nonos_config/catalogue.py:20`](../../tools/nonos_config/catalogue.py#L20 "MANDATORY")).
+The menu asks what you are building: a desktop, a private laptop, a server, an air-gapped machine, a small system, or everything ([`tools/nonos_config/goals.py:24`](../../tools/nonos_config/goals.py#L24 "GOALS")). Each is a whole choice, and Enter takes it. Your last choice and the ones you gave a name open from the same page. The choice is saved to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). Seven components stay on whatever you choose, because a system without them has no trust root, storage or policy ([`tools/nonos_config/catalogue.py:20`](../../tools/nonos_config/catalogue.py#L20 "MANDATORY")).
 
 The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../../tools/nonos_menu/facts/index.py#L8 "RAIL")):
 

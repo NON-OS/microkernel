@@ -8,8 +8,8 @@
  {
   "name": "seed-without-required",
   "file": "tools/nonos_config/catalogue.py",
-  "old": "in drop} | self.mandatory",
-  "new": "in drop}"
+  "old": "in drop} - {PROOF} | self.mandatory",
+  "new": "in drop} - {PROOF}"
  },
  {
   "name": "smp-unbounded",
@@ -206,8 +206,8 @@
  {
   "name": "seed-keeps-dropped",
   "file": "tools/nonos_config/catalogue.py",
-  "old": " - {self.by_feature.get(f) for f in drop} | self.mandatory",
-  "new": " | self.mandatory"
+  "old": " - {self.by_feature.get(f) for f in drop} - {PROOF} | self.mandatory",
+  "new": " - {PROOF} | self.mandatory"
  },
  {
   "name": "wanted-shallow",
@@ -436,5 +436,11 @@
   "file": "tools/nonos_config/cli.py",
   "old": "        if alone:\n",
   "new": "        if False:\n"
+ },
+ {
+  "name": "driver-brings-the-proof",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": " - {PROOF} | self.mandatory",
+  "new": " | self.mandatory"
  }
 ]

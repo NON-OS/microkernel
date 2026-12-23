@@ -12,10 +12,11 @@ import sys
 import tempfile
 import unittest
 
-from nonos_config.catalogue import CLASSES, MANDATORY, read
+from nonos_config.catalogue import CLASSES, MANDATORY, PROOF, read
 from nonos_config.choice import Choice, features
-from nonos_config.goals import GOALS
-from nonos_config.jobs import components
+from nonos_config.goals import GOALS, choice_of
+from nonos_config.jobs import components, mended
+from nonos_config.options import OPTIONS
 from nonos_config.verdict import refused
 from nonos_own_image import guards
 
@@ -60,6 +61,25 @@ class Tree(unittest.TestCase):
             self.assertEqual(self.cat.of_features(features(one, self.cat)), one.on, slug)
         for name in ("microkernel-desktop-gui", "microkernel-driver-nvme", "microkernel-terminal-only", "clock", "microkernel-none"):
             self.assertEqual(self.cat.desktop_named(name), "", name)
+
+    def test_no_feature_brings_a_development_capsule_into_an_image(self):
+        dev = {s for s, m in self.cat.metas.items() if m.dev_only} | {PROOF}
+        self.assertIn("attack", dev)
+        carried = lambda c: self.cat.of_features(features(c, self.cat)) & dev
+        base = Choice(self.cat.mandatory)
+        self.assertEqual(carried(base), set())
+        for slug in sorted(set(self.cat.metas) - dev):
+            one = base.but(on=base.on | {slug})
+            self.assertEqual((carried(one), carried(mended(one, self.cat))), (set(), set()), slug)
+        for o in OPTIONS:
+            self.assertEqual(carried(base.but(options=frozenset({o.feature}))), set(), o.feature)
+        for name in ["minimal", *(n for n in self.cat.table if n.startswith("microkernel-"))]:
+            self.assertEqual(self.cat.seed(name) & dev, set(), name)
+        # Everything has the programs no release signs yet, each by its name.
+        whole = {s for s in dev if self.cat.metas[s].kind != "test"} - {"net-raw"}
+        self.assertEqual(self.cat.seed("full") & dev, whole)
+        for goal in GOALS:
+            self.assertEqual(carried(choice_of(goal, self.cat)), whole if goal.seeds == ("full",) else set(), goal.name)
 
     def test_full_has_every_component_a_release_starts(self):
         out = set(self.cat.metas) - self.cat.seed("full")
