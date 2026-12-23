@@ -34,12 +34,8 @@ pub const SETTLE_ACCOUNT: [u8; 20] = [0x3c; 20];
 
 /// A nox1 address of the length the pool gives (2,009 letters).
 fn nox1() -> String {
-    let mut a = String::from("nox1");
-    while a.len() < 2_001 {
-        a.push_str("bgfdmeyp");
-    }
-    a.push_str("ui4crrow");
-    a
+    let body: String = "bgfdmeyp".chars().cycle().take(1_997).collect();
+    format!("nox1{body}ui4crrow")
 }
 
 pub fn empty() -> State {
@@ -55,6 +51,7 @@ pub fn filled() -> State {
     s.shield_ui.to = nox1();
     s.shield_ui.amount = String::from("0.003");
     s.shield_ui.focus = FIELD_AMOUNT;
+    (s.reads.fee_ready, s.reads.fee_wei) = (true, 1_500_000_000);
     s
 }
 
@@ -89,10 +86,10 @@ pub fn review() -> State {
         to: pool,
         value: 0,
         data: vec![0; 4],
-        gas: 410_000,
+        gas: 4_235_773,
         nonce: 8,
-        tip: 1_000_000_000,
-        max_fee: 30_000_000_000,
+        tip: 100_000_000,
+        max_fee: 3_000_000_000,
         chain_id: 1,
         from: Sender::Settle,
     });
@@ -112,4 +109,37 @@ pub fn refused() -> State {
     let mut s = filled();
     s.shield_ui.failure = Some(String::from("The shield did not open the pool account"));
     s
+}
+
+/// The review names the receiver by the code the receiver sees, says what
+/// an onlooker learns, and puts what a person decides by first.
+pub fn review_rows() {
+    use wallet_screen_proofs::wallet::screen::side::review_private::{onlooker, review_all};
+    use wallet_screen_proofs::wallet::shield::pool_code::code;
+    let s = review();
+    let (amount, all) = review_all(&s, s.shield_ui.flow.draft.as_ref().expect("a draft"));
+    assert_eq!(amount, "0.003 ETH");
+    let names: Vec<_> = all.iter().map(|r| r.name).collect();
+    let first = ["Leaves over", "To", "Check code", "From", "Anyone can see", "Stays hidden"];
+    assert_eq!(names[..6], first);
+    assert_eq!(
+        names[6..],
+        [
+            "Network fee, at most",
+            "This account pays, at most",
+            "Call",
+            "Pool contract",
+            "Gas limit"
+        ]
+    );
+    assert_eq!(Some(&all[2].value), code(&nox1(), nonos_hd::sha256).as_ref());
+    /* The amount is hidden in a private payment alone. */
+    for kind in [Kind::Deposit, Kind::Withdraw] {
+        assert!(onlooker(kind).0.contains("the amount"));
+    }
+    let hidden = "who is paid, how much, and the account your Ethereum side shows";
+    assert_eq!(onlooker(Kind::Send).1, hidden);
+    for kind in [Kind::Send, Kind::Withdraw, Kind::Insert] {
+        assert!(onlooker(kind).0.contains("the Private side's own 0x account"));
+    }
 }

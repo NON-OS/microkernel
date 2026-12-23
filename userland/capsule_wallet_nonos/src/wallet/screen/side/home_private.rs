@@ -58,7 +58,8 @@ pub fn home_private(state: &State, fb: &mut PaintBuffer) {
         value: shown(&rows[0].1[0]),
         unit: "ETH",
         seen: seen(read, state.agree.pool, split.is_some()),
-        sub: "The chain does not show that it is yours.",
+        sub: "Nobody can see on the chain that this money is yours. A deposit shows \
+            which account paid it in, and how much.",
     };
     let mut y = figure(fb, c.x, c.y, w, &f) + px(28);
     let send = if split.is_some() { Style::Off } else { Style::Primary };

@@ -18,7 +18,7 @@
 //! from the same words. The recovery words go from the keyring to the
 //! shield service, which answers with the first pool account
 //! (OP_POOL_ADDRESS); the words are zeroed once sent. The checked nox1
-//! text and its fingerprint are kept for Receive, and copied from there.
+//! text and its check code are kept for Receive, and copied from there.
 
 use alloc::format;
 
@@ -68,8 +68,7 @@ pub fn copy_pool(state: &mut State) {
             return;
         }
     };
-    let said =
-        format!("Pool address copied, fingerprint {}. Compare it after pasting.", pool.fingerprint);
+    let said = format!("Pool address copied, check code {}. Compare it after pasting.", pool.code);
     match copy_address(&pool.text) {
         Ok(()) => {
             state.status = b"pool address copied";

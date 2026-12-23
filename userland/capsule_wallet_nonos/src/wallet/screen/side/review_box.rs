@@ -44,6 +44,12 @@ pub fn way(chain_id: u64, route: &str) -> Row {
     Row { name: "Leaves over", value, mono: false }
 }
 
+/// What anyone can see of the payment and what nobody can, two rows.
+pub fn seen(anyone: &str, nobody: &str) -> [Row; 2] {
+    let row = |name, value: &str| Row { name, value: String::from(value), mono: false };
+    [row("Anyone can see", anyone), row("Stays hidden", nobody)]
+}
+
 /// What the review says of the signature while `hold` stands.
 pub fn signed(hold: Hold) -> &'static str {
     if hold.holding() {

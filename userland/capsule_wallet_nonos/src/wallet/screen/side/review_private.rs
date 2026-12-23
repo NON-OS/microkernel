@@ -17,7 +17,7 @@
 //! The review of a call of the pool, as it will be signed: a private
 //! payment or a withdrawal with what was asked, a deposit or an insert
 //! with where it goes and what it sends, each with the most its fee can
-//! come to and how it leaves. It signs only while held, as every review.
+//! come to, how it leaves and what an onlooker sees of it. It signs only while held, as every review.
 
 use alloc::format;
 use alloc::string::String;
@@ -26,14 +26,15 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::top;
-use super::review_box::{review_box, signed, way, Room, Row};
+use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
 use crate::wallet::send::exact::exact_text;
-use crate::wallet::send::{decimals, fee_text, Draft};
+use crate::wallet::send::{decimals, fee_text, Draft, ASSET_ETH};
 use crate::wallet::shield::actions::coin;
 use crate::wallet::shield::pool_call::flow_asset;
+use crate::wallet::shield::pool_code::code;
 use crate::wallet::shield::pool_facts::{facts, Asked, Spend};
 use crate::wallet::state::shield_ui::Kind as Call;
 use crate::wallet::state::State;
@@ -119,8 +120,44 @@ pub fn rows(state: &State, d: &Draft) -> (String, Vec<Row>) {
     (amount, rows)
 }
 
-const FROM: &str = "This call and its fee are paid by the Private side's own 0x account, \
-    m/44'/60'/0'/0/1 of these words. The account the Ethereum side shows does not appear in it.";
+/// What an onlooker sees of a call of `kind` and what stays hidden.
+pub fn onlooker(kind: Call) -> (&'static str, &'static str) {
+    match kind {
+        Call::Send => (
+            "the Private side's own 0x account used the pool, and when",
+            "who is paid, how much, and the account your Ethereum side shows",
+        ),
+        Call::Withdraw => (
+            "the account paid, the amount, when, and the Private side's own 0x account",
+            "which notes paid for it",
+        ),
+        Call::Deposit => ("this 0x account, the amount and when", "where it goes in the pool"),
+        Call::Insert => {
+            ("the Private side's own 0x account, and what it inserts", "whose payments they are")
+        }
+    }
+}
+
+/// The amount and every row of the review of `d`, in order.
+pub fn review_all(state: &State, d: &Draft) -> (String, Vec<Row>) {
+    let flow = &state.shield_ui.flow;
+    let (amount, mut all) = rows(state, d);
+    if flow.kind == Call::Send {
+        let code = code(&flow.to, nonos_hd::sha256).unwrap_or_else(|| String::from("not known"));
+        all.insert(1, Row { name: "Check code", value: code, mono: true });
+    }
+    let (anyone, nobody) = onlooker(flow.kind);
+    let from = all.iter().position(|r| r.name == "From").map_or(all.len(), |i| i + 1);
+    all.splice(from..from, seen(anyone, nobody));
+    let calls = flow.calls.len();
+    let step = format!("{} of {calls}, {}", flow.at + 1, does(flow.kind, flow.at, calls));
+    all.push(Row { name: "Call", value: step, mono: false });
+    all.insert(0, way(d.chain_id, state.net.link.route.map_or("no route", |r| r.label())));
+    /* What a person decides by comes first, where larger words cut the
+     * rows off; the contract and the gas are read by scrolling. */
+    all.sort_by_key(|r| matches!(r.name, "Pool contract" | "Gas limit"));
+    (amount, all)
+}
 
 pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     let c = super::frame::begin(state, fb);
@@ -128,23 +165,10 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     plain(fb, c.x, c.y, Kind::Title, title(flow.kind));
     let mut y = c.y + line(Kind::Title) + px(22);
     y = super::stops::stops(state, fb, c.x, y, c.w);
-    /* A settle leaves from the settle account, and the person is told so
-     * before confirming. */
-    if d.from == crate::wallet::send::Sender::Settle {
-        y = super::notice::notice(
-            fb,
-            c.x,
-            y,
-            c.w,
-            "Sent from the Private side's own account",
-            FROM,
-        ) + px(20);
+    if flow_asset(state) == ASSET_ETH {
+        y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), flow.base);
     }
-    let (amount, mut all) = rows(state, d);
-    let calls = flow.calls.len();
-    let step = format!("{} of {calls}, {}", flow.at + 1, does(flow.kind, flow.at, calls));
-    all.push(Row { name: "Call", value: step, mono: false });
-    all.insert(0, way(d.chain_id, state.net.link.route.map_or("no route", |r| r.label())));
+    let (amount, all) = review_all(state, d);
     let room = Room { x: c.x, y, w: c.w, bottom: top(c).saturating_sub(px(20)) };
     review_box(fb, &room, &amount, signed(state.hold), &all);
     super::sign_row::sign_row(state, fb, c, Some(d), "Cancel");

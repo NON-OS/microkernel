@@ -22,7 +22,7 @@ use shield_wire::STATUS_OK;
 
 use crate::shield::pool_reply::{pool_from, pool_text_ok, PoolAddress, NO_POOL};
 
-const FINGERPRINT: &str = "lymj7htytp";
+const FINGERPRINT: &str = "dvtacukdr7";
 
 fn pool() -> String {
     format!("nox1{}", "q7".repeat(1002) + "a")
@@ -33,8 +33,8 @@ fn body(address: &str, fingerprint: &str) -> String {
 }
 
 #[test]
-fn a_pool_reply_gives_the_address_and_its_fingerprint() {
-    let want = PoolAddress { text: pool(), fingerprint: String::from(FINGERPRINT) };
+fn a_pool_reply_gives_the_address_and_its_check_code() {
+    let want = PoolAddress { text: pool(), code: String::from("dvta cukd r7wi 2kqx zslf") };
     assert_eq!(pool().len(), 2009);
     assert_eq!(pool_from(STATUS_OK, &body(&pool(), FINGERPRINT)), Ok(want));
 }
@@ -62,12 +62,14 @@ fn a_cut_long_or_garbled_address_is_refused() {
 }
 
 #[test]
-fn a_short_long_or_garbled_fingerprint_is_refused() {
+fn a_short_long_garbled_or_foreign_fingerprint_is_refused() {
     let refused = |f: &str| assert_eq!(pool_from(STATUS_OK, &body(&pool(), f)), Err(NO_POOL));
     refused(&FINGERPRINT[..9]);
     refused(&format!("{FINGERPRINT}a"));
-    refused("lymj7htyt1");
-    refused("LYMJ7HTYTP");
+    refused("dvtacukdr1");
+    refused("DVTACUKDR7");
+    /* Another address's: the two parts of the answer do not belong together. */
+    refused("lymj7htytp");
 }
 
 #[test]

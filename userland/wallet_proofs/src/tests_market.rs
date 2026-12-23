@@ -24,6 +24,8 @@ mod clock_shield_tests;
 mod clock_tests;
 #[path = "closed_due_tests.rs"]
 mod closed_due_tests;
+#[path = "dear_tests.rs"]
+mod dear_tests;
 #[path = "due_tests.rs"]
 mod due_tests;
 #[path = "eth_move_tests.rs"]
@@ -64,6 +66,8 @@ mod shield_paste_tests;
 mod shield_pool_amount_tests;
 #[path = "shield_pool_check_tests.rs"]
 mod shield_pool_check_tests;
+#[path = "shield_pool_code_tests.rs"]
+mod shield_pool_code_tests;
 #[path = "shield_pool_facts_tests.rs"]
 mod shield_pool_facts_tests;
 #[path = "shield_pool_plan_tests.rs"]

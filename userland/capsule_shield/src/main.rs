@@ -24,6 +24,10 @@
 //! from the public account when nobody else will. Every byte it sends goes
 //! over the anonymity network the machine has chosen; it never goes direct.
 
+/* The wallet's check code, held to the pool's own fingerprint in a test. */
+#[cfg(test)]
+extern crate alloc;
+
 mod answers;
 mod dispatch;
 mod fresh;

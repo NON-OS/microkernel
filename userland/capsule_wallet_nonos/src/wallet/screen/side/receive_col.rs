@@ -33,7 +33,7 @@ use crate::wallet::state::State;
 const WAITING: &str = "Your private address appears here once the shield has derived it from \
     your recovery words.";
 const WHOLE: &str = "2,009 letters. Copy puts the whole address on the clipboard; the QR \
-    holds all of it. Compare the fingerprint after pasting.";
+    holds all of it. Whoever pays you sees the same check code before signing.";
 const FEES: &str = "m/44'/60'/0'/0/1 of these words sends your private payments, \
     withdrawals and inserts, and pays their fee in ETH. ETH sent to it from your Ethereum \
     account ties the two together in public.";
@@ -47,7 +47,7 @@ fn pair(fb: &mut PaintBuffer, x: u32, y: u32, name: &str, value: &str, kind: Kin
     y + line(Kind::Body).max(line(kind)) + px(4)
 }
 
-/// The Private side's column: the pool address and its fingerprint, or
+/// The Private side's column: the pool address and its check code, or
 /// why there is none yet.
 pub fn private_col(state: &State, fb: &mut PaintBuffer, c: Rect) {
     let pool = match &state.shield_ui.pool_address {
@@ -65,7 +65,7 @@ pub fn private_col(state: &State, fb: &mut PaintBuffer, c: Rect) {
     text(fb, c.x, y, Kind::Label, "Your private address", DIM);
     y += line(Kind::Label) + px(6);
     y += wrapped(fb, c.x, y, c.w, Kind::RowMono, &short(&pool.text), TEXT) + px(12);
-    y = pair(fb, c.x, y, "Fingerprint", &pool.fingerprint, Kind::RowMono) + px(12);
+    y = pair(fb, c.x, y, "Check code", &pool.code, Kind::RowMono) + px(12);
     y += wrapped(fb, c.x, y, c.w, Kind::Hint, WHOLE, DIM) + px(24);
     fees(state, fb, c, y);
 }

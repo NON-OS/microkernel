@@ -24,6 +24,7 @@ use alloc::string::String;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::actions::actions;
+use super::fee_line::fee_line;
 use super::field::{amount, field, AmountBox, Field};
 use super::frame::begin;
 use crate::wallet::look::ink::DIM;
@@ -32,6 +33,8 @@ use crate::wallet::look::pen::{line, plain, px, wrapped};
 use crate::wallet::look::shapes::Style;
 use crate::wallet::screen::amounts;
 use crate::wallet::screen::hits::Press;
+use crate::wallet::send::dear::TOKEN_GAS;
+use crate::wallet::send::gas::PLAIN_GAS;
 use crate::wallet::send::{amount_text, asset_name, held, ASSET_ETH, ASSET_NOX};
 use crate::wallet::state::agree::{seen, words};
 use crate::wallet::state::{State, SEND_FIELD_AMOUNT, SEND_FIELD_TO};
@@ -82,7 +85,12 @@ pub fn send_public(state: &State, fb: &mut PaintBuffer) {
     } else {
         format!("This account's {coin} is not read yet.")
     };
-    y += wrapped(fb, c.x, y, c.w, Kind::Hint, &have, DIM) + px(24);
+    y += wrapped(fb, c.x, y, c.w, Kind::Hint, &have, DIM);
+    let (gas, eth) = match state.send.token {
+        ASSET_ETH => (PLAIN_GAS, state.send.amount.scaled(18)),
+        _ => (TOKEN_GAS, 0),
+    };
+    y = fee_line(state, fb, (c.x, y, c.w), gas, eth) + px(24);
     y = super::stops::stops(state, fb, c.x, y, c.w);
     let _ = y;
     let working = crate::wallet::act::working(state);
