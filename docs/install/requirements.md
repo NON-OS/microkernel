@@ -75,7 +75,7 @@ Which controllers and chips have drivers, and what has been seen working, is in 
 
 A network is optional: the default of setup is no network at all.
 
-- Wi-Fi goes through the drivers [Wi-Fi drivers](../drivers/wifi/README.md) lists, each with its status: Intel iwlwifi, Realtek RTL8821CE, RTL8822CE and RTL8852BE, and MediaTek MT7921. On an Intel card the driver takes but cannot join on, the Wi-Fi row reads `card not supported yet` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.4 has no USB Wi-Fi driver.
+- Wi-Fi goes through the drivers [Wi-Fi drivers](../drivers/wifi/README.md) lists, each with its status: Intel iwlwifi, Realtek RTL8821CE, RTL8822CE and RTL8852BE, and MediaTek MT7921. On an Intel card the driver takes but cannot join on, the Wi-Fi row reads `This card is not supported; use Ethernet or USB tethering` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.4 has no USB Wi-Fi driver.
 - A wired card with a driver in the image is used as soon as a cable is plugged in. On QEMU the e1000, e1000e, igb, RTL8139 and virtio-net drivers each get a DHCP lease; no wired card has a report from real hardware yet ([Ethernet drivers](../drivers/ethernet/README.md)).
 
 ## Reported on real hardware

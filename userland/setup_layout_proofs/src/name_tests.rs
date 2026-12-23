@@ -58,3 +58,11 @@ fn no_text_of_a_window_writes_the_name_without_its_stroke() {
         assert!(written > 0, "{dir}: the scan found the name");
     }
 }
+
+/// No driver takes a USB Wi-Fi adapter, so setup never sends anyone for one.
+#[test]
+fn setup_points_at_no_adapter_without_a_driver() {
+    let lines = literals(DRAWN[0], true);
+    assert!(!lines.iter().any(|l| l.text.contains("USB Wi-Fi")));
+    assert!(lines.iter().any(|l| l.text.starts_with("Use Ethernet or USB tethering")));
+}
