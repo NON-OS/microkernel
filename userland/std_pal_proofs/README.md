@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (36 files: 18 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
+| `toolchain/nonos-std/sys` (35 files: 17 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
 | `userland/capsule_vfs` (24 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 19 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
@@ -29,14 +29,13 @@ The crate adds its own model and tests:
 - [`trampoline_tests.rs`](src/trampoline_tests.rs#L2 "trampoline") (2 tests): the std trampoline calls the function with its argument on the new stack, aligned as each calling convention wants
 - [`libc_entry_tests.rs`](src/libc_entry_tests.rs#L2 "trampoline") (1 test): the libc worker trampoline runs its job with its argument, then ends the thread through `mk_exit`
 - [`tls_tests.rs`](src/tls_tests.rs#L2 "pointer") (3 tests): the thread pointer read finds the word the thread pointer names, including a planted self pointer
-- [`refusal_tests.rs`](src/refusal_tests.rs#L2 "MkProcSpawn") (3 tests): every errno `MkProcSpawn` answers, read from the kernel source, has a fixed line of its own in std
-- [`refusal_arms_tests.rs`](src/refusal_arms_tests.rs#L2 "errno") (2 tests): the line of an errno covers every load error the kernel answers with it, so EACCES is not told as a refused proof alone
+- [`errno_tests.rs`](src/sys/process/errno_tests.rs#L2 "errno") (3 tests): every errno `MkProcSpawn` answers, read from the kernel source, and every errno `abi/syscalls.toml` names, is the raw OS error std returns, of the kind Linux gives it; a code past the errno range says what refused
 - [`search_tests.rs`](src/search_tests.rs#L2 "program") (3 tests): a bare name is found in `PATH` as a shell finds it; an empty entry is never the working directory
 - [`start_dir_tests.rs`](src/start_dir_tests.rs#L2 "start_dir") (5 tests): a rooted start with no `cwd=` starts in its root, a `cwd=` wins, and a failed `MkFileRoot` leaves the start in `/`
 - [`waits_tests.rs`](src/waits_tests.rs#L2 "monotonic") (7 tests): a sleep and a timed futex wait end by the monotonic clock, never early and never hung on a refused clock
 - [`name_map_tests.rs`](src/name_map_tests.rs#L2 "addresses") (5 tests): names off Direct get addresses in 240.0.0.0/8, one per name for the life of the process, never one for two names
 - [`launcher_store_tests.rs`](src/launcher_store_tests.rs#L2 "spawn_proof") (8 tests): the spawn proof launcher waits for its image and names what is missing when the wait ends without it
-- [`copy_verdict_tests.rs`](src/copy_verdict_tests.rs#L17 "copy form") (3 tests): the copy form check reads EACCES from the kind and the line std gives for -13 alone, and each line names the exact or the flipped copy
+- [`copy_verdict_tests.rs`](src/copy_verdict_tests.rs#L17 "copy form") (3 tests): the copy form check reads EACCES from the raw OS error std gives for -13 alone, never EPERM, and each line names the exact or the flipped copy
 - [`datagram_refusal_tests.rs`](src/datagram_refusal_tests.rs#L17 "datagram") (2 tests): a send_to refused ENOTCONN at once off Direct is a SKIP that says why; a slow refusal or another error fails
 - [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
 - [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (4 tests): a file call checks the complete reply before taking the status, and carries request flags the reply must echo
@@ -59,7 +58,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 156 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 154 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.

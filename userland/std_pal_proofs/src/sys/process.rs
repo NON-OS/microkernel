@@ -7,6 +7,8 @@
 pub mod calls;
 #[cfg(test)]
 mod calls_tests;
+#[cfg(test)]
+mod errno_tests;
 #[path = "../../../../toolchain/nonos-std/sys/process/nonos/form.rs"]
 pub mod form;
 #[cfg(test)]
@@ -15,8 +17,6 @@ mod prog_dir;
 pub mod program;
 #[cfg(test)]
 mod program_tests;
-#[path = "../../../../toolchain/nonos-std/sys/process/nonos/refusal.rs"]
-pub mod refusal;
 #[path = "../../../../toolchain/nonos-std/sys/process/nonos/request.rs"]
 pub mod request;
 #[cfg(test)]

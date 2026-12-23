@@ -17,7 +17,7 @@ const ERRNO_RS: &str = include_str!("../../../toolchain/nonos-std/sys/pal/nonos/
 const SYSCALLS: &str = include_str!("../../../abi/syscalls.toml");
 
 /// Each `pub const NAME: i32 = N;` of errno.rs.
-fn table() -> Vec<(&'static str, i32)> {
+pub(crate) fn table() -> Vec<(&'static str, i32)> {
     let named = |l: &'static str| {
         let (name, n) = l.strip_prefix("pub const ")?.strip_suffix(';')?.split_once(": i32 = ")?;
         Some((name, n.parse().ok()?))
@@ -64,11 +64,16 @@ fn negated(body: &'static str) -> impl Iterator<Item = (&'static str, i32)> {
     })
 }
 
+/// The errnos `[errors]` of abi/syscalls.toml names, every call answers.
+pub(crate) fn kernel_errnos() -> impl Iterator<Item = (&'static str, i32)> {
+    let errors = SYSCALLS.split("\n[errors]\n").nth(1).expect("[errors]").split("\n[").next();
+    negated(errors.expect("body"))
+}
+
 #[test]
 fn every_errno_the_abi_names_has_its_number() {
-    let errors = SYSCALLS.split("\n[errors]\n").nth(1).expect("[errors]").split("\n[").next();
     let mut seen = 0;
-    for (name, n) in negated(errors.expect("body")).chain(negated(section("vfs.status"))) {
+    for (name, n) in kernel_errnos().chain(negated(section("vfs.status"))) {
         assert_eq!(number(name), n, "{name}");
         seen += 1;
     }

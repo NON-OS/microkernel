@@ -5,13 +5,14 @@
 //! the child, the local ceiling it holds, the image alone); not rooted, the
 //! local or the copy form; without IPC MkFileRoot is never asked; a
 //! MkFileRoot error is its errno, with no request; a refusal is the errno
-//! the kernel answered, in the line of refusal.rs, asked once. prog.elf is
+//! the kernel answered as the raw OS error, asked once. prog.elf is
 //! read before prog, and prog only when prog.elf is not there.
 
+use super::errno_tests::is_raw;
 use super::prog_dir::Dir;
 use crate::fake_kernel::{self, Kernel, Sent, MFRT, MLSG, MSPN};
 use crate::sys::pal::local_spawn;
-use crate::sys::process::{program, refusal, request};
+use crate::sys::process::{program, request};
 use std::io::{ErrorKind, Result};
 
 const IPC: u64 = 1 << 3;
@@ -65,12 +66,11 @@ fn not_rooted_is_the_local_or_the_copy_form() {
 #[test]
 fn a_mk_file_root_error_is_its_errno_with_no_request() {
     let dir = Dir::new("root-error", false, false);
-    for (root, kind) in
-        [(-1, ErrorKind::PermissionDenied), (-3, ErrorKind::Other), (12, ErrorKind::Other)]
-    {
+    // A length past the empty buffer is no answer, EIO (form.rs).
+    for (root, raw) in [(-1, 1), (-3, 3), (12, 5)] {
         let (got, k) = start(&dir, CEILING | LOCAL_SIGN, root, 600);
         let e = got.expect_err("a start after a MkFileRoot error");
-        assert_eq!((e.kind(), e.to_string()), (kind, "MkFileRoot refused this process".into()));
+        assert!(is_raw(&e, raw), "{root}: {e:?}");
         assert!(!k.calls.contains(&MSPN) && !k.calls.contains(&MLSG), "asked on after {root}");
     }
     fake_kernel::set(Kernel { held: IPC, root: ERANGE, ..Kernel::default() });
@@ -79,16 +79,16 @@ fn a_mk_file_root_error_is_its_errno_with_no_request() {
 }
 
 #[test]
-fn a_refusal_is_its_errno_in_the_line_of_refusal_rs_asked_once() {
+fn a_refusal_is_its_raw_errno_asked_once() {
     let dir = Dir::new("refused", false, false);
-    let kinds = [(-1, ErrorKind::PermissionDenied), (-11, ErrorKind::QuotaExceeded)];
+    let kinds = [(-1, ErrorKind::PermissionDenied), (-11, ErrorKind::WouldBlock)];
     for (answer, kind) in kinds
         .into_iter()
         .chain([(-13, ErrorKind::PermissionDenied), (-22, ErrorKind::InvalidInput)])
     {
         let (got, k) = start(&dir, CEILING, ERANGE, answer);
         let e = got.expect_err("a refused start");
-        assert_eq!((e.kind(), e.to_string()), (kind, refusal::reason(answer).into()));
+        assert_eq!((e.kind(), e.raw_os_error()), (kind, i32::try_from(-answer).ok()));
         assert_eq!(k.sent, sent(0x212, CEILING, ROOT, b""), "the kernel answered {answer}");
     }
 }

@@ -56,7 +56,6 @@ mod pipe_read;
 mod pipe_write;
 mod process;
 mod program;
-mod refusal;
 mod relay;
 mod request;
 mod search;

@@ -71,18 +71,18 @@ pub(super) fn holds_spawn() -> bool {
     pid > 0 && trap(N_MK_CAP_CHECK, pid as u64, PROCESS_SPAWN, 0) == 1
 }
 
+// The most a call may answer as an errno (abi/syscalls.toml errno_range).
+const ERRNO_MAX: i32 = 4095;
+
+// A kernel errno is the Linux one (abi/syscalls.toml [errors]), so it is the
+// raw OS error, as execve and posix_spawn give theirs: raw_os_error reads
+// it, and its kind and words are those of Linux. A code past the errno
+// range is no errno, and says `what`.
 pub(super) fn errno(rc: i64, what: &'static str) -> io::Error {
-    let kind = match rc {
-        -1 => io::ErrorKind::PermissionDenied,
-        -2 => io::ErrorKind::NotFound,
-        -11 => io::ErrorKind::QuotaExceeded,
-        -12 => io::ErrorKind::OutOfMemory,
-        -13 => io::ErrorKind::PermissionDenied,
-        -16 => io::ErrorKind::ResourceBusy,
-        -22 => io::ErrorKind::InvalidInput,
-        _ => io::ErrorKind::Other,
-    };
-    io::Error::new(kind, what)
+    match rc.checked_neg().map(i32::try_from) {
+        Some(Ok(n @ 1..=ERRNO_MAX)) => io::Error::from_raw_os_error(n),
+        _ => io::Error::other(what),
+    }
 }
 
 #[repr(C)]

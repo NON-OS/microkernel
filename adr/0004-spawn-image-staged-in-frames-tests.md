@@ -42,8 +42,8 @@ through the installer; one of a later record names the call it moves.
 Two refusals are new: EAGAIN for the rate of open callers and ENOMEM
 where the books or a share refuse. No existing errno changes, so
 [`an_image_the_loader_refuses_is_enoexec_and_a_refused_tag_stays_eacces`](../userland/kernel_proofs/src/process/local_build/refusal_tests.rs#L33 "an_image_the_loader_refuses_is_enoexec_and_a_refused_tag_stays_eacces")
-and [`a_line_covers_every_load_error_its_errno_stands_for`](../userland/std_pal_proofs/src/refusal_arms_tests.rs#L50 "a_line_covers_every_load_error_its_errno_stands_for")
-stay as they are.
+and `a_line_covers_every_load_error_its_errno_stands_for` of `std_pal_proofs`
+(since removed, as std now returns the raw errno) stay as they are.
 
 ## New tests, by condition
 

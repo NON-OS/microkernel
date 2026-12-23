@@ -24,7 +24,6 @@
 use super::calls::{errno, trap, SpawnRequest, N_MK_PROC_SPAWN};
 use super::form::{ask, word};
 use super::program::Program;
-use super::refusal;
 use crate::io;
 
 const E2BIG: i64 = -7;
@@ -44,22 +43,13 @@ pub(crate) fn lengths(parts: [usize; 5]) -> Result<[u32; 5], i64> {
     Ok(out)
 }
 
-/// The line for an errno of `lengths`, as no request was made.
-pub(crate) fn unsent(rc: i64) -> &'static str {
-    if rc == E2BIG {
-        "a file of the program or its start blob is past 4 GiB"
-    } else {
-        "the image of the program is empty"
-    }
-}
-
 /// MkProcSpawn asked once for `p`, with the start blob `args` and the stdio
 /// routes `route`, `TOOL_FORM` beside them for the tool form: the pid, or
-/// the error of the errno the kernel answered, in the words of refusal.rs.
+/// the errno the kernel answered as the raw OS error (calls.rs).
 pub(super) fn send(p: &Program, args: &[u8], route: u32) -> io::Result<u32> {
     let parts = [p.elf.len(), p.cert.len(), p.manifest.len(), p.trailer.len(), args.len()];
     let [elf_len, cert_len, manifest_len, trailer_len, args_len] =
-        lengths(parts).map_err(|rc| errno(rc, unsent(rc)))?;
+        lengths(parts).map_err(|rc| errno(rc, "not sent"))?;
     let mut req = SpawnRequest {
         elf_ptr: p.elf.as_ptr() as u64,
         cert_ptr: p.cert.as_ptr() as u64,
@@ -78,5 +68,5 @@ pub(super) fn send(p: &Program, args: &[u8], route: u32) -> io::Result<u32> {
         req.reserved = word;
         trap(N_MK_PROC_SPAWN, &req as *const SpawnRequest as u64, 0, 0)
     })
-    .map_err(|rc| errno(rc, refusal::reason(rc)))
+    .map_err(|rc| errno(rc, "MkProcSpawn refused the program"))
 }

@@ -116,7 +116,7 @@ asked: [the Terminal page](0004-spawn-image-staged-in-frames-environment-termina
 | [`start_env.rs`](../userland/spawn_bound_proofs/src/tests/start_env.rs) | names, values, count and bytes, duplicates, each errno, the exact header words |
 | [`start_header.rs`](../userland/spawn_bound_proofs/src/tests/start_header.rs) | an open header refused, a header word not UTF-8 refused, the fit with the hwcap words, a header read back |
 | [`start_env_glue.rs`](../userland/spawn_bound_proofs/src/tests/start_env_glue.rs) | one copy parsed before the start, the bytes as sent parsed before any rewrite, one errno source, no second list of strings in a process |
-| [`refusal_arms_tests.rs`](../userland/std_pal_proofs/src/refusal_arms_tests.rs) | the line std gives for each errno of the rule names the environment |
+| `refusal_arms_tests.rs` of `std_pal_proofs`, since removed: std now returns the raw errno ([`errno_tests.rs`](../userland/std_pal_proofs/src/sys/process/errno_tests.rs)) | the line std gave for each errno of the rule named the environment |
 | [`start_env.rs`](../userland/nonos_shell_proofs/src/tests/start_env.rs) | HOME alone, `export`, a value past the bound, an assignment for one start, the bounds |
 | [`start_lead.rs`](../userland/nonos_shell_proofs/src/tests/start_lead.rs) | assignments found before expansion, a value quoted or not as one word, a quote that starts no assignment, an alias after a tab, one bound for a session and `set` |
 | [`start_lead_edges.rs`](../userland/nonos_shell_proofs/src/tests/start_lead_edges.rs) | an open quote and a lead before a redirect or pipe refused, an empty value, a quoted `;`, the tab rule of a session alias |
