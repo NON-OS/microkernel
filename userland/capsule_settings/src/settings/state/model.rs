@@ -70,6 +70,8 @@ pub struct State {
     pub lock_set: Option<bool>,
     /// What audio.server said the last time the Sound page asked.
     pub audio_output: AudioOutput,
+    /// What the kernel said of the battery the last time Power asked.
+    pub battery: super::power::Battery,
     pub nym_cover: NymCover,
     /// What the network stack said it has sent since boot, the last time
     /// the Privacy page asked.

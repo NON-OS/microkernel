@@ -37,6 +37,7 @@ mod paste_field_tests;
 mod paste_rig;
 mod paste_tests;
 mod pending_tests;
+mod power_tests;
 mod qwen_tier_tests;
 mod screens_tests;
 mod section_tests;
