@@ -4,8 +4,11 @@
     {
       "crate": "nonos-proof-verify",
       "target": "device",
-      "minutes": 1,
-      "seed": true
+      "minutes": 1
+    },
+    {
+      "crate": "nonos-proof-verify",
+      "target": "format8"
     },
     {
       "crate": "nonos-attest-path",
@@ -1471,10 +1474,6 @@
     {
       "crate": "nonos-proof-verify",
       "target": "transcript"
-    },
-    {
-      "crate": "nonos-proof-verify",
-      "target": "format8"
     },
     {
       "crate": "stark-attest",
