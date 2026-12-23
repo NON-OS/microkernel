@@ -24,6 +24,7 @@ use super::moves::Shown;
 use crate::wallet::chain;
 use crate::wallet::intent::IntentStep;
 use crate::wallet::order::intake::Pending;
+use crate::wallet::remove::unsettled::standing;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::screen::purchase::escrow_words::offered;
 use crate::wallet::screen::shield::landed_move::{landed, ROW_MOVE};
@@ -70,6 +71,12 @@ pub fn covers(state: &State, shown: Shown, press: Press) -> [u8; 8] {
         Shown::Publish => {
             let p = &state.publisher;
             b.extend(format!("{} {}", p.path, p.confirmed).into_bytes());
+        }
+        Shown::Remove => {
+            let now = standing(state, crate::wallet::clock::now_s());
+            let all = state.acct.list.iter().map(|a| (a.id, a.address));
+            let of = (now, &state.remove.accepted, all.collect::<Vec<_>>());
+            b.extend(format!("{of:?}").into_bytes());
         }
         Shown::Export => {}
     }

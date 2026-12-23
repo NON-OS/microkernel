@@ -22,7 +22,7 @@ use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ENTER, KEY_ESC};
 use super::flow::{takes, untype, Step};
 use super::retype;
 use crate::wallet::screen::hits::Press;
-use crate::wallet::state::{State, VIEW_SETTINGS};
+use crate::wallet::state::{State, VIEW_REMOVE, VIEW_SETTINGS};
 
 /// Leave for Settings, the passwords wiped; a file being made is let finish.
 pub fn leave(state: &mut State) -> EventOutcome {
@@ -30,7 +30,9 @@ pub fn leave(state: &mut State) -> EventOutcome {
     if !state.backup.busy() {
         state.backup.step = Step::Form;
     }
-    state.view = VIEW_SETTINGS;
+    /* Asked for by the removal, it goes back there. */
+    state.view = if state.remove.checking { VIEW_REMOVE } else { VIEW_SETTINGS };
+    state.remove.checking = false;
     EventOutcome::Repaint
 }
 

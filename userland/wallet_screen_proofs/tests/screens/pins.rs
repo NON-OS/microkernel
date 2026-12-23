@@ -298,6 +298,7 @@ pub fn pins_all() {
         crate::service_rows::the_service_sends_what_was_written_down();
     }
     crate::older_pool::where_it_is();
+    crate::remove_states::remove_rules();
     crate::scan_states::scan_rules();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);

@@ -78,7 +78,7 @@ pub fn signing(state: &State) {
 }
 
 /* A new phrase or key: no account of the old one is marked. */
-pub(super) fn forget_signed() {
+pub fn forget_signed() {
     SIGNED.store(0, Ordering::Relaxed);
 }
 

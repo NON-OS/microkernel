@@ -313,3 +313,8 @@ impl Words for [(String, String); 2] {
         [a.as_str(), b, c, d].join(", ")
     }
 }
+
+/// One payment of ETH, just sent.
+pub fn a_send() -> Sent {
+    sent(1, 5, Act::Pay, ODD, Fate::Waiting)
+}

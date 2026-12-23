@@ -24,12 +24,13 @@ use crate::wallet::order::escrow_offer::Offer;
 use crate::wallet::order::guard::poll::guarding;
 use crate::wallet::order::intake::Step;
 use crate::wallet::order::voucher_form::Budgeted;
+use crate::wallet::remove::unsettled::standing;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::screen::meter::channels::FIELD_TOPUP;
 use crate::wallet::screen::purchase::escrow_words::offered;
 use crate::wallet::send::STAGE_REVIEW;
 use crate::wallet::state::{State, VIEW_EXPORT, VIEW_METER, VIEW_NOX, VIEW_PUBLISHER};
-use crate::wallet::state::{VIEW_PURCHASE, VIEW_SEND, VIEW_SHIELD};
+use crate::wallet::state::{VIEW_PURCHASE, VIEW_REMOVE, VIEW_SEND, VIEW_SHIELD};
 
 pub fn on_show(state: &State) -> Option<Shown> {
     if state.locked || state.keys.backup_active {
@@ -44,8 +45,16 @@ pub fn on_show(state: &State) -> Option<Shown> {
         (VIEW_SHIELD, _) => super::on_shield::shield(state),
         (VIEW_METER, _) => Some(Shown::Meter),
         (VIEW_PUBLISHER, _) => publisher(state),
+        (VIEW_REMOVE, _) => removes(state).then_some(Shown::Remove),
         _ => None,
     }
+}
+
+/// Its button is there once the person proved the way back and nothing is
+/// unsettled.
+fn removes(state: &State) -> bool {
+    let now = crate::wallet::clock::now_s();
+    state.remove.proved && standing(state, now).open.is_empty()
 }
 
 /// As the purchase screen's footer reads (screen/purchase/click.rs).

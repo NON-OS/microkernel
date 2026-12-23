@@ -59,7 +59,7 @@ fn rows_come_with_their_contracts() {
     assert_eq!(on(&[Contract::ListingRegistry]), [false, true]);
     assert_eq!(on(&[Contract::PublisherBond]), [false, true]);
     assert_eq!(on(&[Contract::Settlement, Contract::Jury]), [true, true]);
-    assert!((0..8).filter(|i| *i != 4 && *i != 5).all(|i| listed(i, |_| false)));
+    assert!((0..9).filter(|i| *i != 4 && *i != 5).all(|i| listed(i, |_| false)));
     for i in [4, 5] {
         let mut s = settings();
         settings_click(&mut s, Press::Row(i));
@@ -72,7 +72,7 @@ fn rows_come_with_their_contracts() {
 pub fn settings_presses() {
     rows_come_with_their_contracts();
     let chips: Vec<Press> = (0..NETWORKS.len() as u8).map(Press::Network).collect();
-    let rows: Vec<Press> = [0, 1, 2, 3, 7].map(Press::Row).into();
+    let rows: Vec<Press> = [0, 1, 2, 3, 7, 8].map(Press::Row).into();
     assert_eq!(presses(&settings()), [column(Side::Private), chips.clone(), rows.clone()].concat());
     let made = [Press::Row(1), Press::Row(2), Press::Row(7)];
     assert_eq!(

@@ -44,6 +44,9 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
             state.view = crate::wallet::state::VIEW_BACKUP;
         }
         Press::Row(7) => return crate::wallet::backup::restore_calls::open(state),
+        Press::Row(8) if state.acct.address_ready => {
+            return crate::wallet::remove::press::open(state)
+        }
         _ => return EventOutcome::Idle,
     }
     state.scroll = 0;

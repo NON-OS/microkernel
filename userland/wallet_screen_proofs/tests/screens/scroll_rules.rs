@@ -117,10 +117,10 @@ pub fn scroll_all() {
     }
     for steps in LARGEST {
         let mut s = crate::settings_states::refused();
-        assert!(!drawn(&s, steps).contains(&Press::Row(7)), "the last row is out of sight");
+        assert!(!drawn(&s, steps).contains(&Press::Row(8)), "the last row is out of sight");
         wheel(&mut s, steps, 50);
         assert!(s.scroll > 0 && s.scroll == hits::limit(), "the wheel stops at the end");
-        assert!(drawn(&s, steps).contains(&Press::Row(7)), "scrolled, it takes presses");
+        assert!(drawn(&s, steps).contains(&Press::Row(8)), "scrolled, it takes presses");
         assert!(drawn(&s, steps).contains(&Press::Place(5)), "the column stays");
     }
     let mut s = crate::activity_states::many();

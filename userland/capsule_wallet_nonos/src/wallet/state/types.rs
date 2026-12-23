@@ -85,4 +85,6 @@ pub struct State {
     pub backup: crate::wallet::backup::Flow,
     /// A wallet being restored from such a file (backup/restore).
     pub restore: crate::wallet::backup::Restore,
+    /// The wallet being taken off this computer (remove/).
+    pub remove: crate::wallet::remove::Remove,
 }

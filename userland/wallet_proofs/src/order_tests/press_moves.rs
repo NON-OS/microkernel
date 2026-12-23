@@ -52,6 +52,7 @@ fn every_press_that_moves_value_or_signs_is_guarded() {
         (Shown::Meter, at(Row(ROW_CLAIM)), "Claim"),
         (Shown::Publish, at(Row(ROW_BINDING)), "sign the binding"),
         (Shown::Export, at(Footer(0)), "Show the key"),
+        (Shown::Remove, at(Footer(0)), "take the wallet off this computer"),
     ];
     for (shown, press, what) in guarded {
         assert!(moves(shown, press), "{what} on {shown:?} must wait to be armed");

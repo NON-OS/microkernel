@@ -43,6 +43,7 @@ mod private_states;
 mod publish_stops;
 mod purchase;
 mod receive_states;
+mod remove_states;
 mod restore_states;
 mod scan_states;
 mod scroll_rules;
