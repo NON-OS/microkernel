@@ -29,10 +29,7 @@ const ANNOUNCE: &str = include_str!("../../../../../src/hardware/block_device/an
 #[test]
 fn the_give_up_line_is_said_once_and_only_after_the_wait() {
     let body = code(GAVE_UP);
-    let caller = "let caller = matches!(e, BlockDeviceError::AccessDenied | \
-                  BlockDeviceError::NoCallerPid);";
-    let guard = "if caller || !wait_over() || TOLD.swap(true, Ordering::Relaxed) { return; }";
-    assert!(body.contains(&code(caller)), "a refused caller spends the line");
+    let guard = "if of_caller(e) || !wait_over() || TOLD.swap(true, Ordering::Relaxed) { return; }";
     let at = body.find(&code(guard)).expect("the line is not held to the wait and once");
     assert!(at < body.find("println(").expect("a line"));
     assert_eq!(body.matches("println(").count(), 1);
@@ -43,8 +40,8 @@ fn the_give_up_line_is_said_once_and_only_after_the_wait() {
 #[test]
 fn a_pass_that_gives_up_returns_the_refusal_as_before() {
     let arm = between(SELECT, "Found::Refused(e) => {", "pass.refused(");
-    let want = "Found::Refused(e) => { refused_now(); if other.is_none() { gave_up(backend, e); \
-                return Err(e); }";
+    let want = "Found::Refused(e) => { if !of_caller(e) { refused_now(); } \
+                if other.is_none() { gave_up(backend, e); return Err(e); }";
     assert!(arm.starts_with(&code(want)), "{arm}");
     assert_eq!(code(SELECT).matches("gave_up(").count(), 1);
 }

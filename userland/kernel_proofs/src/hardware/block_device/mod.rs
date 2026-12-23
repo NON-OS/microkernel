@@ -33,6 +33,11 @@ mod boot_rule;
 #[path = "../../../../../src/hardware/block_device/said_rule.rs"]
 mod said_rule;
 
+// Which refusals are of the caller.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/refusal.rs"]
+mod refusal;
+
 // What a pass's end does with a NONOS disk that is not the boot disk.
 #[cfg(test)]
 #[path = "../../../../../src/hardware/block_device/other_disk.rs"]
@@ -42,6 +47,8 @@ pub use error::BlockDeviceError;
 
 #[cfg(test)]
 mod boot_rule_tests;
+#[cfg(test)]
+mod caller_wait_tests;
 #[cfg(test)]
 mod gave_up_tests;
 #[cfg(test)]

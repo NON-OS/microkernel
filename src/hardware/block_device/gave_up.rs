@@ -23,6 +23,7 @@ use alloc::format;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::backend::Backend;
+use super::refusal::of_caller;
 use super::wait::{wait_over, BOOT_WAIT_MS};
 use super::BlockDeviceError;
 
@@ -32,8 +33,7 @@ static TOLD: AtomicBool = AtomicBool::new(false);
 /// that, a driver still starting is no cause for a line. A refusal of the
 /// caller says nothing of the disk, so it spends nothing.
 pub(super) fn gave_up(b: Backend, e: BlockDeviceError) {
-    let caller = matches!(e, BlockDeviceError::AccessDenied | BlockDeviceError::NoCallerPid);
-    if caller || !wait_over() || TOLD.swap(true, Ordering::Relaxed) {
+    if of_caller(e) || !wait_over() || TOLD.swap(true, Ordering::Relaxed) {
         return;
     }
     let line = format!(

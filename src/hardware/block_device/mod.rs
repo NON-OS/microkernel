@@ -47,6 +47,7 @@ mod other_disk;
 mod pass;
 mod placed;
 mod read;
+mod refusal;
 mod rows;
 mod said;
 mod said_rule;

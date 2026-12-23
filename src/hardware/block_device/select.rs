@@ -31,6 +31,7 @@ use super::identify::identify;
 use super::kept::{chosen, keep};
 use super::order::order;
 use super::pass::Pass;
+use super::refusal::of_caller;
 use super::said::say;
 use super::seen_line::line;
 use super::settle::settle;
@@ -66,7 +67,9 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
              * would split reads and writes across two disks.
              */
             Found::Refused(e) => {
-                refused_now();
+                if !of_caller(e) {
+                    refused_now();
+                }
                 if other.is_none() {
                     gave_up(backend, e);
                     return Err(e);

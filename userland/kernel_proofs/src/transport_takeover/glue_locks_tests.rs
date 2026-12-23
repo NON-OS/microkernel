@@ -38,13 +38,17 @@ fn a_killed_callers_failure_never_settles_the_disk() {
     // Every refusal recorded, and the end whole: no disk kept for a killed
     // caller, which is asked before the wait so it never starts it (L81c).
     let arm = concat!(
-        "Found::Refused(e) => { refused_now(); if other.is_none() { gave_up(backend, e); return Err(e); }",
+        "Found::Refused(e) => { if !of_caller(e) { refused_now(); }",
+        " if other.is_none() { gave_up(backend, e);",
+        " return Err(e); }",
         " pass.refused(endpoint_of(&backend), e); refused = Some(e); } } } settle(other, refused)",
     );
     assert_eq!(tail(PASS, "Found::Refused(e) =>"), code(arm) + "}", "a refusal dropped");
     let end = concat!(
-        "let Some((b, p, t)) = other else { return Err(none()) }; let waited = refused.is_some() && !caller_gone()",
-        " && waited_for_boot_disk(); let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(),",
+        "let Some((b, p, t)) = other else { return Err(none()) };",
+        " let disk_refused = refused.is_some_and(|e| !of_caller(e));",
+        " let waited = disk_refused && !caller_gone() && waited_for_boot_disk();",
+        " let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(),",
         " from_usb()); let end = other_disk(named, own_copy, usb, refused.is_some(), waited); said(end, [named, usb,",
         " own_copy], b); match (end, refused) { (Other::Keep, _) => Ok(keep(b, p, t)), (Other::Wait, Some(e)) => Err(e),",
         " (Other::Wait | Other::Leave, _) => Err(BlockDeviceError::Dead), } }",

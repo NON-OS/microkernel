@@ -26,6 +26,7 @@ use super::booted::{from_usb, partition, store_from_boot_disk};
 use super::gpt::{Extent, Places};
 use super::kept::{keep, none};
 use super::other_disk::{other_disk, Other};
+use super::refusal::of_caller;
 use super::settle_said::said;
 use super::wait::{caller_gone, waited_for_boot_disk};
 use super::BlockDeviceError;
@@ -36,7 +37,9 @@ pub(super) fn settle(
 ) -> Result<Backend, BlockDeviceError> {
     let Some((b, p, t)) = other else { return Err(none()) };
     // Never for a caller killed meanwhile: its asks failed for it.
-    let waited = refused.is_some() && !caller_gone() && waited_for_boot_disk();
+    // Nor for a refusal of the caller, which says nothing of the boot disk.
+    let disk_refused = refused.is_some_and(|e| !of_caller(e));
+    let waited = disk_refused && !caller_gone() && waited_for_boot_disk();
     let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(), from_usb());
     let end = other_disk(named, own_copy, usb, refused.is_some(), waited);
     said(end, [named, usb, own_copy], b);
