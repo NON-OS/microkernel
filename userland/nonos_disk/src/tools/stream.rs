@@ -70,7 +70,7 @@ impl ToolsCopy {
         } else {
             n
         };
-        let at = self.lba(bundle.start.checked_add(offset).ok_or(ToolsError::Overflow)?)?;
+        let at = self.place(bundle.start.checked_add(offset).ok_or(ToolsError::Overflow)?, sent)?;
         let bytes = self.buf.get(..sent).ok_or(ToolsError::Overflow)?;
         sink.write_at(at, bytes)?;
         self.done = self.done.saturating_add(n as u64);
@@ -90,11 +90,12 @@ impl ToolsCopy {
     ) -> Result<Phase, ToolsError> {
         let bundle = self.bundle(b)?;
         let at = bundle.record.hashes_at().map_err(|e| ToolsError::Bundle(bundle.index, e))?;
-        let lba = self.lba(bundle.start.checked_add(at).ok_or(ToolsError::Overflow)?)?;
-        let mut out = self.hashes.clone();
-        let padded = out.len().checked_next_multiple_of(SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
-        out.resize(padded, 0);
-        sink.write_at(lba, &out)?;
+        let padded =
+            self.hashes.len().checked_next_multiple_of(SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
+        let lba = self.place(bundle.start.checked_add(at).ok_or(ToolsError::Overflow)?, padded)?;
+        /* The padding is zero; the root was taken over the hashes alone. */
+        self.hashes.resize(padded, 0);
+        sink.write_at(lba, &self.hashes)?;
         sink.flush()?;
         Ok(Phase::CheckBody { b, offset: 0 })
     }

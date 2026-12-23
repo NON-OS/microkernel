@@ -32,7 +32,7 @@ use alloc::vec::Vec;
 
 use super::error::ToolsError;
 use super::phase::{Phase, ToolsProgress, STREAM};
-use super::plan::{Bundle, ToolsPlan};
+use super::plan::ToolsPlan;
 use super::source::ToolsSource;
 use crate::sink::{BlockSink, SECTOR_SIZE};
 
@@ -40,21 +40,30 @@ pub struct ToolsCopy {
     pub(super) plan: ToolsPlan,
     /// The first sector of the partition on the target.
     pub(super) first: u64,
+    /// Its length in bytes: no transfer of the copy reaches past it.
+    pub(super) partition: u64,
     pub(super) phase: Phase,
     /// The chunk hashes of the bundle being copied.
     pub(super) hashes: Vec<u8>,
     pub(super) buf: Vec<u8>,
     pub(super) done: u64,
-    total: u64,
+    pub(super) total: u64,
 }
 
 impl ToolsCopy {
-    /// The copy of `plan` into the partition that starts at sector `first`.
-    pub fn new(plan: ToolsPlan, first: u64) -> Result<ToolsCopy, ToolsError> {
+    /// The copy of `plan` into the partition of `sectors` that starts at
+    /// sector `first`, refused before any write when the region the plan
+    /// lays out does not fit it.
+    pub fn new(plan: ToolsPlan, first: u64, sectors: u64) -> Result<ToolsCopy, ToolsError> {
+        let partition = sectors.checked_mul(SECTOR_SIZE as u64).ok_or(ToolsError::Overflow)?;
+        if plan.len > partition {
+            return Err(ToolsError::TooLarge { needed: plan.len, have: partition });
+        }
         let body = plan.bundles.iter().try_fold(0u64, |s, b| s.checked_add(b.record.body_len));
         let total = body.and_then(|s| s.checked_mul(2)).ok_or(ToolsError::Overflow)?;
-        let buf = alloc::vec![0u8; STREAM];
-        Ok(ToolsCopy { plan, first, phase: Phase::Clear, hashes: Vec::new(), buf, done: 0, total })
+        let (buf, hashes) = (alloc::vec![0u8; STREAM], Vec::new());
+        let phase = Phase::Clear;
+        Ok(ToolsCopy { plan, first, partition, phase, hashes, buf, done: 0, total })
     }
 
     /// One step: a MiB of a body written or read back, or one write of the
@@ -95,24 +104,6 @@ impl ToolsCopy {
             Phase::ListHead => self.list_head(sink),
             Phase::CheckList => self.check_list(sink),
             Phase::Done | Phase::Failed(_) => Ok(phase),
-        }
-    }
-
-    pub(super) fn bundle(&self, b: usize) -> Result<Bundle, ToolsError> {
-        self.plan.bundles.get(b).copied().ok_or(ToolsError::Overflow)
-    }
-
-    /// The sector `offset` bytes into the partition, which every caller
-    /// keeps on a sector.
-    pub(super) fn lba(&self, offset: u64) -> Result<u64, ToolsError> {
-        self.first.checked_add(offset / SECTOR_SIZE as u64).ok_or(ToolsError::Overflow)
-    }
-
-    /// The phase after bundle `b` is read back.
-    pub(super) fn after(&self, b: usize) -> Phase {
-        match b.checked_add(1).filter(|&n| n < self.plan.bundles.len()) {
-            Some(n) => Phase::Body { b: n, offset: 0 },
-            None => Phase::ListTail,
         }
     }
 }

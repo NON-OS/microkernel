@@ -38,7 +38,8 @@ impl ToolsCopy {
         let left = r.body_len.checked_sub(offset).ok_or(ToolsError::Overflow)?;
         let n = usize::try_from(left.min(STREAM as u64)).map_err(|_| ToolsError::Overflow)?;
         let whole = n.checked_next_multiple_of(SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
-        let lba = self.lba(bundle.start.checked_add(offset).ok_or(ToolsError::Overflow)?)?;
+        let lba =
+            self.place(bundle.start.checked_add(offset).ok_or(ToolsError::Overflow)?, whole)?;
         let got = self.buf.get_mut(..whole).ok_or(ToolsError::Overflow)?;
         sink.read_at(lba, got)?;
         let first = offset / CHUNK;
@@ -66,9 +67,8 @@ impl ToolsCopy {
     ) -> Result<Phase, ToolsError> {
         let bundle = self.bundle(b)?;
         let at = bundle.record.hashes_at().map_err(|e| ToolsError::Bundle(bundle.index, e))?;
-        let lba = self.lba(bundle.start.checked_add(at).ok_or(ToolsError::Overflow)?)?;
-        let len = self.hashes.len();
-        let whole = len.checked_next_multiple_of(SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
+        let whole = self.hashes.len();
+        let lba = self.place(bundle.start.checked_add(at).ok_or(ToolsError::Overflow)?, whole)?;
         let mut got = alloc::vec![0u8; whole];
         sink.read_at(lba, &mut got)?;
         if let Some(bad) = got.iter().zip(&self.hashes).position(|(a, w)| a != w) {

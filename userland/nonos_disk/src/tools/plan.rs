@@ -38,8 +38,7 @@ pub struct Bundle {
     pub start: u64,
 }
 
-/// Its fields are seen only by the copy, so the list it writes is always
-/// the list laid out here.
+/// Seen only by the copy, so the list it writes is the list laid out here.
 pub struct ToolsPlan {
     /// Sorted by start, as the list places them.
     pub(super) bundles: Vec<Bundle>,

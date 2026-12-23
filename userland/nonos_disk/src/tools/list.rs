@@ -28,7 +28,7 @@ use crate::sink::{BlockSink, SECTOR_SIZE};
 
 impl ToolsCopy {
     pub(super) fn clear(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
-        sink.write_at(self.first, &[0u8; LIST_LEN])?;
+        sink.write_at(self.place(0, LIST_LEN)?, &[0u8; LIST_LEN])?;
         sink.flush()?;
         if self.plan.bundles.is_empty() {
             return Ok(Phase::ListTail);
@@ -39,21 +39,21 @@ impl ToolsCopy {
     /// Every sector of the list but the first, flushed before the first.
     pub(super) fn list_tail(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         let tail = self.plan.list.get(SECTOR_SIZE..LIST_LEN).ok_or(ToolsError::Overflow)?;
-        sink.write_at(self.first.checked_add(1).ok_or(ToolsError::Overflow)?, tail)?;
+        sink.write_at(self.place(SECTOR_SIZE as u64, tail.len())?, tail)?;
         sink.flush()?;
         Ok(Phase::ListHead)
     }
 
     pub(super) fn list_head(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         let head = self.plan.list.get(..SECTOR_SIZE).ok_or(ToolsError::Overflow)?;
-        sink.write_at(self.first, head)?;
+        sink.write_at(self.place(0, head.len())?, head)?;
         sink.flush()?;
         Ok(Phase::CheckList)
     }
 
     pub(super) fn check_list(&mut self, sink: &mut dyn BlockSink) -> Result<Phase, ToolsError> {
         let mut got = [0u8; LIST_LEN];
-        sink.read_at(self.first, &mut got)?;
+        sink.read_at(self.place(0, LIST_LEN)?, &mut got)?;
         let want = self.plan.list.get(..LIST_LEN).ok_or(ToolsError::Overflow)?;
         if let Some(bad) = got.iter().zip(want).position(|(a, w)| a != w) {
             let sector = u64::try_from(bad / SECTOR_SIZE).map_err(|_| ToolsError::Overflow)?;
