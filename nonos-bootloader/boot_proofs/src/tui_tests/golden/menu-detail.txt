@@ -1,0 +1,25 @@
+== NØNOS 0.9.4 beta · boot menu ==
+   1   Standard             ready                           default
+ > 2   Hardened             refused here: Secure Boot, PK, db
+   3   Safe Mode            ready
+   4   Air-Gapped           ready
+   5   Recovery             ready
+   6   Install NØNOS        ready
+   7   No DMA protection    off
+   8   Shut down
+    Standard, and refuses to boot without Secure Boot and a TPM.
+    checks  STANDARD + SECURE BOOT · PK · DB · TPM 2.0
+    policy  hardened
+            [met]     crypto self-test
+            [met]     signing keys
+            [met]     hardware RNG
+            [missing] Secure Boot
+            [missing] PK
+            [missing] db
+            [met]     TPM 2.0
+    The loader refuses this entry before the kernel runs and names what is missing.
+machine  secure boot off · platform key absent · signature db not valid · tpm 2.0 measuring
+         rollback tpm counter · hardware rng yes · release keys 2 · crypto self-test passed
+         umip yes · build floor STANDARD · starting from THIS DISK · display 1920x1080
+timer held
+keys  up/down select · enter start · 1-8 jump · tab detail

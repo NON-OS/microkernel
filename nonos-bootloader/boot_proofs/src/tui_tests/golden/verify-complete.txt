@@ -1,0 +1,7 @@
+== NØNOS 0.9.4 beta · checking the kernel ==
+[    0.046] MEASURE     passed       6 ms     9b41f2c0a3d7e07c
+[    0.057] SIGNATURE   passed       11 ms    ED25519 · ML-DSA-65
+[    0.059] ROLLBACK    passed       2 ms     INDEX 9 · FLOOR 9
+[    0.087] PROOF       passed       28 ms    STARK · FORMAT 8
+[    0.096] IMAGE       passed       9 ms     6 SEGMENTS
+verified · 5 of 5 passed · 96 ms

@@ -18,7 +18,9 @@
 //! and a refused step changes nothing. The source here is a stub for these
 //! tests only; the loader plugs in the real model.
 
+use super::mirror::{golden, Lines};
 use crate::tui::setup::{Cursor, Done, Key, Row, Source};
+use crate::tui::text;
 
 /// A row: name, value index, values, lock.
 type StubRow = (&'static [u8], usize, &'static [&'static [u8]], Option<&'static [u8]>);
@@ -151,3 +153,12 @@ fn a_source_with_nothing_does_nothing() {
     }
 }
 
+#[test]
+fn setup_on_the_serial_console() {
+    let mut src = stub();
+    let mut at = Cursor::default();
+    at.apply(&mut src, Key::Right);
+    let mut out = Lines(Vec::new());
+    text::setup(&mut out, &src, &at);
+    golden("setup", &out);
+}

@@ -1,0 +1,14 @@
+== NØNOS 0.9.4 beta · boot refused ==
+The kernel STARK attestation failed
+what happened  Its STARK proof or its path did not verify against the root enrolled in this
+               loader. The kernel is not the one this release enrolled.
+what to do     Use the loader and kernel of one release together, and write the boot media
+               again.
+reason         Kernel self-attestation invalid
+[    0.046] MEASURE     passed       6 ms     9b41f2c0a3d7e07c
+[    0.057] SIGNATURE   passed       11 ms    ED25519 · ML-DSA-65
+[    0.059] ROLLBACK    passed       2 ms     INDEX 9 · FLOOR 9
+[    0.087] PROOF       REFUSED      28 ms
+            IMAGE       pending
+refused · 3 of 5 passed · 87 ms
+restart in 30 s · any key restarts now
