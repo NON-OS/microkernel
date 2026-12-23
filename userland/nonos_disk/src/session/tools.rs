@@ -44,8 +44,12 @@ impl<'a> Session<'a> {
     }
 
     // Takes the copy as landed: done, in the very partition, and its list
-    // is what the read-back checks where the queue zeroed it.
+    // is what the read-back checks where the queue zeroed it. An update
+    // queues no list (`tools_keep`).
     pub(crate) fn land_tools(&mut self, copy: &ToolsCopy) -> Result<(), WriteError> {
+        if self.plan.keep {
+            return self.land_kept(copy);
+        }
         let tools = self.tools_hold().ok_or(WriteError::ToolsUndecided)?;
         let list = copy.landed_list(tools).ok_or(WriteError::ToolsUndecided)?;
         let at = self.list_job.ok_or(WriteError::ToolsUndecided)?;
@@ -59,8 +63,9 @@ impl<'a> Session<'a> {
     }
 
     // Lays the disk out without the tools partition, before its store.
+    // Never for an update, which writes no table and no plan.
     pub(crate) fn drop_tools(&mut self) -> Result<(), WriteError> {
-        if self.tools_hold().is_none() {
+        if self.plan.keep || self.tools_hold().is_none() {
             return Err(WriteError::ToolsUndecided);
         }
         let l = self.plan.layout;

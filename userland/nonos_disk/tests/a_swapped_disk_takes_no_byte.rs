@@ -27,6 +27,8 @@ mod files;
 mod install_run;
 #[path = "common/install_target.rs"]
 mod install_target;
+#[path = "common/install_update.rs"]
+mod install_update;
 #[path = "common/keep_disk.rs"]
 mod keep_disk;
 #[path = "common/mem_disk.rs"]
@@ -39,17 +41,19 @@ mod no_stick;
 mod swap_disk;
 #[path = "common/swap_every.rs"]
 mod swap_every;
+#[path = "common/swap_fresh.rs"]
+mod swap_fresh;
 #[path = "common/tools_started.rs"]
 mod tools_started;
 #[path = "common/tools_stick.rs"]
 mod tools_stick;
 
-use install_target::target;
 use mem_disk::MemDisk;
 use nonos_disk::MIN_DISK_SECTORS;
-use nonos_disk::{BlockSink, Install, Plan, Planned, StoreImage, ToolsRefusal, WriteError};
+use nonos_disk::{BlockSink, Plan, StoreImage, ToolsRefusal, WriteError};
 use swap_disk::SwapDisk;
-use swap_every::{every_swap, fresh, leak, other, TOTAL};
+use swap_every::every_swap;
+use swap_fresh::{fresh, leak, other, TOTAL};
 
 #[test]
 fn a_fresh_install_writes_nothing_to_a_disk_swapped_in() {
@@ -92,7 +96,7 @@ fn an_update_writes_nothing_to_a_disk_swapped_in() {
     };
     let start = move |disk| {
         let plan = Plan::keep(&found, &image, StoreImage::empty(), entropy::ENTROPY).unwrap();
-        Install::new(Planned::update(plan), target(disk)).unwrap()
+        install_update::updating(plan, disk, &mut no_stick::NoStick)
     };
     every_swap(&start, &installed, &other, &mut no_stick::NoStick, 1 << 22);
 }

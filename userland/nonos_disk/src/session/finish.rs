@@ -16,8 +16,8 @@
 
 //! After the last job, the primary GPT header or an update's boot sector:
 //! the flush, then the receipt. The receipt keeps every job but the wipe,
-//! so the read-back compares every sector that stays written against the
-//! bytes that were sent.
+//! and the list an update settled, so the read-back compares every sector
+//! that stays written against the bytes that were sent.
 
 use super::progress::Progress;
 use super::step::Session;
@@ -29,6 +29,8 @@ impl<'a> Session<'a> {
         self.last = Some(super::step::Attempt::Flush);
         sink.flush()?;
         let kept = self.kept_from.min(self.jobs.len());
+        let mut written = self.jobs.split_off(kept);
+        written.extend(self.receipt_tail.take());
         Ok(Progress::Done(Receipt {
             disk_guid: self.plan.ids.disk,
             partitions: self.plan.ids.partitions,
@@ -37,7 +39,7 @@ impl<'a> Session<'a> {
             bytes_written: self.done,
             store_files: self.plan.store.files,
             files: self.plan.file_runs(),
-            written: self.jobs.split_off(kept),
+            written,
         }))
     }
 }

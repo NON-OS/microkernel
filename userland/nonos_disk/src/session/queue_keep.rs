@@ -24,6 +24,8 @@
 //! 3. the store, its header sector last;
 //! 4. the boot partition's reserved area, which makes it a volume again.
 //!
+//! A tools partition is copied or its list cleared before 1 (`tools_keep`).
+//!
 //! Nothing goes to the protective MBR, either table, NONOS-PLAN (the disk
 //! plan, the key header) or any sector of NONOS-DATA, the header ring
 //! included. So a write that stops anywhere leaves the data volume and
@@ -68,5 +70,6 @@ pub fn keep_queue<'a>(plan: &Plan<'a>) -> Queue<'a> {
      */
     let table_from = jobs.len();
     jobs.push(boot);
-    Queue { jobs, kept_from, table_from, tail_from: table_from, list_job: None }
+    /* A tools partition is settled before the first job (`tools_keep`). */
+    Queue { jobs, kept_from, table_from, tail_from: 0, list_job: None }
 }

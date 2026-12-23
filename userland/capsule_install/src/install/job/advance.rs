@@ -61,6 +61,11 @@ fn write(job: &mut Job, now: u64) -> Result<Advanced, String> {
             let _ = debug_line(line.as_bytes());
             Ok(Advanced::Step)
         }
+        Ok(InstallProgress::ToolsCleared(why)) => {
+            let line = alloc::format!("[INSTALL] toolchains: the old ones cleared; {why}\n");
+            let _ = debug_line(line.as_bytes());
+            Ok(Advanced::Step)
+        }
         Ok(InstallProgress::ToolsLanded | InstallProgress::TableWritten) => Ok(Advanced::Step),
         Ok(InstallProgress::Done(receipt)) => {
             job.write_ms = now.saturating_sub(job.started_ms);

@@ -28,7 +28,9 @@ impl fmt::Display for NoTools {
             NoTools::Unlisted => f.write_str("none on this stick"),
             NoTools::TooSmall => f.write_str("not copied: the disk is too small for them"),
             NoTools::RefusedAtCopy(why) => write!(f, "left out at the copy: {why}"),
-            NoTools::Update => f.write_str("left as they are by an update"),
+            NoTools::NoPartition => {
+                f.write_str("none: this disk has no partition for them; a new install adds one")
+            }
         }
     }
 }

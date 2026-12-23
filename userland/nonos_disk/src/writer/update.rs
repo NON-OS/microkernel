@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The blocking update, as `install` is for a whole disk: the plan laid
-//! over the disk `read_installed` found, driven to its receipt. A caller
+//! over the disk `read_installed` found, driven to its receipt. It copies
+//! no toolchains, so the list of a tools partition is cleared first
+//! (adr/0024, update), as an update from an image without them. A caller
 //! passes only what `Keep::Ready` held: a volume not handed over would not
 //! open under the release written here, and the release it opened under
 //! is the one this replaces.
@@ -39,5 +41,9 @@ pub fn update<'a>(
     entropy: [u8; ENTROPY_BYTES],
     progress: &mut dyn FnMut(u64),
 ) -> Result<Receipt<'a>, WriteError> {
-    drive(sink, Session::new(Plan::keep(installed, image, store, entropy)?), progress)
+    let mut session = Session::new(Plan::keep(installed, image, store, entropy)?);
+    if session.tools_due() {
+        session.clear_kept(sink)?;
+    }
+    drive(sink, session, progress)
 }

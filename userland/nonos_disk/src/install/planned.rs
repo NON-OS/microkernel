@@ -29,6 +29,9 @@ use crate::store::StoreImage;
 use crate::tools::{ToolsError, ToolsPlan, ToolsRefusal, ToolsSource};
 use crate::writer::WriteError;
 
+/* Checked when built: a constant that overflows does not compile. */
+const TOOLS_BYTES: u64 = TOOLS_SECTORS * SECTOR_SIZE as u64;
+
 /// Why an install writes no toolchains.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoTools {
@@ -40,24 +43,20 @@ pub enum NoTools {
     Unlisted,
     /// The disk is too small for the tools partition.
     TooSmall,
-    /// The gate refused again at the copy; the table leaves the partition out.
+    /// The gate refused again at the copy: an install leaves the partition
+    /// out of its table, an update clears its list.
     RefusedAtCopy(ToolsRefusal),
-    /// An update leaves the toolchains of the disk as they are.
-    Update,
+    /// An update of a disk with no tools partition, which an update never
+    /// adds (adr/0024, update).
+    NoPartition,
 }
 
-/// A plan and the region it copies, or why it copies none.
+/// A plan and the region it copies, or why it copies none. `Install::new`
+/// refuses any pairing `plan_install` and `plan_update` do not make.
 pub struct Planned<'a> {
     pub plan: Plan<'a>,
     pub tools: Option<ToolsPlan>,
     pub without: Option<NoTools>,
-}
-
-impl<'a> Planned<'a> {
-    /// An update, which writes no toolchains.
-    pub fn update(plan: Plan<'a>) -> Planned<'a> {
-        Planned { plan, tools: None, without: Some(NoTools::Update) }
-    }
 }
 
 /// The plan for `target`, refused when the disk is not the one scanned.
@@ -75,7 +74,7 @@ pub fn plan_install<'a>(
     }
     let tools = match target.tools_gate(image) {
         Err(why) => Err(NoTools::Refused(why)),
-        Ok(()) => region(source),
+        Ok(()) => region(source, TOOLS_BYTES),
     };
     let without = match tools {
         Ok(tools) => match Plan::with_tools(total, image, store.clone(), entropy) {
@@ -89,9 +88,7 @@ pub fn plan_install<'a>(
     Ok(Planned { plan, tools: None, without: Some(without) })
 }
 
-fn region(source: &mut dyn ToolsSource) -> Result<ToolsPlan, NoTools> {
-    let bytes = TOOLS_SECTORS.checked_mul(SECTOR_SIZE as u64);
-    let bytes = bytes.ok_or(NoTools::Unread(ToolsError::Overflow))?;
+pub(super) fn region(source: &mut dyn ToolsSource, bytes: u64) -> Result<ToolsPlan, NoTools> {
     match ToolsPlan::read(source, bytes) {
         Ok(Some(tools)) => Ok(tools),
         Ok(None) => Err(NoTools::Unlisted),

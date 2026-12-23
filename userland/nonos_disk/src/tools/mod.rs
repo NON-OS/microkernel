@@ -37,6 +37,7 @@ mod source;
 mod stream;
 
 pub use answer::{list_answer, read_answer, ReadAnswer, EAGAIN};
+pub(crate) use clear::clear_list;
 pub use copy::ToolsCopy;
 pub use error::ToolsError;
 pub use gate::{tools_gate, ToolsFacts, ToolsRefusal};

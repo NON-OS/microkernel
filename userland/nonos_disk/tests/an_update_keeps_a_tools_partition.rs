@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An update keeps a tools partition where the table puts it, between the
-//! data and boot partitions, and writes nothing into it. One from a smaller
+//! data and boot partitions. With no toolchains to copy it writes only the
+//! first sector of its list, zero (adr/0024, update). One from a smaller
 //! ceiling still updates; one past the ceiling, off the data partition or
 //! the boot partition, or of part MiBs is refused.
 
@@ -61,7 +62,7 @@ const TOOLS_FIRST: usize = 3 * 128 + 32;
 const TOOLS_LAST: usize = 3 * 128 + 40;
 
 #[test]
-fn an_update_keeps_the_partition_and_writes_nothing_into_it() {
+fn an_update_keeps_the_partition_and_clears_its_list_alone() {
     let (mut disk, found) = tools_disk(MIN_DISK_SECTORS + TOOLS_SECTORS);
     let tools = found.layout.tools.expect("a tools partition");
     disk.write_at(tools.first, &[0x7B; 8 * 512]).unwrap();
@@ -72,7 +73,8 @@ fn an_update_keeps_the_partition_and_writes_nothing_into_it() {
     let r = update(&mut disk, &found, &image, StoreImage::empty(), entropy::ENTROPY, &mut |_| {});
     let r = r.expect("the update");
     assert_eq!((r.layout, r.partitions), (found.layout, found.partitions));
-    assert!(disk.read_sectors(tools.first, 8).iter().all(|&b| b == 0x7B));
+    assert!(disk.read_sectors(tools.first, 1).iter().all(|&b| b == 0));
+    assert!(disk.read_sectors(tools.first + 1, 7).iter().all(|&b| b == 0x7B));
     assert!(disk.read_sectors(tools.end() - 1, 1).iter().all(|&b| b == 0x7C));
     assert_eq!(read_installed(&mut disk), Ready(found));
 }

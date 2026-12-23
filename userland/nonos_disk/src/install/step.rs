@@ -15,19 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One step of an install. Before the first write the checks of the scan
-//! are made again. At the hold of the session the gate is asked again: a
-//! pass starts the copy, a refusal drops the partition. Every write, of
-//! the session or of the copy, goes through the witness (`witness.rs`).
+//! are made again. At the hold of the session the tools partition is
+//! copied, dropped or cleared (`step_tools.rs`). Every write, of the
+//! session, the copy or the clear, goes through the witness (`witness.rs`).
 
 use alloc::boxed::Box;
 
-use super::planned::NoTools;
 use super::progress::InstallProgress;
 use super::run::{Install, Tools};
 use super::target::InstallTarget;
 use super::watched::Watched;
 use crate::session::Progress;
-use crate::tools::{ToolsCopy, ToolsPlan, ToolsProgress, ToolsSource};
+use crate::tools::ToolsSource;
 use crate::writer::WriteError;
 
 impl<'a, T: InstallTarget> Install<'a, T> {
@@ -70,6 +69,7 @@ impl<'a, T: InstallTarget> Install<'a, T> {
         self.witness.candidates = self.session.witnesses();
         match core::mem::replace(&mut self.tools, Tools::Spent) {
             Tools::Planned(region) if self.session.tools_due() => return self.start_copy(region),
+            Tools::Clear(why) if self.session.tools_due() => return self.clear(why),
             Tools::Copying(copy) => return self.copy_step(copy, source),
             other => self.tools = other,
         }
@@ -82,42 +82,5 @@ impl<'a, T: InstallTarget> Install<'a, T> {
                 InstallProgress::Done(Box::new(receipt))
             }
         })
-    }
-
-    fn start_copy(&mut self, region: ToolsPlan) -> Result<InstallProgress<'a>, WriteError> {
-        let tools = self.session.tools_hold().ok_or(WriteError::ToolsUndecided)?;
-        if let Err(why) = self.target.tools_gate(&self.session.plan().image) {
-            self.session.drop_tools()?;
-            self.tools = Tools::Without(NoTools::RefusedAtCopy(why));
-            return Ok(InstallProgress::ToolsDropped(why));
-        }
-        let copy = ToolsCopy::new(region, tools.first, tools.sectors).map_err(WriteError::Tools)?;
-        let total = copy.total_bytes();
-        self.tools = Tools::Copying(copy);
-        Ok(InstallProgress::Copying { done: 0, total })
-    }
-
-    fn copy_step(
-        &mut self,
-        mut copy: ToolsCopy,
-        source: &mut dyn ToolsSource,
-    ) -> Result<InstallProgress<'a>, WriteError> {
-        let mut sink = Watched { sink: self.target.sink(), witness: &mut self.witness };
-        let stepped = copy.step(source, &mut sink);
-        match stepped {
-            Ok(ToolsProgress::Copying { done, total }) => {
-                self.tools = Tools::Copying(copy);
-                Ok(InstallProgress::Copying { done, total })
-            }
-            Ok(ToolsProgress::Done) => {
-                self.session.land_tools(&copy)?;
-                self.tools = Tools::Copied;
-                Ok(InstallProgress::ToolsLanded)
-            }
-            Err(e) => {
-                self.tools = Tools::Copying(copy);
-                Err(WriteError::Tools(e))
-            }
-        }
     }
 }

@@ -33,9 +33,13 @@ pub struct Session<'a> {
     pub(super) table_from: usize,
     pub(super) tail_from: usize,
     pub(super) list_job: Option<usize>,
-    /// A fresh plan with a tools partition whose copy has neither landed
-    /// nor been dropped: nothing from `tail_from` on goes down.
+    /// A plan with a tools partition whose copy has neither landed nor
+    /// been dropped, or for an update cleared: nothing from `tail_from` on
+    /// goes down.
     pub(super) tools_open: bool,
+    /// The list an update settled, read back with the rest; never a job,
+    /// since it went down before the first one.
+    pub(super) receipt_tail: Option<Job<'a>>,
     pub(super) next: usize,
     pub(super) offset: usize,
     pub(super) done: u64,

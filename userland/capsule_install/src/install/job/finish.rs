@@ -45,6 +45,8 @@ pub fn finish(state: &mut State, error: Option<String>, now: u64) {
     let toolchains = match job.install.toolchains() {
         Toolchains::Copied => String::from("copied and read back"),
         Toolchains::Without(why) => alloc::format!("{why}"),
+        Toolchains::Cleared(why) => alloc::format!("the old ones cleared; {why}"),
+        Toolchains::Lost => String::from("not settled; run the update again"),
         Toolchains::Pending => String::from("not copied"),
     };
     state.screen = match error {

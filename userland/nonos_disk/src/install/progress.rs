@@ -19,6 +19,8 @@
 use alloc::boxed::Box;
 
 use super::planned::NoTools;
+use super::run::{Install, Tools};
+use super::target::InstallTarget;
 use crate::tools::ToolsRefusal;
 use crate::writer::Receipt;
 
@@ -32,6 +34,9 @@ pub enum InstallProgress<'a> {
     /// The gate refused at the copy: the table goes down without the
     /// tools partition.
     ToolsDropped(ToolsRefusal),
+    /// An update cleared the list of its tools partition, for this reason,
+    /// and goes on.
+    ToolsCleared(NoTools),
     /// Every partition is complete and the partition table just went down.
     TableWritten,
     /// Flushed. The receipt is the last word.
@@ -45,4 +50,27 @@ pub enum Toolchains {
     Pending,
     Copied,
     Without(NoTools),
+    /// The list of an update cleared, for this reason: none is served.
+    Cleared(NoTools),
+    /// An update that wrote into its tools partition and stopped before
+    /// the list was settled, its ESP as it was: the old kernel boots, with
+    /// no list or, on a disk that refused the clear too, the old one or
+    /// the new one.
+    Lost,
+}
+
+impl<T: InstallTarget> Install<'_, T> {
+    /// What became of the toolchains so far.
+    pub fn toolchains(&self) -> Toolchains {
+        let unsettled = match self.session.plan().keep && self.sent_any() {
+            true => Toolchains::Lost,
+            false => Toolchains::Pending,
+        };
+        match self.tools {
+            Tools::Copied => Toolchains::Copied,
+            Tools::Without(why) => Toolchains::Without(why),
+            Tools::Cleared(why) => Toolchains::Cleared(why),
+            Tools::Planned(_) | Tools::Copying(_) | Tools::Clear(_) | Tools::Spent => unsettled,
+        }
+    }
 }

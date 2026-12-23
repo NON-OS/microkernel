@@ -43,6 +43,7 @@ pub fn write_and_verify(target: TargetDisk, planned: Planned<'_>) -> Result<Writ
             }
             Ok(InstallProgress::ToolsLanded) => println!("toolchains copied and read back"),
             Ok(InstallProgress::ToolsDropped(why)) => println!("toolchains left out: {why}"),
+            Ok(InstallProgress::ToolsCleared(why)) => println!("toolchains cleared: {why}"),
             Ok(InstallProgress::TableWritten) => println!("partition table written"),
             Ok(InstallProgress::Done(r)) => break r,
             Err(e) => {

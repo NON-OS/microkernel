@@ -74,8 +74,8 @@ pub use gpt::written_by_nonos;
 pub use guid::Guid;
 pub use image::{NonosImage, STARTUP_NSH};
 pub use install::{
-    fingerprint, plan_install, Install, InstallProgress, InstallTarget, NoTools, Planned,
-    Toolchains,
+    fingerprint, plan_install, plan_update, Install, InstallProgress, InstallTarget, NoTools,
+    Planned, Toolchains,
 };
 pub use keep::{names_a_volume, read_installed, DiskAnswers, Installed, Keep, NotKept};
 pub use layout::{

@@ -20,12 +20,15 @@
 //! gate passes at the plan, and copied only when it passes again at the
 //! copy; a refusal is an install without one, a failed copy no table.
 
+mod decide;
 mod planned;
 mod planned_text;
+mod planned_update;
 mod print;
 mod progress;
 mod run;
 mod step;
+mod step_tools;
 mod target;
 mod verify;
 mod watched;
@@ -35,6 +38,7 @@ mod witness_note;
 mod witness_tests;
 
 pub use planned::{plan_install, NoTools, Planned};
+pub use planned_update::plan_update;
 pub use print::fingerprint;
 pub use progress::{InstallProgress, Toolchains};
 pub use run::Install;

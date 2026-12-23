@@ -26,7 +26,7 @@ impl<'a> Session<'a> {
     pub(crate) fn new(plan: Plan<'a>) -> Session<'a> {
         let q = queue(&plan);
         let total = q.jobs.iter().map(|j| j.len() as u64).sum();
-        let tools_open = !plan.keep && plan.layout.tools.is_some();
+        let tools_open = plan.layout.tools.is_some();
         Session {
             plan,
             jobs: q.jobs,
@@ -35,6 +35,7 @@ impl<'a> Session<'a> {
             tail_from: q.tail_from,
             list_job: q.list_job,
             tools_open,
+            receipt_tail: None,
             next: 0,
             offset: 0,
             done: 0,
