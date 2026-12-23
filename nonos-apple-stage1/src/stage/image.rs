@@ -19,18 +19,19 @@
 
 use super::report::{show, stop};
 use super::stop::Stop;
+use crate::carry_evidence::Evidence;
 use crate::cpu;
 use crate::fbcon::Console;
 use crate::kernel_load;
 
-/// The carried image copied into the arena: from here on only the copy is
+/// A carried block copied into the arena: from here on only the copy is
 /// read, so what is checked is what is loaded and entered.
 pub(super) fn copy_in(con: &mut Option<Console>, at: u64, len: u64) -> &'static [u8] {
     let Ok(layout) = core::alloc::Layout::from_size_align(len as usize, 16) else {
         stop(con, Stop::NoArena)
     };
-    // SAFETY: `layout` is not zero-sized: `carry::find` refuses an empty
-    // image.
+    // SAFETY: `layout` is not zero-sized: `carry::find` and
+    // `carry_evidence::find` refuse an empty block.
     let to = unsafe { alloc::alloc::alloc(layout) };
     if to.is_null() {
         stop(con, Stop::NoArena);
@@ -41,6 +42,17 @@ pub(super) fn copy_in(con: &mut Option<Console>, at: u64, len: u64) -> &'static 
     unsafe {
         core::ptr::copy_nonoverlapping(at as *const u8, to, len as usize);
         core::slice::from_raw_parts(to, len as usize)
+    }
+}
+
+/// The evidence blocks copied into the arena too, so nothing past the stage
+/// is read again and the kernel may be placed there. Cleaned to the point of
+/// coherency: the kernel may read them before its caches are on.
+pub(super) fn copy_evidence(con: &mut Option<Console>, e: &mut Evidence) {
+    for (at, len) in [&mut e.trailer, &mut e.record].into_iter().flatten() {
+        let copy = copy_in(con, *at, *len).as_ptr() as u64;
+        cpu::clean(copy, copy + *len);
+        *at = copy;
     }
 }
 

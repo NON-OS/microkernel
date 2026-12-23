@@ -132,17 +132,21 @@ def main():
     tmp_dir = Path(a.stage).resolve().parent
     obj = tmp_dir / "kernel-check-object.bin"
     trailer, record = Path(a.trailer).read_bytes(), Path(a.record).read_bytes()
-    carried, at = ev.append(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()), trailer, record)
+    carried = ev.append(c.carrying(a.stage, a.elf, Path(a.kernel).read_bytes()), trailer, record)
     obj.write_bytes(carried)
     rela = (c.symbol(a.elf, "__rela_start"), c.symbol(a.elf, "__rela_end"))
     measured = ev.measure(Path(a.stage).read_bytes(), rela, c.symbol(a.elf, "__load_end"))
     code, lines, tmp = c.boot(a.qemu, str(obj), c.LOADS[0], a.deadline, True,
                               video=(FB, STRIDE, WIDTH, HEIGHT, 30))
-    bad = ev.check(tmp, c.LOADS[0], at, trailer, record, measured)
+    placed = tmp / "stage1-kernel-placed.bin"
+    in_use = [(c.LOADS[0], c.LOADS[0] + c.symbol(a.elf, "__image_end"))]
+    if placed.exists():
+        block, _, _, end, _ = struct.unpack("<5Q", placed.read_bytes()[:40])
+        in_use.append((block, end))
+    bad = ev.check(tmp, c.VIRT_RAM, in_use, trailer, record, measured)
     steps = [int(l.split()[-1], 16) for l in lines if l.startswith("[STAGE1] status")]
     if not steps or steps[-1] != ENTERED:
         bad.append(f"the stage did not enter the kernel: steps {[hex(s) for s in steps]}")
-    placed = tmp / "stage1-kernel-placed.bin"
     if not placed.exists():
         bad.append("the stage placed no kernel")
     else:

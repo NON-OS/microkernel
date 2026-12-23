@@ -63,3 +63,17 @@ fn an_empty_range_inside_the_footprint_is_ignored() {
     let p = place(&layout(), TOP, RAM, RAM_END, &[(TOP + TEXT + 0x100, 0)]).unwrap();
     assert_eq!(p.block, TOP);
 }
+
+#[test]
+fn the_execute_window_takes_a_kernel_over_what_carried_it() {
+    // CTXR D as the M5 read it on 11 December 2026, the stage at its start
+    // with a 100 MiB image after it. Beside the image there is no room for
+    // the kernel read from it; over it there is.
+    const MIB: u64 = 1 << 20;
+    let (ram, lo, hi) = (0x100_0000_0000, 0x100_0577_0000, 0x100_0EA5_7000);
+    let (stage, image) = ((lo, 2 * MIB), (lo + 2 * MIB, 100 * MIB));
+    let l = Layout { footprint: 100 * MIB, ..layout() };
+    assert!(place(&l, lo, ram, hi, &[stage, image]).is_none());
+    let p = place(&l, lo, ram, hi, &[stage]).unwrap();
+    assert!(p.block >= stage.0 + stage.1 && p.end <= hi);
+}

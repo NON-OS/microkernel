@@ -58,7 +58,7 @@ pub(super) fn hand_over(con: &mut Option<Console>, h: &Handing) -> u64 {
         (0, 0, LOADER_DATA),
     ];
     // The modules the check of the stage reads: the trailer and record
-    // where iBoot loaded them, kept; the measurement inside the stage.
+    // where the stage copied them, kept; the measurement inside the stage.
     let e = h.evidence;
     let blocks = [
         e.trailer.map(|b| (MODULE_KIND_BOOT_TRAILER, b)),

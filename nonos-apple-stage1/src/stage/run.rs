@@ -22,7 +22,7 @@ use core::ptr::addr_of;
 
 use super::admit::admit;
 use super::hand_over::{hand_over, Handing};
-use super::image::{copy_in, load};
+use super::image::{copy_evidence, copy_in, load};
 use super::report::{show, status, stop};
 use super::stop::Stop;
 use super::{boot, memory, tree};
@@ -39,7 +39,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     let (arena, arena_len) = memory::arena(&mut b, base, args_at);
     let measured = super::measure::measure(base);
     super::evidence::say(&mut b.con, measured, &b.evidence);
-    let (end, kept_end, fb) = (b.end, b.kept_end, memory::framebuffer(&b));
+    let (end, fb) = (b.end, memory::framebuffer(&b));
     let ram_end = b.args.phys_base.saturating_add(b.args.mem_size);
     // A refusal stops inside `admit`; coming back means admitted. What is
     // admitted is the copy of the stage, never the bytes iBoot loaded, so
@@ -47,6 +47,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     let admitted = match b.carried {
         Carried::Image { at, len } => {
             let copy = copy_in(&mut b.con, at, len);
+            copy_evidence(&mut b.con, &mut b.evidence);
             #[cfg(feature = "semihosting")]
             // SAFETY: `find` bounded the carried image inside what iBoot
             // loaded, mapped Normal, and nothing reads it after `copy_in`.
@@ -63,8 +64,11 @@ pub fn run(args_at: u64, base: u64) -> ! {
     let plan = Plan { reserved: (base, end - base), spin_table, cuts, seed };
     tree::write(&mut b.con, &b.m, &plan);
     let entry = admitted.map(|kernel: Admitted| {
+        // Only the stage: what it carried is read from the arena now, so
+        // the kernel may lie over the original and the execute window needs
+        // room for one of the two, not both.
         let avoid = [
-            (base, kept_end - base),
+            (base, end - base),
             (args_at, boot_args::HEADER_LEN as u64),
             (b.args.devtree, b.args.devtree_size),
             fb,
