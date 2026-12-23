@@ -34,14 +34,14 @@ pub mod hover;
 pub mod metrics;
 #[path = "../../capsule_settings/src/settings/ui/nav_geom.rs"]
 pub mod nav_geom;
+#[path = "../../capsule_settings/src/settings/ui/note_wrap.rs"]
+pub mod note_wrap;
 #[path = "../../capsule_settings/src/settings/ui/results.rs"]
 pub mod results;
 #[path = "../../capsule_settings/src/settings/ui/results_geom.rs"]
 pub mod results_geom;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]
 pub mod target;
-#[path = "../../capsule_settings/src/settings/ui/note_wrap.rs"]
-pub mod note_wrap;
 #[path = "../../capsule_settings/src/settings/ui/walk.rs"]
 pub mod walk;
 #[path = "../../capsule_settings/src/settings/ui/walk_height.rs"]

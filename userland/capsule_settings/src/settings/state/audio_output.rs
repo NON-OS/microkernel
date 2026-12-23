@@ -42,10 +42,14 @@ const ASKED: &str = "As the sound hardware reported when this page opened";
 pub fn said(o: AudioOutput) -> (&'static str, Tone, &'static str) {
     match o {
         AudioOutput::Unasked => ("--", Tone::Idle, ASKED),
-        AudioOutput::NoService => {
-            ("Audio service not running", Tone::Warn, "The audio service did not start, so nothing can play")
+        AudioOutput::NoService => (
+            "Audio service not running",
+            Tone::Warn,
+            "The audio service did not start, so nothing can play",
+        ),
+        AudioOutput::Status { code: OUTPUT_READY, flags } => {
+            (playing_through(flags), Tone::Ok, ASKED)
         }
-        AudioOutput::Status { code: OUTPUT_READY, flags } => (playing_through(flags), Tone::Ok, ASKED),
         AudioOutput::Status { code, .. } => (output_short(code), Tone::Warn, output_message(code)),
     }
 }

@@ -47,7 +47,8 @@ pub fn request() -> [u8; HDR_LEN] {
 /// Read the answer; anything short, foreign or refused is NoService.
 pub fn read(reply: &[u8]) -> NymCover {
     let u16_at = |i: usize| reply.get(i..i + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
-    let u32_at = |i: usize| reply.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let u32_at =
+        |i: usize| reply.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
     let ok = u32_at(0) == Some(MAGIC)
         && u16_at(6) == Some(OP_TIMING_STATUS)
         && u16_at(8) == Some(0)

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod access_row;
-pub mod app_route_row;
 pub mod action_value;
+pub mod app_route_row;
 pub mod bt_rows;
 pub mod build_info;
 pub mod bytes;
@@ -59,9 +59,9 @@ pub mod results_pane;
 pub mod results_row;
 pub mod row;
 pub mod saved_rows;
-pub mod sent_rows;
 pub mod scroll;
 pub mod search_field;
+pub mod sent_rows;
 pub mod sidebar;
 pub mod station_row;
 pub mod status_bar;

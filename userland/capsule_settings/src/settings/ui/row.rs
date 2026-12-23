@@ -60,7 +60,13 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Re
             let look = stop(state, index);
             super::access_row::paint(fb, state, *k, scroll, at, look);
         }
-        Row::Networks | Row::Saved | Row::Wallpapers | Row::BtDevices | Row::Station | Row::Sent | Row::AppRoutes => {}
+        Row::Networks
+        | Row::Saved
+        | Row::Wallpapers
+        | Row::BtDevices
+        | Row::Station
+        | Row::Sent
+        | Row::AppRoutes => {}
     }
 }
 

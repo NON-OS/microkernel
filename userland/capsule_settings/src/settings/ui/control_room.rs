@@ -18,7 +18,9 @@
 //! painters draw it, so the row label and note end short of the value
 //! rather than running under it.
 
-use nonos_policy_proto::{enum_table, kind_of, Field, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8};
+use nonos_policy_proto::{
+    enum_table, kind_of, Field, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8,
+};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::text;
 

@@ -11,8 +11,8 @@ use capsule_settings_proofs::settings::section::SECTIONS;
 use capsule_settings_proofs::settings::ui::control_geom::{right_edge, slider_x, switch_rect};
 use capsule_settings_proofs::settings::ui::metrics::metrics;
 use capsule_settings_proofs::settings::ui::nav_geom::{row_w, row_x, row_y};
-use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_policy_proto::font_size_labels::FONT_SIZE_LABELS;
+use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::font::ttf::{line_height, text_scale};
 
 /// Every length, then every font size, the panel lays out with.
@@ -71,7 +71,6 @@ fn every_size_grows_with_the_scale_and_the_window_still_fits() {
     }
     set_scale(4);
 }
-
 
 /// At the text size in force, up to 200%: each band holds the text drawn in
 /// it, and the last entry of the sidebar is still inside a window `h` tall.

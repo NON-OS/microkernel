@@ -46,7 +46,10 @@ fn a_note_that_fits_keeps_one_line() {
 #[test]
 fn a_word_wider_than_the_card_takes_its_own_line() {
     let mut seen = Vec::new();
-    assert_eq!(lines("a Unbreakable b", width("Unbreakable", metrics().note_px) - 1, |l| seen.push(l)), 3);
+    assert_eq!(
+        lines("a Unbreakable b", width("Unbreakable", metrics().note_px) - 1, |l| seen.push(l)),
+        3
+    );
     assert_eq!(seen, ["a", "Unbreakable", "b"]);
 }
 
