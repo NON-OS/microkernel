@@ -46,7 +46,13 @@ fn wav(rate: u32) -> Vec<u8> {
 }
 
 fn rates() -> impl Iterator<Item = u32> {
-    (MIN_SRC_RATE..=MAX_SRC_RATE).step_by(997).chain([MIN_SRC_RATE, 11_025, 44_100, OUT_RATE, MAX_SRC_RATE])
+    (MIN_SRC_RATE..=MAX_SRC_RATE).step_by(997).chain([
+        MIN_SRC_RATE,
+        11_025,
+        44_100,
+        OUT_RATE,
+        MAX_SRC_RATE,
+    ])
 }
 
 #[test]
@@ -77,6 +83,18 @@ fn one_block_resamples_within_its_bound_at_every_rate_played() {
 #[test]
 fn a_track_at_a_rate_not_played_is_refused_before_it_is_opened() {
     let check = MACHINE.find("if !crate::resample::rate_played(info.rate) {").expect("the check");
-    let open = MACHINE.find("self.resampler = Resampler::new(info.rate, info.channels);").expect("the open");
+    let open = MACHINE
+        .find("self.resampler = Resampler::new(info.rate, info.channels);")
+        .expect("the open");
     assert!(check < open);
+}
+
+#[test]
+fn a_resampled_stereo_source_keeps_its_two_channels_apart() {
+    let mut r = Resampler::new(44_100, 2);
+    let src: Vec<i16> = (0..441).flat_map(|_| [1000i16, -1000]).collect();
+    let mut out = Vec::new();
+    r.process(&src, &mut out);
+    assert!(out.len() > 2 && out.len() % 2 == 0);
+    assert!(out.chunks(2).all(|f| f == [1000, -1000]), "left and right stay apart");
 }
