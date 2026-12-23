@@ -23,6 +23,8 @@ pub struct Quirks {
     pub msg3_rsne: Option<Vec<u8>>,
     /// Accept a (re)association, then never send message 1 or answer one.
     pub mute_eapol: bool,
+    /// Frames sent between the association response and message 1.
+    pub before_msg1: Vec<Vec<u8>>,
     /// A Transition Disable KDE with these bits, last in message 3.
     pub transition_disable: Option<u8>,
     /// Beacon protection, once the AP is keyed (`protect`).
