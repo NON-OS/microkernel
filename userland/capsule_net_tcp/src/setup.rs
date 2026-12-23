@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `run`: keys the ISS from 16 random bytes, finds net.ip, and stores its port and
-//! a nonzero local address.
+//! the local address it holds, 0.0.0.0 until a lease brings one.
 
 use nonos_libc::{random_fill, slice::service::service_lookup_into};
 
@@ -29,7 +29,7 @@ const IP_NAME: &str = "net.ip";
 pub enum SetupError {
     /// No `net.ip` service to look up.
     Ip,
-    /// The IP service gave no address.
+    /// The IP service gave no answer to its config call.
     Config,
     /// Too little entropy to key the ISS.
     Entropy,
@@ -56,9 +56,6 @@ pub fn run() -> Result<(), SetupError> {
         return Err(SetupError::Ip);
     }
     let ip = read_ipv4(port).map_err(|_| SetupError::Config)?;
-    if ip == [0, 0, 0, 0] {
-        return Err(SetupError::Config);
-    }
     set_ip_port(port);
     set_local_ip(ip);
     Ok(())

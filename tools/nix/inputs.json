@@ -15819,6 +15819,7 @@
    "userland/capsule_net_tcp/src/server/tcp_rx",
    "userland/capsule_net_tcp/src/server/tcp_tx.rs",
    "userland/capsule_net_tcp/src/server/tick.rs",
+   "userland/capsule_net_tcp/src/setup.rs",
    "userland/capsule_net_tcp/src/state",
    "userland/capsule_net_tcp/src/tcp",
    "userland/net_proofs/shim",
