@@ -75,8 +75,14 @@ pub fn redo(
 }
 
 /// The tiles of a layer `lw` by `lh` that a change at any of `cells` can
-/// move, blurred `reach` each way (at most a tile), each as a box.
-pub fn tiles(cells: impl Iterator<Item = (usize, usize)>, (lw, lh): (usize, usize), reach: usize) -> Vec<Box> {
+/// move, blurred `reach` each way (at most a tile), as boxes: each run of
+/// such tiles side by side in a row of tiles is one box, so the halo a
+/// box is made from is read once for the run, not once for each tile.
+pub fn tiles(
+    cells: impl Iterator<Item = (usize, usize)>,
+    (lw, lh): (usize, usize),
+    reach: usize,
+) -> Vec<Box> {
     let (tw, th) = (lw.div_ceil(TILE), lh.div_ceil(TILE));
     let mut hit = alloc::vec![false; tw * th];
     for (x, y) in cells.filter(|&(x, y)| x < lw && y < lh) {
@@ -88,11 +94,22 @@ pub fn tiles(cells: impl Iterator<Item = (usize, usize)>, (lw, lh): (usize, usiz
             }
         }
     }
-    (0..tw * th)
-        .filter(|&t| hit[t])
-        .map(|t| {
-            let (x, y) = ((t % tw) * TILE, (t / tw) * TILE);
-            [x, y, (x + TILE).min(lw), (y + TILE).min(lh)]
-        })
-        .collect()
+    let mut boxes = Vec::new();
+    for ty in 0..th {
+        let row = &hit[ty * tw..(ty + 1) * tw];
+        let mut tx = 0;
+        while tx < tw {
+            if !row[tx] {
+                tx += 1;
+                continue;
+            }
+            let start = tx;
+            while tx < tw && row[tx] {
+                tx += 1;
+            }
+            let y = ty * TILE;
+            boxes.push([start * TILE, y, (tx * TILE).min(lw), (y + TILE).min(lh)]);
+        }
+    }
+    boxes
 }
