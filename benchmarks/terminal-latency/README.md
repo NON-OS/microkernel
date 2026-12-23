@@ -58,8 +58,11 @@ number of dumps after each key, or never, or on every dump
 
 ## Check it yourself
 
+Each rule of the probe (`mutants.json`) is broken in turn in a copy of the
+directory, and the tests must fail every time; `test_mutants.py` runs them.
+
 ```sh
-python3 -m unittest benchmarks/terminal-latency/test_probe.py
+python3 -m unittest discover -s benchmarks/terminal-latency -p 'test_*.py'
 python3 benchmarks/terminal-latency/run.py --image IMG --steps FILE --box X,Y,W,H
 cat target/terminal-latency/latency.log
 ```
