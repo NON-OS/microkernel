@@ -141,6 +141,12 @@ steps = "tools/nonos_boot_lanes/group.steps"
 pass = ["line:[VT-D] shared:", "none:[VT-D] refused:", "line:[HDA] ready: ", "line:e1000e: link up "]
 machine = ["--lane", "iommu=intel", "--lane", "hda-beside-nic", "--lane", "nic=e1000e", "--fresh"]
 
+# The boot census on a machine with no remapping unit (hwreport_proofs/boot).
+[[row]]
+id = "census-no-iommu"
+steps = "userland/hwreport_proofs/boot/census-no-iommu.steps"
+pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up expected=1 up=1", "regex:\\[CENSUS\\] usb held expected=0 up=0 why=no IOMMU, (only one storage and one display controller|no controller) may use DMA"]
+
 [[skip]]
 steps = "userland/nonos_cpython/test/regrtest.steps"
 why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set, and the packages drive of --rust-drive"
