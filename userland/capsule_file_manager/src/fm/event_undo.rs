@@ -34,7 +34,7 @@ pub fn undo(state: &mut State) -> EventOutcome {
     refresh(state);
     state.status = match done {
         n if n == tried => b"undone",
-        0 => b"undo failed",
+        0 => b"that could not be undone",
         _ => b"undo: some could not be put back",
     };
     EventOutcome::Repaint

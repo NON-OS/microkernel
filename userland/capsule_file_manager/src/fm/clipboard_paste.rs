@@ -55,7 +55,7 @@ pub fn paste(state: &mut State) {
     }
     refresh(state);
     state.status = if failed {
-        b"paste: some failed"
+        b"some items could not be pasted"
     } else if cut {
         b"moved"
     } else {

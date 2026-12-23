@@ -53,7 +53,7 @@ pub fn refresh(state: &mut State) {
             fill_meta(state);
             rebuild_view(state);
             state.status = if state.entries.is_empty() {
-                b"empty directory"
+                b"this folder is empty"
             } else {
                 b"click or Enter to open"
             };
@@ -64,7 +64,7 @@ pub fn refresh(state: &mut State) {
 
 fn listing_failed(state: &mut State, e: &'static str) {
     if keep_after_failure(&state.listed, &state.prefix, !state.all.is_empty()) {
-        state.status = b"refresh deferred";
+        state.status = b"could not refresh; showing the last list";
         return;
     }
     // Entries listed for the folder the user just left would show its files

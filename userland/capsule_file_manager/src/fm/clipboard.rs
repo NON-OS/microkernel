@@ -34,7 +34,7 @@ pub struct Clip {
 pub fn yank(state: &mut State, cut: bool) {
     let act = acting(state);
     if act.is_empty() {
-        state.status = b"nothing to yank";
+        state.status = b"nothing selected to copy";
         return;
     }
     state.clipboard = act

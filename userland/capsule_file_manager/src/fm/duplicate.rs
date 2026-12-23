@@ -54,7 +54,7 @@ pub fn duplicate(state: &mut State) {
     }
     clear(state);
     refresh(state);
-    state.status = if failed { b"duplicate: some failed" } else { b"duplicated" };
+    state.status = if failed { b"some items could not be duplicated" } else { b"duplicated" };
 }
 
 // Build "name (copy).ext", then "(copy 2)", "(copy 3)"... until it does not
