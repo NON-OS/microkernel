@@ -274,7 +274,7 @@ REVERTS = {
         (FD, "\t\tif (!strcmp(x->path, a)) {\n\t\t\tstrcpy(x->path, b);", "\t\tif (!strcmp(x->path, a)) {"),
     ]),
     "rename-check-source": ("rename_replace", "tests", [
-        (FD, "\tif ((rc = vfs_stat(a, &va))) goto out;", "\tmemset(&va, 0, sizeof va);\n\tvfs_stat(a, &va);"),
+        (FD, "\tif (__nonos_is_link(a) ? (va.flags = 0) : (rc = vfs_stat(a, &va))) goto out;", "\tmemset(&va, 0, sizeof va);\n\tvfs_stat(a, &va);"),
     ]),
     "stat-write-bit": ("chmod_write_bit", "tests", [
         (FD, "(S_IFREG | v->mode)", "(S_IFREG | 0644)"),

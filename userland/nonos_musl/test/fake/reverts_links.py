@@ -4,6 +4,7 @@ behaviour back to what the library did before, or to the plain mistake its
 test is there to catch."""
 
 from reverts_list_links import LIST_LINK_REVERTS
+from reverts_move_links import MOVE_LINK_REVERTS
 from reverts_unlink_links import UNLINK_LINK_REVERTS
 
 FD = "src/nonos/fd.c"
@@ -89,4 +90,4 @@ LINK_REVERTS = {
     # readlink as before for the walk of realpath: no link is ever followed.
     "link-readlink-sys": ("link_realpath", "tests", [(FD, READLINK, "\tcase SYS_readlink: return -EINVAL;\n")]),
 }
-LINK_REVERTS |= LIST_LINK_REVERTS | UNLINK_LINK_REVERTS
+LINK_REVERTS |= LIST_LINK_REVERTS | UNLINK_LINK_REVERTS | MOVE_LINK_REVERTS

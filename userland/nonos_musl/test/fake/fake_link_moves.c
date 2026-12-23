@@ -8,8 +8,8 @@
  * link itself (capsule_vfs server/link_rules.rs refuse_at_link): UNLINK
  * takes the link away, whoever made it (store/fdtable/unlink.rs), RENAME
  * moves it for its maker alone, EACCES to any other (server/link_walk.rs),
- * and RMDIR is ENOTDIR (store/fdtable/rmdir.rs). Any other path goes on
- * to the store of fake.c.
+ * a rename onto a link replaces it, and RMDIR is ENOTDIR
+ * (store/fdtable/rmdir.rs). Any other path goes on to the store of fake.c.
  */
 #include <errno.h>
 #include <stdio.h>
@@ -28,7 +28,14 @@ int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *b
 	int mine, other;
 	memcpy(&op, tx + 6, 2);
 	snprintf(path, sizeof path, "%.*s", a[0], (const char *)a + 1);
-	if (!(l = fake_link_find(path, &mine))) return vfs(op, tx + 20, tx_len - 20, body, blen);
+	snprintf(to, sizeof to, "%.*s", op == 10 ? b[0] : 0, (const char *)b + 1);
+	if (!(l = fake_link_find(path, &mine))) {
+		char *there = op == 10 ? fake_link_find(to, &other) : 0;
+		if (there && !other) return -EACCES;
+		int32_t rc = vfs(op, tx + 20, tx_len - 20, body, blen);
+		if (there && rc >= 0) there[0] = 0;
+		return rc;
+	}
 	*blen = 0;
 	if (op == 1) {
 		unsigned char pl[600];
@@ -45,7 +52,6 @@ int32_t fake_link_moves(const unsigned char *tx, size_t tx_len, unsigned char *b
 	if (op == 11) return -ENOTDIR;
 	if (op == 9) return fake_link_unlinks++, l[0] = 0, 0;
 	if (!mine) return -EACCES;
-	snprintf(to, sizeof to, "%.*s", b[0], (const char *)b + 1);
 	char *there = fake_link_find(to, &other);
 	if (there) there[0] = 0;
 	snprintf(l, 256, "%s", to);

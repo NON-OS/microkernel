@@ -24,4 +24,8 @@ void __nonos_links_note(void);
  * stands there, else 1 and the caller stats the path as it would. */
 int __nonos_lstat_link(const char *path, struct kstat *k);
 
+/* Whether a link of this process stands at the resolved path: the calls
+ * that act on a link itself (unlink, rename, O_NOFOLLOW) ask it first. */
+int __nonos_is_link(const char *path);
+
 #endif

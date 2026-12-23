@@ -59,3 +59,9 @@ hidden int __nonos_lstat_link(const char *path, struct kstat *k)
 	k->st_atime_nsec = k->st_mtime_nsec = k->st_ctime_nsec = (born % 1000) * 1000000;
 	return 0;
 }
+
+hidden int __nonos_is_link(const char *path)
+{
+	struct kstat k;
+	return !__nonos_lstat_link(path, &k);
+}
