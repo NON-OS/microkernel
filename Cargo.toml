@@ -79,6 +79,11 @@ nonos-launch-trace = []
 # summary line per stage. Off by default; without it the hooks compile to nothing.
 nonos-bringup-trace = []
 
+# Write each page-table entry inside a window: interrupts off and CR0.WP
+# clear on this CPU for the one store (memory/paging/table_window.rs). Off
+# until table frames are mapped read-only and a booted round reads it back.
+nonos-ro-page-tables = []
+
 # Check a process the MAC of token on every syscall as well. Without it the MAC is
 # checked once, when the token is installed (a token that fails it permits
 # nothing), and expiry, revocation, boot session, ASID and revocation epoch

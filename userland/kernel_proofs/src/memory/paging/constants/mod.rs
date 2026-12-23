@@ -8,3 +8,6 @@ mod permissions;
 mod pte_flags;
 pub use permissions::*;
 pub use pte_flags::*;
+#[path = "../../../../../../src/memory/paging/constants/cr0.rs"]
+mod cr0;
+pub use cr0::*;

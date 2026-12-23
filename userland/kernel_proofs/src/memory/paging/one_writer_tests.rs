@@ -15,17 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every write into an x86_64 page-table entry goes through
-//! `entry_store::store`: no other kernel source under the paging, MMU,
-//! C-bit walker or x86_64 paging trees assigns through a dereference, into
-//! an indexed slot, or with a raw pointer write. The kernel files are read
-//! as they stand.
+//! `entry_store::store` and its window: no other kernel source under the
+//! paging, MMU, C-bit walker or x86_64 paging trees assigns through a
+//! dereference, into an indexed slot, or with a raw pointer write. The
+//! kernel files are read as they stand.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 const TREES: [&str; 4] =
     ["memory/paging", "memory/mmu", "memory/encryption/walker", "arch/x86_64/paging"];
-const STORE: &str = "memory/paging/entry_store.rs";
+/// The store and the window it writes through under nonos-ro-page-tables.
+const STORE: [&str; 2] = ["memory/paging/entry_store.rs", "memory/paging/table_window.rs"];
 /// Writes in these trees that set no table word: a flags value, a counter,
 /// the MMU's own state.
 const NOT_TABLES: [(&str, &str); 5] = [
@@ -79,7 +80,7 @@ fn writers() -> Vec<String> {
     }
     assert!(files.len() > 100, "the trees are read: {}", files.len());
     let mut found = Vec::new();
-    for f in files.iter().filter(|f| !f.ends_with(STORE)) {
+    for f in files.iter().filter(|f| !STORE.iter().any(|s| f.ends_with(s))) {
         let text = fs::read_to_string(f).expect("a source reads");
         for (n, line) in text.lines().enumerate() {
             let known = NOT_TABLES.iter().any(|(f_, l)| f.ends_with(f_) && line.trim() == *l);
