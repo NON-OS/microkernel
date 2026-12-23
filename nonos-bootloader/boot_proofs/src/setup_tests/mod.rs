@@ -55,8 +55,22 @@ pub fn defaults() -> Values {
     values_of(&DEFAULTS, [0; 3])
 }
 
+const ALL_FACTS: [Fact; FACTS] = [
+    Fact::SelfAttestation,
+    Fact::RollbackFloor,
+    Fact::ReleaseKeys,
+    Fact::SecureBoot,
+    Fact::Tpm,
+    Fact::HardwareRng,
+    Fact::Signature,
+    Fact::KernelProof,
+    Fact::KernelRoot,
+    Fact::SavedSettings,
+];
+
 pub fn model(machine: Machine) -> Model {
-    let facts = Facts([Text::new().push(b"word"); FACTS]);
+    let word = |facts: Facts, f| facts.with(f, Text::new().push(b"word"));
+    let facts = ALL_FACTS.into_iter().fold(Facts::empty(), word);
     Model::new(machine, facts.with(Fact::ReleaseKeys, Text::new().dec(3)), defaults())
 }
 

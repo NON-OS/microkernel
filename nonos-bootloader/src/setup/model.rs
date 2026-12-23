@@ -26,7 +26,7 @@ use super::facts::Facts;
 use super::machine::{Machine, Values};
 use super::saved::Keeping;
 use super::table::{line_of, Kind, Line, MODES, SECTIONS, SLOTS};
-use crate::display::tui::setup::{Row, Source};
+use crate::display::tui::setup::{self as tui, Row, Source};
 use crate::handoff::types::setup::{self as rec, Choices, CHOICES};
 
 /// One change not saved yet, in the words of the table.
@@ -172,16 +172,16 @@ impl Source for Model {
 
     fn row(&self, s: usize, r: usize) -> Row<'_> {
         let line = &SECTIONS[s].lines[r];
-        let (value, lock, changed) = match line.kind {
-            Kind::Fact(f) => (0, Some(super::facts::why(f)), false),
+        let (value, lock, kind, changed) = match line.kind {
+            Kind::Fact(f) => (0, Some(super::facts::why(f)), self.facts.kind(f), false),
             Kind::Choice(slot) => {
                 let lock = self.machine.lock(slot, &self.now);
                 let value = self.machine.effective(&self.now)[slot];
-                (value, lock.map(|l| l.why), self.now[slot] != self.kept[slot])
+                (value, lock.map(|l| l.why), tui::Kind::Option, self.now[slot] != self.kept[slot])
             }
         };
         let (value, help) = self.words(line, value);
-        Row { name: line.label, value, help, lock, changed }
+        Row { name: line.label, value, help, lock, kind, changed }
     }
 
     fn step(&mut self, s: usize, r: usize, forward: bool) -> bool {

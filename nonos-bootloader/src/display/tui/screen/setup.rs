@@ -21,8 +21,8 @@
 use super::super::canvas::{Canvas, Paint};
 use super::super::face::Face;
 use super::super::scene::{Cover, Shade};
-use super::super::setup::{Cursor, Row, Source};
-use super::{Key, Sheet, CYAN, INK, PAPER, WHITE};
+use super::super::setup::{Cursor, Kind, Row, Source};
+use super::{Key, Sheet, AMBER, CYAN, INK, PAPER, WHITE};
 
 pub const SHADES: [Shade; 2] =
     [Shade::Left(&[(0, 940), (1210, 950), (1478, 200), (1670, 0)]), Shade::Foot(194, 880)];
@@ -104,6 +104,10 @@ fn under<'a>(r: &Row<'a>, selected: bool) -> &'a [u8] {
     }
 }
 
+/// The square of a check, as on the screen of the checks, and its room.
+const MARK: i32 = 14;
+const MARK_ROOM: i32 = MARK + 18;
+
 /// How high row `r` stands.
 fn high(s: &Sheet, r: &Row<'_>, selected: bool, w: i32) -> i32 {
     let small = s.face(Face::Text, 20, 0);
@@ -148,6 +152,8 @@ fn options(
         (0..=at.row).find(|&f| f + shown(s, src, at, f, (top, w, end)) > at.row).unwrap_or(at.row);
     let count = shown(s, src, at, first, (top, w, end)).max(1);
     let rows = src.rows(at.section);
+    /* The values stay in one column when some of them carry a mark. */
+    let checks = (0..rows).any(|i| matches!(src.row(at.section, i).kind, Kind::Checked(_)));
     let mut y = top;
     for i in (first..rows).take(count) {
         let r = src.row(at.section, i);
@@ -158,7 +164,7 @@ fn options(
         } else if i == 0 || !marked(src, at, i - 1) {
             c.rect((x, y, w, 1), s.paint(PAPER, 140));
         }
-        row(c, s, &r, on, (x, y, w));
+        row(c, s, &r, on, (x, y, w), if checks { s.px(MARK_ROOM) } else { 0 });
         y += h;
     }
     /* More rows than fit: a rail beside them shows which part this is. */
@@ -170,13 +176,22 @@ fn options(
     }
 }
 
-fn row(c: &mut Canvas<'_>, s: &Sheet, r: &Row<'_>, on: bool, (x, y, w): (i32, i32, i32)) {
+fn row(
+    c: &mut Canvas<'_>,
+    s: &Sheet,
+    r: &Row<'_>,
+    on: bool,
+    (x, y, w): (i32, i32, i32),
+    aside: i32,
+) {
     let t = s.face(if on { Face::Select } else { Face::Entry }, 27, 0);
     let small = s.face(Face::Text, 20, 0);
     let ink = |thousandths: u32| -> Paint {
         s.paint(if on { INK } else { PAPER }, if on { 1000 } else { thousandths })
     };
-    let main = ink(if r.lock.is_some() { 620 } else { 1000 });
+    /* What this boot read is there to be read, not an option out of reach. */
+    let dim = r.lock.is_some() && r.kind == Kind::Option;
+    let main = ink(if dim { 620 } else { 1000 });
     let y = y + s.px(if on { 20 } else { 18 });
     let base = t.baseline(y, s.px(34));
     let nw = t.draw(c, x, base, r.name, main);
@@ -186,9 +201,18 @@ fn row(c: &mut Canvas<'_>, s: &Sheet, r: &Row<'_>, on: bool, (x, y, w): (i32, i3
         _ => r.value.to_vec(),
     };
     let vw = t.width(&value);
-    let vx = (x + w - vw).max(x + nw + s.px(16));
+    let vx = (x + w - aside - vw).max(x + nw + s.px(16));
     let changed = if r.changed && !on { s.paint(CYAN, 1000) } else { main };
     t.draw(c, vx, base, &value, changed);
+    if let Kind::Checked(held) = r.kind {
+        let (side, right) = (s.px(MARK), x + w);
+        let mid = y + s.px(34) / 2;
+        if held {
+            c.rect((right - side, mid - side / 2, side, side), s.paint(CYAN, 1000));
+        } else {
+            c.rect((right - side, mid - s.px(1), side, s.px(2)), s.paint(AMBER, 1000));
+        }
+    }
     let y = y + s.px(34) + s.px(4);
     let p = if on { s.paint(INK, 800) } else { s.paint(PAPER, 600) };
     small.lines(under(r, on), w, |n, line| {

@@ -19,7 +19,7 @@
 //! tests only; the loader plugs in the real model.
 
 use super::mirror::{golden, Lines};
-use crate::tui::setup::{Cursor, Done, Key, Row, Source};
+use crate::tui::setup::{Cursor, Done, Key, Kind, Row, Source};
 use crate::tui::text;
 
 /// A row: name, value index, values, lock.
@@ -65,6 +65,7 @@ impl Source for Stub {
             value: values[v],
             help: b"What the loader insists on.",
             lock,
+            kind: Kind::Option,
             changed: v != self.kept[s][r],
         }
     }

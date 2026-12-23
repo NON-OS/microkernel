@@ -598,5 +598,29 @@
   "new": "return Self::Sealed;",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
+ },
+ {
+  "name": "a-proof-that-did-not-hold-marked",
+  "file": "nonos-bootloader/src/setup/facts.rs",
+  "old": "=> Kind::Checked(self.proven)",
+  "new": "=> Kind::Checked(true)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::model"
+ },
+ {
+  "name": "proofs-dimmed-like-locked-options",
+  "file": "nonos-bootloader/src/display/tui/screen/setup.rs",
+  "old": "r.lock.is_some() && r.kind == Kind::Option",
+  "new": "r.lock.is_some()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "tui_tests::screens::a_proof"
+ },
+ {
+  "name": "every-check-marked-as-held",
+  "file": "nonos-bootloader/src/display/tui/screen/setup.rs",
+  "old": "        if held {",
+  "new": "        if held || true {",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "tui_tests::screens::a_proof"
  }
 ]

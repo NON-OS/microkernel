@@ -23,7 +23,7 @@
 use alloc::vec::Vec;
 
 use super::model::{Check, EntryKind, Machine, Menu, Outcome, Refusal, Release, State, Verify};
-use super::setup::{Cursor, Source};
+use super::setup::{Cursor, Kind, Source};
 use super::widget::{dec, stamp};
 
 /// The widest line written: an 80 column terminal shows it whole after
@@ -317,7 +317,8 @@ pub fn refusal(out: &mut impl Sink, r: &Refusal<'_>) {
     }
 }
 
-/// The column of the reason a row of kernel setup is locked.
+/// The column of the reason a row of kernel setup is locked, or of what
+/// was done with one that is only read.
 const LOCK: usize = 51;
 
 /// Kernel setup: the sections, the rows of the one the cursor is in, and the
@@ -343,7 +344,8 @@ pub fn setup(out: &mut impl Sink, src: &impl Source, at: &Cursor) {
                 l.emit(out);
                 l = Line::new();
             }
-            l.pad(LOCK).push(b"locked: ").push(why);
+            let fixed = row.kind == Kind::Option;
+            l.pad(LOCK).push(if fixed { b"locked: " } else { b"" }).push(why);
         }
         l.emit(out);
     }

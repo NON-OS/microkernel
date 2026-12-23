@@ -17,13 +17,14 @@
 //! Editing: a step changes one value, an undo gives it back, and the list of
 //! changes says what a save would do.
 
-use super::{laptop, model, Bytes};
+use super::{defaults, laptop, model, Bytes};
 use crate::handoff::types::setup as rec;
+use crate::setup::facts::Facts;
 use crate::setup::machine::Machine;
 use crate::setup::model::{mode_size, Change, Model};
 use crate::setup::review::review;
-use crate::setup::table::{line_of, Kind, DMA, SECTIONS, SLOTS};
-use crate::tui::setup::{Cursor, Source};
+use crate::setup::table::{line_of, Fact, Kind, DMA, SECTIONS, SLOTS};
+use crate::tui::setup::{Cursor, Kind as Stands, Source};
 use crate::tui::text::Sink;
 
 /// Where the line of `slot` is.
@@ -117,6 +118,24 @@ fn a_locked_line_and_a_fact_never_step() {
         }
     }
     assert!(m.changes().is_empty());
+}
+
+#[test]
+fn a_check_stands_as_the_loader_found_it() {
+    let row = |f: Facts, fact| {
+        let m = Model::new(laptop(), f, defaults());
+        let at = |s: usize| SECTIONS[s].lines.iter().position(|l| l.kind == Kind::Fact(fact));
+        let (s, r) = (0..SECTIONS.len()).find_map(|s| at(s).map(|r| (s, r))).unwrap();
+        m.row(s, r).kind
+    };
+    for (signed, proven) in [(true, true), (true, false), (false, true), (false, false)] {
+        let facts = || Facts::empty().checked(signed, proven);
+        assert_eq!(row(facts(), Fact::Signature), Stands::Checked(signed));
+        assert_eq!(row(facts(), Fact::KernelProof), Stands::Checked(proven));
+        assert_eq!(row(facts(), Fact::KernelRoot), Stands::Checked(proven));
+        assert_eq!(row(facts(), Fact::SavedSettings), Stands::Read);
+        assert_eq!(row(facts(), Fact::Tpm), Stands::Option);
+    }
 }
 
 #[test]
