@@ -71,7 +71,10 @@ def top(d):
             bad.append(f"{name}: sha256 differs from SHA256SUMS")
     done = subprocess.run(["b3sum", "-c", "--quiet", "BLAKE3SUMS"], cwd=d, capture_output=True, text=True)
     if done.returncode:
-        bad += [f"BLAKE3SUMS: {l}" for l in (done.stdout + done.stderr).splitlines() if l.strip()]
+        # The files that failed are on stdout; stderr then only counts them,
+        # and says why itself when no file was checked.
+        said = done.stdout.strip() or done.stderr.strip() or f"b3sum -c: exit {done.returncode}"
+        bad += [f"BLAKE3SUMS: {l}" for l in said.splitlines() if l.strip()]
     return bad
 
 
