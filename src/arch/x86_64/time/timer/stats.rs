@@ -19,7 +19,7 @@
 
 use core::sync::atomic::Ordering;
 
-use super::state::{ACTIVE_TIMERS, HPET_BASE, TSC_FREQUENCY};
+use super::state::{ACTIVE_TIMERS, HPET_BASE};
 use super::time::now_ns;
 
 pub struct TimerStats {
@@ -31,7 +31,7 @@ pub struct TimerStats {
 
 pub fn get_timer_stats() -> TimerStats {
     TimerStats {
-        tsc_frequency: TSC_FREQUENCY.load(Ordering::Relaxed),
+        tsc_frequency: super::tsc::tsc_rate(),
         active_timers: ACTIVE_TIMERS.lock().len(),
         hpet_available: HPET_BASE.load(Ordering::Relaxed) != 0,
         uptime_ns: now_ns(),
