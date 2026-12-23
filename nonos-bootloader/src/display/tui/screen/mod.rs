@@ -85,6 +85,11 @@ impl Sheet {
         (u * self.step * 2 + 3).div_euclid(6)
     }
 
+    /// The whole units in `px` pixels.
+    fn units_of(&self, px: i32) -> i32 {
+        px * 3 / self.step
+    }
+
     /// The display in units.
     fn units(&self) -> (i32, i32) {
         (self.w * 3 / self.step, self.h * 3 / self.step)

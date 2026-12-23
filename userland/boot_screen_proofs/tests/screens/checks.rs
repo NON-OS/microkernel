@@ -67,5 +67,5 @@ pub fn boot(floor: bool) {
 
 /// Which of the five squares at 1920x1080 are the cyan of a passed check.
 pub fn squares(s: &Shot) -> [bool; 5] {
-    core::array::from_fn(|i| s.at(1222, 690 + 36 * i as u32) == 0x0066_FFFF)
+    core::array::from_fn(|i| s.at(1222, 676 + 32 * i as u32) == 0x0066_FFFF)
 }
