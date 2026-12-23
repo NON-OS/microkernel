@@ -566,5 +566,13 @@
   "new": "if false {",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "tui_tests::setup"
+ },
+ {
+  "name": "read-section-takes-the-bar",
+  "file": "nonos-bootloader/src/display/tui/screen/setup.rs",
+  "old": "i == at.row && at.can_change(src)",
+  "new": "i == at.row",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "tui_tests::screens::a_section_with"
  }
 ]
