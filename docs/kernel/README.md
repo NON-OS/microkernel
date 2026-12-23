@@ -60,7 +60,7 @@ Read them in order for the whole story, from the bootloader jump to a fatal stop
 - [IPC](ipc.md): inboxes, endpoints, limits and who may send to whom; [record figures](ipc-latency.md) for a call and reply and the syscall gate; the [in-kernel microbenchmarks](kernel-microbench.md).
 - [Processes and capsule spawn](processes-and-spawn.md): the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate), the ELF loader, exit and reaping.
 - [SMP CPU descriptors](smp-cpu-descriptors.md), [the AP boot claim](smp-boot-claim.md) and [long waits](smp-long-wait-report.md): the descriptor table and bring-up stages, the word an AP races for, and the `[LOCK]` report.
-- [Process accounting](process-accounting.md), [stdio routes](process-stdio-routes.md) and [stand-ins and the process record](process-absent-calls-and-record.md): per-process counters, where output and input go, and the riscv64 stand-ins.
+- [Process accounting](process-accounting.md), [stdio routes](process-stdio-routes.md) and [stand-ins](process-absent-calls-and-record.md): per-process counters, where output and input go, and the riscv64 stand-ins.
 - [Capsule mirrors](capsule-mirrors.md): how the kernel embeds a capsule image and starts it; parts: [drivers](capsule-mirrors-drivers.md), [services](capsule-mirrors-services.md), [virtio-net](capsule-mirrors-virtio-net.md); and the [capsule blobs](capsule-blobs.md) linked into the kernel.
 
 ### Devices

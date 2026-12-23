@@ -1,6 +1,6 @@
-# Process stand-ins and the process record
+# Process stand-ins
 
-This page covers the stand-in modules that answer the foreign, peer, seal and thread redirect calls on an architecture that hosts no guest, and the `Process` record the shutdown walks read; part of [The kernel](README.md), next to [Processes and capsule spawn](processes-and-spawn.md).
+This page covers the stand-in modules that answer the foreign, peer, seal and thread redirect calls on an architecture that hosts no guest; part of [The kernel](README.md), next to [Processes and capsule spawn](processes-and-spawn.md).
 
 ## Which module is built
 
@@ -51,19 +51,6 @@ Every call that would act on a guest returns `ERRNO_NOSYS`, -38 ([`src/syscall/m
 
 None of these functions fails in any other way: each answer is a constant, and none reads its arguments. A riscv64 capsule that makes a foreign, peer, seal or redirect call gets -38.
 
-## The process record
-
-`src/process/types.rs` defines `Process`: a pid, a name and an optional shared reference to the process block ([`src/process/types.rs:27-32`](../../src/process/types.rs#L27-L32 "Process")). `process` re-exports it ([`src/process/mod.rs:60`](../../src/process/mod.rs#L60 "Process")).
-
-| Method | Answer |
-|---|---|
-| `new(pid, name, pcb)` | the record ([`src/process/types.rs:35-38`](../../src/process/types.rs#L35-L38 "new")) |
-| `pid`, `name` | the stored fields ([`src/process/types.rs:40-48`](../../src/process/types.rs#L40-L48 "pid")) |
-| `state` | the state under the block lock, `Ready` when there is no block ([`src/process/types.rs:50-52`](../../src/process/types.rs#L50-L52 "state")) |
-| `priority` | the priority under the block lock, `None` when there is no block ([`src/process/types.rs:54-56`](../../src/process/types.rs#L54-L56 "priority")) |
-
-`enumerate_all_processes` builds one record per block in the process table, the name cloned under its lock ([`src/process/operations_exec.rs:24-33`](../../src/process/operations_exec.rs#L24-L33 "enumerate_all_processes")). Two security walks use it: the kernel stack audit and the shutdown wipe ([`src/security/hardening/memory_sanitization/kernel_stacks.rs:37`](../../src/security/hardening/memory_sanitization/kernel_stacks.rs#L37 "enumerate_all_processes"), [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:42`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L42 "enumerate_all_processes")). A record holds an `Arc` of the block, so the block outlives the walk even if the process is reaped meanwhile.
-
 ## Tests
 
-No proof crate under `userland/` mounts these five files. The x86_64 kind constants that `seal::kind` shares are used by `MkFamilyFact`, whose mask check refuses a kind outside `ALL` ([`src/syscall/microkernel/family_fact/mod.rs:72`](../../src/syscall/microkernel/family_fact/mod.rs#L72 "ALL")).
+No proof crate under `userland/` mounts these four files. The x86_64 kind constants that `seal::kind` shares are used by `MkFamilyFact`, whose mask check refuses a kind outside `ALL` ([`src/syscall/microkernel/family_fact/mod.rs:72`](../../src/syscall/microkernel/family_fact/mod.rs#L72 "ALL")).
