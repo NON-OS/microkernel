@@ -22,6 +22,8 @@ use super::super::model::{State, WifiConnect, WifiScan};
 use super::saved::refresh_saved;
 use super::status::refresh_wifi_status;
 use super::worker_msg::Answer;
+use crate::settings::ui::live_wifi::failed_line;
+use nonos_app_skeleton::log_line::{say, Line};
 
 /// Put the driver's answer on the panel.
 pub(super) fn apply(state: &mut State, answer: Answer) {
@@ -42,6 +44,7 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
         Answer::Joined { result, kept, dropped } => {
             state.wifi_connect =
                 if result.code == 0 { WifiConnect::Connected } else { WifiConnect::Failed(result) };
+            say_failed(state);
             if let Some(said) = kept {
                 state.wifi.notice = Some(said);
                 state.wifi.dropped = dropped;
@@ -49,5 +52,15 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
             }
             refresh_wifi_status(state);
         }
+    }
+}
+
+/// A failed join says on serial the line the page shows for it, once,
+/// `[SETTINGS] Wi-Fi: not joined: <line>`, so a boot check on a real
+/// machine can read why. The network's name stays off serial.
+fn say_failed(state: &State) {
+    if let WifiConnect::Failed(r) = state.wifi_connect {
+        let line = failed_line(&r).as_bytes();
+        let _ = say(&Line::new(b"SETTINGS").text(b"Wi-Fi: not joined: ").text(line));
     }
 }

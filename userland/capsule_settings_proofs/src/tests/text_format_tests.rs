@@ -86,3 +86,19 @@ fn a_radio_switch_with_wifi_off_is_said_before_any_link() {
     assert!(status
         .contains("radio_switch_off = driver.and_then(|d| d.radio_switch_off()) == Some(true)"));
 }
+
+#[test]
+fn a_failed_join_says_the_pages_line_on_serial_without_the_network_name() {
+    let src = include_str!("../../../capsule_settings/src/settings/state/wifi/apply.rs");
+    let joined = src.find("Answer::Joined {").expect("the join's answer");
+    let set = src[joined..].find("state.wifi_connect =").expect("its outcome set");
+    let say = src[joined..].find("say_failed(state);").expect("then said");
+    assert!(set < say);
+    let body = &src[src.find("fn say_failed(").expect("say_failed")..];
+    assert!(body.contains("if let WifiConnect::Failed(r) = state.wifi_connect"));
+    assert!(body.contains("failed_line(&r)"), "the page's own words");
+    assert!(body.contains("Line::new(b\"SETTINGS\").text(b\"Wi-Fi: not joined: \")"));
+    assert!(!body.contains("ssid"), "the network's name stays off serial");
+    let page = include_str!("../../../capsule_settings/src/settings/ui/live_wifi.rs");
+    assert!(page.contains("b.push_str(failed_line(&r));"), "the page shows the same line");
+}

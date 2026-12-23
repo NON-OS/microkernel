@@ -6,7 +6,7 @@
 //! The Wi-Fi page's live rows: the join in progress or its outcome, and
 //! whether joins are remembered (the link's row is `live_link.rs`).
 
-use nonos_wifi_client::{join_text, said_text};
+use nonos_wifi_client::{join_text, said_text, ConnectResult};
 
 use crate::settings::schema::rows::Tone;
 use crate::settings::state::wifi::pending::Work;
@@ -55,14 +55,19 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
     match state.wifi_connect {
         WifiConnect::Idle => b.push_str("--"),
         WifiConnect::Connected => b.push_str(join_text(0)),
-        // The access point's own code, or its silence, says more than the
-        // join's status alone (a full access point, one that never answered).
         WifiConnect::Failed(r) => {
-            b.push_str(said_text(&r).unwrap_or(join_text(r.code)));
+            b.push_str(failed_line(&r));
             return Tone::Warn;
         }
     }
     Tone::Idle
+}
+
+/// The line a failed join shows. The access point's own code, or its
+/// silence, says more than the join's status alone (a full access point,
+/// one that never answered).
+pub fn failed_line(r: &ConnectResult) -> &'static str {
+    said_text(r).unwrap_or(join_text(r.code))
 }
 
 /// Remembering is offered only on a boot that keeps state.
