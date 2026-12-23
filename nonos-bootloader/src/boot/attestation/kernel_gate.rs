@@ -46,8 +46,6 @@ pub fn attest_kernel(
         if tpm {
             measure_admitted_kernel(st, crypto);
         }
-        let root = crate::display::text::Text::new().hex(&crypto.attest_policy().kernel_root);
-        crate::display::boot::ledger::live::note(crate::display::boot::ledger::PROOF, root);
         update_stage(STAGE_ZK_VERIFY, StageStatus::Success);
         draw_boot_progress(8, TOTAL_BOOT_STAGES);
         return BootAttestationResult::verified(crypto.kernel_hash_full);
