@@ -22,6 +22,14 @@
 
 use super::refusal_words::refusal_words;
 
+/// EPERM can also come before the call is looked at: a program that has
+/// given up every power, or whose powers ran out, may make none of these.
+macro_rules! or_spent {
+    ($words:literal) => {
+        concat!($words, "; or this program has no powers left to make the call")
+    };
+}
+
 /// The object calls of nonos_libc, for `call_refusal`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObjectCall {
@@ -53,35 +61,37 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
         (New, -16) | (Copy, -16) | (Mint, -16) | (Move, -16) => {
             "the slot to put it in is already taken"
         }
-        (New, -1) => "this program may not make objects",
+        (New, -1) => or_spent!("this program may not make objects"),
         (New, -22) => "that is not a kind of object that can be made, or not a slot",
         (Send, -11) | (Call, -11) => "no receiver was waiting to take the capability sent with it",
         (Send, -1) | (Call, -1) => {
-            "the endpoint is not held with the right to send, or to pass a capability on"
+            or_spent!("the endpoint is not held with the right to send, or to pass a capability on")
         }
         (Send, -22) | (Call, -22) => "that is not an endpoint, or the message is over 64 bytes",
         (Send, -32) | (Call, -32) => {
             "the call was cancelled: the endpoint was taken back, or the receiver ended"
         }
         (Receive, -11) => "no message was waiting",
-        (Receive, -1) => "the endpoint is not held with the right to receive",
+        (Receive, -1) => or_spent!("the endpoint is not held with the right to receive"),
         (Receive, -22) => {
             "that is not an endpoint, or the slot to land a capability in is not free"
         }
         (Receive, -114) => "this thread still owes a reply to the call it took",
-        (Reply, -1) => "this thread holds no call to answer",
-        (Signal, -1) => "the notification is not held with the right to signal",
+        (Reply, -1) => or_spent!("this thread holds no call to answer"),
+        (Signal, -1) => or_spent!("the notification is not held with the right to signal"),
         (Signal, -22) | (Wait, -22) => "that is not a notification",
         (Wait, -11) => "no bits were pending",
-        (Wait, -1) => "the notification is not held with the right to wait",
+        (Wait, -1) => or_spent!("the notification is not held with the right to wait"),
         (Wait, -12) => "the kernel has no memory to list this wait",
         (Copy, -1) | (Mint, -1) => {
-            "rights only narrow, a badge is set once, and only on an endpoint or notification"
+            or_spent!(
+                "rights only narrow, a badge is set once, and only on an endpoint or notification"
+            )
         }
         (Copy, -11) | (Mint, -11) | (Move, -11) | (Delete, -11) | (Revoke, -11) => {
             "the kernel has counted all the capability changes it can make until it restarts"
         }
-        (Move, -1) => "the table it would move to does not take this kind",
+        (Move, -1) => or_spent!("the table it would move to does not take this kind"),
         (Move, -12) | (Delete, -12) | (Revoke, -12) => {
             "the kernel has no memory to wake the threads this would release"
         }
@@ -94,7 +104,11 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
         }
         (CapRevoke, -1) => {
             "this program may take powers back from itself, or with Admin from a program it \
-             started; some system services answer to init alone; or that program does not exist"
+             started; some system services answer to init alone; or that program does not exist; \
+             or this program has no powers left to make the call"
+        }
+        (Delete, -1) | (Revoke, -1) | (Identify, -1) => {
+            "this program has no powers left to make the call"
         }
         _ => refusal_words(errno),
     }
