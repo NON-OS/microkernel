@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The panel's lines, one per proof or measurement, in boot order.
+//! The lines, one per proof or measurement, in boot order.
 
 use super::input::Proofs;
 use super::state::State;

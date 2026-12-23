@@ -17,7 +17,7 @@
 use crate::config::load_bootloader_config;
 use crate::display::gop::report_gop_handle;
 use crate::display::{
-    init_boot_screen, init_gop, report_gop_mode, update_stage, StageStatus, STAGE_UEFI,
+    init_gop, open_boot_screen, report_gop_mode, update_stage, StageStatus, STAGE_UEFI,
 };
 use crate::firmware::detect_firmware_quirks;
 use crate::log::logger::{init_logger, log_info};
@@ -38,12 +38,10 @@ pub fn run_uefi_init(st: &mut SystemTable<Boot>) -> UefiInitResult {
     let _quirks = detect_firmware_quirks(st);
     log_info("firmware", "detected firmware quirks");
     crate::bootmenu::plan(st);
-    if gop_available {
-        crate::display::boot::ledger::calibrate(|us| {
-            st.boot_services().stall(us);
-        });
-        init_boot_screen();
-    }
+    crate::display::boot::ledger::calibrate(|us| {
+        st.boot_services().stall(us);
+    });
+    open_boot_screen();
     update_stage(STAGE_UEFI, StageStatus::Success);
     UefiInitResult { gop_available }
 }

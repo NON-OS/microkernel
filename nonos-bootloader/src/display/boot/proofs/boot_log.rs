@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The panel's lines in the boot log: the console log, which the firmware
-//! may mirror to serial, and the splash's log panel.
+//! The proofs in the boot log: the console log, which the firmware may
+//! mirror to serial, and the log kept in memory.
 
 use super::rows::Row;
 use super::state::State;

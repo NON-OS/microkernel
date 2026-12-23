@@ -51,6 +51,11 @@ pub struct Look {
     pub contrast: bool,
 }
 
+/// The brand alone, before there is anything to choose.
+pub fn opening(c: &mut Canvas<'_>, s: &Sheet) {
+    s.logo(c);
+}
+
 /// A key and what it does.
 pub type Key<'a> = (&'a [u8], &'a [u8]);
 

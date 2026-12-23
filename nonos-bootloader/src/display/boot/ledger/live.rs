@@ -14,58 +14,38 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ledger the loader draws as it boots: each stage the loader reports
+//! The ledger the loader fills as it boots: each stage the loader reports
 //! marks its line running, passed or refused, and the checks note the value
-//! they found. Every event redraws only the band of the mark and the lines,
-//! settled: the live boot waits on no animation. The one beat, the light
-//! across the verified mark, runs where the full boot held the proofs panel.
+//! they found. Every event draws the screen again between the checks, never
+//! during one, and the time of a check starts after its line is drawn and
+//! stops before the next: the live boot waits on no animation.
 
 use super::model::{Outcome, Status, LINES};
 use super::state::{IMAGE, LIVE, MEASURE, PROOF, SIGNATURE};
-use super::{clock, draw_band, draw_ledger, mirror};
+use super::{clock, mirror, view};
 use crate::display::boot::stage::StageStatus;
 use crate::display::constants::{
     STAGE_BLAKE3_HASH, STAGE_ED25519_VERIFY, STAGE_ELF_PARSE, STAGE_ZK_VERIFY,
 };
-use crate::display::gop::get_dimensions;
 use crate::display::text::Text;
-use crate::display::version::version_label;
+use crate::display::tui::model::Verify;
 
-/// Whether the ledger is the boot screen.
-pub fn on() -> bool {
-    LIVE.lock().on
-}
-
-/// Make the ledger the boot screen and draw it whole.
+/// Follow the checks and draw them. A boot that already follows them keeps
+/// what they found: another screen only stood in front of it.
 pub fn start() {
     let mut live = LIVE.lock();
-    *live = super::state::INITIAL;
-    let (w, h) = get_dimensions();
-    let t = Text::new().push(version_label().as_bytes()).push(b" \xB7 GOP ");
-    live.ledger.telemetry = t.dec(w as u64).push(b"\x02").dec(h as u64);
-    live.on = true;
-    live.mirror = true;
-    mirror::heading();
-    draw_ledger(&live.ledger);
-}
-
-/// Follow the checks for the serial mirror alone, when the ledger is not
-/// the boot screen: a quiet boot, or no display.
-pub fn track() {
-    let mut live = LIVE.lock();
-    if live.on || live.mirror {
-        return;
+    if !live.started {
+        live.started = true;
+        mirror::heading();
     }
-    *live = super::state::INITIAL;
-    live.mirror = true;
-    mirror::heading();
+    view::draw(&live.ledger);
 }
 
-/// Redraw the whole ledger, after another screen covered it.
+/// Draw the checks again, when they are followed.
 pub fn redraw() {
     let live = LIVE.lock();
-    if live.on {
-        draw_ledger(&live.ledger);
+    if live.started {
+        view::draw(&live.ledger);
     }
 }
 
@@ -86,14 +66,10 @@ pub fn stage(stage: u8, status: StageStatus) {
     }
 }
 
-/// Line `i` takes `status`, and the band is drawn again.
+/// Line `i` takes `status`, and the screen is drawn again.
 pub fn event(i: usize, status: StageStatus) {
     let mut live = LIVE.lock();
-    if !(live.on || live.mirror) || i >= LINES {
-        return;
-    }
-    let on = live.on;
-    if live.ledger.outcome != Outcome::Running {
+    if !live.started || i >= LINES || live.ledger.outcome != Outcome::Running {
         return;
     }
     if live.ledger.lines[i].status == Status::Unchecked
@@ -102,31 +78,56 @@ pub fn event(i: usize, status: StageStatus) {
         return;
     }
     match status {
+        StageStatus::Pending => return,
         StageStatus::Unchecked => live.ledger.lines[i].status = Status::Unchecked,
         StageStatus::Running => {
             live.ledger.lines[i].status = Status::Running;
-            if on {
-                draw_band(&live.ledger);
-            }
-            live.started[i] = clock::mark();
+            view::draw(&live.ledger);
+            live.since[i] = Some(clock::mark());
             return;
         }
         StageStatus::Success => {
-            live.ledger.lines[i].ms = clock::since(live.started[i]);
+            live.ledger.lines[i].ms = live.took(i);
             live.ledger.lines[i].status = Status::Passed;
             mirror::settled(&live.ledger, i, clock::elapsed());
         }
         StageStatus::Failed => {
-            live.ledger.lines[i].status = Status::Refused;
-            live.ledger.outcome = Outcome::Refused(i);
-            let at = clock::elapsed();
-            mirror::settled(&live.ledger, i, at);
-            mirror::verdict(&live.ledger, at);
+            live.refuse(i);
+            return;
         }
-        StageStatus::Pending => {}
     }
-    if on {
-        draw_band(&live.ledger);
+    view::draw(&live.ledger);
+}
+
+/// A refusal is about to take the screen: the check that is running is the
+/// one that refused. Hands `f` the checks, when one of them did.
+pub fn refused<R>(f: impl FnOnce(Option<&Verify<'_>>) -> R) -> R {
+    let mut live = LIVE.lock();
+    if live.started && live.ledger.outcome == Outcome::Running {
+        if let Some(i) = live.ledger.lines.iter().position(|l| l.status == Status::Running) {
+            live.refuse(i);
+        }
+    }
+    match live.ledger.outcome {
+        Outcome::Refused(_) => view::with(&live.ledger, |v| f(Some(v))),
+        _ => f(None),
+    }
+}
+
+impl super::state::Live {
+    /// The time since check `i` started, taken once.
+    fn took(&mut self, i: usize) -> Option<u32> {
+        self.since[i].take().and_then(clock::since)
+    }
+
+    /// Line `i` refused the boot. The refusal screen shows it, not the ledger.
+    fn refuse(&mut self, i: usize) {
+        self.ledger.lines[i].ms = self.took(i);
+        self.ledger.lines[i].status = Status::Refused;
+        self.ledger.outcome = Outcome::Refused(i);
+        self.ledger.elapsed_ms = clock::elapsed();
+        mirror::settled(&self.ledger, i, self.ledger.elapsed_ms);
+        mirror::verdict(&self.ledger);
     }
 }
 

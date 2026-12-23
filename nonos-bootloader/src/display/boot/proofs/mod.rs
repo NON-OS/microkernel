@@ -15,9 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod boot_log;
-mod draw;
 mod evidence;
-mod geometry;
 mod input;
 mod kernel;
 mod platform;
@@ -26,6 +24,5 @@ mod show;
 mod state;
 mod tcg;
 
-pub use geometry::panel_height;
 pub use input::Proofs;
 pub use show::show_proofs;

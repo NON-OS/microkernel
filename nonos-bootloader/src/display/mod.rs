@@ -30,7 +30,7 @@ pub mod tui;
 pub mod version;
 
 pub use boot::{
-    draw_boot_progress, draw_status_line, init_boot_screen, reset_animation, set_quiet,
+    draw_boot_progress, init_boot_screen, open_boot_screen, reset_animation, set_quiet,
     show_error_screen, show_handoff_message, show_proofs, tick_animation, update_stage,
     BootCryptoState, Proofs, StageStatus,
 };

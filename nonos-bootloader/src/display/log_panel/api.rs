@@ -15,12 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::buffer::{clear_buffer, push_entry};
-use super::render::{clear_display, redraw_all, render_after_log};
 use super::types::LogLevel;
 
 pub fn log(level: LogLevel, msg: &[u8]) {
-    let count = push_entry(level, msg);
-    render_after_log(count);
+    push_entry(level, msg);
 }
 
 pub fn log_info(msg: &[u8]) {
@@ -45,9 +43,4 @@ pub fn log_security(msg: &[u8]) {
 
 pub fn clear() {
     clear_buffer();
-    clear_display();
-}
-
-pub fn refresh() {
-    redraw_all();
 }

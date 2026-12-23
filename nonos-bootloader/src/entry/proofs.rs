@@ -17,17 +17,10 @@
 use nonos_boot::display::{show_proofs, Proofs};
 use nonos_boot::kernel_verify::CryptoVerifyResult;
 use nonos_boot::security::SecurityContext;
-use uefi::prelude::*;
 
 use super::boot_evidence::BootEvidence;
 
-pub fn show(
-    st: &SystemTable<Boot>,
-    gop: bool,
-    crypto: &CryptoVerifyResult,
-    security: &SecurityContext,
-    evidence: &BootEvidence,
-) {
+pub fn show(crypto: &CryptoVerifyResult, security: &SecurityContext, evidence: &BootEvidence) {
     let proofs = Proofs {
         crypto,
         security,
@@ -35,5 +28,5 @@ pub fn show(
         trailer: evidence.trailer,
         record: evidence.record,
     };
-    show_proofs(st.boot_services(), gop, &proofs);
+    show_proofs(&proofs);
 }

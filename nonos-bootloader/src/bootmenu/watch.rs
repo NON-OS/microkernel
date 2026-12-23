@@ -25,7 +25,7 @@ use uefi::proto::console::text::Input;
 
 use super::start_rule::{start_for, Start, QUIET_EVERYWHERE};
 use crate::boot_entry::{menu_next, write_menu_next};
-use crate::display::boot::quiet::{draw_quiet_hint, set_quiet};
+use crate::display::boot::{draw_log_card, set_quiet};
 use crate::loader::file::boot_device;
 use crate::log::get_boot_services;
 
@@ -76,6 +76,6 @@ pub fn watch() {
     let Ok(mut input) = bs.open_protocol_exclusive::<Input>(handle) else { return };
     if matches!(input.read_key(), Ok(Some(_))) {
         ASKED.store(true, Ordering::Relaxed);
-        draw_quiet_hint(true);
+        draw_log_card();
     }
 }

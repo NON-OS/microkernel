@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The state word each line of the panel carries, and its colour.
-
-use crate::display::ink::palette::{ACCENT, BAD, OK, WARN};
+//! The state word each line of the proofs carries.
 
 /// VERIFIED and FAILED are verdicts this loader reached itself. PRESENT is an
 /// item it carries without checking, for the kernel to check. ON and OFF are
@@ -42,15 +40,6 @@ impl State {
             State::NotMeasured => b"NOT MEASURED",
             State::On => b"ON",
             State::Off => b"OFF",
-        }
-    }
-
-    pub const fn color(self) -> u32 {
-        match self {
-            State::Verified | State::On => OK,
-            State::Failed => BAD,
-            State::Absent | State::NotMeasured | State::Off => WARN,
-            State::Present => ACCENT,
         }
     }
 }

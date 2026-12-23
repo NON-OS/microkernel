@@ -55,7 +55,7 @@ pub fn run_verified_boot(
     install.rollback = nonos_boot::handoff::types::rollback_module(accepted);
     install.floor_approval = super::floor_approval::floor_approval_module(&st);
     let policy = super::approval::with_approval(&st, crypto_result.attest_policy());
-    super::proofs::show(&st, gop, &crypto_result, &security, &evidence);
+    super::proofs::show(&crypto_result, &security, &evidence);
     let params = handoff_params(&security, &crypto_result, attestation, policy, install);
     run_handoff_prepare(st, &kernel_image, params, gop);
 }

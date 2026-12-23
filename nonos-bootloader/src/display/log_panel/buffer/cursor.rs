@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::display::boot::layout::splash;
+use crate::display::gop::get_dimensions;
 
-/// Where text may go below the splash: under its step list. The kernel's
-/// early console starts here.
+/// Where text may go under the last screen of the loader: below its lines,
+/// which end four fifths of the way down. The early console of the kernel
+/// starts here.
 pub fn get_cursor_y() -> u32 {
-    let s = splash();
-    s.panel_y + s.panel_h
+    get_dimensions().1 * 4 / 5
 }

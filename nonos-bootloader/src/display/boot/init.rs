@@ -14,37 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::display::gop::is_initialized;
+use crate::display::scenes::{show, Scene};
+use crate::display::tui::screen::opening;
 
-/// The boot screen: the quiet screen, or the ledger of the checks.
+/// The first screen: the menu without its entries, which come once the
+/// machine has been read, or on a quiet boot the checks.
+pub fn open_boot_screen() {
+    if super::quiet::is_quiet() || !show(Scene::Menu, opening) {
+        init_boot_screen();
+    }
+}
+
+/// The checks, on the display and as lines.
 pub fn init_boot_screen() {
-    /* The serial mirror follows the checks whatever the screen shows. */
-    if !is_initialized() || super::quiet::is_quiet() {
-        super::ledger::live::track();
-    }
-    if !is_initialized() {
-        return;
-    }
-    if super::quiet::is_quiet() {
-        let (done, total, failed) = super::steps::tally();
-        super::quiet::draw_quiet(done, total, failed, crate::bootmenu::asked());
-        return;
-    }
     super::ledger::live::start();
 }
 
-/// The headline, the step list, and the latest log line.
 pub fn draw_log_card() {
-    if super::quiet::is_quiet() {
-        let (done, total, failed) = super::steps::tally();
-        super::quiet::draw_quiet_bar(done, total, failed);
-        return;
-    }
-    if super::ledger::live::on() {
-        return super::ledger::live::redraw();
-    }
-    super::steps::draw_steps();
-    crate::display::log_panel::redraw_all();
+    super::ledger::live::redraw();
 }
 
 pub fn reset_animation() {}
