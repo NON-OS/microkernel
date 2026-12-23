@@ -3,7 +3,7 @@
 cargo-fuzz targets for the frames in the inbox of driver.usb_msc0 and for the readers of device and
 xHCI answers in the USB mass-storage driver, mounted by [usb_msc_proofs](../README.md) from
 capsule_driver_usb_msc, with the UAS status reader of nonos_uas ([`Cargo.toml:17`](Cargo.toml#L17 "mass-storage"),
-[`lib.rs:17`](../src/lib.rs#L17 "capsule_driver_usb_msc"),
+[`lib.rs:24`](../src/lib.rs#L24 "capsule_driver_usb_msc"),
 [`Cargo.toml:31`](Cargo.toml#L31 "nonos_uas")).
 
 ## Targets
