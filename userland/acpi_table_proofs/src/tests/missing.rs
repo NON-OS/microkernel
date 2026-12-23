@@ -18,8 +18,8 @@
 //! with what stands in for it; a table that reads is not.
 
 use crate::arch::x86_64::acpi::parser::other::missing::{
-    lines, Read, NO_HPET, NO_MCFG, NO_ROOT, NO_RSDP, NO_SLIT, NO_SRAT, RSDP_HINT_NOT_READ,
-    XSDT_NOT_READ,
+    lines, Read, BAD_SUM_KEPT, NO_HPET, NO_MCFG, NO_ROOT, NO_RSDP, NO_SLIT, NO_SRAT, PCCT_IS,
+    RSDP_HINT_NOT_READ, SPCR_IS, XSDT_NOT_READ,
 };
 use alloc::vec::Vec;
 
@@ -95,4 +95,12 @@ fn no_line_leans_on_words_a_person_would_not_know() {
             assert!(!line.contains(word), "{line}: {word}");
         }
     }
+}
+
+#[test]
+fn a_table_kept_on_a_bad_sum_says_why_and_the_rest_say_what_they_are() {
+    assert!(BAD_SUM_KEPT.starts_with(": its bytes do not add up"), "{BAD_SUM_KEPT}");
+    assert!(BAD_SUM_KEPT.contains("refusing it would lose"));
+    assert!(PCCT_IS.starts_with("[ACPI] PCCT (") && PCCT_IS.contains("mailboxes"));
+    assert!(SPCR_IS.starts_with("[ACPI] SPCR (") && SPCR_IS.contains("serial console"));
 }

@@ -58,7 +58,10 @@ pub fn parse_fadt(registry: &mut TableRegistry) -> AcpiResult<()> {
     if !info.checksum_ok {
         // Warned of and used: firmware often patches the FADT at boot without
         // fixing the sum, and refusing it would leave no power control.
-        crate::log_warn!("[ACPI] FADT checksum mismatch, using it anyway");
+        crate::log_warn!(
+            "[ACPI] FADT checksum mismatch, using it anyway{}",
+            super::other::missing::BAD_SUM_KEPT
+        );
     }
 
     registry.data.pm_profile = PmProfile::from_u8(info.pm_profile);

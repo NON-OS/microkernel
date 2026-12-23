@@ -62,3 +62,13 @@ fn no_processor_list_starts_no_ap() {
     assert_eq!(c, Default::default());
     assert_eq!(super::probe_words::ONE_CPU, b"[SMP] one CPU: firmware lists no others");
 }
+
+#[test]
+fn cpus_left_offline_are_said_in_plain_words() {
+    use super::probe_words::{PAST_LIMIT, UNREACHABLE};
+    assert!(PAST_LIMIT.starts_with("CPUs left offline: ") && PAST_LIMIT.ends_with("at most"));
+    assert!(UNREACHABLE.starts_with("CPUs left offline: ") && UNREACHABLE.contains("(xAPIC)"));
+    for w in [PAST_LIMIT, UNREACHABLE] {
+        assert!(!w.contains("MAX_CPUS") && !w.contains("0xFE") && !w.contains("APIC id"), "{w}");
+    }
+}

@@ -25,5 +25,10 @@ use super::shared_tables::pcct::pcct;
 pub fn parse_pcct(registry: &mut TableRegistry) {
     let Some(p) = bytes(registry, b"PCCT").and_then(|t| pcct(t).ok()) else { return };
     let known = p.subspaces.iter().flatten().count();
-    crate::log::info!("[ACPI] PCCT: {} subspaces, {} read", p.subspaces.len(), known);
+    crate::log::info!(
+        "{}: {} listed, {} of them understood",
+        super::missing::PCCT_IS,
+        p.subspaces.len(),
+        known
+    );
 }

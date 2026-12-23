@@ -99,17 +99,10 @@ fn secondaries(cpuid_cpus: usize) -> Vec<u32> {
     l.str(b" over_limit=").dec(counts.over_limit as u64);
     l.end();
     if counts.over_limit > 0 {
-        crate::log_warn!(
-            "[SMP] {} CPUs past MAX_CPUS={} left offline",
-            counts.over_limit,
-            MAX_CPUS
-        );
+        crate::log_warn!("[SMP] {} {} {}", counts.over_limit, words::PAST_LIMIT, MAX_CPUS);
     }
     if counts.unaddressable > 0 {
-        crate::log_warn!(
-            "[SMP] {} CPUs have APIC ids above 0xFE and the APIC is in xAPIC mode; left offline",
-            counts.unaddressable
-        );
+        crate::log_warn!("[SMP] {} {}", counts.unaddressable, words::UNREACHABLE);
     }
     aps
 }

@@ -20,3 +20,9 @@
 /// What the boot says when the MADT lists no processor: the boot CPU runs
 /// alone, and no AP is started on an APIC id the firmware never named.
 pub(crate) const ONE_CPU: &[u8] = b"[SMP] one CPU: firmware lists no others";
+
+/// CPUs the firmware lists that are left off: more than NONOS runs, and
+/// numbers the interrupt controller's older mode (xAPIC) cannot reach.
+pub(crate) const PAST_LIMIT: &str = "CPUs left offline: NONOS runs at most";
+pub(crate) const UNREACHABLE: &str = "CPUs left offline: their numbers are past what the \
+    interrupt controller's older mode (xAPIC) can reach";
