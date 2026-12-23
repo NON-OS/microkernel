@@ -24,6 +24,18 @@
 #define OP_SYMLINK 31
 #define OP_READLINK 32
 
+static int made;
+
+hidden int __nonos_links_made(void)
+{
+	return __atomic_load_n(&made, __ATOMIC_ACQUIRE);
+}
+
+hidden void __nonos_links_note(void)
+{
+	__atomic_store_n(&made, 1, __ATOMIC_RELEASE);
+}
+
 static uint32_t caller(void)
 {
 	return (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
@@ -46,6 +58,9 @@ hidden long __nonos_symlinkat(const char *target, int dirfd, const char *upath)
 	memcpy(body + 1, path, pl);
 	body[1 + pl] = tl;
 	memcpy(body + 2 + pl, target, tl);
+	/* Noted before the answer: a reply lost on the way (EIO) may still
+	 * have left a link in the store, which lstat must then show. */
+	__nonos_links_note();
 	rc = vfs_call(caller(), OP_SYMLINK, body, 2 + pl + tl, 0, 0);
 	return rc < 0 ? rc : 0;
 }

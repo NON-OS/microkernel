@@ -335,7 +335,7 @@ hidden int __nonos_resolve(int dirfd, const char *path, char out[NONOS_PATH_MAX 
 
 /* ------------------------------------------------------------ vfs_pool */
 
-hidden long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
+hidden long vfs_call(uint32_t pid, uint32_t op, const void *body, size_t blen,
                      void *out, size_t outcap)
 {
 	size_t txn = VFS_HDR + 4 + blen, rxn = VFS_BODY + outcap;
@@ -358,7 +358,7 @@ hidden long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
 	memcpy(tx, &magic, 4);
 	memcpy(tx + 4, &ver, 2);
 	memcpy(tx + 6, &op, 2);
-	memcpy(tx + 8, &zero16, 2);
+	memcpy(tx + 8, (uint16_t[]){ op >> 16 }, 2);
 	memcpy(tx + 10, &zero16, 2);
 	memcpy(tx + 12, &zero32, 4);
 	memcpy(tx + 16, &plen, 4);
@@ -1959,6 +1959,7 @@ hidden long __nonos_fstatat(int dirfd, const char *upath, struct kstat *k, int f
 		return rc;
 	}
 	if ((rc = __nonos_resolve(dirfd, upath, path))) return rc;
+	if ((flags & AT_SYMLINK_NOFOLLOW) && !__nonos_lstat_link(path, k)) return 0;
 	return stat_path(path, k);
 }
 
@@ -2017,8 +2018,8 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 #ifdef SYS_stat
 	case SYS_stat:
 	case SYS_lstat:
-		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
-		return stat_path(path, (struct kstat *)b);
+		return __nonos_fstatat(AT_FDCWD, (const char *)a, (struct kstat *)b,
+		                       n == SYS_lstat ? AT_SYMLINK_NOFOLLOW : 0);
 #endif
 	case SYS_newfstatat:
 		return __nonos_fstatat(a, (const char *)b, (struct kstat *)c, d);
