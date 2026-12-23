@@ -78,20 +78,10 @@ pub fn verify_kernel_crypto(
     live::event(PROOF, StageStatus::Running);
     verify_kernel_self_attestation(&parsed, &mut result);
     if result.kernel_attested() {
-        live::note(PROOF, proof_value(&result));
-        live::event(PROOF, StageStatus::Success);
+        live::proved(cfg!(feature = "dev-attest"), &result.attest_policy().kernel_root);
     } else {
         live::done(PROOF);
     }
     log_info("kernel_verify", "Cryptographic verification complete");
     Ok(result)
-}
-
-/// The root the proof was checked under. A development loader checks the path
-/// to that root alone, and says so.
-fn proof_value(result: &CryptoVerifyResult) -> Text {
-    if cfg!(feature = "dev-attest") {
-        return Text::new().push(b"path only, no STARK");
-    }
-    Text::new().hex(&result.attest_policy().kernel_root)
 }

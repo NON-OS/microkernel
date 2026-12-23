@@ -110,6 +110,18 @@ pub fn event(i: usize, status: StageStatus) {
     view::draw(&live.ledger);
 }
 
+/// The proof of the kernel holds under `root`. A development loader checks the
+/// path to that root alone: with no STARK checked the line is not a pass.
+pub fn proved(path_only: bool, root: &[u8; 32]) {
+    if path_only {
+        note(PROOF, Text::new().push(b"path only, no STARK"));
+        event(PROOF, StageStatus::Unchecked);
+    } else {
+        note(PROOF, Text::new().hex(root));
+        event(PROOF, StageStatus::Success);
+    }
+}
+
 /// A refusal is about to take the screen: the check that is running is the
 /// one that refused. Hands `f` the checks, when one of them did.
 pub fn refused<R>(f: impl FnOnce(Option<&Verify<'_>>) -> R) -> R {
