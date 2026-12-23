@@ -25,10 +25,19 @@ use core::ops::Range;
 
 const MSTM_CTRL: u32 = 0x111;
 const MESSAGES: Range<u32> = 0x1000..0x1800;
+/// The DPCD addresses the AUX header carries: 20 bits (aux_channel.rs).
+const SPACE: u32 = 1 << 20;
 
-/// Whether a native transaction on `len` bytes from `addr` reaches either.
+/// Whether a native transaction on `len` bytes from `addr` reaches either,
+/// its address held to the 20 bits the header sends and wrapping past the
+/// top of them to 0 as those bits do; one of no bytes counts as one, as the
+/// header sends it.
 pub fn refused(addr: u32, len: usize) -> bool {
-    let end = addr.saturating_add(len.min(u32::MAX as usize) as u32);
-    let reaches = |r: Range<u32>| addr < r.end && r.start < end;
-    reaches(MSTM_CTRL..MSTM_CTRL + 1) || reaches(MESSAGES)
+    let start = addr & (SPACE - 1);
+    let end = start + len.clamp(1, SPACE as usize) as u32;
+    let hits = |from: u32, to: u32| {
+        let reaches = |r: Range<u32>| from < r.end && r.start < to;
+        reaches(MSTM_CTRL..MSTM_CTRL + 1) || reaches(MESSAGES)
+    };
+    hits(start, end.min(SPACE)) || (end > SPACE && hits(0, end - SPACE))
 }
