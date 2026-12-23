@@ -19,31 +19,18 @@
 //! kernel's ports and MMIO.
 
 use super::super::state::TableRegistry;
+use super::raw_table::bytes;
 use super::wdat_decode::Reg;
 use super::wdat_entry::{wdat, Wdat};
 use super::wdat_run::{run, RunError, WdatBus};
 use crate::arch::x86_64::acpi::hw::gas::{gas_read, gas_write, Gas};
 use crate::arch::x86_64::acpi::hw::port_bus::PortBus;
-use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
 use spin::RwLock;
-
-const SIG_WDAT: u32 = u32::from_le_bytes(*b"WDAT");
 
 static WDAT: RwLock<Option<Wdat>> = RwLock::new(None);
 
 pub fn parse_wdat(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_WDAT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
-    // SAFETY: as for SRAT and HMAT: the directmap covers what firmware
-    // published, and the length is trusted only once the checksum holds.
-    let table = unsafe {
-        let header = core::ptr::read_volatile(addr as *const SdtHeader);
-        if !header.validate_checksum(addr as *const u8) {
-            return;
-        }
-        let len = u64::from(header.length).min(MAX_TABLE_BYTES) as usize;
-        core::slice::from_raw_parts(addr as *const u8, len)
-    };
+    let Some(table) = bytes(registry, b"WDAT") else { return };
     *WDAT.write() = wdat(table);
 }
 

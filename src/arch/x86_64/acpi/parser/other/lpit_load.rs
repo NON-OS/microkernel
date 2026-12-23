@@ -20,27 +20,14 @@
 
 use super::super::state::TableRegistry;
 use super::lpit_entry::{states, LpiState};
-use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES};
+use super::raw_table::bytes;
 use alloc::vec::Vec;
 use spin::RwLock;
-
-const SIG_LPIT: u32 = u32::from_le_bytes(*b"LPIT");
 
 static LPIT: RwLock<Vec<LpiState>> = RwLock::new(Vec::new());
 
 pub fn parse_lpit(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_LPIT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
-    // SAFETY: as for SRAT and HMAT: the directmap covers what firmware
-    // published, and the length is trusted only once the checksum holds.
-    let table = unsafe {
-        let header = core::ptr::read_volatile(addr as *const SdtHeader);
-        if !header.validate_checksum(addr as *const u8) {
-            return;
-        }
-        let len = u64::from(header.length).min(MAX_TABLE_BYTES) as usize;
-        core::slice::from_raw_parts(addr as *const u8, len)
-    };
+    let Some(table) = bytes(registry, b"LPIT") else { return };
     *LPIT.write() = states(table);
 }
 

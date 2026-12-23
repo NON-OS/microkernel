@@ -20,9 +20,9 @@
 //! are, for the broker's device queries.
 
 use super::super::state::TableRegistry;
+use super::raw_table::bytes;
 use super::slit_matrix::matrix;
 use super::srat_entry::Handle;
-use crate::arch::x86_64::acpi::tables::{SdtHeader, MAX_TABLE_BYTES, SIG_SLIT};
 use alloc::vec::Vec;
 use spin::RwLock;
 
@@ -34,18 +34,7 @@ pub(super) fn add_initiator(domain: u32, handle: Handle) {
 }
 
 pub fn parse_slit(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_SLIT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
-    // SAFETY: as for SRAT: the directmap covers what firmware published,
-    // and the length is trusted only once the checksum holds over it.
-    let table = unsafe {
-        let header = core::ptr::read_volatile(addr as *const SdtHeader);
-        if !header.validate_checksum(addr as *const u8) {
-            return;
-        }
-        let len = u64::from(header.length).min(MAX_TABLE_BYTES) as usize;
-        core::slice::from_raw_parts(addr as *const u8, len)
-    };
+    let Some(table) = bytes(registry, b"SLIT") else { return };
     *DISTANCES.write() = matrix(table);
 }
 
