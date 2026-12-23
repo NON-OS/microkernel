@@ -11714,6 +11714,7 @@
    "userland/libc/src/heap/grow.rs",
    "userland/libc/src/heap/growth.rs",
    "userland/libc/src/heap/growth_map.rs",
+   "userland/libc/src/heap/park.rs",
    "userland/libc/src/heap/regions.rs",
    "userland/libc/src/heap/size_class.rs",
    "userland/libc/src/heap/span.rs",

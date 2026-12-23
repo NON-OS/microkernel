@@ -14,18 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkMmap`, `MkMunmap` and `MkYield` for the heap of libc on the host. Maps come
-//! from one arena by a cursor that only moves up, as the kernel per-process
-//! allocator hands out ranges, so consecutive maps meet; each is zeroed, as
-//! the kernel are. A test can refuse every map from some call on, leave a
-//! gap of a page before one, refuse maps over a length, and read the length
-//! of every map.
+//! `MkMmap`, `MkMunmap` and `MkYield` for libc's heap on the host: maps from one
+//! arena by a cursor that only moves up, so consecutive maps meet, each zeroed.
+//! A test can refuse maps from some call on or over a length, gap a page, and
+//! read every map's length. An unmapped range is filled with 0xEE and, as in
+//! the kernel, maps again at its address, whole or in part, or serves a map
+//! that names none, first fit, unless a test says another mapping took it.
 
 use std::alloc::{alloc_zeroed, Layout};
 use std::sync::{Mutex, OnceLock};
 
 const ARENA: usize = 512 << 20;
 const ENOMEM: isize = -12;
+const EINVAL: isize = -22;
 
 struct Kernel {
     cursor: usize,
@@ -36,30 +37,48 @@ struct Kernel {
     gap: Option<usize>,
     /// Maps longer than this are refused, as a kernel short of one long run.
     longest: Option<usize>,
+    /// Ranges unmapped and not mapped since, as (base, length).
+    gone: Vec<(usize, usize)>,
 }
 
-static KERNEL: Mutex<Kernel> =
-    Mutex::new(Kernel { cursor: 0, maps: Vec::new(), refuse_from: None, gap: None, longest: None });
+const FRESH: Kernel = Kernel {
+    cursor: 0,
+    maps: Vec::new(),
+    refuse_from: None,
+    gap: None,
+    longest: None,
+    gone: Vec::new(),
+};
+
+impl Kernel {
+    /// `len` bytes at `at` are unmapped no more.
+    fn fill(&mut self, at: usize, len: usize) {
+        let Some(i) = self.gone.iter().position(|g| g.0 <= at && at + len <= g.0 + g.1) else {
+            return;
+        };
+        let (base, held) = self.gone.swap_remove(i);
+        let (before, after) = (at - base, base + held - at - len);
+        self.gone.extend([(base, before), (at + len, after)].into_iter().filter(|g| g.1 > 0));
+    }
+}
+
+static KERNEL: Mutex<Kernel> = Mutex::new(FRESH);
 
 fn arena() -> usize {
     static BASE: OnceLock<usize> = OnceLock::new();
-    // SAFETY: a nonzero size and a page alignment make the layout valid; the
-    // arena is never freed, as the pages of a capsule last its run.
+    // SAFETY: a valid layout; the arena is never freed, as a capsule's pages last its run.
     *BASE.get_or_init(
         || unsafe { alloc_zeroed(Layout::from_size_align(ARENA, 4096).unwrap()) } as usize
     )
 }
 
-/// Start the arena over, with no refusal and no gap. A test holds the growth
-/// tests' lock while it uses what it maps.
+/// Start the arena over, with no refusal and no gap (under the growth tests' lock).
 pub fn reset() {
-    *KERNEL.lock().unwrap() =
-        Kernel { cursor: arena(), maps: Vec::new(), refuse_from: None, gap: None, longest: None };
+    *KERNEL.lock().unwrap() = Kernel { cursor: arena(), ..FRESH };
 }
 
-/// From the next map on: forget the maps so far, refuse from the
-/// `refuse_from`th and leave the gap of a page before the `gap`th. The cursor
-/// stays, so nothing mapped already is handed out again.
+/// From the next map on: forget the maps so far, refuse from the `refuse_from`th,
+/// gap a page before the `gap`th. The cursor stays: nothing is handed out twice.
 pub fn from_now(refuse_from: Option<usize>, gap: Option<usize>) {
     let mut k = KERNEL.lock().unwrap();
     k.maps.clear();
@@ -87,7 +106,20 @@ pub fn mk_mmap(addr: *mut u8, len: usize, _prot: i32, _flags: i32, _fd: i32, _of
         k.cursor += 4096;
     }
     let refused = k.refuse_from.is_some_and(|r| n >= r) || k.longest.is_some_and(|l| len > l);
-    if !addr.is_null() || len == 0 || refused || k.cursor + len > arena() + ARENA {
+    let hole = match addr as usize {
+        0 => k.gone.iter().filter(|g| g.1 >= len).map(|g| g.0).min(),
+        a => k.gone.iter().any(|g| g.0 <= a && a + len <= g.0 + g.1).then_some(a),
+    };
+    if !addr.is_null() && hole.is_none() {
+        return EINVAL as *mut u8;
+    }
+    if let Some(at) = hole.filter(|_| !refused && len > 0) {
+        k.fill(at, len);
+        // SAFETY: a range of the arena unmapped before, mapped again.
+        unsafe { core::ptr::write_bytes(at as *mut u8, 0, len) };
+        return at as *mut u8;
+    }
+    if len == 0 || refused || k.cursor + len > arena() + ARENA {
         return ENOMEM as *mut u8;
     }
     let at = k.cursor;
@@ -97,8 +129,16 @@ pub fn mk_mmap(addr: *mut u8, len: usize, _prot: i32, _flags: i32, _fd: i32, _of
     at as *mut u8
 }
 
-pub fn mk_munmap(_addr: *mut u8, _len: usize) -> i64 {
+pub fn mk_munmap(addr: *mut u8, len: usize) -> i64 {
+    KERNEL.lock().unwrap().gone.push((addr as usize, len));
+    // SAFETY: every range unmapped here was mapped from the arena before.
+    unsafe { core::ptr::write_bytes(addr, 0xEE, len) };
     0
+}
+
+/// Another mapping took the page at `addr`, if it is unmapped.
+pub fn occupy(addr: usize) {
+    KERNEL.lock().unwrap().fill(addr, 4096);
 }
 
 pub fn mk_yield() -> i64 {

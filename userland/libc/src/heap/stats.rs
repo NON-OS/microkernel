@@ -58,6 +58,11 @@ pub(super) fn grew(bytes: usize) {
     MAPPED.fetch_add(bytes, Ordering::Relaxed);
 }
 
+/// `bytes` given back to the kernel (park.rs).
+pub(super) fn gave_back(bytes: usize) {
+    MAPPED.fetch_sub(bytes, Ordering::Relaxed);
+}
+
 /// The ceiling raised by `bytes`, all of them mapped (`grow`).
 pub(super) fn raised(bytes: usize) {
     SIZE.fetch_add(bytes, Ordering::Relaxed);
