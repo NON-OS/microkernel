@@ -17,7 +17,8 @@
 //! the ports of the net.udp: one client share of them, and the ports of clients
 //! that ended without unbinding.
 
-use crate::udp_binds::bind::BindEntry;
+use crate::ip_client::UdpInbound;
+use crate::udp_binds::bind::{BindEntry, RX_RING_DEPTH};
 use crate::udp_binds::table::{BindTable, TableError, BINDS_PER_PID, MAX_BINDS};
 
 fn bind(t: &mut BindTable, pid: u32, port: u16) -> Result<(), TableError> {
@@ -69,4 +70,22 @@ fn nothing_is_freed_while_every_owner_runs() {
     assert!(bind(&mut t, 50, 53).is_ok());
     assert_eq!(t.take_dead(|_| true), 0);
     assert!(t.find_owned_mut(50, 53).is_some());
+}
+
+#[test]
+fn only_its_owner_finds_or_unbinds_a_port() {
+    let mut t = BindTable::new();
+    assert!(bind(&mut t, 60, 5353).is_ok());
+    assert!(t.find_owned_mut(61, 5353).is_none(), "another client's port");
+    assert!(t.remove(61, 5353) == Err(TableError::NotFound));
+    assert!(t.remove(60, 5353).is_ok());
+}
+
+#[test]
+fn a_port_holds_its_ring_in_order_and_drops_past_it() {
+    let mut e = BindEntry::new(70, 9);
+    let seg = |n: u8| UdpInbound { src: [n; 4], dst: [0; 4], segment: vec![n] };
+    assert!((0..RX_RING_DEPTH as u8).all(|n| e.push(seg(n))));
+    assert!(!e.push(seg(99)), "one past the ring");
+    assert!(e.pop() == Some(seg(0)), "first in, first out");
 }
