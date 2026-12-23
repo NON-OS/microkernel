@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The text editor on the host: its modules as the capsule declares them.
+//! The text editor on the host: its modules as the capsule declares them,
+//! and the words its screens say.
 
 mod census;
+mod words;
