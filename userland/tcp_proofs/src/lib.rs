@@ -31,6 +31,9 @@ pub mod ip_client;
 #[path = "../../capsule_net_tcp/src/protocol/mod.rs"]
 pub mod protocol;
 pub mod server;
+// The setup the capsule runs before it serves.
+#[path = "../../capsule_net_tcp/src/setup.rs"]
+pub mod setup;
 // The lint choices of the capsule, allowed on the include rather than restyled.
 #[allow(clippy::new_without_default, clippy::while_let_loop)]
 #[path = "../../capsule_net_tcp/src/state/mod.rs"]
@@ -42,9 +45,9 @@ pub mod tcp;
 // The played peer serves every proof file, and not every file uses each of
 // its helpers.
 #[cfg(test)]
+mod drill;
+#[cfg(test)]
 #[allow(dead_code)]
 mod peer;
-#[cfg(test)]
-mod drill;
 #[cfg(test)]
 mod tests;
