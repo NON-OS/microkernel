@@ -17,6 +17,7 @@
 //! Every store operation this personality makes for a guest.
 
 mod bytes;
+mod list_fail;
 mod listed;
 mod missing;
 mod names;
@@ -27,6 +28,7 @@ mod pages;
 mod stream;
 
 pub use bytes::{hash, read, HashFault};
+pub use list_fail::dir_errno;
 pub use names::{list, open, stat, stat_full, write};
 pub use packed::packed_found;
 pub use stream::Stream;

@@ -66,3 +66,13 @@ fn the_walk_asks_before_it_prints() {
     assert!(asked < printed);
     assert!(walk.contains("missing_line(dir, vfs::lookup(owner, path))"));
 }
+
+/// A listing vfs refused, as it refuses a path under /toolchains no bundle
+/// holds, is said the same way, from the stat of the operand.
+#[test]
+fn a_refused_listing_asks_the_stat_for_its_line() {
+    let list = include_str!("../../../capsule_terminal/src/command/builtin/fs/ls_list.rs");
+    let refused = list.find("Err(e) => {").expect("the refusal");
+    let asked = list.find("missing_line(base, vfs::lookup(owner, path))").expect("asked");
+    assert!(refused < asked && list.contains("state.last_status = 2;"));
+}

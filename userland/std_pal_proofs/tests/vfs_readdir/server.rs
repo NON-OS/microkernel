@@ -13,7 +13,7 @@ pub mod types;
 
 pub mod protocol {
     pub use super::encode::encode_response;
-    pub use super::errno::EINVAL;
+    pub use super::errno::{EINVAL, ENOTDIR};
     pub use super::types::{
         Request, LIST_CHILDREN, LIST_LINKS, MAX_LIST_BYTES, MAX_PATH_BYTES, OP_LIST,
     };
@@ -30,7 +30,22 @@ mod path {
 }
 
 mod util {
-    use super::errno::{EACCES, EINVAL};
+    use super::errno::{EACCES, EEXIST, EINVAL, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM};
+    use crate::store::StoreError;
+
+    // handlers/util.rs map_store_err, for the errors this store makes.
+    pub fn map_store_err(e: StoreError) -> i32 {
+        match e {
+            StoreError::NotFound => ENOENT,
+            StoreError::Full => ENOSPC,
+            StoreError::AccessDenied => EACCES,
+            StoreError::Exists => EEXIST,
+            StoreError::NotDir => ENOTDIR,
+            StoreError::Inval => EINVAL,
+            StoreError::NotPermitted => EPERM,
+            StoreError::NameTooLong => ENAMETOOLONG,
+        }
+    }
 
     // handlers/util.rs split_caller for a sender that names itself, each
     // process its own group.

@@ -47,6 +47,11 @@ pub mod declared;
 pub mod exe;
 #[path = "../../../../capsule_linux/src/linux/file/flags.rs"]
 pub mod flags;
+/* The errno a directory open gives for a listing vfs refused. */
+#[path = "../../../../capsule_linux/src/linux/file/store/list_fail.rs"]
+pub mod list_fail;
+#[cfg(test)]
+mod list_fail_tests;
 /* The extended attribute table setxattr and its siblings keep. */
 #[path = "../../../../capsule_linux/src/linux/file/xattrs/xattr_table/mod.rs"]
 pub mod xattr_table;

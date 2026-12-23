@@ -18,10 +18,10 @@ use alloc::vec::Vec;
 use core::str;
 
 use super::path::normalize;
-use super::util::split_caller;
+use super::util::{map_store_err, split_caller};
 use crate::protocol::{
-    encode_response, Request, EINVAL, LIST_CHILDREN, LIST_LINKS, MAX_LIST_BYTES, MAX_PATH_BYTES,
-    OP_LIST,
+    encode_response, Request, EINVAL, ENOTDIR, LIST_CHILDREN, LIST_LINKS, MAX_LIST_BYTES,
+    MAX_PATH_BYTES, OP_LIST,
 };
 use crate::store::{CallerRoot, Store};
 
@@ -66,6 +66,19 @@ pub fn list(
         return encode_response(OP_LIST, req.flags, req.request_id, EINVAL, &[]);
     };
     let prefix = prefix.as_str();
+    // The bundles answer an empty listing for a path they refuse, so under
+    // /toolchains the stat says why first: ENOENT, EIO, EAGAIN, or ENOTDIR
+    // for a file, which has nothing below it to list.
+    if crate::store::toolchains::under(prefix) {
+        let refused = match store.stat(prefix) {
+            Ok((_, true, _, _)) => None,
+            Ok((_, false, _, _)) => Some(ENOTDIR),
+            Err(e) => Some(map_store_err(e)),
+        };
+        if let Some(status) = refused {
+            return encode_response(OP_LIST, req.flags, req.request_id, status, &[]);
+        }
+    }
     let max = MAX_LIST_BYTES as usize;
     let root = marks.then(root);
     let marks = root.as_ref();

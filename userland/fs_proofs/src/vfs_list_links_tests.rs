@@ -24,6 +24,9 @@ use crate::files_fixture::{put, PID};
 use crate::protocol::{Request, EINVAL, HDR_LEN, LIST_CHILDREN, LIST_LINKS, OP_LIST};
 use crate::store::{CallerRoot::Unrooted, Store};
 
+#[path = "vfs_list_toolchains_tests.rs"]
+mod toolchains_tests;
+
 const OTHER: u32 = PID + 1;
 
 fn ask(s: &mut Store, pid: u32, dir: &str, tail: &[u8]) -> Result<Vec<String>, i32> {
