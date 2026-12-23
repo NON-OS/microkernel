@@ -47,9 +47,8 @@ pub fn allocate_image(
             log_info(
                 "loader",
                 &format!(
-                    "Allocated {} pages at phys 0x{:x} (ET_EXEC, {})",
+                    "Allocated {} pages (ET_EXEC, {})",
                     pages_needed,
-                    addr,
                     if upper_half { "upper-half" } else { "low-half" },
                 ),
             );
@@ -57,10 +56,7 @@ pub fn allocate_image(
         }
         Err(e) => {
             let target = if upper_half { 0 } else { virt_min };
-            log_error(
-                "loader",
-                &format!("Allocation failed (target=0x{:x}): {:?}", target, e.status()),
-            );
+            log_error("loader", &format!("Allocation failed: {:?}", e.status()));
             Err(LoaderError::AllocationFailed {
                 addr: target,
                 pages: pages_needed,

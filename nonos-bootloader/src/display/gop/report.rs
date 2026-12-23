@@ -50,13 +50,13 @@ pub fn report_gop_mode() {
     log_warn(
         "gop",
         &format!(
-            "[GOP] {}x{} {} pitch={}px fmt={} fb=0x{:x} panel={}x{}mm",
+            "[GOP] {}x{} {} pitch={}px fmt={} fb {} panel={}x{}mm",
             got_w,
             got_h,
             source,
             get_stride(),
             if FB_FORMAT_BGR.load(Ordering::Relaxed) { "BGRX" } else { "RGBX" },
-            FB_PTR.load(Ordering::Relaxed),
+            super::fb_place(FB_PTR.load(Ordering::Relaxed)),
             mm & 0xFFFF,
             mm >> 16
         ),

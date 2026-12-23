@@ -16,7 +16,7 @@
 
 use super::uefi::TOTAL_BOOT_STAGES;
 use crate::display::{
-    draw_boot_progress, log_hex, log_ok, log_size, update_stage, StageStatus, STAGE_HARDWARE,
+    draw_boot_progress, log_ok, log_size, update_stage, StageStatus, STAGE_HARDWARE,
 };
 use crate::hardware::{discover_system_hardware, HardwareInfo};
 use uefi::prelude::*;
@@ -25,10 +25,9 @@ pub fn run_hardware_discovery(st: &mut SystemTable<Boot>, gop: bool) -> Hardware
     update_stage(STAGE_HARDWARE, StageStatus::Running);
     let hw = discover_system_hardware(st);
     if gop {
-        if let Some(rsdp) = hw.rsdp_address {
-            log_hex(b"ACPI RSDP @ ", rsdp);
+        if hw.rsdp_address.is_some() {
+            log_ok(b"ACPI tables found");
         }
-        log_ok(b"ACPI tables parsed");
         log_ok(b"PCI bus enumerated");
         log_size(b"MemoryMap size ", st.boot_services().memory_map_size().map_size);
     }

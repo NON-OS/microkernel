@@ -53,12 +53,6 @@ pub fn image_record(
         allocations: [(0, 0); memory::MAX_ALLOCATIONS],
         alloc_count: 0,
     };
-    log_info(
-        "loader",
-        &format!(
-            "Kernel loaded: phys=0x{:x} virt=0x{:x} size=0x{:x} entry=0x{:x}",
-            image.address, image.virt_base, image.size, image.entry_point,
-        ),
-    );
+    log_info("loader", &format!("Kernel loaded: {} bytes", image.size));
     image
 }

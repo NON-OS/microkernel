@@ -42,11 +42,11 @@ pub fn gather_system_info(
     let fb_info = get_framebuffer_info(bs);
     // Paint the framebuffer the kernel will inherit onto the splash: on a
     // machine with no serial console, a photo of this line is the only way
-    // to see what address and layout the firmware actually handed over.
+    // to see what place and layout the firmware actually handed over.
     crate::display::log_panel::log_ok(
         alloc::format!(
-            "fb 0x{:x} stride {} fmt {}",
-            fb_info.ptr,
+            "fb {} stride {} fmt {}",
+            crate::display::gop::fb_place(fb_info.ptr),
             fb_info.stride,
             fb_info.pixel_format
         )

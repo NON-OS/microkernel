@@ -47,7 +47,7 @@ pub fn load_segments(
     for seg in &v.loads[..v.load_count] {
         let dst_phys = phys_base + (seg.target - virt_min);
         if !lies_aligned(dst_phys, seg.target, seg.p_align as u64) {
-            log_error("loader", &format!("Segment misaligned at phys 0x{:x}", dst_phys));
+            log_error("loader", "Segment misaligned in memory");
             return Err(LoaderError::InvalidSegmentAlignment);
         }
     }
@@ -72,13 +72,7 @@ pub fn load_segments(
             unsafe {
                 copy_payload(payload, seg.p_offset, dst_phys, seg.p_filesz);
             }
-            log_info(
-                "loader",
-                &format!(
-                    "Loaded {} bytes phys=0x{:x} virt=0x{:x} [{}]",
-                    seg.p_filesz, dst_phys, virt, rwx,
-                ),
-            );
+            log_info("loader", &format!("Loaded {} bytes [{}]", seg.p_filesz, rwx));
         }
 
         // SAFETY: as for the copy: `[dst_phys, dst_phys + p_memsz)` lies in the
@@ -87,14 +81,7 @@ pub fn load_segments(
             zero_tail(dst_phys, seg.p_filesz as u64, seg.p_memsz as u64);
         }
         if seg.p_memsz > seg.p_filesz {
-            log_info(
-                "loader",
-                &format!(
-                    "Zeroed {} bytes at phys 0x{:x}",
-                    seg.p_memsz - seg.p_filesz,
-                    dst_phys + seg.p_filesz as u64,
-                ),
-            );
+            log_info("loader", &format!("Zeroed {} bytes after them", seg.p_memsz - seg.p_filesz));
         }
 
         // The validator holds load_count to the size of this table.

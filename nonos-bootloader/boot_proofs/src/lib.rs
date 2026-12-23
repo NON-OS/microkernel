@@ -55,6 +55,8 @@ mod drive_pair_tests;
 #[cfg(test)]
 mod entropy_seed_tests;
 #[cfg(test)]
+mod fb_place_tests;
+#[cfg(test)]
 mod fb_window_tests;
 #[cfg(test)]
 mod floor_cmd_tests;

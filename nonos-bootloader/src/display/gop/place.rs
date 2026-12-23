@@ -14,23 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::display::log_panel::api::log;
-use crate::display::log_panel::helpers::copy_prefix;
-use crate::display::log_panel::types::LogLevel;
+//! Where the framebuffer lies, in words: which mapping reaches it is what a
+//! photo of the screen has to tell, and the address itself is not said. Pure.
 
-pub const HEX: &[u8] = b"0123456789abcdef";
-
-pub fn log_hex(prefix: &[u8], value: u64) {
-    let mut buf = [0u8; 58];
-    let mut pos = copy_prefix(&mut buf, prefix);
-    if pos + 18 <= buf.len() {
-        buf[pos] = b'0';
-        buf[pos + 1] = b'x';
-        pos += 2;
-        for i in (0..16).rev() {
-            buf[pos] = HEX[((value >> (i * 4)) & 0xF) as usize];
-            pos += 1;
-        }
+pub fn fb_place(base: u64) -> &'static str {
+    match base {
+        0 => "nowhere",
+        b if b < 1 << 32 => "below 4 GiB",
+        b if b < 64 << 30 => "below 64 GiB",
+        _ => "above 64 GiB",
     }
-    log(LogLevel::Ok, &buf[..pos]);
 }

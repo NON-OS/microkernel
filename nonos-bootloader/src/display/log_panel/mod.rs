@@ -24,5 +24,5 @@ pub mod types;
 pub use api::{clear, log, log_error, log_info, log_ok, log_security, log_warn};
 pub use buffer::{get_cursor_y, init_log_timer};
 pub use entry::LogEntry;
-pub use format::{log_hash, log_hash_full, log_hex, log_mem, log_size, log_u32};
+pub use format::{log_hash, log_hash_full, log_size, log_u32};
 pub use types::LogLevel;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::display::{log_hex, log_ok, log_size, log_u32};
+use crate::display::{log_ok, log_size, log_u32};
 use crate::loader::KernelImage;
 
 pub fn display_loaded_image(image: &KernelImage, gop: bool) {
@@ -22,8 +22,6 @@ pub fn display_loaded_image(image: &KernelImage, gop: bool) {
         return;
     }
     log_ok(b"ELF64 parsed successfully");
-    log_hex(b"entry   ", image.entry_point as u64);
-    log_hex(b"base    ", image.address as u64);
     log_size(b"size    ", image.size);
     log_u32(b"segments ", image.segment_count as u32);
 }

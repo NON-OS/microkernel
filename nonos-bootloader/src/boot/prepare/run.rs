@@ -52,7 +52,7 @@ pub fn run_handoff_prepare(
     update_stage(STAGE_COMPLETE, StageStatus::Success);
     draw_boot_progress(TOTAL_BOOT_STAGES, TOTAL_BOOT_STAGES);
     if gop {
-        show_completion_status(ki);
+        show_completion_status();
     }
     audit(AuditEvent::ExitBootServices, 0, b"handoff");
     seal_audit_log();

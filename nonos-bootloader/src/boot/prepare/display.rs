@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::display::{log_hex, log_ok, show_handoff_message};
+use crate::display::{log_ok, show_handoff_message};
 use crate::entropy::{rdrand64, rdseed64};
-use crate::loader::KernelImage;
 
 /*
  * The seed is the kernel's first secret: it seeds the CSPRNG that keys are
@@ -40,8 +39,7 @@ fn entropy_source() -> &'static [u8] {
     }
 }
 
-pub fn show_completion_status(kernel_image: &KernelImage) {
+pub fn show_completion_status() {
     log_ok(b"All boot stages COMPLETE");
-    log_hex(b"jumping ", kernel_image.entry_point as u64);
     show_handoff_message();
 }

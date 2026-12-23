@@ -24,6 +24,7 @@ mod mode;
 mod offered;
 pub mod order;
 pub mod pick;
+mod place;
 mod read;
 mod refusal_word;
 mod report;
@@ -36,6 +37,7 @@ pub use handle::report_gop_handle;
 pub use init::init_gop;
 pub(crate) use init::preferred_mode;
 pub(crate) use mode::linear_bgr;
+pub use place::fb_place;
 pub use read::get_pixel;
 pub use report::report_gop_mode;
 pub use state::{

@@ -16,8 +16,7 @@
 
 use super::TOTAL_BOOT_STAGES;
 use crate::display::{
-    draw_boot_progress, init_boot_screen, log_hex, log_ok, log_u32, update_stage, StageStatus,
-    STAGE_UEFI,
+    draw_boot_progress, init_boot_screen, log_ok, log_u32, update_stage, StageStatus, STAGE_UEFI,
 };
 use uefi::prelude::*;
 
@@ -29,10 +28,6 @@ pub fn run_boot_screen_init(st: &mut SystemTable<Boot>, gop: bool) {
     draw_boot_progress(1, TOTAL_BOOT_STAGES);
     log_ok(b"GOP framebuffer initialized");
     update_stage(STAGE_UEFI, StageStatus::Success);
-    log_hex(b"SystemTable     ", st as *const _ as u64);
-    log_hex(b"BootServices    ", st.boot_services() as *const _ as u64);
-    log_hex(b"RuntimeServices ", st.runtime_services() as *const _ as u64);
-    log_hex(b"ConfigTable     ", st.config_table().as_ptr() as u64);
     log_u32(b"ConfigTableCount ", st.config_table().len() as u32);
     log_ok(b"boot.toml loaded");
 }
