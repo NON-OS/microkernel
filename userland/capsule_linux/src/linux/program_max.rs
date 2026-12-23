@@ -20,7 +20,8 @@
 //! Every reader of a whole program holds to this one number, so raising it
 //! is one edit (s3 2026-10-26 large-programs letter, step 1). The kernel
 //! hashes a program up to its own MAX_ELF (local_image.rs), the vfs keeps
-//! a file up to MAX_FILE_BYTES, and the heap of a run must hold it whole
-//! (heap.rs): all three are held to at least this.
+//! a file up to MAX_FILE_BYTES, and the heap of a run must hold a program
+//! whole (heap.rs): all three are held to at least this. A library mapped to
+//! run is held in pages of its own instead (call/mem/map_exec_held.rs).
 
 pub const PROGRAM_MAX: u32 = 256 << 20;

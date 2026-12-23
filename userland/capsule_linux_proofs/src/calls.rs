@@ -66,3 +66,6 @@ pub mod timeval;
 /* The load average arithmetic: file code, not a call, but as pure. */
 #[path = "load/mod.rs"]
 pub mod loadavg;
+
+#[path = "../../capsule_linux/src/linux/call/mem/map_exec_windows.rs"]
+pub mod map_exec_windows;
