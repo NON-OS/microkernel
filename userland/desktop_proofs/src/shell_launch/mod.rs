@@ -35,9 +35,9 @@ pub mod person_input;
 #[cfg(test)]
 mod consent_tests;
 #[cfg(test)]
-mod grant_tests;
-#[cfg(test)]
 mod generation_tests;
+#[cfg(test)]
+mod grant_tests;
 #[cfg(test)]
 mod pins;
 #[cfg(test)]

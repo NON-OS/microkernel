@@ -33,7 +33,8 @@ pub const BAND: u32 = 0x0006_080E;
 fn cell_of(at: (i64, i64), cols: usize, cells: usize) -> Option<(usize, usize)> {
     let (x, y) = (at.0.div_euclid(CELL.0 as i64), at.1.div_euclid(CELL.1 as i64));
     let rows = cells.div_ceil(cols.max(1));
-    (x >= 0 && y >= 0 && (x as usize) < cols && (y as usize) < rows).then_some((x as usize, y as usize))
+    (x >= 0 && y >= 0 && (x as usize) < cols && (y as usize) < rows)
+        .then_some((x as usize, y as usize))
 }
 
 pub fn over(types: &mut [Type], cols: usize, names: &[Mark], agents: &[Agent]) {
@@ -52,7 +53,9 @@ pub fn over(types: &mut [Type], cols: usize, names: &[Mark], agents: &[Agent]) {
             continue;
         }
         let x0 = x.saturating_sub(len / 2).min(cols - len);
-        for (i, ch) in core::iter::once(b' ').chain(m.text.bytes()).chain(core::iter::once(b' ')).enumerate() {
+        for (i, ch) in
+            core::iter::once(b' ').chain(m.text.bytes()).chain(core::iter::once(b' ')).enumerate()
+        {
             types[y * cols + x0 + i] = Type { face: index(ch), ink: NAME_INK, ground: BAND };
         }
     }

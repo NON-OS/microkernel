@@ -36,8 +36,7 @@ pub(super) fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8], wake_ms: i6
             RECV_RETRY_MS
         };
         let timeout = wait_ms(mk_uptime_ms(), wake_ms, most);
-        let n =
-            ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
         crate::server::retry_input_subscription::retry_input_subscription(ctx);
         crate::server::retry_wm_subscription::retry_wm_subscription(ctx);
         crate::server::reap_tray::reap_if_due(ctx);

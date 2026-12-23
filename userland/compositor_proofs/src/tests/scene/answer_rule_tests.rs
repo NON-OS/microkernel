@@ -21,8 +21,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::state::answer_rule::{answers, capture_target, Owners};
 use crate::attach::{AttachCache, Attached, SurfaceKernel, MAX_ATTACH};
+use crate::state::answer_rule::{answers, capture_target, Owners};
 use crate::sw_blitter::Surface;
 
 const CLIENT: u32 = 40;

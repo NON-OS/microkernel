@@ -37,7 +37,13 @@ fn px(cell: (usize, usize)) -> (i64, i64) {
 fn word(g: &[Type], row: usize) -> String {
     g[row * COLS..(row + 1) * COLS]
         .iter()
-        .map(|t| if t.ground == BAND { (b'A'..=b'Z').find(|&c| index(c) == t.face).map_or(' ', char::from) } else { '.' })
+        .map(|t| {
+            if t.ground == BAND {
+                (b'A'..=b'Z').find(|&c| index(c) == t.face).map_or(' ', char::from)
+            } else {
+                '.'
+            }
+        })
         .collect()
 }
 
@@ -63,7 +69,10 @@ fn a_name_sits_one_cell_below_centred_and_moved_in_from_the_edge() {
     over(&mut g, COLS, &names, &[]);
     assert_eq!(word(&g, 2), "....... HALL .......", "centred under x 10");
     assert_eq!(&word(&g, 4)[COLS - 7..], " PLANT ", "pulled in from the east edge");
-    assert!(g.iter().all(|t| t.face != index(b'G') || t.ground != BAND), "a name off the picture is not set");
+    assert!(
+        g.iter().all(|t| t.face != index(b'G') || t.ground != BAND),
+        "a name off the picture is not set"
+    );
     assert!(!word(&g, ROWS - 1).contains("LOW"), "nor one whose band would fall below it");
     assert!(g.iter().filter(|t| t.ground == BAND).all(|t| t.ink == NAME_INK));
 }
@@ -74,8 +83,20 @@ fn a_name_sits_one_cell_below_centred_and_moved_in_from_the_edge() {
 fn the_landmarks_are_named_and_shared_district_names_are_numbered() {
     let city = city_proofs::replay(city_proofs::TERMINAL16).expect("the recorded log reads");
     let view = city_neon::iso::View::centred(0, 0, (480, 270), 1);
-    let names: Vec<String> = city_neon::marks::names(&city, &view).into_iter().map(|m| m.text).collect();
-    for n in ["HALL", "PLANT", "KERNEL", "HARBOUR", "AGORA", "COMMAND", "COMMAND 2", "COMMAND 9", "TERM 4", "WORLD 2"] {
+    let names: Vec<String> =
+        city_neon::marks::names(&city, &view).into_iter().map(|m| m.text).collect();
+    for n in [
+        "HALL",
+        "PLANT",
+        "KERNEL",
+        "HARBOUR",
+        "AGORA",
+        "COMMAND",
+        "COMMAND 2",
+        "COMMAND 9",
+        "TERM 4",
+        "WORLD 2",
+    ] {
         assert!(names.iter().any(|m| m == n), "{n} in {names:?}");
     }
     let mut once = names.clone();

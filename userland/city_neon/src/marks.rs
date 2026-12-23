@@ -63,14 +63,20 @@ fn corner(view: &View, index: u32) -> (i64, i64) {
 /// The name of a district as set: its last path part, upper case, cut short.
 fn short(name: &str) -> String {
     let last = name.trim_end_matches('/').rsplit('/').next().unwrap_or(name);
-    last.chars().filter(|c| c.is_ascii_alphanumeric()).take(LONGEST).map(|c| c.to_ascii_uppercase()).collect()
+    last.chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .take(LONGEST)
+        .map(|c| c.to_ascii_uppercase())
+        .collect()
 }
 
 /// Every landmark and district name, where the view puts it; a name
 /// shared by districts is numbered from its second.
 pub fn names(city: &City, view: &View) -> Vec<Mark> {
-    let mut out: Vec<Mark> =
-        LANDMARKS.iter().map(|&(b, n)| Mark { at: corner(view, b), text: String::from(n) }).collect();
+    let mut out: Vec<Mark> = LANDMARKS
+        .iter()
+        .map(|&(b, n)| Mark { at: corner(view, b), text: String::from(n) })
+        .collect();
     let mut seen: Vec<String> = Vec::new();
     for d in &city.districts {
         // A full district opens another block under its name: the second
@@ -88,5 +94,8 @@ pub fn names(city: &City, view: &View) -> Vec<Mark> {
 
 /// Each agent where the view puts it.
 pub fn agents(people: &[Person], view: &View) -> Vec<Agent> {
-    people.iter().map(|p| Agent { at: view.at(p.at.0, p.at.1, 0), ink: super::avatar::trim(p.doing) }).collect()
+    people
+        .iter()
+        .map(|p| Agent { at: view.at(p.at.0, p.at.1, 0), ink: super::avatar::trim(p.doing) })
+        .collect()
 }

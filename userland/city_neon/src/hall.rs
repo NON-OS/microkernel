@@ -77,7 +77,8 @@ pub fn draw(g: &mut Gbuf, view: &View, city: &City, deco: u64) {
         }
     });
     // The crown breathes only while a sealed suite waits for the user.
-    let pulse = if city.hall.pending.is_empty() { 220 } else { 180 + ((deco / 90) % 16) as u32 * 4 };
+    let pulse =
+        if city.hall.pending.is_empty() { 220 } else { 180 + ((deco / 90) % 16) as u32 * 4 };
     let ring = Block { u0: u - 10, v0: v - 10, u1: u + 10, v1: v + 10, z0: top, z1: top + 6 };
     block(g, view, ring, &mut |f, _, _| match f {
         Face::Top => Texel { albedo: VOID, emit: scale(ramp(crown).glow, 120) },

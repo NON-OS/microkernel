@@ -50,7 +50,11 @@ fn every_screen_condition_alone_sends_it_back_to_composite() {
     let t = video();
     let no = |f: Facts| pick(&f, Some(&t));
     assert_eq!(no(Facts { able: false, ..facts() }), None, "no IOMMU, or no band plane");
-    assert_eq!(no(Facts { plain: false, ..facts() }), None, "a look, a lens, scale, a second output");
+    assert_eq!(
+        no(Facts { plain: false, ..facts() }),
+        None,
+        "a look, a lens, scale, a second output"
+    );
     assert_eq!(no(Facts { cursor_plane: false, ..facts() }), None, "the pointer is drawn");
 }
 

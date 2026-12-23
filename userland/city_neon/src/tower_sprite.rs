@@ -36,7 +36,13 @@ pub use super::sprite_pack::{Flick, Px, Sprite};
 
 /// Tower `s` with its foot at frame pixel `foot` of `view`, drawn into a
 /// picture of its own at tick `t`, and where the corner of that picture falls.
-fn draw(view: &View, s: &Spec, foot: (i64, i64), (cu, cv): (i64, i64), t: u32) -> (Gbuf, (i64, i64)) {
+fn draw(
+    view: &View,
+    s: &Spec,
+    foot: (i64, i64),
+    (cu, cv): (i64, i64),
+    t: u32,
+) -> (Gbuf, (i64, i64)) {
     let half = (s.half + 2) * 2 / view.step() + MARGIN;
     let tall = ((MOST * FLOOR + 40) >> view.out) + MARGIN;
     let mut g = Gbuf::new((2 * half) as usize, (tall + half) as usize);
@@ -87,7 +93,11 @@ impl Sprite {
             let other = cut(&draw(view, s, foot, at, t).0, b);
             for i in 0..g.albedo.len() {
                 if other.albedo[i] != g.albedo[i] || other.emit[i] != g.emit[i] {
-                    flicker.push((i, t as u8, Texel { albedo: other.albedo[i], emit: other.emit[i] }));
+                    flicker.push((
+                        i,
+                        t as u8,
+                        Texel { albedo: other.albedo[i], emit: other.emit[i] },
+                    ));
                 }
             }
         }
@@ -98,7 +108,13 @@ impl Sprite {
     /// pixel through `put`, as the tower drawn straight in writes it.
     pub fn lay(&self, frame: &mut Gbuf, foot: (i64, i64), tick: u32) {
         self.each((tick % TICKS) as u8, |p| {
-            frame.put((foot.0 + self.d.0 + p.at.0, foot.1 + self.d.1 + p.at.1), p.depth, p.kind, p.lift, p.texel);
+            frame.put(
+                (foot.0 + self.d.0 + p.at.0, foot.1 + self.d.1 + p.at.1),
+                p.depth,
+                p.kind,
+                p.lift,
+                p.texel,
+            );
         });
     }
 }

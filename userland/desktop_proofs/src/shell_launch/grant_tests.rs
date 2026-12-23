@@ -56,7 +56,10 @@ fn the_token_is_armed_only_around_its_own_handling_and_a_request_s_grant_is_pass
     assert!(FRAME.find("attention::filter").expect("attention") < begins);
     assert!(begins < routed && routed < ends);
     assert!(GRANT.contains("Some(person_input::Cause::Request(by)) => (OP_PASSED, Some(by)),"));
-    assert!(GRANT.contains("tx[20..24].copy_from_slice(&by.to_le_bytes());"), "the requester leads the body");
+    assert!(
+        GRANT.contains("tx[20..24].copy_from_slice(&by.to_le_bytes());"),
+        "the requester leads the body"
+    );
     assert!(GRANT.contains("const OP_PASSED: u16 = 0x0015;"));
     // A store app the launcher opens is granted before its focus frame too.
     let grant = WAKE.find("grant_running(pid)").expect("store apps are granted");
