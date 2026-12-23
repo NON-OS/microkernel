@@ -24,3 +24,5 @@ nonos_gitcred = { path = "../nonos_gitcred" }
 nonos_allowance = { path = "../nonos_allowance" }
 # The developer key ops the keyring op table lists (nonos_devkey wire).
 nonos_devkey = { path = "../nonos_devkey" }
+# The backup ops the keyring op table lists (nonos_backup wire).
+nonos_backup = { path = "../nonos_backup" }
