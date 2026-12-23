@@ -28,7 +28,8 @@ use crate::display::ink::{label, label_width, metrics, round_rect, Scene, Style}
 use crate::display::text::Text;
 use crate::log::get_boot_services;
 
-const HOLD_S: u32 = 30;
+/// How long a refusal is held before the restart, in seconds.
+pub const HOLD_S: u32 = 30;
 const TICK_US: usize = 100_000;
 const KEYS: &[u8] = b"ANY KEY RESTARTS NOW";
 

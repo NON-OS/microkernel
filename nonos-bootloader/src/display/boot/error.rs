@@ -14,12 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::refusal::{advice, draw_card, hold};
+use super::refusal::{advice, draw_card, hold, HOLD_S};
 use crate::display::gop::{get_dimensions, is_initialized};
+use crate::display::term::serial::{Serial, PRESENT};
+use crate::display::tui::model::Refusal;
+use crate::display::tui::text;
 
 /// Show why the boot was refused and what to do, then hold the screen until
 /// a key or 30 s. The caller then restarts; nothing here changes that.
 pub fn show_error_screen(msg: &[u8]) {
+    mirror(msg);
     if !is_initialized() {
         return;
     }
@@ -43,4 +47,24 @@ fn ask_menu_next() {
     // above) and valid until ExitBootServices, which a refusal never reaches.
     let st = unsafe { &*ptr };
     let _ = crate::boot_entry::write_menu_next(st.runtime_services(), true);
+}
+
+/// The refusal on the serial console, in the same words, before the screen
+/// and whether or not there is one. The checks up to it are already there,
+/// written as they settled.
+fn mirror(msg: &[u8]) {
+    if !PRESENT {
+        return;
+    }
+    let a = advice(msg);
+    let held = is_initialized() && !crate::log::get_boot_services().is_null();
+    let r = Refusal {
+        title: a.title,
+        what: a.what,
+        remedy: a.remedy,
+        reason: msg,
+        checks: None,
+        restart_in_s: held.then_some(HOLD_S),
+    };
+    text::refusal(&mut Serial, &r);
 }
