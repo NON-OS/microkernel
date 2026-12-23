@@ -19,9 +19,19 @@
 
 use crate::canvas_scale::scale_for;
 
-/// Laptop and desktop panels from the smallest to 4K.
-pub const DISPLAYS: [(u32, u32); 6] =
-    [(1366, 768), (1440, 900), (1920, 1080), (2560, 1440), (2560, 1600), (3840, 2160)];
+/// Laptop and desktop panels from the smallest to 4K, an ultrawide one and
+/// the 4:3 of an old projector among them.
+pub const DISPLAYS: [(u32, u32); 9] = [
+    (1024, 768),
+    (1280, 720),
+    (1366, 768),
+    (1440, 900),
+    (1920, 1080),
+    (2560, 1440),
+    (3440, 1440),
+    (2560, 1600),
+    (3840, 2160),
+];
 
 /// A canvas a client draws on: its size, the display it is shown on, and the
 /// compositor's scale between the two.
