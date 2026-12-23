@@ -50,6 +50,11 @@ fn ek(buf: &mut [u8; PUBLIC_MAX]) -> Option<(u64, usize)> {
 /// Writes the three files; false when the TPM gives no EK or no AK, or a
 /// file is not written. A TPM with no EK certificate writes none, and the
 /// operator brings the one its manufacturer publishes.
+/// The kind of the EK this TPM holds, ECC before RSA, as `write` takes it.
+pub fn ek_kind() -> Option<u64> {
+    ek(&mut [0u8; PUBLIC_MAX]).map(|(kind, _)| kind)
+}
+
 pub fn write() -> bool {
     let mut ek_buf = [0u8; PUBLIC_MAX];
     let Some((kind, len)) = ek(&mut ek_buf) else { return false };

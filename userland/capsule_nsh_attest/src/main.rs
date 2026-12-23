@@ -26,10 +26,12 @@
 
 extern crate alloc;
 
+mod activation;
 mod anchor;
 mod attest;
 mod caller;
 mod challenge;
+mod credential;
 mod keys;
 mod records;
 mod reply;

@@ -77,5 +77,11 @@ only the credential prints the AK).
   (`userland/capsule_nsh_attest/src/tpm_keys.rs`), through `MkEnroll`
   under the `Enrol` capability: every operation but `AkSign`
   (`src/syscall/microkernel/device_proof/enroll/request.rs`, `permitted`).
-  It does not yet activate a credential the operator returns, and `body`
-  takes the AK as `--ak` without requiring the `activated` step.
+  It activates the `credential.blob` and `credential.secret` the operator
+  puts there and writes `credential.answer`, once a boot for each pair
+  ([`userland/capsule_nsh_attest/src/credential.rs:76`](../../userland/capsule_nsh_attest/src/credential.rs#L76 "step"), [`userland/capsule_nsh_attest/src/activation.rs:32`](../../userland/capsule_nsh_attest/src/activation.rs#L32 "tend")),
+  proved against `credential` and `activated` with a stand-in TPM
+  ([`userland/nsh_front_proofs/src/tests/credential.rs:42`](../../userland/nsh_front_proofs/src/tests/credential.rs#L42 "the_pair_the_registrar_made_is_answered_once_and_accepted_back")).
+  The kernel activation is proved on a software TPM; the whole step on a
+  booted machine is not yet recorded. `body` takes the AK as `--ak`
+  without requiring the `activated` step.
