@@ -33,9 +33,10 @@ use super::{Key, Sheet, AMBER, CYAN, PAPER};
 /// pixels of the art, and the centre the light turns about.
 const TILE: (Point, f32) = ((640.6, 129.7), 710.2);
 const CENTRE: Point = (958.0, 485.0);
-/// The left edge of that mark, the first line under it, and the lit edge of
-/// the floor the lines end above.
+/// The left edge and the foot of that mark, the first line under it, and the
+/// lit edge of the floor the lines end above.
 const MARK_X: f32 = 825.0;
+pub const MARK_FOOT: f32 = 632.0;
 const ROWS_Y: f32 = 672.0;
 const FLOOR_Y: f32 = 848.0;
 /// The column of the ledger, its lines, and where a value starts.
@@ -93,25 +94,28 @@ fn reached<'a>(v: &Verify<'a>) -> &'a [Check<'a>] {
     &v.checks[..n.min(v.checks.len())]
 }
 
-/// The top of the ledger with `n` lines.
-fn ledger_top(s: &Sheet, n: usize) -> i32 {
+/// The top of the ledger with `n` lines, and how far apart they stand: closer
+/// where larger text would reach the mark.
+fn ledger_place(s: &Sheet, n: usize) -> (i32, i32) {
     let at = |y: f32| cover(s).at(0.0, y).1 as i32;
+    let (n, mark) = (n.max(1) as i32, at(MARK_FOOT));
     let end = at(FLOOR_Y).min(s.foot_top() - s.px(12));
-    at(ROWS_Y).min(end - n as i32 * s.px(PITCH))
+    let pitch = s.px(PITCH).min((end - mark) / n);
+    (at(ROWS_Y).min(end - n * pitch), pitch)
 }
 
 /// The ledger, its column starting at `x`.
 fn ledger(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, x: i32) {
     let rows = reached(v);
     let (label, value) = (s.face(Face::Strong, 20, 0), s.face(Face::Mono, 19, 0));
-    let mut y = ledger_top(s, rows.len());
+    let (mut y, pitch) = ledger_place(s, rows.len());
     for k in rows {
         let waits = matches!(k.state, State::Pending | State::Running);
         let ink = |thousandths: u32| {
             s.paint(PAPER, if waits { thousandths * WAITS / 100 } else { thousandths })
         };
         let (side, right) = (s.px(14), x + s.px(COLUMN));
-        let square = (right - side, y + (s.px(PITCH) - side) / 2, side, side);
+        let square = (right - side, y + (pitch - side) / 2, side, side);
         match k.state {
             State::Passed => c.rect(square, s.paint(CYAN, 1000)),
             State::Refused => c.rect(square, s.paint(AMBER, 1000)),
@@ -128,14 +132,14 @@ fn ledger(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, x: i32) {
             (_, Some(ms)) => [dec(ms as u64).as_bytes(), b" ms"].concat(),
             _ => b"".to_vec(),
         };
-        let mono = value.baseline(y, s.px(PITCH));
+        let mono = value.baseline(y, pitch);
         let end = square.0 - s.px(18) - value.width(&time);
         value.draw(c, end, mono, &time, ink(720));
         let from = x + s.px(VALUE);
         let room = end - s.px(12) - from;
         value.draw(c, from, mono, &short(k.value, |t| value.width(t) <= room), ink(1000));
-        label.draw(c, x, label.baseline(y, s.px(PITCH)), &sentence(k.label), ink(800));
-        y += s.px(PITCH);
+        label.draw(c, x, label.baseline(y, pitch), &sentence(k.label), ink(800));
+        y += pitch;
     }
 }
 
@@ -219,7 +223,7 @@ pub fn refused(c: &mut Canvas<'_>, s: &Sheet, r: &Refusal<'_>, keys: &[Key<'_>])
      * long for that, the ledger moves aside instead. */
     let (mut end, mut column) = (foot, middle);
     if let Some(v) = r.checks.as_ref().filter(|_| x + room + gap > middle) {
-        end = ledger_top(s, reached(v).len()) - s.px(GAP);
+        end = ledger_place(s, reached(v).len()).0 - s.px(GAP);
         if largest(end).is_none() {
             (end, column) = (foot, (x + room + gap).min(s.w - x - s.px(COLUMN)));
         }
