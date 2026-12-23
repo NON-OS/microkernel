@@ -19,6 +19,8 @@
 //! between the router and the compositor. Each file sits beside lib.rs; a
 //! `#[path]` here is relative to src/.
 
+#[path = "router_auto_lock_hold_tests.rs"]
+mod router_auto_lock_hold_tests;
 #[path = "router_auto_lock_tests.rs"]
 mod router_auto_lock_tests;
 #[path = "router_bond_hold_tests.rs"]
