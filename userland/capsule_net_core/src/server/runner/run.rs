@@ -42,6 +42,7 @@ pub fn run() -> ! {
             Turn::Probe => {
                 crate::iface::relink::check();
                 crate::setup::reevaluate();
+                crate::setup::no_card_check(now);
                 crate::autojoin::tick(now);
                 probed = now;
             }

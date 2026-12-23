@@ -52,6 +52,10 @@ pub mod autojoin_machine;
 #[path = "../../capsule_net_core/src/iface/lease_wait.rs"]
 pub mod lease_wait;
 
+// When to say no network card started.
+#[path = "../../capsule_net_core/src/setup/card_wait.rs"]
+pub mod card_wait;
+
 // What the bound link did since it was last asked.
 #[path = "../../capsule_net_core/src/iface/link_watch.rs"]
 pub mod link_watch;
@@ -71,6 +75,9 @@ pub mod batch;
 
 #[cfg(test)]
 mod autojoin_tests;
+#[cfg(test)]
+mod card_wait_tests;
+pub mod dhcp;
 pub mod dns;
 pub mod ip;
 #[cfg(test)]
@@ -81,7 +88,6 @@ mod link_watch_tests;
 mod refusal_tests;
 #[cfg(test)]
 mod tcp;
-pub mod dhcp;
 pub mod udp;
 // the readiness hop of the net.core: the watch table it runs and the engine.
 pub mod watch;
