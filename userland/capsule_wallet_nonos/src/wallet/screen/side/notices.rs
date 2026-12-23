@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The notices a home gives above its figures, each only when it holds:
-//! no route, a wallet this computer does not keep, and words LONEWOLF does
-//! not restore. The figures follow them.
+//! no route, a wallet this computer does not keep, a look for accounts that
+//! is not over, and words LONEWOLF does not restore. The figures follow them.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -38,6 +38,9 @@ pub fn notices(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, priv
     }
     if let Some(note) = state.vault.kept_note {
         y = notice(fb, x, y, w, "Not kept on this computer", &capital(note)) + px(28);
+    }
+    if let Some((head, said)) = crate::wallet::accounts::scan_said::home(state) {
+        y = notice(fb, x, y, w, head, &said) + px(28);
     }
     if private && state.vault.lonewolf == Some(false) {
         y = notice(fb, x, y, w, "LONEWOLF does not restore these words", UNTAGGED) + px(28);

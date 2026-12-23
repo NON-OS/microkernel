@@ -20,5 +20,7 @@
 pub use crate::accounts_file as file;
 #[path = "../../../capsule_wallet_nonos/src/wallet/accounts/scan.rs"]
 pub mod scan;
+#[path = "../../../capsule_wallet_nonos/src/wallet/accounts/scan_read.rs"]
+pub mod scan_read;
 #[cfg(test)]
 mod tests;

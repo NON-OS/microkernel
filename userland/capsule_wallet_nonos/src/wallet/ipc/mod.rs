@@ -33,6 +33,7 @@ mod read_rails;
 mod recover;
 mod shield_words;
 mod sign_tx;
+mod wallet_addresses;
 mod words_vault;
 
 pub use address::wallet_address;
@@ -51,4 +52,5 @@ pub use read_rails::read_rails;
 pub use recover::recover_wallet;
 pub use shield_words::{shield_words, word_indices};
 pub use sign_tx::{sign_tx, TxRequest};
+pub use wallet_addresses::wallet_addresses;
 pub use words_vault::{open_words, seal_words, WORDS_BLOB_LEN};

@@ -35,25 +35,20 @@ pub(crate) use super::probe_kick::probe_kick;
 /// diagnostic and reconnects. `due` begins a refresh when none is under way.
 pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
     if state.net.job.is_none() {
-        /* With the link down the scan waits for the refresh that is due. */
-        let scanning = crate::wallet::accounts::scanning(state) && state.net.link.rpc_chain_ok;
-        /* A refresh that is due goes before the next batch of the history. */
-        let reading = !due && !scanning && state.net.link.rpc_chain_ok;
-        if reading {
-            state.net.job = crate::wallet::history::reading::job(state);
+        /* A refresh that is due goes before the look for further accounts
+         * and the next batch of the history, and with the link down both wait. */
+        if !due && state.net.link.rpc_chain_ok {
+            let now = nonos_libc::mk_uptime_ms();
+            state.net.job = crate::wallet::accounts::scan_job(state, now)
+                .or_else(|| crate::wallet::history::reading::job(state));
             if state.net.job.is_some() {
                 return EventOutcome::Idle;
             }
         }
-        if !due && !scanning {
+        if !due {
             return EventOutcome::Idle;
         }
         state.net.probe_step = 0;
-        /* The look for further accounts goes first while it runs. */
-        let scan = match scanning {
-            true => crate::wallet::accounts::scan_job(state),
-            false => None,
-        };
         let chain = crate::wallet::chain::current().id;
         let sent = &state.broadcast.sent;
         let settle = crate::wallet::accounts::settle(state).map(|p| p.address);
@@ -68,9 +63,7 @@ pub fn probe_tick(state: &mut State, due: bool) -> EventOutcome {
             }
             None => sent.open_once(chain, me, state.net.once_at),
         };
-        state.net.job = Some(if let Some(job) = scan {
-            job
-        } else if let Some((at, hashes)) = once {
+        state.net.job = Some(if let Some((at, hashes)) = once {
             let host = crate::wallet::net::step::follow_host(sent.doubted_of(&hashes));
             state.net.once = Some(at);
             Job::follow(hashes, &at, host)

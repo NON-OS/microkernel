@@ -85,7 +85,7 @@ fn a_bad_path_or_mark_is_refused() {
     let two = list(2, 0);
     let refused = [
         List { paths: [0, 0, 0, 0, 0, 0, 0], ..two },
-        List { paths: [8, 0, 0, 0, 0, 0, 0], ..two },
+        List { paths: [0x7F, 0x7F, 0, 0, 0, 0, 0], ..two },
         List { paths: [BRANCH, 0, 0, 0, 0, 0, 0], ..two },
         List { paths: [1, 2, 0, 0, 0, 0, 0], ..two },
         List { shown: 0b100, ..two },
@@ -121,6 +121,8 @@ fn a_new_account_takes_the_lowest_branch_free() {
     assert_eq!(free_branch(&[(0, false), (1, false), (2, false)]), Some(1), "old path keys differ");
     assert_eq!(free_branch(&[(0, false), (1, true), (3, true)]), Some(2));
     let all: Vec<(u8, bool)> = (1..=7).map(|i| (i, true)).collect();
+    assert_eq!(free_branch(&all), Some(8));
+    let all: Vec<(u8, bool)> = (1..=127).map(|i| (i, true)).collect();
     assert_eq!(free_branch(&all), None);
 }
 
@@ -152,7 +154,7 @@ fn only_the_scan_leaves_the_settle_path_out() {
         assert!(!src.contains("is_settle_path"), "{W}{name} drops no listed account");
     }
     let scan = include_str!("../../capsule_wallet_nonos/src/wallet/accounts/scan_run.rs");
-    assert_eq!(scan.matches("is_settle_path").count(), 1, "only a new address found");
+    assert_eq!(scan.matches("is_settle_path(").count(), 1, "only a new address found");
 }
 
 #[test]

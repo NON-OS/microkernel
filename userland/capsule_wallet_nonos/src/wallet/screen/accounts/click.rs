@@ -18,12 +18,15 @@
 
 use nonos_app_skeleton::EventOutcome;
 
-use crate::wallet::accounts::{add, switch, Added};
+use crate::wallet::accounts::{add, press_scan, switch, Added};
 use crate::wallet::screen::hits::Press;
-use crate::wallet::state::{State, VIEW_HOME};
+use crate::wallet::state::{State, VIEW_HOME, WORDS_NONE};
 
 pub const BUSY: &str = "A transaction or a shield job is under way for this account. Let it \
      finish, then open another.";
+
+const OWED: &str =
+    "The accounts this computer keeps are still coming back. Look for others once they are here.";
 
 /// Whether a transaction or a shield job holds the open account.
 pub fn busy(state: &State) -> bool {
@@ -46,6 +49,9 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
             };
         }
         Press::Footer(0) => added(state),
+        Press::Footer(1) if state.acct.words == WORDS_NONE => return EventOutcome::Idle,
+        Press::Footer(1) if state.acct.owed.is_some() => state.failure = Some(OWED),
+        Press::Footer(1) => press_scan(state),
         _ => return EventOutcome::Idle,
     }
     state.scroll = 0;

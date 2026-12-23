@@ -23,6 +23,7 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
+use crate::wallet::accounts::scan_read;
 use crate::wallet::history::chain::{answer, Stretch, Who};
 use crate::wallet::net::WalletRoute;
 
@@ -46,6 +47,12 @@ pub enum Job {
         who: Who,
         stretch: Stretch,
         page: u64,
+    },
+    /// Whether addresses were ever used, for the look for accounts.
+    Used {
+        exchange: Exchange,
+        addresses: Vec<[u8; 20]>,
+        chain: u64,
     },
     Follow {
         exchange: Exchange,
@@ -73,6 +80,13 @@ impl Job {
         Job::Logs { exchange, who, stretch, page }
     }
 
+    /// Ask whether each of `addresses` was ever used on `chain`.
+    pub fn used(addresses: Vec<[u8; 20]>, chain: &'static crate::wallet::chain::Chain) -> Job {
+        let body = scan_read::request(&addresses, &[chain.nox, chain.usdc]);
+        let exchange = Exchange::begin(WalletRoute::for_wallet(), body);
+        Job::Used { exchange, addresses, chain: chain.id }
+    }
+
     /// One step; the result once the job is finished.
     pub fn step(&mut self) -> Option<Finished> {
         match self {
@@ -95,6 +109,14 @@ impl Job {
                     Ended::Failed(_) | Ended::Unknown(_) => None,
                 };
                 Some(Finished::Logs { rows, who: *who, stretch: *stretch, page: *page })
+            }
+            Job::Used { exchange, addresses, chain } => {
+                let used = match exchange.step()? {
+                    Ended::Answer(resp) => scan_read::answer(&resp, *chain, addresses.len(), 2),
+                    Ended::Failed(_) | Ended::Unknown(_) => None,
+                };
+                let addresses = core::mem::take(addresses);
+                Some(Finished::Used { used, addresses, chain: *chain })
             }
             Job::Follow { exchange, hashes, address, chain } => {
                 let followed = match exchange.step()? {

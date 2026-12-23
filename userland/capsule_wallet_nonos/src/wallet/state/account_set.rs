@@ -34,7 +34,7 @@ pub struct AccountSet {
     pub owed: Option<crate::wallet::accounts::file::List>,
     /// Bit i: account i signed something, so its public key is public.
     pub shown: u8,
-    /// The look for further accounts after a restore from words.
+    /// The look for further accounts of the words.
     pub scan: Option<crate::wallet::accounts::Scan>,
     /// When the owed accounts are asked for again (uptime ms).
     pub retry_at: i64,

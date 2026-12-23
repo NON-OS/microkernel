@@ -59,6 +59,12 @@ pub enum Finished {
         stretch: Stretch,
         page: u64,
     },
+    /// Whether each was ever used; None when the batch did not come whole.
+    Used {
+        used: Option<Vec<bool>>,
+        addresses: Vec<[u8; 20]>,
+        chain: u64,
+    },
     /// None when the reading did not come whole.
     Follow {
         followed: Option<Followed>,
