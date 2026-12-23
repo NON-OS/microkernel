@@ -8739,7 +8739,9 @@
   "signed": []
  },
  "userland/elf_loader_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/elf_loader_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/arch/paging/descriptor/flags.rs",

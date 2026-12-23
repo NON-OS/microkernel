@@ -6,7 +6,7 @@
 //! `crate::...` as they do in the kernel. Paging, the directmap and SMP are
 //! replaced by `phys`, a model of consecutive physical frames and of one
 //! the 4 KiB of address space leaves; everything else is the source of the kernel.
-#![cfg(test)]
+#![cfg(any(test, fuzzing))]
 // The mounted kernel files carry more than these proofs call.
 #![allow(dead_code, unused_imports)]
 
@@ -20,3 +20,6 @@ mod memory;
 mod phys;
 mod smp;
 mod store_tests;
+
+#[cfg(fuzzing)]
+pub use elf::loader::core::fuzz_glue::relocate_any;
