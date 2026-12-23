@@ -8,7 +8,7 @@ Which controllers are driven: [controllers](i2c-hid-controllers.md).
 
 The kernel walks the ACPI tables for HID-over-I2C devices: a `_HID` or `_CID` of
 PNP0C50 or ACPI0C50, or a `_HID` that starts with the prefix of a touchpad vendor
-(`parse_hid_devices`, [`src/arch/x86_64/acpi/devices/i2c/parse.rs:36`](../../../src/arch/x86_64/acpi/devices/i2c/parse.rs#L36 "parse_hid_devices")). It
+(`parse_hid_devices`, [`src/arch/x86_64/acpi/devices/i2c/parse.rs:35`](../../../src/arch/x86_64/acpi/devices/i2c/parse.rs#L35 "parse_hid_devices")). It
 registers touchpads first and leaves touchscreens out (`register_acpi_i2c`,
 [`src/hardware/broker/acpi_i2c/register.rs:41-56`](../../../src/hardware/broker/acpi_i2c/register.rs#L41-L56 "register_acpi_i2c")). Known touchpad and
 touchscreen ids are listed in `TOUCHPAD_HIDS` and `TOUCHSCREEN_HIDS`

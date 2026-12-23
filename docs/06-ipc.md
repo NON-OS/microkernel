@@ -83,7 +83,7 @@ A `ForeignExec` holder without `Network` reaches the anonymity fronts
 
 Most driver endpoints are held. The wired network drivers take messages only
 from `net.core` and `net.l2` ([`held_cards.rs:46`](../src/services/registry/held_cards.rs#L46 "WIRED_STACK")),
-the display drivers only from the compositor ([`held_table.rs:70`](../src/services/registry/held_table.rs#L70 "DISPLAY_CALLERS")),
+the display drivers only from the compositor ([`src/services/registry/held_table.rs:73`](../src/services/registry/held_table.rs#L73 "DISPLAY_CALLERS")),
 and the keyboard and pointer drivers, USB storage, the random source, smart
 card and security key from no capsule ([`held_table.rs:30`](../src/services/registry/held_table.rs#L30 "HELD")).
 Storage controller drivers such as `driver.nvme0` are on no held list.

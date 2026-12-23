@@ -17,7 +17,7 @@ Nine capsules link it:
 | `tool.model-fetch` | model files at a mirror | `connect`, [`userland/capsule_model_fetch/src/http/open.rs:45`](../../userland/capsule_model_fetch/src/http/open.rs#L45 "connect") |
 | `app.audio_player` | an MP3 or WAV file at an `https://` address | `connect`, [`userland/capsule_audio_player/src/fetch/job/head.rs:54`](../../userland/capsule_audio_player/src/fetch/job/head.rs#L54 "connect") |
 | `net.nym` | the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet) directory at `validator.nymtech.net` | `exchange`, [`userland/capsule_net_nym/src/directory_sync/fetch_at.rs:57`](../../userland/capsule_net_nym/src/directory_sync/fetch_at.rs#L57 "exchange") |
-| `net.anon` | relay links, chain not checked | `connect_unauthenticated`, [`userland/capsule_net_anon/src/link/open.rs:65`](../../userland/capsule_net_anon/src/link/open.rs#L65 "connect_unauthenticated") |
+| `net.anon` | relay links, chain not checked | `connect_unauthenticated`, [`userland/capsule_net_anon/src/link/open.rs:63`](../../userland/capsule_net_anon/src/link/open.rs#L63 "connect_unauthenticated") |
 | `nonos.shield` | the shield wallet RPC requests, through `shield_core` | `exchange`, [`userland/shield_core/src/net/rpc/http.rs:34`](../../userland/shield_core/src/net/rpc/http.rs#L34 "exchange") |
 | `app.linux` | no TLS through this crate | `verify_rsa`, [`userland/capsule_linux/src/linux/install/auth/rsa.rs:21`](../../userland/capsule_linux/src/linux/install/auth/rsa.rs#L21 "verify_rsa") |
 

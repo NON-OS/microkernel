@@ -68,7 +68,7 @@ Today the broker prepares a wipe when a device changes holder (`src/hardware/bro
 
 ### Hypervisor devices
 
-The VMware backdoor (port 0x5658) becomes a PortRange held by the driver that needs it, in place of `MkHvBackdoor` ([`src/syscall/microkernel/hv_backdoor.rs:26`](../../src/syscall/microkernel/hv_backdoor.rs#L26 "sys_hv_backdoor")). the Hyper-V SynIC message and event pages become MemoryObjects for the VMBus driver; hypercall-page setup stays in ring 0.
+The VMware backdoor (port 0x5658) becomes a PortRange held by the driver that needs it, in place of `MkHvBackdoor` ([`src/syscall/microkernel/hv_backdoor.rs:31`](../../src/syscall/microkernel/hv_backdoor.rs#L31 "sys_hv_backdoor")). the Hyper-V SynIC message and event pages become MemoryObjects for the VMBus driver; hypercall-page setup stays in ring 0.
 
 ## Size
 

@@ -15,7 +15,7 @@ What each of these five modules holds, what it needs from ring 0, and who calls 
 | x86_64/uefi | 3,392 | UEFI runtime services, variables, secure boot | none exercised | Dead: nothing outside the directory names `uefi::` |
 | x86_64/cpu | 2,936 | CPUID features, hybrid core kind, frequency calibration | `cpuid`, MSRs | Scheduler and logging |
 | x86_64/multiboot | 2,884 | Multiboot2 information parser | none | Dead: only caller is src/arch/nonos_boot.rs:30 (deleted), inside `init_early`, which nothing calls |
-| x86_64/hypervisor | 2,184 | CPUID hypervisor classification, the VMware backdoor (port 0x5658), Hyper-V SynIC and hypercalls for VMBus | `in eax,dx` on the backdoor port, SynIC MSRs, `vmcall` | [`src/syscall/microkernel/hv_backdoor.rs:26`](../../src/syscall/microkernel/hv_backdoor.rs#L26 "sys_hv_backdoor") passes userland requests through |
+| x86_64/hypervisor | 2,184 | CPUID hypervisor classification, the VMware backdoor (port 0x5658), Hyper-V SynIC and hypercalls for VMBus | `in eax,dx` on the backdoor port, SynIC MSRs, `vmcall` | [`src/syscall/microkernel/hv_backdoor.rs:31`](../../src/syscall/microkernel/hv_backdoor.rs#L31 "sys_hv_backdoor") passes userland requests through |
 | x86_64/boot | 2,064 | MSR and CPUID wrappers, SSE and AVX enable | MSRs, control registers | AP bring-up, extended state init |
 | x86_64/smm | 1,630 | SMM detection and management | MSRs | Dead: nothing outside the directory names `smm::` |
 | x86_64/gdt | 1,522 | GDT, TSS, IST stacks | `lgdt`, `ltr`, MSRs | Boot and AP bring-up; the TSS has I/O-bitmap support ([`src/arch/x86_64/gdt/tss_struct.rs:40`](../../src/arch/x86_64/gdt/tss_struct.rs#L40 "iomap_base")) that nothing uses |

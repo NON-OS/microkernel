@@ -29,12 +29,12 @@ Ten of the 16 are in `microkernel-full-gui`. `capsule_driver_gpio` has a feature
 
 | Endpoint | Who may send | Where |
 |---|---|---|
-| `driver.xhci0` | every USB class driver and the Bluetooth host | [`held_table.rs:47`](../../src/services/registry/held_table.rs#L47 "XHCI_CLIENTS"), [`held_lists.rs:55`](../../src/services/registry/held_lists.rs#L55 "XHCI_CLIENTS") |
-| `driver.ehci0`, `driver.ohci0`, `driver.uhci0` | the hub walker and every USB class driver | [`held_table.rs:54-56`](../../src/services/registry/held_table.rs#L54-L56 "USB_CLIENTS") |
-| `driver.i2c_pci0` | `driver.i2c_hid0` | [`held_table.rs:48`](../../src/services/registry/held_table.rs#L48 "driver.i2c_pci0") |
-| `driver.spi0` | `driver.spi_hid0` | [`held_table.rs:45`](../../src/services/registry/held_table.rs#L45 "driver.spi0") |
-| `driver.gpio0` | `driver.i2c_pci0`, `driver.spi0` | [`held_table.rs:59`](../../src/services/registry/held_table.rs#L59 "driver.gpio0") |
-| `driver.cdc_acm0` | `app.terminal` | [`held_table.rs:53`](../../src/services/registry/held_table.rs#L53 "driver.cdc_acm0") |
+| `driver.xhci0` | every USB class driver and the Bluetooth host | [`src/services/registry/held_table.rs:49`](../../src/services/registry/held_table.rs#L49 "XHCI_CLIENTS"), [`held_lists.rs:55`](../../src/services/registry/held_lists.rs#L55 "XHCI_CLIENTS") |
+| `driver.ehci0`, `driver.ohci0`, `driver.uhci0` | the hub walker and every USB class driver | [`src/services/registry/held_table.rs:57-59`](../../src/services/registry/held_table.rs#L57-L59 "USB_CLIENTS") |
+| `driver.i2c_pci0` | `driver.i2c_hid0` | [`src/services/registry/held_table.rs:50`](../../src/services/registry/held_table.rs#L50 "driver.i2c_pci0") |
+| `driver.spi0` | `driver.spi_hid0` | [`src/services/registry/held_table.rs:47`](../../src/services/registry/held_table.rs#L47 "driver.spi0") |
+| `driver.gpio0` | `driver.i2c_pci0`, `driver.spi0` | [`src/services/registry/held_table.rs:62`](../../src/services/registry/held_table.rs#L62 "driver.gpio0") |
+| `driver.cdc_acm0` | `app.terminal` | [`src/services/registry/held_table.rs:56`](../../src/services/registry/held_table.rs#L56 "driver.cdc_acm0") |
 | hub walker, CCID, FIDO, SMBus, VMBus, VMMDev, virtio-rng | no capsule | [`held_table.rs:36-44`](../../src/services/registry/held_table.rs#L36-L44 "KERNEL_ONLY") |
 
 The class drivers look the hosts up in the order of `USB_HOSTS`, xHCI first, and keep the first that answers ([`src/services/registry/usb_hosts.rs:29-30`](../../src/services/registry/usb_hosts.rs#L29-L30 "USB_HOSTS")). The camera is not held; it gates capture in the driver, as the host test records in `GATED_IN_USB` ([`userland/kernel_proofs/src/ipc_held_tests/classified.rs:30`](../../userland/kernel_proofs/src/ipc_held_tests/classified.rs#L30 "GATED_IN_USB")). The EHCI, OHCI and UHCI spawns start only when the boot scan found that controller ([`drivers_usb_hosts.rs:46`](../../src/userspace/init/spawn_plan/drivers_usb_hosts.rs#L46 "UsbEhci"), [`drivers_usb_companions.rs:31`](../../src/userspace/init/spawn_plan/drivers_usb_companions.rs#L31 "UsbOhci"), [`drivers_usb_companions.rs:47`](../../src/userspace/init/spawn_plan/drivers_usb_companions.rs#L47 "UsbUhci")). [USB and the xHCI host controller](usb/README.md) and [Platform](platform.md) cover these drivers.

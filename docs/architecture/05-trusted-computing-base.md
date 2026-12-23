@@ -28,7 +28,7 @@ This is the shape of the Linux personality network authority ([12-target-network
 
 Two rules keep the facts trustworthy:
 
-1. **A fact is never derived from what the asker says about itself.** Today vfs serves the kernel-internal client as sender 0 and then takes a caller pid from the payload on trust ([`userland/capsule_vfs/src/server/handlers/util.rs:55-58`](../../userland/capsule_vfs/src/server/handlers/util.rs#L55-L58 "resolve_caller")); a fact source must stamp the sender itself. In the target the badge is that stamp.
+1. **A fact is never derived from what the asker says about itself.** Today vfs serves the kernel-internal client as sender 0 and then takes a caller pid from the payload on trust ([`userland/capsule_vfs/src/server/handlers/util.rs:62-65`](../../userland/capsule_vfs/src/server/handlers/util.rs#L62-L65 "resolve_caller")); a fact source must stamp the sender itself. In the target the badge is that stamp.
 2. **A fact is never silently dropped because it arrived early.** It is refused, so the operation fails, or buffered against an owner that exists. The seal gap violated this ([09-target-spawn-and-boot-trust.md](09-target-spawn-and-boot-trust.md), "The rule for kernel-recorded facts").
 
 Where else the pattern applies:
@@ -68,4 +68,4 @@ Three mechanisms, all enforced by the kernel, turn "trusted" into a statement a 
 
 ## Today, for comparison
 
-Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about a pid capability word (vfs through `mk_cap_check`, [`userland/capsule_vfs/src/server/fs_gate.rs:54`](../../userland/capsule_vfs/src/server/fs_gate.rs#L54 "mk_cap_check")). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.
+Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about a pid capability word (vfs through `mk_cap_check`, [`userland/capsule_vfs/src/server/fs_gate.rs:56`](../../userland/capsule_vfs/src/server/fs_gate.rs#L56 "mk_cap_check")). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.
