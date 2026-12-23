@@ -45,5 +45,6 @@ and `metrics.csv`, not test rig wall time alone.
 | [`terminal-vttest`](terminal-vttest/README.md) | the vttest screens of the terminal against xterm | CMP-TRM |
 | [`anon-network`](anon-network/README.md) | bootstrap and fetches of C Tor, Arti and the Nym client; figures in [`results.md`](anon-network/results.md) | CMP-NET |
 | [`browser`](browser/README.md) | page load and first paint of Firefox and Chrome on fixed local pages | CMP-BRW |
-| [`app-start`](app-start/README.md) | GNOME OS pinned and booted, its setup and each application start timed; figures in [`results.md`](app-start/results.md) | CMP-APP |
+| [`app-start`](app-start/README.md) | GNOME OS pinned and booted, its setup and each application start timed, and the same starts on NONOS ([`nonos.md`](app-start/nonos.md)); figures in [`results.md`](app-start/results.md) | CMP-APP |
 | [`soak`](soak/README.md) | a booted image under a repeated load for a set number of hours | SOAK |
+| [`hardware`](hardware/README.md) | the real machines that should start NONOS and what does not work on them, from the drivers and the census, each claim cited | hardware matrix |
