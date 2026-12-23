@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The boot's one-line summaries of the embedded controller and of the
-//! thermal zones and fans.
+//! thermal zones and fans, the latter also in plain words.
 
+use super::cooling_words::{fans, zones};
 use crate::cooling::Cooling;
 use crate::ec::Ec;
 use crate::sys::log::Line;
@@ -40,4 +41,12 @@ pub(super) fn say_cooling(c: &Cooling) {
         .str(b" fans=")
         .dec(c.fans.len() as u64)
         .end();
+    let n = c.zones.len();
+    for w in [zones(n), fans(n, c.fans.len())] {
+        let mut l = Line::new(w.head);
+        if let Some(k) = w.count {
+            l = l.dec(k);
+        }
+        l.str(w.tail).end();
+    }
 }

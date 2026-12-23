@@ -20,6 +20,7 @@ mod acpi_mode;
 mod assemble;
 mod bringup;
 mod bringup_say;
+mod cooling_words;
 mod eval;
 mod first;
 mod ged;

@@ -2648,6 +2648,7 @@
    "userland/capsule_acpi/src/aei/rate.rs",
    "userland/capsule_acpi/src/backlight/engine_rule.rs",
    "userland/capsule_acpi/src/boot/bringup.rs",
+   "userland/capsule_acpi/src/boot/cooling_words.rs",
    "userland/capsule_acpi/src/boot/first.rs",
    "userland/capsule_acpi/src/boot/late.rs",
    "userland/capsule_acpi/src/boot/pass.rs",
