@@ -19,6 +19,7 @@
 
 mod barrier;
 mod control;
+mod core_kind;
 pub mod features;
 mod halt;
 pub mod hwcap;
@@ -34,6 +35,7 @@ pub mod start_words;
 mod wait;
 
 pub use barrier::{data_sync_barrier, instruction_barrier, memory_barrier};
+pub(crate) use core_kind::own_core_kind;
 pub use features::{has_feature, CpuFeature};
 pub use halt::halt;
 pub use id::{cluster_id, core_id, cpu_affinity, cpu_id, mpidr_affinity, pack_affinity};

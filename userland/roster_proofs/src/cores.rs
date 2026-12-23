@@ -95,6 +95,11 @@ pub fn of<R>(affinity: u64, act: impl FnOnce(&mut Core) -> R) -> R {
     act(CORES.lock().unwrap().get_mut(&affinity).expect("a core of this machine"))
 }
 
+/// MIDR_EL1.Implementer of an Apple core.
+pub fn implementer() -> u8 {
+    0x61
+}
+
 pub fn mpidr() -> u64 {
     MPIDR.get()
 }

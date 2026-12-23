@@ -37,9 +37,10 @@ fn a_secondary_is_checked_then_registered_at_its_index() {
     assert!(before(&entry, check, "security::pac::secondary_key()"));
     assert!(before(&entry, check, "cpu::percpu::install_here();"));
     // Registered inside the check-in, so a CPU left out is never Online.
-    assert!(entry.contains(
-        "ROLL.check_in(index, || crate::smp::register_secondary(index, cpu::cpu_affinity()))"
-    ));
+    let joins = entry.find("let joined = ROLL.check_in(index, || {").unwrap();
+    let closure = &entry[joins..joins + entry[joins..].find("});").unwrap()];
+    assert!(entry.contains("let hw_id = cpu::cpu_affinity();"));
+    assert!(closure.contains("crate::smp::register_secondary(index, hw_id);"));
     let reg = read("smp/register_secondary.rs");
     assert!(reg.contains("let Some(descriptor) = CPU_DESCRIPTORS.get(index) else {"));
     assert!(before(
