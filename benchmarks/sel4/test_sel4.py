@@ -83,6 +83,7 @@ class Sel4(unittest.TestCase):
         self.assertEqual(r[("Hardware null_syscall thread", "")], 120)
         self.assertEqual(r[("One way IPC microbenchmarks", "Function seL4_Call, Direction client->server")], 300)
         self.assertEqual(len(r), 3)
+        self.assertEqual(parse.results(serial(120, 300).replace("\n", "\r\n")), r)
 
     def test_a_cut_or_missing_block_gives_nothing(self):
         whole = serial(120, 300)

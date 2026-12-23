@@ -46,12 +46,14 @@ def results(serial):
     """{(benchmark, row name): median cycles} of one boot; {} when the boot
     printed no complete JSON block. Anything in the block not in the shape
     sel4bench prints, a row that is not an object or a median that is not
-    a number, is left out rather than read."""
+    a number, is left out rather than read. A log with CRLF line ends, as
+    a serial line sends them, reads the same as one with LF."""
+    serial = serial.replace("\r\n", "\n")
     start, end = serial.find(START + "\n"), serial.find(END)
     if start < 0 or end < start:
         return {}
     try:
-        sets = json.loads(serial[start + len(START) + 1:end].replace("\r", ""))
+        sets = json.loads(serial[start + len(START) + 1:end])
     except ValueError:
         return {}
     out = {}
