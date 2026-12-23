@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One 16-byte completion queue entry (NVMe 2.0, 4.2.1), and its phase tag
+//! and status fields.
+
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 pub struct Completion {

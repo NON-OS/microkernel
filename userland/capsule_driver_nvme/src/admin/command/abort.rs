@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Abort admin command (opcode 08h) for a command on an I/O submission
+//! queue.
+
 use super::submission::Submission;
 
 /// Abort (admin opcode 08h).

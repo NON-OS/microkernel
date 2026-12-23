@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Create I/O Completion Queue admin command (opcode 05h).
+
 use super::submission::Submission;
 
 /// CDW11: physically contiguous (PC), interrupts enabled (IEN) on vector 0,

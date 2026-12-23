@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The Set Features admin command (opcode 09h), for the number of queues.
+
 use super::submission::Submission;
 
 /// Set Features (admin opcode 09h).

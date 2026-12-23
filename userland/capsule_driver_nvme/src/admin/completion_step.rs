@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the entry at the completion queue head means for the one command in
+//! flight: not yet written, another command's, or its own.
+
 use crate::admin::Completion;
 use crate::error::{NvmeError, NvmeResult};
 

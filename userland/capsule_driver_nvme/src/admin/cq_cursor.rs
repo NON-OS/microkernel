@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Where the driver reads its next completion: the head slot of a ring and
+//! the phase tag of this pass.
+
 /// Where the driver reads its next completion: the head slot of a ring of
 /// `entries`, and the phase tag the controller writes there on this pass.
 /// Only the driver consuming an entry moves it; nothing the controller

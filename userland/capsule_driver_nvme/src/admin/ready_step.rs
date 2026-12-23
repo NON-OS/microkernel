@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One step of the wait for CSTS.RDY: ready, wait, or failed, decided from
+//! CAP.TO, CSTS and the time gone.
+
 use crate::constants::{cap_to, CSTS_CFS, CSTS_RDY};
 use crate::error::NvmeError;
 

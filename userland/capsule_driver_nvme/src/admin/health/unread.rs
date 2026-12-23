@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The health snapshot served when the log could not be read: every counter
+//! zero.
+
 use super::health_type::SmartHealth;
 
 impl SmartHealth {
