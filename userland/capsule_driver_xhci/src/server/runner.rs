@@ -17,7 +17,7 @@
 //! The loop of the driver: interrupts serviced, then each request served.
 
 use crate::protocol::{
-    decode_request, BULK_HEADER_LEN, BULK_MAX, E_INVAL, HDR_LEN, MAX_PORTS_REPORTED,
+    decode_request, request_body, BULK_HEADER_LEN, BULK_MAX, E_INVAL, HDR_LEN, MAX_PORTS_REPORTED,
     MAX_REQUEST_PAYLOAD_LEN, PORT_ENTRY_BYTES, PORT_STATUS_HEADER_BYTES, RESP_HDR_LEN, STATUS_LEN,
 };
 use crate::server::context::Context;
@@ -63,13 +63,10 @@ pub fn run(drivers: Vec<Driver>) -> ! {
                 continue;
             }
         };
-        let len = n as usize;
-        let expected = HDR_LEN + req.payload_len as usize;
-        if expected != len || req.payload_len as usize > MAX_REQUEST_PAYLOAD_LEN {
+        let Some(body) = request_body(&req, &rx[..n as usize]) else {
             reply_with_status(&mut tx, &req, E_INVAL);
             continue;
-        }
-        let body = &rx[HDR_LEN..len];
+        };
         mux.dispatch(&req, body, &mut tx);
     }
 }

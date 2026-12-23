@@ -20,7 +20,7 @@ mod errno;
 mod header;
 mod limits;
 mod ops;
-pub use decode::decode_request;
+pub use decode::{decode_request, request_body};
 pub use encode::{encode_response_header, write_status};
 pub use endpoint::KERNEL_REPLY_ENDPOINT;
 pub use errno::{E_AGAIN, E_BUSY, E_INVAL, E_IO, E_NODEV, E_PIPE};
