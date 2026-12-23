@@ -45,3 +45,18 @@ fn amd_vi_gives_no_reserved_memory_to_a_kept_out_function_or_its_alias() {
     assert!(at < text.find("letranges:Vec<Reserved>").expect("the ranges"));
     assert!(text.contains("fnblocked(id:u16)->bool{kept::blocked((0,(id>>8)asu8,idasu8))}"));
 }
+
+#[test]
+fn every_range_the_pass_keeps_fits_and_firmware_overflow_is_counted() {
+    let flat = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+    let assign = flat(ASSIGN);
+    assert!(assign.contains("letmutranges:heapless::Vec<(u64,u64),MAX_RANGES>="));
+    assert_eq!(super::kept::MAX_RANGES, super::MAX_RMRRS + 1, "the RMRRs and the scanout");
+    let cov = flat(include_str!("../../../../src/arch/x86_64/iommu/unit/coverage.rs"));
+    assert!(cov.contains(
+        "named.filter_map(|r|Some((r.base,r.limit.checked_add(1)?))).take(16).collect()"
+    ));
+    assert!(cov.contains("pubfnreserved_named(bus:u8,device:u8,function:u8)->usize{"));
+    let hw = flat(include_str!("../../../../src/arch/x86_64/dma_pass/hw.rs"));
+    assert!(hw.contains("reserved_named(ep.bus,d,f)}"), "the RMRRs named, not those kept");
+}

@@ -26,7 +26,7 @@ use super::stolen_rule::Bdsm;
 use super::stop_rule;
 use super::walk::{address, config, endpoint, Cmd};
 use super::{kept, memory_rule, stolen_rule};
-use crate::arch::x86_64::iommu::unit::coverage::reserved_for;
+use crate::arch::x86_64::iommu::unit::coverage::{reserved_for, reserved_named};
 use crate::boot::handoff::types::dma_pass::DmaHw;
 use crate::boot::handoff::types::dma_plan::Endpoint;
 use crate::boot::handoff::MemoryMapEntry;
@@ -75,10 +75,10 @@ impl DmaHw for KernelHw<'_> {
         if ep.segment != 0 {
             return 0;
         }
-        let ranges = reserved_for(ep.bus, ep.devfn >> 3, ep.devfn & 7);
-        let named = ranges.len();
+        let (d, f) = (ep.devfn >> 3, ep.devfn & 7);
+        let ranges = reserved_for(ep.bus, d, f);
         out.iter_mut().zip(ranges.into_iter().map(|(b, e)| (b, e - b))).for_each(|(o, r)| *o = r);
-        named
+        reserved_named(ep.bus, d, f)
     }
 
     fn reserved(&self, base: u64, len: u64) -> bool {

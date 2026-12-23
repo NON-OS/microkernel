@@ -24,8 +24,8 @@
 //! broker asks here before it moves a device into a capsule's domain, and leaves
 //! an uncovered device on its physical address, counted as unconfined.
 
-use crate::arch::x86_64::acpi::parser::other::{translated_by_some, with_remap_unit_scopes};
 use crate::arch::x86_64::acpi::parser::other::{rmrr_names, rmrr_regions, Cover};
+use crate::arch::x86_64::acpi::parser::other::{translated_by_some, with_remap_unit_scopes};
 
 /// PCI segment the config-space transport reaches. Only segment 0 is driven.
 const SEGMENT: u16 = 0;
@@ -40,11 +40,19 @@ pub fn unit_covers(bus: u8, device: u8, function: u8) -> bool {
 /// The reserved memory regions firmware listed for `bus:dev.func`, as
 /// `[base, end)` pairs: what bring-up maps it, and nothing more. A scope
 /// that cannot be resolved is not a yes: the device then stays blocked.
+/// At most 16 are kept; `reserved_named` says how many firmware listed.
 pub fn reserved_for(bus: u8, device: u8, function: u8) -> heapless::Vec<(u64, u64), 16> {
     let bdf = (bus, device, function);
     let names = |r: &_| rmrr_names(r, SEGMENT, bdf, &bridge_buses) == Cover::Yes;
     let named = rmrr_regions().into_iter().filter(names);
-    named.filter_map(|r| Some((r.base, r.limit.checked_add(1)?))).collect()
+    named.filter_map(|r| Some((r.base, r.limit.checked_add(1)?))).take(16).collect()
+}
+
+/// How many reserved memory regions firmware listed for `bus:dev.func`.
+pub fn reserved_named(bus: u8, device: u8, function: u8) -> usize {
+    let bdf = (bus, device, function);
+    let names = |r: &_| rmrr_names(r, SEGMENT, bdf, &bridge_buses) == Cover::Yes;
+    rmrr_regions().into_iter().filter(names).filter(|r| r.limit.checked_add(1).is_some()).count()
 }
 
 // A type-1 (bridge) function's secondary and subordinate bus numbers, or `None`

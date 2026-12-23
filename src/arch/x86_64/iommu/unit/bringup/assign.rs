@@ -19,7 +19,7 @@
 
 use super::domain::reserved_domain;
 use super::start::{ranges_for, start_for, Start};
-use crate::arch::x86_64::dma_pass::kept::{blocked as pass_blocked, owner_ranges};
+use crate::arch::x86_64::dma_pass::kept::{blocked as pass_blocked, owner_ranges, MAX_RANGES};
 use crate::arch::x86_64::iommu::device::bdf_to_source_id;
 use crate::arch::x86_64::iommu::globals::state::{DeviceBinding, VtdState, STATE};
 use crate::arch::x86_64::iommu::tables::root::set_context;
@@ -43,7 +43,7 @@ pub(super) fn assign_enumerated(
         let key = (0, dev.bus, (dev.device << 3) | dev.function);
         let (owned, n) = owner_ranges(key);
         let firmware = reserved_for(dev.bus, dev.device, dev.function);
-        let mut ranges: heapless::Vec<(u64, u64), 16> =
+        let mut ranges: heapless::Vec<(u64, u64), MAX_RANGES> =
             ranges_for(pass_blocked(key), &owned[..n], &firmware).iter().copied().collect();
         // Made before STATE is held, since making one takes it. As on a claim
         // no region over usable RAM or the interrupt window is mapped.
