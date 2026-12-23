@@ -16,8 +16,11 @@
 
 //! The format 8 proof parser behind the whole check: the honest path of the
 //! kernel fixture, so the path folds and every input reaches the STARK
-//! verifier, with the input as the proof behind a format 8 header. No input
-//! passes, and none panics: no proof was made for these bytes.
+//! verifier. An input whose first byte is even is the proof behind a format
+//! 8 header; one whose first byte is odd edits a real format 8 proof (the
+//! kernel slot STARKs pins, made for other words), so the proof keeps the
+//! one length the decoder takes and the verifier itself is reached. No input
+//! passes, and none panics: no proof was made for these words.
 
 #![no_main]
 
@@ -28,10 +31,30 @@ use nonos_proof_verify::{blake3_of, check_v4, BOOT_EPOCH};
 const ROOT: [u8; 32] = *include_bytes!("../../tests/fixture/kernel_root.bin");
 const HONEST: &[u8] = include_bytes!("../../tests/fixture/kernel.trailer");
 const IMAGE: &[u8] = include_bytes!("../../tests/fixture/kernel.image");
+const PROOF8: &[u8] =
+    include_bytes!("../../../nonos-boot-measure/src/tests/fixture/attest8_kernel.bin");
+
+/// The real proof with `edit` laid over it from the place its first four
+/// bytes name, past the header; each byte is XORed in, so a zero keeps it.
+fn edited(edit: &[u8]) -> Vec<u8> {
+    let mut proof = PROOF8.to_vec();
+    let Some((at, bytes)) = edit.split_first_chunk::<4>() else {
+        return proof;
+    };
+    let body = proof.len() - 5;
+    let at = u32::from_le_bytes(*at) as usize % body;
+    for (i, b) in bytes.iter().enumerate() {
+        proof[5 + (at + i) % body] ^= b;
+    }
+    proof
+}
 
 fuzz_target!(|data: &[u8]| {
+    let Some((&mode, rest)) = data.split_first() else {
+        return;
+    };
+    let proof = if mode & 1 == 0 { [&b"NOX8"[..], rest].concat() } else { edited(rest) };
     let honest = parse_v4(HONEST, Kind::Kernel, MAX_PROOF_V4).expect("the fixture parses");
-    let proof = [&b"NOX8"[..], data].concat();
     let Some(t) = encode_v4(Kind::Kernel, honest.path, &proof) else {
         return;
     };
