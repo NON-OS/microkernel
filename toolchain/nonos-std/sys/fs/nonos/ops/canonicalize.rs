@@ -14,16 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Canonicalize a path. The store models no symlinks, so the canonical form
-// is the absolute path with `.` and `..` folded away; it must name something
-// that exists, so the folded path is stat'd before it is returned.
+// Canonicalize a path: the absolute path with every link on its way
+// replaced by its target, as realpath in the C library gives it
+// (canon_walk.rs). A component readlink answered for is known to exist;
+// only when one went unread is the result stat'd, so a path at or above
+// the file root, which a rooted caller may not stat, is still answered.
 
+use super::canon_walk::walk;
+use super::links::readlink;
 use crate::io;
-use crate::path::{Component, Path, PathBuf};
+use crate::path::{Path, PathBuf};
 use crate::sys::fs::nonos::ops::stat;
-use crate::sys::fs::nonos::transport::cwd_bytes;
+use crate::sys::fs::nonos::transport::{cwd_bytes, file_root};
 
 pub fn canonicalize(p: &Path) -> io::Result<PathBuf> {
+    // realpath answers ENOENT for an empty path, not the working directory.
+    if p.as_os_str().is_empty() {
+        return Err(io::Error::new(io::ErrorKind::NotFound, "empty path"));
+    }
     let abs: PathBuf = if p.is_absolute() {
         p.to_path_buf()
     } else {
@@ -34,16 +42,9 @@ pub fn canonicalize(p: &Path) -> io::Result<PathBuf> {
         };
         base.join(p)
     };
-    let mut out = PathBuf::from("/");
-    for comp in abs.components() {
-        match comp {
-            Component::ParentDir => {
-                out.pop();
-            }
-            Component::Normal(c) => out.push(c),
-            _ => {}
-        }
+    let walked = walk(&abs, file_root().as_deref(), readlink)?;
+    if walked.unread {
+        stat(&walked.path)?;
     }
-    stat(&out)?;
-    Ok(out)
+    Ok(walked.path)
 }

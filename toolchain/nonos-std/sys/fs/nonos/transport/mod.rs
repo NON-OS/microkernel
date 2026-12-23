@@ -26,6 +26,7 @@ mod err;
 mod frame;
 mod path;
 mod port;
+mod root;
 mod slow;
 mod syscall;
 
@@ -39,3 +40,4 @@ pub(crate) use consts::{
 pub(crate) use err::err;
 pub(crate) use path::{cwd_bytes, path_body, path_bytes};
 pub(crate) use port::{getpid, vfs_port};
+pub(crate) use root::file_root;

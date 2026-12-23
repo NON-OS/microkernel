@@ -19,6 +19,7 @@
 // remove_dir_all the store has no native form of, canonicalize, copy, the
 // link operations, and the metadata setters.
 
+mod canon_walk;
 mod canonicalize;
 mod copy;
 mod links;
