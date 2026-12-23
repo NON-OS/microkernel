@@ -46,3 +46,6 @@ fn nesting_parses_both_rules() {
     assert_eq!(s.get("u").color, GREEN);
     assert_ne!(s.get("o").color, BLUE, "& .t needs a .card ancestor");
 }
+
+#[path = "supports_depth.rs"]
+mod supports_depth;
