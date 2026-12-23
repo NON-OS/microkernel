@@ -23,8 +23,8 @@
 
 use crate::handoff::types::setup as rec;
 
-/// Choices kept outside the setup record, each in the variable it already
-/// had: the No DMA protection setting and the look of the screens.
+/// Choices the record of the kernel does not carry: the DMA consent, which
+/// reaches it as a flag, and the look of the screens, which stays here.
 pub const DMA: usize = rec::CHOICES;
 pub const LARGE: usize = rec::CHOICES + 1;
 pub const CONTRAST: usize = rec::CHOICES + 2;

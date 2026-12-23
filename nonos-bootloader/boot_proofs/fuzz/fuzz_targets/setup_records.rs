@@ -58,10 +58,11 @@ fuzz_target!(|data: &[u8]| {
         assert_eq!(c.encode(), data);
     }
     for tpm in [false, true] {
-        if let Loaded::Kept { choices, sealed } = load(&mut Tpm(tpm), Some(data)) {
-            in_table(&choices);
+        if let Loaded::Kept { settings, sealed } = load(&mut Tpm(tpm), Some(data)) {
+            in_table(&settings.choices);
+            assert_eq!(data[9..12], [settings.dma as u8, settings.by_menu as u8, 0]);
             assert_eq!((data.len(), sealed), (LEN, tpm));
-            assert_eq!(choices.encode(), data[20..BODY]);
+            assert_eq!(settings.choices.encode(), data[20..BODY]);
             let number = u64::from_le_bytes(data[12..20].try_into().unwrap());
             assert!(if tpm { number == 7 || number == 8 } else { number == 0 });
         }

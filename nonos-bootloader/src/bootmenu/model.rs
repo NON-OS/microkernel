@@ -44,17 +44,13 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
     let entries: [Entry<'_>; N] = core::array::from_fn(|i| {
         let e = &ENTRIES[i];
         let kind = match e.action {
-            Pick::DeviceMemory => EntryKind::Toggle { on: f.dma_consent },
+            Pick::DeviceMemory => EntryKind::Toggle { on: f.setup.dma_consent },
             Pick::Run(MenuAction::Shutdown) => EntryKind::Power,
             Pick::Run(_) => EntryKind::Boot,
         };
         Entry {
             label: e.label,
-            about: if f.unkept && e.action == Pick::DeviceMemory {
-                b"The firmware did not keep the change. The setting is as it was."
-            } else {
-                e.about
-            },
+            about: about(f, e.action).unwrap_or(e.about),
             spec: e.spec,
             kind,
             policy: policy_of(e.action).map(word),
@@ -87,6 +83,17 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
         total_s: f.total_s,
         detail: f.detail,
     });
+}
+
+/// What an entry says instead of its sentence while a setting changes what
+/// it does.
+fn about(f: &Frame<'_>, action: Pick) -> Option<&'static [u8]> {
+    match action {
+        Pick::DeviceMemory if f.unkept => {
+            Some(b"The change was not kept. It holds for this start only.")
+        }
+        _ => None,
+    }
 }
 
 fn word(p: SecurityPolicy) -> &'static [u8] {

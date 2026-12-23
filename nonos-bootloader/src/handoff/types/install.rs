@@ -47,6 +47,8 @@ pub struct InstallHandoff {
     pub floor_approval: Module,
     /* The kernel setup choices (setup.rs). */
     pub setup: Module,
+    /* The DMA consent of this boot (flags::DMA_CONSENT). */
+    pub dma_consent: bool,
     pub requested: bool,
     pub profile: u64,
 }

@@ -21,10 +21,9 @@ use uefi::table::boot::BootServices;
 use uefi::table::runtime::RuntimeServices;
 use uefi::{cstr16, CStr16};
 
-use super::saved::{self, Keeper, Keeping, Loaded, Refused, Unsaved, SEALED_LEN};
+use super::saved::{self, Keeper, Keeping, Loaded, Refused, Settings, Unsaved, SEALED_LEN};
 use crate::boot_entry::kept::{keep, Variable, KEPT};
 use crate::boot_entry::{Own, NONOS_VENDOR};
-use crate::handoff::types::setup::Choices;
 use crate::log::logger::log_warn;
 use crate::security::{begin_saves, count_save, save_counter, seal_settings, tpm_present};
 
@@ -73,13 +72,13 @@ pub(super) fn keeping(bs: &BootServices) -> Keeping {
     Keeping::of(&mut Machine(bs))
 }
 
-/// Keep `choices`; whether they are sealed, or what of it did not hold.
+/// Keep `settings`; whether they are sealed, or what of it did not hold.
 pub(super) fn save(
     bs: &BootServices,
     rt: &RuntimeServices,
-    choices: &Choices,
+    settings: &Settings,
 ) -> Result<bool, Unsaved> {
-    saved::save(&mut Machine(bs), choices, |record| keep(&mut Own(rt, NAME), record))
+    saved::save(&mut Machine(bs), settings, |record| keep(&mut Own(rt, NAME), record))
 }
 
 /// Leave no record that a later boot would take: this one goes, and the

@@ -71,6 +71,7 @@ pub fn run_verified_boot(
     install.profile = mode.handoff_flag();
     install.rollback = nonos_boot::handoff::types::rollback_module(accepted);
     install.setup = chosen.module();
+    install.dma_consent = chosen.dma;
     install.floor_approval = super::floor_approval::floor_approval_module(&st);
     let policy = super::approval::with_approval(&st, crypto_result.attest_policy());
     super::proofs::show(&crypto_result, &security, &evidence);

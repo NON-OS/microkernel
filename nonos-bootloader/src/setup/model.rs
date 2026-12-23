@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 use super::facts::Facts;
 use super::machine::{Machine, Values};
 use super::saved::Keeping;
-use super::table::{line_of, Kind, Line, MODES, SECTIONS, SLOTS};
+use super::table::{line_of, Kind, Line, DMA, MODES, SECTIONS, SLOTS};
 use crate::display::tui::setup::{self as tui, Row, Source};
 use crate::handoff::types::setup::{self as rec, Choices, CHOICES};
 
@@ -103,6 +103,13 @@ impl Model {
         }
         if slot == rec::MODE && value == 0 && self.native.1 > 0 {
             return (&self.native.0[..self.native.1], means);
+        }
+        /* The kernel turns to the consent only when no unit is in service. */
+        if slot == DMA && value == 1 && self.machine.iommu {
+            return (
+                b"Off if the IOMMU cannot be used",
+                b"Without the IOMMU of this machine, one disk and one display reach all memory.",
+            );
         }
         /* A hardened build starts its Hardened entry (bootmenu/keys.rs). */
         if slot == rec::ENTRY && value == 0 && self.machine.hardened_build {

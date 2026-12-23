@@ -15,16 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What saved settings change before the kernel is checked: the resolution,
-//! the boot menu and the policy the kernel is checked under. Read once, when
-//! the display comes up.
+//! the boot menu, the DMA consent and the policy the kernel is checked under.
+//! Read once, when the display comes up.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;
 use uefi::prelude::*;
 
 use super::model::mode_size;
-use super::saved::Loaded;
+use super::saved::{Loaded, Settings, Unsaved};
 use super::table::WAITS_S;
+use crate::boot_entry::{drop_old_consent, old_consent, EMULATION_CONSENT};
 use crate::display::gop::change;
 use crate::handoff::types::setup::{Choices, DEFAULTS, ENTRY, MODE, START, WAIT};
 use crate::log::logger::{log_info, log_warn};
@@ -32,6 +33,8 @@ use crate::menu::{MenuAction, SecurityMode};
 
 static LOADED: Mutex<Loaded> = Mutex::new(Loaded::None);
 static ASKED: AtomicBool = AtomicBool::new(false);
+/// The DMA consent of this boot, kept or not.
+static DMA: AtomicBool = AtomicBool::new(false);
 
 /// Read the saved settings, say on serial when they are refused, and set
 /// the resolution they name.
@@ -57,11 +60,53 @@ pub fn early(st: &SystemTable<Boot>) {
             }
         }
     }
+    DMA.store(loaded.dma(), Ordering::Relaxed);
+    move_old_consent(st, &loaded);
     if let Some(size) = mode_size(kept().get(MODE)) {
         if !change::set(st.boot_services(), size) {
             log_warn("setup", "the saved resolution is not offered; the native one is used");
         }
     }
+}
+
+/// A loader before this one kept the consent in a variable of its own. On a
+/// machine with no record yet it is taken once into one; anywhere else the
+/// record alone counts. A record that cannot be written leaves it for the
+/// next boot.
+fn move_old_consent(st: &SystemTable<Boot>, loaded: &Loaded) {
+    let rt = st.runtime_services();
+    let Some(on) = old_consent(rt) else { return };
+    if on && *loaded == Loaded::None && !switch_dma(st, true) {
+        return;
+    }
+    drop_old_consent(rt);
+}
+
+/// Whether devices may reach all memory on this boot where no IOMMU is used.
+pub fn dma_consent() -> bool {
+    EMULATION_CONSENT || DMA.load(Ordering::Relaxed)
+}
+
+/// Switch the consent from the boot menu. It holds for this boot in any
+/// case; whether it is kept for the next one too. Refused settings are not
+/// written over from here: setup shows them to the person first.
+pub fn switch_dma(st: &SystemTable<Boot>, on: bool) -> bool {
+    DMA.store(on, Ordering::Relaxed);
+    let mut loaded = LOADED.lock();
+    let settings = match *loaded {
+        Loaded::Kept { settings, .. } => Settings { dma: on, ..settings },
+        Loaded::None => Settings { choices: DEFAULTS, dma: on, by_menu: true },
+        Loaded::Refused { .. } => return !on,
+    };
+    let bs = st.boot_services();
+    let sealed = match super::store::save(bs, st.runtime_services(), &settings) {
+        Ok(sealed) => sealed,
+        /* Kept; the next boot counts it. */
+        Err(Unsaved::Count) => true,
+        Err(_) => return false,
+    };
+    *loaded = Loaded::Kept { settings, sealed };
+    true
 }
 
 pub(super) fn loaded() -> Loaded {

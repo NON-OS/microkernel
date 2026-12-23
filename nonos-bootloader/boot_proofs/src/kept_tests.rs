@@ -93,8 +93,11 @@ fn every_setting_goes_through_the_rule_and_a_failed_write_is_told() {
         assert!(source.contains("kept(rt, "), "{name}");
         assert!(source.contains("keep(rt, "), "{name}");
     }
+    let old = &VARS[VARS.find("pub fn old_consent(").expect("the older consent")..];
+    assert!(old.contains("kept::taken(&own).as_deref() == Some(&[1u8][..])"));
     let menu = include_str!("../../src/bootmenu/run.rs");
-    assert!(menu.contains("f.unkept = !write_dma_consent(rt, !f.dma_consent);"));
-    let choose = include_str!("../../src/setup/choose.rs");
-    assert!(choose.contains("kept &= write_dma_consent(rt, now[DMA] == 1);"));
+    assert!(menu.contains("f.unkept = !setup::switch_dma(st, !setup::dma_consent());"));
+    let store = include_str!("../../src/setup/store.rs");
+    assert!(store.contains("|record| keep(&mut Own(rt, NAME), record)"));
+    assert!(store.contains("Some((raw, KEPT)) => saved::load("));
 }

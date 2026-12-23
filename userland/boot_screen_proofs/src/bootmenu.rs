@@ -41,6 +41,7 @@ use crate::loader::file::BootDevice;
 use crate::security::SecurityContext;
 
 pub use nav::Nav;
+pub use state::Held;
 
 pub const ENTRY_COUNT: usize = entries::ENTRIES.len();
 
@@ -60,16 +61,21 @@ pub fn ask(on: bool) {
 pub struct Shows {
     pub sel: usize,
     pub left: u32,
-    pub dma: bool,
+    pub setup: Held,
     pub detail: bool,
 }
 
 pub fn opening() -> Shows {
-    Shows { sel: keys::default_index(), left: 10, dma: false, detail: false }
+    Shows {
+        sel: keys::default_index(),
+        left: 10,
+        setup: Held { dma_consent: false },
+        detail: false,
+    }
 }
 
 fn frame(sec: &SecurityContext, s: Shows) -> state::Frame<'_> {
-    let mut f = state::Frame::new(keys::default_index(), 10, sec, BootDevice::UsbStick, s.dma);
+    let mut f = state::Frame::new(keys::default_index(), 10, sec, BootDevice::UsbStick, s.setup);
     (f.sel, f.remaining_s, f.detail) = (s.sel, s.left, s.detail);
     f
 }

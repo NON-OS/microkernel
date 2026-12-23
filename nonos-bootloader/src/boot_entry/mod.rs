@@ -33,4 +33,4 @@ mod vars;
 pub use look::{look, write_look};
 pub use menu_next::{menu_next, write_menu_next};
 pub use place::place_own_entry;
-pub use vars::{dma_consent, write_dma_consent, Own, EMULATION_CONSENT, NONOS_VENDOR};
+pub use vars::{drop_old_consent, old_consent, Own, EMULATION_CONSENT, NONOS_VENDOR};

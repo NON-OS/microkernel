@@ -59,10 +59,19 @@ impl Keeper for Tpm {
     }
 }
 
+/// The choices of a person who saved in setup, with DMA protection on.
+fn by_hand(choices: &Choices) -> Settings {
+    Settings { choices: *choices, dma: false, by_menu: false }
+}
+
 /// The record a whole save leaves.
 fn record(k: &mut Tpm, c: &Choices) -> [u8; LEN] {
+    record_of(k, &by_hand(c))
+}
+
+fn record_of(k: &mut Tpm, settings: &Settings) -> [u8; LEN] {
     let mut kept = None;
-    let saved = save(k, c, |r| {
+    let saved = save(k, settings, |r| {
         kept = Some(*r);
         true
     });
@@ -96,9 +105,11 @@ fn any_choices_come_back_as_saved() {
         let mut k = start;
         for _ in 0..500 {
             let c = Choices::new(core::array::from_fn(|i: usize| b.next() % LIMITS[i])).unwrap();
-            let raw = record(&mut k, &c);
+            let settings =
+                Settings { choices: c, dma: b.next() % 2 == 0, by_menu: b.next() % 2 == 0 };
+            let raw = record_of(&mut k, &settings);
             let sealed = k.present;
-            assert_eq!(load(&mut k, Some(&raw)), Loaded::Kept { choices: c, sealed });
+            assert_eq!(load(&mut k, Some(&raw)), Loaded::Kept { settings, sealed });
         }
     }
     assert_eq!(load(&mut GOOD.clone(), None), Loaded::None);
@@ -162,7 +173,7 @@ fn a_record_without_a_seal_does_not_stand_in_for_one() {
 #[test]
 fn a_tpm_that_does_not_answer_writes_nothing() {
     let mut k = Tpm { answers: false, ..GOOD };
-    assert_eq!(save(&mut k, &wired(), |_| panic!("written")), Err(Unsaved::Seal));
+    assert_eq!(save(&mut k, &by_hand(&wired()), |_| panic!("written")), Err(Unsaved::Seal));
 }
 
 /// A save cut at every point, then the next boot: the settings before it or
@@ -170,7 +181,7 @@ fn a_tpm_that_does_not_answer_writes_nothing() {
 #[test]
 fn the_screen_says_beforehand_what_a_save_comes_to() {
     let silent = Tpm { answers: false, ..GOOD };
-    let saves = |k: &Tpm| save(&mut k.clone(), &wired(), |_| true);
+    let saves = |k: &Tpm| save(&mut k.clone(), &by_hand(&wired()), |_| true);
     for (k, keeping, saved) in [
         (GOOD, Keeping::Sealed, Ok(true)),
         (NONE, Keeping::Unsealed, Ok(false)),
@@ -196,7 +207,7 @@ fn power_lost_during_a_save_leaves_one_whole_choice() {
 
     /* Cut before the write, or a write the firmware dropped. */
     let mut cut = k.clone();
-    assert_eq!(save(&mut cut, &wired(), |_| false), Err(Unsaved::Write));
+    assert_eq!(save(&mut cut, &by_hand(&wired()), |_| false), Err(Unsaved::Write));
     assert_eq!(cut.count, k.count, "the counter waits for the write");
     assert_eq!(load(&mut cut, Some(&old)).choices(), Some(DEFAULTS));
 
@@ -207,7 +218,7 @@ fn power_lost_during_a_save_leaves_one_whole_choice() {
         new = Some(*r);
         true
     };
-    assert_eq!(save(&mut cut, &wired(), write), Err(Unsaved::Count));
+    assert_eq!(save(&mut cut, &by_hand(&wired()), write), Err(Unsaved::Count));
     let new = new.expect("written");
     let mut boot = k.clone();
     for _ in 0..3 {
@@ -226,7 +237,11 @@ fn a_record_two_steps_ahead_is_refused() {
         assert_eq!(refused(&Tpm { count: k.count - behind, ..GOOD }, &ahead), Refused::Older);
     }
     let mut last = Tpm { count: u64::MAX, ..GOOD };
-    assert_eq!(save(&mut last, &wired(), |_| true), Err(Unsaved::Seal), "no number is left");
+    assert_eq!(
+        save(&mut last, &by_hand(&wired()), |_| true),
+        Err(Unsaved::Seal),
+        "no number is left"
+    );
 }
 
 /// Whatever is wrong with a record that asks for Hardened, the boot stays
@@ -286,6 +301,20 @@ fn a_whole_record_around_a_bad_value_is_refused() {
     assert_eq!(refused(&NONE, &raw), Refused::Value);
 }
 
+/// The DMA consent, who saved it and the byte left at zero, each with one
+/// value too many under a tag that holds.
+#[test]
+fn a_whole_record_around_a_bad_flag_is_refused() {
+    for (at, bad) in [(9, 2), (9, 0xFF), (10, 2), (11, 1)] {
+        let mut raw = record(&mut NONE.clone(), &wired());
+        raw[at] = bad;
+        let mut m = DOMAIN.to_vec();
+        m.extend_from_slice(&raw[..BODY]);
+        raw[BODY..].copy_from_slice(blake3::hash(&m).as_bytes());
+        assert_eq!(refused(&NONE, &raw), Refused::Shape, "byte {at}");
+    }
+}
+
 /// The body of the fuzz target, over bytes made here.
 #[test]
 fn any_bytes_are_refused_or_say_what_they_said() {
@@ -301,4 +330,27 @@ fn any_bytes_are_refused_or_say_what_they_said() {
             assert!(!sealed && raw == whole);
         }
     }
+}
+
+/// The consent is under the tag like the rest, and a record the boot menu
+/// wrote to keep it does not count as a visit to setup.
+#[test]
+fn the_dma_consent_is_kept_under_the_seal() {
+    for start in [GOOD, NONE] {
+        let mut k = start;
+        let menu = Settings { choices: DEFAULTS, dma: true, by_menu: true };
+        let raw = record_of(&mut k, &menu);
+        let l = load(&mut k, Some(&raw));
+        assert!(l.dma() && !l.decided());
+        let raw = record(&mut k, &wired());
+        let l = load(&mut k, Some(&raw));
+        assert!(!l.dma() && l.decided());
+        for (at, v) in [(9, 1), (10, 1), (11, 1), (9, 2)] {
+            let mut bad = raw;
+            bad[at] = v;
+            let l = load(&mut k.clone(), Some(&bad));
+            assert!(!l.dma() && !l.decided() && l.choices().is_none(), "byte {at}");
+        }
+    }
+    assert!(!Loaded::None.dma() && !Loaded::refused(Refused::Shape, &[]).dma());
 }

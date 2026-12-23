@@ -17,6 +17,7 @@
 //! Host tests of kernel setup: the hand-off record, the table, the locks on
 //! every machine, the editing, the saved record and its seal.
 
+mod dma;
 mod flow;
 mod iommu;
 mod locks;
@@ -42,6 +43,7 @@ pub fn laptop() -> Machine {
     Machine {
         hardened_build: false,
         entry: Entry::Standard,
+        emulation: false,
         meets_hardened: true,
         iommu: true,
         from_usb: false,

@@ -21,8 +21,8 @@ use super::input::poll;
 use super::keys::{apply, default_index};
 use super::nav::Nav;
 use super::render::{render, write};
-use super::state::{Dirty, Frame};
-use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
+use super::state::{Dirty, Frame, Held};
+use crate::boot_entry::write_look;
 use crate::display::boot::ledger::clock::Watch;
 use crate::display::look::toggle;
 use crate::display::scenes;
@@ -67,8 +67,8 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
         return MenuAction::Timeout;
     }
     let (default, wait_s) = (start_index(), setup::default_wait_s());
-    let consent = dma_consent(st.runtime_services());
-    let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), consent);
+    let held = Held { dma_consent: setup::dma_consent() };
+    let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), held);
     let (mut passed, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
     let mut watch = Watch::start();
     loop {
@@ -97,16 +97,15 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
             /*
              * Switched here, in the loader, before any kernel runs: the
              * setting is that of the person, said with the keyboard at the boot
-             * menu. It is kept only if the firmware kept it; what the menu
-             * shows is read back, not assumed.
+             * menu. It holds for this start; that it is kept for the next one
+             * is said only when it was.
              */
             Some(Pick::DeviceMemory) => {
-                let rt = st.runtime_services();
-                f.unkept = !write_dma_consent(rt, !f.dma_consent);
+                f.unkept = !setup::switch_dma(st, !setup::dma_consent());
                 if f.unkept {
-                    log_warn("menu", "the firmware did not keep the No DMA protection setting");
+                    log_warn("menu", "No DMA protection was not kept: it holds for this start");
                 }
-                f.dma_consent = dma_consent(rt);
+                f.setup.dma_consent = setup::dma_consent();
                 dirty = Some(Dirty::Menu);
             }
             None => {}

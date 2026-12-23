@@ -23,13 +23,13 @@ extern crate alloc;
 use alloc::boxed::Box;
 use uefi::prelude::*;
 
-use super::early::{asked, loaded};
+use super::early::{asked, dma_consent, loaded};
 use super::facts::Facts;
 use super::machine::{Entry, Machine, Values};
 use super::model::{values_of, Model};
-use super::saved::Loaded;
+use super::saved::{Loaded, Settings};
 use super::table::{Fact, CONTRAST, DMA, LARGE, MODES};
-use crate::boot_entry::{dma_consent, look, write_dma_consent, write_look, EMULATION_CONSENT};
+use crate::boot_entry::{look, write_look, EMULATION_CONSENT};
 use crate::display::gop::{change, is_initialized};
 use crate::display::look::{self as look_bits, set_look};
 use crate::display::scenes::usable;
@@ -49,6 +49,9 @@ use crate::security::{floor_state, tpm_present, PairState, SecurityContext, Secu
 pub struct Chosen {
     choices: Choices,
     pub hardened: bool,
+    /// Whether devices may reach all memory where no IOMMU is used: the
+    /// value on the screen, in the hand-off flag and in PCR 12 alike.
+    pub dma: bool,
 }
 
 impl Chosen {
@@ -80,7 +83,7 @@ pub fn choose(
     let machine = machine(st, sec, mode);
     let mut model = Model::new(machine, facts(st, sec, crypto, &loaded), start(st, &loaded));
     /* An emulator of a developer has no first boot worth stopping for. */
-    let by_itself = !asked() && loaded.choices().is_none() && !EMULATION_CONSENT;
+    let by_itself = !asked() && !loaded.decided() && !EMULATION_CONSENT;
     if (asked() || by_itself) && (usable() || any()) {
         let note = match loaded {
             Loaded::Refused { why, hardened: false } => why.words(),
@@ -96,7 +99,7 @@ pub fn choose(
     }
     let values = model.effective();
     let choices = Model::record(&values);
-    Chosen { choices, hardened: choices.hardened() }
+    Chosen { choices, hardened: choices.hardened(), dma: values[DMA] == 1 }
 }
 
 /// The values setup opens with: what is kept, or the defaults.
@@ -105,13 +108,13 @@ fn start(st: &SystemTable<Boot>, loaded: &Loaded) -> Values {
     choices.set(POLICY, loaded.hardened() as u8);
     /* The lanes of a developer reach the network of the emulator, as their
      * loader gives the DMA consent itself. */
-    if EMULATION_CONSENT && loaded.choices().is_none() {
+    if EMULATION_CONSENT && !loaded.decided() {
         choices.set(NETWORK, NETWORK_ON);
     }
     let rt = st.runtime_services();
     let bits = look(rt);
     let bit = |b: u8| (bits & b != 0) as u8;
-    let beside = [dma_consent(rt) as u8, bit(look_bits::LARGE), bit(look_bits::CONTRAST)];
+    let beside = [dma_consent() as u8, bit(look_bits::LARGE), bit(look_bits::CONTRAST)];
     values_of(&choices, beside)
 }
 
@@ -120,14 +123,12 @@ fn save(st: &mut SystemTable<Boot>, model: &mut Model) -> Option<&'static [u8]> 
     let (was, now) = (*model.kept(), *model.values());
     let (bs, rt) = (st.boot_services(), st.runtime_services());
     let mut trouble: Option<&'static [u8]> = None;
-    match super::store::save(bs, rt, &Model::record(&now)) {
+    let choices = Model::record(&now);
+    let settings = Settings { choices, dma: now[DMA] == 1, by_menu: false };
+    match super::store::save(bs, rt, &settings) {
         Ok(true) => log_info("setup", "settings saved, sealed by the TPM"),
         Ok(false) => log_info("setup", "settings saved, not sealed: no TPM"),
         Err(why) => trouble = Some(why.words()),
-    }
-    let mut kept = true;
-    if now[DMA] != was[DMA] {
-        kept &= write_dma_consent(rt, now[DMA] == 1);
     }
     /* The other bits of the look belong to the menu. */
     let bits = (look(rt) & !(look_bits::LARGE | look_bits::CONTRAST))
@@ -135,10 +136,9 @@ fn save(st: &mut SystemTable<Boot>, model: &mut Model) -> Option<&'static [u8]> 
         | (look_bits::CONTRAST * now[CONTRAST]);
     if [LARGE, CONTRAST].iter().any(|&s| now[s] != was[s]) {
         set_look(bits);
-        kept &= write_look(rt, bits);
-    }
-    if !kept {
-        trouble = trouble.or(Some(b"The firmware did not keep the DMA or the screen setting"));
+        if !write_look(rt, bits) {
+            trouble = trouble.or(Some(b"The firmware did not keep the look of the screens"));
+        }
     }
     model.saved();
     trouble
@@ -163,6 +163,7 @@ fn machine(st: &SystemTable<Boot>, sec: &SecurityContext, mode: SecurityMode) ->
             SecurityMode::NetworkIsolated => Entry::AirGapped,
             SecurityMode::Recovery => Entry::Recovery,
         },
+        emulation: EMULATION_CONSENT,
         meets_hardened: sec.secure_boot_enabled
             && sec.platform_key_present
             && sec.signature_database_valid

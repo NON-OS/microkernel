@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The setup record as the firmware keeps it between boots: the choices, the
-//! number of the save, and a tag over both. With a TPM the tag is its seal
+//! The setup record as the firmware keeps it between boots: the choices and
+//! the DMA consent, the number of the save, and a tag over all of them. With a TPM the tag is its seal
 //! (security/tpm_nv/settings_mac.rs) and the number is that of its counter,
 //! so an older record put back is refused. Without one the tag is a BLAKE3
 //! hash, which finds damage and no more; the screens say so.
@@ -36,17 +36,32 @@ use crate::handoff::types::setup::{self as rec, Choices, SETUP_LEN};
 
 const MAGIC: [u8; 4] = *b"NSAV";
 pub const VERSION: u16 = 1;
-/// Magic, version, length, how it is sealed and three zeros, the counter,
-/// the hand-off record whole, the tag.
+/// Magic, version, length, how it is sealed, the DMA consent, who wrote it, a
+/// zero, the counter, the hand-off record whole, the tag.
 pub const BODY: usize = 20 + SETUP_LEN;
 pub const LEN: usize = BODY + 32;
 
 const UNSEALED: u8 = 0;
 const SEALED: u8 = 1;
+/// Where the consent and the writer sit in the body.
+const DMA: usize = 9;
+const BY_MENU: usize = 10;
+const ZERO: usize = 11;
 /// What is sealed starts with this, so no other use of the key can stand in.
 pub const DOMAIN: &[u8; 24] = b"NONOS:SETUP:SETTINGS:v1\0";
 /// The seal is over the domain, then the body.
 pub const SEALED_LEN: usize = DOMAIN.len() + BODY;
+
+/// What one record holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    pub choices: Choices,
+    /// One disk and one display may reach all memory where no IOMMU is used.
+    pub dma: bool,
+    /// The boot menu wrote it, to keep the consent: no person has been
+    /// through setup yet.
+    pub by_menu: bool,
+}
 
 /// Why saved settings are not taken. Defaults are used instead.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,7 +113,7 @@ pub enum Loaded {
     /// Nothing saved: the first boot of this machine.
     None,
     Kept {
-        choices: Choices,
+        settings: Settings,
         sealed: bool,
     },
     Refused {
@@ -111,9 +126,18 @@ pub enum Loaded {
 impl Loaded {
     pub fn choices(&self) -> Option<Choices> {
         match self {
-            Self::Kept { choices, .. } => Some(*choices),
+            Self::Kept { settings, .. } => Some(settings.choices),
             _ => None,
         }
+    }
+
+    pub fn dma(&self) -> bool {
+        matches!(self, Self::Kept { settings, .. } if settings.dma)
+    }
+
+    /// Whether a person has been through setup, and what they saved holds.
+    pub fn decided(&self) -> bool {
+        matches!(self, Self::Kept { settings, .. } if !settings.by_menu)
     }
 
     /// Whether this boot is held to Hardened until a person decides: by the
@@ -121,7 +145,7 @@ impl Loaded {
     pub fn hardened(&self) -> bool {
         match self {
             Self::None => false,
-            Self::Kept { choices, .. } => choices.hardened(),
+            Self::Kept { settings, .. } => settings.choices.hardened(),
             Self::Refused { hardened, .. } => *hardened,
         }
     }
@@ -184,16 +208,16 @@ impl Unsaved {
     }
 }
 
-/// Save `choices`: the record under the next number to `write`, then the
+/// Save `settings`: the record under the next number to `write`, then the
 /// counter to that number. Whether the record is sealed.
 pub fn save(
     k: &mut impl Keeper,
-    choices: &Choices,
+    settings: &Settings,
     write: impl FnOnce(&[u8; LEN]) -> bool,
 ) -> Result<bool, Unsaved> {
     let sealed = k.has_tpm();
     let number = if sealed { next_number(k).ok_or(Unsaved::Seal)? } else { 0 };
-    let out = record(k, choices, sealed, number).ok_or(Unsaved::Seal)?;
+    let out = record(k, settings, sealed, number).ok_or(Unsaved::Seal)?;
     if !write(&out) {
         return Err(Unsaved::Write);
     }
@@ -235,8 +259,8 @@ impl Keeping {
         }
     }
 
-    /// Over the list of changes. DMA protection and the look of the screens
-    /// are variables of their own, which no seal covers.
+    /// Over the list of changes. The look of the screens is a variable of
+    /// its own, which no seal covers.
     pub const fn review(self) -> &'static [u8] {
         match self {
             Self::Sealed => b"They hold from this start on, until they are changed here again.",
@@ -245,8 +269,8 @@ impl Keeping {
                   if something else changes them."
             }
             Self::ThisStart => {
-                b"The TPM cannot seal them, so they hold for this start only. DMA protection, large \
-                  text and high contrast are still kept."
+                b"The TPM cannot seal them, so they hold for this start only. Large text and high \
+                  contrast are still kept."
             }
         }
     }
@@ -256,14 +280,21 @@ fn next_number(k: &mut impl Keeper) -> Option<u64> {
     k.begin()?.checked_add(1)
 }
 
-fn record(k: &mut impl Keeper, choices: &Choices, sealed: bool, number: u64) -> Option<[u8; LEN]> {
+fn record(
+    k: &mut impl Keeper,
+    settings: &Settings,
+    sealed: bool,
+    number: u64,
+) -> Option<[u8; LEN]> {
     let mut out = [0u8; LEN];
     out[..4].copy_from_slice(&MAGIC);
     out[4..6].copy_from_slice(&VERSION.to_le_bytes());
     out[6..8].copy_from_slice(&(LEN as u16).to_le_bytes());
     out[8] = if sealed { SEALED } else { UNSEALED };
+    out[DMA] = settings.dma as u8;
+    out[BY_MENU] = settings.by_menu as u8;
     out[12..20].copy_from_slice(&number.to_le_bytes());
-    out[20..BODY].copy_from_slice(&choices.encode());
+    out[20..BODY].copy_from_slice(&settings.choices.encode());
     let m = message(&out[..BODY]);
     let tag = if sealed { k.seal(&m)? } else { *blake3::hash(&m).as_bytes() };
     out[BODY..].copy_from_slice(&tag);
@@ -276,20 +307,23 @@ pub fn load(k: &mut impl Keeper, raw: Option<&[u8]>) -> Loaded {
     match raw {
         None => Loaded::None,
         Some(raw) => match read(k, raw) {
-            Ok((choices, sealed)) => Loaded::Kept { choices, sealed },
+            Ok((settings, sealed)) => Loaded::Kept { settings, sealed },
             Err(why) => Loaded::refused(why, raw),
         },
     }
 }
 
-fn read(k: &mut impl Keeper, raw: &[u8]) -> Result<(Choices, bool), Refused> {
+fn read(k: &mut impl Keeper, raw: &[u8]) -> Result<(Settings, bool), Refused> {
     if raw.len() < 8 || raw[..4] != MAGIC {
         return Err(Refused::Shape);
     }
     if raw[4..6] != VERSION.to_le_bytes() {
         return Err(Refused::Version);
     }
-    if raw.len() != LEN || raw[6..8] != (LEN as u16).to_le_bytes() || raw[9..12] != [0; 3] {
+    if raw.len() != LEN || raw[6..8] != (LEN as u16).to_le_bytes() {
+        return Err(Refused::Shape);
+    }
+    if raw[DMA] > 1 || raw[BY_MENU] > 1 || raw[ZERO] != 0 {
         return Err(Refused::Shape);
     }
     let sealed = match raw[8] {
@@ -324,5 +358,5 @@ fn read(k: &mut impl Keeper, raw: &[u8]) -> Result<(Choices, bool), Refused> {
     if ahead {
         let _ = k.next();
     }
-    Ok((choices, sealed))
+    Ok((Settings { choices, dma: raw[DMA] == 1, by_menu: raw[BY_MENU] == 1 }, sealed))
 }
