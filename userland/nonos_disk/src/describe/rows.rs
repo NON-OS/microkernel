@@ -36,13 +36,17 @@ pub fn describe(plan: &Plan<'_>, carried: &Carried) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut row = |label, value| rows.push(Row { label, value });
     row("erased", format!("all {disk} of it, whatever it holds now"));
-    row("table", String::from("GPT, 4 partitions, backup copy at the end"));
+    let parts = l.regions().count();
+    row("table", format!("GPT, {parts} partitions, backup copy at the end"));
     store_rows(plan, carried, &mut row);
     row("disk plan", format!("LBA {}, no imports; key header cleared", l.plan.first));
     row(
         "data volume",
         format!("{} at LBA {}, formatted on first boot", size_text(l.data.bytes()), l.data.first),
     );
+    if let Some(t) = l.tools {
+        row("toolchains", format!("{} at LBA {}, list cleared", size_text(t.bytes()), t.first));
+    }
     row("boot", boot_text(plan));
     rows
 }

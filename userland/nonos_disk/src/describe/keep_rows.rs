@@ -35,6 +35,9 @@ pub fn describe_keep(plan: &Plan<'_>, carried: &Carried) -> Vec<Row> {
     let volume = size_text(data.bytes());
     row("kept", format!("data volume ({volume}), its key, the plan and the table"));
     store_rows(plan, carried, &mut row);
+    if plan.layout.tools.is_some() {
+        row("toolchains", "their partition, left as it is".into());
+    }
     row("boot", boot_text(plan));
     row("not kept", "store apps, settings since setup, the wallet's vault, Wi-Fi".into());
     rows

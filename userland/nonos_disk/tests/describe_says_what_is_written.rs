@@ -17,7 +17,8 @@
 //! The rows both installers show before a disk is erased say what the
 //! writer will do, read off the same plan the session writes: the whole
 //! disk erased, the table, the store with what it carries, the plan, the
-//! data volume and the ESP, with their sizes and where the kernel reads.
+//! data volume, a tools partition when there is one, and the ESP, with
+//! their sizes and where the kernel reads.
 
 #[path = "common/entropy.rs"]
 mod entropy;
@@ -27,7 +28,7 @@ mod fake_vfs;
 mod files;
 
 use fake_vfs::FakeVfs;
-use nonos_disk::{describe, gather, size_text, Plan, MIN_DISK_SECTORS};
+use nonos_disk::{describe, gather, size_text, Plan, MIN_DISK_SECTORS, TOOLS_SECTORS};
 use nonos_disk_map::MAX_TOTAL_BYTES;
 use nonos_policy_proto::setup_record::Answers;
 
@@ -67,4 +68,20 @@ fn the_rows_say_what_the_plan_writes() {
         ("boot", "1.1 GB at the end: loader 1.4 MB, kernel 8.5 MB"),
     ];
     assert_eq!(rows, want.map(|(l, v)| (l, v.to_string())));
+}
+
+#[test]
+fn a_plan_with_tools_says_so() {
+    let carried = gather(&mut FakeVfs::default());
+    let f = files::files();
+    let image = files::image(&f);
+    let total = MIN_DISK_SECTORS + TOOLS_SECTORS;
+    let store = carried.store.clone();
+    let plan = Plan::with_tools(total, &image, store, entropy::ENTROPY).expect("a plan");
+    let rows: Vec<(&str, String)> =
+        describe(&plan, &carried).into_iter().map(|r| (r.label, r.value)).collect();
+    let first = plan.layout.esp.first - TOOLS_SECTORS;
+    let tools = ("toolchains", format!("6.4 GB at LBA {first}, list cleared"));
+    assert_eq!(rows[1], ("table", "GPT, 5 partitions, backup copy at the end".to_string()));
+    assert_eq!(rows.get(rows.len() - 2), Some(&tools));
 }
