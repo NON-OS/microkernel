@@ -44,11 +44,11 @@ int fake_count(const char *needle);
 void fake_listing(const char *prefix, const unsigned char *body, size_t len);
 
 /* Stored names LIST answers from, as vfs serves a rooted process (fake_list.c). */
-extern const char *const *fake_names;
-extern size_t fake_nnames;
+extern const char *const *fake_names; extern size_t fake_nnames;
 extern long fake_list_calls;
 extern int fake_list_no_pages, fake_list_stuck;   /* no CHILDREN; CHILDREN but no after */
 long fake_list_names(const unsigned char *a, size_t alen, unsigned char *body, size_t *blen);
+extern const char *fake_stat_root; int fake_stat_refused(const char *path);   /* fake_stat_root.h */
 
 /* Arguments the kernel hands the next program, NUL-separated, with no NUL
  * after the last (as src/syscall/microkernel/process/args.rs builds them),
