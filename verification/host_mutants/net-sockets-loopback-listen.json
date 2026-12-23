@@ -1,0 +1,210 @@
+[
+ {
+  "name": "net-sockets-loopback-listen-listeners-past",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ">= LISTENERS_PER_PROCESS {",
+  "new": "> LISTENERS_PER_PROCESS {",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-listeners-any-kind",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.key.pid == pid && s.listening && s.looped)",
+  "new": "s.key.pid == pid && s.listening)",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-listen-not-looped",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "            s.looped = true;\n            s.tunnel_level = 0;",
+  "new": "            s.tunnel_level = 0;",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-busy-looped",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "|s: &crate::sockets::Socket| s.looped ||",
+  "new": "|s: &crate::sockets::Socket|",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-busy-listening",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.looped || s.listening ||",
+  "new": "s.looped ||",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-busy-tunnel",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.listening || s.tunnel ||",
+  "new": "s.listening ||",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-busy-transport",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": " || s.transport_handle != 0;",
+  "new": ";",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-busy-unknown-free",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".unwrap_or(true) {",
+  "new": ".unwrap_or(false) {",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-listener-any-kind",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".first(|s| s.listening && s.looped && s.local",
+  "new": ".first(|s| s.listening && s.local",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-listener-any-port",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.local.is_some_and(|l| l.port == port))",
+  "new": "s.local.is_some())",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-backlog-past",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".count() >= BACKLOG_MAX {",
+  "new": ".count() > BACKLOG_MAX {",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-backlog-all-listeners",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".filter(|(l, _)| *l == lkey).count()",
+  "new": ".count()",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-streams-past",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "stream::held_by(p) >= STREAMS_PER_PROCESS",
+  "new": "stream::held_by(p) > STREAMS_PER_PROCESS",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-streams-client-only",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "[client.pid, lkey.pid].iter()",
+  "new": "[client.pid].iter()",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-streams-listener-only",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "[client.pid, lkey.pid].iter()",
+  "new": "[lkey.pid].iter()",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-server-remote-port",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.remote = Some(RemoteAddr4 { ip: [127, 0, 0, 1], port: from });",
+  "new": "s.remote = Some(RemoteAddr4 { ip: [127, 0, 0, 1], port: 0 });",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-server-local",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "        s.local = listener.local;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-client-remote-port",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "s.remote = Some(RemoteAddr4 { ip: [127, 0, 0, 1], port });",
+  "new": "s.remote = Some(RemoteAddr4 { ip: [127, 0, 0, 1], port: 0 });",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-client-not-looped",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "    let joined = SOCKETS.with(client, |s| {\n        s.bound = true;\n        s.looped = true;",
+  "new": "    let joined = SOCKETS.with(client, |s| {\n        s.bound = true;",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-accept-any-listener",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".position(|(l, _)| *l == listener).ok_or",
+  "new": ".position(|_| true).ok_or",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-accept-no-ready",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "    ready(listener);\n    Ok(taken)",
+  "new": "    Ok(taken)",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-close-keeps-backlog",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "        b.retain(|(l, _)| *l != listener);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-close-ends-unclosed",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "        stream::close(s);\n        SOCKETS.close(s);",
+  "new": "        SOCKETS.close(s);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-close-sockets-kept",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "        stream::close(s);\n        SOCKETS.close(s);",
+  "new": "        stream::close(s);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-ready-always",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": "let bits = if waits { READABLE } else { 0 };",
+  "new": "let bits = READABLE;",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-listen-ready-any-listener",
+  "file": "userland/capsule_net_sockets/src/loopback/listen.rs",
+  "old": ".iter().any(|(l, _)| *l == listener);",
+  "new": ".iter().any(|_| true);",
+  "test": "",
+  "crate": "userland/sockets_proofs"
+ }
+]
