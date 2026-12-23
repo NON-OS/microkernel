@@ -47,7 +47,7 @@ fn live(dev: Found, claim_epoch: u64, regs: Regs) -> Result<Driver, &'static str
     step("irq-bind");
     let irq = irq::bind(&dev, claim_epoch)?;
     step("negotiate");
-    negotiate(regs)?;
+    let cache = negotiate(regs)?;
     let size = queue_size(regs)?;
     step("dma");
     let dma = dma::map_all(dev.device_id, claim_epoch, size)?;
@@ -69,5 +69,6 @@ fn live(dev: Found, claim_epoch: u64, regs: Regs) -> Result<Driver, &'static str
         queue,
         transport: Transport::Legacy(regs),
         capacity_sectors,
+        cache,
     })
 }

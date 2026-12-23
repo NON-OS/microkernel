@@ -28,4 +28,8 @@ pub struct Driver {
     pub queue: Queue,
     pub transport: Transport,
     pub capacity_sectors: u64,
+    /// The device offered VIRTIO_BLK_F_FLUSH and it was taken: it has a write
+    /// cache the driver empties. Without it a write is on the medium once the
+    /// device answers it, and a flush has nothing to do.
+    pub cache: bool,
 }

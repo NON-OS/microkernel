@@ -38,8 +38,9 @@ fn only_flush_is_ever_claimed() {
     for (host, claimed) in [(u32::MAX, 1 << 9), (!(1 << 9), 0), (0, 0)] {
         let (bar, regs) = window();
         bar.present32(LEG_HOST_FEATURES, host);
-        negotiate(regs).expect("features taken");
+        let cache = negotiate(regs).expect("features taken");
         assert_eq!(bar.wrote32(LEG_GUEST_FEATURES), claimed, "host offered {host:#x}");
+        assert_eq!(cache, claimed != 0, "a write cache is had only with FLUSH taken");
     }
 }
 
