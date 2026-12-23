@@ -54,6 +54,13 @@ wiped too when the caller ends. There is no count of wrong passwords and no lock
 the file asks for. All five are the wallet's alone, behind the vault gate and its three names. The words leave
 the keyring only inside the file.
 
+## The history key (75)
+
+`OP_HISTORY_KEY` takes the caller's pid and a wallet and answers the 32 bytes that seal the history that wallet
+keeps on the disk ([`src/server/history_key.rs:24`](../src/server/history_key.rs#L24 "derive")): an HMAC-SHA512
+under the secret of the account, cut to its first half. It opens that history alone and says nothing of the
+secret. It is the wallet's alone, behind the vault gate and its three names.
+
 ## Agent allowances (50 to 52)
 
 An agent the forge runs pays NOX only through the keyring, and only within

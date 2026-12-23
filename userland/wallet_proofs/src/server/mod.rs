@@ -23,6 +23,10 @@ pub mod answer;
 /// The keyring's EIP-1559 field builder, held to an encoding written apart.
 #[cfg(test)]
 pub mod eip1559;
+/// The key of the history a wallet keeps.
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/server/history_key.rs"]
+pub mod history_key;
 /// The lock screen's verifier as the keyring keeps it, with no I/O.
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/lock/keeper.rs"]

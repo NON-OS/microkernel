@@ -30,7 +30,14 @@ fn the_words_and_the_vault_are_the_wallets_alone() {
         assert!(wallet_only(op), "op {op} is asked of the gate");
     }
     /* The backup holds the words: the wallet's alone, and only by its names. */
-    for op in [OP_BACKUP_SEAL, OP_BACKUP_CHECK, OP_BACKUP_POLL, OP_BACKUP_OPEN, OP_BACKUP_TAKE] {
+    for op in [
+        OP_BACKUP_SEAL,
+        OP_BACKUP_CHECK,
+        OP_BACKUP_POLL,
+        OP_BACKUP_OPEN,
+        OP_BACKUP_TAKE,
+        OP_HISTORY_KEY,
+    ] {
         assert!(wallet_only(op), "op {op} is asked of the gate");
         let names = crate::server::protocol::callers::callers(op).expect("named callers");
         assert!(names.iter().all(|n| n.starts_with(b"app.nonos_wallet")), "op {op}");

@@ -23,6 +23,7 @@ pub(crate) mod ethaddr;
 mod field32;
 mod handlers;
 pub(crate) mod hd;
+pub(crate) mod history_key;
 mod key_gate;
 mod new_wallet;
 mod new_words;
