@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Tests of isochronous batches on an event ring armed at every place: none
+//! is queued with every place taken, a completion a bulk wait reads is kept
+//! for the next batch, and a full ring refuses the next whole batch.
+
 use super::super::events::{transfer, CC_SUCCESS};
 use super::super::fixture::{Fixture, BULK_OUT_DCI, SLOT, TRB};
 use super::super::isoch_pipe::{pipe, send, CC_MISSED, DCI};

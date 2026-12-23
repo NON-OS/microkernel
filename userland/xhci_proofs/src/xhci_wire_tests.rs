@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the header of the driver wire: no bytes panic the decoder, its
+//! fields come from their offsets, and a reply header reads back.
+
 // The wire header of the xHCI capsule: decoding never panics and an encoded
 // response header decodes back to the request fields.
 

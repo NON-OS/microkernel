@@ -1,4 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! Tests of the TRB fields: each is read from the bits the spec gives, and
+//! a setter touches only its own; with the generator other tests use.
+
 use crate::trb::Trb;
 
 // A TRB is the 16-byte unit everything crosses the xHCI rings in. The
