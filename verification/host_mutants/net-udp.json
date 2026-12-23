@@ -1,0 +1,218 @@
+[
+ {
+  "name": "net-udp-parse-short",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "if segment.len() < HDR_LEN {",
+  "new": "if segment.len() < HDR_LEN - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-src-port",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "u16::from_be_bytes([segment[0], segment[1]])",
+  "new": "u16::from_le_bytes([segment[0], segment[1]])",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-dst-port",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "u16::from_be_bytes([segment[2], segment[3]])",
+  "new": "u16::from_be_bytes([segment[3], segment[2]])",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-length-under",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "if length < HDR_LEN || length > segment.len() {",
+  "new": "if length > segment.len() {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-length-over",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "if length < HDR_LEN || length > segment.len() {",
+  "new": "if length < HDR_LEN {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-zero-checked",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "    if checksum != 0 {\n",
+  "new": "    if true {\n",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-no-verify",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "        if observed != 0xFFFF && observed != 0 {",
+  "new": "        if false {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-parse-payload-to-end",
+  "file": "userland/capsule_net_udp/src/udp/parse.rs",
+  "old": "&segment[HDR_LEN..length]))",
+  "new": "&segment[HDR_LEN..]))",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-odd-dropped",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "        add(sum, u16::from_be_bytes([bytes[i], 0]));",
+  "new": "        add(sum, u16::from_be_bytes([0, bytes[i]]));",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-no-proto",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "    add(&mut sum, u16::from(IPPROTO_UDP));\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-no-len",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "    add(&mut sum, udp_segment.len() as u16);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-no-src",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "    add_bytes(&mut sum, src);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-no-fold",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "    while sum >> 16 != 0 {",
+  "new": "    while false {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-sum-zero-kept",
+  "file": "userland/capsule_net_udp/src/udp/checksum.rs",
+  "old": "    if c == 0 {\n        0xFFFF",
+  "new": "    if c == 0 {\n        0",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-build-too-large",
+  "file": "userland/capsule_net_udp/src/udp/build.rs",
+  "old": "if total > u16::MAX as usize {",
+  "new": "if total > u16::MAX as usize + 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-build-small",
+  "file": "userland/capsule_net_udp/src/udp/build.rs",
+  "old": "if out.len() < total {",
+  "new": "if out.len() < total - 1 {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-build-len",
+  "file": "userland/capsule_net_udp/src/udp/build.rs",
+  "old": "out[4..6].copy_from_slice(&(total as u16).to_be_bytes());",
+  "new": "out[4..6].copy_from_slice(&(req.payload.len() as u16).to_be_bytes());",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-build-stale-sum",
+  "file": "userland/capsule_net_udp/src/udp/build.rs",
+  "old": "    out[CHECKSUM_OFFSET] = 0;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-ring-past",
+  "file": "userland/capsule_net_udp/src/state/bind.rs",
+  "old": "if self.rx.len() >= RX_RING_DEPTH {",
+  "new": "if self.rx.len() > RX_RING_DEPTH {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-ring-order",
+  "file": "userland/capsule_net_udp/src/state/bind.rs",
+  "old": "self.rx.pop_front()",
+  "new": "self.rx.pop_back()",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-table-shared-port",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": "        if self.entries.iter().any(|b| b.port == entry.port) {\n            return Err(TableError::InUse);\n        }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-table-past",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": "if self.entries.len() >= MAX_BINDS {",
+  "new": "if self.entries.len() > MAX_BINDS {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-table-pid-past",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": ".count() >= BINDS_PER_PID {",
+  "new": ".count() > BINDS_PER_PID {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-table-pid-any",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": ".filter(|b| b.owner_pid == entry.owner_pid).count()",
+  "new": ".count()",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-owned-any-pid",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": ".find(|b| b.port == port && b.owner_pid == pid)",
+  "new": ".find(|b| b.port == port)",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-dead-kept",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": "self.entries.retain(|b| alive(b.owner_pid));",
+  "new": "self.entries.retain(|_| true);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-udp-remove-any-pid",
+  "file": "userland/capsule_net_udp/src/state/table.rs",
+  "old": ".position(|b| b.port == port && b.owner_pid == pid)",
+  "new": ".position(|b| b.port == port)",
+  "test": "",
+  "crate": "userland/net_proofs"
+ }
+]
