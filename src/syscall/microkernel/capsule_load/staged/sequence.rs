@@ -22,7 +22,8 @@
 
 /// The steps of the checks page before the run is read, each with its errno.
 pub(crate) trait Steps {
-    /// What steps 2 and 3 admit: the parent, its class and account, the frames.
+    /// What steps 2 and 3 admit: the parent, its class, the name of its
+    /// account and the frames; no heap, as it lives across the yields.
     type Call;
     type Ticket;
     type Records;
@@ -33,7 +34,7 @@ pub(crate) trait Steps {
     /// Steps 2 and 3: the parent bound by rule 4, the lengths, the frames
     /// within the class: EPERM, EINVAL, ENOMEM; nothing taken yet.
     fn admit(&mut self) -> Result<Self::Call, i64>;
-    /// Step 4: an entry of the books: ENOMEM.
+    /// Step 4: an entry of the books: ENOMEM, or EPERM once the account is gone.
     fn take(&mut self, call: &Self::Call) -> Result<Self::Ticket, i64>;
     /// Step 5: the records, each in one piece with no yield.
     fn copy(&mut self) -> Result<Self::Records, i64>;

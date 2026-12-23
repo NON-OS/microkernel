@@ -49,7 +49,7 @@ pub(crate) use from_vfs::{
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use from_vfs::{spawn_tool_child, tool_step_one};
 #[cfg(feature = "nonos-staged-load")]
-pub(crate) use from_vfs::{staged_refusals, staged_start, Cleared, StagedRecords};
+pub(crate) use from_vfs::{staged_refusals, staged_start, StagedRecords};
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
 pub(crate) use instance::spawn_next_held;

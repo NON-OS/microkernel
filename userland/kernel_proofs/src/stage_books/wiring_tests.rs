@@ -59,7 +59,7 @@ fn the_staged_load_charges_the_parent_it_serves() {
         call.contains("let parent = parent::before_copies(req.on_behalf_of)?.ok_or(ERRNO_PERM)?;")
     );
     assert!(call.contains("class_of(crate::process::caps::bits(parent.pid()).ok_or(ERRNO_PERM)?)"));
-    assert!(call.contains("Arc::clone(&named.stage_account)"), "the account of the parent");
+    assert!(call.contains(".stage_account.token();"), "the account of the parent, by its name");
     let over = read("syscall/microkernel/capsule_load/staged/over_run.rs");
     assert!(over.contains("parent::after_copies(self.req.on_behalf_of, Some(self.call.parent))?;"));
     assert!(over

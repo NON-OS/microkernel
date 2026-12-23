@@ -40,7 +40,7 @@ Today a broker stage comes only through the installer, one at a time, and
 an entry is held from the take through the verified spawn and the zeroing
 of `finish`. A route that took all four broker entries would leave a shell
 launch through the installer ENOMEM at the take
-([`flow_take.rs:58`](../src/syscall/microkernel/capsule_load/stage/flow_take.rs#L58 "ERRNO_NOMEM")).
+([`flow_take.rs:80`](../src/syscall/microkernel/capsule_load/stage/flow_take.rs#L80 "ERRNO_NOMEM")).
 So an entry of the books carries a mark of this route, and every start of
 it, root or chain, holds at most one entry in the whole books, `Live` or
 `Dying`: step 9 asks it, and step 11 asks it again under the lock of the

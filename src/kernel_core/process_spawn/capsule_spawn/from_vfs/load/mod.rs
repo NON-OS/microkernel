@@ -59,8 +59,8 @@ pub(crate) use local_child::spawn_local_child;
 pub(crate) use release_child::spawn_release_child;
 pub(crate) use spawn::load_capsule_from_vfs;
 #[cfg(feature = "nonos-staged-load")]
-pub(crate) use staged::{refusals as staged_refusals, start as staged_start};
+pub(crate) use staged::StagedRecords;
 #[cfg(feature = "nonos-staged-load")]
-pub(crate) use staged::{Cleared, StagedRecords};
+pub(crate) use staged::{refusals as staged_refusals, start as staged_start};
 #[cfg(feature = "nonos-dev-attest")]
 pub(crate) use tool_child::{spawn_tool_child, tool_step_one};

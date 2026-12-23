@@ -19,13 +19,12 @@
 //! `check_reused` where pids are handed out; and the steps of a staged call,
 //! from the take of step 4 to `finish` on its return.
 
-use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::super::stage_bounds::{Class, Pages};
-use super::account::StageAccount;
 use super::books_run::Records;
 use super::entry::Ticket;
+use super::flow_take::AccountOf;
 use super::hands::Hands;
 use super::kernel::Kernel;
 use super::{flow, flow_call, flow_take};
@@ -47,10 +46,11 @@ pub(crate) fn check_reused(pid: u32) {
 }
 
 /// Step 4 for the calling thread, its call of `class` staging `pages`
-/// frames charged to `account`: ENOMEM with no room, EPERM from no thread.
-pub(crate) fn take(account: &Arc<StageAccount>, class: Class, pages: Pages) -> Result<Ticket, i64> {
+/// frames charged to the account of `of`: ENOMEM with no room, EPERM from no
+/// thread or once the account is gone.
+pub(crate) fn take(of: &impl AccountOf, class: Class, pages: Pages) -> Result<Ticket, i64> {
     let pid = crate::process::current_pid().ok_or(ERRNO_PERM)?;
-    flow_take::take(&mut Kernel, pid, account, (class, pages))
+    flow_take::take(&mut Kernel, pid, of, (class, pages))
 }
 
 /// Step 5: a record buffer moved into the entry before the call next yields.
