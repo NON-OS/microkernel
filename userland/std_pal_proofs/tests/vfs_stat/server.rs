@@ -48,8 +48,9 @@ pub mod store {
             Ok(99)
         }
 
-        pub fn link_stat(&self, _: &str) -> Option<(u64, u64, u64)> {
-            None
+        // A link stands at `l` alone: 7 bytes of target, born at 40.
+        pub fn link_stat(&self, path: &str) -> Option<(u64, u64, u64)> {
+            (path == "l").then_some((7, 40, 77))
         }
     }
 }
@@ -75,8 +76,10 @@ mod util {
     }
 }
 
-pub fn reply() -> Vec<u8> {
-    let payload = [31, 0, 0, 0, 1, b'a'];
-    let request = protocol::Request { flags: 0, request_id: 0, payload: &payload };
+/// The reply of the stat handler for `path` asked with request `flags`.
+pub fn reply(flags: u16, path: &[u8]) -> Vec<u8> {
+    let mut payload = vec![31, 0, 0, 0, u8::try_from(path.len()).unwrap()];
+    payload.extend_from_slice(path);
+    let request = protocol::Request { flags, request_id: 0, payload: &payload };
     stat::stat(&mut store::Store, request, 31)
 }

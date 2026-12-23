@@ -43,6 +43,8 @@ pub(crate) const LOCK_SH: u8 = 1;
 pub(crate) const LOCK_EX: u8 = 2;
 pub(crate) const OP_SYMLINK: u16 = 31;
 pub(crate) const OP_READLINK: u16 = 32;
+// A request header flag: act on a link at the last component, not its target.
+pub(crate) const REQ_NOFOLLOW: u16 = 1;
 pub(crate) const O_CREATE: u32 = 1;
 pub(crate) const O_TRUNC: u32 = 1 << 1;
 pub(crate) const O_APPEND: u32 = 1 << 2;

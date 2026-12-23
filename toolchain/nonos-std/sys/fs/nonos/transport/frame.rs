@@ -14,19 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Build a request frame: the fixed header (magic, version, op, reserved,
-// body length) followed by the operation body.
+// Build a request frame: the fixed header (magic, version, op, flags,
+// reserved, request id, body length) followed by the operation body.
 
 use super::consts::{BODY_OFF, MAGIC, STATUS_OFF};
 use crate::vec::Vec;
 
-/// Encode an operation and its payload in a VFS request frame.
-pub(crate) fn frame(op: u16, body: &[u8]) -> Vec<u8> {
+/// Encode an operation, its request flags and its payload in a VFS request
+/// frame.
+pub(crate) fn frame(op: u16, flags: u16, body: &[u8]) -> Vec<u8> {
     let mut f = Vec::with_capacity(STATUS_OFF + body.len());
     f.extend_from_slice(&MAGIC.to_le_bytes());
     f.extend_from_slice(&1u16.to_le_bytes());
     f.extend_from_slice(&op.to_le_bytes());
-    f.extend_from_slice(&0u16.to_le_bytes());
+    f.extend_from_slice(&flags.to_le_bytes());
     f.extend_from_slice(&0u16.to_le_bytes());
     f.extend_from_slice(&0u32.to_le_bytes());
     f.extend_from_slice(&(body.len() as u32).to_le_bytes());

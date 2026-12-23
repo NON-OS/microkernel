@@ -54,6 +54,8 @@ mod syscall {
             4 => reply[6] ^= 1,
             5 => reply[12] ^= 1,
             6 => reply[16] ^= 1,
+            8 => reply[8] ^= 1,
+            9 => assert_eq!(req[8..12], [1, 0, 0, 0], "flags, then the reserved word"),
             7 => {
                 reply.truncate(24);
                 reply[16..20].copy_from_slice(&4u32.to_le_bytes());
@@ -84,6 +86,14 @@ fn rejects_a_different_header() {
         let error = call::call(port, 5, b"", 4).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     }
+}
+
+#[test]
+fn carries_request_flags_and_rejects_a_reply_without_them() -> io::Result<()> {
+    call::call_flagged(9, 5, 1, b"", 4)?;
+    let error = call::call_flagged(8, 5, 1, b"", 4).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    Ok(())
 }
 
 #[test]

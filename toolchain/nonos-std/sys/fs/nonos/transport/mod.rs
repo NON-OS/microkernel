@@ -29,12 +29,12 @@ mod port;
 mod slow;
 mod syscall;
 
-pub(crate) use call::{call, read_u32};
+pub(crate) use call::{call, call_flagged, read_u32};
 pub(crate) use consts::{
     BODY_OFF, LOCK_EX, LOCK_SH, LOCK_UN, OP_CHMOD, OP_CLOSE, OP_LIST, OP_LOCK, OP_MKDIR, OP_OPEN,
     OP_READ, OP_READLINK, OP_RENAME, OP_RMDIR, OP_SEEK, OP_SETTIMES, OP_STAT, OP_SYMLINK,
-    OP_TRUNCATE, OP_UNLINK, OP_WRITE, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, O_WRITE, SEEK_CUR,
-    SEEK_END, SEEK_SET, TIME_OMIT,
+    OP_TRUNCATE, OP_UNLINK, OP_WRITE, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, O_WRITE, REQ_NOFOLLOW,
+    SEEK_CUR, SEEK_END, SEEK_SET, TIME_OMIT,
 };
 pub(crate) use err::err;
 pub(crate) use path::{cwd_bytes, path_body, path_bytes};
