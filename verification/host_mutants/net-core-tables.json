@@ -1,0 +1,154 @@
+[
+ {
+  "name": "net-core-table-h-share-past",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "if self.held_by(owner_pid) >= Self::PER_OWNER {",
+  "new": "if self.held_by(owner_pid) > Self::PER_OWNER {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-index-zero",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "Some(at as u32 + 1)",
+  "new": "Some(at as u32)",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-passive-lost",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "        self.passive[at] = passive;\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-each-passive",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "s.map(|(o, h)| (o, h, *p))",
+  "new": "s.map(|(o, h)| (o, h, false))",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-passive-any-owner",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "        self.get(index, sender_pid).is_some()\n            && self",
+  "new": "        self",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-get-zero",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "    pub fn get(&self, index: u32, sender_pid: u32) -> Option<H> {\n        if index == 0 {\n            return None;\n        }\n",
+  "new": "    pub fn get(&self, index: u32, sender_pid: u32) -> Option<H> {\n        let index = index.max(1);\n",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-get-any-owner",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "if owner == sender_pid { Some(h) } else { None }",
+  "new": "Some(h)",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-free-any-owner",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "if matches!(slot, Some((owner, _)) if *owner == sender_pid) {",
+  "new": "if slot.is_some() {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-held-all",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": ".flatten().filter(|(owner, _)| *owner == owner_pid).count()",
+  "new": ".flatten().count()",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-ended-kept",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "                if !alive(owner) {",
+  "new": "                if false && !alive(owner) {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-h-ended-unreported",
+  "file": "userland/capsule_net_core/src/handles/table.rs",
+  "old": "                    gone.push(handle);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-share-past",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": "self.held_by(owner_pid) >= Self::PER_OWNER",
+  "new": "self.held_by(owner_pid) > Self::PER_OWNER",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-port-shared",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": " || self.holds(local_port) {",
+  "new": " {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-get-any-owner",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": "if e.owner_pid == owner_pid && e.local_port == local_port {\n                    Some",
+  "new": "if e.local_port == local_port {\n                    Some",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-get-any-port",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": "if e.owner_pid == owner_pid && e.local_port == local_port {\n                    Some",
+  "new": "if e.owner_pid == owner_pid {\n                    Some",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-remove-any-owner",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": ".is_some_and(|e| e.owner_pid == owner_pid && e.local_port == local_port);",
+  "new": ".is_some_and(|e| e.local_port == local_port);",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-held-all",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": ".flatten().filter(|e| e.owner_pid == owner_pid).count()",
+  "new": ".flatten().count()",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-ended-kept",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": "                if !alive(entry.owner_pid) {",
+  "new": "                if false {",
+  "test": "",
+  "crate": "userland/net_proofs"
+ },
+ {
+  "name": "net-core-table-p-ended-unreported",
+  "file": "userland/capsule_net_core/src/udp_ports/table.rs",
+  "old": "                    gone.push(entry.handle);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/net_proofs"
+ }
+]
