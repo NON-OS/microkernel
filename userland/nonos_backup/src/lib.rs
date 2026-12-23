@@ -29,9 +29,11 @@
 
 extern crate alloc;
 
+mod accents;
 pub mod disk;
 pub mod format;
 pub mod job;
+pub mod normal;
 pub mod password;
 pub mod seal;
 pub mod wire;

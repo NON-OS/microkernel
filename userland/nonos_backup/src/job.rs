@@ -32,6 +32,7 @@ pub enum Job {
         password: Vec<u8>,
         salt: [u8; SALT_LEN],
         fingerprint: [u8; FINGERPRINT_LEN],
+        day: u32,
     },
     Check {
         file: Vec<u8>,
@@ -88,8 +89,8 @@ impl Done {
 /// Do `job` at `params` (a save's cost; a check reads the file's own).
 pub fn run(job: Job, params: Params, between: &mut dyn FnMut()) -> Done {
     match &job {
-        Job::Seal { words, password, salt, fingerprint } => {
-            match crate::seal(words, password, salt, fingerprint, params, between) {
+        Job::Seal { words, password, salt, fingerprint, day } => {
+            match crate::seal(words, password, salt, (fingerprint, *day), params, between) {
                 Some(file) => Done::File(file),
                 None => Done::Failed,
             }

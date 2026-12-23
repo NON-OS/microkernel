@@ -49,6 +49,11 @@ fn words_of(store: &mut Store, wallet: u32, pid: u32) -> Result<Vec<u8>, i32> {
     }
 }
 
+/// Days since 1970 by this machine's clock, 0 while it is not set.
+fn today() -> u32 {
+    u32::try_from(nonos_libc::mk_time_millis().max(0) / 86_400_000).unwrap_or(0)
+}
+
 fn started(seq: u32, r: Result<(), i32>) -> Vec<u8> {
     encode_response(seq, r.err().unwrap_or(0), &[])
 }
@@ -67,7 +72,7 @@ pub fn seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if !crate::entropy::gather_secret(&mut salt) {
         return encode_response(req.seq, ENODEV, &[]);
     }
-    let job = Job::Seal { words, password: s.password.to_vec(), salt, fingerprint: s.fingerprint };
+    let job = Job::Seal { words, password: s.password.to_vec(), salt, fingerprint: s.fingerprint, day: today() };
     crate::wipe::wipe(&mut salt[..]);
     started(req.seq, slot::start(job, pid))
 }

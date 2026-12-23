@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use super::{file, salt, words, PASSWORD, TEST};
+use super::{file, salt, words, DAY, PASSWORD, TEST};
 use crate::format::Refused;
 use crate::job::{left, run, text, Done, Job, KEPT_MS};
 
@@ -35,6 +35,7 @@ fn a_made_file_opens_to_the_words_and_a_check_tells_what_it_holds() {
         password: PASSWORD.to_vec(),
         salt: salt(7),
         fingerprint: [1; 4],
+        day: DAY,
     };
     let Done::File(f) = run(job, TEST, &mut || {}) else { panic!("no file") };
     assert_eq!(check(f.clone(), PASSWORD, words()), Done::Same);
@@ -48,6 +49,7 @@ fn a_made_file_opens_to_the_words_and_a_check_tells_what_it_holds() {
         password: PASSWORD.to_vec(),
         salt: salt(8),
         fingerprint: [1; 4],
+        day: DAY,
     };
     assert_eq!(run(long, TEST, &mut || {}), Done::Failed);
     assert_eq!(f[..43], file(7)[..43], "the salt drawn for it, beside the cost");

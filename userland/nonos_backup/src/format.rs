@@ -17,11 +17,13 @@
 //! The file, byte by byte:
 //!
 //! magic "NBAK" | version u8 = 1 | m_kib u32 LE | t u8 | p u8 | salt[32]
-//! | fingerprint[4] | len u16 LE | ciphertext[len] | tag[16]
+//! | fingerprint[4] | day u32 LE | len u16 LE | ciphertext[len] | tag[16]
 //!
-//! The 49 bytes before the ciphertext are the header, authenticated whole.
+//! The 53 bytes before the ciphertext are the header, authenticated whole.
 //! The fingerprint is the first four bytes of the wallet's first account,
-//! so a person can tell which wallet a file is for before typing anything.
+//! so a person can tell which wallet a file is for before typing anything. The day is that of the save, counted from 1 January 1970
+//! in UTC, 0 when the clock was not set; a day says enough to tell two saves
+//! apart and no more of when the person was at the machine.
 
 use nonos_lock::argon2::Params;
 
@@ -29,7 +31,7 @@ pub const MAGIC: [u8; 4] = *b"NBAK";
 pub const VERSION: u8 = 1;
 pub const SALT_LEN: usize = 32;
 pub const FINGERPRINT_LEN: usize = 4;
-pub const HEADER_LEN: usize = 49;
+pub const HEADER_LEN: usize = 53;
 pub const TAG_LEN: usize = 16;
 /// 24 words of at most eight letters and the spaces between them fit well
 /// inside this; anything longer is not a phrase.
@@ -49,7 +51,7 @@ pub const LANES: core::ops::RangeInclusive<u32> = 1..=4;
 pub enum Refused {
     /// It does not start as a backup does.
     NotABackup,
-    /// A version this wallet does not read.
+    /// A version made after this wallet.
     Version,
     /// Cut, padded, or with a cost outside the bounds.
     Damaged,
@@ -63,7 +65,7 @@ impl Refused {
             Refused::NotABackup => "This is not a wallet backup file.",
             Refused::Version => "This backup was made by a newer wallet. Open it there.",
             Refused::Damaged => "This backup file is damaged and cannot be opened.",
-            Refused::Locked => "The password is wrong, or the file was changed after it was saved.",
+            Refused::Locked => "The password is wrong, or the file is damaged. Nothing can tell which. Check Caps Lock and the keyboard layout, then try another copy of the file.",
         }
     }
 }
@@ -73,6 +75,7 @@ pub struct Header {
     pub params: Params,
     pub salt: [u8; SALT_LEN],
     pub fingerprint: [u8; FINGERPRINT_LEN],
+    pub day: u32,
     pub len: u16,
 }
 
@@ -86,7 +89,8 @@ impl Header {
         out[10] = self.params.p as u8;
         out[11..43].copy_from_slice(&self.salt);
         out[43..47].copy_from_slice(&self.fingerprint);
-        out[47..49].copy_from_slice(&self.len.to_le_bytes());
+        out[47..51].copy_from_slice(&self.day.to_le_bytes());
+        out[51..53].copy_from_slice(&self.len.to_le_bytes());
         out
     }
 
@@ -97,15 +101,18 @@ impl Header {
         if file.len() < 5 || file[..4] != MAGIC {
             return Err(Refused::NotABackup);
         }
-        if file[4] != VERSION {
-            return Err(Refused::Version);
+        match file[4] {
+            VERSION => {}
+            /* Versions count from 1: none was ever made below it. */
+            0 => return Err(Refused::Damaged),
+            _ => return Err(Refused::Version),
         }
         if file.len() < HEADER_LEN + TAG_LEN {
             return Err(Refused::Damaged);
         }
         let m_kib = u32::from_le_bytes([file[5], file[6], file[7], file[8]]);
         let params = Params { m_kib, t: u32::from(file[9]), p: u32::from(file[10]) };
-        let len = u16::from_le_bytes([file[47], file[48]]);
+        let len = u16::from_le_bytes([file[51], file[52]]);
         let bounded = M_KIB.contains(&params.m_kib)
             && PASSES.contains(&params.t)
             && LANES.contains(&params.p)
@@ -117,6 +124,7 @@ impl Header {
         salt.copy_from_slice(&file[11..43]);
         let mut fingerprint = [0u8; FINGERPRINT_LEN];
         fingerprint.copy_from_slice(&file[43..47]);
-        Ok(Header { params, salt, fingerprint, len })
+        let day = u32::from_le_bytes([file[47], file[48], file[49], file[50]]);
+        Ok(Header { params, salt, fingerprint, day, len })
     }
 }

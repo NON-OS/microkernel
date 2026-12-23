@@ -27,12 +27,15 @@ use nonos_lock::argon2::Params;
 mod changed;
 mod jobs;
 mod kat;
+mod layouts;
 mod power;
 mod rules;
 mod wires;
 
 /// The cost the tests save at: the bounds' memory, their fewest passes.
 pub const TEST: Params = Params { m_kib: 65_536, t: 3, p: 1 };
+/// 24 December 2026.
+pub const DAY: u32 = 20_811;
 pub const PASSWORD: &[u8] = b"correct horse battery";
 
 /// The common test phrase, 23 times "abandon" then "art".
@@ -55,5 +58,5 @@ pub fn hex(s: &str) -> Vec<u8> {
 
 /// A file of the test phrase under `salt(seed)`.
 pub fn file(seed: u8) -> Vec<u8> {
-    crate::seal(&words(), PASSWORD, &salt(seed), &[0x5a; 4], TEST, &mut || {}).unwrap()
+    crate::seal(&words(), PASSWORD, &salt(seed), (&[0x5a; 4], DAY), TEST, &mut || {}).unwrap()
 }
