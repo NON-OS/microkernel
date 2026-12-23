@@ -42,5 +42,8 @@ pub const MIN_DISK_SECTORS: u64 = DATA_FLOOR + DATA_MIN_SECTORS + ESP_SECTORS + 
 /// region (adr/0024), whole MiBs, so the ESP after it keeps its boundary.
 pub const TOOLS_SECTORS: u64 = REGION_CEILING / SECTOR_SIZE as u64;
 
+// The MiB of slack in `MIN_DISK_SECTORS` covers the backup table and the
+// ESP rounding only while the data volume starts and ends on a MiB.
+const _: () = assert!(DATA_FLOOR % MIB_SECTORS == 0 && DATA_MIN_SECTORS % MIB_SECTORS == 0);
 const _: () = assert!(REGION_CEILING % (SECTOR_SIZE as u64) == 0);
 const _: () = assert!(TOOLS_SECTORS % MIB_SECTORS == 0);
