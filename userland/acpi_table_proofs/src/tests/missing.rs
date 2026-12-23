@@ -1,0 +1,71 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A table the boot leans on that gives nothing is said on serial, once,
+//! with what stands in for it; a table that reads is not.
+
+use crate::arch::x86_64::acpi::parser::other::missing::{
+    lines, Read, NO_HPET, NO_MCFG, NO_SLIT, NO_SRAT,
+};
+use alloc::vec::Vec;
+
+const ALL: Read = Read { mcfg: true, hpet: true, srat: true, slit: true };
+
+fn said(r: Read) -> Vec<&'static str> {
+    lines(r).collect()
+}
+
+#[test]
+fn a_machine_whose_tables_all_read_hears_nothing() {
+    assert!(said(ALL).is_empty());
+}
+
+#[test]
+fn no_mcfg_says_config_goes_through_the_ports() {
+    assert_eq!(said(Read { mcfg: false, ..ALL }), [NO_MCFG]);
+    assert!(NO_MCFG.contains("ports") && NO_MCFG.contains("segment 0 only"));
+}
+
+#[test]
+fn no_hpet_says_which_clock_keeps_time() {
+    assert_eq!(said(Read { hpet: false, ..ALL }), [NO_HPET]);
+    assert!(NO_HPET.contains("TSC"));
+}
+
+#[test]
+fn no_srat_is_one_memory_node_and_no_slit_line_beside_it() {
+    assert_eq!(said(Read { srat: false, slit: false, ..ALL }), [NO_SRAT]);
+    assert!(NO_SRAT.ends_with("one memory node"));
+}
+
+#[test]
+fn an_srat_without_a_slit_says_no_distance_is_known() {
+    assert_eq!(said(Read { slit: false, ..ALL }), [NO_SLIT]);
+}
+
+#[test]
+fn a_machine_with_none_of_them_hears_each_once_in_boot_order() {
+    let none = Read { mcfg: false, hpet: false, srat: false, slit: false };
+    assert_eq!(said(none), [NO_MCFG, NO_HPET, NO_SRAT]);
+}
+
+#[test]
+fn every_line_names_its_table_under_the_acpi_tag() {
+    for (line, sig) in [(NO_MCFG, "MCFG"), (NO_HPET, "HPET"), (NO_SRAT, "SRAT"), (NO_SLIT, "SLIT")]
+    {
+        assert!(line.starts_with("[ACPI] no ") && line.contains(sig), "{line}");
+    }
+}
