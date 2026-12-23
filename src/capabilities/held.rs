@@ -155,16 +155,11 @@ pub(super) fn wake(threads: impl IntoIterator<Item = Pid>) {
 }
 
 /// The kind, rights and badge of the capability at `caller` handle `h`,
-/// for the process `key`; None for an empty or invalid slot or a table the
-/// process does not hold.
-pub fn identify(caller: Pid, key: usize, h: Handle) -> Option<(u8, u16, u64)> {
+/// for the process `key`, refused as every call refuses (core::look).
+pub fn identify(caller: Pid, key: usize, h: Handle) -> Result<(u8, u16, u64), CapError> {
     let g = HELD.lock();
-    let held = g.as_ref()?;
-    if !held.owned(caller, key) || h == 0 {
-        return None;
-    }
-    let k = (*held.tables[caller as usize].slots.get(h as usize)?)?;
-    Some((k.kind, k.rights, k.badge))
+    let held = g.as_ref().ok_or(CapError::NoCaller)?;
+    super::core::look::identify(held, caller, key, h)
 }
 
 /// Whether `pid` capability table is open: the pid allocator keeps such
