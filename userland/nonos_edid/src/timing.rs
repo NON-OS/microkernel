@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One mode a monitor says it takes, with the detailed timing when the
+//! source gave one.
+
 use crate::base::dtd::Detailed;
 use crate::source::Source;
 

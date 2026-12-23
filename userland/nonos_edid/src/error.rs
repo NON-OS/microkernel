@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Why an EDID is refused as a whole.
+
 /// Why an EDID was refused as a whole. A bad extension block is not one
 /// of these: it is skipped and the base block still answers, since a TV
 /// with a corrupt CTA block still has a usable native mode.

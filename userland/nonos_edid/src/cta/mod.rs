@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The readers of a CTA-861 extension block: its data blocks of video,
+//! audio and vendor data, its timings, and the EEODB block count.
+
 pub mod audio;
 pub mod blocks;
 pub mod data;

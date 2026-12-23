@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! An EDID taken as a whole: the base block held to its header and
+//! checksum, and the extension blocks it declares that are present.
+
 use crate::blocks::{block, checksum_ok, Extensions, BLOCK, HEADER};
 use crate::cta::eeodb;
 use crate::error::Error;
