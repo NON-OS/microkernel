@@ -22,7 +22,7 @@ use crate::settings::schema::blocks_for;
 use crate::settings::schema::rows::{Live, Row, Tone};
 use crate::settings::section::Section;
 use crate::settings::state::power::{
-    battery, battery_said, Battery, AIRPLANE, LID, PROFILE, SLEEP, STATUS_NO_BATTERY,
+    battery, battery_said, Battery, AIRPLANE, LID, LOW, PROFILE, SLEEP, STATUS_NO_BATTERY,
 };
 
 const PRESENT: i64 = 1 << 8;
@@ -47,6 +47,40 @@ fn the_battery_row_says_it_plainly() {
     assert_eq!(battery_said(Battery::Charging(80)), (Some(80), "%, charging", Tone::Ok));
     assert_eq!(battery_said(Battery::Unreadable).2, Tone::Warn);
     assert_eq!(battery_said(Battery::Unasked).1, "--");
+}
+
+#[test]
+fn a_battery_at_five_percent_warns_to_plug_in() {
+    let low = battery(PRESENT | 5);
+    assert_eq!(low, Battery::Percent(5));
+    assert_eq!(battery_said(low), (Some(5), "%, low: plug in the charger", Tone::Warn));
+    assert_eq!(battery_said(Battery::Percent(LOW)).2, Tone::Warn, "at the line");
+    assert_eq!(battery_said(Battery::Percent(LOW + 1)), (Some(LOW + 1), "%", Tone::Ok));
+    assert_eq!(battery_said(Battery::Percent(0)).1, "%, low: plug in the charger");
+}
+
+#[test]
+fn a_low_battery_on_the_charger_says_it_charges() {
+    let charging = battery(PRESENT | CHARGING | 5);
+    assert_eq!(charging, Battery::Charging(5));
+    assert_eq!(battery_said(charging), (Some(5), "%, charging", Tone::Ok));
+}
+
+#[test]
+fn a_full_battery_says_full_even_with_the_charging_bit() {
+    let full = battery(PRESENT | CHARGING | 100);
+    assert_eq!(battery_said(full), (Some(100), "%, full", Tone::Ok));
+    assert_eq!(battery_said(Battery::Percent(100)), (Some(100), "%", Tone::Ok), "off the charger");
+}
+
+#[test]
+fn every_battery_line_fits_the_row() {
+    for p in 0..=100u8 {
+        for b in [Battery::Percent(p), Battery::Charging(p)] {
+            let (n, words, _) = battery_said(b);
+            assert!(n.map_or(0, |_| 3) + words.len() <= 72, "{b:?}: {words}");
+        }
+    }
 }
 
 #[test]
