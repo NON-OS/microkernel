@@ -65,7 +65,6 @@ impl SendVars {
 pub struct RecvVars {
     pub nxt: u32,
     pub wnd: u16,
-    pub irs: u32,
 }
 
 #[derive(Clone, Copy)]
