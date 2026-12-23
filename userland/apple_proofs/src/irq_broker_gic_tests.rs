@@ -5,7 +5,8 @@
 use crate::arch::aarch64::interrupt_controller::lines;
 use crate::arch::fdt::find::platform::IrqSource;
 use crate::hardware::broker::irq::aarch64::poll;
-use crate::irq_bench::{bench, bind_line, gic, is_open, SPI, SSD, SSD_IRQ};
+use crate::hardware::broker::irq::errors::IrqBindError;
+use crate::irq_bench::{bench, bind_line, gic, is_open, OTHER_SPI, SPI, SSD, SSD_IRQ};
 
 #[test]
 fn a_gic_keeps_its_calls_and_its_range() {
@@ -20,6 +21,14 @@ fn a_gic_keeps_its_calls_and_its_range() {
     assert!(!is_open(SSD_IRQ));
     assert_eq!(lines::line_of(IrqSource::Spi(41)), Some(41));
     assert_eq!(lines::line_of(IrqSource::Aic { die: 0, number: 9 }), None);
+}
+
+#[test]
+fn a_pci_function_is_given_the_line_its_record_names_and_no_other() {
+    let _turn = bench(false);
+    assert_eq!(bind_line(4, OTHER_SPI), Err(IrqBindError::NotDeviceIrq), "in the map, of another");
+    assert!(gic::CALLS.lock().unwrap().is_empty());
+    assert!(bind_line(4, SPI).is_ok() && bind_line(5, OTHER_SPI).is_ok());
 }
 
 #[test]

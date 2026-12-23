@@ -14,14 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The allowlisted platform devices found in the device tree at boot, their
-//! publication to the broker, and the trigger mode of the line of each one.
+//! The allowlisted platform devices found in the device tree at boot,
+//! and their publication to the broker.
 
 // Pre-MMU safe: no atomic swap while the boot CPU runs untranslated.
 use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
-use crate::arch::aarch64::interrupt_controller::lines;
-use crate::arch::fdt::find::platform::{self, PlatformDevice, PlatformIrq, MAX_PLATFORM};
+use crate::arch::fdt::find::platform::{self, PlatformDevice, MAX_PLATFORM};
 use crate::arch::fdt::{Fdt, FdtError};
 use crate::hardware::broker::described;
 
@@ -43,12 +42,4 @@ pub fn publish() -> usize {
         return 0;
     };
     all[..*n].iter().filter_map(described_from).filter_map(|d| described::register(&d)).count()
-}
-
-/// Whether `line` is the interrupt of a platform device, and if so its trigger. The
-/// bind path configures the line from this, never from the capsule.
-pub fn trigger(line: u32) -> Option<bool> {
-    let (all, n) = FOUND.get()?;
-    let named = |irq: &PlatformIrq| lines::line_of(irq.source) == Some(line);
-    all[..*n].iter().find_map(|p| p.irq.filter(named)).map(|irq| irq.edge)
 }

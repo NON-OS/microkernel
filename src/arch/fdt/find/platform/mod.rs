@@ -23,6 +23,6 @@ mod find;
 mod irq;
 mod kind;
 
-pub use device::{IrqSource, PlatformDevice, PlatformIrq, MAX_PLATFORM, MAX_WINDOWS};
+pub use device::{IrqSource, PlatformDevice, PlatformIrq, MAX_IRQS, MAX_PLATFORM, MAX_WINDOWS};
 pub use find::find;
 pub use kind::PlatformKind;

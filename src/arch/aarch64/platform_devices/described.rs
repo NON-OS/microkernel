@@ -22,7 +22,9 @@ use crate::arch::aarch64::firmware;
 use crate::arch::aarch64::interrupt_controller::lines;
 use crate::arch::fdt::find::iommus::Iommus;
 use crate::arch::fdt::find::platform::{PlatformDevice, PlatformKind};
-use crate::hardware::broker::described::{BusWindow, Described, DescribedIommus, Interface};
+use crate::hardware::broker::described::{
+    BusWindow, Described, DescribedIommus, DescribedIrqs, Interface,
+};
 
 /// GENET is described but not published: the broker has to stop a device
 /// DMA when its capsule lets go, and there is no public specification of
@@ -46,7 +48,9 @@ pub(super) fn described_from(p: &PlatformDevice) -> Option<Described> {
         windows: p.windows,
         window_count: p.window_count,
         clock_hz,
-        irq: p.irq.and_then(|irq| Some((lines::line_of(irq.source)?, irq.edge))),
+        irqs: DescribedIrqs(
+            p.irqs.map(|irq| irq.and_then(|i| Some((lines::line_of(i.source)?, i.edge)))),
+        ),
         dma,
         coherent: p.coherent,
         iommus: match p.iommus {

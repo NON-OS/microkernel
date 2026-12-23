@@ -5,6 +5,7 @@
 
 use crate::arch::aarch64::interrupt_controller::{after_no_handler, deliver, lines};
 use crate::arch::fdt::find::platform::IrqSource;
+use crate::hardware::broker::described::irqs::DescribedIrqs;
 use crate::hardware::broker::irq::aarch64::{ack, poll, release};
 use crate::hardware::broker::irq::errors::{IrqBindError, IrqError};
 use crate::irq_bench::{bench, bind_line, is_open, SSD, SSD_IRQ, TICK, USB, USB_IRQ};
@@ -100,6 +101,28 @@ fn a_device_is_given_its_own_line_and_no_other() {
     }
     assert_eq!(bind_line(3, TICK), Err(IrqBindError::NotDeviceIrq), "a record naming the tick");
     assert!(CHIP.lock().unwrap().open.is_empty());
+}
+
+#[test]
+fn a_device_is_given_every_line_its_node_lists() {
+    let _turn = bench(true);
+    let (a, b) = (bind_line(1, SSD).unwrap(), bind_line(1, SSD + 2).unwrap());
+    assert!(is_open(SSD_IRQ) && is_open(SSD_IRQ + 2) && !is_open(SSD_IRQ + 1));
+    raise(SSD_IRQ + 2);
+    assert_eq!(deliver(|| ()), Some(true));
+    let seq = |grant| poll::poll(71, grant).unwrap().seq;
+    assert_eq!((seq(a), seq(b)), (0, 1));
+    assert_eq!(bind_line(2, SSD + 2), Err(IrqBindError::NotDeviceIrq), "the line of another");
+}
+
+#[test]
+fn a_record_names_the_first_line_of_the_node_or_none() {
+    let mut irqs = DescribedIrqs([None; 8]);
+    assert_eq!(irqs.first(), 0);
+    irqs.0[1] = Some((USB, true));
+    assert_eq!((irqs.first(), irqs.trigger(USB)), (0, Some(true)));
+    irqs.0[0] = Some((SSD, false));
+    assert_eq!((irqs.first(), irqs.trigger(SSD), irqs.trigger(SSD + 1)), (SSD, Some(false), None));
 }
 
 #[test]

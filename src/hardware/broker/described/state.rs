@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `DESCRIBED`: the table of published described devices, each with its
-//! interface, mapped registers, DMA window and IOMMU streams.
+//! interface, mapped registers, interrupt lines, DMA window and IOMMU streams.
 
 extern crate alloc;
 
@@ -24,6 +24,7 @@ use spin::RwLock;
 
 use super::interface::Interface;
 use super::iommus::DescribedIommus;
+use super::irqs::DescribedIrqs;
 use super::window::BusWindow;
 
 pub(super) struct Entry {
@@ -31,6 +32,7 @@ pub(super) struct Entry {
     pub interface: Interface,
     /// The first register window, mapped for the kernel: the stop needs it.
     pub regs: Option<u64>,
+    pub irqs: DescribedIrqs,
     pub dma: Option<BusWindow>,
     pub iommus: DescribedIommus,
 }

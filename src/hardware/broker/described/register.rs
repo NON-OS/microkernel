@@ -23,6 +23,7 @@ use crate::memory::addr::PhysAddr;
 
 use super::interface::Interface;
 use super::iommus::DescribedIommus;
+use super::irqs::DescribedIrqs;
 use super::state::{Entry, DESCRIBED};
 use super::window::BusWindow;
 
@@ -36,8 +37,8 @@ pub struct Described {
     /// published as bar 0 `aux`, where an SDHCI with no clock in its
     /// capabilities register finds it.
     pub clock_hz: u32,
-    /// The shared line and whether it is edge triggered.
-    pub irq: Option<(u32, bool)>,
+    /// Its shared lines and whether each is edge triggered.
+    pub irqs: DescribedIrqs,
     /// `None`: no bus maps its DMA, so no grant is ever given for it.
     pub dma: Option<BusWindow>,
     /// `dma-coherent`: its DMA snoops the caches of the CPU.
@@ -64,6 +65,7 @@ pub fn register(d: &Described) -> Option<u64> {
         device_id,
         interface: d.interface,
         regs: regs.map(|va| va.as_u64()),
+        irqs: d.irqs,
         dma: d.dma,
         iommus: d.iommus,
     });

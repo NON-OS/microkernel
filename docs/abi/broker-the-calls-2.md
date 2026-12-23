@@ -50,8 +50,10 @@ Part of [Broker](broker.md).
   `validate_intx_request` wants the `irq_line` of the record as `irq_source`
   ([`src/hardware/broker/irq/validate/intx.rs:38-41`](../../src/hardware/broker/irq/validate/intx.rs#L38-L41 "irq_source")). On aarch64 and riscv64
   only INTx exists: `bind` refuses any flag, and `irq_source` must equal the
-  `irq_source` of the record, on aarch64 a GIC SPI from 32 to 1019 or a shared line of an Apple AIC
-  ([`src/hardware/broker/irq/aarch64/bind.rs:45-77`](../../src/hardware/broker/irq/aarch64/bind.rs#L45-L77 "irq_source"),
+  `irq_source` of the record, on aarch64 a GIC SPI from 32 to 1019 or a shared
+  line of an Apple AIC. A platform device on aarch64 may also bind the other
+  lines its own node lists ([`src/hardware/broker/irq/aarch64/trigger.rs:30`](../../src/hardware/broker/irq/aarch64/trigger.rs#L30 "of_device"),
+  [`src/hardware/broker/irq/aarch64/bind.rs:45-72`](../../src/hardware/broker/irq/aarch64/bind.rs#L45-L72 "irq_source"),
   [`src/hardware/broker/irq/riscv64/bind.rs:37-71`](../../src/hardware/broker/irq/riscv64/bind.rs#L37-L71 "bind")). On x86_64 the broker
   vectors are `BROKER_VEC_MIN` to `BROKER_VEC_MAX`, 64 of them
   ([`src/arch/x86_64/interrupt/broker/vectors.rs:40-42`](../../src/arch/x86_64/interrupt/broker/vectors.rs#L40-L42 "BROKER_VEC_MAX")).

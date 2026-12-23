@@ -14,19 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 `configure`: sets the trigger mode of a line from the device tree
-//! interrupt-map or described device, refusing a line neither names.
+//! The trigger of a line from the device tree, for the device whose own node or
+//! interrupt-map entry names it, and `configure`, which sets it.
 
 use crate::arch::aarch64::interrupt_controller::lines;
-use crate::arch::aarch64::{pci_intx, platform_devices};
+use crate::arch::aarch64::pci_intx;
+use crate::hardware::broker::described;
+use crate::hardware::broker::device::DeviceRecord;
 use crate::hardware::broker::irq::types::IrqBindError;
 
-/// Set the trigger of the line from the device tree, never from the capsule: a
-/// PCI function from the interrupt-map, a described device from its own
-/// `interrupts`. A line neither names is not one a capsule may hold, and
-/// configuring it leaves it disabled until the bind enables it.
-pub(super) fn configure(intid: u32) -> Result<(), IrqBindError> {
-    let edge = pci_intx::trigger(intid).or_else(|| platform_devices::trigger(intid));
-    let edge = edge.ok_or(IrqBindError::NotDeviceIrq)?;
-    lines::set_trigger(intid, edge).map_err(|_| IrqBindError::PlatformError)
+/// Whether `line` is edge triggered, never asked of the capsule: for a
+/// described device from its own `interrupts`, for a PCI function from the
+/// interrupt-map, and then only the line its record names. `None` for a line
+/// that is not the one of this device, which its capsule may not hold.
+pub(super) fn of_device(dev: &DeviceRecord, line: u32) -> Option<bool> {
+    if let Some(listed) = described::trigger(dev.device_id, line) {
+        return listed;
+    }
+    if dev.irq_source != line {
+        return None;
+    }
+    pci_intx::trigger(line)
+}
+
+/// Set the trigger, which leaves the line masked until the bind opens it.
+pub(super) fn configure(line: u32, edge: bool) -> Result<(), IrqBindError> {
+    lines::set_trigger(line, edge).map_err(|_| IrqBindError::PlatformError)
 }

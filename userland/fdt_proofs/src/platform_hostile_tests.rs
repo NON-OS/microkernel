@@ -13,5 +13,5 @@ fn unreadable_nodes_are_left_out() {
     }
     // A PPI is a CPU's; the device is kept, without an interrupt.
     let d = one(&tree(None, None, &[1, 9, 4])).unwrap().unwrap();
-    assert_eq!(d.irq, None);
+    assert_eq!(d.irqs[0], None);
 }

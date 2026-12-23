@@ -21,4 +21,4 @@
 mod described;
 mod found;
 
-pub use found::{describe, publish, trigger};
+pub use found::{describe, publish};

@@ -3,7 +3,12 @@
 
 #[path = "../../../../src/hardware/broker"]
 pub mod broker {
-    pub use crate::irq_bench::{claim, table};
+    pub use crate::irq_bench::{claim, device, table};
+
+    pub mod described {
+        pub mod irqs;
+        pub use crate::irq_bench::described::trigger;
+    }
 
     pub mod irq {
         pub mod errors;
