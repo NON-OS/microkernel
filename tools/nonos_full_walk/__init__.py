@@ -40,8 +40,16 @@ def crashes(text):
 
 def areas(text=None):
     """[(area, [row id])] in the order of areas.toml."""
-    reg = tomllib.loads(text if text is not None else (HERE / "areas.toml").read_text())
-    return [(a["name"], list(a.get("rows", []))) for a in reg["area"]]
+    return [(a["name"], list(a.get("rows", []))) for a in _areas(text)]
+
+
+def owners(text=None):
+    """{area: the lanes whose rows it awaits}."""
+    return {a["name"]: a.get("owner", "") for a in _areas(text)}
+
+
+def _areas(text):
+    return tomllib.loads(text if text is not None else (HERE / "areas.toml").read_text())["area"]
 
 
 def plan(registry_ids, area_list):
@@ -76,13 +84,15 @@ def verdict(out):
     return ok, f"{head} ({counts})\n" + "\n".join(lines) + "\n"
 
 
-def coverage(registry_ids, area_list):
-    """The plan as text: each area with its rows, and where it has none."""
+def coverage(registry_ids, area_list, owner=None):
+    """The plan as text: each area with its rows, and where it has none,
+    with who owes the row when `owner` names them."""
     got, other = plan(registry_ids, area_list)
     text = []
     for name, rows in got:
         held = [r for r, h in rows if h]
-        text.append(f"{name}: " + (", ".join(held) if held else "no row yet"))
+        due = f" (awaits {owner[name]})" if owner and owner.get(name) and not held else ""
+        text.append(f"{name}: " + (", ".join(held) if held else "no row yet") + due)
         text += [f"  named, no row yet: {r}" for r, h in rows if not h]
     if other:
         text.append("other: " + ", ".join(other))
