@@ -71,7 +71,7 @@ pub fn init() -> AcpiResult<()> {
     // leave the machine with no IO-APIC routing and one CPU for no reason.
     if parse_fadt(&mut registry).is_err() {
         crate::log_warn!(
-            "[ACPI] no FADT that reads: power button, sleep, reset and PM timer stay with the firmware; the other tables are read"
+            "[ACPI] no FADT table that reads: the power button, sleep, restart and the power timer stay with the firmware; the other tables are read"
         );
     }
     parse_madt(&mut registry);

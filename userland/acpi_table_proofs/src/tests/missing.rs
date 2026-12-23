@@ -37,19 +37,19 @@ fn a_machine_whose_tables_all_read_hears_nothing() {
 #[test]
 fn no_mcfg_says_config_goes_through_the_ports() {
     assert_eq!(said(Read { mcfg: false, ..ALL }), [NO_MCFG]);
-    assert!(NO_MCFG.contains("ports") && NO_MCFG.contains("segment 0 only"));
+    assert!(NO_MCFG.contains("I/O ports") && NO_MCFG.contains("first PCI segment"));
 }
 
 #[test]
 fn no_hpet_says_which_clock_keeps_time() {
     assert_eq!(said(Read { hpet: false, ..ALL }), [NO_HPET]);
-    assert!(NO_HPET.contains("TSC"));
+    assert!(NO_HPET.contains("processor") && NO_HPET.contains("PIT timer"));
 }
 
 #[test]
 fn no_srat_is_one_memory_node_and_no_slit_line_beside_it() {
     assert_eq!(said(Read { srat: false, slit: false, ..ALL }), [NO_SRAT]);
-    assert!(NO_SRAT.ends_with("one memory node"));
+    assert!(NO_SRAT.ends_with("all memory is treated as one bank"));
 }
 
 #[test]
@@ -73,14 +73,26 @@ fn every_line_names_its_table_under_the_acpi_tag() {
 
 #[test]
 fn a_root_table_that_does_not_read_is_said_and_so_is_the_last() {
-    assert!(XSDT_NOT_READ.starts_with("[ACPI] XSDT not read") && XSDT_NOT_READ.contains("RSDT"));
-    assert!(NO_ROOT.contains("XSDT or RSDT") && NO_ROOT.ends_with("no ACPI table is read"));
+    assert!(XSDT_NOT_READ.contains("(XSDT) does not read") && XSDT_NOT_READ.contains("(RSDT)"));
+    assert!(NO_ROOT.contains("XSDT or RSDT") && NO_ROOT.ends_with("no firmware table is read"));
 }
 
 #[test]
 fn an_rsdp_that_does_not_read_is_said_and_so_is_none_at_all() {
-    assert!(
-        RSDP_HINT_NOT_READ.starts_with("[ACPI] RSDP") && RSDP_HINT_NOT_READ.contains("low memory")
-    );
-    assert!(NO_RSDP.starts_with("[ACPI] no RSDP") && NO_RSDP.ends_with("no ACPI table is read"));
+    assert!(RSDP_HINT_NOT_READ.contains("(RSDP)") && RSDP_HINT_NOT_READ.contains("low memory"));
+    assert!(NO_RSDP.contains("(RSDP) found") && NO_RSDP.ends_with("no firmware table is read"));
+}
+
+/// Words only a firmware engineer knows are not left bare: each table is
+/// named beside what it is, and no line leans on a register or a timer
+/// by its acronym alone.
+#[test]
+fn no_line_leans_on_words_a_person_would_not_know() {
+    let all =
+        [NO_MCFG, NO_HPET, NO_SRAT, NO_SLIT, RSDP_HINT_NOT_READ, NO_RSDP, XSDT_NOT_READ, NO_ROOT];
+    for line in all {
+        for word in ["TSC", "CPUID", "APIC", "AML", "0xCF8", "node", "segment 0"] {
+            assert!(!line.contains(word), "{line}: {word}");
+        }
+    }
 }

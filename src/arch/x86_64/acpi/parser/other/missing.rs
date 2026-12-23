@@ -18,24 +18,29 @@
 //! nothing, and what the kernel does instead. Pure: the host proofs mount
 //! this file as it is.
 
-pub(crate) const NO_MCFG: &str = "[ACPI] no MCFG that reads: PCI config goes through \
-     ports 0xCF8/0xCFC, segment 0 only, the first 256 bytes of each function";
-pub(crate) const NO_HPET: &str =
-    "[ACPI] no HPET that reads: the TSC is calibrated from CPUID or the PIT, not the HPET";
-pub(crate) const NO_SRAT: &str = "[ACPI] no SRAT that reads: one memory node";
+pub(crate) const NO_MCFG: &str = "[ACPI] no MCFG table that reads: PCI devices are reached \
+     the older way, through I/O ports, so only the first 256 bytes of each one's settings, on the \
+     first PCI segment, can be read";
+pub(crate) const NO_HPET: &str = "[ACPI] no HPET table that reads: the clock's rate comes from \
+     the processor or the old PIT timer instead of the HPET timer";
+pub(crate) const NO_SRAT: &str =
+    "[ACPI] no SRAT table that reads: all memory is treated as one bank";
 pub(crate) const NO_SLIT: &str =
-    "[ACPI] no SLIT that reads: the distance between memory nodes is not known";
+    "[ACPI] no SLIT table that reads: how far apart the memory banks are is not known";
 
 /// The RSDP the loader handed over does not read, so low memory is
 /// searched; with none there either, no table is read.
-pub(crate) const RSDP_HINT_NOT_READ: &str =
-    "[ACPI] RSDP the loader gave does not read; searching low memory";
-pub(crate) const NO_RSDP: &str = "[ACPI] no RSDP that reads: no ACPI table is read";
+pub(crate) const RSDP_HINT_NOT_READ: &str = "[ACPI] the firmware table pointer (RSDP) the \
+     loader gave does not read; searching low memory for it";
+pub(crate) const NO_RSDP: &str =
+    "[ACPI] no firmware table pointer (RSDP) found: no firmware table is read";
 
 /// The root tables: the XSDT that does not read gives way to the RSDT,
 /// and with neither no table is read at all.
-pub(crate) const XSDT_NOT_READ: &str = "[ACPI] XSDT not read; trying the RSDT";
-pub(crate) const NO_ROOT: &str = "[ACPI] no XSDT or RSDT that reads: no ACPI table is read";
+pub(crate) const XSDT_NOT_READ: &str =
+    "[ACPI] the firmware's table list (XSDT) does not read; trying its older list (RSDT)";
+pub(crate) const NO_ROOT: &str =
+    "[ACPI] neither firmware table list (XSDT or RSDT) reads: no firmware table is read";
 
 /// Which of the tables gave the kernel something it uses.
 #[derive(Clone, Copy, Debug)]

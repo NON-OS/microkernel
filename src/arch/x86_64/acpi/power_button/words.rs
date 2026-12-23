@@ -23,14 +23,18 @@
 
 use crate::arch::x86_64::acpi::hw::power_button::Button;
 
-pub(super) const NO_FADT: &[u8] =
-    b"[ACPI] power button: no FADT, the button stays with the firmware";
-pub(super) const ACPI_OFF: &[u8] = b"[ACPI] power button: the firmware left ACPI mode off (SCI_EN clear), so the button stays with the firmware";
+pub(super) const NO_FADT: &[u8] = b"[ACPI] power button: the firmware's power table (FADT) is \
+    missing, so the button stays with the firmware";
+pub(super) const ACPI_OFF: &[u8] = b"[ACPI] power button: the firmware kept its power features to \
+    itself (ACPI mode off), so the button stays with the firmware";
 pub(super) const POLLED: &[u8] =
-    b"[ACPI] power button: fixed feature, polled; a press goes to the desktop as the Power key";
-pub(super) const AML: &[u8] = b"[ACPI] power button: reported through AML (PNP0C0C), which NONOS cannot run; use Power Off in the desktop's menu, or hold the button to force power off";
-pub(super) const REDUCED: &[u8] = b"[ACPI] power button: hardware-reduced platform, reported through AML, which NONOS cannot run; use Power Off in the desktop's menu";
-pub(super) const NOT_PORT: &[u8] = b"[ACPI] power button: its status register is not an I/O port NONOS reads; use Power Off in the desktop's menu";
+    b"[ACPI] power button: read by NONOS; a press goes to the desktop as the Power key";
+pub(super) const AML: &[u8] = b"[ACPI] power button: the firmware reports it through code NONOS \
+    cannot run; use Power Off in the desktop's menu, or hold the button to force power off";
+pub(super) const REDUCED: &[u8] = b"[ACPI] power button: on this kind of machine the firmware \
+    reports it through code NONOS cannot run; use Power Off in the desktop's menu";
+pub(super) const NOT_PORT: &[u8] = b"[ACPI] power button: the firmware puts it where NONOS cannot \
+    read it; use Power Off in the desktop's menu";
 
 /// The line for a button the FADT classified; a fixed one in ACPI mode is
 /// polled, and `ACPI_OFF` replaces it when the firmware kept ACPI mode off.

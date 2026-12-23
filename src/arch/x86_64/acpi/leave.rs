@@ -46,7 +46,10 @@ fn lock_released(facs: u64) -> bool {
     // by value and unaligned; nothing is written.
     let head = directmap(facs).map(|va| unsafe { core::ptr::read_unaligned(va as *const [u8; 8]) });
     if let Err(r) = facs_head(facs, head) {
-        crate::log_warn!("[ACPI] FACS not read: {}; the Global Lock is left as it is", why(r));
+        crate::log_warn!(
+            "[ACPI] FACS (where the firmware shares a lock with NONOS) not read: {}; that lock is left as it is",
+            why(r)
+        );
         return false;
     }
     let Some(va) = facs.checked_add(LOCK_OFFSET).and_then(directmap) else { return false };

@@ -48,8 +48,8 @@ pub(crate) fn aml_len(declared: u32) -> Result<usize, Refused> {
 /// What the boot says of a block it does not read.
 pub(crate) fn why(r: Refused) -> &'static str {
     match r {
-        Refused::Short => "declared shorter than its own header",
-        Refused::Empty => "no AML after its header",
-        Refused::TooLong => "declared past 2 MiB",
+        Refused::Short => "it says it is shorter than its own header",
+        Refused::Empty => "no firmware code after its header",
+        Refused::TooLong => "it says it is over 2 MiB, more than any real table",
     }
 }

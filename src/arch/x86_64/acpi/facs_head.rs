@@ -53,9 +53,9 @@ pub(crate) fn facs_head(phys: u64, head: Option<[u8; 8]>) -> Result<(), Refused>
 /// What the boot says of a FACS whose lock it leaves alone.
 pub(crate) fn why(r: Refused) -> &'static str {
     match r {
-        Refused::Unmapped => "not mapped",
-        Refused::Unaligned => "not on a 64-byte boundary",
-        Refused::Signature => "another signature",
-        Refused::Length => "shorter than its 64-byte fixed part",
+        Refused::Unmapped => "it is not mapped",
+        Refused::Unaligned => "it does not start on a 64-byte boundary",
+        Refused::Signature => "the bytes there carry another name",
+        Refused::Length => "it is shorter than the 64 bytes it must hold",
     }
 }
