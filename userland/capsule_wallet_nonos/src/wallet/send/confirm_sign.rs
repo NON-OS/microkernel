@@ -48,8 +48,15 @@ pub fn sign_draft(
         crate::wallet::accounts::signing(state);
     }
     let (port, owner) = (state.vault.keyring_port, state.vault.owner_pid);
-    let raw = sign_tx(port, owner, signer.id, draft.chain_id, &tx)
-        .map_err(|_| "The keyring would not sign this transaction.")?;
+    let raw = sign_tx(port, owner, signer.id, draft.chain_id, &tx);
+    let Ok(raw) = raw else {
+        /* A keyring that restarted no longer holds the settle account's
+         * key: it is derived again for the next call, not tried for ever. */
+        if draft.from == Sender::Settle {
+            state.acct.settle = None;
+        }
+        return Err("The keyring would not sign this transaction.");
+    };
     let mut hash = [0u8; 32];
     if !crate::wallet::tx_hash::tx_hash(&raw, &mut hash) {
         return Err("The signed transaction could not be hashed.");
