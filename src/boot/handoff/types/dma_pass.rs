@@ -56,7 +56,7 @@ pub trait DmaHw {
     fn block(&mut self, key: (u16, u8, u8));
     /// Whether `key` is kept out of every domain.
     fn blocked(&self, key: (u16, u8, u8)) -> bool;
-    /// Every function but `owner` is kept out, ones found later included.
+    /// Every function off `owner`'s device is kept out, later ones included.
     fn block_all_but(&mut self, owner: Option<(u16, u8, u8)>);
     /// Record the framebuffer owner.
     fn own(&mut self, ep: &Endpoint);

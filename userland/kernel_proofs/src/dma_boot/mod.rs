@@ -19,6 +19,7 @@
 //! mounted from the kernel, and the hardware side read as text.
 
 pub use super::dma_handoff::dma_pass::MAX_RMRRS;
+pub use super::dma_handoff::dma_plan::same_device;
 
 /// The memory types of the hand-off map, numbered as UEFI numbers them.
 pub mod memory {
