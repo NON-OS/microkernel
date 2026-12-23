@@ -56,6 +56,7 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
         16 => (HostUnreachable, "no DNS service to resolve the name"),
         17 => (InvalidInput, "the waiter is not a thread of this process"),
         18 => (WouldBlock, "nothing has arrived yet"),
+        19 => (ConnectionRefused, "no listener took the connection"),
         _ => (Other, "net.sockets refused the request"),
     };
     io::Error::new(kind, what)

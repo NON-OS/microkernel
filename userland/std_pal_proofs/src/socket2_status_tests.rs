@@ -5,7 +5,7 @@
 //! with a word that fits a bind as well as a name, and every other status
 //! reads as the errno abi/services.toml names for it.
 
-use crate::net_consts_tests::section;
+use crate::net_consts_tests::{kind_of, section};
 use crate::net_status::consts::OP_BIND;
 use crate::net_status::status::status_error;
 use crate::socket2_status::error;
@@ -23,24 +23,6 @@ fn a_refused_bind_reads_as_std_reads_it() {
 fn a_bind_of_a_port_in_use_is_never_permission_denied() {
     assert_ne!(error(6).kind(), ErrorKind::PermissionDenied);
     assert_eq!(error(99).kind(), ErrorKind::Other, "an unknown status");
-}
-
-/// The `ErrorKind` std gives each errno `abi/services.toml` names
-/// (`toolchain/nonos-std` `transport/status.rs`).
-fn kind_of(errno: &str) -> ErrorKind {
-    match errno {
-        "EPROTO" => ErrorKind::Other,
-        "EINVAL" | "EBADF" => ErrorKind::InvalidInput,
-        "ENFILE" => ErrorKind::QuotaExceeded,
-        "EAFNOSUPPORT" | "EPROTONOSUPPORT" => ErrorKind::Unsupported,
-        "ENOTCONN" => ErrorKind::NotConnected,
-        "EADDRNOTAVAIL" => ErrorKind::AddrNotAvailable,
-        "EACCES" => ErrorKind::PermissionDenied,
-        "EHOSTUNREACH" => ErrorKind::HostUnreachable,
-        "EAGAIN" => ErrorKind::WouldBlock,
-        "ECONNREFUSED" => ErrorKind::ConnectionRefused,
-        other => panic!("no ErrorKind for {other}"),
-    }
 }
 
 /// Every status the ABI names reads as its errno does; `NO_TRANSPORT`, which
