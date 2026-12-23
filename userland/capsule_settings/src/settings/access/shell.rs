@@ -18,8 +18,6 @@
 //! displays' arrangement and scales), called with Settings' own pid on them;
 //! the shell checks that pid and passes the body to the compositor.
 
-use core::ptr;
-
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SHELL: &[u8] = b"desktop_shell";

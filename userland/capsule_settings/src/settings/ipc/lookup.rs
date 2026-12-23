@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use nonos_libc::slice::service::service_lookup_into;
 use nonos_policy_proto::POLICY_SERVICE_NAME;
 

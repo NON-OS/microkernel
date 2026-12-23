@@ -17,8 +17,6 @@
 //! Ask the network stack for what this machine has sent since boot, each
 //! time the Privacy page opens: every page of its sent ledger.
 
-use core::ptr;
-
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_sent_ledger::ledger::CAP;
 use nonos_sent_ledger::wire::{HEAD, PAGE, RECORD};
@@ -32,8 +30,7 @@ const CALL_TIMEOUT_MS: u64 = 500;
 pub fn probe_sent() -> Sent {
     let mut sent = Sent::new();
     let mut port: u32 = 0;
-    let rc =
-        service_lookup_into(&SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         sent.asked = Asked::NoService;
         return sent;
