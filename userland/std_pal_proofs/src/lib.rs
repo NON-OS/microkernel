@@ -83,12 +83,12 @@ mod net_status_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+mod socket2_accepted_tests;
+#[cfg(test)]
 mod socket2_bind_tests;
 #[cfg(test)]
 #[path = "../../vendor/socket2-shim/src/socket/ephemeral.rs"]
 mod socket2_ephemeral;
-#[cfg(test)]
-mod socket2_peer_tests;
 #[cfg(test)]
 #[path = "../../vendor/socket2-shim/src/status.rs"]
 mod socket2_status;
