@@ -43,6 +43,7 @@ pub fn install_source(
         firmware: super::firmware_package::firmware_package(st),
         rollback: Module::default(),
         floor_approval: Module::default(),
+        setup: Module::default(),
         requested: intent == BootIntent::Install,
         profile: 0,
     }

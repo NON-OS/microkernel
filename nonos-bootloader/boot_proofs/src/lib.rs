@@ -76,6 +76,8 @@ mod raise_rule_tests;
 #[cfg(test)]
 mod serial_wait_tests;
 #[cfg(test)]
+mod setup_tests;
+#[cfg(test)]
 mod tui_tests;
 
 #[cfg(kani)]

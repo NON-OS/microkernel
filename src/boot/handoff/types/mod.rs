@@ -44,6 +44,7 @@ mod refusal_says;
 pub mod rollback;
 pub mod rollback_rule;
 pub mod security;
+pub mod setup;
 
 pub use boot_evidence::{
     MODULE_KIND_BOOT_ROOT_RECORD, MODULE_KIND_BOOT_TRAILER, MODULE_KIND_DISK_MIRROR,

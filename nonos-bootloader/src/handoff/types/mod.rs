@@ -28,6 +28,7 @@ mod layout;
 mod memory;
 mod rollback;
 mod security;
+pub mod setup;
 mod system;
 
 pub use boot_media::{BootMedia, BOOT_MEDIA_LEN, BOOT_MEDIA_USB};
