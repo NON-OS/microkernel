@@ -16,17 +16,23 @@
 
 //! The lid keys: what the lid asks of the screen (state/lid.rs), told to
 //! the compositor now and, on the clock's tick, to one that has not heard.
+//! Opening a lid that was shut says the machine stayed on.
 
 use super::launcher_request::lookup_pid;
 use crate::compositor_client::lid::lid;
-use crate::state::lid::ON_CLOSE;
-use crate::state::Context;
+use crate::state::lid::{says_stayed_on, ON_CLOSE, STAYED_ON};
+use crate::state::{Context, NotifyLevel};
 
 const COMPOSITOR: &[u8] = b"compositor";
 
 /// KEY_LID_CLOSED (`closed`) or KEY_LID_OPENED, on its key-down.
 pub fn key(ctx: &mut Context, closed: bool) {
+    let before = ctx.readings.lid.closed();
     ctx.readings.lid.heard(closed, ON_CLOSE);
+    if says_stayed_on(before, closed) {
+        let now = crate::server::toast_clock::now();
+        ctx.toasts.replace(STAYED_ON, NotifyLevel::Info, now, |t| t == STAYED_ON);
+    }
     // Locked before the screen goes dark, so it is locked when it wakes.
     if closed && crate::state::lid::locks(lock_on_lid(), ctx.lock.offered()) {
         crate::server::lock::lock_now(ctx);
