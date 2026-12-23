@@ -31,6 +31,8 @@ pub fn settle() {
     }
     live.ledger.elapsed_ms = clock::elapsed();
     live.ledger.outcome = Outcome::Verified;
-    mirror::verdict(&live.ledger);
+    /* A slow display takes long to draw: the serial console and the kernel
+     * come after the last row of it. */
     draw(&live.ledger);
+    mirror::verdict(&live.ledger);
 }

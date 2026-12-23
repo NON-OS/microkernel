@@ -20,7 +20,7 @@
 use boot_screen_proofs::display::boot::ledger::{live, settle};
 use boot_screen_proofs::display::boot::ledger::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};
 use boot_screen_proofs::display::boot::stage::StageStatus::{Failed, Running, Success};
-use boot_screen_proofs::display::term::lines::take;
+use boot_screen_proofs::display::term::lines::{shown, take};
 use boot_screen_proofs::screen::shoot;
 
 use crate::alone::alone;
@@ -65,6 +65,16 @@ fn a_boot_that_passes_every_check_is_verified() {
         let shot = shoot(1920, 1080, 0, || boot(true));
         assert_eq!(squares(&shot), [true; 5]);
         assert!(has(&take(), &["verified", "5 of 5 passed"]));
+    });
+}
+
+/// The kernel follows the verdict at once, however slow the display is.
+#[test]
+fn the_kernel_starting_is_on_the_display_before_the_verdict_is_told() {
+    alone("live::the_kernel_starting_is_on_the_display_before_the_verdict_is_told", || {
+        let shot = shoot(1280, 720, 0, || boot(true));
+        assert!(has(&take(), &["verified"]));
+        assert!(shown() == shot.px, "the display changed after the verdict");
     });
 }
 
