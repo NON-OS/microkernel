@@ -46,21 +46,24 @@ const ALREADY: i64 = -114;
 fn answers(call: ObjectCall) -> &'static [i64] {
     match call {
         New => &[SRCH, INVAL, BUSY, PERM, AGAIN, NOSPC, NOMEM],
-        Send => &[SRCH, INVAL, NOENT, PERM, AGAIN, BUSY, FAULT, PIPE],
-        Call => &[SRCH, INVAL, NOENT, PERM, AGAIN, BUSY, FAULT, PIPE],
-        Receive => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, ALREADY, BUSY, FAULT, PIPE],
-        Reply => &[SRCH, PERM, BUSY, FAULT, INVAL],
-        Signal => &[SRCH, INVAL, NOENT, PERM, BUSY],
+        Send => &[SRCH, INVAL, NOENT, PERM, AGAIN, BUSY, FAULT, PIPE, NOMEM],
+        Call => &[SRCH, INVAL, NOENT, PERM, AGAIN, BUSY, FAULT, PIPE, NOMEM],
+        Receive => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, ALREADY, BUSY, FAULT, PIPE, NOMEM],
+        Reply => &[SRCH, PERM, BUSY, FAULT, INVAL, NOMEM],
+        Signal => &[SRCH, INVAL, NOENT, PERM, BUSY, NOMEM],
         Wait => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, BUSY, FAULT, NOMEM],
-        Copy | Mint => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN],
+        Copy | Mint => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN, NOMEM],
         Move => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN, NOMEM, IO],
         Delete | Revoke => &[SRCH, INVAL, NOENT, AGAIN, NOMEM, IO],
         Identify => &[SRCH, INVAL, NOENT, FAULT],
+        CapGrant | CapRevoke => &[PERM],
     }
 }
 
-const CALLS: [ObjectCall; 13] =
-    [New, Send, Call, Receive, Reply, Signal, Wait, Copy, Mint, Move, Delete, Revoke, Identify];
+const CALLS: [ObjectCall; 15] = [
+    New, Send, Call, Receive, Reply, Signal, Wait, Copy, Mint, Move, Delete, Revoke, Identify,
+    CapGrant, CapRevoke,
+];
 
 #[test]
 fn every_answer_of_every_call_has_plain_words() {
@@ -102,5 +105,22 @@ fn an_errno_with_one_meaning_reads_the_same_in_every_call() {
     for call in CALLS {
         assert_eq!(call_refusal(call, SRCH), refusal_words::refusal_words(SRCH), "{call:?}");
         assert_eq!(call_refusal(call, NOENT), refusal_words::refusal_words(NOENT), "{call:?}");
+    }
+}
+
+#[test]
+fn a_refused_grant_or_revoke_says_what_it_needs() {
+    assert_ne!(call_refusal(CapGrant, PERM), refusal_words::refusal_words(PERM));
+    assert_ne!(call_refusal(CapRevoke, PERM), refusal_words::refusal_words(PERM));
+    assert_ne!(call_refusal(CapGrant, PERM), call_refusal(CapRevoke, PERM));
+    assert!(call_refusal(CapGrant, PERM).contains("manifest"));
+    assert!(call_refusal(CapRevoke, PERM).contains("init"));
+}
+
+#[test]
+fn a_change_refused_for_its_clock_does_not_read_as_a_quota() {
+    for call in [Copy, Mint, Move, Delete, Revoke] {
+        assert_ne!(call_refusal(call, AGAIN), call_refusal(New, AGAIN), "{call:?}");
+        assert_ne!(call_refusal(call, AGAIN), refusal_words::refusal_words(AGAIN), "{call:?}");
     }
 }
