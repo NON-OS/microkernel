@@ -1,0 +1,130 @@
+[
+ {
+  "name": "net-sockets-loopback-dgram-max-past",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "len <= DGRAM_MAX &&",
+  "new": "len < DGRAM_MAX + 2 &&",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-count-past",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "count < DGRAM_QUEUE",
+  "new": "count <= DGRAM_QUEUE",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-dgram-bytes-past",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "bytes.saturating_add(len) <= DGRAM_BYTES",
+  "new": "bytes.saturating_add(len) <= DGRAM_BYTES + 1",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-stream-empty-refuses",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "    held == 0 || held",
+  "new": "    held",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-stream-room-past",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "held.saturating_add(len) <= STREAM_IN_MAX",
+  "new": "held.saturating_add(len) <= STREAM_IN_MAX + 1",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-level-fin-unreadable",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "if inbound > 0 || fin {",
+  "new": "if inbound > 0 {",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-level-never-writable",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "    if peer_room {\n",
+  "new": "    if false && peer_room {\n",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-level-finished-with-bytes",
+  "file": "userland/capsule_net_sockets/src/loopback/rules.rs",
+  "old": "if inbound == 0 && fin {",
+  "new": "if fin {",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-send-jumps-held",
+  "file": "userland/capsule_net_sockets/src/loopback/stream.rs",
+  "old": "if ends[i].held.is_empty() && stream_fits",
+  "new": "if stream_fits",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-recv-fin-empty",
+  "file": "userland/capsule_net_sockets/src/loopback/stream.rs",
+  "old": "if ends[i].fin { Ok(0) } else { Err(E_RX_EMPTY) }",
+  "new": "Err(E_RX_EMPTY)",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-recv-no-admit",
+  "file": "userland/capsule_net_sockets/src/loopback/stream.rs",
+  "old": "            if !stream_fits(ends[i].inbound.len(), bytes.len()) {\n                break;",
+  "new": "            if true {\n                break;",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-recv-admit-unbounded",
+  "file": "userland/capsule_net_sockets/src/loopback/stream.rs",
+  "old": "            if !stream_fits(ends[i].inbound.len(), bytes.len()) {\n                break;",
+  "new": "            if false {\n                break;",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-finish-no-fin",
+  "file": "userland/capsule_net_sockets/src/loopback/stream_end.rs",
+  "old": ".for_each(|e| e.fin = true);",
+  "new": ".for_each(|e| e.fin = e.fin);",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-close-peer-not-fin",
+  "file": "userland/capsule_net_sockets/src/loopback/stream_end.rs",
+  "old": "            e.fin = true;\n            e.gone = true;",
+  "new": "            e.gone = true;",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-close-held-unanswered",
+  "file": "userland/capsule_net_sockets/src/loopback/stream_end.rs",
+  "old": "        answered.extend(gone.held.iter().map(|(o, _)| (*o, E_NO_TRANSPORT)));\n",
+  "new": "",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-room-ignores-held",
+  "file": "userland/capsule_net_sockets/src/loopback/stream_end.rs",
+  "old": "                && e.held.is_empty()\n",
+  "new": "",
+  "test": "loopback",
+  "crate": "userland/sockets_proofs"
+ }
+]
