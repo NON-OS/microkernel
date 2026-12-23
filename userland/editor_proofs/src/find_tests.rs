@@ -80,3 +80,6 @@ fn replace_all_simple_pass() {
     assert_eq!(s.replace_all(), 3);
     assert_eq!(text(&s), "total = total + total;");
 }
+
+#[path = "doc_scan_tests.rs"]
+mod scan;
