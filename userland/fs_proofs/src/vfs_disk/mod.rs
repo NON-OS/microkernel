@@ -60,6 +60,8 @@ mod tests_read_only_persist;
 #[cfg(test)]
 mod tests_remove;
 #[cfg(test)]
+mod tests_runs;
+#[cfg(test)]
 mod tests_streamed;
 #[cfg(test)]
 mod tests_streamed_hold;
