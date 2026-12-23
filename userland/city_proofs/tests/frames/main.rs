@@ -47,6 +47,7 @@ mod layer_part;
 mod lit_cache;
 mod lit_depths;
 mod look_switch;
+mod low_heap;
 mod motion_heap;
 mod motion_off;
 mod neon;

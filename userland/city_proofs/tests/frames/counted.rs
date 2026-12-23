@@ -17,6 +17,7 @@
 //! through the system allocator and is counted on the thread that made it,
 //! so a test reads what its own frames keep, whatever runs beside it, and
 //! the most they held at once, and the largest single blocks they asked for.
+//! A test may cap what its thread holds, to run the City on a short heap.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -30,6 +31,21 @@ thread_local! {
     static PEAK: Cell<isize> = const { Cell::new(0) };
     static LARGEST: Cell<usize> = const { Cell::new(0) };
     static LARGE: Cell<usize> = const { Cell::new(0) };
+    /// The most this thread may hold, when capped: a block past it is refused.
+    static CAP: Cell<Option<isize>> = const { Cell::new(None) };
+}
+
+/// Whether a block that grows this thread by `by` would go past its cap.
+fn over_cap(by: isize) -> bool {
+    let live = LIVE.try_with(Cell::get).unwrap_or(0);
+    CAP.try_with(Cell::get).ok().flatten().is_some_and(|cap| live + by > cap)
+}
+
+/// From now, refuse any block that would take this thread more than
+/// `bytes` past what it holds now, as a heap that cannot grow refuses one;
+/// None lifts the cap.
+pub fn cap_from_now(bytes: Option<usize>) {
+    CAP.with(|c| c.set(bytes.map(|b| live() + b as isize)));
 }
 
 /// A block at least this large is counted as a large one.
@@ -55,6 +71,9 @@ fn count(by: isize) {
 // count it adds is a thread-local integer and never touches the memory.
 unsafe impl GlobalAlloc for Counted {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        if over_cap(l.size() as isize) {
+            return std::ptr::null_mut();
+        }
         count(l.size() as isize);
         asked(l.size());
         // SAFETY: `l` is the layout of the caller, nonzero in size as `alloc` requires.
@@ -71,6 +90,9 @@ unsafe impl GlobalAlloc for Counted {
     }
 
     unsafe fn realloc(&self, p: *mut u8, l: Layout, size: usize) -> *mut u8 {
+        if over_cap(size as isize - l.size() as isize) {
+            return std::ptr::null_mut();
+        }
         count(size as isize - l.size() as isize);
         asked(size);
         // SAFETY: `p` came from `System` with `l`; `size` is the caller, nonzero.

@@ -56,3 +56,9 @@ pub fn theme_painted(said: &mut Option<usize>, theme: usize, key: &str, (w, h): 
     let line = format!("[CITY-THEME] {key} painted at {w}x{h}\n");
     debug_line(line.as_ref());
 }
+
+/// Say that `look` gave way to the Blueprint for want of memory.
+pub fn gave_way(look: Look) {
+    let line = format!("[CITY-LOOK] {}: not enough memory, the Blueprint is shown\n", look.name());
+    debug_line(line.as_ref());
+}

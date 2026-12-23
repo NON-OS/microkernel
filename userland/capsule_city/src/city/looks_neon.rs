@@ -64,6 +64,31 @@ impl Looks {
     /// the size of its picture and a heap that let them go and then held
     /// other blocks may have no run that large left when a neon look comes
     /// back; its kept towers, sized to the room of the heap, go.
+    /// Whether the neon buffers for a `w` by `h` picture are held, or the
+    /// heap can give them now. They are asked for as the renderer takes
+    /// them, in blocks of a word to each pixel, all held at once and given
+    /// back at once, so the heap has grown to hold them; one block of the
+    /// whole would be refused by a heap whose free runs are each smaller.
+    pub(super) fn neon_fits(&self, w: usize, h: usize) -> bool {
+        use alloc::vec::Vec;
+        if (self.neon.g.w, self.neon.g.h) == (w, h) {
+            return true;
+        }
+        let pieces = super::looks::NEON_BYTES_PER_PX / 4;
+        let mut held: Vec<Vec<u32>> = Vec::new();
+        if held.try_reserve_exact(pieces).is_err() {
+            return false;
+        }
+        for _ in 0..pieces {
+            let mut piece = Vec::new();
+            if piece.try_reserve_exact(w * h).is_err() {
+                return false;
+            }
+            held.push(piece);
+        }
+        true
+    }
+
     pub(super) fn keep_only(&mut self, look: Look) {
         if matches!(look, Look::Neon | Look::Ascii) {
             if self.model.layer_bytes() > 0 {
