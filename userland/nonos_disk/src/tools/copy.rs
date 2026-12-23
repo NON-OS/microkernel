@@ -58,28 +58,44 @@ impl ToolsCopy {
     }
 
     /// One step: a MiB of a body written or read back, or one write of the
-    /// list. Call until `Done`; after an error the copy is over.
+    /// list. Call until `Done`. The first error ends the copy: every later
+    /// step answers it again and touches nothing, so a caller that steps on
+    /// can never reach the list.
     pub fn step(
         &mut self,
         source: &mut dyn ToolsSource,
         sink: &mut dyn BlockSink,
     ) -> Result<ToolsProgress, ToolsError> {
         let next = match self.phase {
-            Phase::Clear => self.clear(sink)?,
-            Phase::Body { b, offset } => self.body(source, sink, b, offset)?,
-            Phase::Hashes { b } => self.write_hashes(sink, b)?,
-            Phase::CheckBody { b, offset } => self.check_body(sink, b, offset)?,
-            Phase::CheckHashes { b } => self.check_hashes(sink, b)?,
-            Phase::ListTail => self.list_tail(sink)?,
-            Phase::ListHead => self.list_head(sink)?,
-            Phase::CheckList => self.check_list(sink)?,
             Phase::Done => return Ok(ToolsProgress::Done),
+            Phase::Failed(e) => return Err(e),
+            phase => self.advance(phase, source, sink),
         };
-        self.phase = next;
-        Ok(match next {
-            Phase::Done => ToolsProgress::Done,
-            _ => ToolsProgress::Copying { done: self.done, total: self.total },
-        })
+        self.phase = next.unwrap_or_else(Phase::Failed);
+        match self.phase {
+            Phase::Done => Ok(ToolsProgress::Done),
+            Phase::Failed(e) => Err(e),
+            _ => Ok(ToolsProgress::Copying { done: self.done, total: self.total }),
+        }
+    }
+
+    fn advance(
+        &mut self,
+        phase: Phase,
+        source: &mut dyn ToolsSource,
+        sink: &mut dyn BlockSink,
+    ) -> Result<Phase, ToolsError> {
+        match phase {
+            Phase::Clear => self.clear(sink),
+            Phase::Body { b, offset } => self.body(source, sink, b, offset),
+            Phase::Hashes { b } => self.write_hashes(sink, b),
+            Phase::CheckBody { b, offset } => self.check_body(sink, b, offset),
+            Phase::CheckHashes { b } => self.check_hashes(sink, b),
+            Phase::ListTail => self.list_tail(sink),
+            Phase::ListHead => self.list_head(sink),
+            Phase::CheckList => self.check_list(sink),
+            Phase::Done | Phase::Failed(_) => Ok(phase),
+        }
     }
 
     pub(super) fn bundle(&self, b: usize) -> Result<Bundle, ToolsError> {
