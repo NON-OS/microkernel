@@ -59,6 +59,8 @@ mod router_pad_hold_tests;
 pub(crate) mod router_pad_tests;
 #[path = "router_policy_turn_tests.rs"]
 mod router_policy_turn_tests;
+#[path = "router_sleep_key_tests.rs"]
+mod router_sleep_key_tests;
 #[path = "router_trusted_tests.rs"]
 pub(crate) mod router_trusted_tests;
 #[path = "secure_chord_tests.rs"]
