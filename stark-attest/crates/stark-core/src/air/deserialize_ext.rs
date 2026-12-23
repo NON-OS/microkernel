@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Parsing a money-grade proof from the bytes a capsule ships. It reads only from
-//! untrusted input, validates every field element against the modulus, and returns
-//! None on any malformed byte, so an attestation never panics on a hostile trailer.
+//! untrusted input, checks every field element against the modulus and the end of
+//! the input, and returns None on any malformed byte, never a panic.
 
 use super::super::field::{Fp, Fp2, P};
 use super::super::fri_ext::{FriProofExt, LayerOpeningExt, QueryProofExt};
@@ -127,5 +127,5 @@ pub fn deserialize_proof_ext(bytes: &[u8]) -> Option<StarkProofExt> {
         queries.push(StarkQueryExt { deep, deep_path, trace, trace_path, comp, comp_path });
     }
 
-    Some(StarkProofExt { trace_root, comp_root, ood_frame, fri, queries })
+    (r.remaining() == 0).then_some(StarkProofExt { trace_root, comp_root, ood_frame, fri, queries })
 }
