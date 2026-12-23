@@ -607,6 +607,10 @@
       "target": "usb_hid_wire"
     },
     {
+      "crate": "userland/usb_proofs",
+      "target": "usb_hid_bits"
+    },
+    {
       "crate": "userland/uvc_proofs",
       "target": "uvc_stream"
     },
