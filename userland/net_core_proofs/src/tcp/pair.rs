@@ -35,7 +35,12 @@ pub struct Pair {
 }
 
 fn socket() -> Socket<'static> {
-    let mut s = Socket::new(SocketBuffer::new(vec![0; 4096]), SocketBuffer::new(vec![0; 4096]));
+    sized(4096, 4096)
+}
+
+/// A socket with `rx` bytes to receive into and `tx` to send from, armed.
+fn sized(rx: usize, tx: usize) -> Socket<'static> {
+    let mut s = Socket::new(SocketBuffer::new(vec![0; rx]), SocketBuffer::new(vec![0; tx]));
     arm(&mut s);
     s
 }
@@ -43,21 +48,41 @@ fn socket() -> Socket<'static> {
 impl Pair {
     /// 10.0.0.1:40000 to 10.0.0.1:80, established.
     pub fn established() -> Pair {
-        let mut link = Link::default();
+        Pair::over(Link::default(), socket(), socket())
+    }
+
+    /// As `established`, over `link`, the client receiving into `rx` bytes as
+    /// a connection net.core opens does, the server sending from `tx`.
+    pub fn sized_over(link: Link, rx: usize, tx: usize) -> Pair {
+        Pair::over(link, sized(rx, 16 * 1024), sized(64 * 1024, tx))
+    }
+
+    fn over(mut link: Link, mut client: Socket<'static>, mut server: Socket<'static>) -> Pair {
         let mut iface = Interface::new(Config::new(HardwareAddress::Ip), &mut link, Instant::ZERO);
         let addr = IpAddress::v4(10, 0, 0, 1);
         iface.update_ip_addrs(|a| a.push(IpCidr::new(addr, 24)).unwrap());
         let mut sockets = SocketSet::new(vec![]);
-        let mut server = socket();
         server.listen(80).unwrap();
         let server = sockets.add(server);
-        let mut client = socket();
         client.connect(iface.context(), (addr, 80), 40000).unwrap();
         let client = sockets.add(client);
         let mut p = Pair { link, iface, sockets, client, server, now: Instant::ZERO };
         p.run(Duration::from_secs(1));
+        // A lost SYN or SYN-ACK is sent again within a few seconds.
+        for _ in 0..10 {
+            if p.state(client) == State::Established {
+                break;
+            }
+            p.run(Duration::from_secs(1));
+        }
         assert_eq!(p.state(client), State::Established);
         p
+    }
+
+    /// One poll, `step` after the last.
+    pub fn step(&mut self, step: Duration) {
+        self.now += step;
+        self.iface.poll(self.now, &mut self.link, &mut self.sockets);
     }
 
     /// Poll every 100 ms for `span`, as the serve loop polls an idle stack.
