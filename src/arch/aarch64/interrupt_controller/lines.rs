@@ -25,7 +25,7 @@
 //! stands behind it; it lives with the GIC driver, which had it first, and
 //! touches no GIC register.
 
-use super::apple_aic;
+use super::{apple_aic, gic_lines};
 use crate::arch::aarch64::gic;
 use crate::arch::fdt::find::platform::IrqSource;
 
@@ -52,7 +52,7 @@ pub fn open(line: u32) {
     if apple_aic::active() {
         apple_aic::open(line);
     } else {
-        gic::enable_irq(line);
+        gic_lines::open(line);
     }
 }
 
@@ -86,5 +86,12 @@ pub fn set_trigger(line: u32, edge: bool) -> Result<(), &'static str> {
 /// Run the handler claimed for `line`. False when none is and none could have
 /// let go of it.
 pub fn serve(line: u32) -> bool {
-    gic::dispatch_irq(line) || (apple_aic::active() && apple_aic::close_unclaimed(line))
+    if gic::dispatch_irq(line) {
+        return true;
+    }
+    if apple_aic::active() {
+        apple_aic::close_unclaimed(line)
+    } else {
+        gic_lines::close_unclaimed(line)
+    }
 }
