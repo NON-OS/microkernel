@@ -39,13 +39,11 @@ disk without tools it is zero, as its table reads back.
 | Path | The tools partition |
 |---|---|
 | install | the list zeroed after the ESP, then the copy before the store and the table, and the list it wrote read back |
-| update | kept as the table places it: from the end of the data partition to the ESP, whole MiBs, no more than the ceiling, the data partition no smaller than its least; nothing written into it |
+| update | kept as the table places it: from the end of the data partition to the ESP, whole MiBs, no more than the ceiling, the data partition no smaller than its least; the region rewritten or the list cleared before the ESP ([update](0024-toolchains-in-a-verified-region-update.md)); never added |
 | removal | the list zeroed before the tables, only when the entry is where an update would keep it |
 
 An update of a disk from a smaller ceiling keeps its partition: a region
-that no longer fits is the `TooLarge` of the copy, and growing it is a new
-install. An update leaves bundles whose roots the new kernel does not
-hold, so nothing is served until the update writes the region (T6d).
+that no longer fits clears the list, and growing it is a new install.
 
 ## The kernel
 
@@ -60,6 +58,7 @@ put it, and the data partition ending at it
 - The installers lay the partition out only with the copy and the kernel
   check, and refuse the kept disk as a target.
 - Until T6d, an update says that it leaves the toolchains as they are.
+  Met by T6d, which rewrites them or clears their list.
 
 ## Open, for the kernel owner
 

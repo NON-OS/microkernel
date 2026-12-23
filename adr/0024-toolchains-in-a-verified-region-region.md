@@ -93,7 +93,7 @@ bundles of today. Later releases fit until the ceiling grows, and growing
 it is a new install. An update rewrites the region from the stick it
 booted, before the ESP:
 
-1. It zeroes the list.
+1. It zeroes the first sector of the list.
 2. It writes the bundles.
 3. It writes the list.
 4. It writes the ESP.

@@ -8,9 +8,9 @@ the host; the booted install with a tools stick has not run yet.
 ## What both installers do
 
 The window and the command line drive one stepper,
-[`step.rs:35`](../userland/nonos_disk/src/install/step.rs#L35 "pub fn step"),
+[`step.rs:34`](../userland/nonos_disk/src/install/step.rs#L34 "pub fn step"),
 over the plan of
-[`planned.rs:64`](../userland/nonos_disk/src/install/planned.rs#L64 "pub fn plan_install").
+[`planned.rs:63`](../userland/nonos_disk/src/install/planned.rs#L63 "pub fn plan_install").
 No decision is made in the installers themselves.
 
 1. At the plan the tools gate is asked
@@ -22,22 +22,24 @@ No decision is made in the installers themselves.
 2. The session writes the wipe, the ESP, the zeroed list, ring and key
    header, then holds before the store: no write from the store on goes
    down while the partition is neither copied nor dropped
-   ([`step.rs:75`](../userland/nonos_disk/src/session/step.rs#L75 "return Err(WriteError::ToolsUndecided)")).
+   ([`step.rs:79`](../userland/nonos_disk/src/session/step.rs#L79 "return Err(WriteError::ToolsUndecided)")).
    No disk a kernel takes by its store header is left by a copy that
    stops.
 3. At the hold the gate is asked again
-   ([`step.rs:87`](../userland/nonos_disk/src/install/step.rs#L87 "fn start_copy")).
+   ([`step_tools.rs:34`](../userland/nonos_disk/src/install/step_tools.rs#L34 "fn start_copy")).
    A pass runs the copy of the [copy](0024-toolchains-in-a-verified-region-copy.md)
    page; a refusal drops the partition and the table is the one a plan
    without tools writes from the same entropy
-   ([`tools.rs:62`](../userland/nonos_disk/src/session/tools.rs#L62 "drop_tools")).
+   ([`tools.rs:67`](../userland/nonos_disk/src/session/tools.rs#L67 "drop_tools")).
 4. A copy that lands replaces the zeroed list in the read-back with the
    list it wrote
-   ([`tools.rs:48`](../userland/nonos_disk/src/session/tools.rs#L48 "land_tools")).
+   ([`tools.rs:49`](../userland/nonos_disk/src/session/tools.rs#L49 "land_tools")).
    A copy that fails ends the install: no store, no plan, no table.
 5. The store, the plan and the table, then the read-back of every sector.
 
-An update writes no toolchains and says so, until T6d.
+An update rewrites the toolchains of a disk with a tools partition, or
+clears their list, before its first other write, and says which
+([update](0024-toolchains-in-a-verified-region-update.md)).
 
 ## The disk under the install
 
