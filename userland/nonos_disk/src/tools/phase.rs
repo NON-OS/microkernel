@@ -41,7 +41,6 @@ pub(super) enum Phase {
     },
     ListTail,
     ListHead,
-    CheckList,
     Done,
     /// The copy stopped here, for good.
     Failed(ToolsError),

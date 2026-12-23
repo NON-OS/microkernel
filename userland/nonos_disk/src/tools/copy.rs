@@ -17,18 +17,18 @@
 //! The copy of the tools partition, in steps (adr/0024, region, "On an
 //! installed disk"):
 //!
-//! 1. the list zeroed and flushed, so a region of an earlier install, or
-//!    one cut off later, names no bundle;
+//! 1. the first sector of the list zeroed and flushed, so a region of an
+//!    earlier install or update, or one cut off later, names no bundle;
 //! 2. each bundle: its body streamed from the source a MiB at a time, each
 //!    chunk hashed as it passes; the hashes held to the root the kernel
 //!    listed, then written after the body; flushed; the body read back and
 //!    each chunk checked against those hashes, then the hashes read back;
 //! 3. the list, every sector but its first, flushed, then its first, which
-//!    holds the magic, flushed, then read back.
+//!    holds the magic, flushed and the list read back in the same step.
 //!
-//! A stop before 3 leaves the list zero: the kernel serves nothing. Bytes
-//! outside the records, the padding and the gaps, are not read back: the
-//! kernel reads none of them.
+//! A stop before 3 leaves the first sector zero: the kernel serves
+//! nothing. Bytes outside the records, the padding and the gaps, are not
+//! read back: the kernel reads none of them.
 
 use alloc::vec::Vec;
 
@@ -71,8 +71,9 @@ impl ToolsCopy {
     /// One step: a MiB of a body written or read back, or one write of the
     /// list. Call until `Done`. The first error ends the copy: every later
     /// step answers it again and touches nothing, so a caller that steps on
-    /// can never reach the list. An error once the first sector of the list
-    /// may be down zeroes that sector again (place.rs).
+    /// can never reach the list. An error where the first sector of the
+    /// list may hold a list, its clear or its own write, zeroes it again
+    /// (place.rs).
     pub fn step(
         &mut self,
         source: &mut dyn ToolsSource,
@@ -83,7 +84,7 @@ impl ToolsCopy {
             Phase::Failed(e) => return Err(e),
             phase => self.advance(phase, source, sink),
         };
-        if next.is_err() && matches!(self.phase, Phase::ListHead | Phase::CheckList) {
+        if next.is_err() && matches!(self.phase, Phase::Clear | Phase::ListHead) {
             self.unlist(sink);
         }
         self.phase = next.unwrap_or_else(Phase::Failed);
@@ -108,7 +109,6 @@ impl ToolsCopy {
             Phase::CheckHashes { b } => self.check_hashes(sink, b),
             Phase::ListTail => self.list_tail(sink),
             Phase::ListHead => self.list_head(sink),
-            Phase::CheckList => self.check_list(sink),
             Phase::Done | Phase::Failed(_) => Ok(phase),
         }
     }
