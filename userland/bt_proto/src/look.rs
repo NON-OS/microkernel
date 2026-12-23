@@ -38,6 +38,32 @@ impl Health {
     }
 }
 
+/// FAILED: the reason the last pairing failed (Vol 3, Part H, 3.5.5, a
+/// Pairing Failed reason; 0 when none failed since the window opened), and
+/// 1 when the device refused rather than this host.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Failed {
+    pub reason: u8,
+    pub by_peer: bool,
+}
+
+impl Failed {
+    /// No reason past the last the specification defines (0x0f), and a
+    /// second octet that is 0 or 1, else not a FAILED reply. Reason 0 is
+    /// none: `None` inside the `Some`.
+    pub fn read(data: &[u8]) -> Option<Option<Self>> {
+        let [reason, peer] = *data else { return None };
+        if reason > 0x0f || peer > 1 {
+            return None;
+        }
+        Some((reason != 0).then_some(Self { reason, by_peer: peer == 1 }))
+    }
+
+    pub fn write(failed: Option<Self>) -> [u8; 2] {
+        failed.map_or([0, 0], |f| [f.reason, u8::from(f.by_peer)])
+    }
+}
+
 /// LINK: the state (`ops::NO_CONTROLLER` to `ops::READY`), the flags, and
 /// the link's bond as its place in BONDS's list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

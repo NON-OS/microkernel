@@ -42,6 +42,9 @@ pub struct Board<K> {
     /// The link's bond was forgotten: the link is to end.
     pub drop_link: bool,
     pub levels: Vec<Level>,
+    /// Why the last pairing failed, until a new window opens or a pairing
+    /// succeeds (OP_FAILED).
+    pub failed: Option<nonos_bt_proto::Failed>,
 }
 
 impl<K> Board<K> {
@@ -60,6 +63,7 @@ impl<K> Board<K> {
             answer: None,
             drop_link: false,
             levels: Vec::new(),
+            failed: None,
         }
     }
 }

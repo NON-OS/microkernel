@@ -36,6 +36,9 @@ pub const OP_PASSKEY: u16 = 7;
 pub const OP_ANSWER: u16 = 8;
 /// Scanning on or off. Settings only.
 pub const OP_SCAN: u16 = 9;
+/// Why the last pairing failed, until a new pairing window opens or a
+/// pairing succeeds. Settings only.
+pub const OP_FAILED: u16 = 10;
 
 pub const E_OK: i32 = 0;
 pub const E_NOENT: i32 = -2;

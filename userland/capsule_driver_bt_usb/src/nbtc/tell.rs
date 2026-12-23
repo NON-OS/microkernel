@@ -34,7 +34,7 @@ impl<K> Board<K> {
     pub fn linked(&mut self, who: Identity, fresh: bool) {
         self.current = Some(who);
         if fresh {
-            self.pair_until = 0;
+            (self.pair_until, self.failed) = (0, None);
         }
     }
 
@@ -58,6 +58,11 @@ impl<K> Board<K> {
             }
             None => {}
         }
+    }
+
+    /// A pairing failed: kept for Settings to say why, past the link's end.
+    pub fn pairing_failed(&mut self, failed: nonos_bt_proto::Failed) {
+        self.failed = Some(failed);
     }
 
     pub fn ask(&mut self, part: Part) {

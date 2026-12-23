@@ -24,6 +24,7 @@ mod client_call;
 mod client_list_tests;
 mod client_tests;
 mod confirm_tests;
+mod failed_tests;
 mod fixture;
 mod forget_tests;
 mod gate_link_tests;
