@@ -37,6 +37,12 @@ mod table_copy_tests;
 pub mod table_grow;
 #[cfg(test)]
 mod table_grow_tests;
+#[path = "../../../../../src/memory/paging/table_guard.rs"]
+pub mod table_guard;
+#[cfg(test)]
+mod table_guard_glue_tests;
+#[cfg(test)]
+mod table_guard_tests;
 #[cfg(test)]
 mod table_sites_tests;
 #[cfg(test)]
