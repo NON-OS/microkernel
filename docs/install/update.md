@@ -10,7 +10,7 @@ The installer offers the update when the disk is laid out as the installer lays 
 
 - a data volume kept by a passphrase can be kept at once;
 - a data volume kept by the TPM under the release-approved chain can be kept once the installed system has prepared it, as the next section says;
-- a data volume kept by a TPM key bound to its own kernel cannot be kept. That is how releases before 0.9.3 keyed a volume with no passphrase, and the Confirm screen says `NØNOS keyed to its own kernel: its data cannot be kept`.
+- a data volume kept by a TPM key bound to its own kernel cannot be kept. That is how releases before 0.9.3 keyed a volume with no passphrase, and the Confirm screen says `It holds NØNOS keyed to its own kernel: its data cannot be kept.`
 
 How a prepared volume opens under the next release is in [Measured boot and the TPM](../security/measured-boot-and-tpm.md).
 
@@ -19,17 +19,17 @@ How a prepared volume opens under the next release is in [Measured boot and the 
 1. Start your installed NØNOS, type `open install` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/run.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/run.rs#L33 "launch_named"); `install` alone is the package command), and press P on the first screen, beside `Prepare this computer for an update`. The row is there only on a boot from an installed disk. When it says `Ready. Restart from the new NØNOS stick and choose Update NØNOS (keep my data). Until you do, your data volume opens without the bootloader check for one start.`, go on. A data volume kept by a passphrase answers `Your data is kept by a passphrase: nothing to prepare.`, and needs nothing more.
 2. Get the newer image and write it to a stick ([Get an image](get-an-image.md), [Write a USB stick](usb-stick.md)).
 3. Boot the stick and choose `Install NØNOS` in the boot menu ([Boot modes](boot-modes.md)), and answer setup ([First boot](first-boot.md)). An update carries the answers of the disk itself when it has them, and these when it does not.
-4. On the Disks screen choose the disk that holds the old system. Its row says `NONOS installed`.
-5. The Confirm screen, titled `Your data volume will be kept`, has two rows: `Update NØNOS (keep my data)`, lit, and `Erase everything and install`. Up and Down move between them, and each move clears what you typed. Leave the update row lit, read what the plan keeps and what it does not (its `kept` and `not kept` rows, the second saying `store apps, settings since setup, the vault of the wallet, Wi-Fi`), type the word of the disk, and press Enter.
+4. On the Disks screen choose the disk that holds the old system. Its row says `Now: NØNOS installed`.
+5. The Confirm screen, titled `Update this disk`, names the disk and says `It holds NØNOS. Your data volume and its key are kept.` Under it are two rows: `Update NØNOS (keep my data)`, lit, and `Erase everything and install`. Up and Down move between them, and each move clears what you typed. Leave the update row lit, read what the plan keeps and what it does not (its `Kept` and `Not kept` lines, the second saying `store apps, settings since setup, the vault of the wallet, Wi-Fi`), type the word of the disk, and press Enter.
 6. Let the installer write and read back. The Done screen is titled `Updated`. Remove the stick and restart.
 
-When the data volume is kept under the release-approved chain and was not prepared, the update row is muted, the title is `Your data is not ready to keep`, and the screen says `To keep your data, start your installed NØNOS, open Install NØNOS, choose Prepare this computer for an update, then start from this stick again.` Nothing can be started from that row. Down lights `Erase everything and install`, which works as on any other disk.
+When the data volume is kept under the release-approved chain and was not prepared, the title on the update row is `Data not ready to keep`, and the screen says `To keep your data, start your installed NØNOS, open Install NØNOS, choose Prepare this computer for an update, then start from this stick again.` Nothing can be started from that row. Down lights `Erase everything and install`, which works as on any other disk.
 
-On a NØNOS disk the update cannot keep, there is one way, the install, and the Confirm screen is as it always was, except that `holds now` says why the data cannot be kept: a key bound to its kernel, no key header, a key this release does not know, a partition table, layout or disk plan other than that of the installer itself, or a boot partition the files of the new release do not fit.
+On a NØNOS disk the update cannot keep, there is one way, the install, and the Confirm screen is the one of any other disk, with why the data cannot be kept in its amber block: a key bound to its kernel, no key header, a key this release does not know, a partition table, layout or disk plan other than that of the installer itself, or a boot partition the files of the new release do not fit.
 
 ## Install over the old system
 
-Where the update is not offered, or to start afresh, install the newer release over the old one. Boot the stick, choose `Install NØNOS` and answer setup. On the Disks screen choose the disk that holds the old system, and on the Confirm screen, when it shows the two rows, light `Erase everything and install` with Down. The screen warns `holds NØNOS; its store and data volume are lost`. Type the disk word, let the installer write and read back, remove the stick and restart ([Install to disk](install-to-disk.md)).
+Where the update is not offered, or to start afresh, install the newer release over the old one. Boot the stick, choose `Install NØNOS` and answer setup. On the Disks screen choose the disk that holds the old system, and on the Confirm screen, when it shows the two rows, light `Erase everything and install` with Down. The disk then stands on amber, with `It holds NØNOS. Everything on it will be erased for good.` Type the disk word, let the installer write and read back, remove the stick and restart ([Install to disk](install-to-disk.md)).
 
 An update from one release to another is not tested in this release.
 
