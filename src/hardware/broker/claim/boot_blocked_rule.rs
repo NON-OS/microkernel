@@ -23,7 +23,7 @@
 //! its Bus Master is often fixed on, and the pass leaves it.
 
 /// Segment, bus and devfn.
-pub type Key = (u16, u8, u8);
+pub(super) type Key = (u16, u8, u8);
 
 fn key0((bus, device, function): (u8, u8, u8)) -> Key {
     (0, bus, (device << 3) | (function & 7))
@@ -32,7 +32,7 @@ fn key0((bus, device, function): (u8, u8, u8)) -> Key {
 /// Aliases and group members are bus, device and function on segment 0,
 /// where the isolation walk runs.
 /// `chipset`: whether a key is a chipset bridge.
-pub fn claim_refused(
+pub(super) fn claim_refused(
     (own, requester): (Key, Key),
     aliases: &[(u8, u8, u8)],
     group: &[(u8, u8, u8)],
