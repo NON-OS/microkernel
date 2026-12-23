@@ -1,6 +1,7 @@
-"""The reverts of rename and O_NOFOLLOW at a link (do_rename and do_open in
-src/nonos/fd.c), in the form of reverts.py: each takes back one rule, that
-these calls meet the link itself and are not sent on to what it names."""
+"""The reverts of rename, O_NOFOLLOW and utimensat at a link (do_rename,
+do_open and do_utimens in src/nonos/fd.c), in the form of reverts.py:
+each takes back one rule, that these calls meet the link itself and are
+not sent on to what it names."""
 
 FD = "src/nonos/fd.c"
 
@@ -19,5 +20,10 @@ MOVE_LINK_REVERTS = {
     # opens the file it names.
     "link-nofollow-request": ("link_open_unnoted", "tests", [
         (FD, "OP_OPEN | (flags & O_NOFOLLOW ? VFS_REQ_NOFOLLOW : 0)", "OP_OPEN"),
+    ]),
+    # AT_SYMLINK_NOFOLLOW of utimensat dropped: the file the link names
+    # takes the times.
+    "link-utimens-follow": ("link_utimens", "tests", [
+        (FD, "OP_SETTIMES | (at & AT_SYMLINK_NOFOLLOW ? VFS_REQ_NOFOLLOW : 0)", "OP_SETTIMES"),
     ]),
 }

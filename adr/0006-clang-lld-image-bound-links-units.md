@@ -2,7 +2,7 @@
 
 Part of the [links](0006-clang-lld-image-bound-links.md) amendment of
 ADR 0006. Accepted with conditions, each met on these pages; L0, L1, L2,
-K2, K3 and part of K1 built, as [below](#l0-built) and for L1 and L2 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. No unit lands before the review of this
+K1, K2 and K3 built, as [below](#l0-built) and for L1 and L2 on their own pages ([L1](0006-clang-lld-image-bound-links-built-l1.md), [L2](0006-clang-lld-image-bound-links-built-l2.md)), the rest not built. No unit lands before the review of this
 amendment accepts it, and each lands with its tests and its planted
 reverts run, in the order of the table. L0 shuts the two link ops to
 every rooted caller, sender 0 acting for one included, before anything
@@ -128,13 +128,23 @@ client units K1 to K3 are on main.
   runner until L3 lets a rooted child make one; K2 lands first, as the
   order asks.
 
-## K1, in part built
+## K1, built
 
 - Built: `symlink` and `readlink` send the link ops, `lstat` and
   `fstatat` with `AT_SYMLINK_NOFOLLOW` show a link of the caller as
-  `S_IFLNK`, and `realpath` as below. Not built: the no-follow stat of
-  `unlinkat` and `renameat`, `O_NOFOLLOW` and `utimensat` with
-  `AT_SYMLINK_NOFOLLOW`.
+  `S_IFLNK`, and `realpath` as below.
+- The calls that meet a link itself:
+  [`fd.c:1815`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1815 "do_unlinkat") stats the name of `unlinkat`
+  without following, so a link to a directory is unlinked, never EISDIR;
+  [`fd.c:1745`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1745 "do_rename") stats both names of `renameat`
+  the same way, so a dangling link moves and a file replaces an own link
+  to a directory. `open` with `O_NOFOLLOW` is ELOOP at an own link
+  ([`fd.c:829`](../userland/nonos_musl/overlay/src/nonos/fd.c#L829 "O_NOFOLLOW")) and sends `REQ_NOFOLLOW`, so a
+  link the library has not seen made is the ELOOP of the walk.
+  `utimensat` with `AT_SYMLINK_NOFOLLOW` sends `REQ_NOFOLLOW`
+  ([`fd.c:489`](../userland/nonos_musl/overlay/src/nonos/fd.c#L489 "do_utimens")); the store keeps no times of a
+  link, so at a link the answer is the ELOOP of the walk, where Linux sets
+  the times of the link, and the file it names keeps its own.
 - The walk:
   [`realpath.c:31`](../userland/nonos_musl/overlay/src/misc/realpath.c#L31 "not_a_link")
   answers a readlink refused to a rooted caller below its root by a stat
@@ -156,12 +166,29 @@ client units K1 to K3 are on main.
   holds a missing name below the root to ENOENT, and
   [`link_refusal_tests.c:66`](../userland/nonos_musl/test/fake/link_refusal_tests.c#L66 "link_rooted")
   a rooted `readlink` of its own link to EACCES.
+  [`link_unlink_tests.c:34`](../userland/nonos_musl/test/fake/link_unlink_tests.c#L34 "link_unlink_dir") unlinks an own
+  link to a directory, whose contents stay;
+  [`link_move_tests.c:29`](../userland/nonos_musl/test/fake/link_move_tests.c#L29 "link_rename_dangling") renames a
+  dangling link,
+  [`link_move_tests.c:41`](../userland/nonos_musl/test/fake/link_move_tests.c#L41 "link_rename_onto") a file onto an own
+  link to a directory,
+  [`link_move_tests.c:56`](../userland/nonos_musl/test/fake/link_move_tests.c#L56 "link_open_nofollow") opens a link to
+  a directory and one to a file with `O_NOFOLLOW`: ELOOP;
+  [`link_move_tests.c:71`](../userland/nonos_musl/test/fake/link_move_tests.c#L71 "link_open_unnoted") does so at a link
+  the library never noted, and
+  [`link_move_tests.c:80`](../userland/nonos_musl/test/fake/link_move_tests.c#L80 "link_utimens") holds `utimensat` with
+  `AT_SYMLINK_NOFOLLOW` at a link to ELOOP, the file it names unchanged.
 - The reverts, each planted once and caught: EACCES taken as an error
   with no stat (the ordinary path fails); EACCES taken as no link with
   no stat, and a link the stat shows taken as no link (each walks into
   the own link and answers ENOENT, not EACCES); a refused stat taken as
   no link (the missing name resolves); `readlink` answering a refusal by a
-  stat that follows (its own link reads EINVAL).
+  stat that follows (its own link reads EINVAL); the `unlinkat` stat that
+  follows (EISDIR at the link); either `renameat` stat that follows (the
+  dangling rename is ENOENT, the rename onto the link EISDIR); the
+  `O_NOFOLLOW` check dropped (the link to a directory opens it), or the
+  flag not sent (the unnoted link opens its file); `AT_SYMLINK_NOFOLLOW`
+  of `utimensat` dropped (the file the link names takes the times).
 
 ## What is not changed
 

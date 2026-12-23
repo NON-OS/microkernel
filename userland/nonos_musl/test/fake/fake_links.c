@@ -87,7 +87,7 @@ int32_t fake_links_call(const unsigned char *tx, size_t tx_len, unsigned char *b
 	memcpy(&pid, tx + 20, 4);
 	const unsigned char *a = tx + 24;
 	if (op == 6) return fake_list_marks(tx, tx_len, body, blen, vfs);   /* fake_list_marks.c */
-	if (op == 1 || (op >= 9 && op <= 11)) return fake_link_moves(tx, tx_len, body, blen, vfs);   /* fake_link_moves.c */
+	if (op == 1 || op == 27 || (op >= 9 && op <= 11)) return fake_link_moves(tx, tx_len, body, blen, vfs);   /* fake_link_moves.c */
 	if (op != 5 && op != 31 && op != 32) return vfs(op, tx + 20, tx_len - 20, body, blen);
 	*blen = 0;
 	if (pid != (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return -EACCES;
