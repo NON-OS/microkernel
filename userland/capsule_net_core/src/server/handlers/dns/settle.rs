@@ -18,7 +18,7 @@
 
 use nonos_libc::mk_uptime_ms;
 
-use super::answer::{cancel, read};
+use super::answer::{ask, cancel, read};
 use super::lookups::PENDING;
 use super::pending::Look;
 use super::unanswered::say_unanswered;
@@ -33,7 +33,12 @@ pub fn settle(tx: &mut [u8]) {
     let now = mk_uptime_ms();
     PENDING.lock().sweep(now, |w, expired| {
         let (generation, dns) = (w.query.generation, w.query.dns);
-        let found = state::with_dns_at(generation, dns, |sockets| read(sockets, &mut w.query));
+        let found = state::with_dns_link_at(generation, dns, |iface, sockets| {
+            if !expired {
+                ask(iface, sockets, &mut w.query, now);
+            }
+            read(sockets, &mut w.query)
+        });
         if found == Some(Found::Pending) && !expired {
             return Look::Pending;
         }

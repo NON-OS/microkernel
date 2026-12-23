@@ -16,24 +16,31 @@
 
 //! The lookups whose callers wait for an answer, and how long they may.
 
-use smoltcp::socket::dns::QueryHandle;
 use spin::Mutex;
 
+use super::asks::Asks;
 use super::pending::Table;
 use crate::state::{DnsSockets, DNS_SERVERS};
 
 /// How long a lookup may wait for its answer.
 pub(super) const TIMEOUT_MS: i64 = 3000;
 
+/// The longest name a lookup asks for.
+pub(super) const NAME_MAX: usize = 255;
+
 /// Where a waiting lookup's queries live: the socket set, the DNS socket of
-/// each server the lease named, and the query on each. A query is dropped
-/// here once its result is read: smoltcp frees its slot then and may give
-/// the slot to another lookup.
+/// each server the lease named, and the queries sent each. A query is
+/// dropped here once its result is read: smoltcp frees its slot then and
+/// may give the slot to another lookup. The name and the start are kept to
+/// ask again.
 #[derive(Clone, Copy)]
 pub struct Lookup {
     pub(super) generation: u32,
     pub(super) dns: DnsSockets,
-    pub(super) queries: [Option<QueryHandle>; DNS_SERVERS],
+    pub(super) asks: [Asks; DNS_SERVERS],
+    pub(super) name: [u8; NAME_MAX],
+    pub(super) name_len: usize,
+    pub(super) started_ms: i64,
 }
 
 pub(super) static PENDING: Mutex<Table<Lookup>> = Mutex::new(Table::new());

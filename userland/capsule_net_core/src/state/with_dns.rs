@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `with_dns` runs a closure while any DNS socket exists; `with_dns_at` only
-//! while the generation and DNS sockets are those a lookup started with.
+//! while the generation and DNS sockets are those a lookup started with, and
+//! `with_dns_link_at` likewise with the interface, to send more queries.
 
 use smoltcp::iface::{Interface, SocketSet};
 
@@ -52,4 +53,22 @@ pub fn with_dns_at<R>(
         return None;
     }
     Some(f(&mut state.sockets))
+}
+
+/// `with_dns_at`, with the interface too, for a lookup that asks again.
+pub fn with_dns_link_at<R>(
+    generation: u32,
+    dns: DnsSockets,
+    f: impl FnOnce(&mut Interface, &mut SocketSet<'static>) -> R,
+) -> Option<R> {
+    let mut guard = NET.lock();
+    if super::store::generation() != generation {
+        return None;
+    }
+    let state = guard.as_mut()?;
+    let link = state.link.as_mut()?;
+    if link.dns != dns {
+        return None;
+    }
+    Some(f(&mut link.iface, &mut state.sockets))
 }
