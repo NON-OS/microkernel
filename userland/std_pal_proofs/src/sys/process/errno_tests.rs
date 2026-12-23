@@ -3,12 +3,11 @@
 //! the raw OS error, as execve and `posix_spawn` give theirs (`calls.rs`):
 //! every errno `MkProcSpawn` answers, read here from the source of the kernel
 //! (its errno table and each file that decides what the call returns), and
-//! every errno abi/syscalls.toml names. ENOTSUP, -95, which the copy form
-//! answers, is a Linux errno [errors] does not name. A code past the errno
-//! range is no errno, and says what refused.
+//! every errno abi/syscalls.toml names, each the call answers among them.
+//! A code past the errno range is no errno, and says what refused.
 
 use super::calls::errno;
-use crate::os_error_tests::{kernel_errnos, number, table};
+use crate::os_error_tests::{kernel_errnos, number};
 use std::io::{self, ErrorKind};
 
 const TABLE: &str = include_str!("../../../../../src/syscall/microkernel/errnos.rs");
@@ -83,11 +82,11 @@ fn every_errno_the_spawn_answers_is_its_raw_os_error() {
     assert_eq!(answered.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), want);
     for (name, rc) in &answered {
         let n = i32::try_from(-rc).expect("an errno");
-        assert!(table().iter().any(|(_, linux)| *linux == n), "{name} ({rc}) is a Linux errno");
+        assert!(kernel_errnos().any(|(_, abi)| abi == n), "{name} ({rc}) is in [errors]");
         assert!(is_raw(&errno(*rc, "refused"), n), "{name} ({rc})");
     }
-    let linux = [("ACCES", "EACCES"), ("NOEXEC", "ENOEXEC"), ("TooBig", "E2BIG")];
-    for (name, linux) in linux.into_iter().chain([("NOENT", "ENOENT"), ("AGAIN", "EAGAIN")]) {
+    let linux = [("ACCES", "EACCES"), ("NOEXEC", "ENOEXEC"), ("NOTSUP", "EOPNOTSUPP")];
+    for (name, linux) in linux.into_iter().chain([("NOENT", "ENOENT"), ("TooBig", "E2BIG")]) {
         let rc = answered.iter().find(|(n, _)| n == name).expect(name).1;
         assert_eq!(-rc, i64::from(number(linux)), "{name} is {linux}");
     }

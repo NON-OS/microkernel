@@ -45,6 +45,7 @@ ETXTBSY      = -26
 ERANGE       = -34
 ENOSYS       = -38
 ENOTEMPTY    = -39
+EOPNOTSUPP   = -95
 
 [limits]
 max_ipc_msg     = 1048576
