@@ -49,6 +49,8 @@ mod link_edge_tests;
 #[cfg(test)]
 mod look_tests;
 #[cfg(test)]
+mod low_memory_tests;
+#[cfg(test)]
 mod make_steps_tests;
 #[cfg(test)]
 mod make_tests;
