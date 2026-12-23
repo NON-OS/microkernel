@@ -1,0 +1,16 @@
+[
+ {"name": "generator-step-moved", "file": "src/workload.rs", "old": ".wrapping_add(1);", "new": ".wrapping_add(3);"},
+ {"name": "delete-byte-typed", "file": "src/workload.rs", "old": "b' ' + r.below(95) as u8", "new": "b' ' + r.below(96) as u8"},
+ {"name": "line-without-return", "file": "src/workload.rs", "old": "    out.extend((0..COLS - 1).map(|_| printable(r)));\n    out.extend_from_slice(b\"\\r\\n\");", "new": "    out.extend((0..COLS - 1).map(|_| printable(r)));\n    out.extend_from_slice(b\"\\n\");"},
+ {"name": "colour-never-reset", "file": "src/workload.rs", "old": "b\"\\x1b[0m\\r\\n\"", "new": "b\"\\r\\n\""},
+ {"name": "colour-change-dropped", "file": "src/workload.rs", "old": "out.extend_from_slice(format!(\"\\x1b[38;5;{fg};48;5;{bg}m\").as_bytes());", "new": "let _ = (fg, bg);"},
+ {"name": "cursor-never-moved", "file": "src/workload.rs", "old": "out.extend_from_slice(format!(\"\\x1b[{row};{col}H\").as_bytes());", "new": "let _ = (row, col);"},
+ {"name": "no-combining-mark", "file": "src/workload.rs", "old": "        if i % 4 == 3 {\n            out.extend_from_slice(\"\\u{301}\".as_bytes());\n        }\n", "new": ""},
+ {"name": "no-scroll-region", "file": "src/workload.rs", "old": "format!(\"\\x1b[5;{}r\\x1b[{};1H\", ROWS - 5, ROWS - 5)", "new": "format!(\"\\x1b[{};1H\", ROWS - 5)"},
+ {"name": "workload-cut-short", "file": "src/workload.rs", "old": "while out.len() < size {", "new": "while out.len() < size / 2 {"},
+ {"name": "workload-misnamed", "file": "src/workload.rs", "old": "(\"sgr churn\", sgr_churn),", "new": "(\"sgr churn\", dense_ascii),"},
+ {"name": "first-read-only", "file": "src/lib.rs", "old": "    for c in bytes.chunks(CHUNK) {\n        t.feed(c);\n    }\n", "new": "    if let Some(c) = bytes.chunks(CHUNK).next() {\n        t.feed(c);\n    }\n"},
+ {"name": "unsorted-rates", "file": "src/lib.rs", "old": "    rates.sort_by(f64::total_cmp);\n", "new": ""},
+ {"name": "low-median", "file": "src/lib.rs", "old": "(rates[rates.len() / 2], rates[0]", "new": "(rates[(rates.len() - 1) / 2], rates[0]"},
+ {"name": "line-rounds-wrong", "file": "src/lib.rs", "old": "mib_s={mid:.1}", "new": "mib_s={mid:.0}"}
+]

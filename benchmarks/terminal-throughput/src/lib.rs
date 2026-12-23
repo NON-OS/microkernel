@@ -43,13 +43,20 @@ pub fn feed_timed(bytes: &[u8]) -> (Term, f64) {
     (t, t0.elapsed().as_secs_f64())
 }
 
-/// MiB a second over `reps` timed runs after one untimed: the median, by
-/// the index rule of the kernel latency figures, and the lowest and highest.
+/// MiB a second over `reps` timed runs after one untimed, ranked by
+/// `spread`.
 pub fn throughput(bytes: &[u8], reps: usize) -> (f64, f64, f64) {
     feed_timed(bytes);
-    let mut rates: Vec<f64> = (0..reps.max(1))
-        .map(|_| bytes.len() as f64 / (1 << 20) as f64 / feed_timed(bytes).1)
-        .collect();
+    spread(
+        (0..reps.max(1))
+            .map(|_| bytes.len() as f64 / (1 << 20) as f64 / feed_timed(bytes).1)
+            .collect(),
+    )
+}
+
+/// The median of `rates`, by the index rule of the kernel latency figures,
+/// and the lowest and highest; `rates` holds at least one.
+pub fn spread(mut rates: Vec<f64>) -> (f64, f64, f64) {
     rates.sort_by(f64::total_cmp);
     (rates[rates.len() / 2], rates[0], rates[rates.len() - 1])
 }
