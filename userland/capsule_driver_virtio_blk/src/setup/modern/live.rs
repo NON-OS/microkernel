@@ -46,7 +46,9 @@ pub(super) fn live(dev: Found, epoch: u64, window: &Window) -> Result<Driver, &'
     let irq = irq::bind(&dev, epoch)?;
     step("negotiate");
     start_until(&common, expired_after(RESET_MS)).map_err(VirtioError::message)?;
-    accept(&common, VIRTIO_BLK_F_FLUSH).map_err(VirtioError::message)?;
+    let cache = accept(&common, VIRTIO_BLK_F_FLUSH).map_err(VirtioError::message)?
+        & VIRTIO_BLK_F_FLUSH
+        != 0;
     let size = fit(queue_max(&common, 0), MODERN_QUEUE_SIZE).ok_or("virtio-blk: requestq size")?;
     step("dma");
     let dma = dma::map_all(dev.device_id, epoch, size)?;
@@ -64,6 +66,6 @@ pub(super) fn live(dev: Found, epoch: u64, window: &Window) -> Result<Driver, &'
     step("ready");
     let (notify, doorbell) = (window.notify.region, ready.doorbell);
     let transport = Transport::Modern(Modern { common, notify, doorbell, isr });
-    let (device_id, irq_grant, queue) = (dev.device_id, irq.grant, ready.queue);
-    Ok(Driver { device_id, claim_epoch: epoch, irq_grant, queue, transport, capacity_sectors })
+    let (device_id, claim_epoch, irq_grant, queue) = (dev.device_id, epoch, irq.grant, ready.queue);
+    Ok(Driver { device_id, claim_epoch, irq_grant, queue, transport, capacity_sectors, cache })
 }

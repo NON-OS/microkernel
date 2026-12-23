@@ -21,7 +21,13 @@ use crate::queue::Direction;
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
 
+/// A device with no write cache took each write onto the medium when it
+/// answered it: the flush is done without a request the device would refuse.
 pub fn handle(driver: &mut Driver, req: &Request, tx: &mut [u8]) {
+    if !driver.cache {
+        reply_with_status(tx, req, status_of(Ok(())));
+        return;
+    }
     let outcome =
         submit(driver.transport, &mut driver.queue, driver.irq_grant, Direction::Flush, 0, 0);
     reply_with_status(tx, req, status_of(outcome));

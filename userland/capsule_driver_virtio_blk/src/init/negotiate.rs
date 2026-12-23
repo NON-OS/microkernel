@@ -30,18 +30,20 @@ const VIRTIO_BLK_F_FLUSH: u32 = 1 << 9;
 /// a while to stop its queue: until its status reads back zero it may still
 /// reach that ring, so nothing goes on, Bus Master least of all, before
 /// then (`setup::legacy`); one that never stops is refused by name.
-pub fn negotiate(regs: Regs) -> Result<(), &'static str> {
+/// Whether the device has a write cache to flush: VIRTIO_BLK_F_FLUSH offered.
+pub fn negotiate(regs: Regs) -> Result<bool, &'static str> {
     if !Transport::Legacy(regs).reset() {
         return Err("virtio-blk: reset never read back");
     }
     regs.w8(LEG_STATUS, STATUS_ACKNOWLEDGE);
     regs.w8(LEG_STATUS, regs.r8(LEG_STATUS) | STATUS_DRIVER);
-    regs.w32(LEG_GUEST_FEATURES, regs.r32(LEG_HOST_FEATURES) & VIRTIO_BLK_F_FLUSH);
+    let cache = regs.r32(LEG_HOST_FEATURES) & VIRTIO_BLK_F_FLUSH;
+    regs.w32(LEG_GUEST_FEATURES, cache);
     regs.w8(LEG_STATUS, regs.r8(LEG_STATUS) | STATUS_FEATURES_OK);
     if regs.r8(LEG_STATUS) & STATUS_FEATURES_OK == 0 {
         return fail(regs, "virtio-blk: features-ok rejected");
     }
-    Ok(())
+    Ok(cache != 0)
 }
 
 /// Tell the device the driver gave up on it, and say why.
