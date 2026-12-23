@@ -37,7 +37,7 @@ type Read = Option<(Option<(u64, bool)>, u64, u64)>;
 /// the nonce of the account is past it.
 pub(super) fn sent(read: Read) -> (Ledger, IntentStep, Quote) {
     let (s, q, mut l) = (send(), quote(send().kind), Ledger::default());
-    after_sign(&mut l, &s, Ok((q, OURS)), 1);
+    after_sign(&mut l, &s, Ok((q, OURS)), (1, None));
     let step = after_broadcast(Some(NODE), Some((q, OURS)));
     let (receipt, head, used) = read.unwrap_or((None, 0, 0));
     let (latest, pending, host) = (q.nonce + used, q.nonce + used, "first");

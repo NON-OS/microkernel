@@ -19,7 +19,9 @@
 
 pub mod actions;
 pub mod activity;
+pub mod activity_press;
 mod activity_rows;
+mod activity_said;
 pub mod backup;
 pub mod cells;
 pub mod chips;

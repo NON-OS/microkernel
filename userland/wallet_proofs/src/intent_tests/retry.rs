@@ -29,7 +29,7 @@ use crate::sent::{Fate, Ledger, Reading};
 #[test]
 fn a_signed_publisher_send_is_in_the_shared_ledger_before_it_goes() {
     let (s, q, mut l) = (send(), quote(send().kind), Ledger::default());
-    let turn = after_sign(&mut l, &s, Ok((q, [3; 32])), 50);
+    let turn = after_sign(&mut l, &s, Ok((q, [3; 32])), (50, None));
     assert_eq!(turn, Turn { step: IntentStep::Broadcasting, pressed: false });
     let e = l.get(&[3; 32]).copied().expect("recorded");
     assert_eq!((e.chain, e.from, e.nonce, e.fate), (1, ME, q.nonce, Fate::Waiting));
@@ -59,7 +59,7 @@ fn each_paths_waiting_sends_hold_the_other_and_not_itself() {
 fn a_moved_nonce_is_quoted_again_and_reviewed_with_no_press_standing() {
     let (s, q, mut l) = (send(), quote(send().kind), Ledger::default());
     l.record(entry(ME, 4, 1));
-    let turn = after_sign(&mut l, &s, Err(NONCE_MOVED), 1);
+    let turn = after_sign(&mut l, &s, Err(NONCE_MOVED), (1, None));
     assert_eq!(turn, Turn { step: IntentStep::Quoting, pressed: false });
     assert_eq!(l.list.len(), 1, "nothing signed, nothing recorded");
     let funds = after_quote(&s, &q, &at);
@@ -67,6 +67,6 @@ fn a_moved_nonce_is_quoted_again_and_reviewed_with_no_press_standing() {
     let review = after_gas(&l, &s, funds, &gas(4));
     let IntentStep::Review { quote: again } = review else { panic!("{review:?}") };
     assert_eq!(again.nonce, 5, "at the shared nonce, past the payment");
-    let other = after_sign(&mut l, &s, Err(NOT_REVIEWED), 1);
+    let other = after_sign(&mut l, &s, Err(NOT_REVIEWED), (1, None));
     assert_eq!(other, Turn { step: IntentStep::Failed(NOT_REVIEWED), pressed: false });
 }

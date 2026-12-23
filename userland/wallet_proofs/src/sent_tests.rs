@@ -22,7 +22,7 @@
  */
 
 use crate::sent::{
-    Act, Did, Fate, Ledger, Payee, Reading, Sent, CONFIRMATIONS, DROP_MS, REPLACED_AFTER,
+    Act, Did, Fate, Ledger, Payee, Reading, Sent, CONFIRMATIONS, DROP_MS, REPLACED_AFTER, SENT_MAX,
 };
 
 const MAINNET: u64 = 1;
@@ -41,6 +41,7 @@ fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
         nonce,
         hash: [tag; 32],
         at_ms: 1_000,
+        at_s: None,
         eth_cost: 100,
         token: Some((NOX, 5)),
         did: DID,

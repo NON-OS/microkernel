@@ -36,3 +36,14 @@ pub(super) fn read_exact<const N: usize>(fd: u32) -> Result<[u8; N], Unread> {
     let mut rx = vec![0u8; HDR_LEN + 8 + N];
     judge::<N>(call(OP_READ, &body, &mut rx), &rx, HDR_LEN + 4)
 }
+
+/// What is at `fd`, up to `most` bytes; None when the store did not answer.
+pub(super) fn read_most(fd: u32, most: usize) -> Option<Vec<u8>> {
+    let mut body = Vec::with_capacity(12);
+    body.extend_from_slice(&mk_getpid().to_le_bytes());
+    body.extend_from_slice(&fd.to_le_bytes());
+    body.extend_from_slice(&(most as u32).to_le_bytes());
+    let mut rx = vec![0u8; HDR_LEN + 8 + most];
+    let super::answer::Answer::Ok(total) = call(OP_READ, &body, &mut rx) else { return None };
+    Some(rx.get(HDR_LEN + 4..total)?.to_vec())
+}

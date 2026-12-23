@@ -31,9 +31,10 @@ On a boot that keeps data, the wallet writes these files under `/data` in the NO
 |---|---|
 | `/data/wallet.vault` | The account key, sealed by the keyring. ([`path.rs:23`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L23 "VAULT_PATH")) |
 | `/data/wallet.words` | The recovery words, sealed by the keyring. ([`path.rs:29`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L29 "WORDS_PATH")) |
-| `/data/wallet.accounts` | Which accounts of the phrase are in use. Not secret. ([`path.rs:33`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L33 "ACCOUNTS_PATH")) |
-| `/data/wallet.kind` | Whether the wallet came from words or a private key. Not secret. ([`path.rs:38`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L38 "KIND_PATH")) |
-| `/data/wallet.network` | Mainnet or Sepolia. Not secret. ([`path.rs:42`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L42 "NETWORK_PATH")) |
+| `/data/wallet.accounts` | Which accounts of the phrase are in use, and the number of the last history written. Not secret. ([`path.rs:33`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L33 "ACCOUNTS_PATH")) |
+| `/data/wallet.history` | What the wallet sent and received, sealed under a key of the wallet itself; always the same length. ([`path.rs:37`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L37 "HISTORY_PATH")) |
+| `/data/wallet.kind` | Whether the wallet came from words or a private key. Not secret. ([`userland/capsule_wallet_nonos/src/wallet/vault/path.rs:42`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L42 "KIND_PATH")) |
+| `/data/wallet.network` | Mainnet or Sepolia. Not secret. ([`userland/capsule_wallet_nonos/src/wallet/vault/path.rs:46`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L46 "NETWORK_PATH")) |
 
 The seal is a key derived for each record from the [machine key](../overview/glossary-linux-personality.md#machine-key), which the TPM computes under an object bound to PCRs 0, 4, 7 and 9 ([`pcrs.rs:24`](../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS")). Nothing stores that key. It is the same on every boot of this machine with this firmware and this kernel, and different anywhere else. That is why an update, or another machine, cannot open the sealed copy.
 

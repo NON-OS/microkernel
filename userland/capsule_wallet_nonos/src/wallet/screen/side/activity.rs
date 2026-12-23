@@ -14,37 +14,51 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Activity on either side: each transaction the open account sent from
-//! this computer since the wallet was opened, newest first, with what
-//! it did, who it paid and what became of it. Pool calls leave from this account too, so
-//! the Private side lists the same; received payments are not listed, as
-//! the wallet reads balances, not each payment.
+//! Activity on either side: what the open account sent and what it
+//! received, newest first, with what became of it and where a row came from
+//! when this wallet did not make it itself. The list is the wallet's sealed
+//! history (history/); above it stands whether this computer keeps it.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
 use super::actions::actions;
-use super::activity_rows::{ago, fate, fee, id, to, what};
+use super::activity_rows::{ago, came, fate, fee, id, to, told, what, when};
+use super::activity_said::{dropped, lead, ALONE, AMISS, FORGET, LIMIT, NONE};
 use super::frame::begin;
+use super::notice::notice;
+use crate::wallet::history::Seen;
 use crate::wallet::look::ink::{DIM, ROW_LINE, SOFT, SUB, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px, right, text, width, wrapped};
-use crate::wallet::look::shapes::rule;
+use crate::wallet::look::shapes::{rule, Style};
+use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::send::sent::Sent;
 use crate::wallet::state::State;
 
-const LEAD: &str = "What this account sent from this computer since the wallet was opened. \
-    Payments it received show in its balances, not here.";
-const NONE: &str = "Nothing has been sent from this account since the wallet was opened.";
+/// One row: a transaction this wallet sent, or one it read.
+#[derive(Clone, Copy)]
+pub enum Row<'a> {
+    Sent(&'a Sent),
+    Seen(&'a Seen),
+}
 
-/// The open account's transactions on this network, newest first.
-pub fn listed(state: &State) -> Vec<&Sent> {
+/// The open account's rows on this network, newest first.
+pub fn listed(state: &State) -> Vec<Row<'_>> {
     let (chain, me) = (crate::wallet::chain::current().id, state.acct.address);
-    let mut out: Vec<&Sent> =
-        state.broadcast.sent.list.iter().filter(|s| s.chain == chain && s.from == me).collect();
-    out.sort_by(|a, b| b.at_ms.cmp(&a.at_ms));
+    let sent = state.broadcast.sent.list.iter().filter(|s| s.chain == chain && s.from == me);
+    let seen = state.history.seen.iter().filter(|s| s.chain == chain && s.me == me);
+    let mut out: Vec<Row> = sent.map(Row::Sent).chain(seen.map(Row::Seen)).collect();
+    /* One sent before the clock was set is of this session: the newest. */
+    out.sort_by_key(|r| {
+        core::cmp::Reverse(match r {
+            Row::Sent(s) => (s.at_s.unwrap_or(u64::MAX), s.at_ms),
+            Row::Seen(s) => (s.at_s, 0),
+        })
+    });
     out
 }
 
@@ -52,23 +66,60 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
     let c = begin(state, fb);
     plain(fb, c.x, c.y, Kind::Title, "Activity");
     let mut y = c.y + line(Kind::Title) + px(6);
-    y += wrapped(fb, c.x, y, c.w, Kind::Sub, LEAD, SUB) + px(28);
+    y += wrapped(fb, c.x, y, c.w, Kind::Sub, &lead(state), SUB) + px(20);
+    if let Some(why) = state.failure {
+        let end = notice(fb, c.x, y, c.w, "Forget the history", why);
+        hits::put(Press::Dismiss, Rect::new(c.x, y, c.w, end - y));
+        y = end + px(20);
+    }
+    if let Some(why) = state.history.amiss {
+        y = notice(fb, c.x, y, c.w, ALONE, AMISS[why as usize]) + px(20);
+    }
     let rows = listed(state);
     if rows.is_empty() {
-        wrapped(fb, c.x, y, c.w, Kind::Body, NONE, SOFT);
+        y += wrapped(fb, c.x, y, c.w, Kind::Body, NONE, SOFT) + px(8);
     }
-    let now = nonos_libc::mk_uptime_ms();
-    for s in rows {
-        y = row(fb, c, y + px(11), s, now) + px(11);
+    let now = (nonos_libc::mk_uptime_ms(), crate::wallet::clock::now_s());
+    for r in &rows {
+        let lines = match r {
+            Row::Sent(s) => sent_lines(s, now),
+            Row::Seen(s) => seen_lines(s, now.1),
+        };
+        y = row(fb, c, y + px(11), &lines) + px(11);
         rule(fb, c.x, y, c.w, ROW_LINE);
     }
-    actions(fb, c, &[], &[("Esc", "Back")]);
+    y += px(14);
+    for said in dropped(state).iter().map(String::as_str).chain([LIMIT]) {
+        y += wrapped(fb, c.x, y, c.w, Kind::Hint, said, DIM) + px(4);
+    }
+    let any = !rows.is_empty() || state.history.amiss.is_some();
+    let style = if any { Style::Plain } else { Style::Off };
+    actions(fb, c, &[(FORGET, style, Press::Footer(0))], &[("Esc", "Back")]);
 }
 
-/* What and its fate, who and when, the fee, the id; the y under them. A
- * pair that does not fit one line is set on two. */
-fn row(fb: &mut PaintBuffer, c: Rect, mut y: u32, s: &Sent, now: i64) -> u32 {
-    let lead = [(what(&s.did), fate(s.fate)), (to(&s.did.to), ago(s.at_ms, now))];
+/* What and its fate, who and when, then the small lines under them. */
+type Lines = ([(String, String); 2], Vec<String>);
+
+fn sent_lines(s: &Sent, (up, unix): (i64, u64)) -> Lines {
+    let day = match s.at_s {
+        Some(at) => when(at, unix),
+        None => ago(up.saturating_sub(s.at_ms).max(0) as u64 / 1000),
+    };
+    let lead = [(what(&s.did), fate(s.fate)), (to(&s.did.to), day)];
+    (lead, Vec::from([fee(&s.did), id(&s.hash)]))
+}
+
+fn seen_lines(s: &Seen, unix: u64) -> Lines {
+    let mut under = Vec::from([told(s, unix)]);
+    if s.hash != [0; 32] {
+        under.push(id(&s.hash));
+    }
+    let [first, second] = came(s);
+    ([first, second], under)
+}
+
+/* A pair that does not fit one line is set on two; the y under the row. */
+fn row(fb: &mut PaintBuffer, c: Rect, mut y: u32, (lead, under): &Lines) -> u32 {
     for ((left, end), (kind, ink, dim)) in
         lead.iter().zip([(Kind::Row, TEXT, SOFT), (Kind::Hint, SOFT, DIM)])
     {
@@ -81,8 +132,8 @@ fn row(fb: &mut PaintBuffer, c: Rect, mut y: u32, s: &Sent, now: i64) -> u32 {
         }
         y += line(kind);
     }
-    for words in [fee(&s.did), id(&s.hash)] {
-        y += wrapped(fb, c.x, y, c.w, Kind::Hint, &words, DIM);
+    for words in under {
+        y += wrapped(fb, c.x, y, c.w, Kind::Hint, words, DIM);
     }
     y
 }

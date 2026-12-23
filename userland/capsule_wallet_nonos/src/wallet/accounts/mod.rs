@@ -33,7 +33,7 @@ mod words;
 
 pub use account::{ensure_root, reset_root, root_id, Account};
 pub use add::{add, Added};
-pub use open::{listed, save, signed, signing, switch};
+pub use open::{listed, save, save_mark, signed, signing, switch};
 pub use restore::{restore, resume};
 pub use scan_run::{begin as begin_scan, job as scan_job, scanning, took as scan_took, Scan};
 pub use settle_account::{ensure_settle, settle, signer};

@@ -51,10 +51,12 @@ mod unsealed;
 mod vfs;
 
 pub use kind::Record;
+pub use load::load_whole;
+pub use path::HISTORY_PATH;
 pub use persistent::persistent;
 pub use remember::{
     forget_vault, forget_words, recall, recall_accounts, recall_came, recall_kind, recall_network,
     recall_words, remember, remember_accounts, remember_kind, remember_network, remember_words,
-    Recall, Words,
+    save_history, Recall, Words,
 };
 pub use unsealed::Unsealed;

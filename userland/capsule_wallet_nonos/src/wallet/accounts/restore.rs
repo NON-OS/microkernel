@@ -26,6 +26,9 @@ pub fn restore(state: &mut State) {
     reset_root(state);
     words(state);
     state.acct.owed = crate::wallet::vault::recall_accounts();
+    /* The mark before anything writes the list again, then the history. */
+    state.history.mark = state.acct.owed.map_or(0, |l| l.history);
+    crate::wallet::history::open(state);
     resume(state);
     /* Start the shield now, so the private address is ready when asked. */
     crate::wallet::shield::open::ensure(state);

@@ -32,6 +32,10 @@ pub const WORDS_PATH: &[u8] = b"/data/wallet.words";
  * Not secret: it names account numbers, never keys or addresses. */
 pub const ACCOUNTS_PATH: &[u8] = b"/data/wallet.accounts";
 
+/* What the wallet sent and received, sealed (history/file.rs). Written only
+ * on a boot that keeps data, and always at one length. */
+pub const HISTORY_PATH: &[u8] = b"/data/wallet.history";
+
 /* How the wallet came: one byte, 0 from recovery words, 1 from a private
  * key, 2 made here with words nobody confirmed yet. Not secret. Kept so a wallet whose words could not be read this boot
  * is never taken for one that has none. */

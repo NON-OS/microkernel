@@ -42,7 +42,8 @@ pub fn nonce_read(state: &mut State, gas: Option<Gas>) -> bool {
     let made = gas.ok_or(NO_NONCE).and_then(|g| signed(state, g.tx_nonce));
     let Some(s) = state.publisher.sending.as_mut() else { return true };
     let at = made.as_ref().map(|(_, q, h)| (*q, *h)).map_err(|w| *w);
-    let turn = after_sign(&mut state.broadcast.sent, &s.send, at, nonos_libc::mk_uptime_ms());
+    let now = (nonos_libc::mk_uptime_ms(), crate::wallet::clock::known_s());
+    let turn = after_sign(&mut state.broadcast.sent, &s.send, at, now);
     (s.raw, s.signed) = match made {
         Ok((raw, q, h)) => (Some(raw), Some((q, h))),
         Err(_) => (None, None),

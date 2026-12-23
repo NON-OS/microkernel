@@ -45,7 +45,7 @@ pub fn after_sign(
     ledger: &mut Ledger,
     send: &PublisherSend,
     signed: Result<(Quote, [u8; 32]), &'static str>,
-    now_ms: i64,
+    (now_ms, now_s): (i64, Option<u64>),
 ) -> Turn {
     to(match signed {
         Ok((q, hash)) => {
@@ -55,6 +55,7 @@ pub fn after_sign(
                 nonce: q.nonce,
                 hash,
                 at_ms: now_ms,
+                at_s: now_s,
                 eth_cost: max_cost(&q),
                 token: None,
                 did: Did {

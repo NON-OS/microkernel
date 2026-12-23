@@ -74,6 +74,8 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_25_review_deposit_nox", crate::pool_forms::nox_call(0)),
         ("side_23_activity_empty", crate::activity_states::empty()),
         ("side_24_activity", crate::activity_states::filled()),
+        ("side_36_activity_received", crate::activity_states::received()),
+        ("side_37_activity_older", crate::activity_states::older()),
         ("side_25_backup", crate::backup_states::form()),
         ("side_26_backup_filled", crate::backup_states::filled()),
         ("side_27_backup_making", crate::backup_states::making()),
@@ -123,14 +125,16 @@ pub fn check_only(only: &str) {
     if only == "pins" {
         return crate::pins::pins_all();
     }
+    if only == "rules" {
+        return rules();
+    }
     for (name, state) in screens().iter().filter(|(n, _)| n.contains(only)) {
         check(name, &shot(state, 4, USUAL));
     }
 }
 
-/// Each screen at each size and at Large Text; called from the one test
-/// of views.rs, as the scale is one setting for the process.
-pub fn check_all() {
+/* What the presses do and the words say, with no picture compared. */
+fn rules() {
     crate::side_keys::home_presses();
     crate::side_keys::column_keys();
     crate::send_keys::send_presses();
@@ -152,6 +156,12 @@ pub fn check_all() {
     crate::restore_states::restore_rules();
     crate::scroll_rules::scroll_all();
     crate::pins::pins_all();
+}
+
+/// Each screen at each size and at Large Text; called from the one test
+/// of views.rs, as the scale is one setting for the process.
+pub fn check_all() {
+    rules();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));

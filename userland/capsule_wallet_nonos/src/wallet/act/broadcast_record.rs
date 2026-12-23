@@ -37,6 +37,7 @@ pub(super) fn record(
                 nonce: state.tx.nonce,
                 hash: h,
                 at_ms: nonos_libc::mk_uptime_ms(),
+                at_s: crate::wallet::clock::known_s(),
                 eth_cost: state.tx.cost,
                 token: state.tx.token,
                 did,
@@ -52,6 +53,8 @@ pub(super) fn record(
             state.broadcast.unknown = matches!(result, Broadcast::Unknown(_));
             /* The refresh reads the receipt first, and soon. */
             state.net.probe_step = 1;
+            /* On the disk at once: its nonce is taken whatever comes next. */
+            crate::wallet::history::keep(state);
         }
         _ => {
             state.broadcast.ready = false;

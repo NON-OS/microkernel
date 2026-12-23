@@ -21,6 +21,7 @@
 use alloc::format;
 use alloc::string::String;
 
+use crate::wallet::history::{Seen, Way};
 use crate::wallet::net::last_read::grouped;
 use crate::wallet::screen::receive_address::checksummed_text;
 use crate::wallet::send::exact::exact_text;
@@ -80,12 +81,50 @@ pub fn id(h: &[u8; 32]) -> String {
     format!("Transaction 0x{hex}")
 }
 
-/// How long ago, from uptime `now`.
-pub fn ago(at_ms: i64, now: i64) -> String {
-    let s = now.saturating_sub(at_ms).max(0) / 1000;
+/// `s` seconds ago.
+pub fn ago(s: u64) -> String {
     match s {
         0..=59 => format!("{s} s ago"),
         60..=3599 => format!("{} min ago", s / 60),
-        _ => format!("{} h ago", s / 3600),
+        3600..=172_799 => format!("{} h ago", s / 3600),
+        _ => format!("{} days ago", s / 86_400),
+    }
+}
+
+/// When, from unix seconds `at` and `now`, either 0 when not known.
+pub fn when(at: u64, now: u64) -> String {
+    match (at, now) {
+        (0, _) | (_, 0) => String::from("time not known"),
+        _ => ago(now.saturating_sub(at)),
+    }
+}
+
+/// A row the wallet read: what came or went and where that was read, then
+/// from whom, and which block holds it.
+pub fn came(s: &Seen) -> [(String, String); 2] {
+    let sum = format!("{} {}", exact_text(s.amount, decimals(s.asset)), asset_name(s.asset));
+    let (pool, chain) = ("Read from the pool", "Read from the chain");
+    let (head, from, read) = match s.way {
+        Way::PoolPublic(_) => {
+            (format!("Arrived in the pool, {sum}"), String::from("Paid in public"), pool)
+        }
+        Way::PoolPrivate(_) => (
+            format!("Private payment received, {sum}"),
+            String::from("Who paid it is not known"),
+            pool,
+        ),
+        Way::TokenIn(a) => {
+            (format!("Received {sum}"), format!("From {}", checksummed_text(&a)), chain)
+        }
+        Way::TokenOut(a) => (format!("Sent {sum}"), format!("To {}", checksummed_text(&a)), chain),
+    };
+    [(head, String::from(read)), (from, format!("Block {}", grouped(s.block)))]
+}
+
+/// When a row that was read happened: worked out from its block.
+pub fn told(s: &Seen, now: u64) -> String {
+    match when(s.at_s, now) {
+        day if s.at_s != 0 && now != 0 => format!("About {day}, by its block"),
+        _ => String::from("Its day is not known: the clock was not set"),
     }
 }

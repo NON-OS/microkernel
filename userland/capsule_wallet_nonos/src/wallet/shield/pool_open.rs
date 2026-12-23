@@ -21,7 +21,8 @@ use alloc::format;
 use alloc::string::String;
 
 use shield_wire::{
-    field, hex, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_SPEND, OP_POOL_SYNC, STATUS_OK,
+    field, hex, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_RECEIVED, OP_POOL_SPEND, OP_POOL_SYNC,
+    STATUS_OK,
 };
 
 use super::client::call;
@@ -82,7 +83,16 @@ pub fn read(state: &mut State) {
 /// The reading of a finished job, kept whole or not at all.
 pub fn read_done(state: &mut State, body: &str) {
     match view_from(body) {
-        Ok(view) => state.shield_ui.pool = Some(view),
+        Ok(view) => {
+            state.shield_ui.pool = Some(view);
+            /* What arrived, for the history; without an answer the next
+             * reading brings it. */
+            if let Ok(a) = call(OP_POOL_RECEIVED, &[]) {
+                if a.status == STATUS_OK {
+                    crate::wallet::history::arrived(state, &a.body);
+                }
+            }
+        }
         Err(why) => state.shield_ui.failure = Some(String::from(why)),
     }
 }

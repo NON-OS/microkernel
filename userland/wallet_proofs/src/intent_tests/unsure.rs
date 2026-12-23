@@ -33,7 +33,7 @@ use crate::wallet::arm::moves::Shown;
 
 fn unsure(l: &mut Ledger) -> IntentStep {
     let (s, q) = (send(), quote(send().kind));
-    after_sign(l, &s, Ok((q, [3; 32])), 1);
+    after_sign(l, &s, Ok((q, [3; 32])), (1, None));
     after_broadcast(None, Some((q, [3; 32])))
 }
 

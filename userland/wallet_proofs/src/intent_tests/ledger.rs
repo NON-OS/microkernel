@@ -43,6 +43,7 @@ pub(super) fn entry(from: [u8; 20], nonce: u64, tag: u8) -> Sent {
         nonce,
         hash,
         at_ms: 0,
+        at_s: None,
         eth_cost,
         token,
         did: DID,
