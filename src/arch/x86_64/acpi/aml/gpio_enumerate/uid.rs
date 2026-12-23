@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A device's _UID read from its AML body as a small integer.
+
 use super::super::scan::find_name_value;
 
 /// Decode a `Name (_UID, value)` in the device body as a small integer: the
