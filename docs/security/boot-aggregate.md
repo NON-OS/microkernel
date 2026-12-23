@@ -22,7 +22,10 @@ The verdict, the proof format, the conjectured bits and the two timings are kept
 - The kernel's own context digest is not in the aggregate. An aggregate linked into the kernel cannot cover its own image; the loader's kernel slot does that.
 - It does not prove anything about the code of a capsule, or what a manifest grants; the spawn gates still check each capsule's trailer.
 - It is not zero knowledge. The table of measurements, the Merkle paths and the proof are in the blob in the clear, and anyone holding the image reads them.
-- The soundness of the proof is the claim of the format 7 engine in `stark-attest`; the parameters are those of every attestation prover (`stark-attest/crates/stark-core/src/attest_params.rs`).
+- The soundness of the proof is the claim of the format 7 engine in `stark-attest`, at the parameters of every attestation prover (`stark-attest/crates/stark-core/src/attest_params.rs`): 32 queries, a FRI code rate of 2^-4, 16 bits of grinding, challenges in Fp2. Counted as `stark-attest/crates/stark-core/examples/soundness_table.rs` counts:
+  - conjectured: 4 bits per query, 128 bits with grinding, capped at the challenge field;
+  - provable under the Johnson bound (m = 3): 1.78 bits per query, 72.9 with grinding, capped by the commit-phase error of the proximity-gap bound at 72.3 bits over a 2^19 domain (16 manifests) and 62.3 bits over the 2^24 domain of the 167 manifests of the trust set;
+  - provable under unique decoding: 45.2 bits.
 
 ## How it is made
 
