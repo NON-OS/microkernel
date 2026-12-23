@@ -34,6 +34,10 @@ pub fn store_reads() -> usize {
     READS.with(Cell::get)
 }
 
+/* The kernel's own rule for which writes it flushes the disk around. */
+#[path = "../../../../src/syscall/microkernel/store_order.rs"]
+mod order;
+
 const STORE_BASE_LBA: u64 = 256;
 const PLAN_LBA: u64 = 245_760;
 const MAX_READ: usize = 32 * 1024;
@@ -92,8 +96,15 @@ pub fn mk_store_write(lba: u64, buf: *const u8, len: usize) -> i64 {
          */
         let data = unsafe { std::slice::from_raw_parts(buf, len) };
         let took = if d.short_writes && len > SECTOR { len - SECTOR } else { len };
+        let table = order::in_table(lba, (len / SECTOR) as u64);
+        if table {
+            d.flush();
+        }
         for (i, chunk) in data[..took].chunks(SECTOR).enumerate() {
             d.land(lba + i as u64, chunk);
+        }
+        if table {
+            d.flush();
         }
         took as i64
     })
