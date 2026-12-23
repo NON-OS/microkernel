@@ -113,6 +113,11 @@ class Build(Case):
             time.sleep(0.05)
         self.assertTrue(not state or state.startswith("Z"), state)
 
+    def test_the_make_it_starts_is_told_who_holds_the_lock(self):
+        b, steps = self.run_("echo lock ${NONOS_IMAGE_LOCK:-none}\n")
+        b.thread.join(20)
+        self.assertEqual(steps.last, ["lock held"])
+
     def test_two_menus_never_build_at_once(self):
         first, _ = self.run_("echo one; sleep 600\n")
         limit = time.time() + 20

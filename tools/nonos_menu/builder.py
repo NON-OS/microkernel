@@ -14,7 +14,7 @@ import threading
 import time
 
 LOG = "target/make-image.log"
-BUSY = "another make menu builds in this checkout; wait for it, or stop it there"
+BUSY = "another build runs in this checkout; wait for it, or stop it there"
 # What a make above this one says of itself; the targets start afresh.
 MAKE_ENV = ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES", "GNUMAKEFLAGS")
 GRACE = 2               # seconds between asking a build to end and ending it
@@ -38,7 +38,7 @@ class Builder:
         except OSError:                 # a full disk: the build says so itself
             pass
         try:
-            self.process = subprocess.Popen(words, cwd=root, env=environment(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            self.process = subprocess.Popen(words, cwd=root, env={**environment(), **({"NONOS_IMAGE_LOCK": "held"} if self.lock else {})}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                             stderr=subprocess.STDOUT, start_new_session=True,
                                             pass_fds=[self.lock.fileno()] if self.lock else [])
         except OSError as e:
@@ -52,7 +52,7 @@ class Builder:
 
     def _alone(self, folder):
         """Whether no other menu builds here. The build holds the lock too, so
-        one that outlives its menu still counts."""
+        one that outlives its menu still counts, and make image takes the same one."""
         try:
             os.makedirs(folder, exist_ok=True)
             lock = open(os.path.join(folder, "make-image.lock"), "w", encoding="utf-8")

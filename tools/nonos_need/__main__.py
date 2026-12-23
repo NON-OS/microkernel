@@ -19,18 +19,40 @@ when one of them is missing, else 0. NONOS_CONFIG_FILE and KVM_DEV name the
 files it reads, as make passes them, NIX the command make runs for nix,
 NONOS_GATE_MIN_FREE_GB the floor of free disk the gate keeps
 (tools/kvm-host/gate.sh), and NONOS_MIN_FREE_GB that of a target that builds,
-in place of its own."""
+in place of its own.
 
+With --lock N, N an open file the caller holds as a descriptor, the file is
+locked too, so that two builds never write one image at once. The lock stays
+with the caller when this ends, and goes when the caller does. A menu that
+holds it for the make it started says so in NONOS_IMAGE_LOCK."""
+
+import fcntl
 import os
 import sys
 
 from . import BUILDS, GATE_FREE_GB, TARGETS, gather, needs
 
 
+def busy(number):
+    """Whether another build holds the open file `number`."""
+    if os.environ.get("NONOS_IMAGE_LOCK") == "held":
+        return False
+    try:
+        fcntl.flock(number, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except OSError:                     # a filesystem without locks: build as before
+        pass
+    return False
+
+
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+    argv = list(sys.argv[1:] if argv is None else argv)
+    lock = argv.pop() if len(argv) == 3 and argv[1] == "--lock" and argv[2].isdigit() else None
+    if lock is not None:
+        argv.pop()
     if len(argv) != 1 or argv[0] not in TARGETS:
-        print(f"usage: nonos-need {{{'|'.join(TARGETS)}}}", file=sys.stderr)
+        print(f"usage: nonos-need {{{'|'.join(TARGETS)}}} [--lock DESCRIPTOR]", file=sys.stderr)
         return 64
     root = os.getcwd()
     config = os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config"
@@ -43,7 +65,12 @@ def main(argv=None):
         print(f"make {argv[0]}: {line}")
     if any(l.startswith("missing disk") for l in lines) and argv[0] in BUILDS:
         print(f"make {argv[0]}: NONOS_MIN_FREE_GB=0 starts it all the same")
-    return 2 if any(l.startswith("missing") for l in lines) else 0
+    if any(l.startswith("missing") for l in lines):
+        return 2
+    if lock is not None and busy(int(lock)):
+        print(f"make {argv[0]}: another one builds in this checkout; wait for it, or stop it there")
+        return 2
+    return 0
 
 
 if __name__ == "__main__":

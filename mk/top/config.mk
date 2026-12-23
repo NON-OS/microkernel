@@ -27,7 +27,7 @@ OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 # Each recipe is one shell line, so a refusal cannot fall through to the work.
 ## Build: the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with development keys of this checkout and proved
 image:
-	@$(NEED) image && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-own-image && $(OWN) prove --config $(NONOS_CONFIG_FILE)
+	@mkdir -p target && exec 9>target/make-image.lock && $(NEED) image --lock 9 && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-own-image 9>&- && $(OWN) prove --config $(NONOS_CONFIG_FILE)
 
 ## Boot: the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=)
 boot-image:

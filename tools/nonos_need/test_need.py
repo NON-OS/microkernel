@@ -30,6 +30,7 @@ from unittest import mock
 from nonos_need import (AGAIN_FREE_GB, BOOTS, BUILDS, CHECK_AGAIN_FREE_GB, FULL_IMAGE, GATE_FREE_GB, HOSTS,
                         LEAST_MEM_GB, TARGETS, TEST_STAMP, Facts, found, gather, needs)
 from nonos_need import facts as machine
+from nonos_need.__main__ import busy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GOOD = Facts(nix=True, git=True, kvm=True, free_gb=500, clean=True, config=True, full_image=True, test_image=True)
@@ -184,6 +185,17 @@ class EveryFact(unittest.TestCase):
 
 
 class Machine(unittest.TestCase):
+    def test_a_lock_another_build_holds_is_busy_and_a_free_one_stays_taken(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "lock")
+            with open(path, "w") as mine, open(path, "w") as other:
+                self.assertFalse(busy(mine.fileno()))
+                self.assertFalse(busy(mine.fileno()), "it is its own")
+                self.assertTrue(busy(other.fileno()))
+                with mock.patch.dict(os.environ, NONOS_IMAGE_LOCK="held"):
+                    self.assertFalse(busy(other.fileno()), "the menu that started this make holds it")
+                self.assertFalse(busy(9999), "what cannot be locked stops no build")
+
     def test_gather_reads_the_files_it_is_pointed_at(self):
         with tempfile.TemporaryDirectory() as d:
             cfg = os.path.join(d, "cfg")
