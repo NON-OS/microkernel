@@ -20,7 +20,7 @@ A Wi-Fi join ends with one of these lines:
 | Line | What to do |
 |---|---|
 | `The network was not heard on any channel` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L22 "heard")) | move closer and scan again: `s` in setup, Enter on the Settings Wi-Fi page |
-| `The access point refused the association` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L24 "refused")) | the access point said no; try again |
+| `The access point refused to let this computer join` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L24 "refused")) | the access point said no; try again |
 | `The handshake did not finish; check the passphrase` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L29 "handshake")) | a wrong passphrase ends here; type it again |
 | `A passphrase is 8 to 63 characters, or 64 hex digits` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L32 "passphrase")) | the passphrase has the wrong length |
 | `The network security is not supported (open, TKIP or Enterprise)` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L31 "security")) | NONOS cannot join this network |
