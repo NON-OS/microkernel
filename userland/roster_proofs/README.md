@@ -1,6 +1,6 @@
 # roster_proofs
 
-Host proofs for the dense CPU index on aarch64: the device tree CPU list laid out with the boot CPU first, a sweep of the kernel source for every per-CPU index, and the bring-up of the secondary CPUs on model cores numbered as those of an M5. The kernel file `roster_order.rs` is mounted by `#[path]` ([`lib.rs:13`](src/lib.rs#L13 "roster_order")). It shows that no two running CPUs share an index and that every index fits the per-CPU tables, over trees with gaps in MPIDR, duplicates, a missing boot CPU and more CPUs than the roster holds. No other crate depends on it; the flake runs it as `proofs-roster_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
+Host proofs for the dense CPU index on aarch64: the device tree CPU list laid out with the boot CPU first, a sweep of the kernel source for every per-CPU index, and the bring-up of the secondary CPUs on model cores numbered as those of an M5. The kernel file `roster_order.rs` is mounted by `#[path]` ([`lib.rs:15`](src/lib.rs#L15 "roster_order")). It shows that no two running CPUs share an index and that every index fits the per-CPU tables, over trees with gaps in MPIDR, duplicates, a missing boot CPU and more CPUs than the roster holds. No other crate depends on it; the flake runs it as `proofs-roster_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
 
 ## What it holds
 
@@ -8,7 +8,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 |---|---|
 | [`arrange_tests.rs`](src/arrange_tests.rs#L15 "the_boot_cpu_comes_first_and_the_rest_keep_tree_order") | the layout on hand-written lists |
 | [`generated_tests.rs`](src/generated_tests.rs#L15 "the_layout_follows_the_rule_and_no_index_aliases") | seeded lists against the rule written out |
-| [`cores.rs`](src/cores.rs#L103 "start"), [`arch/mod.rs`](src/arch/mod.rs#L15 "multicore") | a thread for each core, with its MPIDR_EL1, timer and fast IPI registers, and the kernel files mounted over them: entry, start, roster, tick, `cpu_id`, IPI and FIQ |
+| [`cores.rs`](src/cores.rs#L108 "start"), [`arch/mod.rs`](src/arch/mod.rs#L17 "multicore") | a thread for each core, with its MPIDR_EL1, timer and fast IPI registers, and the kernel files mounted over them: entry, start, roster, tick, `cpu_id`, IPI and FIQ |
 | [`sweep_tests.rs`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`users_tests.rs`](src/users_tests.rs#L18 "one_strict_index"), [`hw_id_tests.rs`](src/hw_id_tests.rs#L9 "the_hardware_id_keeps_aff3") | source-text checks over `src/arch/aarch64` and the generic per-CPU tables |
 
 ## What it proves
@@ -19,9 +19,10 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 | A full roster keeps the boot CPU; a list without it leaves it alone | [`arrange_tests.rs:32`](src/arrange_tests.rs#L32 "a_full_roster_keeps_the_boot_cpu_wherever_it_was_listed"), [`:40`](src/arrange_tests.rs#L40 "a_list_without_the_boot_cpu_leaves_it_alone") |
 | On generated lists the layout follows the rule and no index aliases | [`generated_tests.rs:15`](src/generated_tests.rs#L15 "the_layout_follows_the_rule_and_no_index_aliases") |
 | No aarch64 file folds a CPU index into a table (`% MAX_CPUS`, `.min(MAX_CPUS - 1)`); the two table sizes are one | [`sweep_tests.rs:27`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`:43`](src/sweep_tests.rs#L43 "the_two_table_sizes_are_one") |
-| One strict index; a secondary is checked, then registered at its index; every generic table takes the dense index; tree-ordered data goes by tree position | [`users_tests.rs:18`](src/users_tests.rs#L18 "one_strict_index"), [`:34`](src/users_tests.rs#L34 "a_secondary_is_checked_then_registered_at_its_index"), [`:53`](src/users_tests.rs#L53 "every_generic_table_takes_the_dense_index_on_aarch64"), [`:67`](src/users_tests.rs#L67 "tree_ordered_data_goes_through_the_tree_position") |
-| All ten cores run with their own per-CPU block, tick and descriptor, and a fast IPI reaches the core it names and no other, from every core to every other, on either boot core | [`bring_up_tests.rs`](src/bring_up_tests.rs#L57 "all_ten_run_with_their_own_block_tick_and_fast_ipi") |
-| A core that is refused, silent, late or without an interrupt controller is named once and left out; the rest run and send it nothing | [`bring_up_tests.rs`](src/bring_up_tests.rs#L91 "a_core_that_does_not_come_up_is_named_and_left_out") |
+| One strict index; a secondary is checked, then registered at its index; every generic table takes the dense index; tree-ordered data goes by tree position | [`users_tests.rs:18`](src/users_tests.rs#L18 "one_strict_index"), [`:34`](src/users_tests.rs#L34 "a_secondary_is_checked_then_registered_at_its_index"), [`:54`](src/users_tests.rs#L54 "every_generic_table_takes_the_dense_index_on_aarch64"), [`:68`](src/users_tests.rs#L68 "tree_ordered_data_goes_through_the_tree_position") |
+| All ten cores run with their own per-CPU block, tick and descriptor, and a fast IPI reaches the core it names and no other, from every core to every other, on either boot core | [`bring_up_tests.rs`](src/bring_up_tests.rs#L60 "all_ten_run_with_their_own_block_tick_and_fast_ipi") |
+| A core that is refused, silent, late or without an interrupt controller is named once and left out; the rest run and send it nothing | [`bring_up_tests.rs`](src/bring_up_tests.rs#L101 "a_core_that_does_not_come_up_is_named_and_left_out") |
+| On an M5 the scheduler learns the kind of every core; cores that are all alike, or of another maker, have none | [`core_type_tests.rs`](src/core_type_tests.rs#L15 "the_bits_name_the_type") |
 | A CPU is up or left out, never both, and what it announces is there first | [`roll_tests.rs`](src/roll_tests.rs#L11 "a_cpu_is_up_or_left_out_never_both") |
 | The hardware id the GIC compares keeps Aff3 | [`hw_id_tests.rs:9`](src/hw_id_tests.rs#L9 "the_hardware_id_keeps_aff3") |
 
@@ -31,7 +32,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 cargo test --manifest-path userland/roster_proofs/Cargo.toml
 ```
 
-Run on 2026-12-23: 17 passed, 0 failed.
+Run on 2026-12-23: 20 passed, 0 failed.
 
 ## Limits
 

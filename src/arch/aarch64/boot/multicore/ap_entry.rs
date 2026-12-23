@@ -66,7 +66,12 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
 
     // Its own descriptor, at its roster index, before it counts as online:
     // `smp::cpu_id()` answers that index, and IPIs find it by this id.
-    if !ROLL.check_in(index, || crate::smp::register_secondary(index, cpu::cpu_affinity())) {
+    let hw_id = cpu::cpu_affinity();
+    let joined = ROLL.check_in(index, || {
+        crate::smp::topology::record_core_kind(index, hw_id);
+        crate::smp::register_secondary(index, hw_id);
+    });
+    if !joined {
         park();
     }
     #[cfg(feature = "nonos-trap-proof-stack-overflow")]

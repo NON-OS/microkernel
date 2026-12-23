@@ -15,18 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `own_core_kind`: this CPU `CoreKind` on hybrid parts, read through
-//! CPUID on x86_64; `None` on aarch64 and riscv64.
+//! CPUID on x86_64 and from the affinities on Apple cores; `None` on riscv64.
 
 use crate::smp::topology::CoreKind;
 
 /// The core kind of this CPU on a part whose cores differ, read on that CPU.
 ///
-/// x86_64: Intel hybrid parts, through CPUID. aarch64 and riscv64 report
-/// none: no board the kernel supports there mixes core kinds.
+/// x86_64: Intel hybrid parts, through CPUID. aarch64: Apple parts, by the
+/// affinities the tree lists. riscv64 reports none.
 pub(crate) fn own_core_kind() -> Option<CoreKind> {
     #[cfg(target_arch = "x86_64")]
     return crate::arch::x86_64::cpu::own_core_kind();
 
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(target_arch = "aarch64")]
+    return crate::arch::aarch64::cpu::own_core_kind();
+
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
     return None;
 }

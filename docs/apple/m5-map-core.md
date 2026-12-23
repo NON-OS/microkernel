@@ -13,8 +13,13 @@ ones through `cpu-impl-reg` and parks them for the kernel
 ([`start.rs:21`](../../nonos-apple-stage1/src/start.rs#L21 "cpu")), and writes them into the kernel FDT by MPIDR
 ([`kernel_tree_cpus.rs`](../../nonos-apple-stage1/src/kernel_tree_cpus.rs#L37 "mpidr")); the kernel brings up every core
 it is given, names one that does not answer and runs without it ([`start_cpus.rs`](../../src/arch/aarch64/boot/multicore/start_cpus.rs#L56 "wait_for_checkin")). The stage boots whichever core iBoot entered on, which need
-not be cpu0. Missing: a run on the machine; cluster frequency and idle
-states, which go through the power manager and `pmp@70E00000`.
+not be cpu0. The kernel reads the kind of each core from its affinity
+([`core_type.rs`](../../src/arch/aarch64/apple/core_type.rs#L49 "core_type")) and records it where `wake_idle_cpu` offers new work
+to an idle performance core first. Missing: a run on the machine; the
+secondaries taking processes, since on aarch64 they only idle
+([`ap_entry.rs`](../../src/arch/aarch64/boot/multicore/ap_entry.rs#L83 "idle_cpu")); a way to keep background work on efficiency
+cores; cluster frequency and idle states, which go through the power
+manager and `pmp@70E00000`.
 
 **A-AIC.** Nodes: `aic@71000000` (`aic,3`, 0x1cc000 long, [`adt.tsv:87`](../hardware/apple-m5-j813-adt.tsv#L87 "aic")),
 `aic-timebase@81180000` ([`:88`](../hardware/apple-m5-j813-adt.tsv#L88 "aic")). Today: stage 1 accepts `aic,3`

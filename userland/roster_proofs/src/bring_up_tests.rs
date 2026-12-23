@@ -12,6 +12,7 @@ use crate::arch::aarch64::boot::multicore::{
 use crate::arch::aarch64::cpu::{id::pack_affinity, percpu};
 use crate::arch::aarch64::timer::preemption::{configure, install_on_cpu};
 use crate::cores::{give, idle_cpu, info::BootInfo, machine, of, Answer, Order, TICK};
+use crate::smp::topology::{core_kind, is_hybrid, record_core_kind, CoreKind};
 use crate::sys::serial::SAID;
 
 const M5: [u64; 10] = [0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x1_0100, 0x1_0101, 0x1_0102, 0x1_0103];
@@ -30,6 +31,8 @@ fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> {
     configure(TICK);
     install_on_cpu().unwrap();
     start_secondary_cpus(&BootInfo);
+    // As smp::init_bsp does for the boot CPU, later in the boot.
+    record_core_kind(0, pack_affinity(boot));
     turn
 }
 
@@ -68,6 +71,13 @@ fn all_ten_run_with_their_own_block_tick_and_fast_ipi() {
                 assert_eq!(core.registered, own, "the boot CPU is registered by smp");
             });
         }
+        for affinity in M5 {
+            let kind = if affinity < 6 { CoreKind::Efficiency } else { CoreKind::Performance };
+            let index = roster::index_of(affinity).unwrap();
+            assert_eq!(core_kind(index), kind, "core {affinity:#x}");
+            assert_eq!(kind.wake_pass(), usize::from(affinity < 6), "woken first");
+        }
+        assert!(is_hybrid());
         // Every core to every other, within its cluster and across.
         for (from, to) in M5.iter().flat_map(|&a| M5.map(|b| (a, b))).filter(|(a, b)| a != b) {
             let before = M5.map(|a| served(a, 1));

@@ -7,6 +7,8 @@ pub mod cpu {
     pub use crate::cores::idle_cpu;
 }
 
+pub(crate) use aarch64::cpu::own_core_kind;
+
 #[path = "../../../../src/arch/aarch64"]
 pub mod aarch64 {
     pub mod boot {
@@ -46,6 +48,7 @@ pub mod aarch64 {
     }
 
     pub mod cpu {
+        mod core_kind;
         pub mod percpu;
 
         pub mod id {
@@ -54,9 +57,12 @@ pub mod aarch64 {
             mod mpidr {
                 pub use crate::cores::mpidr;
             }
+            pub use crate::cores::implementer;
             pub use affinity::{cpu_affinity, mpidr_affinity, pack_affinity};
             pub use index::cpu_id;
         }
+
+        pub(crate) use core_kind::own_core_kind;
 
         pub use id::{cpu_affinity, cpu_id, mpidr_affinity};
 
@@ -64,6 +70,7 @@ pub mod aarch64 {
     }
 
     pub mod apple {
+        pub mod core_type;
         pub mod fast_ipi;
         pub mod fiq_sources;
         pub use crate::cores::sysregs;

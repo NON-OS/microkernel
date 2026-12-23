@@ -5,6 +5,8 @@
 pub mod arch;
 #[cfg(test)]
 mod bring_up_tests;
+#[cfg(test)]
+mod core_type_tests;
 pub mod cores;
 pub mod smp;
 pub mod sys;
