@@ -227,6 +227,10 @@
       "seed": true
     },
     {
+      "crate": "userland/nonos_aml",
+      "target": "apei"
+    },
+    {
       "crate": "nonos-boot-measure",
       "target": "record_parse"
     },
