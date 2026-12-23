@@ -72,6 +72,8 @@ mod power_button_arm_tests;
 #[cfg(test)]
 mod power_button_tests;
 #[cfg(test)]
+mod power_button_words_tests;
+#[cfg(test)]
 mod power_devices_tests;
 #[cfg(test)]
 mod reset_tests;
