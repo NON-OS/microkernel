@@ -39,6 +39,7 @@ pub(crate) mod help_usage;
 pub mod history_cmd;
 pub mod jobs;
 pub mod log;
+pub mod log_lines;
 pub mod market;
 pub mod motd;
 pub mod neofetch;

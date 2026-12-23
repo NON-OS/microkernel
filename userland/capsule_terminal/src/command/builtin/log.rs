@@ -17,17 +17,20 @@
 //! `log`: the last of what the kernel wrote to its serial console, read back
 //! with `mk_log_tail`, for a machine with no serial port. `log` alone shows
 //! the newest lines; `log rtl tpm` only the lines naming any word given.
-//! `log > f` keeps them in a file like any command's output.
+//! `log > f` keeps them in a file like any command's output. Each line shown
+//! is said once more on serial as `[LOG] <line>` (`log_lines`), so a boot
+//! check of the test image reads, in its own span of the serial log, what
+//! the boot said before the console opened.
 
 use alloc::vec;
 
 use nonos_libc::mk_log_tail;
 
+use super::log_lines::{said, shown};
 use crate::command::output::Output;
 
-/* The kernel keeps 64 KiB; the newest lines shown when no word is given. */
+/* The kernel keeps the first 64 KiB of the boot and the last 64 KiB. */
 const KEPT: usize = 128 * 1024;
-const NEWEST: usize = 200;
 
 pub fn run(out: &mut Output<'_>, argv: &[&[u8]]) {
     let words = &argv[1.min(argv.len())..];
@@ -39,22 +42,14 @@ pub fn run(out: &mut Output<'_>, argv: &[&[u8]]) {
         );
         return;
     }
-    let text = &buf[..rc as usize];
-    let lines: alloc::vec::Vec<&[u8]> = text
-        .split(|&b| b == b'\n')
-        .map(|l| l.strip_suffix(b"\r").unwrap_or(l))
-        .filter(|l| !l.is_empty())
-        .filter(|l| words.is_empty() || words.iter().any(|w| contains(l, w)))
-        .collect();
-    let from = if words.is_empty() { lines.len().saturating_sub(NEWEST) } else { 0 };
+    let lines = shown(&buf[..rc as usize], words);
     if lines.is_empty() {
         out.writeln(b"log: no line matches");
     }
-    for line in &lines[from..] {
+    for line in lines {
         out.writeln(line);
+        for piece in said(line).chunks(256) {
+            let _ = nonos_libc::slice::bytes::debug_line(piece);
+        }
     }
-}
-
-fn contains(hay: &[u8], needle: &[u8]) -> bool {
-    !needle.is_empty() && hay.windows(needle.len()).any(|w| w.eq_ignore_ascii_case(needle))
 }
