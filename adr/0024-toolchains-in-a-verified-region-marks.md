@@ -42,9 +42,13 @@ caller is EPERM.
 The one kernel call that writes a disk refuses, with AccessDenied and
 before the driver sees it, every write that touches the tools partition
 of the kept disk ([`write.rs:34`](../src/hardware/block_device/write.rs#L34 "touches")).
-No installer path writes the region yet (T6), so no caller is let
-through; T6 adds its path here under its own review. The driver write
-calls are visible only inside the hardware module. The guard keeps the
+No caller is let through, the installers included: they write the disk
+they install through the block driver service, as they write every other
+partition, never through this call, and the region they copy goes to a
+target that is not the kept disk (T6,
+[copy](0024-toolchains-in-a-verified-region-copy.md)). So the
+refusal stands for every process after an install as before it. The driver
+write calls are visible only inside the hardware module. The guard keeps the
 region available; the integrity of what is served is the chunk check. A
 driver capsule owns its device and is not held by the guard: its writes
 fail the chunk check. A disk with no single tools partition has no guard,
