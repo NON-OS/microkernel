@@ -60,8 +60,13 @@ window on the same machine, timed from start to exit.
 
 ## Check it yourself
 
+Each rule of the workloads and the ranks (`mutants.json`) is broken in turn
+in a copy of the crate, and `cargo test` must fail every time;
+`test_mutants.py` runs them.
+
 ```sh
 cargo test --release --manifest-path benchmarks/terminal-throughput/Cargo.toml
+python3 -m unittest benchmarks/terminal-throughput/test_mutants.py
 cargo run --release --manifest-path benchmarks/terminal-throughput/Cargo.toml -- 5
 cargo run --release --manifest-path benchmarks/terminal-throughput/Cargo.toml -- write <dir>
 ```
