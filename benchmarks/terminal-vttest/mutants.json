@@ -1,0 +1,17 @@
+[
+ {"name": "stop-screens-read", "file": "compare.py", "old": "NAME = re.compile(r\"^t(\\d+)-(\\d+)\\.txt$\")", "new": "NAME = re.compile(r\"^t(\\d+)-(\\d+)\")"},
+ {"name": "trailing-blanks-compared", "file": "compare.py", "old": "l.rstrip().replace(", "new": "l.replace("},
+ {"name": "no-break-space-differs", "file": "compare.py", "old": ".replace(\"\\u00a0\", \" \")", "new": ""},
+ {"name": "trailing-lines-compared", "file": "compare.py", "old": "    while lines and not lines[-1]:\n        lines.pop()\n", "new": ""},
+ {"name": "leading-lines-dropped", "file": "compare.py", "old": "    return lines\n", "new": "    while lines and not lines[0]:\n        lines.pop(0)\n    return lines\n"},
+ {"name": "one-side-tests-only", "file": "compare.py", "old": "{t for t, _ in a} | {t for t, _ in b}", "new": "{t for t, _ in a}"},
+ {"name": "equal-by-text", "file": "compare.py", "old": "if norm(a[k]) == norm(b[k])]", "new": "if a[k] == b[k]]"},
+ {"name": "sides-swapped", "file": "compare.py", "old": "{len(ka - kb)} | {len(kb - ka)}", "new": "{len(kb - ka)} | {len(ka - kb)}"},
+ {"name": "differ-unnamed", "file": "compare.py", "old": "f\"t{k[0]:02d}-{k[1]:03d}\"", "new": "f\"t{k[0]}-{k[1]}\""},
+ {"name": "unprinted-takes-print", "file": "xterm_ref.py", "old": "if printed and i < len(prints) - 1:", "new": "if i < len(prints) - 1:"},
+ {"name": "cut-print-taken", "file": "xterm_ref.py", "old": "i < len(prints) - 1:", "new": "i < len(prints):"},
+ {"name": "print-not-advanced", "file": "xterm_ref.py", "old": "            i += 1\n", "new": ""},
+ {"name": "pause-only-on-last-line", "file": "drive.py", "old": "return PAUSE in screen or (", "new": "return ("},
+ {"name": "blank-last-line-judged", "file": "drive.py", "old": "lines = [l for l in screen.splitlines() if l.strip()]", "new": "lines = screen.splitlines()"},
+ {"name": "menu-count-unread", "file": "drive.py", "old": "ITEMS = re.compile(r\"Enter choice number \\(0 - (\\d+)\\)\")", "new": "ITEMS = re.compile(r\"Enter choice number \\(0 - (\\d)\")"}
+]

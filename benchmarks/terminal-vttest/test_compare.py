@@ -16,13 +16,15 @@
 """The xterm side and the comparison without xterm: prints are matched to
 the screens that printed, a print that never came leaves its screen out
 instead of shifting the rest, a screen keeps the blank lines above it, and
-the comparison counts equal screens and those only one terminal reached.
+the comparison counts equal screens and those only one terminal reached,
+in a row for every test either reached, from the numbered screens alone.
 
     python3 -m unittest benchmarks/terminal-vttest/test_compare.py"""
 
 import os
 import random
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +54,17 @@ class Compare(unittest.TestCase):
         self.assertIn("| 1 | 2 | 1 | 0 | 0 |", table)
         self.assertIn("| 7 | 0 | 0 | 1 | 1 |", table)
         self.assertEqual(differ, ["t01-002"])
+
+    def test_a_test_only_the_second_reached_has_its_row(self):
+        table, _ = compare.compare({(1, 1): "x"}, {(1, 1): "x", (9, 1): "y"})
+        self.assertIn("| 9 | 0 | 0 | 0 | 1 |", table)
+
+    def test_only_numbered_screens_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("t01-001.txt", "t01-stop.txt", "t01-002.txt.png", "notes.txt"):
+                with open(os.path.join(d, name), "w") as f:
+                    f.write(name)
+            self.assertEqual(compare.screens(d), {(1, 1): "t01-001.txt"})
 
     def test_random_screens_compare_by_their_cells(self):
         rng = random.Random(0)
