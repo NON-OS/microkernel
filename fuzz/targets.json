@@ -1448,6 +1448,11 @@
     {
       "crate": "userland/elf_loader_proofs",
       "target": "relocate"
+    },
+    {
+      "crate": "nonos-bootloader/boot_proofs",
+      "target": "nxa_decode",
+      "seed": true
     }
   ],
   "not_in_ci": [
