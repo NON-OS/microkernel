@@ -27,9 +27,11 @@ mod labels;
 mod logo;
 mod mark;
 pub mod palette;
+pub mod pictures;
 mod pixels;
 mod release;
 pub mod scale;
+pub mod screen;
 mod type_set;
 
 pub use faces::Face;
@@ -38,4 +40,4 @@ pub use labels::{label, label_w, marker};
 pub use logo::{logo, logo_w};
 pub use mark::mark;
 pub use release::release;
-pub use type_set::{line_h, measure, text};
+pub use type_set::{ascent, line_h, measure, text};

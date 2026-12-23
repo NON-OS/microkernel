@@ -18,7 +18,7 @@
 //! wide tracking, the way the site sets them.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::font::ttf::{draw_text_tracked, line_height_with, measure_tracked};
+use nonos_toolkit::font::ttf::{ascent_with, draw_text_tracked, line_height_with, measure_tracked};
 
 use super::faces::{font, Face};
 
@@ -59,4 +59,9 @@ pub fn measure(s: &str, face: Face, px: f32, sp: f32) -> u32 {
 
 pub fn line_h(face: Face, px: f32) -> u32 {
     font(face).map_or(px as u32, |f| line_height_with(&f, px).max(1) as u32)
+}
+
+/// From the top of a line box to its baseline.
+pub fn ascent(face: Face, px: f32) -> u32 {
+    font(face).map_or(0, |f| ascent_with(&f, px).max(0) as u32)
 }
