@@ -20,6 +20,7 @@ mod file;
 mod frame;
 mod meta;
 mod options;
+mod reply;
 mod rw;
 mod session;
 

@@ -47,7 +47,8 @@ pub(super) fn open_with(path: &[u8], flags: u32) -> Result<File> {
     body.extend_from_slice(path);
     body.extend_from_slice(&flags.to_le_bytes());
     let rx = call(vfs.port, OP_OPEN, &body, 8)?;
-    let fd = u32::from_le_bytes([rx[BODY_OFF], rx[BODY_OFF + 1], rx[BODY_OFF + 2], rx[BODY_OFF + 3]]);
+    let fd = super::reply::word(&rx[BODY_OFF..])
+        .ok_or_else(|| Error::new(ErrorKind::Other, "bad vfs open reply"))?;
     Ok(File { port: vfs.port, pid: vfs.pid, fd })
 }
 

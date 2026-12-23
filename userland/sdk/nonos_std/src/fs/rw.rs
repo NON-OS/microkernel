@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 use super::file::File;
 use super::frame::{BODY_OFF, OP_READ, OP_WRITE};
 use super::session::call;
-use crate::io::{Read, Result, Write};
+use crate::io::{Error, ErrorKind, Read, Result, Write};
 
 const MAX_READ: usize = 65536;
 
@@ -48,9 +48,8 @@ impl Write for File {
         body.extend_from_slice(&self.fd.to_le_bytes());
         body.extend_from_slice(data);
         let rx = call(self.port, OP_WRITE, &body, 8)?;
-        let wrote =
-            u32::from_le_bytes([rx[BODY_OFF], rx[BODY_OFF + 1], rx[BODY_OFF + 2], rx[BODY_OFF + 3]]);
-        Ok(wrote as usize)
+        super::reply::wrote(&rx[BODY_OFF..], data.len())
+            .ok_or_else(|| Error::new(ErrorKind::Other, "bad vfs write reply"))
     }
 
     fn flush(&mut self) -> Result<()> {
