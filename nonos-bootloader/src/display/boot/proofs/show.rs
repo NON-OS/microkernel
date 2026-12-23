@@ -42,6 +42,7 @@ pub fn show_proofs(bs: &BootServices, gop: bool, p: &Proofs<'_>) {
         log_row(row);
     }
     if !gop || !is_initialized() || crate::display::boot::quiet::is_quiet() {
+        crate::display::boot::ledger::settle();
         return;
     }
     /* The ledger already shows every proof: its verified beat stands in. */

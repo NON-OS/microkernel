@@ -24,6 +24,7 @@ mod clock;
 mod field;
 mod lines;
 pub mod live;
+mod mirror;
 mod model;
 mod render;
 mod state;
@@ -31,7 +32,7 @@ mod stroke;
 mod tone;
 mod verdict;
 
-pub use beat::verified;
+pub use beat::{settle, verified};
 pub use clock::calibrate;
 pub use model::{Ledger, Line, Outcome, Status, ARRIVE_MS, FILL_MS, LINES};
 pub use render::{draw_band, draw_ledger};

@@ -18,6 +18,10 @@ use crate::display::gop::is_initialized;
 
 /// The boot screen: the quiet screen, or the ledger of the checks.
 pub fn init_boot_screen() {
+    /* The serial mirror follows the checks whatever the screen shows. */
+    if !is_initialized() || super::quiet::is_quiet() {
+        super::ledger::live::track();
+    }
     if !is_initialized() {
         return;
     }
