@@ -17,8 +17,8 @@
 //! one step from a live theme role (theme::roles), so a window follows Ink,
 //! Paper and High contrast with the app inside it.
 
-use crate::theme::roles;
 use crate::theme::palette::ERROR;
+use crate::theme::roles;
 
 pub const SHADOW: u32 = 0xA000_0508;
 pub const TRANSPARENT: u32 = 0x0000_0000;

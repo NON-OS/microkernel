@@ -18,8 +18,8 @@ use ab_glyph::{point, Font, GlyphId, PxScale, ScaleFont};
 
 use super::cache;
 use super::glyph::{draw_glyph, face_id, Place};
-use super::rasterize::outlined;
 use super::raster::floor;
+use super::rasterize::outlined;
 use super::store::Key;
 use super::target::Target;
 

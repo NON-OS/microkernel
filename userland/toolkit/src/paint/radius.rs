@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 /// The floor of the square root of `v`. Core's root starts from a table and
 /// takes a few steps; a Newton loop here took one division a step, from `v`
 /// down, and a window shadow's corners take two roots a pixel.

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 use super::PaintBuffer;
 
 impl<'a> PaintBuffer<'a> {
@@ -26,11 +25,8 @@ impl<'a> PaintBuffer<'a> {
         let stride = self.stride_words;
         let len = self.pixels.len();
         let off = ((y * stride + x) as usize).min(len);
-        let span = if h == 0 || w == 0 {
-            0
-        } else {
-            (((h - 1) * stride + w) as usize).min(len - off)
-        };
+        let span =
+            if h == 0 || w == 0 { 0 } else { (((h - 1) * stride + w) as usize).min(len - off) };
         let (w, h) = if span == 0 { (0, 0) } else { (w, h) };
         PaintBuffer {
             pixels: &mut self.pixels[off..off + span],
