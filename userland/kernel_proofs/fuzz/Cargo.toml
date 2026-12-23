@@ -194,6 +194,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "mmio_window"
+path = "fuzz_targets/mmio_window.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false

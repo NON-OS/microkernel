@@ -1011,6 +1011,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "mmio_window"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "dma_handoff"
     },
     {
