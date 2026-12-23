@@ -23,7 +23,6 @@ are on two pages of their own, read with this one:
 | `stated:debian-musl` | stated | The musl loader and libc the Tier 2 test image carries are the musl of Debian 1.2.4 build, trusted as packaged. |
 | `stated:alpine-busybox` | stated | The busybox guest test images carry is the static build of Alpine, trusted as built by Alpine. |
 | `crate:bitflags` | crate | Third-party code linked into ring 0. |
-| `crate:bitvec` | crate | Third-party code linked into ring 0. |
 | `crate:blake3` | crate | Third-party code linked into ring 0; the capsule and kernel measurement. |
 | `crate:curve25519-dalek` | crate | Third-party code linked into ring 0. |
 | `crate:ed25519-dalek` | crate | Third-party code linked into ring 0; classical signature verification. |
@@ -33,7 +32,6 @@ are on two pages of their own, read with this one:
 | `crate:sha2` | crate | Third-party code linked into ring 0. |
 | `crate:sha3` | crate | Third-party code linked into ring 0. |
 | `crate:smallvec` | crate | Third-party code linked into ring 0. |
-| `crate:smoltcp` | crate | Third-party code linked into ring 0 where a profile enables it. |
 | `crate:spin` | crate | Third-party code linked into ring 0; every kernel lock. |
 | `crate:volatile` | crate | Third-party code linked into ring 0. |
 | `crate:x25519-dalek` | crate | Third-party code linked into ring 0. |
@@ -58,10 +56,8 @@ are on two pages of their own, read with this one:
 | `boot-crate:zerocopy` | boot-crate | Third-party code in the bootloader. |
 | `boot-crate:nox_verify` | boot-crate | NON-OS/STARKs verifier at the pinned 1b4b5a3, in the bootloader; it checks the STARK proof in the v4 trailer of the kernel. |
 | `prim:crypto/asymmetric/alg_id` | prim | In-tree algorithm identifiers, unproven. |
-| `prim:crypto/asymmetric/curve25519` | prim | In-tree Curve25519, unproven. |
 | `prim:crypto/asymmetric/ed25519` | prim | In-tree Ed25519, unproven. |
 | `prim:crypto/asymmetric/p256` | prim | In-tree P-256, unproven. |
-| `prim:crypto/asymmetric/p384` | prim | In-tree P-384, unproven. |
 | `prim:crypto/asymmetric/rsa` | prim | In-tree RSA, unproven. |
 | `prim:crypto/hash/blake3` | prim | In-tree BLAKE3 glue, unproven. |
 | `prim:crypto/hash/sha3` | prim | In-tree SHA-3, unproven. |
@@ -74,10 +70,7 @@ are on two pages of their own, read with this one:
 | `prim:crypto/pqc/mceliece` | prim | In-tree Classic McEliece, unproven. |
 | `prim:crypto/pqc/ml_dsa_65` | prim | In-tree ML-DSA-65, the post-quantum half of every signature check, unproven. |
 | `prim:crypto/pqc/ntru` | prim | In-tree NTRU, unproven. |
-| `prim:crypto/pqc/quantum` | prim | In-tree post-quantum dispatch, unproven. |
 | `prim:crypto/pqc/sphincs` | prim | In-tree SPHINCS+, unproven. |
-| `prim:crypto/pqc/unvetted` | prim | In-tree bytes-in, bytes-out wrappers over the kernel SPHINCS+, NTRU and Classic McEliece, built only under `pqc-unvetted`, which no default, profile or build may turn on (nonos-ci/check-pqc-unvetted.sh); each of the three fails its first full run. Trusted in no shipped build; unproven. |
-| `prim:crypto/pqc/unvetted_off` | prim | In-tree stand-ins built whenever `pqc-unvetted` is off, as in every shipped build: SPHINCS+, NTRU and McEliece key generation, signing, encapsulation and decapsulation return an error by name and verification returns false, so security/quantum pq_ops gets no key, signature or secret from them. No cryptography; no proof crate mounts it, unproven. |
 | `prim:crypto/symmetric/aes` | prim | In-tree AES, unproven. |
 | `prim:crypto/symmetric/aes_gcm` | prim | In-tree AES-GCM, unproven. |
 | `prim:crypto/symmetric/chacha20poly1305` | prim | In-tree ChaCha20-Poly1305, unproven. |
