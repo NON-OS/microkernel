@@ -1,0 +1,110 @@
+[
+ {
+  "name": "wifi-mlme-auth-cache-sae-run",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "if self.akm() != Some(Akm::Sae) || self.cache_used {",
+  "new": "if self.akm() != Some(Akm::Sae) {",
+  "test": "pmksa::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-as-open",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "if self.akm() != Some(Akm::Sae) || self.cache_used {",
+  "new": "if true {",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-open-any-alg",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "if auth.algorithm != AUTH_ALG_OPEN || auth.seq != OPEN_RESPONSE_SEQ {",
+  "new": "if auth.seq != OPEN_RESPONSE_SEQ {",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-open-any-seq",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "if auth.algorithm != AUTH_ALG_OPEN || auth.seq != OPEN_RESPONSE_SEQ {",
+  "new": "if auth.algorithm != AUTH_ALG_OPEN {",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-open-seq-one",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "const OPEN_RESPONSE_SEQ: u16 = 2;",
+  "new": "const OPEN_RESPONSE_SEQ: u16 = 1;",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-open-refusal-ignored",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "            if auth.status != 0 {\n                return self.fail(MlmeFailure::AuthRejected(auth.status));\n            }\n",
+  "new": "",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-open-refusal-quiet",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "return self.fail(MlmeFailure::AuthRejected(auth.status));",
+  "new": "return MlmeOutput::none();",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-any-alg",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "        if auth.algorithm != AUTH_ALG_SAE {\n            return MlmeOutput::none();\n        }\n",
+  "new": "",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-pmk-kept-old",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "(self.pmk, self.pmkid) = (pmk, sae.pmkid());",
+  "new": "self.pmkid = sae.pmkid();",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-accept-unassociated",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "                wipe(&mut pmk);\n                self.assoc_request()",
+  "new": "                wipe(&mut pmk);\n                MlmeOutput::none()",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-send-dropped",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "MlmeOutput::send(auth_frame(us, bssid, sc, AUTH_ALG_SAE, seq, status, &body))",
+  "new": "{ let _ = (sc, seq, status, body); MlmeOutput::none() }",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-mlme-auth-sae-send-open-alg",
+  "file": "userland/nonos_wifi_core/src/mlme/auth.rs",
+  "old": "auth_frame(us, bssid, sc, AUTH_ALG_SAE, seq, status, &body)",
+  "new": "auth_frame(us, bssid, sc, AUTH_ALG_OPEN, seq, status, &body)",
+  "test": "mlme::",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
