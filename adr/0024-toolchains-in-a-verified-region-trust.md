@@ -76,7 +76,7 @@ vfs keeps its capabilities: no FileSystem, StoreWrite, import or record.
 
 ## The write refusal
 
-Who may write the region, none until T6, is in
+Who may write the region through the kernel, no caller, is in
 [marks](0024-toolchains-in-a-verified-region-marks.md#the-write-refusal).
 
 ## At serve
@@ -120,7 +120,7 @@ amendment, and it must carry:
 | a region swapped on the disk | nothing served from it | the roots in the kernel |
 | a list with a huge size or a wrong start | refused, or the bundle fails its root | sizes taken from the baked records only |
 | a table or chunk changed after boot | EIO on its read | the chunk check at every read, the table in the chunks |
-| a write aimed at the region by a client | refused | the one disk write of the kernel, for every caller until T6 |
+| a write aimed at the region by a client | refused | the one disk write of the kernel, for every caller |
 | a write by a driver, which owns its device | EIO on the next read | the chunk check |
 | a capsule of the vfs namespace loaded later | EPERM | the mark set for the pid the kernel spawned |
 | a compiler fed hostile source | what its caps allow | its manifest and the ceiling |
