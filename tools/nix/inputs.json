@@ -12988,6 +12988,7 @@
    "userland/capsule_net_nym/src/gateway_client/handshake/sizes.rs",
    "userland/capsule_net_nym/src/json",
    "userland/capsule_net_nym/src/topology/draw.rs",
+   "userland/capsule_net_nym/src/topology/pick.rs",
    "userland/capsule_net_nym/src/topology/refresh.rs",
    "userland/capsule_net_nym/src/topology/tls_entry.rs",
    "userland/capsule_net_nym/src/topology/types.rs",
