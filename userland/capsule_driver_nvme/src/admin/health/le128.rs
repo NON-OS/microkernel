@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A little-endian u128 read out of a log page.
+
 pub(super) fn le128(data: &[u8], off: usize) -> u128 {
     let mut bytes = [0u8; 16];
     bytes.copy_from_slice(&data[off..off + 16]);

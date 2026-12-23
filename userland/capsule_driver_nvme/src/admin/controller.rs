@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The controller reset to disabled, enabled, and shut down when power goes,
+//! each step waited on within its bound.
+
 use super::cc_value::cc_value;
 use super::disable_step::{await_ready_before_disable, disable_start, DisableStart};
 use super::ready_wait::wait_ready;

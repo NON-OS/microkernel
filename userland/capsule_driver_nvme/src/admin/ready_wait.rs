@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The poll of CSTS until RDY follows CC.EN, the controller reports a fatal
+//! status, or the time CAP.TO allows runs out.
+
 use super::ready_step::{ready_step, ReadyStep};
 use crate::error::{NvmeError, NvmeResult};
 

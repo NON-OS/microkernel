@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wait on a completion: a tight poll of the queue head that checks its
+//! deadline only every so many spins.
+
 use super::completion_step::{classify, CqStep};
 use super::cq_cursor::CqCursor;
 use crate::admin::Completion;

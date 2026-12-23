@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMART / health information log (log page 02h) as the driver keeps it.
+
 #[derive(Clone, Copy)]
 pub struct SmartHealth {
     pub critical_warning: u8,

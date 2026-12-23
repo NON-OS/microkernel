@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The identify controller page as the driver keeps it, read field by field.
+
 use super::health::{le16, le32};
 
 #[derive(Clone, Copy)]

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Identify with CNS 00h: the identify namespace page of one NSID.
+
 use super::submission::Submission;
 
 impl Submission {

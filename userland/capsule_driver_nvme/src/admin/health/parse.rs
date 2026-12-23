@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMART / health log read field by field from its offsets (NVMe 2.0,
+//! 5.16.1.3).
+
 use super::health_type::SmartHealth;
 use super::le128::le128;
 use super::le16::le16;
