@@ -26,6 +26,8 @@ mod profile;
 mod query;
 mod rollback;
 mod security;
+mod setup;
+mod setup_rule;
 
 pub use chipset::chipset_bridge;
 pub use cleanup::wipe_boot_seed;
@@ -34,3 +36,5 @@ pub use init::{init_handoff, plausible};
 pub use profile::{boot_profile, BootProfile};
 pub use query::{get_handoff, install_requested, is_initialized, total_memory};
 pub use rollback::rollback_facts;
+pub(crate) use setup::read_setup;
+pub use setup::{hardened_boot, network_allowed, setup};

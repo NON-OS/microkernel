@@ -22,7 +22,7 @@ use crate::boot::handoff::types::rollback_rule;
 pub mod facts_record;
 pub mod firmware;
 pub mod loader_check;
-pub(in crate::security) mod modules;
+pub(crate) mod modules;
 pub mod secure_boot;
 pub mod slots;
 

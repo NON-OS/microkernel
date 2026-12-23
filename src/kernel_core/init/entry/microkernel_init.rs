@@ -46,6 +46,10 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     init_vm_and_protection();
     init_extended_state();
 
+    // The choices made in kernel setup, once the directmap reads them and
+    // before the first of them acts, the DMA posture just below.
+    crate::boot::handoff::read_setup();
+
     // Immediately after paging, because reaching a remapping unit means
     // mapping its register window, and long before any driver capsule is in
     // a position to ask a device for DMA.
