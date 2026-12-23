@@ -1597,6 +1597,7 @@
    "src/arch/aarch64/fpu/sme_layout.rs",
    "src/arch/aarch64/iommu/dart/geometry.rs",
    "src/arch/aarch64/iommu/dart/pte.rs",
+   "src/arch/aarch64/iommu/dart/refused.rs",
    "src/arch/aarch64/iommu/dart/regs.rs",
    "src/arch/aarch64/iommu/dart/set.rs",
    "src/arch/aarch64/iommu/dart/set_domains.rs",

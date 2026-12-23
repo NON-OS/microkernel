@@ -97,7 +97,7 @@ before its tables go; a stream that does not go off keeps both. A stream
 whose attach flush stuck is that of the domain, so it goes off with the domain
 ([`dart_set_tests.rs:119`](../../userland/apple_proofs/src/dart_set_tests.rs#L119 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:138`](../../userland/apple_proofs/src/dart_set_tests.rs#L138 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
 
-The set stands behind `memory::iommu` ([`backend/state.rs:45`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L45 "bring_up")). On aarch64 the
+The set stands behind `memory::iommu` ([`backend/state.rs:46`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L46 "bring_up")). On aarch64 the
 backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs
 when any does ([`report_dma_posture.rs:33`](../../src/arch/report_dma_posture.rs#L33 "bring_up")); the choice is made once, at
 bring-up, before any domain exists. Tables are 16 KiB runs taken from the

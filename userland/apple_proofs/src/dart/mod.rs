@@ -5,6 +5,8 @@
 pub mod geometry;
 #[path = "../../../../src/arch/aarch64/iommu/dart/pte.rs"]
 pub mod pte;
+#[path = "../../../../src/arch/aarch64/iommu/dart/refused.rs"]
+pub mod refused;
 #[path = "../../../../src/arch/aarch64/iommu/dart/regs.rs"]
 pub mod regs;
 #[path = "../../../../src/arch/aarch64/iommu/dart/set.rs"]
