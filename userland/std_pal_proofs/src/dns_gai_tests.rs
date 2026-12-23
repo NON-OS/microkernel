@@ -4,14 +4,16 @@
 //! Uncategorized, in the words `gai_strerror` of the host gives the EAI
 //! code `abi/services.toml` names for the status in either table, and
 //! `EAI_FAIL` for a code neither names. A lookup net.dns never answered is
-//! `EAI_AGAIN`.
+//! `EAI_AGAIN`, an answer too short for an address `EAI_FAIL`, and a name
+//! is refused before any lookup as std on Linux refuses it.
 
 use crate::net_consts_tests::section;
-use crate::net_status::gai::reached;
+use crate::net_status::gai::{asked_name, octets, reached};
 // The path std reaches it by, through status.rs.
 use crate::net_status::status::dns_error;
 use std::ffi::{c_char, c_int, CStr};
 use std::io::{self, ErrorKind};
+use std::net::ToSocketAddrs;
 
 extern "C" {
     fn gai_strerror(code: c_int) -> *const c_char;
@@ -60,4 +62,34 @@ fn a_lookup_never_answered_is_eai_again() {
     let e = reached(asked).expect_err("unanswered");
     assert_eq!((e.kind(), e.to_string()), (ErrorKind::Uncategorized, linux_says("EAI_AGAIN")));
     assert_eq!(reached::<u16>(Ok(7)).ok(), Some(7), "an answer is kept");
+}
+
+/// The kind and words of `e`, as std shows them.
+fn shown(e: &io::Error) -> (ErrorKind, Option<i32>, String) {
+    (e.kind(), e.raw_os_error(), e.to_string())
+}
+
+#[test]
+fn a_name_is_refused_as_std_on_linux_refuses_it() {
+    // std refuses a NUL byte before it asks anything, so no name server.
+    let linux = ("a\0b", 80).to_socket_addrs().expect_err("a NUL byte");
+    assert_eq!(shown(&asked_name("a\0b").expect_err("a NUL byte")), shown(&linux));
+    let noname = (ErrorKind::Uncategorized, None, linux_says("EAI_NONAME"));
+    for host in [String::new(), "a".repeat(254)] {
+        assert_eq!(shown(&asked_name(&host).expect_err("refused")), noname, "{}", host.len());
+    }
+    // dns.rs, which needs the whole of std, makes no error of its own words.
+    let dns = include_str!("../../../toolchain/nonos-std/sys/net/connection/nonos/dns.rs");
+    assert!(dns.contains("asked_name(host)?") && !dns.contains("err(\""), "dns.rs");
+    let most = "a".repeat(253);
+    assert_eq!(asked_name(&most).ok(), Some(most.as_bytes()));
+}
+
+#[test]
+fn an_answer_too_short_for_an_address_is_eai_fail() {
+    let fail = (ErrorKind::Uncategorized, None, linux_says("EAI_FAIL"));
+    for short in [&[][..], &[10, 0, 2]] {
+        assert_eq!(shown(&octets(short).expect_err("short")), fail, "{short:?}");
+    }
+    assert_eq!(octets(&[10, 0, 2, 15, 9]).ok(), Some([10, 0, 2, 15]));
 }

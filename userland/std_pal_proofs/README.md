@@ -40,7 +40,7 @@ The crate adds its own model and tests:
 - [`datagram_refusal_tests.rs`](src/datagram_refusal_tests.rs#L17 "datagram") (2 tests): a send_to refused ENOTCONN at once off Direct is a SKIP that says why; a slow refusal or another error fails
 - [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
 - [`net_lapse_tests.rs`](src/net_lapse_tests.rs#L2 "lapsed") (2 tests): a lapsed deadline is ETIMEDOUT and nothing ready on a nonblocking socket EAGAIN, in std and the socket2 of NONOS alike, and no net source of either makes one from a kind alone
-- [`dns_gai_tests.rs`](src/dns_gai_tests.rs#L2 "net.dns") (2 tests): every net.dns status is the getaddrinfo failure `abi/services.toml` names for it, in the words std on Linux uses with the `gai_strerror` text of the host, and a lookup never answered is EAI_AGAIN
+- [`dns_gai_tests.rs`](src/dns_gai_tests.rs#L2 "net.dns") (4 tests): every net.dns status is the getaddrinfo failure `abi/services.toml` names for it, in the words std on Linux uses with the `gai_strerror` text of the host; a lookup never answered is EAI_AGAIN, an answer too short for an address EAI_FAIL, and a name std on Linux refuses before a lookup is refused alike
 - [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (4 tests): a file call checks the complete reply before taking the status, and carries request flags the reply must echo
 - [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (7 tests): an existence check tells absence from refusal, transport failure and malformed metadata; `lstat` reports a link where `stat` follows it; with no file root a refusal stays a refusal
 - [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (3 tests): each errno of the file service is the raw OS error and reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them; EUCLEAN is EIO, and a status that is no errno is Other
@@ -61,7 +61,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 159 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 161 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.

@@ -40,7 +40,7 @@ pub(crate) use consts::{
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
 pub(crate) use ephemeral::bind_port;
 pub(crate) use err::{err, no, read_u32, TTL};
-pub(crate) use gai::{dns_error, reached};
+pub(crate) use gai::{asked_name, dns_error, octets, reached};
 pub(crate) use ipc::{ipc, ipc_answer, status_error};
 pub(crate) use peek::peek;
 pub(crate) use sk_calls::{sk, sk_answer, sk_status, sk_timed};

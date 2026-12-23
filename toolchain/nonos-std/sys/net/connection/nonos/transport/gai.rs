@@ -24,7 +24,7 @@
 // words of gai_strerror of glibc. A program reads it as it reads a lookup
 // that failed on Linux.
 
-use crate::io::{self, ErrorKind::Uncategorized};
+use crate::io::{self, ErrorKind::InvalidInput, ErrorKind::Uncategorized};
 
 /// `EAI_NONAME`.
 const NONAME: &str = "failed to lookup address information: Name or service not known";
@@ -42,6 +42,25 @@ pub(crate) fn dns_error(status: u16) -> io::Error {
         _ => FAIL,
     };
     io::Error::new(Uncategorized, words)
+}
+
+/// The name to ask net.dns for, refused as std on Linux refuses it before
+/// any lookup: a NUL byte is no C string (`run_with_cstr`), and glibc
+/// answers `EAI_NONAME` for an empty name or one past 253 bytes.
+pub(crate) fn asked_name(host: &str) -> io::Result<&[u8]> {
+    if host.as_bytes().contains(&0) {
+        return Err(io::Error::new(InvalidInput, "file name contained an unexpected NUL byte"));
+    }
+    if host.is_empty() || host.len() > 253 {
+        return Err(io::Error::new(Uncategorized, NONAME));
+    }
+    Ok(host.as_bytes())
+}
+
+/// The address an answer of net.dns carries; one too short to hold it is
+/// `EAI_FAIL`, as no retry of the same lookup mends it.
+pub(crate) fn octets(body: &[u8]) -> io::Result<[u8; 4]> {
+    body.first_chunk::<4>().copied().ok_or_else(|| io::Error::new(Uncategorized, FAIL))
 }
 
 /// A lookup net.dns never answered, as it is not registered or the call
