@@ -8,7 +8,7 @@ range can send before a station has joined
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`dot11_mgmt`](fuzz_targets/dot11_mgmt.rs#L115 "fuzz_target") | No reader panics, and every slice handed out lies inside its input. | nightly ([list](../../../fuzz/targets.json)) |
+| [`dot11_mgmt`](fuzz_targets/dot11_mgmt.rs#L114 "fuzz_target!(") | No reader panics, and every slice handed out lies inside its input. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -34,10 +34,10 @@ The readers and what is checked of each:
   ([`dot11_mgmt.rs:64`](fuzz_targets/dot11_mgmt.rs#L64 "SUPPORTED_RATES_MAX")).
 - **EAPOL-Key frame:** [`parse`](../src/eapol/parse/frame.rs#L15 "pub fn parse"). The key data is
   exactly the length the header names
-  ([`dot11_mgmt.rs:120`](fuzz_targets/dot11_mgmt.rs#L120 "key_data.len() == n")).
+  ([`dot11_mgmt.rs:119`](fuzz_targets/dot11_mgmt.rs#L119 "key_data.len() == n")).
 - **Key data:** [`parse_key_data`](../src/eapol/kde/parse_key_data.rs#L25 "pub fn parse_key_data").
   It is read both from inside an EAPOL-Key frame and on its own. A GTK key id is at most 3
-  ([`dot11_mgmt.rs:108`](fuzz_targets/dot11_mgmt.rs#L108 "key_id <= 3")).
+  ([`dot11_mgmt.rs:107`](fuzz_targets/dot11_mgmt.rs#L107 "key_id <= 3")).
 
 ## Limits
 

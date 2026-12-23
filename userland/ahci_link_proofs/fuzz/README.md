@@ -32,7 +32,7 @@ name; [`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name")
 
 No seed script and no committed corpus: the input fills the ten words the rule reads before the
 rest of the block, so libFuzzer reaches each branch of
-[`capacity`](../../capsule_driver_ahci/src/identity/capacity.rs#L44 "pub fn capacity") from its
+[`capacity`](../../capsule_driver_ahci/src/identity/capacity.rs#L47 "pub fn capacity") from its
 first inputs, and `.gitignore` keeps the corpus out of the tree.
 
 ## Limits
