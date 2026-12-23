@@ -65,10 +65,19 @@ $(QEMU_BLK_IMG):
 # re-pack on every mtime bump while still not ordering creation before packing.
 QEMU_BLK_STORE_STAMP := $(QEMU_BLK_IMG).store.stamp
 
-# The image carries no sample films: they were taken out of the tree. The
-# the media group of the store stays, empty, so the seal and make declare the same
-# store (tools/nix/store.json).
-NONOS_STORE_MEDIA_ENTRIES :=
+# The sample media, so Videos and Music have something to play on a fresh
+# image: a test pattern and two tones that tools/nonos-sample-media makes from
+# nothing (no download, no third-party material; the licence of the tree).
+# They count against the store bound like every other entry (store_fit.py).
+NONOS_SAMPLE_MEDIA := $(TARGET_DIR)/sample-media
+NONOS_SAMPLE_MEDIA_FILES := $(NONOS_SAMPLE_MEDIA)/test-pattern.avi \
+	$(NONOS_SAMPLE_MEDIA)/a440.wav $(NONOS_SAMPLE_MEDIA)/c-major-scale.wav
+NONOS_STORE_MEDIA_ENTRIES := \
+		--entry /Movies/test-pattern.avi=$(NONOS_SAMPLE_MEDIA)/test-pattern.avi \
+		--entry /home/nonos/music/a440.wav=$(NONOS_SAMPLE_MEDIA)/a440.wav \
+		--entry /home/nonos/music/c-major-scale.wav=$(NONOS_SAMPLE_MEDIA)/c-major-scale.wav
+$(NONOS_SAMPLE_MEDIA_FILES) &: tools/nonos-sample-media
+	@$(NONOS_PYTHON) tools/nonos-sample-media pack $(NONOS_SAMPLE_MEDIA)
 
 # LINUX_GUEST_STORE_* are empty unless NONOS_LINUX_GUESTS=1 (userland/linux_guests/Guests.mk).
 # The demo capsules the desktop offers from the store. Grouped so the
@@ -181,7 +190,7 @@ $(NONOS_WALLPAPER_COLLECTION): tools/nonos-wallpaper-pack nonos-data/wallpapers/
 # NONOS_LINUX_GUESTS=1.
 NONOS_STORE_DEPS := $(std-proof_ARTIFACTS) $(gui_demo_ARTIFACTS) $(game_2048_ARTIFACTS) \
 	$(egui_proof_ARTIFACTS) $(LINUX_USERLAND_STORE_DEPS) $(LINUX_GUEST_STORE_DEPS) \
-	tools/nonos-store-pack $(NONOS_WALLPAPER_COLLECTION)
+	tools/nonos-store-pack $(NONOS_WALLPAPER_COLLECTION) $(NONOS_SAMPLE_MEDIA_FILES)
 NONOS_STORE_ENTRIES = $(NONOS_STORE_DEMO_ENTRIES) $(NONOS_STORE_MEDIA_ENTRIES) \
 	$(if $(NONOS_CPYTHON_TESTS),$(NONOS_STORE_CPYTHON_TEST_ENTRIES)) \
 	$(if $(NONOS_STD_TESTS),$(NONOS_STORE_STD_TEST_ENTRIES)) \

@@ -32,6 +32,7 @@ What a fresh boot holds:
 | `/images` | Four sample pictures. ([`seed.rs:48-51`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L48-L51 "images")) |
 | `/tmp` | Scratch space. ([`seed.rs:32`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "tmp")) |
 | `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. ([`store_rules.rs:29`](../../userland/capsule_vfs/src/blk/store_rules.rs#L29 "CAPSULE_TREE")) |
+| `/Movies` | The sample film, `test-pattern.avi`, on an image built with the media store (`store.media`). |
 
 A USB stick written by another system does not show up in Files. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems ([`container.rs:17`](../../userland/nonos_disk_map/src/container.rs#L17 "store")).
 
