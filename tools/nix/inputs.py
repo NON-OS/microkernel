@@ -31,6 +31,7 @@ what this prints, which `nix flake check` runs (inputs drift check).
 """
 
 import fnmatch
+import functools
 import glob
 import json
 import os
@@ -141,6 +142,26 @@ def under(p, d):
     return d == "." or p == d or p.startswith(d + "/")
 
 
+# Every root walks the same sources: index the files by each directory above
+# them and read each file once, or the check takes minutes.
+FILES_UNDER = {}
+for _f in FILES:
+    _d = _f
+    while True:
+        FILES_UNDER.setdefault(_d, []).append(_f)
+        if _d == ".":
+            break
+        _d = norm(os.path.dirname(_d)) if "/" in _d else "."
+RS_UNDER = {d: [f for f in fs if f.endswith(".rs")] for d, fs in FILES_UNDER.items()}
+MD_FILES = [f for f in FILES if f.endswith(".md")]
+
+
+@functools.cache
+def source(f):
+    with open(os.path.join(TOP, f), encoding="utf-8", errors="replace") as h:
+        return h.read()
+
+
 def manifest(d):
     path = os.path.join(TOP, d, "Cargo.toml")
     with open(path, "rb") as f:
@@ -226,7 +247,7 @@ class Inputs:
         return not any(under(p, x) and under(x, best) and x != best for x in self.exclude)
 
     def rs_under(self, d):
-        return [f for f in FILES if f.endswith(".rs") and under(f, d) and self.covered(f)]
+        return [f for f in RS_UNDER.get(d, ()) if self.covered(f)]
 
     def add(self, p):
         # A markdown file is kept even inside a directory already read: the
@@ -348,8 +369,7 @@ class Inputs:
             if f in self.scanned:
                 continue
             self.scanned.add(f)
-            with open(os.path.join(TOP, f), encoding="utf-8", errors="replace") as h:
-                body = h.read()
+            body = source(f)
             crate = max((c for c in self.crates if under(f, c)), key=len, default=self.root)
             found = [(f, m.group(1)) for r in (LITERAL, RERUN) for m in r.finditer(body)]
             for src, text in found + list(path_bases(f, body)):
@@ -390,7 +410,7 @@ class Inputs:
             full = [d for d in parents if d != "." and d not in self.include
                     and not any(under(c, d) for c in self.crates)
                     and not any(under(x, d) for x in self.exclude)
-                    and all(self.covered(f) for f in FILES if under(f, d))]
+                    and all(self.covered(f) for f in FILES_UNDER.get(d, ()))]
             if not full:
                 return
             for d in full:
@@ -407,7 +427,7 @@ class Inputs:
             under(p, q) and q != p and not any(under(p, x) and under(x, q) for x in self.exclude)
             for q in self.include))
         exc = sorted(x for x in self.exclude if any(under(x, i) for i in inc))
-        md = sorted(p for p in FILES if p.endswith(".md") and p in self.include)
+        md = sorted(p for p in MD_FILES if p in self.include)
         md += [d for d in self.named_dirs if data_dir(d)]
         # Named inside a nested crate the build does not use: kept past the
         # exclusion (src.nix adds these after it).
@@ -416,8 +436,9 @@ class Inputs:
                 "signed": sorted(self.signed)}
 
 
+@functools.cache
 def data_dir(d):
-    inside = [f for f in FILES if under(f, d)]
+    inside = FILES_UNDER.get(d, [])
     return any(f.endswith(".md") for f in inside) and not any(f.endswith(SOURCE) for f in inside)
 
 
