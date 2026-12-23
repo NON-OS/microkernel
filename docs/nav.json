@@ -95,6 +95,7 @@
         "README-userland.md",
         "README-drivers.md",
         "code-map/",
+        "boot/",
         "kernel/",
         "userland/",
         "drivers/",
