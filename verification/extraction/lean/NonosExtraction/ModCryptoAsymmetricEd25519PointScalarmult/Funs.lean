@@ -19,143 +19,68 @@ noncomputable section
 
 namespace nonos_m_crypto_asymmetric_ed25519_point_scalarmult
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 26:4-29:5 -/
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::scalar::ops::sc_ge]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/scalar/ops.rs', lines 22:4-25:5 -/
 @[rust_loop_body]
-def crypto.asymmetric.ed25519.field.add.fe_add_loop.body
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe ×
-    crypto.asymmetric.ed25519.field.types.Fe × (Array Std.I32 10#usize) ×
-    Std.Usize) (Array Std.I32 10#usize))
+def crypto.asymmetric.ed25519.scalar.ops.sc_ge_loop.body
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize)
+  (iter : core.ops.range.Range Std.Usize) (borrow : Std.I32) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.I32) Std.I32)
   := do
-  if i < 10#usize
-  then
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done borrow)
+  | some i =>
     let i1 ← Array.index_usize a i
-    let i2 ← Array.index_usize b i
-    let i3 ← i1 + i2
-    let a1 ← Array.update r i i3
-    let i4 ← i + 1#usize
-    ok (cont (a, b, a1, i4))
-  else ok (done r)
+    let i2 ← lift (UScalar.hcast .I32 i1)
+    let i3 ← Array.index_usize b i
+    let i4 ← lift (UScalar.hcast .I32 i3)
+    let i5 ← i2 - i4
+    let diff ← i5 - borrow
+    let i6 ← diff >>> 8#i32
+    let borrow1 ← lift (i6 &&& 1#i32)
+    ok (cont (iter1, borrow1))
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 26:4-29:5 -/
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::scalar::ops::sc_ge]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/scalar/ops.rs', lines 22:4-25:5 -/
 @[rust_loop]
-def crypto.asymmetric.ed25519.field.add.fe_add_loop
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
-  (i : Std.Usize) :
-  Result (Array Std.I32 10#usize)
+def crypto.asymmetric.ed25519.scalar.ops.sc_ge_loop
+  (iter : core.ops.range.Range Std.Usize) (a : Array Std.U8 32#usize)
+  (b : Array Std.U8 32#usize) (borrow : Std.I32) :
+  Result Std.I32
   := do
   loop
-    (fun (a1, b1, r1, i1) =>
-      crypto.asymmetric.ed25519.field.add.fe_add_loop.body a1 b1 r1 i1)
-    (a, b, r, i)
+    (fun (iter1, borrow1) =>
+      crypto.asymmetric.ed25519.scalar.ops.sc_ge_loop.body a b iter1 borrow1)
+    (iter, borrow)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 23:0-31:1 -/
-def crypto.asymmetric.ed25519.field.add.fe_add
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  let r := Array.repeat 10#usize 0#i32
-  let r1 ← crypto.asymmetric.ed25519.field.add.fe_add_loop a b r 0#usize
-  ok r1
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::scalar::ops::sc_ge]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/scalar/ops.rs', lines 20:0-27:1 -/
+def crypto.asymmetric.ed25519.scalar.ops.sc_ge
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
+  let borrow ←
+    crypto.asymmetric.ed25519.scalar.ops.sc_ge_loop
+      { start := 0#usize, «end» := 32#usize } a b 0#i32
+  ok (borrow = 0#i32)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 37:4-40:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.add.fe_sub_loop.body
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
-  (i : Std.Usize) :
-  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe ×
-    crypto.asymmetric.ed25519.field.types.Fe × (Array Std.I32 10#usize) ×
-    Std.Usize) (Array Std.I32 10#usize))
-  := do
-  if i < 10#usize
-  then
-    let i1 ← Array.index_usize a i
-    let i2 ← Array.index_usize b i
-    let i3 ← i1 - i2
-    let a1 ← Array.update r i i3
-    let i4 ← i + 1#usize
-    ok (cont (a, b, a1, i4))
-  else ok (done r)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::scalar::constants::L]
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/scalar/constants.rs', lines 17:0-20:2 -/
+@[global_simps, irreducible]
+def crypto.asymmetric.ed25519.scalar.constants.L : Array Std.U8 32#usize :=
+  Array.make 32#usize [
+    237#u8, 211#u8, 245#u8, 92#u8, 26#u8, 99#u8, 18#u8, 88#u8, 214#u8, 156#u8,
+    247#u8, 162#u8, 222#u8, 249#u8, 222#u8, 20#u8, 0#u8, 0#u8, 0#u8, 0#u8,
+    0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 0#u8, 16#u8
+    ]
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 37:4-40:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.field.add.fe_sub_loop
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
-  (i : Std.Usize) :
-  Result (Array Std.I32 10#usize)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3}::to_p2]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 47:4-49:5 -/
+def crypto.asymmetric.ed25519.point.types.GeP3.to_p2
+  (self : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result crypto.asymmetric.ed25519.point.types.GeP2
   := do
-  loop
-    (fun (a1, b1, r1, i1) =>
-      crypto.asymmetric.ed25519.field.add.fe_sub_loop.body a1 b1 r1 i1)
-    (a, b, r, i)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 34:0-42:1 -/
-def crypto.asymmetric.ed25519.field.add.fe_sub
-  (a : crypto.asymmetric.ed25519.field.types.Fe)
-  (b : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
-  := do
-  let r := Array.repeat 10#usize 0#i32
-  let r1 ← crypto.asymmetric.ed25519.field.add.fe_sub_loop a b r 0#usize
-  ok r1
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::arithmetic::dot]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 23:0-34:1 -/
-def crypto.asymmetric.ed25519.field.arithmetic.dot
-  (x : Array Std.I64 10#usize) (y : Array Std.I64 10#usize) :
-  Result Std.I64
-  := do
-  let i ← Array.index_usize x 0#usize
-  let i1 ← Array.index_usize y 0#usize
-  let i2 ← i * i1
-  let i3 ← Array.index_usize x 1#usize
-  let i4 ← Array.index_usize y 1#usize
-  let i5 ← i3 * i4
-  let i6 ← i2 + i5
-  let i7 ← Array.index_usize x 2#usize
-  let i8 ← Array.index_usize y 2#usize
-  let i9 ← i7 * i8
-  let i10 ← i6 + i9
-  let i11 ← Array.index_usize x 3#usize
-  let i12 ← Array.index_usize y 3#usize
-  let i13 ← i11 * i12
-  let i14 ← i10 + i13
-  let i15 ← Array.index_usize x 4#usize
-  let i16 ← Array.index_usize y 4#usize
-  let i17 ← i15 * i16
-  let i18 ← i14 + i17
-  let i19 ← Array.index_usize x 5#usize
-  let i20 ← Array.index_usize y 5#usize
-  let i21 ← i19 * i20
-  let i22 ← i18 + i21
-  let i23 ← Array.index_usize x 6#usize
-  let i24 ← Array.index_usize y 6#usize
-  let i25 ← i23 * i24
-  let i26 ← i22 + i25
-  let i27 ← Array.index_usize x 7#usize
-  let i28 ← Array.index_usize y 7#usize
-  let i29 ← i27 * i28
-  let i30 ← i26 + i29
-  let i31 ← Array.index_usize x 8#usize
-  let i32 ← Array.index_usize y 8#usize
-  let i33 ← i31 * i32
-  let i34 ← i30 + i33
-  let i35 ← Array.index_usize x 9#usize
-  let i36 ← Array.index_usize y 9#usize
-  let i37 ← i35 * i36
-  i34 + i37
+  ok { x := self.x, y := self.y, z := self.z }
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::carry::fe_carry]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/carry.rs', lines 21:0-76:1 -/
@@ -247,6 +172,52 @@ def crypto.asymmetric.ed25519.field.carry.fe_carry
   let i35 ← lift (IScalar.cast .I32 c82)
   let i36 ← lift (IScalar.cast .I32 c92)
   ok (Array.make 10#usize [ i27, i28, i29, i30, i31, i32, i33, i34, i35, i36 ])
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::arithmetic::dot]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 23:0-34:1 -/
+def crypto.asymmetric.ed25519.field.arithmetic.dot
+  (x : Array Std.I64 10#usize) (y : Array Std.I64 10#usize) :
+  Result Std.I64
+  := do
+  let i ← Array.index_usize x 0#usize
+  let i1 ← Array.index_usize y 0#usize
+  let i2 ← i * i1
+  let i3 ← Array.index_usize x 1#usize
+  let i4 ← Array.index_usize y 1#usize
+  let i5 ← i3 * i4
+  let i6 ← i2 + i5
+  let i7 ← Array.index_usize x 2#usize
+  let i8 ← Array.index_usize y 2#usize
+  let i9 ← i7 * i8
+  let i10 ← i6 + i9
+  let i11 ← Array.index_usize x 3#usize
+  let i12 ← Array.index_usize y 3#usize
+  let i13 ← i11 * i12
+  let i14 ← i10 + i13
+  let i15 ← Array.index_usize x 4#usize
+  let i16 ← Array.index_usize y 4#usize
+  let i17 ← i15 * i16
+  let i18 ← i14 + i17
+  let i19 ← Array.index_usize x 5#usize
+  let i20 ← Array.index_usize y 5#usize
+  let i21 ← i19 * i20
+  let i22 ← i18 + i21
+  let i23 ← Array.index_usize x 6#usize
+  let i24 ← Array.index_usize y 6#usize
+  let i25 ← i23 * i24
+  let i26 ← i22 + i25
+  let i27 ← Array.index_usize x 7#usize
+  let i28 ← Array.index_usize y 7#usize
+  let i29 ← i27 * i28
+  let i30 ← i26 + i29
+  let i31 ← Array.index_usize x 8#usize
+  let i32 ← Array.index_usize y 8#usize
+  let i33 ← i31 * i32
+  let i34 ← i30 + i33
+  let i35 ← Array.index_usize x 9#usize
+  let i36 ← Array.index_usize y 9#usize
+  let i37 ← i35 * i36
+  i34 + i37
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::arithmetic::fe_mul]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 36:0-114:1 -/
@@ -373,6 +344,18 @@ def crypto.asymmetric.ed25519.field.arithmetic.fe_mul
   crypto.asymmetric.ed25519.field.carry.fe_carry
     (Array.make 10#usize [ c0, c1, c2, c3, c4, c5, c6, c7, c8, c9 ])
 
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_p1p1_to_p3]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 69:0-75:1 -/
+def crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3
+  (r : crypto.asymmetric.ed25519.point.types.GeP1P1) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
+  := do
+  let x ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.x r.t
+  let y ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.y r.z
+  let z ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.z r.t
+  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.x r.y
+  ok { x, y, z, t }
+
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::arithmetic::fe_sq]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/arithmetic.rs', lines 117:0-119:1 -/
 def crypto.asymmetric.ed25519.field.arithmetic.fe_sq
@@ -380,6 +363,116 @@ def crypto.asymmetric.ed25519.field.arithmetic.fe_sq
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
   crypto.asymmetric.ed25519.field.arithmetic.fe_mul a a
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 37:4-40:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.field.add.fe_sub_loop.body
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe ×
+    crypto.asymmetric.ed25519.field.types.Fe × (Array Std.I32 10#usize) ×
+    Std.Usize) (Array Std.I32 10#usize))
+  := do
+  if i < 10#usize
+  then
+    let i1 ← Array.index_usize a i
+    let i2 ← Array.index_usize b i
+    let i3 ← i1 - i2
+    let a1 ← Array.update r i i3
+    let i4 ← i + 1#usize
+    ok (cont (a, b, a1, i4))
+  else ok (done r)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 37:4-40:5 -/
+@[rust_loop]
+def crypto.asymmetric.ed25519.field.add.fe_sub_loop
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
+  (i : Std.Usize) :
+  Result (Array Std.I32 10#usize)
+  := do
+  loop
+    (fun (a1, b1, r1, i1) =>
+      crypto.asymmetric.ed25519.field.add.fe_sub_loop.body a1 b1 r1 i1)
+    (a, b, r, i)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_sub]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 34:0-42:1 -/
+def crypto.asymmetric.ed25519.field.add.fe_sub
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
+  := do
+  let r := Array.repeat 10#usize 0#i32
+  let r1 ← crypto.asymmetric.ed25519.field.add.fe_sub_loop a b r 0#usize
+  ok r1
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 26:4-29:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.field.add.fe_add_loop.body
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
+  (i : Std.Usize) :
+  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe ×
+    crypto.asymmetric.ed25519.field.types.Fe × (Array Std.I32 10#usize) ×
+    Std.Usize) (Array Std.I32 10#usize))
+  := do
+  if i < 10#usize
+  then
+    let i1 ← Array.index_usize a i
+    let i2 ← Array.index_usize b i
+    let i3 ← i1 + i2
+    let a1 ← Array.update r i i3
+    let i4 ← i + 1#usize
+    ok (cont (a, b, a1, i4))
+  else ok (done r)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 26:4-29:5 -/
+@[rust_loop]
+def crypto.asymmetric.ed25519.field.add.fe_add_loop
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) (r : Array Std.I32 10#usize)
+  (i : Std.Usize) :
+  Result (Array Std.I32 10#usize)
+  := do
+  loop
+    (fun (a1, b1, r1, i1) =>
+      crypto.asymmetric.ed25519.field.add.fe_add_loop.body a1 b1 r1 i1)
+    (a, b, r, i)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::add::fe_add]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/add.rs', lines 23:0-31:1 -/
+def crypto.asymmetric.ed25519.field.add.fe_add
+  (a : crypto.asymmetric.ed25519.field.types.Fe)
+  (b : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
+  := do
+  let r := Array.repeat 10#usize 0#i32
+  let r1 ← crypto.asymmetric.ed25519.field.add.fe_add_loop a b r 0#usize
+  ok r1
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_double]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 55:0-66:1 -/
+def crypto.asymmetric.ed25519.point.ops.ge_double
+  (p : crypto.asymmetric.ed25519.point.types.GeP2) :
+  Result crypto.asymmetric.ed25519.point.types.GeP1P1
+  := do
+  let xx ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.x
+  let yy ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.y
+  let f ← crypto.asymmetric.ed25519.field.add.fe_add p.z p.z
+  let zz2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f p.z
+  let x_p_y ← crypto.asymmetric.ed25519.field.add.fe_add p.x p.y
+  let x_p_y2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq x_p_y
+  let yy_p_xx ← crypto.asymmetric.ed25519.field.add.fe_add yy xx
+  let yy_m_xx ← crypto.asymmetric.ed25519.field.add.fe_sub yy xx
+  let e ← crypto.asymmetric.ed25519.field.add.fe_sub x_p_y2 yy_p_xx
+  let f1 ← crypto.asymmetric.ed25519.field.add.fe_sub zz2 yy_m_xx
+  ok { x := e, y := yy_p_xx, z := yy_m_xx, t := f1 }
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::tobytes::fe_tobytes]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/tobytes.rs', lines 22:0-114:1 -/
@@ -557,15 +650,6 @@ def crypto.asymmetric.ed25519.field.tobytes.fe_tobytes
       i106, i108, i110, i112
       ])
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_is_odd]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 21:0-23:1 -/
-def crypto.asymmetric.ed25519.field.compare.fe_is_odd
-  (a : crypto.asymmetric.ed25519.field.types.Fe) : Result Bool := do
-  let a1 ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes a
-  let i ← Array.index_usize a1 0#usize
-  let i1 ← lift (i &&& 1#u8)
-  ok (i1 = 1#u8)
-
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::util::constant_time::barriers::compiler_fence]:
     Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 23:0-25:1
     Visibility: public -/
@@ -623,6 +707,14 @@ def crypto.asymmetric.ed25519.field.compare.ct_eq_32
   (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
   crypto.util.constant_time.compare.ct_eq_32 a b
 
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_is_zero]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 61:0-68:1 -/
+def crypto.asymmetric.ed25519.field.compare.fe_is_zero
+  (f : crypto.asymmetric.ed25519.field.types.Fe) : Result Bool := do
+  let z := Array.repeat 32#usize 0#u8
+  let a ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes f
+  crypto.asymmetric.ed25519.field.compare.ct_eq_32 a z
+
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_equal]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 26:0-30:1 -/
 def crypto.asymmetric.ed25519.field.compare.fe_equal
@@ -633,6 +725,171 @@ def crypto.asymmetric.ed25519.field.compare.fe_equal
   let sa ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes a
   let sb ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes b
   crypto.asymmetric.ed25519.field.compare.ct_eq_32 sa sb
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_has_large_order]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 85:0-94:1 -/
+def crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order
+  (p : crypto.asymmetric.ed25519.point.types.GeP3) : Result Bool := do
+  let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p
+  let gpp ← crypto.asymmetric.ed25519.point.ops.ge_double gp
+  let p2 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp
+  let gp1 ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p2
+  let gpp1 ← crypto.asymmetric.ed25519.point.ops.ge_double gp1
+  let p4 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp1
+  let gp2 ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p4
+  let gpp2 ← crypto.asymmetric.ed25519.point.ops.ge_double gp2
+  let p8 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp2
+  let x_is_zero ← crypto.asymmetric.ed25519.field.compare.fe_is_zero p8.x
+  let y_eq_z ← crypto.asymmetric.ed25519.field.compare.fe_equal p8.y p8.z
+  let y_eq_z1 ← if x_is_zero
+                  then ok y_eq_z
+                  else ok false
+  ok (¬ y_eq_z1)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_add]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 39:0-53:1 -/
+def crypto.asymmetric.ed25519.point.ops.ge_add
+  (p : crypto.asymmetric.ed25519.point.types.GeP3)
+  (q : crypto.asymmetric.ed25519.point.types.GeCached) :
+  Result crypto.asymmetric.ed25519.point.types.GeP1P1
+  := do
+  let y_plus_x ← crypto.asymmetric.ed25519.field.add.fe_add p.y p.x
+  let y_minus_x ← crypto.asymmetric.ed25519.field.add.fe_sub p.y p.x
+  let pp ←
+    crypto.asymmetric.ed25519.field.arithmetic.fe_mul y_plus_x q.y_plus_x
+  let mm ←
+    crypto.asymmetric.ed25519.field.arithmetic.fe_mul y_minus_x q.y_minus_x
+  let tt2d ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.t q.t2d
+  let zz ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.z q.z
+  let zz2 ← crypto.asymmetric.ed25519.field.add.fe_add zz zz
+  let f ← crypto.asymmetric.ed25519.field.add.fe_sub pp mm
+  let f1 ← crypto.asymmetric.ed25519.field.add.fe_add pp mm
+  let f2 ← crypto.asymmetric.ed25519.field.add.fe_add zz2 tt2d
+  let f3 ← crypto.asymmetric.ed25519.field.add.fe_sub zz2 tt2d
+  ok { x := f, y := f1, z := f2, t := f3 }
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::D2]
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 65:0-68:3 -/
+@[global_simps, irreducible]
+def crypto.asymmetric.ed25519.point.types.D2
+  : crypto.asymmetric.ed25519.field.types.Fe :=
+  Array.make 10#usize [
+    (-21827220)#i32, 27714826#i32, (-30745222)#i32, 13898782#i32, 229458#i32,
+    (-17575632)#i32, (-12551816)#i32, (-6495438)#i32, (-37392896)#i32,
+    (-24110232)#i32
+    ]
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::fe_copy]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 35:0-37:1 -/
+def crypto.asymmetric.ed25519.field.types.fe_copy
+  (a : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
+  := do
+  ok a
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_to_cached]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 30:0-37:1 -/
+def crypto.asymmetric.ed25519.point.ops.ge_to_cached
+  (p : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result crypto.asymmetric.ed25519.point.types.GeCached
+  := do
+  let f ← crypto.asymmetric.ed25519.field.add.fe_add p.y p.x
+  let f1 ← crypto.asymmetric.ed25519.field.add.fe_sub p.y p.x
+  let f2 ← crypto.asymmetric.ed25519.field.types.fe_copy p.z
+  let f3 ←
+    crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.t
+      crypto.asymmetric.ed25519.point.types.D2
+  ok { y_plus_x := f, y_minus_x := f1, z := f2, t2d := f3 }
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::Fe}::one]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 27:4-31:5 -/
+def crypto.asymmetric.ed25519.field.types.Fe.one
+  : Result crypto.asymmetric.ed25519.field.types.Fe := do
+  let t := Array.repeat 10#usize 0#i32
+  let t1 ← Array.update t 0#usize 1#i32
+  ok t1
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::Fe}::zero]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 22:4-24:5 -/
+def crypto.asymmetric.ed25519.field.types.Fe.zero
+  : Result crypto.asymmetric.ed25519.field.types.Fe := do
+  let a := Array.repeat 10#usize 0#i32
+  ok a
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3}::identity]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 43:4-45:5 -/
+def crypto.asymmetric.ed25519.point.types.GeP3.identity
+  : Result crypto.asymmetric.ed25519.point.types.GeP3 := do
+  let f ← crypto.asymmetric.ed25519.field.types.Fe.zero
+  let f1 ← crypto.asymmetric.ed25519.field.types.Fe.one
+  ok { x := f, y := f1, z := f1, t := f }
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_identity]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 25:0-27:1 -/
+def crypto.asymmetric.ed25519.point.ops.ge_identity
+  : Result crypto.asymmetric.ed25519.point.types.GeP3 := do
+  crypto.asymmetric.ed25519.point.types.GeP3.identity
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 68:4-80:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop.body
+  (scalar : Array Std.U8 32#usize) (iter : core.ops.range.Range Std.Usize)
+  (result : crypto.asymmetric.ed25519.point.types.GeP3)
+  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
+    crypto.asymmetric.ed25519.point.types.GeP3 ×
+    crypto.asymmetric.ed25519.point.types.GeP3)
+    crypto.asymmetric.ed25519.point.types.GeP3)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done result)
+  | some i =>
+    let byte_idx ← i / 8#usize
+    let bit_idx ← i % 8#usize
+    let i1 ← Array.index_usize scalar byte_idx
+    let i2 ← i1 >>> bit_idx
+    let bit ← lift (i2 &&& 1#u8)
+    let result1 ←
+      if bit = 1#u8
+      then
+        do
+        let gc ← crypto.asymmetric.ed25519.point.ops.ge_to_cached temp
+        let sum ← crypto.asymmetric.ed25519.point.ops.ge_add result gc
+        crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 sum
+      else ok result
+    let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 temp
+    let doubled ← crypto.asymmetric.ed25519.point.ops.ge_double gp
+    let temp1 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 doubled
+    ok (cont (iter1, result1, temp1))
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 68:4-80:5 -/
+@[rust_loop]
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop
+  (iter : core.ops.range.Range Std.Usize) (scalar : Array Std.U8 32#usize)
+  (result : crypto.asymmetric.ed25519.point.types.GeP3)
+  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
+  := do
+  loop
+    (fun (iter1, result1, temp1) =>
+      crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop.body
+      scalar iter1 result1 temp1)
+    (iter, result, temp)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 64:0-83:1 -/
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime
+  (p : crypto.asymmetric.ed25519.point.types.GeP3)
+  (scalar : Array Std.U8 32#usize) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
+  := do
+  let result ← crypto.asymmetric.ed25519.point.ops.ge_identity
+  crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop
+    { start := 0#usize, «end» := 256#usize } scalar result p
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_cmov]: loop body 0:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 54:4-57:5 -/
@@ -687,88 +944,139 @@ def crypto.asymmetric.ed25519.field.compare.fe_cmov
     crypto.asymmetric.ed25519.field.compare.fe_cmov_loop a b r m 0#usize
   ok r1
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_is_zero]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 61:0-68:1 -/
-def crypto.asymmetric.ed25519.field.compare.fe_is_zero
-  (f : crypto.asymmetric.ed25519.field.types.Fe) : Result Bool := do
-  let z := Array.repeat 32#usize 0#u8
-  let a ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes f
-  crypto.asymmetric.ed25519.field.compare.ct_eq_32 a z
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body
-  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
-  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe × Std.U32)
-    crypto.asymmetric.ed25519.field.types.Fe)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_cmov]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 55:0-62:1 -/
+def crypto.asymmetric.ed25519.point.scalarmult.ge_cmov
+  (a : crypto.asymmetric.ed25519.point.types.GeP3)
+  (b : crypto.asymmetric.ed25519.point.types.GeP3) (mask : Std.U8) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
   := do
-  if i < n
-  then
-    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
-    let i1 ← i + 1#u32
-    ok (cont (t1, i1))
-  else ok (done t)
+  let f ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.x b.x mask
+  let f1 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.y b.y mask
+  let f2 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.z b.z mask
+  let f3 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.t b.t mask
+  ok { x := f, y := f1, z := f2, t := f3 }
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ct_byte_mask]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 50:0-52:1 -/
+def crypto.asymmetric.ed25519.point.scalarmult.ct_byte_mask
+  (bit : Std.U8) : Result Std.U8 := do
+  ok (core.num.U8.wrapping_sub 0#u8 bit)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 31:4-44:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop.body
+  (scalar : Array Std.U8 32#usize) (iter : core.ops.range.Range Std.Usize)
+  (result : crypto.asymmetric.ed25519.point.types.GeP3)
+  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
+    crypto.asymmetric.ed25519.point.types.GeP3 ×
+    crypto.asymmetric.ed25519.point.types.GeP3)
+    crypto.asymmetric.ed25519.point.types.GeP3)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done result)
+  | some i =>
+    let byte_idx ← i / 8#usize
+    let bit_idx ← i % 8#usize
+    let i1 ← Array.index_usize scalar byte_idx
+    let i2 ← i1 >>> bit_idx
+    let bit ← lift (i2 &&& 1#u8)
+    let gc ← crypto.asymmetric.ed25519.point.ops.ge_to_cached temp
+    let sum ← crypto.asymmetric.ed25519.point.ops.ge_add result gc
+    let sum_p3 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 sum
+    let mask ← crypto.asymmetric.ed25519.point.scalarmult.ct_byte_mask bit
+    let result1 ←
+      crypto.asymmetric.ed25519.point.scalarmult.ge_cmov result sum_p3 mask
+    let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 temp
+    let doubled ← crypto.asymmetric.ed25519.point.ops.ge_double gp
+    let temp1 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 doubled
+    ok (cont (iter1, result1, temp1))
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 31:4-44:5 -/
 @[rust_loop]
-def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop
-  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop
+  (iter : core.ops.range.Range Std.Usize) (scalar : Array Std.U8 32#usize)
+  (result : crypto.asymmetric.ed25519.point.types.GeP3)
+  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
   := do
   loop
-    (fun (t1, i1) => crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body n
-      t1 i1)
-    (t, i)
+    (fun (iter1, result1, temp1) =>
+      crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop.body
+      scalar iter1 result1 temp1)
+    (iter, result, temp)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 21:0-29:1 -/
-def crypto.asymmetric.ed25519.field.power.fe_sq_n
-  (a : crypto.asymmetric.ed25519.field.types.Fe) (n : Std.U32) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 27:0-47:1 -/
+def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct
+  (p : crypto.asymmetric.ed25519.point.types.GeP3)
+  (scalar : Array Std.U8 32#usize) :
+  Result crypto.asymmetric.ed25519.point.types.GeP3
   := do
-  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq a
-  crypto.asymmetric.ed25519.field.power.fe_sq_n_loop n t 1#u32
+  let result ← crypto.asymmetric.ed25519.point.ops.ge_identity
+  crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop
+    { start := 0#usize, «end» := 256#usize } scalar result p
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_pow_2_250]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 32:0-47:1 -/
-def crypto.asymmetric.ed25519.field.power.fe_pow_2_250
-  (z : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result (crypto.asymmetric.ed25519.field.types.Fe ×
-    crypto.asymmetric.ed25519.field.types.Fe)
-  := do
-  let z2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z
-  let z8 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z2 2#u32
-  let z9 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z8 z
-  let z11 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z9 z2
-  let z22 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z11
-  let z_5_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z22 z9
-  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_5_0 5#u32
-  let z_10_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z_5_0
-  let f1 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_10_0 10#u32
-  let z_20_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f1 z_10_0
-  let f2 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_20_0 20#u32
-  let z_40_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f2 z_20_0
-  let f3 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_40_0 10#u32
-  let z_50_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f3 z_10_0
-  let f4 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_50_0 50#u32
-  let z_100_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f4 z_50_0
-  let f5 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_100_0 100#u32
-  let z_200_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f5 z_100_0
-  let f6 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_200_0 50#u32
-  let z_250_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f6 z_50_0
-  ok (z11, z_250_0)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::D]
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 60:0-63:3 -/
+@[global_simps, irreducible]
+def crypto.asymmetric.ed25519.point.types.D
+  : crypto.asymmetric.ed25519.field.types.Fe :=
+  Array.make 10#usize [
+    (-10913610)#i32, 13857413#i32, (-15372611)#i32, 6949391#i32, 114729#i32,
+    (-8787816)#i32, (-6275908)#i32, (-3247719)#i32, (-18696448)#i32,
+    (-12055116)#i32
+    ]
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_pow2523]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 57:0-60:1 -/
-def crypto.asymmetric.ed25519.field.power.fe_pow2523
-  (z : crypto.asymmetric.ed25519.field.types.Fe) :
-  Result crypto.asymmetric.ed25519.field.types.Fe
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 24:4-29:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.point.canon.below_p_loop.body
+  (s : Array Std.U8 32#usize) (at_top : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
-  let (_, z_250_0) ← crypto.asymmetric.ed25519.field.power.fe_pow_2_250 z
-  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_250_0 2#u32
-  crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z
+  if i < 31#usize
+  then
+    let i1 ← Array.index_usize s i
+    let at_top1 ← if i1 != 255#u8
+                    then ok false
+                    else ok at_top
+    let i2 ← i + 1#usize
+    ok (cont (at_top1, i2))
+  else ok (done at_top)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 24:4-29:5 -/
+@[rust_loop]
+def crypto.asymmetric.ed25519.point.canon.below_p_loop
+  (s : Array Std.U8 32#usize) (at_top : Bool) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (at_top1, i1) =>
+      crypto.asymmetric.ed25519.point.canon.below_p_loop.body s at_top1 i1)
+    (at_top, i)
+
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 21:0-31:1 -/
+def crypto.asymmetric.ed25519.point.canon.below_p
+  (s : Array Std.U8 32#usize) : Result Bool := do
+  let i ← Array.index_usize s 31#usize
+  let i1 ← lift (i &&& 127#u8)
+  let at_top ←
+    if i1 = 127#u8
+    then do
+         let i2 ← Array.index_usize s 0#usize
+         ok (i2 >= 237#u8)
+    else ok false
+  let at_top1 ←
+    crypto.asymmetric.ed25519.point.canon.below_p_loop s at_top 1#usize
+  ok (¬ at_top1)
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::serialize::load4]:
     Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 78:0-80:1 -/
@@ -934,178 +1242,92 @@ def crypto.asymmetric.ed25519.field.serialize.fe_frombytes
   let i41 ← lift (IScalar.cast .I32 h92)
   ok (Array.make 10#usize [ i32, i33, i34, i35, i36, i37, i38, i39, i40, i41 ])
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::Fe}::zero]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 22:4-24:5 -/
-def crypto.asymmetric.ed25519.field.types.Fe.zero
-  : Result crypto.asymmetric.ed25519.field.types.Fe := do
-  let a := Array.repeat 10#usize 0#i32
-  ok a
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop body 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
+@[rust_loop_body]
+def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body
+  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
+  Result (ControlFlow (crypto.asymmetric.ed25519.field.types.Fe × Std.U32)
+    crypto.asymmetric.ed25519.field.types.Fe)
+  := do
+  if i < n
+  then
+    let t1 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq t
+    let i1 ← i + 1#u32
+    ok (cont (t1, i1))
+  else ok (done t)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::Fe}::one]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 27:4-31:5 -/
-def crypto.asymmetric.ed25519.field.types.Fe.one
-  : Result crypto.asymmetric.ed25519.field.types.Fe := do
-  let t := Array.repeat 10#usize 0#i32
-  let t1 ← Array.update t 0#usize 1#i32
-  ok t1
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::types::fe_copy]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/types.rs', lines 35:0-37:1 -/
-def crypto.asymmetric.ed25519.field.types.fe_copy
-  (a : crypto.asymmetric.ed25519.field.types.Fe) :
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]: loop 0:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 24:4-27:5 -/
+@[rust_loop]
+def crypto.asymmetric.ed25519.field.power.fe_sq_n_loop
+  (n : Std.U32) (t : crypto.asymmetric.ed25519.field.types.Fe) (i : Std.U32) :
   Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  ok a
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 24:4-29:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.point.canon.below_p_loop.body
-  (s : Array Std.U8 32#usize) (at_top : Bool) (i : Std.Usize) :
-  Result (ControlFlow (Bool × Std.Usize) Bool)
-  := do
-  if i < 31#usize
-  then
-    let i1 ← Array.index_usize s i
-    let at_top1 ← if i1 != 255#u8
-                    then ok false
-                    else ok at_top
-    let i2 ← i + 1#usize
-    ok (cont (at_top1, i2))
-  else ok (done at_top)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 24:4-29:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.point.canon.below_p_loop
-  (s : Array Std.U8 32#usize) (at_top : Bool) (i : Std.Usize) :
-  Result Bool
-  := do
   loop
-    (fun (at_top1, i1) =>
-      crypto.asymmetric.ed25519.point.canon.below_p_loop.body s at_top1 i1)
-    (at_top, i)
+    (fun (t1, i1) => crypto.asymmetric.ed25519.field.power.fe_sq_n_loop.body n
+      t1 i1)
+    (t, i)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::canon::below_p]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/canon.rs', lines 21:0-31:1 -/
-def crypto.asymmetric.ed25519.point.canon.below_p
-  (s : Array Std.U8 32#usize) : Result Bool := do
-  let i ← Array.index_usize s 31#usize
-  let i1 ← lift (i &&& 127#u8)
-  let at_top ←
-    if i1 = 127#u8
-    then do
-         let i2 ← Array.index_usize s 0#usize
-         ok (i2 >= 237#u8)
-    else ok false
-  let at_top1 ←
-    crypto.asymmetric.ed25519.point.canon.below_p_loop s at_top 1#usize
-  ok (¬ at_top1)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3}::identity]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 43:4-45:5 -/
-def crypto.asymmetric.ed25519.point.types.GeP3.identity
-  : Result crypto.asymmetric.ed25519.point.types.GeP3 := do
-  let f ← crypto.asymmetric.ed25519.field.types.Fe.zero
-  let f1 ← crypto.asymmetric.ed25519.field.types.Fe.one
-  ok { x := f, y := f1, z := f1, t := f }
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_identity]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 25:0-27:1 -/
-def crypto.asymmetric.ed25519.point.ops.ge_identity
-  : Result crypto.asymmetric.ed25519.point.types.GeP3 := do
-  crypto.asymmetric.ed25519.point.types.GeP3.identity
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::D2]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 65:0-68:3 -/
-@[global_simps, irreducible]
-def crypto.asymmetric.ed25519.point.types.D2
-  : crypto.asymmetric.ed25519.field.types.Fe :=
-  Array.make 10#usize [
-    (-21827220)#i32, 27714826#i32, (-30745222)#i32, 13898782#i32, 229458#i32,
-    (-17575632)#i32, (-12551816)#i32, (-6495438)#i32, (-37392896)#i32,
-    (-24110232)#i32
-    ]
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_to_cached]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 30:0-37:1 -/
-def crypto.asymmetric.ed25519.point.ops.ge_to_cached
-  (p : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result crypto.asymmetric.ed25519.point.types.GeCached
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_sq_n]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 21:0-29:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_sq_n
+  (a : crypto.asymmetric.ed25519.field.types.Fe) (n : Std.U32) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  let f ← crypto.asymmetric.ed25519.field.add.fe_add p.y p.x
-  let f1 ← crypto.asymmetric.ed25519.field.add.fe_sub p.y p.x
-  let f2 ← crypto.asymmetric.ed25519.field.types.fe_copy p.z
-  let f3 ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.t
-      crypto.asymmetric.ed25519.point.types.D2
-  ok { y_plus_x := f, y_minus_x := f1, z := f2, t2d := f3 }
+  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq a
+  crypto.asymmetric.ed25519.field.power.fe_sq_n_loop n t 1#u32
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_add]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 39:0-53:1 -/
-def crypto.asymmetric.ed25519.point.ops.ge_add
-  (p : crypto.asymmetric.ed25519.point.types.GeP3)
-  (q : crypto.asymmetric.ed25519.point.types.GeCached) :
-  Result crypto.asymmetric.ed25519.point.types.GeP1P1
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_pow_2_250]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 32:0-47:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_pow_2_250
+  (z : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result (crypto.asymmetric.ed25519.field.types.Fe ×
+    crypto.asymmetric.ed25519.field.types.Fe)
   := do
-  let y_plus_x ← crypto.asymmetric.ed25519.field.add.fe_add p.y p.x
-  let y_minus_x ← crypto.asymmetric.ed25519.field.add.fe_sub p.y p.x
-  let pp ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul y_plus_x q.y_plus_x
-  let mm ←
-    crypto.asymmetric.ed25519.field.arithmetic.fe_mul y_minus_x q.y_minus_x
-  let tt2d ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.t q.t2d
-  let zz ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.z q.z
-  let zz2 ← crypto.asymmetric.ed25519.field.add.fe_add zz zz
-  let f ← crypto.asymmetric.ed25519.field.add.fe_sub pp mm
-  let f1 ← crypto.asymmetric.ed25519.field.add.fe_add pp mm
-  let f2 ← crypto.asymmetric.ed25519.field.add.fe_add zz2 tt2d
-  let f3 ← crypto.asymmetric.ed25519.field.add.fe_sub zz2 tt2d
-  ok { x := f, y := f1, z := f2, t := f3 }
+  let z2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z
+  let z8 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z2 2#u32
+  let z9 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z8 z
+  let z11 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z9 z2
+  let z22 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq z11
+  let z_5_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul z22 z9
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_5_0 5#u32
+  let z_10_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z_5_0
+  let f1 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_10_0 10#u32
+  let z_20_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f1 z_10_0
+  let f2 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_20_0 20#u32
+  let z_40_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f2 z_20_0
+  let f3 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_40_0 10#u32
+  let z_50_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f3 z_10_0
+  let f4 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_50_0 50#u32
+  let z_100_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f4 z_50_0
+  let f5 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_100_0 100#u32
+  let z_200_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f5 z_100_0
+  let f6 ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_200_0 50#u32
+  let z_250_0 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f6 z_50_0
+  ok (z11, z_250_0)
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_double]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 55:0-66:1 -/
-def crypto.asymmetric.ed25519.point.ops.ge_double
-  (p : crypto.asymmetric.ed25519.point.types.GeP2) :
-  Result crypto.asymmetric.ed25519.point.types.GeP1P1
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_pow2523]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 57:0-60:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_pow2523
+  (z : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  let xx ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.x
-  let yy ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq p.y
-  let f ← crypto.asymmetric.ed25519.field.add.fe_add p.z p.z
-  let zz2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul f p.z
-  let x_p_y ← crypto.asymmetric.ed25519.field.add.fe_add p.x p.y
-  let x_p_y2 ← crypto.asymmetric.ed25519.field.arithmetic.fe_sq x_p_y
-  let yy_p_xx ← crypto.asymmetric.ed25519.field.add.fe_add yy xx
-  let yy_m_xx ← crypto.asymmetric.ed25519.field.add.fe_sub yy xx
-  let e ← crypto.asymmetric.ed25519.field.add.fe_sub x_p_y2 yy_p_xx
-  let f1 ← crypto.asymmetric.ed25519.field.add.fe_sub zz2 yy_m_xx
-  ok { x := e, y := yy_p_xx, z := yy_m_xx, t := f1 }
+  let (_, z_250_0) ← crypto.asymmetric.ed25519.field.power.fe_pow_2_250 z
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_250_0 2#u32
+  crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::ops::ge_p1p1_to_p3]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/ops.rs', lines 69:0-75:1 -/
-def crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3
-  (r : crypto.asymmetric.ed25519.point.types.GeP1P1) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
-  := do
-  let x ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.x r.t
-  let y ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.y r.z
-  let z ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.z r.t
-  let t ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul r.x r.y
-  ok { x, y, z, t }
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::D]
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 60:0-63:3 -/
-@[global_simps, irreducible]
-def crypto.asymmetric.ed25519.point.types.D
-  : crypto.asymmetric.ed25519.field.types.Fe :=
-  Array.make 10#usize [
-    (-10913610)#i32, 13857413#i32, (-15372611)#i32, 6949391#i32, 114729#i32,
-    (-8787816)#i32, (-6275908)#i32, (-3247719)#i32, (-18696448)#i32,
-    (-12055116)#i32
-    ]
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::compare::fe_is_odd]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/compare.rs', lines 21:0-23:1 -/
+def crypto.asymmetric.ed25519.field.compare.fe_is_odd
+  (a : crypto.asymmetric.ed25519.field.types.Fe) : Result Bool := do
+  let a1 ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes a
+  let i ← Array.index_usize a1 0#usize
+  let i1 ← lift (i &&& 1#u8)
+  ok (i1 = 1#u8)
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::pack::ge_unpack]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/pack.rs', lines 40:0-83:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/pack.rs', lines 40:0-83:1 -/
 def crypto.asymmetric.ed25519.point.pack.ge_unpack
   (s : Array Std.U8 32#usize) :
   Result (Option crypto.asymmetric.ed25519.point.types.GeP3)
@@ -1211,7 +1433,7 @@ def crypto.asymmetric.ed25519.point.pack.ge_unpack
   else ok none
 
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::pack::ge_basepoint]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/pack.rs', lines 85:0-95:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/pack.rs', lines 85:0-95:1 -/
 def crypto.asymmetric.ed25519.point.pack.ge_basepoint
   : Result crypto.asymmetric.ed25519.point.types.GeP3 := do
   let o ←
@@ -1226,94 +1448,8 @@ def crypto.asymmetric.ed25519.point.pack.ge_basepoint
   | none => crypto.asymmetric.ed25519.point.ops.ge_identity
   | some p => ok p
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::{nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::types::GeP3}::to_p2]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/types.rs', lines 47:4-49:5 -/
-def crypto.asymmetric.ed25519.point.types.GeP3.to_p2
-  (self : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result crypto.asymmetric.ed25519.point.types.GeP2
-  := do
-  ok { x := self.x, y := self.y, z := self.z }
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_cmov]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 55:0-62:1 -/
-def crypto.asymmetric.ed25519.point.scalarmult.ge_cmov
-  (a : crypto.asymmetric.ed25519.point.types.GeP3)
-  (b : crypto.asymmetric.ed25519.point.types.GeP3) (mask : Std.U8) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
-  := do
-  let f ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.x b.x mask
-  let f1 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.y b.y mask
-  let f2 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.z b.z mask
-  let f3 ← crypto.asymmetric.ed25519.field.compare.fe_cmov a.t b.t mask
-  ok { x := f, y := f1, z := f2, t := f3 }
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ct_byte_mask]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 50:0-52:1 -/
-def crypto.asymmetric.ed25519.point.scalarmult.ct_byte_mask
-  (bit : Std.U8) : Result Std.U8 := do
-  ok (core.num.U8.wrapping_sub 0#u8 bit)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 31:4-44:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop.body
-  (scalar : Array Std.U8 32#usize) (iter : core.ops.range.Range Std.Usize)
-  (result : crypto.asymmetric.ed25519.point.types.GeP3)
-  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
-    crypto.asymmetric.ed25519.point.types.GeP3 ×
-    crypto.asymmetric.ed25519.point.types.GeP3)
-    crypto.asymmetric.ed25519.point.types.GeP3)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done result)
-  | some i =>
-    let byte_idx ← i / 8#usize
-    let bit_idx ← i % 8#usize
-    let i1 ← Array.index_usize scalar byte_idx
-    let i2 ← i1 >>> bit_idx
-    let bit ← lift (i2 &&& 1#u8)
-    let gc ← crypto.asymmetric.ed25519.point.ops.ge_to_cached temp
-    let sum ← crypto.asymmetric.ed25519.point.ops.ge_add result gc
-    let sum_p3 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 sum
-    let mask ← crypto.asymmetric.ed25519.point.scalarmult.ct_byte_mask bit
-    let result1 ←
-      crypto.asymmetric.ed25519.point.scalarmult.ge_cmov result sum_p3 mask
-    let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 temp
-    let doubled ← crypto.asymmetric.ed25519.point.ops.ge_double gp
-    let temp1 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 doubled
-    ok (cont (iter1, result1, temp1))
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 31:4-44:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop
-  (iter : core.ops.range.Range Std.Usize) (scalar : Array Std.U8 32#usize)
-  (result : crypto.asymmetric.ed25519.point.types.GeP3)
-  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
-  := do
-  loop
-    (fun (iter1, result1, temp1) =>
-      crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop.body
-      scalar iter1 result1 temp1)
-    (iter, result, temp)
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_ct]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 27:0-47:1 -/
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct
-  (p : crypto.asymmetric.ed25519.point.types.GeP3)
-  (scalar : Array Std.U8 32#usize) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
-  := do
-  let result ← crypto.asymmetric.ed25519.point.ops.ge_identity
-  crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct_loop
-    { start := 0#usize, «end» := 256#usize } scalar result p
-
 /-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_base_ct]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 22:0-25:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 22:0-25:1 -/
 def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_base_ct
   (a : Array Std.U8 32#usize) :
   Result crypto.asymmetric.ed25519.point.types.GeP3
@@ -1321,85 +1457,76 @@ def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_base_ct
   let base ← crypto.asymmetric.ed25519.point.pack.ge_basepoint
   crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_ct base a
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]: loop body 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 68:4-80:5 -/
-@[rust_loop_body]
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop.body
-  (scalar : Array Std.U8 32#usize) (iter : core.ops.range.Range Std.Usize)
-  (result : crypto.asymmetric.ed25519.point.types.GeP3)
-  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
-    crypto.asymmetric.ed25519.point.types.GeP3 ×
-    crypto.asymmetric.ed25519.point.types.GeP3)
-    crypto.asymmetric.ed25519.point.types.GeP3)
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::field::power::fe_invert]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/power.rs', lines 50:0-53:1 -/
+def crypto.asymmetric.ed25519.field.power.fe_invert
+  (z : crypto.asymmetric.ed25519.field.types.Fe) :
+  Result crypto.asymmetric.ed25519.field.types.Fe
   := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (done result)
-  | some i =>
-    let byte_idx ← i / 8#usize
-    let bit_idx ← i % 8#usize
-    let i1 ← Array.index_usize scalar byte_idx
-    let i2 ← i1 >>> bit_idx
-    let bit ← lift (i2 &&& 1#u8)
-    let result1 ←
-      if bit = 1#u8
-      then
-        do
-        let gc ← crypto.asymmetric.ed25519.point.ops.ge_to_cached temp
-        let sum ← crypto.asymmetric.ed25519.point.ops.ge_add result gc
-        crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 sum
-      else ok result
-    let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 temp
-    let doubled ← crypto.asymmetric.ed25519.point.ops.ge_double gp
-    let temp1 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 doubled
-    ok (cont (iter1, result1, temp1))
+  let (z11, z_250_0) ← crypto.asymmetric.ed25519.field.power.fe_pow_2_250 z
+  let f ← crypto.asymmetric.ed25519.field.power.fe_sq_n z_250_0 5#u32
+  crypto.asymmetric.ed25519.field.arithmetic.fe_mul f z11
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]: loop 0:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 68:4-80:5 -/
-@[rust_loop]
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop
-  (iter : core.ops.range.Range Std.Usize) (scalar : Array Std.U8 32#usize)
-  (result : crypto.asymmetric.ed25519.point.types.GeP3)
-  (temp : crypto.asymmetric.ed25519.point.types.GeP3) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::pack::ge_pack]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/point/pack.rs', lines 30:0-38:1 -/
+def crypto.asymmetric.ed25519.point.pack.ge_pack
+  (p : crypto.asymmetric.ed25519.point.types.GeP3) :
+  Result (Array Std.U8 32#usize)
   := do
-  loop
-    (fun (iter1, result1, temp1) =>
-      crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop.body
-      scalar iter1 result1 temp1)
-    (iter, result, temp)
+  let z_inv ← crypto.asymmetric.ed25519.field.power.fe_invert p.z
+  let x ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.x z_inv
+  let y ← crypto.asymmetric.ed25519.field.arithmetic.fe_mul p.y z_inv
+  let s ← crypto.asymmetric.ed25519.field.tobytes.fe_tobytes y
+  let b ← crypto.asymmetric.ed25519.field.compare.fe_is_odd x
+  let i ← lift (UScalar.cast_fromBool .U8 b)
+  let sign ← lift (i &&& 1#u8)
+  let i1 ← sign <<< 7#i32
+  let i2 ← Array.index_usize s 31#usize
+  let i3 ← lift (i2 ||| i1)
+  Array.update s 31#usize i3
 
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_scalarmult_vartime]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 64:0-83:1 -/
-def crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime
-  (p : crypto.asymmetric.ed25519.point.types.GeP3)
-  (scalar : Array Std.U8 32#usize) :
-  Result crypto.asymmetric.ed25519.point.types.GeP3
+/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::equation::verify_equation]:
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/equation.rs', lines 26:0-55:1 -/
+def crypto.asymmetric.ed25519.equation.verify_equation
+  (public1 : Array Std.U8 32#usize) (r : Array Std.U8 32#usize)
+  (s : Array Std.U8 32#usize) (k : Array Std.U8 32#usize) :
+  Result Bool
   := do
-  let result ← crypto.asymmetric.ed25519.point.ops.ge_identity
-  crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime_loop
-    { start := 0#usize, «end» := 256#usize } scalar result p
-
-/-- [nonos_m_crypto_asymmetric_ed25519_point_scalarmult::crypto::asymmetric::ed25519::point::scalarmult::ge_has_large_order]:
-    Source: 'src/crypto/asymmetric/ed25519/point/../../../../../../../../../src/crypto/asymmetric/ed25519/point/scalarmult.rs', lines 85:0-94:1 -/
-def crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order
-  (p : crypto.asymmetric.ed25519.point.types.GeP3) : Result Bool := do
-  let gp ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p
-  let gpp ← crypto.asymmetric.ed25519.point.ops.ge_double gp
-  let p2 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp
-  let gp1 ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p2
-  let gpp1 ← crypto.asymmetric.ed25519.point.ops.ge_double gp1
-  let p4 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp1
-  let gp2 ← crypto.asymmetric.ed25519.point.types.GeP3.to_p2 p4
-  let gpp2 ← crypto.asymmetric.ed25519.point.ops.ge_double gp2
-  let p8 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 gpp2
-  let x_is_zero ← crypto.asymmetric.ed25519.field.compare.fe_is_zero p8.x
-  let y_eq_z ← crypto.asymmetric.ed25519.field.compare.fe_equal p8.y p8.z
-  let y_eq_z1 ← if x_is_zero
-                  then ok y_eq_z
-                  else ok false
-  ok (¬ y_eq_z1)
+  let b ←
+    crypto.asymmetric.ed25519.scalar.ops.sc_ge s
+      crypto.asymmetric.ed25519.scalar.constants.L
+  if b
+  then ok false
+  else
+    let o ← crypto.asymmetric.ed25519.point.pack.ge_unpack public1
+    match o with
+    | none => ok false
+    | some p =>
+      let o1 ← crypto.asymmetric.ed25519.point.pack.ge_unpack r
+      match o1 with
+      | none => ok false
+      | some p1 =>
+        let b1 ←
+          crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order p
+        if b1
+        then
+          let b2 ←
+            crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order p1
+          if b2
+          then
+            let sb ←
+              crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_base_ct
+                s
+            let k_a ←
+              crypto.asymmetric.ed25519.point.scalarmult.ge_scalarmult_vartime
+                p k
+            let rc ← crypto.asymmetric.ed25519.point.ops.ge_to_cached k_a
+            let rp ← crypto.asymmetric.ed25519.point.ops.ge_add p1 rc
+            let rp3 ← crypto.asymmetric.ed25519.point.ops.ge_p1p1_to_p3 rp
+            let a ← crypto.asymmetric.ed25519.point.pack.ge_pack sb
+            let a1 ← crypto.asymmetric.ed25519.point.pack.ge_pack rp3
+            crypto.asymmetric.ed25519.field.compare.ct_eq_32 a a1
+          else ok false
+        else ok false
 
 end nonos_m_crypto_asymmetric_ed25519_point_scalarmult
