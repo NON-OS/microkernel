@@ -15,12 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::store::KeyStore;
-use core::sync::atomic::{AtomicBool, AtomicU32};
+use core::sync::atomic::AtomicBool;
 use spin::Mutex;
 
 include!(concat!(env!("OUT_DIR"), "/keys_generated.rs"));
 
 pub static KEYSTORE: Mutex<KeyStore> = Mutex::new(KeyStore::new());
 pub static INIT_DONE: AtomicBool = AtomicBool::new(false);
-pub static CURRENT_VERSION: AtomicU32 = AtomicU32::new(KEY_VERSION);
 pub const NONOS_SIGNING_KEY: &[u8; 32] = &NONOS_PUBLIC_KEY;

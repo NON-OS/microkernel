@@ -73,7 +73,6 @@ pub fn secure_reset() -> ! {
 }
 
 fn clear_sensitive_memory() {
-    crate::crypto::keystore_v2::wipe_all_keys();
     crate::crypto::sig::wipe_signing_state();
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

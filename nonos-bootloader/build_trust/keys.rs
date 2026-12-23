@@ -39,7 +39,6 @@ fn generate_keys() {
 
     writeln!(file, "pub const KEY_FINGERPRINT: &str = \"{}\";", fingerprint).unwrap();
     writeln!(file, "pub const BUILD_TIMESTAMP: u64 = {};", build_timestamp).unwrap();
-    writeln!(file, "pub const KEY_VERSION: u32 = 1;").unwrap();
 
     println!("cargo:rustc-env=NONOS_KEY_FINGERPRINT={}", fingerprint);
     eprintln!("NONOS key fingerprint: {}", fingerprint);

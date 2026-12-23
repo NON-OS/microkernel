@@ -37,11 +37,5 @@ pub fn display_verification_error(e: VerifyError, st: &mut SystemTable<Boot>) {
         VerifyError::Bounds => {
             print(st, cstr16!("  [CRYPTO] ERROR: Signature bounds error\r\n"));
         }
-        VerifyError::KeyRevoked => {
-            print(st, cstr16!("  [CRYPTO] ERROR: Signing key has been revoked\r\n"));
-        }
-        VerifyError::KeyVersionTooOld => {
-            print(st, cstr16!("  [CRYPTO] ERROR: Key version below minimum required\r\n"));
-        }
     }
 }

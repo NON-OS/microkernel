@@ -14,26 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::types::{RevocationEntry, MAX_KEYS, MAX_REVOKED};
+use super::types::MAX_KEYS;
 
+/// The keys this loader was built with. No call adds or drops one at run
+/// time: a key that must no longer be taken goes with the next loader.
 pub struct KeyStore {
     pub keys: [[u8; 32]; MAX_KEYS],
-    pub versions: [u32; MAX_KEYS],
     pub count: usize,
-    pub revoked: [RevocationEntry; MAX_REVOKED],
-    pub revoked_count: usize,
-    pub minimum_version: u32,
 }
 
 impl KeyStore {
     pub const fn new() -> Self {
-        Self {
-            keys: [[0u8; 32]; MAX_KEYS],
-            versions: [0u32; MAX_KEYS],
-            count: 0,
-            revoked: [RevocationEntry::empty(); MAX_REVOKED],
-            revoked_count: 0,
-            minimum_version: 1,
-        }
+        Self { keys: [[0u8; 32]; MAX_KEYS], count: 0 }
     }
 }
