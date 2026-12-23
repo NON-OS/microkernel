@@ -79,10 +79,16 @@ fn rg(cfg: &Config) -> String {
     format!("out/rg/{}/release/rg", cfg.target)
 }
 
+/// The most lines of cargo.log a failed build records, and the most
+/// characters of each: enough for a diagnostic of rustc and the lines of
+/// the linker under it, and a bound on the one line of the record.
+const LOG_LINES: usize = 32;
+const LOG_WIDTH: usize = 160;
+
 fn rg_build(cfg: &Config, work: &Path) -> Result<String, String> {
     if let Err(why) = cargo_lib::build(cfg, work, Path::new("work/rg"), &work.join("out/rg")) {
         let log = std::fs::read(work.join(cargo_lib::LOG)).unwrap_or_default();
-        return Err(format!("{why} | {}", run::tail(&log)));
+        return Err(format!("{why} | {}", run::last(&log, LOG_LINES, LOG_WIDTH)));
     }
     if Path::new(&rg(cfg)).is_file() {
         Ok(String::new())
