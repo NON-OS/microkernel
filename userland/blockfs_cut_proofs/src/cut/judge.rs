@@ -62,7 +62,7 @@ fn with_room<T>(
     }
 }
 
-fn go_on(mount: &mut BlockFsMount, state: &State) -> Result<(), String> {
+pub fn go_on(mount: &mut BlockFsMount, state: &State) -> Result<(), String> {
     let path = b"/after-the-cut".to_vec();
     let bytes: Vec<u8> = (0..5000u32).map(|i| (i * 7) as u8).collect();
     with_room(mount, |m| blockfs::create_path(&KEY, m, &path, MODE_FILE))
