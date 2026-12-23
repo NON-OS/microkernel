@@ -74,8 +74,12 @@ reason, and no later piece begins it again.
 
 ## Check it yourself
 
+Each rule of the verdict, the fresh wait and the pieces (`mutants.json`) is
+broken in turn in a copy of the directory, and the tests must fail every
+time; `test_mutants.py` runs them.
+
 ```sh
-python3 -m unittest benchmarks/soak/test_soak.py benchmarks/soak/test_checkpoint.py benchmarks/soak/test_load.py
+python3 -m unittest discover -s benchmarks/soak -p 'test_*.py'
 python3 benchmarks/soak/run.py --image IMG --setup benchmarks/soak/setup.steps \
   --steps benchmarks/soak/load.steps --hours 24 [--piece-hours 2]
 cat target/soak/soak.log

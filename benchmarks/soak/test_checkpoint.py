@@ -77,7 +77,7 @@ class Checkpoint(unittest.TestCase):
     def test_a_guest_qemu_cannot_save_stops_the_soak(self):
         q = FakeQmp({"migrate": [{"error": {"desc": "device vvfat is not migratable"}}]})
         with self.assertRaisesRegex(SystemExit, "vvfat is not migratable"):
-            checkpoint.suspend(q, "/out", sleep=lambda s: None)
+            checkpoint.suspend(q, "/out", clock=iter(range(10**6)).__next__, sleep=lambda s: None)
         q = FakeQmp({"query-migrate": [{"return": {"status": "failed", "error-desc": "disk full"}}]})
         with self.assertRaisesRegex(SystemExit, "disk full"):
             checkpoint.suspend(q, "/out", sleep=lambda s: None)
