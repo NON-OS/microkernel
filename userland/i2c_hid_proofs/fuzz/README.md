@@ -10,6 +10,7 @@ walks and the report decoders of the i2c-HID and SPI-HID drivers, mounted by
 | Target | Property checked | CI list |
 |---|---|---|
 | [`i2c_hid_wire`](fuzz_targets/i2c_hid_wire.rs#L49 "assert") | Any bytes as a frame in the inbox: a frame is taken only with the magic and version of the wire and a payload length that fits in the bytes after the header, its body exactly that many bytes; a frame refused is answered under the op and request id it names, or zeros when it is too short to name them; what any receive count leaves is never past the buffer, and none when it is negative. | nightly ([list](../../../fuzz/targets.json)) |
+| [`touch_gesture`](fuzz_targets/touch_gesture.rs#L66 "assert") | Any bytes as a stream of touch frames through the gesture engine both touchpad drivers compile, any coordinates, pad size, contacts, tips, presses and confidence: no frame panics it; none moves the cursor past the motion cap or scrolls more notches than the pad is tall in notches; every press is released once, so the clicks it posts stay paired. | nightly ([list](../../../fuzz/targets.json)) |
 | [`hid_report_desc`](fuzz_targets/hid_report_desc.rs#L51 "assert") | Any bytes as a descriptor, then a report: neither walk panics; every field a layout places is at most 32 bits and ends inside the 16 KiB report limit; a decoded touch stays inside its logical range; the mouse decoder takes any report. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 
 ## Run it
@@ -23,6 +24,7 @@ cd userland/i2c_hid_proofs/fuzz
 python3 seed.py --out corpus/hid_report_desc
 cargo +nightly-2026-01-16 fuzz run hid_report_desc corpus/hid_report_desc
 cargo +nightly-2026-01-16 fuzz run i2c_hid_wire
+cargo +nightly-2026-01-16 fuzz run touch_gesture
 ```
 
 CI names each target in `fuzz/targets.json` as crate `userland/i2c_hid_proofs`;
@@ -47,5 +49,7 @@ same pad after a padding field that puts X and Y at the report limit
   seeds it did not.
 - `i2c_hid_wire` run for 300 s on 2026-12-23, about 71 million inputs, no failure. With the
   version check dropped as a planted fault, it failed within 2 s.
-- The multitouch frame assembler and the gesture engine are not fuzzed here; the seeded hostile
-  tests of the proof crate cover them.
+- `touch_gesture` run for 300 s on 2026-12-23, about 11.7 million inputs, no failure. With a posted
+  press no longer ending a tap as a planted fault, it failed within 2 s.
+- The multitouch frame assembler is not fuzzed here; the seeded hostile tests of the proof crate
+  cover it.
