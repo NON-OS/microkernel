@@ -50,6 +50,10 @@ impl Ledger {
             let day = s.at_s.filter(|d| *d != 0 && now_s != 0);
             let ago = day.map_or(0, |d| now_s.saturating_sub(d)).min(i64::MAX as u64 / 2000);
             s.at_ms = now_ms.saturating_sub(ago as i64 * 1000);
+            /* The wallet stopped before the answer: the chain is asked. */
+            if s.word == Word::Sending {
+                s.word = Word::Unknown;
+            }
             if publisher && !self.publisher.contains(&s.hash) {
                 self.publisher.push(s.hash);
             }
@@ -70,12 +74,12 @@ impl Ledger {
 
     /// The nonce the next transaction takes: the node's pending count, but
     /// never one this wallet already signed and sent, unless that one was
-    /// dropped and its nonce is free again. None when there is none: one past
+    /// not sent or dropped and its nonce is free again. None when there is none: one past
     /// u64::MAX would repeat a signed nonce if it saturated, and no
     /// transaction may carry u64::MAX itself (EIP-2681).
     pub fn next_nonce(&self, chain: u64, from: &[u8; 20], pending: u64) -> Option<u64> {
         self.of(chain, from)
-            .filter(|s| s.fate != Fate::Dropped)
+            .filter(|s| !matches!(s.fate, Fate::Dropped | Fate::NotSent))
             .try_fold(pending, |most, s| Some(most.max(s.nonce.checked_add(1)?)))
             .and_then(usable)
     }

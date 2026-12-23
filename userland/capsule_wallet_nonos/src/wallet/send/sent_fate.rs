@@ -25,6 +25,8 @@ pub enum Fate {
     InBlock { block: u64, ok: bool },
     /// Under `CONFIRMATIONS` blocks.
     Confirmed { ok: bool },
+    /// The node refused it, or it never reached one: nothing of it was paid.
+    NotSent,
     /// Its nonce was used by another transaction that landed: this one never
     /// will. Two hosts said so (Ledger::judge).
     Replaced,

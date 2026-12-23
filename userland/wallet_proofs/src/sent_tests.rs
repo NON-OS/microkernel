@@ -22,7 +22,8 @@
  */
 
 use crate::sent::{
-    Act, Did, Fate, Ledger, Payee, Reading, Sent, CONFIRMATIONS, DROP_MS, REPLACED_AFTER, SENT_MAX,
+    Act, Did, Fate, Ledger, Payee, Reading, Sent, Word, CONFIRMATIONS, DROP_MS, REPLACED_AFTER,
+    SENT_MAX,
 };
 
 const MAINNET: u64 = 1;
@@ -47,7 +48,7 @@ fn sent(chain: u64, nonce: u64, tag: u8) -> Sent {
         did: DID,
         fate: Fate::Waiting,
         misses: 0,
-        unknown: false,
+        word: Word::Taken,
     }
 }
 

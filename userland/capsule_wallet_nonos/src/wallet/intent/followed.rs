@@ -41,9 +41,13 @@ pub fn fate_of(ledger: &Ledger, step: &IntentStep) -> Option<Fate> {
 
 /// Whether the send followed may still take effect: not replaced, dropped, reverted.
 pub fn may_land(ledger: &Ledger, step: &IntentStep) -> bool {
-    use Fate::{Confirmed, Dropped, InBlock, Replaced};
-    let off =
-        |f| matches!(f, Replaced | Dropped | InBlock { ok: false, .. } | Confirmed { ok: false });
+    use Fate::{Confirmed, Dropped, InBlock, NotSent, Replaced};
+    let off = |f| {
+        matches!(
+            f,
+            Replaced | Dropped | NotSent | InBlock { ok: false, .. } | Confirmed { ok: false }
+        )
+    };
     matches!(step, IntentStep::Sent(_)) && !fate_of(ledger, step).is_some_and(off)
 }
 

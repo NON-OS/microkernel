@@ -24,7 +24,7 @@ use wallet_screen_proofs::wallet::history::file::Span;
 use wallet_screen_proofs::wallet::history::{reading, Kept, Seen, Way};
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::screen::side::activity;
-use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Payee, Sent};
+use wallet_screen_proofs::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
 use wallet_screen_proofs::wallet::state::shield_ui::Kind;
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_ACTIVITY};
@@ -55,7 +55,7 @@ pub fn sent(n: u8, ago_s: i64, act: Act, sum: (u8, u128), fate: Fate) -> Sent {
         did: Did { act, asset: sum.0, amount: sum.1, to, fee_cap },
         fate,
         misses: 0,
-        unknown: false,
+        word: Word::Taken,
     }
 }
 
@@ -100,13 +100,18 @@ pub fn many() -> State {
     s
 }
 
-/// One reverted and one dropped, on the Private side.
+/// One reverted, one dropped, one the node refused and one it never answered
+/// for, on the Private side.
 pub fn failed() -> State {
     let mut s = empty();
     s.side = Side::Private;
     let usdc = (2, 25_500_000);
     s.broadcast.sent.list.push(sent(4, 900, Act::Withdraw, usdc, Fate::Confirmed { ok: false }));
     s.broadcast.sent.list.push(sent(5, 120, Act::PayPrivately, ODD, Fate::Dropped));
+    s.broadcast.sent.list.push(sent(9, 60, Act::Deposit, ODD, Fate::NotSent));
+    let mut cut = sent(10, 30, Act::Deposit, usdc, Fate::Waiting);
+    cut.word = Word::Unknown;
+    s.broadcast.sent.list.push(cut);
     s
 }
 

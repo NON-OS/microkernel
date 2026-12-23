@@ -48,7 +48,7 @@ fn settled_payments_are_trimmed_and_waiting_ones_never() {
 fn a_broadcast_that_broke_off_holds_the_next_until_settled_or_late() {
     let mut l = Ledger::default();
     let mut s = sent(MAINNET, 4, 1);
-    s.unknown = true;
+    s.word = Word::Unknown;
     l.record(s);
     assert!(l.unknown_waiting(MAINNET, &ME, 2_000, 600_000));
     /* Kept across a switch: back on mainnet it still holds. */

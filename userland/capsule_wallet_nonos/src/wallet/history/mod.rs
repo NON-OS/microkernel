@@ -23,6 +23,7 @@ pub mod book;
 pub mod chain;
 mod disk;
 pub mod file;
+pub mod going;
 pub mod held;
 pub mod pool;
 pub mod reading;
@@ -30,5 +31,6 @@ mod record;
 pub mod seen;
 
 pub use disk::{arrived, begin, forget, keep, open, renew};
+pub use going::{ended, going};
 pub use held::{Held, Kept};
 pub use seen::{Seen, Way};

@@ -25,7 +25,7 @@ use crate::wallet::history::{Seen, Way};
 use crate::wallet::net::last_read::grouped;
 use crate::wallet::screen::receive_address::checksummed_text;
 use crate::wallet::send::exact::exact_text;
-use crate::wallet::send::sent::{Act, Did, Fate, Payee};
+use crate::wallet::send::sent::{Act, Did, Fate, Payee, Sent, Word};
 use crate::wallet::send::{asset_name, decimals};
 
 /// What it did, with the exact amount and coin where it moved any.
@@ -62,14 +62,17 @@ pub fn fee(d: &Did) -> String {
 }
 
 /// What became of it, as the ledger last judged it.
-pub fn fate(f: Fate) -> String {
-    match f {
+pub fn fate(s: &Sent) -> String {
+    match s.fate {
+        Fate::Waiting if s.word == Word::Sending => String::from("Sending"),
+        Fate::Waiting if s.word == Word::Unknown => String::from("Not known yet"),
         Fate::Waiting => String::from("Sent, not in a block yet"),
         Fate::InBlock { block, ok: true } => format!("In block {}", grouped(block)),
         Fate::InBlock { ok: false, .. } | Fate::Confirmed { ok: false } => {
             String::from("Reverted: only the fee was spent")
         }
         Fate::Confirmed { ok: true } => String::from("Confirmed"),
+        Fate::NotSent => String::from("Not sent: nothing was paid"),
         Fate::Replaced => String::from("Replaced by another with its nonce"),
         Fate::Dropped => String::from("Dropped: nothing was paid"),
     }
