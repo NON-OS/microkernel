@@ -161,7 +161,7 @@ pub use seal::{SEAL_APP_ID, SEAL_DIAG};
 pub use send_consent::{mk_send_consent_ask, mk_send_consent_redeem, mk_send_consent_take};
 pub use slice::bytes::mk_thread_group;
 pub use spawn_instance::mk_spawn_instance;
-pub use store::{mk_data_handover, mk_keeping, mk_store_read, mk_store_write};
+pub use store::{keeping, mk_data_handover, mk_keeping, mk_store_read, mk_store_write};
 pub use surface_registry::{
     decode_delivery, delivery_window, Delivered, DELIVERY_FLAG_WINDOW, DELIVERY_HDR_LEN,
     DELIVERY_LEN, DELIVERY_LEN_V1, DELIVERY_MAGIC, DELIVERY_VERSION, DELIVERY_WINDOW_OFFSET,

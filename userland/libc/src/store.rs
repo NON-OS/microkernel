@@ -52,6 +52,17 @@ pub fn mk_keeping() -> bool {
     (unsafe { call_raw(N_MK_KEEPING, [0; 6]) }) == 1
 }
 
+/// The same answer, or `None` when the call was refused, for a program that
+/// must not show silence as "nothing is kept".
+pub fn keeping() -> Option<bool> {
+    // SAFETY: the call takes no argument and touches no memory of the caller.
+    match unsafe { call_raw(N_MK_KEEPING, [0; 6]) } {
+        0 => Some(false),
+        1 => Some(true),
+        _ => None,
+    }
+}
+
 /// Prepare the data volume of this disk for an update: its key sealed once more,
 /// for one boot, so the bootloader of the next release opens it. Needs StoreWrite
 /// and FileSystem. 0 once written; ENOTSUP this boot keeps nothing, EAGAIN
