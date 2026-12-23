@@ -40,3 +40,15 @@ pub(super) fn say_managed(span_start: u64, span_end: u64) {
     l.str(b"[MEM] ").dec(free >> 20).str(b" MiB free to allocate, in a span of ");
     l.hex(span_start).str(b"..").hex(span_end).end();
 }
+
+/// `[MEM] 4096 MiB of usable RAM lies past the managed span, unused`, when
+/// the map offers RAM beyond the direct map or the bitmap budget.
+pub(super) fn say_left_out(bytes: u64) {
+    if bytes != 0 {
+        let mut l = serial::Line::new();
+        l.str(b"[MEM] ")
+            .dec(bytes >> 20)
+            .str(b" MiB of usable RAM lies past the managed span, unused");
+        l.end();
+    }
+}

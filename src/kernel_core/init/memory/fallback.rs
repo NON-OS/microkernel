@@ -48,3 +48,19 @@ pub(crate) fn largest(usable: &[(u64, u64)]) -> Option<(u64, u64)> {
     }
     best
 }
+
+/// `span` cut to at most `most` bytes from its start.
+pub(crate) fn within((start, end): (u64, u64), most: u64) -> (u64, u64) {
+    (start, end.min(start.saturating_add(most)))
+}
+
+/// The bytes of the usable regions `raw` at or above LOW that lie outside
+/// `span`: RAM the map offers that the allocator does not manage.
+pub(crate) fn left_out(raw: &[(u64, u64)], (start, end): (u64, u64)) -> u64 {
+    let outside = |(s, e): (u64, u64)| {
+        let s = s.max(LOW);
+        let inside = e.min(end).saturating_sub(s.max(start));
+        e.saturating_sub(s).saturating_sub(inside)
+    };
+    raw.iter().map(|&r| outside(r)).sum()
+}

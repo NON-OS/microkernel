@@ -32,6 +32,8 @@ mod order_tests;
 #[path = "../../../../src/memory/phys/allocator/own_frames_of.rs"]
 pub mod own_frames_of;
 #[cfg(test)]
+mod reach_tests;
+#[cfg(test)]
 mod shapes_tests;
 #[path = "../../../../src/kernel_core/init/memory/table_walk.rs"]
 pub mod table_walk;

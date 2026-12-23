@@ -18,7 +18,7 @@
 //! given, so a host test runs the decisions the kernel makes: which span,
 //! which fallback, and when the boot refuses.
 
-use super::fallback::{clipped, largest, whole_span};
+use super::fallback::{clipped, largest, whole_span, within};
 
 /// Why the boot does not go on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,15 +41,21 @@ pub(crate) struct Steps<'a> {
 }
 
 /// The span managed, from the usable regions of the map `raw` clipped to
-/// `[LOW, max)` and nothing else, or why the boot stops.
-pub(crate) fn bring_up(raw: &[(u64, u64)], max: u64, s: Steps<'_>) -> Result<(u64, u64), Refusal> {
-    let usable = clipped(raw, max);
-    let span = whole_span(&usable).ok_or(Refusal::NoUsableMemory)?;
+/// `[LOW, reach)` and nothing else, no longer than `most` from its start,
+/// or why the boot stops.
+pub(crate) fn bring_up(
+    raw: &[(u64, u64)],
+    reach: u64,
+    most: u64,
+    s: Steps<'_>,
+) -> Result<(u64, u64), Refusal> {
+    let usable = clipped(raw, reach);
+    let span = whole_span(&usable).map(|r| within(r, most)).ok_or(Refusal::NoUsableMemory)?;
     let managed = if (s.manage)(span) {
         span
     } else {
         (s.say)(b"[MEM] the whole span refused; managing the largest region");
-        match largest(&usable) {
+        match largest(&usable).map(|r| within(r, most)) {
             Some(r) if (s.manage)(r) => r,
             _ => return Err(Refusal::AllocatorRefused),
         }
