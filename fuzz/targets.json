@@ -1457,6 +1457,10 @@
     {
       "crate": "nonos-bootloader/boot_proofs",
       "target": "setup_records"
+    },
+    {
+      "crate": "userland/kernel_proofs",
+      "target": "thread_label"
     }
   ],
   "not_in_ci": [
