@@ -4,6 +4,7 @@
 //! acknowledges it, and masked for good once let go of.
 
 use crate::arch::aarch64::interrupt_controller::{after_no_handler, deliver, lines};
+use crate::arch::fdt::find::platform::IrqSource;
 use crate::hardware::broker::irq::aarch64::{ack, poll, release};
 use crate::hardware::broker::irq::errors::{IrqBindError, IrqError};
 use crate::irq_bench::{bench, bind_line, is_open, SSD, SSD_IRQ, TICK, USB, USB_IRQ};
@@ -26,6 +27,15 @@ fn an_interrupt_is_counted_once_and_held_until_it_is_acknowledged() {
     ack::ack_grant(71, grant).unwrap();
     assert_eq!(deliver(|| ()), Some(true));
     assert_eq!(poll::poll(71, grant).unwrap().seq, 2);
+}
+
+#[test]
+fn an_interrupt_the_tree_names_has_the_line_of_the_aic_or_none() {
+    let _turn = bench(true);
+    let line = |die, number| lines::line_of(IrqSource::Aic { die, number });
+    assert_eq!((line(0, SSD_IRQ), line(0, USB_IRQ)), (Some(SSD), Some(USB)));
+    assert_eq!((line(0, 1615), line(1, 0)), (None, None), "past what the AIC reports");
+    assert_eq!(lines::line_of(IrqSource::Spi(41)), None, "no GIC is in service");
 }
 
 #[test]

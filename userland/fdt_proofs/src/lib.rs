@@ -36,9 +36,13 @@ mod uart_tree;
 #[cfg(test)]
 mod acpi_tests;
 #[cfg(test)]
+mod aic_irq_tests;
+#[cfg(test)]
 mod chosen_tests;
 #[cfg(test)]
 mod cpu_release_tests;
+#[cfg(test)]
+mod dart_tests;
 #[cfg(test)]
 mod framebuffer_refusal_tests;
 #[cfg(test)]
@@ -100,17 +104,15 @@ mod seed_erase_tests;
 #[cfg(test)]
 mod smmu_irq_tests;
 #[cfg(test)]
-mod dart_tests;
-#[cfg(test)]
 mod smmu_tests;
 #[cfg(test)]
 mod structure_tests;
 #[cfg(test)]
 mod timer_mem_tests;
 #[cfg(test)]
-mod tpm_tests;
-#[cfg(test)]
 mod timer_rate_tests;
+#[cfg(test)]
+mod tpm_tests;
 #[cfg(test)]
 mod translate_tests;
 #[cfg(test)]

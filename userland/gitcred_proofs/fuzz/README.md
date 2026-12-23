@@ -7,7 +7,7 @@ proof crate ([`Cargo.toml:20`](Cargo.toml#L20 "nonos_gitcred")); see [gitcred_pr
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`gitcred_wire`](fuzz_targets/gitcred_wire.rs#L34 "assert") | Every request frame, sealed entry and index: no decoder panics; an entry and an index re-encode to their bytes; an index never names a generation past its counter; a table driven by decoded requests never releases without the grant of the person and holds at most `SLOTS`; a RELEASE reply builds a header with no CR or LF but its own ending. | nightly ([list](../../../fuzz/targets.json#L395 "gitcred_wire")) |
+| [`gitcred_wire`](fuzz_targets/gitcred_wire.rs#L34 "assert") | Every request frame, sealed entry and index: no decoder panics; an entry and an index re-encode to their bytes; an index never names a generation past its counter; a table driven by decoded requests never releases without the grant of the person and holds at most `SLOTS`; a RELEASE reply builds a header with no CR or LF but its own ending. | nightly ([list](../../../fuzz/targets.json#L862 "gitcred_wire")) |
 
 ## Run it
 

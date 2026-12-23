@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `describe`: builds a `PlatformDevice` for one node from its register
-//! windows, first GIC SPI, DMA window, coherence and `iommus`.
+//! windows, first shared interrupt, DMA window, coherence and `iommus`.
 
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::iommus::iommus;
@@ -23,7 +23,7 @@ use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
 use super::device::{PlatformDevice, MAX_WINDOWS};
-use super::irq::first_spi;
+use super::irq::first_shared;
 use super::kind::PlatformKind;
 
 /// Everything the broker publishes about one node. A device with no
@@ -44,7 +44,7 @@ pub(super) fn describe(
     if device.window_count == 0 {
         return Err(FdtError::BadCells);
     }
-    device.irq = first_spi(fdt, node)?;
+    device.irq = first_shared(fdt, node)?;
     device.dma = fdt.dma_window(node)?;
     device.coherent = fdt.property(node, b"dma-coherent")?.is_some();
     device.iommus = iommus(fdt, node)?;

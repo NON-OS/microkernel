@@ -22,7 +22,8 @@ use super::info::AicVersion;
 /// The generic name the nodes of each revision end with. AIC3, from the M3
 /// (t8122) on, ends with the name of t8122, which the bindings use as its
 /// fallback.
-pub(super) const NEEDLES: &[&[u8]] = &[b"apple,t8122-aic3", b"apple,aic2", b"apple,aic"];
+pub(in crate::arch::fdt::find) const NEEDLES: &[&[u8]] =
+    &[b"apple,t8122-aic3", b"apple,aic2", b"apple,aic"];
 
 pub(super) fn version(needle: usize) -> AicVersion {
     match needle {

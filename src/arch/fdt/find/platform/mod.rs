@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Allowlisted platform-device discovery for the broker: `find`,
-//! `PlatformDevice`, `PlatformIrq` and `PlatformKind`.
+//! `PlatformDevice`, `PlatformIrq`, `IrqSource` and `PlatformKind`.
 
 mod describe;
 mod device;
@@ -23,6 +23,6 @@ mod find;
 mod irq;
 mod kind;
 
-pub use device::{PlatformDevice, PlatformIrq, MAX_PLATFORM, MAX_WINDOWS};
+pub use device::{IrqSource, PlatformDevice, PlatformIrq, MAX_PLATFORM, MAX_WINDOWS};
 pub use find::find;
 pub use kind::PlatformKind;

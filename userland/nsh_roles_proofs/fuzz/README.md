@@ -9,8 +9,8 @@ are checked ([`Cargo.toml:17`](Cargo.toml#L17 "nsh-policy"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`nsh_policy`](fuzz_targets/nsh_policy.rs#L34 "assert") | A parsed table names one fleet, a revocation age and session lengths in range, ascending disjoint key lists and ascending roles with no forbidden capability; its signed bytes are all before the signature. | not fuzzed in CI ([list](../../../fuzz/targets.json#L809 "nsh_policy")) |
-| [`nsh_revoke`](fuzz_targets/nsh_revoke.rs#L29 "assert") | A parsed list names one fleet and at most 4096 grant ids, ascending and none zero; its signed bytes are all before the signature. | not fuzzed in CI ([list](../../../fuzz/targets.json#L813 "nsh_revoke")) |
+| [`nsh_policy`](fuzz_targets/nsh_policy.rs#L34 "assert") | A parsed table names one fleet, a revocation age and session lengths in range, ascending disjoint key lists and ascending roles with no forbidden capability; its signed bytes are all before the signature. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1509 "nsh_policy")) |
+| [`nsh_revoke`](fuzz_targets/nsh_revoke.rs#L29 "assert") | A parsed list names one fleet and at most 4096 grant ids, ascending and none zero; its signed bytes are all before the signature. | not fuzzed in CI ([list](../../../fuzz/targets.json#L1513 "nsh_revoke")) |
 
 ## Run it
 

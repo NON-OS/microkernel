@@ -3,7 +3,7 @@
 //! a node whose interrupt or windows cannot be served left unpublished.
 
 use crate::arch::fdt::error::FdtError;
-use crate::arch::fdt::find::platform::{find, PlatformDevice, PlatformIrq};
+use crate::arch::fdt::find::platform::{find, IrqSource, PlatformDevice, PlatformIrq};
 use crate::arch::fdt::{DmaWindow, Fdt};
 use crate::builder::{cells, text, Builder, END};
 
@@ -43,7 +43,7 @@ pub(crate) const SPI_9_LEVEL: &[u32] = &[0, 9, 4];
 fn absent_and_empty_dma_ranges_are_one_to_one() {
     let d = one(&tree(None, Some(&[]), SPI_9_LEVEL)).unwrap().unwrap();
     assert_eq!(d.dma, Some(DmaWindow::IDENTITY));
-    assert_eq!(d.irq, Some(PlatformIrq { intid: 41, edge: false }));
+    assert_eq!(d.irq, Some(PlatformIrq { source: IrqSource::Spi(41), edge: false }));
     assert_eq!((d.window_count, d.windows[0]), (1, (0x1000, 0x100)));
 }
 

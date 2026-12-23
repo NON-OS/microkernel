@@ -44,7 +44,7 @@ The oracle for each module is the WHATWG HTML Living Standard; the doc comment o
 
 ## Coverage-guided fuzzing
 
-The cargo-fuzz target `fuzz/fuzz_targets/html.rs` feeds any bytes as a page: the decoder, the tokenizer in every text mode and the tree builder must not panic and must end, and the document and fragment hold the arena invariants, both caps and both attribute budgets [`userland/capsule_browser_html_proofs/fuzz/fuzz_targets/html.rs:17-21`](fuzz/fuzz_targets/html.rs#L17-L21 "//! Any bytes as a page"). It is listed under `ci` in [`fuzz/targets.json:344`](../../fuzz/targets.json#L344 "userland/capsule_browser_html_proofs"); [fuzz/README.md](fuzz/README.md) says how to run it.
+The cargo-fuzz target `fuzz/fuzz_targets/html.rs` feeds any bytes as a page: the decoder, the tokenizer in every text mode and the tree builder must not panic and must end, and the document and fragment hold the arena invariants, both caps and both attribute budgets [`userland/capsule_browser_html_proofs/fuzz/fuzz_targets/html.rs:17-21`](fuzz/fuzz_targets/html.rs#L17-L21 "//! Any bytes as a page"). It is listed under `ci` in [`fuzz/targets.json:452`](../../fuzz/targets.json#L452 "userland/capsule_browser_html_proofs"); [fuzz/README.md](fuzz/README.md) says how to run it.
 
 ## Run it
 

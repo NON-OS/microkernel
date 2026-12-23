@@ -144,6 +144,12 @@ impl<R: Regs> Aic<R> {
         }
     }
 
+    /// The kernel line of interrupt `irq` of `die`, `None` when the AIC has
+    /// no such interrupt.
+    pub fn line_of(&self, die: u32, irq: u32) -> Option<u32> {
+        aic_event::line_of(&self.counts, die, irq)
+    }
+
     /// Whether an interrupt of this AIC is behind kernel line `line`.
     pub fn reaches(&self, line: u32) -> bool {
         aic_event::source_of(&self.counts, line).is_some()

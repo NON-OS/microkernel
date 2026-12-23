@@ -19,6 +19,7 @@
 //! eMMC2, its clock rate from the firmware.
 
 use crate::arch::aarch64::firmware;
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::arch::fdt::find::iommus::Iommus;
 use crate::arch::fdt::find::platform::{PlatformDevice, PlatformKind};
 use crate::hardware::broker::described::{BusWindow, Described, DescribedIommus, Interface};
@@ -45,7 +46,7 @@ pub(super) fn described_from(p: &PlatformDevice) -> Option<Described> {
         windows: p.windows,
         window_count: p.window_count,
         clock_hz,
-        irq: p.irq.map(|irq| (irq.intid, irq.edge)),
+        irq: p.irq.and_then(|irq| Some((lines::line_of(irq.source)?, irq.edge))),
         dma,
         coherent: p.coherent,
         iommus: match p.iommus {

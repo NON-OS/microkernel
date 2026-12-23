@@ -15,11 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Device-tree interrupt decoding: interrupt-parent lookup, the `Specifier`
-//! type and GIC specifier helpers `gic_intid` and `gic_edge`.
+//! type and the specifiers of the GIC (`gic_intid`, `gic_edge`) and of the
+//! Apple AIC (`aic_irq`).
 
+mod aic;
 mod gic;
 mod parent;
 mod specifier;
 
+pub use aic::{aic_irq, AicIrq};
 pub use gic::{gic_edge, gic_intid};
 pub use specifier::Specifier;

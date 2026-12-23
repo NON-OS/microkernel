@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `PlatformDevice` and `PlatformIrq`: what the broker publishes for one
+//! `PlatformDevice`, `PlatformIrq` and `IrqSource`: what the broker publishes for one
 //! allowlisted device-tree node, with the window and device count limits.
 
 use crate::arch::fdt::find::iommus::Iommus;
@@ -27,10 +27,18 @@ pub const MAX_WINDOWS: usize = 4;
 /// Platform devices kept from one tree.
 pub const MAX_PLATFORM: usize = 8;
 
-/// A GIC SPI and its trigger, as the tree states them.
+/// Where an interrupt enters its controller. The line of an AIC interrupt
+/// follows from the counts the AIC reports, once it is up.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IrqSource {
+    Spi(u32),
+    Aic { die: u32, number: u32 },
+}
+
+/// A shared interrupt and its trigger, as the tree states them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PlatformIrq {
-    pub intid: u32,
+    pub source: IrqSource,
     pub edge: bool,
 }
 
@@ -42,7 +50,8 @@ pub struct PlatformDevice {
     /// `(base, size)` CPU physical, in `reg` order.
     pub windows: [(u64, u64); MAX_WINDOWS],
     pub window_count: usize,
-    /// `None` when its first interrupt is not a GIC SPI.
+    /// `None` when its first interrupt is not a shared one of a GIC
+    /// or an Apple AIC.
     pub irq: Option<PlatformIrq>,
     /// `None` when no bus between it and the root maps its DMA anywhere.
     pub dma: Option<DmaWindow>,

@@ -88,6 +88,10 @@ pub(in super::super) fn close(line: u32) -> bool {
     AIC.get().is_some_and(|aic| OPEN.lock().close(aic, line))
 }
 
+pub(in super::super) fn line_of(die: u32, irq: u32) -> Option<u32> {
+    AIC.get()?.line_of(die, irq)
+}
+
 pub(in super::super) fn reaches(line: u32) -> bool {
     AIC.get().is_some_and(|aic| aic.reaches(line))
 }

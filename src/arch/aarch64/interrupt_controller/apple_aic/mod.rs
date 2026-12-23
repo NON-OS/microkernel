@@ -37,6 +37,6 @@ mod setup;
 
 pub(super) use fiq::{take_fiq, Fiq};
 pub(super) use ipi::{broadcast_ipi, send_ipi};
-pub(super) use lines::{close, close_unclaimed, open, reaches, take_irq};
+pub(super) use lines::{close, close_unclaimed, line_of, open, reaches, take_irq};
 pub(super) use service::{complete, enter, leave};
 pub(super) use setup::{active, bring_up, bring_up_cpu};

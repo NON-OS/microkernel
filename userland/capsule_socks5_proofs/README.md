@@ -49,7 +49,7 @@ Host tests for `net.socks5`, the SOCKS5 proxy in `userland/capsule_socks5` that 
 | `terminal_route_tests.rs` | an unreadable policy store is the mixnet and never direct; Direct only when chosen and only with `direct-route`; Tor through `net.anon` [`userland/capsule_socks5_proofs/src/terminal_route_tests.rs:36-43`](src/terminal_route_tests.rs#L36-L43 "fn an_unreadable_store_is_the_mixnet_and_never_direct") |
 | `request_fuzz_tests.rs` | 200,000 random frames and handshakes through `ask` and the handshake machine: no panic, `ask` names exactly its bytes, replies fit, at most one request held [`userland/capsule_socks5_proofs/src/request_fuzz_tests.rs:33`](src/request_fuzz_tests.rs#L33 "const FUZZ_ROUNDS"), [`userland/capsule_socks5_proofs/src/request_fuzz_tests.rs:17-24`](src/request_fuzz_tests.rs#L17-L24 "//! Any bytes a client can send") |
 
-The cargo-fuzz target `socks5_request` runs the same two readers on any bytes [`userland/capsule_socks5_proofs/fuzz/fuzz_targets/socks5_request.rs:17-23`](fuzz/fuzz_targets/socks5_request.rs#L17-L23 "//! net.socks5's readers") and is listed under `ci` in [`fuzz/targets.json:455`](../../fuzz/targets.json#L455 "userland/capsule_socks5_proofs"); see [fuzz/README.md](fuzz/README.md).
+The cargo-fuzz target `socks5_request` runs the same two readers on any bytes [`userland/capsule_socks5_proofs/fuzz/fuzz_targets/socks5_request.rs:17-23`](fuzz/fuzz_targets/socks5_request.rs#L17-L23 "//! net.socks5's readers") and is listed under `ci` in [`fuzz/targets.json:699`](../../fuzz/targets.json#L699 "userland/capsule_socks5_proofs"); see [fuzz/README.md](fuzz/README.md).
 
 ## Run it
 

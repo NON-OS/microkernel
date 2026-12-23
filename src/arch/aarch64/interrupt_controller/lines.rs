@@ -27,6 +27,17 @@
 
 use super::apple_aic;
 use crate::arch::aarch64::gic;
+use crate::arch::fdt::find::platform::IrqSource;
+
+/// The line of an interrupt the device tree names, `None` when the controller
+/// in service does not have it.
+pub fn line_of(source: IrqSource) -> Option<u32> {
+    match source {
+        IrqSource::Spi(intid) => (!apple_aic::active()).then_some(intid),
+        IrqSource::Aic { die, number } if apple_aic::active() => apple_aic::line_of(die, number),
+        IrqSource::Aic { .. } => None,
+    }
+}
 
 pub fn claim(line: u32, handler: fn(u32)) -> Result<(), &'static str> {
     gic::register_irq_handler(line, handler).map_err(|_| "the interrupt line is already claimed")

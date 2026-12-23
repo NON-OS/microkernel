@@ -5,7 +5,7 @@
 use crate::arch::fdt::find::{
     cpus, dart, framebuffer, gic, memory, msi, pci, psci, rtc, smmu, timer, uart,
 };
-use crate::arch::fdt::irq::{gic_edge, gic_intid};
+use crate::arch::fdt::irq::{aic_irq, gic_edge, gic_intid};
 use crate::arch::fdt::Fdt;
 
 pub fn all(bytes: &[u8]) {
@@ -32,7 +32,7 @@ pub fn all(bytes: &[u8]) {
         let _ = fdt.mmio(&node, 0);
         let _ = fdt.interrupt_parent(&node);
         if let Ok(Some(spec)) = fdt.interrupt(&node, 0) {
-            let _ = (gic_intid(spec.cells), gic_edge(spec.cells));
+            let _ = (gic_intid(spec.cells), gic_edge(spec.cells), aic_irq(spec.cells));
         }
         if let Ok(children) = fdt.children(&node) {
             let _ = children.count();
