@@ -16,6 +16,8 @@
 
 mod enable_nxe;
 mod load_cr3;
+mod write_protect;
 
 pub use enable_nxe::enable_nxe;
 pub use load_cr3::load_cr3;
+pub use write_protect::enforce_read_only;

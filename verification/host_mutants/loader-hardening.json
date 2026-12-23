@@ -396,6 +396,69 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "narrow-stays-writable",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "Self::ReadOnly => entry & !PTE_RW,",
+  "new": "Self::ReadOnly => entry,",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-loader-may-not-run",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "Self::Runs => entry & !PTE_NX,",
+  "new": "Self::Runs => entry,",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-first-page-alone",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "        page += PAGE_SIZE;",
+  "new": "        page = end;",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-split-loses-flags",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "let flags = entry & !ADDR_MASK_4K & if next == 12 { !PTE_PS } else { !0 };",
+  "new": "let flags = entry & !ADDR_MASK_4K & !PTE_NX & if next == 12 { !PTE_PS } else { !0 };",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-split-one-address",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "(base + ((i as u64) << next))",
+  "new": "base",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-last-partial-page-left",
+  "file": "nonos-bootloader/src/paging/narrow.rs",
+  "old": "let end = virt.checked_add(len)",
+  "new": "let end = virt.checked_add(len & !(PAGE_SIZE - 1))",
+  "test": "narrow",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "window-end-not-held",
+  "file": "nonos-bootloader/src/paging/fb_window.rs",
+  "old": "IDENTITY_LOW_BYTES.saturating_sub(base).min(len)",
+  "new": "IDENTITY_LOW_BYTES.min(len)",
+  "test": "fb_window",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
   "name": "readable-short-of-memory-as-damaged",
   "file": "nonos-bootloader/src/loader/errors/classify.rs",
   "old": "LoaderError::AllocationFailed { .. } | LoaderError::OutOfMemory => NO_MEMORY",
@@ -446,6 +509,15 @@
   "old": "Kernel loaded: {} bytes\", image.size",
   "new": "Kernel loaded: {} bytes at 0x{:x}\", image.size, image.virt_base",
   "test": "fb_place",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "narrow-read-only-not-enforced",
+  "file": "nonos-bootloader/src/paging/switch.rs",
+  "old": "    enforce_read_only();\n",
+  "new": "",
+  "test": "narrow",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
  },

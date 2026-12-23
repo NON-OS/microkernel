@@ -16,7 +16,7 @@
 
 use uefi::table::boot::BootServices;
 
-use super::constants::{HUGE_1G, HUGE_2M, IDENTITY_LOW_BYTES, PTE_RW};
+use super::constants::{HUGE_1G, HUGE_2M, IDENTITY_LOW_BYTES};
 use super::mapper::{map_huge_1g_run, map_huge_2m_run};
 use super::page1g::supports_1gib_pages;
 use super::table::PageTable;
@@ -36,12 +36,19 @@ use super::table::PageTable;
 // reports PDPE1GB (QEMU, modern bare metal), otherwise 2 MiB hugepages
 // (VirtualBox's default profile and other CPUs without 1 GiB pages,
 // where a 1 GiB PDPTE would reserved-bit fault on first access).
-pub fn map_identity_low(bs: &BootServices, pml4: PageTable) -> Result<(), &'static str> {
+//
+// `flags` are those given: a low-half kernel runs in this window, and under
+// an upper-half one only the loader does (hold_wx).
+pub fn map_identity_low(
+    bs: &BootServices,
+    pml4: PageTable,
+    flags: u64,
+) -> Result<(), &'static str> {
     if supports_1gib_pages() {
         let count = (IDENTITY_LOW_BYTES / HUGE_1G) as usize;
-        map_huge_1g_run(bs, pml4, 0, 0, count, PTE_RW)
+        map_huge_1g_run(bs, pml4, 0, 0, count, flags)
     } else {
         let count = (IDENTITY_LOW_BYTES / HUGE_2M) as usize;
-        map_huge_2m_run(bs, pml4, 0, 0, count, PTE_RW)
+        map_huge_2m_run(bs, pml4, 0, 0, count, flags)
     }
 }

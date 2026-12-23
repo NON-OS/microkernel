@@ -19,7 +19,7 @@
 // this shim is what `handoff::exit::orchestrate` calls so the
 // orchestration code stays free of inline asm.
 
-use crate::arch::x86_64::paging::{enable_nxe, load_cr3};
+use crate::arch::x86_64::paging::{enable_nxe, enforce_read_only, load_cr3};
 
 /// # Safety
 /// As `arch::x86_64::paging::load_cr3`: a PML4 that maps the code now
@@ -31,4 +31,5 @@ pub unsafe fn switch_to_kernel_pml4(pml4_phys: u64) {
     enable_nxe();
     // SAFETY: the contract of this fn, which is that of load_cr3.
     unsafe { load_cr3(pml4_phys) };
+    enforce_read_only();
 }
