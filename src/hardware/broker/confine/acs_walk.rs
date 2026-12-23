@@ -31,6 +31,8 @@ mod acs_kind;
 mod acs_layout;
 #[path = "acs_path.rs"]
 mod acs_path;
+#[path = "acs_place.rs"]
+mod acs_place;
 #[path = "acs_reach.rs"]
 mod acs_reach;
 #[path = "acs_read.rs"]
