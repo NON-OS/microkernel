@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `classify_device`: the `HardwareFamily` of one broker record, adding to
-//! `classify_family` the ACPI SD host case, the BAR5 check for RAID-mode
-//! AHCI and the port window check for SVGA II.
+//! `classify_family` the ACPI SD host and PS/2 keyboard cases, the BAR5
+//! check for RAID-mode AHCI and the port window check for SVGA II.
 
 use super::classify::classify_family;
 use super::classify_display::svga_ports;
 use super::family::HardwareFamily;
+use super::platform_ps2::is_platform_ps2_keyboard;
 use super::platform_sd::is_platform_sd_host;
 use crate::hardware::broker::{BarKind, DeviceRecord};
 
@@ -31,10 +32,14 @@ const AHCI_ABAR_BAR: usize = 5;
 /// alone; an Intel RAID-mode function it takes for AHCI is kept only when
 /// BAR5, where the ABAR lives, is a memory BAR, and the adapter of VirtualBox id
 /// is SVGA II only with the port window VBoxVGA lacks. An SD host the ACPI
-/// tables publish is served by the SD host capsule as a PCI one is.
+/// tables publish is served by the SD host capsule as a PCI one is, and the
+/// PS/2 keyboard the broker makes up for the i8042 is a PS/2 input device.
 pub fn classify_device(rec: &DeviceRecord) -> HardwareFamily {
     if is_platform_sd_host(rec.bus_kind, rec.pci_class, rec.pci_subclass) {
         return HardwareFamily::StorageSdhci;
+    }
+    if is_platform_ps2_keyboard(rec.bus_kind, rec.class, rec.vendor, rec.device) {
+        return HardwareFamily::InputPs2;
     }
     let family =
         classify_family(rec.pci_class, rec.pci_subclass, rec.pci_progif, rec.vendor, rec.device);

@@ -21,6 +21,7 @@ mod i2c_present;
 mod intel_ethernet_ids;
 mod mediatek_ids;
 mod missing;
+mod platform_ps2;
 mod platform_sd;
 mod present;
 mod realtek_ids;

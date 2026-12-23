@@ -42,6 +42,7 @@ mod realtek_ids;
 // Mounted once, by the VMD proofs; classify_storage reaches it here.
 use crate::proofs_3::vmd_domain::inventory_vmd as vmd;
 // Likewise the SD host lists, which `classify` reads, and the platform rule.
+use crate::hardware::platform_ps2;
 use crate::hardware::platform_sd;
 use crate::proofs_1::emmc_hosts::{emmc, sd_host};
 
@@ -69,6 +70,7 @@ pub mod rtl8822ce;
 
 mod classify_tests;
 mod mediatek_tests;
+mod ps2_tests;
 mod report_tests;
 mod rtl8852be_tests;
 mod serial_bus_tests;

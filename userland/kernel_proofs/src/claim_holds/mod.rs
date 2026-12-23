@@ -35,6 +35,7 @@ pub mod hold_rule;
 pub mod hold_tree;
 #[path = "../../../../src/hardware/broker/claim/hold_virt.rs"]
 pub mod hold_virt;
+mod platform_ps2_tests;
 mod platform_sci_tests;
 mod platform_sd_tests;
 mod platform_tests;
