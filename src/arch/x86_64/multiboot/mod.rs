@@ -16,7 +16,7 @@
 
 //! The Multiboot2 boot information module: tag constants and layouts,
 //! parsed info, memory maps, framebuffer, modules, hypervisor platform
-//! detection, the global `MULTIBOOT_MANAGER` and its query functions.
+//! detection and the global `MULTIBOOT_MANAGER`.
 
 pub mod constants;
 pub mod error;
@@ -27,7 +27,6 @@ pub mod memory_map;
 pub mod modules;
 mod modules_acpi;
 mod modules_types;
-mod ops;
 pub mod platform;
 mod platform_detect;
 pub mod platform_signatures;
@@ -53,10 +52,6 @@ pub use memory_map::{EfiMemoryDescriptor, MemoryMapEntry};
 pub use modules::{
     AcpiRsdp, ApmTable, BasicMemInfo, BiosBootDevice, ElfSection, ElfSections, ModuleInfo,
     SmbiosInfo, VbeInfo,
-};
-pub use ops::{
-    acpi_rsdp, cmdline, framebuffer, get_fallback_memory_regions, get_safe_memory_regions, init,
-    init_platform_features, init_with_info, is_efi_boot, memory_map, modules, platform,
 };
 pub use platform::{detect_platform, ConsoleType, Platform};
 pub use platform_signatures::{HypervisorSignature, HYPERVISOR_SIGNATURES};
