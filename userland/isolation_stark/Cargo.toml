@@ -21,8 +21,8 @@ path = "src/lib.rs"
 
 [dependencies]
 # STARKs from main, at the commit the starks input names of the flake.
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
-stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", default-features = false, features = ["fri8"] }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
+stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", default-features = false, features = ["fri8"] }
 nonos_proof_abi = { path = "../nonos_proof_abi" }
 
 [features]

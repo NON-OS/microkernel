@@ -68,17 +68,17 @@ proofs() {
     python3 -m tools.nonos_proofs_affected --base "$base"
 }
 
-# STARKs is pinned once, in flake.lock; every Cargo.lock must name that
+# STARKs is pinned once, in flake.lock; every manifest and Cargo.lock must name that
 # commit, or nix fails every profile at stale-starks. A unit that moves
 # flake.lock or the sync tool must leave the whole tree in step; one that
 # touches a lock fails on that lock alone, so a stale main never blocks a
 # unit that did not make it stale.
 starks() {
     local touched out
-    touched="$(git diff --name-only "$base..HEAD" -- '*Cargo.lock' flake.lock tools/nonos-starks-sync)"
+    touched="$(git diff --name-only "$base..HEAD" -- '*Cargo.lock' '*Cargo.toml' flake.lock tools/nonos-starks-sync tools/nonos_starks)"
     [ -n "$touched" ] || return 0
     out="$(python3 tools/nonos-starks-sync --check 2>&1)" && return 0
-    if grep -qxE 'flake.lock|tools/nonos-starks-sync' <<< "$touched"; then
+    if grep -qxE 'flake.lock|tools/nonos-starks-sync|tools/nonos_starks/.*' <<< "$touched"; then
         echo "$out"
         return 1
     fi

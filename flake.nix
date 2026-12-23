@@ -22,7 +22,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # The STARK prover and verifier the kernel, the loader and the enroll
-    # tool are built with, pinned here and nowhere else. Every Cargo.lock
+    # tool are built with, pinned here and nowhere else. Every manifest and Cargo.lock
     # names this commit (tools/nonos-starks-sync writes it, flake check holds
     # them to it), and starks-bump.yml moves it when STARKs main moves, in a
     # pull request a maintainer merges, because it is the trust path.

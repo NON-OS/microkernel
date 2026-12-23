@@ -19,9 +19,9 @@ nonos-boot-measure = { path = "../nonos-boot-measure" }
 nonos-proof-verify = { path = "../nonos-proof-verify", default-features = false }
 # The gates' verifier, and format 8 attestation AIR and engine that prove
 # the trailers it checks, pinned by rev, never vendored.
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
-air8 = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
-stark8 = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["parallel"] }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
+air8 = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
+stark8 = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["parallel"] }
 blake3 = "1"
 # The format 7 aggregate engine the boot aggregate is proved with, and the
 # kernel checks it with (src/security/boot_aggregate).

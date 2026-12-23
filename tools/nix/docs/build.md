@@ -26,8 +26,8 @@ build runs in the sandbox of Nix with no network.
 
 STARKs, the prover and verifier the trust path is built on, is pinned once:
 the `starks` input in `flake.lock`, which follows STARKs main. The manifests
-that use it name only the branch; `tools/nonos-starks-sync` writes the
-input commit into every `Cargo.lock`, and `nix flake check` fails if one
+that use it name the same commit; `tools/nonos-starks-sync` writes the
+input commit into every `Cargo.toml` and `Cargo.lock`, and `nix flake check` fails if one
 disagrees. `starks-bump.yml` moves the input when main moves and opens a pull
 request for a maintainer, since the trust path changes only by the merge of a maintainer. `nix develop` drops you into the
 same tools for work by hand; `make` is a short way to type all of this

@@ -9,8 +9,8 @@ description = "The anonymous device statement: an approved bootloader, an approv
 # The prover, from STARKs main. The commit is the flake's starks input, which
 # tools/nonos-starks-sync writes into the lock. Local work against a checkout
 # overrides it with a [patch] in ~/.cargo/config.toml.
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
-stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", default-features = false, features = ["fri8"] }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
+stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", default-features = false, features = ["fri8"] }
 nonos-attest-path = { path = "../nonos-attest-path", features = ["alloc"] }
 blake3 = { version = "1.5", default-features = false, features = ["pure"] }
 

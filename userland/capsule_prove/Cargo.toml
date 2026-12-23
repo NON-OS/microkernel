@@ -35,7 +35,7 @@ agentproof_receipt = { path = "../agentproof_receipt", default-features = false 
 agentproof_policy = { path = "../agentproof_policy" }
 nonos_linux_policy = { path = "../nonos_linux_policy", default-features = false }
 isolation_stark = { path = "../isolation_stark" }
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
 
 [profile.release]
 panic = "abort"

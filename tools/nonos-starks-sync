@@ -17,18 +17,19 @@
 
 """STARKs is pinned in one place: the `starks` input in flake.lock.
 
-The manifests that depend on it name the repository and its main branch, and
-nothing else. Cargo still writes a commit into every Cargo.lock, so this tool
-writes the one from flake.lock into each of them, and --check fails when any
-lock or manifest says something else.
+Every manifest that depends on it names that commit as its rev, and so does
+every Cargo.lock, so cargo builds the same verifier with a lock and without
+one. This tool writes the commit from flake.lock into each of them, and --check
+fails when any lock or manifest says something else: another commit, a branch or a
+tag, or no commit at all (tools/nonos_starks/manifest.py).
 
     nix flake update starks              move the pin to STARKs main
-    tools/nonos-starks-sync              write that commit into every lock
+    tools/nonos-starks-sync              write that commit into every manifest and lock
     tools/nonos-starks-sync --check      what nix flake check runs (offline)
 
 Syncing runs cargo, which fetches the commit and any crate it newly needs, so
-it needs the network; run it in nix develop. It changes nothing but the
-STARKs crates in each lock (cargo update --precise).
+it needs the network; run it in nix develop. The sources are written first, so
+cargo resolves again only what the commit changed.
 """
 
 import argparse
@@ -38,16 +39,22 @@ import subprocess
 import sys
 from pathlib import Path
 
-URL = "https://github.com/NON-OS/STARKs.git"
-SOURCE = f"git+{URL}?branch=main#"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from nonos_starks.manifest import URL, pinned, wrong  # noqa: E402
+
 SKIP = {"target", ".git", "node_modules"}
 
-# Crates that cannot follow main yet, and why. The list only shrinks: each
-# leaves when its code builds against main, and nothing new may join it.
+# Crates that cannot take the pinned commit yet, and why. The list only shrinks: each
+# leaves when its code builds against it, and nothing new may join it.
 WAITING = {}
 
-# A manifest line that depends on STARKs.
-DEP = re.compile(r'^(?P<head>.*git\s*=\s*"' + re.escape(URL) + r'"\s*,\s*)(?P<pin>(rev|tag|branch)\s*=\s*"[^"]*")', re.M)
+# A lock line that names STARKs, at whatever branch or commit.
+SOURCE = re.compile(r'"git\+' + re.escape(URL) + r'(\?[^#"]*)?#[0-9a-f]+"')
+
+
+def source(rev):
+    return f"git+{URL}?rev={rev}#{rev}"
 
 
 def files(root, name):
@@ -87,56 +94,43 @@ def check(root, rev):
     for m in files(root, "Cargo.toml"):
         if waiting(root, m):
             continue
-        for d in DEP.finditer(m.read_text()):
-            if d.group("pin") != 'branch = "main"':
-                bad.append(f"{m.relative_to(root)}: {d.group('pin')} (want branch = \"main\")")
+        bad += [f"{m.relative_to(root)}: {why}" for why in wrong(m.read_text(), rev)]
     for lock in files(root, "Cargo.lock"):
         if waiting(root, lock):
             continue
-        for name, version, source in lock_packages(lock):
-            if source != SOURCE + rev:
-                bad.append(f"{lock.relative_to(root)}: {name} {version} from {source}")
+        for name, version, src in lock_packages(lock):
+            if src != source(rev):
+                bad.append(f"{lock.relative_to(root)}: {name} {version} from {src}")
     if bad:
         print("STARKs is pinned by flake.lock at " + rev + "; these disagree:", file=sys.stderr)
         for b in bad:
             print("  " + b, file=sys.stderr)
         print("run tools/nonos-starks-sync in nix develop", file=sys.stderr)
         return 1
-    print(f"STARKs: every manifest follows main, every lock names {rev[:9]}")
+    print(f"STARKs: every manifest and every lock names {rev[:9]}")
     return 0
+
+
+def rewrite(root, path, new):
+    if new != path.read_text():
+        path.write_text(new)
+        print(f"  {path.relative_to(root)}")
 
 
 def sync(root, rev):
     for m in files(root, "Cargo.toml"):
-        if waiting(root, m):
-            continue
-        text = m.read_text()
-        new = DEP.sub(lambda d: d.group("head") + 'branch = "main"', text)
-        if new != text:
-            m.write_text(new)
-            print(f"  {m.relative_to(root)}: follows main")
+        if not waiting(root, m):
+            rewrite(root, m, pinned(m.read_text(), rev))
+    locks = [k for k in files(root, "Cargo.lock") if lock_packages(k) and not waiting(root, k)]
+    for lock in locks:
+        rewrite(root, lock, SOURCE.sub(f'"{source(rev)}"', lock.read_text()))
     failed = []
-    for lock in files(root, "Cargo.lock"):
-        pkgs = lock_packages(lock)
-        names = sorted({n for n, _, _ in pkgs})
-        if not names or waiting(root, lock):
-            continue
-        manifest = lock.parent / "Cargo.toml"
-        cmd = ["cargo", "update", "--manifest-path", str(manifest), "--precise", rev]
-        # Each crate by its full id, so a lock that holds two STARKs commits
-        # is not ambiguous about which one moves.
-        for spec in sorted({f"{src.split('#')[0]}#{n}@{v}" for n, v, src in pkgs}):
-            cmd += ["-p", spec]
-        print(f"  {lock.relative_to(root)}: {', '.join(names)}")
+    # Every manifest names the commit by now, so a path dependency agrees.
+    for lock in locks:
+        cmd = ["cargo", "metadata", "--format-version", "1", "--manifest-path", str(lock.parent / "Cargo.toml")]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
-            # A lock that held two STARKs commits needs a plain resolve of
-            # those crates first, so --precise has one source to move.
-            subprocess.run(["cargo", "update", "--manifest-path", str(manifest)] + cmd[6:],
-                           capture_output=True, text=True)
-            r = subprocess.run(cmd, capture_output=True, text=True)
-            if r.returncode != 0:
-                failed.append((lock.relative_to(root), r.stderr.strip().splitlines()))
+            failed.append((lock.relative_to(root), r.stderr.strip().splitlines()))
     for lock, err in failed:
         print(f"{lock} cannot follow STARKs {rev[:9]}:", file=sys.stderr)
         for line in err[-8:]:
