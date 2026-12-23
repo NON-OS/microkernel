@@ -48,8 +48,10 @@ the soak. Calculator reads no file and opens no connection, so the load
 leaves the machine as it found it, and what the soak tests is the system
 carrying the same work for a day.
 
-A runner that cannot hold one job for the whole soak runs it in pieces,
-`--piece-hours 2` called twelve times with the same `--out`. At the end
+A runner that cannot hold one job for the whole soak runs it in pieces
+with the same `--out`. The runner of the row holds a job 2 h, which the
+boot, the setup and the state save must fit in too, so a piece is
+`--piece-hours 1.75`, and 24 h take 14 pieces, the last 1.25 h. At the end
 of a piece the guest is paused and its whole state, memory and devices,
 is written to a file through QEMU migration; the next piece starts QEMU
 taking that file in and lets the guest run on where it was, so its
@@ -58,6 +60,11 @@ uptime, its programs and the load go on as one run
 pieces so far and the image hash, which every piece checks. A piece that
 fails, or a guest QEMU will not save, ends the soak there with its
 reason, and no later piece begins it again.
+
+The image of the row is the development image of the qemu profile,
+built with `nix develop -c make dev-image`
+([docs/build/README.md](../../docs/build/README.md)), sha256
+`fbb31836d6f84ec0fa44b8e9439de0b1c4701a139b70771af258734e439d2e7c`.
 
 ## Limits
 
@@ -81,6 +88,6 @@ time; `test_mutants.py` runs them.
 ```sh
 python3 -m unittest discover -s benchmarks/soak -p 'test_*.py'
 python3 benchmarks/soak/run.py --image IMG --setup benchmarks/soak/setup.steps \
-  --steps benchmarks/soak/load.steps --hours 24 [--piece-hours 2]
+  --steps benchmarks/soak/load.steps --hours 24 [--piece-hours 1.75]
 cat target/soak/soak.log
 ```
