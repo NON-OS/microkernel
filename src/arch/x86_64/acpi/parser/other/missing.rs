@@ -42,6 +42,14 @@ pub(crate) const XSDT_NOT_READ: &str =
 pub(crate) const NO_ROOT: &str =
     "[ACPI] neither firmware table list (XSDT or RSDT) reads: no firmware table is read";
 
+/// Said after a table kept on a bad sum: why it is read all the same.
+pub(crate) const BAD_SUM_KEPT: &str = ": its bytes do not add up, as when firmware edits a table \
+     at boot without fixing its checksum; refusing it would lose everything it lists";
+/// The power processors' mailboxes and the serial console, named for what
+/// they are beside their table's name.
+pub(crate) const PCCT_IS: &str = "[ACPI] PCCT (the firmware's mailboxes to its own processors)";
+pub(crate) const SPCR_IS: &str = "[ACPI] SPCR (the serial console the firmware names)";
+
 /// Which of the tables gave the kernel something it uses.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Read {

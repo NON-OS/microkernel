@@ -35,7 +35,10 @@ pub fn parse_xsdt(registry: &mut TableRegistry, addr: u64) -> AcpiResult<()> {
         // A bad root table sum is warned of and the table kept: firmware
         // that edits tables at boot without fixing the sum ships, and
         // refusing the root table would lose every other table with it.
-        crate::log_warn!("[ACPI] XSDT checksum mismatch, using it anyway");
+        crate::log_warn!(
+            "[ACPI] XSDT checksum mismatch, using it anyway{}",
+            super::other::missing::BAD_SUM_KEPT
+        );
     }
     // A length past the ceiling every walk keeps to is a lie, and is
     // walked only that far.

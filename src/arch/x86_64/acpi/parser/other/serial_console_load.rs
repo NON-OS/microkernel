@@ -26,7 +26,8 @@ pub fn parse_serial_console(registry: &mut TableRegistry) {
     let Some(s) = bytes(registry, b"SPCR").and_then(|t| spcr(t).ok()) else { return };
     let (i, b) = (s.interface, s.base);
     crate::log::info!(
-        "[ACPI] SPCR console: {:?}, space {} {:#X}, baud {:?}",
+        "{}: {:?}, address space {} at {:#X}, speed {:?}",
+        super::missing::SPCR_IS,
         i,
         b.space,
         b.address,
