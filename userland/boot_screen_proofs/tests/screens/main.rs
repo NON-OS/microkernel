@@ -14,25 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader screens, drawn through the loader paint code on a host buffer
-//! at every display mode a machine may latch. BOOT_SHOTS=dir also writes each
-//! frame as PNG.
+//! The words of the loader screens. The pictures are held by the host proofs
+//! of the loader (nonos-bootloader/boot_proofs).
 
-mod deflate;
-mod dma;
-mod golden;
-mod ink;
-mod kern;
-mod ledger;
-mod live;
-mod look;
-mod menu;
-mod menu_contrast;
-mod menu_frame;
-mod menu_update;
-mod modes;
-mod motion;
-mod png;
-mod quiet;
 mod refusal;
 mod words;

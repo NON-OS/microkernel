@@ -14,14 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The refusal card and every advice table, the files of the loader itself. The
-//! countdown that holds the card (hold.rs) reads the keyboard and stays out.
+//! Every advice table of a refusal, the files of the loader itself.
 
 #[path = "../../../nonos-bootloader/src/display/boot/refusal/advice.rs"]
 mod advice;
-
-#[path = "../../../nonos-bootloader/src/display/boot/refusal/draw.rs"]
-mod draw;
 
 #[path = "../../../nonos-bootloader/src/display/boot/refusal/kernel.rs"]
 mod kernel;
@@ -33,7 +29,6 @@ mod platform;
 mod policy;
 
 pub use advice::{advice, Advice};
-pub use draw::draw_card;
 pub use kernel::KERNEL;
 pub use platform::PLATFORM;
 pub use policy::POLICY;
