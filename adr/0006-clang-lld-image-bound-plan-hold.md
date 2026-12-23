@@ -52,7 +52,7 @@ fails when a build pairs either with `nonos-capsule-cc-test` or
 `nonos-capsule-rustc-test`: a make target that sets
 `terminal_CARGO_FEATURES` to a scripted feature and builds a kernel
 profile whose closure holds a tool feature (today
-[`mk/20-build.mk:1734`](../mk/20-build.mk#L1734 "nonos-autorun-selftest")
+[`mk/20-build.mk:1739`](../mk/20-build.mk#L1739 "nonos-autorun-selftest")
 builds `microkernel-terminal-smoketest`, which has none), a committed
 catalogue whose terminal entry names one, and an image whose terminal
 entry in `capsules.json` names one, as
