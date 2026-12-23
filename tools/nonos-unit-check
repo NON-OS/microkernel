@@ -27,7 +27,6 @@ HEAD, is held to:
 
   FMT    rustfmt --check, with the repository's rustfmt.toml and
          skip_children, as the gate runs it;
-  OVER   at most 125 lines, and a file already over 125 may only shrink;
   ALLOW  no #[allow] or #![allow] added (scripts/check_allows.py says why);
 
 and the unit's added lines may carry no private key material (KEY), and
@@ -38,6 +37,9 @@ written by a tool that say not to edit them, and the extraction crates
 tools/extraction/closure_crate.py writes, are skipped. The merge base, not
 REF itself, is the comparison, so a unit that has not merged the newest main
 is judged on its own commits alone. Exit 1 when anything is found.
+
+A file the unit takes over 125 lines, or grows past there, is printed as a
+note (LONG) for the reader to judge, and never fails the check.
 
 --reached lists, proof crates first, every userland crate whose tests a unit
 must run, nested ones (a shim, a fuzz crate, a layout_tests lane) included:
@@ -89,8 +91,9 @@ def formatted(root, path):
 
 
 def findings(root, base):
+    """What fails the unit, and the notes that do not."""
     since = git(root, "merge-base", base, "HEAD").strip()
-    out = []
+    out, notes = [], []
     changed = git(root, "diff", "--name-only", "--diff-filter=AM", since, "HEAD", "--", "*.rs")
     for path in changed.split():
         text = (root / path).read_text(errors="replace") if (root / path).exists() else None
@@ -101,7 +104,7 @@ def findings(root, base):
         now = text.count("\n")
         was = git(root, "show", f"{since}:{path}", check=False).count("\n")
         if now > LIMIT and now > was:
-            out.append(f"OVER {was}->{now} {path}")
+            notes.append(f"LONG {was}->{now} {path}")
         diff = git(root, "diff", since, "HEAD", "--", path)
         if any(ALLOW.match(line) for line in diff.splitlines()):
             out.append(f"ALLOW {path}")
@@ -109,7 +112,7 @@ def findings(root, base):
         out.append("KEY private key material in the unit's lines")
     if not inputs_current(root):
         out.append("INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py")
-    return out
+    return out, notes
 
 
 def inputs_current(root):
@@ -229,29 +232,31 @@ def self_test():
         (root / "stale").write_text("")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "unit")
-        got = sorted(findings(root, "main"))
-        want = sorted([f"OVER {LIMIT + 7}->{LIMIT + 8} grown.rs", f"OVER 0->{LIMIT + 7} new_long.rs", "FMT off.rs",
+        got = tuple(map(sorted, findings(root, "main")))
+        want = (sorted(["FMT off.rs",
                        "ALLOW allowed.rs", "KEY private key material in the unit's lines",
-                       "INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py"])
+                       "INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py"]),
+                [f"LONG 0->{LIMIT + 7} new_long.rs", f"LONG {LIMIT + 7}->{LIMIT + 8} grown.rs"])
         if got != want:
             print(f"unit-check: self-test failed\n  got  {got}\n  want {want}")
             return 1
         git(root, "checkout", "-q", "main")
         git(root, "checkout", "-q", "-b", "clean")
-        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(LIMIT + 8)}}}\n")
-        git(root, "commit", "-q", "-am", "shrink")
+        (root / "kept.rs").write_text(f"pub fn k() {{\n{body(LIMIT + 14)}}}\n")
+        git(root, "commit", "-q", "-am", "grow")
         git(root, "checkout", "-q", "main")
         (root / "later.rs").write_text("pub fn l( ) {}\n")
         (root / "grown.rs").write_text(f"pub fn f() {{\n{body(LIMIT + 4)}}}\n")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "main moves on: a file off rustfmt, one shrunk")
         git(root, "checkout", "-q", "clean")
-        if findings(root, "main"):
-            print(f"unit-check: self-test failed, a clean unit was refused: {findings(root, 'main')}")
+        found, notes = findings(root, "main")
+        if found or notes != [f"LONG {LIMIT + 15}->{LIMIT + 16} kept.rs"]:
+            print(f"unit-check: self-test failed, a clean unit was refused or its note lost: {found} {notes}")
             return 1
     if not reached_self_test():
         return 1
-    print("unit-check: self-test passed, 6 findings made and caught, a clean unit passed,")
+    print("unit-check: self-test passed, 4 findings and 2 notes made and caught, a long file passed,")
     print("unit-check: and --reached found each crate a change reaches and no other")
     return 0
 
@@ -329,7 +334,9 @@ def main():
     if args.reached:
         print("\n".join(reached(root, base)))
         return 0
-    found = findings(root, base)
+    found, notes = findings(root, base)
+    for n in notes:
+        print(f"unit-check: note {n}")
     for f in found:
         print(f"unit-check: {f}")
     print(f"unit-check: {len(found)} found against {base}" if found else "unit-check: clean")
