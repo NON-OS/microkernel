@@ -28,5 +28,5 @@ use crate::settings::schema::access_knob::Knob;
 pub fn store(port: u32, page: &ScreenPage, knob: Knob) -> bool {
     let Some((field, value)) = kept(page, knob) else { return true };
     let mut rx = [0u8; IPC_PAYLOAD_MAX];
-    call(port, OP_SET, field, KIND_U8, &[value], &mut rx).is_ok()
+    call(port, OP_SET, field as u32, KIND_U8, &[value], &mut rx).is_ok()
 }

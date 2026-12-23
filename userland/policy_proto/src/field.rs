@@ -54,8 +54,13 @@ pub enum Field {
     AppsOff = 0x0123,
     NetworkRoute = 0x0124,
     WallpapersKept = 0x0125,
-    // 0x0126 to 0x012A are the displays' layout and scales, kept by id by
-    // Settings and put back by the shell; no field here may take them.
+    /// The displays: mirrored (0) or extended (1), then the scale of each in
+    /// quarters (crate::displays). The shell puts them on the compositor.
+    DisplayLayout = 0x0126,
+    DisplayScale1 = 0x0127,
+    DisplayScale2 = 0x0128,
+    DisplayScale3 = 0x0129,
+    DisplayScale4 = 0x012A,
     /// The network each optional app leaves through: the system default,
     /// Nym or Tor, two bits an app (crate::apps::routes).
     AppRoutes = 0x012B,

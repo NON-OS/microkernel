@@ -36,6 +36,11 @@ pub fn get(field: Field) -> Option<u8> {
         Field::AudioBalance => s.audio_balance,
         Field::AppsOff => s.apps_off,
         Field::NetworkRoute => s.network_route,
+        Field::DisplayLayout => s.display_layout,
+        Field::DisplayScale1 => s.display_scale[0],
+        Field::DisplayScale2 => s.display_scale[1],
+        Field::DisplayScale3 => s.display_scale[2],
+        Field::DisplayScale4 => s.display_scale[3],
 
         _ => return None,
     })

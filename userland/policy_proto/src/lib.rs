@@ -21,6 +21,7 @@ extern crate alloc;
 pub mod apps;
 pub mod category;
 pub mod cursor_size_labels;
+pub mod displays;
 pub mod enum_label;
 pub mod enum_table;
 pub mod errno;

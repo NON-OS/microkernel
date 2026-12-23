@@ -6,9 +6,9 @@ What each of the first four panels of [Settings](settings.md) holds.
 
 | Row | What it changes |
 |---|---|
-| `Your name` | The name the Terminal shows in its prompt and in `whoami`. Never sent on a network. | ([`field_label.rs:75`](../../userland/policy_proto/src/field_label.rs#L75 "Username"))
-| `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. ([`field_label.rs:73`](../../userland/policy_proto/src/field_label.rs#L73 "Hostname")) |
-| `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). ([`field_label.rs:76`](../../userland/policy_proto/src/field_label.rs#L76 "QwenTier")) |
+| `Your name` | The name the Terminal shows in its prompt and in `whoami`. Never sent on a network. | ([`field_label.rs:80`](../../userland/policy_proto/src/field_label.rs#L80 "Username"))
+| `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. ([`field_label.rs:78`](../../userland/policy_proto/src/field_label.rs#L78 "Hostname")) |
+| `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). ([`field_label.rs:81`](../../userland/policy_proto/src/field_label.rs#L81 "QwenTier")) |
 | `Timezone (hours from UTC)` | The offset the menu bar clock uses. ([`field_label.rs:30`](../../userland/policy_proto/src/field_label.rs#L30 "Timezone")) |
 | `24-hour clock` | The format of the menu bar clock. ([`field_label.rs:44`](../../userland/policy_proto/src/field_label.rs#L44 "ClockFormat24")) |
 | `Notifications` | Notices from apps. Warnings and errors always show. ([`userland/capsule_settings/src/settings/schema/blocks/general.rs:44`](../../userland/capsule_settings/src/settings/schema/blocks/general.rs#L44 "NotificationsEnabled")) |

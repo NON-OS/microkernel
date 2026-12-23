@@ -20,6 +20,9 @@ pub use super::string_field::{StringField, STRING_CAP};
 pub struct Store {
     pub brightness: u8,
     pub mouse_sensitivity: u8,
+    /* The displays, as nonos_policy_proto::displays: the scales by display. */
+    pub display_layout: u8,
+    pub display_scale: [u8; 4],
     pub sound_enabled: bool,
     pub anonymous_mode: bool,
     pub nym_enabled: bool,

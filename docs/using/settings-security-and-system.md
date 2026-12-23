@@ -7,7 +7,7 @@ What each of the last six panels of [Settings](settings.md) holds.
 | Row | What it shows |
 |---|---|
 | `Passphrase` | The lock screen passphrase, typed in the prompt of the system, never in this window; only a slow hash of it is kept, and a forgotten one cannot be recovered ([`security.rs:23-29`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L23-L29 "note")). |
-| `Auto-lock after idle (min)`, `Lock when the lid closes`, `A playing video holds back auto-lock` | When the screen locks by itself ([`field_label.rs:58-59`](../../userland/policy_proto/src/field_label.rs#L58-L59 "LockOnLid")). |
+| `Auto-lock after idle (min)`, `Lock when the lid closes`, `A playing video holds back auto-lock` | When the screen locks by itself ([`field_label.rs:63-64`](../../userland/policy_proto/src/field_label.rs#L63-L64 "LockOnLid")). |
 | `Machine key` | Asked of the TPM each time the panel opens. Saved Wi-Fi passphrases are sealed with it ([`security.rs:38-43`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L38-L43 "Machine")). |
 
 The panel also notes that SMEP, SMAP, UMIP, NX and WP are set at boot when the CPU has them. Nothing here can switch them off: that block has no rows ([`security.rs:46-49`](../../userland/capsule_settings/src/settings/schema/blocks/security.rs#L46-L49 "Kernel")). See [Protections and limits](../security/protections-and-limits.md).
