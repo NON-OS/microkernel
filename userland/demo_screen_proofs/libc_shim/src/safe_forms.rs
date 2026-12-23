@@ -101,6 +101,12 @@ pub mod slice {
             crate::mk_surface_register(d)
         }
     }
+    /// the broker of libc: the host lists no device.
+    pub mod broker {
+        pub fn device_list(_class: u32, _out: &mut [crate::DeviceRecord]) -> i64 {
+            0
+        }
+    }
     pub mod into {
         pub fn surface_attach_into(_handle: u64, _out: &mut crate::SurfaceDescriptor) -> i64 {
             -38

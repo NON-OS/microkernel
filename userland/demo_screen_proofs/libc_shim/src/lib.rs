@@ -33,6 +33,7 @@ mod proc_types;
 mod quiet;
 pub mod scene;
 mod seat;
+mod settings_host;
 mod surface;
 mod time;
 mod user_mem;
@@ -71,6 +72,7 @@ pub use proc::{
 pub use procstat_mem::mem_kb;
 pub use quiet::*;
 pub use seat::WorkerSeat;
+pub use settings_host::{machine_key, DeviceRecord, MACHINE_KEY_NO_TPM, MACHINE_KEY_WRONG_STATE};
 pub use surface::*;
 pub use time::{mk_time_rtc, Deadline, RtcTime};
 
