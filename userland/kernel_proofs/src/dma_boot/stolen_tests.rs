@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::stolen_rule::{candidate, size, window};
+use super::stolen_rule::{candidate, generation, size, window, Bdsm};
 
 const MIB: u64 = 1 << 20;
 
@@ -29,6 +29,19 @@ fn only_the_intel_display_at_its_place_has_stolen_memory() {
 }
 
 #[test]
+fn the_listed_generations_say_where_their_bdsm_is() {
+    for device in [0x1616, 0x22B0, 0x1912, 0x5917, 0x5A84, 0x3184, 0x3E92, 0x9BC5] {
+        assert_eq!(generation(device), Some(Bdsm::Low), "{device:#x}");
+    }
+    for device in [0x8A52, 0x4571, 0x4E55, 0x9A49, 0x4C8A, 0x4680, 0xA7A0] {
+        assert_eq!(generation(device), Some(Bdsm::Wide), "{device:#x}");
+    }
+    for device in [0x0042, 0x0102, 0x0166, 0x0412, 0x0A16, 0x0D26, 0x0F31, 0x7D55, 0x56A0] {
+        assert_eq!(generation(device), None, "{device:#x}: older, newer or discrete");
+    }
+}
+
+#[test]
 fn the_size_follows_ggc_in_both_steps() {
     assert_eq!(size(0x0000), 0);
     assert_eq!(size(0x0100), 32 * MIB);
@@ -39,22 +52,12 @@ fn the_size_follows_ggc_in_both_steps() {
 }
 
 #[test]
-fn the_window_takes_the_wide_base_first_and_refuses_the_empty() {
-    // A Tiger Lake part: the 64-bit register holds the base.
-    assert_eq!(window(0x9A49, 0x0200, 0, 0x7C80_0001), Some((0x7C80_0000, 64 * MIB)));
-    // A Skylake part: only the 32-bit register does.
-    assert_eq!(window(0x1912, 0x0100, 0x7B00_0001, 0), Some((0x7B00_0000, 32 * MIB)));
-    assert_eq!(window(0x1912, 0x0000, 0x7B00_0000, 0), None, "no size");
-    assert_eq!(window(0x1912, 0x0100, 0x000F_FFFF, 0), None, "no base");
-    assert_eq!(window(0x1912, 0x0100, 0, u64::MAX), None, "end does not fit");
-}
-
-#[test]
-fn parts_before_the_eighth_generation_answer_none() {
-    for device in [0x0042, 0x0102, 0x0166, 0x0412, 0x0A16, 0x0D26, 0x0F31] {
-        assert_eq!(window(device, 0x0100, 0x7B00_0000, 0), None, "{device:#x}");
-    }
-    for device in [0x1616, 0x1912, 0x5917, 0x3E92, 0x8A52, 0x9A49, 0x4680] {
-        assert!(window(device, 0x0100, 0x7B00_0000, 0).is_some(), "{device:#x}");
-    }
+fn the_window_drops_the_lock_bit_and_refuses_the_unaligned_and_empty() {
+    assert_eq!(window(0x0200, 0x7C80_0001), Some((0x7C80_0000, 64 * MIB)), "locked");
+    assert_eq!(window(0x0100, 0x7B00_0000), Some((0x7B00_0000, 32 * MIB)));
+    assert_eq!(window(0x0100, 0x7B08_0000), None, "bits below 1 MiB set");
+    assert_eq!(window(0x0100, 0x7B00_0002), None, "a reserved low bit set");
+    assert_eq!(window(0x0000, 0x7B00_0000), None, "no size");
+    assert_eq!(window(0x0100, 0x0000_0001), None, "no base");
+    assert_eq!(window(0x0100, u64::MAX & !0xF_FFFF), None, "end does not fit");
 }
