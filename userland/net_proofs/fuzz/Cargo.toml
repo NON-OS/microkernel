@@ -105,6 +105,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_dhcp_l2_calls"
+path = "fuzz_targets/net_dhcp_l2_calls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false
