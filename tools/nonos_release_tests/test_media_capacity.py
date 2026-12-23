@@ -5,6 +5,7 @@ from hashlib import file_digest
 from pathlib import Path
 from shutil import which
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
@@ -47,3 +48,23 @@ class MediaCapacity(unittest.TestCase):
     def test_small_input_keeps_the_existing_disk_size(self):
         with TemporaryDirectory() as work:
             self.assertEqual(media.usb_size_mb(esp_tree(Path(work))), media.USB_MB)
+
+    def test_the_make_lane_sizes_its_stick_the_same_way(self):
+        """mk/21-usb-image.mk with a dd that says what it was asked for."""
+        root = Path(__file__).resolve().parents[2]
+        for kernel_mb, least in ((70, 384), (300, 384), (70, 512)):
+            with TemporaryDirectory() as work:
+                esp = esp_tree(Path(work))
+                with (esp / "EFI/BOOT/kernel.bin").open("wb") as stream:
+                    stream.truncate(kernel_mb << 20)
+                bare = Path(work) / "bin"
+                bare.mkdir()
+                for name, does in (("dd", 'echo "$@"'), ("sgdisk", "exit 1")):
+                    (bare / name).write_text(f"#!/bin/sh\n{does}\n")
+                    (bare / name).chmod(0o755)
+                lane = Path(work) / "Makefile"
+                lane.write_text(f"PATH := {bare}:$(PATH)\nexport PATH\nnonos-mk-usb-img:\nnonos-mk-esp:\ninclude mk/21-usb-image.mk\n")
+                said = subprocess.run(["make", "-f", lane, "nonos-mk-usb-img", f"ESP_DIR={esp}", f"USB_IMG={work}/img", f"USB_IMG_MB={least}",
+                                       f"NONOS_PYTHON={sys.executable}"], cwd=root, capture_output=True, text=True).stdout
+                self.assertIn(f"count={max(least, media.usb_size_mb(esp))}\n", said)
+                self.assertEqual(media.usb_size_mb(esp) > 384, kernel_mb == 300)

@@ -12,7 +12,7 @@ BOOTLOADER_DIR := nonos-bootloader
 TARGET_DIR     := target
 ESP_DIR        := $(TARGET_DIR)/esp
 USB_IMG        := $(TARGET_DIR)/nonos.img
-# Total image size in MiB. The attested kernel alone is ~70 MB, so keep generous headroom.
+# The least size of the image in MiB; a larger kernel makes a larger one.
 USB_IMG_MB     ?= 384
 KEYS_DIR       := $(BOOTLOADER_DIR)/keys
 # Where the seeds of the capsules and of the trust anchor are.
