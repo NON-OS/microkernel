@@ -42,3 +42,5 @@ nonos_hash = { path = "../nonos_hash" }
 # The operator's tool, so the request's challenge is proved to be the one
 # nsh-enrol computes.
 nsh-enrol = { path = "../../tools/nsh-enrol" }
+# The pinned-root type the registrar takes, for the credential it makes.
+nsh_ek = { path = "../nsh_ek" }

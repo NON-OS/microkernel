@@ -30,12 +30,15 @@ pub mod accepted;
 pub mod anchor;
 #[path = "../../capsule_nsh_attest/src/challenge.rs"]
 pub mod challenge;
+// The credential nsh.attest activates for the operator.
+#[path = "../../capsule_nsh_attest/src/credential.rs"]
+pub mod credential;
+#[path = "../../capsule_nsh_front/src/hello.rs"]
+pub mod hello;
 #[path = "../../capsule_nsh_attest/src/keys/label.rs"]
 pub mod key_label;
 #[path = "../../capsule_nsh_attest/src/keys/layout.rs"]
 pub mod key_layout;
-#[path = "../../capsule_nsh_front/src/hello.rs"]
-pub mod hello;
 #[path = "../../capsule_nsh_front/src/marks.rs"]
 pub mod marks;
 #[path = "../../capsule_nsh_front/src/net_rule.rs"]

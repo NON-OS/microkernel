@@ -468,6 +468,7 @@ dependencies = [
  "nonos_shell",
  "nsh-enrol",
  "nsh_crypto",
+ "nsh_ek",
  "nsh_front_wire",
  "nsh_wire",
 ]

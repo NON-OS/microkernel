@@ -12692,6 +12692,7 @@
    "userland/capsule_nsh_attest/Capsule.mk",
    "userland/capsule_nsh_attest/src/anchor.rs",
    "userland/capsule_nsh_attest/src/challenge.rs",
+   "userland/capsule_nsh_attest/src/credential.rs",
    "userland/capsule_nsh_attest/src/keys",
    "userland/capsule_nsh_attest/src/reply.rs",
    "userland/capsule_nsh_attest/src/said.rs",

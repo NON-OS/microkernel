@@ -22,11 +22,12 @@
 
 use crate::attest::{document, entries};
 use crate::caller::is_front;
+use crate::credential::Credential;
 use crate::keys::HostKeys;
 use crate::reply::{err, frame};
 use crate::request::{self, Made};
 use crate::said::Event;
-use crate::{records, store};
+use crate::{activation, records, store};
 use alloc::vec;
 use alloc::vec::Vec;
 use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms};
@@ -36,15 +37,13 @@ use nsh_front_wire::{
 };
 
 const OWN_INBOX: u64 = 0;
-/// How often the loop wakes while the keys or the request are not done.
-const WAKE_MS: u64 = 1_000;
-/// 0 waits for a request for ever.
-const FOREVER: u64 = 0;
 
-/// The keys and whether the request has been dealt with this boot.
+/// The keys, whether the request has been dealt with this boot, and the
+/// credential the operator puts back.
 struct Host {
     keys: HostKeys,
     asked: bool,
+    credential: Credential,
 }
 
 impl Host {
@@ -55,6 +54,7 @@ impl Host {
     /// Make progress on the keys and the request.
     fn tend(&mut self) {
         let now = uptime();
+        activation::tend(&mut self.credential);
         if self.keys.get(now).is_err() || self.asked || !self.keys.kept() {
             return;
         }
@@ -64,7 +64,7 @@ impl Host {
                 crate::say(Event::Request, Some(held.id()));
                 self.asked = true;
             }
-            Made::Enrolled => self.asked = true,
+            Made::Enrolled => (self.asked, self.credential.enrolled) = (true, true),
             Made::NotNow => {}
         }
     }
@@ -76,11 +76,11 @@ fn uptime() -> u64 {
 
 pub fn run() -> ! {
     store::bound_calls();
-    let mut host = Host { keys: HostKeys::new(), asked: false };
+    let mut host = Host { keys: HostKeys::new(), asked: false, credential: Credential::new() };
     let mut rx = vec![0u8; REQ_MAX];
     loop {
         host.tend();
-        let wait = if host.settled() { FOREVER } else { WAKE_MS };
+        let wait = host.credential.wait(host.settled());
         let mut sender = 0u32;
         let n = ipc_recv_from(OWN_INBOX, &mut rx[..], wait, &mut sender, None);
         let Some(len) = usize::try_from(n).ok().filter(|&l| l > 0 && l <= rx.len()) else {
