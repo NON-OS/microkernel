@@ -3,7 +3,8 @@
 //! its own SPIs only, and a line taken with no handler is reported.
 
 use crate::arch::aarch64::interrupt_controller::lines;
-use crate::irq_bench::{bench, gic, is_open, SSD, SSD_IRQ};
+use crate::hardware::broker::irq::aarch64::poll;
+use crate::irq_bench::{bench, bind_line, gic, is_open, SPI, SSD, SSD_IRQ};
 
 #[test]
 fn a_gic_keeps_its_calls_and_its_range() {
@@ -16,6 +17,17 @@ fn a_gic_keeps_its_calls_and_its_range() {
     assert!(lines::is_shared(32) && lines::is_shared(1019));
     assert!([31, 1020, 1024, SSD].iter().all(|&l| !lines::is_shared(l)));
     assert!(!is_open(SSD_IRQ));
+}
+
+#[test]
+fn a_line_is_masked_before_its_interrupt_is_counted() {
+    let _turn = bench(false);
+    let grant = bind_line(4, SPI).unwrap();
+    *gic::WATCH.lock().unwrap() = Some((74, grant));
+    assert!(lines::serve(SPI));
+    *gic::WATCH.lock().unwrap() = None;
+    assert_eq!(*gic::SEQ_AT_MASK.lock().unwrap(), Some(0), "a poller could have acknowledged");
+    assert_eq!(poll::poll(74, grant).unwrap().seq, 1);
 }
 
 #[test]
