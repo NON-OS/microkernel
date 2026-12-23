@@ -112,6 +112,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_dhcp_ip_config"
+path = "fuzz_targets/net_dhcp_ip_config.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_time"
 path = "fuzz_targets/net_time.rs"
 test = false
