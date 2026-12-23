@@ -35,7 +35,7 @@ Each need of the boot path, with the code or doc line it rests on. Part of
 - Memory: the release sets no minimum
   ([`docs/install/requirements.md:46`](../../docs/install/requirements.md#L46 "minimum")).
   The QEMU boots use 8G, and Qwen, Linux programs and a second window need more than 2G
-  ([`tools/nonos_qemu/options.py:55`](../../tools/nonos_qemu/options.py#L55 "mem")).
+  ([`tools/nonos_qemu/options.py:60`](../../tools/nonos_qemu/options.py#L60 "mem")).
 - TPM 2.0: optional for the Standard, Safe Mode, Recovery and Install entries, needed for Air-Gapped and Hardened
   ([`docs/install/requirements.md:29-31`](../../docs/install/requirements.md#L29-L31 "optional")).
   Without one there is no rollback floor, no key for an installed data volume and no remembered Wi-Fi network
@@ -50,7 +50,7 @@ Each need of the boot path, with the code or doc line it rests on. Part of
   Hardened and Air-Gapped stop with no IOMMU
   ([`src/memory/iommu/no_iommu_refusal.rs:25-26`](../../src/memory/iommu/no_iommu_refusal.rs#L25-L26 "hardened")).
   AMD-Vi is built into every kernel
-  ([`Cargo.toml:530`](../../Cargo.toml#L530 "nonos-iommu-amdvi")), and no AMD machine is recorded
+  ([`Cargo.toml:1580`](../../Cargo.toml#L1580 "nonos-iommu-amdvi")), and no AMD machine is recorded
   ([`docs/hardware/coverage-platform.md:10`](../../docs/hardware/coverage-platform.md#L10 "AMD")).
   The boot matrix runs its QEMU AMD IOMMU as a unit the kernel does not put in service
   ([`scripts/bootmatrix/iommu.py:36`](../../scripts/bootmatrix/iommu.py#L36 "amd-iommu")), so whether a real

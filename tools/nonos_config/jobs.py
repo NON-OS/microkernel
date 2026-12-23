@@ -21,8 +21,11 @@ class Broken:
 LOST = {"disk": "your files are gone when the machine turns off"}
 
 
-# The driver each display of a boot is for.
+# The driver each display and each data disk of a boot is for, and that of its
+# network card and of the blank disk (tools/nonos_qemu/machine.py).
 SCREENS = {"virtio-gpu": "driver.virtio_gpu0", "bga": "driver.bga0", "gop": "driver.bootfb0"}
+DISKS = {"virtio": "driver.virtio_blk0", "nvme": "driver.nvme0", "ahci": "driver.ahci0"}
+CARD, BLANK = "driver.virtio_net0", "driver.nvme0"
 
 
 def components(on, cat):
@@ -49,6 +52,19 @@ def components(on, cat):
     return out + less
 
 
+def parts(choice, cat):
+    """[Broken] of the disks and the card of a boot no component drives, where
+    another of the kind is there: without any, the components say it."""
+    out = []
+    for asked, kind, handle, what, lost in (
+            (True, "disk", DISKS.get(choice.data, ""), f"its disk is on {choice.data}", "your files are gone when it turns off"),
+            (choice.net != "off", "nic", CARD, "its network card is virtio", "it has no network"),
+            (choice.blank, "disk", BLANK, "the blank disk is on nvme", "the installer does not see it")):
+        if asked and cat.gives((kind,), choice.on) and not cat.gives((handle,), choice.on) and cat.meets((handle,)):
+            out.append(Broken("", f"a start in QEMU finds no driver, {what}: {lost}", False, tuple(cat.first((handle,)))))
+    return out
+
+
 def starts(choice, cat):
     """[Broken] of a start of the image in QEMU, on the machine of the choice."""
     out = []
@@ -56,7 +72,7 @@ def starts(choice, cat):
         out.append(Broken("", "it does not start in QEMU: the production loader wants Secure Boot and a TPM, which only a real "
                           "machine has", True, values=(("loader", "standard"),)))
     elif choice.iommu == "off" and "nonos-dma-unconfined-posture" in choice.options and "nonos-agentproof" not in choice.options:
-        out.append(Broken("", "a start in QEMU stops until you pick No DMA protection in the boot menu: the IOMMU is off",
+        out.append(Broken("", "a start in QEMU stops until you turn DMA protection off in the boot menu: the IOMMU is off",
                           False, values=(("iommu", "intel"),)))
     elif choice.iommu == "off":
         out.append(Broken("", "it does not start in QEMU: the IOMMU is off, and this image never starts without one", True,
@@ -67,7 +83,7 @@ def starts(choice, cat):
         other = [gpu for on in (choice.on, cat.metas) for gpu, handle in SCREENS.items() if cat.gives((handle,), on)]
         out.append(Broken("", f"a start in QEMU shows no desktop: no component drives the display {choice.gpu}", True,
                           tuple(some[:1]), () if some or not other else (("gpu", other[0]),)))
-    return out
+    return out + parts(choice, cat)
 
 
 def gathered(some):

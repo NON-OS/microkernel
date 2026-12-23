@@ -21,7 +21,7 @@ dev-image:
 
 ## Boot: the development image under QEMU
 dev-boot:
-	@$(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The full system: every capsule and driver of the standard profile, in its
 # development twin (tools/nix/config.nix), sealed with throwaway keys like
@@ -34,7 +34,7 @@ full:
 
 ## Boot: the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
 boot-full:
-	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The shared test image: the full system's twin with Tide, the image viewer,
 # every runtime runner a row names and the packages drive, stamped by sha256

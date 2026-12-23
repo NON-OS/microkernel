@@ -28,7 +28,7 @@ from nonos_qemu import lanes  # noqa: E402
 from nonos_qemu.lane_disks import DISKS  # noqa: E402
 
 ALL = [n for n in lanes.NAMES if not n.startswith(("nic=", "iommu=", "gpu=", "battery="))
-       and n != "bochs-display"]
+       and n not in ("bochs-display", "data=ahci")]
 ALL += ["nic=igb", "iommu=intel", "battery=low"]
 
 

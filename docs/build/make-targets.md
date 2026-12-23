@@ -39,7 +39,7 @@ make -n build
 | `make qemu-tpm` | the older name of boot |
 | `make qemu-install` | the older name of boot-install |
 | `make qemu-installed` | the older name of boot-installed |
-| `make boot-image` | the image make image built, in a window (SMP=) |
+| `make boot-image` | the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=) |
 | `make dev-boot` | the development image under QEMU |
 | `make boot-full` | the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
 

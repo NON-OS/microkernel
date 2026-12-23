@@ -20,7 +20,7 @@ The choice is saved in `.nonos-config`, or in the file `NONOS_CONFIG_FILE` names
 | `NONOS_CUSTOM_FEATURES` | the kernel features of those, separated by commas; the tool writes it from the components |
 | `NONOS_ATTEST`, `NONOS_STARK_KERNEL_ATTEST` | `1` or `0`, kept for files that hold them: no build reads either, since every image attests its capsules and its kernel |
 | `NONOS_ROLLBACK_INDEX` | the anti-rollback index, a number from 1 on; the loader refuses 0 |
-| `NONOS_BOOT_SMP`, `NONOS_BOOT_IOMMU`, `NONOS_BOOT_GPU` | the machine a boot starts |
+| `NONOS_BOOT_` and the name of a boot variable, such as `NONOS_BOOT_SMP` | the machine a boot starts, one line for each row of [the table](build-your-own.md#3-choose-the-machine-a-boot-starts) |
 | `NONOS_DEV_FEATURES` | the development opt-ins, for `make dev-image` alone |
 | `BOOTLOADER_POLICY` | the loader: `standard-qemu`, `standard` or `production` |
 
@@ -37,11 +37,11 @@ Reading is strict. A line that is no assignment, a name the file does not have, 
 | `--keep` | the saved file |
 | `--import NAME`, a path or `-` | a named choice, a file, or standard input |
 
-Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:152-167`](../../tools/nonos_config/cli.py#L152-L167 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:139-152`](../../tools/nonos_config/catalogue.py#L139-L152 "seed")).
+Without one of these, an action that only reads starts from the saved file, `--add` starts from the required components alone, and any other change starts from `full` (`start`, [`tools/nonos_config/cli.py:169-184`](../../tools/nonos_config/cli.py#L169-L184 "start")). `full` is every component but the tests, those only a lab image takes, and those that never start beside another one, such as `net-dns` beside `net-core` (`seed`, [`tools/nonos_config/catalogue.py:139-152`](../../tools/nonos_config/catalogue.py#L139-L152 "seed")).
 
 ## What changes it
 
-`--add`, `--remove`, `--attest`, `--kernel-attest`, `--rollback`, `--options`, `--loader`, `--boot-smp`, `--boot-iommu`, `--boot-gpu` and `--dev-optin` each set one thing, in the order given. `--with-needs` also turns on what the components on need, as the menu does; without it a component whose need is off is named in a note. `--options` takes the kernel features that are no component, such as `nonos-log-tail`, or `none` ([`tools/nonos_config/options.py:18`](../../tools/nonos_config/options.py#L18 "OPTIONS")). `tools/nonos-config --help` lists every value ([`tools/nonos_config/cli.py:19-31`](../../tools/nonos_config/cli.py#L19-L31 "CHANGE")).
+`--add`, `--remove`, `--attest`, `--kernel-attest`, `--rollback`, `--options`, `--loader`, the `--boot-` options and `--dev-optin` each set one thing, in the order given. `--with-needs` also turns on what the components on need, as the menu does; without it a component whose need is off is named in a note. `--options` takes the kernel features that are no component, such as `nonos-log-tail`, or `none` ([`tools/nonos_config/options.py:18`](../../tools/nonos_config/options.py#L18 "OPTIONS")). `tools/nonos-config --help` lists every value ([`tools/nonos_config/cli.py:19-31`](../../tools/nonos_config/cli.py#L19-L31 "CHANGE")).
 
 ## What it does with it
 
@@ -68,7 +68,7 @@ Without one of these, an action that only reads starts from the saved file, `--a
 
 ## JSON
 
-`--json` prints one object on standard output for `--list`, `--show`, `--check`, `--diff`, `--names`, for a file written and for a refusal. Each carries `"schema": 1`, and within one schema no key is renamed or dropped (`SCHEMA`, [`tools/nonos_config/show.py:14`](../../tools/nonos_config/show.py#L14 "SCHEMA")).
+`--json` prints one object on standard output for `--list`, `--show`, `--check`, `--diff`, `--names`, for a file written and for a refusal. Each carries `"schema": 1`, and within one schema no key is renamed or dropped (`SCHEMA`, [`tools/nonos_config/show.py:15`](../../tools/nonos_config/show.py#L15 "SCHEMA")).
 
 | of | keys |
 |---|---|

@@ -23,7 +23,7 @@
                                                                        Runtimes     0 of 1
                                                                        Tests        0 of 1
                                                                      CPUs           4
-                                                                     IOMMU          off
+                                                                     IOMMU          intel
                                                                      Display        virtio-gpu
                                                                      Rollback       1
 
@@ -60,7 +60,7 @@ rrrrrrrrrrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                        dddddddd     d dd d
                                                                        ddddd        d dd d
                                                                      dddd           .
-                                                                     ddddd          ...
+                                                                     ddddd          .....
                                                                      ddddddd        ..........
                                                                      dddddddd       .
 

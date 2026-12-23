@@ -14,7 +14,7 @@ from nonos_config import file as F
 from nonos_config import cli, flags
 from nonos_config.choice import Choice, faults, features, notes, of_seed
 from nonos_config.diff import changes
-from nonos_config.jobs import broken, components, mended, starts
+from nonos_config.jobs import broken, components, mended, parts, starts
 from nonos_config.options import BY_FEATURE
 from nonos_config.sample import catalogue
 
@@ -113,12 +113,11 @@ class Jobs(unittest.TestCase):
 
     def test_mending_leaves_nothing_broken_and_takes_nothing_away(self):
         for start in (Choice(frozenset({"vfs", "browser", "driver-usb-hid"}), gpu="bga"),
-                      Choice(CAT.seed("full"), loader="production", gpu="bga")):
+                      Choice(CAT.seed("full"), loader="production", gpu="bga", iommu="off")):
             good = mended(start, CAT)
             self.assertEqual(broken(good, CAT), [])
             self.assertLessEqual(start.on, good.on)
             self.assertEqual((mended(good, CAT), good.smp, good.options), (good, start.smp, start.options))
-
 
     def test_seeds(self):
         self.assertEqual(CAT.seed("minimal"), {"vfs", "policy"})
@@ -145,7 +144,17 @@ class Jobs(unittest.TestCase):
         self.assertNotIn("capsule-serial-debug", features(c, CAT))
         self.assertIn("BOOTLOADER_POLICY := production\n", F.render(c, CAT))
         self.assertEqual(F.choice_of(F.values(F.render(c, CAT)), CAT), (c, [], []))
-        self.assertEqual(F.choice_of(F.values("NONOS_PROFILE := server\n"), CAT)[0], c)
+        self.assertEqual(F.choice_of(F.values("NONOS_PROFILE := server\n"), CAT)[0], c.but(iommu="off"))
+
+    def test_a_part_of_the_boot_with_no_driver_is_said_where_another_of_its_kind_is_there(self):
+        cat = catalogue((("driver-virtio-blk", "driver.virtio_blk0", "The disk of a virtual machine.", (), {"PROVIDES": "disk"}),
+                         ("driver-e1000", "driver.e1000_0", "An Intel card.", (), {"PROVIDES": "nic"})))
+        on = frozenset({"driver-nvme", "driver-e1000"})
+        for change, fixes in (({}, [("driver-virtio-blk",), ("driver-virtio-net",)]), ({"data": "nvme", "net": "off"}, []),
+                              ({"on": frozenset()}, []), ({"on": frozenset({"driver-virtio-blk"}), "blank": "16"}, [("driver-nvme",)])):
+            got = parts(Choice(on).but(**change), cat)
+            self.assertEqual([b.fix for b in got], fixes, change)
+            self.assertFalse(any(b.whole for b in got))
 
     def test_a_capsule_of_the_store_is_no_component(self):
         self.assertNotIn("font-pack", CAT.metas)
@@ -157,6 +166,11 @@ class Values(unittest.TestCase):
         for field, good, bad in (("smp", ("", "1", "256"), ("0", "257", "-1", "eight", "\u0663")),
                                  ("iommu", ("off", "intel", "amd"), ("arm", "")), ("rollback", ("1", str(2 ** 32 - 1)), ("0", "", "x", "-1", str(2 ** 32))),
                                  ("gpu", ("virtio-gpu", "gop", "bga"), ("vga",)), ("loader", ("standard", "production"), ("dev-qemu", "")),
+                                 ("mem", ("", "8G", "4096M"), ("8", "G", "08G", "8GG", "8T")), ("tpm", ("crb", "tis", "none"), ("", "2")),
+                                 ("net", ("nat", "isolated", "off"), ("", "on")), ("capture", ("on", "off"), ("", "1")),
+                                 ("data", ("virtio", "nvme", "ahci"), ("", "usb")), ("blank", ("", "3", "2048"), ("2", "2049", "16G")),
+                                 ("screen", ("", "1280x800"), ("1280", "1x2", "1280x800x2")),
+                                 ("packages", ("", "/a/b-1.img"), ("a b", "a;b", "$(x)", "a\nb")), ("models", ("", "m.img"), ("'",)),
                                  ("options", (frozenset(), frozenset({"nonos-log-tail"})), (frozenset({"log"}),)), ("attest", (0, 1, "1"), ("2", "on")),
                                  ("kernel_attest", (0, 1), ("yes",))):
             for v in good:
@@ -192,6 +206,12 @@ class Files(unittest.TestCase):
             c = Choice(BASE.on | {"clock", "browser"}, attest, 1 - attest, "3", smp, iommu, gpu, frozenset(dev), ("nonos-x",))
             self.assertEqual(self.back(c), (c, [], []))
 
+    def test_the_machine_of_a_boot_reads_back(self):
+        c = BASE.but(mem="4G", tpm="tis", net="isolated", capture="on", data="ahci", blank="16", screen="1280x800",
+                     packages="a/b.img", models="m.img")
+        self.assertEqual(self.back(c), (c, [], []))
+        self.assertIn("\nNONOS_BOOT_DATA := ahci\nNONOS_BOOT_BLANK := 16\n", F.render(c, CAT))
+
     def test_the_same_choice_gives_the_same_bytes_in_any_order(self):
         texts = {F.render(Choice(frozenset(p) | BASE.on), CAT) for p in itertools.permutations(("clock", "browser", "net-dns"))}
         self.assertEqual(len(texts), 1)
@@ -212,11 +232,11 @@ class Files(unittest.TestCase):
 
     def test_a_file_from_before_the_machine_fields_and_one_of_a_profile_load(self):
         c, bad, _ = F.choice_of(F.values("NONOS_PROFILE := custom\nNONOS_CUSTOM_SLUGS := clock\n"), CAT)
-        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}), []))
+        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}, iommu="off"), []), "make reads no IOMMU there either")
         c, bad, _ = F.choice_of(F.values("NONOS_PROFILE := microkernel-small\n"), CAT)
-        self.assertEqual((c, bad), (Choice(CAT.seed("qemu")), []))
+        self.assertEqual((c, bad), (Choice(CAT.seed("qemu"), iommu="off"), []))
         c, bad, _ = F.choice_of(F.values("NONOS_CUSTOM_FEATURES := microkernel-core,nonos-capsule-clock\n"), CAT)
-        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}, options=frozenset()), []))
+        self.assertEqual((c, bad), (Choice(BASE.on | {"clock"}, options=frozenset(), iommu="off"), []))
 
     def test_a_list_of_features_behind_its_components_is_stale(self):
         good = F.render(Choice(BASE.on | {"clock"}), CAT)
@@ -242,7 +262,7 @@ class Files(unittest.TestCase):
     def test_a_bad_value_is_named_and_left_out(self):
         c, bad, _ = F.choice_of(F.values("NONOS_CUSTOM_SLUGS := clock nope\nNONOS_BOOT_SMP := 999\nNONOS_BOOT_GPU := bga\n"
                                          "NONOS_DEV_FEATURES := release\nNONOS_ATTEST := maybe\n"), CAT)
-        self.assertEqual(c, Choice(BASE.on | {"clock"}, gpu="bga"))
+        self.assertEqual(c, Choice(BASE.on | {"clock"}, gpu="bga", iommu="off"))
         self.assertEqual(len(bad), 4, bad)
         self.assertTrue(F.choice_of(F.values("NONOS_PROFILE := nope\n"), CAT)[1])
         self.assertTrue(F.choice_of(F.values("NONOS_PROFILE := custom\n"), CAT)[1])

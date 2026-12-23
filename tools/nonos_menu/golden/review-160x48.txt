@@ -8,10 +8,10 @@
                                                                                   · CPUs of a boot  4 → 8
   What works   f puts it right
   ○ Terminal does not work: it needs compositor.                                  The same without the menu
-  ○ It does not start in QEMU: the IOMMU is off, and this image never starts      tools/nonos-config --seed qemu --remove compositor --boot-smp 8
-    without one.                                                                  make image
-  ◇ Vfs does less without a disk driver: your files are gone when the machine
-    turns off.
+  ◇ Vfs does less without a disk driver: your files are gone when the machine     tools/nonos-config --seed qemu --remove compositor --boot-smp 8
+    turns off.                                                                    make image
+
+
 
 
 
@@ -57,10 +57,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                   . .... .. . ....  . . .
   tttt ttttt   k kkkk kk kkkkk
   w wwwwwwww wwww www wwwww ww wwwww wwwwwwwwwww                                  ttt tttt ttttttt ttt tttt
-  w ww wwww www wwwww ww wwwww www wwwww ww wwww www wwww wwwww wwwww wwwwww      .................. ...... .... ........ .......... .......... .
-    wwwwwww wwww                                                                  .... .....
-  . ... .... .... ....... . .... ....... .... ..... ... .... .... ... .......
-    ..... ....
+  . ... .... .... ....... . .... ....... .... ..... ... .... .... ... .......     .................. ...... .... ........ .......... .......... .
+    ..... ....                                                                    .... .....
+
+
 
 
 

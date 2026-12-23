@@ -4,7 +4,7 @@
   Machine   what a boot in QEMU starts; an image is the same for each of them
 
    CPUs        ○ default ○ 1 ○ 2 ● 4 ○ 8 ○ 16 ○ 32 ○ 64 ○ 128 ○ 256
-   IOMMU       ○ off ● intel ○ amd
+   IOMMU       ○ off ○ intel ● amd
    Display     ● virtio-gpu ○ gop ○ bga
 
    IOMMU
@@ -29,7 +29,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   ttttttt   dddd d dddd dd dddd ddddddd dd ddddd dd ddd dddd ddd dddd dd dddd
 
    ....        d ddddddd d d d d a a d d d dd d dd d dd d ddd d ddd
-  SSSSSSSSSSSSSDDDDDSAAAAAAASDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSDDDDDSDDDDDDDSAAAAASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
    .......     a aaaaaaaaaa d ddd d ddd
 
    ttttt

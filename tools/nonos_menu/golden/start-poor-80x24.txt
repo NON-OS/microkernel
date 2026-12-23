@@ -17,7 +17,7 @@
   This machine                          Your configuration
   ● Linux-x86_64                        Components     5 of 17
   ○ no nix: install it (https://nixos…  CPUs           4
-  ◇ 9 GB free where the checkout is     IOMMU          off
+  ◇ 9 GB free where the checkout is     IOMMU          intel
   ● 32 GB of memory                     Display        virtio-gpu
   ● 16 CPUs                             Rollback       1
   ◇ QEMU emulates the CPU of an x86_6…
@@ -42,7 +42,7 @@ rrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   tttt ttttttt                          tttt ttttttttttttt
   a ............                        dddddddddd     . .. ..
   w .. .... ....... .. ...............  dddd           .
-  . . .. .... ..... ... ........ ..     ddddd          ...
+  . . .. .... ..... ... ........ ..     ddddd          .....
   a .. .. .. ......                     ddddddd        ..........
   a .. ....                             dddddddd       .
   . .... ........ ... ... .. .. ......

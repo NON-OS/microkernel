@@ -6,6 +6,7 @@
 
 import json
 
+from . import boots
 from .capabilities import held
 from .catalogue import GROUPS
 from .choice import features, notes
@@ -51,7 +52,7 @@ def config(choice, cat):
     return {
         "components": sorted(choice.on), "features": features(choice, cat), "extra_features": list(choice.extra),
         "rollback_index": int(choice.rollback),
-        "boot": {"cpus": int(choice.smp) if choice.smp else None, "iommu": choice.iommu, "display": choice.gpu},
+        "boot": {f.key: (int(v) if f.most else v) if (v := getattr(choice, f.name)) else None for f in boots.FIELDS},
         "options": sorted(choice.options), "loader": choice.loader,
         "development_optins": sorted(choice.dev),
     }

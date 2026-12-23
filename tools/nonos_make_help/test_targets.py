@@ -28,6 +28,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from nonos_config import boots  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HANDED = "handed over:"
 FULL_IMAGE = "target/dev/tree/target/release/standard-dev/nonos.img"
@@ -185,7 +188,30 @@ class Targets(unittest.TestCase):
 
     def test_boot_image_boots_the_image_of_your_own_in_a_window(self):
         r = make("boot-image", "NEED=true", "SMP=2", path=self.path)
-        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-from-config WINDOW=1 QEMU_SMP=2", r.stdout)
+        self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-from-config WINDOW=1", r.stdout)
+        bad = make("boot-image", "NEED=echo asked", "SMP=0", path=self.path)
+        self.assertEqual((bad.returncode != 0, bad.stdout), (True, "SMP=0: 1 to 256, the MAX_CPUS of the kernel\n"))
+
+    def own_boot(self, *args):
+        """The line that starts an image of your own, from inside the shell of the flake."""
+        d = os.path.join(os.path.dirname(self.there), "target")
+        os.makedirs(os.path.join(d, "esp/EFI/nonos"), exist_ok=True)
+        open(os.path.join(d, "esp/EFI/nonos/kernel.bin"), "w").close()
+        r = subprocess.run(["make", "--no-print-directory", "nonos-mk-run-from-config", "-n", "-o", os.path.join(d, "qemu-virtio-blk.img"),
+                            "-o", os.path.join(d, "qemu-virtio-blk.img.store.stamp"), f"TARGET_DIR={d}", f"ESP_DIR={d}/esp",
+                            f"NONOS_CONFIG_FILE={self.there}", *args], cwd=ROOT, env=dict(os.environ, NONOS_IN_FLAKE="1"),
+                           capture_output=True, text=True, timeout=120)
+        lines = r.stdout.replace("\\\n", " ").splitlines()
+        return " ".join(next((l for l in lines if "tools/nonos-qemu --esp" in l), r.stdout + r.stderr).split())
+
+    def test_an_image_of_your_own_starts_on_the_machine_that_was_chosen(self):
+        configure(self.there, "--seed", "minimal", "--boot-iommu", "intel", "--boot-smp", "3")
+        line = self.own_boot()
+        self.assertIn("--tpm --smp 3 --lane iommu=intel", line)
+        self.assertIn("/own-machine", line, "a TPM of its own, which no other image is refused by")
+        self.assertIn("--headless --serial", line)
+        self.assertNotIn("--headless", self.own_boot("WINDOW=1"))
+        self.assertIn("--lane iommu=amd", self.own_boot("IOMMU=amd"))
 
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
@@ -302,11 +328,47 @@ class BootHardware(unittest.TestCase):
         self.assertNotIn("--smp", plain)
 
     def test_a_value_no_boot_takes_is_refused_before_qemu(self):
-        for bad in ("SMP=0", "SMP=257", "SMP=eight", "IOMMU=arm", "GPU=vga"):
+        for bad in ("SMP=0", "SMP=257", "SMP=eight", "IOMMU=arm", "GPU=vga", "MEM=8", "MEM=G", "MEM=08G", "TPM=2", "NET=on", "CAPTURE=1",
+                    "DATA=usb", "BLANK=0", "BLANK=2", "BLANK=2049", "BLANK=16G", "SCREEN=1280", "SCREEN=1x2x3", "SCREEN=axb"):
             r = self.boot("boot", bad)
             self.assertEqual(r.returncode, 2, bad)
             self.assertIn(bad.split("=")[0] + "=", r.stdout)
             self.assertNotIn(HANDED, r.stdout, bad)
+
+    def test_the_rest_of_the_machine(self):
+        for asked, want in ((["MEM=4G", "NET=isolated"], "--tpm --mem 4G --net isolated"),
+                            (["CAPTURE=on"], "--tpm --capture target/boot-net.pcap"), (["CAPTURE=on", "NET=off"], "--tpm --net off"),
+                            (["TPM=tis"], "--tpm --lane tpm-tis"), (["DATA=ahci"], "--lane data=ahci"), (["SCREEN=1280x800"], "--size 1280x800"),
+                            (["BLANK=16"], "--install-target 16"), (["PACKAGE_DRIVE=a.img", "MODEL_DRIVE=b/c.img"], "--package-drive a.img --model-drive b/c.img")):
+            for target in ("boot", "dev-boot"):
+                r = self.boot(target, *asked)
+                self.assertEqual(r.returncode, 0, r.stdout)
+                self.assertTrue(" ".join(r.stdout.split()).endswith(want), (asked, r.stdout))
+        self.assertNotIn("--tpm", self.boot("boot", "TPM=none").stdout)
+        plain = self.boot("boot", "TPM=crb", "NET=nat", "CAPTURE=off", "DATA=virtio").stdout
+        self.assertTrue(" ".join(plain.split()).endswith("-- --tpm"), plain)
+
+    def test_a_drive_path_no_shell_takes_as_written_is_refused(self):
+        r = self.boot("boot", "PACKAGE_DRIVE=a b;.img")
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn(HANDED, r.stdout)
+
+    def test_every_field_make_menu_saves_reaches_a_boot(self):
+        values = {"SMP": "4", "IOMMU": "amd", "GPU": "gop", "MEM": "4G", "TPM": "tis", "NET": "isolated", "CAPTURE": "on", "DATA": "nvme",
+                  "BLANK": "16", "SCREEN": "1280x800", "PACKAGE_DRIVE": "a.img", "MODEL_DRIVE": "b.img"}
+        self.assertEqual(set(values), {f.make for f in boots.FIELDS})
+        plain = self.boot("boot").stdout
+        for f in boots.FIELDS:
+            value = values[f.make]
+            self.assertTrue(f.takes(value), f.name)
+            with open(self.config, "w") as out:
+                out.write(f"{f.config} := {value}\n")
+            self.assertNotEqual(self.boot("boot").stdout, plain, f.name)
+
+    def test_the_blank_disk_stays_out_of_a_boot_that_names_its_own(self):
+        for target in ("boot-install", "boot-installed"):
+            r = make(target, "BLANK=16", "MAKE=make NIX='echo nix' NEED=true", f"NONOS_CONFIG_FILE={self.config}")
+            self.assertNotIn("--install-target 16", r.stdout, target)
 
     def test_the_most_cpus_the_kernel_starts_is_taken(self):
         self.assertIn("--smp 256", self.boot("boot", "SMP=256").stdout)

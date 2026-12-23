@@ -16,7 +16,7 @@
   This machine                          Your configuration
   ● Linux-x86_64                        Components     5 of 17
   ● nix reads the flake                 CPUs           4
-  ● 212 GB free where the checkout is   IOMMU          off
+  ● 212 GB free where the checkout is   IOMMU          intel
   ● 32 GB of memory                     Display        virtio-gpu
   ● 16 CPUs                             Rollback       1
   ● an x86_64 guest runs on the CPU i…
@@ -41,7 +41,7 @@ rrrrrrrrrbbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
   tttt ttttttt                          tttt ttttttttttttt
   a ............                        dddddddddd     . .. ..
   a ... ..... ... .....                 dddd           .
-  a ... .. .... ..... ... ........ ..   ddddd          ...
+  a ... .. .... ..... ... ........ ..   ddddd          .....
   a .. .. .. ......                     ddddddd        ..........
   a .. ....                             dddddddd       .
   a .. ...... ..... .... .. ... ... ..

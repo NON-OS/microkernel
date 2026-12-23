@@ -5,7 +5,7 @@
 
    CPUs        ○ default   ○ 1   ○ 2   ● 4   ○ 8   ○ 16   ○ 32   ○ 64   ○ 128   ○ 256
 
-   IOMMU       ○ off   ● intel   ○ amd
+   IOMMU       ○ off   ○ intel   ● amd
 
    Display     ● virtio-gpu   ○ gop   ○ bga
 
@@ -42,7 +42,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrrrrrrrrrrrrrrrrrrr
 
    ....        d ddddddd   d d   d d   a a   d d   d dd   d dd   d dd   d ddd   d ddd
 
-  SSSSSSSSSSSSSDDDDDSSSAAAAAAASSSDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSDDDDDSSSDDDDDDDSSSAAAAASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 
    .......     a aaaaaaaaaa   d ddd   d ddd
 

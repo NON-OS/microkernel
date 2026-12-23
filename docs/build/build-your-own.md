@@ -34,7 +34,7 @@ The top line names the pages and says how many changes are not saved; Tab goes t
 
 Turning a component on turns on what it needs: the capsules its Cargo feature turns on, and the services its `Capsule.mk` says it cannot work without ([Putting a program into an image](../userland/sdk/capsules.md#1-the-capsulemk)). Turning one off names what loses its need, `u` undoes and `U` brings it back ([`tools/nonos_menu/app.py:130`](../../tools/nonos_menu/app.py#L130 "turn")).
 
-The kernel builds a desktop without its compositor, a wallet without a network and an image nobody can turn off. Review names each of these under "What works", with a start in QEMU that would stop or show nothing, and `f` turns on all that puts them right (`broken`, [`tools/nonos_config/jobs.py:90`](../../tools/nonos_config/jobs.py#L90 "broken")). Space toggles, `/` searches as you type, `f` shows only what is on, off or changed, `s` saves, `w` writes the choice under a name, `?` lists the keys and `q` quits, asking first when changes are unsaved.
+The kernel builds a desktop without its compositor, a wallet without a network and an image nobody can turn off. Review names each of these under "What works", with a start in QEMU that would stop or show nothing, and `f` turns on all that puts them right (`broken`, [`tools/nonos_config/jobs.py:106`](../../tools/nonos_config/jobs.py#L106 "broken")). Space toggles, `/` searches as you type, `f` shows only what is on, off or changed, `s` saves, `w` writes the choice under a name, `?` lists the keys and `q` quits, asking first when changes are unsaved.
 
 A target of the Run page leaves the full screen, runs as `make TARGET` with its own output, prints its exit status and comes back on Enter ([`tools/nonos_menu/loop.py:71`](../../tools/nonos_menu/loop.py#L71 "run")). `make usb` still shows the disk and asks before it writes. `make seal` needs the release keys and is not started from the menu ([`tools/nonos_menu/pages/run.py:128`](../../tools/nonos_menu/pages/run.py#L128 "start")).
 
@@ -46,19 +46,29 @@ tools/nonos-config --seed minimal --add driver-nvme --boot-smp 8 --boot-iommu in
 
 ## 3. Choose the machine a boot starts
 
-| field | values | what QEMU is given |
-|---|---|---|
-| CPUs | 1 to 256, or the default of `nonos-qemu` | `--smp N`; 256 is `MAX_CPUS` of the kernel ([`src/smp/constants.rs:20`](../../src/smp/constants.rs#L20 "MAX_CPUS")) |
-| IOMMU | `off`, `intel` or `amd` | `intel-iommu` or `amd-iommu` with interrupt remapping, so VT-d or AMD-Vi runs under QEMU ([`tools/nonos_qemu/iommu.py:29-30`](../../tools/nonos_qemu/iommu.py#L29-L30 "intel")) |
-| display | `virtio-gpu`, `gop` or `bga` | the virtio GPU, the firmware framebuffer alone, or the Bochs display ([`tools/nonos_qemu/lane_devices.py:59-64`](../../tools/nonos_qemu/lane_devices.py#L59-L64 "gpu=bga")) |
+Each row is a variable of `make boot`; with `NONOS_BOOT_` before it, a line of `.nonos-config`; and in small letters after `--boot-`, an option of `tools/nonos-config` (`FIELDS`, [`tools/nonos_config/boots.py:53-73`](../../tools/nonos_config/boots.py#L53-L73 "FIELDS")). An empty value is the default.
 
-`make boot`, `make qemu` and `make dev-boot` read these from `.nonos-config` as the defaults of `SMP`, `IOMMU` and `GPU`, and the command line wins over them ([`Makefile:68-84`](../../Makefile#L68-L84 "BOOT_HW")):
+| variable | values | what QEMU is given |
+|---|---|---|
+| `SMP` | 1 to 256 | that many CPUs; 256 is `MAX_CPUS` of the kernel ([`src/smp/constants.rs:20`](../../src/smp/constants.rs#L20 "MAX_CPUS")) |
+| `IOMMU` | `intel`, `amd` or `off` | an emulated VT-d or AMD-Vi with interrupt remapping ([`tools/nonos_qemu/iommu.py:29-30`](../../tools/nonos_qemu/iommu.py#L29-L30 "intel")); a new choice has `intel`, since the kernel stops at start where nothing holds devices to their memory ([`src/memory/iommu/no_iommu_refusal.rs:28-29`](../../src/memory/iommu/no_iommu_refusal.rs#L28-L29 "CONSENT")) |
+| `GPU` | `virtio-gpu`, `gop` or `bga` | the virtio GPU, the firmware framebuffer alone, or the Bochs display |
+| `MEM` | such as `8G` or `4096M` | that much memory, 8G by default |
+| `TPM` | `crb`, `tis` or `none` | a software TPM on either interface, or none |
+| `NET` | `nat`, `isolated` or `off` | a network card that reaches out through this machine, one that reaches nothing past it, or no card |
+| `CAPTURE` | `on` or `off` | each frame written to `target/boot-net.pcap` |
+| `DATA` | `virtio`, `nvme` or `ahci` | the bus of the disk that carries the store ([`tools/nonos_qemu/lane_devices.py:79-82`](../../tools/nonos_qemu/lane_devices.py#L79-L82 "data=nvme")) |
+| `BLANK` | 3 to 2048 | a second, empty NVMe disk of that many GiB, for the installer |
+| `SCREEN` | such as `1280x800` | the screen `virtio-gpu` offers |
+| `PACKAGE_DRIVE`, `MODEL_DRIVE` | a path | a [packages drive or a models drive](../userland/package-drive/README.md), read-only |
+
+`make boot-image`, `make boot`, `make qemu`, `make dev-boot` and `make boot-full` take all of them, and the command line wins over the file ([`Makefile:92-108`](../../Makefile#L92-L108 "BOOT_HW")):
 
 ```
 make dev-boot SMP=8 IOMMU=amd GPU=bga
 ```
 
-A value no boot takes, such as `SMP=300` or `IOMMU=arm`, is refused on the line that would start QEMU, with exit status 2.
+A value no boot takes, such as `SMP=300` or `IOMMU=arm`, is refused on the line that would start QEMU, with exit status 2. `tools/nonos-config --check` says where the image has no driver for a part of this machine (`parts`, [`tools/nonos_config/jobs.py:55`](../../tools/nonos_config/jobs.py#L55 "parts")).
 
 ## 4. Build it
 
@@ -66,7 +76,7 @@ A value no boot takes, such as `SMP=300` or `IOMMU=arm`, is refused on the line 
 make image
 ```
 
-`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:29-30`](../../mk/top/config.mk#L29-L30 "image")). Before the build it checks the features you chose: a name `Cargo.toml` does not define is named, and so is each `compile_error!` of the kernel those features would set off, in the words of the kernel and with the file and line, and the build does not start (`check`, [`tools/nonos_own_image/__init__.py:71`](../../tools/nonos_own_image/__init__.py#L71 "check")). It finds those guards by walking the modules of the kernel from `src/lib.rs` with the `cfg` of each `mod` on the way, and it refuses only what is surely set off, so it never refuses what the compiler would build (`sites`, [`tools/nonos_own_image/guards.py:294`](../../tools/nonos_own_image/guards.py#L294 "sites")). After the build it proves the result: the record the kernel build writes, `target/kernel.profile`, has to name exactly the features asked, and the ESP has to hold the kernel and the loader; it then writes `target/own-image.json` with both feature lists and the sha256 of the config, the kernel and the loader (`prove`, [`tools/nonos_own_image/__init__.py:91`](../../tools/nonos_own_image/__init__.py#L91 "prove")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1467-1473`](../../mk/20-build.mk#L1467-L1473 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). `make boot-image` boots it in a window with the CPUs chosen above; its IOMMU and display fields are for the other boots. `make nonos-mk-run-from-config` boots it with no screen and the serial log in `target/qemu-serial.log` ([`mk/top/config.mk:33-34`](../../mk/top/config.mk#L33-L34 "boot-image"), [`mk/20-build.mk:1478-1487`](../../mk/20-build.mk#L1478-L1487 "nonos-mk-run-from-config")).
+`make image` builds what `.nonos-config` describes through the from-config lane, and tells you to run `make menu` first when there is no `.nonos-config` ([`mk/top/config.mk:29-30`](../../mk/top/config.mk#L29-L30 "image")). Before the build it checks the features you chose: a name `Cargo.toml` does not define is named, and so is each `compile_error!` of the kernel those features would set off, in the words of the kernel and with the file and line, and the build does not start (`check`, [`tools/nonos_own_image/__init__.py:71`](../../tools/nonos_own_image/__init__.py#L71 "check")). It finds those guards by walking the modules of the kernel from `src/lib.rs` with the `cfg` of each `mod` on the way, and it refuses only what is surely set off, so it never refuses what the compiler would build (`sites`, [`tools/nonos_own_image/guards.py:294`](../../tools/nonos_own_image/guards.py#L294 "sites")). After the build it proves the result: the record the kernel build writes, `target/kernel.profile`, has to name exactly the features asked, and the ESP has to hold the kernel and the loader; it then writes `target/own-image.json` with both feature lists and the sha256 of the config, the kernel and the loader (`prove`, [`tools/nonos_own_image/__init__.py:91`](../../tools/nonos_own_image/__init__.py#L91 "prove")). It enrolls the chosen capsules, builds the kernel with their features on top of `microkernel-core`, `nonos-production` and `capsule-serial-debug`, signs it with the local development key and packs the ESP into `target/esp` ([`mk/20-build.mk:1468-1474`](../../mk/20-build.mk#L1468-L1474 "nonos-mk-from-config"), [`tools/nonos-config:41`](../../tools/nonos-config#L41 "BASE_FEATURES")). `make boot-image` boots it in a window on the machine chosen above, with a TPM and firmware variables of its own in `target/own-machine`, so its rollback index refuses no other image. `make nonos-mk-run-from-config` boots it with no screen and the serial log in `target/qemu-serial.log` ([`mk/top/config.mk:33-34`](../../mk/top/config.mk#L33-L34 "boot-image"), [`mk/20-build.mk:1479-1488`](../../mk/20-build.mk#L1479-L1488 "nonos-mk-run-from-config")).
 
 The development image takes your machine and the opt-ins:
 

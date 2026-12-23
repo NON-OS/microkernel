@@ -4,7 +4,7 @@
 """The machine a boot starts: its CPUs, its IOMMU and its display, and which
 boots take them."""
 
-from nonos_config.choice import MAX_CPUS
+from nonos_config.boots import MAX_CPUS
 
 from ..draw import MARGIN, heading, pairs, paragraph
 from ..targets import ALL

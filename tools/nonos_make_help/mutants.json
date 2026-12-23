@@ -68,8 +68,8 @@
  {
   "name": "boot-full-no-machine",
   "file": "mk/top/dev.mk",
-  "old": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK) $(strip $(BOOT_HW))",
-  "new": "--image $(FULL_IMAGE) --tpm $(BOOT_DISK)"
+  "old": "--image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW))",
+  "new": "--image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK)"
  },
  {
   "name": "test-image-falls-through",
@@ -262,5 +262,65 @@
   "file": "Makefile",
   "old": "develop --command make --no-print-directory $@",
   "new": "develop --command $(MAKE) --no-print-directory $@"
+ },
+ {
+  "name": "own-image-no-machine",
+  "file": "mk/20-build.mk",
+  "old": "$(BOOT_TPM) $(strip $(BOOT_HW)) \\\n\t\t$(if $(WINDOW)",
+  "new": "$(BOOT_TPM) \\\n\t\t$(if $(WINDOW)"
+ },
+ {
+  "name": "own-image-shares-its-tpm",
+  "file": "mk/20-build.mk",
+  "old": "--state $(OWN_MACHINE) ",
+  "new": ""
+ },
+ {
+  "name": "own-image-unchecked-machine",
+  "file": "mk/top/config.mk",
+  "old": "@$(BOOT_HW_CHECK); $(NEED) boot-image",
+  "new": "@$(NEED) boot-image"
+ },
+ {
+  "name": "tpm-always",
+  "file": "Makefile",
+  "old": "$(if $(filter none,$(TPM)),,--tpm",
+  "new": "$(if ,,--tpm"
+ },
+ {
+  "name": "tis-lost",
+  "file": "Makefile",
+  "old": "$(if $(filter tis,$(TPM)), --lane tpm-tis)",
+  "new": ""
+ },
+ {
+  "name": "memory-unread",
+  "file": "Makefile",
+  "old": "MEM ?= $(NONOS_BOOT_MEM)",
+  "new": "MEM ?="
+ },
+ {
+  "name": "capture-without-a-card",
+  "file": "Makefile",
+  "old": "$(if $(filter off,$(NET)),,--capture target/boot-net.pcap)",
+  "new": "--capture target/boot-net.pcap"
+ },
+ {
+  "name": "blank-disk-twice",
+  "file": "Makefile",
+  "old": "$(if $(findstring --install,$(QEMU_ARGS)),,--install-target $(BLANK))",
+  "new": "--install-target $(BLANK)"
+ },
+ {
+  "name": "blank-too-small",
+  "file": "Makefile",
+  "old": "[ \"$(BLANK)\" -ge 3 ]",
+  "new": "[ \"$(BLANK)\" -ge 1 ]"
+ },
+ {
+  "name": "drive-path-unread",
+  "file": "Makefile",
+  "old": "*[!A-Za-z0-9._/~+-]*) \\",
+  "new": "no) \\"
  }
 ]

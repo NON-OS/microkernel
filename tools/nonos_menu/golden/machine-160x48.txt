@@ -8,7 +8,7 @@
                leaves the count to the boot itself.                                                                  window
                Enter types any number in between.                                                  make dev-boot     the development image
                                                                                                    make boot-full    the full system, with a software TPM
-   IOMMU       ○ off   ● intel   ○ amd                                                             make boot         the sealed image, with a software TPM
+   IOMMU       ○ off   ○ intel   ● amd                                                             make boot         the sealed image, with a software TPM
                The unit that holds each device to the memory it was given. intel is VT-d, amd
                is AMD-Vi; QEMU emulates either, with interrupt remapping, whatever the CPU of      The command line wins over these: make boot-image SMP=8
                this machine is.                                                                    IOMMU=amd GPU=bga.
@@ -57,7 +57,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbrrrrrrrr
                dddddd ddd ddddd dd ddd dddd ddddddd                                                                  ......
                ddddd ddddd ddd dddddd dd dddddddd                                                  dddd dddddddd     ... ........... .....
                                                                                                    dddd ddddddddd    ... .... ....... .... . ........ ...
-  SSSSSSSSSSSSSDDDDDSSSAAAAAAASSSDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS    dddd dddd         ... ...... ...... .... . ........ ...
+  SSSSSSSSSSSSSDDDDDSSSDDDDDDDSSSAAAAASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS    dddd dddd         ... ...... ...... .... . ........ ...
                ddd dddd dddd ddddd dddd dddddd dd ddd dddddd dd ddd dddddd ddddd dd ddddd ddd
                dd ddddddd dddd dddddddd ddddddd dddd ddddddddd dddddddddd dddddddd ddd ddd dd      ddd ddddddd dddd dddd dddd dddddd dddd dddddddddd ddddd
                dddd ddddddd ddd                                                                    ddddddddd dddddddd

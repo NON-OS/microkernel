@@ -6,8 +6,8 @@ The targets that seal and boot an image, their variables, writing a USB stick, a
 
 | target | what it does |
 |---|---|
-| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, [`Makefile:107-108`](../../Makefile#L107-L108 "SEAL_ARGS")) |
-| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, [`Makefile:112-113`](../../Makefile#L112-L113 "BOOT_DISK")); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine, and `dev-boot` and `qemu` take the same ([`Makefile:77-84`](../../Makefile#L77-L84 "BOOT_HW")) |
+| `seal` | `nix run .#seal`, with `--profile` when `PROFILE` is set and `SEAL_ARGS` appended; the [seal](../overview/glossary-rollback-index.md#seal) needs signing keys (`SEAL_ARGS`, [`Makefile:140-141`](../../Makefile#L140-L141 "SEAL_ARGS")) |
+| `boot` | `nix run .#qemu` with `--tpm`: the sealed image under QEMU with a software TPM (`BOOT_DISK`, [`Makefile:144-145`](../../Makefile#L144-L145 "BOOT_DISK")); `SMP` (1 to 256), `IOMMU` (`intel` or `amd`, an emulated VT-d or AMD-Vi with interrupt remapping) and `GPU` (`gop` or `bga`) choose the machine beside the other variables of [an image of your own](build-your-own.md#3-choose-the-machine-a-boot-starts), and `dev-boot`, `boot-image` and `qemu` take the same ([`Makefile:92-99`](../../Makefile#L92-L99 "BOOT_HW")) |
 | `boot-install` | `boot` with a blank NVMe disk beside the image, to try the installer (`QEMU_ARGS`, [`mk/top/boot.mk:9-10`](../../mk/top/boot.mk#L9-L10 "boot-install")) |
 | `boot-installed` | `boot` of the NVMe disk the installer wrote, alone (`QEMU_ARGS`, [`mk/top/boot.mk:13-14`](../../mk/top/boot.mk#L13-L14 "boot-installed")) |
 | `dev-image` | runs `tools/nonos-dev-image` in the development shell: the [development image](../overview/glossary-claim-epoch.md#development-image) of `PROFILE`, sealed with throwaway keys; unset, the qemu twin with the City and the Tide engine added, and with `BARE=1` the qemu twin alone; the development IOMMU opt-ins `.nonos-config` names (`make menu`) go in with `--with-feature`, and only there (`DEV_DESKTOP`, [`mk/top/dev.mk:18-20`](../../mk/top/dev.mk#L18-L20 "dev-image")) |
@@ -55,7 +55,7 @@ Without `DISK`, `make usb` prints the path of the sealed image, or says what mak
 
 ## Options of a QEMU boot
 
-`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:64-78`](../../tools/nonos_qemu/__main__.py#L64-L78 "args")):
+`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:66-80`](../../tools/nonos_qemu/__main__.py#L66-L80 "args")):
 
 | option | what it does |
 |---|---|
@@ -63,6 +63,8 @@ Without `DISK`, `make usb` prints the path of the sealed image, or says what mak
 | `--image PATH` | boots this disk image instead of a sealed one |
 | `--tpm` | attaches a software TPM 2.0 |
 | `--fresh` | starts the data disk again from the image, and the TPM with it |
+| `--esp DIR` | boots the packed files of an EFI system partition, with `--data-disk IMG` as the disk that carries the store: what `make boot-image` does |
+| `--state DIR` | where the TPM, the firmware variables and the disks of the machine are kept |
 | `--stick` | boots the sealed stick alone, with no [data volume](../overview/glossary-claim-epoch.md#data-volume) |
 | `--usb` | with `--stick`, plugs the stick into the USB controller as mass storage |
 | `--model TIER` | lays a Qwen tier on a new data disk; `auto` picks the tier setup would pick for `--mem` |
