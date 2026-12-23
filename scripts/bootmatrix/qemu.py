@@ -38,9 +38,10 @@ def accelerator(cell, requested):
         if requested == "hvf" and cell.iommu:
             raise SystemExit(f"boot-matrix: {cell.name} needs a split irqchip; hvf cannot")
         return requested
-    if os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK):
+    x86 = platform.machine() == "x86_64"        # an arm64 host virtualizes no x86_64 guest
+    if x86 and os.access("/dev/kvm", os.R_OK | os.W_OK):
         return "kvm"
-    if platform.system() == "Darwin" and platform.machine() == "x86_64" and not cell.iommu:
+    if x86 and platform.system() == "Darwin" and not cell.iommu:
         return "hvf"
     return "tcg"
 

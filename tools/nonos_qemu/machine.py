@@ -24,10 +24,11 @@ INSTALL_TARGET_GB = 8
 
 
 def accel():
-    """KVM where /dev/kvm opens read-write, the hypervisor framework on an
-    Intel Mac, the emulator otherwise: The hypervisor of Apple silicon runs only
-    arm64 guests. Under TCG the CPU is emulated, so it is `max`."""
-    if os.access("/dev/kvm", os.R_OK | os.W_OK):
+    """KVM where /dev/kvm opens read-write on an x86_64 host, the hypervisor
+    framework on an Intel Mac, the emulator otherwise: an arm64 host, Apple
+    silicon included, virtualizes arm64 guests only. Under TCG the CPU is
+    emulated, so it is `max`."""
+    if platform.machine() == "x86_64" and os.access("/dev/kvm", os.R_OK | os.W_OK):
         return ["-accel", "kvm", "-cpu", "host,+rdrand,+rdseed"]
     if platform.system() == "Darwin" and platform.machine() == "x86_64":
         return ["-accel", "hvf", "-cpu", "host,+rdrand,+rdseed"]
