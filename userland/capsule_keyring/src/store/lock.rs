@@ -18,7 +18,8 @@ use super::types::{Store, StoreError};
 
 impl Store {
     pub fn lock(&mut self, id: u32, caller_pid: u32) -> Result<(), StoreError> {
-        let entry = self.entries.get_mut(&id).ok_or(StoreError::NotFound)?;
+        let missing = self.missing(id);
+        let entry = self.entries.get_mut(&id).ok_or(missing)?;
         if entry.owner_pid != caller_pid {
             return Err(StoreError::AccessDenied);
         }

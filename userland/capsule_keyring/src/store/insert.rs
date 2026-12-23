@@ -40,14 +40,23 @@ impl Store {
         if owned >= MAX_KEYS_PER_OWNER {
             return Err(StoreError::Full);
         }
-        // Never hand out an id that is still occupied: after u32 wraparound a
-        // reused id would alias an existing entry. The scan terminates because
-        // the store holds at most MAX_KEYS entries.
-        let mut id = self.next_id;
-        while self.entries.contains_key(&id) {
-            id = id.wrapping_add(1);
-        }
-        self.next_id = id.wrapping_add(1);
+        // The id is this run's generation over a low half that is never 0
+        // and never one still occupied: after the low half wraps a reused id
+        // would alias an existing entry. The scan ends because the store
+        // holds at most MAX_KEYS entries, far fewer than the low half's.
+        let top = u32::from(self.generation) << 16;
+        let mut low = self.next_id;
+        let id = loop {
+            low &= 0xFFFF;
+            if low == 0 {
+                low = 1;
+            }
+            if !self.entries.contains_key(&(top | low)) {
+                break top | low;
+            }
+            low += 1;
+        };
+        self.next_id = low + 1;
         self.entries.insert(
             id,
             KeyEntry {

@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOSPC};
 use crate::server::bond_gate;
 use crate::store::{KeyType, Store, StoreError};
@@ -54,6 +55,7 @@ pub fn store(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     match stored {
         Ok(id) => encode_response(req.seq, 0, &id.to_le_bytes()),
         Err(StoreError::InvalidArgument) => encode_response(req.seq, EINVAL, &[]),
+        Err(StoreError::Stale) => encode_response(req.seq, ESTALE, &[]),
         Err(StoreError::AccessDenied) => encode_response(req.seq, EACCES, &[]),
         Err(StoreError::Full) => encode_response(req.seq, ENOSPC, &[]),
         Err(_) => encode_response(req.seq, EINVAL, &[]),

@@ -19,6 +19,7 @@ use alloc::vec::Vec;
 use super::super::eip1559::{signed_nox_unstake_tx, unsigned_nox_unstake_payload};
 use super::super::field32::field32;
 use super::super::zeroize::zeroize32;
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL};
 use crate::store::{Store, StoreError};
 
@@ -39,6 +40,7 @@ pub fn sign_unstake(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec
     let id = u32::from_le_bytes([p[4], p[5], p[6], p[7]]);
     let mut secret = match store.eth_secret(id, caller_pid) {
         Ok(s) => s,
+        Err(StoreError::Stale) => return encode_response(req.seq, ESTALE, &[]),
         Err(StoreError::AccessDenied) => return encode_response(req.seq, EACCES, &[]),
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
@@ -49,9 +51,7 @@ pub fn sign_unstake(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec
     let index = field32(p, 136);
     let unsigned = unsigned_nox_unstake_payload(&nonce, &max_priority, &max_fee, &gas, &index);
     let mut digest = [0u8; 32];
-    if nonos_libc::keccak256_into(&unsigned, &mut digest)
-        != 32
-    {
+    if nonos_libc::keccak256_into(&unsigned, &mut digest) != 32 {
         zeroize32(&mut secret);
         return encode_response(req.seq, EINVAL, &[]);
     }

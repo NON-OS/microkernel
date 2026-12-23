@@ -18,7 +18,7 @@ use super::types::{KeyMetadata, Store, StoreError};
 
 impl Store {
     pub fn metadata(&self, id: u32, caller_pid: u32) -> Result<KeyMetadata, StoreError> {
-        let entry = self.entries.get(&id).ok_or(StoreError::NotFound)?;
+        let entry = self.entries.get(&id).ok_or_else(|| self.missing(id))?;
         if entry.owner_pid != caller_pid {
             return Err(StoreError::AccessDenied);
         }

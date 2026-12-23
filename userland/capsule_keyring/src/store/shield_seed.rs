@@ -87,7 +87,8 @@ impl Store {
         let mut key = self.eth_secret(eth_id, caller_pid)?;
         super::wipe::secure_wipe(&mut key);
         let id = self.find_shield(eth_id, caller_pid).ok_or(StoreError::NotFound)?;
-        let entry = self.entries.get_mut(&id).ok_or(StoreError::NotFound)?;
+        let missing = self.missing(id);
+        let entry = self.entries.get_mut(&id).ok_or(missing)?;
         if entry.locked {
             return Err(StoreError::Locked);
         }

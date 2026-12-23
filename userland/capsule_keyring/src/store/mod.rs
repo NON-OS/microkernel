@@ -19,6 +19,7 @@ mod delete;
 mod ended;
 mod eth_secret;
 mod eth_valid;
+mod generation;
 mod insert;
 mod list;
 mod lock;

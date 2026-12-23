@@ -20,3 +20,5 @@ pub const EBUSY: i32 = -16;
 pub const ENODEV: i32 = -19;
 pub const EINVAL: i32 = -22;
 pub const ENOSPC: i32 = -28;
+/// A key id made by an earlier run of the keyring (store/generation.rs).
+pub const ESTALE: i32 = -116;

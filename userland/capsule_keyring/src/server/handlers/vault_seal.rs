@@ -27,6 +27,7 @@
 
 use alloc::vec::Vec;
 
+use crate::protocol::ESTALE;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOENT};
 use crate::store::{Store, StoreError};
 use crate::vault::{seal_secret, VaultError};
@@ -44,6 +45,7 @@ pub fn vault_seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
     let id = u32::from_le_bytes([p[4], p[5], p[6], p[7]]);
     let mut secret = match store.eth_secret(id, caller_pid) {
         Ok(s) => s,
+        Err(StoreError::Stale) => return encode_response(req.seq, ESTALE, &[]),
         Err(StoreError::AccessDenied) => return encode_response(req.seq, EACCES, &[]),
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
