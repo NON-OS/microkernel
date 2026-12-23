@@ -4,6 +4,8 @@
 
 #[path = "../../../../toolchain/nonos-std/sys/pal/nonos/cwd.rs"]
 pub mod cwd;
+#[path = "../../../../toolchain/nonos-std/sys/pal/nonos/errno.rs"]
+pub mod errno;
 #[path = "../../../../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs"]
 pub mod local_spawn;
 

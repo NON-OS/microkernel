@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What a bind through the mio of NONOS (vendor/mio sys/nonos/refusal.rs),
-//! and so through tokio, reports when net.sockets refuses it: the kind std
-//! reports for the same status at a bind, never a bare Other.
+//! and so through tokio, reports when net.sockets refuses it: the raw OS
+//! error and kind std reports for the same status at a bind.
 
 use crate::mio_refusal::bind_refusal;
 use crate::net_status::consts::OP_BIND;
@@ -12,7 +12,8 @@ use std::io::ErrorKind;
 fn a_refused_bind_reads_as_std_reads_it() {
     for code in (1..=19).chain([99]) {
         let e = bind_refusal(Some(code));
-        assert_eq!(e.kind(), status_error(OP_BIND, code).kind(), "{code}: {e}");
+        let std = status_error(OP_BIND, code);
+        assert_eq!((e.kind(), e.raw_os_error()), (std.kind(), std.raw_os_error()), "{code}: {e}");
     }
 }
 

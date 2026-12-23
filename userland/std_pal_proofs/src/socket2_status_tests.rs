@@ -1,13 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The net.sockets statuses of the socket2 of NONOS (vendor/socket2-shim
-//! status.rs), which spawn_proof and tokio reach sockets through: a bind
-//! the chosen network refuses (15) is PermissionDenied, as std reports it,
-//! with a word that fits a bind as well as a name, and every other status
-//! reads as the errno abi/services.toml names for it.
+//! status.rs), which `spawn_proof` and tokio reach sockets through: a bind
+//! the chosen network refuses (15) is EACCES, as std reports it, and every
+//! other status is the raw OS error of the errno abi/services.toml names.
 
-use crate::net_consts_tests::{kind_of, section};
+use crate::net_consts_tests::section;
 use crate::net_status::consts::OP_BIND;
 use crate::net_status::status::status_error;
+use crate::os_error_tests::number;
 use crate::socket2_status::error;
 use std::io::ErrorKind;
 
@@ -15,8 +15,8 @@ use std::io::ErrorKind;
 fn a_refused_bind_reads_as_std_reads_it() {
     let e = error(15);
     assert_eq!(e.kind(), ErrorKind::PermissionDenied);
-    assert_eq!(e.kind(), status_error(OP_BIND, 15).kind());
-    assert!(e.to_string().contains("chosen network refuses"), "{e}");
+    assert_eq!(e.raw_os_error(), status_error(OP_BIND, 15).raw_os_error());
+    assert_eq!(e.raw_os_error(), Some(number("EACCES")));
 }
 
 #[test]
@@ -41,9 +41,9 @@ fn every_status_reads_as_the_abi_names_it() {
             continue;
         };
         let errno = at.split('"').next().expect(name);
-        assert_eq!(error(code).kind(), kind_of(errno), "{name} ({code}): {errno}");
+        assert_eq!(error(code).raw_os_error(), Some(number(errno)), "{name} ({code}): {errno}");
         seen += 1;
     }
     assert!(seen >= 18, "the ABI names 18 refusals, read {seen}");
-    assert_eq!(error(11).kind(), ErrorKind::Other, "11 is unassigned: EPROTO");
+    assert_eq!((error(11).kind(), error(11).raw_os_error()), (ErrorKind::Other, None), "11");
 }

@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (28 files: 12 from `src`, 16 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
+| `toolchain/nonos-std/sys` (34 files: 18 from `src`, 16 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
 | `userland/capsule_vfs` (24 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 19 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
@@ -41,7 +41,8 @@ The crate adds its own model and tests:
 - [`overflow_verdict_tests.rs`](src/overflow_verdict_tests.rs#L17 "stack guard") (3 tests): a SIGSEGV end of the overflow child passes only after its thread said its stack was spent
 - [`vfs_call_reply.rs`](tests/vfs_call_reply.rs#L2 "complete") (4 tests): a file call checks the complete reply before taking the status, and carries request flags the reply must echo
 - [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (6 tests): an existence check tells absence from refusal, transport failure and malformed metadata; `lstat` reports a link where `stat` follows it
-- [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (2 tests): each errno of the file service reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them
+- [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (3 tests): each errno of the file service is the raw OS error and reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them; EUCLEAN is EIO, and a status that is no errno is Other
+- [`os_error_tests.rs`](src/os_error_tests.rs#L2 "errno") (3 tests): every errno decodes and is worded as on Linux, and every errno `abi/syscalls.toml` and `abi/services.toml` name has its Linux number in std
 - [`vfs_links.rs`](tests/vfs_links.rs#L2 "Symbolic links") (9 tests): `symlink` and `read_link` send what the shipped handlers parse; a link outside `/tmp` or in a tool tree, over a name, under a missing or file parent, or read by another process is refused by its kind; a reply is checked; a hard link stays unsupported
 - [`vfs_readdir.rs`](tests/vfs_readdir.rs#L2 "read_dir") (4 tests): `read_dir` asks for the link marks with the flag the server reads, a link reads as a symlink to its maker and as a file to another process, a mark counts only at the end of a child named whole, and a directory through `..` stays refused
 - [`vfs_canonicalize.rs`](tests/vfs_canonicalize.rs#L2 "realpath") (7 tests): `canonicalize` replaces each link on the way, climbs `..` from a target, stops at the fortieth link, asks nothing at or above the file root, and answers a rooted caller with a stat
@@ -57,7 +58,7 @@ The crate adds its own model and tests:
 cargo test --manifest-path userland/std_pal_proofs/Cargo.toml
 ```
 
-Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 111 tests passed, none failed.
+Run here on 2026-12-23 with `--offline` and a scratch `CARGO_TARGET_DIR`: 149 tests passed, none failed.
 The nightly [ci-proofs-all](../../.github/workflows/ci-proofs-all.yml#L33 "nonos-proofs-all") run tests it with every other crate whose directory ends in `_proofs` ([discover.py](../../tools/nonos_proofs_affected/discover.py#L32 "_proofs")).
 
 The CI job [`ci-every-arch-proofs`](../../.github/workflows/ci-every-arch-proofs.yml#L55 "working-directory: userland/std_pal_proofs") also runs this crate on aarch64 and riscv64 under qemu-user, so the trampolines and thread pointer reads execute on each architecture.

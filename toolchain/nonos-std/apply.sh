@@ -14,7 +14,7 @@ SYS="$STD/src/sys"
 
 # 1. copy the platform modules
 cp "$HERE/sys/alloc/nonos.rs"            "$SYS/alloc/nonos.rs"
-cp "$HERE/sys/io/error/nonos.rs"         "$SYS/io/error/nonos.rs"
+rm -rf "$SYS/io/error/nonos" && cp -R "$HERE/sys/io/error/nonos" "$HERE/sys/io/error/nonos.rs" "$SYS/io/error/"
 cp "$HERE/sys/io/is_terminal/nonos.rs"   "$SYS/io/is_terminal/nonos.rs"
 cp "$HERE/sys/random/nonos.rs"           "$SYS/random/nonos.rs"
 cp "$HERE/sys/stdio/nonos.rs"            "$SYS/stdio/nonos.rs"
@@ -26,7 +26,7 @@ cp "$HERE/sys/env/nonos.rs"              "$SYS/env/nonos.rs"
 rm -rf "$SYS/fs/nonos" "$SYS/fs/nonos.rs"
 cp -R "$HERE/sys/fs/nonos"                "$SYS/fs/nonos"
 mkdir -p "$SYS/pal/nonos" "$SYS/net/connection"
-for f in mod os time common futex trap waits thread_regs cwd fatal_line \
+for f in mod os time common futex trap waits thread_regs cwd errno fatal_line \
          local_spawn start_dir unwind; do
   cp "$HERE/sys/pal/nonos/$f.rs" "$SYS/pal/nonos/$f.rs"
 done

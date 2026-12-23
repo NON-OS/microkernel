@@ -4,43 +4,51 @@
 use std::io;
 
 // The error codes of the service (capsule_net_sockets/src/protocol/errno.rs),
-// mapped as the NONOS transport of std and the C library map them
-// (abi/services.toml).
+// each the io::Error carrying, as its raw OS error, the Linux errno the
+// NONOS transport of std and the C library name for it (abi/services.toml),
+// as the socket2 of Linux reports a refusal; std decodes and words it.
+const EBADF: i32 = 9;
+const EAGAIN: i32 = 11;
+const EACCES: i32 = 13;
+const EINVAL: i32 = 22;
+const ENFILE: i32 = 23;
+const EPROTO: i32 = 71;
+const EPROTONOSUPPORT: i32 = 93;
+const EAFNOSUPPORT: i32 = 97;
+const EADDRINUSE: i32 = 98;
+const EADDRNOTAVAIL: i32 = 99;
+const ENOTCONN: i32 = 107;
+const ECONNREFUSED: i32 = 111;
+const EHOSTUNREACH: i32 = 113;
+
 pub(crate) fn error(code: u16) -> io::Error {
-    let (kind, what) = match code {
-        1..=3 => (io::ErrorKind::Other, "net.sockets did not understand the request"),
-        4 => (io::ErrorKind::InvalidInput, "request of the wrong length"),
-        5 => (io::ErrorKind::InvalidInput, "no such socket"),
-        // One code for a reset, a dead link and the handshake deadline alike,
-        // so neither ConnectionRefused nor TimedOut would be true of it.
-        6 => (
-            io::ErrorKind::NotConnected,
-            "the connection was not established (refused, reset or timed out)",
-        ),
-        7 => (io::ErrorKind::QuotaExceeded, "the socket table is full"),
-        8 => (io::ErrorKind::Unsupported, "address family not supported"),
-        9 => (io::ErrorKind::Unsupported, "socket type not supported"),
-        10 => (io::ErrorKind::InvalidInput, "socket not bound"),
-        12 => (io::ErrorKind::NotConnected, "socket not connected"),
-        13 => (io::ErrorKind::InvalidInput, "the socket is already bound"),
-        14 => (io::ErrorKind::AddrNotAvailable, "bad address"),
+    let errno = match code {
+        1..=3 => EPROTO,
+        4 | 10 | 13 | 17 => EINVAL,
+        5 => EBADF,
+        // 6 is one code for a reset, a dead link and the handshake deadline
+        // alike, which a connect reads as ENOTCONN, as std does.
+        6 | 12 => ENOTCONN,
+        7 => ENFILE,
+        8 => EAFNOSUPPORT,
+        9 => EPROTONOSUPPORT,
+        14 => EADDRNOTAVAIL,
         // The chosen network, not Direct, refuses a name to resolve in the
         // clear, or a UDP port that would take datagrams in the clear.
-        15 => (io::ErrorKind::PermissionDenied, "the chosen network refuses it in the clear"),
-        16 => (io::ErrorKind::HostUnreachable, "no DNS service to resolve the name"),
-        17 => (io::ErrorKind::InvalidInput, "the waiter is not a thread of this process"),
-        18 => (io::ErrorKind::WouldBlock, "nothing has arrived yet"),
-        19 => (io::ErrorKind::ConnectionRefused, "no listener took the connection"),
-        _ => (io::ErrorKind::Other, "net.sockets refused the request"),
+        15 => EACCES,
+        16 => EHOSTUNREACH,
+        18 => EAGAIN,
+        19 => ECONNREFUSED,
+        _ => return io::Error::new(io::ErrorKind::Other, "net.sockets refused the request"),
     };
-    io::Error::new(kind, what)
+    io::Error::from_raw_os_error(errno)
 }
 
 // A bind meets NO_TRANSPORT (6) only for a port in use, so it reads as std
 // reads a 6 at a bind; every other code means what it means anywhere.
 pub(crate) fn bind_error(code: u16) -> io::Error {
     match code {
-        6 => io::Error::new(io::ErrorKind::AddrInUse, "the address is in use"),
+        6 => io::Error::from_raw_os_error(EADDRINUSE),
         _ => error(code),
     }
 }

@@ -1,26 +1,28 @@
-// NONOS std PAL: OS error decoding.
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
 //
-// NONOS syscalls do not expose a C-style errno; failures surface as
-// negative return codes handled at each call site. There is no ambient
-// errno, so this is intentionally minimal.
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::io::ErrorKind;
-use crate::string::String;
+// NONOS std PAL: OS error decoding. NONOS keeps no ambient errno: a call
+// answers its failure as a negative Linux errno, and the PAL makes an
+// io::Error of it with that errno as its raw OS error, which is decoded
+// and worded here as the unix std of Linux decodes and words it.
 
-pub type RawOsError = i32;
+mod kind;
+mod raw;
+mod text;
 
-pub fn errno() -> RawOsError {
-    0
-}
-
-pub fn is_interrupted(_code: RawOsError) -> bool {
-    false
-}
-
-pub fn decode_error_kind(_code: RawOsError) -> ErrorKind {
-    ErrorKind::Uncategorized
-}
-
-pub fn error_string(_errno: RawOsError) -> String {
-    String::from("nonos os error")
-}
+pub use kind::{decode_error_kind, is_interrupted};
+pub use raw::{errno, RawOsError};
+pub use text::error_string;
