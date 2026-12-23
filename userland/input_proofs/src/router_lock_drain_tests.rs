@@ -105,3 +105,33 @@ fn the_handler_keeps_the_instant_before_it_sets_the_lock() {
     let lock = handler.find("ctx.session_locked = after(ctx.session_locked, w);");
     assert!(instant.expect("the handler keeps the instant") < lock.expect("and sets the lock"));
 }
+
+/// Waking the screen, typing the passphrase and its Enter, then working on:
+/// a key the window held when the lock came up is let go in that window,
+/// the Enter that went down to the lock screen comes up there after the
+/// unlock and never in the window, and the window keeps focus for the next
+/// key.
+#[test]
+fn after_the_unlock_the_window_keeps_its_keys_and_focus() {
+    const ENTER: u32 = 13;
+    const KEY_Y: u32 = b'y' as u32;
+    let mut ctx = desk(800, 600);
+    window(&mut ctx, A, (0, 0, 400, 400));
+    world::set_focus(A);
+    advance_ms(500);
+    route_event(&mut ctx, &dated(INPUT_KIND_KEY_DOWN, KEY_X, 500));
+    advance_ms(500);
+    ctx.unlocked_ms = unlocked_at(ctx.session_locked, Word::Lock, mk_uptime_ms(), ctx.unlocked_ms);
+    ctx.session_locked = true;
+    route_event(&mut ctx, &dated(INPUT_KIND_KEY_DOWN, ENTER, 1500));
+    advance_ms(2000);
+    ctx.unlocked_ms =
+        unlocked_at(ctx.session_locked, Word::Unlock, mk_uptime_ms(), ctx.unlocked_ms);
+    ctx.session_locked = false;
+    route_event(&mut ctx, &dated(INPUT_KIND_KEY_UP, ENTER, 3100));
+    route_event(&mut ctx, &dated(INPUT_KIND_KEY_UP, KEY_X, 3100));
+    route_event(&mut ctx, &dated(INPUT_KIND_KEY_DOWN, KEY_Y, 3200));
+    let rx = sent();
+    assert_eq!(of_kind(&rx, INPUT_KIND_KEY_DOWN), [(A, KEY_X), (SHELL, ENTER), (A, KEY_Y)]);
+    assert_eq!(of_kind(&rx, INPUT_KIND_KEY_UP), [(SHELL, ENTER), (A, KEY_X)]);
+}
