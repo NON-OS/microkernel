@@ -17,8 +17,9 @@
 //! Any run of reserves, drops and thread teardowns on the ledger of bytes
 //! MkCapsuleLoad calls hold, mounted by path as the kernel builds it: the
 //! ledger's sum is always the bytes of the holds still live, a reserve is
-//! refused for a gone caller, past the bound or with every slot taken, and
-//! a hold a teardown took back gives nothing back twice.
+//! refused for a gone caller, past the bound, past its process's share or
+//! with every slot taken, and a hold a teardown took back gives nothing
+//! back twice.
 
 #![no_main]
 
@@ -31,10 +32,14 @@ mod held_bytes;
 use held_bytes::{reserve, Ledger, CALLS};
 
 const BOUND: usize = 1 << 20;
+/// One process's share: half the bound.
+const OWN: usize = BOUND / 2;
 
 fuzz_target!(|data: &[u8]| {
     let ledger = Mutex::new(Ledger::new());
     let mut live: Vec<(u32, usize, bool, held_bytes::Held<'_>)> = Vec::new();
+    // Threads 0 to 7 are of three processes.
+    let group_of = |t: u32| t % 3;
     for op in data.chunks_exact(3).take(600) {
         let thread = u32::from(op[0] & 7);
         let sum: usize = live.iter().filter(|h| h.2).map(|h| h.1).sum();
@@ -43,9 +48,16 @@ fuzz_target!(|data: &[u8]| {
                 let bytes = usize::from(u16::from_le_bytes([op[1], op[2]])) * 16;
                 let alive = op[0] & 8 != 0;
                 let kept = live.iter().filter(|h| h.2 && h.1 > 0).count();
-                let got = reserve(&ledger, thread, || alive, bytes, |s| s + bytes <= BOUND);
+                let group = group_of(thread);
+                let own: usize =
+                    live.iter().filter(|h| h.2 && group_of(h.0) == group).map(|h| h.1).sum();
+                let admitted = |s: usize, o: usize| s + bytes <= BOUND && o + bytes <= OWN;
+                let got = reserve(&ledger, thread, group, || alive, bytes, admitted);
                 let room = bytes == 0 || kept < CALLS;
-                assert_eq!(got.is_some(), alive && sum + bytes <= BOUND && room);
+                assert_eq!(
+                    got.is_some(),
+                    alive && sum + bytes <= BOUND && own + bytes <= OWN && room
+                );
                 if let Some(h) = got {
                     live.push((thread, bytes, true, h));
                 }
@@ -65,5 +77,10 @@ fuzz_target!(|data: &[u8]| {
         }
         let want: usize = live.iter().filter(|h| h.2).map(|h| h.1).sum();
         assert_eq!(ledger.lock().sum(), want, "the sum is the bytes of the live holds");
+        for g in 0..3 {
+            let mine: usize = live.iter().filter(|h| h.2 && group_of(h.0) == g).map(|h| h.1).sum();
+            assert_eq!(ledger.lock().held_by_group(g), mine, "process {g}");
+            assert!(mine <= OWN, "process {g} holds {mine}, past its share");
+        }
     }
 });

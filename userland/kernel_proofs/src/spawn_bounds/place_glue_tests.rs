@@ -62,7 +62,7 @@ fn the_teardown_gives_both_back_once_the_thread_is_a_zombie() {
 fn each_reserve_asks_whether_its_thread_is_alive() {
     let alive = "|| thread == 0 || crate::process::exit::alive(thread)";
     assert!(HOLD.contains(&format!("let alive = {alive};")));
-    assert!(HOLD.contains("reserve(&LEDGER, thread, alive, total, admitted)"));
+    assert!(HOLD.contains("reserve(&LEDGER, thread, group, alive, total, admitted)"));
     let place = "|| who.thread == 0 || crate::process::exit::alive(who.thread)";
     assert!(LIMITS.contains(&format!("let alive = {place};")));
     assert!(LIMITS.contains("let who = Asker { parent, thread: thread() };"));
