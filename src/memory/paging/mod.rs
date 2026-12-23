@@ -9,6 +9,7 @@ pub mod entry_store;
 pub mod error;
 pub mod manager;
 mod stats;
+pub mod table_book;
 pub mod table_window;
 pub mod tlb;
 pub mod types;
