@@ -24,7 +24,7 @@ prove this, for a reason given under [what the proofs found](proving-the-kernel-
 The Rust it abstracts is `caps_bits.rs` in
 `src/security/capsule_manifest/verify/` ([caps_bits.rs:45](../../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps")), `image_ceiling::gate`
 ([rule.rs:27](../../src/security/image_ceiling/rule.rs#L27 "gate")), the profile
-trim in `profile_gate::caps` ([profile_gate.rs:52](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L52 "caps")), and the grant and revoke handlers
+trim in `profile_gate::caps` ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:59`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L59 "caps")), and the grant and revoke handlers
 ([grant_rule.rs:25](../../src/syscall/microkernel/capability/grant_rule.rs#L25 "may_grant")). The tests in
 `formal_model::capability_tests` and `admission_tests`
 ([mod.rs:51](../../userland/kernel_proofs/src/formal_model/mod.rs#L51-L53 "admission_tests")) run those functions on

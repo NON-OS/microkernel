@@ -15,10 +15,10 @@ Part of the [Driver Broker ABI](driver_broker_abi.md).
 | `ENODEV` | [-19](../../src/syscall/microkernel/errnos.rs#L36 "ERRNO_NODEV") | an unknown device id; `MkDeviceRelease` of a device nobody holds; an interrupt or configuration access the platform could not carry out; `MkDmaImportSurface` on a device no IOMMU confines |
 | `EINVAL` | [-22](../../src/syscall/microkernel/errnos.rs#L37 "ERRNO_INVAL") | a bad BAR index, range, length, alignment, width, offset or argument too wide for its field; an unknown grant id; a configuration write outside the allowlist |
 | `ENOSPC` | [-28](../../src/syscall/microkernel/errnos.rs#L42 "ERRNO_NOSPC") | a ninth surface import by one holder |
-| `ERANGE` | [-34](../../src/syscall/microkernel/errnos.rs#L46 "ERRNO_RANGE") | a `DMA_MAP_DMA32` map whose device address would not fit below 4 GiB |
-| `ENOSYS` | [-38](../../src/syscall/microkernel/errnos.rs#L47 "ERRNO_NOSYS") | a port I/O call on an architecture without port I/O |
-| `ENOTSUP` | [-95](../../src/syscall/microkernel/errnos.rs#L50 "ERRNO_NOTSUP") | an unknown flag bit, or two flags that exclude each other; `MkPioGrant` on a BAR that is not a port I/O BAR |
-| `ESTALE` | [-116](../../src/syscall/microkernel/errnos.rs#L58 "ERRNO_STALE") | the epoch named is not the current epoch of the claim |
+| `ERANGE` | [`src/syscall/microkernel/errnos.rs:48`](../../src/syscall/microkernel/errnos.rs#L48 "ERRNO_RANGE") | a `DMA_MAP_DMA32` map whose device address would not fit below 4 GiB |
+| `ENOSYS` | [`src/syscall/microkernel/errnos.rs:49`](../../src/syscall/microkernel/errnos.rs#L49 "ERRNO_NOSYS") | a port I/O call on an architecture without port I/O |
+| `ENOTSUP` | [`src/syscall/microkernel/errnos.rs:52`](../../src/syscall/microkernel/errnos.rs#L52 "ERRNO_NOTSUP") | an unknown flag bit, or two flags that exclude each other; `MkPioGrant` on a BAR that is not a port I/O BAR |
+| `ESTALE` | [`src/syscall/microkernel/errnos.rs:60`](../../src/syscall/microkernel/errnos.rs#L60 "ERRNO_STALE") | the epoch named is not the current epoch of the claim |
 
 The mappings are in [`src/syscall/microkernel/device_errno.rs:26-36`](../../src/syscall/microkernel/device_errno.rs#L26-L36 "claim_errno"), [`src/syscall/microkernel/mmio/errno_map.rs:25`](../../src/syscall/microkernel/mmio/errno_map.rs#L25 "errno_for"),
 [`src/syscall/microkernel/irq/errno_map.rs:26`](../../src/syscall/microkernel/irq/errno_map.rs#L26 "bind_errno"), [`src/syscall/microkernel/dma/errno.rs:24`](../../src/syscall/microkernel/dma/errno.rs#L24 "errno_for"), [`src/syscall/microkernel/dma/import.rs:71`](../../src/syscall/microkernel/dma/import.rs#L71 "DmaImportError"),

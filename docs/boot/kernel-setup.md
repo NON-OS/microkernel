@@ -4,7 +4,7 @@ Kernel setup is the screen between the checks of the loader and the start of the
 
 ## When it opens
 
-1. The loader checks the kernel. Setup never opens on a kernel that did not pass ([`nonos-bootloader/src/entry/pipeline.rs:49`](../../nonos-bootloader/src/entry/pipeline.rs#L49 "choose")).
+1. The loader checks the kernel. Setup never opens on a kernel that did not pass ([`nonos-bootloader/src/entry/pipeline.rs:51`](../../nonos-bootloader/src/entry/pipeline.rs#L51 "choose")).
 2. Setup opens by itself while no settings are saved, or when the saved ones are refused, and waits 10 seconds for a key ([`nonos-bootloader/src/setup/flow.rs:34`](../../nonos-bootloader/src/setup/flow.rs#L34 "OPEN_S")). Without one the boot goes on with the defaults, so a machine nobody is at always starts. A visit to the boot menu that only switched DMA protection does not count as saved settings.
 3. Later it opens when K is pressed in the boot menu or during the checks ([`nonos-bootloader/src/bootmenu/watch.rs:57`](../../nonos-bootloader/src/bootmenu/watch.rs#L57 "is_setup")). It then waits for the person.
 
@@ -31,8 +31,8 @@ The defaults come first. The line under an option says what its chosen value doe
 
 | Choice | Values | What acts on it |
 |---|---|---|
-| Security policy | Standard, Hardened | the loader checks the kernel again under Hardened ([`nonos-bootloader/src/entry/pipeline.rs:51`](../../nonos-bootloader/src/entry/pipeline.rs#L51 "hardened")); the kernel refuses a machine with no IOMMU ([`src/memory/iommu/no_iommu.rs:41`](../../src/memory/iommu/no_iommu.rs#L41 "hardened_boot")) |
-| DMA protection | On, Off | a flag to the kernel, which honours Off only while no IOMMU is in use ([`nonos-bootloader/src/handoff/exit/gather.rs:55`](../../nonos-bootloader/src/handoff/exit/gather.rs#L55 "dma_consent")); the boot menu switches the same choice ([`nonos-bootloader/src/setup/early.rs:95`](../../nonos-bootloader/src/setup/early.rs#L95 "switch_dma")) |
+| Security policy | Standard, Hardened | the loader checks the kernel again under Hardened ([`nonos-bootloader/src/entry/pipeline.rs:53`](../../nonos-bootloader/src/entry/pipeline.rs#L53 "hardened")); the kernel refuses a machine with no IOMMU ([`src/memory/iommu/no_iommu.rs:41`](../../src/memory/iommu/no_iommu.rs#L41 "hardened_boot")) |
+| DMA protection | On, Off | a flag to the kernel, which honours Off only while no IOMMU is in use ([`nonos-bootloader/src/handoff/exit/gather.rs:56`](../../nonos-bootloader/src/handoff/exit/gather.rs#L56 "dma_consent")); the boot menu switches the same choice ([`nonos-bootloader/src/setup/early.rs:95`](../../nonos-bootloader/src/setup/early.rs#L95 "switch_dma")) |
 | What is kept | What you chose, Nothing | the kernel refuses every write to a disk until a restart, erases too ([`src/security/zerostate/keep.rs:71`](../../src/security/zerostate/keep.rs#L71 "keeps_nothing")), and starts neither installer ([`src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs:29`](../../src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs#L29 "INSTALLERS")) |
 | USB disks, sound, camera, Bluetooth | On, Off | the kernel refuses to start the driver, whoever asks ([`src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs:34`](../../src/kernel_core/process_spawn/capsule_spawn/runner/setup_refuse.rs#L34 "refused")) |
 | Network | Off, Wired only, Wired and Wi-Fi | the same refusal, and no program holds a network right ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:62`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L62 "network_allowed")) |
@@ -54,7 +54,7 @@ The kernel signature, the kernel proof and its root are not options: they stand 
 
 - Kernel self-attestation, the rollback floor and the release keys are shown and never changed here.
 - On a loader built for Hardened, or under the Hardened entry, the policy is fixed at Hardened.
-- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU, and where that TPM keeps the rollback floor. A TPM with no floor yet gets one on a Standard start of a release that approves the machine; until then the loader refuses Hardened ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:57`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L57 "needs a TPM")).
+- Hardened is offered only where the machine has Secure Boot, a TPM that measures and an IOMMU, and where that TPM keeps the rollback floor. A TPM with no floor yet gets one on a Standard start of a release that approves the machine; until then the loader refuses Hardened ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63 "needs a TPM")).
 - DMA protection stays on under Hardened, also when only the saved policy asks for it, and under Air-Gapped.
 
 Beside an IOMMU the line is not locked, because the kernel can find the IOMMU unusable and then needs the answer of a person. It reads "Off if the IOMMU cannot be used".

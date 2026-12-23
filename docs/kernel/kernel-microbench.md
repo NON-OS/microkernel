@@ -16,7 +16,7 @@ flowchart LR
 
 ## When it runs
 
-`microkernel_init` calls `run` behind `cfg(feature = "nonos-bench-micro")`, after the platform baseline, when the counter frequency and the IPC secret are both up ([`src/kernel_core/init/entry/microkernel_init.rs:65-69`](../../src/kernel_core/init/entry/microkernel_init.rs#L65-L69 "IPC")). `src/sys/mod.rs` declares the module under the same feature ([`src/sys/mod.rs:31-32`](../../src/sys/mod.rs#L31-L32 "nonos-bench-micro")), and `Cargo.toml` defines the feature, off by default ([`Cargo.toml:64-67`](../../Cargo.toml#L64-L67 "microbenchmarks")).
+`microkernel_init` calls `run` behind `cfg(feature = "nonos-bench-micro")`, after the platform baseline, when the counter frequency and the IPC secret are both up ([`src/kernel_core/init/entry/microkernel_init.rs:73-77`](../../src/kernel_core/init/entry/microkernel_init.rs#L73-L77 "IPC")). `src/sys/mod.rs` declares the module under the same feature ([`src/sys/mod.rs:31-32`](../../src/sys/mod.rs#L31-L32 "nonos-bench-micro")), and `Cargo.toml` defines the feature, off by default ([`Cargo.toml:64-67`](../../Cargo.toml#L64-L67 "microbenchmarks")).
 
 ## The cases
 

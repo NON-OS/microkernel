@@ -33,7 +33,7 @@ installer take the keyboard VirtualBox gives every guest, an i8042 PS/2
 keyboard ([ports.rs](../../userland/capsule_driver_ps2_input/src/constants/ports.rs#L19 "CTL_WRITE_CONFIG")).
 
 If the menu lists `HARDWARE RNG` as missing, the host processor did not
-pass RDRAND through ([ready.rs](../../nonos-bootloader/src/bootmenu/ready.rs#L62 "hardware_rng_available")); turn on the TPM in step 3.
+pass RDRAND through ([`nonos-bootloader/src/bootmenu/ready.rs:58`](../../nonos-bootloader/src/bootmenu/ready.rs#L58 "hardware_rng_available")); turn on the TPM in step 3.
 
 ## See also
 

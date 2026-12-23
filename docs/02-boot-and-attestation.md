@@ -4,7 +4,7 @@ The loader, `nonos-bootloader`, is a UEFI application. Before it jumps to the
 kernel it checks the signature of the kernel image, the rollback floor and
 the membership of the kernel measurement under the boot root, measures the
 admitted kernel into the TPM, and hands the verdicts to the kernel. One
-function runs the steps in order ([`nonos-bootloader/src/entry/pipeline.rs:29`](../nonos-bootloader/src/entry/pipeline.rs#L29 "run_verified_boot")).
+function runs the steps in order ([`nonos-bootloader/src/entry/pipeline.rs:31`](../nonos-bootloader/src/entry/pipeline.rs#L31 "run_verified_boot")).
 
 ## 2.1 The steps
 
@@ -34,7 +34,7 @@ sequenceDiagram
 
 The loader takes one signature format: Ed25519 and ML-DSA-65 together. An
 image whose footer names any other algorithm fails validation ([`image.rs:69`](../nonos-bootloader/src/image_format/validate/image.rs#L69 "validate_algorithm_consistency"))
-and is treated as unsigned. Both signatures must verify (`ed_ok && pq_ok`, [`signature_hybrid.rs:41`](../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L41 "ed_ok && pq_ok"))
+and is treated as unsigned. Both signatures must verify (`ed_ok && pq_ok`, [`nonos-bootloader/src/kernel_verify/signature_hybrid.rs:45`](../nonos-bootloader/src/kernel_verify/signature_hybrid.rs#L45 "ed_ok && pq_ok"))
 and each signer must be the key the loader carries ([`signature_policy.rs:29`](../nonos-bootloader/src/kernel_verify/signature_policy.rs#L29 "policy_identity_ok")).
 The signed message is the 32-byte BLAKE3 kernel hash followed by the
 rollback index as 4 little-endian bytes ([`signature_message.rs:17`](../nonos-bootloader/src/kernel_verify/signature_message.rs#L17 "signed_kernel_message")).
@@ -68,17 +68,17 @@ to the release value of PCR 9 then does not unseal.
 
 ## 2.5 The rollback floor
 
-The rollback index comes from the footer ([`check.rs:43`](../nonos-bootloader/src/boot/crypto/rollback/check.rs#L43 "rollback_index"))
+The rollback index comes from the footer ([`nonos-bootloader/src/boot/crypto/rollback/check.rs:47`](../nonos-bootloader/src/boot/crypto/rollback/check.rs#L47 "rollback_index"))
 and is part of the signed message ([`signature.rs:41`](../nonos-bootloader/src/kernel_verify/signature.rs#L41 "signed_kernel_message")).
 The floor is held in the TPM under the release policy key built into the
-loader, with an unauthenticated shadow on the data volume ([`floor.rs:32`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L32 "enforce_floor")).
+loader, with an unauthenticated shadow on the data volume ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:34`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L34 "enforce_floor")).
 A loader built without that key reads no TPM floor.
 
 | Case | Result |
 |---|---|
-| index below the floor | reset, except in Development, which boots ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:109`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L109 "rollback index below the floor")) |
-| TPM floor base deleted, its counter left | reset, except in Development ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:96`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L96 "rollback floor base deleted")) |
-| Hardened or NetworkIsolated, no TPM floor readable | reset ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:62`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L62 "profile requires a TPM rollback floor"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
+| index below the floor | reset, except in Development, which boots ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:113`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L113 "rollback index below the floor")) |
+| TPM floor base deleted, its counter left | reset, except in Development ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:105`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L105 "rollback floor base deleted")) |
+| Hardened or NetworkIsolated, no TPM floor readable | reset ([`nonos-bootloader/src/boot/crypto/rollback/floor.rs:70`](../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L70 "profile requires a TPM rollback floor"), [`mode.rs:57`](../nonos-bootloader/src/menu/types/mode.rs#L57 "requires_tpm")) |
 | no TPM floor, a shadow on the data volume | held to the shadow |
 | no TPM floor, no shadow, another mode | boots; an older signed kernel would boot too |
 

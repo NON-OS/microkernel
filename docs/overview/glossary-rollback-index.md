@@ -32,7 +32,7 @@ refusing to start without Secure Boot and a TPM ([config.nix:129](../../tools/ni
 key it signs `BOOTX64.EFI` with that key alone, and a release seal of a
 `production` loader stops without it ([chain.py:101](../../tools/nonos_seal/chain.py#L101-L103 "DB_KEY")). Explained in
 [Requirements](../install/requirements.md#secure-boot-and-the-tpm). Code:
-[`nonos-bootloader/src/bootmenu/ready.rs:64`](../../nonos-bootloader/src/bootmenu/ready.rs#L64 "secure_boot_enabled"),
+[`nonos-bootloader/src/bootmenu/ready.rs:60`](../../nonos-bootloader/src/bootmenu/ready.rs#L60 "secure_boot_enabled"),
 [`tools/nonos_seal/chain.py:116`](../../tools/nonos_seal/chain.py#L116 "sbsign").
 
 ## Serial console

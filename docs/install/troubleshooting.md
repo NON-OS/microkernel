@@ -22,8 +22,8 @@ Find the last thing the machine showed, then read its section.
 
 Before you change anything, keep what the machine told you:
 
-- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([hold.rs](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L31 "HOLD_S")). Write down its title and the reason, the last line of the words, in amber.
-- The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines ([log.rs](../../userland/capsule_terminal/src/command/builtin/log.rs#L30 "NEWEST")), `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
+- The screen. A refusal from the loader stays up for 30 seconds or until you press a key, then the machine restarts ([`nonos-bootloader/src/display/boot/refusal/hold.rs:24`](../../nonos-bootloader/src/display/boot/refusal/hold.rs#L24 "HOLD_S")). Write down its title and the reason, the last line of the words, in amber.
+- The kernel log, from the Terminal, once the desktop is up. `log` shows the newest 200 lines ([`userland/capsule_terminal/src/command/builtin/log_lines.rs:27`](../../userland/capsule_terminal/src/command/builtin/log_lines.rs#L27 "NEWEST")), `log` with words shows only the lines that name one of them, and `log >` with a file name keeps them. The kernel keeps the first 64 KiB of the boot and the last 64 KiB after it.
 - The [serial console](../overview/glossary-rollback-index.md#serial-console), if the machine has a serial port. Under QEMU it is the terminal `make boot` runs in, and with `--headless` the boot tool writes it to `target/qemu/serial.log` ([options.py](../../tools/nonos_qemu/options.py#L79 "add_argument")).
 
 ```
@@ -34,7 +34,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches` ([log.rs](../../userland/capsule_terminal/src/command/builtin/log.rs#L51 "writeln")). If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
+The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches` ([`userland/capsule_terminal/src/command/builtin/log.rs:50`](../../userland/capsule_terminal/src/command/builtin/log.rs#L50 "writeln")). If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
 
 To report a machine, follow [Reporting a machine](../hardware/report.md).
 
@@ -48,7 +48,7 @@ If no NONOS screen appears at all, either the firmware did not start the loader,
 
 ## The boot menu says Refused here
 
-Under the selected entry the menu says when this machine does not meet what that entry needs. After `Refused here, missing:` it names what that is ([ready.rs](../../nonos-bootloader/src/bootmenu/ready.rs#L36 "needs")):
+Under the selected entry the menu says when this machine does not meet what that entry needs. After `Refused here, missing:` it names what that is ([`nonos-bootloader/src/bootmenu/ready.rs:51`](../../nonos-bootloader/src/bootmenu/ready.rs#L51 "needs")):
 
 | Name | What to do |
 |---|---|

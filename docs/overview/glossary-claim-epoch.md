@@ -7,7 +7,7 @@ Part of [Glossary](glossary.md).
 The number `MkDeviceClaim` returns, taken from one counter that starts at 1 and
 grows with every claim. The calls that map MMIO, bind an interrupt, take a DMA
 buffer or a port grant, or read or write PCI configuration on that device must
-pass it back, and a call with an old one fails with ESTALE, -116 ([errnos.rs:58](../../src/syscall/microkernel/errnos.rs#L58 "ERRNO_STALE")). Explained in
+pass it back, and a call with an old one fails with ESTALE, -116 ([`src/syscall/microkernel/errnos.rs:60`](../../src/syscall/microkernel/errnos.rs#L60 "ERRNO_STALE")). Explained in
 [Broker ABI](../abi/broker.md). Code: [`src/hardware/broker/claim/state.rs:34`](../../src/hardware/broker/claim/state.rs#L34 "EPOCH").
 
 ## Correlation token
