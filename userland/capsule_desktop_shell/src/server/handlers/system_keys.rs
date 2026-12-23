@@ -17,9 +17,10 @@
 //! The system keys, which the input router hands only to the shell whatever
 //! has focus: the volume keys set the master volume and say what plays, the
 //! power key asks to power off, the lid darkens and wakes the screen, the
-//! brightness keys step the focused output's panel.
+//! brightness keys step the focused output's panel, the sleep button says
+//! NONOS does not sleep.
 
-use crate::state::system_key::{system_key, SystemKey};
+use crate::state::system_key::{system_key, SystemKey, SLEEP_NOT_SUPPORTED};
 use crate::state::toast::TOAST_TEXT_MAX;
 use crate::state::volume::{is_volume_notice, notice};
 use crate::state::{Context, NotifyLevel};
@@ -40,6 +41,10 @@ pub fn key(ctx: &mut Context, code: u32) -> bool {
         SystemKey::Power => super::power_off::ask(ctx),
         SystemKey::Lid(closed) => super::lid::key(ctx, closed),
         SystemKey::Brightness(up) => super::brightness_key::key(ctx, up),
+        SystemKey::Sleep => {
+            let said = |t: &[u8]| t == SLEEP_NOT_SUPPORTED;
+            ctx.toasts.replace(SLEEP_NOT_SUPPORTED, NotifyLevel::Info, now, said);
+        }
     }
     true
 }

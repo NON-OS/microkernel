@@ -25,7 +25,8 @@ while the report is under three minutes old.
 
 Power buttons (PNP0C0C), sleep buttons (PNP0C0E) and lids (PNP0C0D) that
 report through AML are served on their Notify. A sleep button press is
-logged, as NONOS has no sleep state yet.
+logged and posted to the shell as KEY_SLEEP (0x1309), which says on screen
+that NONOS does not sleep: it has no sleep state, and the machine stays on.
 
 A lid _LID is read at start, on 0x80, and again every 2 s, so a Notify
 firmware never sends is caught within that. Any lid open reads as open.
