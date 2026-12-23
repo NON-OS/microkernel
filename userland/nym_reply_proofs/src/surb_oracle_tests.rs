@@ -61,3 +61,13 @@ fn a_reply_block_reads_back_to_the_same_bytes() {
     assert_eq!(surb.to_bytes(), bytes[SURB_KEY_BYTES..]);
     assert_eq!(bytes[..SURB_KEY_BYTES], block.key);
 }
+
+#[test]
+fn two_reply_blocks_for_one_route_share_neither_key_nor_header() {
+    let (route, delays) = (route(3), delays(3));
+    let a = build_surb(&route, &delays, &HOME).ok().expect("built");
+    let b = build_surb(&route, &delays, &HOME).ok().expect("built");
+    assert_ne!(a.key, b.key, "each block has its own reply key");
+    assert_ne!(a.header[..], b.header[..], "its own header");
+    assert!(a.payload_key_seeds != b.payload_key_seeds, "and its own route secret");
+}

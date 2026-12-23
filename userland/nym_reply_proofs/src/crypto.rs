@@ -16,7 +16,8 @@
 
 //! What the session table needs of net.nym's crypto: the session key type,
 //! as `crypto/types.rs` defines it, and a random source. The table never
-//! reads the bytes it draws, so a fixed fill stands in for the kernel's.
+//! reads the bytes it draws; a counter that never repeats stands in for the
+//! kernel's source, so two draws are never the same bytes.
 
 /// A session key, `crypto/types.rs`'s `Key`.
 pub type Key = [u8; 32];
@@ -24,9 +25,22 @@ pub type Key = [u8; 32];
 pub mod random {
     use super::types::CryptoError;
 
-    /// Fill `out`; the kernel's source on the device, a fixed byte here.
+    use core::sync::atomic::{AtomicU64, Ordering};
+
+    static DRAWS: AtomicU64 = AtomicU64::new(1);
+
+    /// Fill `out`; the kernel's source on the device, a splitmix64 stream
+    /// over a counter of draws here.
     pub fn fill_random(out: &mut [u8]) -> Result<(), CryptoError> {
-        out.fill(0x5A);
+        let mut x = DRAWS.fetch_add(1, Ordering::Relaxed).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        for chunk in out.chunks_mut(8) {
+            x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = x;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^= z >> 31;
+            chunk.copy_from_slice(&z.to_le_bytes()[..chunk.len()]);
+        }
         Ok(())
     }
 }
