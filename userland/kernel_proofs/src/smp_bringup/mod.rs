@@ -62,4 +62,5 @@ mod madt_limit_tests;
 mod madt_support;
 mod madt_tests;
 mod park_tests;
+mod shapes_tests;
 mod startup_tests;
