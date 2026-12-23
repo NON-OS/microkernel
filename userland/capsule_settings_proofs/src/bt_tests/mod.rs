@@ -19,6 +19,7 @@
 
 mod act_tests;
 mod answer_tests;
+mod failed_tests;
 mod fixture;
 mod key_tests;
 mod lost_tests;

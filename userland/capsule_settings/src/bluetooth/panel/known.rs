@@ -16,7 +16,7 @@
 
 //! What Settings knows of driver.bt_usb0, as the service last answered.
 
-use nonos_bt_proto::{Asked, Bond, Health, Level, Link, BONDS_MAX, LEVELS_MAX};
+use nonos_bt_proto::{Asked, Bond, Failed, Health, Level, Link, BONDS_MAX, LEVELS_MAX};
 
 use super::digits::Digits;
 use super::reach::Reach;
@@ -45,6 +45,8 @@ pub struct Panel {
     pub window_from_ms: Option<i64>,
     /// When BONDS and BATTERY were last asked.
     pub listed_ms: Option<i64>,
+    /// Why the last pairing failed, as FAILED says.
+    pub failed: Option<Failed>,
     /// The controller row as last said on serial (`controller_news`).
     pub said_controller: Option<&'static str>,
     pub request_id: u32,
@@ -67,6 +69,7 @@ impl Panel {
             notice: None,
             window_from_ms: None,
             listed_ms: None,
+            failed: None,
             said_controller: None,
             request_id: 0,
         }

@@ -29,4 +29,6 @@ pub enum BtLive {
     Window,
     /// What pairing asks of the user now.
     Asked,
+    /// Why the last pairing failed, or that none did.
+    Failed,
 }

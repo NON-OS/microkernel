@@ -40,8 +40,14 @@ fn its_cards_read_the_service_and_list_the_devices() {
             _ => None,
         })
         .collect();
-    let every =
-        [BtLive::Controller, BtLive::Status, BtLive::Scanning, BtLive::Window, BtLive::Asked];
+    let every = [
+        BtLive::Controller,
+        BtLive::Status,
+        BtLive::Scanning,
+        BtLive::Window,
+        BtLive::Asked,
+        BtLive::Failed,
+    ];
     assert!(lives == every, "each live row once, in the page's order");
     assert_eq!(rows.iter().filter(|r| matches!(r, Row::BtDevices)).count(), 1);
     assert_eq!(rows.len(), every.len() + 1, "nothing else: no field is stored");

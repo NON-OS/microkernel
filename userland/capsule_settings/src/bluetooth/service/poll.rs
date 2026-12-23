@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the page asks each time it looks: LINK and PASSKEY every time, so
-//! a question pairing asks shows at once; HEALTH, BONDS and BATTERY when
+//! What the page asks each time it looks: LINK, PASSKEY and FAILED every
+//! time, so a question pairing asks, or why it failed, shows at once; HEALTH, BONDS and BATTERY when
 //! the page opens, after a change it asked for, when LINK moved, and every
 //! `LIST_MS` besides, since a battery level changes with nothing else.
 //! After each look, the controller row goes to serial when it changed:
 //! `[SETTINGS] Bluetooth: No Bluetooth controller found`, for one.
 
-use nonos_bt_proto::ops::{E_OK, OP_BATTERY, OP_BONDS, OP_HEALTH, OP_LINK, OP_PASSKEY};
+use nonos_bt_proto::ops::{E_OK, OP_BATTERY, OP_BONDS, OP_FAILED, OP_HEALTH, OP_LINK, OP_PASSKEY};
 use nonos_bt_proto::{DATA_AT, REPLY_MAX};
 use nonos_libc::mk_uptime_ms;
 
@@ -46,6 +46,7 @@ fn look(p: &mut Panel, full: bool) {
     let mut rx = [0u8; REPLY_MAX];
     if !ask(p, OP_LINK, &mut rx, Panel::took_link)
         || !ask(p, OP_PASSKEY, &mut rx, Panel::took_asked)
+        || !ask(p, OP_FAILED, &mut rx, Panel::took_failed)
     {
         return;
     }
