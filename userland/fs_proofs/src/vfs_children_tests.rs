@@ -99,8 +99,8 @@ fn a_children_ask_is_the_one_flag_and_one_name() {
     let (mut s, _) = vendor();
     assert!(raw(&mut s, V, &[LIST_CHILDREN]).is_ok_and(|p| !p.is_empty()));
     let bad: [&[u8]; 6] = [
-        &[2],
-        &[LIST_CHILDREN | 2],
+        &[4],
+        &[LIST_CHILDREN | 4],
         &[LIST_CHILDREN, 3, b'a', b'/', b'b'],
         &[LIST_CHILDREN, 2, b'a'],
         &[LIST_CHILDREN, 1, b'a', b'b'],

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
+use core::borrow::Borrow;
+
 use super::types::{File, Store};
 use crate::store::owned::hidden;
 
@@ -34,4 +38,40 @@ impl Store {
         let inside = hidden(within);
         self.files.iter().filter(move |f| inside || !hidden(&f.name))
     }
+
+    /// What follows `name` in its entry: a NUL for a link `viewer` made when
+    /// `marks` asks, as only its maker follows it (links.rs). None leaves a
+    /// name holding NUL out of such a listing, so no name reads as marked.
+    pub(super) fn mark(&self, name: &str, viewer: u32, marks: bool) -> Option<&'static [u8]> {
+        if !marks {
+            return Some(b"");
+        }
+        if name.contains('\0') {
+            return None;
+        }
+        let own = self.link_at(name).is_some_and(|(_, owner)| owner == viewer);
+        Some(if own { b"\0" } else { b"" })
+    }
+}
+
+/// The entries of `kids` under `base`, up to the first that does not fit.
+pub(super) fn page<K, M>(kids: &BTreeMap<K, bool>, base: &str, max_bytes: usize, mark: M) -> Vec<u8>
+where
+    K: Borrow<str>,
+    M: Fn(&str) -> Option<&'static [u8]>,
+{
+    let mut out = Vec::new();
+    for (name, is_dir) in kids {
+        let path = [base, "/", name.borrow()].concat();
+        let Some(tail) = mark(&path) else { continue };
+        let mut entry = path.into_bytes();
+        entry.extend_from_slice(if *is_dir { b"/" } else { tail });
+        let Ok(len) = u8::try_from(entry.len()) else { continue };
+        if out.len().saturating_add(1).saturating_add(entry.len()) > max_bytes {
+            break;
+        }
+        out.push(len);
+        out.extend_from_slice(&entry);
+    }
+    out
 }

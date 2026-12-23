@@ -58,6 +58,13 @@ LIST = 6           # pid u32, path, [flags u8 (vfs.list_flags), [len u8, after]]
                    # runtime asks again after the last. Names over 255 bytes, what passes
                    # MAX_LIST_BYTES (65536) and paths the caller may not see (another process
                    # scratch, a guarded tree) are left out. A link is listed as a name.
+                   # LINKS, alone or with CHILDREN, ends each link the caller made in a NUL
+                   # that len counts; to any other caller a link stays a plain name, as only
+                   # its maker follows it. A name holding NUL is left out of such a listing,
+                   # so the NUL is only ever the mark
+                   # (userland/capsule_vfs/src/store/fdtable/shown.rs:45). An unknown flag
+                   # bit, or a name after LINKS alone, is EINVAL, so a reader never meets a
+                   # mark it did not ask for (userland/capsule_vfs/src/server/handlers/list.rs:87).
 HEALTHCHECK = 7
 MKDIR = 8          # pid u32, path, [flags u8 (vfs.mkdir_flags)]
                    # ENOENT when the parent is missing, ENOTDIR when it is a file, unless
@@ -111,6 +118,7 @@ PARENTS = 0x1
 
 [vfs.list_flags]
 CHILDREN = 0x1
+LINKS = 0x2
 
 [vfs.seek]
 SET = 0

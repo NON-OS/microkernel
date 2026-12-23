@@ -32,6 +32,8 @@ use crate::store::Store;
 
 #[path = "vfs_children_tests.rs"]
 mod children_tests;
+#[path = "vfs_list_links_tests.rs"]
+mod links_tests;
 
 const A10: &str = "/tmp/cc/00000000000000aa.10";
 

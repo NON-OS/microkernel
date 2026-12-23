@@ -37,8 +37,8 @@ pub(super) fn store() -> Store {
 #[test]
 fn both_listings_show_a_link_as_a_name() {
     let s = store();
-    assert!(names(&s.list("/tmp", 4096, MAKER)).contains(&String::from("/tmp/d/l")));
-    assert_eq!(names(&s.children("/tmp/d", 4096, MAKER, None)), ["/tmp/d/l"]);
+    assert!(names(&s.list("/tmp", 4096, MAKER, false)).contains(&String::from("/tmp/d/l")));
+    assert_eq!(names(&s.children("/tmp/d", 4096, MAKER, None, false)), ["/tmp/d/l"]);
 }
 
 #[test]

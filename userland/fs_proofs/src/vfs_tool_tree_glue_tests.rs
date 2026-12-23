@@ -99,7 +99,7 @@ fn the_seed_makes_every_tree_and_every_walk_leaves_them_out() {
     }
     put(&mut s, &format!("{A}/tool/f"), b"pack");
     put(&mut s, "/tmp/notes", b"n");
-    let listed = s.list("/tmp", 4096, 9);
+    let listed = s.list("/tmp", 4096, 9, false);
     assert!(listed.windows(10).any(|w| w == b"/tmp/notes"));
     assert!(!listed.windows(7).any(|w| w == b"/tmp/cc"), "a listing of /tmp shows a tool tree");
     assert!(hidden(A) && hidden("/tmp/rustc") && !hidden("/tmp/ccx") && !hidden("/tmp"));

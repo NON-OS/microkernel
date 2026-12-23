@@ -31,7 +31,7 @@ fn paged(s: &Store, dir: &str, max: usize) -> (Vec<String>, usize) {
             let name = n.trim_end_matches('/');
             name.rsplit('/').next().unwrap_or(name).to_string()
         });
-        let page = names(&s.children(dir, max, 1, after.as_deref()));
+        let page = names(&s.children(dir, max, 1, after.as_deref(), false));
         if page.is_empty() {
             return (all, pages);
         }
@@ -46,13 +46,16 @@ fn the_top_lists_the_bundles_and_mounts_none() {
     let s = store_over(vec![go_bundle(&bytes(10)), lua]);
     let asked = toolchain_reads();
     assert_eq!(
-        names(&s.children("/toolchains", 4096, 1, None)),
+        names(&s.children("/toolchains", 4096, 1, None, false)),
         ["/toolchains/go/", "/toolchains/lua/"]
     );
-    assert_eq!(names(&s.children("/toolchains", 4096, 1, Some("go"))), ["/toolchains/lua/"]);
-    assert_eq!(names(&s.list("/toolchains", 4096, 1)), ["/toolchains/go/", "/toolchains/lua/"]);
-    assert!(names(&s.list("/", 4096, 1)).contains(&"/toolchains/".to_string()));
-    assert!(names(&s.children("/", 4096, 1, None)).contains(&"/toolchains/".to_string()));
+    assert_eq!(names(&s.children("/toolchains", 4096, 1, Some("go"), false)), ["/toolchains/lua/"]);
+    assert_eq!(
+        names(&s.list("/toolchains", 4096, 1, false)),
+        ["/toolchains/go/", "/toolchains/lua/"]
+    );
+    assert!(names(&s.list("/", 4096, 1, false)).contains(&"/toolchains/".to_string()));
+    assert!(names(&s.children("/", 4096, 1, None, false)).contains(&"/toolchains/".to_string()));
     assert_eq!(toolchain_reads(), asked, "no table read for a listing of the top");
 }
 
@@ -79,15 +82,15 @@ fn children_page_in_byte_order_and_each_once() {
 #[test]
 fn a_page_stops_at_the_first_child_that_does_not_fit() {
     let s = store_over(vec![go_bundle(&bytes(10))]);
-    let first = names(&s.children("/toolchains/go", 22, 1, None));
+    let first = names(&s.children("/toolchains/go", 22, 1, None, false));
     assert_eq!(first, ["/toolchains/go/bin/"]);
-    assert!(s.children("/toolchains/go", 10, 1, None).is_empty());
+    assert!(s.children("/toolchains/go", 10, 1, None, false).is_empty());
 }
 
 #[test]
 fn a_whole_listing_names_every_path_below_once() {
     let s = store_over(vec![go_bundle(&bytes(10))]);
-    let all = names(&s.list("/toolchains/go", 4096, 1));
+    let all = names(&s.list("/toolchains/go", 4096, 1, false));
     let want = [
         "/toolchains/go/bin/",
         "/toolchains/go/bin/go",
@@ -97,13 +100,13 @@ fn a_whole_listing_names_every_path_below_once() {
         "/toolchains/go/src/fmt.go",
     ];
     assert_eq!(all, want);
-    assert_eq!(names(&s.list("/toolchains/go/bin/", 4096, 1)), ["/toolchains/go/bin/go"]);
+    assert_eq!(names(&s.list("/toolchains/go/bin/", 4096, 1, false)), ["/toolchains/go/bin/go"]);
 }
 
 #[test]
 fn no_bundle_listed_shows_no_toolchains() {
     let s = store_over(Vec::new());
-    assert!(!names(&s.list("/", 4096, 1)).contains(&"/toolchains/".to_string()));
-    assert!(!names(&s.children("/", 4096, 1, None)).contains(&"/toolchains/".to_string()));
-    assert!(s.children("/toolchains", 4096, 1, None).is_empty());
+    assert!(!names(&s.list("/", 4096, 1, false)).contains(&"/toolchains/".to_string()));
+    assert!(!names(&s.children("/", 4096, 1, None, false)).contains(&"/toolchains/".to_string()));
+    assert!(s.children("/toolchains", 4096, 1, None, false).is_empty());
 }

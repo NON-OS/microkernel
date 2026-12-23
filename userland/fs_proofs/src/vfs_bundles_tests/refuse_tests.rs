@@ -97,7 +97,7 @@ fn a_chunk_that_fails_its_hash_is_eio_from_then_on() {
     assert_eq!(s.read(fmt, OWNER, 4).err(), Some(StoreError::Io), "every handle on it");
     assert_eq!(s.stat("/toolchains/go/bin").err(), Some(StoreError::Io), "the bundle is refused");
     assert_eq!(open_read(&mut s, "/toolchains/go/bin/go").err(), Some(StoreError::Io));
-    assert!(s.children("/toolchains/go", 4096, 1, None).is_empty());
+    assert!(s.children("/toolchains/go", 4096, 1, None, false).is_empty());
 }
 
 #[test]

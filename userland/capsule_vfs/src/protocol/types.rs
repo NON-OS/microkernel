@@ -92,6 +92,9 @@ pub const MKDIR_PARENTS: u8 = 1 << 0;
 /// In the optional flags byte of an `OP_LIST` payload: the children of the
 /// directory alone, one entry each, from after an optional name.
 pub const LIST_CHILDREN: u8 = 1 << 0;
+/// With or without LIST_CHILDREN: each link the caller made ends in a NUL
+/// after its name. Asked for, so a reader that knows no mark never meets one.
+pub const LIST_LINKS: u8 = 1 << 1;
 
 pub const MAX_PATH_BYTES: u32 = 256;
 

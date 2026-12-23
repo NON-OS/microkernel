@@ -119,7 +119,7 @@ fn dirstat_of_the_root_is_the_sum_of_the_visible_trees() {
 fn a_root_listing_spends_none_of_its_budget_on_guarded_names() {
     let s = guarded_store();
     let budget = 1 + "/docs/".len() + 1 + "/docs/a.txt".len();
-    let listing = s.list("/", budget, CALLER);
+    let listing = s.list("/", budget, CALLER, false);
     assert_eq!(listing.len(), budget, "a visible name was dropped for a guarded one");
 }
 
