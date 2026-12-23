@@ -2,7 +2,7 @@
 
 `audit` answers one question about a running machine: which capsule can reach
 the network, storage or devices right now, and on whose signature. It is a
-Terminal built-in ([run.rs:30](../../userland/capsule_terminal/src/command/builtin/audit/run.rs#L30 "run")).
+Terminal built-in ([run.rs:30](../../userland/capsule_terminal/src/command/builtin/audit/run.rs#L29 "run")).
 
 Every word it prints comes from the kernel, not from what any capsule says of
 itself: the process table (`MkProcStat`) for names, and the attestation registry
@@ -51,7 +51,7 @@ with a signed ceiling, and one line counts the processes without one.
 
 A name the kernel holds that is not plain printable ASCII is shown with `?` in
 place of each other byte, so no capsule can move the cursor or forge a row with
-its name ([format.rs:61](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L61 "printable")).
+its name ([format.rs:61](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L65 "printable")).
 
 ## One capsule: `audit --agent <name>`
 
@@ -92,16 +92,20 @@ it and refuse any other. In v2:
 
 A change to any of these is v3.
 
+On the screen a list of capabilities that does not fit its row goes on under
+the first one, broken after a comma and never inside a name. Written to a pipe
+or a file, each capsule stays one line. `receipt` and `capsules` do the same.
+
 ## When it refuses
 
 | Line | Why |
 |---|---|
 | `usage: audit [--agent <name>]` ([format.rs:25](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L25 "USAGE")) | `--agent` without a name, or with more than one word |
-| `audit: unexpected <word>; usage: ...` ([format.rs:49](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L49 "unexpected")) | any other word after `audit` |
+| `audit: unexpected <word>; usage: ...` ([format.rs:49](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L53 "unexpected")) | any other word after `audit` |
 | `audit: the kernel did not hand over its registry` ([read.rs:30](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L30 "did not hand over")) | `MkAttestEntries` refused |
 | `audit: the kernel did not hand over its process table` ([read.rs:33](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L33 "process table")) | `MkProcStat` answered nothing |
 | `audit: the registry of the kernel is not whole entries; refused` ([read.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L43 "not whole entries")) | the length of the registry is not a multiple of its 45-byte entry ([join.rs:24](../../userland/capsule_terminal/src/command/builtin/audit/join.rs#L24 "ENTRY_LEN")), so this build and the kernel disagree |
-| `audit: no running capsule has that name; ...` ([run.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/run.rs#L43 "no running capsule")) | `--agent` named no running process |
+| `audit: no running capsule has that name; ...` ([run.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/run.rs#L42 "no running capsule")) | `--agent` named no running process |
 
 ## What it does not show
 

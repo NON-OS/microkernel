@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use super::format::{hex, printable};
+use super::format::{hex, printable, VALUE_AT};
 use super::join::Row;
 use super::names::names;
 use super::reach::{through, AREAS, DEVICES_NOTE};
@@ -45,7 +45,7 @@ fn one(out: &mut Vec<Vec<u8>>, row: &Row, name: &[u8]) {
     for area in &AREAS {
         let mut line = Vec::from(&b"  "[..]);
         line.extend_from_slice(area.label);
-        pad(&mut line, 13);
+        pad(&mut line, VALUE_AT);
         let by = through(c.caps, area);
         line.extend_from_slice(if by.is_empty() { b"no" } else { b"YES, through " });
         list(&mut line, &by);

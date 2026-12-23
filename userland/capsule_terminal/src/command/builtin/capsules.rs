@@ -38,7 +38,7 @@ pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
         Err(_) => {
             out.writeln(b"capabilities: the kernel did not hand over its registry");
             for p in procs.iter().filter(|p| p.pid != 0) {
-                out.writeln(&row(p.pid, p.name_str().as_bytes(), None));
+                out.writeln(&row(p.pid, p.name_str().as_bytes(), None).0);
             }
             return;
         }
@@ -47,12 +47,14 @@ pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
         let pid = u32::from_be_bytes([e[0], e[1], e[2], e[3]]);
         let caps = u64::from_be_bytes([e[36], e[37], e[38], e[39], e[40], e[41], e[42], e[43]]);
         let name = name_of(pid).unwrap_or("(exited)");
-        out.writeln(&row(pid, name.as_bytes(), Some(caps)));
+        let (line, at) = row(pid, name.as_bytes(), Some(caps));
+        out.writeln_list(&line, at);
     }
 }
 
-/// "  pid  name  Cap, Cap", the capabilities left off when the registry is withheld.
-fn row(pid: u32, name: &[u8], caps: Option<u64>) -> Vec<u8> {
+/// "  pid  name  Cap, Cap", and where the capabilities start; they are left off when
+/// the registry is withheld.
+fn row(pid: u32, name: &[u8], caps: Option<u64>) -> (Vec<u8>, usize) {
     let mut line = Vec::with_capacity(96);
     let mut num = [0u8; 12];
     let n = format_u64(pid as u64, &mut num);
@@ -60,9 +62,10 @@ fn row(pid: u32, name: &[u8], caps: Option<u64>) -> Vec<u8> {
     line.extend_from_slice(&num[..n]);
     line.extend_from_slice(b"  ");
     line.extend_from_slice(name);
-    let Some(caps) = caps else { return line };
+    let Some(caps) = caps else { return (line, 0) };
     line.resize(line.len().max(34), b' ');
     line.extend_from_slice(b"  ");
+    let at = line.len();
     super::audit::table::list(&mut line, &super::audit::names::names(caps));
-    line
+    (line, at)
 }

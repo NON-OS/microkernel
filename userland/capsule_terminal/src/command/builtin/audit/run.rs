@@ -19,8 +19,7 @@
 use alloc::vec::Vec;
 
 use super::agent::agent;
-use super::format::HEADING;
-use super::format::{parse, Mode, FORMAT};
+use super::format::{parse, Mode, CAPS_AT, FORMAT, HEADING, VALUE_AT};
 use super::reach::{reaches, AREAS, DEVICES_NOTE};
 use super::read::rows;
 use super::table::line;
@@ -42,10 +41,18 @@ pub fn run(out: &mut Output<'_>, argv: &[&[u8]]) {
         if lines.is_empty() {
             out.writeln(b"audit: no running capsule has that name; `audit` lists them");
         }
-        return lines.iter().for_each(|l| out.writeln(l));
+        for l in &lines {
+            // The name and the note at the end are sentences, not fields.
+            if l.starts_with(b"  ") {
+                out.writeln_list(l, VALUE_AT);
+            } else {
+                out.writeln(l);
+            }
+        }
+        return;
     }
     HEADING.iter().for_each(|h| out.writeln(h));
-    rows.iter().for_each(|r| out.writeln(&line(r)));
+    rows.iter().for_each(|r| out.writeln_list(&line(r), CAPS_AT));
     out.writeln(b"");
     let signed: Vec<u64> = rows.iter().filter_map(|r| r.ceiling.map(|c| c.caps)).collect();
     for area in &AREAS {
