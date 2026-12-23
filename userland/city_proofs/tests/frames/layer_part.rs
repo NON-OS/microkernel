@@ -17,7 +17,7 @@
 //! reach (city_neon layer_part.rs) is the layer made whole: over random
 //! pictures of odd and even sizes, with random pixels changed, at the
 //! bloom and the radii of the focus, every layer pixel the same, and every
-//! pixel that moved reported.
+//! pixel that moved reported; tiles side by side are made as one box.
 
 use city_neon::bloom::Layer;
 use city_neon::layer_part::{redo, tiles};
@@ -37,11 +37,20 @@ fn a_layer_made_again_by_tiles_is_the_layer_made_whole() {
         seed ^= seed << 17;
         seed % n
     };
-    for (w, h, radii) in [(96, 54, &[2usize, 2][..]), (51, 37, &[3, 3][..]), (130, 70, &[1, 1][..]), (9, 7, &[2, 2][..])] {
-        for _ in 0..12 {
-            let mut src: Vec<[u32; 3]> = (0..w * h).map(|_| [below(256) as u32, below(256) as u32, below(256) as u32]).collect();
+    for (w, h, radii) in [
+        (96, 54, &[2usize, 2][..]),
+        (51, 37, &[3, 3][..]),
+        (130, 70, &[1, 1][..]),
+        (9, 7, &[2, 2][..]),
+    ] {
+        for round in 0..16 {
+            let mut src: Vec<[u32; 3]> = (0..w * h)
+                .map(|_| [below(256) as u32, below(256) as u32, below(256) as u32])
+                .collect();
             let mut kept = made(&src, (w, h), radii);
-            let changes: Vec<usize> = (0..1 + below(20)).map(|_| below((w * h) as u64) as usize).collect();
+            // Few changes, then many, so tiles side by side run into one box.
+            let n = if round < 8 { 1 + below(20) } else { 1 + below((w * h / 4) as u64) };
+            let changes: Vec<usize> = (0..n).map(|_| below((w * h) as u64) as usize).collect();
             for &i in &changes {
                 src[i] = [below(256) as u32, 0, 255];
             }
@@ -54,12 +63,33 @@ fn a_layer_made_again_by_tiles_is_the_layer_made_whole() {
             }
             let whole = made(&src, (w, h), radii);
             assert_eq!(kept.px, whole.px, "{w}x{h} radii {radii:?}");
-            let differ: Vec<(usize, usize)> =
-                (0..whole.px.len()).filter(|&i| before[i] != whole.px[i]).map(|i| (i % whole.w, i / whole.w)).collect();
+            let differ: Vec<(usize, usize)> = (0..whole.px.len())
+                .filter(|&i| before[i] != whole.px[i])
+                .map(|i| (i % whole.w, i / whole.w))
+                .collect();
             let mut got = moved.clone();
             got.sort_by_key(|&(x, y)| (y, x));
             got.dedup();
             assert_eq!(got, differ, "every pixel that moved, reported, {w}x{h}");
         }
     }
+}
+
+#[test]
+fn tiles_side_by_side_are_one_box() {
+    use city_neon::layer_part::TILE;
+    // A change in every column of the first row of tiles of a layer 5 tiles
+    // and a bit wide: one box, the whole width; a change in tiles 0 and 2
+    // alone: two boxes.
+    let (lw, lh) = (5 * TILE + 3, 2 * TILE);
+    let every = (0..lw).map(|x| (x, 2));
+    assert_eq!(tiles(every, (lw, lh), 0), vec![[0, 0, lw, TILE]]);
+    let apart = [(1, 1), (2 * TILE + 1, 1)].into_iter();
+    assert_eq!(tiles(apart, (lw, lh), 0), vec![[0, 0, TILE, TILE], [2 * TILE, 0, 3 * TILE, TILE]]);
+    // The reach takes in the tiles beside and below.
+    let near = [(TILE - 1, TILE - 1)].into_iter();
+    assert_eq!(
+        tiles(near, (lw, lh), 2),
+        vec![[0, 0, 2 * TILE, TILE], [0, TILE, 2 * TILE, 2 * TILE]]
+    );
 }
