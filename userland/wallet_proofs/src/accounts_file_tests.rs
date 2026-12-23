@@ -122,3 +122,34 @@ fn a_new_account_takes_the_lowest_branch_free() {
     let all: Vec<(u8, bool)> = (1..=7).map(|i| (i, true)).collect();
     assert_eq!(free_branch(&all), None);
 }
+
+/* A wallet listed m/44'/60'/0'/0/1 before the Private side sent from it:
+ * the account stays in the list, open or not, so what it holds stays in
+ * view on the Ethereum side. Only the scan of a new restore leaves it out. */
+#[test]
+fn an_older_list_keeps_account_1_on_the_old_path_in_view() {
+    let mut l = list(3, 1);
+    l.paths[0] = 1;
+    let back = decode(&encode(&l)).expect("reads back");
+    assert_eq!(back.path(1), (1, false), "m/44'/60'/0'/0/1 stays listed");
+    assert_eq!(back.open, 1, "and stays the open account");
+    let old = decode(&[b'N', b'X', b'A', 1, 2, 1]).expect("version 1");
+    assert_eq!((old.path(1), old.open), ((1, false), 1), "a version 1 file keeps it too");
+}
+
+#[test]
+fn only_the_scan_leaves_the_settle_path_out() {
+    const W: &str = "../../capsule_wallet_nonos/src/wallet/accounts/";
+    let files = [
+        ("add.rs", include_str!("../../capsule_wallet_nonos/src/wallet/accounts/add.rs")),
+        ("open.rs", include_str!("../../capsule_wallet_nonos/src/wallet/accounts/open.rs")),
+        ("restore.rs", include_str!("../../capsule_wallet_nonos/src/wallet/accounts/restore.rs")),
+        ("file.rs", include_str!("../../capsule_wallet_nonos/src/wallet/accounts/file.rs")),
+        ("account.rs", include_str!("../../capsule_wallet_nonos/src/wallet/accounts/account.rs")),
+    ];
+    for (name, src) in files {
+        assert!(!src.contains("is_settle_path"), "{W}{name} drops no listed account");
+    }
+    let scan = include_str!("../../capsule_wallet_nonos/src/wallet/accounts/scan_run.rs");
+    assert_eq!(scan.matches("is_settle_path").count(), 1, "only a new address found");
+}
