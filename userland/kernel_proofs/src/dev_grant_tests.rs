@@ -19,6 +19,8 @@
 //! one request at a time, answered once, held two minutes against another,
 //! and a loop of wrong answers slowed and capped (consent_throttle.rs).
 
+#[path = "../../../src/security/dev_grants/answer_rule.rs"]
+mod answer_rule;
 #[path = "../../../src/security/consent_throttle.rs"]
 mod consent_throttle;
 #[path = "../../../src/security/dev_grants/grant_rule.rs"]
@@ -30,6 +32,8 @@ use consent_throttle::{LONGEST_WAIT_MS, OPEN_ASKS_PER_BOOT};
 use grant_rule::{after_grant, may_ask};
 use pending::{arm, redeem, Asked, Held};
 
+#[path = "dev_grant_tests/answer_tests.rs"]
+mod answer_tests;
 #[path = "dev_grant_tests/spawn_order_tests.rs"]
 mod spawn_order_tests;
 #[path = "../../nonos_dev/src/words.rs"]
@@ -96,6 +100,12 @@ fn one_request_waits_answered_once_held_against_another_and_throttled() {
     assert_eq!(got.digest, [4; 32]);
     assert_eq!((got.ceiling, got.bit), (0x59, 0x40), "the request comes back whole");
     assert!(redeem(333_333, 125_000).is_none(), "one answer per request");
+    // An answer from anyone but the Terminal is refused before redeem is
+    // reached (dev_grant_tests/answer_tests.rs), so the request waits on
+    // and the code the person types after it still grants.
+    assert_eq!(arm(asked(6), 424_242, 126_000), Ok(()));
+    let got = redeem(424_242, 127_000).expect("the request waited on");
+    assert_eq!(got.digest, [6; 32]);
 
     // The attack: request, answer wrong, request again as soon as allowed.
     // Three requests above were not confirmed; one was.

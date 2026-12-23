@@ -39,7 +39,7 @@ flowchart TB
 | Step | Calls | Code on | Wrong code | Then |
 |---|---|---|---|---|
 | send one receipt off the machine | `MkSendConsentAsk`, `MkSendConsentRedeem`, `MkSendConsentTake` ([`console.rs:49`](../src/security/send_consent/console.rs#L49 "ask")) | console | EPERM | wait from 1 s doubling to 1 h; 64 asks a boot that end without a confirmation ([`consent_throttle.rs:41`](../src/security/consent_throttle.rs#L41 "FIRST_WAIT_MS")) |
-| give a program built here one capability for its next starts | `MkDevGrant` ([`dev_grants/consent.rs:52`](../src/security/dev_grants/consent.rs#L52 "request")) | console | EACCES | the same, on its own count |
+| give a program built here one capability for its next starts | `MkDevGrant` ([`dev_grants/consent.rs:52`](../src/security/dev_grants/consent.rs#L52 "request")) | console, answered in the Terminal alone ([`answer_rule.rs:31`](../src/security/dev_grants/answer_rule.rs#L31 "from_terminal")) | EACCES | the same, on its own count |
 | enrol a signing root, or the build root of this machine | `MkDevRootRequest` or `MkDevRootLocal`, then `MkDevRootConfirm` ([`dev_roots/consent.rs:51`](../src/security/dev_roots/consent.rs#L51 "arm_challenge")) | console | EPERM | closed for the boot after 3 ([`misses.rs:25`](../src/security/dev_roots/misses.rs#L25 "MAX_MISSES")) |
 | widen a workbench, sign a release, take a release root from another machine, give a forge credential | `MkWorkbenchConsent` ([`workbench/consent.rs:34`](../src/security/workbench/consent.rs#L34 "Consent")) | consent strip | EACCES | wait from 1 s doubling to 5 min, also after an ask left unanswered or withdrawn; no cap a boot ([`answer.rs:177`](../src/security/workbench/rule/answer.rs#L177 "wait_ms")) |
 
