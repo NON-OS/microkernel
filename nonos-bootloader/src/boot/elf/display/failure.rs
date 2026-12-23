@@ -20,16 +20,10 @@ use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::errors::LoaderError;
 use alloc::format;
 
-pub fn display_load_failure(
-    elf: &[u8],
-    crypto: &CryptoVerifyResult,
-    full: &[u8],
-    e: &LoaderError,
-) {
+pub fn display_load_failure(elf: &[u8], crypto: &CryptoVerifyResult, full: &[u8], e: &LoaderError) {
     log_size(b"FAIL len  ", elf.len());
     log_size(b"FAIL code ", crypto.kernel_code_size);
     log_size(b"FAIL full ", full.len());
     panel_error(format!("{}", e).as_bytes());
-    panel_error(b"ELF parse failed");
-    show_error_screen(b"Kernel ELF parsing failed");
+    show_error_screen(e.stop_reason().as_bytes());
 }

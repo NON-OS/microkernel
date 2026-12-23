@@ -27,3 +27,7 @@ pub mod fb_window;
 pub mod leaving;
 #[path = "../../src/paging/walk.rs"]
 pub mod walk;
+
+/// What the kernel can read of what the loader leaves.
+#[path = "../../src/paging/readable.rs"]
+pub mod readable;

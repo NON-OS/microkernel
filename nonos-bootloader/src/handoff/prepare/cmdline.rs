@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use uefi::table::boot::{AllocateType, BootServices, MemoryType};
+use crate::paging::KERNEL_READS;
+use uefi::table::boot::{BootServices, MemoryType};
 
 /// Allocate and copy kernel command line. Returns 0 on failure or if no cmdline.
 pub fn allocate_cmdline(bs: &BootServices, cmdline: Option<&str>) -> u64 {
@@ -25,7 +26,7 @@ pub fn allocate_cmdline(bs: &BootServices, cmdline: Option<&str>) -> u64 {
     let cmd_bytes = s.as_bytes();
     let cmd_len = cmd_bytes.len() + 1;
     let cmd_pages = (cmd_len + 0xFFF) / 0x1000;
-    match bs.allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, cmd_pages) {
+    match bs.allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, cmd_pages) {
         Ok(cmd_addr) => {
             // SAFETY: cmd_addr from allocate_pages is valid for cmd_pages * 4096 bytes
             unsafe {

@@ -23,13 +23,14 @@ extern crate alloc;
 
 use alloc::format;
 use uefi::prelude::Status;
-use uefi::table::boot::{AllocateType, MemoryType};
+use uefi::table::boot::MemoryType;
 
 use crate::crypto::sig::CapsuleMetadata;
 use crate::loader::errors::{LoaderError, LoaderResult};
 use crate::loader::image::{KernelImage, KernelSegmentLayout, MAX_KERNEL_SEGMENTS};
 use crate::loader::types::memory;
 use crate::log::logger::{log_error, log_info};
+use crate::paging::KERNEL_READS;
 
 use super::alloc::record_alloc;
 use super::constants::{MAX_ALLOCS, PAGE_SIZE};
@@ -47,25 +48,24 @@ pub fn load_dyn_kernel(
     let mut allocations: [(u64, usize); MAX_ALLOCS] = [(0, 0); MAX_ALLOCS];
     let mut alloc_count: usize = 0;
 
-    let alloc_addr =
-        match bs.allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, pages_needed) {
-            Ok(addr) => {
-                record_alloc(&mut allocations, &mut alloc_count, addr, pages_needed)?;
-                log_info(
-                    "loader",
-                    &format!("Allocated {} pages at 0x{:x} (ET_DYN)", pages_needed, addr),
-                );
-                addr
-            }
-            Err(e) => {
-                log_error("loader", &format!("ET_DYN allocation failed: {:?}", e.status()));
-                return Err(LoaderError::AllocationFailed {
-                    addr: 0,
-                    pages: pages_needed,
-                    status: e.status(),
-                });
-            }
-        };
+    let alloc_addr = match bs.allocate_pages(KERNEL_READS, MemoryType::LOADER_DATA, pages_needed) {
+        Ok(addr) => {
+            record_alloc(&mut allocations, &mut alloc_count, addr, pages_needed)?;
+            log_info(
+                "loader",
+                &format!("Allocated {} pages at 0x{:x} (ET_DYN)", pages_needed, addr),
+            );
+            addr
+        }
+        Err(e) => {
+            log_error("loader", &format!("ET_DYN allocation failed: {:?}", e.status()));
+            return Err(LoaderError::AllocationFailed {
+                addr: 0,
+                pages: pages_needed,
+                status: e.status(),
+            });
+        }
+    };
 
     let base_phys = alloc_addr as u64;
     load_segments_relocated(payload, v, base, base_phys);
