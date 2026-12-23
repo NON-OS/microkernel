@@ -64,6 +64,12 @@ fn the_one_name_the_root_vouches_for_is_the_name_settle_dials() {
     assert_eq!(dev::DEV_RPC_HOST, route::DEVNET_RPC_HOST.as_bytes());
     assert_eq!(HOST, dev::DEV_RPC_HOST);
     assert_eq!(route::dial_at(route::DEVNET_RPC_HOST), route::DEVNET_RPC_AT);
+    /* The session this leaf answers is HTTPS, at the one address and port
+     * net.sockets lets leave directly for the local chain. */
+    let at: Vec<u8> =
+        route::DEVNET_RPC_AT.split('.').map(|o| o.parse().expect("an octet")).collect();
+    assert_eq!(route::DEVNET_RPC_PORT, 443);
+    assert!(route::is_devnet_rpc_at(at.try_into().expect("four octets"), route::DEVNET_RPC_PORT));
 }
 #[test]
 fn the_proxy_key_is_the_leaf_key() {
