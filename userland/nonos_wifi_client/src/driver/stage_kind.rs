@@ -63,7 +63,7 @@ impl DriverStage {
             DriverStage::NoDma => "No DMA memory for the radio",
             DriverStage::EfuseFailed => "The card's calibration did not read",
             DriverStage::NoStationAddress => "No random address could be drawn",
-            DriverStage::NoAirPath => "card not supported yet; use Ethernet or USB Wi-Fi",
+            DriverStage::NoAirPath => "This card is not supported; use Ethernet or USB tethering",
             DriverStage::Restarting => "The card's firmware stopped; restarting it",
             DriverStage::PackageMissing => "The firmware package is missing from the boot medium",
             DriverStage::PackageMismatch => "The firmware package does not match this build",

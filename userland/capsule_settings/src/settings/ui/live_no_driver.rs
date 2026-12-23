@@ -30,7 +30,7 @@ pub fn no_driver(b: &mut ValBuf, state: &State) -> Tone {
     } else {
         b.push_str("Wi-Fi chip ");
         push_ids(b, vendor, device);
-        b.push_str(" has no NONOS driver; use Ethernet or USB Wi-Fi");
+        b.push_str(" has no NØNOS driver; use Ethernet or USB tethering");
     }
     Tone::Warn
 }

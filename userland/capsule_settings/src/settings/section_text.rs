@@ -34,7 +34,7 @@ fn text(section: Section) -> (&'static str, &'static str, &'static str) {
             ("General", "General", "This machine's name, the clock and notifications.")
         }
         Section::Network => {
-            ("Network", "Network", "Manage how NONOS connects to networks and the internet.")
+            ("Network", "Network", "Manage how NØNOS connects to networks and the internet.")
         }
         Section::Wifi => ("Wi-Fi", "Wi-Fi", "Find and join a wireless network."),
         Section::Bluetooth => {

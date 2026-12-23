@@ -51,7 +51,7 @@ fn the_longest_no_driver_line_fits_the_row() {
     b.push_hex16(0x14C3);
     b.push_str(":");
     b.push_hex16(0x0616);
-    b.push_str(" has no NONOS driver; use Ethernet or USB Wi-Fi");
-    assert!(b.as_str().ends_with("USB Wi-Fi"), "{}", b.as_str());
+    b.push_str(" has no NØNOS driver; use Ethernet or USB tethering");
+    assert!(b.as_str().ends_with("USB tethering"), "{}", b.as_str());
     assert!(b.as_str().len() <= CAP);
 }
