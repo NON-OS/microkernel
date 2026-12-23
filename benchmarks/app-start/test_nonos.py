@@ -19,7 +19,8 @@ earlier open left nor one later than OPEN_S; it is killed by its service
 name and seen closed before the next; an app that never says its first
 frame, or a window that never closes, stops the walk there; and every app
 the walk opens is one the launcher lists, under the label its close line
-carries.
+carries. The app-open row of the test image is the shared walk to the
+console and then the same opens and closes.
 
     python3 -m unittest benchmarks/app-start/test_nonos.py"""
 
@@ -97,6 +98,15 @@ class Walk(unittest.TestCase):
 
     def test_a_window_that_never_closes_stops_the_walk(self):
         self.assertEqual(walk(Guest(stuck=("files",)))[1], "Files, its close")
+
+    def test_the_row_is_the_shared_walk_then_the_same_opens(self):
+        def steps(name):
+            with open(os.path.join(HERE, name)) as f:
+                return [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
+
+        setup = steps(os.path.join("..", "soak", "setup.steps"))
+        self.assertEqual(steps("app-open.steps"), setup + nonos.row_body())
+        self.assertNotIn("type:image-viewer", nonos.row_body())
 
     def test_every_app_is_one_the_launcher_lists(self):
         with open(TABLE) as f:

@@ -80,3 +80,18 @@ def walk(step, serial, apps=APPS, clock=time.monotonic, sleep=time.sleep):
             return figures, f"{label}, its close"
         step("wait:3")
     return figures, None
+
+
+def row_body(apps=APPS):
+    """The steps of the app-open row of the test image (app-open.steps) after
+    its prelude: each app opened, its first frame awaited, and killed, the
+    same steps as walk() takes, with the waits of the drive instead of a
+    clock. Image Viewer is left out: it is opened with a file."""
+    out = []
+    for label, name, title, shown, service in apps:
+        if service == "image_viewer":
+            continue
+        out += [f"type:{name}", "key:ret", f"until:[APP] {title}: first frame at:{OPEN_S}",
+                "wait:3", "key:ctrl+alt+t", "wait:6", f"type:kill {service}", "key:ret",
+                f"until:[WIN-CLOSE] {shown} closed:{CLOSE_S}", "wait:3"]
+    return out

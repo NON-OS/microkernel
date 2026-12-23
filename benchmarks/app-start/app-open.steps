@@ -1,0 +1,133 @@
+# The app-open row of the test image: the applications of CMP-APP opened by
+# name at the Terminal console, each seen to draw its first frame and then
+# killed and seen closed. The walk to the console is the prelude every row
+# shares (userland/nonos_musl/test/libc-test.steps). It proves that each
+# application opens on the one image; the timed run of the same steps is
+# benchmarks/app-start/nonos_run.py. Built from benchmarks/app-start/nonos.py
+# (row_body), which test_nonos.py holds it to.
+#
+# Features: nonos-capsule-file-manager nonos-capsule-text-editor
+# nonos-capsule-calculator nonos-capsule-settings
+# nonos-capsule-process-manager nonos-capsule-video-player
+# nonos-capsule-browser
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:files
+key:ret
+until:[APP] File Manager: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill file_manager
+key:ret
+until:[WIN-CLOSE] Files closed:60
+wait:3
+type:editor
+key:ret
+until:[APP] Text Editor: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill text_editor
+key:ret
+until:[WIN-CLOSE] Editor closed:60
+wait:3
+type:calculator
+key:ret
+until:[APP] Calculator: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill calculator
+key:ret
+until:[WIN-CLOSE] Calculator closed:60
+wait:3
+type:settings
+key:ret
+until:[APP] NØNOS Settings: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill settings
+key:ret
+until:[WIN-CLOSE] Settings closed:60
+wait:3
+type:processes
+key:ret
+until:[APP] NØNOS Processes: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill process_manager
+key:ret
+until:[WIN-CLOSE] Processes closed:60
+wait:3
+type:video
+key:ret
+until:[APP] Video: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill video_player
+key:ret
+until:[WIN-CLOSE] Video closed:60
+wait:3
+type:browser
+key:ret
+until:[APP] NONOS Browser: first frame at:60
+wait:3
+key:ctrl+alt+t
+wait:6
+type:kill browser
+key:ret
+until:[WIN-CLOSE] Browser closed:60
+wait:3
