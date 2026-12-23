@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(test)]
+mod call_refusal_tests;
+#[cfg(test)]
 mod cap_check_tests;
 #[cfg(test)]
 #[path = "../../../../../src/syscall/microkernel/capability/errno_of.rs"]
