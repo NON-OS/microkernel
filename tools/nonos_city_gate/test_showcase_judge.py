@@ -47,7 +47,7 @@ class Judge(unittest.TestCase):
         with open(os.path.join(HERE, "../../userland/app_skeleton/src/log_line.rs")) as f:
             self.assertIn('Line::new(b"APP").text(title).text(b": first frame at ")', f.read())
         with open(os.path.join(HERE, "../../src/process/exit/end_note.rs")) as f:
-            self.assertIn('"[EXIT] {} status {}: {}"', f.read())
+            self.assertIn('"[EXIT] {} status {}: {}{}"', f.read())
 
     def test_an_app_is_up_from_its_first_frame_until_it_exits(self):
         self.assertFalse(up("", *FILES))
