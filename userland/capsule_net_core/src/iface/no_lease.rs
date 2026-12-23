@@ -17,13 +17,18 @@
 //! Says on the log when the bound interface has gone NO_LEASE_SAY_MS without
 //! a DHCP lease.
 
-use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
+use nonos_libc::{mk_uptime_ms, slice::bytes::debug_line};
 use spin::Mutex;
 
 use crate::iface::lease_wait::LeaseWait;
 use crate::{setup, state};
 
 static WAIT: Mutex<LeaseWait> = Mutex::new(LeaseWait::new());
+
+/// Whether the bound interface has gone NO_LEASE_SAY_MS without a lease.
+pub fn overdue() -> bool {
+    WAIT.lock().overdue(mk_uptime_ms(), setup::bound_port())
+}
 
 pub fn check() {
     let leased = state::lease().is_some_and(|l| l.bound);

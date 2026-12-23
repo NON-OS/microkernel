@@ -35,6 +35,12 @@ impl LeaseWait {
         Self { port: 0, since_ms: 0, said: false }
     }
 
+    /// Whether `port` is the one watched and has gone NO_LEASE_SAY_MS without
+    /// a lease, as of the last look: the network did not give an address.
+    pub fn overdue(&self, now_ms: i64, port: u32) -> bool {
+        port != 0 && port == self.port && now_ms - self.since_ms >= NO_LEASE_SAY_MS
+    }
+
     /// Whether to say now that no lease came: once, NO_LEASE_SAY_MS after the
     /// stack was bound to `port` or last held a lease. A lease dropped and not
     /// taken again is said again the same way.
