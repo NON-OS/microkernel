@@ -72,4 +72,7 @@ bundler instead.
   can now take them: its wallet names the pool on the local chain (`LOCAL`
   in [`userland/capsule_wallet_nonos/src/wallet/chain_nets.rs`](../../../userland/capsule_wallet_nonos/src/wallet/chain_nets.rs)), and
   [`tools/nonos_qemu/pool_fork.py`](../../../tools/nonos_qemu/pool_fork.py) checks a fork past the pool block and
-  funds the account of the wallet on it.
+  funds the account of the wallet on it. `tools/nonos_qemu/pool_run.sh`
+  starts that fork, makes the same moves with the pool wallet on the host
+  (`userland/shield_pool_wallet/tests/fork.rs`) and can keep it for a
+  guest. Neither has been run for this release yet.

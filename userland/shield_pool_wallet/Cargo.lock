@@ -261,6 +261,10 @@ version = "0.3.0"
 source = "git+https://github.com/NON-OS/shielded-pool.git?rev=cbbec04daee65275134fdd8813657434346b0a62#cbbec04daee65275134fdd8813657434346b0a62"
 
 [[package]]
+name = "nonos_nox_config"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_seal"
 version = "0.3.0"
 source = "git+https://github.com/NON-OS/shielded-pool.git?rev=cbbec04daee65275134fdd8813657434346b0a62#cbbec04daee65275134fdd8813657434346b0a62"
@@ -401,6 +405,7 @@ name = "shield_pool_wallet"
 version = "0.1.0"
 dependencies = [
  "nonos_eth_rpc",
+ "nonos_nox_config",
  "serde_json",
  "shield_pool_chain",
  "shielded-pool-core",

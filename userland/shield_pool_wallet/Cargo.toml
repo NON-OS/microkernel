@@ -22,6 +22,8 @@ nonos_eth_rpc = { path = "../nonos_eth_rpc" }
 stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "cbbec04daee65275134fdd8813657434346b0a62" }
 
 [dev-dependencies]
+# The pin of the pool the fork must hold.
+nonos_nox_config = { path = "../nonos_nox_config" }
 serde_json = "=1.0.157"
 
 [package.metadata.nonos]

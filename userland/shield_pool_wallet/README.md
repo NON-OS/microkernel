@@ -37,4 +37,6 @@ every proof and every record is checked by the pool on chain.
 
 Tests: `cargo test --release` (`tests/sync.rs`, `refused.rs`, `deposit.rs`,
 `spend.rs`), against a node made of the logs the core itself produces; one
-test proves a whole transfer.
+test proves a whole transfer. `tests/fork.rs` makes every move on the
+contract of mainnet itself, on a local fork: `tools/nonos_qemu/pool_run.sh`
+starts the fork and runs it.
