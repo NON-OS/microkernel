@@ -28,6 +28,7 @@ mod inline_sheet_tests;
 mod jpeg_scale_tests;
 mod jpeg_tests;
 mod kern_tests;
+mod sfnt_bound_tests;
 mod shadow_value_tests;
 mod sheet_tests;
 mod store_hint_tests;
