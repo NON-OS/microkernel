@@ -52,7 +52,7 @@ use open_ensure::{held, probe_then_open};
 pub use open_lock::{forget_account, forget_network, lock};
 use open_retry::{answered, keyring_late, later, slow};
 pub use open_retry::{restarted, retry_due, retrying};
-pub use open_said::{here, opening_said, ELSEWHERE};
+pub use open_said::{here, ELSEWHERE};
 use open_words::from_words;
 
 const NO_ACCOUNT: &str = "Make or restore an account first. The shield opens from its words.";

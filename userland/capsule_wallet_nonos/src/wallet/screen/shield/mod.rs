@@ -62,7 +62,7 @@ mod proving_spend;
 mod review;
 mod review_list;
 mod review_rows;
-mod review_text;
+pub mod review_text;
 mod send;
 mod send_fields;
 pub mod show;

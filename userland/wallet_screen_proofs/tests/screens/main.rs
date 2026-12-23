@@ -25,6 +25,7 @@ mod hold_rules;
 mod png;
 mod private_states;
 mod purchase;
+mod receive_states;
 mod send_keys;
 mod send_states;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]

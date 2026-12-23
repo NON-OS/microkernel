@@ -18,10 +18,6 @@
 
 use alloc::string::String;
 
-use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::widgets::Rect;
-
-use crate::wallet::etna::parts::fact::fact;
 use crate::wallet::state::State;
 
 /// The address in lower case, as the services it is handed to compare it.
@@ -45,11 +41,4 @@ pub fn address_text(state: &State) -> String {
 pub fn checksummed_text(address: &[u8; 20]) -> String {
     let spelt = nonos_marketplace_abi::address_text(&crate::wallet::publish::Kec, address);
     spelt.iter().map(|c| char::from(*c)).collect()
-}
-
-/// What is known about the address, as facts; returns their height.
-pub fn facts(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
-    let key = if state.vault.saved { "sealed to this machine" } else { "RAM only, gone at reboot" };
-    let h = fact(fb, c.x, y, c.w, "network", crate::wallet::chain::current().name);
-    h + fact(fb, c.x, y + h, c.w, "key", key)
 }

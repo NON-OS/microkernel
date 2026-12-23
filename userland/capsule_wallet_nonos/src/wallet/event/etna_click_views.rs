@@ -49,9 +49,10 @@ pub(super) fn home(state: &mut State, press: Press) -> EventOutcome {
     match press {
         Press::Send => screen::pay::click::open(state),
         Press::Receive => {
-            /* Private by default only where the shield runs. */
-            state.acct.receive_private = crate::wallet::chain::current().shield;
             crate::wallet::shield::open::ensure(state);
+            if state.side == crate::wallet::state::side::Side::Private {
+                crate::wallet::shield::pool_address::fetch(state);
+            }
             go(state, VIEW_RECEIVE)
         }
         Press::Shield => screen::shield::click::open(state),

@@ -47,7 +47,7 @@ One address serves two networks. You switch between them in the wallet; every si
 
 The hosts and contracts are fixed in the code; the wallet has no field to add a network, a token or an RPC host.
 
-Sepolia is the Ethereum test network, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release; on mainnet the Shield screen opens the depth 26 pool of the table instead. The `Receive` screen puts the difference this way: paid at the private address, "the sender, the amount, your balance and the notes you hold stay out of sight"; at the `0x` address, "anyone can see what this address holds and sends". The keys of the shield and notes are kept by a separate capsule, `capsule_shield`. `Receive` shows the `0x` address, and on Sepolia the private address once the shield has opened for the account. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop-copy-and-paste.md).
+Sepolia is the Ethereum test network, and the wallet says so: nothing on it has value. The NOX Shield is a private pool that runs only on Sepolia in this release; on mainnet the Shield screen opens the depth 26 pool of the table instead. The keys of the shield and notes are kept by a separate capsule, `capsule_shield`. `Receive` follows the side on show. On the Ethereum side it shows the open `0x` account as a QR code and as text, and says "Anyone can see what this address holds and every payment it makes." Once that account has sent a payment, it offers `Use a fresh account`, which adds the next account of the words and opens it, so new payments are kept apart from the account that paid in public. On the Private side, on a network with the depth 26 pool, it shows the pool account's `nox1` address, the one LONEWOLF opens from the same words, with the fingerprint to compare a pasted copy by: "Paid here, the sender, the amount, your balance and the notes you hold stay out of sight." Enter copies, as `Copy address` does. `Copy address` puts the address shown on the clipboard every app shares, where any running program can read it until the clipboard clears, ten minutes after the last copy or paste. The wallet copies only a whole address, `0x` and 40 hex digits or a whole `nox1` private address, and refuses anything else with `only an address is ever copied`, so it never copies a key or the recovery words. See [Copy and paste](desktop-copy-and-paste.md).
 
 ## Send
 
@@ -75,7 +75,7 @@ On the Private side, on Ethereum mainnet, `Send` pays a `nox1` address from the 
 - No BIP39 passphrase.
 - The wallet asks for no passphrase of its own: `Lock the screen` hides balances, the address and every action, and `Open the wallet` brings them back without asking for one.
 - No hardware wallet and no secure element.
-- No shield on mainnet.
+- No NOX Shield on mainnet: there the Private side uses the depth 26 pool.
 - No recovery of an account whose words and key are both lost.
 
 The app list of setup has a `Wallet` switch. When it is turned off, the wallet does not start, and Safe Mode and Recovery boots do not start it either.
@@ -93,7 +93,7 @@ The code behind each section, at the commit in the footer.
   - The wallet `Settings` rows: `ROWS` in [`userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs:25`](../../userland/capsule_wallet_nonos/src/wallet/screen/settings/mod.rs#L25 "ROWS").
 - Networks and assets
   - Chain ids, contracts and RPC hosts: `MAINNET` and `SEPOLIA` in [`userland/capsule_wallet_nonos/src/wallet/chain.rs:46-70`](../../userland/capsule_wallet_nonos/src/wallet/chain.rs#L46-L70 "SEPOLIA").
-  - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/receive.rs:42-46`](../../userland/capsule_wallet_nonos/src/wallet/screen/receive.rs#L42-L46 "Receive").
+  - The words of the `Receive` screen: `PUBLIC` and `PRIVATE` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:41-43`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L41-L43 "PRIVATE"), and the fresh account offered once the account has sent: `fresh_offered` in [`userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs:50`](../../userland/capsule_wallet_nonos/src/wallet/screen/side/receive.rs#L50 "fresh_offered").
   - Only an address is copied: `copy_address` in `userland/capsule_wallet_nonos/src/wallet/copy/mod.rs`, by `copyable` in `copy/rule.rs`; `wallet_proofs` checks that no other wallet, keyring or shield code writes the clipboard.
 - Send
   - The 1000 gwei fee ceiling: `FEE_CEILING_WEI` in [`userland/capsule_wallet_nonos/src/wallet/send/gas.rs:34`](../../userland/capsule_wallet_nonos/src/wallet/send/gas.rs#L34 "FEE_CEILING_WEI").

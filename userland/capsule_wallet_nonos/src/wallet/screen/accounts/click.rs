@@ -22,12 +22,16 @@ use crate::wallet::accounts::{add, switch, Added};
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::{State, VIEW_HOME};
 
-const BUSY: &str = "A transaction or a shield job is under way for this account. Let it \
+pub const BUSY: &str = "A transaction or a shield job is under way for this account. Let it \
      finish, then open another.";
 
+/// Whether a transaction or a shield job holds the open account.
+pub fn busy(state: &State) -> bool {
+    crate::wallet::act::running(state) || state.shield_ui.waiting.is_some()
+}
+
 pub fn click(state: &mut State, press: Press) -> EventOutcome {
-    let busy = crate::wallet::act::running(state) || state.shield_ui.waiting.is_some();
-    if busy && matches!(press, Press::Row(_) | Press::Footer(0)) {
+    if busy(state) && matches!(press, Press::Row(_) | Press::Footer(0)) {
         state.failure = Some(BUSY);
         return EventOutcome::Repaint;
     }
@@ -41,32 +45,36 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
                 b"account opened; the store would not keep it as the open one at reboot"
             };
         }
-        Press::Footer(0) => match add(state) {
-            Added::Opened => state.status = b"account added and opened",
-            Added::OpenedUnsaved => {
-                state.status = b"account added and opened; the store would not keep the list, so it is gone at reboot"
-            }
-            Added::WordsUnread => {
-                state.failure = Some(
-                    "The recovery words beside this wallet have not been read back from the disk \
-                     yet, so no account can be derived from them. Try again in a moment.",
-                )
-            }
-            Added::NoWords => {
-                state.failure = Some(
-                    "This wallet came from a private key, which has no further accounts. \
-                     Restore from recovery words to add accounts.",
-                )
-            }
-            Added::Full => {
-                state.failure = Some("Eight accounts is the most one wallet holds on this machine.")
-            }
-            Added::Failed => {
-                state.failure = Some("The keyring would not add an account. Nothing changed.")
-            }
-        },
+        Press::Footer(0) => added(state),
         _ => return EventOutcome::Idle,
     }
     state.scroll = 0;
     EventOutcome::Repaint
+}
+
+/// Add the next account from the phrase and open it, saying how it went.
+pub fn added(state: &mut State) {
+    match add(state) {
+        Added::Opened => state.status = b"account added and opened",
+        Added::OpenedUnsaved => state.status =
+            b"account added and opened; the store would not keep the list, so it is gone at reboot",
+        Added::WordsUnread => {
+            state.failure = Some(
+                "The recovery words beside this wallet have not been read back from the disk \
+                 yet, so no account can be derived from them. Try again in a moment.",
+            )
+        }
+        Added::NoWords => {
+            state.failure = Some(
+                "This wallet came from a private key, which has no further accounts. \
+                 Restore from recovery words to add accounts.",
+            )
+        }
+        Added::Full => {
+            state.failure = Some("Eight accounts is the most one wallet holds on this machine.")
+        }
+        Added::Failed => {
+            state.failure = Some("The keyring would not add an account. Nothing changed.")
+        }
+    }
 }

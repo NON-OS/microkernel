@@ -22,7 +22,6 @@
 pub enum Backdrop {
     Welcome,
     Send,
-    Receive,
     Deposit,
     Withdraw,
     Proving,
@@ -45,7 +44,7 @@ impl Backdrop {
         match self {
             Backdrop::Welcome => WELCOME,
             Backdrop::Send | Backdrop::Backup => SEND,
-            Backdrop::Receive | Backdrop::Settings => RECEIVE,
+            Backdrop::Settings => RECEIVE,
             Backdrop::Deposit => DEPOSIT,
             Backdrop::Withdraw => WITHDRAW,
             Backdrop::Proving => PROVING,

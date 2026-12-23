@@ -14,47 +14,66 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Copies the shielded pool address at tree depth 26. The recovery words go
-//! from the keyring to the shield service, which answers with the first pool
-//! account (OP_POOL_ADDRESS); the words are zeroed once sent, only the
-//! checked nox1 text reaches the clipboard, and its fingerprint is shown
-//! to compare the pasted copy by.
+//! The shielded pool address at tree depth 26, the account LONEWOLF opens
+//! from the same words. The recovery words go from the keyring to the
+//! shield service, which answers with the first pool account
+//! (OP_POOL_ADDRESS); the words are zeroed once sent. The checked nox1
+//! text and its fingerprint are kept for Receive, and copied from there.
 
 use alloc::format;
 
 use shield_wire::OP_POOL_ADDRESS;
 
 use super::client::call;
-use super::pool_reply::pool_from;
+use super::pool_reply::{pool_from, PoolAddress};
 use crate::wallet::copy::copy_address;
 use crate::wallet::ipc::shield_words;
 use crate::wallet::state::State;
 
-const NO_WORDS: &[u8] = b"the recovery words could not be read";
+const NO_WORDS: &str = "The recovery words could not be read, so there is no private address.";
 
-pub fn copy_pool(state: &mut State) {
+/// Ask the shield for the address once; a refusal is kept and asked again
+/// only when Receive is next opened.
+pub fn fetch(state: &mut State) {
+    if matches!(state.shield_ui.pool_address, Some(Ok(_))) || !super::pool_open::there() {
+        return;
+    }
     let (port, owner, wallet) =
         (state.vault.keyring_port, state.vault.owner_pid, state.vault.wallet_id);
     let Ok(words) = shield_words(port, owner, wallet) else {
-        state.status = NO_WORDS;
+        state.shield_ui.pool_address = Some(Err(NO_WORDS));
         return;
     };
     let pool = call(OP_POOL_ADDRESS, &[words.text()]).and_then(|a| pool_from(a.status, &a.body));
     drop(words);
-    let pool = match pool {
-        Ok(pool) => pool,
-        Err(why) => {
+    state.shield_ui.pool_address = Some(pool);
+}
+
+/// The address kept, if the shield gave one.
+pub fn kept(state: &State) -> Option<&PoolAddress> {
+    state.shield_ui.pool_address.as_ref().and_then(|r| r.as_ref().ok())
+}
+
+/// Copy the kept address, asking for it first if there is none.
+pub fn copy_pool(state: &mut State) {
+    fetch(state);
+    let pool = match &state.shield_ui.pool_address {
+        Some(Ok(pool)) => pool,
+        Some(Err(why)) => {
             state.status = why.as_bytes();
             return;
         }
+        None => {
+            state.status = b"this network has no private pool";
+            return;
+        }
     };
+    let said =
+        format!("Pool address copied, fingerprint {}. Compare it after pasting.", pool.fingerprint);
     match copy_address(&pool.text) {
         Ok(()) => {
             state.status = b"pool address copied";
-            let fingerprint = pool.fingerprint;
-            state.shield_ui.news = Some(format!(
-                "Pool address copied, fingerprint {fingerprint}. Compare it after pasting."
-            ));
+            state.shield_ui.news = Some(said);
         }
         Err(why) => state.status = why,
     }

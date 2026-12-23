@@ -62,6 +62,9 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_11_send_private_filled", crate::private_states::filled()),
         ("side_12_send_private_proving", crate::private_states::proving()),
         ("side_13_review_private", crate::private_states::review()),
+        ("side_14_receive_private", crate::receive_states::private()),
+        ("side_15_receive_public", crate::receive_states::public()),
+        ("side_16_receive_fresh", crate::receive_states::fresh()),
         ("side_90_home_split", split(private_home())),
         ("side_91_home_untagged", untagged()),
         ("side_92_home_no_route", side_states::no_route(public_home())),
@@ -71,6 +74,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_96_review_no_route", side_states::no_route(crate::send_states::review())),
         ("side_97_review_private_split", split(crate::private_states::review())),
         ("side_98_send_private_refused", crate::private_states::refused()),
+        ("side_99_receive_private_failed", crate::receive_states::failed()),
     ]
 }
 
@@ -81,6 +85,7 @@ pub fn check_all() {
     crate::side_keys::column_keys();
     crate::send_keys::send_presses();
     crate::send_keys::private_presses();
+    crate::receive_states::receive_presses();
     for (name, state) in &screens() {
         for q in [4, 6, 12] {
             check(name, &shot(state, q, USUAL));
