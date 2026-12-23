@@ -120,6 +120,8 @@ fn submit(ctx: &mut Context) {
 /// placed under it and taken from over it, each step the whole screen.
 fn release(ctx: &mut Context) {
     super::router::tell(ctx);
+    let line = crate::state::lock::words::UNLOCKED_LINE;
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(line);
     // Dated once the router has dated its own unlock, so nothing it sent the
     // shell as the lock's is read as the desktop's.
     ctx.lock.released_ns = Some(released_at(mk_uptime_ms()));

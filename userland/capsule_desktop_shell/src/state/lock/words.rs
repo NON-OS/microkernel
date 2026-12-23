@@ -51,3 +51,9 @@ pub const SET_FIRST: &[u8] = b"Choose a lock screen passphrase in Settings to lo
 pub const CHANGED: &[u8] = b"Lock screen passphrase saved";
 pub const KEPT_THIS_BOOT: &[u8] =
     b"Passphrase saved for this session; this boot keeps nothing on disk";
+
+/// On serial when the lock screen covers the outputs, and when the right
+/// passphrase lets it go, so a boot check sees the lock come and go. Neither
+/// says anything of what was typed.
+pub const UP_LINE: &[u8] = b"[SHELL] lock screen up\n";
+pub const UNLOCKED_LINE: &[u8] = b"[SHELL] lock screen: unlocked\n";

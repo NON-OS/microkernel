@@ -71,6 +71,7 @@ pub(crate) fn cover(ctx: &mut Context) {
             .unwrap_or_else(|| alloc::vec![(0, 0, ctx.width, ctx.height)]);
     ctx.lock.screen.lock();
     router::tell(ctx);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::UP_LINE);
     crate::server::repaint::repaint(ctx);
     crate::server::grabs::sync(ctx);
 }
