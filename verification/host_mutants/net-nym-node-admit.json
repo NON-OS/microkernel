@@ -1,0 +1,114 @@
+[
+ {
+  "name": "net-nym-node-this-network-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "        (0, _, _)\n            | (10, _, _)\n",
+  "new": "        (10, _, _)\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-private-10-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (10, _, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-shared-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (100, 64..=127, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-loopback-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (127, _, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-link-local-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (169, 254, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-private-172-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (172, 16..=31, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-ietf-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (192, 0, 0)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-doc-1-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (192, 0, 2)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-private-192-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (192, 168, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-bench-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (198, 18..=19, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-doc-2-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (198, 51, 100)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-doc-3-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (203, 0, 113)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-multicast-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "            | (224..=255, _, _)\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ },
+ {
+  "name": "net-nym-node-port-zero-admitted",
+  "file": "userland/capsule_net_nym/src/directory_sync/api/node_admit.rs",
+  "old": "        Ok(0) | Err(_) => None,\n",
+  "new": "        Err(_) => None,\n",
+  "test": "",
+  "crate": "userland/nym_topology_proofs"
+ }
+]
