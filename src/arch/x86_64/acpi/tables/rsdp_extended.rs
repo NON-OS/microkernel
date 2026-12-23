@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The ACPI 2.0 extension of the RSDP: its own length, the XSDT address
+//! and the checksum over the whole structure.
+
 use core::mem;
 
 use super::rsdp_base::Rsdp;
