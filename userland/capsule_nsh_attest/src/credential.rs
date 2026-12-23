@@ -56,6 +56,12 @@ pub struct Credential {
     pub enrolled: bool,
 }
 
+impl Default for Credential {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Credential {
     pub const fn new() -> Self {
         Credential { last: None, enrolled: false }

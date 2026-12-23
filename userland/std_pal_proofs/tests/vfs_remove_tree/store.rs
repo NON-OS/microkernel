@@ -14,7 +14,7 @@ pub enum Node {
     Link(&'static str),
 }
 
-thread_local!(pub static TREE: RefCell<BTreeMap<PathBuf, Node>> = RefCell::new(BTreeMap::new()));
+thread_local!(pub static TREE: RefCell<BTreeMap<PathBuf, Node>> = const { RefCell::new(BTreeMap::new()) });
 
 pub fn plant(nodes: &[(&str, Node)]) {
     TREE.with(|t| t.borrow_mut().extend(nodes.iter().map(|(p, n)| (PathBuf::from(p), n.clone()))));

@@ -16,7 +16,7 @@ pub(crate) fn section(name: &str) -> &'static str {
 /// The number `key = N` or `key = { code = N, .. }` names in `body`.
 fn number(body: &str, key: &str) -> i64 {
     let line = body.lines().find(|l| l.split('=').next().is_some_and(|k| k.trim() == key));
-    let rest = line.expect(key).splitn(2, '=').nth(1).expect(key).trim();
+    let rest = line.expect(key).split_once('=').expect(key).1.trim();
     let rest = rest.strip_prefix("{ code =").unwrap_or(rest).trim();
     let word: String =
         rest.chars().take_while(|c| c.is_ascii_hexdigit() || "x_".contains(*c)).collect();

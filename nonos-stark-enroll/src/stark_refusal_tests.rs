@@ -65,9 +65,9 @@ fn a_real_kernel_proof_is_format_8_and_accepted() {
     let m = made();
     assert_eq!(format_of(&m.proof), Some(Format::Eight));
     let started = std::time::Instant::now();
-    assert_eq!(gate(&m, &m.proof), Ok(()));
+    assert_eq!(gate(m, &m.proof), Ok(()));
     eprintln!("format 8 kernel slot verify: {} ms", started.elapsed().as_millis());
-    assert_eq!(verify_attestation(Format::Eight, &m.proof, &publics(&m)), Ok(()));
+    assert_eq!(verify_attestation(Format::Eight, &m.proof, &publics(m)), Ok(()));
 }
 
 #[test]
@@ -76,7 +76,7 @@ fn a_flipped_proof_byte_is_refused() {
     for at in [5, m.proof.len() / 3, m.proof.len() / 2, m.proof.len() - 1] {
         let mut bad = m.proof.clone();
         bad[at] ^= 0x01;
-        assert!(matches!(gate(&m, &bad), Err(Refused::Stark8(_))), "byte {at}");
+        assert!(matches!(gate(m, &bad), Err(Refused::Stark8(_))), "byte {at}");
     }
 }
 
@@ -84,7 +84,7 @@ fn a_flipped_proof_byte_is_refused() {
 fn a_public_word_that_was_not_proved_is_refused() {
     let m = made();
     for i in 0..9 {
-        let mut words = publics(&m);
+        let mut words = publics(m);
         words[i] ^= 1;
         assert!(verify_attestation(Format::Eight, &m.proof, &words).is_err(), "word {i}");
     }
@@ -99,11 +99,11 @@ fn a_proof_naming_another_format_is_refused() {
     let mut seven = m.proof.clone();
     seven[3..5].copy_from_slice(&[b'P', 7]);
     assert_eq!(format_of(&seven), Some(Format::Seven));
-    assert_eq!(verify_attestation(Format::Eight, &seven, &publics(&m)), Err(Refusal::Format));
-    assert!(matches!(gate(&m, &seven), Err(Refused::Stark(..))));
+    assert_eq!(verify_attestation(Format::Eight, &seven, &publics(m)), Err(Refusal::Format));
+    assert!(matches!(gate(m, &seven), Err(Refused::Stark(..))));
     let mut none = m.proof.clone();
     none[0] = b'Z';
     assert_eq!(format_of(&none), None);
-    assert_eq!(verify_attestation(Format::Eight, &none, &publics(&m)), Err(Refusal::Format));
-    assert!(gate(&m, &none).is_err());
+    assert_eq!(verify_attestation(Format::Eight, &none, &publics(m)), Err(Refusal::Format));
+    assert!(gate(m, &none).is_err());
 }

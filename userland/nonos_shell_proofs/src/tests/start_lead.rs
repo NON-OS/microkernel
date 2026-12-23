@@ -42,10 +42,13 @@ fn a_value_expands_as_one_word_and_is_never_split() {
     assert_eq!(cmd, [b"tokei".to_vec(), b"-v".to_vec()]);
 }
 
+/// A line and the leading assignments it should hold.
+type Case = (&'static [u8], &'static [(&'static str, &'static str)]);
+
 #[test]
 fn a_quoted_value_is_one_word_and_its_quotes_are_posix() {
     let vars = vec![(b"X".to_vec(), b"x".to_vec()), (b"V".to_vec(), b"a b".to_vec())];
-    let cases: [(&[u8], &[(&str, &str)]); 6] = [
+    let cases: [Case; 6] = [
         (b"A=\"x y\" cmd", &[("A", "x y")]),
         (b"A='$X' cmd", &[("A", "$X")]),
         (b"A=1\"x\" cmd", &[("A", "1x")]),
