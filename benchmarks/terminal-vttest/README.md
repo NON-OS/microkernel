@@ -81,10 +81,13 @@ xterm), the width of double-width lines and DEC protected areas.
 
 ## Check it yourself
 
+Each rule of the comparison, the print split and the pause reader
+(`mutants.json`) is broken in turn in a copy of the directory, and the
+tests must fail every time; `test_mutants.py` runs them.
+
 ```sh
 cargo test --release --manifest-path benchmarks/terminal-vttest/Cargo.toml
-python3 -m unittest benchmarks/terminal-vttest/test_drive.py \
-  benchmarks/terminal-vttest/test_relay.py benchmarks/terminal-vttest/test_compare.py
+python3 -m unittest discover -s benchmarks/terminal-vttest -p 'test_*.py'
 bash benchmarks/terminal-vttest/fetch_pins.sh <pins>
 python3 benchmarks/terminal-vttest/run.py --pins <pins> --out <nonos>
 python3 benchmarks/terminal-vttest/run.py --pins <pins> --terminal xterm --out <xterm>
