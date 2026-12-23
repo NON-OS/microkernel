@@ -33,8 +33,8 @@ fn the_request_received_last_names_its_id_and_sender() {
     push_request(b"one", meta(31, 7));
     push_request(b"two!", meta(32, 9));
     let (mut rx, mut pid) = ([0u8; 64], 0u32);
-    assert_eq!((receive(&mut rx, &mut pid), pid, request()), (3, 31, 7));
-    assert_eq!((receive(&mut rx, &mut pid), pid, request()), (4, 32, 9));
+    assert_eq!((receive(&mut rx, &mut pid, true), pid, request()), (3, 31, 7));
+    assert_eq!((receive(&mut rx, &mut pid, true), pid, request()), (4, 32, 9));
     assert_eq!(&rx[..4], b"two!");
 }
 
@@ -43,6 +43,6 @@ fn a_wait_with_no_request_names_none() {
     let _guard = serial();
     push_request(b"one", meta(31, 7));
     let (mut rx, mut pid) = ([0u8; 64], 0u32);
-    assert_eq!((receive(&mut rx, &mut pid), request()), (3, 7));
-    assert_eq!((receive(&mut rx, &mut pid), request()), (0, 0));
+    assert_eq!((receive(&mut rx, &mut pid, true), request()), (3, 7));
+    assert_eq!((receive(&mut rx, &mut pid, true), request()), (0, 0));
 }

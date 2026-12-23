@@ -46,5 +46,21 @@
   "new": "let now = nonos_libc::mk_time_millis();",
   "test": "turn_glue",
   "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "turn-polls-with-no-link",
+  "file": "userland/capsule_net_core/src/server/runner/turn.rs",
+  "old": "    } else if !bound {\n        Turn::Neither\n",
+  "new": "",
+  "test": "idle_tests",
+  "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "wait-quiet-with-no-link",
+  "file": "userland/capsule_net_core/src/server/runner/cadence.rs",
+  "old": "    if !bound {\n        return NO_CARD_MS;\n    }\n",
+  "new": "",
+  "test": "idle_tests",
+  "crate": "userland/net_core_proofs"
  }
 ]

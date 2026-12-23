@@ -47,10 +47,14 @@ pub enum Turn {
 
 /// The turn at `now`, the probes last run at `probed` and the stack last
 /// polled at `polled`; `wanted` when the stack has work (the loop is
-/// attentive, or a lookup waits for its answer).
-pub fn turn(now: i64, probed: i64, polled: i64, wanted: bool) -> Turn {
+/// attentive, or a lookup waits for its answer). With no link bound
+/// (`bound` false) there is nothing to poll, and only the probes run, which
+/// are how a card that starts late, or a cable put in, is bound.
+pub fn turn(now: i64, probed: i64, polled: i64, wanted: bool, bound: bool) -> Turn {
     if now.saturating_sub(probed) >= PROBE_EVERY_MS {
         Turn::Probe
+    } else if !bound {
+        Turn::Neither
     } else if wanted || now.saturating_sub(polled) >= IDLE_POLL_MS {
         Turn::Poll
     } else {

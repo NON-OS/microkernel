@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The serve loop runs one turn, then takes a request. With every driver
 //! call it makes running to its timeout, a client's request waits at most
 //! one turn, and no turn may outlast the client's 64 ms.
@@ -42,7 +41,7 @@ fn no_turn_outlasts_a_clients_wait_while_the_stack_is_busy() {
     let (mut now, mut probed, mut polled, mut longest) = (0i64, i64::MIN, i64::MIN, 0);
     let (mut probes, mut polls) = (0, 0);
     while now < 10 * PROBE_EVERY_MS {
-        let t = turn(now, probed, polled, true);
+        let t = turn(now, probed, polled, true, true);
         match t {
             Turn::Probe => (probed, probes) = (now, probes + 1),
             Turn::Poll => (polled, polls) = (now, polls + 1),
@@ -58,14 +57,14 @@ fn no_turn_outlasts_a_clients_wait_while_the_stack_is_busy() {
 
 #[test]
 fn the_probes_take_their_turn_even_under_load_and_the_poll_the_next() {
-    assert_eq!(turn(5_000, 4_000, 4_999, true), Turn::Probe);
-    assert_eq!(turn(5_000, 5_000, 4_999, true), Turn::Poll);
-    assert_eq!(turn(0, i64::MIN, i64::MIN, false), Turn::Probe);
+    assert_eq!(turn(5_000, 4_000, 4_999, true, true), Turn::Probe);
+    assert_eq!(turn(5_000, 5_000, 4_999, true, true), Turn::Poll);
+    assert_eq!(turn(0, i64::MIN, i64::MIN, false, true), Turn::Probe);
 }
 
 #[test]
 fn a_quiet_stack_polls_at_its_floor_and_otherwise_waits() {
-    assert_eq!(turn(500, 0, 500 - IDLE_POLL_MS + 1, false), Turn::Neither);
-    assert_eq!(turn(500, 0, 500 - IDLE_POLL_MS, false), Turn::Poll);
-    assert_eq!(turn(500, 0, 499, true), Turn::Poll);
+    assert_eq!(turn(500, 0, 500 - IDLE_POLL_MS + 1, false, true), Turn::Neither);
+    assert_eq!(turn(500, 0, 500 - IDLE_POLL_MS, false, true), Turn::Poll);
+    assert_eq!(turn(500, 0, 499, true, true), Turn::Poll);
 }

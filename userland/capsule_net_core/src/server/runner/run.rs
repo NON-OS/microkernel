@@ -34,7 +34,9 @@ pub fn run() -> ! {
     loop {
         let now = mk_uptime_ms();
         let waiting = resolve_a::waiting();
-        match turn(now, probed, polled, receive::attentive() || waiting) {
+        // With no link bound the loop sleeps between the probes that bind one.
+        let bound = crate::setup::bound_port() != 0;
+        match turn(now, probed, polled, receive::attentive() || waiting, bound) {
             // Every call these make waits at most a few tens of milliseconds;
             // a join autojoin starts runs on in the driver and is watched, not
             // waited for. Re-checking for a better interface is how the stack
@@ -61,7 +63,7 @@ pub fn run() -> ! {
             resolve_a::settle(&mut tx);
         }
         let mut sender_pid = 0u32;
-        let n = receive::receive(&mut rx, &mut sender_pid);
+        let n = receive::receive(&mut rx, &mut sender_pid, bound);
         crate::server::reap::reap_if_due();
         if n <= 0 || sender_pid == 0 {
             continue;
