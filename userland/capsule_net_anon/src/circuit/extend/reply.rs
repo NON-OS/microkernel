@@ -17,7 +17,6 @@
 //! Finding the handshake reply inside an EXTENDED2 body.
 
 /// The handshake reply an EXTENDED2 body carries.
-///
 pub fn extended2_reply(body: &[u8]) -> Option<&[u8]> {
     if body.len() < 2 {
         return None;
