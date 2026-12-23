@@ -40,7 +40,7 @@ holds `Admin`.
 | 22 | `TimeSet` | `MkTimeAdjust`. `Admin` does not stand in for it. |
 | 23 | `SpawnBroker` | `MkCapsuleLoad`, and naming another live pid as the parent of the load. |
 | 24 | `SpawnWindow` | `MkSpawnInstance`; launching a capsule for the user beyond the capabilities of the launcher itself (`MkCapsuleLoad`, `MkToolRun`). `Admin` does not stand in. |
-| 25 | `ProcessControl` | `MkKill` on a process the caller does not parent, and every field of other processes in `MkProcStat`. |
+| 25 | `ProcessControl` | `MkKill` on a process the caller does not parent, but for a core service, which `Admin` alone ends ([`kill_rule.rs:39`](../../src/syscall/microkernel/kill_rule.rs#L39 "may_kill")), and every field of other processes in `MkProcStat`. |
 | 26 | `StoreWrite` | `MkStoreWrite`, `MkStoreRead`; with `FileSystem`, the data import calls. |
 | 27 | `EnrolDevRoot` | `MkDevRootRequest`, `MkDevRootConfirm`, `MkDevRootLocal`, `MkLocalConsent`, `MkLocalRestore`. `Admin` does not imply it. |
 | 28 | `Keyring` | Nothing that runs. The kernel keyring client checks it in `gate_caller` ([`src/security/keyring_capsule/capability.rs:30-38`](../../src/security/keyring_capsule/capability.rs#L30-L38 "gate_caller")), but no kernel code calls that client, and a capsule sends to the keyring with `IPC` alone. |

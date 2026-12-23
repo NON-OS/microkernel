@@ -16,7 +16,8 @@
 
 //! Reserved core-service names and ports.
 
-const RESERVED_NAMES: [&str; 5] =
+/// The core services' names: their endpoints are made at spawn alone.
+pub(crate) const RESERVED_NAMES: [&str; 5] =
     ["keyring", "entropy_pool", "crypto_pool", "vfs_pool", "market.index"];
 
 /// True if `name`/`port` belongs to a trusted core service and so must not be
