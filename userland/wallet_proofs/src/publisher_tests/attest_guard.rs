@@ -38,8 +38,9 @@ fn a_row_only_opens_the_review_and_only_its_sign_signs() {
 
 #[test]
 fn the_reviews_sign_is_guarded_and_cancel_is_not() {
-    assert!(moves(Shown::AttestReview, Some(Footer(0))), "Sign the attest");
-    for p in [Some(Footer(1)), Some(Back), Some(Row(ROW_ATTEST)), None] {
+    assert!(moves(Shown::AttestReview, Some(Footer(0))), "the button");
+    assert!(moves(Shown::AttestReview, None), "Enter holds it too");
+    for p in [Some(Footer(1)), Some(Back), Some(Row(ROW_ATTEST))] {
         assert!(!moves(Shown::AttestReview, p), "{:?} acts at once", p.is_some());
     }
 }

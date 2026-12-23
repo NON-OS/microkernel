@@ -19,6 +19,7 @@
 use alloc::format;
 use alloc::string::String;
 
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Fees {
     Unasked,
     Asking,

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The staking review: what the transaction does, read off the draft
-//! Confirm signs, and nothing else. Enter never confirms it.
+//! The staking review: what the transaction does, read off the draft the
+//! hold signs, and nothing else.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -41,7 +41,7 @@ pub fn review(state: &State, fb: &mut PaintBuffer, d: &Draft) {
         stop: None,
         pinned: Some(rows::pinned(d, state.stake.position)),
         rows: rows::rows(state, d),
-        sign: Some((working.unwrap_or("Confirm and send"), Press::Footer(0), confirm)),
+        sign: Some((working.unwrap_or("Hold to sign and send"), Press::Footer(0), confirm)),
         back: ("Go back", Press::Footer(1), ready),
     };
     review_call(state, fb, &call);

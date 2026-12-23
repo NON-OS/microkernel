@@ -57,8 +57,10 @@ pub fn channels(state: &State, a: &Account, fb: &mut PaintBuffer, c: Rect, y: u3
     h += used + GAP / 2;
     let idle = m.job.is_none();
     let on = |row| idle && !greyed(state, Press::Row(row));
-    let rows =
-        [("Top up the picked channel", on(ROW_TOPUP)), ("Close the picked channel", on(ROW_CLOSE))];
+    let rows = [
+        ("Hold to top up the picked channel", on(ROW_TOPUP)),
+        ("Hold to close the picked channel", on(ROW_CLOSE)),
+    ];
     let mut at = [Rect::new(0, 0, 0, 0); 2];
     h += quiet_group(fb, c.x, y + h, c.w, &rows, &mut at);
     for (n, r) in at.iter().enumerate() {

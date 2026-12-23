@@ -14,24 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The review of a call that is signed by a press once the screen is armed
-//! (arm/): staking, the shield service, a publisher's transaction, a
-//! purchase. Its rows scroll in the box of every review, and the amount,
+//! The review of a call: staking, the shield service, a publisher's
+//! transaction, an attest, a purchase. Its button is held to sign, as on
+//! every review (event/hold_sign.rs). Its rows scroll in the box of every review, and the amount,
 //! the receiver and the cost stand over the buttons (pinned.rs).
 
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
-use super::actions::actions;
+use super::actions::{actions, top};
 use super::notice::notice;
 use super::pinned::Pinned;
 use super::review_box::{review_box, signed, Room, Row};
+use crate::wallet::event::hold_sign;
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px, wrapped};
-use crate::wallet::look::shapes::Style;
-use crate::wallet::screen::hits::Press;
-use crate::wallet::send::hold::Hold;
+use crate::wallet::look::shapes::{hold_button, Style};
+use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::state::State;
 
 /// The head of a notice that says why nothing can be signed.
@@ -48,7 +49,8 @@ pub struct Call<'a> {
     pub stop: Option<(&'a str, &'a str)>,
     pub pinned: Option<Pinned>,
     pub rows: Vec<Row>,
-    /// The button that signs, off until the three have been seen.
+    /// The button held to sign, off until the three have been seen, and
+    /// while no route or two nodes that disagree stop it.
     pub sign: Option<Act<'a>>,
     pub back: Act<'a>,
 }
@@ -69,20 +71,24 @@ pub fn review_call(state: &State, fb: &mut PaintBuffer, r: &Call) {
     if !r.rows.is_empty() {
         let bottom = still.map_or(c.y + c.h, |p| p.bottom(c));
         /* Sent or ended, nothing is left to sign, so nothing is said of it. */
-        let status = r.sign.map_or("", |_| signed(Hold::default()));
+        let status = r.sign.map_or("", |_| signed(state.hold));
         let amount = still.map_or("", |p| &p.amount);
         review_box(fb, &Room { x: c.x, y, w: c.w, bottom }, amount, status, &r.rows);
     }
     if let Some(p) = still {
         p.foot(fb, c);
     }
-    let style = |primary: bool, on: bool| match (on, primary) {
-        (false, _) => Style::Off,
-        (true, true) => Style::Primary,
-        (true, false) => Style::Plain,
+    let back = (r.back.0, if r.back.2 { Style::Plain } else { Style::Off }, r.back.1);
+    let Some((label, press, on)) = r.sign else {
+        return actions(fb, c, &[back], &[("Esc", "Back")]);
     };
-    let sign = r.sign.map(|(s, press, on)| (s, style(true, on && !super::pinned::waits()), press));
-    let back = (r.back.0, style(false, r.back.2), r.back.1);
-    let buttons: Vec<_> = sign.into_iter().chain([back]).collect();
-    actions(fb, c, &buttons, &[("Esc", "Back")]);
+    let on = on && hold_sign::open(state);
+    crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
+    let at = hold_button(fb, c.x, top(c), label, hold_sign::share(state, press), on);
+    if on {
+        hits::put(press, at);
+    }
+    let left = at.w + px(12);
+    let rest = Rect::new(c.x + left, c.y, c.w.saturating_sub(left), c.h);
+    actions(fb, rest, &[back], &[("Hold Enter", "Sign"), ("Esc", "Back")]);
 }

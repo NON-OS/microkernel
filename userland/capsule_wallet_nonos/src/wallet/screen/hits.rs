@@ -92,6 +92,11 @@ pub fn count() -> usize {
     HITS.lock().as_ref().map_or(0, Vec::len)
 }
 
+/// Whether the last paint drew `what` as a control that takes a press.
+pub fn placed(what: Press) -> bool {
+    HITS.lock().as_ref().is_some_and(|items| items.iter().any(|(p, _)| *p == what))
+}
+
 /// Return the action and rectangle at a keyboard focus index.
 pub fn nth(i: usize) -> Option<(Press, Rect)> {
     HITS.lock().as_ref()?.get(i).copied()

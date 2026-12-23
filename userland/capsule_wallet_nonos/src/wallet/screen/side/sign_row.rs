@@ -24,9 +24,7 @@ use nonos_toolkit::widgets::Rect;
 use super::actions::{actions, top};
 use crate::wallet::look::pen::px;
 use crate::wallet::look::shapes::{hold_button, Style};
-use crate::wallet::order::guard::poll::now;
 use crate::wallet::screen::hits::{self, Press};
-use crate::wallet::send::hold::{of, Step};
 use crate::wallet::send::Draft;
 use crate::wallet::state::State;
 
@@ -36,10 +34,7 @@ const LABEL: &str = "Hold to sign and send";
 /// the form, Cancel drops a proved call.
 pub fn sign_row(state: &State, fb: &mut PaintBuffer, c: Rect, draft: Option<&Draft>, back: &str) {
     let on = draft.is_some() && !crate::wallet::event::hold_sign::stopped(state);
-    let share = draft.and_then(|d| match state.hold.step(now(), of(d), true).1 {
-        Step::Held(k) => Some(k),
-        _ => None,
-    });
+    let share = crate::wallet::event::hold_sign::share(state, Press::Footer(0));
     crate::wallet::look::scroll::close(fb, top(c).saturating_sub(px(12)));
     let r = hold_button(fb, c.x, top(c), LABEL, share, on);
     if on {

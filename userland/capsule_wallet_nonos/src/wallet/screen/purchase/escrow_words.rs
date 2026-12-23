@@ -38,11 +38,11 @@ pub fn offered(p: &Pending) -> Option<Offer> {
 /// under way; None leaves the funding step.
 pub fn lead(p: &Pending) -> Option<(&'static str, Option<&'static str>)> {
     let label = offered(p).map(|o| match o {
-        Offer::Dispute => "Dispute",
-        Offer::Refund => "Refund",
+        Offer::Dispute => "Hold to dispute",
+        Offer::Refund => "Hold to refund",
         Offer::PayGas => "Pay the gas from the Shield",
         Offer::GasWaiting => "Waiting for the gas withdraw",
-        Offer::Again => "Try again",
+        Offer::Again => "Hold to try again",
     });
     let Some(e) = p.escrow.as_ref() else {
         return match offered(p)? {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the staking review says, read off the draft Confirm signs.
+//! What the staking review says, read off the draft the hold signs.
 
 use alloc::format;
 use alloc::string::String;

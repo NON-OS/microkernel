@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ENTER, KEY_TAB};
+use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_TAB};
 
 use super::budget::FIELD_CAP;
 use super::channels::FIELD_TOPUP;
@@ -22,8 +22,8 @@ use crate::wallet::meter::budget_form::push_digit;
 use crate::wallet::state::{State, VIEW_METER};
 
 /// A key on the meter screen: digits into the focused field, Tab to the
-/// next, Backspace, and Enter to set the budget or top up; on the purchase
-/// screen, its channel form's.
+/// next, Backspace; on the purchase screen, its channel form's. Enter is
+/// held for the budget or the top-up before a key comes here (hold_sign.rs).
 pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
     if state.view != VIEW_METER {
         // The purchase screen's voucher form, the only other meter form.
@@ -38,8 +38,6 @@ pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
     };
     match code {
         KEY_TAB => m.focus = (m.focus + 1) % fields,
-        KEY_ENTER if m.focus == FIELD_TOPUP => return Some(super::jobs::topup(state)),
-        KEY_ENTER => return Some(super::budget::set(state)),
         KEY_BACKSPACE => {
             text.pop();
         }

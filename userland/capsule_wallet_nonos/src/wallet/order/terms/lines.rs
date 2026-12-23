@@ -36,7 +36,7 @@ use crate::wallet::order::fees_kind::{exact, fee_wei, Fees, FEE_UNREAD};
 
 pub struct Lines {
     pub lead: String,
-    /// Buy, when the Shield quoted a fee that reads as NOX.
+    /// The button held to buy, when the Shield quoted a fee that reads as NOX.
     pub action: Option<&'static str>,
     pub escrow: String,
     pub rows: Vec<(&'static str, String)>,
@@ -70,6 +70,6 @@ pub fn lines(k: &impl Keccak, wallet: &str, n: &Names, r: &Record, b: &Buy, f: &
         (_, Fees::Quoted(_)) => ("shield", String::from(FEE_UNREAD)),
         _ => ("fee", String::from("asking the Shield")),
     });
-    let (action, escrow, detail) = (fee.ok().map(|_| "Buy"), escrow(), detail(n, b));
+    let (action, escrow, detail) = (fee.ok().map(|_| "Hold to buy"), escrow(), detail(n, b));
     Lines { lead, action, escrow, rows, detail }
 }

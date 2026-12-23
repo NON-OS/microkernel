@@ -24,7 +24,7 @@ pub fn key(state: &mut State, code: u32) -> Option<EventOutcome> {
     if state.view != VIEW_NOX {
         return None;
     }
-    /* Enter opens the review, never more: a review is confirmed by its button. */
+    /* Enter opens the review; on the review it is held (event/hold_sign.rs). */
     if code == nonos_app_skeleton::KEY_ENTER {
         return Some(review(state));
     }

@@ -44,7 +44,7 @@ fn each_consent_line_is_the_markets_record() {
         ("fee", String::from("0.0125 NOX, the Shield's, to pay it privately")),
     ];
     assert_eq!(l.rows, want);
-    assert_eq!(l.action, Some("Buy"));
+    assert_eq!(l.action, Some("Hold to buy"));
     let bond = "b0".repeat(32);
     let detail = format!(
         "Detail: bond 0x{bond}, checked by the market; package 123457 bytes, checked chunk by \

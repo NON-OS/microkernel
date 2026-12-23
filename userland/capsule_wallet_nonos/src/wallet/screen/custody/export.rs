@@ -41,7 +41,7 @@ pub(super) fn export(state: &State, fb: &mut PaintBuffer) {
     let footer = if shown {
         [("Hide the key", Weight::Primary, true), ("Cancel", Weight::Secondary, false)]
     } else {
-        [("Show the key", Weight::Primary, show), ("Cancel", Weight::Secondary, true)]
+        [("Hold to show the key", Weight::Primary, show), ("Cancel", Weight::Secondary, true)]
     };
     let footer = if shown { &footer[..1] } else { &footer[..] };
     let spec = frame(state, "Private key", footer, &status);

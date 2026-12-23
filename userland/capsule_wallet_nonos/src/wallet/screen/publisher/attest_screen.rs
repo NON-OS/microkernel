@@ -23,9 +23,10 @@ use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::click_attest::review_of;
+use super::click_attest::{bond_here, review_under};
 use super::review_rows::rows;
 use crate::wallet::arm::gate::greyed;
+use crate::wallet::publisher::AttestReview;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::screen::side::pinned::Pinned;
 use crate::wallet::screen::side::review_call::{review_call, Call, STOPPED};
@@ -37,7 +38,18 @@ const LEAD: &str = "Anyone who installs this release relies on this attest, and 
 const RELIES: &str = "relied on by";
 
 pub fn show(state: &State, i: usize, fb: &mut PaintBuffer) {
-    let review = review_of(state, i);
+    match bond_here() {
+        Ok(bond) => show_under(state, i, &bond, fb),
+        Err(why) => draw(state, Err(why), fb),
+    }
+}
+
+/// The review of release `i` relied on by the Bond at `bond`.
+pub fn show_under(state: &State, i: usize, bond: &[u8; 20], fb: &mut PaintBuffer) {
+    draw(state, review_under(state, i, bond), fb);
+}
+
+fn draw(state: &State, review: Result<AttestReview, &'static str>, fb: &mut PaintBuffer) {
     let same = review.as_ref().ok().map(|r| r.digest) == state.publisher.attest_digest;
     let sign = review.is_ok() && same && !greyed(state, Press::Footer(0));
     let bond = |r: &[(&str, String)]| r.iter().find(|(n, _)| *n == RELIES).map(|r| r.1.clone());
@@ -52,7 +64,7 @@ pub fn show(state: &State, i: usize, fb: &mut PaintBuffer) {
         stop: review.as_ref().err().map(|why| (STOPPED, *why)),
         pinned,
         rows: review.as_ref().map_or_else(|_| Default::default(), |r| rows(&r.rows)),
-        sign: Some(("Sign the attest", Press::Footer(0), sign)),
+        sign: Some(("Hold to sign the attest", Press::Footer(0), sign)),
         back: ("Cancel", Press::Footer(1), true),
     };
     review_call(state, fb, &call);

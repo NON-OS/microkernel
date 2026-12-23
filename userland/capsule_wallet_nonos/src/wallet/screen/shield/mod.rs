@@ -58,7 +58,7 @@ mod proving_earlier;
 mod proving_job;
 mod proving_spend;
 mod review;
-mod review_list;
+pub(crate) mod review_list;
 mod review_rows;
 pub mod review_text;
 mod send;

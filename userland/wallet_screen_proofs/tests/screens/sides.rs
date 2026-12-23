@@ -110,6 +110,8 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_97_review_private_split", split(crate::private_states::review())),
         ("side_98_send_private_refused", crate::private_states::refused()),
         ("side_30_review_stake", crate::armed_states::staking()),
+        ("side_38_review_stake_held", crate::armed_states::staking_held()),
+        ("side_39_export_held", crate::armed_states::export_held()),
         ("side_31_review_unstake", crate::armed_states::unstaking()),
         ("side_32_review_bond", crate::armed_states::bond()),
         ("side_33_bond_sent", crate::armed_states::bond_sent()),

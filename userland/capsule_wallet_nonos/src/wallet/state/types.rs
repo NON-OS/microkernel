@@ -77,8 +77,10 @@ pub struct State {
     pub arm: crate::wallet::arm::look::Arm,
     /// Whether the frame last shown drew that guard armed (`arm::tick`).
     pub arm_lit: bool,
-    /// The hold that signs a reviewed transaction (`send::hold`).
+    /// The hold under way of a press that signs or moves value (`send::hold`).
     pub hold: crate::wallet::send::hold::Hold,
+    /// The screen and the press that hold is of (`event::hold_sign`).
+    pub holding: Option<(crate::wallet::arm::moves::Shown, crate::wallet::screen::hits::Press)>,
     /// The keyboard focus over the controls on show (`focus`).
     pub focus: super::focus::Focus,
     /// The encrypted backup being made (backup/).

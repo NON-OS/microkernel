@@ -20,7 +20,7 @@
 use crate::order::terms::arming::ARM_MS;
 use crate::wallet::arm::look::{painted, pressed, seen, Arm};
 use crate::wallet::arm::moves::Shown;
-use crate::wallet::arm::rows::{ROW_ATTEST, ROW_BINDING, ROW_CLAIM, ROW_CLOSE, ROW_TOPUP};
+use crate::wallet::arm::rows::{ROW_BINDING, ROW_CLAIM, ROW_CLOSE, ROW_TOPUP};
 use crate::wallet::arm::shows::greys;
 use crate::wallet::screen::hits::Press::{self, Footer, Row};
 
@@ -51,8 +51,8 @@ pub const GUARDED: [(Shown, Option<Press>); 16] = [
     (Shown::Meter, Some(Row(ROW_CLOSE))),
     (Shown::Meter, Some(Row(ROW_CLAIM))),
     (Shown::Publish, Some(Row(ROW_BINDING))),
-    (Shown::Publish, Some(Row(ROW_ATTEST))),
-    (Shown::Publish, Some(Row(ROW_ATTEST + 3))),
+    (Shown::StakeReview, None),
+    (Shown::AttestReview, None),
     (Shown::Export, Some(Footer(0))),
 ];
 

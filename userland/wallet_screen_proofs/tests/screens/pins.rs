@@ -23,13 +23,15 @@ use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};
 use nonos_settle_proto::Quote;
 use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::ttf::text_scale::set_steps;
-use wallet_screen_proofs::wallet::arm::gate::{held_back, refusal};
+use nonos_toolkit::widgets::Rect;
+use wallet_screen_proofs::wallet::arm::gate::refusal;
 use wallet_screen_proofs::wallet::chain;
-use wallet_screen_proofs::wallet::event::hold_sign::stopped;
+use wallet_screen_proofs::wallet::event::hold_sign::{begin_at, stopped};
 use wallet_screen_proofs::wallet::event::on_event;
 use wallet_screen_proofs::wallet::intent::IntentStep;
 use wallet_screen_proofs::wallet::order::buy::Buy;
 use wallet_screen_proofs::wallet::order::fees::Fees;
+use wallet_screen_proofs::wallet::order::guard::poll::now;
 use wallet_screen_proofs::wallet::order::read::Named;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::screen::hits::{self, Press};
@@ -42,19 +44,19 @@ use crate::shot::Shot;
 use crate::sides::USUAL;
 
 /// A window lower than the wallet asks for.
-const LOW: u32 = 330;
+pub const LOW: u32 = 330;
 
 type Change = fn(&mut State);
 
 /// A review: its name, how its state is made, and what changes its amount, its
 /// receiver and its cost alone.
-struct Case {
-    name: &'static str,
-    make: fn() -> State,
-    changes: [Change; 3],
+pub struct Case {
+    pub name: &'static str,
+    pub make: fn() -> State,
+    pub changes: [Change; 3],
 }
 
-fn draw(state: &State, h: u32, steps: u8) -> Shot {
+pub fn draw(state: &State, h: u32, steps: u8) -> Shot {
     /* The shield service has its pool on Sepolia alone. */
     let service = state.view == VIEW_SHIELD && state.shield_ui.flow.draft.is_none();
     chain::pick(service);
@@ -69,16 +71,16 @@ fn draw(state: &State, h: u32, steps: u8) -> Shot {
 }
 
 /// The button that signs: Buy stands after Close, the others first.
-fn sign(name: &str) -> Press {
+pub fn sign(name: &str) -> Press {
     Press::Footer(u8::from(name == "purchase"))
 }
 
 /// The rectangle that takes the press that signs, if any does.
-fn signs(name: &str) -> Option<nonos_toolkit::widgets::Rect> {
+pub fn signs(name: &str) -> Option<Rect> {
     (0..hits::count()).filter_map(hits::nth).find(|(p, _)| *p == sign(name)).map(|(_, r)| r)
 }
 
-fn wheel(state: &mut State, notches: i32) {
+pub fn wheel(state: &mut State, notches: i32) {
     let e = InputEvent {
         kind: InputKind::Wheel,
         flags: 0,
@@ -100,7 +102,7 @@ fn call(s: &mut State) -> &mut Draft {
     s.shield_ui.flow.draft.as_mut().expect("a call under review")
 }
 
-fn cases() -> Vec<Case> {
+pub fn cases() -> Vec<Case> {
     let public: [Change; 3] =
         [|s| pay(s).amount += 1, |s| pay(s).recipient[9] ^= 1, |s| pay(s).max_fee += 1];
     let dearer: Change = |s| call(s).max_fee += 1;
@@ -158,7 +160,7 @@ fn buying(s: &mut State) -> &mut Buy {
     }
 }
 
-/// The reviews signed by a press once armed.
+/// The reviews of review_call.rs.
 fn armed() -> Vec<Case> {
     use crate::armed_states as a;
     let staked: [Change; 3] =
@@ -228,6 +230,13 @@ fn armed() -> Vec<Case> {
     ]
 }
 
+/// Whether `now` differs from `was` between the end of the content, as last
+/// drawn, and the `button` that signs.
+pub fn seen(was: &Shot, now: &Shot, button: Rect) -> bool {
+    let rows = (hits::scroll_bounds().1 * 1280) as usize..(button.y * 1280) as usize;
+    was.px[rows.clone()] != now.px[rows]
+}
+
 /// What each change does to the state shows between the end of the content
 /// and the button, whatever the scroll.
 fn stands(case: &Case, steps: u8) {
@@ -238,15 +247,15 @@ fn stands(case: &Case, steps: u8) {
         wheel(&mut state, notches);
         let was = draw(&state, 720, steps);
         let button = signs(name).unwrap_or_else(|| panic!("{name} at {steps} does not sign"));
-        let under = hits::scroll_bounds().1;
         for (i, change) in case.changes.iter().enumerate() {
             let mut other = (case.make)();
             other.scroll = state.scroll;
             change(&mut other);
             let now = draw(&other, 720, steps);
-            let rows = (under * 1280) as usize..(button.y * 1280) as usize;
-            let shows = was.px[rows.clone()] != now.px[rows];
-            assert!(shows, "{name} at {steps}, scrolled {notches}: change {i} is out of sight");
+            assert!(
+                seen(&was, &now, button),
+                "{name} at {steps}, scrolled {notches}: change {i} is out of sight"
+            );
         }
     }
 }
@@ -261,7 +270,7 @@ fn waits_to_be_seen(case: &Case, steps: u8) {
     assert!(signs(name).is_none() && stopped(&state), "{name} at {steps} signs unseen");
     /* The swap's button signs nothing in this build, so no guard holds it. */
     if name != "swap" {
-        held_back(&mut state, Some(sign(name)));
+        begin_at(&mut state, Some(sign(name)), true, now());
         assert!(state.status.ends_with(b"were shown"), "{name} at {steps}: the press is held");
     }
     for _ in 0..80 {
@@ -284,6 +293,8 @@ pub fn pins_all() {
             waits_to_be_seen(&case, steps);
         }
     }
+    crate::attest_state::attest_pins();
+    crate::hold_all::every_review_is_held();
     let first = &cases()[0];
     draw(&(first.make)(), LOW, 7);
     assert!(waits(), "the largest words have no room in a low window");

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every press that moves value or signs is held to the arming Buy has
-//!; every other press acts at once.
+//! Every press that moves value or signs is held
+//! and waits to be armed as Buy does; every other press acts at once.
 
 use crate::wallet::arm::moves::{moves, Shown};
-use crate::wallet::arm::rows::{ROW_ATTEST, ROW_BINDING, ROW_CLAIM, ROW_CLOSE, ROW_TOPUP};
+use crate::wallet::arm::rows::{ROW_BINDING, ROW_CLAIM, ROW_CLOSE, ROW_TOPUP};
 use crate::wallet::screen::hits::Press;
 
 const ENTER: Option<Press> = None;
@@ -32,11 +32,16 @@ fn every_press_that_moves_value_or_signs_is_guarded() {
     use Press::{Footer, Row};
     let guarded = [
         (Shown::Consent, at(Footer(1)), "Buy, Open channel or Use it"),
-        (Shown::Consent, ENTER, "Enter on the voucher's channel form"),
+        (Shown::Consent, ENTER, "Enter on a purchase"),
         (Shown::Budget, at(Footer(1)), "Set budget for the channel"),
         (Shown::Escrow, at(Footer(1)), "Dispute, Refund or Try again"),
-        (Shown::PayReview, at(Footer(0)), "a payment's Confirm"),
-        (Shown::StakeReview, at(Footer(0)), "a staking Confirm"),
+        (Shown::PayReview, at(Footer(0)), "a payment's hold"),
+        (Shown::PayReview, ENTER, "Enter on a payment's review"),
+        (Shown::StakeReview, at(Footer(0)), "a staking hold"),
+        (Shown::StakeReview, ENTER, "Enter on a staking review"),
+        (Shown::ShieldReview, ENTER, "Enter on a Shield review"),
+        (Shown::PublisherReview, ENTER, "Enter on a publisher's review"),
+        (Shown::AttestReview, ENTER, "Enter on an attest's review"),
         (Shown::ShieldReview, at(Footer(0)), "a Shield deposit, send or withdraw"),
         (Shown::TakeBack(2), at(Footer(2)), "Take back"),
         (Shown::Landed(12), at(Row(12)), "a landed row's approval or deposits"),
@@ -46,8 +51,6 @@ fn every_press_that_moves_value_or_signs_is_guarded() {
         (Shown::Meter, at(Row(ROW_CLOSE)), "Close the channel"),
         (Shown::Meter, at(Row(ROW_CLAIM)), "Claim"),
         (Shown::Publish, at(Row(ROW_BINDING)), "sign the binding"),
-        (Shown::Publish, at(Row(ROW_ATTEST)), "sign the first attest"),
-        (Shown::Publish, at(Row(ROW_ATTEST + 3)), "sign a later attest"),
         (Shown::Export, at(Footer(0)), "Show the key"),
     ];
     for (shown, press, what) in guarded {

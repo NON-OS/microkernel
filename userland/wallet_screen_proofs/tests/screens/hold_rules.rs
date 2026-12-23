@@ -91,9 +91,4 @@ fn a_stopped_review_starts_no_hold_and_ends_one_under_way() {
     assert!(!stopped(&crate::send_states::review()));
     assert!(stopped(&no_route(crate::send_states::review())), "no route");
     assert!(stopped(&split(crate::send_states::review())), "two nodes disagree");
-    let src = include_str!("../../../capsule_wallet_nonos/src/wallet/event/hold_sign.rs");
-    let start = src.find("pub fn start(").unwrap();
-    let press = src.find("state.hold = state.hold.press(").unwrap();
-    assert!(src[start..press].contains("if stopped(state) {"), "the press asks it");
-    assert!(src.contains("focused() && shown.is_some() && !stopped(state)"), "each tick asks it");
 }

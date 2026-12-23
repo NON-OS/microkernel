@@ -63,9 +63,22 @@ pub(super) fn attest(
 
 /// Release `i`'s attest as this account would sign it now, or why not.
 pub(super) fn review_of(state: &State, i: usize) -> Result<AttestReview, &'static str> {
+    review_under(state, i, &bond_here()?)
+}
+
+/// The Bond of the network picked.
+pub(super) fn bond_here() -> Result<[u8; 20], &'static str> {
+    address(chain::current().id, Contract::PublisherBond)
+        .map_err(|_| "no Bond contract on this network yet")
+}
+
+/// The same under the Bond at `bond`.
+pub(super) fn review_under(
+    state: &State,
+    i: usize,
+    bond: &[u8; 20],
+) -> Result<AttestReview, &'static str> {
     let e = state.publisher.entry.as_ref().ok_or("no entry document is open")?;
     let id = chain::current().id;
-    let bond =
-        address(id, Contract::PublisherBond).map_err(|_| "no Bond contract on this network yet")?;
-    attest_review(&Kec, e, i, id, &state.acct.address, &bond).map_err(why)
+    attest_review(&Kec, e, i, id, &state.acct.address, bond).map_err(why)
 }

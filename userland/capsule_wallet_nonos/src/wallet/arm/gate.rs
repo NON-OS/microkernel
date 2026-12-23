@@ -16,23 +16,21 @@
 
 /*
  * The guard at the press and each paint (moves.rs, look.rs, tick.rs): a
- * press that moves value or signs acts only once armed, focus asked of
- * the window manager again at the press; held back, it says so on the
- * status line and nothing else happens. The consent keeps its own guard.
+ * press that moves value or signs starts its hold (event/hold_sign.rs) only
+ * once armed, focus asked of the window manager again at the press; held
+ * back, it says so on the status line and nothing else happens.
  */
 
-use nonos_app_skeleton::EventOutcome;
-
 use super::look::{painted, pressed};
-use super::moves::{moves, Shown};
+use super::moves::Shown;
 use super::on_show::on_show;
 use super::shows::greys;
-use crate::wallet::order::guard::poll::{focused, guarding, now};
+use crate::wallet::order::guard::poll::{guarding, now};
 use crate::wallet::order::terms::arming::buy_armed;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::State;
 
-const HELD_BACK: &[u8] = b"held back: this acts once the wallet has held focus for a second";
+const HELD_BACK: &[u8] = b"held back: hold it once the wallet has had focus for a second";
 
 const UNSEEN: &[u8] = b"held back: scroll until the amount, the receiver and the cost were shown";
 
@@ -50,18 +48,16 @@ pub(super) fn own(state: &State) -> Option<Shown> {
     on_show(state).filter(|s| *s != Shown::Consent)
 }
 
-/// `press` (None: Enter) held back, or None when it may act.
-pub fn held_back(state: &mut State, press: Option<Press>) -> Option<EventOutcome> {
-    let shown = on_show(state).filter(|s| moves(*s, press))?;
-    let (focused, now) = (focused(), now());
+/// Why a held press on `shown` may not start at `now`, or None when it may.
+/// The consent keeps its own guard.
+pub fn held_back(state: &State, shown: Shown, focused: bool, now: u64) -> Option<&'static [u8]> {
     let armed = match shown {
         Shown::Consent => {
             state.meter.purchase.as_deref().is_some_and(|p| buy_armed(p.guard, focused, now))
         }
         s => pressed(state.arm, Some(s), focused, now),
     };
-    state.status = refusal(armed, crate::wallet::screen::side::pinned::waits())?;
-    Some(EventOutcome::Repaint)
+    refusal(armed, crate::wallet::screen::side::pinned::waits())
 }
 
 /// Whether `press` is drawn greyed: by the fn the press asks (shows.rs).
