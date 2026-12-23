@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use super::envelope::call;
+use super::envelope::{call, exchange, Failed};
 
 const MAGIC: u32 = 0x4E55_4450;
 const BIND: u16 = 2;
@@ -28,8 +28,15 @@ const SEND: u16 = 4;
 const RECV: u16 = 5;
 const POLL: u16 = 6;
 
-pub fn bind(port: u32, local: u16) -> Result<(), u16> {
-    call(port, MAGIC, BIND, &local.to_le_bytes(), &mut []).map(|_| ())
+/// net.udp refusing a BIND because the chosen network is not Direct: a bound
+/// port takes datagrams in from anyone, in the clear (net.core
+/// udp/route_gate.rs). Every port meets the same answer.
+pub const E_REFUSED: u16 = 15;
+
+/// The refusal is handed back whole, so E_REFUSED is told apart from a
+/// net.udp that did not answer.
+pub fn bind(port: u32, local: u16) -> Result<(), Failed> {
+    exchange(port, MAGIC, BIND, &local.to_le_bytes(), &mut [], 0).map(|_| ())
 }
 
 pub fn unbind(port: u32, local: u16) -> Result<(), u16> {
