@@ -19,7 +19,7 @@
 //! loader sets (W^X, NXE, SMEP, SMAP, UMIP and more).
 
 pub const HANDOFF_MAGIC: u32 = 0x4E_4F_4E_4F;
-pub const HANDOFF_VERSION: u16 = 2;
+pub const HANDOFF_VERSION: u16 = 3;
 pub const MAX_CMDLINE_LEN: usize = 4096;
 
 pub fn validate_cmdline_len(len: usize) -> bool {
@@ -65,6 +65,8 @@ pub mod flags {
      * generator answered when the loader drew it. Without it the seed is
      * mixed in and never counted (crypto::util::rng::entropy::vouched). */
     pub const RNG_FIRMWARE: u64 = 1 << 18;
+    /* `BootHandoffV1::dma` holds the DMA state at the jump (dma.rs). */
+    pub const DMA_HANDOFF: u64 = 1 << 19;
 
     pub use super::super::flag_names::flag_names;
 }

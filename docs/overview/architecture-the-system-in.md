@@ -46,7 +46,7 @@ Hardened (`STD` in `nonos-bootloader/src/bootmenu/entries.rs:40-59`). The code
 that runs those checks is the loader verification module, which these pages do
 not describe; the security pages say what the loader does with its verdict. The
 loader then hands the kernel a boot record (`BootHandoffV1` in
-[`src/boot/handoff/types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1")). Before init, the kernel checks the
+[`src/boot/handoff/types/handoff.rs:29`](../../src/boot/handoff/types/handoff.rs#L29 "BootHandoffV1")). Before init, the kernel checks the
 loader in turn against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that check
 fails (`check_bootloader` in

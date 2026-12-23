@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::constants::{HANDOFF_MAGIC, HANDOFF_VERSION};
+use super::dma::DmaHandoff;
 use super::framebuffer::FramebufferInfo;
 use super::memory::MemoryMap;
 use super::security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
@@ -44,6 +45,7 @@ pub struct BootHandoffV1 {
     pub firmware: FirmwareHandoff,
     pub cmdline_ptr: u64,
     pub policy: AttestPolicy,
+    pub dma: DmaHandoff,
 }
 
 impl BootHandoffV1 {

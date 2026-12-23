@@ -105,7 +105,7 @@ NO_SEED = 0x5A
 # The entropy iBoot leaves in /chosen, and the handoff the stage writes
 # from it (src/boot/handoff/types: layout.rs and constants.rs).
 SEED = bytes(range(1, 65))
-HANDOFF_MAGIC, HANDOFF_VERSION, HANDOFF_LEN, MAP_ENTRY = 0x4E4F4E4F, 2, 2008, 40
+HANDOFF_MAGIC, HANDOFF_VERSION, HANDOFF_LEN, MAP_ENTRY = 0x4E4F4E4F, 3, 2160, 40
 FB_AVAILABLE, RNG_FIRMWARE, BGRX = 1 << 6, 1 << 18, 3
 EFI_CONVENTIONAL, EFI_PAGE = 7, 0x1000
 # virt RAM starts here: the first byte of the backing file.
