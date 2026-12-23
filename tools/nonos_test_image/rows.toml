@@ -189,3 +189,21 @@ pass = ["line:[APP] File Manager: first frame at",
         "line:[APP] NONOS Browser: first frame at",
         "line:[WIN-CLOSE] Browser closed"]
 # Kills each app it opens, so its console is as it found it.
+
+# The desktop and the City (userland/desktop_proofs/boot, userland/city_proofs/boot).
+[[row]]
+id = "desktop-open-close"
+steps = "userland/desktop_proofs/boot/open-close.steps"
+pass = ["line:[TERM-OPEN] Calculator opened", "line:[WIN-CLOSE] Calculator closed: pid ", "none:[APP-FAIL]", "none:panicked at"]
+
+[[row]]
+id = "city-run"
+steps = "userland/city_proofs/boot/city-run.steps"
+pass = ["line:[APP] City: first frame at", "regex:\\[CITY-FT\\] .*paint_fps=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+
+[[row]]
+id = "city-hour"
+steps = "userland/city_proofs/boot/city-hour.steps"
+pass = ["line:[APP] City: first frame at", "regex:\\[CITY-FT\\] .*heap_used_kb=", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+# An hour of the City's saved state is left in /home/.city.
+alone = true
