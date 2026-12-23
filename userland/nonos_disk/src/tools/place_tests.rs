@@ -41,7 +41,13 @@ fn a_transfer_inside_the_partition_is_placed() {
 
 #[test]
 fn a_transfer_past_the_partition_is_refused() {
-    assert_eq!(copy(8192).place(4096, 4097), Err(ToolsError::Outside { offset: 4096 }));
-    assert_eq!(copy(4096).place(512, 3585), Err(ToolsError::Outside { offset: 512 }));
+    assert_eq!(copy(8192).place(4096, 4608), Err(ToolsError::Outside { offset: 4096 }));
+    assert_eq!(copy(4096).place(512, 4096), Err(ToolsError::Outside { offset: 512 }));
     assert_eq!(copy(4096).place(u64::MAX, 1), Err(ToolsError::Overflow));
+}
+
+#[test]
+fn a_transfer_off_a_sector_is_refused() {
+    assert_eq!(copy(8192).place(100, 412), Err(ToolsError::Outside { offset: 100 }));
+    assert_eq!(copy(8192).place(512, 100), Err(ToolsError::Outside { offset: 512 }));
 }

@@ -34,12 +34,15 @@ impl ToolsCopy {
     }
 
     /// The sector of a transfer of `len` bytes at `offset` bytes into the
-    /// partition, refused when it would reach past the partition. Every
-    /// caller keeps `offset` on a sector.
+    /// partition, refused when it would reach past the partition or does
+    /// not start and end on a sector, since a sector address cannot carry
+    /// the rest.
     pub(super) fn place(&self, offset: u64, len: usize) -> Result<u64, ToolsError> {
         let len = u64::try_from(len).map_err(|_| ToolsError::Overflow)?;
         let end = offset.checked_add(len).ok_or(ToolsError::Overflow)?;
-        if end > self.partition {
+        let sector = SECTOR_SIZE as u64;
+        let off_sector = offset % sector != 0 || end % sector != 0;
+        if end > self.partition || off_sector {
             return Err(ToolsError::Outside { offset });
         }
         self.first.checked_add(offset / SECTOR_SIZE as u64).ok_or(ToolsError::Overflow)
