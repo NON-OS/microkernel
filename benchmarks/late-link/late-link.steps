@@ -1,0 +1,80 @@
+# A machine whose cable is in only after it has booted, run by
+# benchmarks/late-link/run.py through tools/nonos-drive: the link of net0 is
+# taken down before the guest starts and brought up once the desktop is up.
+# By hand,
+#   tools/nonos-drive --image IMG --out OUT \
+#     --qemu-arg=--lane --qemu-arg=iommu=intel \
+#     --steps benchmarks/late-link/late-link.steps
+# The IOMMU lane is there because without one virtio_net is never brought
+# up. Setup is walked as userland/capsule_net_core/test/route-capture.steps
+# walks it, with a throwaway passphrase only this disposable image ever
+# sees.
+#
+# Pass: run.py prints LATE-LINK: PASS; and waiting.png shows "Waiting for a
+# cable or a Wi-Fi network" on the Settings Network page, and connected.png
+# shows "Connected".
+link:net0:down
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:latelink1
+key:ret
+wait:20
+type:latelink1
+key:ret
+wait:20
+type:latelink1
+key:ret
+wait:20
+type:latelink1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:latelink1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+wait:30
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+shot:waiting
+key:esc
+wait:10
+link:net0:up
+until:[DHCP] lease:300
+until:[NET-NYM] gateway bound:900
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+shot:connected
+wait:10
+shot:end
