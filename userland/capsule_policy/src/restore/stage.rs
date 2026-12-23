@@ -47,6 +47,13 @@ pub enum Got {
     Late,
 }
 
+/// Whether the next step may be asked on the next pass, with no gap: the one
+/// before it moved the restore on. The gap is for a vfs that has nothing yet.
+/// The desktop waits a bounded time for this before its first frame.
+pub fn at_once(was: Stage, now: Stage) -> bool {
+    was != now
+}
+
 /// The stage after `stage` got `got`.
 pub fn next(stage: Stage, got: Got) -> Stage {
     match (stage, got) {

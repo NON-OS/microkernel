@@ -14,19 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Storing a change the compositor took (keep.rs) in the policy store.
+//! Storing a change the compositor took in the policy store: a display's
+//! arrangement or scale (keep.rs), or its accessibility (access/keep.rs).
 
-use nonos_policy_proto::{IPC_PAYLOAD_MAX, KIND_U8, OP_SET};
+use nonos_policy_proto::{Field, IPC_PAYLOAD_MAX, KIND_U8, OP_SET};
 
-use super::arrange::ScreenPage;
-use super::keep::kept;
 use crate::settings::ipc::call::call;
-use crate::settings::schema::access_knob::Knob;
 
-/// Whether the change is kept for the next start; true for a row that
-/// keeps nothing.
-pub fn store(port: u32, page: &ScreenPage, knob: Knob) -> bool {
-    let Some((field, value)) = kept(page, knob) else { return true };
+/// Whether `kept` is kept for the next start; true for a row that keeps
+/// nothing.
+pub fn store(port: u32, kept: Option<(Field, u8)>) -> bool {
+    let Some((field, value)) = kept else { return true };
     let mut rx = [0u8; IPC_PAYLOAD_MAX];
     call(port, OP_SET, field as u32, KIND_U8, &[value], &mut rx).is_ok()
 }

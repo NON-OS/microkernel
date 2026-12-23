@@ -19,20 +19,24 @@
 //! Mirrored, only output 0 has a view of its own; extended, every output.
 
 use crate::display::access_rule::FOLLOW_FOCUS;
-use crate::display::magnifier_rule::lens;
+use crate::display::magnifier_rule::{follows, lens};
 use crate::state::damage::Rect;
+use crate::state::trusted_rule::holder;
 use crate::state::Context;
 
 pub fn refresh(ctx: &mut Context) {
     let n = ctx.plan.map_or(1, |p| p.n);
+    let held = holder(ctx.scene.layers()).is_some();
     for i in 0..ctx.looks.lens.len() {
         let a = ctx.looks.access[i];
         let Some((x, w, h, screen)) = view(ctx, i).filter(|_| i < n && a.magnified()) else {
             ctx.looks.lens[i] = None;
             continue;
         };
-        let (fx, fy) = if a.follow == FOLLOW_FOCUS { focus_centre(ctx) } else { pointer(ctx) };
-        let l = lens((fx.saturating_sub(x).min(w), fy.min(h)), (w, h), screen, a.magnify);
+        let on_view = |(px, py): (u32, u32)| (px.saturating_sub(x).min(w), py.min(h));
+        let (at_pointer, at_window) = (on_view(pointer(ctx)), on_view(focus_centre(ctx)));
+        let at = follows(a.follow == FOLLOW_FOCUS, held, at_pointer, at_window, (w, h));
+        let l = lens(at, (w, h), screen, a.magnify);
         if ctx.looks.lens[i] != Some(l) {
             ctx.looks.lens[i] = Some(l);
             ctx.damage.accumulate(Rect { x, y: 0, width: w, height: h });

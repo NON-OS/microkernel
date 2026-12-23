@@ -18,12 +18,22 @@
 //! (state/display_keep.rs), so a kept value is sent once per change in the
 //! store and once per compositor.
 
-use super::display_keep::valid;
+use super::display_keep::{valid, N};
+
+/// The compositor's answer to a sender it does not know as the shell.
+const E_PERM: i32 = -1;
+
+/// Whether the value is not to be sent once more: any answer, taken or
+/// refused, but for a compositor that did not know the shell yet, as one asked
+/// early in a start may not.
+pub fn final_answer(status: i32) -> bool {
+    status != E_PERM
+}
 
 /// What the compositor was last told of each field, and which compositor.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Replay {
-    told: [Option<u8>; 5],
+    told: [Option<u8>; N],
     compositor: u32,
 }
 
@@ -31,7 +41,7 @@ impl Replay {
     /// The compositor running now is `pid`; a new one was told nothing.
     pub fn compositor(&mut self, pid: u32) {
         if pid != self.compositor {
-            *self = Replay { told: [None; 5], compositor: pid };
+            *self = Replay { told: [None; N], compositor: pid };
         }
     }
 

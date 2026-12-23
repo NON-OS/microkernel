@@ -33,6 +33,10 @@ pub fn max_of(field: Field) -> u8 {
         | Field::DisplayScale2
         | Field::DisplayScale3
         | Field::DisplayScale4 => 16,
+        Field::DisplayAccess1
+        | Field::DisplayAccess2
+        | Field::DisplayAccess3
+        | Field::DisplayAccess4 => super::display_access::ACCESS_MAX,
         _ => 0,
     }
 }

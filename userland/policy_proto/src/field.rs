@@ -64,6 +64,12 @@ pub enum Field {
     /// The network each optional app leaves through: the system default,
     /// Nym or Tor, two bits an app (crate::apps::routes).
     AppRoutes = 0x012B,
+    /// The colour filter, contrast and magnifier of each display, one byte
+    /// each (crate::display_access). The shell puts them on the compositor.
+    DisplayAccess1 = 0x012C,
+    DisplayAccess2 = 0x012D,
+    DisplayAccess3 = 0x012E,
+    DisplayAccess4 = 0x012F,
     /// Lock the screen when the lid closes (a passphrase set).
     LockOnLid = 0x0130,
     /// An idle inhibit (a video, a call) holds back auto-lock as well as

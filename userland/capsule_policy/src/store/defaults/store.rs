@@ -14,6 +14,7 @@ pub const fn store() -> Store {
         // Mirrored, each at the scale of its panel, as the compositor starts.
         display_layout: 0,
         display_scale: [0; 4],
+        display_access: [0; 4],
         sound_enabled: true,
         anonymous_mode: true,
         nym_enabled: false,

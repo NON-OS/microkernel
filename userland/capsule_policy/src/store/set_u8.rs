@@ -45,6 +45,10 @@ pub fn set(field: Field, value: u8) -> bool {
         Field::DisplayScale2 => s.display_scale[1] = value,
         Field::DisplayScale3 => s.display_scale[2] = value,
         Field::DisplayScale4 => s.display_scale[3] = value,
+        Field::DisplayAccess1 => s.display_access[0] = value,
+        Field::DisplayAccess2 => s.display_access[1] = value,
+        Field::DisplayAccess3 => s.display_access[2] = value,
+        Field::DisplayAccess4 => s.display_access[3] = value,
 
         _ => return false,
     }

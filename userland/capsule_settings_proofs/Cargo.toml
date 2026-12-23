@@ -27,6 +27,11 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 # are measured and drawn in.
 nonos_toolkit = { path = "../toolkit", default-features = false }
 
+[dev-dependencies]
+# The policy store, its record and its restore, which a change goes through.
+policy_proofs = { path = "../policy_proofs" }
+nonos_libc = { package = "policy_proofs_libc_shim", path = "../policy_proofs/libc_shim" }
+
 # The font measures every note at every window width; build it optimised.
 [profile.dev.package."*"]
 opt-level = 3

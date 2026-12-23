@@ -17,11 +17,14 @@
 //! A key on one of the page's rows. A new display is read from the
 //! compositor; any other change is sent at once, and taken back when the
 //! shell or the compositor refuses it, so the row never says what is not so.
+//! A change taken is kept for the next start.
 
 use crate::settings::schema::access_knob::Knob;
+use crate::settings::screens::keep_call::store;
 use crate::settings::state::status::StatusKind;
 use crate::settings::state::State;
 
+use super::keep::kept;
 use super::knobs::step;
 use super::shell::{call, OP_ACCESSIBILITY, OP_ACCESSIBILITY_GET};
 use super::wire::{ask, body, knobs};
@@ -40,7 +43,14 @@ pub fn adjust(state: &mut State, knob: Knob, delta: i32) {
     }
     let b = body(state.access.output, &state.access.knobs);
     match call(OP_ACCESSIBILITY, &b, &mut []) {
-        Ok(()) => state.status.set(StatusKind::Ok, b"applied to the display"),
+        Ok(()) => {
+            let said: &[u8] = if store(state.policy_port, kept(&state.access)) {
+                b"applied to the display"
+            } else {
+                b"applied to the display; not kept for the next start"
+            };
+            state.status.set(StatusKind::Ok, said);
+        }
         Err(_) => {
             state.access = before;
             state.status.set(StatusKind::Error, b"the display did not take it; nothing changed");

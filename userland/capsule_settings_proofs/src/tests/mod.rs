@@ -44,7 +44,7 @@ mod power_tests;
 mod qwen_tier_tests;
 mod radio_switch_tests;
 mod save_report_tests;
-mod screens_tests;
+pub mod screens_tests;
 mod section_tests;
 mod security_tests;
 mod slot_tests;

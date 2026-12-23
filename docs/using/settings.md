@@ -5,7 +5,7 @@ Every panel of the Settings window, what each row changes, and how long a change
 ## Parts
 
 - [The General, Network, Wi-Fi and Bluetooth panels](settings-general-and-connections.md)
-- [The Security, Appearance, Privacy, Sound, Updates and Developer panels](settings-security-and-system.md)
+- [The Security, Appearance, Accessibility, Privacy, Sound, Updates and Developer panels](settings-security-and-system.md)
 
 ## How Settings works
 
@@ -29,7 +29,7 @@ A card note breaks across as many lines as the window width needs, and the card 
 
 Click the search field to find a row by name. The Wi-Fi and Bluetooth panels have keys of their own, listed under [Wi-Fi](settings-general-and-connections.md#wi-fi) and [Bluetooth](settings-general-and-connections.md#bluetooth).
 
-## The ten panels
+## The eleven panels
 
 The panels, in sidebar order:
 
@@ -41,6 +41,7 @@ The panels, in sidebar order:
 | Bluetooth | Pair a keyboard or mouse, and see its battery. |
 | Security | `This machine keys and the protections the kernel keeps on.` |
 | Appearance | The wallpaper and how the pointer moves. |
+| Accessibility | The colour filter, contrast and magnifier of each display. |
 | Privacy | What this machine keeps once it is switched off. |
 | Sound | System tones and how loud they are. |
 | Updates | The image this machine is running. |
@@ -58,7 +59,7 @@ The policy store keeps its values in memory.
 
 - On an amnesic boot, the default, every change is gone at power off.
 - On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after the answers of setup. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
-- The values kept are the ones a panel lets you set: your name and the name of the computer, the model, the clock, the theme, high contrast, text size, animations, the wallpaper, the arrangement and scale of the displays, the pointer, sound, notifications, the network choices, the lock and the scheduler switch. The keyboard layout and the apps setup turned off are kept too ([`userland/policy_proto/src/settings_record/keep_of.rs:34-77`](../../userland/policy_proto/src/settings_record/keep_of.rs#L34-L77 "keep_of")).
+- The values kept are the ones a panel lets you set: your name and the name of the computer, the model, the clock, the theme, high contrast, text size, animations, the wallpaper, the arrangement, scale and accessibility of the displays, the pointer, sound, notifications, the network choices, the lock and the scheduler switch. The keyboard layout and the apps setup turned off are kept too ([`userland/policy_proto/src/settings_record/keep_of.rs:34-82`](../../userland/policy_proto/src/settings_record/keep_of.rs#L34-L82 "keep_of")).
 - A record that is damaged, or that a later version wrote, is not read. The answers of setup and the defaults stand, and the next change writes a new one ([`userland/capsule_policy/src/restore/values.rs:28`](../../userland/capsule_policy/src/restore/values.rs#L28 "refused")).
 
 ## Where this comes from

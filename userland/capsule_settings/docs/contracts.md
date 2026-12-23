@@ -13,8 +13,9 @@ What `capsule_settings` asks of the kernel, the interface it serves, the authori
 - Accessibility ([`src/settings/access/`](../src/settings/access)): the colour filter of each display, high
   contrast and magnifier, read and set through the ops of the shell 0x000A and
   0x0009, which take them from Settings alone and pass them to the
-  compositor (NCMP 0x0010 and 0x000F). They last the session; the
-  compositor holds them, not the policy store.
+  compositor (NCMP 0x0010 and 0x000F). A change the compositor took is
+  stored as `DisplayAccess1` to `DisplayAccess4` of the policy store, one byte
+  a display, and the shell puts it back before its first frame.
 - `MkDeviceList` finds the Wi-Fi adapters the device broker knows.
 - `MkIpcCall` to `net.dhcp.client` reads the lease; the Wi-Fi client
   (`nonos_wifi_client`) scans, joins and remembers networks.
