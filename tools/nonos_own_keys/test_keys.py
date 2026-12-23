@@ -70,6 +70,14 @@ class Set(unittest.TestCase):
         self.assertEqual(self.make((*NAMES, "files_publisher_ed25519"))[0], 1, "a new app gets a key of its own")
         self.assertEqual({k: v for k, v in self.sums().items() if k in was}, was)
 
+    def test_a_filesystem_without_hard_links_is_named(self):
+        self.folder.mkdir()
+        new = self.folder / "new"
+        new.write_bytes(b"x")
+        with mock.patch.object(keys.os, "link", side_effect=OSError(95, "Operation not supported")):
+            with self.assertRaisesRegex(keys.KeySetError, "a filesystem with hard links"):
+                keys.place(new, self.folder / "to", 0o600)
+
     def test_a_file_at_its_place_is_never_overwritten(self):
         self.folder.mkdir()
         there, new = self.folder / "a", self.folder / "b"
