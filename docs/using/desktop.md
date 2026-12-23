@@ -88,6 +88,28 @@ First-boot setup can turn off eight optional groups: Browser, Wallet, the app st
 
 The seven command-line tools are typed at the Terminal prompt: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq` and `csview`. They run in the Terminal; see [Command-line tools](command-line-tools.md).
 
+## When the screen locks
+
+With a passphrase set, the desktop locks once the auto-lock time chosen in
+Settings (5 minutes unless changed, 0 for never) passes with no input from
+you.
+
+- Only your own input counts: a key, the pointer, a touch. Each starts the
+  count again. Nothing an app does, output, sound or a job running, starts
+  it again.
+- A video, a call or another app in the window you are looking at may ask to
+  keep the screen awake. That keeps the screen from blanking. It holds back
+  the lock only if you turned on `A playing video holds back auto-lock` in
+  Settings.
+- Even then it only defers the lock. The lock comes at the latest three
+  auto-lock times after your last input, and never more than 30 minutes past
+  the auto-lock time: 15 minutes for the 5-minute default. A long build left
+  to run alone therefore ends behind the lock screen; it keeps running there.
+
+The rule is `AutoLock` in
+[`userland/capsule_input_router/src/state/idle/auto_lock.rs`](../../userland/capsule_input_router/src/state/idle/auto_lock.rs),
+held by `userland/input_proofs/src/router_auto_lock_hold_tests.rs`.
+
 ## Keys the desktop answers
 
 These keys go to the desktop shell whatever window has focus:
