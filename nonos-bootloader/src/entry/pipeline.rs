@@ -55,6 +55,7 @@ pub fn run_verified_boot(
             run_crypto_verification(&mut st, &kernel_data, gop, SecurityMode::Hardened).0;
         kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
     }
+    setup::measure(&mut st, &chosen);
     let floor_mode = if chosen.hardened { SecurityMode::Hardened } else { mode };
     if mode == SecurityMode::Standard {
         mode = floor_mode;

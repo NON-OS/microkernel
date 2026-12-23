@@ -28,6 +28,7 @@ pub mod flow;
 mod iommu;
 mod keys;
 pub mod machine;
+mod measure;
 pub mod model;
 mod review;
 mod run;
@@ -38,3 +39,4 @@ pub mod table;
 
 pub use choose::{choose, Chosen};
 pub use early::{ask, asked, default_action, default_wait_s, early, harden, menu_always};
+pub use measure::measure;
