@@ -366,5 +366,37 @@
   "new": ".unwrap_or(0)",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::iommu"
+ },
+ {
+  "name": "pcr-9-extended-twice",
+  "file": "nonos-bootloader/src/entry/pipeline.rs",
+  "old": "        measure_kernel(&mut st, &crypto_result);\n",
+  "new": "        measure_kernel(&mut st, &crypto_result);\n        measure_kernel(&mut st, &crypto_result);\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_pcr_tests"
+ },
+ {
+  "name": "pcr-9-before-the-late-choice",
+  "file": "nonos-bootloader/src/entry/pipeline.rs",
+  "old": "    let mut kernel_image =",
+  "new": "    if security.measured_boot_active {\n        measure_kernel(&mut st, &crypto_result);\n    }\n    let mut kernel_image =",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_pcr_tests"
+ },
+ {
+  "name": "pcr-9-in-the-gate",
+  "file": "nonos-bootloader/src/boot/attestation/kernel_gate.rs",
+  "old": "        log_info(\"attest\", \"kernel measurement enrolled under the boot root\");\n",
+  "new": "        log_info(\"attest\", \"kernel measurement enrolled under the boot root\");\n        super::measure_kernel(st, crypto);\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_pcr_tests"
+ },
+ {
+  "name": "hardened-check-not-attested",
+  "file": "nonos-bootloader/src/entry/pipeline.rs",
+  "old": "        attestation = attest_kernel(&mut st, &crypto_result);\n    }\n    /*",
+  "new": "    }\n    /*",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_pcr_tests"
  }
 ]

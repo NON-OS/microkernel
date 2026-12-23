@@ -18,8 +18,8 @@ use super::boot_evidence::boot_evidence;
 use super::handoff_params::handoff_params;
 use super::install_source::install_source;
 use nonos_boot::boot::{
-    attest_kernel, commit_rollback, enforce_policy, run_crypto_verification, run_elf_parse,
-    run_handoff_prepare, run_kernel_load,
+    attest_kernel, commit_rollback, enforce_policy, measure_kernel, run_crypto_verification,
+    run_elf_parse, run_handoff_prepare, run_kernel_load,
 };
 use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
@@ -35,25 +35,29 @@ pub fn run_verified_boot(
 ) -> ! {
     let mut kernel_data = run_kernel_load(&mut st, gop);
     let (mut crypto_result, _) = run_crypto_verification(&mut st, &kernel_data, gop, mode);
-    let mut attestation = attest_kernel(&mut st, &crypto_result, security.measured_boot_active);
+    let mut attestation = attest_kernel(&mut st, &crypto_result);
     let mut kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
     if let Some((chosen, asked)) = super::late::late_choice(&mut st, gop, &security) {
         if chosen != mode {
             kernel_data = run_kernel_load(&mut st, gop);
             crypto_result = run_crypto_verification(&mut st, &kernel_data, gop, chosen).0;
-            attestation = attest_kernel(&mut st, &crypto_result, security.measured_boot_active);
+            attestation = attest_kernel(&mut st, &crypto_result);
             kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
         }
         (mode, intent) = (chosen, asked);
     }
     let chosen = setup::choose(&mut st, &security, &crypto_result, mode);
-    /* The same bytes under the stricter rules. They are in PCR 9 already, and
-     * a second extend would lock every key bound to it. */
+    /* The same bytes under the stricter rules. */
     if chosen.hardened && mode != SecurityMode::Hardened {
         enforce_policy(&security, &mut st, gop, SecurityMode::Hardened);
         crypto_result =
             run_crypto_verification(&mut st, &kernel_data, gop, SecurityMode::Hardened).0;
+        attestation = attest_kernel(&mut st, &crypto_result);
         kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
+    }
+    /* Nothing below picks a kernel: this is the one that starts. */
+    if security.measured_boot_active {
+        measure_kernel(&mut st, &crypto_result);
     }
     setup::measure(&mut st, &chosen);
     let floor_mode = if chosen.hardened { SecurityMode::Hardened } else { mode };

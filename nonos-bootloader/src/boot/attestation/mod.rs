@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod kernel_gate;
+mod kernel_pcr;
 mod result;
 
 pub use kernel_gate::attest_kernel;
+pub use kernel_pcr::measure_kernel;
 pub use result::BootAttestationResult;
