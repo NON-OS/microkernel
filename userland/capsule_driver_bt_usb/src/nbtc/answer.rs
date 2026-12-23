@@ -19,7 +19,7 @@
 
 use super::board::Board;
 use super::bonds::{bonds, forget};
-use super::look::{battery, health, link};
+use super::look::{battery, failed, health, link};
 use super::ops::*;
 use super::user::{answer as user_answer, passkey};
 use super::who::{may, Caller};
@@ -50,6 +50,7 @@ pub fn answer<K: Keys>(
         OP_BATTERY if bare => battery(b, tx),
         OP_BONDS if bare => bonds(b, tx),
         OP_PASSKEY if bare => passkey(b, tx),
+        OP_FAILED if bare => failed(b, tx),
         OP_FORGET => return status(tx, &req, forget(b, body)),
         OP_PAIR if bare => return status(tx, &req, pair(b, now_ms)),
         OP_ANSWER => return status(tx, &req, user_answer(b, body)),

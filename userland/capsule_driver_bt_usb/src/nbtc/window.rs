@@ -24,6 +24,8 @@ use super::ops::{E_INVAL, E_OK, PAIR_MS};
 /// turns on to find it.
 pub fn pair<K>(b: &mut Board<K>, now_ms: u64) -> i32 {
     (b.pair_until, b.scan) = (now_ms.saturating_add(PAIR_MS), true);
+    // A new window is a new try: the last one's failure is old news.
+    b.failed = None;
     E_OK
 }
 

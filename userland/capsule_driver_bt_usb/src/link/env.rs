@@ -49,4 +49,7 @@ pub trait Env: Random + Desk {
     fn keep(&mut self, record: BondRecord);
     /// Drop the bond for this record's identity.
     fn forget(&mut self, record: &BondRecord);
+    /// A pairing failed, for whoever says why to the user; nothing by
+    /// default.
+    fn pairing_failed(&mut self, _failed: nonos_bt_proto::Failed) {}
 }

@@ -33,5 +33,5 @@ pub use bonds::{Bond, Bonds};
 pub use header::{read_reply, request, DATA_AT, HDR_LEN, MAGIC, STATUS_LEN, VERSION};
 pub use levels::{Level, Levels};
 pub use list::{BONDS_MAX, BOND_LEN, LEVELS_MAX, LEVEL_LEN, REPLY_MAX};
-pub use look::{Health, Link, NO_PLACE};
+pub use look::{Failed, Health, Link, NO_PLACE};
 pub use part::{Asked, PASSKEY_MAX};

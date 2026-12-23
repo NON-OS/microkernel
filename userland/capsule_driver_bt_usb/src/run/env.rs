@@ -45,6 +45,9 @@ impl Env for CapsuleEnv {
     fn say(&mut self, words: &[&[u8]]) {
         say(words);
     }
+    fn pairing_failed(&mut self, failed: nonos_bt_proto::Failed) {
+        self.desk.board().pairing_failed(failed);
+    }
     fn show_passkey(&mut self, passkey: u32) {
         say(&[b"to pair, type the passkey Settings shows on the keyboard, then Enter"]);
         self.desk.board().ask(Part::Show(passkey));

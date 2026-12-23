@@ -30,6 +30,12 @@ pub fn health<K>(b: &Board<K>, tx: &mut [u8]) -> usize {
     3
 }
 
+/// FAILED: why the last pairing failed, `[0, 0]` when none did.
+pub fn failed<K>(b: &Board<K>, tx: &mut [u8]) -> usize {
+    tx[DATA_AT..DATA_AT + 2].copy_from_slice(&nonos_bt_proto::Failed::write(b.failed));
+    2
+}
+
 /// LINK: the state, a flags octet, and the link's bond as its place in the
 /// bond list (0xFF for none). Flags: keyboard, mouse, keys post, scanning
 /// on, pairing window open, pairing waiting on the user (bits 0 to 5).
