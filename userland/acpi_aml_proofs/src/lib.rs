@@ -13,6 +13,10 @@ pub mod arch;
 #[path = "../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs"]
 pub mod sdt_entry_count;
 
+// The FACS head check is pure, so it is included flat too.
+#[path = "../../../src/arch/x86_64/acpi/facs_head.rs"]
+pub mod facs_head;
+
 #[cfg(test)]
 mod aml_block_len_tests;
 #[cfg(test)]
@@ -33,6 +37,8 @@ mod dsm_gen;
 mod dsm_sweep_tests;
 #[cfg(test)]
 mod entry_count_tests;
+#[cfg(test)]
+mod facs_head_tests;
 #[cfg(test)]
 mod fadt_field_tests;
 #[cfg(test)]
