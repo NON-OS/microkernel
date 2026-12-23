@@ -60,3 +60,7 @@ mod memory_tests;
 mod stolen_tests;
 #[cfg(test)]
 mod stop_tests;
+#[cfg(test)]
+mod whole_machine_tests;
+#[cfg(test)]
+mod whole_machines;

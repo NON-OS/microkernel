@@ -22,7 +22,7 @@ use super::dma_plan::Endpoint;
 use super::dma_rule::{check, DmaVerdict};
 use super::machines::{f, machine, pages, record, Machine};
 
-pub(super) fn pass(m: &mut Machine) -> DmaPassed {
+pub(crate) fn pass(m: &mut Machine) -> DmaPassed {
     let DmaVerdict::Accepted(acc) = check(true, &m.rec, m.fb, false, |_| false) else {
         panic!("refused")
     };

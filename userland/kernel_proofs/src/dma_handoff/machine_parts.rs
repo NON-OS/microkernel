@@ -21,12 +21,12 @@ use super::dma_plan::Endpoint;
 use super::machines::{Function, Machine};
 
 /// A function of class `class` and header type `header`; subclass 0.
-pub(super) fn f(seg: u16, bus: u8, devfn: u8, class: u8, header: u8) -> Function {
+pub(crate) fn f(seg: u16, bus: u8, devfn: u8, class: u8, header: u8) -> Function {
     let ep = Endpoint { segment: seg, bus, devfn, class, subclass: 0, header, vmd: false };
     Function { ep, bars: vec![], stolen: None, rmrrs: vec![], stuck: false, via: None }
 }
 
-pub(super) fn record(masters: &[(u16, u8, u8, u8)], scanout: (u64, u64)) -> DmaHandoff {
+pub(crate) fn record(masters: &[(u16, u8, u8, u8)], scanout: (u64, u64)) -> DmaHandoff {
     let mut r = DmaHandoff { magic: DMA_HANDOFF_MAGIC, ..Default::default() };
     for (i, &(segment, bus, devfn, reason)) in masters.iter().enumerate() {
         r.masters[i] = DmaMaster { segment, bus, devfn, reason, reserved: [0; 3] };
@@ -36,7 +36,7 @@ pub(super) fn record(masters: &[(u16, u8, u8, u8)], scanout: (u64, u64)) -> DmaH
     r
 }
 
-pub(super) fn machine(
+pub(crate) fn machine(
     funcs: Vec<Function>,
     ram: Vec<(u64, u64)>,
     fb: Option<(u64, u64)>,
@@ -46,7 +46,7 @@ pub(super) fn machine(
     Machine { funcs, ram, fb, rec, cleared, blocked, all_but: false, owner: None, mapped }
 }
 
-pub(super) fn pages(fb: (u64, u64)) -> (u64, u64) {
+pub(crate) fn pages(fb: (u64, u64)) -> (u64, u64) {
     let base = fb.0 & !0xFFF;
     (base, ((fb.0 + fb.1 + 0xFFF) & !0xFFF) - base)
 }

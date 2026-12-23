@@ -40,15 +40,15 @@ mod gpu_tests;
 #[cfg(test)]
 mod hardened_tests;
 #[cfg(test)]
-mod machine_parts;
+pub(crate) mod machine_parts;
 #[cfg(test)]
-mod machines;
+pub(crate) mod machines;
 #[cfg(test)]
 mod pass_more_tests;
 #[cfg(test)]
 mod pass_review_tests;
 #[cfg(test)]
-mod pass_tests;
+pub(crate) mod pass_tests;
 #[cfg(test)]
 mod plan_tests;
 #[cfg(test)]
