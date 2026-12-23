@@ -17,6 +17,9 @@ function showFor(mode) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const shellQuote = (s) => /^[\w@%+=:,./-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
 
+// The proof forms of check.rs `Proof::tag`, worded as the text report words them.
+const PROOF = { stark: "path and STARK", native: "native path", "path-only": "path only (development, no STARK)" };
+
 function render(code, report, args, stderr) {
   const v = report.verdict;
   const n = report.results.length;
@@ -27,7 +30,7 @@ function render(code, report, args, stderr) {
   if (v === "verified") {
     head = `Verified: ${n} of ${n}`;
     sub = report.mode === "device" ? "The device STARK proof verifies under the roots in the entry."
-      : report.release ? "Under a release root, every trailer a STARK proof."
+      : report.release ? "Under a release root, every trailer a STARK proof or a native path."
       : (report.root && !report.root.release) ? "Development root, not a release."
       : "Development trailers (no STARK), not a release.";
   } else if (v === "failed") {
@@ -45,7 +48,7 @@ function render(code, report, args, stderr) {
       + (report.transcript ? `<br>transcript: ${report.transcript.slots} slots, root reproduced` : "")
     : "";
   $("rows").innerHTML = report.results.map((x) => {
-    const what = x.kind === "device" ? x.reason : x.verdict === "verified" ? (x.proof === "stark" ? "path and STARK" : "path only (development, no STARK)")
+    const what = x.kind === "device" ? x.reason : x.verdict === "verified" ? PROOF[x.proof] || x.proof
       : x.verdict === "failed" ? `${x.stage} [${x.code}]: ${x.reason}` : x.reason;
     const label = x.verdict === "could-not-check" ? "could not check" : x.verdict;
     const slot = x.slot === null ? (x.kind === "device" ? "device" : "") : `${x.kind || ""} ${x.slot}`;
