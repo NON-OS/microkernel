@@ -25,7 +25,7 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       says `Realtek controller runs its own firmware` ([`realtek/mod.rs:22`](../../userland/capsule_driver_bt_usb/src/vendor/realtek/mod.rs#L22 "say")) instead of loading.
       Try that warm case too, second, and note which line it gave.
 - [ ] Boot a `standard-dev` image. In the Terminal: `log bt-usb`. Expected,
-      in order: `bt-usb: started, looking for a controller` ([`run/drive.rs:33`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L33 "say")), then within a
+      in order: `bt-usb: started, looking for a controller` ([`run/drive.rs:32`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L32 "say")), then within a
       few seconds `bt-usb: Realtek patch loaded: ROM 1, firmware
       1975054488, 139 fragments` (ROM 0: 78 fragments; [`realtek/mod.rs:29`](../../userland/capsule_driver_bt_usb/src/vendor/realtek/mod.rs#L29 "Realtek")), then
       `bt-usb: controller up` ([`run/controller.rs:66`](../../userland/capsule_driver_bt_usb/src/run/controller.rs#L66 "say")).

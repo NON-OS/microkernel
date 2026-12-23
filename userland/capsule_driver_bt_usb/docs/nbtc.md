@@ -8,8 +8,9 @@ answers, and its capabilities and service.
 `bt-usb:` lines ([`say.rs:23-29`](../src/run/say.rs#L23-L29 "say")):
 - `bonds last for this boot only (Decision 27)` and where bonds are kept
   ([`bonds.rs:46-49`](../src/run/bonds.rs#L46-L49 "say"));
-- `started, looking for a controller` and `no controller yet; looking each second`
-  ([`drive.rs:33-38`](../src/run/drive.rs#L33-L38 "say"));
+- `started, looking for a controller` and
+  `no controller yet; looking less often, up to once a minute`
+  ([`drive.rs:32-38`](../src/run/drive.rs#L32-L38 "say"));
 - `Realtek patch loaded: ROM`, firmware version and fragment count, or
   `Realtek controller runs its own firmware` ([`mod.rs:21-36`](../src/vendor/realtek/mod.rs#L21-L36 "Running"));
 - `controller up` ([`controller.rs:66`](../src/run/controller.rs#L66 "controller")), `connected`
