@@ -1,0 +1,164 @@
+[
+ {
+  "name": "wifi-kde-short-fails",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "        return Some(());\n    };\n    let data",
+  "new": "        return None;\n    };\n    let data",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-gtk-any-oui",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_GTK) if o == OUI_IEEE && out.gtk.is_none()",
+  "new": "(_, KDE_GTK) if out.gtk.is_none()",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-gtk-second-wins",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_GTK) if o == OUI_IEEE && out.gtk.is_none()",
+  "new": "(o, KDE_GTK) if o == OUI_IEEE",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-igtk-any-oui",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_IGTK) if o == OUI_IEEE && out.igtk.is_none()",
+  "new": "(_, KDE_IGTK) if out.igtk.is_none()",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-igtk-second-wins",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_IGTK) if o == OUI_IEEE && out.igtk.is_none()",
+  "new": "(o, KDE_IGTK) if o == OUI_IEEE",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-bigtk-any-oui",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_BIGTK) if o == OUI_IEEE && out.bigtk.is_none()",
+  "new": "(_, KDE_BIGTK) if out.bigtk.is_none()",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-bigtk-second-wins",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_BIGTK) if o == OUI_IEEE && out.bigtk.is_none()",
+  "new": "(o, KDE_BIGTK) if o == OUI_IEEE",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-bigtk-type",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "pub(super) const KDE_BIGTK: u8 = 14;",
+  "new": "pub(super) const KDE_BIGTK: u8 = 13;",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-any-oui",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_TRANSITION_DISABLE) if o == OUI_WFA && out.transition_disable.is_none()",
+  "new": "(_, KDE_TRANSITION_DISABLE) if out.transition_disable.is_none()",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-second-wins",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "(o, KDE_TRANSITION_DISABLE) if o == OUI_WFA && out.transition_disable.is_none()",
+  "new": "(o, KDE_TRANSITION_DISABLE) if o == OUI_WFA",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-type",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "pub(super) const KDE_TRANSITION_DISABLE: u8 = 0x20;",
+  "new": "pub(super) const KDE_TRANSITION_DISABLE: u8 = 0x21;",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-wfa-oui",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "pub(super) const OUI_WFA: [u8; 3] = [0x50, 0x6F, 0x9A];",
+  "new": "pub(super) const OUI_WFA: [u8; 3] = [0x50, 0x6F, 0x9B];",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-empty-zero",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "out.transition_disable = data.first().copied();",
+  "new": "out.transition_disable = Some(data.first().copied().unwrap_or(0));",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-last-octet",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "out.transition_disable = data.first().copied();",
+  "new": "out.transition_disable = data.last().copied();",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-short-gtk-kept",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "out.gtk = Some(gtk_kde(data)?)",
+  "new": "out.gtk = gtk_kde(data)",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-short-igtk-kept",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "out.igtk = Some(igtk_kde(data)?)",
+  "new": "out.igtk = igtk_kde(data)",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-short-bigtk-kept",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "out.bigtk = Some(igtk_kde(data)?)",
+  "new": "out.bigtk = igtk_kde(data)",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ },
+ {
+  "name": "wifi-kde-td-bit-personal",
+  "file": "userland/nonos_wifi_core/src/eapol/kde/vendor.rs",
+  "old": "pub const TD_WPA3_PERSONAL: u8 = 0x01;",
+  "new": "pub const TD_WPA3_PERSONAL: u8 = 0x02;",
+  "test": "kde",
+  "args": [],
+  "crate": "userland/nonos_wifi_core_proofs"
+ }
+]
