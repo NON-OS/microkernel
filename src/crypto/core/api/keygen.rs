@@ -50,7 +50,6 @@ pub fn generate_keypair(algorithm: SignatureAlgorithm) -> Result<(Vec<u8>, Vec<u
 }
 
 pub mod sig {
-    pub use super::super::verify::ed25519_verify;
     pub use super::super::SignatureAlgorithm;
     pub use super::generate_keypair;
 
@@ -58,10 +57,5 @@ pub mod sig {
         pub use crate::crypto::asymmetric::ed25519::{
             verify as verify_signature, Signature as Ed25519Signature,
         };
-
-        pub fn scalar_mult_base(scalar: &[u8; 32]) -> Result<[u8; 32], &'static str> {
-            let kp = crate::crypto::asymmetric::ed25519::KeyPair::from_seed(*scalar);
-            Ok(kp.public)
-        }
     }
 }
