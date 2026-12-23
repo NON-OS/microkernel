@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! PORTSC of a root port written.
+
 use super::portsc_addr::portsc_addr;
 use crate::regs::mmio_write32;
 pub fn portsc_write(op_base: u64, port: u8, value: u32) {

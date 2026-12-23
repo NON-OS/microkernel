@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The change bits of a PORTSC acknowledged, written back with the neutral
+//! value so nothing else changes.
+
 use super::portsc_addr::portsc_addr;
 use super::portsc_neutral::portsc_neutral;
 use crate::constants::PORTSC_CHANGE_BITS;

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! IMOD written: the interrupt moderation interval and counter.
+
 use crate::constants::IMOD;
 use crate::regs::mmio_write32;
 pub fn imod_program(intr_base: u64, imodi: u16, imodc: u16) {

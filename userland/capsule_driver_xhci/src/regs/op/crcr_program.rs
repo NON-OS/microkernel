@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! CRCR written: the command ring and its cycle state.
+
 use crate::constants::CRCR_LO;
 use crate::regs::mmio_write64;
 pub fn crcr_program(op_base: u64, ring_phys: u64, rcs: u8) {

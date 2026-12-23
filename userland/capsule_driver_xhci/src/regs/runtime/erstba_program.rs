@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! ERSTBA written: the event ring segment table.
+
 use crate::constants::ERSTBA_LO;
 use crate::regs::mmio_write64;
 pub fn erstba_program(intr_base: u64, erst_phys: u64) {

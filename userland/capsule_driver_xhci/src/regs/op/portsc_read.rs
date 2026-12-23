@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! PORTSC of a root port read.
+
 use super::portsc_addr::portsc_addr;
 use crate::regs::mmio_read32;
 pub fn portsc_read(op_base: u64, port: u8) -> u32 {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The address of an interrupter's register set in the runtime registers.
+
 use crate::constants::INTERRUPTER_STRIDE;
 pub fn interrupter_addr(runtime_base: u64, index: u64) -> u64 {
     runtime_base + INTERRUPTER_STRIDE + index * INTERRUPTER_STRIDE

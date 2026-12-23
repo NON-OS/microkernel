@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! IMAN of an interrupter written.
+
 use crate::constants::IMAN;
 use crate::regs::mmio_write32;
 pub fn iman_write(intr_base: u64, value: u32) {

@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! HCSPARAMS2: the number of scratchpad buffers the controller asks for.
+
 use crate::constants::HCSPARAMS2;
 use crate::regs::mmio_read32;
 pub fn max_scratchpad(mmio_base: u64) -> u32 {

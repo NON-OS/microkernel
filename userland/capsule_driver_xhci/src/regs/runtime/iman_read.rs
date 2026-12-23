@@ -13,6 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! IMAN of an interrupter read.
+
 use crate::constants::IMAN;
 use crate::regs::mmio_read32;
 pub fn iman_read(intr_base: u64) -> u32 {
