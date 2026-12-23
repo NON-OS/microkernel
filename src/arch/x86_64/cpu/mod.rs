@@ -72,7 +72,7 @@ pub use api::{
     cache_info, cpu_count, cpu_id, current_cpu_id, features, get_stats, has_feature, init, init_ap,
     is_initialized, per_cpu_data, topology, vendor,
 };
-pub use cache::{CacheInfo, CacheLevel, CacheType};
+pub use cache::CacheInfo;
 pub use cache_extended::detect_extended;
 pub use control::{cli, hlt, interrupts_enabled, lfence, mfence, pause, serialize, sfence, sti};
 pub use cpuid::{cpuid, cpuid_count, cpuid_max_extended_leaf, cpuid_max_leaf};
