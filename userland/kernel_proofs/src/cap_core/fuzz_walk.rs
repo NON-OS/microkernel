@@ -25,3 +25,4 @@ pub mod invariants;
 pub mod queue_inv;
 pub mod wait_inv;
 pub mod walk_ops;
+pub mod walk_world;
