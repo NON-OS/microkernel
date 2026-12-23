@@ -20,4 +20,6 @@
 //! firmware call, no global state, so the host proofs mount it as it is
 //! (boot_proofs/src/lib.rs).
 
+pub mod model;
+pub mod setup;
 pub mod widget;
