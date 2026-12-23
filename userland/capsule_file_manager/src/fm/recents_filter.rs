@@ -19,15 +19,8 @@ use super::filetype::Kind;
 
 /// The filetype axis both Recents and Search filter on, coarsest kind last so
 /// the chip row reads the same on either surface.
-pub const KIND_ORDER: [Kind; 7] = [
-    Kind::Dir,
-    Kind::Code,
-    Kind::Image,
-    Kind::Doc,
-    Kind::Archive,
-    Kind::Exec,
-    Kind::Other,
-];
+pub const KIND_ORDER: [Kind; 7] =
+    [Kind::Dir, Kind::Code, Kind::Image, Kind::Doc, Kind::Archive, Kind::Exec, Kind::Other];
 
 /// The chip label for one axis value.
 pub fn kind_label(kind: Kind) -> &'static str {

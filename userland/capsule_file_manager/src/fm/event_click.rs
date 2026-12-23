@@ -80,8 +80,7 @@ fn on_screen(state: &mut State, t: Target) -> EventOutcome {
             EventOutcome::Repaint
         }
         Some(ScreenHit::Tag(name)) => {
-            state.tag_filter =
-                if state.tag_filter == name { String::new() } else { name };
+            state.tag_filter = if state.tag_filter == name { String::new() } else { name };
             EventOutcome::Repaint
         }
         None => EventOutcome::Idle,
