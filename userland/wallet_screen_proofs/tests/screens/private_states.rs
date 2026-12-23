@@ -33,7 +33,7 @@ use crate::side_states::private_home;
 pub const SETTLE_ACCOUNT: [u8; 20] = [0x3c; 20];
 
 /// A nox1 address of the length the pool gives (2,009 letters).
-fn nox1() -> String {
+pub fn nox1() -> String {
     let body: String = "bgfdmeyp".chars().cycle().take(1_997).collect();
     format!("nox1{body}ui4crrow")
 }

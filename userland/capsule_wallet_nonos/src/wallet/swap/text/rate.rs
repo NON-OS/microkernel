@@ -18,6 +18,7 @@
 
 use super::amount::amount;
 use super::digits::{copy, pow10};
+use crate::wallet::num::mul_div;
 use crate::wallet::state::State;
 
 /// `1 A = n B`, at the rate this trade actually gets.
@@ -32,7 +33,11 @@ pub fn rate_text(state: &State, out: &mut [u8]) -> usize {
         return copy(b"-", out);
     }
     let one = pow10(from.decimals);
-    let rate = state.swap.quote.out_amount.saturating_mul(one) / state.swap.amount_in.max(1);
+    /* The typed digits count whole units; the quote counts the smallest. */
+    let paid = crate::wallet::swap::scaled(state);
+    let Some(rate) = mul_div(state.swap.quote.out_amount, one, paid) else {
+        return copy(b"-", out);
+    };
     let mut n = copy(b"1 ", out);
     n += copy(from.symbol.as_bytes(), &mut out[n..]);
     n += copy(b" = ", &mut out[n..]);

@@ -66,6 +66,9 @@ fn shot(state: &State, quarters: u32) -> Shot {
 /* One test: the scale is one setting for the process. */
 #[test]
 fn the_wallet_screens_match_their_goldens_at_each_scale() {
+    if let Ok(only) = std::env::var("WALLET_ONLY") {
+        return crate::sides::check_only(&only);
+    }
     let screens = [
         ("wallet_05_purchase_consent", buying(consent())),
         ("wallet_06_purchase_fund", buying(funding())),

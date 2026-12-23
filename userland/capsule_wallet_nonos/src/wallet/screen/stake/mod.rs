@@ -30,4 +30,3 @@ mod text;
 mod why;
 
 pub use show::show;
-pub use text::nox_amount;

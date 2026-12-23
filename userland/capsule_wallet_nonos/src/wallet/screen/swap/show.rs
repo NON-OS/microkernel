@@ -15,59 +15,67 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * 12  SWAP: what goes in, what comes back, and every term of the trade in
- * full before anything is signed. The quote is the pool's own reading or
- * nothing at all; a trade with no price says so rather than showing zero.
+ * Swap: what goes in, what comes back, and every term of the trade in full
+ * before anything is signed. The quote is the pool's own reading or nothing
+ * at all; a trade with no price says so rather than showing zero. Once
+ * there is one, what goes in, who receives and the most it can cost stand
+ * by the button, as on every review.
  */
 
-use nonos_app_skeleton::PaintBuffer;
+use alloc::vec::Vec;
 
-use super::pair::{pay, receive};
-use crate::wallet::etna::backdrop::Backdrop;
-use crate::wallet::etna::frame::{begin, end};
-use crate::wallet::etna::frame_spec::FrameSpec;
-use crate::wallet::etna::parts::action::Weight;
-use crate::wallet::etna::tokens::{GAP, TEXT_3};
-use crate::wallet::etna::wrap::wrapped;
-use crate::wallet::etna::Role;
+use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
+
+use super::terms::{pinned, terms, warning};
+use crate::wallet::look::kind::Kind;
+use crate::wallet::look::pen::{line, plain, px, wrapped};
+use crate::wallet::look::shapes::Style;
 use crate::wallet::screen::hits::{self, Press};
+use crate::wallet::screen::side::actions::actions;
+use crate::wallet::screen::side::chips::{chip_h, chips};
+use crate::wallet::screen::side::field::{amount, AmountBox};
+use crate::wallet::screen::side::notice::notice;
+use crate::wallet::screen::side::pinned::waits;
+use crate::wallet::screen::side::review_box::{review_box, signed, Room};
+use crate::wallet::send::hold::Hold;
 use crate::wallet::state::State;
+use crate::wallet::swap::{count, token};
 
 const LEAD: &str = "A swap is a public trade on Ethereum mainnet. Type an amount; the \
      rate, price impact and minimum received are shown before you sign.";
 
 pub fn show(state: &State, fb: &mut PaintBuffer) {
-    hits::clear();
-    let status = super::super::status::parts(state);
-    let ready = state.swap.quote.ready;
-    let footer = [(super::click::action(state), Weight::Primary, ready)];
-    let spec = FrameSpec {
-        number: "12",
-        title: "Swap",
-        back: true,
-        backdrop: Some(Backdrop::Send),
-        failure: super::click::failure(state),
-        footer: &footer,
-        status: &status,
-        scroll: state.scroll,
-    };
-    let mut l = begin(fb, &spec);
-    let c = l.content;
-    let mut y = c.y
-        + wrapped(fb, c.x as i32, c.y as i32, c.w as i32, Role::Lead, LEAD, TEXT_3) as u32
-        + GAP;
-    y += pay(state, fb, c, y);
-    y += receive(state, fb, c, y);
-    y += super::terms::terms(state, fb, c, y);
-    hits::reach(y, state.scroll, l.content_bottom);
-    end(fb, &spec, &mut l);
-    if let Some(back) = l.back {
-        hits::put(Press::Back, back);
+    let c = crate::wallet::screen::side::frame::begin(state, fb);
+    plain(fb, c.x, c.y, Kind::Title, "Swap");
+    let mut y = c.y + line(Kind::Title) + px(6);
+    y += wrapped(fb, c.x, y, c.w, Kind::Sub, LEAD, crate::wallet::look::ink::SUB) + px(20);
+    let pinned = pinned(state);
+    y = pinned.as_ref().map_or(y, |p| p.first(fb, c, y));
+    if let Some(why) = super::click::failure(state) {
+        let end = notice(fb, c.x, y, c.w, "No price", why);
+        hits::put(Press::Dismiss, Rect::new(c.x, y, c.w, end - y));
+        y = end + px(20);
     }
-    if ready {
-        hits::put(Press::Footer(0), l.footer[0]);
+    let names: Vec<&str> = (0..count()).map(|i| token(i).symbol).collect();
+    let typed = super::terms::typed(state);
+    let pay = AmountBox { value: &typed, focused: true, coins: &names, picked: state.swap.from };
+    y = amount(fb, c.x, y, c.w, &pay, Press::Field(0)) + px(20);
+    plain(fb, c.x, y, Kind::Label, "Receive");
+    y += line(Kind::Label) + px(8);
+    chips(fb, c.x, y, &names, Some(state.swap.to), true, Press::Pick);
+    y += chip_h() + px(20);
+    if let Some(p) = &pinned {
+        if let Some(why) = warning(state) {
+            y = notice(fb, c.x, y, c.w, "High price impact", why) + px(20);
+        }
+        let (got, rows) = terms(state);
+        let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
+        review_box(fb, &room, &got, signed(Hold::default()), &rows);
+        p.foot(fb, c);
     }
-    if let Some(d) = l.dismiss {
-        hits::put(Press::Dismiss, d);
-    }
+    let on = state.swap.quote.ready && !waits();
+    let style = if on { Style::Primary } else { Style::Off };
+    let act = [(super::click::action(state), style, Press::Footer(0))];
+    actions(fb, c, &act, &[("Esc", "Back")]);
 }

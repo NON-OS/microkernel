@@ -27,11 +27,6 @@ fn nox_text(wei: u128) -> String {
     String::from(text.unwrap_or("?"))
 }
 
-/// A NOX amount in wei, as the review says it.
-pub fn nox_amount(wei: u128) -> String {
-    nox_text(wei)
-}
-
 pub(super) fn word(ready: bool, w: &[u8; 32]) -> String {
     match held_wei(ready, w) {
         Some(v) => format!("{} NOX", nox_text(v)),

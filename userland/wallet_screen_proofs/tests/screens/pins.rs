@@ -20,15 +20,23 @@
 //! waits until each has been on the screen, and again after a change.
 
 use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};
+use nonos_settle_proto::Quote;
 use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::ttf::text_scale::set_steps;
+use wallet_screen_proofs::wallet::arm::gate::{held_back, refusal};
+use wallet_screen_proofs::wallet::chain;
 use wallet_screen_proofs::wallet::event::hold_sign::stopped;
 use wallet_screen_proofs::wallet::event::on_event;
+use wallet_screen_proofs::wallet::intent::IntentStep;
+use wallet_screen_proofs::wallet::order::buy::Buy;
+use wallet_screen_proofs::wallet::order::fees::Fees;
+use wallet_screen_proofs::wallet::order::read::Named;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::screen::hits::{self, Press};
 use wallet_screen_proofs::wallet::screen::side::pinned::{all_seen, waits};
 use wallet_screen_proofs::wallet::send::Draft;
-use wallet_screen_proofs::wallet::state::State;
+use wallet_screen_proofs::wallet::state::shield_ui::SHIELD_SETTLE;
+use wallet_screen_proofs::wallet::state::{State, VIEW_SHIELD};
 
 use crate::shot::Shot;
 use crate::sides::USUAL;
@@ -47,18 +55,27 @@ struct Case {
 }
 
 fn draw(state: &State, h: u32, steps: u8) -> Shot {
+    /* The shield service has its pool on Sepolia alone. */
+    let service = state.view == VIEW_SHIELD && state.shield_ui.flow.draft.is_none();
+    chain::pick(service);
     set_scale(4);
     set_steps(steps);
     let mut px = vec![0u32; (1280 * h) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: 1280, width: 1280, height: h };
     paint(state, &mut fb);
     set_steps(USUAL);
+    chain::pick(false);
     Shot { w: 1280, h, px }
 }
 
+/// The button that signs: Buy stands after Close, the others first.
+fn sign(name: &str) -> Press {
+    Press::Footer(u8::from(name == "purchase"))
+}
+
 /// The rectangle that takes the press that signs, if any does.
-fn signs() -> Option<nonos_toolkit::widgets::Rect> {
-    (0..hits::count()).filter_map(hits::nth).find(|(p, _)| *p == Press::Footer(0)).map(|(_, r)| r)
+fn signs(name: &str) -> Option<nonos_toolkit::widgets::Rect> {
+    (0..hits::count()).filter_map(hits::nth).find(|(p, _)| *p == sign(name)).map(|(_, r)| r)
 }
 
 fn wheel(state: &mut State, notches: i32) {
@@ -102,7 +119,7 @@ fn cases() -> Vec<Case> {
     let private: Change = |s| s.shield_ui.flow.to.replace_range(300..301, "q");
     let contract: Change = |s| call(s).to[9] ^= 1;
     let deposit = [more, contract, dearer];
-    vec![
+    let mut all = vec![
         Case { name: "payment", make: crate::send_states::review, changes: public },
         Case { name: "token payment", make: crate::send_states::review_nox, changes: public },
         Case {
@@ -118,6 +135,96 @@ fn cases() -> Vec<Case> {
         Case { name: "insert", make: insert, changes: [|s| call(s).value += 1, contract, dearer] },
         Case { name: "approval", make: || crate::pool_forms::nox_call(0), changes: deposit },
         Case { name: "deposit", make: || crate::pool_forms::nox_call(1), changes: deposit },
+    ];
+    all.extend(armed());
+    all
+}
+
+fn stake(s: &mut State) -> &mut Draft {
+    s.stake.draft.as_mut().expect("a stake under review")
+}
+
+fn quoted(s: &mut State) -> &mut Quote {
+    match &mut s.publisher.sending.as_mut().expect("a bond").step {
+        IntentStep::Review { quote } => quote,
+        _ => panic!("not under review"),
+    }
+}
+
+fn buying(s: &mut State) -> &mut Buy {
+    match &mut s.meter.purchase.as_mut().expect("a purchase").read {
+        Ok(Named::Escrow(b)) => b,
+        _ => panic!("not an escrow"),
+    }
+}
+
+/// The reviews signed by a press once armed.
+fn armed() -> Vec<Case> {
+    use crate::armed_states as a;
+    let staked: [Change; 3] =
+        [|s| stake(s).amount += 1, |s| stake(s).to[9] ^= 1, |s| stake(s).max_fee += 1];
+    let more: Change = |s| s.shield_ui.amount.push('1');
+    let fee: Change = |s| s.shield_ui.quote.as_mut().unwrap().total_fee.push('1');
+    vec![
+        Case { name: "stake", make: a::staking, changes: staked },
+        Case { name: "stake approval", make: a::allowing, changes: staked },
+        Case {
+            name: "unstake",
+            make: a::unstaking,
+            changes: [|s| s.stake.position = 3, staked[1], staked[2]],
+        },
+        Case {
+            name: "service deposit",
+            make: a::service_deposit,
+            changes: [
+                |s| s.shield_ui.review.as_mut().unwrap().amount.push('1'),
+                |s| s.shield_ui.from = SHIELD_SETTLE,
+                |s| s.shield_ui.review.as_mut().unwrap().max_network_fee.push('1'),
+            ],
+        },
+        Case {
+            name: "service payment",
+            make: a::service_send,
+            changes: [more, |s| s.shield_ui.to.replace_range(300..301, "q"), fee],
+        },
+        Case {
+            name: "service withdrawal",
+            make: a::service_withdraw,
+            changes: [
+                more,
+                |s| s.shield_ui.payee.withdraw_to = Some(format!("0x{}", "62".repeat(20))),
+                fee,
+            ],
+        },
+        Case {
+            name: "publisher bond",
+            make: a::bond,
+            changes: [
+                |s| *s.publisher.sending.as_mut().unwrap().send.calldata.last_mut().unwrap() ^= 1,
+                |s| quoted(s).to[9] ^= 1,
+                |s| quoted(s).max_fee += 1,
+            ],
+        },
+        Case {
+            name: "purchase",
+            make: a::consent,
+            changes: [
+                |s| buying(s).amount += 1,
+                |s| buying(s).payee[9] ^= 1,
+                |s| {
+                    s.meter.purchase.as_mut().unwrap().fees = Fees::Quoted("0.05".into());
+                },
+            ],
+        },
+        Case {
+            name: "swap",
+            make: a::swap,
+            changes: [
+                |s| s.swap.amount_in += 1,
+                |s| s.acct.address[9] ^= 1,
+                |s| s.reads.fee_wei += 1_000,
+            ],
+        },
     ]
 }
 
@@ -130,7 +237,7 @@ fn stands(case: &Case, steps: u8) {
         draw(&state, 720, steps);
         wheel(&mut state, notches);
         let was = draw(&state, 720, steps);
-        let button = signs().unwrap_or_else(|| panic!("{name} at {steps} does not sign"));
+        let button = signs(name).unwrap_or_else(|| panic!("{name} at {steps} does not sign"));
         let under = hits::scroll_bounds().1;
         for (i, change) in case.changes.iter().enumerate() {
             let mut other = (case.make)();
@@ -149,21 +256,28 @@ fn waits_to_be_seen(case: &Case, steps: u8) {
     let (name, mut state) = (case.name, (case.make)());
     draw(&state, LOW, steps);
     if !waits() {
-        return assert!(signs().is_some(), "{name} at {steps}");
+        return assert!(signs(name).is_some(), "{name} at {steps}");
     }
-    assert!(signs().is_none() && stopped(&state), "{name} at {steps} signs unseen");
+    assert!(signs(name).is_none() && stopped(&state), "{name} at {steps} signs unseen");
+    /* The swap's button signs nothing in this build, so no guard holds it. */
+    if name != "swap" {
+        held_back(&mut state, Some(sign(name)));
+        assert!(state.status.ends_with(b"were shown"), "{name} at {steps}: the press is held");
+    }
     for _ in 0..80 {
         wheel(&mut state, 1);
         draw(&state, LOW, steps);
     }
-    assert!(!waits() && signs().is_some(), "{name} at {steps} never signs");
+    assert!(!waits() && signs(name).is_some(), "{name} at {steps} never signs");
     (case.changes[1])(&mut state);
     draw(&state, LOW, steps);
-    assert!(waits() && signs().is_none(), "{name} at {steps}: another receiver unseen");
+    assert!(waits() && signs(name).is_none(), "{name} at {steps}: another receiver unseen");
 }
 
 pub fn pins_all() {
     assert!(all_seen(0b111, 3) && !all_seen(0b101, 3) && !all_seen(u32::MAX, 32));
+    assert!(refusal(true, false).is_none(), "armed and seen, it signs");
+    assert!(refusal(true, true).is_some() && refusal(false, false).is_some());
     for steps in 0..=7 {
         for case in cases() {
             stands(&case, steps);

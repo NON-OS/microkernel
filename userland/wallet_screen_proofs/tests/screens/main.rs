@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The wallet drawn on the host at the size it asks for on each display
-//! scale. WALLET_GOLDEN=update refreshes the comparison frames.
+//! scale. WALLET_GOLDEN=update refreshes the comparison frames;
+//! WALLET_ONLY=side_35 draws the screens so named at one size.
 
 mod activity_states;
+mod armed_states;
 mod backup_states;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;

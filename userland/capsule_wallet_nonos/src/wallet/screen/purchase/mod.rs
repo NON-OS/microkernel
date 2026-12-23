@@ -19,6 +19,7 @@ mod budget;
 mod buy;
 mod click;
 mod consent;
+mod consent_screen;
 mod escrow_click;
 mod escrow_rows;
 mod escrow_said;

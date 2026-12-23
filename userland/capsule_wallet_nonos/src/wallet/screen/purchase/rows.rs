@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The terms a purchase shows: those of the market, never those of the store; at
-//! consent, those of terms::lines.
+//! The terms a purchase shows: those of the market, never those of the store. The
+//! consent has its own (consent_screen.rs).
 
 use alloc::format;
 use alloc::string::String;
@@ -42,9 +42,6 @@ pub fn rows(p: &Pending) -> Vec<(&'static str, String)> {
         Ok(Named::Work(w)) => return [out, super::work::rows(w, &p.step)].concat(),
         Err(_) => return Vec::new(),
     };
-    if let Some(consent) = super::consent::lines(p) {
-        return consent.rows;
-    }
     let bond: String = b.bond_id.iter().take(6).map(|x| format!("{x:02x}")).collect();
     out.extend([
         ("pay to", checksummed_text(&b.payee)),
