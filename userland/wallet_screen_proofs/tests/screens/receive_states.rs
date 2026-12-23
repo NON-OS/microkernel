@@ -19,6 +19,7 @@
 //! it has paid in public, and a shield that gave no address.
 
 use nonos_app_skeleton::KEY_ENTER;
+use wallet_screen_proofs::wallet::accounts::Account;
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::shield::pool_reply::{pool_text_ok, PoolAddress, NO_POOL};
 use wallet_screen_proofs::wallet::state::side::Side;
@@ -41,6 +42,8 @@ pub fn private() -> State {
     let mut s = private_home();
     s.view = VIEW_RECEIVE;
     s.shield_ui.pool_address = Some(Ok(pool_address()));
+    let address = crate::private_states::SETTLE_ACCOUNT;
+    s.acct.settle = Some(Account { index: 1, id: 9, address, branched: false });
     s
 }
 
