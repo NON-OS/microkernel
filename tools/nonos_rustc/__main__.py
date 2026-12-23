@@ -24,6 +24,7 @@
     python3 -m nonos_rustc spec ROOT OUT             the NONOS user spec for RUST_TARGET_PATH
     python3 -m nonos_rustc bootstrap SRC MUSL CXX JOBS STAGE0   bootstrap.toml, checked against SRC
     python3 -m nonos_rustc merge OUT TARBALL...      the components of dist tarballs, merged in OUT
+    python3 -m nonos_rustc start DIR LIB             crt1.o of LIB as the rcrt1.o of DIR (startfile.py)
     python3 -m nonos_rustc size ROOT [--tool NAME=FILE]... NAME=FILE...
                                                      as nonos_llvm size: each FILE against ELF_MAX,
                                                      a tool against the loader span and kernel file
@@ -37,7 +38,7 @@ from pathlib import Path
 from nonos_llvm.__main__ import main as llvm_main
 from nonos_rust_musl.tree import rust_components
 
-from . import bootstrap, lean, pins, procmacro, source, spec, vendor
+from . import bootstrap, lean, pins, procmacro, source, spec, startfile, vendor
 
 
 def tool(name):
@@ -77,6 +78,8 @@ def main(argv=None):
         for tarball in args[1:]:
             rust_components(tarball, args[0])
         print(args[0])
+    elif cmd == "start" and len(args) == 2:
+        print(startfile.place(args[0], args[1]))
     elif cmd == "size" and args:
         return llvm_main(["size", *args])
     else:

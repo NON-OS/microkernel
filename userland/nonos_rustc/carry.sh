@@ -10,7 +10,8 @@
 #                                               as (build scripts), and under
 #                                               self-contained/ the start
 #                                               files and libc.a of the NONOS
-#                                               C library (musl-root)
+#                                               C library (musl-root), its
+#                                               crt1.o as rcrt1.o
 #   lib/rustlib/x86_64-nonos-user/lib           std of toolchain/nonos-std and
 #                                               nonos_rt.o, the start object
 #   lib/rustlib/x86_64-nonos-user/target.json   the spec, where rustc finds it
@@ -36,6 +37,9 @@ bash "$ROOT/tools/nonos-native-check" program x86_64 "$ALL/$lld" "$MUSL" > "$NAT
 mkdir -p "$OUT/lib/rustlib/$HOST" "$OUT/lib/rustlib/$TARGET" "$(dirname "$LLD")"
 llvm-strip -o "$LLD" "$ALL/$lld"
 cp -R "$ALL/lib/rustlib/$HOST/lib" "$OUT/lib/rustlib/$HOST/lib"
+# rustc links a build script with rcrt1.o, and the one the C library builds
+# cannot start a NONOS program (tools/nonos_rustc/startfile.py).
+py nonos_rustc start "$OUT/lib/rustlib/$HOST/lib/self-contained" "$MUSL/sysroot/lib" > /dev/null
 cp -R "$ALL/lib/rustlib/$TARGET/lib" "$OUT/lib/rustlib/$TARGET/lib"
 cp "$ROOT/userland/$TARGET.json" "$OUT/lib/rustlib/$TARGET/target.json"
 # The start object every program of the NONOS user target links, the code
