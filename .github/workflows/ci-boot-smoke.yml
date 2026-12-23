@@ -1,10 +1,13 @@
 name: ci-boot-smoke
 
 # The blocking boot gate, through the flake as a developer boots: build the
-# qemu profile, seal it with scratch keys made for this run, boot it once
-# headless with a software TPM, and require the boot to reach the desktop
-# services and the kernel to admit the loader it was measured with. The
-# breadth lives in ci-boot-matrix.yml, which is scheduled and does not gate.
+# development twin of the qemu profile (make dev-image), seal it with
+# throwaway keys made for this run, boot it headless with a software TPM,
+# and require the boot to reach the desktop services and the kernel to admit
+# the loader it was measured with. The release seal of the same profile runs
+# too, and must refuse to write media without the owner's floor.approval
+# (tools/nonos_seal/floor_gate.py). The breadth lives in ci-boot-matrix.yml,
+# which is scheduled and does not gate.
 #
 # The scratch keys exist only on this runner: the image proves the chain
 # works, and is never published.
@@ -39,6 +42,8 @@ concurrency:
 jobs:
   boot-smoke:
     runs-on: ubuntu-latest
+    env:
+      DEV_IMAGE: target/dev/tree/target/release/qemu-dev/nonos.img
     # The enrollment dominates. With no capsule source changed since the
     # enrolled commit the seal keeps it and the job is short; a source that did
     # change (a comment pin, a lint) has the seal prove all 168 capsules again,
@@ -96,11 +101,29 @@ jobs:
           bash nonos-ci/setup-signing-key.sh
           NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
             NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
-      - name: Seal the qemu profile
-        run: nix run .#seal -- --profile qemu
+      # Release media carry a floor.approval the owner signs for each platform
+      # family in floor_paths.toml; this runner has neither, so the release
+      # seal has to stop at that gate, after every step before it passed.
+      - name: The release seal refuses media without floor.approval
+        run: |
+          set -euo pipefail
+          approval=nonos-data/trust/policy/floor.approval
+          if [ -e "$approval" ]; then mv "$approval" "$RUNNER_TEMP/floor.approval"; fi
+          if nix run .#seal -- --profile qemu 2>&1 | tee "$RUNNER_TEMP/release-seal.log"; then
+            echo "::error::the release seal wrote media with no floor.approval"
+            exit 1
+          fi
+          grep -q 'release media refused, floor.approval is not fit to ship' "$RUNNER_TEMP/release-seal.log"
+          grep -q 'no floor.approval' "$RUNNER_TEMP/release-seal.log"
+      # The image the boots below start: the same kernel features, path-only
+      # attestation and the development policy of the loader, sealed in a copy
+      # of the checkout under target/dev/tree with its own throwaway keys
+      # (tools/nonos_dev_image), with no package mirror.
+      - name: Seal the development twin of the qemu profile
+        run: nix develop --command python3 tools/nonos-dev-image --profile qemu --offline
       - name: Boot it
         run: |
-          nix run .#qemu -- --profile qemu --tpm --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
+          nix run .#qemu -- --image "$DEV_IMAGE" --tpm --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
             --serial target/qemu/serial.log \
             --expect 'Handoff OK' --expect 'Capsules spawned' --expect '\[VFS\] serving, store status ' \
             --expect '\[BOOT-ATTEST\] bootloader measured and enrolled'
@@ -117,7 +140,7 @@ jobs:
       # it leaves: spawned, queued to run, or its own line.
       - name: Boot it from a USB stick
         run: |
-          nix run .#qemu -- --profile qemu --tpm --stick --usb --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
+          nix run .#qemu -- --image "$DEV_IMAGE" --tpm --stick --usb --headless --net off --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
             --serial target/qemu/serial-usb.log \
             --expect 'Handoff OK' --expect 'Capsules spawned' --expect '\[VFS\] serving, store status ' \
             --expect 'name=driver\.usb_msc0|runqueue_ok:driver\.usb_msc0|\[DRIVER-USB-MSC\] capsule spawned'
@@ -131,5 +154,7 @@ jobs:
             target/qemu/serial-usb.log
             target/release/*/nonos-release.json
             target/release/*/logs/
+            target/dev/tree/target/release/*/nonos-release.json
+            target/dev/tree/target/release/*/logs/
           retention-days: 14
           if-no-files-found: error
