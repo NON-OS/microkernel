@@ -71,5 +71,6 @@ fn the_viewer_text_follows_the_text_size_at_every_scale() {
         text_scale::set_steps(text_scale::step_count() - 1);
         assert!(text::line() * 10 >= base * 18, "q={q}: the largest size grows the rows");
     }
-    (text_scale::set_steps(1), set_scale(4));
+    text_scale::set_steps(1);
+    set_scale(4);
 }
