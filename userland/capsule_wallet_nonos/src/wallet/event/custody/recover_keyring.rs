@@ -19,6 +19,7 @@
 
 use nonos_app_skeleton::EventOutcome;
 
+use super::super::locking::keep_plan::Came;
 use crate::wallet::ipc::{forget_key, recover_wallet, wallet_address};
 use crate::wallet::state::State;
 
@@ -33,7 +34,7 @@ pub(in crate::wallet::event) fn recovered(state: &mut State, indices: &[u16]) ->
                 state.acct.address_ready = true;
                 state.keys.recover_active = false;
                 state.status = b"wallet recovered";
-                super::super::locking::keep::keep(state, false);
+                super::super::locking::keep::keep(state, Came::Words);
                 crate::wallet::accounts::begin_scan(state);
                 super::super::probe::probe_tick::probe_kick(state)
             }

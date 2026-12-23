@@ -17,7 +17,7 @@
 //! How a refused seal, a keyring refusal and a full disk are each said.
 
 use super::keep_disk::Disk;
-use crate::keep_plan::{keep_records, kept_status, Kept};
+use crate::keep_plan::{keep_records, kept_status, Came, Kept};
 use crate::keyring_says::{refusal, unnamed};
 use crate::wallet::vault::Unsealed;
 
@@ -26,7 +26,7 @@ fn a_seal_refusal_is_named_as_itself() {
     for why in [Unsealed::NoMachineKey, Unsealed::Keyring] {
         let mut disk = Disk::failing(Some("vault"));
         disk.seal = why;
-        assert_eq!(keep_records(&mut disk, false), Kept::Lost(why));
+        assert_eq!(keep_records(&mut disk, Came::Words), Kept::Lost(why));
     }
     assert_eq!(Unsealed::from_seal(-2), Unsealed::NoMachineKey);
     assert_eq!(Unsealed::from_seal(-11), Unsealed::Keyring);
@@ -52,7 +52,7 @@ fn each_keyring_refusal_is_its_own_sentence() {
 fn a_full_disk_is_said_as_one() {
     let mut disk = Disk::failing(Some("words"));
     disk.seal = Unsealed::DiskFull;
-    assert_eq!(keep_records(&mut disk, false), Kept::Lost(Unsealed::DiskFull));
+    assert_eq!(keep_records(&mut disk, Came::Words), Kept::Lost(Unsealed::DiskFull));
     assert!(!disk.log.contains(&"vault"));
     assert!(kept_status(Kept::Lost(Unsealed::DiskFull), false)
         .unwrap()

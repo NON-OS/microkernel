@@ -22,21 +22,24 @@ use zeroize::Zeroize;
 use super::call::keyring_call;
 use super::constants::{HDR_LEN, OP_WALLET_GENERATE_HD};
 
-/// Ask the keyring to create a fresh HD wallet. Returns the wallet id plus
-/// the mnemonic word indices for the ONE-TIME backup screen; the caller must
-/// wipe them the moment they leave the screen. This response is the only
-/// place the phrase ever exists outside the keyring's stack.
+/// Ask the keyring for the HD wallet of `ticket`: one it makes now, or the
+/// one that ticket made before. Err(-115) means it is still looking for the
+/// words, and the same is asked again. Returns the wallet id plus the
+/// mnemonic word indices for the backup screen; the caller must wipe them
+/// the moment they leave the screen.
 pub fn generate_wallet_hd(
     port: u32,
     owner_pid: u32,
+    ticket: u64,
     words: &mut [u16; 24],
 ) -> Result<(u32, u8), i32> {
     let now = mk_time_millis().max(0) as u64;
     let expires = now.saturating_add(31_536_000_000);
-    let mut payload = Vec::with_capacity(20);
+    let mut payload = Vec::with_capacity(28);
     payload.extend_from_slice(&owner_pid.to_le_bytes());
     payload.extend_from_slice(&now.to_le_bytes());
     payload.extend_from_slice(&expires.to_le_bytes());
+    payload.extend_from_slice(&ticket.to_le_bytes());
     let mut rx = keyring_call(port, OP_WALLET_GENERATE_HD, &payload, 4 + 1 + 48)?;
     if rx.len() < HDR_LEN + 5 {
         rx.zeroize();

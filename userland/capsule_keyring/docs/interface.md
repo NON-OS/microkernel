@@ -33,6 +33,7 @@ What the keyring needs from the kernel, and the operations it serves.
 | `OP_LOCK`, `OP_UNLOCK` | lock or release one entry the caller owns |
 | `OP_LIST` (31) | `[pid u32][key type u8]` -> `[count u32][id u32 each]`: the caller ids of one kind |
 | `OP_WALLET_IMPORT`, `OP_WALLET_GENERATE`, `OP_WALLET_GENERATE_HD`, `OP_WALLET_RECOVER`, `OP_WALLET_DERIVE` | create or derive a wallet key: from a 32-byte secret, at random, or from a BIP39 mnemonic (m/44'/60'/0'/0/0) |
+| `OP_WALLET_GENERATE_HD` (21) | `[pid u32][now u64][expires u64][ticket u64]` -> `[id u32][24][24 x word index u16]`, or `EINPROGRESS`: the look for words that carry the LONEWOLF tag ended its 200 ms slice without them, ask the same again. A repeated ticket gets the wallet it made and the same words; while that wallet is held another ticket gets `EBUSY` ([`src/server/new_wallet.rs`](../src/server/new_wallet.rs)) |
 | `OP_WALLET_ADDRESS`, `OP_WALLET_EXPORT` | the Ethereum address; the raw key, to its owner only |
 | `OP_SIGN_TYPED_DATA` | a recoverable EIP-712 signature over an entry of the table of the keyring (`src/server/typed/`); see below |
 | `OP_SIGN_NOX_STAKE_APPROVE`, `OP_SIGN_NOX_STAKE`, `OP_SIGN_NOX_UNSTAKE`, `OP_SIGN_NOX_STAKE_LOCKED`, `OP_SIGN_TX` | raw signed EIP-1559 transactions |

@@ -24,6 +24,8 @@ mod field32;
 mod handlers;
 mod hd;
 mod key_gate;
+mod new_wallet;
+mod new_words;
 mod reap;
 mod registry;
 mod rlp;

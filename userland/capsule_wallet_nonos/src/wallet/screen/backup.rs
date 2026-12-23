@@ -13,56 +13,62 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! 02  RECOVERY PHRASE, shown once, straight after the wallet is made. The
-//! words are the wallet: without them a machine that cannot keep keys loses
-//! the account at the next reboot. There is no back button; the only way on
-//! is to say they are written down, which wipes them from this machine.
+//! The recovery words, on screen until the person says they are written
+//! down. All of them at once at every Text size: a person who sees half the
+//! words writes half of them. The words are the wallet, and there is no way
+//! back from here but to say so.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::hits::{self, Press};
-use crate::wallet::etna::backdrop::Backdrop;
-use crate::wallet::etna::frame::{begin, end};
-use crate::wallet::etna::frame_spec::FrameSpec;
-use crate::wallet::etna::parts::action::Weight;
-use crate::wallet::etna::tokens::{GAP, TEXT_2, TEXT_3};
-use crate::wallet::etna::wrap::wrapped;
-use crate::wallet::etna::Role;
+use crate::wallet::look::ink::{AMBER, BORDER, DIM, GROUND, SOFT, TEXT};
+use crate::wallet::look::kind::Kind;
+use crate::wallet::look::pen::{line, plain, px, text, width, wrapped};
+use crate::wallet::look::shapes::{button, button_h, frame, Style};
 use crate::wallet::state::State;
 
-const LEAD: &str = "Write these words on paper, in this order. They are shown once.";
-const WARN: &str = "Whoever holds them holds the account. Never type them into a website \
-                    and never photograph them.";
+const TITLE: &str = "Write these words on paper";
+const LEAD: &str = "In this order, all of them. Whoever holds them holds the wallet: never type \
+    them into a website and never photograph them.";
+const COLS: u32 = 4;
 
 pub fn backup(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
-    let status = super::status::parts(state);
-    let footer = [("I wrote them down", Weight::Primary, true)];
-    let spec = FrameSpec {
-        number: "02",
-        title: "Recovery phrase",
-        back: false,
-        backdrop: Some(Backdrop::Backup),
-        failure: None,
-        footer: &footer,
-        status: &status,
-        scroll: state.scroll,
-    };
-    let mut l = begin(fb, &spec);
-    let c = l.content;
-    let (x, w) = (c.x as i32, c.w as i32);
-    let mut y = c.y + wrapped(fb, x, c.y as i32, w, Role::Lead, LEAD, TEXT_2) as u32 + GAP;
-    y += super::backup_words::grid(state, fb, c.x, y, c.w) + GAP;
-    y += wrapped(fb, x, y as i32, w, Role::Fact, WARN, TEXT_3) as u32 + GAP;
+    fb.clear(GROUND);
+    let left = px(72);
+    let w = fb.width.saturating_sub(2 * left);
+    let mut y = px(40);
+    plain(fb, left, y, Kind::Title, TITLE);
+    y += line(Kind::Title) + px(8);
+    y += wrapped(fb, left, y, w, Kind::Body, LEAD, SOFT) + px(16);
+    y += grid(state, fb, Rect::new(left, y, w, 0)) + px(14);
     /* Where this wallet is kept, or that it is not: here, where the words
-     * are the only way back. */
-    if let Some(note) = state.vault.kept_note {
-        y += wrapped(fb, x, y as i32, w, Role::Lead, &super::status_words::capital(note), TEXT_2)
-            as u32
-            + GAP;
+     * are the only way back. After the first press, what it does. */
+    let kept = state.vault.kept_note.map(super::status_words::capital);
+    if let Some(note) = state.failure.or(kept.as_deref()) {
+        wrapped(fb, left, y, w, Kind::Body, note, AMBER);
     }
-    hits::reach(y, state.scroll, l.content_bottom);
-    end(fb, &spec, &mut l);
-    hits::put(Press::Footer(0), l.footer[0]);
+    let row = fb.height.saturating_sub(px(40) + button_h());
+    let label = if state.keys.armed { "All are on paper" } else { "I wrote them down" };
+    hits::put(Press::Footer(0), button(fb, left, row, label, Style::Primary));
+}
+
+/// The words, numbered, read left to right; the height used.
+fn grid(state: &State, fb: &mut PaintBuffer, at: Rect) -> u32 {
+    let count = state.custody.backup_count as usize;
+    let gap = px(8);
+    let cell = Rect::new(0, 0, (at.w - (COLS - 1) * gap) / COLS, line(Kind::Field) + px(12));
+    for (i, &index) in state.custody.backup_words.iter().take(count).enumerate() {
+        let (col, row) = (i as u32 % COLS, i as u32 / COLS);
+        let (x, y) = (at.x + col * (cell.w + gap), at.y + row * (cell.h + gap));
+        frame(fb, Rect::new(x, y, cell.w, cell.h), 1, BORDER);
+        let n = alloc::format!("{}", i + 1);
+        let words = x + px(14) + width(Kind::Field, "24") + px(12);
+        text(fb, x + px(14), y + px(6), Kind::Field, &n, DIM);
+        let word = nonos_hd::ENGLISH_WORDLIST.get(index as usize).copied().unwrap_or("");
+        text(fb, words, y + px(6), Kind::Field, word, TEXT);
+    }
+    let rows = (count as u32).div_ceil(COLS);
+    rows * (cell.h + gap)
 }

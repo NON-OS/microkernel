@@ -26,12 +26,23 @@
 pub use super::kept_status::kept_status;
 use crate::wallet::vault::Unsealed;
 
+/// How a wallet came to this machine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Came {
+    /// Typed in as recovery words, or made here and its words confirmed.
+    Words,
+    /// Imported from a private key.
+    Key,
+    /// Made here, and nobody confirmed its words yet.
+    Unfinished,
+}
+
 /// The writes a keep is made of.
 pub trait Records {
     /// Make the vault on disk unreadable as a vault.
     fn clear_vault(&mut self) -> Result<(), Unsealed>;
-    /// Whether this wallet came from a key.
-    fn kind(&mut self, from_key: bool) -> Result<(), Unsealed>;
+    /// How this wallet came.
+    fn kind(&mut self, came: Came) -> Result<(), Unsealed>;
     /// Seal the recovery words and store them.
     fn words(&mut self) -> Result<(), Unsealed>;
     /// Make the words file unreadable as words: a wallet from a key has none.
@@ -58,13 +69,13 @@ pub enum Kept {
     Live,
 }
 
-pub fn keep_records(records: &mut impl Records, from_key: bool) -> Kept {
+pub fn keep_records(records: &mut impl Records, came: Came) -> Kept {
     if let Err(why) = records.clear_vault() {
         return Kept::LastStays(why);
     }
     let rest = records
-        .kind(from_key)
-        .and_then(|()| if from_key { records.clear_words() } else { records.words() })
+        .kind(came)
+        .and_then(|()| if came == Came::Key { records.clear_words() } else { records.words() })
         .and_then(|()| records.accounts())
         .and_then(|()| records.vault());
     match rest {

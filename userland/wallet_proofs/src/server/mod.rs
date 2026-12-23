@@ -27,6 +27,11 @@ pub mod eip1559;
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/lock/keeper.rs"]
 pub mod lock_keeper;
+/// Making a wallet: the slices of the look for its words, and one request.
+#[path = "../../../capsule_keyring/src/server/new_wallet.rs"]
+pub mod new_wallet;
+#[path = "../../../capsule_keyring/src/server/new_words.rs"]
+pub mod new_words;
 /// The keyring's wire types, and the ops it retired.
 pub mod protocol;
 /// The keyring's RLP encoders, which its transactions are built from.

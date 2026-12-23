@@ -47,6 +47,10 @@ pub mod server;
 /// the crate root, where its own `crate::store` paths look for it.
 pub mod store;
 pub mod wallet;
+/// The errnos of the keyring, under the path its server files name.
+mod protocol {
+    pub use crate::server::protocol::errno::{EBUSY, EINPROGRESS, EINVAL};
+}
 /// The one scrub of the keyring, at the crate root where its store and server
 /// modules call it as `crate::wipe::wipe`.
 #[path = "../../capsule_keyring/src/wipe.rs"]

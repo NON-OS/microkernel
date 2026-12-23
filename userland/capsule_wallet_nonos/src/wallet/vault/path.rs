@@ -33,7 +33,7 @@ pub const WORDS_PATH: &[u8] = b"/data/wallet.words";
 pub const ACCOUNTS_PATH: &[u8] = b"/data/wallet.accounts";
 
 /* How the wallet came: one byte, 0 from recovery words, 1 from a private
- * key. Not secret. Kept so a wallet whose words could not be read this boot
+ * key, 2 made here with words nobody confirmed yet. Not secret. Kept so a wallet whose words could not be read this boot
  * is never taken for one that has none. */
 pub const KIND_PATH: &[u8] = b"/data/wallet.kind";
 

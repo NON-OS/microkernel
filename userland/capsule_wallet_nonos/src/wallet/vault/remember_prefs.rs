@@ -16,23 +16,33 @@
 
 //! The small records kept beside the vault: its kind, accounts and network.
 
+use super::super::kind::{self, Record};
 use super::super::load::{load_file, Stored};
 use super::super::path::{ACCOUNTS_PATH, KIND_PATH, NETWORK_PATH};
 use super::super::save::save_file;
 use super::super::unsealed::Unsealed;
 use crate::wallet::accounts::file;
+use crate::wallet::event::locking::keep_plan::Came;
 
-/* Write down whether the wallet came from a key. */
-pub fn remember_kind(from_key: bool) -> Result<(), Unsealed> {
-    save_file(KIND_PATH, &[from_key as u8])
+/* Write down how the wallet came. */
+pub fn remember_kind(came: Came) -> Result<(), Unsealed> {
+    save_file(KIND_PATH, &[kind::byte(came)])
+}
+
+/* What the record says of how the wallet came. */
+pub fn recall_came() -> Record {
+    match load_file::<1>(KIND_PATH) {
+        Stored::Blob([b]) => kind::read(b),
+        Stored::None => Record::Absent,
+        Stored::Unknown => Record::Silent,
+    }
 }
 
 /* Whether the wallet came from a key: None when the store did not answer,
- * the wallet is older than the record, or the byte is neither answer. */
+ * the wallet is older than the record, or the byte is no answer. */
 pub fn recall_kind() -> Option<bool> {
-    match load_file::<1>(KIND_PATH) {
-        Stored::Blob([0]) => Some(false),
-        Stored::Blob([1]) => Some(true),
+    match recall_came() {
+        Record::Says(came) => Some(came == Came::Key),
         _ => None,
     }
 }

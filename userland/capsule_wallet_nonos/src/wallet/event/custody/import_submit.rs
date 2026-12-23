@@ -20,6 +20,7 @@
 use nonos_app_skeleton::EventOutcome;
 use zeroize::Zeroize;
 
+use super::super::locking::keep_plan::Came;
 use super::import::wipe;
 use crate::wallet::ipc::{forget_key, import_wallet, wallet_address};
 use crate::wallet::state::State;
@@ -52,7 +53,7 @@ pub(in crate::wallet::event) fn submit(state: &mut State) -> EventOutcome {
                 state.acct.address_ready = true;
                 state.keys.import_active = false;
                 state.status = b"wallet imported";
-                super::super::locking::keep::keep(state, true);
+                super::super::locking::keep::keep(state, Came::Key);
                 super::super::probe::probe_tick::probe_kick(state)
             }
             Err(_) => {

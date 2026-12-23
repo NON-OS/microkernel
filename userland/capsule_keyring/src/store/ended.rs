@@ -39,6 +39,7 @@ impl Store {
             super::wipe::secure_wipe(&mut entry.data);
             false
         });
+        self.made.retain(|m| alive(m.owner));
         before.saturating_sub(self.entries.len())
     }
 

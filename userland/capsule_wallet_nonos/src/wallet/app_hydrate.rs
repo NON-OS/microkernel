@@ -52,6 +52,7 @@ impl Wallet {
     /// consent's focus is looked at each tick (order/guard).
     pub(super) fn stepping(&self) -> bool {
         let guarding = crate::wallet::order::guard::poll::guarding(&self.state);
-        self.state.net.job.is_some() || self.state.action.is_some() || guarding
+        let making = self.state.vault.making.is_some_and(|m| m.running);
+        self.state.net.job.is_some() || self.state.action.is_some() || guarding || making
     }
 }

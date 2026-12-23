@@ -12,6 +12,10 @@ pub mod act {
 pub mod chain;
 /* The capsule event::hex_digit, which a fresh address is read with. */
 pub mod event {
+    /* The kept record of how a wallet came names the plan by this path. */
+    pub mod locking {
+        pub use crate::keep_plan;
+    }
     pub use crate::address_text;
     pub use crate::hex_digit;
 }

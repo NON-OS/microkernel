@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
 
 use super::types::Store;
 
 impl Store {
     pub const fn new() -> Self {
-        Self { entries: BTreeMap::new(), next_id: 1, generation: 0 }
+        Self { entries: BTreeMap::new(), next_id: 1, generation: 0, made: Vec::new() }
     }
 }

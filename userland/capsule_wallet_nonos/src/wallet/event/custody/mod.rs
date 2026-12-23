@@ -18,13 +18,14 @@
 pub(in crate::wallet::event) mod backup;
 pub(in crate::wallet::event) mod custody_guard;
 pub(in crate::wallet::event) mod export_key;
-pub(in crate::wallet::event) mod generate;
-pub(in crate::wallet::event) mod generate_draw;
+pub(crate) mod generate;
 pub(in crate::wallet::event) mod import;
 pub(in crate::wallet::event) mod import_submit;
 pub(in crate::wallet::event) mod keyring_says;
+pub(crate) mod making;
 pub(in crate::wallet::event) mod recover;
 pub(in crate::wallet::event) mod recover_input;
 pub(in crate::wallet::event) mod recover_keyring;
 pub(in crate::wallet::event) mod recover_submit;
 pub(in crate::wallet::event) mod replace_rule;
+pub(crate) mod unfinished;

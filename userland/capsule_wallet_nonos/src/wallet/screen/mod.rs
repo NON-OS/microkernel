@@ -20,7 +20,6 @@
 pub mod accounts;
 pub mod amounts;
 pub mod backup;
-pub mod backup_words;
 pub mod custody;
 pub mod focus_step;
 pub mod hits;

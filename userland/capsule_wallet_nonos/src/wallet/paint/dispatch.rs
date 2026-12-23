@@ -66,6 +66,9 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
 }
 
 fn screen_for(state: &State, fb: &mut PaintBuffer) {
+    if state.vault.unfinished {
+        return screen::side::unfinished::unfinished(state, fb);
+    }
     match (state.view, state.acct.address_ready) {
         (VIEW_IMPORT | VIEW_RECOVER | VIEW_EXPORT, _) => screen::custody::show(state, fb),
         (VIEW_SETTINGS, _) => screen::side::settings::settings(state, fb),

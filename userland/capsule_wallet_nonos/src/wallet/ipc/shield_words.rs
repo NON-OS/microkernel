@@ -34,12 +34,41 @@ const MAX_WORDS: usize = 24;
 mod text;
 pub use text::Words;
 
-/* Err(-2) means the account has no words: it was imported from a key. */
-pub fn shield_words(port: u32, owner_pid: u32, wallet_id: u32) -> Result<Words, i32> {
+/// The word indices of wallet `wallet_id` into `out`, and how many: for the
+/// backup screen of a wallet nobody confirmed yet (event/custody/unfinished).
+pub fn word_indices(
+    port: u32,
+    owner_pid: u32,
+    wallet_id: u32,
+    out: &mut [u16; MAX_WORDS],
+) -> Result<u8, i32> {
+    let mut rx = asked(port, owner_pid, wallet_id)?;
+    let body = rx.get(HDR_LEN..).unwrap_or(&[]);
+    let count = body.first().copied().unwrap_or(0);
+    let fits = matches!(count, 12 | 15 | 18 | 21 | 24) && body.len() > 2 * usize::from(count);
+    if fits {
+        for (slot, two) in out.iter_mut().zip(body[1..].chunks_exact(2)) {
+            *slot = u16::from_le_bytes([two[0], two[1]]);
+        }
+    }
+    rx.zeroize();
+    if fits {
+        Ok(count)
+    } else {
+        Err(-22)
+    }
+}
+
+fn asked(port: u32, owner_pid: u32, wallet_id: u32) -> Result<alloc::vec::Vec<u8>, i32> {
     let mut payload = [0u8; 8];
     payload[..4].copy_from_slice(&owner_pid.to_le_bytes());
     payload[4..].copy_from_slice(&wallet_id.to_le_bytes());
-    let mut rx = keyring_call(port, OP_SHIELD_MATERIAL, &payload, 1 + 2 * MAX_WORDS)?;
+    keyring_call(port, OP_SHIELD_MATERIAL, &payload, 1 + 2 * MAX_WORDS)
+}
+
+/* Err(-2) means the account has no words: it was imported from a key. */
+pub fn shield_words(port: u32, owner_pid: u32, wallet_id: u32) -> Result<Words, i32> {
+    let mut rx = asked(port, owner_pid, wallet_id)?;
     let body = rx.get(HDR_LEN..).unwrap_or(&[]);
     let count = body.first().copied().unwrap_or(0) as usize;
     let fits = matches!(count, 12 | 15 | 18 | 21 | 24) && body.len() > 2 * count;

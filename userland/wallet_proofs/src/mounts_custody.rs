@@ -40,6 +40,8 @@ pub mod kept_status;
 pub mod keyring_says;
 #[path = "../../capsule_wallet_nonos/src/wallet/ipc/keyring_wait.rs"]
 pub mod keyring_wait;
+#[path = "../../capsule_wallet_nonos/src/wallet/event/custody/making.rs"]
+pub mod making;
 #[path = "../../capsule_wallet_nonos/src/wallet/event/custody/replace_rule.rs"]
 pub mod replace_rule;
 #[path = "../../capsule_wallet_nonos/src/wallet/screen/status_words.rs"]

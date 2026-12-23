@@ -16,19 +16,28 @@
 
 //! Taking up the wallet the vault opened: its address, or why there is none.
 
+use crate::wallet::event::locking::keep_plan::Came;
 use crate::wallet::ipc::wallet_address;
 use crate::wallet::state::State;
+use crate::wallet::vault::Record;
 
-pub(super) fn adopt(state: &mut State, id: u32) {
+pub(super) fn adopt(state: &mut State, id: u32, came: Record) {
     state.vault.restore_tried = true;
     match wallet_address(state.vault.keyring_port, state.vault.owner_pid, id) {
         Ok(addr) => {
             state.vault.wallet_id = id;
             state.acct.address = addr;
-            state.acct.address_ready = true;
             state.vault.saved = true;
+            if came == Record::Says(Came::Unfinished) {
+                crate::wallet::event::custody::unfinished::found(state);
+                return;
+            }
+            state.acct.address_ready = true;
             state.status = b"wallet restored from this machine";
             crate::wallet::accounts::restore(state);
+            if came == Record::Unclear {
+                state.status = b"wallet restored; the record of how it came is damaged, so it is kept as it is";
+            }
         }
         /*
          * The keyring took the key but will not name it, which is a keyring

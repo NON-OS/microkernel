@@ -23,7 +23,7 @@ use super::etna_click_views::{home, welcome};
 use crate::wallet::screen;
 use crate::wallet::screen::hits::{at, Press};
 use crate::wallet::state::{
-    State, VIEW_ACCOUNTS, VIEW_BACKUP, VIEW_EXPORT, VIEW_HOME, VIEW_IMPORT, VIEW_METER, VIEW_NOX,
+    State, VIEW_ACCOUNTS, VIEW_BACKUP, VIEW_EXPORT, VIEW_IMPORT, VIEW_METER, VIEW_NOX,
     VIEW_PUBLISHER, VIEW_PURCHASE, VIEW_RECEIVE, VIEW_RECOVER, VIEW_SEND, VIEW_SETTINGS,
     VIEW_SHIELD, VIEW_SWAP,
 };
@@ -57,8 +57,10 @@ pub(super) fn pressed(state: &mut State, press: Press) -> EventOutcome {
         if press != Press::Footer(0) {
             return EventOutcome::Idle;
         }
-        let _ = super::custody::backup::confirm_backup(state);
-        return go(state, VIEW_HOME);
+        return super::custody::backup::confirm_backup(state);
+    }
+    if state.vault.unfinished {
+        return super::etna_click_views::unfinished(state, press);
     }
     if let Some(out) = crate::wallet::arm::gate::held_back(state, Some(press)) {
         return out;
