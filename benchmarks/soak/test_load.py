@@ -15,7 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The SOAK load and its steps without a guest: an until: step of a cycle
 waits for a line of its own, not one an earlier cycle left; every line of
-setup.steps and load.steps is a step nonos-drive takes; and the app the
+setup.steps and load.steps is a step nonos-drive takes; the Terminal is
+never sent its chord again before a command was typed into it, and gets
+the 6 s the media scenes give it after the chord; and the app the
 load opens and kills is the one the desktop launcher lists under that
 label and service, so a rename there fails here first.
 
@@ -73,6 +75,19 @@ class Load(unittest.TestCase):
                 self.assertIn(kind, KINDS, (name, s))
                 if kind == "until":
                     self.assertRegex(arg, r".+:\d+$", (name, s))
+
+    def test_a_chord_is_never_pressed_twice_and_is_given_its_seconds(self):
+        run = steps("setup.steps") + steps("load.steps") * 2
+        chord, waited = None, 0.0
+        for i, s in enumerate(run):
+            if s == "key:ctrl+alt+t":
+                self.assertIsNone(chord, f"step {i}: the chord again before a command")
+                chord, waited = i, 0.0
+            elif s.startswith("wait:"):
+                waited += float(s[5:])
+            elif s.startswith("type:") and chord is not None:
+                self.assertGreaterEqual(waited, 6, f"step {i}: typed {waited} s after the chord")
+                chord = None
 
     def test_the_app_is_the_one_the_launcher_lists(self):
         load = steps("load.steps")
