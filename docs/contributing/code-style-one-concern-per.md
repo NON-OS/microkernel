@@ -9,7 +9,7 @@ declares modules and re-exports names. `src/arch/aarch64/mod.rs` is a plain
 example: module declarations, then `pub use` lines, nothing else. When a file
 would grow well past that, move a part into a child module; `table_geom.rs` does
 that with `table_span` and says why
-([`userland/capsule_process_manager/src/pm/ui/table_geom.rs:30-34`](../../userland/capsule_process_manager/src/pm/ui/table_geom.rs#L30-L34 "table_span")).
+([`userland/capsule_process_manager/src/pm/ui/table_geom.rs:32-37`](../../userland/capsule_process_manager/src/pm/ui/table_geom.rs#L32-L37 "table_span")).
 
 The static checks enforce this in the bootloader only:
 

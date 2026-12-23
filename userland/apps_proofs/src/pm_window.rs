@@ -21,9 +21,9 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::{Col as Column, Pointer, Rect, Table};
 
 use crate::metrics::{WIN_H, WIN_W};
-use crate::pm::state::{Filter, Row, Screen, State};
+use crate::pm::state::{Filter, Row, Screen, Sort, State};
 use crate::pm::ui::pane_geom::{pane_rect, table_rect};
-use crate::pm::ui::table_geom::{specs, Col, COLS_FULL, COLS_OVERVIEW};
+use crate::pm::ui::table_geom::{fitting, specs, Col, COLS_FULL, COLS_OVERVIEW};
 use crate::pm::ui::{fit::inspector, hit::Target, hover::target_at};
 
 /// The opening window at the display scale in force, in drawing pixels.
@@ -37,6 +37,7 @@ pub fn window(screen: Screen, scroll: usize) -> State {
     State {
         rows: (0..40).map(|i| Row { pid: i + 100, caps: 0, name: b"app" }).collect(),
         filter: Filter::All,
+        sort: Sort::Cpu,
         flagged: Vec::new(),
         me: 0,
         selected_pid: 0,
@@ -57,14 +58,16 @@ pub fn at(state: &State, x: u32, y: u32) -> Option<Target> {
 }
 
 /// Where `screen` draws its table, its columns and their spans.
-pub fn table(screen: Screen) -> (Rect, &'static [Col], Vec<(u32, u32)>) {
+pub fn table(screen: Screen) -> (Rect, Vec<Col>, Vec<(u32, u32)>) {
     let (w, h) = size();
     let pane = pane_rect(w, h, inspector(screen, w));
     let (t, cols) = match screen {
         Screen::Overview => (table_rect(&pane), &COLS_OVERVIEW[..]),
         _ => (pane, &COLS_FULL[..]),
     };
-    (t, cols, laid(&specs(cols), t.w))
+    let cols = fitting(cols, t.w, Sort::Cpu);
+    let spans = laid(&specs(&cols), t.w);
+    (t, cols, spans)
 }
 
 /// Each column's left edge and width across `w`, as the table heads `specs`.

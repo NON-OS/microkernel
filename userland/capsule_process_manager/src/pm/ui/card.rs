@@ -18,7 +18,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::icons::{draw, IconId};
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::text::{clip, mono_left};
+use nonos_toolkit::widgets::text::{clip, mono_left, mono_width, width};
 use nonos_toolkit::widgets::{Card, Rect};
 
 use super::metrics::{card_metrics, metrics};
@@ -42,9 +42,10 @@ pub fn head(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, icon: IconId, caption:
 
 // A stat card: icon and caption on the first line, the number in mono with its
 // unit on the second, the subcaption alone on the third so a wide value cannot
-// squeeze it to a fragment, and whatever height is left
-// as a band at the bottom. The band's y is returned rather than assumed, so a
-// caller drawing a sparkline into it never re-derives this stack.
+// squeeze it to a fragment, and whatever height is left as a band at the
+// bottom. A figure too wide for the card is drawn smaller, and the unit is left
+// out when it does not fit beside it. The band's y is returned rather than
+// assumed, so a caller drawing a meter into it never re-derives this stack.
 pub fn paint(
     fb: &mut PaintBuffer,
     at: (u32, u32, u32),
@@ -57,15 +58,47 @@ pub fn paint(
     let (x, y, w) = at;
     let (r, value_top) = (roles(), head(fb, x, y, w, icon, caption));
     let (m, c) = (metrics(), card_metrics());
-    let (left, px, value_px) = (x + c.card_pad, m.body_px, m.card_value_px);
+    let (left, px, inner) = (x + c.card_pad, m.body_px, w.saturating_sub(c.card_pad * 2));
+    let value_px = figure_px(value, inner);
     let body_h = line_height(px).max(1) as u32;
-    let value_h = line_height(value_px).max(1) as u32;
+    let value_h = line_height(m.card_value_px).max(1) as u32;
     let after =
         mono_left(fb, left, value_top as i32, text::valid(value), r.text, value_px).max(0) as u32;
     let base = value_top + value_h.saturating_sub(body_h);
-    text::left(fb, after + c.card_label_gap, base, unit, r.muted, px);
+    let unit_x = after + c.card_label_gap;
+    if unit_x + text::width(fb, unit, px) <= left + inner {
+        text::left(fb, unit_x, base, unit, r.muted, px);
+    }
     let sub_top = value_top + value_h + c.card_line_gap;
-    let sub = clip(text::valid(sub), w.saturating_sub(c.card_pad * 2), px).as_bytes();
+    let sub = parts(text::valid(sub), inner, px).as_bytes();
     text::left(fb, left, sub_top, sub, r.muted, px);
     sub_top + body_h + c.card_line_gap
+}
+
+/// The size a figure is drawn at to fit `room`: the card's own, or smaller
+/// down to the body text.
+pub fn figure_px(value: &[u8], room: u32) -> f32 {
+    let (m, value) = (metrics(), text::valid(value));
+    let full = mono_width(value, m.card_value_px).max(1);
+    let px = (m.card_value_px * room as f32 / full as f32).min(m.card_value_px);
+    // The advance rounds per glyph, so the scaled size is checked, not trusted.
+    let mut px = px.max(m.body_px);
+    while px > m.body_px && mono_width(value, px) > room {
+        px = (px - 0.5).max(m.body_px);
+    }
+    px
+}
+
+/// As many of the parts of `line`, two spaces apart, as fit whole in `room`. A
+/// first part too long for it is cut.
+pub fn parts(line: &str, room: u32, px: f32) -> &str {
+    let mut ends = line.rmatch_indices("  ").map(|(at, _)| at);
+    let mut end = line.len();
+    while width(&line[..end], px) > room {
+        match ends.next() {
+            Some(at) => end = at,
+            None => return clip(&line[..end], room, px),
+        }
+    }
+    &line[..end]
 }

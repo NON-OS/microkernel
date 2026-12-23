@@ -21,14 +21,17 @@ use nonos_toolkit::widgets::{Cell, Col as Column, Rect, Table};
 
 use super::super::state::Sort;
 
-pub use super::table_cols::{specs, Col, COLS_FULL, COLS_OVERVIEW};
+pub use super::table_cols::{cell_pad, fixed_w, specs, Col, COLS_FULL, COLS_OVERVIEW};
 
 // Everything measured from these columns (the row band and the visible slice)
 // is a child module, so each file stays inside the 75-line cap while the
 // painter and the hit test keep a single import path through here.
+#[path = "table_fit.rs"]
+pub mod table_fit;
 #[path = "table_span.rs"]
 mod table_span;
 
+pub use table_fit::fitting;
 pub use table_span::{head_h, row_h, row_y, visible_rows};
 
 /// How many rows from `first` of `total` the painter hands a table `h` tall.

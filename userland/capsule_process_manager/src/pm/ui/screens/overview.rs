@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Four cards across the top, then the table with the rate columns. The
-//! card width is divided out of r.w rather than fixed, because this screen
-//! docks the inspector and the pane narrows with it.
+//! Up to four cards across the top, then the table. The card width is divided
+//! out of r.w rather than fixed, because this screen docks the inspector and
+//! the pane narrows with it.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -27,16 +27,14 @@ use super::super::metrics::card_metrics;
 use super::super::pane_geom::table_rect;
 use super::super::table;
 use super::super::table_geom::COLS_OVERVIEW;
-use super::{ovw_activity, ovw_authority, ovw_cpu_mem};
+use super::{ovw_activity, ovw_authority, ovw_cpu_mem, ovw_fit};
 
 pub fn paint(state: &State, fb: &mut PaintBuffer, r: &Rect) {
-    let gap = card_metrics().card_gap;
-    let w = r.w.saturating_sub(gap * 3) / 4;
-    let step = w + gap;
+    let (n, w) = ovw_fit::cards(r.w);
+    let cards = [ovw_cpu_mem::cpu, ovw_cpu_mem::memory, ovw_activity::paint, ovw_authority::paint];
 
-    ovw_cpu_mem::cpu(state, fb, r.x, r.y, w);
-    ovw_cpu_mem::memory(state, fb, r.x + step, r.y, w);
-    ovw_activity::paint(state, fb, r.x + step * 2, r.y, w);
-    ovw_authority::paint(state, fb, r.x + step * 3, r.y, w);
+    for (k, card) in (0..n).zip(cards) {
+        card(state, fb, r.x + k * (w + card_metrics().card_gap), r.y, w);
+    }
     table::paint(state, fb, &table_rect(r), &COLS_OVERVIEW);
 }

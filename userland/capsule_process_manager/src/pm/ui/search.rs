@@ -20,29 +20,20 @@ use nonos_toolkit::widgets::{Field, Rect};
 
 use crate::pm::state::{Screen, State};
 
-use super::chips;
 use super::hit::Target;
 use super::hover_look::look;
 use super::metrics::metrics;
 use super::text;
 
-const PLACEHOLDER: &str = "Filter processes";
+/// The hint of the empty field.
+pub const PLACEHOLDER: &str = "Filter processes";
 
 // The one geometry the painter and the hit test both read. The field takes the
 // far right of the head band, centred in it, so the meta line can be measured
-// back from its left edge instead of the two fighting over the same pixels.
-// The chip strip is measured text and cannot shrink, so the field is what gives
-// way when the band is tight, down to SEARCH_MIN_W and no further.
+// back from its left edge. `head_fit` shares the band out.
 pub fn rect(fb_w: u32, screen: Screen) -> (u32, u32, u32, u32) {
-    let (y, h) = band();
-    let m = metrics();
-    let right =
-        if super::fit::inspector(screen, fb_w) { fb_w.saturating_sub(m.inspector_w) } else { fb_w };
-    let limit = right.saturating_sub(m.pane_pad_x);
-    let gap = m.search_meta_gap;
-    let chips_end = chips::origin(fb_w, screen).map_or(0, |o| o + chips::width() + gap);
-    let w = limit.saturating_sub(chips_end).clamp(m.search_min_w, m.search_w);
-    (limit.saturating_sub(w), y, w, h)
+    let ((y, h), (x, w)) = (band(), super::head_fit::head(fb_w, screen).search);
+    (x, y, w, h)
 }
 
 /// The field top and height: what `rect` places it at, without measuring

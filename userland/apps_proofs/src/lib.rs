@@ -485,8 +485,14 @@ pub mod pm {
     pub mod ui {
         pub use crate::metrics;
         pub use crate::pm_fit as fit;
+        #[path = "../../capsule_process_manager/src/pm/ui/badge.rs"]
+        pub mod badge;
+        #[path = "../../capsule_process_manager/src/pm/ui/card.rs"]
+        pub mod card;
         #[path = "../../capsule_process_manager/src/pm/ui/chips.rs"]
         pub mod chips;
+        #[path = "../../capsule_process_manager/src/pm/ui/head_fit.rs"]
+        pub mod head_fit;
         #[path = "../../capsule_process_manager/src/pm/ui/hit.rs"]
         pub mod hit;
         #[path = "../../capsule_process_manager/src/pm/ui/hover.rs"]
@@ -511,6 +517,8 @@ pub mod pm {
         pub mod text;
         #[path = "."]
         pub mod screens {
+            #[path = "../../capsule_process_manager/src/pm/ui/screens/ovw_fit.rs"]
+            pub mod ovw_fit;
             #[path = "../../capsule_process_manager/src/pm/ui/screens/sec_geom.rs"]
             pub mod sec_geom;
         }

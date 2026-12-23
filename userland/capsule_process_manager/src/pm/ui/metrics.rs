@@ -21,11 +21,11 @@
 // height and column widths, which the shared table scales itself.
 
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::font::ttf::band;
+use nonos_toolkit::font::ttf::{band, text_scale};
 
 #[path = "metrics_card.rs"]
 mod card;
-pub use card::card_metrics;
+pub use card::{card_metrics, CARD_ROW_GAP};
 
 pub const WIN_W: u32 = 1240;
 pub const WIN_H: u32 = 780;
@@ -107,6 +107,12 @@ pub struct Metrics {
     pub num_px: f32,
 }
 
+/// `base` for a pane that is a column of text: wider when the chosen text size
+/// is above the usual one, never narrower.
+fn grown(base: u32) -> u32 {
+    base * text_scale::scale().max(text_scale::ONE) / text_scale::ONE
+}
+
 /// The frame sizes at the display scale in force: each logical size above
 /// read once through `scale()`, so no caller scales one again.
 pub fn metrics() -> Metrics {
@@ -115,7 +121,7 @@ pub fn metrics() -> Metrics {
     let fit = |base: u32, px: f32| band(s.px(base), px, 1, air);
     let side_foot_line = band(s.px(SIDE_FOOT_LINE), body_px, 1, s.px(2));
     Metrics {
-        sidebar_w: s.px(SIDEBAR_W),
+        sidebar_w: s.px(grown(SIDEBAR_W)),
         nav_top: s.px(NAV_TOP),
         nav_h: fit(NAV_H, body_px),
         nav_gap: s.px(NAV_GAP),
@@ -133,7 +139,7 @@ pub fn metrics() -> Metrics {
         search_min_w: s.px(SEARCH_MIN_W),
         search_h: fit(SEARCH_H, body_px),
         search_meta_gap: s.px(SEARCH_META_GAP),
-        inspector_w: s.px(INSPECTOR_W),
+        inspector_w: s.px(grown(INSPECTOR_W)),
         inspector_pad: s.px(INSPECTOR_PAD),
         insp_field_h: fit(INSP_FIELD_H, body_px),
         insp_section_gap: s.px(INSP_SECTION_GAP),

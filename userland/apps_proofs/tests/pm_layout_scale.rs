@@ -20,7 +20,7 @@
 //! pane. Its own binary, so the scale races no other test.
 
 use apps_proofs::metrics::metrics;
-use apps_proofs::pm::state::SCREENS;
+use apps_proofs::pm::state::{Filter, SCREENS};
 use apps_proofs::pm::ui::fit::{inspector, sidebar_w};
 use apps_proofs::pm::ui::nav_geom::{row_w, row_x, row_y};
 use apps_proofs::pm::ui::pane_geom::{pane_rect, table_rect};
@@ -42,8 +42,8 @@ fn the_frame_fits_the_window(q: u32) {
         assert!(r.y + r.h + m.status_h <= h, "q={q}: the pane meets the status strip");
         let (sx, sy, sw, sh) = search::rect(w, screen);
         assert!(sy >= band.0 && sy + sh <= band.1 && sx + sw <= right, "q={q}: search");
-        if let Some(x) = chips::origin(w, screen) {
-            assert!(x + chips::width() + m.search_meta_gap <= sx, "q={q}: chips meet search");
+        if let Some(c) = chips::row(w, screen, Filter::All).last() {
+            assert!(c.x + c.w + m.search_meta_gap <= sx, "q={q}: chips meet search");
         }
     }
     let (bx, by, bw, bh) = insp_geom::btn(w, h);

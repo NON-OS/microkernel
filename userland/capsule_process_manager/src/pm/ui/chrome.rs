@@ -21,6 +21,7 @@ use crate::pm::state::{Screen, State};
 
 use super::chips;
 use super::fit::sidebar_w;
+use super::head_fit;
 use super::metrics::metrics;
 use super::search;
 use super::text;
@@ -38,8 +39,10 @@ pub use super::pane_geom::pane_rect;
 pub fn page_head(fb: &mut PaintBuffer, state: &State, meta: &[u8]) {
     let (r, m) = (roles(), metrics());
     let title_top = text::centred_top(m.pane_pad_top, m.head_h, m.title_px);
-    let label = state.screen.nav_label();
-    text::left(fb, sidebar_w(fb.width) + m.pane_pad_x, title_top, label, r.text, m.title_px);
+    if head_fit::head(fb.width, state.screen).title {
+        let (x, label) = (sidebar_w(fb.width) + m.pane_pad_x, state.screen.nav_label());
+        text::left(fb, x, title_top, label, r.text, m.title_px);
+    }
     let meta_top = text::centred_top(m.pane_pad_top, m.head_h, m.body_px);
     let right_x = search::rect(fb.width, state.screen).0.saturating_sub(m.search_meta_gap);
     if meta_fits(fb.width, state.screen, right_x, text::width(fb, meta, m.body_px)) {
@@ -49,11 +52,17 @@ pub fn page_head(fb: &mut PaintBuffer, state: &State, meta: &[u8]) {
     search::paint(fb, state);
 }
 
-// The chip row and the meta line share the middle of the band. The chips carry
-// state the user can act on, so the count is the one that yields on a collision.
+// The name, the chips and the meta line share the band left of the field. The
+// others carry what the user acts on, so the count is the one that yields.
 fn meta_fits(fb_w: u32, screen: Screen, right_x: u32, meta_w: u32) -> bool {
-    match chips::origin(fb_w, screen) {
-        None => true,
-        Some(x) => x + chips::width() + metrics().search_meta_gap <= right_x.saturating_sub(meta_w),
-    }
+    let (head, m) = (head_fit::head(fb_w, screen), metrics());
+    let end = match head.chips {
+        Some(x) if head.folded => x + chips::fold_w(),
+        Some(x) => x + chips::width(),
+        None if head.title => {
+            sidebar_w(fb_w) + m.pane_pad_x + text::width_of(screen.nav_label(), m.title_px)
+        }
+        None => sidebar_w(fb_w) + m.pane_pad_x,
+    };
+    end + m.search_meta_gap + meta_w <= right_x
 }

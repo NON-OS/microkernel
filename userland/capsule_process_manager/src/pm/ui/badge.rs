@@ -39,6 +39,12 @@ fn px() -> f32 {
     scale().font(TextRole::Body.px())
 }
 
+/// How wide a protected `name` is drawn, uncut, its shield included.
+pub fn full_width(name: &str) -> u32 {
+    let s = scale();
+    width(name, px()) + s.px(ROW_ICON) + s.px(ROW_ICON_GAP)
+}
+
 /// The name as the table draws it in `room` pixels, cut when `protected` to
 /// leave the shield and its gap.
 pub fn name(bytes: &[u8], room: u32, protected: bool) -> String {
