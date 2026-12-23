@@ -30,6 +30,7 @@ pub mod menu;
 pub mod paging;
 pub mod reloc_bounds;
 pub mod security;
+pub mod setup;
 
 #[cfg(test)]
 mod refusal;

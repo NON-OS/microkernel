@@ -44,4 +44,5 @@ pub mod network;
 pub mod paging;
 pub mod safety;
 pub mod security;
+pub mod setup;
 pub mod verify;
