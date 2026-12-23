@@ -1007,6 +1007,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "spawn_word"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "dma_handoff"
     },
     {
