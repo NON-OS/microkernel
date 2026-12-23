@@ -25,7 +25,7 @@
 use crate::io;
 use crate::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use crate::sys::net::connection::nonos::transport::{
-    BODY, DNS_MAGIC, DNS_NAME, DNS_NOT_DIRECT, dns_error, err, ipc_answer,
+    dns_error, err, ipc_answer, reached, BODY, DNS_MAGIC, DNS_NAME, DNS_NOT_DIRECT,
 };
 use crate::vec::Vec;
 
@@ -54,7 +54,7 @@ pub fn lookup_host(host: &str, port: u16) -> io::Result<LookupHost> {
         if host.is_empty() || host.len() > 253 {
             return Err(err("bad hostname"));
         }
-        match ipc_answer(DNS_NAME, DNS_MAGIC, 2, host.as_bytes(), 4, 0)? {
+        match reached(ipc_answer(DNS_NAME, DNS_MAGIC, 2, host.as_bytes(), 4, 0))? {
             (0, rx) => {
                 let b = &rx[BODY..];
                 if b.len() < 4 {

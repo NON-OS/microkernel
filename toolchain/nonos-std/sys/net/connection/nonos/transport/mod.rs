@@ -24,6 +24,7 @@ mod consts;
 mod duration;
 mod ephemeral;
 mod err;
+mod gai;
 mod ipc;
 mod peek;
 mod socket;
@@ -38,8 +39,7 @@ pub(crate) use consts::{
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
 pub(crate) use ephemeral::bind_port;
 pub(crate) use err::{err, no, read_u32, TTL};
-pub(crate) use ipc::{
-    dns_error, ipc, ipc_answer, sk, sk_answer, sk_status, sk_timed, status_error,
-};
+pub(crate) use gai::{dns_error, reached};
+pub(crate) use ipc::{ipc, ipc_answer, sk, sk_answer, sk_status, sk_timed, status_error};
 pub(crate) use peek::peek;
 pub(crate) use socket::{close, open_socket, owed_read, recv_numbered, send_timed, RECV_MAX};
