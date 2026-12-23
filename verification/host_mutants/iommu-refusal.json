@@ -153,9 +153,9 @@
  },
  {
   "name": "consent-at-runtime",
-  "file": "nonos-bootloader/src/boot_entry/vars.rs",
-  "old": "    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS;\n    rt.set_variable(DMA_CONSENT,",
-  "new": "    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS | VariableAttributes::RUNTIME_ACCESS;\n    rt.set_variable(DMA_CONSENT,",
+  "file": "nonos-bootloader/src/boot_entry/kept.rs",
+  "old": "pub const KEPT: u32 = 0x1 | 0x2;",
+  "new": "pub const KEPT: u32 = 0x1 | 0x2 | 0x4;",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"
  }

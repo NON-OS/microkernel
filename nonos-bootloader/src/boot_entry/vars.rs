@@ -28,6 +28,7 @@ use uefi::table::runtime::{RuntimeServices, VariableAttributes, VariableVendor};
 use uefi::{cstr16, guid, CStr16};
 
 use super::boot_order::{boot_name, boot_number};
+use super::kept::{self, Variable};
 
 /// The NØNOS vendor GUID for variables the loader owns.
 pub const NONOS_VENDOR: VariableVendor =
@@ -47,27 +48,59 @@ fn global_attributes() -> VariableAttributes {
         | VariableAttributes::RUNTIME_ACCESS
 }
 
+/// A variable of the loader in this firmware.
+struct Own<'a>(&'a RuntimeServices, &'a CStr16);
+
+impl Variable for Own<'_> {
+    fn get(&self) -> Option<(Vec<u8>, u32)> {
+        get(self.0, self.1, &NONOS_VENDOR).map(|(value, a)| (value, a.bits()))
+    }
+
+    fn delete(&mut self) -> bool {
+        self.0.delete_variable(self.1, &NONOS_VENDOR).is_ok()
+    }
+
+    fn set(&mut self, value: &[u8]) -> bool {
+        let attributes = VariableAttributes::from_bits_retain(kept::KEPT);
+        self.0.set_variable(self.1, &NONOS_VENDOR, attributes, value).is_ok()
+    }
+}
+
+/// The value the loader kept under `name`, and nothing another system left
+/// there (kept.rs).
+pub(super) fn kept(rt: &RuntimeServices, name: &CStr16) -> Option<Vec<u8>> {
+    kept::taken(&Own(rt, name))
+}
+
+/// Keep `value` under `name`; false when the firmware did not.
+pub(super) fn keep(rt: &RuntimeServices, name: &CStr16, value: &[u8]) -> bool {
+    kept::keep(&mut Own(rt, name), value)
+}
+
 /// The value of a variable, `None` when it is absent or cannot be read.
-pub(super) fn read(
+fn read(rt: &RuntimeServices, name: &CStr16, vendor: &VariableVendor) -> Option<Vec<u8>> {
+    get(rt, name, vendor).map(|(value, _)| value)
+}
+
+fn get(
     rt: &RuntimeServices,
     name: &CStr16,
     vendor: &VariableVendor,
-) -> Option<Vec<u8>> {
+) -> Option<(Vec<u8>, VariableAttributes)> {
     let size = rt.get_variable_size(name, vendor).ok()?;
     let mut buf = vec![0u8; size];
-    let (value, _) = rt.get_variable(name, vendor, &mut buf).ok()?;
+    let (value, attributes) = rt.get_variable(name, vendor, &mut buf).ok()?;
     let len = value.len();
     buf.truncate(len);
-    Some(buf)
+    Some((buf, attributes))
 }
 
 pub fn record(rt: &RuntimeServices) -> Option<Vec<u8>> {
-    read(rt, RECORD, &NONOS_VENDOR)
+    kept(rt, RECORD)
 }
 
 pub fn write_record(rt: &RuntimeServices, record: &[u8]) -> bool {
-    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS;
-    rt.set_variable(RECORD, &NONOS_VENDOR, attributes, record).is_ok()
+    keep(rt, RECORD, record)
 }
 
 /// A development emulation build (dev-qemu) gives the consent itself: it
@@ -78,15 +111,15 @@ pub fn write_record(rt: &RuntimeServices, record: &[u8]) -> bool {
 pub const EMULATION_CONSENT: bool = cfg!(feature = "dev-qemu");
 
 /// Whether the person allowed devices full memory access on a machine with
-/// no IOMMU in service. Only the exact value [1] counts.
+/// no IOMMU in service. Only the exact value [1] counts, and only as the loader
+/// kept it.
 pub fn dma_consent(rt: &RuntimeServices) -> bool {
-    EMULATION_CONSENT || read(rt, DMA_CONSENT, &NONOS_VENDOR).as_deref() == Some(&[1u8][..])
+    EMULATION_CONSENT || kept(rt, DMA_CONSENT).as_deref() == Some(&[1u8][..])
 }
 
 /// Keep the setting. Non-volatile and boot-service only, as the record is.
 pub fn write_dma_consent(rt: &RuntimeServices, allowed: bool) -> bool {
-    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS;
-    rt.set_variable(DMA_CONSENT, &NONOS_VENDOR, attributes, &[allowed as u8]).is_ok()
+    keep(rt, DMA_CONSENT, &[allowed as u8])
 }
 
 /// Every Boot#### number that exists under the global vendor.

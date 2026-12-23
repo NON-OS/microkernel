@@ -18,6 +18,8 @@
 
 #[path = "../../src/boot_entry/boot_order.rs"]
 pub mod boot_order;
+#[path = "../../src/boot_entry/kept.rs"]
+pub mod kept;
 #[path = "../../src/boot_entry/load_option.rs"]
 pub mod load_option;
 #[path = "../../src/boot_entry/own_rule.rs"]

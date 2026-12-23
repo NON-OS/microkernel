@@ -18,25 +18,23 @@
 //! next boot. Non-volatile and boot-service only, as the other loader
 //! variables are.
 
-use uefi::table::runtime::{RuntimeServices, VariableAttributes};
+use uefi::table::runtime::RuntimeServices;
 use uefi::{cstr16, CStr16};
 
-use super::vars::NONOS_VENDOR;
+use super::vars::{keep, kept};
 
 /// One byte: the look bits.
 const LOOK: &CStr16 = cstr16!("NonosLook");
 
 /// The look kept from the last boot; 0 when none was kept.
 pub fn look(rt: &RuntimeServices) -> u8 {
-    let mut buffer = [0];
-    match rt.get_variable(LOOK, &NONOS_VENDOR, &mut buffer) {
-        Ok(([value], _)) => *value,
+    match kept(rt, LOOK).as_deref() {
+        Some([value]) => *value,
         _ => 0,
     }
 }
 
 /// Keep `v` for the next boot.
 pub fn write_look(rt: &RuntimeServices, v: u8) -> bool {
-    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS;
-    rt.set_variable(LOOK, &NONOS_VENDOR, attributes, &[v]).is_ok()
+    keep(rt, LOOK, &[v])
 }

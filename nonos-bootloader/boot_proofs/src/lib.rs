@@ -66,6 +66,8 @@ mod gpt_entry_tests;
 #[cfg(test)]
 mod image_format_tests;
 #[cfg(test)]
+mod kept_tests;
+#[cfg(test)]
 mod kernel_pcr_tests;
 #[cfg(test)]
 mod measured_rule_tests;

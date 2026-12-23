@@ -24,6 +24,7 @@
 const VARS: &str = include_str!("../../../../nonos-bootloader/src/boot_entry/vars.rs");
 const FLAGS: &str = include_str!("../../../../nonos-bootloader/src/handoff/prepare/flags.rs");
 const GATHER: &str = include_str!("../../../../nonos-bootloader/src/handoff/exit/gather.rs");
+const KEPT: &str = include_str!("../../../../nonos-bootloader/src/boot_entry/kept.rs");
 const MENU: &str = include_str!("../../../../nonos-bootloader/src/bootmenu/run.rs");
 const LOADER: &str = include_str!("../../../../nonos-bootloader/Cargo.toml");
 const CONFIG: &str = include_str!("../../../../tools/nix/config.nix");
@@ -36,19 +37,20 @@ fn body<'a>(text: &'a str, start: &str) -> &'a str {
 #[test]
 fn the_setting_lives_only_while_boot_services_run() {
     let write = body(VARS, "pub fn write_dma_consent(");
-    assert!(
-        write.contains("VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS")
-    );
-    assert!(!write.contains("RUNTIME_ACCESS"), "a running system could grant itself the posture");
-    assert!(write.contains("rt.set_variable(DMA_CONSENT, &NONOS_VENDOR,"));
+    assert!(write.contains("keep(rt, DMA_CONSENT, &[allowed as u8])"));
+    /* NV | BS, exactly: a running system could grant itself the posture. */
+    assert!(KEPT.contains("pub const KEPT: u32 = 0x1 | 0x2;"));
+    assert!(VARS.contains("VariableAttributes::from_bits_retain(kept::KEPT)"));
+    let get = body(KEPT, "pub fn taken(");
+    assert!(get.contains("== KEPT"), "one with other attributes is not taken");
 }
 
 #[test]
 fn only_the_exact_value_one_or_an_emulation_build_consents() {
     let read = body(VARS, "pub fn dma_consent(");
-    assert!(read.contains(
-        "EMULATION_CONSENT || read(rt, DMA_CONSENT, &NONOS_VENDOR).as_deref() == Some(&[1u8][..])"
-    ));
+    assert!(
+        read.contains("EMULATION_CONSENT || kept(rt, DMA_CONSENT).as_deref() == Some(&[1u8][..])")
+    );
     assert!(VARS.contains("pub const EMULATION_CONSENT: bool = cfg!(feature = \"dev-qemu\");"));
 }
 

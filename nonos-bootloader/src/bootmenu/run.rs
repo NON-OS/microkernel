@@ -26,6 +26,7 @@ use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
 use crate::display::look::toggle;
 use crate::display::scenes;
 use crate::display::term::lines;
+use crate::log::logger::log_warn;
 use crate::menu::MenuAction;
 use crate::security::{SecurityContext, SecurityPolicy};
 use crate::{loader::file::boot_device, setup};
@@ -99,7 +100,10 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
              */
             Some(Pick::DeviceMemory) => {
                 let rt = st.runtime_services();
-                let _ = write_dma_consent(rt, !f.dma_consent);
+                f.unkept = !write_dma_consent(rt, !f.dma_consent);
+                if f.unkept {
+                    log_warn("menu", "the firmware did not keep the No DMA protection setting");
+                }
                 f.dma_consent = dma_consent(rt);
                 dirty = Some(Dirty::Menu);
             }

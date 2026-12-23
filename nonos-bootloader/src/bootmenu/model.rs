@@ -50,7 +50,11 @@ pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
         };
         Entry {
             label: e.label,
-            about: e.about,
+            about: if f.unkept && e.action == Pick::DeviceMemory {
+                b"The firmware did not keep the change. The setting is as it was."
+            } else {
+                e.about
+            },
             spec: e.spec,
             kind,
             policy: policy_of(e.action).map(word),
