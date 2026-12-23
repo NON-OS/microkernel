@@ -109,3 +109,23 @@ fn a_decoded_record_is_the_one_its_encoder_writes() {
         assert!(!check::node(&buf));
     }
 }
+
+#[test]
+fn bytes_no_field_holds_are_refused_unless_zero() {
+    for at in [26, 27, 88, 89, 90, 91, 92, 93, 94, 95] {
+        let mut buf = serialize_node(&sample());
+        buf[at] = 0x01;
+        reseal(&mut buf, NODE_DIGEST_OFFSET);
+        assert_eq!(deserialize_node(&buf), Err(BlockFsError::InvalidSuperblock), "byte {at}");
+    }
+    let mut src = Bytes::new(0x5B1F_0004);
+    let mut body = [0u8; NODE_DIGEST_OFFSET - 16];
+    for _ in 0..2_000 {
+        src.fill(&mut body);
+        if src.next() & 1 == 0 {
+            body[10..12].fill(0);
+            body[72..].fill(0);
+        }
+        check::sealed_node(&body);
+    }
+}

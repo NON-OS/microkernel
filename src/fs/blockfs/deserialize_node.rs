@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Node decode: checks node magic, version and BLAKE3 digest, then reads the
-//! `BlockFsNode` fields from their fixed offsets.
+//! Node decode: checks node magic, version and BLAKE3 digest, and that the
+//! bytes no field holds are zero, then reads the `BlockFsNode` fields from
+//! their fixed offsets.
 
 use super::constants::{NODE_BYTES, NODE_DIGEST_OFFSET, NODE_MAGIC, VERSION};
 use super::digest::digest;
@@ -30,6 +31,10 @@ pub(crate) fn deserialize_node(buf: &[u8]) -> Result<BlockFsNode, BlockFsError> 
     }
     let expect = digest(&buf[0..NODE_DIGEST_OFFSET]);
     if buf[NODE_DIGEST_OFFSET..NODE_DIGEST_OFFSET + 32] != expect[..] {
+        return Err(BlockFsError::InvalidSuperblock);
+    }
+    // Bytes 26..28 and 88..96 belong to no field; only zero is written there.
+    if buf[26..28].iter().chain(&buf[88..NODE_DIGEST_OFFSET]).any(|&b| b != 0) {
         return Err(BlockFsError::InvalidSuperblock);
     }
     let mut stored = [0u8; 32];
