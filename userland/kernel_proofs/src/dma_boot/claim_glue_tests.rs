@@ -34,10 +34,22 @@ fn a_claim_on_a_blocked_function_is_refused_before_it_is_entered() {
 }
 
 #[test]
-fn the_claim_asks_the_pass_record_by_segment_bus_and_devfn() {
+fn the_claim_asks_the_rule_over_everything_it_reaches() {
     let text = flat(BLOCKED);
-    assert!(text.contains("letkey=(a.segment,a.bus,(a.device<<3)|(a.function&7));"));
+    let body = &text[text.find("pub(super)fnboot_blocked(").expect("boot_blocked")..];
+    // Pinned whole: an answer given before the rule is asked is seen.
+    assert!(body.starts_with(
+        "pub(super)fnboot_blocked(device_id:u64)->bool{\
+         letSome(h)=pci_index::lookup(device_id)else{returnfalse};\
+         leta=h.address;\
+         letown=(a.segment,a.bus,(a.device<<3)|(a.function&7));\
+         letr=crate::drivers::pci::vmd::dma_requester(a);\
+         letrequester=(r.segment,r.bus,(r.device<<3)|(r.function&7));\
+         let(aliases,group)=crate::hardware::broker::confine::reach_places(device_id);\
+         claim_refused(own,requester,&aliases,&group,blocked)}"
+    ));
     assert!(text.contains(
-        "#[cfg(target_arch=\"x86_64\")]returncrate::arch::x86_64::dma_pass::kept::blocked(key);"
+        "#[cfg(target_arch=\"x86_64\")]fnblocked(key:(u16,u8,u8))->bool{\
+         crate::arch::x86_64::dma_pass::kept::blocked(key)}"
     ));
 }
