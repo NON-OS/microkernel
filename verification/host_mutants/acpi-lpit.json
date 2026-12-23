@@ -1,0 +1,110 @@
+[
+  {
+    "name": "lpit-counter-flag-ignored",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "flags & 2 == 0 && address != 0",
+    "new": "address != 0",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-zero-counter-kept",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "flags & 2 == 0 && address != 0",
+    "new": "flags & 2 == 0",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-counter-gas-shifted",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "space: s[36],",
+    "new": "space: s[37],",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-frequency-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "frequency: u64_at(s, 48),",
+    "new": "frequency: u64_at(s, 44),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-u64-high-half-dropped",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "u64::from(u32_at(s, at)) | u64::from(u32_at(s, at + 4)) << 32",
+    "new": "u64::from(u32_at(s, at))",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-residency-offset",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "min_residency_us: u32_at(s, 28),",
+    "new": "min_residency_us: u32_at(s, 32),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-disabled-bit",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_decode.rs",
+    "old": "disabled: flags & 1 != 0,",
+    "new": "disabled: flags & 2 != 0,",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-short-header-walked",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "if len < 8 ||",
+    "new": "if len < 1 ||",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-state-past-table",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "at.saturating_add(len) > table.len()",
+    "new": "at.saturating_add(len) > table.len() + 1",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-short-native-read",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "len >= NATIVE_LEN && out.len()",
+    "new": "len >= NATIVE_LEN - 4 && out.len()",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-state-cap-past-bound",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "out.len() < MAX_STATES",
+    "new": "out.len() <= MAX_STATES",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  },
+  {
+    "name": "lpit-state-cap-value",
+    "file": "src/arch/x86_64/acpi/parser/other/lpit_entry.rs",
+    "old": "pub const MAX_STATES: usize = 16;",
+    "new": "pub const MAX_STATES: usize = 17;",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_table_proofs"
+  }
+]
