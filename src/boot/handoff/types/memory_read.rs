@@ -23,8 +23,10 @@ use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 impl MemoryMap {
     /// The entries, read through the direct map (`map_window`); none when
     /// the map is empty or the direct map does not hold it whole.
-    // SAFETY: Caller must ensure ptr points to a MemoryMapEntry array the
-    // loader left, `entry_count` long.
+    ///
+    /// # Safety
+    /// Caller must ensure ptr points to a MemoryMapEntry array the loader
+    /// left, `entry_count` long.
     pub unsafe fn entries(&self) -> &[MemoryMapEntry] {
         let size = core::mem::size_of::<MemoryMapEntry>() as u32;
         if self.entry_size != size {
@@ -42,7 +44,9 @@ impl MemoryMap {
 
     /// Usable regions as `[start, end)`; a region whose end does not fit a
     /// u64 ends at the top.
-    // SAFETY: the same reasons as `entries`.
+    ///
+    /// # Safety
+    /// The same reasons as `entries`.
     pub unsafe fn usable_regions(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
         // SAFETY: entries' contract, which is this fn.
         unsafe {
@@ -53,7 +57,8 @@ impl MemoryMap {
         }
     }
 
-    // SAFETY: the same reasons as `entries`.
+    /// # Safety
+    /// The same reasons as `entries`.
     pub unsafe fn total_usable_memory(&self) -> u64 {
         // SAFETY: entries' contract, which is this fn.
         unsafe {

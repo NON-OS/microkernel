@@ -47,7 +47,8 @@ pub struct Modules {
 }
 
 impl Modules {
-    // SAFETY: Caller must ensure ptr points to valid Module array
+    /// # Safety
+    /// Caller must ensure ptr points to valid Module array
     pub unsafe fn modules(&self) -> &[Module] {
         // SAFETY: the contract of this fn: `ptr` addresses `count` Modules that
         // stay put while the borrow of self lives.

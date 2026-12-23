@@ -28,8 +28,6 @@ pub mod boot_args;
 pub mod carry;
 #[path = "../../../nonos-apple-stage1/src/carry_evidence.rs"]
 pub mod carry_evidence;
-#[path = "../../../src/boot/handoff/types/constants.rs"]
-pub mod constants;
 #[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
 pub mod fbcon;
 #[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]
@@ -38,14 +36,10 @@ pub mod fdt_write;
 pub mod fdt_write_finish;
 #[path = "../../../nonos-apple-stage1/src/fdt_write_prop.rs"]
 pub mod fdt_write_prop;
-#[path = "../../../src/boot/handoff/types/flag_names.rs"]
-pub mod flag_names;
-#[path = "../../../src/boot/handoff/types/framebuffer.rs"]
-pub mod framebuffer;
-/// The handoff pixel formats and framebuffer record, as handoff_fb uses them.
+/// The handoff pixel formats and framebuffer record, as handoff_fb uses
+/// them, from the record the stage builds.
 pub mod handoff {
-    pub use crate::constants::pixel_format;
-    pub use crate::framebuffer::FramebufferInfo;
+    pub use crate::stage_handoff::{pixel_format, FramebufferInfo};
 }
 #[path = "../../../nonos-apple-stage1/src/handoff_fb.rs"]
 pub mod handoff_fb;
