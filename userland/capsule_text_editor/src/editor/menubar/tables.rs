@@ -81,4 +81,4 @@ pub(super) const TABLE: [MenuRow; 4] = [
     (Item::new("Delete Table").danger(), Table(3)),
 ];
 pub(super) const HELP: [MenuRow; 2] =
-    [row("Keyboard Shortcuts", "", Info(0)), row("About NONOS Docs", "", Info(1))];
+    [row("Keyboard Shortcuts", "", Info(0)), row("About NØNOS Docs", "", Info(1))];

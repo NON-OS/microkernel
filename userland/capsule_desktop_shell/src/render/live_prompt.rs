@@ -9,7 +9,7 @@ use super::prompt_buttons::INSTALL;
 use super::prompts::Words;
 
 const TITLE: &str = "This is a live session";
-const NOTE: &str = "Nothing here is kept: files, settings and models are gone when the machine stops. Install NONOS to keep them.";
+const NOTE: &str = "Nothing here is kept: files, settings and models are gone when the machine stops. Install NØNOS to keep them.";
 
 pub(super) fn words() -> Words {
     Words { title: TITLE.into(), body: NOTE.into(), buttons: INSTALL, warn_cut: None }

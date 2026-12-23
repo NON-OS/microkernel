@@ -24,7 +24,8 @@ fn each_answer_is_said_in_words() {
         (Post::NotInstalled, b"install it first: a review is of an app installed here"),
         (
             Post::NotKept,
-            b"this boot keeps nothing: reviews are written on a NONOS installed to a disk",
+            "this boot keeps nothing: reviews are written on a NØNOS installed to a disk"
+                .as_bytes(),
         ),
     ];
     for (post, words) in cases {

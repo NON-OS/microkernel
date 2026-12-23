@@ -36,7 +36,7 @@ impl Tab {
     pub fn label(self) -> &'static [u8] {
         match self {
             Tab::All => b"All",
-            Tab::NonOs => b"NONOS",
+            Tab::NonOs => "NØNOS".as_bytes(),
             Tab::Linux => b"Linux",
             Tab::Models => b"Models",
             Tab::Community => b"Community",
@@ -52,7 +52,7 @@ impl Tab {
     pub fn empty(self) -> &'static [u8] {
         match self {
             Tab::NonOs => {
-                b"this catalogue lists no NONOS apps:\nthey ship in this image, nothing to install"
+                "this catalogue lists no NØNOS apps:\nthey ship in this image, nothing to install".as_bytes()
             }
             Tab::Linux => b"this build lists no Linux packages:\nQwen models are under Models",
             Tab::Models => b"this catalogue lists no Qwen models",

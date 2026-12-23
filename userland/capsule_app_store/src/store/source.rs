@@ -41,7 +41,7 @@ impl Source {
 
     pub fn label(self) -> &'static [u8] {
         match self {
-            Source::NonOs => b"NONOS",
+            Source::NonOs => "NØNOS".as_bytes(),
             Source::Linux => b"Linux",
             Source::Model => b"Model",
             Source::Community => b"Community",

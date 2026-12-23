@@ -38,7 +38,13 @@ fn no_text_of_setup_writes_the_name_without_its_stroke() {
 
 /// Sources whose every line is drawn, beside names a program reads: a build
 /// variable, or a tag that goes on the wire.
-const SAID: [&str; 1] = ["../capsule_terminal/src"];
+const SAID: [&str; 5] = [
+    "../capsule_app_store/src",
+    "../capsule_audio_player/src",
+    "../capsule_desktop_shell/src",
+    "../capsule_terminal/src",
+    "../capsule_text_editor/src",
+];
 
 #[test]
 fn no_text_of_a_window_writes_the_name_without_its_stroke() {
