@@ -92,10 +92,10 @@ no tables to go in and is refused ([`dart_set_tests.rs:46`](../../userland/apple
 address, physical address and length alike: a smaller grant would hand the
 device the rest of the page around it. A map is all or none, and one whose
 rollback cannot be flushed is [`Stranded`](../../src/arch/aarch64/iommu/dart/set_map.rs#L57 "Stranded"). An unmap returns only once every
-stream on the space is flushed ([`dart_set_tests.rs:86`](../../userland/apple_proofs/src/dart_set_tests.rs#L86 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
+stream on the space is flushed ([`dart_set_tests.rs:102`](../../userland/apple_proofs/src/dart_set_tests.rs#L102 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
 before its tables go; a stream that does not go off keeps both. A stream
 whose attach flush stuck is that of the domain, so it goes off with the domain
-([`dart_set_tests.rs:103`](../../userland/apple_proofs/src/dart_set_tests.rs#L103 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:122`](../../userland/apple_proofs/src/dart_set_tests.rs#L122 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
+([`dart_set_tests.rs:119`](../../userland/apple_proofs/src/dart_set_tests.rs#L119 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:138`](../../userland/apple_proofs/src/dart_set_tests.rs#L138 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
 
 The set stands behind `memory::iommu` ([`backend/state.rs:45`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L45 "bring_up")). On aarch64 the
 backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs
