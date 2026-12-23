@@ -18,7 +18,7 @@
 //! writes (`crate::gpt`): the header as `header_holds` checks it, then an
 //! entry for each partition in `Region::ALL` order, the tools partition
 //! there or not, with their types, names and attributes, each on the
-//! usable sectors, and nothing in the entries after the ESP.
+//! usable sectors, and every byte of the entries after the ESP zero.
 
 use super::header::{header_holds, last_usable};
 use super::why::NotKept;
@@ -62,7 +62,7 @@ pub fn read_table(total: u64, head: &[u8]) -> Result<Table, NotKept> {
     let (mut extents, mut next) = ([None; Region::COUNT], 0);
     for e in array.chunks_exact(ENTRY_SIZE as usize) {
         let Some(region) = slot(&mut next, e) else {
-            if e[..16] != [0; 16] {
+            if e.iter().any(|&b| b != 0) {
                 return Err(NotKept::Table);
             }
             continue;

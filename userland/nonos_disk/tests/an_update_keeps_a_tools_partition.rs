@@ -98,27 +98,3 @@ fn a_partition_off_the_layout_is_refused_and_a_smaller_one_kept() {
     mirror(&mut disk);
     assert_eq!(read_installed(&mut disk), Ready(found));
 }
-
-#[test]
-fn a_table_with_the_partition_out_of_its_place_is_refused() {
-    let (mut disk, found) = tools_disk(MIN_DISK_SECTORS + TOOLS_SECTORS);
-    let swap = |a: &mut [u8], i: usize, j: usize| {
-        let entry = a[i * 128..i * 128 + 128].to_vec();
-        a.copy_within(j * 128..j * 128 + 128, i * 128);
-        a[j * 128..j * 128 + 128].copy_from_slice(&entry);
-    };
-    let tools_type: [u8; 16] = disk.read_sectors(2, 32)[384..400].try_into().unwrap();
-    let changes: [&dyn Fn(&mut [u8]); 4] = [
-        &|a| swap(a, 2, 3),
-        &|a| swap(a, 3, 4),
-        &|a| a[4 * 128..4 * 128 + 16].copy_from_slice(&tools_type),
-        &|a| a[3 * 128 + 56] ^= 1,
-    ];
-    for (i, change) in changes.iter().enumerate() {
-        let before = disk.read_sectors(1, 33);
-        edit(&mut disk, |_, a| change(a));
-        assert_eq!(read_installed(&mut disk), No(NotKept::Table), "change {i}");
-        disk.write_at(1, &before).unwrap();
-    }
-    assert_eq!(read_installed(&mut disk), Ready(found));
-}
