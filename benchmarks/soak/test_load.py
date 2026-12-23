@@ -1,0 +1,89 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The SOAK load and its steps without a guest: an until: step of a cycle
+waits for a line of its own, not one an earlier cycle left; every line of
+setup.steps and load.steps is a step nonos-drive takes; and the app the
+load opens and kills is the one the desktop launcher lists under that
+label and service, so a rename there fails here first.
+
+    python3 -m unittest benchmarks/soak/test_load.py"""
+
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import fresh  # noqa: E402
+
+KINDS = {"key", "type", "wait", "until", "shot"}
+TABLE = os.path.join(HERE, "..", "..", "userland", "capsule_desktop_shell", "src", "state", "apps", "table.rs")
+
+
+def steps(name):
+    with open(os.path.join(HERE, name)) as f:
+        return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+
+
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+
+
+class Load(unittest.TestCase):
+    def test_an_until_waits_for_a_line_of_its_own_cycle(self):
+        log, c = ["[TERM-OPEN] Calculator opened: x\n"], Clock()
+        serial = lambda: "".join(log)
+        self.assertFalse(fresh.until(serial, "Calculator opened", 3, c.now, c.sleep))
+        c = Clock()
+        later = lambda: "".join(log) + ("[TERM-OPEN] Calculator opened: y\n" if c.t >= 2 else "")
+        self.assertTrue(fresh.until(later, "Calculator opened", 10, c.now, c.sleep))
+
+    def test_other_steps_go_to_nonos_drive(self):
+        sent = []
+        run = fresh.step(lambda q, s: sent.append(s) or True, lambda: "")
+        self.assertTrue(run(None, "key:ctrl+alt+t"))
+        self.assertEqual(sent, ["key:ctrl+alt+t"])
+
+    def test_every_line_is_a_step_and_every_until_has_its_seconds(self):
+        for name in ("setup.steps", "load.steps"):
+            for s in steps(name):
+                kind, _, arg = s.partition(":")
+                self.assertIn(kind, KINDS, (name, s))
+                if kind == "until":
+                    self.assertRegex(arg, r".+:\d+$", (name, s))
+
+    def test_the_app_is_the_one_the_launcher_lists(self):
+        load = steps("load.steps")
+        with open(TABLE) as f:
+            table = f.read()
+        self.assertIn('b"Calculator", b"app.calculator"', table)
+        self.assertIn("type:calculator", load)
+        self.assertIn("type:kill calculator", load)
+        self.assertEqual([s for s in load if s.startswith("until:")],
+                         ["until:[TERM-OPEN] Calculator opened:60", "until:[WIN-CLOSE] Calculator closed:60"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,7 +8,7 @@ verdict of whether it ran the whole time without a crash.
 
 `run.py` boots an image the way `tools/nonos-drive` does and repeats a
 steps file, one cycle of the load, until the hours are up
-([`benchmarks/soak/run.py:58`](run.py#L58 "main")). The load is a
+([`benchmarks/soak/run.py:50`](run.py#L50 "main")). The load is a
 nonos-drive steps file, so a cycle is what a person does at the machine:
 keys, typing, waits for serial text.
 
@@ -37,13 +37,24 @@ line about once a minute, the end and the verdict:
 `SOAK: PASS hours=<h> cycles=<n>`, or `SOAK: FAIL <why>; hours=<h>
 cycles=<n>`.
 
+The release load is `load.steps`, after `setup.steps` once: each cycle
+raises the Terminal, opens Calculator by its name and waits for the
+`[TERM-OPEN] Calculator opened` line, raises the Terminal again, runs
+`kill calculator` and waits for `[WIN-CLOSE] Calculator closed`. A wait
+of a cycle counts only a line that cycle printed, never one an earlier
+cycle left in the log
+([`benchmarks/soak/fresh.py:26`](fresh.py#L26 "until")), so a cycle that opens or closes nothing stops
+the soak. Calculator reads no file and opens no connection, so the load
+leaves the machine as it found it, and what the soak tests is the system
+carrying the same work for a day.
+
 A runner that cannot hold one job for the whole soak runs it in pieces,
 `--piece-hours 2` called twelve times with the same `--out`. At the end
 of a piece the guest is paused and its whole state, memory and devices,
 is written to a file through QEMU migration; the next piece starts QEMU
 taking that file in and lets the guest run on where it was, so its
 uptime, its programs and the load go on as one run
-([`benchmarks/soak/checkpoint.py:72`](checkpoint.py#L72 "suspend")). `soak.json` holds the hours, cycles and
+([`benchmarks/soak/checkpoint.py:73`](checkpoint.py#L73 "suspend")). `soak.json` holds the hours, cycles and
 pieces so far and the image hash, which every piece checks. A piece that
 fails, or a guest QEMU will not save, ends the soak there with its
 reason, and no later piece begins it again.
@@ -64,7 +75,8 @@ reason, and no later piece begins it again.
 ## Check it yourself
 
 ```sh
-python3 -m unittest benchmarks/soak/test_soak.py benchmarks/soak/test_checkpoint.py
-python3 benchmarks/soak/run.py --image IMG --steps LOAD --hours 24 [--piece-hours 2]
+python3 -m unittest benchmarks/soak/test_soak.py benchmarks/soak/test_checkpoint.py benchmarks/soak/test_load.py
+python3 benchmarks/soak/run.py --image IMG --setup benchmarks/soak/setup.steps \
+  --steps benchmarks/soak/load.steps --hours 24 [--piece-hours 2]
 cat target/soak/soak.log
 ```
