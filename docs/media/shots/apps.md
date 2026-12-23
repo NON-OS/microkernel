@@ -47,8 +47,9 @@ are, so its hash differs from the runner record.
 
 ## What the frames say, and where it comes from
 
-- The wallet line `The keys are made on this machine and never leave it.`:
-  [`userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:33`](../../../userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs#L33 "STATEMENT").
+- The wallet line `The keys are made on this computer and never leave it.`, which the
+  welcome now sets under its statement (the frames are taken again at the next booted run):
+  [`userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs:33`](../../../userland/capsule_wallet_nonos/src/wallet/screen/side/welcome.rs#L33 "LEAD").
 - The browser start page badge `History clears at shutdown`:
   [`userland/capsule_browser/src/browser/paint/start/badge.rs:25`](../../../userland/capsule_browser/src/browser/paint/start/badge.rs#L25 "BADGE").
 - The Processes status bar `NO FINDINGS`:

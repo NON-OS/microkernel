@@ -21,24 +21,23 @@
 //! size races no other test.
 
 use nonos_toolkit::ttf::text_scale;
-use wallet_proofs::etna::bands::{bar_h, chip_h, field_h, line, pill_h, status_h, tall_h};
+use wallet_proofs::etna::bands::{bar_h, chip_h, field_h, line, status_h, tall_h};
 use wallet_proofs::etna::current::set;
 use wallet_proofs::etna::roles::Role;
 use wallet_proofs::etna::tokens::{BAR_H, STATUS_H, TALL};
 
 /// Each band, the role its line is in, and its design height.
-fn bands() -> [(u32, Role, u32); 6] {
+fn bands() -> [(u32, Role, u32); 5] {
     [
         (bar_h(), Role::ScreenLabel, BAR_H),
         (status_h(), Role::Status, STATUS_H),
         (tall_h(), Role::Button, TALL),
         (field_h(), Role::RowValue, 44),
         (chip_h(), Role::RowValue, 40),
-        (pill_h(), Role::RowValue, 36),
     ]
 }
 
-const ROLES: [Role; 9] = [
+const ROLES: [Role; 8] = [
     Role::ScreenLabel,
     Role::Lead,
     Role::RowName,
@@ -47,7 +46,6 @@ const ROLES: [Role; 9] = [
     Role::Button,
     Role::ActionLabel,
     Role::Status,
-    Role::Statement,
 ];
 
 #[test]

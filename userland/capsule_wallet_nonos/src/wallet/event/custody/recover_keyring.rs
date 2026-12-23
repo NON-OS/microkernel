@@ -28,6 +28,7 @@ pub(in crate::wallet::event) fn recovered(state: &mut State, indices: &[u16]) ->
         Ok(id) => match wallet_address(state.vault.keyring_port, state.vault.owner_pid, id) {
             Ok(addr) => {
                 state.vault.wallet_id = id;
+                state.vault.lonewolf = Some(nonos_hd::bip39::lonewolf_tagged(indices));
                 state.acct.address = addr;
                 state.acct.address_ready = true;
                 state.keys.recover_active = false;

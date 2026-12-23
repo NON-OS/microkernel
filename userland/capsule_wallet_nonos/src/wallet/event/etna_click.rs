@@ -63,6 +63,9 @@ pub(super) fn pressed(state: &mut State, press: Press) -> EventOutcome {
     if let Some(out) = crate::wallet::arm::gate::held_back(state, Some(press)) {
         return out;
     }
+    if let Some(out) = super::side_click::column(state, press) {
+        return out;
+    }
     match state.view {
         VIEW_IMPORT | VIEW_RECOVER | VIEW_EXPORT => screen::custody::click::click(state, press),
         VIEW_SETTINGS => screen::settings::click::click(state, press),

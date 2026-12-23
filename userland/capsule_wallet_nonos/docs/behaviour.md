@@ -100,5 +100,5 @@ the pool seam.
 
 Swap quotes come through one trait, `QuoteProvider` in `src/wallet/pool/`,
 and `active.rs` returns `Unwired`, which answers None. Swap is therefore
-hidden from the home screen in 0.9.2 (`SWAP_OFFERED` in
-`userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs`); it returns once a pool is wired there.
+not among the actions of the Ethereum home (`home_public` in
+`userland/capsule_wallet_nonos/src/wallet/screen/side/home_public.rs`); it returns once a pool is wired there.

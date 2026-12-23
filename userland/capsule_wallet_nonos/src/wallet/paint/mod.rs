@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wallet's painter: the one dispatch to the Etna screens, the mark,
-//! and the figure formatters the proofs crate checks.
+//! The wallet's painter: the one dispatch to the screens.
 
 mod dispatch;
-pub mod logo;
 
 pub use dispatch::paint;

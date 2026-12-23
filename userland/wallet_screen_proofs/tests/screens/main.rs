@@ -25,4 +25,8 @@ mod png;
 mod purchase;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+mod side_keys;
+mod side_rules;
+mod side_states;
+mod sides;
 mod views;

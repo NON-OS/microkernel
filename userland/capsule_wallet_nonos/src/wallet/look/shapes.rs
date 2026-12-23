@@ -1,0 +1,85 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The few shapes of the design: square buttons, framed boxes, one-pixel
+//! rules. Nothing is rounded.
+
+use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::widgets::Rect;
+
+use super::ink::{BORDER, CYAN, GROUND, OFF, TEXT, UNIT};
+use super::kind::Kind;
+use super::pen::{line, px, text, width};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Style {
+    /// Cyan with black words: the one thing the screen is for.
+    Primary,
+    Plain,
+    /// Drawn, but it takes no press now.
+    Off,
+}
+
+pub fn fill(fb: &mut PaintBuffer, r: Rect, ink: u32) {
+    fb.fill_rect(r.x, r.y, r.w, r.h, ink);
+}
+
+/// A one-pixel (at this scale, a hairline) rule under `y`.
+pub fn rule(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, ink: u32) {
+    fb.fill_rect(x, y, w, scale().hair(), ink);
+}
+
+/// A frame `t` logical pixels thick around `r`.
+pub fn frame(fb: &mut PaintBuffer, r: Rect, t: u32, ink: u32) {
+    let t = px(t).max(scale().hair());
+    fb.fill_rect(r.x, r.y, r.w, t, ink);
+    fb.fill_rect(r.x, r.y + r.h.saturating_sub(t), r.w, t, ink);
+    fb.fill_rect(r.x, r.y, t, r.h, ink);
+    fb.fill_rect(r.x + r.w.saturating_sub(t), r.y, t, r.h, ink);
+}
+
+/// How wide a button with `label` is.
+pub fn button_w(label: &str) -> u32 {
+    width(Kind::Button, label) + 2 * px(30)
+}
+
+/// The height of a button: 52 at the usual Text size, more with larger text.
+pub fn button_h() -> u32 {
+    px(52).max(line(Kind::Button) + px(20))
+}
+
+/// A button at `x`, `y`; its rectangle, for the press table.
+pub fn button(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, style: Style) -> Rect {
+    let r = Rect::new(x, y, button_w(label), button_h());
+    let words = match style {
+        Style::Primary => {
+            fill(fb, r, CYAN);
+            GROUND
+        }
+        Style::Plain => {
+            frame(fb, r, 1, BORDER);
+            TEXT
+        }
+        Style::Off => {
+            frame(fb, r, 1, OFF);
+            UNIT
+        }
+    };
+    let top = y + (r.h.saturating_sub(line(Kind::Button))) / 2;
+    text(fb, x + px(30), top, Kind::Button, label, words);
+    r
+}

@@ -52,8 +52,6 @@ pub fn tall_h() -> u32 {
 const FIELD_H: u32 = 44;
 //those of / A Shield chip.
 const CHIP_H: u32 = 40;
-//those of / A home pill.
-const PILL_H: u32 = 36;
 
 /// A Shield entry field, its value in the middle.
 pub fn field_h() -> u32 {
@@ -63,9 +61,4 @@ pub fn field_h() -> u32 {
 /// A Shield amount chip.
 pub fn chip_h() -> u32 {
     fit(CHIP_H, Role::RowValue, TIGHT)
-}
-
-/// A pill on the home screen.
-pub fn pill_h() -> u32 {
-    fit(PILL_H, Role::RowValue, TIGHT)
 }

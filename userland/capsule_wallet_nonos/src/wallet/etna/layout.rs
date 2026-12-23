@@ -67,4 +67,4 @@ pub fn layout(width: u32) -> Layout {
 
 #[path = "layout_span.rs"]
 mod span;
-pub use span::{content, content_bottom, halves};
+pub use span::{content, content_bottom};

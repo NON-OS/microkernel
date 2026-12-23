@@ -14,18 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where things go inside the column: two halves of a span, a screen's
-//! content across the column, and the lowest row content may reach.
+//! Where things go inside the column: a screen's content across the
+//! column, and the lowest row content may reach.
 
 use super::Layout;
-
-/// Two columns `gap` apart in the span from `x`, `w` wide: the left and the
-/// right, each as its left edge and width.
-pub fn halves(x: u32, w: u32, gap: u32) -> ((u32, u32), (u32, u32)) {
-    let left = w.saturating_sub(gap) / 2;
-    let right = w.saturating_sub(gap + left);
-    ((x, left), (x + left + gap, right))
-}
 
 /// Where a screen's content goes across the column: its left edge and width,
 /// `side` in from each edge of the column.

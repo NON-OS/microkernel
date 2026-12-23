@@ -39,18 +39,6 @@ pub fn kept(wallet: bool, sealed: bool) -> Option<&'static str> {
     wallet.then_some(if sealed { "sealed" } else { "RAM only" })
 }
 
-/// What the balances say when not one of them has been read: one line in
-/// place of a dash for each coin.
-pub fn unread_balances(refreshing: bool, online: bool) -> &'static str {
-    if refreshing {
-        "reading the network"
-    } else if online {
-        "not read yet"
-    } else {
-        "offline, balance not checked"
-    }
-}
-
 /// A status sentence as a screen sentence: its first letter capitalised.
 pub fn capital(note: &str) -> String {
     let mut out = String::with_capacity(note.len() + 1);

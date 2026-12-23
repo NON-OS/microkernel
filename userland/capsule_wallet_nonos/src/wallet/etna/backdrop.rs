@@ -15,13 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The section photographs: Etna in eruption, recoloured to ink, deep teal
-//! and cyan. Ten sections, eight photographs; see assets/etna/index.txt.
+//! and cyan. Nine sections, seven photographs; see assets/etna/index.txt.
 //! Photo: gnuckx, CC BY 2.0, recoloured by NONOS (assets/etna/CREDITS.txt).
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Backdrop {
     Welcome,
-    Home,
     Send,
     Receive,
     Deposit,
@@ -33,7 +32,6 @@ pub enum Backdrop {
 }
 
 const WELCOME: &[u8] = include_bytes!("../../../../assets/etna/etna-387f21b9dbd2.png");
-const HOME: &[u8] = include_bytes!("../../../../assets/etna/etna-90380f7829df.png");
 const SEND: &[u8] = include_bytes!("../../../../assets/etna/etna-4bb30d031341.png");
 const RECEIVE: &[u8] = include_bytes!("../../../../assets/etna/etna-fcb6fdda9325.png");
 const DEPOSIT: &[u8] = include_bytes!("../../../../assets/etna/etna-460f26b9c468.png");
@@ -46,7 +44,6 @@ impl Backdrop {
     pub fn png(self) -> &'static [u8] {
         match self {
             Backdrop::Welcome => WELCOME,
-            Backdrop::Home => HOME,
             Backdrop::Send | Backdrop::Backup => SEND,
             Backdrop::Receive | Backdrop::Settings => RECEIVE,
             Backdrop::Deposit => DEPOSIT,

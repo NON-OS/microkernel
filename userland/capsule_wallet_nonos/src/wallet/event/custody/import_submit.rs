@@ -47,6 +47,7 @@ pub(in crate::wallet::event) fn submit(state: &mut State) -> EventOutcome {
         Ok(id) => match wallet_address(state.vault.keyring_port, state.vault.owner_pid, id) {
             Ok(addr) => {
                 state.vault.wallet_id = id;
+                state.vault.lonewolf = None;
                 state.acct.address = addr;
                 state.acct.address_ready = true;
                 state.keys.import_active = false;

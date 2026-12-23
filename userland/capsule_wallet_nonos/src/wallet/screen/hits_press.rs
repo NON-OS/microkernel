@@ -16,13 +16,11 @@
 
 //! The things on a screen that can be pressed, by what pressing them does.
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Press {
     Send,
     Receive,
-    Swap,
     Shield,
-    Settings,
     Accounts,
     Back,
     Dismiss,
@@ -41,4 +39,7 @@ pub enum Press {
     /* The Stake and Unstake tabs, a lock term, a staked position. */
     Tab(u8),
     Term(u8),
+    /* The two wallets (state::side) and the places of the one on show. */
+    Side(u8),
+    Place(u8),
 }

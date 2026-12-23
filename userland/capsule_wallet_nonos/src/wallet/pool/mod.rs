@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Where the swap screen's numbers come from. Only the quote has a caller,
-//! and no pool is wired to it yet: it answers None, and Swap stays hidden
-//! from home until one is (`screen::home_actions`).
+//! and no pool is wired to it yet: it answers None, and no home offers
+//! Swap until one is (`screen::side::home_public`).
 
 mod active;
 mod quote_provider;
