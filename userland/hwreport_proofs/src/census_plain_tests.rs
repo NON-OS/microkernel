@@ -130,3 +130,13 @@ fn no_census_of_the_acpi_rows_falls_to_the_catch_all() {
         }
     }
 }
+
+#[test]
+fn the_summary_says_in_a_sentence_whether_every_expected_device_came_up() {
+    use super::plain::{ALL_UP, NOT_UP};
+    for w in [ALL_UP, NOT_UP] {
+        assert!(!w.contains('=') && !w.contains("verdict") && !w.contains("held"), "{w}");
+    }
+    assert!(ALL_UP.starts_with("Every device"));
+    assert!(NOT_UP.starts_with(" of the devices") && NOT_UP.contains("did not come up"));
+}

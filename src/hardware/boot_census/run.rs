@@ -18,7 +18,7 @@
 //! `when::say_now` says so.
 
 use super::cpu_line::cpu_line;
-use super::plain::plain;
+use super::plain::{plain, ALL_UP, NOT_UP};
 use super::rule::{census, Census, Tally};
 use super::rule_render::{render, render_summary};
 use super::rule_words::reasons;
@@ -95,10 +95,18 @@ fn say((c, why): &Said, after_ms: u64) {
         l.str(b);
     });
     l.end();
+    let tally = Tally::of(&c.rows);
     let mut l = Line::new();
-    render_summary(&Tally::of(&c.rows), &mut |b| {
+    render_summary(&tally, &mut |b| {
         l.str(b);
     });
+    l.end();
+    let mut l = Line::new();
+    l.str(b"[DEVICES] ");
+    match tally.missing {
+        0 => l.str(ALL_UP.as_bytes()),
+        n => l.dec(u64::from(n)).str(NOT_UP.as_bytes()),
+    };
     l.end();
 }
 
