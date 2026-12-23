@@ -20,9 +20,9 @@ use super::handlers;
 use crate::protocol::{
     encode_response, Request, EINVAL, OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_GENERATION,
     OP_HEALTHCHECK, OP_JOURNAL_LIST, OP_JOURNAL_TOUCH, OP_LIST, OP_LOCK, OP_MKDIR, OP_OPEN,
-    OP_PREAD, OP_PWRITE, OP_READ, OP_RENAME, OP_RMDIR, OP_SEARCH, OP_SEEK, OP_SETTIMES, OP_STAT,
-    OP_STORE_INSTALL, OP_STORE_PERSIST, OP_STORE_REMOVE, OP_STORE_STATUS, OP_STORE_UNINSTALL,
-    OP_TRUNCATE, OP_UNLINK, OP_USAGE, OP_WRITE,
+    OP_PREAD, OP_PWRITE, OP_READ, OP_READLINK, OP_RENAME, OP_RMDIR, OP_SEARCH, OP_SEEK,
+    OP_SETTIMES, OP_STAT, OP_STORE_INSTALL, OP_STORE_PERSIST, OP_STORE_REMOVE, OP_STORE_STATUS,
+    OP_STORE_UNINSTALL, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, OP_USAGE, OP_WRITE,
 };
 use crate::store::Store;
 
@@ -38,6 +38,11 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
     }
     if let Some(refused) = super::fs_gate::read_only_refusal(&req) {
         return refused;
+    }
+    let rest = req.payload.get(4..).unwrap_or(&[]);
+    let caller = || super::handlers::split_caller(req.payload, sender_pid).map(|(pid, _)| pid);
+    if let Some(errno) = super::link_walk::refusal(store, req.op, req.flags, rest, caller) {
+        return encode_response(req.op, req.flags, req.request_id, errno, &[]);
     }
     /*
      * One place, so no handler can forget. Bumped on the attempt rather than on
@@ -83,6 +88,8 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_JOURNAL_LIST => handlers::journal_list(store, req, sender_pid),
         OP_SEARCH => handlers::search(store, req, sender_pid),
         OP_GENERATION => handlers::generation_op(req),
+        OP_SYMLINK => handlers::symlink(store, req, sender_pid),
+        OP_READLINK => handlers::readlink(store, req, sender_pid),
         _ => encode_response(req.op, req.flags, req.request_id, EINVAL, &[]),
     }
 }
@@ -109,5 +116,6 @@ fn mutates(op: u16) -> bool {
             | OP_STORE_REMOVE
             | OP_STORE_INSTALL
             | OP_STORE_UNINSTALL
+            | OP_SYMLINK
     )
 }

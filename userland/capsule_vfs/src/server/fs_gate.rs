@@ -27,6 +27,7 @@
 pub(super) mod guard;
 mod owned;
 mod paths;
+pub(super) use paths::named;
 mod reach;
 mod read_only;
 mod root_ask;

@@ -58,6 +58,12 @@ pub const LOCK_EX: u8 = 2;
 pub const OP_PREAD: u16 = 29;
 /// Write at a named offset and leave the handle where it was: pwrite(2).
 pub const OP_PWRITE: u16 = 30;
+/// Make a link: u32 pid, u8 len, the link path, u8 len, the target text.
+pub const OP_SYMLINK: u16 = 31;
+/// Read a link: u32 pid, u8 len, the path; the reply is the target.
+pub const OP_READLINK: u16 = 32;
+/// A header flag: act on a link at the last component, not through it.
+pub const REQ_NOFOLLOW: u16 = 1 << 0;
 
 // Set on the last OP_STORE_INSTALL chunk of an artifact: the RAM copy is
 // complete and the whole file is handed to the on-device store.

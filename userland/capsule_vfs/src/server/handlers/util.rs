@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::blk::error::BlkError;
+use crate::protocol::EPERM;
 use crate::protocol::{EACCES, EBADF, EEXIST, EINVAL, EISDIR, ENOENT, ENOSPC, ENOTDIR, ENOTEMPTY};
 use crate::protocol::{EAGAIN, EIO, EMFILE, ENAMETOOLONG, ENFILE, ENODEV, EROFS, EUCLEAN};
 use crate::store::StoreError;
@@ -54,6 +55,7 @@ pub(super) fn map_store_err(e: StoreError) -> i32 {
         StoreError::ReadOnly => EROFS,
         StoreError::OwnerHandles => EMFILE,
         StoreError::AllHandles => ENFILE,
+        StoreError::NotPermitted => EPERM,
     }
 }
 
@@ -79,7 +81,7 @@ fn resolve_caller(payload_pid: u32, sender_pid: u32) -> Option<u32> {
 // thread pool, the jobs of the cargo. Handles, file ownership and quotas belong to
 // the process; a handle is closed when the process ends (reap.rs), not
 // when the thread that opened it does.
-pub(super) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8]), i32> {
+pub(crate) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8]), i32> {
     if payload.len() < 4 {
         return Err(EINVAL);
     }

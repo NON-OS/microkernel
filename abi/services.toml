@@ -25,7 +25,7 @@ service = "vfs_pool"
 magic = 0x4E4F_5646            # "FVON" on the wire
 version = 1
 
-# Request: magic u32 | version u16 | op u16 | flags u16 | 0 u16
+# Request: magic u32 | version u16 | op u16 | flags u16 (vfs.request_flags) | 0 u16
 #          | request_id u32 | payload_len u32 | payload
 # Reply:   the same 20-byte header, then status i32 (0, or a negative errno
 #          below), then the body. payload_len counts the status word.
@@ -42,30 +42,26 @@ OPEN = 1           # pid u32, path, flags u32            -> handle u32
 CLOSE = 2          # pid u32, handle u32                 -> (none)
 READ = 3           # pid u32, handle u32, want u32       -> bytes (empty = end of file)
 WRITE = 4          # pid u32, handle u32, bytes          -> written u32
-STAT = 5           # pid u32, path                       -> size u64, flags u32 (bit0 dir,
-                   #                                        bit1 writable), mtime_ms u64,
-                   #                                        atime_ms u64, btime_ms u64,
-                   #                                        ino u64, mode u32
-                   # ino is fixed for the life of the file (a rename keeps it, a
-                   # copy is a new file); every file is on one device. mode is
-                   # the permission bits, with no write bits in a read-only tree.
-                   # A reader that knows fewer fields stops where it knows; a
-                   # reply cut by a short rx buffer is cut the same way. Access
-                   # is kept relatime; birth is set once, by nothing after.
+STAT = 5           # pid u32, path -> size u64, flags u32 (bit0 dir, bit1 writable, bit2 link
+                   # with NOFOLLOW), mtime_ms u64, atime_ms u64, btime_ms u64, ino u64, mode u32
+                   # ino is fixed for the life of the file (a rename keeps it, a copy is a
+                   # new file); every file is on one device. mode is the permission bits,
+                   # with no write bits in a read-only tree. A reader that knows fewer fields
+                   # stops where it knows; a reply cut by a short rx buffer is cut the same
+                   # way. Access is kept relatime; birth is set once, by nothing after.
 LIST = 6           # pid u32, path, [flags u8 (vfs.list_flags), [len u8, after]] -> repeated (len u8, name; '/' after a directory)
-                   # The path is a directory; one through ".." is refused, EACCES to a
-                   # rooted caller. Without flags: every stored path below it, at
-                   # every depth, which a runtime cuts to the first component under
-                   # "<dir>/", once each. CHILDREN: the children alone, "<dir>/<name>",
-                   # in byte order, after `after` (one component); the reply stops
-                   # before the first that does not fit, so a runtime asks again after
-                   # the last. Names over 255 bytes, what passes MAX_LIST_BYTES (65536)
-                   # and paths the caller may not see (another process scratch, a guarded tree) are left out.
+                   # The path is a directory; one through ".." is refused, EACCES to a rooted
+                   # caller. Without flags: every stored path below it, at every depth, which a
+                   # runtime cuts to the first component under "<dir>/", once each. CHILDREN:
+                   # the children alone, "<dir>/<name>", in byte order, after `after` (one
+                   # component); the reply stops before the first that does not fit, so a
+                   # runtime asks again after the last. Names over 255 bytes, what passes
+                   # MAX_LIST_BYTES (65536) and paths the caller may not see (another process
+                   # scratch, a guarded tree) are left out. A link is listed as a name.
 HEALTHCHECK = 7
 MKDIR = 8          # pid u32, path, [flags u8 (vfs.mkdir_flags)]
-                   # ENOENT when the parent is missing, ENOTDIR when it is a
-                   # file, unless PARENTS asks for mkdir -p. A create by OPEN
-                   # has the same rule, with no flag to lift it.
+                   # ENOENT when the parent is missing, ENOTDIR when it is a file, unless
+                   # PARENTS asks for mkdir -p; a create by OPEN has the same rule.
 UNLINK = 9         # pid u32, path
 RENAME = 10        # pid u32, old path, new path
 RMDIR = 11         # pid u32, path
@@ -79,12 +75,13 @@ GENERATION = 26
 SETTIMES = 27      # pid u32, path, atime_ms u64, mtime_ms u64 (each TIME_OMIT keeps it)
 LOCK = 28          # pid u32, handle u32, mode u8 (vfs.lock) -> (none); EAGAIN while
                    # another handle holds a lock that conflicts, as flock(2)
-PREAD = 29         # pid u32, handle u32, want u32, offset u64 -> bytes; the handle
-                   # position is as it was after (pread(2)). The READ offset form
-                   # moves it.
-PWRITE = 30        # pid u32, handle u32, offset u64, bytes -> written u32; the
-                   # position is as it was after (pwrite(2)); an append handle
-                   # writes at the end, as Linux has it.
+PREAD = 29         # pid u32, handle u32, want u32, offset u64 -> bytes; the handle position
+                   # stays (pread(2)), where the READ offset form moves it.
+PWRITE = 30        # pid u32, handle u32, offset u64, bytes -> written u32; the position stays
+                   # (pwrite(2)); an append handle writes at the end, as Linux has it.
+SYMLINK = 31       # pid u32, link path, target (len u8, text): only below /tmp, outside the
+                   # tool trees (EPERM elsewhere); no request passes through a link: ELOOP
+READLINK = 32      # pid u32, path -> target; only its maker reads or moves a link
 # 17..21, 23..25 are store and journal operations no runtime issues.
 
 [vfs.lock]
@@ -101,12 +98,13 @@ TRUNC = 0x2
 APPEND = 0x4
 EXCL = 0x8
 WRITE = 0x10
-# WRITE says the handle is for writing: a file without its owner-write bit
-# is refused with EACCES at the open, as open(2) has it.
-# EXCL with CREATE creates the file and refuses with EEXIST if the name is
-# taken, inside the store in the one request, so two programs creating the
-# same name never both succeed: O_CREAT|O_EXCL, lock files and mkstemp-style
-# names are one OPEN. EXCL without CREATE is EINVAL.
+# WRITE says the handle is for writing: a file without its owner-write bit is refused
+# with EACCES at the open, as open(2) has it. EXCL with CREATE creates the file and refuses
+# with EEXIST if the name is taken, in the one request, so two programs creating the same
+# name never both succeed (O_CREAT|O_EXCL, lock files, mkstemp). EXCL alone is EINVAL.
+
+[vfs.request_flags]
+NOFOLLOW = 0x1    # STAT shows a link at the last component, not what it names
 
 [vfs.mkdir_flags]
 PARENTS = 0x1
@@ -121,6 +119,7 @@ END = 2
 
 # The status word is already a negative errno in the abi/syscalls.toml space.
 [vfs.status]
+EPERM = -1        # a link where links may not stand
 ENOENT = -2
 EIO = -5
 EBADF = -9
@@ -134,6 +133,7 @@ EISDIR = -21
 EINVAL = -22
 ENOSPC = -28
 ENOTEMPTY = -39
+ELOOP = -40       # a link on the way, which no request passes through
 EMSGSIZE = -90
 EUCLEAN = -117     # the store found itself inconsistent; a runtime reports EIO
 

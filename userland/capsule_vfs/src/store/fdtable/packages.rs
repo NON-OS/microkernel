@@ -57,6 +57,8 @@ impl Store {
         // So does one in any other read-only tree but /capsules and /pkg.
         if self.files.len() >= MAX_FILES
             || self.files.iter().any(|f| f.name == name)
+            || self.link_on_way(&name)
+            || self.links_at_or_below(&name)
             || under_toolchains(&name)
             || never_staged(&name)
         {

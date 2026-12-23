@@ -19,6 +19,7 @@ mod fs_gate;
 pub mod generation;
 mod grow;
 mod handlers;
+mod link_walk;
 mod reap;
 mod runner;
 mod seeder;

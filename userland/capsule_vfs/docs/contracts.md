@@ -23,7 +23,7 @@ What `capsule_vfs` asks of the kernel, the interface it serves, the authority it
 
 ## Interface contract
 
-ops 1 to 30, in [`src/protocol/types.rs`](../src/protocol/types.rs): open, close, read, write, stat,
+ops 1 to 32, in [`src/protocol/types.rs`](../src/protocol/types.rs): open, close, read, write, stat,
 list, healthcheck, mkdir, unlink, rename, rmdir, copy, truncate, usage,
 chmod, seek, the five store ops (`OP_STORE_PERSIST`, `OP_STORE_REMOVE`,
 `OP_STORE_STATUS`, `OP_STORE_INSTALL`, `OP_STORE_UNINSTALL`), dirstat,
@@ -31,7 +31,15 @@ journal touch and list, search, generation, settimes (the file access
 and modification times; stat replies with modified, accessed and birth times),
 lock (the advisory locks of flock(2), held by an open handle), and pread and
 pwrite (a read or write at a named offset that leaves the handle position
-where it was).
+where it was), and symlink and readlink.
+
+a symbolic link stands only below `/tmp` and outside the tool trees, where no
+owned, guarded or read-only tree lies; only the process that made it reads
+or moves it, and holds at most 128; it is never persisted and goes when that
+process ends
+([`src/store/fdtable/links.rs`](../src/store/fdtable/links.rs)). No request
+passes through a link yet: it answers `ELOOP`, or `EEXIST` for mkdir
+([`src/server/link_walk.rs`](../src/server/link_walk.rs)).
 
 every request carries the pid of the caller first; it is kept only when it matches
 the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.

@@ -81,6 +81,14 @@ impl Store {
             out.push(nb.len() as u8);
             out.extend_from_slice(&nb);
         }
+        // A link is listed as a name, never as a directory (links.rs).
+        for l in self.links.iter().filter(|l| in_subtree(&l.name, prefix)) {
+            let Ok(len) = u8::try_from(l.name.len()) else { continue };
+            if out.len().saturating_add(1).saturating_add(l.name.len()) <= max_bytes {
+                out.push(len);
+                out.extend_from_slice(l.name.as_bytes());
+            }
+        }
         out
     }
 

@@ -66,6 +66,11 @@ impl Store {
             }
             add(&mut kids, rest, f.is_dir, after);
         }
+        for l in &self.links {
+            if let Some(rest) = l.name.strip_prefix(base).and_then(|r| r.strip_prefix('/')) {
+                add(&mut kids, rest, false, after);
+            }
+        }
         page(&kids, base, max_bytes)
     }
 }

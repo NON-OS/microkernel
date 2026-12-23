@@ -15,8 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // The logic of the vfs store from the capsule source (#[path]), a host clock and own fixtures.
-mod time;
-
 #[path = "../../../capsule_vfs/src/store/fdtable/budget.rs"]
 mod budget;
 #[allow(dead_code)]
@@ -42,6 +40,8 @@ mod dirstat;
 mod grow;
 #[cfg(test)]
 mod grow_tests;
+#[path = "../../../capsule_vfs/src/store/guarded.rs"]
+pub mod guarded;
 #[path = "../../../capsule_vfs/src/store/fdtable/held.rs"]
 mod held;
 #[path = "../../../capsule_vfs/src/store/fdtable/ino.rs"]
@@ -50,6 +50,10 @@ mod ino;
 mod install;
 #[path = "../../../capsule_vfs/src/store/fdtable/journal.rs"]
 mod journal;
+#[path = "../../../capsule_vfs/src/store/fdtable/link_moves.rs"]
+mod link_moves;
+#[path = "../../../capsule_vfs/src/store/fdtable/links.rs"]
+mod links;
 #[path = "../../../capsule_vfs/src/store/fdtable/lock.rs"]
 mod lock;
 #[path = "../../../capsule_vfs/src/store/fdtable/lookup.rs"]
@@ -62,6 +66,8 @@ mod new;
 mod open;
 #[path = "../../../capsule_vfs/src/store/fdtable/open_mode.rs"]
 mod open_mode;
+#[path = "../../../capsule_vfs/src/store/owned/mod.rs"]
+pub mod owned;
 #[cfg(test)]
 #[path = "../../../capsule_vfs/src/store/fdtable/packages.rs"]
 mod packages;
@@ -93,8 +99,11 @@ mod staged_tests;
 mod store_error;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]
 mod streamed;
+mod time;
 #[path = "../../../capsule_vfs/src/store/fdtable/times.rs"]
 mod times;
+#[path = "../../../capsule_vfs/src/store/toolchains.rs"]
+pub mod toolchains;
 #[path = "../../../capsule_vfs/src/store/fdtable/truncate.rs"]
 mod truncate;
 #[path = "../../../capsule_vfs/src/store/fdtable/types.rs"]
@@ -107,13 +116,6 @@ pub mod usage;
 mod write;
 #[path = "../../../capsule_vfs/src/store/fdtable/zeroize.rs"]
 mod zeroize;
-
-#[path = "../../../capsule_vfs/src/store/guarded.rs"]
-pub mod guarded;
-#[path = "../../../capsule_vfs/src/store/owned/mod.rs"]
-pub mod owned;
-#[path = "../../../capsule_vfs/src/store/toolchains.rs"]
-pub mod toolchains;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use lock::{conflicts, Lock};

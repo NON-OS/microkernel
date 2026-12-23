@@ -25,6 +25,10 @@ impl Store {
     /// pid is the one the kernel stamped on the request, so this is the
     /// attested sender and not a name or a path prefix standing in for one.
     pub fn persistable(&self, path: &str, pid: u32) -> StoreResult<Vec<u8>> {
+        // Links live until power off (links.rs).
+        if self.link_at(path).is_some() {
+            return Err(StoreError::NotPermitted);
+        }
         let file = &self.files[self.find(path).ok_or(StoreError::NotFound)?];
         if file.owner != pid {
             return Err(StoreError::AccessDenied);

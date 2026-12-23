@@ -29,6 +29,14 @@ impl Store {
      * destination must not already exist. Returns the number of entries added.
      */
     pub fn copy(&mut self, src: &str, dst: &str, recursive: bool, owner: u32) -> StoreResult<u32> {
+        // A copy of a link would hand its target to the copier as a link of
+        // its own (links.rs), so a link, or a tree holding one, is not copied.
+        if self.links_at_or_below(src) {
+            return Err(StoreError::NotPermitted);
+        }
+        if self.links_at_or_below(dst) {
+            return Err(StoreError::Exists);
+        }
         let src_idx = self.find(src).ok_or(StoreError::NotFound)?;
         if self.find(dst).is_some() {
             return Err(StoreError::Exists);

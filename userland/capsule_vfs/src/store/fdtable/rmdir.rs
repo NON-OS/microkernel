@@ -25,6 +25,9 @@ impl Store {
     // whole subtree go at once. Open fds pointing at removed files are closed,
     // and the survivors are reindexed to track the compacted file list.
     pub fn rmdir(&mut self, path: &str, recursive: bool) -> StoreResult<()> {
+        if self.link_at(path).is_some() {
+            return Err(StoreError::NotDir);
+        }
         self.find(path).ok_or(StoreError::NotFound)?;
         if self.has_below(path) && !recursive {
             return Err(StoreError::NotEmpty);
@@ -46,10 +49,12 @@ impl Store {
     }
 
     fn has_below(&self, path: &str) -> bool {
-        self.files.iter().any(|f| f.name.strip_prefix(path).is_some_and(|r| r.starts_with('/')))
+        let below = |name: &str| name.strip_prefix(path).is_some_and(|r| r.starts_with('/'));
+        self.files.iter().any(|f| below(&f.name)) || self.links.iter().any(|l| below(&l.name))
     }
 
     fn drop_tree(&mut self, path: &str) {
+        self.drop_links_under(path);
         let mut prefix = String::from(path);
         prefix.push('/');
         let remove: Vec<bool> = self

@@ -18,6 +18,7 @@ pub mod protocol {
     pub const EINVAL: i32 = -22;
     pub const MAX_PATH_BYTES: u32 = 256;
     pub const OP_STAT: u16 = 5;
+    pub const REQ_NOFOLLOW: u16 = 1 << 0;
 
     pub struct Request<'a> {
         pub flags: u16,
@@ -45,6 +46,10 @@ pub mod store {
 
         pub fn ino(&self, _: &str) -> Result<u64, i32> {
             Ok(99)
+        }
+
+        pub fn link_stat(&self, _: &str) -> Option<(u64, u64, u64)> {
+            None
         }
     }
 }

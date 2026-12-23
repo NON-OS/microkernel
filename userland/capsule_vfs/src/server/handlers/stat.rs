@@ -19,12 +19,13 @@ use core::str;
 
 use super::path::{is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EINVAL, MAX_PATH_BYTES, OP_STAT};
+use crate::protocol::{encode_response, Request, EINVAL, MAX_PATH_BYTES, OP_STAT, REQ_NOFOLLOW};
 use crate::store::Store;
 
 // Reply flag bits.
 const FLAG_DIR: u32 = 1 << 0;
 const FLAG_WRITABLE: u32 = 1 << 1;
+const FLAG_LINK: u32 = 1 << 2;
 // Owner-write permission bit.
 const MODE_WRITE: u16 = 0o200;
 
@@ -55,6 +56,17 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(path) = normalize(path) else {
         return encode_response(OP_STAT, req.flags, req.request_id, EINVAL, &[]);
     };
+    if req.flags & REQ_NOFOLLOW != 0 {
+        if let Some((size, born, ino)) = store.link_stat(&path) {
+            return encode_response(
+                OP_STAT,
+                req.flags,
+                req.request_id,
+                0,
+                &link_body(size, born, ino),
+            );
+        }
+    }
     match store.stat(&path).and_then(|s| Ok((s, store.times(&path)?, store.ino(&path)?))) {
         Ok(((size, is_dir, mtime, mode), times, ino)) => {
             let writable = mode & MODE_WRITE != 0 && !is_read_only(&path);
@@ -79,4 +91,19 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         }
         Err(e) => encode_response(OP_STAT, req.flags, req.request_id, map_store_err(e), &[]),
     }
+}
+
+/// The reply body for a link (store/fdtable/links.rs) in the layout above:
+/// its target length, `FLAG_LINK`, its birth time three times, its inode
+/// number and all permission bits, as lstat(2) shows a link.
+fn link_body(size: u64, born: u64, ino: u64) -> Vec<u8> {
+    let mut body = Vec::with_capacity(48);
+    body.extend_from_slice(&size.to_le_bytes());
+    body.extend_from_slice(&FLAG_LINK.to_le_bytes());
+    for _ in 0..3 {
+        body.extend_from_slice(&born.to_le_bytes());
+    }
+    body.extend_from_slice(&ino.to_le_bytes());
+    body.extend_from_slice(&0o777u32.to_le_bytes());
+    body
 }
