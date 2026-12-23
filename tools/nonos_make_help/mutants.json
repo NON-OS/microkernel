@@ -6,6 +6,12 @@
   "new": "\t@$(NEED) image; $(OWN)"
  },
  {
+  "name": "need-without-nix",
+  "file": "mk/top/config.mk",
+  "old": "NIX='$(NIX)' python3 tools/nonos-need",
+  "new": "python3 tools/nonos-need"
+ },
+ {
   "name": "image-asks-nothing",
   "file": "mk/top/config.mk",
   "old": "\t@$(NEED) image && ",
