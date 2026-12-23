@@ -22,7 +22,7 @@ use core::sync::atomic::{AtomicU32, Ordering};
 
 use crate::arch::aarch64::apple::fast_ipi::fast_ipi;
 use crate::arch::aarch64::apple::sysregs;
-use crate::arch::aarch64::boot::multicore::roster;
+use crate::arch::aarch64::boot::multicore::{is_left_out, roster};
 use crate::arch::aarch64::boot::stack::MAX_CPUS;
 use crate::arch::aarch64::cpu::{cpu_id, mpidr_affinity};
 
@@ -65,7 +65,8 @@ pub(in super::super) fn broadcast_ipi(line: u32) -> Result<(), ()> {
         return Err(());
     }
     let (own, me) = (mpidr_affinity(), cpu_id());
-    for index in (0..roster::len()).filter(|&i| i != me) {
+    // A CPU left out is off or parked for good: nothing is sent to it.
+    for index in (0..roster::len()).filter(|&i| i != me && !is_left_out(i)) {
         let Some(mpidr) = roster::affinity_of(index) else { continue };
         PENDING[index].fetch_or(1 << line, Ordering::Release);
         sysregs::send_fast_ipi(fast_ipi(own, mpidr, true));

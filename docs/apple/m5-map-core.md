@@ -12,7 +12,7 @@ stage 1 reads every core from `cpus` ([`machine.rs:150`](../../nonos-apple-stage
 ones through `cpu-impl-reg` and parks them for the kernel
 ([`start.rs:21`](../../nonos-apple-stage1/src/start.rs#L21 "cpu")), and writes them into the kernel FDT by MPIDR
 ([`kernel_tree_cpus.rs`](../../nonos-apple-stage1/src/kernel_tree_cpus.rs#L37 "mpidr")); the kernel brings up every core
-it is given. The stage boots whichever core iBoot entered on, which need
+it is given, names one that does not answer and runs without it ([`start_cpus.rs`](../../src/arch/aarch64/boot/multicore/start_cpus.rs#L56 "wait_for_checkin")). The stage boots whichever core iBoot entered on, which need
 not be cpu0. Missing: a run on the machine; cluster frequency and idle
 states, which go through the power manager and `pmp@70E00000`.
 

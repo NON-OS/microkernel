@@ -22,7 +22,7 @@ from check_kernel_elf import PF_X, PT_LOAD
 STOP = "[ERROR] bootloader not admitted by the kernel's check; stopping"
 CORE_MARKERS = ["[KSEC] 4/4 sections mapped as declared", "[NONOS] Core ready",
                 "[BOOT-ATTEST] bootloader not checked: no boot-root record or trailer", STOP]
-NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC",
+NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", ") is left out: ", "KERNEL PANIC",
          "[UKERNEL] Entering userspace", "[INIT] Starting"]
 
 # The kernel TTBR1 alias of its image: KERNEL_SPACE_START plus the link

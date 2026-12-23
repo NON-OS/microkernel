@@ -18,6 +18,7 @@
 //! tree never listed, or one started by mistake. Any index it took would be
 //! those of another CPU, so it stops before it touches a per-CPU table.
 
+use crate::arch::aarch64::timer::disable_timer;
 use crate::sys::serial::Line;
 
 /// Say which CPU, once, and wait for ever with interrupts masked. The line
@@ -28,6 +29,13 @@ pub fn park_outside_roster(affinity: u64) -> ! {
         .hex(affinity)
         .str(b" is not in the roster; parked")
         .end();
+    park()
+}
+
+/// Wait for ever with interrupts masked and this CPU timer off, since a
+/// timer that fires ends the wait even while masked.
+pub(super) fn park() -> ! {
+    disable_timer();
     loop {
         // SAFETY: masking and waiting only.
         unsafe { core::arch::asm!("msr daifset, #0xf", "wfi", options(nostack)) };

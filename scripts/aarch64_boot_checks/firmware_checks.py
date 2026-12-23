@@ -30,7 +30,7 @@ ADMITTED = "[BOOT-ATTEST] bootloader self-reported, not measured: enrolled"
 USER_DONE = "[INIT] Capsules spawned"
 USER_MARKERS = [HANDOFF, "[KSEC] 4/4 sections mapped as declared", "[NONOS] Core ready", ADMITTED,
                 "[UKERNEL] Entering userspace", "[INIT] Starting", USER_DONE]
-USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "[FATAL]",
+USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", ") is left out: ", "KERNEL PANIC", "[FATAL]",
               "bootloader refused", STOP]
 # The init capsules, in the order init starts them (src/userspace/init).
 CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
