@@ -1,15 +1,16 @@
 # nonos_aml fuzz
 
-cargo-fuzz target for the AML that capsule_acpi runs over firmware tables, in
+cargo-fuzz targets for the AML that capsule_acpi runs over firmware tables, in
 [nonos_aml](../README.md): the definition block, the parser, the loader and the interpreter, with
-region reads answered from the input ([`Cargo.toml:17`](Cargo.toml#L17 "AML"),
-[`Cargo.toml:33`](Cargo.toml#L33 "nonos_aml")).
+region reads answered from the input; and for the APEI error tables and records it reads
+([`Cargo.toml:17`](Cargo.toml#L17 "AML"), [`Cargo.toml:33`](Cargo.toml#L33 "nonos_aml")).
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
 | [`aml`](fuzz_targets/aml.rs#L43 "fuzz_target!(") | A hostile DSDT or SSDT and hardware behind it: the table loads, every space is connected so each `_REG` runs, and every method is called. Nothing may panic; the interpreter budget (steps, depth, stack, allocation, time) must end each evaluation within the libFuzzer timeout and RSS limit. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`apei`](fuzz_targets/apei.rs#L53 "fuzz_target!(") | Any bytes as the APEI tables and records firmware leaves capsule_acpi, through [`hest`](../src/apei/hest.rs#L55 "pub fn hest"), `bert`, [`parse_block`](../src/apei/block.rs#L56 "pub fn parse_block") and `record`: none panics; a HEST gives no more sources than it counts or than 256, of known types only, a GHES only for types 9 and 10; a BERT names a region only when its address and length are set ([`apei.rs:87`](fuzz_targets/apei.rs#L87 "the boot error region")); an error status block is taken exactly when its data length fits, its entries the bytes laid end to end at their places, at most 64 ([`apei.rs:98`](fuzz_targets/apei.rs#L98 "the entries at their places")). | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

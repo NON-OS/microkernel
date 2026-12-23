@@ -39,4 +39,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "apei"
+path = "fuzz_targets/apei.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
