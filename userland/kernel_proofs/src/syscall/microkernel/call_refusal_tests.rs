@@ -54,8 +54,8 @@ fn answers(call: ObjectCall) -> &'static [i64] {
         Wait => &[SRCH, INVAL, NOENT, PERM, AGAIN, TIMEDOUT, BUSY, FAULT, NOMEM],
         Copy | Mint => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN, NOMEM],
         Move => &[SRCH, INVAL, NOENT, BUSY, PERM, AGAIN, NOMEM, IO],
-        Delete | Revoke => &[SRCH, INVAL, NOENT, AGAIN, NOMEM, IO],
-        Identify => &[SRCH, INVAL, NOENT, FAULT],
+        Delete | Revoke => &[SRCH, INVAL, NOENT, AGAIN, NOMEM, IO, PERM],
+        Identify => &[SRCH, INVAL, NOENT, FAULT, PERM],
         CapGrant | CapRevoke => &[PERM],
     }
 }
@@ -122,5 +122,21 @@ fn a_change_refused_for_its_clock_does_not_read_as_a_quota() {
     for call in [Copy, Mint, Move, Delete, Revoke] {
         assert_ne!(call_refusal(call, AGAIN), call_refusal(New, AGAIN), "{call:?}");
         assert_ne!(call_refusal(call, AGAIN), refusal_words::refusal_words(AGAIN), "{call:?}");
+    }
+}
+
+/// Every call is refused with EPERM, before its handler, to a program with
+/// no powers left (src/syscall/contract/cap_table/mk.rs).
+#[test]
+fn every_call_refused_before_it_runs_says_so() {
+    for call in CALLS {
+        if call == CapGrant {
+            continue;
+        }
+        assert!(
+            call_refusal(call, PERM).contains("no powers left"),
+            "{call:?}: {}",
+            call_refusal(call, PERM)
+        );
     }
 }
