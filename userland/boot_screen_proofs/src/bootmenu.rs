@@ -31,9 +31,8 @@ mod ready;
 mod render;
 #[path = "../../../nonos-bootloader/src/bootmenu/start_rule.rs"]
 pub mod start_rule;
-#[allow(dead_code)]
 #[path = "../../../nonos-bootloader/src/bootmenu/state.rs"]
-mod state;
+pub mod state;
 
 use core::sync::atomic::{AtomicBool, Ordering};
 

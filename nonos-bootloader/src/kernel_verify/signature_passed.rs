@@ -23,7 +23,11 @@ use super::types::CryptoVerifyResult;
 use crate::handoff::types::ROLLBACK_SCHEME_ED25519;
 use crate::log::logger::log_info;
 
-pub fn signature_passed(result: &mut CryptoVerifyResult, key_id: &[u8], st: &mut SystemTable<Boot>) {
+pub fn signature_passed(
+    result: &mut CryptoVerifyResult,
+    key_id: &[u8],
+    st: &mut SystemTable<Boot>,
+) {
     result.signature_valid = true;
     result.scheme |= ROLLBACK_SCHEME_ED25519;
     log_info("kernel_verify", "Ed25519 signature VERIFIED against trusted key");

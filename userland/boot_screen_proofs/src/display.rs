@@ -21,7 +21,6 @@
 pub mod boot;
 #[path = "../../../nonos-bootloader/src/display/constants/stages.rs"]
 pub mod constants;
-#[allow(dead_code)]
 #[path = "gop.rs"]
 pub mod gop;
 #[path = "../../../nonos-bootloader/src/display/look.rs"]
