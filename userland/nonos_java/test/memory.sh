@@ -34,24 +34,26 @@ for _, text in series():
 	[ -s "$WORK/src/$f" ] || { echo "memory.sh: no $f in the series" >&2; exit 1; }
 done
 
-# The C library: the sources its fake-kernel tests build sys.c with.
-CF=(-g -O1 -include "$FAKE/shim.h" -I"$FAKE/include" -I"$FAKE" -I"$FAKE/sys_include" -DCANCEL_SLICE_MS=2000)
+# The C library and its fake kernel, from the one list the fake-kernel tests
+# build sys.c with (sys_set of userland/nonos_musl/test/fake/run.sh), so a
+# file the library comes to need is never missing here. Their tests are
+# left out, and the trap of fake.c answers behind memory/kernel.c.
+here="$FAKE"
+eval "$(sed -n '/^sys_set() {/,/^}/p' "$FAKE/run.sh")"
+sys_set "$OVERLAY"
+CF=(-g -O1 -include "$FAKE/shim.h" -I"$FAKE/include" -I"$FAKE")
+for a in "${SYS[@]}"; do case "$a" in -D*|-I*) CF+=("$a") ;; esac; done
 libc=()
-for f in sys map protect map_lock map_table futex2 futex_waitv fd sock pipe unix poll spawn locks names timer sig statx cancel_async \
-	epoll epoll_calls epoll_wait eventfd hints memlock sysinfo vectored cputime; do
-	gcc "${CF[@]}" -c "$OVERLAY/src/nonos/$f.c" -o "$WORK/obj/$f.o"
-	libc+=("$WORK/obj/$f.o")
+for a in "${SYS[@]}"; do
+	case "$a" in -*|*_tests.c) continue ;; *.c|*.s) ;; *) continue ;; esac
+	o="$WORK/obj/$(basename "$(dirname "$a")")_$(basename "$a").o"
+	case "$a" in *.s) gcc -c "$a" -o "$o" ;; *) gcc "${CF[@]}" -c "$a" -o "$o" ;; esac
+	[ "$a" = "$FAKE/fake.c" ] && objcopy --redefine-sym __nonos_trap=fake_trap "$o"
+	libc+=("$o")
 done
-gcc -c "$OVERLAY/src/signal/x86_64/__nonos_call_on_stack.s" -o "$WORK/obj/call_on_stack.o"
-gcc "${CF[@]}" -c "$FAKE/fake.c" -o "$WORK/obj/fake.o"
-objcopy --redefine-sym __nonos_trap=fake_trap "$WORK/obj/fake.o"
-gcc "${CF[@]}" -c "$FAKE/fake_list.c" -o "$WORK/obj/fake_list.o"
-gcc "${CF[@]}" -c "$FAKE/fake_clock.c" -o "$WORK/obj/fake_clock.o"
-gcc "${CF[@]}" -c "$FAKE/fake_futex.c" -o "$WORK/obj/fake_futex.o"
-gcc "${CF[@]}" -c "$FAKE/fake_mem.c" -o "$WORK/obj/fake_mem.o"
-gcc "${CF[@]}" -c "$FAKE/fake_protect.c" -o "$WORK/obj/fake_protect.o"
+[ ${#libc[@]} -gt 30 ] || { echo "memory.sh: no sources from sys_set of $FAKE/run.sh" >&2; exit 1; }
 gcc "${CF[@]}" -c "$HERE/memory/kernel.c" -o "$WORK/obj/kernel.o"
-libc+=("$WORK/obj/call_on_stack.o" "$WORK/obj/fake.o" "$WORK/obj/fake_list.o" "$WORK/obj/fake_clock.o" "$WORK/obj/fake_futex.o" "$WORK/obj/fake_mem.o" "$WORK/obj/fake_protect.o" "$WORK/obj/kernel.o")
+libc+=("$WORK/obj/kernel.o")
 
 run() { # SRC-DIR NAME: commit_test built with the commit of SRC-DIR; its status.
 	g++ -std=c++17 -O1 -Wall -Wextra -Werror -include "$HERE/memory/route.h" -I"$1" \

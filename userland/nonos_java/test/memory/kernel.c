@@ -19,8 +19,8 @@ long fake_trap(long n, long a, long b, long c, long d, long e, long f);
 /* What sys_tests.c of those tests gives the C library in place of musl:
  * the thread of the caller; the thread exit and the cancellation point,
  * which a call of memory never reaches. */
-static __thread struct fake_pthread me;
-struct fake_pthread *fake_self(void) { return &me; }
+static __thread struct pthread me;
+struct pthread *fake_self(void) { return &me; }
 _Noreturn void __nonos_exit_thread(int code) { (void)code; pthread_exit(0); }
 void fake_testcancel(void) {}
 
