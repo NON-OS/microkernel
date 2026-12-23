@@ -4,8 +4,8 @@
 
 use super::eval::eval;
 use super::registry::Entry;
-use super::world::{built, dev_list, manifest, sandbox_of, BEFORE, DEBUG, NETWORK, SANDBOX, START};
-use super::world::{START_TOOLS, TEST_TOOLS};
+use super::world::TEST_TOOLS;
+use super::world::{built, dev_list, manifest, BEFORE, DEBUG, SANDBOX, START, START_TOOLS};
 use crate::proofs::proofs_9::formal_model::caps_bits::{grant_within_manifest, install_caps};
 
 #[test]
@@ -20,10 +20,10 @@ fn a_dev_kernel_with_serial_output_installs_debug_for_each_test_tool() {
     assert_eq!(names, want);
     for (e, ask) in &dev {
         let (required, optional, extra) = manifest(&e.name);
-        assert_eq!((required, optional), (sandbox_of(&e.name), DEBUG), "{}: manifest", e.name);
+        assert_eq!((required, optional), (SANDBOX, DEBUG), "{}: manifest", e.name);
         let optional = optional | extra;
         assert!(grant_within_manifest(required, optional, *ask), "{}: the spawn refuses", e.name);
-        let want = sandbox_of(&e.name) | if e.name == "tool.wasm" { 0 } else { DEBUG };
+        let want = if e.name == "tool.wasm" { SANDBOX } else { SANDBOX | DEBUG };
         assert_eq!(install_caps(required, optional, *ask), want | start(&e.name), "{}", e.name);
     }
 }
@@ -33,14 +33,14 @@ fn a_dev_kernel_without_capsule_serial_debug_installs_no_debug_for_a_test_tool()
     for (e, ask) in built(true, false).iter().filter(|(e, _)| dev_list(e)) {
         let (required, optional, extra) = manifest(&e.name);
         let got = install_caps(required, optional | extra, *ask);
-        assert_eq!(got, sandbox_of(&e.name) | start(&e.name), "{}", e.name);
+        assert_eq!(got, SANDBOX | start(&e.name), "{}", e.name);
     }
 }
 
 /// What a development seal and kernel offer tool `name` past the sandbox and
-/// Debug, before the mask of the install words: `LocalSign` and `ProcessSpawn`
-/// for the tools of `START_TOOLS` alone. Only a start by a caller keeps them
-/// (`security/local_build/sign_mask.rs`).
+/// Debug, before the mask of the install words: LocalSign and ProcessSpawn
+/// for the tools of START_TOOLS alone. Only a start by a caller keeps them
+/// (security/local_build/sign_mask.rs).
 fn start(name: &str) -> u64 {
     if START_TOOLS.contains(&name) {
         START
@@ -103,7 +103,6 @@ fn a_dev_kernel_asks_nothing_new_for_any_other_tool() {
 fn the_reader_reads_the_bits_of_the_kernel() {
     assert_eq!(eval("super::spec::SANDBOX_CAPS", true, true), SANDBOX);
     assert_eq!(eval("crate::capabilities::Capability::Debug.bit()", false, false), DEBUG);
-    assert_eq!(eval("crate::capabilities::Capability::Network.bit()", false, false), NETWORK);
     assert_eq!(eval("crate::capabilities::serial_debug_cap()|0x1", true, false), DEBUG | 1);
     assert_eq!(eval("tool_start_caps()", false, true), START);
 }

@@ -24,19 +24,16 @@ does under the Zig runner.
 
 ## Capabilities
 
-`CAPSULE_REQUIRED_CAPS := 0x5D`, `CAPSULE_OPTIONAL_CAPS := 0x100`,
-`CAPSULE_CAPS_CEILING := 0x15D`:
+`CAPSULE_REQUIRED_CAPS := 0x59`, `CAPSULE_OPTIONAL_CAPS := 0x100`,
+`CAPSULE_CAPS_CEILING := 0x159`:
 
 - `0x01` CoreExec, `0x10` Memory: run, the heap and the threads the tests start.
 - `0x08` IPC, `0x40` FileSystem: the vfs service, for the runner place under `/tmp`, the
   files the tests make and `/tmp/zig-std`, the directory they run in.
-- `0x04` Network: the `Io.net` tests, over loopback sockets of net.sockets (MkIpc calls
-  through the C library). Zig resolves names itself over those sockets; net.dns is listed
-  because the C library it links names it (`nonos-ci/ipc_peers.py`).
 - `0x100` Debug, optional: lets the records reach the serial console, where a boot lane reads
   them. Nothing fails without it.
 
-No process spawn.
+No network and no process spawn.
 
 Endpoints: service `service:5226:tool.zig-std`, reply `reply:5227:endpoint.tool.zig-std.reply`.
 
