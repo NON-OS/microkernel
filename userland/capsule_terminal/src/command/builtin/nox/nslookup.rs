@@ -28,6 +28,8 @@ mod nslookup_ask;
 mod nslookup_gate;
 #[path = "nslookup_said.rs"]
 mod nslookup_said;
+#[path = "nslookup_words.rs"]
+mod nslookup_words;
 
 use nslookup_ask::request;
 use nslookup_gate::may_ask;
@@ -42,7 +44,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     let mut pid = 0u32;
     let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
-        state.scrollback.push_error(b"nslookup: dns unavailable");
+        state.scrollback.push_error(nslookup_words::NO_LOOKUP);
         return false;
     }
     if !may_ask(state) {
@@ -51,8 +53,13 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     let tx = request(host);
     let mut rx = [0u8; HDR_LEN + 4];
     let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
-    if n < (HDR_LEN + 4) as i64 || u16::from_le_bytes([rx[8], rx[9]]) != 0 {
-        state.scrollback.push_error(b"nslookup: not resolved");
+    if n < HDR_LEN as i64 {
+        state.scrollback.push_error(nslookup_words::failed(None));
+        return false;
+    }
+    let code = u16::from_le_bytes([rx[8], rx[9]]);
+    if code != 0 || n < (HDR_LEN + 4) as i64 {
+        state.scrollback.push_error(nslookup_words::failed(Some(code)));
         return false;
     }
     let line = answer_line(host, &rx);

@@ -49,7 +49,7 @@ pub(super) fn run_ext(state: &mut State) {
     mark(b"ifconfig", visible_has(state, b"net0: down"));
 
     run_cmd(state, b"nslookup nonos.test");
-    mark(b"nslookup", visible_has(state, b"nslookup: dns unavailable"));
+    mark(b"nslookup", visible_has(state, b"nslookup: names cannot be looked up on this boot"));
 
     run_cmd(state, b"cat /nonexistent");
     run_cmd(state, b"echo $?");
