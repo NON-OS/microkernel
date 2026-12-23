@@ -32,7 +32,9 @@ TOOL_DIR = ROOT / "nonos-stark-enroll"
 def built_tool():
     """The release enroll tool, built for this host when it is not there."""
     subprocess.run(["cargo", "build", "--release", "--quiet"], cwd=TOOL_DIR, check=True)
-    for p in sorted((TOOL_DIR / "target").glob("**/release/nonos-stark-enroll")):
+    # The default target first: per-CPU builds (isa) sit beside it under target/.
+    default = TOOL_DIR / "target" / "release" / "nonos-stark-enroll"
+    for p in [default, *sorted((TOOL_DIR / "target").glob("**/release/nonos-stark-enroll"))]:
         if p.is_file() and os.access(p, os.X_OK):
             return p
     sys.exit("nonos-proving-bench: no release nonos-stark-enroll after the build")
