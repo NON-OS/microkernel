@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `AffinePoint` on P-256: identity and generator, SEC1 compressed and
-//! uncompressed decoding and encoding, and conversion to projective form.
+//! uncompressed decoding, uncompressed encoding, and conversion to
+//! projective form.
 
 use super::super::{FieldElement, P256_A, P256_B, P256_GX, P256_GY};
 use super::types::{AffinePoint, ProjectivePoint};
@@ -77,13 +78,6 @@ impl AffinePoint {
         bytes[0] = 0x04;
         bytes[1..33].copy_from_slice(&self.x.to_bytes());
         bytes[33..65].copy_from_slice(&self.y.to_bytes());
-        bytes
-    }
-
-    pub fn to_compressed(&self) -> [u8; 33] {
-        let mut bytes = [0u8; 33];
-        bytes[0] = if self.y.is_even() { 0x02 } else { 0x03 };
-        bytes[1..33].copy_from_slice(&self.x.to_bytes());
         bytes
     }
 

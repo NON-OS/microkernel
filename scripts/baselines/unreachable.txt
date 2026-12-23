@@ -53,8 +53,6 @@ src/boot/handoff/types/constants.rs:25 validate_cmdline_len
 src/boot/handoff/types/constants.rs:29 truncate_cmdline
 src/boot/main/mode.rs:24 get_boot_mode
 src/capabilities/token/validate.rs:24 is_token_signature_valid
-src/crypto/asymmetric/p256/point/affine.rs:83 to_compressed
-src/crypto/asymmetric/rsa/keys.rs:121 extract_public_key
 src/crypto/asymmetric/rsa/pss.rs:191 verify_pss_sha384
 src/crypto/core/aead.rs:104 aead_wrap
 src/crypto/core/aead.rs:117 aead_unwrap
@@ -69,7 +67,6 @@ src/crypto/hash/unified/sha3.rs:22 sha3_256_hash
 src/crypto/random_api/basic.rs:38 get_bytes_checked
 src/crypto/symmetric/aes/decrypt.rs:69 decrypt_block
 src/crypto/symmetric/aes/encrypt.rs:69 decrypt_block
-src/crypto/symmetric/aes/mod.rs:36 aes128_ctr_apply
 src/crypto/util/bigint/constructors.rs:40 from_u128
 src/crypto/util/constant_time/barriers.rs:43 serialize_execution
 src/crypto/util/constant_time/barriers.rs:80 black_box_slice
