@@ -71,7 +71,7 @@ class Targets(unittest.TestCase):
         self.addCleanup(shutil.rmtree, bare)
         # python3, make and a shell, linked one by one: their own directories
         # may hold a nix too.
-        for tool in ("python3", "make", "sh"):
+        for tool in ("python3", "make", "sh", "uname"):
             os.symlink(shutil.which(tool), os.path.join(bare, tool))
         self.no_nix = bare
 

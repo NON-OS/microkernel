@@ -154,5 +154,35 @@
   "file": "Makefile",
   "old": "define NIX_FLAKES\n$(NIX_CONFIG)\n",
   "new": "define NIX_FLAKES\n"
+ },
+ {
+  "name": "host-unasked",
+  "file": "mk/top/host.mk",
+  "old": "ifeq ($(filter $(HOST),$(HOSTS)),)",
+  "new": "ifeq (0,1)"
+ },
+ {
+  "name": "host-stops-help",
+  "file": "mk/top/host.mk",
+  "old": "HOST_FREE := help menu",
+  "new": "HOST_FREE := menu"
+ },
+ {
+  "name": "host-default-goal-unasked",
+  "file": "mk/top/host.mk",
+  "old": "$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL))",
+  "new": "$(MAKECMDGOALS)"
+ },
+ {
+  "name": "host-rosetta-is-intel",
+  "file": "mk/top/host.mk",
+  "old": "then m=arm64; fi",
+  "new": "then :; fi"
+ },
+ {
+  "name": "host-intel-in-general-words",
+  "file": "mk/top/host.mk",
+  "old": "ifeq ($(HOST),Darwin-x86_64)",
+  "new": "ifeq (0,1)"
  }
 ]

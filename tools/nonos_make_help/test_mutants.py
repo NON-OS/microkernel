@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Each rule of the top-level targets make full, boot-full, image and gate
-(mutants.json), broken in a copy of the files make reads there, must fail
-test_targets.py; the unmutated copy must pass, and a mutant that no longer
+"""Each rule of the top-level targets make full, boot-full, image and gate,
+and of the host they run on (mutants.json), broken in a copy of the files make
+reads there, must fail test_targets.py or test_host.py; the unmutated copy must pass, and a mutant that no longer
 applies exactly once fails too, so none rots into testing nothing."""
 
 import json
@@ -30,8 +30,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
-FILES = ("Makefile", "mk/top/dev.mk", "mk/top/boot.mk", "mk/top/config.mk", "mk/55-dark-features.mk",
-         "mk/56-nsh-release.mk", "tools/nonos-need", "tools/nonos-own-image", "Cargo.toml")
+FILES = ("Makefile", "mk/top/dev.mk", "mk/top/boot.mk", "mk/top/config.mk", "mk/top/host.mk", "mk/55-dark-features.mk",
+         "mk/56-nsh-release.mk", "tools/nonos-make-help", "tools/nonos-need",
+         "tools/nonos-own-image", "Cargo.toml")
+SUITES = ("nonos_make_help.test_targets", "nonos_make_help.test_host")
 TREES = ("tools/nonos_need", "tools/nonos_make_help", "tools/nonos_own_image")
 # Read by the guard check of make image, never mutated.
 LINKED = ("src",)
@@ -39,7 +41,7 @@ LINKED = ("src",)
 
 def suite(tree: Path) -> int:
     try:
-        return subprocess.run([sys.executable, "-m", "unittest", "nonos_make_help.test_targets"],
+        return subprocess.run([sys.executable, "-m", "unittest", "-f", *SUITES],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:
