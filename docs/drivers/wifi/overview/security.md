@@ -27,17 +27,17 @@ The panel turns the code from the driver into one line with `join_text` ([`userl
 | Code | Panel text |
 |---|---|
 | 0 | `Joined` |
-| -1 | `The radio is down or the request was malformed` |
+| -1 | `The Wi-Fi card is not ready to join; turn Wi-Fi off and on` |
 | -2 | `The network was not heard on any channel` |
-| -3, -4 | `The keys could not be installed in the card` |
-| -5 | `The access point refused the association` |
+| -3, -4 | `The Wi-Fi card did not take the network's keys; join again` |
+| -5 | `The access point refused to let this computer join` |
 | -6 | `The handshake did not finish; check the passphrase` |
 | -7 | `Saved as WPA3, but the network now offers only WPA2; not joined` |
 | -8 | `The network security is not supported (open, TKIP or Enterprise)` |
 | -9 | `A passphrase is 8 to 63 characters, or 64 hex digits` |
 | -10 | `WPA3: the access point did not accept the password` |
-| -11 | `The handshake did not match the beacon of the network; not joined` |
-| -12 | `No randomness for the handshake; not joined` |
+| -11 | `The network did not match what it announced; not joined, to be safe` |
+| -12 | `No secure random numbers were ready; wait a moment, then join again` |
 | -38 | `This driver cannot join networks yet`, the code `CANNOT_JOIN` |
 | -101 | `The driver did not answer`, the code `NO_REPLY` |
 | any other | `The join failed` |

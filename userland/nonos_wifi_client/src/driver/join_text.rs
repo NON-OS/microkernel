@@ -18,10 +18,10 @@ use crate::saved::SAVED_UNREADABLE;
 pub fn join_text(code: i32) -> &'static str {
     match code {
         0 => "Joined",
-        -1 => "The radio is down or the request was malformed",
+        -1 => "The Wi-Fi card is not ready to join; turn Wi-Fi off and on",
         -2 => "The network was not heard on any channel",
-        -3 | -4 => "The keys could not be installed in the card",
-        -5 => "The access point refused the association",
+        -3 | -4 => "The Wi-Fi card did not take the network's keys; join again",
+        -5 => "The access point refused to let this computer join",
         /*
          * A wrong passphrase ends here: the access point drops a handshake
          * whose integrity check fails rather than saying why.
@@ -31,8 +31,8 @@ pub fn join_text(code: i32) -> &'static str {
         -8 => "The network's security is not supported (open, TKIP or Enterprise)",
         -9 => "A passphrase is 8 to 63 characters, or 64 hex digits",
         -10 => "WPA3: the access point did not accept the password",
-        -11 => "The handshake did not match the network's beacon; not joined",
-        -12 => "No randomness for the handshake; not joined",
+        -11 => "The network did not match what it announced; not joined, to be safe",
+        -12 => "No secure random numbers were ready; wait a moment, then join again",
         -13 => "Not joined again: the network was left from Settings",
         -14 => "WPA3 could not start; try again",
         SAVED_UNREADABLE => "Saved networks not opened, so WPA3 only; this one offers WPA2",

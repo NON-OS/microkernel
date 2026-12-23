@@ -38,10 +38,10 @@ pub fn done(req: &Request) -> &'static str {
 pub fn refused(status: i32) -> &'static str {
     match status {
         E_NOENT => "That device is no longer paired",
-        E_IO => "The key store refused the change",
+        E_IO => "Saved pairings could not be changed; try again",
         E_ACCES => "This window may not change Bluetooth",
         E_BUSY => "Bluetooth is busy. Try again",
-        E_INVAL => "Bluetooth did not take that",
+        E_INVAL => "Bluetooth could not do that; try again",
         _ => "Bluetooth refused",
     }
 }
