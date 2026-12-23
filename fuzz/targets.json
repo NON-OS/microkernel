@@ -957,6 +957,10 @@
       "target": "nvme_lent"
     },
     {
+      "crate": "userland/kernel_proofs",
+      "target": "usb_msc_reply"
+    },
+    {
       "crate": "userland/spawn_bound_proofs",
       "target": "start_env"
     },
