@@ -16,6 +16,7 @@
 
 use alloc::vec::Vec;
 
+use super::fs_gate::{shut_to_rooted, OneRoot};
 use super::handlers;
 use crate::protocol::{
     encode_response, Request, EINVAL, OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_GENERATION,
@@ -27,13 +28,14 @@ use crate::protocol::{
 use crate::store::Store;
 
 pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    // The links on its way, followed for their maker; the gates are asked
-    // of it, of each link it passes and of the paths the links lead to.
-    let caller = || super::handlers::split_caller(req.payload, sender_pid).map(|(pid, _)| pid);
-    // The root of the caller, for the handlers that read it.
+    // One kernel answer, asked at the first need: no gate, walk or handler asks again.
     let payload = req.payload;
     let ask = || super::fs_gate::request_root(payload, sender_pid);
-    let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid);
+    let root = OneRoot::new(&ask);
+    // The links on its way, followed for their maker; the gates are asked
+    // of it, of each link it passes and of the paths the links lead to.
+    let caller = || super::handlers::split_caller(payload, sender_pid).map(|(pid, _)| pid);
+    let refused = |r: &Request<'_>| super::gates::refused(r, sender_pid, &root);
     let led = match super::admit::admit(store, &req, refused, caller) {
         Ok(led) => led,
         Err(reply) => return reply,
@@ -58,8 +60,8 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_PREAD => handlers::pread(store, req, sender_pid),
         OP_PWRITE => handlers::pwrite(store, req, sender_pid),
         OP_STAT => handlers::stat(store, req, sender_pid),
-        OP_LIST => handlers::list(store, req, sender_pid, ask),
-        OP_MKDIR => handlers::mkdir(store, req, sender_pid, ask),
+        OP_LIST => handlers::list(store, req, sender_pid, || root.get().clone()),
+        OP_MKDIR => handlers::mkdir(store, req, sender_pid, || root.get().clone()),
         OP_UNLINK => handlers::unlink(store, req, sender_pid),
         OP_RENAME => handlers::rename(store, req, sender_pid),
         OP_RMDIR => handlers::rmdir(store, req, sender_pid),
@@ -81,7 +83,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_JOURNAL_LIST => handlers::journal_list(store, req, sender_pid),
         OP_SEARCH => handlers::search(store, req, sender_pid),
         OP_GENERATION => handlers::generation_op(req),
-        OP_SYMLINK | OP_READLINK => links(store, req, sender_pid),
+        OP_SYMLINK | OP_READLINK => links(store, req, sender_pid, &root),
         _ => encode_response(req.op, req.flags, req.request_id, EINVAL, &[]),
     }
 }
@@ -112,9 +114,9 @@ fn mutates(op: u16) -> bool {
     )
 }
 
-/// The link ops, with the root of the caller held shut as the gate is.
-fn links(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
-    let root = || super::fs_gate::link_root(req.payload, sender_pid);
+/// The link ops, with the one root of the request held shut as the gate is.
+fn links(store: &mut Store, req: Request<'_>, sender_pid: u32, one: &OneRoot<'_>) -> Vec<u8> {
+    let root = || shut_to_rooted(one.get().clone());
     match req.op {
         OP_SYMLINK => handlers::symlink(store, req, sender_pid, root),
         OP_READLINK => handlers::readlink(store, req, sender_pid, root),

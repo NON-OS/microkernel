@@ -47,8 +47,12 @@ pub fn call(op: u16, body: &[u8]) -> io::Result<Vec<u8>> {
     assert_eq!(op, OP_LIST);
     SENT.with(|s| s.borrow_mut().push(body.to_vec()));
     let req = crate::protocol::Request { op, flags: 0, request_id: 0, payload: body };
-    let reply = STORE
-        .with(|s| crate::server::handlers::list(&mut s.borrow_mut(), req, getpid(), || Unrooted));
+    // One answer a request, as dispatch holds it.
+    let ask = || Unrooted;
+    let one = crate::store::OneRoot::new(&ask);
+    let root = || one.get().clone();
+    let reply =
+        STORE.with(|s| crate::server::handlers::list(&mut s.borrow_mut(), req, getpid(), root));
     let status = reply.get(STATUS_OFF..BODY_OFF).and_then(|w| w.try_into().ok());
     match status.map(i32::from_le_bytes) {
         Some(0) => Ok(reply),

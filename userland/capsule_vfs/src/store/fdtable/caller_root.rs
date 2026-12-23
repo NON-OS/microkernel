@@ -20,6 +20,7 @@
 //! it with no default.
 
 use alloc::string::String;
+use core::cell::{Cell, OnceCell};
 
 /// The root of the caller of one request.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,4 +33,24 @@ pub enum CallerRoot {
     Kernel,
     /// The kernel could not say; never read as unrooted.
     Unknown,
+}
+
+/// The one answer of a request: the kernel is asked at the first need, by
+/// whichever gate, walk or handler needs it first, and never again, so a
+/// pid that ends and is reused between two asks cannot answer twice.
+pub struct OneRoot<'a> {
+    answer: OnceCell<CallerRoot>,
+    ask: Cell<Option<&'a dyn Fn() -> CallerRoot>>,
+}
+
+impl<'a> OneRoot<'a> {
+    pub fn new(ask: &'a dyn Fn() -> CallerRoot) -> OneRoot<'a> {
+        OneRoot { answer: OnceCell::new(), ask: Cell::new(Some(ask)) }
+    }
+
+    /// The answer, asked now if no one has asked it yet. An ask already
+    /// spent with no answer kept cannot happen; it would read `Unknown`.
+    pub fn get(&self) -> &CallerRoot {
+        self.answer.get_or_init(|| self.ask.take().map_or(CallerRoot::Unknown, |ask| ask()))
+    }
 }

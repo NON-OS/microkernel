@@ -109,10 +109,13 @@ fn the_seed_makes_every_tree_and_every_walk_leaves_them_out() {
 fn dispatch_asks_the_tool_gate_before_any_handler() {
     crate::tests::vfs_gate_tests::asked_before_any_handler("tool_refusal(req,");
     let refusal = &GATE[GATE.find("pub fn tool_refusal(").expect("tool_refusal moved")..];
-    assert!(refusal.contains("root_ask::tool_held(req, sender_pid)") && refusal.contains("ENOENT"));
+    assert!(
+        refusal.contains("root_ask::tool_held(req, sender_pid, root)")
+            && refusal.contains("ENOENT")
+    );
     let held = &ASK[ASK.find("pub(super) fn tool_held(").expect("tool_held moved")..];
     assert!(held.contains("tool_tree::tool_served(req.op, req.payload, sender_pid, normalize,"));
-    assert!(held.contains("kernel_root(pid).ok().flatten()"));
+    assert!(held.contains("CallerRoot::Rooted(root) => Some(root.clone()),"));
 }
 
 fn pair(path: &str) -> Vec<u8> {

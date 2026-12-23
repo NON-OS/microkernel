@@ -20,13 +20,14 @@
 
 use alloc::vec::Vec;
 
-use super::fs_gate::{owned_refusal, read_only_refusal, refusal, tool_refusal};
+use super::fs_gate::{owned_refusal, read_only_refusal, refusal, tool_refusal, OneRoot};
 use crate::protocol::Request;
 
-/// The reply that refuses `req` from `sender_pid`, or None.
-pub fn refused(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
-    refusal(req, sender_pid)
+/// The reply that refuses `req` from `sender_pid`, or None, each gate
+/// asking the one answer `root` of the request.
+pub fn refused(req: &Request<'_>, sender_pid: u32, root: &OneRoot<'_>) -> Option<Vec<u8>> {
+    refusal(req, sender_pid, root)
         .or_else(|| owned_refusal(req, sender_pid))
-        .or_else(|| tool_refusal(req, sender_pid))
+        .or_else(|| tool_refusal(req, sender_pid, root))
         .or_else(|| read_only_refusal(req))
 }

@@ -30,7 +30,7 @@ use crate::protocol::{OP_READLINK, OP_SYMLINK};
 mod kernel;
 pub use kernel::kernel_root;
 
-pub use crate::store::CallerRoot;
+pub use crate::store::{CallerRoot, OneRoot};
 
 /// The kernel gave no answer for a pid: no live process, a failed ask, or
 /// a root that is not text.
@@ -59,20 +59,21 @@ pub fn caller_root(
 }
 
 /// Whether a request `op` with `payload` from `sender` stays inside the
-/// root `root_of` answers (rooted.rs). Only an unrooted caller makes or
-/// reads a link, by every sender, until the rooted rule of the store and
-/// the walk stands; for any other op sender 0 is held to no root here.
-pub fn held_by(
+/// root of its caller, `root` the one answer of the request (rooted.rs).
+/// Only an unrooted caller makes or reads a link, by every sender, until
+/// the rooted rule of the store and the walk stands; for any other op
+/// sender 0 is held to no root here.
+pub fn held_by<'r>(
     op: u16,
     payload: &[u8],
     sender: u32,
     normalize: impl Fn(&str) -> Option<String>,
-    root_of: impl Fn(u32) -> Result<Option<String>, Unanswered>,
+    root: impl FnOnce() -> &'r CallerRoot,
 ) -> bool {
     // Asked before sender 0 is passed: the kernel acting for a rooted pid
     // would otherwise make the link that pid is refused.
     if op == OP_SYMLINK || op == OP_READLINK {
-        return match caller_root(payload, sender, &root_of) {
+        return match root() {
             CallerRoot::Unrooted => true,
             CallerRoot::Rooted(_) | CallerRoot::Kernel | CallerRoot::Unknown => false,
         };
@@ -80,17 +81,16 @@ pub fn held_by(
     if sender == 0 {
         return true;
     }
-    match root_of(sender) {
-        Ok(None) => true,
-        Ok(Some(root)) => within(op, payload.get(4..).unwrap_or(&[]), &root, normalize),
-        Err(Unanswered) => false,
+    match root() {
+        CallerRoot::Unrooted => true,
+        CallerRoot::Rooted(root) => within(op, payload.get(4..).unwrap_or(&[]), root, normalize),
+        CallerRoot::Kernel | CallerRoot::Unknown => false,
     }
 }
 
 /// The root a link handler hands the store while the gate is shut to
-/// rooted callers: `Unrooted` as asked, any other root `Unknown`, which the
-/// store refuses. The handler asks the kernel again after the gate, so a
-/// pid that ended and was reused in between makes no rooted link.
+/// rooted callers: `Unrooted` as the one answer of the request reads, any
+/// other root `Unknown`, which the store refuses.
 pub fn shut_to_rooted(root: CallerRoot) -> CallerRoot {
     match root {
         CallerRoot::Unrooted => CallerRoot::Unrooted,
