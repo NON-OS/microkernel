@@ -1,0 +1,138 @@
+[
+ {
+  "name": "net-tcp-server-tick-tw-kept",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "                t.remove_by_handle(handle);\n                t.timers.cancel_all(handle);",
+  "new": "                t.timers.cancel_all(handle);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-tick-half-open-kept",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "            TimerKind::HalfOpen => TABLE.lock().expire_half_open(handle),",
+  "new": "            TimerKind::HalfOpen => {}",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-tick-fw2-kept",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "            TimerKind::FinWait2 => TABLE.lock().expire_fin_wait_2(handle),",
+  "new": "            TimerKind::FinWait2 => {}",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-budget-idle-wait",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "    if t.is_idle() {\n        return 0;",
+  "new": "    if t.is_idle() {\n        return IDLE_CAP_MS;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-budget-floor",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "d.saturating_sub(now).clamp(MIN_TICK_MS, IDLE_CAP_MS)",
+  "new": "d.saturating_sub(now).min(IDLE_CAP_MS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-budget-cap",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "d.saturating_sub(now).clamp(MIN_TICK_MS, IDLE_CAP_MS)",
+  "new": "d.saturating_sub(now).max(MIN_TICK_MS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-budget-no-deadline",
+  "file": "userland/capsule_net_tcp/src/server/tick.rs",
+  "old": "        None => IDLE_CAP_MS,",
+  "new": "        None => MIN_TICK_MS,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-seg-mss-zero",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "        0 => MSS,",
+  "new": "        0 => 536,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-seg-peer-ignored",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "        mss => usize::from(mss),",
+  "new": "        _mss => MSS,",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-send-window-ignored",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "let n = (usable as usize).min(segment_max(e)).min(e.snd_buf.len());",
+  "new": "let n = segment_max(e).min(e.snd_buf.len());",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-send-mss-ignored",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "let n = (usable as usize).min(segment_max(e)).min(e.snd_buf.len());",
+  "new": "let n = (usable as usize).min(e.snd_buf.len());",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-send-nxt-kept",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "        e.tcb.send.nxt = e.tcb.send.nxt.wrapping_add(n as u32);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-send-no-retx",
+  "file": "userland/capsule_net_tcp/src/server/sender.rs",
+  "old": "        e.retx_push(seg_seq, FLAG_ACK | FLAG_PSH, chunk);\n",
+  "new": "        let _ = chunk;\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-tx-window",
+  "file": "userland/capsule_net_tcp/src/server/tcp_tx.rs",
+  "old": "        window: tcb.recv.wnd,\n        options: &area[..len],",
+  "new": "        window: 0,\n        options: &area[..len],",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-tx-ack",
+  "file": "userland/capsule_net_tcp/src/server/tcp_tx.rs",
+  "old": "        ack: tcb.recv.nxt,\n",
+  "new": "        ack: 0,\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rst-ack-always",
+  "file": "userland/capsule_net_tcp/src/server/tcp_tx.rs",
+  "old": "let flags = if ack == 0 { FLAG_RST } else { FLAG_RST | FLAG_ACK };",
+  "new": "let flags = FLAG_RST | FLAG_ACK;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-server-rst-ack-never",
+  "file": "userland/capsule_net_tcp/src/server/tcp_tx.rs",
+  "old": "let flags = if ack == 0 { FLAG_RST } else { FLAG_RST | FLAG_ACK };",
+  "new": "let flags = FLAG_RST;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
