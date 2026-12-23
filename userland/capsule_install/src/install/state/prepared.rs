@@ -18,11 +18,13 @@
 //! store carries, made when the disk was chosen, so the confirm screen
 //! shows what the write will do and the write does what it showed.
 
-use nonos_blk_client::BlockDevice;
-use nonos_disk::{Carried, Plan};
+use nonos_blk_client::TargetDisk;
+use nonos_disk::{Carried, Planned};
 
 pub struct Prepared {
-    pub device: BlockDevice,
-    pub plan: Plan<'static>,
+    /// The disk as the person chose it from the scan.
+    pub target: TargetDisk,
+    /// The plan, and the toolchains it copies or why none.
+    pub planned: Planned<'static>,
     pub carried: Carried,
 }

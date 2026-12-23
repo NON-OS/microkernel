@@ -16,8 +16,9 @@
 
 //! Writing and reading back share one screen: a bar, the byte counts, the
 //! rate. The rate is measured from the bytes the driver has acknowledged
-//! over the time since the job started, so it is the disk's speed and not
-//! a guess.
+//! over the time since the count started, so it is the speed of the disk
+//! and not a guess; the toolchain copy, which reads back as it goes,
+//! counts on its own.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_libc::mk_time_millis;
@@ -35,6 +36,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     let verifying = state.screen == Screen::Verifying;
     let what = match (verifying, state.updating()) {
         (true, _) => "Reading every sector back and comparing it with what was sent.",
+        (false, false) if job.copying => "Copying the toolchains from the stick, each read back.",
         (false, false) => "Writing the boot partition, the store, the disk plan and the table.",
         (false, true) => {
             "Writing the boot partition and the store. The data volume is not touched."
@@ -58,7 +60,9 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     let speed = if verifying {
         alloc::format!("{}  read", rate(job.done, elapsed.saturating_sub(job.write_seconds * 1000)))
     } else {
-        alloc::format!("{}  write", rate(job.done, elapsed))
+        let counted = job.done.saturating_sub(job.count_from);
+        let what = if job.copying { "copy" } else { "write" };
+        alloc::format!("{}  {what}", rate(counted, now.saturating_sub(job.count_ms)))
     };
     right(fb, b.x + b.w, counts_y, &speed, theme::MUTED, m.body_px);
 

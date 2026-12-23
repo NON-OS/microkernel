@@ -19,7 +19,7 @@
 //! cannot take NONOS, why not. A removal shows its own card instead.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_disk::{describe, describe_keep};
+use nonos_disk::{describe, describe_keep, Row};
 
 use crate::install::state::State;
 use crate::install::ui::metrics::Metrics;
@@ -39,11 +39,16 @@ pub fn written(state: &State, fb: &mut PaintBuffer, m: &Metrics, x: u32, y: u32,
     }
     match &state.prepared {
         Some(Ok(p)) => {
-            let (rows, caption) = if p.plan.keep {
-                (describe_keep(&p.plan, &p.carried), "what is kept and written")
+            let plan = &p.planned.plan;
+            let (mut rows, caption) = if plan.keep {
+                (describe_keep(plan, &p.carried), "what is kept and written")
             } else {
-                (describe(&p.plan, &p.carried), "what is erased and written")
+                (describe(plan, &p.carried), "what is erased and written")
             };
+            if let (false, Some(why)) = (plan.keep, p.planned.without) {
+                let value = alloc::format!("{why}");
+                rows.insert(rows.len().saturating_sub(1), Row { label: "toolchains", value });
+            }
             let lines = rows.len() as u32;
             let mut r = card(fb, m, x, y, w, m.card_h(lines), caption);
             for row in &rows {

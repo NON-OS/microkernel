@@ -18,6 +18,8 @@
 
 use alloc::string::String;
 
+use nonos_disk::WriteError;
+
 /// What the install ended with: the receipt's identifiers on success, the
 /// error and where it happened otherwise.
 pub struct Outcome {
@@ -34,4 +36,11 @@ pub struct Outcome {
     pub request: Option<String>,
     /// The driver status the writer's sink carried, when the stop was one.
     pub status: Option<i32>,
+    /// What became of the toolchains, for the receipt of an install.
+    pub toolchains: Option<String>,
+    /// The error of the writer, for the advice that depends on which disk
+    /// took the writes.
+    pub stopped_by: Option<WriteError>,
+    /// Whether any write reached the driver, one that failed included.
+    pub sent: bool,
 }

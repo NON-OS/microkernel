@@ -150,7 +150,7 @@ fn every_screen_fits_its_body() {
             ("no disk, RST", section(&raid) + section(&raid_why)),
             ("confirm", confirm_stack(m, 9)[3]),
             ("writing", 2 * m.line_h + 6 * m.unit + m.bar_h + 2 * m.unit + 2 * m.line_h),
-            ("done", m.line_h + m.gap + m.card_h(7) + m.gap + 2 * m.line_h),
+            ("done", m.line_h + m.gap + m.card_h(8) + m.gap + 2 * m.line_h),
             ("failed", section(why) + section(&now) + section(&retry)),
         ];
         for (name, need) in screens {

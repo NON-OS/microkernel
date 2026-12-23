@@ -41,3 +41,11 @@ mod keep_keys_tests;
 #[cfg(test)]
 #[path = "installer_keep_rows_tests.rs"]
 mod keep_rows_tests;
+
+#[cfg(test)]
+#[path = "installer_tools_rows_tests.rs"]
+mod tools_rows_tests;
+
+#[cfg(test)]
+#[path = "installer_failed_advice_tests.rs"]
+mod failed_advice_tests;

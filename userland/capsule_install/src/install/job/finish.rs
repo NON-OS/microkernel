@@ -19,7 +19,7 @@
 
 use alloc::string::String;
 
-use nonos_disk::{Attempt, Layout};
+use nonos_disk::{Attempt, Layout, Toolchains};
 
 use nonos_libc::slice::bytes::debug_line;
 
@@ -29,19 +29,23 @@ use crate::install::state::{Outcome, Screen, State};
 pub fn finish(state: &mut State, error: Option<String>, now: u64) {
     let Some(job) = state.job.take() else { return };
     say(&job, error.as_deref(), now);
-    /* The count of the session, not the screen copy of it: the screen
-     * is a tick behind, and was zero for a write that failed on its first. */
-    let written = match &job.phase {
-        Phase::Writing(s) => s.done_bytes(),
-        Phase::Verifying(_) => job.done,
-    };
+    /* The count of the install, the copy included, not the screen copy of
+     * it: the screen is a tick behind, and was zero for a write that
+     * failed on its first. */
+    let written = job.install.written_bytes();
     let (disk_guid, partition_guid, bytes_written, store_files) = match &job.receipt {
         Some(r) => (r.disk_guid.text(), r.esp_guid().text(), r.bytes_written, r.store_files),
         None => ([b'-'; 36], [b'-'; 36], written, 0),
     };
+    let layout = &job.install.session().plan().layout;
     let request = match (&job.phase, error.is_some()) {
-        (Phase::Writing(s), true) => s.last_attempt().map(|a| attempt_text(a, &s.plan().layout)),
+        (Phase::Writing, true) => job.install.last_attempt().map(|a| attempt_text(a, layout)),
         _ => None,
+    };
+    let toolchains = match job.install.toolchains() {
+        Toolchains::Copied => String::from("copied and read back"),
+        Toolchains::Without(why) => alloc::format!("{why}"),
+        Toolchains::Pending => String::from("not copied"),
     };
     state.screen = match error {
         Some(_) => Screen::Failed,
@@ -59,6 +63,9 @@ pub fn finish(state: &mut State, error: Option<String>, now: u64) {
         error,
         request,
         status: job.status,
+        toolchains: Some(toolchains),
+        stopped_by: job.install.stopped(),
+        sent: job.install.sent_any(),
     });
 }
 
@@ -71,6 +78,7 @@ fn attempt_text(a: Attempt, layout: &Layout) -> String {
         Attempt::FlushUpdateInvalidation => String::from("the flush after clearing boot records"),
         Attempt::FlushUpdatePayload => String::from("the flush before publishing the boot volume"),
         Attempt::Flush => String::from("the final flush"),
+        Attempt::Tools => String::from("the copy of the toolchains"),
     }
 }
 

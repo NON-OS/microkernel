@@ -15,15 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The plan for the lit row: what is carried over, then an install plan
-//! against the disk size or an update over the layout the disk has
-//! (`plan_keep.rs`). Nothing touches the disk but reads. A disk that cannot
-//! take NONOS is said so here, with the size it would need or the block
-//! size it has.
+//! against the disk size, with toolchains when the tools gate passes
+//! (adr/0024), or an update over the layout the disk has (`plan_keep.rs`).
+//! Nothing touches the disk but reads. A disk that cannot take NONOS is
+//! said so here, with the size it would need or the block size it has.
 
 use alloc::string::String;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_disk::{gather, Plan, ENTROPY_BYTES};
+use nonos_blk_client::{KernelTools, TargetDisk};
+use nonos_disk::{gather, plan_install, Planned, ENTROPY_BYTES};
 use nonos_libc::random_fill;
 
 use super::plan_keep::keep_plan;
@@ -34,7 +35,8 @@ use crate::install::state::{Prepared, State};
 pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
     let image = state.image.as_ref().ok_or_else(|| String::from("no image to write"))?;
     let disk = state.selected_disk().ok_or_else(|| String::from("no disk is chosen"))?;
-    let device = disk.device.ok_or_else(|| String::from("that disk has no working driver"))?;
+    let none = || String::from("that disk has no working driver");
+    let mut target = TargetDisk::new(disk).ok_or_else(none)?;
     if let Some(why) = disk.refusal() {
         return Err(why);
     }
@@ -52,11 +54,12 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
     }
     let image = image.as_disk_image();
     if state.updating() {
-        let (carried, plan) = keep_plan(device, &image, entropy)?;
-        return Ok(Prepared { device, plan, carried });
+        let (carried, plan) = keep_plan(target.device(), &image, entropy)?;
+        return Ok(Prepared { target, planned: Planned::update(plan), carried });
     }
     let carried = gather(&mut VfsSource::new());
-    let plan = Plan::new(device.sectors, &image, carried.store.clone(), entropy)
+    let store = carried.store.clone();
+    let planned = plan_install(&image, store, entropy, &mut target, &mut KernelTools)
         .map_err(|e| describe(e, None))?;
-    Ok(Prepared { device, plan, carried })
+    Ok(Prepared { target, planned, carried })
 }

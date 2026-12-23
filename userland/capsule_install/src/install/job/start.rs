@@ -21,8 +21,7 @@
 
 use alloc::string::{String, ToString};
 
-use nonos_blk_client::DeviceSink;
-use nonos_disk::{Layout, Session, WriteError};
+use nonos_disk::{Install, Layout, ToolsError, WriteError};
 use nonos_libc::mk_time_millis;
 
 use super::removal::remove_now;
@@ -40,16 +39,20 @@ pub fn start(state: &mut State) -> Result<Screen, String> {
         None => return Err(String::from("no plan was made for this disk")),
     };
     let now = mk_time_millis().max(0) as u64;
-    let sink = DeviceSink { device: prepared.device };
-    state.job = Some(Job::writing(sink, Session::new(prepared.plan), now));
+    let install = Install::new(prepared.planned, prepared.target).map_err(|e| describe(e, None))?;
+    state.job = Some(Job::writing(install, now));
     Ok(Screen::Writing)
 }
 
 /// `e` in the writer's words, and for a sector that read back wrong, what
 /// that sector holds.
 pub fn describe(e: WriteError, layout: Option<&Layout>) -> String {
-    match (e, layout) {
-        (WriteError::Mismatch { lba }, Some(l)) => alloc::format!("{e}, in {}", l.what_is_at(lba)),
+    let bad = match e {
+        WriteError::Mismatch { lba } | WriteError::Tools(ToolsError::Mismatch { lba }) => Some(lba),
+        _ => None,
+    };
+    match (bad, layout) {
+        (Some(lba), Some(l)) => alloc::format!("{e}, in {}", l.what_is_at(lba)),
         _ => e.to_string(),
     }
 }

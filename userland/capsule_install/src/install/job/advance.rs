@@ -18,7 +18,9 @@
 
 use alloc::string::String;
 
-use nonos_disk::{Progress, Verifier, WriteError};
+use nonos_blk_client::KernelTools;
+use nonos_disk::{InstallProgress, ToolsError, Verifier, WriteError};
+use nonos_libc::slice::bytes::debug_line;
 
 use super::start::describe;
 use super::work::{Job, Phase};
@@ -35,28 +37,8 @@ pub enum Advanced {
 /// read-back names one.
 pub fn advance(job: &mut Job, now: u64) -> Result<Advanced, String> {
     match &mut job.phase {
-        Phase::Writing(session) => match session.step(&mut job.sink, Job::BUDGET) {
-            Ok(Progress::Writing { done, .. }) => {
-                job.done = done;
-                Ok(Advanced::Step)
-            }
-            Ok(Progress::TableWritten) => Ok(Advanced::Step),
-            Ok(Progress::Done(receipt)) => {
-                job.write_ms = now.saturating_sub(job.started_ms);
-                job.write_seconds = job.write_ms / 1000;
-                let verifier = Verifier::new(&receipt);
-                job.total = verifier.total_bytes();
-                job.done = 0;
-                job.receipt = Some(receipt);
-                job.phase = Phase::Verifying(verifier);
-                Ok(Advanced::Verifying)
-            }
-            Err(e) => {
-                job.status = sink_status(&e);
-                Err(describe(e, Some(&session.plan().layout)))
-            }
-        },
-        Phase::Verifying(verifier) => match verifier.step(&mut job.sink, Job::BUDGET) {
+        Phase::Writing => write(job, now),
+        Phase::Verifying(verifier) => match job.install.verify_step(verifier, Job::BUDGET) {
             Ok(true) => {
                 job.done = verifier.checked;
                 Ok(Advanced::Step)
@@ -70,9 +52,47 @@ pub fn advance(job: &mut Job, now: u64) -> Result<Advanced, String> {
     }
 }
 
+fn write(job: &mut Job, now: u64) -> Result<Advanced, String> {
+    match job.install.step(&mut KernelTools, Job::BUDGET) {
+        Ok(InstallProgress::Writing { done, total }) => Ok(counted(job, false, done, total, now)),
+        Ok(InstallProgress::Copying { done, total }) => Ok(counted(job, true, done, total, now)),
+        Ok(InstallProgress::ToolsDropped(why)) => {
+            let line = alloc::format!("[INSTALL] toolchains left out at the copy: {why}\n");
+            let _ = debug_line(line.as_bytes());
+            Ok(Advanced::Step)
+        }
+        Ok(InstallProgress::ToolsLanded | InstallProgress::TableWritten) => Ok(Advanced::Step),
+        Ok(InstallProgress::Done(receipt)) => {
+            job.write_ms = now.saturating_sub(job.started_ms);
+            job.write_seconds = job.write_ms / 1000;
+            let verifier = Verifier::new(&receipt);
+            job.total = verifier.total_bytes();
+            job.done = 0;
+            job.receipt = Some(receipt);
+            job.phase = Phase::Verifying(verifier);
+            Ok(Advanced::Verifying)
+        }
+        Err(e) => {
+            job.status = sink_status(&e);
+            Err(describe(e, Some(&job.install.session().plan().layout)))
+        }
+    }
+}
+
+// The copy counts on its own: the screen says which count it shows, and
+// the rate restarts with each.
+fn counted(job: &mut Job, copying: bool, done: u64, total: u64, now: u64) -> Advanced {
+    if job.copying != copying {
+        let from = if copying { 0 } else { done };
+        (job.copying, job.count_ms, job.count_from) = (copying, now, from);
+    }
+    (job.done, job.total) = (done, total);
+    Advanced::Step
+}
+
 fn sink_status(e: &WriteError) -> Option<i32> {
     match e {
-        WriteError::Sink(s) => Some(s.0),
+        WriteError::Sink(s) | WriteError::Tools(ToolsError::Sink(s)) => Some(s.0),
         _ => None,
     }
 }

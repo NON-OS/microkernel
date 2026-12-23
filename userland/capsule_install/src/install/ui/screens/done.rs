@@ -29,7 +29,7 @@ use crate::install::ui::widgets::{card, kv};
 use crate::install::ui::{text, theme};
 
 /// Lines in the receipt card.
-pub const RECEIPT_LINES: u32 = 7;
+pub const RECEIPT_LINES: u32 = 8;
 
 pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     if state.removing() {
@@ -51,6 +51,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
     r = kv(fb, m, x, r, w, "read back", &bytes(o.bytes_verified), false);
     r = kv(fb, m, x, r, w, "write time", &alloc::format!("{} s", o.seconds), false);
     r = kv(fb, m, x, r, w, "store", &alloc::format!("{} files", o.store_files), false);
+    r = kv(fb, m, x, r, w, "toolchains", o.toolchains.as_deref().unwrap_or("-"), false);
     r = kv(fb, m, x, r, w, "kernel measurement", &hex_prefix(&state.boot.kernel_blake3), true);
     let disk = core::str::from_utf8(&o.disk_guid).unwrap_or("");
     let part = core::str::from_utf8(&o.partition_guid).unwrap_or("");
