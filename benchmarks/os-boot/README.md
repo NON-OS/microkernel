@@ -62,6 +62,21 @@ timed by the same clock.
   named, and the O-K2 verdict, every boot under 15 s
   ([`reduce_boot.py:75`](reduce_boot.py#L75 "ok2")).
 
+## Where the boot time goes
+
+`boot_steps.py` runs `city_time.py` around the same boot command several
+times, 5 by default, and reads the kernel's boot marks from the part of the
+serial log each boot wrote: `[BENCH] <uptime ms> <event>`, which
+`sys::bench::mark` prints at each stage of the kernel's bring-up. A step is
+the time between two consecutive marks, and a mark printed again later keeps
+its first place
+([`boot_steps.py:47`](boot_steps.py#L47 "steps")). It prints each step's
+median, slowest first, and
+`BOOT: median <s> s over <n> runs; slowest step <from> -> <to> <ms> ms`; a
+run that never lit fails it, as in `reduce_boot.py`. The figure is
+`city_lit_s`, so a cut is held to the same clock as the O-K2 row: the
+before and after figures come from one script on one machine.
+
 ## Limits
 
 - Lit and still say the screen shows something and stopped changing; they do
@@ -80,6 +95,9 @@ python3 benchmarks/os-boot/city_time.py --serial target/qemu/serial.log \
 python3 benchmarks/os-boot/test_city_time.py
 python3 benchmarks/os-boot/reduce_boot.py <nonos-runs> <linux-runs> --nonos-mem-kib <in use>
 python3 benchmarks/os-boot/test_reduce_boot.py
+python3 benchmarks/os-boot/boot_steps.py --serial target/qemu/serial.log \
+    --shot <out>/city.ppm --runs 5 -- <the boot command of the row>
+python3 benchmarks/os-boot/test_boot_steps.py
 ```
 
 The boot command must start QEMU with QMP on `target/qemu/qmp.sock`, as
