@@ -1,0 +1,77 @@
+# Endpoint calls that block (nonos/user_rendezvous), on a development
+# image (tools/nonos-dev-image) with the libc-test tool, driven with
+# tools/nonos-drive. Setup, the unlock and the Terminal console are those
+# of libc-test.steps, with its throwaway passphrase. There `libc-test 3`
+# starts the runner at the tests of NONOS itself after the stack and
+# thread tests (nonos/, listed first by build-libc-test.sh), which on main
+# is nonos/user_rendezvous; with nonos/user_objects beside it, that runs
+# first. nonos/user_rendezvous answers a call from a server thread with
+# its one reply, has a receive with nothing to take time out, and wakes a
+# send blocked through a copy of an endpoint with EPIPE when the endpoint
+# is revoked. The runner goes on with the tests after it until its batch
+# ends; this file waits for the one line.
+# The serial log carries PASS nonos/user_rendezvous, or a line ending in
+# FAIL nonos/user_rendezvous: and the reason, and FAIL nonos/user_rendezvous.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+type:libctest1
+key:ret
+wait:40
+# The live-session offer (Install NONOS / Not now): Esc dismisses it.
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test 3
+key:ret
+until:PASS nonos/user_rendezvous:600
+shot:user-rendezvous
