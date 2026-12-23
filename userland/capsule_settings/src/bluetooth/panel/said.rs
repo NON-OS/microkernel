@@ -21,6 +21,7 @@ use nonos_bt_proto::{Link, VERSION};
 
 use crate::settings::schema::rows::Tone;
 
+use super::act::NO_CONTROLLER_FOUND;
 use super::known::Panel;
 use super::notice::unreached;
 use super::reach::Reach;
@@ -34,7 +35,7 @@ pub fn controller(p: &Panel) -> (&'static str, Tone) {
             ("Bluetooth service is another version", Tone::Warn)
         }
         (Reach::Answered, Some(h)) if h.controller => ("Controller ready", Tone::Ok),
-        (Reach::Answered, _) => ("No Bluetooth controller found", Tone::Warn),
+        (Reach::Answered, _) => (NO_CONTROLLER_FOUND, Tone::Warn),
         (reach, _) => (unreached(reach), Tone::Warn),
     }
 }
@@ -44,7 +45,7 @@ pub fn status(p: &Panel) -> (&'static str, Tone) {
     let Some(l) = p.link.filter(|_| p.reach == Reach::Answered) else { return controller(p) };
     let device = (l.has(Link::KEYBOARD), l.has(Link::MOUSE));
     match l.state {
-        NO_CONTROLLER => ("No Bluetooth controller found", Tone::Warn),
+        NO_CONTROLLER => (NO_CONTROLLER_FOUND, Tone::Warn),
         IDLE => ("Off: not looking for devices", Tone::Idle),
         SCANNING => ("Looking for devices", Tone::Idle),
         CONNECTING => ("Connecting", Tone::Idle),

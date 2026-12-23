@@ -18,7 +18,7 @@
 //! proofs run all of it: what the service last said, what each key asks of
 //! it, and the words the page reads.
 
-mod act;
+pub mod act;
 pub mod addr;
 mod answer;
 mod did;
