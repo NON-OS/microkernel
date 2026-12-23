@@ -1,0 +1,114 @@
+[
+ {
+  "name": "net-tcp-iss-no-local-ip",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "    buf[0..4].copy_from_slice(&local_ip);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-iss-no-local-port",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "    buf[4..6].copy_from_slice(&local_port.to_be_bytes());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-iss-no-remote-ip",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "    buf[6..10].copy_from_slice(&remote_ip);\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-iss-no-remote-port",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "    buf[10..12].copy_from_slice(&remote_port.to_be_bytes());\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-iss-no-clock",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "(now_ms() as u32).wrapping_add(hash)",
+  "new": "hash",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-iss-no-hash",
+  "file": "userland/capsule_net_tcp/src/tcp/iss.rs",
+  "old": "(now_ms() as u32).wrapping_add(hash)",
+  "new": "now_ms() as u32",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-mss-default",
+  "file": "userland/capsule_net_tcp/src/tcp/send_mss.rs",
+  "old": "const DEFAULT_MSS: u16 = 536;",
+  "new": "const DEFAULT_MSS: u16 = 1460;",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-mss-floor",
+  "file": "userland/capsule_net_tcp/src/tcp/send_mss.rs",
+  "old": ".clamp(MIN_MSS, MSS as u16)",
+  "new": ".min(MSS as u16)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-mss-cap",
+  "file": "userland/capsule_net_tcp/src/tcp/send_mss.rs",
+  "old": ".clamp(MIN_MSS, MSS as u16)",
+  "new": ".max(MIN_MSS)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-window-swap",
+  "file": "userland/capsule_net_tcp/src/tcp/syn_profile.rs",
+  "old": "    if normalised {\n        NORMALISED_WINDOW",
+  "new": "    if !normalised {\n        NORMALISED_WINDOW",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-legacy-opts",
+  "file": "userland/capsule_net_tcp/src/tcp/syn_profile.rs",
+  "old": "    if !normalised {\n        return ([0; 8], 0);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-mss-order",
+  "file": "userland/capsule_net_tcp/src/tcp/syn_profile.rs",
+  "old": "let m = mss.to_be_bytes();",
+  "new": "let m = mss.to_le_bytes();",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-scale-always",
+  "file": "userland/capsule_net_tcp/src/tcp/syn_profile.rs",
+  "old": "(area, if scale { 8 } else { 4 })",
+  "new": "(area, 8)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-syn-scale-never",
+  "file": "userland/capsule_net_tcp/src/tcp/syn_profile.rs",
+  "old": "(area, if scale { 8 } else { 4 })",
+  "new": "(area, 4)",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
