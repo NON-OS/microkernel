@@ -11,8 +11,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::Duration;
 
 use crate::options::socket_options;
-use crate::sk::{self, BODY, BLOCKING_MS, KIND_DGRAM, KIND_STREAM};
-use crate::{Domain, Protocol, SockAddr, Type};
+use crate::sk::{self, BLOCKING_MS, BODY, KIND_DGRAM, KIND_STREAM};
+use crate::{status, Domain, Protocol, SockAddr, Type};
+
+mod ephemeral;
 
 fn handle_of(fd: RawFd) -> io::Result<u32> {
     std::os::fd::nonos_socket_handle(fd)
@@ -45,7 +47,9 @@ impl Socket {
         let kind = match (ty, protocol) {
             (Type::STREAM, None | Some(Protocol::TCP)) => KIND_STREAM,
             (Type::DGRAM, None | Some(Protocol::UDP)) => KIND_DGRAM,
-            _ => return crate::unsupported("net.sockets offers TCP streams and UDP datagrams only"),
+            _ => {
+                return crate::unsupported("net.sockets offers TCP streams and UDP datagrams only")
+            }
         };
         let handle = sk::open(kind)?;
         let fd = std::os::fd::nonos_register_socket(handle)?;
@@ -59,22 +63,24 @@ impl Socket {
         Socket::new(domain, ty, protocol)
     }
 
-    /// Port 0 is a free port from the dynamic range, as std's NONOS sockets
-    /// and a Unix kernel give it: net.sockets binds only the port it is told
-    /// and refuses 0, so a bind to an ephemeral port was AddrNotAvailable.
+    /// Port 0 is a free port from the dynamic range, as std NONOS sockets
+    /// and a Unix kernel give it (ephemeral.rs).
+    ///
+    /// # Errors
+    /// The first refusal but a port in use, or `AddrInUse` when every port
+    /// tried is taken.
     pub fn bind(&self, address: &SockAddr) -> io::Result<()> {
-        let addr = address.as_socket().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
+        let addr = address
+            .as_socket()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
         let handle = handle_of(self.as_raw_fd())?;
-        let mut last = None;
-        for port in ports(addr.port()) {
-            let mut at = addr;
-            at.set_port(port);
-            match sk::quick(sk::OP_BIND, &sk::endpoint(handle, at)?, 0) {
-                Ok(_) => return Ok(()),
-                Err(e) => last = Some(e),
+        ephemeral::bind_first(addr.port(), |port| {
+            let at = net::SocketAddr::new(addr.ip(), port);
+            match sk::call_status(sk::OP_BIND, &sk::endpoint(handle, at)?, 0, sk::CALL_MS)? {
+                Ok(_) => Ok(()),
+                Err(code) => Err(status::bind_error(code)),
             }
-        }
-        Err(last.unwrap_or_else(|| io::Error::new(io::ErrorKind::AddrInUse, "no free port")))
+        })
     }
 
     pub fn listen(&self, _backlog: i32) -> io::Result<()> {
@@ -85,7 +91,9 @@ impl Socket {
     /// Nonblocking, the connect is started and this returns at once; the
     /// socket turns writable when it completes (OP_POLL, as mio waits).
     pub fn connect(&self, address: &SockAddr) -> io::Result<()> {
-        let addr = address.as_socket().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
+        let addr = address
+            .as_socket()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
         let body = sk::endpoint(handle_of(self.as_raw_fd())?, addr)?;
         if self.nonblocking.load(Relaxed) {
             sk::quick(sk::OP_CONNECT_NB, &body, 0).map(drop)
@@ -95,7 +103,9 @@ impl Socket {
     }
 
     pub fn connect_timeout(&self, address: &SockAddr, timeout: Duration) -> io::Result<()> {
-        let addr = address.as_socket().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
+        let addr = address
+            .as_socket()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
         let body = sk::endpoint(handle_of(self.as_raw_fd())?, addr)?;
         let ms = timeout.as_millis().clamp(1, u64::MAX as u128) as u64;
         sk::call(sk::OP_CONNECT, &body, 0, ms).map(drop)
@@ -219,7 +229,9 @@ impl Socket {
     }
 
     pub fn send_to(&self, buf: &[u8], addr: &SockAddr) -> io::Result<usize> {
-        let to = addr.as_socket().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
+        let to = addr
+            .as_socket()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no address"))?;
         self.datagram().send_to(buf, to)
     }
 
@@ -256,26 +268,6 @@ impl Socket {
     }
 
     socket_options!();
-}
-
-/// The dynamic port range (RFC 6335), and how many of it a bind to port 0
-/// tries: as std's NONOS sockets do (transport/ephemeral.rs).
-const DYNAMIC_FIRST: u32 = 49152;
-const DYNAMIC_COUNT: u32 = 65536 - DYNAMIC_FIRST;
-const TRIES: u32 = 64;
-
-/// `port` itself, or for 0, TRIES ports of the dynamic range from a random
-/// one, wrapping round its end. The start comes from std's RandomState,
-/// which NONOS seeds from the kernel's CSPRNG.
-fn ports(port: u16) -> impl Iterator<Item = u16> {
-    use std::hash::BuildHasher;
-    let (start, tries) = if port == 0 {
-        let r = std::collections::hash_map::RandomState::new().hash_one(0u8);
-        ((r % DYNAMIC_COUNT as u64) as u32, TRIES)
-    } else {
-        (0, 1)
-    };
-    (0..tries).map(move |i| if port == 0 { (DYNAMIC_FIRST + (start + i) % DYNAMIC_COUNT) as u16 } else { port })
 }
 
 /// A timeout in whole ms, at least 1, as std's NONOS sockets keep it; zero

@@ -34,3 +34,12 @@ pub(crate) fn error(code: u16) -> io::Error {
     };
     io::Error::new(kind, what)
 }
+
+// A bind meets NO_TRANSPORT (6) only for a port in use, so it reads as std
+// reads a 6 at a bind; every other code means what it means anywhere.
+pub(crate) fn bind_error(code: u16) -> io::Error {
+    match code {
+        6 => io::Error::new(io::ErrorKind::AddrInUse, "the address is in use"),
+        _ => error(code),
+    }
+}

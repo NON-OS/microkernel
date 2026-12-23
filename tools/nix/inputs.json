@@ -15579,6 +15579,7 @@
    "userland/capsule_vfs/testimages",
    "userland/libc/src/thread/entry.rs",
    "userland/std_pal_proofs",
+   "userland/vendor/socket2-shim/src/socket",
    "userland/vendor/socket2-shim/src/status.rs"
   ],
   "md": [],
