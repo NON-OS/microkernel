@@ -87,7 +87,7 @@ pub fn check(
         return Err(R::QeIdentity);
     }
     let p = policy;
-    let id = tcb::open_qe(p.qe_identity, p.tcb_chain, p.now, p.min_tcb_evaluation)
+    let id = tcb::open_qe(p.qe_identity, p.tcb_chain, p.crls, p.now, p.min_tcb_evaluation)
         .ok_or(R::QeCollateral)?;
     let qe_grade = tcb::qe_grade(&id, qe);
     if qe_grade == TcbGrade::Unaccepted || qe_grade > p.worst_tcb {

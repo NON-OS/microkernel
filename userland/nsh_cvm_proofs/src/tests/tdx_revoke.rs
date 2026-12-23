@@ -18,9 +18,12 @@
 //! past revocation with the root and Platform CA lists at a time they
 //! cover; a missing
 //! list, a list out of its time or an altered list refuses it; and the
-//! first PCK certificate serial the Platform CA list names is refused.
+//! first PCK certificate serial the Platform CA list names is refused. The
+//! TCB Info and QE Identity open only under a current root list, which must
+//! not name their signing certificate.
 
 use crate::tdx_vectors::*;
+use nsh_cvm::tdx::tcb::{open, open_qe};
 use nsh_cvm::tdx::{check, pem, quote, revocation, sigdata, TdxRefusal as R};
 use nsh_cvm::x509::parse;
 
@@ -75,4 +78,16 @@ fn a_pck_certificate_the_platform_list_names_is_revoked() {
     assert_eq!(revocation(&INTEL_CRLS, TDX_NOW, &root, &mid, &leaf), Ok(()));
     assert_eq!(revocation(&INTEL_CRLS, TDX_NOW, &root, &mid, &named), Err(R::Revoked));
     assert_eq!(revocation(&INTEL_CRLS, TDX_NOW, &root, &leaf, &mid), Err(R::Revocation));
+}
+
+#[test]
+fn tcb_collateral_opens_only_under_a_current_root_list() {
+    let fmspc = |crls: &[&[u8]]| open(TCB_V4, TCB_CHAIN, crls, TDX_NOW, 0).map(|i| i.fmspc);
+    assert_eq!(fmspc(&INTEL_CRLS), Some([0xb0, 0xc0, 0x6f, 0, 0, 0]));
+    let v5 = open(TCB_V5, TCB_CHAIN, &INTEL_CRLS, TDX_NOW, 0).map(|i| i.fmspc);
+    assert_eq!(v5, Some([0x90, 0xc0, 0x6f, 0, 0, 0]));
+    assert_eq!(fmspc(&[]), None);
+    assert_eq!(fmspc(&[PLATFORM_CRL, PROCESSOR_CRL]), None);
+    assert!(open_qe(QE_IDENTITY, TCB_CHAIN, &[ROOT_CRL], TDX_NOW, 0).is_some());
+    assert!(open_qe(QE_IDENTITY, TCB_CHAIN, &[PLATFORM_CRL], TDX_NOW, 0).is_none());
 }

@@ -27,11 +27,11 @@ const ISSUED: u64 = 1_796_895_072;
 const NEXT: u64 = 1_799_487_072;
 
 fn opens(doc: &[u8], now: u64, min: u32) -> bool {
-    open_qe(doc, TCB_CHAIN, now, min).is_some()
+    open_qe(doc, TCB_CHAIN, &INTEL_CRLS, now, min).is_some()
 }
 
 fn identity() -> QeIdentity {
-    open_qe(QE_IDENTITY, TCB_CHAIN, TDX_NOW, 20).unwrap()
+    open_qe(QE_IDENTITY, TCB_CHAIN, &INTEL_CRLS, TDX_NOW, 20).unwrap()
 }
 
 fn report(q: &[u8]) -> [u8; 384] {

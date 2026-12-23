@@ -65,9 +65,15 @@ pub fn judge(
     if field::<48>(body, 64) != [0; 48] || field::<8>(body, 112) != [0; 8] {
         return Err(R::Seam);
     }
-    let info = tcb::open(policy.tcb_info, policy.tcb_chain, policy.now, policy.min_tcb_evaluation)
-        .filter(|i| i.fmspc == pck.fmspc)
-        .ok_or(R::TcbInfo)?;
+    let info = tcb::open(
+        policy.tcb_info,
+        policy.tcb_chain,
+        policy.crls,
+        policy.now,
+        policy.min_tcb_evaluation,
+    )
+    .filter(|i| i.fmspc == pck.fmspc)
+    .ok_or(R::TcbInfo)?;
     let seam = (field(body, 64), field(body, 112));
     let (grade, advisories) = tcb::grade(&info, &pck.tcb, &tee_tcb_svn, &seam);
     if grade > policy.worst_tcb || grade == TcbGrade::Unaccepted {

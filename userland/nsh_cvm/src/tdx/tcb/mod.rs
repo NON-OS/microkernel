@@ -25,5 +25,5 @@ mod qe;
 
 pub use doc::{Level, Module, TcbInfo};
 pub use level::grade;
-pub use open::{open, signed};
+pub use open::{admitted, open, signed};
 pub use qe::{open_qe, qe_grade, QeIdentity};
