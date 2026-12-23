@@ -31,3 +31,9 @@ pub mod walk;
 /// What the kernel can read of what the loader leaves.
 #[path = "../../src/paging/readable.rs"]
 pub mod readable;
+
+/// Permissions of single pages, over tables in the memory of the test.
+#[path = "../../src/paging/narrow.rs"]
+pub mod narrow;
+#[path = "../../src/paging/table.rs"]
+pub mod table;

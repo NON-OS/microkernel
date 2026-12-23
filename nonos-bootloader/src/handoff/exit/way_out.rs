@@ -17,8 +17,6 @@
 //! The check of leaving.rs on this machine, made before boot services end.
 
 use uefi::prelude::*;
-use uefi::proto::loaded_image::LoadedImage;
-use uefi::table::boot::{BootServices, OpenProtocolAttributes, OpenProtocolParams};
 
 use super::validate::JumpAddresses;
 use crate::arch::x86_64::cpu::{five_level_paging, stack_pointer};
@@ -27,10 +25,10 @@ use crate::paging::{Leaving, PageTable};
 
 /// Refuse the boot, in words, when the jump to `to` through the tables at
 /// `root` could not arrive.
-pub fn require_way_out(st: &SystemTable<Boot>, root: u64, to: &JumpAddresses) {
+pub fn require_way_out(st: &SystemTable<Boot>, root: u64, own: (u64, u64), to: &JumpAddresses) {
     let leaving = Leaving {
         five_level: five_level_paging(),
-        image: own_image(st.boot_services()).unwrap_or((0, 0)),
+        image: own,
         stack: stack_pointer(),
         entry: to.entry,
         kernel_stack: to.stack,
@@ -42,16 +40,4 @@ pub fn require_way_out(st: &SystemTable<Boot>, root: u64, to: &JumpAddresses) {
     if let Err(stays) = leaving.check(&entry, root) {
         fatal_handoff(st, stays.words());
     }
-}
-
-fn own_image(bs: &BootServices) -> Option<(u64, u64)> {
-    let handle = bs.image_handle();
-    let params = OpenProtocolParams { handle, agent: handle, controller: None };
-    // SAFETY: GetProtocol borrows the record the firmware keeps on the handle
-    // of this image for as long as it runs; it is only read.
-    let image = unsafe {
-        bs.open_protocol::<LoadedImage>(params, OpenProtocolAttributes::GetProtocol).ok()?
-    };
-    let (base, size) = image.info();
-    Some((base as u64, size))
 }

@@ -17,6 +17,8 @@
 use crate::handoff::types::{flags, CryptoHandoff};
 
 /// Build handoff flags bitmask from detected hardware and security features.
+/// `wx_tables`: the loader hands over page tables of its own that hold no page
+/// both written and run beside the loader itself (paging::hold_wx).
 pub fn build_handoff_flags(
     fb_available: bool,
     acpi_available: bool,
@@ -27,6 +29,7 @@ pub fn build_handoff_flags(
     umip: bool,
     dma_consent: bool,
     rng_firmware: bool,
+    wx_tables: bool,
 ) -> u64 {
     let mut f: u64 = 0;
     if fb_available {
@@ -61,8 +64,11 @@ pub fn build_handoff_flags(
     if rng_firmware {
         f |= flags::RNG_FIRMWARE;
     }
-    f |= flags::WX;
-    f |= flags::NXE;
-    f |= flags::IDMAP_PRESERVED;
+    if wx_tables {
+        f |= flags::WX | flags::NXE;
+    }
+    if cfg!(target_arch = "x86_64") {
+        f |= flags::IDMAP_PRESERVED;
+    }
     f
 }

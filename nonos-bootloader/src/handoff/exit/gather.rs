@@ -89,6 +89,7 @@ pub fn gather_system_info(
             umip,
             install.dma_consent,
             crate::entropy::seed_from_firmware(),
+            cfg!(target_arch = "x86_64") && kernel.is_upper_half(),
         ),
         entry_point: kernel.entry_point as u64,
         cmdline_addr: allocs.cmdline_addr,

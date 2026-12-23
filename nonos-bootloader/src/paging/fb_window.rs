@@ -42,6 +42,11 @@ pub fn framebuffer_tail(base: u64, len: u64) -> Option<(u64, u64)> {
     Some((start, end - start))
 }
 
+/// How many of `len` bytes at `base` the low identity window holds.
+pub fn within_window(base: u64, len: u64) -> u64 {
+    IDENTITY_LOW_BYTES.saturating_sub(base).min(len)
+}
+
 /// Whether a framebuffer [base, base + len) is reachable through the boot
 /// identity once the kernel PML4 is live: the low window, plus whatever
 /// map_framebuffer_identity added past it.

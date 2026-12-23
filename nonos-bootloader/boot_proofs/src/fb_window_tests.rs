@@ -20,7 +20,9 @@
 //! is not mapped twice.
 
 use crate::paging::constants::IDENTITY_LOW_BYTES;
-use crate::paging::fb_window::{framebuffer_identity_reachable, framebuffer_tail, IDENTITY_FB_LIMIT};
+use crate::paging::fb_window::{
+    framebuffer_identity_reachable, framebuffer_tail, within_window, IDENTITY_FB_LIMIT,
+};
 
 const FRAME_1080P: u64 = 7680 * 1080;
 
@@ -61,4 +63,13 @@ fn past_the_low_half_nothing_is_mapped_and_nothing_is_written() {
     assert!(!framebuffer_identity_reachable(base, FRAME_1080P));
     assert!(!framebuffer_identity_reachable(u64::MAX - 10, FRAME_1080P));
     assert!(!framebuffer_identity_reachable(0, FRAME_1080P));
+}
+
+#[test]
+fn the_window_holds_what_lies_below_its_end_and_no_more() {
+    let end = IDENTITY_LOW_BYTES;
+    assert_eq!(within_window(0x1000, 0x5000), 0x5000);
+    assert_eq!(within_window(end - 0x1000, 0x5000), 0x1000);
+    assert_eq!(within_window(end, 0x5000), 0);
+    assert_eq!(within_window(u64::MAX, 1), 0);
 }

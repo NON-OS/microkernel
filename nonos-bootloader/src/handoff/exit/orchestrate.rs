@@ -20,6 +20,7 @@ use super::cleanup::secure_cleanup_before_jump;
 use super::fb_probe;
 use super::gather::gather_system_info;
 use super::handoff_init::init_boothandoff;
+use super::own_image::own_image;
 use super::validate::{halt_map_overflow, validate_and_jump, JumpAddresses};
 use super::way_out::require_way_out;
 use crate::arch::x86_64::serial::com1_marker;
@@ -44,16 +45,8 @@ pub fn exit_and_jump(
 ) -> ! {
     let bs = st.boot_services();
     let allocs = allocate_handoff_resources(&st, cmdline);
-    let params = gather_system_info(
-        &st,
-        bs,
-        kernel,
-        &crypto,
-        firmware,
-        tpm_measured,
-        &allocs,
-        install,
-    );
+    let params =
+        gather_system_info(&st, bs, kernel, &crypto, firmware, tpm_measured, &allocs, install);
     let bh_ptr = allocs.boothandoff_addr as *mut BootHandoffV1;
     // SAFETY: `boothandoff_addr` is the page allocate_handoff_resources took
     // for it (4 KiB, at least size_of::<BootHandoffV1>()), identity mapped
@@ -73,7 +66,8 @@ pub fn exit_and_jump(
     com1_marker(b"PT0");
     let fb = &params.fb_info;
     let fb_frame = (fb.ptr != 0).then(|| (fb.ptr, fb.stride as u64 * fb.height as u64));
-    let new_pml4 = match build_kernel_pml4(bs, kernel, fb_frame) {
+    let own = own_image(bs);
+    let new_pml4 = match build_kernel_pml4(bs, kernel, fb_frame, own) {
         Ok(p) => p,
         Err(e) => fatal_handoff(&st, e),
     };
@@ -97,12 +91,9 @@ pub fn exit_and_jump(
     };
 
     // Read now: after the CR3 write only what the new tables map is there.
-    let to = JumpAddresses {
-        entry: kernel.entry_point as u64,
-        stack: stack_va,
-        handoff: handoff_va,
-    };
-    require_way_out(&st, new_pml4, &to);
+    let to =
+        JumpAddresses { entry: kernel.entry_point as u64, stack: stack_va, handoff: handoff_va };
+    require_way_out(&st, new_pml4, own, &to);
 
     fb_probe::latch();
     fb_probe::dot(0);

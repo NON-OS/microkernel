@@ -32,6 +32,9 @@ mod orchestrate;
 mod orchestrate_aarch64;
 mod params;
 #[cfg(target_arch = "x86_64")]
+#[cfg(target_arch = "x86_64")]
+mod own_image;
+#[cfg(target_arch = "x86_64")]
 mod validate;
 #[cfg(target_arch = "x86_64")]
 mod way_out;
