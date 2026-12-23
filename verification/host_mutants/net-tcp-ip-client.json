@@ -1,0 +1,114 @@
+[
+ {
+  "name": "net-tcp-ip-cfg-any-op",
+  "file": "userland/capsule_net_tcp/src/ip_client/config.rs",
+  "old": "if op != OP_GET_CONFIG || plen as usize != BODY_LEN {",
+  "new": "if plen as usize != BODY_LEN {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-cfg-any-len",
+  "file": "userland/capsule_net_tcp/src/ip_client/config.rs",
+  "old": "if op != OP_GET_CONFIG || plen as usize != BODY_LEN {",
+  "new": "if op != OP_GET_CONFIG {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-cfg-refused-ok",
+  "file": "userland/capsule_net_tcp/src/ip_client/config.rs",
+  "old": "    if errno != 0 {\n        return Err(ConfigError::Refused(errno));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-cfg-wrong-bytes",
+  "file": "userland/capsule_net_tcp/src/ip_client/config.rs",
+  "old": "resp[IP_HDR_LEN + 6..IP_HDR_LEN + 10]",
+  "new": "resp[IP_HDR_LEN + 2..IP_HDR_LEN + 6]",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-hdr-any-magic",
+  "file": "userland/capsule_net_tcp/src/ip_client/header.rs",
+  "old": "    if u32::from_le_bytes(buf[0..4].try_into().ok()?) != IP_MAGIC {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-hdr-any-version",
+  "file": "userland/capsule_net_tcp/src/ip_client/header.rs",
+  "old": "    if u16::from_le_bytes(buf[4..6].try_into().ok()?) != IP_VERSION {\n        return None;\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-rcv-any-op",
+  "file": "userland/capsule_net_tcp/src/ip_client/recv.rs",
+  "old": "    if op != OP_POLL_PACKET {\n        return Err(RecvError::BadResponse);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-rcv-refused-ok",
+  "file": "userland/capsule_net_tcp/src/ip_client/recv.rs",
+  "old": "    if errno != 0 {\n        return Err(RecvError::Other(errno));\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-rcv-short-body",
+  "file": "userland/capsule_net_tcp/src/ip_client/recv.rs",
+  "old": "if plen < 9 || end > resp.len() || resp[IP_HDR_LEN + 8] != IP_PROTO_TCP {",
+  "new": "if end > resp.len() || resp[IP_HDR_LEN + 8] != IP_PROTO_TCP {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-rcv-any-proto",
+  "file": "userland/capsule_net_tcp/src/ip_client/recv.rs",
+  "old": " || resp[IP_HDR_LEN + 8] != IP_PROTO_TCP {",
+  "new": " {",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-rcv-addr-swap",
+  "file": "userland/capsule_net_tcp/src/ip_client/recv.rs",
+  "old": "    src.copy_from_slice(&resp[IP_HDR_LEN..IP_HDR_LEN + 4]);\n    dst.copy_from_slice(&resp[IP_HDR_LEN + 4..IP_HDR_LEN + 8]);",
+  "new": "    src.copy_from_slice(&resp[IP_HDR_LEN + 4..IP_HDR_LEN + 8]);\n    dst.copy_from_slice(&resp[IP_HDR_LEN..IP_HDR_LEN + 4]);",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-snd-proto",
+  "file": "userland/capsule_net_tcp/src/ip_client/send.rs",
+  "old": "    req[IP_HDR_LEN + 4] = IP_PROTO_TCP;\n",
+  "new": "    req[IP_HDR_LEN + 4] = 17;\n",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-snd-any-op",
+  "file": "userland/capsule_net_tcp/src/ip_client/send.rs",
+  "old": "    if op != OP_SEND_PACKET {\n        return Err(SendError::BadResponse);\n    }\n",
+  "new": "",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ },
+ {
+  "name": "net-tcp-ip-snd-refused-ok",
+  "file": "userland/capsule_net_tcp/src/ip_client/send.rs",
+  "old": "    if errno == 0 {\n        Ok(())",
+  "new": "    if true {\n        Ok(())",
+  "test": "",
+  "crate": "userland/tcp_proofs"
+ }
+]
