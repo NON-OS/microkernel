@@ -30,6 +30,7 @@ use super::activity_rows::{ago, came, fate, fee, id, signer, to, told, what, whe
 use super::activity_said::{
     chain_button, dropped, lead, read_back, ALONE, AMISS, FORGET, LIMIT, NONE,
 };
+use super::activity_shield;
 use super::frame::begin;
 use super::notice::notice;
 use crate::wallet::history::Seen;
@@ -39,13 +40,16 @@ use crate::wallet::look::pen::{line, plain, px, right, text, width, wrapped};
 use crate::wallet::look::shapes::{rule, Style};
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::send::sent::Sent;
+use crate::wallet::state::shield_log::Entry;
 use crate::wallet::state::State;
 
-/// One row: a transaction this wallet sent, or one it read.
+/// One row: a transaction this wallet sent, one it read, or one the shield
+/// service keeps.
 #[derive(Clone, Copy)]
 pub enum Row<'a> {
     Sent(&'a Sent),
     Seen(&'a Seen),
+    Shield(&'a Entry),
 }
 
 /// The open account's rows on this network, newest first.
@@ -53,12 +57,14 @@ pub fn listed(state: &State) -> Vec<Row<'_>> {
     let (chain, me) = (crate::wallet::chain::current().id, state.acct.address);
     let sent = state.broadcast.sent.list.iter().filter(|s| s.chain == chain && s.from == me);
     let seen = state.history.seen.iter().filter(|s| s.chain == chain && s.me == me);
-    let mut out: Vec<Row> = sent.map(Row::Sent).chain(seen.map(Row::Seen)).collect();
+    let shield = activity_shield::listed(state).into_iter().map(Row::Shield);
+    let mut out: Vec<Row> = sent.map(Row::Sent).chain(seen.map(Row::Seen)).chain(shield).collect();
     /* One sent before the clock was set is of this session: the newest. */
     out.sort_by_key(|r| {
         core::cmp::Reverse(match r {
             Row::Sent(s) => (s.at_s.unwrap_or(u64::MAX), s.at_ms),
             Row::Seen(s) => (s.at_s, 0),
+            Row::Shield(e) => (e.at_s, 0),
         })
     });
     out
@@ -89,16 +95,19 @@ pub fn activity(state: &State, fb: &mut PaintBuffer) {
         let lines = match r {
             Row::Sent(s) => sent_lines(s, now),
             Row::Seen(s) => seen_lines(s, now.1),
+            Row::Shield(e) => activity_shield::lines(e, now.1),
         };
         y = row(fb, c, y + px(11), &lines) + px(11);
         rule(fb, c.x, y, c.w, ROW_LINE);
     }
     y += px(14);
-    for said in dropped(state).iter().map(String::as_str).chain([LIMIT]) {
+    let kept_there = activity_shield::said(state);
+    for said in dropped(state).iter().chain(&kept_there).map(String::as_str).chain([LIMIT]) {
         y += wrapped(fb, c.x, y, c.w, Kind::Hint, said, DIM) + px(4);
     }
     let (read, how) = chain_button(state);
-    let any = !rows.is_empty() || state.history.amiss.is_some();
+    let ours = rows.iter().any(|r| !matches!(r, Row::Shield(_)));
+    let any = ours || state.history.amiss.is_some();
     let style = if any { Style::Plain } else { Style::Off };
     let buttons = [(read, how, Press::Footer(1)), (FORGET, style, Press::Footer(0))];
     actions(fb, c, &buttons, &[("Esc", "Back")]);

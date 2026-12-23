@@ -51,4 +51,6 @@ pub struct Entry {
     pub amount: String,
     pub stage: Stage,
     pub tx: Option<String>,
+    /* When the service recorded it, in unix seconds; 0 when not known. */
+    pub at_s: u64,
 }
