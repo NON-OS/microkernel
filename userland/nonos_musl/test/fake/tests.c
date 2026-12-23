@@ -416,44 +416,6 @@ static int implicit_directory(void)
 	return 0;
 }
 
-/* fcntl F_SETFL and FIONBIO from two threads on one description: neither
- * may lose the bit of the other, and under ThreadSanitizer neither may race. */
-static long fl_fd;
-
-static void *fl_append(void *arg)
-{
-	(void)arg;
-	for (int i = 0; i < 2000; i++)
-		fs(SYS_fcntl, fl_fd, F_SETFL, O_APPEND | (i & 1 ? O_NONBLOCK : 0), 0);
-	fs(SYS_fcntl, fl_fd, F_SETFL, O_APPEND, 0);
-	return 0;
-}
-
-static void *fl_nbio(void *arg)
-{
-	(void)arg;
-	for (int i = 0; i < 2000; i++) {
-		int on = i & 1;
-		fs(SYS_ioctl, fl_fd, FIONBIO, (long)&on, 0);
-	}
-	return 0;
-}
-
-static int flags_race(void)
-{
-	pthread_t t[2];
-	fake_identity = FAKE_BY_PROCESS;
-	fl_fd = open_file("/f", O_RDWR | O_CREAT);
-	CHECK(fl_fd >= 0, "open: %ld", fl_fd);
-	pthread_create(&t[0], 0, fl_append, 0);
-	pthread_create(&t[1], 0, fl_nbio, 0);
-	pthread_join(t[0], 0);
-	pthread_join(t[1], 0);
-	long f = fs(SYS_fcntl, fl_fd, F_GETFL, 0, 0);
-	CHECK(f >= 0 && (f & O_APPEND), "O_APPEND was lost: flags %lx", f);
-	return 0;
-}
-
 /* The first calls of a process, on two threads at once, both look the
  * service up: the shared port must be filled without a race. */
 static void *first_call(void *arg)
@@ -633,48 +595,6 @@ static int termios_lone_cr(void)
 	CHECK(fs(SYS_ioctl, 0, TCSETS, (long)&t, 0) == 0, "TCSETS failed");
 	long r = fs(SYS_read, 0, (long)buf, sizeof buf, 0);
 	CHECK(r == 1 && buf[0] == 'y', "a lone CR then y read as %ld bytes, not y", r);
-	return 0;
-}
-
-/* A read mapping its input by c_iflag while another thread changes the
- * settings: under ThreadSanitizer neither may race. */
-/* As many keys as the fake console holds (4096 bytes, two per key), so the
- * reads and the setter overlap long enough for ThreadSanitizer to see a race
- * every run, not most runs. */
-#define TTY_ROUNDS 1900
-
-static pthread_barrier_t tty_start;
-
-static void *tty_setter(void *arg)
-{
-	struct termios t;
-	(void)arg;
-	fs(SYS_ioctl, 0, TCGETS, (long)&t, 0);
-	pthread_barrier_wait(&tty_start);
-	for (int i = 0; i < TTY_ROUNDS; i++) {
-		t.c_iflag ^= ICRNL;
-		fs(SYS_ioctl, 0, TCSETS, (long)&t, 0);
-	}
-	return 0;
-}
-
-static int tty_race(void)
-{
-	char in[2 * TTY_ROUNDS], buf[8];
-	for (int i = 0; i < TTY_ROUNDS; i++) { in[2 * i] = '\r'; in[2 * i + 1] = 0; }
-	fake_console(7, in, sizeof in);
-	pthread_t th;
-	/* Both start together, so the reads and the changes overlap even on a
-	 * loaded machine, where one thread could otherwise finish first. */
-	pthread_barrier_init(&tty_start, 0, 2);
-	pthread_create(&th, 0, tty_setter, 0);
-	pthread_barrier_wait(&tty_start);
-	for (int i = 0; i < TTY_ROUNDS; i++) {
-		long r = fs(SYS_read, 0, (long)buf, 1, 0);
-		CHECK(r == 1 && (buf[0] == '\r' || buf[0] == '\n'), "read %ld", r);
-	}
-	pthread_join(th, 0);
-	pthread_barrier_destroy(&tty_start);
 	return 0;
 }
 

@@ -3,7 +3,7 @@
  * vectored_tests.c, main_stack_tests.c, tool_form_tests.c,
  * spawn_form_tests.c, dir_mode_tests.c, sysinfo_abi_tests.c, memfd_tests.c,
  * list_tests.c, realpath_tests.c, realpath_link_tests.c, console_tests.c,
- * link_tests.h), for the
+ * race_tests.c, link_tests.h), for the
  * table of tests.c. */
 #ifndef CALL_TESTS_H
 #define CALL_TESTS_H
@@ -23,6 +23,7 @@ int tool_form_odd_answers(void), tool_form_cert_alone(void), tool_form_cert_unre
 int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_no_routes(void);
 int realpath_rooted(void), realpath_unrooted(void), realpath_link(void), realpath_link_shut(void);
 int console_full_waits(void), console_nonblock(void), console_broken(void);
+int flags_race(void), tty_race(void);
 
 #define CALL_TESTS \
 	{ "epoll_timer", epoll_timer }, { "epoll_level_turns", epoll_level_turns }, \

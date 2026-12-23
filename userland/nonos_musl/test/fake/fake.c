@@ -702,7 +702,7 @@ void fake_args(const unsigned char *blob, size_t len, size_t grow)
 
 static pthread_mutex_t con_m = PTHREAD_MUTEX_INITIALIZER;
 static int con_on, con_tty;
-static char con_in[4096];
+static char con_in[65536];
 static size_t con_len, con_at;
 char fake_stdout[4096];
 size_t fake_stdout_len;
