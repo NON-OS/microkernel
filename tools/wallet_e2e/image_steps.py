@@ -87,6 +87,12 @@ STEPS = {
         "expect": "a review again on the new fee, or the payment waiting "
                   "under its cap; never more than the review showed",
     },
+    "the keyring stops answering or restarts": {
+        "do": "Save a backup and stop the keyring capsule while it counts; "
+              "start it again, then send a private payment.",
+        "expect": "the save stops within two minutes, saying the keyring "
+                  "stopped; the payment opens the Private side's account again",
+    },
     "app closed at each step": {
         "do": "Close the wallet during a review, during the hold, after "
               "Send, and during a backup save; reopen each time.",

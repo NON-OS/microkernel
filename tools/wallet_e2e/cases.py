@@ -124,6 +124,11 @@ CASES = [
         "image": "the base fee rising on the node while the hold is under way",
     },
     {
+        "case": "the keyring stops answering or restarts",
+        "tests": [("screens", "faults::"), ("backup", "tests::jobs")],
+        "image": "the keyring capsule stopped and started again under the wallet",
+    },
+    {
         "case": "app closed at each step",
         "tests": [("backup", "tests::power"), ("proofs", "keep_tests"),
                   ("proofs", "replace_tests")],
