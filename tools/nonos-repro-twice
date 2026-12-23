@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Build what comes before signing twice, from two clean trees of one
+commit under different environments, and compare every file it makes by
+sha256 (tools/nonos_repro_twice).
+
+    tools/nonos-repro-twice [--rev REV] [--only SLUG ...] [--work DIR] [--keep] [--apart]
+
+Both trees are built at one path, as the flake builds every derivation at
+one path: cargo names each path dependency outside a capsule's workspace by
+its absolute path, so two checkouts at different paths give different crate
+hashes, and some capsules other bytes. --apart builds the second tree at a
+different path and shows which.
+
+Every capsule cargo builds from source with no std is built in each tree;
+the kernel ELF too when NONOS_SIGNING_KEY names a key file, since a release
+kernel signs its manifest as it builds. Prints `REPRO: <n> files identical`
+and exits 0 when every file came out twice and the same; else names each file
+that differs or was built once and exits 1. Each tree and its target are
+removed once its files are hashed, so the disk holds one build at a time,
+and the second starts with no cargo state of the first."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_repro_twice import capsules, env_for, outputs, verdict  # noqa: E402
+
+TREES = ("src", "src")
+APART = ("src", "deeper/path/src")
+
+
+def run(cmd, cwd, env, umask):
+    old = os.umask(umask)
+    try:
+        return subprocess.run(cmd, cwd=cwd, env=env).returncode
+    finally:
+        os.umask(old)
+
+
+def export(rev, dest):
+    dest.mkdir(parents=True)
+    archive = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", rev],
+                             check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+
+
+def build_tree(i, rev, when, picked, work, kernel_key, kernel_features, trees=TREES):
+    """Export tree `i`, build into work/out-i, return the {file: sha256} map
+    or None when a build failed."""
+    tree, target, out = work / "tree" / trees[i], work / "target", work / f"out-{i}"
+    export(rev, tree)
+    env = env_for(i, when, {k: v for k, v in os.environ.items() if k != "NONOS_SIGNING_KEY"})
+    env["CARGO_TARGET_DIR"] = str(target)
+    umask = (0o022, 0o077)[i]
+    cap_env = dict(env, RUSTFLAGS="-Zlocation-detail=none")
+    for e in picked:
+        cmd = ["cargo", "build", "--locked", "--release", "--target", "../x86_64-nonos-user.json",
+               f"-Zbuild-std={e['build_std']}"]
+        if e.get("build_std_features"):
+            cmd.append(f"-Zbuild-std-features={e['build_std_features']}")
+        if e.get("cargo_features"):
+            cmd += ["--features", e["cargo_features"]]
+        print(f"repro: tree {i}: {e['slug']}", flush=True)
+        if run(cmd, tree / e["dir"], cap_env, umask):
+            print(f"repro: tree {i}: {e['slug']} did not build", file=sys.stderr)
+            return None
+        dest = out / "capsules" / e["slug"]
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target / "x86_64-nonos-user" / "release" / e["bin"], dest / e["bin"])
+    if kernel_key:
+        print(f"repro: tree {i}: kernel ({kernel_features})", flush=True)
+        kenv = dict(env)
+        kenv["NONOS_SIGNING_KEY"] = kernel_key
+        cmd = ["cargo", "build", "--locked", "--release", "--target", "x86_64-nonos.json",
+               "-Zbuild-std=core,alloc", "-Zbuild-std-features=compiler-builtins-mem",
+               "--no-default-features", "--features", kernel_features]
+        if run(cmd, tree, kenv, umask):
+            print(f"repro: tree {i}: the kernel did not build", file=sys.stderr)
+            return None
+        (out / "kernel").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target / "x86_64-nonos" / "release" / "nonos-kernel", out / "kernel" / "nonos-kernel")
+    return outputs(out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--rev", default="HEAD")
+    ap.add_argument("--only", nargs="*", default=(), help="capsule slugs to build (default: all)")
+    ap.add_argument("--work", type=Path, default=ROOT / "target" / "repro-twice")
+    ap.add_argument("--keep", action="store_true", help="keep the trees and targets")
+    ap.add_argument("--kernel-features", default="microkernel-core")
+    ap.add_argument("--apart", action="store_true", help="build the second tree at another path")
+    a = ap.parse_args()
+    rev = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", a.rev + "^{commit}"],
+                         check=True, capture_output=True, text=True).stdout.strip()
+    when = int(subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%ct", rev],
+                              check=True, capture_output=True, text=True).stdout)
+    entries = json.loads(subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:tools/nix/capsules.json"],
+                                        check=True, capture_output=True, text=True).stdout)
+    try:
+        picked = capsules(entries, tuple(a.only))
+    except ValueError as e:
+        print(f"repro: {e}", file=sys.stderr)
+        return 2
+    key = os.environ.get("NONOS_SIGNING_KEY")
+    key = key if key and Path(key).is_file() else None
+    print(f"repro: {rev[:12]}, {len(picked)} capsules, kernel "
+          f"{'built' if key else 'left out: NONOS_SIGNING_KEY names no key file'}")
+    if a.work.exists():
+        shutil.rmtree(a.work)
+    maps = []
+    for i in (0, 1):
+        got = build_tree(i, rev, when, picked, a.work, key, a.kernel_features, APART if a.apart else TREES)
+        if not a.keep or i == 0:
+            shutil.rmtree(a.work / "tree", ignore_errors=True)
+            shutil.rmtree(a.work / "target", ignore_errors=True)
+        if got is None:
+            print("REPRO: a build failed, nothing compared")
+            return 1
+        maps.append(got)
+    status, lines = verdict(*maps)
+    print("\n".join(lines))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

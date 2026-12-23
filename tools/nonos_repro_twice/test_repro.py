@@ -1,0 +1,89 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Which capsules a keyless machine builds twice, the two environments, and
+the verdict: a pass only when every file came out twice and the same."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from nonos_repro_twice import capsules, env_for, outputs, verdict
+
+REG = [
+    {"slug": "a", "build_std": "core,alloc", "prebuilt": "", "target": "x86_64-nonos-user"},
+    {"slug": "b", "build_std": "core", "prebuilt": "", "target": "x86_64-nonos-user"},
+    {"slug": "std", "build_std": "std,panic_abort", "prebuilt": "", "target": "x86_64-nonos-user"},
+    {"slug": "pre", "build_std": "core,alloc", "prebuilt": "target/x", "target": "x86_64-nonos-user"},
+    {"slug": "musl", "build_std": "core,alloc", "prebuilt": "", "target": "x86_64-unknown-linux-musl"},
+]
+
+
+class Capsules(unittest.TestCase):
+    def test_only_source_built_no_std_user_capsules(self):
+        self.assertEqual([e["slug"] for e in capsules(REG)], ["a", "b"])
+
+    def test_only_keeps_named(self):
+        self.assertEqual([e["slug"] for e in capsules(REG, ("b",))], ["b"])
+
+    def test_only_refuses_a_slug_not_built_here(self):
+        with self.assertRaises(ValueError):
+            capsules(REG, ("std",))
+        with self.assertRaises(ValueError):
+            capsules(REG, ("typo",))
+
+
+class Envs(unittest.TestCase):
+    def test_first_drops_the_epoch_second_takes_the_commit_time(self):
+        base = {"SOURCE_DATE_EPOCH": "9", "PATH": "/bin"}
+        one, two = env_for(0, 1234, base), env_for(1, 1234, base)
+        self.assertNotIn("SOURCE_DATE_EPOCH", one)
+        self.assertEqual(two["SOURCE_DATE_EPOCH"], "1234")
+        self.assertNotEqual(one["TZ"], two["TZ"])
+        self.assertEqual(one["PATH"], "/bin")
+        self.assertEqual(base["SOURCE_DATE_EPOCH"], "9")
+
+
+class Verdict(unittest.TestCase):
+    def test_pass_names_the_count(self):
+        status, lines = verdict({"x": "1", "y": "2"}, {"x": "1", "y": "2"})
+        self.assertEqual((status, lines[-1]), (0, "REPRO: 2 files identical"))
+
+    def test_a_difference_fails_and_is_named(self):
+        status, lines = verdict({"x": "1" * 64}, {"x": "2" * 64})
+        self.assertEqual(status, 1)
+        self.assertTrue(lines[0].startswith("differs: x "))
+
+    def test_a_file_built_once_fails(self):
+        status, lines = verdict({"x": "1", "y": "2"}, {"x": "1"})
+        self.assertEqual(status, 1)
+        self.assertIn("built once: y", lines)
+
+    def test_nothing_built_is_no_pass(self):
+        self.assertEqual(verdict({}, {})[0], 1)
+
+
+class Outputs(unittest.TestCase):
+    def test_every_file_by_relative_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "k").mkdir()
+            (Path(d) / "k" / "f").write_bytes(b"abc")
+            got = outputs(d)
+        self.assertEqual(list(got), ["k/f"])
+        self.assertEqual(got["k/f"], "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
+
+if __name__ == "__main__":
+    unittest.main()

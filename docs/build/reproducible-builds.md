@@ -23,7 +23,7 @@ The sealed image still traces back to the source. The last check of the seal reb
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
-Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:546-548`](../../tools/nix/checks.nix#L546-L548 "starks")).
+Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:547-549`](../../tools/nix/checks.nix#L547-L549 "starks")).
 
 ## How the build keeps the host out
 

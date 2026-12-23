@@ -50,3 +50,32 @@ the loader root changes with it. Keep that seed with `.keys`, or name one
 with `KERNEL_MLDSA65_KEY`. `tools/nonos-image-twice` hashes every file under
 the `.keys` of the copy and `nonos-bootloader/keys` after each build and names
 any that differs.
+
+## What comes before signing, built twice without keys
+
+`tools/nonos-repro-twice` builds twice, from two `git archive` trees of
+one commit, what needs no key: every capsule cargo builds from source with
+no std
+([`tools/nonos_repro_twice/__init__.py:41`](../../tools/nonos_repro_twice/__init__.py#L41 "capsules")).
+The first build runs with `SOURCE_DATE_EPOCH` unset, the second with the
+commit time, each with its own time zone, locale and umask, and the second
+starts with no cargo state of the first. It prints
+`REPRO: <n> files identical` and exits 0 when every file came out twice
+and the same, and names each file that did not.
+
+Both trees sit at one path, as the flake builds every derivation at one
+path ([`tools/nonos-repro-twice:49`](../../tools/nonos-repro-twice#L49 "TREES")).
+Cargo names each path dependency outside a capsule's own workspace, such as
+`../libc`, by its absolute path, so two checkouts at different paths give
+different crate hashes and some capsules other bytes; `--apart` builds the
+second tree at another path and shows which.
+
+The kernel ELF is built too when `NONOS_SIGNING_KEY` names a key file,
+since a release kernel signs its manifest as it builds. The loader embeds
+the public keys and the kernel attest root, so it and the sealed image are
+compared on the machine that holds the keys, with `make twice` above:
+
+1. `tools/nonos-repro-twice` with `NONOS_SIGNING_KEY` naming the key
+   file: every capsule and the kernel ELF, `REPRO: <n> files identical`.
+2. `make twice PROFILE=<profile>`: the loader, every derivation and the
+   sealed image, exit 0.
