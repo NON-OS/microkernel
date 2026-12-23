@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CAP.MQES: the most entries a queue may have.
+
 use super::info_type::ControllerInfo;
 use crate::constants::cap_mqes;
 

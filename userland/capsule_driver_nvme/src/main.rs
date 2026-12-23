@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! driver.nvme0: an NVMe controller and the namespace it serves, served to
+//! the kernel's block layer.
+
 #![no_std]
 #![no_main]
 

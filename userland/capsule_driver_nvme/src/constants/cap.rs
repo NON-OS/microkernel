@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fields of CAP (NVMe 2.0, 3.1.3.1) the driver reads.
+
 pub const fn cap_mqes(cap: u64) -> u16 {
     ((cap & 0xffff) as u16).saturating_add(1)
 }

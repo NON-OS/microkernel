@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PCI class and BAR of an NVMe controller.
+
 pub const CLASS_BLOCK: u32 = 0x0010;
 pub const NVME_BAR_INDEX: u8 = 0;
 pub const NVME_BAR_MIN_SIZE: u64 = 0x4000;
