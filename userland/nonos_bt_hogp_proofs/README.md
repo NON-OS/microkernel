@@ -11,7 +11,7 @@ Host tests for `nonos_bt_hogp`. The crate depends on `nonos_bt_hogp` and
   length as fit, keeps every write, and can be told to misbehave.
 - `Run`, which passes PDUs between the host and the peripheral.
 
-113 tests. The table below covers the 30 on the bearer, the server and
+116 tests. The table below covers the 33 on the bearer, the server and
 the lock LEDs; the groups after it hold the rest.
 
 | File | Tests | What it checks |
@@ -20,7 +20,7 @@ the lock LEDs; the groups after it hold the rest.
 | `refuse_tests.rs` | 3 | no HID service, or no report that notifies; a report without a CCCD; security errors ask for pairing, other errors end discovery |
 | `hostile_tests.rs` | 2 | a peripheral whose answers go back over earlier handles; more HID services than the bound; a descriptor outside its characteristic |
 | `discovery_bounds_tests.rs` | 6 | one answer broken at a time: a service range backwards, a declaration below the handle asked from, in the HID or the battery service, a battery value past its service never read, an unreadable battery level not kept, more declarations than kept, and no descriptor search past a service's last handle |
-| `bearer_tests.rs` | 3 | a request to the host answered from its database and commands ignored while discovery goes on; indications confirmed and reports before configuration ignored; responses that answer nothing, and malformed ones |
+| `bearer_tests.rs` | 6 | a request to the host answered from its database and commands ignored while discovery goes on; indications confirmed and reports before configuration ignored; responses that answer nothing, and malformed ones; a response after the timeout; a notification not confirmed, and a short one ending the bearer; the last response of discovery not taken twice |
 | `timeout_tests.rs` | 1 | 30 s of silence ends the bearer, and nothing is sent after |
 | `server_tests.rs` | 3 | the database of the host discovered as a client would: its two services and where each ends, by type and by UUID; its characteristics, and the Device Name read by a 16-bit and by a 128-bit UUID; Find Information cut where ATT_MTU ends |
 | `server_refuse_tests.rs` | 3 | a start of 0 or past the end is Invalid Handle; only services group, and nothing is written; Exchange MTU answered with 23, malformed requests are Invalid PDU, Read Blob and Prepare Write are not supported |
