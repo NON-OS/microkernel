@@ -83,8 +83,7 @@ pub fn dispatch(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8>
         OP_JOURNAL_LIST => handlers::journal_list(store, req, sender_pid),
         OP_SEARCH => handlers::search(store, req, sender_pid),
         OP_GENERATION => handlers::generation_op(req),
-        OP_SYMLINK => handlers::symlink(store, req, sender_pid),
-        OP_READLINK => handlers::readlink(store, req, sender_pid),
+        OP_SYMLINK | OP_READLINK => links(store, req, sender_pid),
         _ => encode_response(req.op, req.flags, req.request_id, EINVAL, &[]),
     }
 }
@@ -113,4 +112,14 @@ fn mutates(op: u16) -> bool {
             | OP_STORE_UNINSTALL
             | OP_SYMLINK
     )
+}
+
+/// The link ops, each with the root of its caller, asked again since the
+/// store takes no default (fs_gate caller_root.rs).
+fn links(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
+    let root = || super::fs_gate::request_root(req.payload, sender_pid);
+    match req.op {
+        OP_SYMLINK => handlers::symlink(store, req, sender_pid, root),
+        _ => handlers::readlink(store, req, sender_pid, root),
+    }
 }

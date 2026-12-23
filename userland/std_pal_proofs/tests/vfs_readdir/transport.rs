@@ -6,6 +6,8 @@
 use std::cell::{Cell, RefCell};
 use std::io;
 
+use crate::store::CallerRoot::Unrooted;
+
 #[path = "../../../../toolchain/nonos-std/sys/fs/nonos/transport/err.rs"]
 mod err;
 #[path = "../../../../toolchain/nonos-std/sys/fs/nonos/transport/path.rs"]
@@ -38,7 +40,7 @@ pub fn sent() -> Vec<Vec<u8>> {
 }
 
 pub fn plant_link(path: &str, maker: u32) {
-    STORE.with(|s| s.borrow_mut().make_link(path, "/tmp/f", maker)).expect("a link");
+    STORE.with(|s| s.borrow_mut().make_link(path, "/tmp/f", maker, &Unrooted)).expect("a link");
 }
 
 pub fn call(op: u16, body: &[u8]) -> io::Result<Vec<u8>> {

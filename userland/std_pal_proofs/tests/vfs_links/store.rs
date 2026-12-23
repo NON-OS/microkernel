@@ -5,15 +5,31 @@
 
 use std::cell::Cell;
 
+#[path = "../../../capsule_vfs/src/store/fdtable/caller_root.rs"]
+mod caller_root;
 #[path = "../../../capsule_vfs/src/store/fdtable/links.rs"]
 pub mod links;
+#[path = "../../../capsule_vfs/src/store/fdtable/rooted/mod.rs"]
+mod rooted;
 
 #[path = "../../../capsule_vfs/src/store/owned/tool_trees.rs"]
 pub mod tool_trees;
 
 pub mod owned {
-    pub use super::tool_trees::tool_tree_of;
+    pub use super::tool_trees::{tool_tree_of, TOOL_TREES};
+
+    // No owned tree is planted here.
+    pub struct Tree {
+        pub path: &'static str,
+    }
+    pub const OWNED: [Tree; 0] = [];
 }
+
+pub mod guarded {
+    pub const GUARDED: [&str; 0] = [];
+}
+
+pub use caller_root::CallerRoot;
 
 // Only the refusals links.rs gives; store_error.rs holds the rest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,7 +55,7 @@ mod types {
 
     pub struct Store {
         pub(super) files: Vec<File>,
-        pub(super) links: Vec<super::links::Link>,
+        pub(super) links: super::links::Links,
     }
 
     impl Store {
@@ -71,7 +87,7 @@ impl Store {
             file("/tmp/d", true),
             file("/tmp/f", false),
         ];
-        Store { files, links: Vec::new() }
+        Store { files, links: Default::default() }
     }
 }
 

@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use super::links::link_place;
 use super::rename_rule::{decide, Is, Refused, Rename};
@@ -29,16 +30,16 @@ impl Store {
             return self.rename_link(old, new);
         }
         // A tree that holds links keeps them only where links may stand.
-        let moved = |l: &super::links::Link| match l.name.strip_prefix(old) {
+        let moved = |name: &String| match name.strip_prefix(old) {
             Some(rest) if rest.starts_with('/') => !link_place(&[new, rest].concat()),
             _ => false,
         };
-        if self.links.iter().any(moved) {
+        if self.links.keys().any(moved) {
             return Err(StoreError::NotPermitted);
         }
         let new_at = self.find(new);
         // A directory with no entry of its own that only links hold up.
-        if new_at.is_none() && self.links.iter().any(|l| super::rename_rule::inside(&l.name, new)) {
+        if new_at.is_none() && self.links.keys().any(|name| super::rename_rule::inside(name, new)) {
             return Err(StoreError::NotEmpty);
         }
         // A link at `new` is replaced as a file is, and only once it may be.
@@ -78,7 +79,7 @@ impl Store {
     /// True when anything is named below the directory `dir`.
     pub(super) fn has_entries(&self, dir: &str) -> bool {
         let inside = |name: &str| super::rename_rule::inside(name, dir);
-        self.files.iter().any(|f| inside(&f.name)) || self.links.iter().any(|l| inside(&l.name))
+        self.files.iter().any(|f| inside(&f.name)) || self.links.keys().any(|name| inside(name))
     }
 
     /// `old` and everything below it take `new` name. The caller has
@@ -93,8 +94,16 @@ impl Store {
                 f.name = renamed;
             }
         }
-        for l in self.links.iter_mut().filter(|l| super::rename_rule::inside(&l.name, old)) {
-            l.name = [new, &l.name[old.len()..]].concat();
+        let moved: Vec<String> = self
+            .links
+            .keys()
+            .filter(|name| super::rename_rule::inside(name, old))
+            .cloned()
+            .collect();
+        for name in moved {
+            if let Some(link) = self.links.remove(&name) {
+                self.links.insert([new, &name[old.len()..]].concat(), link);
+            }
         }
     }
 

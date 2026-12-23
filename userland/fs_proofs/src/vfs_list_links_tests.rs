@@ -22,7 +22,7 @@ use super::super::list::list;
 use super::{names, store};
 use crate::files_fixture::{put, PID};
 use crate::protocol::{Request, EINVAL, HDR_LEN, LIST_CHILDREN, LIST_LINKS, OP_LIST};
-use crate::store::Store;
+use crate::store::{CallerRoot::Unrooted, Store};
 
 const OTHER: u32 = PID + 1;
 
@@ -40,8 +40,8 @@ fn ask(s: &mut Store, pid: u32, dir: &str, tail: &[u8]) -> Result<Vec<String>, i
 /// /tmp/l by PID and /tmp/d/m by OTHER, beside a file and a directory.
 fn linked() -> Store {
     let mut s = store(&["/tmp", "/tmp/d"], &["/tmp/f"]);
-    s.make_link("/tmp/l", "/tmp/f", PID).expect("link");
-    s.make_link("/tmp/d/m", "/tmp/f", OTHER).expect("link");
+    s.make_link("/tmp/l", "/tmp/f", PID, &Unrooted).expect("link");
+    s.make_link("/tmp/d/m", "/tmp/f", OTHER, &Unrooted).expect("link");
     s
 }
 
@@ -98,7 +98,7 @@ fn the_links_flag_pages_by_the_bare_name_and_takes_no_name_alone() {
 #[test]
 fn a_mark_is_counted_against_the_budget_of_the_page() {
     let mut s = store(&["/tmp"], &[]);
-    s.make_link("/tmp/l", "/x", PID).expect("link");
+    s.make_link("/tmp/l", "/x", PID, &Unrooted).expect("link");
     assert_eq!(names(&s.children("/tmp", 7, OTHER, None, true)), ["/tmp/l"]);
     assert!(s.children("/tmp", 7, PID, None, true).is_empty(), "never cut short");
     assert_eq!(names(&s.children("/tmp", 8, PID, None, true)), ["/tmp/l\0"]);

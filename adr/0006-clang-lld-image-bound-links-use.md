@@ -92,13 +92,13 @@ where it leads: `R/a/b/l` naming `../../x` reads `R/x`, and moved to `R/l`
 it would read above `R`. A rename that moves a link, alone
 ([`link_moves.rs:32`](../userland/capsule_vfs/src/store/fdtable/link_moves.rs#L32 "link_place"))
 or in a directory
-([`rename.rs:33`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L33 "link_place")),
+([`rename.rs:34`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L34 "link_place")),
 asks for each moved link with stamp `S` the rule of use for the caller,
 `rooted_place(S, new)` and `fold_within(S, new parent, target)`, and for
 an unstamped one `link_place` and the maker, as today. Every moved link
 name, stamped or not, is at most 255 bytes: `move_names` builds the new names
 with no bound today
-([`rename.rs:97`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L97 "concat")).
+([`rename.rs:105`](../userland/capsule_vfs/src/store/fdtable/rename.rs#L105 "concat")).
 One failure refuses the whole rename and moves nothing: EACCES for the
 rule of use, EPERM for place or reading, ENAMETOOLONG for length. A copy
 that holds a link is refused as today

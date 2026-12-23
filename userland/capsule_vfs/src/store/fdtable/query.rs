@@ -86,9 +86,9 @@ impl Store {
             out.extend_from_slice(&nb);
         }
         // A link is listed as a name, never as a directory (links.rs).
-        for l in self.links.iter().filter(|l| in_subtree(&l.name, prefix)) {
-            let Some(tail) = self.mark(&l.name, viewer, marks) else { continue };
-            let entry = [l.name.as_bytes(), tail].concat();
+        for name in self.links.keys().filter(|name| in_subtree(name, prefix)) {
+            let Some(tail) = self.mark(name, viewer, marks) else { continue };
+            let entry = [name.as_bytes(), tail].concat();
             let Ok(len) = u8::try_from(entry.len()) else { continue };
             if out.len().saturating_add(1).saturating_add(entry.len()) <= max_bytes {
                 out.push(len);

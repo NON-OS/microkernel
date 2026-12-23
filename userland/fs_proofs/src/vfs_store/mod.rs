@@ -81,6 +81,8 @@ mod rename;
 mod rename_rule;
 #[path = "../../../capsule_vfs/src/store/fdtable/rmdir.rs"]
 mod rmdir;
+#[path = "../../../capsule_vfs/src/store/fdtable/rooted/mod.rs"]
+pub mod rooted;
 #[path = "../../../capsule_vfs/src/store/fdtable/search.rs"]
 mod search;
 #[path = "../../../capsule_vfs/src/store/fdtable/seek.rs"]

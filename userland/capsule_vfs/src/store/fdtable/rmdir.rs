@@ -50,7 +50,7 @@ impl Store {
 
     fn has_below(&self, path: &str) -> bool {
         let below = |name: &str| name.strip_prefix(path).is_some_and(|r| r.starts_with('/'));
-        self.files.iter().any(|f| below(&f.name)) || self.links.iter().any(|l| below(&l.name))
+        self.files.iter().any(|f| below(&f.name)) || self.links.keys().any(|name| below(name))
     }
 
     fn drop_tree(&mut self, path: &str) {

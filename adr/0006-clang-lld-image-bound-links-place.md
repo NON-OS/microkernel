@@ -62,7 +62,7 @@ already followed by the walk, may take a link when all of these hold:
 
 `make_link(path, target, owner, root)` takes the root with no default. For
 `Unrooted` it keeps `link_place` byte for byte
-([`links.rs:46`](../userland/capsule_vfs/src/store/fdtable/links.rs#L46 "link_place"));
+([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "link_place"));
 for `Rooted(R)` it asks `rooted_place(R, P)`, rules 2 to 4. The second
 clause of rule 4, no place that holds a hidden tree, binds an unstamped
 link too, on make and on move; on main no place `link_place` admits holds

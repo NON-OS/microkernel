@@ -24,7 +24,7 @@ use crate::protocol::{
     Request, EACCES, EPERM, HDR_LEN, OP_READLINK, OP_STAT, OP_SYMLINK, REQ_NOFOLLOW,
 };
 use crate::server::stat::stat;
-use crate::store::Store;
+use crate::store::{CallerRoot::Unrooted, Store};
 
 pub(super) fn pair(text: &str) -> Vec<u8> {
     [&[u8::try_from(text.len()).expect("a short path")][..], text.as_bytes()].concat()
@@ -39,8 +39,8 @@ fn send(s: &mut Store, op: u16, flags: u16, pid: u32, parts: &[&str]) -> Vec<u8>
     let payload = [&pid.to_le_bytes()[..], &tail].concat();
     let req = Request { op, flags, request_id: 1, payload: &payload };
     match op {
-        OP_SYMLINK => symlink(s, req, pid),
-        OP_READLINK => readlink(s, req, pid),
+        OP_SYMLINK => symlink(s, req, pid, || Unrooted),
+        OP_READLINK => readlink(s, req, pid, || Unrooted),
         _ => stat(s, req, pid),
     }
 }

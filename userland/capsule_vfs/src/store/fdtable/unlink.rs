@@ -29,7 +29,7 @@ impl Store {
             prefix.push('/');
             let below = |name: &str| name.starts_with(prefix.as_str());
             if self.files.iter().any(|f| below(&f.name))
-                || self.links.iter().any(|l| below(&l.name))
+                || self.links.keys().any(|name| below(name))
             {
                 return Err(StoreError::NotEmpty);
             }

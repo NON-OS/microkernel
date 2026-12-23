@@ -26,6 +26,7 @@ use crate::protocol::{
     OP_MKDIR, OP_OPEN, OP_READLINK, OP_RENAME, OP_SETTIMES, OP_STAT, OP_SYMLINK, OP_TRUNCATE,
     OP_UNLINK, O_CREATE, O_EXCL, REQ_NOFOLLOW,
 };
+use crate::store::CallerRoot::Unrooted;
 
 #[test]
 fn a_request_follows_a_link_for_its_maker() {
@@ -74,8 +75,8 @@ fn a_link_is_passed_only_where_the_gate_lets_its_caller_look() {
 #[test]
 fn a_link_reached_through_a_parent_link_keeps_its_rules() {
     let mut s = linked();
-    s.make_link("/tmp/d/own", "/tmp/e", PID).unwrap();
-    s.make_link("/tmp/d/theirs", "/tmp/e", PID + 1).unwrap();
+    s.make_link("/tmp/d/own", "/tmp/e", PID, &Unrooted).unwrap();
+    s.make_link("/tmp/d/theirs", "/tmp/e", PID + 1, &Unrooted).unwrap();
     for name in ["/tmp/l/own", "/tmp/l/theirs"] {
         assert_eq!(refused(&s, OP_MKDIR, 0, &[name]), Some(EEXIST), "{name}");
         assert_eq!(refused(&s, OP_OPEN, REQ_NOFOLLOW, &[name]), Some(ELOOP), "{name}");

@@ -18,7 +18,7 @@
 //! (store/fdtable/link_moves.rs and the tree ops that ask it).
 
 use crate::store::unit_tests::children_tests::names;
-use crate::vfs_store::{OpenMode, Store, StoreError};
+use crate::vfs_store::{CallerRoot::Unrooted, OpenMode, Store, StoreError};
 
 const MAKER: u32 = 7;
 
@@ -30,7 +30,7 @@ pub(super) fn store() -> Store {
     }
     let fd = s.open("/tmp/f", MAKER, OpenMode::CREATE).unwrap();
     s.close(fd, MAKER).unwrap();
-    s.make_link("/tmp/d/l", "/tmp/f", MAKER).unwrap();
+    s.make_link("/tmp/d/l", "/tmp/f", MAKER, &Unrooted).unwrap();
     s
 }
 

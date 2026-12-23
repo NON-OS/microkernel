@@ -15,26 +15,36 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Symbolic links. They live apart from `files`, so no code that walks the
-//! files can take one for a file. A link may stand only below /tmp and
-//! outside the tool trees, where no owned, guarded or read-only tree lies,
-//! so none stands above a tree a gate protects; and only the process that
-//! made it may read it. Links are never persisted.
+//! files can take one for a file. An unrooted link may stand only below
+//! /tmp and outside the tool trees, where no owned, guarded or read-only
+//! tree lies, so none stands above a tree a gate protects; only the process
+//! that made it may read it. A rooted link stands and reads inside the root
+//! of its maker, and is read under that root alone (rooted/). Links are
+//! never persisted.
 
+use alloc::collections::BTreeMap;
 use alloc::string::String;
 
-use super::types::{Store, StoreError, StoreResult};
+use super::rooted::Stamp;
+use super::types::Store;
 use crate::store::owned::tool_tree_of;
 
-/// The most links the store holds at once, and one process of them.
-const MAX_LINKS: usize = 1024;
-const OWNER_LINKS: usize = 128;
+/// The most unrooted links the store holds at once, and one process of them.
+pub(super) const MAX_LINKS: usize = 1024;
+pub(super) const OWNER_LINKS: usize = 128;
 /// The longest target, as the longest path a request names.
-const MAX_TARGET: usize = 255;
+pub(super) const MAX_TARGET: usize = 255;
+
+/// The links by name, so a walk finds the link at each component in one
+/// lookup and not by a scan of every link.
+pub(super) type Links = BTreeMap<String, Link>;
 
 pub(super) struct Link {
-    pub(super) name: String,
     pub(super) target: String,
     pub(super) owner: u32,
+    /// The root its maker was held to; None for an unrooted maker, whose
+    /// link only that pid uses.
+    pub(super) stamp: Option<Stamp>,
     /// When it was made, in unix milliseconds, and its inode number.
     pub(super) born: u64,
     pub(super) ino: u64,
@@ -55,21 +65,21 @@ pub(super) fn at_or_below(name: &str, dir: &str) -> bool {
 impl Store {
     /// The link at `path`, if one stands there.
     pub fn link_at(&self, path: &str) -> Option<(&str, u32)> {
-        let link = self.links.iter().find(|l| l.name == path)?;
+        let link = self.links.get(path)?;
         Some((link.target.as_str(), link.owner))
     }
 
     /// The target length, birth time and inode number of the link at
     /// `path`, as lstat(2) shows them.
     pub fn link_stat(&self, path: &str) -> Option<(u64, u64, u64)> {
-        let l = self.links.iter().find(|l| l.name == path)?;
+        let l = self.links.get(path)?;
         Some((l.target.len() as u64, l.born, l.ino))
     }
 
     /// Whether a link at or below `dir` was made by another process than
     /// `caller`: what only its maker may move or remove.
     pub fn foreign_links(&self, dir: &str, caller: u32) -> bool {
-        self.links.iter().any(|l| l.owner != caller && at_or_below(&l.name, dir))
+        self.links.iter().any(|(name, l)| l.owner != caller && at_or_below(name, dir))
     }
 
     /// Whether `name`, or any directory above it, is a link: where no file
@@ -81,45 +91,6 @@ impl Store {
 
     /// Whether a link stands at or below the directory `dir`.
     pub fn links_at_or_below(&self, dir: &str) -> bool {
-        self.links.iter().any(|l| at_or_below(&l.name, dir))
-    }
-
-    /// Make a link at `path` naming `target` for `owner`. EPERM outside
-    /// `link_place`; EEXIST over any entry, link or name below; ENOENT or
-    /// ENOTDIR for a parent that is not a directory.
-    pub fn make_link(&mut self, path: &str, target: &str, owner: u32) -> StoreResult<()> {
-        if !link_place(path) {
-            return Err(StoreError::NotPermitted);
-        }
-        if target.is_empty() || target.len() > MAX_TARGET || target.contains('\0') {
-            return Err(StoreError::Inval);
-        }
-        let below = |name: &str| name.strip_prefix(path).is_some_and(|r| r.starts_with('/'));
-        if self.find(path).is_some()
-            || self.links.iter().any(|l| at_or_below(&l.name, path))
-            || self.files.iter().any(|f| below(&f.name))
-        {
-            return Err(StoreError::Exists);
-        }
-        self.parent_ready(path)?;
-        let held = self.links.iter().filter(|l| l.owner == owner).count();
-        if self.links.len() >= MAX_LINKS || held >= OWNER_LINKS {
-            return Err(StoreError::Full);
-        }
-        let (name, target) = (String::from(path), String::from(target));
-        let (born, ino) = (super::time::now_ms(), super::ino::next());
-        self.links.push(Link { name, target, owner, born, ino });
-        Ok(())
-    }
-
-    /// The target of the link at `path`, for `caller` alone. EINVAL for a
-    /// file or directory there, as readlink(2) answers.
-    pub fn read_link(&self, path: &str, caller: u32) -> StoreResult<&str> {
-        match self.link_at(path) {
-            Some((target, owner)) if owner == caller => Ok(target),
-            Some(_) => Err(StoreError::AccessDenied),
-            None if self.find(path).is_some() => Err(StoreError::Inval),
-            None => Err(StoreError::NotFound),
-        }
+        self.links.keys().any(|name| at_or_below(name, dir))
     }
 }

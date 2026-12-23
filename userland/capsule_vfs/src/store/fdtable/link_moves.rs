@@ -40,28 +40,26 @@ impl Store {
             self.remove_at(at);
         }
         self.unlink_link(new);
-        for l in self.links.iter_mut().filter(|l| l.name == old) {
-            l.name = String::from(new);
+        if let Some(link) = self.links.remove(old) {
+            self.links.insert(String::from(new), link);
         }
         Ok(())
     }
 
     /// Take the link at `path` out; whether one stood there.
     pub fn unlink_link(&mut self, path: &str) -> bool {
-        let before = self.links.len();
-        self.links.retain(|l| l.name != path);
-        self.links.len() != before
+        self.links.remove(path).is_some()
     }
 
     /// Take out every link at or below `dir`, as removing the tree does.
     pub(super) fn drop_links_under(&mut self, dir: &str) {
-        self.links.retain(|l| !at_or_below(&l.name, dir));
+        self.links.retain(|name, _| !at_or_below(name, dir));
     }
 
     /// Take out every link whose owner `alive` says has ended.
     pub fn drop_links_of_ended(&mut self, alive: impl Fn(u32) -> bool) -> usize {
         let before = self.links.len();
-        self.links.retain(|l| alive(l.owner));
+        self.links.retain(|_, l| alive(l.owner));
         before - self.links.len()
     }
 }

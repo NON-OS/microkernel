@@ -10,7 +10,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 |---|---|
 | `toolchain/nonos-std/sys` (28 files: 12 from `src`, 16 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
-| `userland/capsule_vfs` (15 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:8`](tests/vfs_links/store.rs#L8 "fdtable/links.rs"), [`store.rs:11`](tests/vfs_links/store.rs#L11 "tool_trees.rs") and 10 more |
+| `userland/capsule_vfs` (21 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 16 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
 The crate adds its own model and tests:
@@ -21,7 +21,7 @@ The crate adds its own model and tests:
 | [`enter.rs`](src/enter.rs#L2 "running") | The kernel side of a thread spawn played on Linux: jump to the entry on a bare stack, end with the bare exit |
 | [`support.rs`](tests/vfs_open/support.rs#L2 "descriptor"), [`server.rs`](tests/vfs_stat/server.rs#L2 "Produce") | File-service fixtures: a local descriptor table, and stat replies made by the real `capsule_vfs` handler and encoder |
 | [`server.rs`](tests/vfs_links/server.rs#L2 "link handlers"), [`store.rs`](tests/vfs_links/store.rs#L2 "link store"), [`transport.rs`](tests/vfs_links/transport.rs#L2 "IPC call replaced") | The link handlers and link store of `capsule_vfs` as shipped over a small table of files, reached by std through the shipped path body and errno map |
-| [`server.rs`](tests/vfs_readdir/server.rs#L2 "list handler"), [`store.rs`](tests/vfs_readdir/store.rs#L2 "listing store"), [`transport.rs`](tests/vfs_readdir/transport.rs#L2 "IPC call of std replaced") | The list handler, its wire types and the listing store of `capsule_vfs` as shipped, reached by std through the shipped path body and errno map |
+| [`server.rs`](tests/vfs_readdir/server.rs#L2 "list handler"), [`store.rs`](tests/vfs_readdir/store.rs#L2 "listing store"), [`types.rs`](tests/vfs_readdir/types.rs#L2 "table of files"), [`transport.rs`](tests/vfs_readdir/transport.rs#L2 "IPC call of std replaced") | The list handler, its wire types and the listing store of `capsule_vfs` as shipped, reached by std through the shipped path body and errno map |
 | [`model.rs`](tests/vfs_canonicalize/model.rs#L2 "canonicalize meets it"), [`store.rs`](tests/vfs_remove_tree/store.rs#L2 "remove_dir_all") | Models of the file service: links followed for their maker alone, a rooted caller refused readlink, and a tree a listing follows a link into |
 
 ## What it proves
