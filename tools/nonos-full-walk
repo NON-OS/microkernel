@@ -34,7 +34,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     rows, _ = load(ROOT, REGISTRY.read_text())
     if a.plan:
-        print(fw.coverage([r.id for r in rows], fw.areas()), end="")
+        print(fw.coverage([r.id for r in rows], fw.areas(), fw.owners()), end="")
         return 0
     out = a.judge or a.out
     if out is None:
@@ -42,7 +42,7 @@ def main(argv=None):
     if a.out:
         subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--out", str(a.out)], check=False)
     ok, text = fw.verdict(out)
-    text += "\n" + fw.coverage([r.id for r in rows], fw.areas())
+    text += "\n" + fw.coverage([r.id for r in rows], fw.areas(), fw.owners())
     (out / "full-walk.md").write_text(text)
     print(text, end="")
     return 0 if ok else 1

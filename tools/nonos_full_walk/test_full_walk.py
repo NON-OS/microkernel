@@ -77,6 +77,11 @@ class Areas(unittest.TestCase):
     def test_what_no_row_proves_is_shown(self):
         text = fw.coverage(["x", "y"], [("A", ["x", "z"]), ("B", [])])
         self.assertEqual(text, "A: x\n  named, no row yet: z\nB: no row yet\nother: y\n")
+        owed = fw.coverage(["x"], [("A", ["x"]), ("B", [])], {"A": "B01", "B": "B10"})
+        self.assertEqual(owed, "A: x\nB: no row yet (awaits B10)\n")
+
+    def test_every_area_names_who_owes_its_rows(self):
+        self.assertTrue(all(fw.owners().values()))
 
 
 if __name__ == "__main__":
