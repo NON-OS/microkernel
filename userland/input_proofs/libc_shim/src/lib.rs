@@ -88,7 +88,7 @@ pub fn take_posted() -> Vec<InputEvent> {
     IPC.with(|ipc| std::mem::take(&mut ipc.borrow_mut().posted))
 }
 
-pub fn mk_pid_alive(pid: u32) -> bool {
+pub extern "C" fn mk_pid_alive(pid: u32) -> bool {
     IPC.with(|ipc| !ipc.borrow().dead.contains(&pid))
 }
 
