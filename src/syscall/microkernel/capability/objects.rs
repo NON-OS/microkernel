@@ -23,9 +23,7 @@
 
 use crate::capabilities::core::Call;
 use crate::capabilities::held;
-use crate::syscall::microkernel::errnos::{
-    ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_SRCH,
-};
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_SRCH};
 use crate::usercopy::copy_to_user;
 
 /// The calling process: its thread group (or the pid of the thread) and the
@@ -100,11 +98,11 @@ pub fn sys_obj_revoke(slot: u64) -> i64 {
 /// and every IPC step takes the badge from the capability, never from the
 /// sender. So no right gates it beyond holding the slot.
 pub fn sys_obj_identify(slot: u64, out: u64) -> i64 {
-    let (Some(slot), Some((c, key))) = (h(slot), caller()) else {
-        return ERRNO_INVAL;
-    };
-    let Some((kind, rights, badge)) = held::identify(c, key, slot) else {
-        return ERRNO_NOENT;
+    let Some(slot) = h(slot) else { return ERRNO_INVAL };
+    let Some((c, key)) = caller() else { return ERRNO_SRCH };
+    let (kind, rights, badge) = match held::identify(c, key, slot) {
+        Ok(k) => k,
+        Err(e) => return super::errno_of::cap(e),
     };
     let mut b = [0u8; 11];
     b[0] = kind;

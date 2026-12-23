@@ -25,6 +25,7 @@ mod derive;
 pub mod ipc;
 pub mod life;
 pub mod links;
+pub mod look;
 pub mod make;
 pub mod make_steps;
 pub mod mask;
