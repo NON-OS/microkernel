@@ -63,6 +63,22 @@ fn a_dart_is_reset_for_its_first_device_only_and_a_domain_serves_one_dart() {
 }
 
 #[test]
+fn a_dart_firmware_left_running_sees_no_write_while_another_serves_a_device() {
+    let (used, panel, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
+    panel.set(tcr(0), TCR_TRANSLATE_ENABLE);
+    panel.set(ttbr(0), TTBR_VALID | (0x1234 << TTBR_ADDR_FIELD_SHIFT));
+    let mut s = set(&used, &panel);
+    let d = s.allocate().unwrap();
+    s.attach(d, 0x100, 0, &mut t).unwrap();
+    s.map(d, (0, 0x9_0000_0000, PAGE), RW, &mut t).unwrap();
+    s.unmap(d, 0, PAGE, &mut t).unwrap();
+    s.detach(d, 0x100, 0).unwrap();
+    s.free(d, &mut t).unwrap();
+    assert!(!used.writes().is_empty());
+    assert!(panel.log.borrow().is_empty(), "the panel keeps its stream and its tables");
+}
+
+#[test]
 fn maps_are_whole_pages_after_the_first_attach_and_all_or_none() {
     let (a, b, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
     let mut s = set(&a, &b);

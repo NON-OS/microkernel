@@ -50,7 +50,7 @@ Fuzz runs on the build host with `cargo fuzz run <target> --
 last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
 0.96 million and `dart_unit` 3.1 million, none failing. `dart_set` ran 0.28
 million inputs, none failing, after the stuck-attach case it found was
-fixed ([`set_domains.rs:61`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L61 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L122 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
+fixed ([`set_domains.rs:61`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L61 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L138 "a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it")).
 
 Not yet shown:
 
@@ -59,7 +59,7 @@ Not yet shown:
   required to be 16 KiB ([`PAGE_SHIFT`](../../src/arch/aarch64/iommu/dart/geometry.rs#L23 "PAGE_SHIFT")), which the device map records, and bypass
   is never used;
 - grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
-  the set refuses them ([`dart_set_tests.rs:156`](../../userland/apple_proofs/src/dart_set_tests.rs#L156 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
+  the set refuses them ([`dart_set_tests.rs:172`](../../userland/apple_proofs/src/dart_set_tests.rs#L172 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
 - DARTs of several DART windows. The stage describes each window as a
   DART of its own but takes none of its mappers, since the ADT does not
   say which instance a mapper stream is on, so a device behind one gets
