@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The retransmission timeout the RTT samples give (RFC 6298 2.2, 2.3).
+//! The retransmission timeout the RTT samples give (RFC 6298 2.2, 2.3), held
+//! to 60 s, and its doubling on each backoff (5.5).
 
 use crate::tcp::rtt::Rtt;
-use crate::tcp::{RTO_INIT_MS, RTO_MIN_MS};
+use crate::tcp::{RTO_INIT_MS, RTO_MAX_MS, RTO_MIN_MS};
 
 fn after(samples: &[u32]) -> u32 {
     let mut rtt = Rtt::new();
@@ -52,4 +53,14 @@ fn a_sample_below_the_mean_and_one_as_far_above_vary_it_alike() {
 #[test]
 fn a_tiny_sample_is_held_to_the_floor() {
     assert_eq!(after(&[1]), RTO_MIN_MS);
+}
+
+#[test]
+fn a_long_sample_and_each_backoff_are_held_to_the_ceiling() {
+    assert_eq!(after(&[50_000]), RTO_MAX_MS, "50 s and four times its half");
+    let mut r = Rtt::new();
+    r.backoff();
+    assert_eq!(r.rto_ms(), 2 * RTO_INIT_MS, "each backoff doubles");
+    (0..10).for_each(|_| r.backoff());
+    assert_eq!(r.rto_ms(), RTO_MAX_MS);
 }
