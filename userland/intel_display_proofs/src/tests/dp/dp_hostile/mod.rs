@@ -24,6 +24,7 @@ mod caps_tests;
 mod fixed_tests;
 mod profile;
 mod rng;
+mod sideband_tests;
 mod sink;
 mod sink_dpcd;
 mod sink_link;
