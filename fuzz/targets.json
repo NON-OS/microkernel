@@ -541,6 +541,10 @@
       "target": "usb_msc_wire"
     },
     {
+      "crate": "userland/usb_msc_proofs",
+      "target": "usb_msc_xhci"
+    },
+    {
       "crate": "userland/nonos_scsi",
       "target": "scsi_probe"
     },

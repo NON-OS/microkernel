@@ -45,4 +45,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "usb_msc_xhci"
+path = "fuzz_targets/usb_msc_xhci.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
