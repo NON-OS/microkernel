@@ -1,0 +1,20 @@
+[
+ {
+  "name": "nvme-shared-block-not-read-first",
+  "file": "src/hardware/nvme_capsule/client/write_blocks.rs",
+  "old": "    read_lbas(p.lba, 1, &mut block)?;\n",
+  "new": "",
+  "test": "",
+  "args": ["--test", "shared_block"],
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "nvme-shared-block-patched-at-its-start",
+  "file": "src/hardware/nvme_capsule/client/write_blocks.rs",
+  "old": "block[p.offset..p.offset + p.len]",
+  "new": "block[..p.len]",
+  "test": "",
+  "args": ["--test", "shared_block"],
+  "crate": "userland/kernel_proofs"
+ }
+]

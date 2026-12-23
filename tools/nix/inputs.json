@@ -11867,6 +11867,8 @@
    "userland/hid_decode/src/report/globals.rs",
    "userland/hid_decode/src/report/item.rs",
    "userland/kernel_proofs",
+   "userland/kernel_proofs/fuzz/fuzz_targets/nvme_write_drive.rs",
+   "userland/kernel_proofs/fuzz/fuzz_targets/nvme_write_mount.rs",
    "userland/kernel_proofs/fuzz/seeds",
    "userland/libc/src/attest.rs",
    "userland/libc/src/battery.rs",
@@ -11995,6 +11997,8 @@
    "docs/kernel/object-capabilities-ipc.md",
    "docs/kernel/object-capabilities-table.md",
    "docs/userland/linux-personality-calls.md",
+   "userland/kernel_proofs/fuzz/fuzz_targets/nvme_write_drive.rs",
+   "userland/kernel_proofs/fuzz/fuzz_targets/nvme_write_mount.rs",
    "userland/kernel_proofs/fuzz/seeds"
   ],
   "signed": [
