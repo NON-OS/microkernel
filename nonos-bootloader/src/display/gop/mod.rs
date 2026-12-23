@@ -29,7 +29,7 @@ mod report;
 pub mod state;
 mod try_init;
 
-pub use draw::{clear_screen, draw_rect, fill_rect, hline, put_pixel, put_row, vline};
+pub use draw::put_row;
 pub(crate) use edid::read_edid;
 pub use handle::report_gop_handle;
 pub use init::init_gop;

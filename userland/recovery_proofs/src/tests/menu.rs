@@ -24,7 +24,7 @@ use crate::handoff::types::flags;
 use crate::menu::{MenuAction, SecurityMode};
 
 const INPUT: &str = include_str!("../../../../nonos-bootloader/src/bootmenu/input.rs");
-const LIST: &str = include_str!("../../../../nonos-bootloader/src/bootmenu/list.rs");
+const LINES: &str = include_str!("../../../../nonos-bootloader/src/display/tui/text.rs");
 const ACTION: &str = include_str!("../../../../nonos-bootloader/src/entry/action.rs");
 const PIPELINE: &str = include_str!("../../../../nonos-bootloader/src/entry/pipeline.rs");
 
@@ -43,7 +43,7 @@ fn the_fifth_line_is_recovery_and_says_what_it_runs() {
 #[test]
 fn a_digit_jumps_to_the_line_it_numbers() {
     assert!(INPUT.contains("Some(d @ '1'..='9') => Nav::Jump(d as usize - '1' as usize),"));
-    assert!(LIST.contains("let num = [b'0', b'1' + i as u8];"), "line i shows 0 and i + 1");
+    assert!(LINES.contains(".num(i as u64 + 1)"), "line i shows i + 1");
 }
 
 #[test]

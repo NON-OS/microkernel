@@ -38,15 +38,11 @@ pub fn cover(s: &Sheet) -> Cover {
     Cover::new(s.w, s.h, 1000)
 }
 
-/// "This machine lacks A, B." for an entry it would be refused under.
+/// What this machine lacks for an entry it would be refused under.
 fn lacks(e: &Entry<'_>) -> Vec<u8> {
     let mut out = Vec::new();
     for name in e.missing() {
-        out.extend_from_slice(if out.is_empty() {
-            b"Refused here: this machine lacks "
-        } else {
-            b", "
-        });
+        out.extend_from_slice(if out.is_empty() { b"Refused here, missing: " } else { b", " });
         out.extend_from_slice(name);
     }
     out

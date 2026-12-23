@@ -18,16 +18,14 @@ use uefi::prelude::*;
 
 use super::entries::{Pick, ENTRIES};
 use super::input::poll;
-use super::intro::intro;
 use super::keys::{apply, default_index};
-use super::mirror::mirror;
 use super::nav::Nav;
-use super::render::render;
+use super::render::{render, write};
 use super::state::{Dirty, Frame};
 use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
-use crate::display::gop::is_initialized;
 use crate::display::look::toggle;
-use crate::display::term::serial::PRESENT;
+use crate::display::scenes;
+use crate::display::term::lines;
 use crate::menu::MenuAction;
 use crate::{loader::file::boot_device, security::SecurityContext};
 
@@ -44,26 +42,18 @@ pub fn default_action() -> MenuAction {
 }
 
 /*
- * With no display the menu still runs when the serial mirror has a port:
- * a machine without GOP, or one watched over a serial cable, gets the same
- * menu, countdown and keys (firmware ConIn includes the serial terminal).
+ * With no display for the art the menu still runs where its lines can be
+ * read: on the text console, or over a serial cable. It has the same
+ * countdown and keys there (firmware ConIn includes the serial terminal).
  */
 pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
-    let gop = is_initialized();
-    if !gop && !PRESENT {
+    if !scenes::usable() && !lines::any() {
         return MenuAction::Timeout;
     }
     let default = default_index();
     let consent = dma_consent(st.runtime_services());
     let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
-    if gop {
-        render(&f, Dirty::All);
-    }
-    if f.intro && gop {
-        intro(st.boot_services());
-    }
-    f.intro = false;
-    let (mut ticks, mut counting, mut dirty) = (0u32, true, Some(Dirty::All));
+    let (mut ticks, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
     loop {
         if counting {
             let left = TIMEOUT_S.saturating_sub(ticks / TICKS_PER_S);
@@ -78,11 +68,9 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
             }
         }
         if let Some(d) = dirty.take() {
-            if gop {
-                render(&f, d);
-            }
+            render(&f);
             if d != Dirty::Timer || f.remaining_s == 0 {
-                mirror(&f);
+                write(&f);
             }
         }
         let before = f.sel;
@@ -99,26 +87,26 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
                 let rt = st.runtime_services();
                 let _ = write_dma_consent(rt, !f.dma_consent);
                 f.dma_consent = dma_consent(rt);
-                dirty = Some(Dirty::All);
+                dirty = Some(Dirty::Menu);
             }
             None => {}
         }
         if let Nav::Detail = nav {
             f.detail = !f.detail;
-            dirty = dirty.or(Some(Dirty::Selection));
+            dirty = Some(Dirty::Menu);
         }
         /* The look belongs to the person too: kept if the firmware keeps it. */
         if let Nav::Look(bit) = nav {
             let _ = write_look(st.runtime_services(), toggle(bit));
-            dirty = Some(Dirty::All);
+            dirty = Some(Dirty::Menu);
         }
         if counting && !matches!(nav, Nav::None) {
             counting = false;
             f.remaining_s = 0;
             dirty = dirty.or(Some(Dirty::Timer));
         }
-        if !matches!(dirty, Some(Dirty::All)) && f.sel != before {
-            dirty = Some(Dirty::Selection);
+        if f.sel != before {
+            dirty = Some(Dirty::Menu);
         }
         st.boot_services().stall(TICK_US);
         ticks += 1;

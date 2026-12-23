@@ -14,28 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menu on the serial console: the model of the menu filled from what
-//! the loader read (the entries, what each needs from this machine, the
-//! platform facts, the timer) and written as lines (display/tui/text.rs).
+//! The model of the menu (display/tui/model.rs) filled from what the loader
+//! read: the entries, what each needs from this machine, the platform facts,
+//! the timer. The display and the lines both draw it.
 
 use super::entries::{Pick, ENTRIES};
 use super::ready::{needs, policy_of};
 use super::state::Frame;
 use crate::display::gop::{get_dimensions, is_initialized};
-use crate::display::term::serial::{Serial, PRESENT};
 use crate::display::tui::model::{Entry, EntryKind, Machine, Menu, Need, Release};
-use crate::display::tui::text;
 use crate::display::version::{version, CHANNEL};
 use crate::menu::MenuAction;
 use crate::security::SecurityPolicy;
 
 const N: usize = ENTRIES.len();
 
-/// Write the menu `f` shows to the serial console.
-pub(super) fn mirror(f: &Frame<'_>) {
-    if !PRESENT {
-        return;
-    }
+/// Hand the menu `f` stands for to `show`.
+pub(super) fn with(f: &Frame<'_>, show: impl FnOnce(&Menu<'_>)) {
     let mut lists = [[Need { name: b"", met: false }; 8]; N];
     let mut lens = [0usize; N];
     for (i, e) in ENTRIES.iter().enumerate() {
@@ -78,7 +73,7 @@ pub(super) fn mirror(f: &Frame<'_>) {
         boot_from: Some(f.boot.label()),
         display: is_initialized().then(get_dimensions),
     };
-    let menu = Menu {
+    show(&Menu {
         release: Release { version: version(), channel: CHANNEL },
         machine,
         entries: &entries,
@@ -87,8 +82,7 @@ pub(super) fn mirror(f: &Frame<'_>) {
         remaining_s: f.remaining_s,
         total_s: f.total_s,
         detail: f.detail,
-    };
-    text::menu(&mut Serial, &menu);
+    });
 }
 
 fn word(p: SecurityPolicy) -> &'static [u8] {

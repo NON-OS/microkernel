@@ -1,5 +1,5 @@
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
+// NØNOS Operating System
+// Copyright (C) 2026 NØNOS Contributors
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -14,42 +14,31 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::about::draw_about;
-use super::brand::{draw_captions, draw_emblem};
-use super::colors;
-use super::footer::draw_footer;
-use super::layout::{layout, Layout};
-use super::list::draw_list;
-use super::platform::draw_platform;
-use super::state::{Dirty, Frame};
-use crate::display::gop::get_dimensions;
+//! The menu on the display, and as lines on the serial port or the text
+//! console: one model, drawn by display/tui.
 
-pub(super) fn render(f: &Frame<'_>, dirty: Dirty) {
-    let l = layout();
-    match dirty {
-        Dirty::All => {
-            colors::clear();
-            draw_captions(&l);
-            draw_emblem(&l, if f.intro { 0 } else { 1000 });
-            if f.intro {
-                return;
-            }
-            draw_platform(&l, f.sec, f.boot);
-            draw_body(&l, f);
-        }
-        Dirty::Selection => {
-            let top = l.list_y.saturating_sub(l.row_h);
-            colors::clear_region(l.col_x, top, l.col_w, l.platform_y.saturating_sub(top));
-            draw_body(&l, f);
-        }
-        Dirty::Timer => {}
-    }
-    let (w, h) = get_dimensions();
-    colors::clear_region(0, l.footer_y, w, h.saturating_sub(l.footer_y));
-    draw_footer(&l, f.remaining_s, f.total_s, f.default);
+use super::model::with;
+use super::state::Frame;
+use crate::display::scenes::{show, Scene};
+use crate::display::term::lines::{any, page, Lines};
+use crate::display::tui::screen::{menu, Key};
+use crate::display::tui::text;
+
+/// The keys the display names. The rest are in docs/boot/interface.md.
+const KEYS: [Key<'static>; 2] = [(b"\x18\x19", b"Select"), (b"Enter", b"Start")];
+
+/// The menu on the display. Only what changed since the last frame is
+/// written, so a tick of the countdown costs its digits.
+pub(super) fn render(f: &Frame<'_>) {
+    with(f, |m| {
+        show(Scene::Menu, |c, s| menu::draw(c, s, m, &KEYS));
+    });
 }
 
-fn draw_body(l: &Layout, f: &Frame<'_>) {
-    draw_list(l, f.sel, f.default, f.dma_consent);
-    draw_about(l, f.sel, f.sec);
+/// The menu as lines.
+pub(super) fn write(f: &Frame<'_>) {
+    if any() {
+        page();
+        with(f, |m| text::menu(&mut Lines, m));
+    }
 }

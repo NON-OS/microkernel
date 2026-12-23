@@ -336,10 +336,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nonos-brand-spec"
-version = "0.1.0"
-
-[[package]]
 name = "nonos-stark"
 version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?branch=main#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
@@ -363,7 +359,6 @@ dependencies = [
  "log",
  "nonos-attest-path",
  "nonos-boot-measure",
- "nonos-brand-spec",
  "noto-sans-mono-bitmap",
  "nox_verify",
  "r-efi",
