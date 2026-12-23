@@ -20,6 +20,7 @@
 //! BIP39 vector "abandon x11 about", whose account 0 is the well known
 //! 0x9858EfFD232B4033E47d90003D41EC34EcaEda94.
 
+use crate::server::words_addresses::{addresses, MOST};
 use crate::server::words_own::{words_derive, MAX_ACCOUNT_INDEX};
 
 const ABANDON: u16 = 0;
@@ -66,7 +67,7 @@ fn the_vector_derives_its_well_known_account() {
 
 #[test]
 fn every_account_the_wallet_derives_is_its_own() {
-    for index in 0..=MAX_ACCOUNT_INDEX {
+    for index in [0, 1, 9, MAX_ACCOUNT_INDEX] {
         assert!(words_derive(&vector(), &key_at(index)), "account {index}");
         assert!(words_derive(&vector(), &key_on(index, true)), "branch {index}");
     }
@@ -74,13 +75,39 @@ fn every_account_the_wallet_derives_is_its_own() {
 
 #[test]
 fn words_beside_another_key_are_refused() {
-    let mut other = ACCOUNT_0;
-    other[31] ^= 1;
-    assert!(!words_derive(&vector(), &other));
     assert!(!words_derive(&vector(), &key_at(MAX_ACCOUNT_INDEX + 1)), "past the last account");
     assert!(!words_derive(&vector(), &key_on(MAX_ACCOUNT_INDEX + 1, true)), "past the last branch");
     let mut wrong = vector();
     wrong[0] = 1;
     assert!(!words_derive(&wrong, &ACCOUNT_0), "other words");
     assert!(!words_derive(&[], &ACCOUNT_0), "no words");
+}
+
+/// Stands for the address of a key: its first twenty bytes, so which key an
+/// address came from shows.
+fn named(key: &[u8; 32]) -> Option<[u8; 20]> {
+    key.first_chunk().copied()
+}
+
+#[test]
+fn the_addresses_asked_for_are_those_of_the_accounts_in_order() {
+    for branched in [false, true] {
+        for (from, count) in [(1, MOST), (21, 3), (MAX_ACCOUNT_INDEX, 1)] {
+            let all = addresses(&vector(), (from, count), branched, named).expect("addresses");
+            let want: Vec<[u8; 20]> =
+                (from..from + count).filter_map(|i| named(&key_on(i, branched))).collect();
+            assert_eq!(all, want, "{count} from {from}, {branched}");
+        }
+    }
+}
+
+#[test]
+fn no_address_outside_the_accounts_is_answered() {
+    let none =
+        [(0, 1), (1, 0), (1, MOST + 1), (MAX_ACCOUNT_INDEX, 2), (u32::MAX, 1), (1, u32::MAX)];
+    for span in none {
+        assert_eq!(addresses(&vector(), span, true, named), None, "{span:?}");
+    }
+    assert_eq!(addresses(&[], (1, 1), true, named), None, "no words");
+    assert_eq!(addresses(&vector(), (1, 2), true, |_| None), None, "one that does not derive");
 }

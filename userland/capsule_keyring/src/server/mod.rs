@@ -37,6 +37,7 @@ mod typed;
 mod vault_gate;
 mod wallet_rail;
 mod wipe;
+pub(crate) mod words_addresses;
 pub(crate) mod words_own;
 mod zeroize;
 

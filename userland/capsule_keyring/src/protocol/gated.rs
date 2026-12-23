@@ -24,9 +24,9 @@ use super::types::{
     OP_BACKUP_CHECK, OP_BACKUP_OPEN, OP_BACKUP_POLL, OP_BACKUP_SEAL, OP_BACKUP_TAKE, OP_HISTORY_KEY,
 };
 use super::types::{OP_SHIELD_MATERIAL, OP_SHIELD_OPEN, OP_SHIELD_SEAL};
-use super::types::{OP_VAULT_OPEN, OP_VAULT_SEAL};
+use super::types::{OP_VAULT_OPEN, OP_VAULT_SEAL, OP_WALLET_ADDRESSES};
 
-pub const WALLET_ONLY: [u16; 11] = [
+pub const WALLET_ONLY: [u16; 12] = [
     OP_VAULT_SEAL,
     OP_VAULT_OPEN,
     OP_SHIELD_MATERIAL,
@@ -38,6 +38,7 @@ pub const WALLET_ONLY: [u16; 11] = [
     OP_BACKUP_OPEN,
     OP_BACKUP_TAKE,
     OP_HISTORY_KEY,
+    OP_WALLET_ADDRESSES,
 ];
 
 /// Whether `op` is asked of the vault gate before it is served.

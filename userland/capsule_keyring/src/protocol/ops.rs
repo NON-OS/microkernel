@@ -29,7 +29,7 @@
 use super::distinct::all_distinct;
 use super::types::*;
 
-pub const ALL: [u16; 51] = [
+pub const ALL: [u16; 52] = [
     OP_STORE,
     OP_RETRIEVE,
     OP_DELETE,
@@ -67,6 +67,7 @@ pub const ALL: [u16; 51] = [
     OP_BACKUP_OPEN,
     OP_BACKUP_TAKE,
     OP_HISTORY_KEY,
+    OP_WALLET_ADDRESSES,
     nonos_lock::wire::OP_LOCK_SET,
     nonos_lock::wire::OP_LOCK_CHECK,
     nonos_lock::wire::OP_LOCK_LOAD,

@@ -37,6 +37,7 @@ fn the_words_and_the_vault_are_the_wallets_alone() {
         OP_BACKUP_OPEN,
         OP_BACKUP_TAKE,
         OP_HISTORY_KEY,
+        OP_WALLET_ADDRESSES,
     ] {
         assert!(wallet_only(op), "op {op} is asked of the gate");
         let names = crate::server::protocol::callers::callers(op).expect("named callers");
