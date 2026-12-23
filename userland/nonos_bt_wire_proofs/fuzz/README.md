@@ -8,7 +8,7 @@ nonos_bt_wire ([`Cargo.toml:17`](Cargo.toml#L17 "Bluetooth"),
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`bt_wire`](fuzz_targets/bt_wire.rs#L48 "assert") | Each packet read as an HCI event and as ACL: no reader panics; lengths match their headers; a handle never passes `HANDLE_MAX`; report lists hold their count with at most 31 octets of advertising data; the reassembler hands back only whole basic frames; an LE signaling reply keeps the request identifier. | nightly ([list](../../../fuzz/targets.json)) |
+| [`bt_wire`](fuzz_targets/bt_wire.rs#L77 "fuzz_target!(") | Each packet read as an HCI event and as ACL: no reader panics; lengths match their headers; a handle never passes `HANDLE_MAX`; report lists hold their count with at most 31 octets of advertising data; the reassembler hands back only whole basic frames; an LE signaling reply keeps the request identifier. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

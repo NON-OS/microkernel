@@ -29,66 +29,20 @@
 
 use libfuzzer_sys::fuzz_target;
 use nonos_bt_wire::att::response::{error_rsp, found_ranges, handle_pairs, handle_value};
-use nonos_bt_wire::hci::data_length::MaxDataLength;
-use nonos_bt_wire::hci::directed::directed_reports;
-use nonos_bt_wire::hci::event_code::*;
-use nonos_bt_wire::hci::le_meta::{split, LeConnectionComplete, LeLtkRequest};
-use nonos_bt_wire::hci::reports::{adv_reports, completed_packets};
-use nonos_bt_wire::hci::{
-    parse_acl, parse_command, parse_event, CommandComplete, CommandStatus,
-    DisconnectionComplete, EncryptionChange, HANDLE_MAX,
-};
+use nonos_bt_wire::hci::{parse_acl, HANDLE_MAX};
 use nonos_bt_wire::l2cap::{answer_central, cid, parse_basic, parse_signal, Reassembler};
+
+#[path = "bt_wire_hci.rs"]
+mod hci;
+use hci::event;
 
 const MAX_PDU: usize = 512;
 
-fn event(packet: &[u8]) {
-    let _ = parse_command(packet);
-    let Ok(e) = parse_event(packet) else { return };
-    assert_eq!(e.params.len() + 2, packet.len());
-    let p = e.params;
-    match e.code {
-        COMMAND_COMPLETE => {
-            if let Ok(c) = CommandComplete::parse(p) {
-                let _ = c.ret.split_first().map(|(_, ret)| MaxDataLength::parse(ret));
-            }
-        }
-        COMMAND_STATUS => drop(CommandStatus::parse(p)),
-        DISCONNECTION_COMPLETE => drop(DisconnectionComplete::parse(p)),
-        ENCRYPTION_CHANGE => drop(EncryptionChange::parse(p)),
-        NUMBER_OF_COMPLETED_PACKETS => {
-            if let Ok(list) = completed_packets(p) {
-                assert_eq!(list.len(), usize::from(p[0]));
-            }
-        }
-        LE_META => le_meta(p),
-        _ => {}
-    }
-}
-
-fn le_meta(p: &[u8]) {
-    let Ok((code, sub)) = split(p) else { return };
-    match code {
-        LE_CONNECTION_COMPLETE => drop(LeConnectionComplete::parse(sub)),
-        LE_LTK_REQUEST => drop(LeLtkRequest::parse(sub)),
-        LE_ADVERTISING_REPORT => {
-            if let Ok(list) = adv_reports(sub) {
-                assert_eq!(list.len(), usize::from(sub[0]));
-                assert!(list.iter().all(|r| r.data.len() <= 31));
-            }
-        }
-        LE_DIRECTED_ADVERTISING_REPORT => {
-            if let Ok(list) = directed_reports(sub) {
-                assert_eq!(list.len(), usize::from(sub[0]));
-            }
-        }
-        _ => {}
-    }
-}
-
 fn frame(pdu: &[u8]) {
     assert!(pdu.len() <= MAX_PDU, "a {}-octet PDU past the bound", pdu.len());
-    let Ok((channel, payload)) = parse_basic(pdu) else { panic!("a joined PDU that is not a frame") };
+    let Ok((channel, payload)) = parse_basic(pdu) else {
+        panic!("a joined PDU that is not a frame")
+    };
     match channel {
         cid::LE_SIGNALING => signaling(payload),
         cid::ATT => att(payload),
