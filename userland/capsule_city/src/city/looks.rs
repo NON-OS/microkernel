@@ -56,6 +56,13 @@ impl Look {
 
 /// Why a frame was refused: the window handed over fewer pixels than its size.
 pub const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
+/// Why a neon look gave way to the Blueprint: its buffers would not fit.
+pub const NO_ROOM: &str = "there is not enough memory for that look, so the Blueprint is shown";
+
+/// What the neon looks hold for each pixel of their picture: its G-buffers,
+/// its light and its bloom. Measured at 54 bytes (city_proofs low_heap.rs);
+/// asked for with room to spare.
+pub const NEON_BYTES_PER_PX: usize = 64;
 
 /// The renderers behind the looks, each kept with what it caches, and how
 /// far back the neon view stands: 0 is closest, each step halves the city.
@@ -99,6 +106,15 @@ impl Looks {
         if matches!(look, Look::Neon | Look::Ascii) {
             let k = neon_scale(h);
             let (w, h) = (w as usize, h as usize);
+            /* The neon renderer takes its buffers whole and cannot be
+             * refused one; a heap too short for them is found by asking
+             * first, and the Blueprint, which takes almost nothing, drawn. */
+            if !self.neon_fits(w / k, h / k) {
+                let mut f = Frame::new(px, stride, w as u32, h as u32).ok_or(TOO_FEW_PIXELS)?;
+                let cam = Camera::fit(city.next_block.max(FIRST_DISTRICT), w as i32, h as i32);
+                blueprint::draw(city, at, &mut f, &cam);
+                return Err(NO_ROOM);
+            }
             // Set in type, the city stands one step closer, so a tower is
             // tall enough in characters to read.
             let out = if look == Look::Ascii { self.out.saturating_sub(1) } else { self.out };

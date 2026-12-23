@@ -79,6 +79,12 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         app.looks.before(app.theme, super::deco::moving(app.still), super::budget::room());
         match app.looks.draw(app.look, city, (at, deco), (fb.pixels, stride), (w, h)) {
             Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
+            /* Said once: the City goes on in the Blueprint, which fits. */
+            Err(why) if why == super::looks::NO_ROOM => {
+                super::look_lines::gave_way(app.look);
+                app.hud.faults.raise(now, Fault::Paint(why));
+                app.look = super::looks::Look::Blueprint;
+            }
             Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),
         }
     }
