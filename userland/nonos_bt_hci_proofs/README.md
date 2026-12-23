@@ -11,7 +11,7 @@ test scripts for an opcode. It cuts each event into
 every command and bulk transfer the host makes. So each test runs the host,
 the USB transport and the joiner together.
 
-91 tests. The first table covers the 41 over USB; the second the groups
+95 tests. The first table covers the 41 over USB; the second the groups
 added since, and `src/uart/`.
 
 | File | Tests | What it checks |
@@ -37,7 +37,7 @@ added since, and `src/uart/`.
 | `filter_tests.rs` | 3 | the extended scanner filter policy used only by a controller with the feature |
 | `length_tests/` | 5 | what the host asks a connection's data length for, and nothing asked of a controller without the feature, one that refuses or one out of range |
 | `liar/` | 8 | a link the controller no longer knows, unanswered commands and floods, ACL buffers held per link, and a Hardware Error or a Reset the host did not send |
-| `uart/` | 29 | H4 and Three-wire, as below |
+| `uart/` | 33 | H4 and Three-wire, as below |
 
 Each expected byte string is laid out by hand from the cited section of the
 Core Specification. None is taken from the tests of another project.
@@ -66,7 +66,10 @@ indicators that are none, lengths over their bound, random lines,
 undefined escapes, overlong frames, every flipped header and CRC bit,
 acknowledgements naming packets never sent, a peer that never answers
 and one that starts over. Every command crosses a line losing up to half
-its frames exactly once and in order. The CRC is held to its known
+its frames exactly once and in order. A sleeping peer is woken for
+waiting data once each resend and left asleep with none, nothing is
+queued before the link is Active, and an agreed CRC rides every packet.
+The CRC is held to its known
 answer, and a frame cut inside an escape, a reliable packet of a kind
 HCI does not carry, and reliable link control are each refused.
 

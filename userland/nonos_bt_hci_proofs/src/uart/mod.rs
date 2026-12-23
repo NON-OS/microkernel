@@ -29,5 +29,6 @@ mod h5_pair;
 mod h5_port;
 mod h5_reliable_tests;
 mod h5_restart_tests;
+mod h5_sleep_tests;
 mod h5_slip_tests;
 mod h5_wire_tests;
