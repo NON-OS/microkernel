@@ -49,7 +49,7 @@ pub mod stream;
 pub use directory::base64_encode;
 
 mod rules;
-pub use rules::{availability_rule, body_room, body_step, cert_rule, refresh_rule};
+pub use rules::{availability_rule, body_room, body_step, cert_rule, guard_rule, refresh_rule};
 
 #[path = "../../capsule_net_anon/src/manager/batch.rs"]
 pub mod batch;

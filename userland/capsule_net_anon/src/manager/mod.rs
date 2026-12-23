@@ -43,6 +43,7 @@ mod dir_verified;
 mod end_streams;
 mod fetch_rule;
 mod guard;
+mod guard_rule;
 mod inbound;
 mod link_lost;
 mod link_stage;

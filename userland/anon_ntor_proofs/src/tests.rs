@@ -49,6 +49,7 @@ mod digest_chain_tests;
 mod draw_bias_tests;
 mod draw_tests;
 mod guard_pick_tests;
+mod guard_rule_tests;
 mod join_more_tests;
 mod join_tests;
 mod keccak_tests;

@@ -28,13 +28,13 @@ pub struct Socket {
 }
 
 impl Socket {
-    /// Connect and wait for the three way handshake. `None` if net.tcp refuses
-    /// or the relay never completes it.
-    pub fn open(port: u32, address: [u8; 4], or_port: u16) -> Option<Self> {
-        let handle = connect(port, address, or_port).ok()?;
+    /// Connect and wait for the three way handshake. The error of net.tcp's
+    /// call if it refuses, or the relay never completes it.
+    pub fn open(port: u32, address: [u8; 4], or_port: u16) -> Result<Self, u16> {
+        let handle = connect(port, address, or_port)?;
         let socket = Self { port, handle };
-        wait_established(port, handle).ok()?;
-        Some(socket)
+        wait_established(port, handle)?;
+        Ok(socket)
     }
 }
 

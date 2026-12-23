@@ -38,8 +38,7 @@ use super::versions_read::read_until_versions;
 
 /// Dial `relay`, prove it is the relay the consensus named, and hand back a link.
 pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
-    let mut socket =
-        Socket::open(tcp_port, relay.address, relay.or_port).ok_or(LinkError::Connect)?;
+    let mut socket = Socket::open(tcp_port, relay.address, relay.or_port).map_err(connect_error)?;
     trace::say_addr(b"link tcp up", relay.address, relay.or_port);
 
     /*
@@ -73,8 +72,7 @@ pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
             let _ = tls_fault(SessionError::PeerAlert(description));
             trace::say(b"link relay refused tls 1.3, trying tls 1.2");
             drop(socket);
-            socket =
-                Socket::open(tcp_port, relay.address, relay.or_port).ok_or(LinkError::Connect)?;
+            socket = Socket::open(tcp_port, relay.address, relay.or_port).map_err(connect_error)?;
             let s = super::tls12::connect(&mut socket, sni).map_err(|why| {
                 trace::say(why.said());
                 if let super::tls12::Tls12Error::PeerAlert(d) = why {
@@ -99,4 +97,14 @@ pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
     let mut link = Link { socket, stream, partial };
     drain(&mut link, &leaf, relay, now)?;
     Ok(link)
+}
+
+/// A dial net.core refused for want of a link or a route, apart from one the
+/// relay refused or never answered.
+fn connect_error(errno: u16) -> LinkError {
+    if crate::tcp_client::errno::network_down(errno) {
+        LinkError::NoNetwork
+    } else {
+        LinkError::Connect
+    }
 }

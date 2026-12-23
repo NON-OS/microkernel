@@ -66,6 +66,8 @@ impl Tls {
 /// Why a link could not be opened or has stopped working.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum LinkError {
+    /// net.core had no link or no route: the dial never left this machine.
+    NoNetwork,
     Connect,
     Tls,
     Protocol,

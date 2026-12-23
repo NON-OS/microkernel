@@ -16,12 +16,13 @@
 
 //! Keeping one link to one guard open.
 
-use crate::link::open;
+use crate::link::{open, LinkError};
 use crate::trace;
 
 use crate::path::guard_pick::give_up;
 
 use super::guard::{draw, Guard};
+use super::guard_rule::after_failure;
 use super::link_stage::stage_of;
 use super::state::Manager;
 
@@ -59,10 +60,15 @@ pub fn tick(state: &mut Manager, now: u64) {
             }
         }
         Err(cause) => {
+            let network_down = cause == LinkError::NoNetwork;
             if let Some(g) = state.guard.as_mut() {
-                g.failures = g.failures.saturating_add(1);
+                g.failures = after_failure(g.failures, network_down);
             }
-            state.last = Some(super::availability::Why::NoGuard);
+            state.last = Some(if network_down {
+                super::availability::Why::NetworkDown
+            } else {
+                super::availability::Why::NoGuard
+            });
             /* Which stage gave up, not just that one did. A TLS failure is this client's,
              * a version mismatch is a fork in the protocol. */
             trace::say_addr(stage_of(cause), relay.address, relay.or_port);
