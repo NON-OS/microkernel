@@ -39,6 +39,10 @@ pub mod identity_parse;
 // Which answers mean no disk at a unit, and every unit of a service asked.
 #[path = "../../nonos_blk_client/src/device/medium.rs"]
 pub mod medium;
+#[path = "../../nonos_blk_client/src/device/no_name.rs"]
+pub mod no_name;
+#[path = "../../nonos_blk_client/src/disks/same_disk.rs"]
+pub mod same_disk;
 #[path = "../../nonos_blk_client/src/device/span.rs"]
 pub mod span;
 #[path = "../../nonos_blk_client/src/status_text.rs"]

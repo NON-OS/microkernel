@@ -23,7 +23,7 @@ use super::booted::{Booted, By};
 use super::chosen::{ask, running_from, LOADER, RUNNING};
 use super::contents::Contents;
 use super::probe::unread;
-use super::rows::{failed, target, withheld};
+use super::rows::{failed, print_of, target, withheld};
 use super::survey::{Disk, Survey};
 use crate::device::{controllers, discover};
 use crate::driver::Controller;
@@ -49,10 +49,13 @@ pub fn survey() -> Survey {
                 Some(By::Partition) => continue,
                 Some(By::Loader) => withheld(device, LOADER),
                 None if running_from(chosen, driver, instance) => withheld(device, RUNNING),
-                None => match Contents::probe(&device) {
-                    Contents::Unread(status) => unread(device, status),
-                    contents => target(device, contents),
-                },
+                None => {
+                    let before = print_of(&device);
+                    match Contents::probe(&device) {
+                        Contents::Unread(status) => unread(device, status),
+                        contents => target(device, contents, before),
+                    }
+                }
             },
             Err(e) => failed(driver, instance, unit, &e),
         };

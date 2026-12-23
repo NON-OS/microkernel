@@ -28,9 +28,11 @@ pub mod in_use;
 mod installed;
 mod probe;
 mod rows;
+mod same_disk;
 mod scan;
 mod survey;
 mod survey_count;
+mod target;
 mod tools_gate;
 mod word;
 
@@ -38,5 +40,6 @@ pub use contents::Contents;
 pub use installed::running_installed;
 pub use scan::{scan, survey};
 pub use survey::{Disk, Survey};
+pub use target::TargetDisk;
 pub use tools_gate::tools_gate_for;
 pub use word::the_one;

@@ -52,3 +52,9 @@ pub(super) const LOADER: &str =
     "holds the loader this boot ran, so it may be the boot disk: not offered";
 /// Why a disk is listed but not offered: this boot runs from it (D13b).
 pub(super) const RUNNING: &str = "this boot reads and writes its store now: not offered";
+/// Why a disk is listed but not offered: it read differently during the
+/// scan, so the row may describe two disks.
+pub(super) const CHANGED: &str = "it read differently while it was scanned: not offered";
+/// Why a disk is listed but not offered: the sectors an install checks it
+/// by did not read.
+pub(super) const UNREAD: &str = "its first or last sectors did not read: not offered";
