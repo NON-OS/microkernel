@@ -21,6 +21,7 @@
 mod hpet;
 mod hrtimer;
 mod init;
+mod rate;
 mod sleep;
 mod state;
 mod stats;
@@ -34,4 +35,4 @@ pub use sleep::{delay_ms, delay_precise_ns, delay_us};
 pub use state::BOOT_TIME;
 pub use stats::{get_timer_stats, TimerStats};
 pub use time::{is_initialized, now_ms, now_ns};
-pub use tsc::{get_tsc_frequency, ns_to_tsc, rdtscp, tsc_to_ns};
+pub use tsc::{get_tsc_frequency, ns_to_tsc, rdtscp, tsc_rate, tsc_to_ns};

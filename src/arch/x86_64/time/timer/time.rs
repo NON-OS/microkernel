@@ -20,18 +20,13 @@
 
 use core::sync::atomic::Ordering;
 
-use super::state::{BOOT_TIME, TIMER_INITIALIZED, TSC_FREQUENCY};
+use super::state::{BOOT_TIME, TIMER_INITIALIZED};
 use super::tsc::rdtsc;
 
 pub fn now_ns() -> u64 {
     let current_tsc = rdtsc();
     let boot_tsc = BOOT_TIME.load(Ordering::Relaxed);
-    let mut tsc_freq = TSC_FREQUENCY.load(Ordering::Relaxed);
-    if tsc_freq == 0 {
-        tsc_freq = 2_500_000_000;
-    }
-    let tsc_diff = current_tsc.saturating_sub(boot_tsc);
-    ((tsc_diff as u128 * 1_000_000_000u128) / tsc_freq as u128) as u64
+    super::tsc::tsc_to_ns(current_tsc.saturating_sub(boot_tsc))
 }
 
 pub fn is_initialized() -> bool {

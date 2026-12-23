@@ -22,7 +22,7 @@ use super::tsc::{ns_to_tsc, rdtsc};
 pub fn delay_precise_ns(nanoseconds: u64) {
     let start_tsc = rdtsc();
     let target_ticks = ns_to_tsc(nanoseconds);
-    let end_tsc = start_tsc + target_ticks;
+    let end_tsc = start_tsc.saturating_add(target_ticks);
     while rdtsc() < end_tsc {
         // SAFETY: PAUSE is a spin-wait hint with no architectural effect.
         unsafe {
@@ -32,9 +32,9 @@ pub fn delay_precise_ns(nanoseconds: u64) {
 }
 
 pub fn delay_us(microseconds: u64) {
-    delay_precise_ns(microseconds * 1000)
+    delay_precise_ns(microseconds.saturating_mul(1000))
 }
 
 pub fn delay_ms(milliseconds: u64) {
-    delay_precise_ns(milliseconds * 1_000_000)
+    delay_precise_ns(milliseconds.saturating_mul(1_000_000))
 }

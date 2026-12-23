@@ -19,6 +19,37 @@ noncomputable section
 
 namespace nonos_m_arch_x86_64_time_timer_tsc
 
+/-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::rate::CEILING_HZ]
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/rate.rs', lines 25:0-25:49 -/
+@[global_simps, irreducible]
+def arch.x86_64.time.timer.rate.CEILING_HZ : Std.U64 := 8000000000#u64
+
+/-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::rate::pick]:
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/rate.rs', lines 28:0-36:1 -/
+def arch.x86_64.time.timer.rate.pick
+  (clock : Std.U64) (own : Std.U64) : Result Std.U64 := do
+  if clock != 0#u64
+  then ok clock
+  else
+    if own != 0#u64
+    then ok own
+    else ok arch.x86_64.time.timer.rate.CEILING_HZ
+
+/-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::rate::scale]:
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/rate.rs', lines 39:0-44:1 -/
+def arch.x86_64.time.timer.rate.scale
+  (x : Std.U64) (mul : Std.U64) (div : Std.U64) : Result Std.U64 := do
+  if div = 0#u64
+  then ok 0#u64
+  else
+    let i ← lift (UScalar.cast .U128 x)
+    let i1 ← lift (UScalar.cast .U128 mul)
+    let i2 ← i * i1
+    let i3 ← lift (UScalar.cast .U128 div)
+    let i4 ← i2 / i3
+    let r ← U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from i4
+    core.result.Result.unwrap_or r core.num.U64.MAX
+
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::state::TSC_FREQUENCY]
     Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/state.rs', lines 22:0-22:63 -/
 @[global_simps, irreducible]
@@ -30,38 +61,55 @@ def arch.x86_64.time.timer.state.TSC_FREQUENCY
   core.sync.atomic.AtomicU64Align8U64.new 0#u64
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::get_tsc_frequency]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 58:0-60:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 60:0-62:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.get_tsc_frequency : Result Std.U64 := do
   let a ← arch.x86_64.time.timer.state.TSC_FREQUENCY
   core.sync.atomic.AtomicU64Align8U64.load a core.sync.atomic.Ordering.Relaxed
 
+/-- [nonos_m_arch_x86_64_time_timer_tsc::sys::timer::tsc::consts::TSC_FREQ_HZ]
+    Source: 'src/sys/timer/tsc/../../../../../../../../src/sys/timer/tsc/consts.rs', lines 19:0-19:54
+    Visibility: public -/
+@[global_simps, irreducible]
+def sys.timer.tsc.consts.TSC_FREQ_HZ
+  :
+  Result (core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8
+    Std.U64))
+  :=
+  core.sync.atomic.AtomicU64Align8U64.new 0#u64
+
+/-- [nonos_m_arch_x86_64_time_timer_tsc::sys::timer::tsc::convert::tsc_frequency]:
+    Source: 'src/sys/timer/tsc/../../../../../../../../src/sys/timer/tsc/convert.rs', lines 21:0-23:1
+    Visibility: public -/
+def sys.timer.tsc.convert.tsc_frequency : Result Std.U64 := do
+  let a ← sys.timer.tsc.consts.TSC_FREQ_HZ
+  core.sync.atomic.AtomicU64Align8U64.load a core.sync.atomic.Ordering.Relaxed
+
+/-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::tsc_rate]:
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 65:0-67:1
+    Visibility: public -/
+def arch.x86_64.time.timer.tsc.tsc_rate : Result Std.U64 := do
+  let i ← sys.timer.tsc.convert.tsc_frequency
+  let a ← arch.x86_64.time.timer.state.TSC_FREQUENCY
+  let i1 ←
+    core.sync.atomic.AtomicU64Align8U64.load a
+      core.sync.atomic.Ordering.Relaxed
+  arch.x86_64.time.timer.rate.pick i i1
+
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::tsc_to_ns]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 62:0-68:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 69:0-71:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.tsc_to_ns
   (tsc_ticks : Std.U64) : Result Std.U64 := do
-  let a ← arch.x86_64.time.timer.state.TSC_FREQUENCY
-  let freq ←
-    core.sync.atomic.AtomicU64Align8U64.load a
-      core.sync.atomic.Ordering.Relaxed
-  if freq = 0#u64
-  then ok 0#u64
-  else let i ← tsc_ticks * 1000000000#u64
-       i / freq
+  let i ← arch.x86_64.time.timer.tsc.tsc_rate
+  arch.x86_64.time.timer.rate.scale tsc_ticks 1000000000#u64 i
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::ns_to_tsc]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 70:0-76:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 73:0-75:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.ns_to_tsc
   (nanoseconds : Std.U64) : Result Std.U64 := do
-  let a ← arch.x86_64.time.timer.state.TSC_FREQUENCY
-  let freq ←
-    core.sync.atomic.AtomicU64Align8U64.load a
-      core.sync.atomic.Ordering.Relaxed
-  if freq = 0#u64
-  then ok 0#u64
-  else let i ← nanoseconds * freq
-       i / 1000000000#u64
+  let i ← arch.x86_64.time.timer.tsc.tsc_rate
+  arch.x86_64.time.timer.rate.scale nanoseconds i 1000000000#u64
 
 end nonos_m_arch_x86_64_time_timer_tsc

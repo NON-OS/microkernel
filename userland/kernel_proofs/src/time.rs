@@ -34,3 +34,7 @@ pub fn timestamp_millis() -> u64 {
     #[cfg(not(test))]
     0
 }
+
+/// The rate the x86_64 timer converts by.
+#[path = "tsc_rate/mod.rs"]
+mod tsc_rate;

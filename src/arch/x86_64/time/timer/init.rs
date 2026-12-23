@@ -32,8 +32,14 @@ pub fn init_boot_time() {
 
 pub fn init() {
     init_boot_time();
-    let tsc_freq = calibrate_tsc_frequency();
-    TSC_FREQUENCY.store(tsc_freq, Ordering::SeqCst);
+    // The kernel clock's rate when it has one, so the PIT is not run twice;
+    // a 0 left here is not used as a rate (rate.rs).
+    let own = match crate::sys::timer::tsc::tsc_frequency() {
+        0 => calibrate_tsc_frequency(),
+        hz => hz,
+    };
+    TSC_FREQUENCY.store(own, Ordering::SeqCst);
+    let tsc_freq = super::tsc::tsc_rate();
     if let Some(hpet_base) = detect_hpet() {
         // Configure timing off the HPET only once it answers like one at that
         // base, so a stale or wrong table entry falls back to the TSC.
@@ -55,7 +61,8 @@ pub fn init() {
     }
 }
 
-/// The rate CPUID enumerates, else a bounded PIT measurement, else 0. A PIT
+/// The rate CPUID enumerates, else a bounded PIT measurement, else 0, which
+/// the conversions never divide by (rate.rs). A PIT
 /// loop that spins on OUT2 with no timeout hangs for ever on a laptop whose
 /// 8254 is gated off, so the measurement is bounded.
 fn calibrate_tsc_frequency() -> u64 {

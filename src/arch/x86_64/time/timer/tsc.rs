@@ -16,6 +16,7 @@
 
 use core::sync::atomic::Ordering;
 
+use super::rate::{pick, scale};
 use super::state::TSC_FREQUENCY;
 
 pub(crate) fn rdtsc() -> u64 {
@@ -55,22 +56,20 @@ pub fn rdtscp() -> (u64, u32) {
     (((hi as u64) << 32) | (lo as u64), aux)
 }
 
+/// The rate this timer measured at init, 0 when it had none (rate.rs).
 pub fn get_tsc_frequency() -> u64 {
     TSC_FREQUENCY.load(Ordering::Relaxed)
 }
 
+/// The rate every conversion here uses: never 0 (rate.rs).
+pub fn tsc_rate() -> u64 {
+    pick(crate::sys::timer::tsc::tsc_frequency(), TSC_FREQUENCY.load(Ordering::Relaxed))
+}
+
 pub fn tsc_to_ns(tsc_ticks: u64) -> u64 {
-    let freq = TSC_FREQUENCY.load(Ordering::Relaxed);
-    if freq == 0 {
-        return 0;
-    }
-    (tsc_ticks * 1_000_000_000) / freq
+    scale(tsc_ticks, 1_000_000_000, tsc_rate())
 }
 
 pub fn ns_to_tsc(nanoseconds: u64) -> u64 {
-    let freq = TSC_FREQUENCY.load(Ordering::Relaxed);
-    if freq == 0 {
-        return 0;
-    }
-    (nanoseconds * freq) / 1_000_000_000
+    scale(nanoseconds, tsc_rate(), 1_000_000_000)
 }
