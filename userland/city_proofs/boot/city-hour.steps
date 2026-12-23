@@ -1,0 +1,121 @@
+# An hour of the City, on the test image (make test-image) built with
+# nonos-capsule-city and the City's development features (city-frametime),
+# driven with tools/nonos-drive. Setup, the unlock, the Terminal and its
+# console are the steps of userland/nonos_musl/test/libc-test.steps. `city`
+# opens the City; it plays the recorded log for an hour, twelve rounds of
+# five minutes. Each round waits for one more `[CITY-FT]` line, which gives
+# the paints, the paint rate and heap_used_kb, heap_peak_kb and heap_kb
+# (capsule_city/src/city/frametime.rs), presses Shift so the idle lock does
+# not take the screen, and shoots it. Then Ctrl+Alt+T and `kill city`
+# close it. Read the heap_used_kb of the twelve lines: it holds flat when
+# the City keeps no more as it plays. A boot of its own (alone): an hour of
+# the City's saved state is left in /home/.city.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:city
+key:ret
+until:[APP] City: first frame at:180
+wait:30
+shot:hour-00
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-01
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-02
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-03
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-04
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-05
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-06
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-07
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-08
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-09
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-10
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-11
+after:[CITY-FT]:600
+key:shift
+wait:240
+shot:hour-12
+key:ctrl+alt+t
+wait:10
+type:kill city
+key:ret
+until:[WIN-CLOSE] City closed:60
