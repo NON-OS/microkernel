@@ -18,10 +18,11 @@ use uefi::prelude::*;
 
 use crate::boot::util::fatal_reset;
 use crate::image_format::{has_production_footer, parse_image_footer};
+use crate::loader::file::read_floor_shadow;
 use crate::log::logger::{log_error, log_info_st};
 
 use crate::menu::SecurityMode;
-use crate::security::{commit_floor, start_drive_floors};
+use crate::security::{commit_floor, raise_target, start_drive_floors};
 
 /// The rollback index this boot accepted, for the handoff (the volume service
 /// keeps the highest in the floor shadow); `None` for an image with none.
@@ -44,20 +45,24 @@ pub fn commit_rollback(
             return None;
         }
     };
-    // Raise the floor to the signed rollback_index, the authenticated field
+    // Raise the floor toward the signed rollback_index, the authenticated field
     // the check gates on. image_version is unsigned and must not drive it.
     let rollback_index = parsed.footer.rollback_index as u64;
+    let shadow = read_floor_shadow(st.boot_services());
+    let target = raise_target(shadow, rollback_index, mode.requires_tpm());
     let committed = super::policy::floor_policy(st)
-        .is_some_and(|p| commit_floor(st.boot_services(), &p, rollback_index));
+        .is_some_and(|p| commit_floor(st.boot_services(), &p, target, shadow));
     if committed {
-        log_info_st(st, "rollback", &alloc::format!("tpm rollback floor committed at {}", rollback_index));
+        log_info_st(st, "rollback", "tpm rollback floor committed");
+        if target < rollback_index {
+            log_info_st(st, "rollback", "it rises to this kernel once the kernel came up");
+        }
         // The data drives' floors beside it, under the same policy (H-55).
         if let Some(p) = super::policy::floor_policy(st) {
             start_drive_floors(st.boot_services(), &p);
         }
     } else {
-        super::raise::raise_failed(st, mode, gop, rollback_index);
+        super::raise::raise_failed(st, mode, gop, target);
     }
     Some(rollback_index)
 }
-

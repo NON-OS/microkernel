@@ -693,6 +693,60 @@
   "crate": "nonos-bootloader/boot_proofs"
  },
  {
+  "name": "raise-before-the-kernel-came-up",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_target.rs",
+  "old": "came_up.min(index)",
+  "new": "index.max(came_up.min(index))",
+  "test": "raise_target",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-to-an-unsigned-shadow",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_target.rs",
+  "old": "came_up.min(index)",
+  "new": "came_up",
+  "test": "raise_target",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-late-on-hardened",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_target.rs",
+  "old": "Some(came_up) if !profile_requires_tpm =>",
+  "new": "Some(came_up) =>",
+  "test": "raise_target",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-never-without-a-shadow",
+  "file": "nonos-bootloader/src/security/anti_rollback/raise_target.rs",
+  "old": "        _ => index,",
+  "new": "        Some(_) => index,\n        None => 0,",
+  "test": "raise_target",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-commit-ignores-the-target",
+  "file": "nonos-bootloader/src/boot/crypto/rollback/commit.rs",
+  "old": "&p, target, shadow)",
+  "new": "&p, rollback_index, shadow)",
+  "test": "raise_target",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "raise-passphrase-volume-not-recorded",
+  "file": "src/fs/blockfs_volume/passphrase.rs",
+  "old": "        super::floor_shadow::record();\n",
+  "new": "",
+  "test": "volume_glue",
+  "args": [],
+  "crate": "userland/zerostate_proofs"
+ },
+ {
   "name": "start-over-a-deleted-counter",
   "file": "nonos-bootloader/src/security/tpm_nv/pair_read.rs",
   "old": "if base_there && matches!",

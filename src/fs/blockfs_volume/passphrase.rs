@@ -54,9 +54,16 @@ pub fn passphrase_volume(create: bool, passphrase: &[u8]) -> Result<(), VolumeEr
     }
     crate::fs::cryptoblock::set_window(plan.volume_base, plan.volume_sectors)
         .map_err(VolumeError::Window)?;
-    if create {
+    let opened = if create {
         create_keyed(&mut v, passphrase, &plan)
     } else {
         open_keyed(&mut v, passphrase, &plan)
+    };
+    drop(v);
+    // The index of this boot is kept in the floor shadow (floor_shadow.rs), as
+    // for a volume the TPM keys.
+    if opened.is_ok() {
+        super::floor_shadow::record();
     }
+    opened
 }

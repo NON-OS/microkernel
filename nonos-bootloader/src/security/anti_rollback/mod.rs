@@ -20,8 +20,10 @@
 
 mod floor_rule;
 mod raise_rule;
+mod raise_target;
 mod tpm_floor;
 
 pub use floor_rule::{disk_alone, floor_rule, Floor};
 pub use raise_rule::{raise_rule, Raise};
+pub use raise_target::raise_target;
 pub use tpm_floor::{NoFloor, TpmFloor};

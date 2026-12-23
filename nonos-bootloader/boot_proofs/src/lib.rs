@@ -106,6 +106,8 @@ mod policy_key_tests;
 #[cfg(test)]
 mod raise_rule_tests;
 #[cfg(test)]
+mod raise_target_tests;
+#[cfg(test)]
 mod readable_tests;
 #[cfg(test)]
 mod reason_tests;
