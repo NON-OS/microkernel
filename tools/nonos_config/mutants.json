@@ -418,5 +418,11 @@
   "file": "tools/nonos_config/capabilities.py",
   "old": "may.append((words, name in WARY))",
   "new": "may.append((words, False))"
+ },
+ {
+  "name": "goal-keeps-an-unsigned-loader",
+  "file": "tools/nonos_config/goals.py",
+  "old": "loader=\"standard\" if c.loader == \"production\" else c.loader",
+  "new": "loader=c.loader"
  }
 ]

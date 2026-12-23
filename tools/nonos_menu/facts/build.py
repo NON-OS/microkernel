@@ -111,6 +111,8 @@ def verdict(app):
     if refused(app):
         return Row("verdict", "Your choice", "Cannot be built", "The kernel refuses it. Enter says why", "weak", ("problem", "build"))
     found = problems(app)
+    if found and app.choice.loader == "production" and len(found) == 1:
+        return Row("verdict", "Your choice", "Needs a signature", "Sign the loader with a key your firmware trusts", "weak", ("problem", "build"))
     if found:
         return Row("verdict", "Your choice", "Does not work yet", found[0].lead, "weak", ("problem", "build"))
     some = less(app)

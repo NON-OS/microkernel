@@ -63,6 +63,10 @@ def problems(app):
     if not any(app.cat.metas[s].reach for s in app.choice.on & set(app.cat.metas)):
         out.append(Problem("It will not work yet", "It builds, but nobody could use it.",
                            "It has no app with a window and no remote login.", [], [("Choose apps", ("page", "apps"))]))
+    if app.choice.loader == "production":
+        out.append(Problem("It needs a signature first", "It builds, but no machine would start it.",
+                           "The production loader wants Secure Boot. Sign it with a key your firmware trusts; nothing here does.", [],
+                           [("Use the standard loader", ("fix", (), (("loader", "standard"),)))]))
     for p in out:
         p.fixes.append(("Build it anyway", ("anyway",)))
     return out

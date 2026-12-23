@@ -285,5 +285,19 @@
   "old": "fcntl.LOCK_EX | fcntl.LOCK_NB",
   "new": "fcntl.LOCK_SH | fcntl.LOCK_NB",
   "by": "test_machine"
+ },
+ {
+  "name": "production-works",
+  "file": "tools/nonos_menu/facts/problem.py",
+  "old": "if app.choice.loader == \"production\":",
+  "new": "if False:",
+  "by": "test_hands"
+ },
+ {
+  "name": "signature-unsaid",
+  "file": "tools/nonos_menu/facts/build.py",
+  "old": "if found and app.choice.loader",
+  "new": "if not found and app.choice.loader",
+  "by": "test_hands"
  }
 ]

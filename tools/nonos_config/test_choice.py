@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 from nonos_config import file as F
-from nonos_config import cli, flags
+from nonos_config import cli, flags, goals
 from nonos_config.choice import Choice, faults, features, notes, of_seed
 from nonos_config.diff import changes
 from nonos_config.jobs import broken, components, mended, parts, starts
@@ -213,6 +213,12 @@ class Files(unittest.TestCase):
                      packages="a/b.img", models="m.img")
         self.assertEqual(self.back(c), (c, [], []))
         self.assertIn("\nNONOS_BOOT_DATA := ahci\nNONOS_BOOT_BLANK := 16\n", F.render(c, CAT))
+
+    def test_no_goal_starts_with_a_loader_that_nothing_signs(self):
+        self.assertEqual(CAT.seed_with("server")[1], "production")
+        for alone in (False, True):
+            got = goals.choice_of(goals.Goal("x", "", ("server",), alone=alone), CAT)
+            self.assertEqual(got.loader, "standard", alone)
 
     def test_a_name_is_kept_and_a_wrong_one_refused(self):
         c = BASE.but(name="My laptop-2.1")
