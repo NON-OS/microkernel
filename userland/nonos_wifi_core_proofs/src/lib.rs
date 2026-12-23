@@ -18,6 +18,7 @@
 
 #![cfg(test)]
 mod address;
+mod ap_rates_tests;
 mod ap_sim;
 mod beacons;
 mod bip_frame_tests;
