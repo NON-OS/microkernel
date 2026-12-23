@@ -55,7 +55,11 @@ fn what_was_told_never_falls_behind_or_goes_back() {
 
 #[test]
 fn every_countdown_of_the_loader_asks_the_clock() {
-    for (name, source) in [("setup", include_str!("../../../src/setup/run.rs"))] {
+    for (name, source) in [
+        ("setup", include_str!("../../../src/setup/run.rs")),
+        ("menu", include_str!("../../../src/bootmenu/run.rs")),
+        ("refusal", include_str!("../../../src/display/boot/refusal/hold.rs")),
+    ] {
         assert!(source.contains("Watch::start()") && source.contains("watch.more("), "{name}");
         assert!(!source.contains("ticks"), "{name}");
     }

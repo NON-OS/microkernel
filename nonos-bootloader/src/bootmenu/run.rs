@@ -23,6 +23,7 @@ use super::nav::Nav;
 use super::render::{render, write};
 use super::state::{Dirty, Frame};
 use crate::boot_entry::{dma_consent, write_dma_consent, write_look};
+use crate::display::boot::ledger::clock::Watch;
 use crate::display::look::toggle;
 use crate::display::scenes;
 use crate::display::term::lines;
@@ -31,8 +32,8 @@ use crate::menu::MenuAction;
 use crate::security::{SecurityContext, SecurityPolicy};
 use crate::{loader::file::boot_device, setup};
 
-const TICK_US: usize = 50_000;
-const TICKS_PER_S: u32 = 20;
+/// How long the loop rests between two looks at the keyboard.
+const REST_MS: u32 = 50;
 
 /// What a boot that shows no menu does: the default entry.
 pub fn default_action() -> MenuAction {
@@ -68,10 +69,11 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     let (default, wait_s) = (start_index(), setup::default_wait_s());
     let consent = dma_consent(st.runtime_services());
     let mut f = Frame::new(default, wait_s, sec, boot_device(st.boot_services()), consent);
-    let (mut ticks, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
+    let (mut passed, mut counting, mut dirty) = (0u32, true, Some(Dirty::Menu));
+    let mut watch = Watch::start();
     loop {
         if counting {
-            let left = wait_s.saturating_sub(ticks / TICKS_PER_S);
+            let left = wait_s.saturating_sub(passed / 1000);
             if left == 0 {
                 if let Pick::Run(action) = ENTRIES[default].action {
                     return action;
@@ -134,7 +136,7 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
         if f.sel != before {
             dirty = Some(Dirty::Menu);
         }
-        st.boot_services().stall(TICK_US);
-        ticks += 1;
+        st.boot_services().stall(REST_MS as usize * 1000);
+        passed = passed.saturating_add(watch.more(REST_MS));
     }
 }

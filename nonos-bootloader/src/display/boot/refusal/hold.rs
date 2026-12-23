@@ -21,11 +21,13 @@
 use uefi::proto::console::text::Input;
 use uefi::table::boot::BootServices;
 
+use crate::display::boot::ledger::clock::Watch;
 use crate::log::get_boot_services;
 
 /// How long a refusal is held before the restart, in seconds.
 pub const HOLD_S: u32 = 30;
-const TICK_US: usize = 100_000;
+/// How long it rests between two looks at the keyboard.
+const REST_MS: u32 = 100;
 
 /// Hold the screen, `draw` given the seconds left as each begins.
 pub fn hold(draw: impl Fn(u32)) {
@@ -37,14 +39,18 @@ pub fn hold(draw: impl Fn(u32)) {
     // (checked above) and valid until ExitBootServices, which has not run
     // while a refusal screen is held.
     let bs: &BootServices = unsafe { &*ptr };
-    for tick in 0..HOLD_S * 10 {
-        if tick % 10 == 0 {
-            draw(HOLD_S - tick / 10);
+    let (mut watch, mut passed, mut shown) = (Watch::start(), 0, None);
+    while passed < HOLD_S * 1000 {
+        let left = HOLD_S - passed / 1000;
+        if shown != Some(left) {
+            draw(left);
+            shown = Some(left);
         }
         if key_pressed(bs) {
             return;
         }
-        bs.stall(TICK_US);
+        bs.stall(REST_MS as usize * 1000);
+        passed += watch.more(REST_MS);
     }
 }
 
