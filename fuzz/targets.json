@@ -71,6 +71,10 @@
       "target": "net_packets"
     },
     {
+      "crate": "userland/l2_proofs",
+      "target": "l2_wire"
+    },
+    {
       "crate": "userland/admission_proofs",
       "target": "manifest",
       "seed": true
