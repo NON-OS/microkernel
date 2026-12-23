@@ -79,6 +79,9 @@ hardened-production = ["production"]
 # Release media: every boot starts quietly, sticks and virtual disks too,
 # the menu one key away (src/bootmenu/start_rule.rs).
 quiet-boot = []
+# A dot on the screen for each stage between the last check and the kernel, for
+# bring-up on a machine with no serial port (src/handoff/exit/fb_probe.rs).
+exit-dots = []
 nonos-syscall-msr = []
 nonos-cet = []
 

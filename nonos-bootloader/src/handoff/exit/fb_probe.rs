@@ -20,8 +20,8 @@
 //! latched framebuffer keep working across GOP shutdown, EBS, and the
 //! CR3 switch (the new PML4 identity-maps the framebuffer). One dot per
 //! stage, top-right corner, so a photo of a frozen screen counts how far
-//! the exit path got. Only a development build paints them; a release leaves
-//! the screen as the checks drew it.
+//! the exit path got. Only a build with `exit-dots` paints them; every other
+//! leaves the screen as the checks drew it.
 
 use crate::display::gop::{get_dimensions, get_stride, is_initialized};
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
@@ -37,7 +37,7 @@ static FB_WIDTH: AtomicU32 = AtomicU32::new(0);
 /// Latch the framebuffer before `shutdown_for_exit` clears the display
 /// state; the dots painted afterwards use this copy.
 pub fn latch() {
-    if !cfg!(feature = "dev-mode") || !is_initialized() {
+    if !cfg!(feature = "exit-dots") || !is_initialized() {
         return;
     }
     let (w, h) = get_dimensions();
