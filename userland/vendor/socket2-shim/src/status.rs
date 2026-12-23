@@ -7,6 +7,8 @@ use std::io;
 // (abi/services.toml).
 pub(crate) fn error(code: u16) -> io::Error {
     let (kind, what) = match code {
+        1..=3 => (io::ErrorKind::Other, "net.sockets did not understand the request"),
+        4 => (io::ErrorKind::InvalidInput, "request of the wrong length"),
         5 => (io::ErrorKind::InvalidInput, "no such socket"),
         // One code for a reset, a dead link and the handshake deadline alike,
         // so neither ConnectionRefused nor TimedOut would be true of it.
@@ -25,8 +27,9 @@ pub(crate) fn error(code: u16) -> io::Error {
         // clear, or a UDP port that would take datagrams in the clear.
         15 => (io::ErrorKind::PermissionDenied, "the chosen network refuses it in the clear"),
         16 => (io::ErrorKind::HostUnreachable, "no DNS service to resolve the name"),
-        18 => (io::ErrorKind::ConnectionRefused, "the peer refused the connection"),
-        19 => (io::ErrorKind::TimedOut, "the connection was not established in time"),
+        17 => (io::ErrorKind::InvalidInput, "the waiter is not a thread of this process"),
+        18 => (io::ErrorKind::WouldBlock, "nothing has arrived yet"),
+        19 => (io::ErrorKind::ConnectionRefused, "no listener took the connection"),
         _ => (io::ErrorKind::Other, "net.sockets refused the request"),
     };
     io::Error::new(kind, what)
