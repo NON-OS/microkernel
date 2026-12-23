@@ -28,4 +28,6 @@ pub mod rollback_rule;
 #[cfg(test)]
 mod facts_tests;
 #[cfg(test)]
+mod module_tests;
+#[cfg(test)]
 mod tests;
