@@ -42,7 +42,9 @@ pub struct Proc {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Snapshot {
     pub total_ticks: u64,
-    pub idle_ticks: u64,
+    /// Ticks spent in a program or in the kernel for one, over every CPU.
+    pub busy_ticks: u64,
+    pub cpus: u32,
     pub mem_total_kb: u64,
     pub mem_free_kb: u64,
     pub procs: Vec<Proc>,
@@ -70,7 +72,8 @@ pub fn parse(bytes: &[u8]) -> Option<Snapshot> {
     let count = u32_at(head, 8) as usize;
     let mut snap = Snapshot {
         total_ticks: u64_at(head, 0),
-        idle_ticks: u64_at(head, 48),
+        busy_ticks: u64_at(head, 136).saturating_add(u64_at(head, 144)),
+        cpus: u32_at(head, 128),
         mem_total_kb: u64_at(head, 16),
         mem_free_kb: u64_at(head, 56),
         procs: Vec::new(),

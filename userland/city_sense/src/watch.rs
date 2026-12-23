@@ -83,12 +83,15 @@ impl Watcher {
     /// The share of ticks spent running since the last look, and what is
     /// resident now; None on the first look or if no tick passed.
     fn load(&mut self, snap: &Snapshot) -> Option<ComputeLoad> {
-        let last = self.ticks.replace((snap.total_ticks, snap.idle_ticks));
-        let (total, idle) = last?;
-        let ran = snap.total_ticks.checked_sub(total).filter(|t| *t > 0)?;
-        let rested = snap.idle_ticks.saturating_sub(idle).min(ran);
+        let last = self.ticks.replace((snap.total_ticks, snap.busy_ticks));
+        let (total, busy) = last?;
+        let passed = snap.total_ticks.checked_sub(total).filter(|t| *t > 0)?;
+        // The boot CPU alone counts total_ticks, so the whole is that many
+        // for each CPU.
+        let whole = u128::from(passed) * u128::from(snap.cpus.max(1));
+        let ran = u128::from(snap.busy_ticks.saturating_sub(busy)).min(whole);
         Some(ComputeLoad {
-            busy_permille: ((ran - rested) * 1000 / ran) as u16,
+            busy_permille: (ran * 1000 / whole) as u16,
             processes: snap.procs.iter().filter(|p| p.state < STATE_ZOMBIE).count() as u32,
             mem_kb: snap.mem_total_kb.saturating_sub(snap.mem_free_kb),
         })

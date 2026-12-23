@@ -52,8 +52,10 @@ fn the_sizes_and_offsets_are_the_kernels() {
         (offset_of!(ProcStatHeader, count), 8),
         (offset_of!(ProcStatHeader, version), 12),
         (offset_of!(ProcStatHeader, mem_total_kb), 16),
-        (offset_of!(ProcStatHeader, idle_ticks), 48),
         (offset_of!(ProcStatHeader, mem_free_kb), 56),
+        (offset_of!(ProcStatHeader, cpus_online), 128),
+        (offset_of!(ProcStatHeader, user_ticks), 136),
+        (offset_of!(ProcStatHeader, kernel_ticks), 144),
     ];
     let e = [
         (offset_of!(ProcStatEntry, pid), 0),
@@ -73,7 +75,7 @@ fn a_table_reads_back_field_for_field() {
     let snap =
         parse(&table(500, 120, &[(1, 2, "init", 0x19), (7, 3, "compositor", 0x1819)])).unwrap();
     assert_eq!(
-        (snap.total_ticks, snap.idle_ticks, snap.mem_total_kb, snap.mem_free_kb),
+        (snap.total_ticks, snap.busy_ticks, snap.mem_total_kb, snap.mem_free_kb),
         (500, 120, 1000, 400)
     );
     let got: Vec<_> =
