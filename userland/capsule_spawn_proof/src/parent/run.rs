@@ -21,6 +21,7 @@ use super::create_meta::*;
 use super::file_meta::*;
 use super::files::*;
 use super::limits::*;
+use super::links::*;
 use super::mappings::*;
 use super::refusals::*;
 use super::rename::*;
@@ -107,6 +108,7 @@ fn checks() {
     report("the panic of a child on its stderr", crate::stderr_ends::panic_on_stderr());
     report("file permissions, times and locks", file_meta());
     report("rename and modified time", rename_and_mtime());
+    report("symbolic links", symbolic_links());
     report("create_new is exclusive", create_new_exclusive());
     report("udp timeouts and options", crate::net_udp::udp_options());
     report_checked("udp datagrams", crate::net_udp::udp_datagrams());

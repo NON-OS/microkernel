@@ -32,7 +32,11 @@ from (`src/parent/store.rs`, `enter`). With the image there, it checks:
 - files and threads: a handle opened on one thread and used on another, and
   after its opener ends; a thread reading a large store file; relative
   `mkdir`, a large copy, `read_dir` and `remove_dir_all`, permissions, times,
-  locks, rename;
+  locks, rename; symbolic links made by the vfs SYMLINK request, read back, seen by
+  `symlink_metadata` and a directory entry, walked by `canonicalize`
+  through `..`, refused outside `/tmp`, over a link, at a file and as a
+  hard link, and removed by `remove_dir_all` without their target
+  (`src/parent/links.rs`);
 - memory: remapping part of a mapping, mmap flags, write-and-execute refused,
   detached threads, the stack guard page;
 - stdout under a slow reader;
