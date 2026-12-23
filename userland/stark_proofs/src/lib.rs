@@ -30,6 +30,8 @@ mod fold_witness_tests;
 #[cfg(test)]
 mod fri_ext_tests;
 #[cfg(test)]
+mod fri_hostile_tests;
+#[cfg(test)]
 mod fri_poseidon_ext_tests;
 #[cfg(test)]
 mod fri_poseidon_tests;
@@ -61,6 +63,8 @@ mod preprocessed_tests;
 mod private_leaf_forgery_tests;
 #[cfg(test)]
 mod production_vector_gen;
+#[cfg(test)]
+mod proof_ext_shape_tests;
 #[cfg(test)]
 mod recursion_assembly;
 #[cfg(test)]
