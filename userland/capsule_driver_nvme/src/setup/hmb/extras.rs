@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Whether the optional extras of a bring-up have failed once, for every
+//! attempt in this process.
+
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::admin::hmb::extras_allowed;

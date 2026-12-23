@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! OP_CONTROLLER_INFO: the registers of the controller.
 
 use crate::protocol::{
-    encode_response_header, write_status, Request, CONTROLLER_INFO_PAYLOAD_LEN,
-    RESP_HDR_LEN,
+    encode_response_header, write_status, Request, CONTROLLER_INFO_PAYLOAD_LEN, RESP_HDR_LEN,
 };
 use crate::setup::Driver;
 

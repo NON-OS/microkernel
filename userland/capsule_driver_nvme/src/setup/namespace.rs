@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The NSID the controller is served through: the first active one it lists,
+//! or NSID 1 when it cannot list them.
+
 use super::say;
 use crate::admin::{
     first_active_nsid, lists_active_namespaces, AdminQueue, ControllerIdentity, FALLBACK_NSID,

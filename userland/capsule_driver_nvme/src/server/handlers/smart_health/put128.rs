@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A little-endian u128 written into the reply.
+
 pub(super) fn put128(tx: &mut [u8], o: &mut usize, v: u128) {
     tx[*o..*o + 16].copy_from_slice(&v.to_le_bytes());
     *o += 16;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The host memory buffer the controller asks for, offered with Set Features;
+//! the drive is served without one when it is not taken.
+
 use super::held::say;
 use super::{map::map, Hmb};
 use crate::admin::hmb::{ends_attempt, plan, ENABLE_TIMEOUT_MS};

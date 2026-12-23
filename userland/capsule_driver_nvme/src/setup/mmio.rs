@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BAR0 of the claimed controller mapped.
+
 use nonos_libc::{slice::into::mmio_map_into, MmioMapOut};
 
 use crate::constants::NVME_BAR_INDEX;

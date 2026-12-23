@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What is read of a controller once it is enabled: its identity, its
+//! namespace, its health and its I/O queue.
+
 use super::served::served;
 use crate::admin::{AdminQueue, ControllerIdentity, NamespaceIdentity, SmartHealth};
 use crate::controller::ControllerInfo;

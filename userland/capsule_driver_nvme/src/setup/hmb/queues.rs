@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SET FEATURES Number of Queues for one pair, asked before the I/O queues
+//! are created.
+
 use super::held::say;
 use crate::admin::hmb::{ends_attempt, ONE_QUEUE_PAIR, QUEUES_TIMEOUT_MS};
 use crate::admin::set_features::FID_NUMBER_OF_QUEUES;

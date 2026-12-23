@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The pieces of a host memory buffer plan mapped, and the one descriptor list
+//! page that names them.
+
 use alloc::vec::Vec;
 
 use super::Hmb;

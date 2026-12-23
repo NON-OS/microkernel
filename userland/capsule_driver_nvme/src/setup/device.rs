@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A claimed controller whose registers read as NVMe's, and the one teardown
+//! every path takes when it is dropped.
+
 use crate::admin::{enable, reset_to_disabled};
 use crate::constants::{REG_CSTS, REG_INTMS};
 use crate::controller::ControllerInfo;
