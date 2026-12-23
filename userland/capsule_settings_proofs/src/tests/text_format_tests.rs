@@ -70,3 +70,19 @@ fn opening_the_wifi_page_with_no_driver_says_its_line_on_serial() {
     );
     assert!(body.contains("Line::new(b\"SETTINGS\").text(b\"Wi-Fi: \")"));
 }
+
+#[test]
+fn a_radio_switch_with_wifi_off_is_said_before_any_link() {
+    let link = include_str!("../../../capsule_settings/src/settings/ui/live_link.rs");
+    assert!(
+        link.contains(r#"pub const RADIO_SWITCH_OFF: &str = "The radio switch has Wi-Fi off";"#)
+    );
+    let at = link.find("pub fn link(").expect("link");
+    let driver = link[at..].find("let Some(driver) = state.wifi.driver else").expect("a driver");
+    let switch = link[at..].find("if state.wifi_diag.radio_switch_off {").expect("the switch");
+    let joined = link[at..].find("state.wifi.joined()").expect("then the link");
+    assert!(driver < switch && switch < joined);
+    let status = include_str!("../../../capsule_settings/src/settings/state/wifi/status.rs");
+    assert!(status
+        .contains("radio_switch_off = driver.and_then(|d| d.radio_switch_off()) == Some(true)"));
+}

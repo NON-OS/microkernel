@@ -7,6 +7,7 @@
 
 use super::call::{OP_STATUS, WIFI_HDR};
 use super::find::Driver;
+use super::rf_kill::{switch_off, FLAGS_AT};
 use super::stage_kind::DriverStage;
 use super::stop::StopWhy;
 
@@ -42,6 +43,18 @@ impl Driver {
             }
             _ => None,
         }
+    }
+
+    /// Whether the radio switch has Wi-Fi off: `Some` only from the Intel
+    /// driver, which reads the switch each time it is asked; `None` from any
+    /// other, or when the driver did not answer.
+    pub fn radio_switch_off(&self) -> Option<bool> {
+        if !self.is_intel() {
+            return None;
+        }
+        let mut resp = [0u8; WIFI_HDR + FLAGS_AT + 4];
+        let n = self.request(OP_STATUS, &[], &mut resp, STATUS_TIMEOUT_MS)?;
+        Some(switch_off(resp.get(WIFI_HDR..n)?))
     }
 
     /// Ask how far bring-up got. `None` when the driver did not answer.
