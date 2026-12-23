@@ -16,6 +16,8 @@ for a nonzero Z. The loop keeps result at [k mod 2^i]P and temp at [2^i]P, so
 after 256 rounds result is [k]P for the little-endian k of the scalar bytes.
 The constant-time ladder always adds and keeps the sum through `ge_cmov`,
 which returns exactly one of its two points as the mask says.
+Three doublings give [8]P, so `ge_has_large_order` says no exactly when [8]P
+is the identity: the points of small order.
 -/
 import NonosExtraction.PointLadderRefinement
 import NonosExtraction.EdwardsGroup
@@ -455,5 +457,48 @@ theorem ct_value (p : GeP3) (P0 : Point) (scalar : Array Std.U8 32#usize) (hp : 
   exact ct_loop_value scalar _ r0 p P0 rfl (by simp)
     (by convert hr0 using 1; show ((kN scalar % 2 ^ 0) • P0 : Point).1 = _; rw [pow_zero, Nat.mod_one, zero_smul]; rfl)
     (by simpa using hp)
+
+theorem modP_iff (a b : Int) : a % P = b % P ↔ (a : F) = b := by
+  have e : P = ((2 ^ 255 - 19 : ℕ) : ℤ) := by unfold P; norm_num
+  rw [e, ZMod.intCast_eq_intCast_iff']
+
+open EdwardsGroup in
+theorem double_point (n : ℕ) (P0 : Point) :
+    EdwardsGroup.add dD (n • P0).1 (n • P0).1 = ((2 * n) • P0).1 := by
+  rw [two_mul, add_nsmul]; rfl
+
+open EdwardsGroup in
+/-- `ge_has_large_order` says no exactly when [8]P is the identity, so it
+    refuses exactly the points of small order. -/
+theorem large_order_value (p : GeP3) (P0 : Point) (hp : Rep p P0.1) :
+    crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order p ⦃ b =>
+      b = true ↔ 8 • P0 ≠ 0 ⦄ := by
+  unfold crypto.asymmetric.ed25519.point.scalarmult.ge_has_large_order
+  have hp1 : Rep p (1 • P0).1 := by rwa [one_smul]
+  refine double_then p _ hp1 (Subtype.property _) _ _ fun p2 hp2 => ?_
+  rw [double_point] at hp2
+  refine double_then p2 _ hp2 (Subtype.property _) _ _ fun p4 hp4 => ?_
+  rw [double_point] at hp4
+  refine double_then p4 _ hp4 (Subtype.property _) _ _ fun p8 hp8 => ?_
+  rw [double_point] at hp8
+  obtain ⟨⟨bx, by8, bz, -⟩, hz, hx, hy, -⟩ := hp8
+  step with PointLadder.is_zero_spec p8.x (PointLadder.bd_limbs bx) as ⟨xz, hxz⟩
+  step with PointLadder.equal_spec p8.y p8.z (PointLadder.bd_limbs by8) (PointLadder.bd_limbs bz) as ⟨yz, hyz⟩
+  have ex : xz = true ↔ ((8 • P0 : Point).1.1 = 0) := by
+    rw [hxz, show (0 : Int) = 0 % P by rfl, modP_iff, hx]; push_cast
+    exact ⟨fun h => (mul_eq_zero.mp h).resolve_right hz, fun h => by rw [h, zero_mul]⟩
+  have ey : yz = true ↔ ((8 • P0 : Point).1.2 = 1) := by
+    rw [hyz, modP_iff, hy]
+    exact ⟨fun h => mul_right_cancel₀ hz (by rw [h, one_mul]), fun h => by rw [h, one_mul]⟩
+  have e0 : (8 • P0 = 0) ↔ ((8 • P0 : Point).1.1 = 0 ∧ (8 • P0 : Point).1.2 = 1) := by
+    rw [Subtype.ext_iff, Prod.ext_iff]; rfl
+  simp only [ne_eq, e0]
+  split
+  · rename_i hx0
+    simp only [bind_tc_ok, WP.spec_ok, decide_eq_true_eq, ey]
+    exact ⟨fun h hab => h hab.2, fun h hb => h ⟨ex.mp hx0, hb⟩⟩
+  · rename_i hx0
+    simp only [bind_tc_ok, WP.spec_ok, decide_eq_true_eq, Bool.false_eq_true, not_false_eq_true, true_iff]
+    exact fun hab => hx0 (ex.mpr hab.1)
 
 end NonosExtraction.PointLadderValue
