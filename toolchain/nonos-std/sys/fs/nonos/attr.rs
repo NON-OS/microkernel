@@ -88,6 +88,9 @@ impl FileType {
     pub(crate) fn new(is_dir: bool) -> FileType {
         FileType { is_dir, is_link: false }
     }
+    pub(crate) fn symlink() -> FileType {
+        FileType { is_dir: false, is_link: true }
+    }
     pub fn is_dir(&self) -> bool {
         self.is_dir
     }

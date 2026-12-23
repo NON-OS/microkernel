@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Directory reads and creation over the VFS: readdir issues OP_LIST and keeps
-// the directory's own entries from the length-prefixed name list,
-// DirBuilder issues OP_MKDIR. The store marks a directory by a trailing
-// slash on its listed name.
+// the entries of the directory (listing.rs), DirBuilder issues OP_MKDIR.
 
 use super::attr::{FileAttr, FileType};
+use super::listing::{self, Kind};
 use super::transport::{call, getpid, path_body, vfs_port, BODY_OFF, OP_LIST, OP_MKDIR};
 use crate::ffi::OsString;
 use crate::fmt;
@@ -38,6 +37,9 @@ pub struct DirEntry {
     pub(super) dir: PathBuf,
     pub(super) name: PathBuf,
     pub(super) is_dir: bool,
+    // Only for a link this process made: of another it is a name, as this
+    // process may not follow it.
+    pub(super) is_link: bool,
 }
 
 #[derive(Debug)]
@@ -67,7 +69,7 @@ impl DirEntry {
         super::ops::lstat(&self.path())
     }
     pub fn file_type(&self) -> io::Result<FileType> {
-        Ok(FileType::new(self.is_dir))
+        Ok(if self.is_link { FileType::symlink() } else { FileType::new(self.is_dir) })
     }
 }
 
@@ -83,45 +85,18 @@ impl DirBuilder {
 
 pub fn readdir(p: &Path) -> io::Result<ReadDir> {
     let port = vfs_port()?;
-    let rx = call(port, OP_LIST, &path_body(getpid(), p)?, 65536)?;
-    // OP_LIST answers every stored name that begins with the path, whole and
-    // at every depth: the directory itself, everything beneath it, and a
-    // sibling that only shares the prefix ("/tmp/a" for "/tmp/ab"). A
-    // directory's entries are the first component under "<dir>/", once each,
-    // as capsule_linux reads the same listing (file/dir_children.rs). Taken
-    // as they came, a listing held the directory itself, so remove_dir_all
-    // recursed into its own path until the stack ran out.
+    let rx = call(port, OP_LIST, &listing::body(getpid(), p)?, 65536)?;
     let dir = crate::sys::pal::cwd::absolute(p).into_os_string().into_encoded_bytes();
     let at: &[u8] = if dir == b"/" { b"" } else { &dir };
-    let mut out: Vec<DirEntry> = Vec::new();
-    let mut body = &rx[BODY_OFF..];
-    while !body.is_empty() {
-        let len = body[0] as usize;
-        if body.len() < 1 + len {
-            break;
-        }
-        let key = &body[1..1 + len];
-        body = &body[1 + len..];
-        if key.len() <= at.len() + 1 || !key.starts_with(at) || key[at.len()] != b'/' {
-            continue;
-        }
-        let rest = &key[at.len() + 1..];
-        let end = rest.iter().position(|b| *b == b'/').unwrap_or(rest.len());
-        let Ok(name) = crate::str::from_utf8(&rest[..end]) else {
-            continue;
-        };
-        // Never an entry, as the C library's readdir agrees: no name, the
-        // directory itself or its parent, or a name holding NUL.
-        if name.is_empty() || name == "." || name == ".." || name.contains('\0') {
-            continue;
-        }
-        // A directory is listed with a trailing '/', or shows by what is
-        // stored beneath it.
-        let is_dir = end < rest.len();
-        match out.iter_mut().find(|e| e.name.as_os_str() == name) {
-            Some(seen) => seen.is_dir |= is_dir,
-            None => out.push(DirEntry { dir: p.to_path_buf(), name: PathBuf::from(name), is_dir }),
-        }
-    }
+    let entry = |(name, kind): (&str, Kind)| DirEntry {
+        dir: p.to_path_buf(),
+        name: PathBuf::from(name),
+        is_dir: kind == Kind::Dir,
+        is_link: kind == Kind::Link,
+    };
+    let out: Vec<DirEntry> = listing::children(rx.get(BODY_OFF..).unwrap_or_default(), at)
+        .into_iter()
+        .map(entry)
+        .collect();
     Ok(ReadDir { entries: out.into_iter() })
 }

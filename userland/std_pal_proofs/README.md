@@ -8,9 +8,9 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (27 files: 12 from `src`, 15 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 22 more |
+| `toolchain/nonos-std/sys` (28 files: 12 from `src`, 16 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
 | `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
-| `userland/capsule_vfs` (7 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:8`](tests/vfs_links/store.rs#L8 "fdtable/links.rs"), [`store.rs:11`](tests/vfs_links/store.rs#L11 "tool_trees.rs") and 2 more |
+| `userland/capsule_vfs` (15 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:8`](tests/vfs_links/store.rs#L8 "fdtable/links.rs"), [`store.rs:11`](tests/vfs_links/store.rs#L11 "tool_trees.rs") and 10 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
 The crate adds its own model and tests:
@@ -21,6 +21,7 @@ The crate adds its own model and tests:
 | [`enter.rs`](src/enter.rs#L2 "running") | The kernel side of a thread spawn played on Linux: jump to the entry on a bare stack, end with the bare exit |
 | [`support.rs`](tests/vfs_open/support.rs#L2 "descriptor"), [`server.rs`](tests/vfs_stat/server.rs#L2 "Produce") | File-service fixtures: a local descriptor table, and stat replies made by the real `capsule_vfs` handler and encoder |
 | [`server.rs`](tests/vfs_links/server.rs#L2 "link handlers"), [`store.rs`](tests/vfs_links/store.rs#L2 "link store"), [`transport.rs`](tests/vfs_links/transport.rs#L2 "IPC call replaced") | The link handlers and link store of `capsule_vfs` as shipped over a small table of files, reached by std through the shipped path body and errno map |
+| [`server.rs`](tests/vfs_readdir/server.rs#L2 "list handler"), [`store.rs`](tests/vfs_readdir/store.rs#L2 "listing store"), [`transport.rs`](tests/vfs_readdir/transport.rs#L2 "IPC call of std replaced") | The list handler, its wire types and the listing store of `capsule_vfs` as shipped, reached by std through the shipped path body and errno map |
 | [`model.rs`](tests/vfs_canonicalize/model.rs#L2 "canonicalize meets it"), [`store.rs`](tests/vfs_remove_tree/store.rs#L2 "remove_dir_all") | Models of the file service: links followed for their maker alone, a rooted caller refused readlink, and a tree a listing follows a link into |
 
 ## What it proves
@@ -42,6 +43,7 @@ The crate adds its own model and tests:
 - [`vfs_exists.rs`](tests/vfs_exists.rs#L2 "distinguish") (6 tests): an existence check tells absence from refusal, transport failure and malformed metadata; `lstat` reports a link where `stat` follows it
 - [`vfs_err_kinds.rs`](tests/vfs_err_kinds.rs#L2 "refusal") (2 tests): each errno of the file service reads as the kind the unix std decodes it to, EPERM, EROFS, ENAMETOOLONG and ELOOP among them
 - [`vfs_links.rs`](tests/vfs_links.rs#L2 "Symbolic links") (9 tests): `symlink` and `read_link` send what the shipped handlers parse; a link outside `/tmp` or in a tool tree, over a name, under a missing or file parent, or read by another process is refused by its kind; a reply is checked; a hard link stays unsupported
+- [`vfs_readdir.rs`](tests/vfs_readdir.rs#L2 "read_dir") (4 tests): `read_dir` asks for the link marks with the flag the server reads, a link reads as a symlink to its maker and as a file to another process, a mark counts only at the end of a child named whole, and a directory through `..` stays refused
 - [`vfs_canonicalize.rs`](tests/vfs_canonicalize.rs#L2 "realpath") (7 tests): `canonicalize` replaces each link on the way, climbs `..` from a target, stops at the fortieth link, asks nothing at or above the file root, and answers a rooted caller with a stat
 - [`vfs_remove_tree.rs`](tests/vfs_remove_tree.rs#L2 "remove_dir_all") (3 tests): `remove_dir_all` removes a link given or met, never its target
 - [`vfs_times_nofollow.rs`](tests/vfs_times_nofollow.rs#L2 "set_times_nofollow") (2 tests): `set_times_nofollow` asks the file service not to follow, and a link there is a loop

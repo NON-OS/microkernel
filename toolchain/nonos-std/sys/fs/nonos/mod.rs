@@ -27,6 +27,7 @@
 mod attr;
 mod dir;
 mod file;
+mod listing;
 mod open_options;
 mod ops;
 mod times;

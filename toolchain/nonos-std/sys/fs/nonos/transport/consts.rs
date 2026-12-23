@@ -26,6 +26,9 @@ pub(crate) const OP_READ: u16 = 3;
 pub(crate) const OP_WRITE: u16 = 4;
 pub(crate) const OP_STAT: u16 = 5;
 pub(crate) const OP_LIST: u16 = 6;
+// The OP_LIST flag that marks the links of the caller (capsule_vfs
+// protocol/types.rs).
+pub(crate) const LIST_LINKS: u8 = 1 << 1;
 pub(crate) const OP_MKDIR: u16 = 8;
 pub(crate) const OP_UNLINK: u16 = 9;
 pub(crate) const OP_RENAME: u16 = 10;
