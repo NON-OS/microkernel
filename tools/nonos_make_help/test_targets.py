@@ -168,6 +168,10 @@ class Targets(unittest.TestCase):
             self.assertEqual(r.returncode, 0, args)
             self.assertIn(HANDED, r.stdout, args)
 
+    def test_a_lane_runs_under_the_make_of_the_flake(self):
+        r = make("nonos-mk-core", path=self.path)
+        self.assertEqual(r.stdout, f"{HANDED} nix develop --command make --no-print-directory nonos-mk-core\n")
+
     def test_boot_image_boots_the_image_of_your_own_in_a_window(self):
         r = make("boot-image", "NEED=true", "SMP=2", path=self.path)
         self.assertIn(f"{HANDED} make --no-print-directory nonos-mk-run-from-config WINDOW=1 QEMU_SMP=2", r.stdout)
