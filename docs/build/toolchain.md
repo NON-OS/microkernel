@@ -102,7 +102,7 @@ make shell
 
 Not tested in this release.
 
-`make shell` runs `nix develop` (`shell`, [`Makefile:152-153`](../../Makefile#L152-L153 "shell")). The shell carries the pinned Rust with its standard library layer, Zig, CMake, Python, clang and LLVM, QEMU, swtpm, the image tools (`xorriso`, `mtools`, `gptfdisk`, `dosfstools`), the signing and hashing tools (`osslsigncode`, `openssl`, `b3sum`), Node.js, `cargo-audit`, `cargo-deny`, `cargo-cyclonedx`, GNU make, git, jq and perl (`tools`, [`tools/nix/shell.nix:14-49`](../../tools/nix/shell.nix#L14-L49 "tools")). On Linux it adds `sbsigntool` and `tpm2-tools` (`linuxOnly`, [`tools/nix/shell.nix:8`](../../tools/nix/shell.nix#L8 "linuxOnly")).
+`make shell` runs `nix develop` (`shell`, [`Makefile:144-145`](../../Makefile#L144-L145 "shell")). The shell carries the pinned Rust with its standard library layer, Zig, CMake, Python, clang and LLVM, QEMU, swtpm, the image tools (`xorriso`, `mtools`, `gptfdisk`, `dosfstools`), the signing and hashing tools (`osslsigncode`, `openssl`, `b3sum`), Node.js, `cargo-audit`, `cargo-deny`, `cargo-cyclonedx`, GNU make, git, jq and perl (`tools`, [`tools/nix/shell.nix:14-49`](../../tools/nix/shell.nix#L14-L49 "tools")). On Linux it adds `sbsigntool` and `tpm2-tools` (`linuxOnly`, [`tools/nix/shell.nix:8`](../../tools/nix/shell.nix#L8 "linuxOnly")).
 
 It sets `NONOS_IN_FLAKE`, the paths of the pinned Zig and CMake, and `OVMF` and `OVMF_VARS` for the firmware, so the make targets in `mk/` take these from the flake instead of searching the host (`NONOS_IN_FLAKE`, [`tools/nix/shell.nix:83-89`](../../tools/nix/shell.nix#L83-L89 "NONOS_IN_FLAKE")).
 

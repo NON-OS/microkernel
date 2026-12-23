@@ -29,6 +29,8 @@ The same choice gives the same bytes: components are sorted, and nothing of the 
 
 Reading is strict. A line that is no assignment, a name the file does not have, a name given twice and a value with `$` in it are each refused by their line (`values`, [`tools/nonos_config/file.py:38-58`](../../tools/nonos_config/file.py#L38-L58 "values")). A list of features that does not match the components is refused by `--check`, because the build reads the features; `--keep` alone writes the file anew. `make image` runs `--check` before it builds ([`mk/top/config.mk:29-30`](../../mk/top/config.mk#L29-L30 "image")).
 
+`make` reads the file once more before it includes it, because an include runs what is in it. A line that is neither a comment nor a plain value of a name above, such as one with `$(`, a backquote or a backslash, stops every target that builds or starts something ([`mk/top/choice.sh:22`](../../mk/top/choice.sh#L22 "grep")). So a file from somebody else can be tried without reading it for commands.
+
 ## Where a choice starts
 
 | option | the choice the changes are made to |

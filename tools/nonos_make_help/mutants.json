@@ -104,8 +104,8 @@
  {
   "name": "image-config-unread",
   "file": "mk/top/config.mk",
-  "old": "$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && ",
-  "new": ""
+  "old": "$(NEED) image && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && ",
+  "new": "$(NEED) image && "
  },
  {
   "name": "image-unchecked",
@@ -296,8 +296,8 @@
  {
   "name": "memory-unread",
   "file": "Makefile",
-  "old": "MEM ?= $(NONOS_BOOT_MEM)",
-  "new": "MEM ?="
+  "old": "SMP IOMMU GPU MEM TPM NET CAPTURE DATA BLANK SCREEN PACKAGE_DRIVE MODEL_DRIVE,\\",
+  "new": "SMP IOMMU GPU TPM NET CAPTURE DATA BLANK SCREEN PACKAGE_DRIVE MODEL_DRIVE,\\"
  },
  {
   "name": "capture-without-a-card",
@@ -314,13 +314,61 @@
  {
   "name": "blank-too-small",
   "file": "Makefile",
-  "old": "[ \"$(BLANK)\" -ge 3 ]",
-  "new": "[ \"$(BLANK)\" -ge 1 ]"
+  "old": "[ \"$$BLANK\" -ge 3 ]",
+  "new": "[ \"$$BLANK\" -ge 1 ]"
  },
  {
   "name": "drive-path-unread",
   "file": "Makefile",
   "old": "*[!A-Za-z0-9._/~+-]*) \\",
   "new": "no) \\"
+ },
+ {
+  "name": "choice-included-unread",
+  "file": "mk/top/choice.mk",
+  "old": "ifeq ($(NONOS_CHOICE_BAD),)",
+  "new": "ifeq (,)"
+ },
+ {
+  "name": "menu-shut-out",
+  "file": "mk/top/choice.mk",
+  "old": "menu doctor help",
+  "new": "doctor help"
+ },
+ {
+  "name": "any-name-taken",
+  "file": "mk/top/choice.sh",
+  "old": "\"^($one|NONOS_BOOT_($boot))$is",
+  "new": "\"^([A-Z_]+)$is"
+ },
+ {
+  "name": "odd-bytes-taken",
+  "file": "mk/top/choice.sh",
+  "old": "[ \"$odd\" -eq 0 ]",
+  "new": "[ \"$odd\" -ge 0 ]"
+ },
+ {
+  "name": "word-may-be-a-flag",
+  "file": "mk/top/choice.sh",
+  "old": "word='[A-Za-z0-9./~]",
+  "new": "word='[-A-Za-z0-9./~]"
+ },
+ {
+  "name": "value-unquoted",
+  "file": "Makefile",
+  "old": "$v='$(subst ','\\'',$($v))'",
+  "new": "$v=\"$($v)\""
+ },
+ {
+  "name": "environment-is-a-setting",
+  "file": "Makefile",
+  "old": "$(if $(filter command,$(origin $v))",
+  "new": "$(if $(filter command environment,$(origin $v))"
+ },
+ {
+  "name": "boot-image-unchecked",
+  "file": "mk/top/config.mk",
+  "old": "$(if $(wildcard $(NONOS_CONFIG_FILE)),$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && )$(MAKE)",
+  "new": "$(MAKE)"
  }
 ]

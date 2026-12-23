@@ -79,12 +79,12 @@ make -n build
 
 | target | what it does |
 |---|---|
-| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, [`Makefile:126-130`](../../Makefile#L126-L130 "build")) |
-| `check` | `nix run .#check-report`, with `JOBS=N` as its `--jobs`: builds every flake check for this host and prints what each proved (`check`, [`Makefile:135-136`](../../Makefile#L135-L136 "check")) |
-| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, [`Makefile:148-149`](../../Makefile#L148-L149 "profiles")) |
-| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, [`Makefile:152-153`](../../Makefile#L152-L153 "shell")) |
+| `build`, the default | `nix build .#default`, or `.#<profile>` when `PROFILE` is set, then `nix run .#receipt`, which prints the build receipt and compares it with the receipt committed for that profile (`build`, [`Makefile:118-122`](../../Makefile#L118-L122 "build")) |
+| `check` | `nix run .#check-report`, with `JOBS=N` as its `--jobs`: builds every flake check for this host and prints what each proved (`check`, [`Makefile:127-128`](../../Makefile#L127-L128 "check")) |
+| `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, [`Makefile:140-141`](../../Makefile#L140-L141 "profiles")) |
+| `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, [`Makefile:144-145`](../../Makefile#L144-L145 "shell")) |
 | `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor"), [`tools/nonos_doctor/__init__.py:82`](../../tools/nonos_doctor/__init__.py#L82 "report")) |
-| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, [`Makefile:156-157`](../../Makefile#L156-L157 "clean")) |
+| `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, [`Makefile:148-149`](../../Makefile#L148-L149 "clean")) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
 
 Each target that builds or boots first asks `tools/nonos-need` what this machine lacks and stops on a line naming it ([toolchain.md](toolchain.md#nix)). `JOBS=N` holds Nix to `N` derivations at once (`max-jobs`, [`Makefile:60`](../../Makefile#L60 "max-jobs")).

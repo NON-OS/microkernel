@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from nonos_config import boots  # noqa: E402
@@ -83,7 +84,7 @@ class Targets(unittest.TestCase):
         self.addCleanup(shutil.rmtree, bare)
         # python3, make and a shell, linked one by one: their own directories
         # may hold a nix too.
-        for tool in ("python3", "make", "sh", "uname"):
+        for tool in ("python3", "make", "sh", "uname", "tr", "wc", "grep", "sed"):
             os.symlink(shutil.which(tool), os.path.join(bare, tool))
         self.no_nix = bare
 
@@ -118,7 +119,7 @@ class Targets(unittest.TestCase):
             f.write("NONOS_ATTES := 0\n")
         r = make("image", f"NONOS_CONFIG_FILE={self.there}", path=self.path)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("no such setting: NONOS_ATTES, did you mean NONOS_ATTEST?", r.stderr)
+        self.assertRegex(r.stderr, r"is not read: line \d+ is no plain setting\. tools/nonos-config --check says more")
         self.assertNotIn(HANDED, r.stdout)
 
     def test_each_target_without_nix_names_it_and_stops(self):
@@ -223,9 +224,9 @@ class Targets(unittest.TestCase):
 
     def test_an_image_of_your_own_enrols_the_development_capsules_it_names(self):
         configure(self.there, "--seed", "minimal", "--add", "tide")
-        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))"), "tide")
+        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))", "NONOS_OWN_KEYS=1"), "tide")
         release = ("NONOS_CUSTOM_FEATURES=microkernel-core,nonos-release", "NONOS_CUSTOM_SLUGS=tide vfs")
-        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))", *release), "", "never beside a release")
+        self.assertEqual(self.read("$(filter $(NONOS_DEV_CAPSULES),$(NONOS_ENROLLED_CAPSULES))", "NONOS_OWN_KEYS=1", *release), "", "never beside a release")
 
     def test_an_image_of_your_own_reads_no_key_and_writes_no_file_of_the_release(self):
         configure(self.there, "--seed", "minimal")
@@ -305,6 +306,89 @@ class Targets(unittest.TestCase):
             r = make(target, "NEED=false", path=self.path)
             self.assertNotEqual(r.returncode, 0, target)
             self.assertNotIn(HANDED, r.stdout, target)
+
+
+@unittest.skipUnless(shutil.which("make"), "the targets are read by make")
+class SavedChoice(unittest.TestCase):
+    """make runs what an included file says, so a choice from somebody else
+    is read before it is included."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.path, self.mark = os.path.join(self.dir, "choice"), os.path.join(self.dir, "ran")
+
+    def with_file(self, data, target="boot-image", *args):
+        with open(self.path, "wb") as f:
+            f.write(data)
+        return make(target, f"NONOS_CONFIG_FILE={self.path}", "NEED=true", "CONFIG_TOOL=true", *args)
+
+    def test_nothing_in_the_file_is_run(self):
+        ran = f"touch {self.mark}".encode()
+        bad = (b"NONOS_BOOT_SMP := $(shell " + ran + b")\n", b"$(shell " + ran + b")\n", b"NONOS_BOOT_GPU := `" + ran + b"`\n",
+               b"NONOS_BOOT_MEM := 8G; " + ran + b"\n", b"NONOS_BOOT_MEM := \\\n$(shell " + ran + b")\n",
+               b"# a comment that goes on \\\nNONOS_BOOT_MEM := 8G\n", b"define NONOS_BOOT_MEM\n8G\nendef\n",
+               b"include " + self.path.encode() + b"\n", b"-include /dev/null\n", b"NONOS_BOOT_MEM += 8G\n",
+               b"boot-image:\n\t" + ran + b"\n", b"\t" + ran + b"\n", b"NONOS_BOOT_MEM := 8G\0\n", b"NONOS_BOOT_MEM != " + ran + b"\n",
+               b"SHELL := /bin/false\n", b"NIX := true\n", b"HOST_PY := true\n", b"NONOS_OWN_KEYS := 1\n", b"NONOS_KEYS_DIR := x\n",
+               b"export NONOS_BOOT_MEM := 8G\n", b"NONOS_BOOT_MEM := 8G\r\n", b"NONOS_BOOT_PACKAGE_DRIVE := a.img --install-target\n",
+               b"NONOS_CUSTOM_FEATURES := core --config x.toml\n", b"NONOS_BOOT_MEM := --help\n", b"NONOS_CUSTOM_SLUGS := vfs --x\n",
+               b"NONOS_BOOT_MEM := 8G # $(shell " + ran + b")\n", b"NONOS_BOOT_MEM ::= 8G\n", b"override NONOS_BOOT_MEM := 8G\n")
+        for i, data in enumerate(bad):
+            for target in ("boot-image", "image", "boot")[:3 if i < 3 else 1]:
+                r = self.with_file(data, target)
+                self.assertEqual(r.returncode, 2, (data, target, r.stdout, r.stderr))
+                self.assertIn("is not read: ", r.stderr, data)
+                self.assertNotIn(HANDED, r.stdout, data)
+        self.assertFalse(os.path.exists(self.mark))
+
+    def test_the_line_is_named_and_the_menu_still_opens(self):
+        data = b"# mine\nNONOS_BOOT_SMP := 4\nNONOS_BOOT_GPU := $(shell id)\n"
+        self.assertIn("line 3 is no plain setting", self.with_file(data).stderr)
+        for target in ("menu", "doctor"):
+            r = self.with_file(data, target, "HOST_PY=echo ran", "NIX=echo ran")
+            self.assertEqual((r.returncode, "ran" in r.stdout), (0, True), (target, r.stderr))
+        r = self.with_file(data, "menu", "image", "HOST_PY=echo ran")
+        self.assertEqual(r.returncode, 2, "not beside a target that builds")
+
+    def test_every_file_the_tool_writes_is_taken(self):
+        from nonos_config import catalogue
+        from nonos_config import file as saved
+        from nonos_config.choice import of_seed
+        cat = catalogue.read(ROOT)
+        for c in (of_seed(cat, "full").but(name="My laptop-2.1 - b", packages="~/a_b+c/p.img", models="../m.img", mem="8G", screen="1280x800",
+                                           blank="16", dev=frozenset({"unconfined-dma", "unremapped-interrupts"})), of_seed(cat, "minimal")):
+            r = self.with_file(saved.render(c, cat).encode())
+            self.assertEqual(r.returncode, 0, r.stderr)
+        keys = subprocess.run(["sh", "mk/top/choice.sh", self.path], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(keys, "")
+        for key in saved.KEYS:
+            with open(self.path, "w") as f:
+                f.write(f"{key} := 1\n{key}=1\n{key}?= 1")
+            self.assertEqual(subprocess.run(["sh", "mk/top/choice.sh", self.path], cwd=ROOT, capture_output=True, text=True).stdout, "", key)
+
+    def test_the_file_is_read_whole_before_the_image_starts(self):
+        r = self.with_file(b"NONOS_BOOT_SMP := 4\n", "boot-image", "CONFIG_TOOL=false")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn(HANDED, r.stdout)
+
+    def test_no_value_of_a_start_is_run_by_the_shell(self):
+        touch = f"touch {self.mark}"
+        forms = (f"'; {touch}; '", f"`{touch}`", f"$$({touch})", f'"; {touch}; "')
+        for i, v in enumerate(("SMP", "IOMMU", "GPU", "MEM", "TPM", "NET", "CAPTURE", "DATA", "BLANK", "SCREEN",
+                               "PACKAGE_DRIVE", "MODEL_DRIVE")):
+            for bad in forms[:1 if i else 4]:
+                r = self.with_file(b"", "boot", f"{v}={bad}")
+                self.assertNotEqual(r.returncode, 0, (v, bad))
+                self.assertNotIn(HANDED, r.stdout, (v, bad))
+        self.assertFalse(os.path.exists(self.mark))
+
+    def test_a_variable_of_the_environment_is_no_setting(self):
+        with mock.patch.dict(os.environ, {"DATA": "/home", "NET": "eth0", "MEM": "12", "SCREEN": "x"}):
+            r = self.with_file(b"NONOS_BOOT_MEM := 9G\n", "boot")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("--mem 9G", r.stdout)
+            self.assertIn("--mem 5G", self.with_file(b"NONOS_BOOT_MEM := 9G\n", "boot", "MEM=5G").stdout)
 
 
 @unittest.skipUnless(shutil.which("make"), "the targets are read by make")

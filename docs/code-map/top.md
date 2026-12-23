@@ -18,7 +18,7 @@ Sizes are tracked files and newline counts from `git ls-files`, every file inclu
 | `docs/` | The documentation tree [`docs/README.md:3`](../../docs/README.md#nønos-documentation "private") | 1,626 | 526,135 | [README](../../docs/README.md) |
 | `formal/` | One Lean 4 state machine of the security-critical core, with five properties proven over every reachable state [`formal/README.md:3`](../../formal/README.md#L3 "eKisNonos") | 250 | 138,013 | [README](../../formal/README.md) |
 | `fuzz/` | The list of fuzz targets CI runs; the targets live beside their crates [`fuzz/README.md:3`](../../fuzz/README.md#L3 "fuzz") | 2 | 1,027 | [README](../../fuzz/README.md) |
-| `mk/` | The make fragments the top Makefile includes: build, image, run, CI [`Makefile:119`](../../Makefile#L119 "include") | 22 | 3,874 | none |
+| `mk/` | The make fragments the top Makefile includes: build, image, run, CI [`Makefile:111`](../../Makefile#L111 "include") | 22 | 3,874 | none |
 | `nonos-apple-stage1/` | The first stage for Apple silicon that iBoot loads [`nonos-apple-stage1/README.md:3`](../../nonos-apple-stage1/README.md#L3 "NONOS") | 80 | 7,247 | [README](../../nonos-apple-stage1/README.md) |
 | `nonos-attest-path/` | The trailer format and Merkle path check every attestation gate shares [`nonos-attest-path/README.md:3`](../../nonos-attest-path/README.md#L3 "trailer") | 44 | 2,919 | [README](../../nonos-attest-path/README.md) |
 | `nonos-bench/` | The cycle-counter reduction the kernel and the terminal capsule share [`nonos-bench/README.md:3`](../../nonos-bench/README.md#L3 "nonos_bench_core") | 9 | 401 | [README](../../nonos-bench/README.md) |
