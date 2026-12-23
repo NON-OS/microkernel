@@ -36,7 +36,7 @@ pub fn connect_candidate(tcp_port: u32, index: usize) -> bool {
     match connect(tcp_port, candidate) {
         Ok(gateway) => {
             let _ = TABLE.lock().set_gateway(gateway);
-            super::trace::bound(gateway.ip);
+            super::trace::bound();
             true
         }
         Err(_) => false,

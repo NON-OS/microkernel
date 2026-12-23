@@ -16,8 +16,6 @@
 
 //! The shapes of trace line this capsule emits.
 
-mod detail;
 mod say;
 
-pub use detail::say_addr;
 pub use say::{say, say_num, say_two};

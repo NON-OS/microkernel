@@ -52,7 +52,7 @@ pub fn tick(state: &mut Manager, now: u64) {
     let relay = guard.relay.clone();
     match open(state.tcp_port, &relay, now) {
         Ok(link) => {
-            trace::say_addr(b"link open to guard", relay.address, relay.or_port);
+            trace::say(b"link open to guard");
             state.link = Some(link);
             state.link_wanted_since = 0;
             if let Some(g) = state.guard.as_mut() {
@@ -71,7 +71,7 @@ pub fn tick(state: &mut Manager, now: u64) {
             });
             /* Which stage gave up, not just that one did. A TLS failure is this client's,
              * a version mismatch is a fork in the protocol. */
-            trace::say_addr(stage_of(cause), relay.address, relay.or_port);
+            trace::say(stage_of(cause));
         }
     }
 }

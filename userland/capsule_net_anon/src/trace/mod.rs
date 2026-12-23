@@ -19,4 +19,4 @@
 mod emit;
 mod write;
 
-pub use emit::{say, say_addr, say_num, say_two};
+pub use emit::{say, say_num, say_two};

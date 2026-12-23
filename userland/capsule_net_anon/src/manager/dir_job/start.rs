@@ -34,8 +34,6 @@ pub(super) fn start(tcp_port: u32, address: [u8; 4], dir_port: u16, path: &[u8])
     match connect(tcp_port, address, dir_port) {
         Ok(handle) => Some(Job {
             handle,
-            address,
-            dir_port,
             request: get(path),
             sent: 0,
             stage: Stage::Opening,
@@ -52,7 +50,7 @@ pub(super) fn start(tcp_port: u32, address: [u8; 4], dir_port: u16, path: &[u8])
             if errno == E_ERRNO + NOT_UP || errno == E_ERRNO + NO_ROUTE {
                 super::super::cold_wait::not_up();
             } else {
-                trace::say_addr(b"dir connect failed", address, dir_port);
+                trace::say(b"dir connect failed");
                 trace::say_num(b"dir connect errno", errno as u64);
             }
             None

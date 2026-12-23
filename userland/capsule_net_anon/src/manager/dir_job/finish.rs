@@ -24,15 +24,15 @@ use crate::directory::fetch::body;
 use crate::trace;
 
 /// The inflated body of a `200` response, or `None`, traced.
-pub(super) fn finish(raw: &[u8], address: [u8; 4], dir_port: u16) -> Option<Vec<u8>> {
+pub(super) fn finish(raw: &[u8]) -> Option<Vec<u8>> {
     match body(raw) {
         Ok(out) if out.is_empty() => {
-            trace::say_addr(b"dir answered with nothing", address, dir_port);
+            trace::say(b"dir answered with nothing");
             None
         }
         Ok(out) => Some(out),
         Err(_) => {
-            trace::say_addr(b"dir body not usable", address, dir_port);
+            trace::say(b"dir body not usable");
             None
         }
     }
