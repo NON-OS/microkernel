@@ -987,6 +987,10 @@
     },
     {
       "crate": "userland/kernel_proofs",
+      "target": "uefi_sig_lists"
+    },
+    {
+      "crate": "userland/kernel_proofs",
       "target": "dma_handoff"
     },
     {

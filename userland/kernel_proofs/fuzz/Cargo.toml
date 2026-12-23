@@ -180,6 +180,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "uefi_sig_lists"
+path = "fuzz_targets/uefi_sig_lists.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dma_handoff"
 path = "fuzz_targets/dma_handoff.rs"
 test = false

@@ -10,6 +10,12 @@ pub mod error;
 
 pub mod manager;
 
+#[path = "../../../../../../src/arch/x86_64/uefi/signature/mod.rs"]
+pub mod signature;
+
+#[cfg(test)]
+mod signature_tests;
+
 #[path = "../../../../../../src/arch/x86_64/uefi/stats.rs"]
 pub mod stats;
 
