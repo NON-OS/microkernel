@@ -159,6 +159,10 @@ def check_step(s):
     elif kind == "unplug":
         if not arg:
             raise RowsError("unplug: no device id")
+    elif kind == "link":
+        name, _, state = arg.rpartition(":")
+        if not name or state not in ("up", "down"):
+            raise RowsError(f"link: {arg!r} is not NAME:up or NAME:down")
     elif kind in ("say", "type"):
         pass
     else:

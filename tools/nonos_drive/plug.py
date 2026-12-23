@@ -16,7 +16,9 @@
 
 """Pulling a device out of the running machine, a USB stick or a headset:
 QEMU removes the device by its id (QMP device_del), and the
-guest sees it leave its port. The lane gives each device it adds an id."""
+guest sees it leave its port. The lane gives each device it adds an id.
+A network device's link is taken down and up again by its netdev's name,
+net0 on every machine nonos-qemu starts with a card."""
 
 
 def unplug(q, ident):
@@ -26,4 +28,22 @@ def unplug(q, ident):
     ok = "error" not in reply
     print(f"  unplug {ident}: {'done' if ok else reply['error'].get('desc', reply['error'])}",
           flush=True)
+    return ok
+
+
+def link(q, arg):
+    """Take the link of network device NAME up or down, as a cable put in or
+    pulled out (the monitor's set_link, through QMP, whose own set_link takes
+    an argument `name` that Qmp.cmd keeps for the command): `arg` is NAME:up
+    or NAME:down. False when QEMU refused, which the monitor says as text,
+    or `arg` names no state."""
+    name, _, state = arg.rpartition(":")
+    if not name or state not in ("up", "down"):
+        print(f"  link {arg}: not NAME:up or NAME:down", flush=True)
+        return False
+    line = f"set_link {name} {'on' if state == 'up' else 'off'}"
+    reply = q.cmd("human-monitor-command", **{"command-line": line})
+    said = reply["error"].get("desc", "") if "error" in reply else str(reply.get("return", ""))
+    ok = "error" not in reply and not said.strip()
+    print(f"  link {name} {state}: {'done' if ok else said.strip()}", flush=True)
     return ok
