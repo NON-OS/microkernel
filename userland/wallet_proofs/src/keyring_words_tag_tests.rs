@@ -49,6 +49,15 @@ fn the_shared_vector_carries_the_tag() {
 }
 
 #[test]
+fn words_lonewolf_made_carry_the_tag_here_too() {
+    let made_there = [
+        1721, 1982, 1188, 1690, 1223, 308, 358, 348, 984, 777, 1145, 2, 1020, 799, 1111, 1647, 659,
+        1016, 1601, 1030, 874, 185, 146, 1722,
+    ];
+    assert!(tagged(&made_there));
+}
+
+#[test]
 fn other_words_do_not() {
     let mut abandon = [0u16; 12];
     abandon[11] = 3;
