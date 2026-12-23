@@ -23,14 +23,14 @@
 
 use alloc::vec::Vec;
 
-use nonos_hd::bip39::{entropy_to_words, MAX_WORDS};
+use nonos_hd::bip39::{entropy_to_words, lonewolf_tagged, MAX_WORDS};
 use nonos_hd::wipe;
 
 use super::super::hd::keep_seed;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOSPC};
 use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
 
-/// 24 words carrying the LONEWOLF tag (words_tag.rs); 12-word wallets still
+/// 24 words carrying the LONEWOLF tag (nonos_hd::bip39::lonewolf_tagged); 12-word wallets still
 /// open, and recovery takes every BIP39 length.
 const WORDS: usize = 24;
 
@@ -66,7 +66,7 @@ pub fn wallet_generate_hd(store: &mut Store, req: Request<'_>, sender_pid: u32) 
         }
         let derived = entropy_to_words(&entropy, &mut words) == Some(WORDS);
         wipe(&mut entropy);
-        if !derived || !super::super::words_tag::tagged(&words[..WORDS]) {
+        if !derived || !lonewolf_tagged(&words[..WORDS]) {
             continue;
         }
         match super::super::hd::account_key_from_words(&words[..WORDS]) {

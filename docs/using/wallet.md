@@ -78,7 +78,7 @@ The code behind each section, at the commit in the footer.
 
 - Create, restore or import
   - The three buttons: `welcome` in [`userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs:37-44`](../../userland/capsule_wallet_nonos/src/wallet/screen/welcome.rs#L37-L44 "welcome").
-  - 24 words carrying the LONEWOLF tag: `tagged` in [`userland/capsule_keyring/src/server/words_tag.rs:29`](../../userland/capsule_keyring/src/server/words_tag.rs#L29 "tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:35`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L35 "WORDS").
+  - 24 words carrying the LONEWOLF tag: `lonewolf_tagged` in [`userland/nonos_hd/src/bip39/tag.rs:30`](../../userland/nonos_hd/src/bip39/tag.rs#L30 "lonewolf_tagged"), and `WORDS` in [`userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs:35`](../../userland/capsule_keyring/src/server/handlers/wallet_generate_hd.rs#L35 "WORDS").
   - The checksum checked before anything is derived: `wallet_recover` in [`userland/capsule_keyring/src/server/handlers/wallet_recover.rs:32-66`](../../userland/capsule_keyring/src/server/handlers/wallet_recover.rs#L32-L66 "wallet_recover").
   - The path `m/44'/60'/0'/0/0` and the empty passphrase: `account_key_at` in [`userland/capsule_keyring/src/server/hd.rs:46-60`](../../userland/capsule_keyring/src/server/hd.rs#L46-L60 "account_key_at").
   - Eight accounts: `MAX_ACCOUNT_INDEX` in [`userland/capsule_keyring/src/server/words_own.rs:25`](../../userland/capsule_keyring/src/server/words_own.rs#L25 "MAX_ACCOUNT_INDEX").

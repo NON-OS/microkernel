@@ -17,16 +17,17 @@
 //! The tag LONEWOLF puts on the words it makes, so its restore takes them:
 //! the first 12 bits of HMAC-SHA512, under its fixed key, of the phrase as
 //! lower-case words joined by single spaces are 0x4c then a zero nibble.
-//! A new wallet here draws fresh words until they carry it, about 4,096
-//! draws, so the words open the same accounts in both wallets; a phrase
-//! keeps 256 bits drawn less the 12 the tag fixes, 244 bits of randomness.
+//! The keyring draws fresh words until they carry it, about 4,096 draws,
+//! so the words open the same accounts in both wallets; a phrase keeps 256
+//! bits drawn less the 12 the tag fixes, 244 bits of randomness. The
+//! wallet asks it of restored words, to say whether LONEWOLF takes them.
 
-use nonos_hd::{hmac_sha512, wipe, ENGLISH_WORDLIST};
+use crate::{hmac_sha512, wipe, ENGLISH_WORDLIST};
 
 const KEY: &[u8] = b"LONEWOLF recovery words v1";
 
 /// Whether the phrase of `indices` carries the tag.
-pub fn tagged(indices: &[u16]) -> bool {
+pub fn lonewolf_tagged(indices: &[u16]) -> bool {
     let mut text = [0u8; 24 * 9];
     let mut n = 0usize;
     let mut whole = indices.len() <= 24;

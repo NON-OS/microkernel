@@ -45,5 +45,3 @@ pub mod typed;
 mod wipe;
 #[path = "../../../capsule_keyring/src/server/words_own.rs"]
 pub mod words_own;
-#[path = "../../../capsule_keyring/src/server/words_tag.rs"]
-pub mod words_tag;

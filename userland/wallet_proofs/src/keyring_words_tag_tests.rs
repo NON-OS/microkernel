@@ -20,7 +20,7 @@
 //! joined by spaces, 0x4c then a zero nibble), written in Python from its
 //! src/keys/words.rs; this checks the keyring's reading agrees.
 
-use crate::server::words_tag::tagged;
+use nonos_hd::bip39::lonewolf_tagged as tagged;
 use nonos_hd::bip39::{entropy_to_words, MAX_WORDS};
 
 /// sha256("nonos lonewolf tag vector 48"): the first such entropy whose
@@ -89,7 +89,7 @@ fn half_the_tag_is_not_the_tag() {
 
 #[test]
 fn the_keyring_keeps_only_tagged_words_and_checks_before_the_slow_derive() {
-    let tag = GENERATE.find("!super::super::words_tag::tagged(&words[..WORDS])");
+    let tag = GENERATE.find("!lonewolf_tagged(&words[..WORDS])");
     let derive = GENERATE.find("account_key_from_words(&words[..WORDS])");
     assert!(matches!((tag, derive), (Some(t), Some(d)) if t < d));
 }

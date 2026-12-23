@@ -22,11 +22,13 @@
 
 mod from_words;
 mod seed;
+mod tag;
 mod to_words;
 mod word_index;
 
 pub use from_words::words_to_entropy;
 pub use seed::seed_from_words;
+pub use tag::lonewolf_tagged;
 pub use to_words::entropy_to_words;
 pub use word_index::word_index;
 
