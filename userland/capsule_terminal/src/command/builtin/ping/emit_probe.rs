@@ -29,23 +29,23 @@ pub fn emit_probe(out: &mut Output<'_>, dst: [u8; 4], probe: Probe) -> i32 {
             0
         }
         Probe::NoRoute => {
-            out.writeln(b"no route to host");
+            out.writeln(super::super::words::NO_ROUTE);
             1
         }
         Probe::NotReady => {
-            out.writeln(b"ping: network not ready");
+            out.writeln(super::super::words::NOT_READY);
             1
         }
         Probe::Unreachable => {
-            out.writeln(b"ping: destination unreachable (no ARP reply)");
+            out.writeln(super::super::words::UNREACHABLE);
             1
         }
         Probe::Timeout => {
-            out.writeln(b"request timed out");
+            out.writeln(super::super::words::NO_REPLY);
             1
         }
         Probe::SendFailed => {
-            out.writeln(b"ping: send failed");
+            out.writeln(super::super::words::SEND_FAILED);
             1
         }
     }

@@ -33,24 +33,24 @@ pub fn prepare(out: &mut Output<'_>, argv: &[&[u8]]) -> Option<PingJob> {
     let dst = match resolve::resolve(argv[1]) {
         resolve::Resolved::Ip(ip) => ip,
         resolve::Resolved::NoService => {
-            out.writeln(b"ping: dns service unavailable");
+            out.writeln(super::words::NO_LOOKUP);
             return None;
         }
         resolve::Resolved::Timeout => {
-            out.writeln(b"ping: dns query timed out (no reply in 6s)");
+            out.writeln(super::words::LOOKUP_SILENT);
             return None;
         }
         resolve::Resolved::ServFail => {
-            out.writeln(b"ping: dns lookup failed (servfail)");
+            out.writeln(super::words::NO_ADDRESS);
             return None;
         }
         resolve::Resolved::Unknown => {
-            out.writeln(b"ping: unknown host");
+            out.writeln(super::words::UNKNOWN);
             return None;
         }
     };
     let Some(port) = probe::lookup_ip_service() else {
-        out.writeln(b"ping: net unavailable");
+        out.writeln(super::words::NO_NETWORK);
         return None;
     };
     emit::emit_target(out, argv[1], &dst);

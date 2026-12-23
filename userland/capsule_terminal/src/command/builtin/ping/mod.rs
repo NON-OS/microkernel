@@ -29,6 +29,7 @@ mod resolve;
 mod run;
 mod send;
 mod wire;
+mod words;
 
 pub use emit::emit_probe;
 pub use job::PingJob;
