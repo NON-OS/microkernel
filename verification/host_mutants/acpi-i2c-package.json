@@ -1,0 +1,74 @@
+[
+  {
+    "name": "i2c-name-parent-prefix-refused",
+    "file": "src/arch/x86_64/acpi/devices/i2c/package.rs",
+    "old": "bytes[i] == b'\\\\' || bytes[i] == b'^'",
+    "new": "bytes[i] == b'\\\\'",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-name-dual-path-misread",
+    "file": "src/arch/x86_64/acpi/devices/i2c/package.rs",
+    "old": "Some(0x2E) => &bytes[i + 1..],",
+    "new": "Some(0x2E) => &bytes[i..],",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-name-multi-path-misread",
+    "file": "src/arch/x86_64/acpi/devices/i2c/package.rs",
+    "old": "Some(0x2F) => bytes.get(i + 2..).unwrap_or(&[]),",
+    "new": "Some(0x2F) => bytes.get(i + 1..).unwrap_or(&[]),",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-name-last-segment-only",
+    "file": "src/arch/x86_64/acpi/devices/i2c/package.rs",
+    "old": "all = all && is_name_seg(&segs[j..j + 4]);",
+    "new": "all = is_name_seg(&segs[j..j + 4]);",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-package-shorter-than-name",
+    "file": "src/arch/x86_64/acpi/devices/i2c/package.rs",
+    "old": "pkg_end <= enclosing_end && name_end <= pkg_end",
+    "new": "pkg_end <= enclosing_end",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-parse-no-body-fallback",
+    "file": "src/arch/x86_64/acpi/devices/i2c/parse.rs",
+    "old": "if f.slave_addr == 0 || !f.has_gpio {",
+    "new": "if f.slave_addr == 0 && !f.has_gpio {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-parse-vendor-type-overrides",
+    "file": "src/arch/x86_64/acpi/devices/i2c/parse.rs",
+    "old": "if device_type == I2cHidDeviceType::Unknown && has_touchpad_vendor_prefix(&hid) {",
+    "new": "if has_touchpad_vendor_prefix(&hid) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  },
+  {
+    "name": "i2c-parse-sta-ignored",
+    "file": "src/arch/x86_64/acpi/devices/i2c/parse.rs",
+    "old": "if named_integer(node.body(aml), b\"_STA\") == Some(0) {",
+    "new": "if named_integer(node.body(aml), b\"_STA\") == Some(u64::MAX) {",
+    "test": "",
+    "args": [],
+    "crate": "userland/acpi_aml_proofs"
+  }
+]
